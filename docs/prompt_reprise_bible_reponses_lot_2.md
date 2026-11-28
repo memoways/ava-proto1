@@ -2,6 +2,8 @@
 
 À copier dans un nouveau chat Ava, quand Ulrich lance ce lot. Ce lot seulement.
 
+> **Mise à jour du 28 novembre** : ce lot devient le **2b**. Avant lui : l'[outil de mesure](prompt_reprise_bible_reponses_outil_mesure_lot_1.md), puis les correctifs structurels. En parallèle, le **2a** se fait sans agent : Ulrich et Romed écrivent pourquoi, principe et bonnes réponses dans la page [Matière](https://app.notion.com/p/42662322e5958115a285c2a26eb5e6c0) de la tâche Notion. À la reprise, partir de ce qu'ils y ont écrit (le reporter dans `docs/bible_reponses_matiere.md`), et utiliser `npm run eval:tics` pour les mesures.
+
 ## Objectif
 
 Écrire avec Ulrich les principes de la Bible des réponses, à partir de la matière du lot 1. Pour chaque tic retenu : le « pourquoi » et le « quoi faire à la place », puis deux ou trois bonnes réponses très différentes. Ensuite, décider où vivent ces principes et la place qu'ils prennent. **C'est Ulrich qui écrit.** L'agent propose une formulation seulement si Ulrich la demande, la montre, puis la reprend selon son retour.

@@ -4,6 +4,10 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Bible des réponses : suite ordonnée] — 2026-11-28
+
+- Documentation seulement : prompt de reprise de l'outil de mesure des tics (`docs/prompt_reprise_bible_reponses_outil_mesure_lot_1.md`) ; ancien lot 2 découpé en 2a (Ulrich et Romed dans Notion) et 2b (avec l'agent) ; plan et état mis à jour.
+
 ## [Bible des réponses lot 1 : matière] — 2026-11-28
 
 - Documentation seulement : `docs/bible_reponses_matiere.md` relève les tics de Max et Emma sur 433 répliques réelles (trois sandboxes, depuis le 19 novembre), avec méthode de repérage, fréquences, moment de l'appel et type de question, 20 cas en cinq points (« Pourquoi », « Principe », « Bonnes réponses » laissés à Ulrich), 30 questions de contrôle et 4 décisions ouvertes.
