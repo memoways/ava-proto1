@@ -177,7 +177,20 @@ Relevé en lecture seule : 433 répliques (Max 365, Emma 68) et 62 ouvertures, 4
 - La relance réflexe n'existe presque que dans les phrases fixes du code (ouvertures, refus de passage, [characterConversationContinuity.ts](../src/services/characterConversationContinuity.ts)).
 - **Niveau de fiche** : le corpus vaut pour « Actuel », l'ancien défaut. « Fiche entière » est le défaut depuis la PR #327 (28 novembre, 20 h 57 UTC), sans appel joué depuis ; avant, un seul appel à ce niveau (`9d8b42a5`, Max).
 - 20 cas en cinq points, « Pourquoi », « Principe » et « Bonnes réponses » vides pour Ulrich ; 30 questions de contrôle réelles (18 Max, 12 Emma), rien joué contre un modèle ; 4 décisions ouvertes.
-- Prochain : lot 2, principes écrits avec Ulrich puis leur emplacement ([reprise](prompt_reprise_bible_reponses_lot_2.md)).
+- Tâche Notion (Gamilab) : [Bible des réponses](https://app.notion.com/p/42662322e59581b2b7eed9c856e02061), avec la page Matière où Ulrich et Romed écrivent.
+
+#### Suite retenue (28 novembre, décision d'Ulrich)
+
+Deux natures de tics : **structurels** (répétition, gabarit d'accroche, récitation, prudence affichée, phrases fixes), corrigés à la source dans le code et mesurés ; **de langage** (« je ne sais pas », « Oui » en tête, suspension), traités par des principes qui disent quoi faire, pas par des mots interdits. Une boucle continue plutôt qu'un correctif unique : repérer, classer, écrire ou affiner un principe, mesurer, garder ou retirer.
+
+| Ordre | Lot | Qui |
+|---|---|---|
+| 1 | **Outil de mesure des tics** : module, script `eval:tics`, mesure des appels et des 30 questions de contrôle, rapports consignés ([reprise](prompt_reprise_bible_reponses_outil_mesure_lot_1.md)) | agent, lot de code |
+| 2 | Correctifs structurels, chacun mesuré avant et après | agent, sur décision d'Ulrich |
+| 2a | Pourquoi, principe et bonnes réponses écrits dans la page Matière de Notion, en plusieurs fois, sans agent | Ulrich et Romed, en parallèle |
+| 2b | Décisions ouvertes, liste et emplacement des principes, mesure ([reprise](prompt_reprise_bible_reponses_lot_2.md)) | agent avec Ulrich, quand 2a est assez avancé |
+
+Un seul agent de code à la fois : le questionnaire et ces lots se suivent ; le travail 2a avance à tout moment.
 
 ## Plus tard : raccrocher
 
