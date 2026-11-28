@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-28 (Les tics, comptés)  
+> **Last Updated**: 2026-11-28 (Un compteur de tics)  
+
+---
+
+## Un compteur de tics (28 novembre 2026)
+
+Le relevé des tics était fait à la main, par un script jeté après usage. Il devient un outil : les mêmes règles, écrites une fois, rejouables sur chaque nouvel appel ou sur trente questions de contrôle, avec un compte rendu gardé à chaque mesure. Recompté, le corpus donne presque les mêmes chiffres, à une exception près : l'ancien comptage prenait « avant » pour « Ava », et la récitation de l'histoire était surestimée. Chaque correctif pourra maintenant se juger avant et après.
 
 ---
 

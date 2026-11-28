@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Bible des réponses : outil de mesure des tics, lot 1] — 2026-11-28
+
+- Ajout : `src/services/replyTics.ts`, module pur et versionné (`REPLY_TICS_VERSION` `2026-11-28.1`) des 12 tics de la matière ; agrégats par personnage, moment de l'appel, type de question ; ouvertures à part ; comparaison avec seuil de bruit ; attribution du niveau de fiche d'un appel. Tests sur les 20 cas de la matière et des faux positifs connus.
+- Ajout : `npm run eval:tics` (modes appels et contrôle, `--baseline`, `--from-raw`), sandboxes seulement, lecture seule ; contrôle en `--dry-run` par défaut, appels réels seulement avec `--confirm-cost --max-cost-usd`. Questions de contrôle versionnées : `scripts/eval-judge/ticsControlQuestions.json`.
+- Première mesure consignée : `docs/eval/tics_20261128_appels.md` (corpus du lot 1 retrouvé, écarts expliqués). Contrôle « avant » non lancé (accord d'Ulrich attendu, ≈ 0,29 $).
+- Aucune migration, aucune écriture en base, aucun réglage ni prompt modifié ; production non lue.
+
 ## [Bible des réponses : suite ordonnée] — 2026-11-28
 
 - Documentation seulement : prompt de reprise de l'outil de mesure des tics (`docs/prompt_reprise_bible_reponses_outil_mesure_lot_1.md`) ; ancien lot 2 découpé en 2a (Ulrich et Romed dans Notion) et 2b (avec l'agent) ; plan et état mis à jour.
