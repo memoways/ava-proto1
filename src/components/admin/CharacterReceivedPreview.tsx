@@ -13,7 +13,7 @@ import { buildCharacterIdentityInvariant, toCharacterExecutionContext } from "@/
 import { buildLongTurnSimulation } from "@/services/characterReceivedSimulation";
 import { getActiveEnvironment } from "@/services/environmentContext";
 import { describeReplyBlock } from "@/services/replyBlockStatus";
-import { measureSheetCoverage, SHEET_COMPRESSION_LABELS, type SheetCompressionLevel, type SheetCoverage } from "@/agents/sheetCompression";
+import { DEFAULT_SHEET_COMPRESSION, measureSheetCoverage, SHEET_COMPRESSION_LABELS, type SheetCompressionLevel, type SheetCoverage } from "@/agents/sheetCompression";
 import type { RuntimeCharacter } from "@/types";
 
 const DEFAULT_QUESTION = "Comment ce fusil est-il arrivé au chalet ?";
@@ -27,7 +27,7 @@ const DEFAULT_QUESTION = "Comment ce fusil est-il arrivé au chalet ?";
  * transfer, the typed question and the souvenirs `query-rag` really returns for
  * it. Nothing is sent to any model, nothing is written.
  */
-export function CharacterReceivedPreview({ characterId, characterName, stateProfile, sheetCompression = "current" }: {
+export function CharacterReceivedPreview({ characterId, characterName, stateProfile, sheetCompression = DEFAULT_SHEET_COMPRESSION }: {
   characterId: string | null | undefined;
   characterName: string;
   stateProfile: unknown;

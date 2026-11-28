@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-28 (Ce que la fiche change)  
+> **Last Updated**: 2026-11-28 (Toute la fiche, par défaut)  
+
+---
+
+## Toute la fiche, par défaut (28 novembre 2026)
+
+Ulrich tranche : ce qui est écrit dans Notion part en entier. Max et Emma reçoivent désormais toute leur fiche à chaque réplique ; on peut encore baisser le niveau pour un personnage, si le délai ou le prix l'exigent. Le tri du texte quitte le code : c'est à l'écriture, dans Notion, de dire la même chose en moins de mots.
 
 ---
 

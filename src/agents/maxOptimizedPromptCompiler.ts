@@ -32,7 +32,7 @@ import {
   WATCHED_VIDEOS_SECTION_TITLE,
 } from "@/services/watchedVideoMemory";
 import {
-  DEFAULT_SHEET_COMPRESSION,
+  COMPILER_FALLBACK_SHEET_COMPRESSION,
   SHEET_COMPRESSION_WHOLE_FIELDS,
   type SheetCompressionLevel,
 } from "@/agents/sheetCompression";
@@ -505,7 +505,7 @@ function protectedCharacterSections(character: CharacterPrompt, establishedFacts
   return { sections: base(facts, bounded.content), yielded: bounded.dropped, warnings };
 }
 
-function selectStaticUnits(character: CharacterPrompt, query: string, contract: string, canonicalName: string, establishedFacts: boolean, level: SheetCompressionLevel = DEFAULT_SHEET_COMPRESSION): { selected: SelectedUnit[]; all: SelectedUnit[]; warnings: PromptBudgetWarning[]; limit: number; whole: ProtectedSection[]; wholeRoom: number } {
+function selectStaticUnits(character: CharacterPrompt, query: string, contract: string, canonicalName: string, establishedFacts: boolean, level: SheetCompressionLevel = COMPILER_FALLBACK_SHEET_COMPRESSION): { selected: SelectedUnit[]; all: SelectedUnit[]; warnings: PromptBudgetWarning[]; limit: number; whole: ProtectedSection[]; wholeRoom: number } {
   const queryTerms = keywords(query);
   const candidates: CandidateUnit[] = [];
   const wholeManner = SHEET_COMPRESSION_WHOLE_FIELDS[level].length > 0;
@@ -723,7 +723,7 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   const contract = conversationContract(canonicalName, input.identityInvariant, input.instructionHierarchy !== false);
   const memory = normalizeConversationMemory(input.conversationMemory);
   const query = [input.userMessage, ...memorySearchTerms(memory)].join(" ");
-  const sheetCompression = input.sheetCompression ?? DEFAULT_SHEET_COMPRESSION;
+  const sheetCompression = input.sheetCompression ?? COMPILER_FALLBACK_SHEET_COMPRESSION;
   const staticSelection = selectStaticUnits(character, query, contract, canonicalName, establishedFacts, sheetCompression);
   const replyBlock = characterReplyBlock(character);
   const replyRoom = sentReplyBlock(character)?.room ?? 0;

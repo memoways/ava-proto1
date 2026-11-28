@@ -7,11 +7,16 @@ import type { CharacterPrompt } from "@/services/characterPromptService";
  * - `current`: today's assembly (protected sections, the rest sorted by shared words);
  * - `guidelines`: the call-wide guidelines are sent whole, the reference material
  *   (timeline, sensitive subjects, intellectual references) stays sorted;
- * - `full`: every field is sent whole, nothing is sorted.
+ * - `full`: every field is sent whole, nothing is sorted. Default since lot 2
+ *   (Ulrich, 28 November): the judge measured +0.73/10 against `current`; a lower
+ *   level stays available per character to save delay or cost.
  */
 export const SHEET_COMPRESSION_LEVELS = ["current", "guidelines", "full"] as const;
 export type SheetCompressionLevel = (typeof SHEET_COMPRESSION_LEVELS)[number];
-export const DEFAULT_SHEET_COMPRESSION: SheetCompressionLevel = "current";
+/** Level a character plays when nothing is saved for it in the environment (setting default). */
+export const DEFAULT_SHEET_COMPRESSION: SheetCompressionLevel = "full";
+/** Level of a bare compiler call without any level (unit tests, offline scripts): the historic assembly. */
+export const COMPILER_FALLBACK_SHEET_COMPRESSION: SheetCompressionLevel = "current";
 
 export type SheetField = keyof Pick<CharacterPrompt,
   "identite_fondamentale" | "qui_tu_es" | "dynamique_conversation" | "ce_que_tu_ne_fais_jamais" |
@@ -32,7 +37,7 @@ export const SHEET_COMPRESSION_WHOLE_FIELDS: Record<SheetCompressionLevel, reado
 export const SHEET_COMPRESSION_LABELS: Record<SheetCompressionLevel, { label: string; description: string }> = {
   current: {
     label: "Actuel",
-    description: "Présent, faits établis, moteur, manière de parler et « Ce que tu cherches » en entier ; le reste trié selon la question (≈ 15 % de la fiche).",
+    description: "Ancien défaut. Présent, faits établis, moteur, manière de parler et « Ce que tu cherches » en entier ; le reste trié selon la question (≈ 15 % de la fiche).",
   },
   guidelines: {
     label: "Consignes entières",
@@ -40,7 +45,7 @@ export const SHEET_COMPRESSION_LABELS: Record<SheetCompressionLevel, { label: st
   },
   full: {
     label: "Fiche entière",
-    description: "Tous les champs en entier, rien n'est trié (100 %). Prompt le plus long : délai et coût à mesurer.",
+    description: "Par défaut. Tous les champs en entier, rien n'est trié (100 %). Prompt le plus long : ≈ 0,004 $ par réplique, première phrase ≈ + 0,3 s.",
   },
 };
 
