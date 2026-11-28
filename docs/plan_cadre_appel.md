@@ -1,6 +1,6 @@
 # Plan — Cadre de l'appel (personnages trop permissifs)
 
-Statut au 28 novembre 2026 : **lot 1 (diagnostic) fait ; lot 2 (bloc « Comment tu réponds ») livré ; prochain chantier : la Bible des réponses, en commençant par la préparation de sa matière** ([reprise](prompt_reprise_bible_reponses_lot_1.md)). **Mise à jour du 28 novembre** : Ulrich suspend la Bible et le collage du bloc. D'abord, faire passer la fiche elle-même : [plan compression de la fiche](plan_compression_fiche.md). Aucune fiche ni écriture en base, aucun réglage modifié.
+Statut au 28 novembre 2026 : **lot 1 (diagnostic) fait ; lot 2 (bloc « Comment tu réponds ») livré ; Bible des réponses, lot 1 (matière) fait** : [matière](bible_reponses_matiere.md) · [reprise lot 2](prompt_reprise_bible_reponses_lot_2.md). Le chantier compression de la fiche est clos ; le bloc n'a pas été collé. Aucune fiche ni écriture en base, aucun réglage modifié.
 
 ## Demande
 
@@ -155,6 +155,29 @@ Contre le perroquet, proposition à tester, non approuvée dans le détail :
 - seulement si les principes ne suffisent pas : un ou deux exemples choisis selon le contexte, avec contrôle de recopie.
 
 Ouvert, à décider au début de la Bible : où vivent les principes (bloc du lot 2, Manière de parler, autre) et ce qui est commun aux deux personnages ou propre à chacun. La Bible entière ne tiendra pas dans le bloc.
+
+#### Lot 1 — matière (fait le 28 novembre, documentation seulement)
+
+Relevé en lecture seule : 433 répliques (Max 365, Emma 68) et 62 ouvertures, 49 appels depuis le 19 novembre sur les trois sandboxes. Repérage par mots, approximatif, règles écrites dans la [matière](bible_reponses_matiere.md).
+
+| Tic | Max | Emma |
+|---|---|---|
+| Aveu d'impuissance dans la dernière phrase | 42 % | 44 % |
+| — dont gabarit « Et… je ne sais pas » | 18 % | 21 % |
+| Points de suspension | 86 % | 84 % |
+| Récitation du canon (3 repères non demandés) | 21 % | 29 % |
+| « Oui » / « Tu as raison » en tête | 18 % | 37 % |
+| Émotion nommée | 13 % | 16 % |
+| Reformulation | 6 % | 4 % |
+| Prudence affichée (« sans inventer ») | 2 % | 12 % |
+| Méta, relance réflexe | ≈ 1 % | 0 % |
+
+- 15 % des répliques reprennent une phrase déjà dite dans le même appel.
+- L'approbation monte à 75 % sur une demande de passage et à 56 % sur une contradiction ; l'émotion à 40 % quand on demande comment il ou elle se sent.
+- La relance réflexe n'existe presque que dans les phrases fixes du code (ouvertures, refus de passage, [characterConversationContinuity.ts](../src/services/characterConversationContinuity.ts)).
+- **Niveau de fiche** : le corpus vaut pour « Actuel », l'ancien défaut. « Fiche entière » est le défaut depuis la PR #327 (28 novembre, 20 h 57 UTC), sans appel joué depuis ; avant, un seul appel à ce niveau (`9d8b42a5`, Max).
+- 20 cas en cinq points, « Pourquoi », « Principe » et « Bonnes réponses » vides pour Ulrich ; 30 questions de contrôle réelles (18 Max, 12 Emma), rien joué contre un modèle ; 4 décisions ouvertes.
+- Prochain : lot 2, principes écrits avec Ulrich puis leur emplacement ([reprise](prompt_reprise_bible_reponses_lot_2.md)).
 
 ## Plus tard : raccrocher
 

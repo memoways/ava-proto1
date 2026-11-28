@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-28 (Toute la fiche, par défaut)  
+> **Last Updated**: 2026-11-28 (Les tics, comptés)  
+
+---
+
+## Les tics, comptés (28 novembre 2026)
+
+Avant d'écrire comment Max et Emma doivent répondre, on a compté comment ils répondent. Sur 433 répliques, presque une sur deux finit par « je ne sais pas » ou « je n'arrive pas », souvent sur le modèle même que le code leur donne. Presque toutes ont des points de suspension. Emma dit « oui » d'abord une fois sur trois. Ils récitent leur histoire sans qu'on la demande, et répètent leurs phrases dans le même appel. La matière est prête : vingt cas tirés des vrais appels, trente questions pour mesurer avant et après. Le « pourquoi » et le « à la place » sont à Ulrich.
 
 ---
 
