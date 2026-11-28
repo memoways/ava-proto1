@@ -94,3 +94,16 @@ describe("sheet compression lot 2 — judge levels", () => {
     expect("sheetCompression" in calls[1]).toBe(false);
   });
 });
+
+describe("sheet compression — default level (28 November)", () => {
+  it("plays the whole sheet when nothing is saved, and keeps a lower saved level", async () => {
+    const { sheetCompressionFor, normalizeSheetCompressionSettings } = await import("./characterSheetCompression");
+    const { COMPILER_FALLBACK_SHEET_COMPRESSION } = await import("@/agents/sheetCompression");
+    expect(sheetCompressionFor({ byCharacter: {} }, "max")).toBe("full");
+    const saved = normalizeSheetCompressionSettings({ byCharacter: { max: "current", emma: "full" } });
+    expect(saved.byCharacter).toEqual({ max: "current" });
+    expect(sheetCompressionFor(saved, "max")).toBe("current");
+    expect(sheetCompressionFor(saved, "emma")).toBe("full");
+    expect(COMPILER_FALLBACK_SHEET_COMPRESSION).toBe("current");
+  });
+});

@@ -72,7 +72,7 @@ Principes :
 2. **Lot 2 : qualité.**
    - Juge automatique sur un même jeu de questions, à chaque niveau : respect des limites, hors-sujet, tests, approbation, faits.
    - Appels de recette d'Ulrich.
-   - Décision du niveau par défaut.
+   - Décision du niveau par défaut : **« Fiche entière »** (28 novembre).
 3. **Ensuite :** reprise de la [Bible des réponses](plan_cadre_appel.md#bible-des-réponses) sur le niveau retenu.
 
 ## Lot 1 — livré le 28 novembre (mesure sans modèle)
@@ -207,6 +207,15 @@ Par personnage : Consignes entières Max + 0,15, Emma + 0,42 ; Fiche entière Ma
 | Qualité (juge, écart avec Actuel) | — | + 0,26, dans le bruit | + 0,73, au-dessus du bruit |
 
 **Recommandation** : « Fiche entière » comme niveau par défaut de Max et Emma, à confirmer à l'oreille. C'est le seul niveau dont le gain dépasse le bruit, sur les faits et les interdits, pour ≈ 0,09 $ de plus par appel et ≈ + 0,3 s mesurés au banc (pas d'écart net en recette). « Consignes entières » ne justifie pas son coût au juge. La décision et l'enregistrement du réglage restent à Ulrich.
+
+## Décision d'Ulrich : « Fiche entière » par défaut (28 novembre)
+
+- **Toute la fiche part par défaut**, pour chaque personnage et chaque environnement où rien n'est enregistré. Le réglage par personnage reste dans Réglages personnages › « Fiche envoyée » pour baisser le niveau (délai, coût, essai), même si cela dégrade la qualité.
+- Raison : c'est le seul niveau dont le gain dépasse le bruit au juge, et tout ce qui est écrit dans Notion doit servir. L'optimisation passe désormais par l'écriture : raccourcir les champs dans Notion plutôt que trier le texte dans le code.
+- Code : `DEFAULT_SHEET_COMPRESSION = "full"` ([sheetCompression.ts](../src/agents/sheetCompression.ts)) est le niveau d'un personnage sans réglage enregistré ; un appel direct du compilateur sans niveau (tests, scripts hors ligne) garde l'ancien assemblage (`COMPILER_FALLBACK_SHEET_COMPRESSION = "current"`). L'enregistrement ne stocke que les niveaux différents du défaut.
+- État lu le 28 novembre (`admin_settings`, lecture seule) : seule sandbox-ulrich a un réglage, `max: full` (enregistré par Ulrich), désormais égal au défaut. Max et Emma jouent donc « Fiche entière » partout après la synchronisation Lovable ; production non publiée.
+- Garde-fou : `proxy-llm` accepte 120 000 caractères ; un tour qui dépasserait (très longue conversation) déclenche l'alerte `proxy_limit_exceeded` dans la trace.
+- Pourquoi la fiche était aussi compressée au départ : `optimized_v3` visait un prompt court (≈ 16 500 caractères) pour la vitesse et le coût, avec un tri par mots communs avec la question. Le prix en qualité n'avait pas été mesuré ; le banc montre que le délai coûté par la fiche entière est modeste (+ 360 ms sur la première phrase), et le cache du fournisseur ne joue pas d'une question à l'autre.
 
 ## Risques connus
 

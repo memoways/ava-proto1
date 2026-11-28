@@ -61,7 +61,7 @@ describe('AP4-bis — character settings read voice IDs from TTS configuration',
  it('shows the saved sheet level per character and saves only a changed one', async () => {
   render(<CharacterRuntimeSettingsTab />);
   await screen.findByLabelText('Voice ID Max');
-  expect(screen.getByTestId('sheet-compression-max-summary')).toHaveTextContent('Actuel');
+  expect(screen.getByTestId('sheet-compression-max-summary')).toHaveTextContent('Fiche entière');
   await waitFor(() => expect(screen.getByTestId('sheet-compression-emma-summary')).toHaveTextContent('Consignes entières'));
   fireEvent.click(screen.getAllByRole('button', { name: /Enregistrer/ })[0]);
   await waitFor(() => expect(updateCharacterRuntimeProfile).toHaveBeenCalledWith('p-max', expect.anything()));

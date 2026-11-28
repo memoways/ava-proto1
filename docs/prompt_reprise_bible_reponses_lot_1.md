@@ -2,7 +2,7 @@
 
 À copier dans un nouveau chat Ava, quand Ulrich lance ce lot. Ce lot seulement.
 
-> **Suspendu le 28 novembre** : à lancer seulement après le chantier [compression de la fiche](plan_compression_fiche.md). Le bloc « Comment tu réponds » n'a pas été collé. Actualiser l'état avant usage.
+> **Débloqué le 28 novembre** : le chantier [compression de la fiche](plan_compression_fiche.md) est clos. **« Fiche entière » est le niveau par défaut** de chaque personnage (toute la fiche Notion part à chaque réplique ; un niveau plus bas reste réglable par personnage dans Réglages personnages). Le bloc « Comment tu réponds » n'a pas été collé et devient redondant : tout le texte de la fiche arrive déjà. Relever les tics sur des appels joués en « Fiche entière » de préférence (date d'effet après la synchronisation Lovable du 28 novembre). Actualiser l'état avant usage.
 
 ## Objectif
 

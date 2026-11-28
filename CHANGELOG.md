@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Compression de la fiche : « Fiche entière » par défaut] — 2026-11-28
+
+- Modifié : un personnage sans réglage enregistré reçoit toute sa fiche (`full`) au lieu du tri « Actuel » (décision d'Ulrich après le juge). Le réglage par personnage reste pour baisser le niveau. Un appel du compilateur sans niveau garde l'ancien assemblage.
+- Aperçu et libellés de Réglages personnages alignés (« Par défaut », « Ancien défaut »).
+- Production non publiée.
+
 ## [Compression de la fiche lot 2 : juge de qualité] — 2026-11-28
 
 - Ajout : `sheetCompression` (`current`, `guidelines`, `full`) accepté dans les instantanés du juge (`--reference-json`, `--candidate-json`, écran Admin), joué en mémoire au tour isolé et au tour de séquence ; valeur inconnue refusée.
