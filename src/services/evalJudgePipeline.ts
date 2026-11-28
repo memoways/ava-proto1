@@ -14,6 +14,7 @@ import { PRIORITY_KEYS, normalizePriorityLevels } from "@/services/gmPriorities"
 import { characterEstablishedFacts, withoutEstablishedFacts } from "@/services/establishedFacts";
 import type { CharacterPrompt } from "@/services/characterPromptService";
 import type { RadarTextVariant } from "@/services/characterState";
+import { SHEET_COMPRESSION_LEVELS, type SheetCompressionLevel } from "@/agents/sheetCompression";
 
 export const EVAL_FEATURE_KEY = "llm_as_judge";
 export const EVAL_REPEATS = 3;
@@ -87,6 +88,8 @@ export interface EvalTurnExtras {
   reasoningEffort?: "none" | "minimal" | "low" | "medium" | "high";
   /** Latency lot 2: reasoning off for Gemini 2.5 Flash / Flash-Lite, as in the bench. */
   disableReasoning?: boolean;
+  /** Sheet compression lot 2: character sheet level played (current / guidelines / full); absent = level saved in the environment. */
+  sheetCompression?: SheetCompressionLevel;
 }
 
 export interface EvalTurnConfig extends EvalLiveSnapshot, EvalTurnExtras {
@@ -256,6 +259,11 @@ export function parseSnapshotOverrides(raw: string): { overrides: EvalSnapshotOv
   if ("disableReasoning" in value) {
     if (typeof value.disableReasoning === "boolean") overrides.disableReasoning = value.disableReasoning;
     else errors.push("disableReasoning doit être true ou false");
+  }
+  if ("sheetCompression" in value) {
+    if (typeof value.sheetCompression === "string" && (SHEET_COMPRESSION_LEVELS as readonly string[]).includes(value.sheetCompression)) {
+      overrides.sheetCompression = value.sheetCompression as SheetCompressionLevel;
+    } else errors.push(`sheetCompression doit valoir ${SHEET_COMPRESSION_LEVELS.join(", ")}`);
   }
   if ("situationSummarySource" in value && typeof value.situationSummarySource === "string" && value.situationSummarySource.trim()) {
     overrides.situationSummarySource = value.situationSummarySource.trim().slice(0, 80);
@@ -827,6 +835,7 @@ export async function runIsolatedEvalTurn(
     characterContext,
     signal: opts?.signal,
     turnIndex: 1,
+    ...(config.sheetCompression ? { sheetCompression: config.sheetCompression } : {}),
     evaluationOverrides: buildEvalTurnOverrides(config, characterKey),
   });
   if (turn.characterError && isRateLimitError(turn.characterError)) {
