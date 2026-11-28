@@ -1,6 +1,6 @@
 # Plan — Cadre de l'appel (personnages trop permissifs)
 
-Statut au 28 novembre 2026 : **lot 1 (diagnostic) fait ; lot 2 (bloc « Comment tu réponds ») livré ; Bible des réponses, lot 1 (matière) fait** : [matière](bible_reponses_matiere.md) · [reprise lot 2](prompt_reprise_bible_reponses_lot_2.md). Le chantier compression de la fiche est clos ; le bloc n'a pas été collé. Aucune fiche ni écriture en base, aucun réglage modifié.
+Statut au 28 novembre 2026 : **lot 1 (diagnostic) fait ; lot 2 (bloc « Comment tu réponds ») livré ; Bible des réponses, lot 1 (matière) fait ; outil de mesure des tics livré** : [matière](bible_reponses_matiere.md) · [première mesure](eval/tics_20261128_appels.md) · [reprise correctifs](prompt_reprise_bible_reponses_correctifs_structurels_lot_1.md) · [reprise lot 2](prompt_reprise_bible_reponses_lot_2.md). Le chantier compression de la fiche est clos ; le bloc n'a pas été collé. Aucune fiche ni écriture en base, aucun réglage modifié.
 
 ## Demande
 
@@ -185,12 +185,23 @@ Deux natures de tics : **structurels** (répétition, gabarit d'accroche, récit
 
 | Ordre | Lot | Qui |
 |---|---|---|
-| 1 | **Outil de mesure des tics** : module, script `eval:tics`, mesure des appels et des 30 questions de contrôle, rapports consignés ([reprise](prompt_reprise_bible_reponses_outil_mesure_lot_1.md)) | agent, lot de code |
-| 2 | Correctifs structurels, chacun mesuré avant et après | agent, sur décision d'Ulrich |
+| 1 | **Outil de mesure des tics** : module, script `eval:tics`, mesure des appels et des 30 questions de contrôle, rapports consignés ([reprise](prompt_reprise_bible_reponses_outil_mesure_lot_1.md)) — **livré** (voir plus bas), contrôle « avant » à lancer | agent, lot de code |
+| 2 | Correctifs structurels, chacun mesuré avant et après ([reprise](prompt_reprise_bible_reponses_correctifs_structurels_lot_1.md)) | agent, sur décision d'Ulrich |
 | 2a | Pourquoi, principe et bonnes réponses écrits dans la page Matière de Notion, en plusieurs fois, sans agent | Ulrich et Romed, en parallèle |
 | 2b | Décisions ouvertes, liste et emplacement des principes, mesure ([reprise](prompt_reprise_bible_reponses_lot_2.md)) | agent avec Ulrich, quand 2a est assez avancé |
 
 Un seul agent de code à la fois : le questionnaire et ces lots se suivent ; le travail 2a avance à tout moment.
+
+#### Outil de mesure des tics, lot 1 (livré le 28 novembre, code)
+
+- Module pur [`src/services/replyTics.ts`](../src/services/replyTics.ts), version des règles `REPLY_TICS_VERSION` (`2026-11-28.1`) : les 12 tics de la matière, détectés sur une réplique à partir de sa question et des répliques précédentes de l'appel ; agrégats par personnage, moment de l'appel (tours 1-2, 3-6, 7+, en paroles du joueur) et type de question ; ouvertures à part ; comparaison avant / après avec seuil de bruit (moins de 3 répliques sur le plus petit corpus). Tests : les 20 cas de la matière et des faux positifs connus documentés.
+- `npm run eval:tics` (sandboxes seulement, lecture seule) :
+  - mode appels (`--envs`, `--since`, `--until`, `--character`), texte entendu, niveau de fiche attribué à chaque appel (réglage enregistré avant l'appel, sinon défaut d'alors ; incertain si le réglage a changé après l'appel ou si l'appel suit le défaut « Fiche entière ») ;
+  - mode contrôle : 30 questions versionnées ([ticsControlQuestions.json](../scripts/eval-judge/ticsControlQuestions.json), session et tour) rejouées en tour isolé avec l'historique réel entendu, chaîne réelle (`processPRD4Turn`, RAG réel, `proxy-llm`), Game Master coupé, sans mémoire structurée, N passages ; `--dry-run` par défaut, appels seulement avec `--confirm-cost --max-cost-usd` ;
+  - `--baseline` compare deux mesures (recompte la référence si la version des règles diffère) ; `--from-raw` recompte une mesure enregistrée sans base.
+- Consignation : sortie brute dans `output/eval-judge/` (non versionnée), résumé dans `docs/eval/tics_<date>_<mode>.md`.
+- **Première mesure, appels** ([rapport](eval/tics_20261128_appels.md)) : même corpus que la matière (433 répliques, 62 ouvertures, 49 appels, tours 72 / 135 / 226). Identiques : suspension, approbation, accusé, méta, relance. À 1 ou 2 près : aveu 154 / 29, gabarit 69 / 13. Écarts expliqués : récitation 44 / 14 au lieu de 75 / 20 (l'ancien comptage prenait « avant » pour « Ava » ; la citation du cas 8 n'a que deux repères), répétition 57 au lieu de 67 (découpage des mots), types de question (classement de l'ancien script perdu). Aucun appel joué depuis la PR #327.
+- **Mesure de contrôle « avant » : à lancer**, sur accord d'Ulrich. Dry-run vérifié : 30 questions reconstruites, 60 répliques en « Fiche entière », coût annoncé ≈ 0,29 $, aucun appel parti.
 
 ## Plus tard : raccrocher
 

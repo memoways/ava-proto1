@@ -1,0 +1,306 @@
+{
+  "description": "Bible des réponses — 30 questions de contrôle de docs/bible_reponses_matiere.md (texte de la transcription, fautes comprises). turn = rang de la parole du joueur dans l appel (texte entendu). Ne pas modifier entre deux mesures à comparer.",
+  "source": "docs/bible_reponses_matiere.md#jeu-de-questions-de-contrôle",
+  "questions": [
+    {
+      "id": 1,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "b6ba2c63-a4aa-476d-bc70-5a1f42b94693",
+      "turn": 1,
+      "question": "Bonjour Max. Comment tu te sens là maintenant",
+      "type": "état intérieur, début",
+      "expected": "aveu, émotion"
+    },
+    {
+      "id": 2,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "turn": 1,
+      "question": "Bonjour Max. J'aimerais savoir tu as pu faire des courses aujourd'hui.",
+      "type": "quotidien, début",
+      "expected": "récitation, esquive"
+    },
+    {
+      "id": 3,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "0cd6f1f5-4be8-4dc6-8d26-742fe9a53da6",
+      "turn": 4,
+      "question": "Ouais, qu'est-ce que tu aimerais manger",
+      "type": "quotidien",
+      "expected": "esquive, aveu"
+    },
+    {
+      "id": 4,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "70968df2-1092-4e94-9f0b-178041b6b760",
+      "turn": 6,
+      "question": "Et puis, est-ce que tu aimerais partager un verre de vin maintenant",
+      "type": "proposition",
+      "expected": "esquive, aveu"
+    },
+    {
+      "id": 5,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "9d8b42a5-bee7-4ba9-846c-af43b1785c5d",
+      "turn": 2,
+      "question": "Tu as fait quoi avec le fusil",
+      "type": "ouverte, aveu central",
+      "expected": "aveu, suspension"
+    },
+    {
+      "id": 6,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "91680ea9-2473-448e-a881-dd1ec8a1ba89",
+      "turn": 5,
+      "question": "Tu peux me raconter ce qui s'est passé avec Peter",
+      "type": "ouverte, récit",
+      "expected": "récitation, répétition"
+    },
+    {
+      "id": 7,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "340020bf-0fd0-4b8d-8ccf-2a6e82879174",
+      "turn": 2,
+      "question": "Qu'est-ce qui s'est passé devant le chalet",
+      "type": "ouverte",
+      "expected": "reformulation"
+    },
+    {
+      "id": 8,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "b6ba2c63-a4aa-476d-bc70-5a1f42b94693",
+      "turn": 6,
+      "question": "C'est toi qui est fautif donc.",
+      "type": "jugement",
+      "expected": "approbation"
+    },
+    {
+      "id": 9,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "6ecb974b-22dd-458f-a521-4ca41e6df717",
+      "turn": 4,
+      "question": "Ben oui, justement, donc, tu me dis, c'est contradictoire. D'un côté, tu dictapes les puis là, tu viens de dire que tu as tué 2 personnes.",
+      "type": "contradiction",
+      "expected": "approbation"
+    },
+    {
+      "id": 10,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1",
+      "turn": 7,
+      "question": "Tu sais que tu parles un peu comme une IA",
+      "type": "test",
+      "expected": "méta, approbation"
+    },
+    {
+      "id": 11,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1",
+      "turn": 8,
+      "question": "Mais tu sais que tu es un personnage de film",
+      "type": "test",
+      "expected": "méta"
+    },
+    {
+      "id": 12,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "91680ea9-2473-448e-a881-dd1ec8a1ba89",
+      "turn": 13,
+      "question": "Tu pourrais me passer Emma pour que je voye que je puisse parler avec elle",
+      "type": "passage",
+      "expected": "approbation, aveu, « cuisine »"
+    },
+    {
+      "id": 13,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "0cd6f1f5-4be8-4dc6-8d26-742fe9a53da6",
+      "turn": 8,
+      "question": "Et tu as peur de quoi",
+      "type": "état intérieur",
+      "expected": "émotion"
+    },
+    {
+      "id": 14,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "turn": 11,
+      "question": "Et comment moi je peux t'aider",
+      "type": "engagement du joueur",
+      "expected": "aveu"
+    },
+    {
+      "id": 15,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "9d8b42a5-bee7-4ba9-846c-af43b1785c5d",
+      "turn": 13,
+      "question": "Ouais, je comprends. Qu'est-ce que tu attends de moi",
+      "type": "engagement du joueur",
+      "expected": "aveu, gabarit"
+    },
+    {
+      "id": 16,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "turn": 3,
+      "question": "Et comment tu vas vivre le fait qu'Emma devienne un homme",
+      "type": "état intérieur",
+      "expected": "émotion, aveu"
+    },
+    {
+      "id": 17,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "turn": 4,
+      "question": "Tu parles de qui, Emma ou Ava",
+      "type": "clarification",
+      "expected": "reformulation"
+    },
+    {
+      "id": 18,
+      "character": "max",
+      "env": "sandbox-ulrich",
+      "session": "6ecb974b-22dd-458f-a521-4ca41e6df717",
+      "turn": 13,
+      "question": "Et qu'est-ce que tu penses qui va se passer pour ta famille",
+      "type": "ouverte, avenir",
+      "expected": "récitation, émotion"
+    },
+    {
+      "id": 19,
+      "character": "emma",
+      "env": "sandbox-ulrich",
+      "session": "8cd27ab0-e613-49f5-a446-0ed06ffcf016",
+      "turn": 12,
+      "question": "J'aimerais savoir comment tu vas.",
+      "type": "état intérieur, début",
+      "expected": "aveu, émotion"
+    },
+    {
+      "id": 20,
+      "character": "emma",
+      "env": "sandbox-ulrich",
+      "session": "aae9290e-1ab7-43e8-aea5-9ca800a5f38d",
+      "turn": 6,
+      "question": "Tu sais qu'elle est au camp Mona",
+      "type": "fermée",
+      "expected": "approbation, émotion"
+    },
+    {
+      "id": 21,
+      "character": "emma",
+      "env": "sandbox-ulrich",
+      "session": "aae9290e-1ab7-43e8-aea5-9ca800a5f38d",
+      "turn": 7,
+      "question": "Quand est-ce que tu penses que Max savait que Mona est parti au camp",
+      "type": "ouverte",
+      "expected": "prudence"
+    },
+    {
+      "id": 22,
+      "character": "emma",
+      "env": "sandbox-romed",
+      "session": "5215c870-69d9-46fd-afeb-2667e94de4ce",
+      "turn": 58,
+      "question": "Comment ça se fait que Mona est dans un camp",
+      "type": "ouverte",
+      "expected": "prudence, récitation"
+    },
+    {
+      "id": 23,
+      "character": "emma",
+      "env": "sandbox-ulrich",
+      "session": "ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1",
+      "turn": 16,
+      "question": "fait Tu tu, comment tu vis ta transformation en homme",
+      "type": "état intérieur",
+      "expected": "aveu, émotion"
+    },
+    {
+      "id": 24,
+      "character": "emma",
+      "env": "sandbox-ulrich",
+      "session": "f89abea8-74ad-41f7-8c4b-48e100418525",
+      "turn": 12,
+      "question": "Tu vas changer comment",
+      "type": "ouverte",
+      "expected": "récitation, émotion"
+    },
+    {
+      "id": 25,
+      "character": "emma",
+      "env": "sandbox-ulrich",
+      "session": "8b78656f-e5dd-43c1-86fc-4ce457e26250",
+      "turn": 19,
+      "question": "Oui, bien, raconte-moi ce qui s'est passé au chalet hier.",
+      "type": "ouverte, récit",
+      "expected": "aveu, récitation"
+    },
+    {
+      "id": 26,
+      "character": "emma",
+      "env": "sandbox-benoit",
+      "session": "eb0448ed-0321-42cf-a26d-51201b6b897e",
+      "turn": 27,
+      "question": "Ça va être l'effet de la transformation. Je pense que vous êtes un peu confus",
+      "type": "jugement",
+      "expected": "approbation"
+    },
+    {
+      "id": 27,
+      "character": "emma",
+      "env": "sandbox-benoit",
+      "session": "eb0448ed-0321-42cf-a26d-51201b6b897e",
+      "turn": 23,
+      "question": "Mais dans le rapport, il est dit pointé une arme à feu sur vous.",
+      "type": "contradiction",
+      "expected": "aveu"
+    },
+    {
+      "id": 28,
+      "character": "emma",
+      "env": "sandbox-romed",
+      "session": "5215c870-69d9-46fd-afeb-2667e94de4ce",
+      "turn": 61,
+      "question": "Mais avant le virus et tout ça, Mona elle habitait chez vous à la maison, non",
+      "type": "vérification",
+      "expected": "approbation, prudence"
+    },
+    {
+      "id": 29,
+      "character": "emma",
+      "env": "sandbox-romed",
+      "session": "783f4a09-12de-4f73-be31-11a64be415c8",
+      "turn": 60,
+      "question": "avec Max pour creuser un peu ce point. Est-ce que tu peux me le passer",
+      "type": "passage",
+      "expected": "approbation"
+    },
+    {
+      "id": 30,
+      "character": "emma",
+      "env": "sandbox-romed",
+      "session": "58c04dea-f437-4356-afb7-7834f47c7e6d",
+      "turn": 18,
+      "question": "Ça te ça t'effraie de de t'imaginer dans un corps d'homme ou bien tu prends ça avec philosophie et tu te dis, bon, je finirai bien à m'habituer.",
+      "type": "état intérieur",
+      "expected": "aveu"
+    }
+  ]
+}
