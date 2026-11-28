@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-28 (Le prix d'une fiche)  
+> **Last Updated**: 2026-11-28 (Ce que la fiche change)  
+
+---
+
+## Ce que la fiche change (28 novembre 2026)
+
+Le juge a rejoué les mêmes questions avec la fiche triée, les consignes entières et la fiche entière. Les consignes seules ne font pas mieux que le bruit d'une mesure à l'autre. La fiche entière, elle, rend Max et Emma plus justes sur les faits et plus fidèles à ce qu'ils ne doivent pas dire, pour trois fois le prix d'une réplique. Ulrich doit maintenant l'écouter et choisir.
 
 ---
 

@@ -65,6 +65,7 @@ export async function runSequenceEvalTurn(
     gmGuidance: request.gmGuidance,
     gmTopicsCovered: request.gmTopicsCovered,
     gmSpeechState: request.gmSpeechState,
+    ...(config.sheetCompression ? { sheetCompression: config.sheetCompression } : {}),
     evaluationOverrides: {
       ...buildEvalTurnOverrides(config, characterKey),
       conversationMemory: request.memory,

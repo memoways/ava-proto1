@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Compression de la fiche lot 2 : juge de qualité] — 2026-11-28
+
+- Ajout : `sheetCompression` (`current`, `guidelines`, `full`) accepté dans les instantanés du juge (`--reference-json`, `--candidate-json`, écran Admin), joué en mémoire au tour isolé et au tour de séquence ; valeur inconnue refusée.
+- Mesure (accord d'Ulrich, 4,18 $, 21 questions × 2 passages) : « Consignes entières » + 0,26 sur 10 face à « Actuel » (dans le bruit), « Fiche entière » + 0,73 (faits + 0,71, interdits + 0,42 sur 5).
+- Aucun réglage enregistré ; production non publiée.
+
 ## [Compression de la fiche : première recette] — 2026-11-28
 
 - Documentation seulement : ressenti d'Ulrich sur deux appels avec Max et latence mesurée (premier son médian 2,58 s en « Actuel », 2,91 s en « Consignes entières », 2,82 s en « Fiche entière ») ; le lot 2 doit départager les deux niveaux longs.
