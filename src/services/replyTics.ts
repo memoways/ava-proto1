@@ -508,10 +508,14 @@ export function formatTicsReport(input: TicsReportInput): string {
     "",
     "Tirées des listes fixes du code (`characterConversationContinuity.ts`), pas du modèle.",
     "",
-    "| Tic | Max | Emma |",
-    "|---|---|---|",
-    ...REPLY_TIC_KEYS.filter((tic) => summary.openings.max.tics[tic] || summary.openings.emma.tics[tic])
-      .map((tic) => `| ${REPLY_TIC_LABELS[tic]} | ${cell(summary.openings.max.tics[tic], summary.openings.max.total)} | ${cell(summary.openings.emma.tics[tic], summary.openings.emma.total)} |`),
+    ...(summary.openings.max.total + summary.openings.emma.total === 0
+      ? ["Aucune ouverture dans ce corpus (le mode contrôle ne rejoue que des répliques)."]
+      : [
+          "| Tic | Max | Emma |",
+          "|---|---|---|",
+          ...REPLY_TIC_KEYS.filter((tic) => summary.openings.max.tics[tic] || summary.openings.emma.tics[tic])
+            .map((tic) => `| ${REPLY_TIC_LABELS[tic]} | ${cell(summary.openings.max.tics[tic], summary.openings.max.total)} | ${cell(summary.openings.emma.tics[tic], summary.openings.emma.total)} |`),
+        ]),
   ];
   if (input.comparison) {
     out.push("", `## Comparaison avec ${input.comparison.label}`, "");
