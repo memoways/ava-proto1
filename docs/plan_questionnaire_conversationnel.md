@@ -411,3 +411,30 @@ Corrections de la recette voix d'Ulrich, dans le code (aucune migration, schéma
     mot » par l'avis global à la voix. [Reprise lot 7](prompt_reprise_questionnaire_v2_lot_7.md).
   - **Lot 8 — Questions dans le back-office** : questions principales, complémentaires et avis global éditables,
     choix de la complémentaire par le modèle quand la réponse est maigre, banc rejoué.
+
+### Exécution lot 6 (29 novembre 2026)
+
+- **Écriture par identifiant** : `QUESTIONNAIRE_COLUMNS` (nom lisible → identifiant de propriété connu et anciens noms)
+  et `resolveNotionProperties` dans `supabase/functions/_shared/questionnaireNotionProps.ts`. `sync-questionnaire` lit
+  le schéma à chaque envoi et envoie chaque valeur sous l'identifiant de la colonne (avant, le filtre par nom aurait
+  écarté sans erreur les colonnes renommées). Recherche de la ligne par Session ID et lecture du statut par
+  identifiant aussi. La réponse donne `property_ids`. PR #340, main `2ebbe327`, redéployée par Lovable (0,4 crédit).
+- **Noms validés par Ulrich** et appliqués par MCP Notion Gamilab (get-self vérifié) : « Film vu avant », « Rappel du
+  film affiché », « Rappel du film passé », « Durée de session (s) », « Nombre de répliques », « Temps de réponse moyen
+  (ms) », « Temps de réponse max (ms) », « Erreurs micro », « Transcription disponible », « Raison de fin », « Email »,
+  « Veut des nouvelles », « Accepte d'être recontacté », « Appareil », « Mode d'appel », « Passages Max ↔ Emma »,
+  « Personnages appelés », « Synthèse », « Version du questionnaire ». Descriptions réécrites en clair. Options de
+  sélection et leurs identifiants inchangés, aucune donnée ni ligne supprimée.
+- **Durées de parole** : « Ancien : durée de parole Max (s) » et « Ancien : durée de parole participant (s) » masquées
+  de la vue principale (ordre et largeurs des autres colonnes rétablis), gardées pour les anciennes lignes. Aucune
+  suppression demandée.
+- **Essai réel** (sandbox, serveur local, Browser pane, micro simulé, réponses écrites, coût LLM de quelques
+  millièmes de dollar) : Session ID `0c2c5c05-2b8e-4a47-9f6a-219aa34dc0d6`
+  ([ligne](https://app.notion.com/42762322e5958156a832f65dae4e0a4d)). Ouverture et profil envoyés avant le renommage :
+  la ligne se remplit sous les anciens noms. Étapes 1 à 7 et validation après : « Complété », étape 7, six notes et
+  six notes IA, verbatims, choix rapides, synthèse, email de test, opt-ins, appareil, mode d'appel, durée, erreurs
+  micro, version et titre lisible, tous sous les nouveaux noms. Temps de réponse vides (aucune réplique) : attendu.
+- **Validations** : `npm run test:quality`, `npm run test:delivery`, `questionnaireNotionProps.test.ts` (25 tests,
+  dont identifiants identiques avant / après renommage), E2E conversationnels (2) verts.
+- **Décision d'Ulrich pour le lot 7** reportée plus haut (point 3 et découpage). Les descriptions encore liées aux
+  étapes (« Étape 7 », paiement) changent avec le lot 7.
