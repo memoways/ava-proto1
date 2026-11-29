@@ -44,7 +44,7 @@ export interface ConversationalAggregate {
   verbatims: Record<ConversationalDimensionKey, Verbatim[]>;
 }
 
-/** Picks the `conversational-v1` answers from admin session rows. */
+/** Picks the `conversational-v2` answers from admin session rows. */
 export function conversationalRows(
   sessions: ReadonlyArray<{ id: string; name?: string | null; questionnaire_responses?: unknown }>,
 ): ConversationalRow[] {

@@ -1629,7 +1629,7 @@ test("parcours PRD4 heureux avec trois tours de conversation", async ({ page }) 
 });
 
 for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as const) {
-  test(`questionnaire conversationnel au clavier : cinq dimensions, ${followUp === "fail" ? "relance en échec ignorée" : "une relance"}, aucune voix de sortie`, async ({ page }) => {
+  test(`questionnaire conversationnel au clavier : six étapes, ${followUp === "fail" ? "relance en échec ignorée" : "une relance"}, aucune voix de sortie`, async ({ page }) => {
     test.setTimeout(60_000);
     const fakes = await installNetworkFakes(page, TRANSCRIPTS, { conversationalQuestionnaire: { followUp } });
     await page.goto("/");
@@ -1644,35 +1644,43 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await page.getByRole("button", { name: "Terminer", exact: true }).click();
     await page.getByRole("button", { name: "Terminer l’expérience", exact: true }).click();
 
-    await expect(page.getByText("1/5", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("questionnaire-welcome")).toBeVisible();
     await expect(page.getByText("10 questions courtes — 2 min.")).toHaveCount(0);
+    await page.getByRole("button", { name: "D'accord" }).click();
+    await expect(page.getByText("1/6", { exact: true })).toBeVisible();
+    // The Notion row is created at the opening, « En cours ».
+    await expect.poll(() => fakes.getSyncQuestionnaireBodies().length).toBeGreaterThanOrEqual(1);
     const ttsBefore = fakes.getTtsCallCount();
-    const scores = ["4", null, "3", "5", "2"];
-    for (let i = 0; i < 5; i += 1) {
-      await expect(page.getByText(`${i + 1}/5`, { exact: true })).toBeVisible();
-      await page.getByLabel("Ta réponse").fill(i === 0 ? "Bof, ça accrochait." : `Réponse ${i + 1}, parce que c'était clair.`);
+    const scores = ["4", null, "3", "5", "2", "4"];
+    for (let i = 0; i < 6; i += 1) {
+      await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
+      await page.getByLabel("Votre réponse").fill(i === 0 ? "Bof, ça accrochait." : `Réponse ${i + 1}, parce que c'était clair.`);
       await page.getByRole("button", { name: "Valider ma réponse" }).click();
       if (i === 0 && followUp !== "fail") {
         await expect(page.getByText(followUp)).toBeVisible();
-        await page.getByLabel("Ta précision").fill("Les silences avant chaque réponse.");
+        await page.getByLabel("Votre précision").fill("Les silences avant chaque réponse.");
         await page.getByRole("button", { name: "Valider ma précision" }).click();
       }
-      const next = page.getByRole("button", { name: i === 4 ? "Terminer" : "Question suivante", exact: true });
+      const next = page.getByRole("button", { name: i === 5 ? "Terminer" : "Question suivante", exact: true });
       await expect(next).toBeDisabled();
       if (scores[i]) await page.getByRole("button", { name: `Note ${scores[i]} sur 5` }).click();
       else await page.getByRole("button", { name: "Je préfère ne pas noter" }).click();
       await next.click();
     }
-    expect(fakes.getFollowUpCallCount()).toBe(5);
-    // Final validation: radar with « non évalué » apart, nothing saved before « Valider et envoyer ».
-    await expect(page.getByTestId("radar-not-rated")).toContainText("Intérêt");
-    await expect(page.getByTestId("radar-point-interest")).toHaveCount(0);
+    expect(fakes.getFollowUpCallCount()).toBe(6);
+    // Final validation: radar with « non évalué » apart; the session row is written only at « Valider et envoyer ».
+    await expect(page.getByTestId("radar-not-rated")).toContainText("Utilisation et interface");
+    await expect(page.getByTestId("radar-point-interface")).toHaveCount(0);
     expect(fakes.getSessionUpdates().some((patch) => typeof patch === "object" && patch !== null && "questionnaire_responses" in patch)).toBe(false);
+    // Each validated answer already reached Notion, still « en cours ».
+    await expect.poll(() => fakes.getSyncQuestionnaireBodies().some((body) =>
+      (body as { questionnaire?: { status?: string; last_step?: number } }).questionnaire?.last_step === 6)).toBe(true);
+    expect(fakes.getSyncQuestionnaireBodies().every((body) =>
+      (body as { questionnaire?: { status?: string } }).questionnaire?.status === "in_progress")).toBe(true);
     const send = page.getByRole("button", { name: "Valider et envoyer" });
-    await expect(send).toBeDisabled();
-    await page.getByLabel("Ta réponse — Immersion").fill("Réponse 3, corrigée à la relecture.");
-    await page.getByRole("checkbox", { name: /transcription de mes réponses/ }).check();
-    await page.getByLabel("Ton email (facultatif)").fill("lea@example.com");
+    await expect(send).toBeEnabled();
+    await page.getByLabel("Votre réponse — Conversation avec les personnages").fill("Réponse 3, corrigée à la relecture.");
+    await page.getByLabel("Votre email (facultatif)").fill("lea@example.com");
     await page.getByRole("checkbox", { name: /feedback plus détaillé/ }).check();
     await send.click();
     await expect(page.getByRole("button", { name: /Recommencer/ })).toBeVisible();
@@ -1680,18 +1688,25 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     const saved = fakes.getSessionUpdates().find((patch): patch is { questionnaire_responses: Record<string, unknown> } =>
       typeof patch === "object" && patch !== null && "questionnaire_responses" in patch);
     expect(saved?.questionnaire_responses).toMatchObject({
-      version: "conversational-v1",
+      version: "conversational-v2",
+      status: "completed",
+      last_step: 6,
       dimensions: {
-        fluidity: { answer: "Bof, ça accrochait.", score: 4, score_source: "touch",
+        start_role: { answer: "Bof, ça accrochait.", score: 4, score_source: "touch",
           follow_up: followUp === "fail" ? null : { question: followUp, answer: "Les silences avant chaque réponse." } },
-        interest: { score: null, score_source: null },
-        immersion: { answer: "Réponse 3, corrigée à la relecture.", score: 3 },
+        interface: { score: null, score_source: null },
+        characters: { answer: "Réponse 3, corrigée à la relecture.", score: 3 },
+        wrap_up: { score: 4 },
       },
       summary: { edited_by_user: true },
       consent: { transcript_storage: true, contact_email: "lea@example.com", opt_in_updates: false, opt_in_feedback: true },
       session_context: { characters_called: ["max"], turn_count: 1 },
     });
-    await expect.poll(() => fakes.getSyncQuestionnaireBodies().length).toBe(1);
+    // The final validation goes last and marks the row « Complété ».
+    await expect.poll(() => (fakes.getSyncQuestionnaireBodies().at(-1) as { questionnaire?: { status?: string } } | undefined)
+      ?.questionnaire?.status).toBe("completed");
+    expect(fakes.getSyncQuestionnaireBodies().filter((body) =>
+      (body as { questionnaire?: { status?: string } }).questionnaire?.status === "completed")).toHaveLength(1);
     expect(fakes.getTtsCallCount()).toBe(ttsBefore);
   });
 }
@@ -3113,7 +3128,9 @@ for (const device of [
     await page.getByRole('button', { name: 'Terminer l’expérience', exact: true }).click();
 
     await expect(page.locator(`[data-questionnaire-layout="${device.layout}"]`)).toBeVisible();
-    await expect(page.getByText('1/5', { exact: true })).toBeVisible();
+    await scrolledTouchTarget(page, "D'accord");
+    await page.getByRole('button', { name: "D'accord" }).click();
+    await expect(page.getByText('1/6', { exact: true })).toBeVisible();
     await scrolledTouchTarget(page, 'Répondre à la voix');
     await scrolledTouchTarget(page, 'Valider ma réponse');
     await scrolledTouchTarget(page, 'Passer le questionnaire');
@@ -3126,27 +3143,26 @@ for (const device of [
       await expect(page.locator('[data-docked="true"]')).toHaveCount(0);
     }
 
-    for (let i = 0; i < 5; i += 1) {
-      await expect(page.getByText(`${i + 1}/5`, { exact: true })).toBeVisible();
-      await page.getByLabel('Ta réponse').fill(i === 0 ? 'Bof, ça accrochait.' : `Réponse ${i + 1}, parce que c'était clair.`);
+    for (let i = 0; i < 6; i += 1) {
+      await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
+      await page.getByLabel('Votre réponse').fill(i === 0 ? 'Bof, ça accrochait.' : `Réponse ${i + 1}, parce que c'était clair.`);
       await page.getByRole('button', { name: 'Valider ma réponse' }).click();
       if (i === 0) {
         await expect(page.getByText("Qu'est-ce qui accrochait, exactement ?")).toBeVisible();
-        await page.getByLabel('Ta précision').fill('Les silences.');
+        await page.getByLabel('Votre précision').fill('Les silences.');
         await page.getByRole('button', { name: 'Valider ma précision' }).click();
       }
-      const next = page.getByRole('button', { name: i === 4 ? 'Terminer' : 'Question suivante', exact: true });
+      const next = page.getByRole('button', { name: i === 5 ? 'Terminer' : 'Question suivante', exact: true });
       await page.getByRole('button', { name: `Note ${(i % 5) + 1} sur 5` }).click();
-      await scrolledTouchTarget(page, i === 4 ? 'Terminer' : 'Question suivante');
+      await scrolledTouchTarget(page, i === 5 ? 'Terminer' : 'Question suivante');
       await next.click();
     }
 
     await expect(page.getByTestId('radar-not-rated')).toHaveCount(0);
     if (device.layout === 'phone') {
-      await page.getByRole('button', { name: /Relire ou corriger — Immersion/ }).click();
+      await page.getByRole('button', { name: /Relire ou corriger — Conversation avec les personnages/ }).click();
     }
-    await page.getByLabel('Ta réponse — Immersion').fill('Réponse 3, corrigée sur l’écran tactile.');
-    await page.getByRole('checkbox', { name: /transcription de mes réponses/ }).check();
+    await page.getByLabel('Votre réponse — Conversation avec les personnages').fill('Réponse 3, corrigée sur l’écran tactile.');
     await scrolledTouchTarget(page, 'Valider et envoyer');
     await page.getByRole('button', { name: 'Valider et envoyer' }).click();
     await expect(page.getByRole('button', { name: /Recommencer/ })).toBeVisible();
@@ -3154,8 +3170,9 @@ for (const device of [
     const saved = fakes.getSessionUpdates().find((patch): patch is { questionnaire_responses: Record<string, unknown> } =>
       typeof patch === 'object' && patch !== null && 'questionnaire_responses' in patch);
     expect(saved?.questionnaire_responses).toMatchObject({
-      version: 'conversational-v1',
-      dimensions: { immersion: { answer: 'Réponse 3, corrigée sur l’écran tactile.', score: 3 } },
+      version: 'conversational-v2',
+      status: 'completed',
+      dimensions: { characters: { answer: 'Réponse 3, corrigée sur l’écran tactile.', score: 3 } },
       summary: { edited_by_user: true },
       session_context: { device_class: device.layout === 'phone' ? 'smartphone' : 'tablet' },
     });

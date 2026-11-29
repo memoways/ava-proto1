@@ -2,8 +2,11 @@
  * Conversational end-of-experience questionnaire — voice path (lot 2), final
  * validation (lot 3, `ConversationalReview`) and per-device layout (lot 4).
  *
- * Plan: docs/plan_questionnaire_conversationnel.md. One dimension at a time
- * with a « X/5 » marker. Questions and follow-ups are DISPLAYED, never read
+ * Plan: docs/plan_questionnaire_conversationnel.md. v2 (Notion task « Mise à
+ * jour questionnaire », lot 1): a welcome screen with the privacy notice
+ * (« D'accord »), then six steps with a « X/6 » marker. Each validated answer
+ * is reported through `onProgress`, so an abandoned questionnaire is kept
+ * (status « En cours »). Questions and follow-ups are DISPLAYED, never read
  * aloud (no TTS here). Answers are dictated through the STT facade or typed,
  * shown while speaking and editable before validation. Nothing advances on
  * its own. A score is a tapped 1–5 pastille, a confirmed spoken score, or
@@ -20,17 +23,20 @@ import type {
   ConversationalScore,
   ConversationalSessionContext,
   QuestionnaireConversationalData,
+  QuestionnaireConversationalProgress,
 } from "@/types";
-import { CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
+import { buildProgressQuestionnaire, CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
 import {
   applyFollowUp,
   confirmScore,
   currentDimension,
   DIMENSION_LABELS,
   progressLabel,
+  SCORE_PROMPTS,
   startFlow,
   submitAnswer,
   submitFollowUpAnswer,
+  validatedStepCount,
   type FlowState,
 } from "@/services/conversationalQuestionnaireFlow";
 import type { FollowUpRequest } from "@/services/conversationalFollowUp";
@@ -46,6 +52,8 @@ interface Props {
   /** Resolves to a follow-up question or null (none, failure, timeout). */
   requestFollowUp: (request: FollowUpRequest, signal: AbortSignal) => Promise<string | null>;
   onSave: (data: QuestionnaireConversationalData) => void | Promise<void>;
+  /** Called at the opening (after « D'accord ») and after each validated answer. */
+  onProgress?: (progress: QuestionnaireConversationalProgress) => void;
   onSkip?: () => void;
   submitting?: boolean;
 }
@@ -138,11 +146,11 @@ function VoiceAnswerField({
         value={shown}
         readOnly={listening}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder ?? "Réponds à la voix ou écris ici…"}
+        placeholder={placeholder ?? "Répondez à voix haute ou écrivez ici…"}
         className={minRows ? fieldClass : `${fieldClass} !min-h-[96px]`}
         aria-live={listening ? "polite" : undefined}
       />
-      {listening && <p className="text-xs text-muted-foreground">Je t'écoute — le texte s'affiche au fil de ta parole.</p>}
+      {listening && <p className="text-xs text-muted-foreground">Je vous écoute — le texte s'affiche au fil de votre parole.</p>}
       {dictation.error && <p role="alert" className="text-xs text-destructive">{dictation.error}</p>}
       {docked ? (
         <QuestionnaireActionBar docked>
@@ -177,10 +185,10 @@ function ScoreStep({
 
   return (
     <div className="space-y-5">
-      <p className="text-base text-foreground">Quelle note donnerais-tu à « {DIMENSION_LABELS[key].toLowerCase()} », de 1 à 5 ?</p>
+      <p className="text-base text-foreground">{SCORE_PROMPTS[key]}</p>
       {proposed !== null && (
         <div className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-3">
-          <p className="text-sm text-foreground">Tu as parlé de {proposed}/5. Tu confirmes cette note ?</p>
+          <p className="text-sm text-foreground">Vous avez parlé de {proposed}/5. Confirmez-vous cette note ?</p>
           <button
             type="button"
             className={secondaryButton}
@@ -236,8 +244,12 @@ function ScoreStep({
   );
 }
 
-const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowUp, onSave, onSkip, submitting }: Props) => {
+const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowUp, onSave, onProgress, onSkip, submitting }: Props) => {
   const [state, setState] = useState<FlowState>(() => startFlow(questions));
+  /** Set by « D'accord » on the welcome screen: the row is created from then on. */
+  const [startedAt, setStartedAt] = useState<string | null>(null);
+  const progressRef = useRef(onProgress);
+  progressRef.current = onProgress;
   const [draft, setDraft] = useState("");
   const [dictating, setDictating] = useState(false);
   const requestRef = useRef(requestFollowUp);
@@ -261,6 +273,15 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
     // Runs once per pending request; the dimension texts are frozen at that point.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.step, state.index]);
+
+  // Progressive save: the opening and every validated answer (never while a
+  // follow-up is being requested, never twice for the same state).
+  useEffect(() => {
+    if (!startedAt || state.step === "follow_up_pending") return;
+    progressRef.current?.(buildProgressQuestionnaire(state.dimensions, sessionContext, startedAt, validatedStepCount(state)));
+    // The context is frozen when the questionnaire opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startedAt, state]);
 
   // A new screen starts at its top (phones scroll long answers).
   useEffect(() => {
@@ -333,7 +354,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
   const input = (
     <>
       {state.step === "answer" && (
-        <VoiceAnswerField key={`answer-${key}`} id={`answer-${key}`} label="Ta réponse" value={draft} onChange={setDraft} onListeningChange={setDictating} docked={phone} actions={validateAnswer} />
+        <VoiceAnswerField key={`answer-${key}`} id={`answer-${key}`} label="Votre réponse" value={draft} onChange={setDraft} onListeningChange={setDictating} docked={phone} actions={validateAnswer} />
       )}
       {state.step === "follow_up_pending" && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
@@ -341,7 +362,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
         </p>
       )}
       {state.step === "follow_up" && dimension.follow_up && (
-        <VoiceAnswerField key={`follow-up-${key}`} id={`follow-up-${key}`} label="Ta précision" value={draft} onChange={setDraft} onListeningChange={setDictating} docked={phone} actions={followUpActions} stackMic />
+        <VoiceAnswerField key={`follow-up-${key}`} id={`follow-up-${key}`} label="Votre précision" value={draft} onChange={setDraft} onListeningChange={setDictating} docked={phone} actions={followUpActions} stackMic />
       )}
       {state.step === "score" && (
         <ScoreStep
@@ -367,20 +388,35 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
       <div className={cn("mx-auto space-y-6", sideBySide ? "max-w-5xl" : "max-w-xl tablet:max-w-2xl")}>
         <header className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-mono uppercase tracking-[0.3em] text-primary">Ton retour</p>
-            {state.step !== "review" && (
+            <p className="text-xs font-mono uppercase tracking-[0.3em] text-primary">Votre retour</p>
+            {startedAt && state.step !== "review" && (
               <p className="font-mono text-sm text-muted-foreground" aria-label={`Question ${progressLabel(state)}`}>{progressLabel(state)}</p>
             )}
           </div>
-          {state.step !== "review" && <p className="text-sm text-muted-foreground">{DIMENSION_LABELS[key]}</p>}
-          {state.index === 0 && state.step === "answer" && (
+          {startedAt && state.step !== "review" && <p className="text-sm text-muted-foreground">{DIMENSION_LABELS[key]}</p>}
+          {startedAt && state.index === 0 && state.step === "answer" && (
             <p className="rounded-md border border-border bg-secondary/30 p-3 text-sm text-foreground" data-testid="questionnaire-intro">
-              Tes retours vont nous aider à améliorer l'expérience. Ce questionnaire prend environ 5 minutes, et tu peux répondre à la voix.
+              Répondez à voix haute, librement, comme si vous racontiez à quelqu'un. Vous pouvez aussi écrire.
             </p>
           )}
         </header>
 
-        {state.step !== "review" && (
+        {!startedAt && (
+          <section className="space-y-5 rounded-lg border border-border bg-secondary/30 p-5" data-testid="questionnaire-welcome">
+            <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">Vos retours vont nous aider à améliorer l'expérience.</h2>
+            <p className="text-sm text-foreground">
+              Six questions, environ 4 à 5 minutes. Vos réponses sont enregistrées au fur et à mesure, sous forme de texte, pour améliorer
+              l'expérience ; vous pourrez les relire et les corriger à la fin. L'audio n'est jamais enregistré.
+            </p>
+            <QuestionnaireActionBar docked={phone}>
+              <button type="button" className={primaryButton} onClick={() => setStartedAt(new Date().toISOString())}>
+                D'accord
+              </button>
+            </QuestionnaireActionBar>
+          </section>
+        )}
+
+        {startedAt && state.step !== "review" && (
           <section
             data-testid="questionnaire-step"
             className={cn(
@@ -394,7 +430,14 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
         )}
 
         {state.step === "review" && (
-          <ConversationalReview dimensions={state.dimensions} sessionContext={sessionContext} onSave={onSave} submitting={submitting} layout={layout} />
+          <ConversationalReview
+            dimensions={state.dimensions}
+            sessionContext={sessionContext}
+            onSave={onSave}
+            submitting={submitting}
+            layout={layout}
+            startedAt={startedAt ?? undefined}
+          />
         )}
 
         {onSkip && (

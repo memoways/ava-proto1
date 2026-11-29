@@ -3,7 +3,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import type { QuestionnaireConversationalData, QuestionnairePRD4Data } from "@/types";
+import type { QuestionnaireConversationalData, QuestionnaireConversationalProgress, QuestionnairePRD4Data } from "@/types";
 import { validateConversationalQuestionnaire } from "@/services/conversationalQuestionnaire";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 import { trackEvent } from "@/services/posthogService";
@@ -50,13 +50,13 @@ export async function syncPRD4QuestionnaireToNotion(
 }
 
 // ============================================================================
-// Conversational questionnaire (`conversational-v1`), stored next to PRD4.
+// Conversational questionnaire (`conversational-v2`), stored next to PRD4.
 // ============================================================================
 
 export type ConversationalSaveResult = { saved: true } | { saved: false; reason: "invalid" | "error"; detail: string };
 
 /**
- * Writes `conversational-v1` into `sessions.questionnaire_responses` only when
+ * Writes the validated `conversational-v2` into `sessions.questionnaire_responses` only when
  * the session has no questionnaire yet: an existing PRD4 or legacy answer is
  * never overwritten. Under RLS a filtered update can match zero rows without
  * error, so "no error" means "written or already answered", not a read-back.
@@ -87,10 +87,9 @@ export async function saveConversationalQuestionnaire(
   return { saved: true };
 }
 
-export async function syncConversationalQuestionnaireToNotion(
-  sessionId: string,
-  data: QuestionnaireConversationalData,
-): Promise<void> {
+type ConversationalSyncPayload = QuestionnaireConversationalData | QuestionnaireConversationalProgress;
+
+async function postConversationalToNotion(sessionId: string, data: ConversationalSyncPayload): Promise<boolean> {
   try {
     const res = await authenticatedFunctionFetch(`${SUPABASE_URL}/functions/v1/sync-questionnaire`, {
       method: "POST",
@@ -103,7 +102,56 @@ export async function syncConversationalQuestionnaireToNotion(
       }),
     });
     if (!res.ok) console.warn("[Conversational questionnaire] notion sync failed:", await res.text());
+    return res.ok;
   } catch (err) {
     console.warn("[Conversational questionnaire] notion sync error:", err);
+    return false;
   }
+}
+
+export interface ConversationalNotionSync {
+  /** Queues a snapshot; only the latest pending one is sent. Never throws. */
+  push: (data: ConversationalSyncPayload) => Promise<void>;
+}
+
+/**
+ * Progressive Notion save for one session (`conversational-v2`). Calls are
+ * serialized so the row is created once (the edge function finds it again by
+ * Session ID): while one call runs, only the newest snapshot waits, and a
+ * pending « En cours » snapshot is dropped once the final validation is queued.
+ */
+export function createConversationalNotionSync(
+  sessionId: string,
+  send: (sessionId: string, data: ConversationalSyncPayload) => Promise<boolean> = postConversationalToNotion,
+): ConversationalNotionSync {
+  let running: Promise<void> | null = null;
+  let pending: ConversationalSyncPayload | null = null;
+  let completedQueued = false;
+
+  const drain = async () => {
+    while (pending) {
+      const next = pending;
+      pending = null;
+      await send(sessionId, next);
+    }
+    running = null;
+  };
+
+  return {
+    push(data) {
+      if (completedQueued && data.status !== "completed") return running ?? Promise.resolve();
+      if (data.status === "completed") completedQueued = true;
+      pending = data;
+      if (!running) running = drain();
+      return running;
+    },
+  };
+}
+
+/** One-off sync (kept for callers that only send the final validation). */
+export async function syncConversationalQuestionnaireToNotion(
+  sessionId: string,
+  data: QuestionnaireConversationalData,
+): Promise<void> {
+  await postConversationalToNotion(sessionId, data);
 }

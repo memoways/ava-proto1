@@ -51,12 +51,12 @@ describe("session Markdown report", () => {
   it("adds a readable conversational questionnaire section and leaves PRD4 answers to the raw metadata", () => {
     const data = fixture();
     const dimension = (score: number | null) => ({ question: "Q ?", answer: "Bien.", follow_up: null, score, score_source: score === null ? null : "touch", score_comment: null });
-    data.session.questionnaire_responses = { version: "conversational-v1", summary: { text: "", edited_by_user: true, validated_at: "2026-11-08T12:00:00Z" },
-      dimensions: { fluidity: { ...dimension(4), follow_up: { question: "Pourquoi ?", answer: "Les silences." } }, interest: dimension(null), immersion: dimension(3), character_credibility: dimension(5), emotional_engagement: dimension(2) } };
+    data.session.questionnaire_responses = { version: "conversational-v2", summary: { text: "", edited_by_user: true, validated_at: "2026-11-08T12:00:00Z" },
+      dimensions: { start_role: { ...dimension(4), follow_up: { question: "Pourquoi ?", answer: "Les silences." } }, interface: dimension(null), immersion: dimension(3), characters: dimension(5), technical: dimension(2) } };
     const md = buildSessionMarkdown(data);
     expect(md).toContain("## Questionnaire conversationnel");
-    expect(md).toContain("| Intérêt | non évalué |");
-    expect(md).toContain("| Fluidité | 4/5 |");
+    expect(md).toContain("| Utilisation et interface | non évalué |");
+    expect(md).toContain("| Démarrage et rôle | 4/5 |");
     expect(md).toContain("**Relance :** Pourquoi ?");
     expect(md).toContain("Synthèse corrigée par la personne : oui");
     const prd4 = fixture();

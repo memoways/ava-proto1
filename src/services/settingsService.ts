@@ -555,7 +555,7 @@ export const DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT = `Tu accompagnes un court r
 Relance seulement si la réponse est incomplète (elle ne dit pas pourquoi, ou reste vague : « bien », « bof », « ça allait ») ou contradictoire (deux affirmations qui s'opposent). Si la réponse est claire et motivée, pas de relance.
 
 La relance :
-- est une seule question courte (25 mots maximum), en tutoiement, neutre et bienveillante ;
+- est une seule question courte (25 mots maximum), en vouvoiement, neutre et bienveillante ;
 - reprend les mots de la personne pour lui demander de préciser ou de lever la contradiction ;
 - ne suggère aucune réponse, ne propose aucun exemple, ne complète jamais à sa place ;
 - ne cite jamais une mesure ni une donnée de session (pas de latence, de durée, de nombre, d'erreur, d'appareil mesuré) : le contexte de session sert seulement à choisir l'angle, jamais à l'affirmer ;

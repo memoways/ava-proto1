@@ -26,9 +26,9 @@ function dims(scores: Array<1 | 2 | 3 | 4 | 5 | null>): Record<ConversationalDim
     out[key] = {
       question: `Q ${key}`,
       answer: `Réponse ${key}`,
-      follow_up: key === "fluidity" ? { question: "Pourquoi ?", answer: "Les silences." } : null,
-      score: scores[i],
-      score_source: scores[i] === null ? null : i === 0 ? "voice_confirmed" : "touch",
+      follow_up: key === "start_role" ? { question: "Pourquoi ?", answer: "Les silences." } : null,
+      score: scores[i] ?? null,
+      score_source: (scores[i] ?? null) === null ? null : i === 0 ? "voice_confirmed" : "touch",
       score_comment: null,
     };
   });
@@ -45,28 +45,38 @@ describe("final validation", () => {
     const data = buildFinalQuestionnaire({ ...review, consent: true }, context(), now)!;
     expect(validateConversationalQuestionnaire(data)).toEqual([]);
     expect(data.summary).toEqual({ text: validatedSummary(data.dimensions), edited_by_user: false, validated_at: now.toISOString() });
-    expect(data.summary.text).toContain("Intérêt — non évalué");
+    expect(data.summary.text).toContain("Utilisation et interface — non évalué");
+    expect(data.summary.text).toContain("Bilan — non évalué");
+    expect(data).toMatchObject({ version: "conversational-v2", status: "completed", last_step: 6, started_at: now.toISOString() });
     expect(data.consent).toEqual({ transcript_storage: true, opt_in_updates: false, opt_in_feedback: false });
-    expect(data.dimensions.fluidity.score_source).toBe("voice_confirmed");
+    expect(data.dimensions.start_role.score_source).toBe("voice_confirmed");
   });
 
   it("marks edited_by_user as soon as one text changes, and not for whitespace", () => {
     const review = startReview(dims([4, 4, 4, 4, 4]));
     expect(isEditedByUser(editDimensionText(review, "immersion", "answer", "Réponse immersion  "))).toBe(false);
-    expect(isEditedByUser(editDimensionText(review, "fluidity", "follow_up", "Les longs silences."))).toBe(true);
-    expect(isEditedByUser(editDimensionText(review, "interest", "score_comment", "Bien"))).toBe(true);
+    expect(isEditedByUser(editDimensionText(review, "start_role", "follow_up", "Les longs silences."))).toBe(true);
+    expect(isEditedByUser(editDimensionText(review, "interface", "score_comment", "Bien"))).toBe(true);
     // No follow-up was asked: there is nothing to edit.
-    expect(editDimensionText(review, "interest", "follow_up", "x")).toBe(review);
+    expect(editDimensionText(review, "interface", "follow_up", "x")).toBe(review);
   });
 
   it("changes a score only through an explicit tap and keeps the original source when unchanged", () => {
     const review = startReview(dims([4, null, 3, 5, 2]));
-    const touched = changeScore(review, "fluidity", 2);
-    expect(touched.dimensions.fluidity).toMatchObject({ score: 2, score_source: "touch" });
+    const touched = changeScore(review, "start_role", 2);
+    expect(touched.dimensions.start_role).toMatchObject({ score: 2, score_source: "touch" });
     expect(isEditedByUser(touched)).toBe(true);
-    expect(changeScore(touched, "fluidity", 4).dimensions.fluidity.score_source).toBe("voice_confirmed");
+    expect(changeScore(touched, "start_role", 4).dimensions.start_role.score_source).toBe("voice_confirmed");
     expect(changeScore(review, "immersion", null).dimensions.immersion).toMatchObject({ score: null, score_source: null });
     expect(changeScore(review, "immersion", 0 as never).dimensions.immersion.score).toBeNull();
+  });
+
+  it("keeps the consent given on the welcome screen and the opening time", () => {
+    const review = startReview(dims([4, 4, 4, 4, 4, 3]), true);
+    expect(reviewBlockers(review)).toEqual([]);
+    const data = buildFinalQuestionnaire(review, context(), now, "2026-11-08T11:50:00.000Z")!;
+    expect(data.started_at).toBe("2026-11-08T11:50:00.000Z");
+    expect(data.dimensions.wrap_up.score).toBe(3);
   });
 
   it("blocks an invalid email and drops opt-ins without an email", () => {
@@ -81,9 +91,9 @@ describe("final validation", () => {
   it("keeps not-rated dimensions out of the radar, never at 0", () => {
     const data = buildFinalQuestionnaire({ ...startReview(dims([4, null, 3, null, 2])), consent: true }, context(), now)!;
     const radar = radarScores(data);
-    expect(radar.notRated).toEqual(["interest", "character_credibility"]);
+    expect(radar.notRated).toEqual(["interface", "immersion"]);
     expect(Object.values(radar.rated)).not.toContain(0);
-    expect(radar.rated).toEqual({ fluidity: 4, immersion: 3, emotional_engagement: 2 });
+    expect(radar.rated).toEqual({ start_role: 4, characters: 3, technical: 2 });
   });
 });
 
@@ -108,10 +118,12 @@ describe("admin aggregate", () => {
   it("averages only the given scores and counts « non évalué » apart", () => {
     const aggregate = aggregateConversational(conversationalRows(sessions));
     expect(aggregate.total).toBe(2);
-    expect(aggregate.dimensions.fluidity).toEqual({ mean: 3, rated: 2, notRated: 0 });
-    expect(aggregate.dimensions.interest).toEqual({ mean: null, rated: 0, notRated: 2 });
-    expect(aggregate.dimensions.immersion).toEqual({ mean: 3, rated: 1, notRated: 1 });
-    expect(aggregate.verbatims.fluidity[0]).toMatchObject({ label: "A", device: "smartphone", score: 4, followUp: { question: "Pourquoi ?", answer: "Les silences." } });
+    expect(aggregate.dimensions.start_role).toEqual({ mean: 3, rated: 2, notRated: 0 });
+    expect(aggregate.dimensions.interface).toEqual({ mean: null, rated: 0, notRated: 2 });
+    expect(aggregate.dimensions.characters).toEqual({ mean: 3, rated: 1, notRated: 1 });
+    expect(aggregate.dimensions.immersion).toEqual({ mean: 4, rated: 2, notRated: 0 });
+    expect(aggregate.dimensions.wrap_up).toEqual({ mean: null, rated: 0, notRated: 2 });
+    expect(aggregate.verbatims.start_role[0]).toMatchObject({ label: "A", device: "smartphone", score: 4, followUp: { question: "Pourquoi ?", answer: "Les silences." } });
   });
 
   it("filters by device", () => {
@@ -119,7 +131,7 @@ describe("admin aggregate", () => {
     expect(filterByDevice(rows, "all")).toHaveLength(2);
     expect(filterByDevice(rows, "desktop").map((row) => row.sessionId)).toEqual(["b-session"]);
     expect(aggregateConversational(filterByDevice(rows, "tablet")).total).toBe(0);
-    expect(aggregateConversational(filterByDevice(rows, "smartphone")).dimensions.emotional_engagement.mean).toBe(2);
+    expect(aggregateConversational(filterByDevice(rows, "smartphone")).dimensions.technical.mean).toBe(2);
   });
 });
 

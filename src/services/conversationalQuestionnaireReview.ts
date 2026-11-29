@@ -3,7 +3,8 @@
  *
  * Plan: docs/plan_questionnaire_conversationnel.md. The participant reviews a
  * summary per dimension, may correct every text, changes a score only with an
- * explicit tap, gives consent to keep the transcript (never the audio), may
+ * explicit tap, has given consent to keep the transcript (never the audio) on
+ * the welcome screen, may
  * leave an email and opt-ins, then « Valider et envoyer » is the only trigger
  * of the definitive save.
  */
@@ -38,11 +39,18 @@ function clone(dimensions: Record<ConversationalDimensionKey, DimensionAnswer>) 
   return copy;
 }
 
-export function startReview(dimensions: Record<ConversationalDimensionKey, DimensionAnswer>): ReviewState {
+/**
+ * `consentGiven`: the participant already accepted the privacy notice on the
+ * welcome screen (v2), so the review no longer asks for it again.
+ */
+export function startReview(
+  dimensions: Record<ConversationalDimensionKey, DimensionAnswer>,
+  consentGiven = false,
+): ReviewState {
   return {
     original: clone(dimensions),
     dimensions: clone(dimensions),
-    consent: false,
+    consent: consentGiven,
     email: "",
     optInUpdates: false,
     optInFeedback: false,
@@ -129,6 +137,7 @@ export function buildFinalQuestionnaire(
   state: ReviewState,
   context: ConversationalSessionContext,
   now: Date = new Date(),
+  startedAt: string = now.toISOString(),
 ): QuestionnaireConversationalData | null {
   if (reviewBlockers(state).length) return null;
   const timestamp = now.toISOString();
@@ -145,6 +154,9 @@ export function buildFinalQuestionnaire(
   const email = state.email.trim();
   return {
     version: CONVERSATIONAL_VERSION,
+    status: "completed",
+    started_at: startedAt,
+    last_step: CONVERSATIONAL_DIMENSIONS.length,
     submitted_at: timestamp,
     dimensions,
     summary: { text: validatedSummary(dimensions), edited_by_user: isEditedByUser(state), validated_at: timestamp },
