@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Bible des réponses : contrôle « avant » des tics] — 2026-11-29
+
+- Mesure : 30 questions de contrôle × 2 passages en « Fiche entière » sur `sandbox-ulrich`, sur accord d'Ulrich (annoncé ≈ 0,29 $, plafond 0,40 $, réel 0,149 $). Rapport `docs/eval/tics_20261129_controle.md` ; sortie brute versionnée `docs/eval/tics_20261129_controle_avant.json`, référence `--baseline` des correctifs.
+- Corrigé : `eval:tics --from-raw` garde le mode de la mesure relue (il écrivait un rapport « appels ») ; le rapport dit « aucune ouverture » au lieu d'un tableau vide.
+- CI : l'installation Playwright des E2E est retentée (3 essais de 5 min au plus, job porté à 30 min) quand le miroir Ubuntu ne répond pas ; `CharacterRuntimeSettingsTab.test.tsx` attend le premier chargement 5 s au lieu de 1 s (dépassé sur un runner chargé).
+- Aucune écriture en base, aucun réglage ni prompt modifié ; production non lue.
+
 ## [Bible des réponses : outil de mesure des tics, lot 1] — 2026-11-28
 
 - Ajout : `src/services/replyTics.ts`, module pur et versionné (`REPLY_TICS_VERSION` `2026-11-28.1`) des 12 tics de la matière ; agrégats par personnage, moment de l'appel, type de question ; ouvertures à part ; comparaison avec seuil de bruit ; attribution du niveau de fiche d'un appel. Tests sur les 20 cas de la matière et des faux positifs connus.

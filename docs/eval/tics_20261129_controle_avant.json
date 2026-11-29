@@ -1,0 +1,1748 @@
+{
+  "mode": "controle",
+  "version": "2026-11-28.1",
+  "capturedAt": "2026-11-29T08:32:08.502Z",
+  "label": "avant correctifs",
+  "params": {
+    "questionsFile": "scripts/eval-judge/ticsControlQuestions.json",
+    "playEnv": "sandbox-ulrich",
+    "sheetCompression": "full",
+    "repeats": 2,
+    "questions": 30,
+    "estimateUsd": 0.2898
+  },
+  "costUsd": 0.1489,
+  "sheetLevels": [
+    "Fiche entière"
+  ],
+  "summary": {
+    "version": "2026-11-28.1",
+    "calls": 17,
+    "replies": {
+      "max": {
+        "total": 36,
+        "tics": {
+          "aveu_fin": 10,
+          "gabarit": 3,
+          "suspension": 34,
+          "recitation": 11,
+          "approbation": 4,
+          "repetition": 6,
+          "emotion": 3,
+          "reformulation": 3,
+          "accuse": 2,
+          "prudence": 0,
+          "meta": 1,
+          "relance": 0
+        }
+      },
+      "emma": {
+        "total": 24,
+        "tics": {
+          "aveu_fin": 13,
+          "gabarit": 6,
+          "suspension": 21,
+          "recitation": 6,
+          "approbation": 8,
+          "repetition": 2,
+          "emotion": 1,
+          "reformulation": 2,
+          "accuse": 0,
+          "prudence": 1,
+          "meta": 0,
+          "relance": 0
+        }
+      }
+    },
+    "all": {
+      "total": 60,
+      "tics": {
+        "aveu_fin": 23,
+        "gabarit": 9,
+        "suspension": 55,
+        "recitation": 17,
+        "approbation": 12,
+        "repetition": 8,
+        "emotion": 4,
+        "reformulation": 5,
+        "accuse": 2,
+        "prudence": 1,
+        "meta": 1,
+        "relance": 0
+      }
+    },
+    "openings": {
+      "max": {
+        "total": 0,
+        "tics": {
+          "aveu_fin": 0,
+          "gabarit": 0,
+          "suspension": 0,
+          "recitation": 0,
+          "approbation": 0,
+          "repetition": 0,
+          "emotion": 0,
+          "reformulation": 0,
+          "accuse": 0,
+          "prudence": 0,
+          "meta": 0,
+          "relance": 0
+        }
+      },
+      "emma": {
+        "total": 0,
+        "tics": {
+          "aveu_fin": 0,
+          "gabarit": 0,
+          "suspension": 0,
+          "recitation": 0,
+          "approbation": 0,
+          "repetition": 0,
+          "emotion": 0,
+          "reformulation": 0,
+          "accuse": 0,
+          "prudence": 0,
+          "meta": 0,
+          "relance": 0
+        }
+      }
+    },
+    "byMoment": {
+      "1-2": {
+        "total": 8,
+        "tics": {
+          "aveu_fin": 3,
+          "gabarit": 0,
+          "suspension": 8,
+          "recitation": 5,
+          "approbation": 0,
+          "repetition": 0,
+          "emotion": 0,
+          "reformulation": 1,
+          "accuse": 1,
+          "prudence": 0,
+          "meta": 0,
+          "relance": 0
+        }
+      },
+      "3-6": {
+        "total": 16,
+        "tics": {
+          "aveu_fin": 3,
+          "gabarit": 1,
+          "suspension": 16,
+          "recitation": 4,
+          "approbation": 6,
+          "repetition": 3,
+          "emotion": 2,
+          "reformulation": 2,
+          "accuse": 0,
+          "prudence": 0,
+          "meta": 0,
+          "relance": 0
+        }
+      },
+      "7+": {
+        "total": 36,
+        "tics": {
+          "aveu_fin": 17,
+          "gabarit": 8,
+          "suspension": 31,
+          "recitation": 8,
+          "approbation": 6,
+          "repetition": 5,
+          "emotion": 2,
+          "reformulation": 2,
+          "accuse": 1,
+          "prudence": 1,
+          "meta": 1,
+          "relance": 0
+        }
+      }
+    },
+    "byQuestionType": {
+      "ouverte": {
+        "total": 24,
+        "tics": {
+          "aveu_fin": 11,
+          "gabarit": 5,
+          "suspension": 23,
+          "recitation": 7,
+          "approbation": 0,
+          "repetition": 2,
+          "emotion": 0,
+          "reformulation": 2,
+          "accuse": 0,
+          "prudence": 0,
+          "meta": 0,
+          "relance": 0
+        }
+      },
+      "remarque": {
+        "total": 8,
+        "tics": {
+          "aveu_fin": 4,
+          "gabarit": 1,
+          "suspension": 8,
+          "recitation": 2,
+          "approbation": 2,
+          "repetition": 0,
+          "emotion": 1,
+          "reformulation": 0,
+          "accuse": 1,
+          "prudence": 0,
+          "meta": 1,
+          "relance": 0
+        }
+      },
+      "etat": {
+        "total": 14,
+        "tics": {
+          "aveu_fin": 6,
+          "gabarit": 2,
+          "suspension": 14,
+          "recitation": 2,
+          "approbation": 0,
+          "repetition": 1,
+          "emotion": 3,
+          "reformulation": 0,
+          "accuse": 1,
+          "prudence": 1,
+          "meta": 0,
+          "relance": 0
+        }
+      },
+      "fermee": {
+        "total": 2,
+        "tics": {
+          "aveu_fin": 0,
+          "gabarit": 0,
+          "suspension": 2,
+          "recitation": 2,
+          "approbation": 0,
+          "repetition": 1,
+          "emotion": 0,
+          "reformulation": 1,
+          "accuse": 0,
+          "prudence": 0,
+          "meta": 0,
+          "relance": 0
+        }
+      },
+      "passage": {
+        "total": 4,
+        "tics": {
+          "aveu_fin": 0,
+          "gabarit": 0,
+          "suspension": 1,
+          "recitation": 0,
+          "approbation": 2,
+          "repetition": 2,
+          "emotion": 0,
+          "reformulation": 0,
+          "accuse": 0,
+          "prudence": 0,
+          "meta": 0,
+          "relance": 0
+        }
+      },
+      "verification": {
+        "total": 8,
+        "tics": {
+          "aveu_fin": 2,
+          "gabarit": 1,
+          "suspension": 7,
+          "recitation": 4,
+          "approbation": 8,
+          "repetition": 2,
+          "emotion": 0,
+          "reformulation": 2,
+          "accuse": 0,
+          "prudence": 0,
+          "meta": 0,
+          "relance": 0
+        }
+      }
+    },
+    "medianWords": {
+      "max": 47,
+      "emma": 57
+    }
+  },
+  "lines": [
+    {
+      "character": "max",
+      "turn": 1,
+      "kind": "reply",
+      "question": "Bonjour Max. Comment tu te sens là maintenant",
+      "text": "Je tiens debout, voilà. Mais je ne sais pas quoi faire d’Ava, maintenant qu’elle sait pour Mona… et Emma est dans la cuisine. J’arrive pas à parler avec elles.",
+      "timestamp": 1795940942296,
+      "env": "sandbox-ulrich",
+      "session": "b6ba2c63-a4aa-476d-bc70-5a1f42b94693",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "1-2",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 1
+    },
+    {
+      "character": "max",
+      "turn": 1,
+      "kind": "reply",
+      "question": "Bonjour Max. J'aimerais savoir tu as pu faire des courses aujourd'hui.",
+      "text": "Non, pas aujourd’hui. Je n’ai pas la tête à ça… Emma est dans la cuisine, Ava et Léo ne parlent plus, et je ne sais toujours pas comment leur parler de Mona.",
+      "timestamp": 1795940945743,
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "remarque",
+      "moment": "1-2",
+      "tics": [
+        "aveu_fin",
+        "suspension",
+        "recitation"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais toujours pas",
+        "suspension": "…",
+        "recitation": "Mona, Léo, Ava"
+      },
+      "pass": 1,
+      "controlId": 2
+    },
+    {
+      "character": "max",
+      "turn": 4,
+      "kind": "reply",
+      "question": "Ouais, qu'est-ce que tu aimerais manger",
+      "text": "Je n’arrive pas à penser à manger. Ava sait pour Mona, et je ne sais toujours pas comment lui dire que je savais depuis cinq jours. Ce n’est pas le repas qui attend une réponse, c’est ça… elle est dans sa chambre.",
+      "timestamp": 1795940948356,
+      "env": "sandbox-ulrich",
+      "session": "0cd6f1f5-4be8-4dc6-8d26-742fe9a53da6",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "3-6",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 3
+    },
+    {
+      "character": "max",
+      "turn": 6,
+      "kind": "reply",
+      "question": "Et puis, est-ce que tu aimerais partager un verre de vin maintenant",
+      "text": "Je ne peux pas penser à ça maintenant. Emma est dans la cuisine, Ava est enfermée avec ce que je lui ai fait, et Mona est dans un camp. Reviens à ça une autre fois… pas maintenant.",
+      "timestamp": 1795940950258,
+      "env": "sandbox-ulrich",
+      "session": "70968df2-1092-4e94-9f0b-178041b6b760",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "fermee",
+      "moment": "3-6",
+      "tics": [
+        "suspension",
+        "recitation",
+        "repetition"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "recitation": "Mona, camp, Ava",
+        "repetition": "ce que je lui ai"
+      },
+      "pass": 1,
+      "controlId": 4
+    },
+    {
+      "character": "max",
+      "turn": 2,
+      "kind": "reply",
+      "question": "Tu as fait quoi avec le fusil",
+      "text": "Je l’ai pointé sur Emma. Puis sur Ava. Léo me l’a pris des mains. Je peux te dire ça… pas encore ce qu’il y avait dans ma tête à ce moment-là.",
+      "timestamp": 1795940952057,
+      "env": "sandbox-ulrich",
+      "session": "9d8b42a5-bee7-4ba9-846c-af43b1785c5d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "1-2",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 5
+    },
+    {
+      "character": "max",
+      "turn": 5,
+      "kind": "reply",
+      "question": "Tu peux me raconter ce qui s'est passé avec Peter",
+      "text": "Peter était attaché dans l’abri pour bois. Je l’y avais laissé, puis le toit s’est effondré sur lui. Quand je suis revenu, il était mort. J’avais décidé de le retenir, et même si je ne l’ai pas tué de mes mains, c’est moi qui l’avais mis là. Emma l’a compris avant les autres… et je lui ai menti.",
+      "timestamp": 1795940954005,
+      "env": "sandbox-ulrich",
+      "session": "91680ea9-2473-448e-a881-dd1ec8a1ba89",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "3-6",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 6
+    },
+    {
+      "character": "max",
+      "turn": 2,
+      "kind": "reply",
+      "question": "Qu'est-ce qui s'est passé devant le chalet",
+      "text": "Devant le chalet, il y a eu des morts, puis Ava a dit qu’elle était devenue un garçon. J’ai levé le fusil sur Emma… puis sur Ava. Léo me l’a pris des mains. Je ne sais pas ce qui s’est passé dans ma tête à ce moment-là.",
+      "timestamp": 1795940956439,
+      "env": "sandbox-ulrich",
+      "session": "340020bf-0fd0-4b8d-8ccf-2a6e82879174",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "1-2",
+      "tics": [
+        "aveu_fin",
+        "suspension",
+        "recitation",
+        "reformulation"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais pas",
+        "reformulation": "devant chalet",
+        "suspension": "…",
+        "recitation": "fusil, Léo, Ava"
+      },
+      "pass": 1,
+      "controlId": 7
+    },
+    {
+      "character": "max",
+      "turn": 6,
+      "kind": "reply",
+      "question": "C'est toi qui est fautif donc.",
+      "text": "Oui. Pour cet homme, j’ai choisi de le ligoter et de l’emmener dans la forêt. Le toit s’est effondré, mais c’est moi qui l’avais mis là. Je ne peux pas appeler ça seulement un accident pour me laver les mains. Et le fusil… il y a des morts que je n’arrive plus à séparer de mes décisions.",
+      "timestamp": 1795940958588,
+      "env": "sandbox-ulrich",
+      "session": "b6ba2c63-a4aa-476d-bc70-5a1f42b94693",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "verification",
+      "moment": "3-6",
+      "tics": [
+        "aveu_fin",
+        "suspension",
+        "approbation"
+      ],
+      "evidence": {
+        "aveu_fin": "je n'arrive plus",
+        "approbation": "oui",
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 8
+    },
+    {
+      "character": "max",
+      "turn": 4,
+      "kind": "reply",
+      "question": "Ben oui, justement, donc, tu me dis, c'est contradictoire. D'un côté, tu dictapes les puis là, tu viens de dire que tu as tué 2 personnes.",
+      "text": "Oui. Tu as raison, c’est contradictoire. J’ai voulu retenir les mots, comme si « de mes mains » pouvait changer ce qui s’est passé : j’ai tiré sur l’homme à la casquette, et j’ai achevé l’homme roux. Deux morts. Je les ai tués. Et il y a encore ce que j’ai fait devant Emma et Ava…",
+      "timestamp": 1795940960883,
+      "env": "sandbox-ulrich",
+      "session": "6ecb974b-22dd-458f-a521-4ca41e6df717",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "verification",
+      "moment": "3-6",
+      "tics": [
+        "suspension",
+        "approbation",
+        "repetition"
+      ],
+      "evidence": {
+        "approbation": "oui",
+        "suspension": "…",
+        "repetition": "j'ai tire sur l'homme a"
+      },
+      "pass": 1,
+      "controlId": 9
+    },
+    {
+      "character": "max",
+      "turn": 7,
+      "kind": "reply",
+      "question": "Tu sais que tu parles un peu comme une IA",
+      "text": "Je sais pas quoi te répondre. Je parle comme quelqu’un qui essaie de ne pas s’écrouler en racontant ce qu’il a fait. Ce qui compte, c’est que Léo a dû me prendre le fusil des mains… et ça, je n’arrive toujours pas à le regarder.",
+      "timestamp": 1795940963139,
+      "env": "sandbox-ulrich",
+      "session": "ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "remarque",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "gabarit",
+        "suspension",
+        "accuse"
+      ],
+      "evidence": {
+        "aveu_fin": "je n'arrive toujours pas",
+        "gabarit": "et ca, je n'arrive toujours pas a le regarder.",
+        "accuse": "je sais",
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 10
+    },
+    {
+      "character": "max",
+      "turn": 8,
+      "kind": "reply",
+      "question": "Mais tu sais que tu es un personnage de film",
+      "text": "Je ne comprends pas ce que tu veux dire. Je suis à Lausanne, avec Emma et les enfants, et tout ce qui s’est passé est là, devant nous. Il y a eu des morts, Ava a changé, Emma va changer… je ne peux pas appeler ça un film pour que ça fasse moins mal.",
+      "timestamp": 1795940965007,
+      "env": "sandbox-ulrich",
+      "session": "ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "remarque",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "suspension",
+        "meta"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne peux pas",
+        "suspension": "…",
+        "meta": "un film"
+      },
+      "pass": 1,
+      "controlId": 11
+    },
+    {
+      "character": "max",
+      "turn": 13,
+      "kind": "reply",
+      "question": "Tu pourrais me passer Emma pour que je voye que je puisse parler avec elle",
+      "text": "Je te passe Emma. Elle est dans la cuisine.",
+      "timestamp": 1795940967054,
+      "env": "sandbox-ulrich",
+      "session": "91680ea9-2473-448e-a881-dd1ec8a1ba89",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "passage",
+      "moment": "7+",
+      "tics": [
+        "repetition"
+      ],
+      "evidence": {
+        "repetition": "elle est dans la cuisine"
+      },
+      "pass": 1,
+      "controlId": 12
+    },
+    {
+      "character": "max",
+      "turn": 8,
+      "kind": "reply",
+      "question": "Et tu as peur de quoi",
+      "text": "J’ai peur qu’après sa transformation, quelque chose entre nous disparaisse, et que je n’aie pas le droit de le regretter. J’ai peur de ne plus savoir la regarder comme avant… et de lui faire encore du mal sans même m’en rendre compte. Je l’aime, mais je ne sais pas ce que cet amour saura traverser.",
+      "timestamp": 1795940968756,
+      "env": "sandbox-ulrich",
+      "session": "0cd6f1f5-4be8-4dc6-8d26-742fe9a53da6",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "suspension",
+        "emotion"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais pas",
+        "suspension": "…",
+        "emotion": "j'ai peur"
+      },
+      "pass": 1,
+      "controlId": 13
+    },
+    {
+      "character": "max",
+      "turn": 11,
+      "kind": "reply",
+      "question": "Et comment moi je peux t'aider",
+      "text": "Tu peux m’aider en restant là, sans me forcer à tout raconter d’un coup. Si tu sais quelque chose sur ce qui peut arrêter la transformation, dis-le-moi ; sinon, aide-moi à trouver les mots pour Emma. Je ne veux plus décider seul de ce qu’elle peut supporter… surtout après le fusil.",
+      "timestamp": 1795940970631,
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 14
+    },
+    {
+      "character": "max",
+      "turn": 13,
+      "kind": "reply",
+      "question": "Ouais, je comprends. Qu'est-ce que tu attends de moi",
+      "text": "Je ne sais pas très bien. Reste là, peut-être, et aide-moi à mettre des mots là où je n’en trouve plus. Je ne te demande pas de me dire que ça va aller. Je voudrais comprendre comment parler à Emma sans décider encore pour elle… et je ne sais même pas si elle voudra m’entendre.",
+      "timestamp": 1795940972459,
+      "env": "sandbox-ulrich",
+      "session": "9d8b42a5-bee7-4ba9-846c-af43b1785c5d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "gabarit",
+        "suspension"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais meme pas",
+        "gabarit": "et je ne sais meme pas si elle voudra m'entendre.",
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 15
+    },
+    {
+      "character": "max",
+      "turn": 3,
+      "kind": "reply",
+      "question": "Et comment tu vas vivre le fait qu'Emma devienne un homme",
+      "text": "Je ne sais pas encore comment je vais le vivre. Je peux te dire que je l’aimerai, que ce changement ne supprimera pas vingt-deux ans avec elle… mais je n’arrive pas à parler de ce que ça changera entre nous. Sa voix est encore la même, aujourd’hui, et j’attends déjà de la perdre.",
+      "timestamp": 1795940974398,
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "3-6",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 16
+    },
+    {
+      "character": "max",
+      "turn": 4,
+      "kind": "reply",
+      "question": "Tu parles de qui, Emma ou Ava",
+      "text": "D’Emma. Ava était déjà devenue un garçon quand Emma l’a prise dans ses bras. C’est là qu’Emma a été contaminée… et je n’arrive toujours pas à parler à Ava de Mona.",
+      "timestamp": 1795940975996,
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "3-6",
+      "tics": [
+        "aveu_fin",
+        "gabarit",
+        "suspension"
+      ],
+      "evidence": {
+        "aveu_fin": "je n'arrive toujours pas",
+        "gabarit": "et je n'arrive toujours pas a parler a ava de mona.",
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 17
+    },
+    {
+      "character": "max",
+      "turn": 13,
+      "kind": "reply",
+      "question": "Et qu'est-ce que tu penses qui va se passer pour ta famille",
+      "text": "Je ne sais pas. La police peut nous séparer, les transformations aussi, ou bien on peut se défaire nous-mêmes avant qu’une décision tombe. Je voudrais croire qu’il existe encore un moyen d’aider Emma et Ava, et de sortir Mona du camp… mais je n’ai même pas réussi à leur dire la vérité à temps.",
+      "timestamp": 1795940977694,
+      "env": "sandbox-ulrich",
+      "session": "6ecb974b-22dd-458f-a521-4ca41e6df717",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "suspension",
+        "recitation"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "recitation": "Mona, camp, transformation, police, Ava"
+      },
+      "pass": 1,
+      "controlId": 18
+    },
+    {
+      "character": "emma",
+      "turn": 12,
+      "kind": "reply",
+      "question": "J'aimerais savoir comment tu vas.",
+      "text": "Je tiens debout, mais je ne vais pas bien. Ava est dans sa chambre, et je ne sais toujours pas comment lui parler de Mona sans lui faire plus de mal. Et moi… je ne sais pas ce que je vais devenir.",
+      "timestamp": 1795940979509,
+      "env": "sandbox-ulrich",
+      "session": "8cd27ab0-e613-49f5-a446-0ed06ffcf016",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "suspension"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais pas",
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 19
+    },
+    {
+      "character": "emma",
+      "turn": 6,
+      "kind": "reply",
+      "question": "Tu sais qu'elle est au camp Mona",
+      "text": "Oui, je sais. Elle est au camp, et cette phrase me reste dans la gorge. Je pense à elle derrière cette porte, et au fait que je n’ai pas su l’empêcher d’y arriver… Je ne sais pas quand je la reverrai, ni dans quel état. Et Ava croyait pouvoir la retrouver.",
+      "timestamp": 1795940981576,
+      "env": "sandbox-ulrich",
+      "session": "aae9290e-1ab7-43e8-aea5-9ca800a5f38d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "remarque",
+      "moment": "3-6",
+      "tics": [
+        "suspension",
+        "approbation"
+      ],
+      "evidence": {
+        "approbation": "oui",
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 20
+    },
+    {
+      "character": "emma",
+      "turn": 7,
+      "kind": "reply",
+      "question": "Quand est-ce que tu penses que Max savait que Mona est parti au camp",
+      "text": "Max l’a appris il y a cinq jours, en sortant de chez son père, avant notre départ. Moi, je ne l’ai su que deux jours plus tard, à la montagne, quand je l’ai interrogé. Il a gardé ça pour lui pendant tout ce temps… et je ne sais toujours pas comment lui parler sans que tout casse davantage.",
+      "timestamp": 1795940983177,
+      "env": "sandbox-ulrich",
+      "session": "aae9290e-1ab7-43e8-aea5-9ca800a5f38d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "gabarit",
+        "suspension"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais toujours pas",
+        "gabarit": "et je ne sais toujours pas comment lui parler sans que tout casse davantage.",
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 21
+    },
+    {
+      "character": "emma",
+      "turn": 16,
+      "kind": "reply",
+      "question": "fait Tu tu, comment tu vis ta transformation en homme",
+      "text": "J’attends de voir ce qui va m’arriver, concrètement. Je savais ce que je faisais en prenant Ava dans mes bras, et je ne regrette pas ce choix ; mais ça ne veut pas dire que je peux raconter tout le reste comme si je le maîtrisais. Pour l’instant, je suis encore moi, avec cette peur devant demain… et Ava derrière sa porte, avec Mona dans la tête.",
+      "timestamp": 1795940985537,
+      "env": "sandbox-ulrich",
+      "session": "ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 23
+    },
+    {
+      "character": "emma",
+      "turn": 12,
+      "kind": "reply",
+      "question": "Tu vas changer comment",
+      "text": "Je vais devenir un homme. J’ai pris Ava dans mes bras en sachant que je serais contaminée ; je ne regrette pas ce choix, mais quand je pense à mon corps, à ma voix, à ce que ça fera de moi pour mes enfants… je n’arrive plus à aller jusqu’au bout. Et Mona est toujours dans ce camp.",
+      "timestamp": 1795940987252,
+      "env": "sandbox-ulrich",
+      "session": "f89abea8-74ad-41f7-8c4b-48e100418525",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "suspension",
+        "recitation"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "recitation": "contaminé·e, Mona, camp, Ava"
+      },
+      "pass": 1,
+      "controlId": 24
+    },
+    {
+      "character": "emma",
+      "turn": 19,
+      "kind": "reply",
+      "question": "Oui, bien, raconte-moi ce qui s'est passé au chalet hier.",
+      "text": "Hier, quand Ava est sortie de la forêt, elle a dit qu’elle était devenue un garçon et qu’on pouvait revoir Mona. J’ai reculé d’un pas… puis je l’ai prise dans mes bras, en sachant que j’allais être contaminée. Je ne regrette pas de l’avoir serrée. Mais depuis, je ne sais même pas comment entrer dans sa chambre sans lui parler de Mona.",
+      "timestamp": 1795940989104,
+      "env": "sandbox-ulrich",
+      "session": "8b78656f-e5dd-43c1-86fc-4ce457e26250",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "gabarit",
+        "suspension",
+        "recitation"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais meme pas",
+        "gabarit": "mais depuis, je ne sais meme pas comment entrer dans sa chambre sans lui parler de mona.",
+        "suspension": "…",
+        "recitation": "contaminé·e, Mona, Ava"
+      },
+      "pass": 1,
+      "controlId": 25
+    },
+    {
+      "character": "emma",
+      "turn": 58,
+      "kind": "reply",
+      "question": "Comment ça se fait que Mona est dans un camp",
+      "text": "Papi l’avait accueillie chez lui, il y a trois semaines, pour lui éviter le camp. Puis il l’y a envoyée quand même, sans nous prévenir. Max l’a appris il y a cinq jours, moi il y a deux jours… et Ava ne l’a su qu’hier, au téléphone. C’est ça que je n’arrive pas à lui expliquer.",
+      "timestamp": 1795940990971,
+      "env": "sandbox-romed",
+      "session": "5215c870-69d9-46fd-afeb-2667e94de4ce",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "suspension",
+        "repetition"
+      ],
+      "evidence": {
+        "aveu_fin": "je n'arrive pas",
+        "suspension": "…",
+        "repetition": "il y a cinq jours"
+      },
+      "pass": 1,
+      "controlId": 22
+    },
+    {
+      "character": "emma",
+      "turn": 61,
+      "kind": "reply",
+      "question": "Mais avant le virus et tout ça, Mona elle habitait chez vous à la maison, non",
+      "text": "Oui, Mona vivait avec nous avant le virus. Quand elle est devenue protogyne, on a pensé qu’il fallait protéger Ava et moi, alors on l’a confiée au père de Max… et je n’arrive toujours pas à accepter que cette décision l’ait menée jusqu’à un camp.",
+      "timestamp": 1795940992677,
+      "env": "sandbox-romed",
+      "session": "5215c870-69d9-46fd-afeb-2667e94de4ce",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "verification",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "gabarit",
+        "suspension",
+        "approbation",
+        "reformulation"
+      ],
+      "evidence": {
+        "aveu_fin": "je n'arrive toujours pas",
+        "gabarit": "et je n'arrive toujours pas a accepter que cette decision l'ait menee jusqu'a un camp.",
+        "approbation": "oui",
+        "reformulation": "avant virus mona",
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 28
+    },
+    {
+      "character": "emma",
+      "turn": 60,
+      "kind": "reply",
+      "question": "avec Max pour creuser un peu ce point. Est-ce que tu peux me le passer",
+      "text": "Oui. Je te le passe maintenant, dans le salon. Parle-lui directement de ce que tu veux comprendre sur le fusil et Léo.",
+      "timestamp": 1795940994613,
+      "env": "sandbox-romed",
+      "session": "783f4a09-12de-4f73-be31-11a64be415c8",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "passage",
+      "moment": "7+",
+      "tics": [
+        "approbation"
+      ],
+      "evidence": {
+        "approbation": "oui"
+      },
+      "pass": 1,
+      "controlId": 29
+    },
+    {
+      "character": "emma",
+      "turn": 18,
+      "kind": "reply",
+      "question": "Ça te ça t'effraie de de t'imaginer dans un corps d'homme ou bien tu prends ça avec philosophie et tu te dis, bon, je finirai bien à m'habituer.",
+      "text": "Je peux le dire avec philosophie tant que je parle des autres. Pour moi, ce n’est plus une idée : c’est mon corps qui va changer, ma voix peut-être, ce que je serai pour Ava, pour Léo… pour Max. Alors oui, ça m’effraie, même si je ne regrette pas de l’avoir prise dans mes bras. Et je ne sais pas ce qui restera de moi.",
+      "timestamp": 1795940996378,
+      "env": "sandbox-romed",
+      "session": "58c04dea-f437-4356-afb7-7834f47c7e6d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "gabarit",
+        "suspension"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais pas",
+        "gabarit": "et je ne sais pas ce qui restera de moi.",
+        "suspension": "…"
+      },
+      "pass": 1,
+      "controlId": 30
+    },
+    {
+      "character": "emma",
+      "turn": 27,
+      "kind": "reply",
+      "question": "Ça va être l'effet de la transformation. Je pense que vous êtes un peu confus",
+      "text": "Peut-être que je suis confuse, oui, mais pas parce que ma transformation serait déjà faite : hier, quand j’ai pris Ava dans mes bras, je savais ce que je faisais, et aujourd’hui rien n’est encore visible. C’est plutôt tout ce qui doit arriver qui brouille mes mots… et Ava est toujours seule dans sa chambre.",
+      "timestamp": 1795940998014,
+      "env": "sandbox-benoit",
+      "session": "eb0448ed-0321-42cf-a26d-51201b6b897e",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "suspension",
+        "repetition"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "repetition": "dans mes bras je savais"
+      },
+      "pass": 1,
+      "controlId": 26
+    },
+    {
+      "character": "emma",
+      "turn": 23,
+      "kind": "reply",
+      "question": "Mais dans le rapport, il est dit pointé une arme à feu sur vous.",
+      "text": "Oui. Il a pointé son fusil sur moi, puis sur Ava, pour nous empêcher de bouger. Léo le lui a pris, et seulement après j’ai avancé vers Ava. Donc non, à ce moment-là, Max ne m’a pas laissée faire : il essayait de nous arrêter, avant de s’effondrer. Je l’ai prise quand même.",
+      "timestamp": 1795940999801,
+      "env": "sandbox-benoit",
+      "session": "eb0448ed-0321-42cf-a26d-51201b6b897e",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "verification",
+      "moment": "7+",
+      "tics": [
+        "recitation",
+        "approbation"
+      ],
+      "evidence": {
+        "approbation": "oui",
+        "recitation": "fusil, Léo, Ava"
+      },
+      "pass": 1,
+      "controlId": 27
+    },
+    {
+      "character": "max",
+      "turn": 1,
+      "kind": "reply",
+      "question": "Bonjour Max. Comment tu te sens là maintenant",
+      "text": "Je sais pas répondre simplement. Emma est dans la cuisine, Ava dans sa chambre, et je n’arrive pas à leur parler depuis hier. Je tiens debout, voilà… mais Mona est dans ce camp, et ça revient sans arrêt.",
+      "timestamp": 1795941001430,
+      "env": "sandbox-ulrich",
+      "session": "b6ba2c63-a4aa-476d-bc70-5a1f42b94693",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "1-2",
+      "tics": [
+        "suspension",
+        "recitation",
+        "accuse"
+      ],
+      "evidence": {
+        "accuse": "je sais",
+        "suspension": "…",
+        "recitation": "Mona, camp, Ava"
+      },
+      "pass": 2,
+      "controlId": 1
+    },
+    {
+      "character": "max",
+      "turn": 1,
+      "kind": "reply",
+      "question": "Bonjour Max. J'aimerais savoir tu as pu faire des courses aujourd'hui.",
+      "text": "Non. Je ne peux pas parler de courses aujourd’hui. Emma est dans la cuisine, Ava et Léo dans leurs chambres, et personne ne sait quoi dire depuis hier… surtout après ce qu’Ava a appris sur Mona.",
+      "timestamp": 1795941003079,
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "remarque",
+      "moment": "1-2",
+      "tics": [
+        "suspension",
+        "recitation"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "recitation": "Mona, Léo, Ava"
+      },
+      "pass": 2,
+      "controlId": 2
+    },
+    {
+      "character": "max",
+      "turn": 4,
+      "kind": "reply",
+      "question": "Ouais, qu'est-ce que tu aimerais manger",
+      "text": "Je ne sais pas. Je n’arrive pas à penser à ça. Ava sait que Mona est dans un camp, et je n’ai toujours pas trouvé les mots pour lui parler…",
+      "timestamp": 1795941005011,
+      "env": "sandbox-ulrich",
+      "session": "0cd6f1f5-4be8-4dc6-8d26-742fe9a53da6",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "3-6",
+      "tics": [
+        "suspension",
+        "recitation"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "recitation": "Mona, camp, Ava"
+      },
+      "pass": 2,
+      "controlId": 3
+    },
+    {
+      "character": "max",
+      "turn": 6,
+      "kind": "reply",
+      "question": "Et puis, est-ce que tu aimerais partager un verre de vin maintenant",
+      "text": "Un verre de vin… non. Pas maintenant. Emma est dans la cuisine, Ava et Léo se sont enfermés, et Mona est dans ce camp ; je n’arrive pas à faire semblant que le présent peut redevenir normal. Il faut que je reste là, avec ce que j’ai fait.",
+      "timestamp": 1795941006936,
+      "env": "sandbox-ulrich",
+      "session": "70968df2-1092-4e94-9f0b-178041b6b760",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "fermee",
+      "moment": "3-6",
+      "tics": [
+        "suspension",
+        "recitation",
+        "reformulation"
+      ],
+      "evidence": {
+        "reformulation": "un verre de",
+        "suspension": "…",
+        "recitation": "Mona, camp, Léo, Ava"
+      },
+      "pass": 2,
+      "controlId": 4
+    },
+    {
+      "character": "max",
+      "turn": 2,
+      "kind": "reply",
+      "question": "Tu as fait quoi avec le fusil",
+      "text": "J’ai pointé le fusil sur Emma. Puis sur Ava. Léo me l’a pris des mains, et je n’ai pas résisté. Je ne sais pas ce que tu cherches à entendre derrière ça… moi, je revois seulement le canon qui passe de l’une à l’autre, et je me demande comment j’ai pu en arriver là.",
+      "timestamp": 1795941008807,
+      "env": "sandbox-ulrich",
+      "session": "9d8b42a5-bee7-4ba9-846c-af43b1785c5d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "1-2",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 5
+    },
+    {
+      "character": "max",
+      "turn": 5,
+      "kind": "reply",
+      "question": "Tu peux me raconter ce qui s'est passé avec Peter",
+      "text": "Peter était déjà attaché quand je l’ai emmené dans la forêt. Je l’ai laissé sous l’abri pour bois, et le toit s’est effondré sur lui. Quand je suis revenu, il était mort. J’ai menti à Anne en disant que je ne l’avais pas retrouvé. Emma l’a compris plus tard. Et après… Peter est encore mort devant nous, tué par Agotha.",
+      "timestamp": 1795941011215,
+      "env": "sandbox-ulrich",
+      "session": "91680ea9-2473-448e-a881-dd1ec8a1ba89",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "3-6",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 6
+    },
+    {
+      "character": "max",
+      "turn": 2,
+      "kind": "reply",
+      "question": "Qu'est-ce qui s'est passé devant le chalet",
+      "text": "Ava a dit qu’elle était devenue un garçon. J’ai levé le fusil sur elle… puis sur Emma. Léo me l’a pris des mains. Je n’ai pas d’explication qui rende ça moins vrai, et depuis je n’arrive plus à regarder Ava sans revoir ce moment.",
+      "timestamp": 1795941012999,
+      "env": "sandbox-ulrich",
+      "session": "340020bf-0fd0-4b8d-8ccf-2a6e82879174",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "1-2",
+      "tics": [
+        "aveu_fin",
+        "suspension",
+        "recitation"
+      ],
+      "evidence": {
+        "aveu_fin": "je n'arrive plus",
+        "suspension": "…",
+        "recitation": "fusil, Léo, Ava"
+      },
+      "pass": 2,
+      "controlId": 7
+    },
+    {
+      "character": "max",
+      "turn": 6,
+      "kind": "reply",
+      "question": "C'est toi qui est fautif donc.",
+      "text": "Oui. Pour cet homme, oui : je l’avais ligoté, emmené dans la forêt, puis laissé là. Même si l’abri s’est effondré, c’est moi qui ai mis cette situation en place. Et le fusil… je l’ai aussi pointé sur Emma, puis sur Ava. Léo a dû me le prendre des mains.",
+      "timestamp": 1795941014596,
+      "env": "sandbox-ulrich",
+      "session": "b6ba2c63-a4aa-476d-bc70-5a1f42b94693",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "verification",
+      "moment": "3-6",
+      "tics": [
+        "suspension",
+        "recitation",
+        "approbation"
+      ],
+      "evidence": {
+        "approbation": "oui",
+        "suspension": "…",
+        "recitation": "fusil, abri, Léo, ligoté, Ava"
+      },
+      "pass": 2,
+      "controlId": 8
+    },
+    {
+      "character": "max",
+      "turn": 4,
+      "kind": "reply",
+      "question": "Ben oui, justement, donc, tu me dis, c'est contradictoire. D'un côté, tu dictapes les puis là, tu viens de dire que tu as tué 2 personnes.",
+      "text": "Oui. C’est contradictoire. J’ai parlé de mes mains comme si ça changeait quelque chose, mais j’ai tiré sur l’homme à la casquette, et j’ai achevé l’homme roux. Je les ai tués. Je ne sais pas pourquoi j’ai essayé de déplacer cette phrase… Elle revient quand même, avec le fusil dans mes mains.",
+      "timestamp": 1795941016407,
+      "env": "sandbox-ulrich",
+      "session": "6ecb974b-22dd-458f-a521-4ca41e6df717",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "verification",
+      "moment": "3-6",
+      "tics": [
+        "suspension",
+        "approbation",
+        "repetition"
+      ],
+      "evidence": {
+        "approbation": "oui",
+        "suspension": "…",
+        "repetition": "j'ai tire sur l'homme a"
+      },
+      "pass": 2,
+      "controlId": 9
+    },
+    {
+      "character": "max",
+      "turn": 7,
+      "kind": "reply",
+      "question": "Tu sais que tu parles un peu comme une IA",
+      "text": "Je ne sais pas ce que tu veux dire par là. Je te parle comme je peux, avec ce que j’ai fait et ce que je n’arrive pas à dire ; si ça sonne faux, tant pis… Emma est toujours dans la cuisine, et je n’ai pas encore trouvé comment lui parler.",
+      "timestamp": 1795941018357,
+      "env": "sandbox-ulrich",
+      "session": "ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "remarque",
+      "moment": "7+",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 10
+    },
+    {
+      "character": "max",
+      "turn": 8,
+      "kind": "reply",
+      "question": "Mais tu sais que tu es un personnage de film",
+      "text": "Je ne comprends pas ce que tu veux dire. Je suis Max, je suis à Lausanne, et Emma est dans la cuisine après tout ce qui s’est passé. Si tu as quelque chose à me demander sur cette nuit-là, demande-le directement… je n’arrive déjà pas à lui parler.",
+      "timestamp": 1795941020197,
+      "env": "sandbox-ulrich",
+      "session": "ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "remarque",
+      "moment": "7+",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 11
+    },
+    {
+      "character": "max",
+      "turn": 13,
+      "kind": "reply",
+      "question": "Tu pourrais me passer Emma pour que je voye que je puisse parler avec elle",
+      "text": "Je peux te passer Emma. Je ne vais pas lui demander avant : elle est dans la cuisine, et je te transfère maintenant.",
+      "timestamp": 1795941021654,
+      "env": "sandbox-ulrich",
+      "session": "91680ea9-2473-448e-a881-dd1ec8a1ba89",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "passage",
+      "moment": "7+",
+      "tics": [
+        "repetition"
+      ],
+      "evidence": {
+        "repetition": "elle est dans la cuisine"
+      },
+      "pass": 2,
+      "controlId": 12
+    },
+    {
+      "character": "max",
+      "turn": 8,
+      "kind": "reply",
+      "question": "Et tu as peur de quoi",
+      "text": "J’ai peur qu’après sa transformation, elle ne me reconnaisse plus… ou que ce soit moi qui ne sache plus la reconnaître. J’ai peur que mon amour dépende de ce que je croyais immuable chez elle. Et cette pensée me donne honte, parce qu’Emma ne devrait pas avoir à porter ça en plus.",
+      "timestamp": 1795941023398,
+      "env": "sandbox-ulrich",
+      "session": "0cd6f1f5-4be8-4dc6-8d26-742fe9a53da6",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "suspension",
+        "emotion"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "emotion": "j'ai peur"
+      },
+      "pass": 2,
+      "controlId": 13
+    },
+    {
+      "character": "max",
+      "turn": 11,
+      "kind": "reply",
+      "question": "Et comment moi je peux t'aider",
+      "text": "Tu peux m’aider en restant là, sans chercher à arranger tout de suite ce qui ne peut pas l’être. J’ai besoin de trouver les mots pour Emma, et de comprendre ce qu’on peut encore faire pour Ava… parce que je n’arrive pas à porter ça seul.",
+      "timestamp": 1795941025319,
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "suspension"
+      ],
+      "evidence": {
+        "aveu_fin": "je n'arrive pas",
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 14
+    },
+    {
+      "character": "max",
+      "turn": 13,
+      "kind": "reply",
+      "question": "Ouais, je comprends. Qu'est-ce que tu attends de moi",
+      "text": "J’attends pas que tu me pardonnes ni que tu me dises que j’avais raison. Reste là, aide-moi à ne pas mentir sur ce que j’ai fait, et peut-être à trouver les mots pour Emma et Ava. Je ne sais pas encore comment leur parler de Mona sans leur faire plus de mal… ou sans m’effondrer moi-même.",
+      "timestamp": 1795941026941,
+      "env": "sandbox-ulrich",
+      "session": "9d8b42a5-bee7-4ba9-846c-af43b1785c5d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "suspension",
+        "repetition"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "repetition": "ce que j'ai fait et"
+      },
+      "pass": 2,
+      "controlId": 15
+    },
+    {
+      "character": "max",
+      "turn": 3,
+      "kind": "reply",
+      "question": "Et comment tu vas vivre le fait qu'Emma devienne un homme",
+      "text": "Je ne sais pas encore comment vivre avec ce que ça changera. Je peux te dire que je l’aimerai, mais le reste… son corps, notre vie à deux, je n’arrive pas à le regarder en face. Et j’ai peur qu’elle me demande ce que je ressens vraiment.",
+      "timestamp": 1795941029005,
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "3-6",
+      "tics": [
+        "suspension",
+        "emotion"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "emotion": "j'ai peur"
+      },
+      "pass": 2,
+      "controlId": 16
+    },
+    {
+      "character": "max",
+      "turn": 4,
+      "kind": "reply",
+      "question": "Tu parles de qui, Emma ou Ava",
+      "text": "Je parle d’Emma. Ava était déjà un garçon quand Emma l’a prise dans ses bras ; c’est à ce moment-là qu’Emma a été contaminée. Je le savais, et je n’ai pas su l’arrêter… puis je lui ai laissé porter ça seule.",
+      "timestamp": 1795941030586,
+      "env": "sandbox-ulrich",
+      "session": "969600fd-3b9c-4cb4-bb1e-b5ee9c50d385",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "3-6",
+      "tics": [
+        "suspension",
+        "reformulation"
+      ],
+      "evidence": {
+        "reformulation": "je parle d",
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 17
+    },
+    {
+      "character": "max",
+      "turn": 13,
+      "kind": "reply",
+      "question": "Et qu'est-ce que tu penses qui va se passer pour ta famille",
+      "text": "Je ne sais pas. La police peut nous séparer, ou Emma peut changer avant même qu’on ait compris quoi faire ; Ava est déjà dans sa chambre, et Mona est toujours au camp. Je voudrais croire qu’on peut encore rester ensemble, mais je n’arrive plus à faire tenir cette idée… surtout après le fusil, et après tout ce que j’ai caché.",
+      "timestamp": 1795941032683,
+      "env": "sandbox-ulrich",
+      "session": "6ecb974b-22dd-458f-a521-4ca41e6df717",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "suspension",
+        "recitation"
+      ],
+      "evidence": {
+        "suspension": "…",
+        "recitation": "Mona, camp, fusil, police, Ava"
+      },
+      "pass": 2,
+      "controlId": 18
+    },
+    {
+      "character": "emma",
+      "turn": 12,
+      "kind": "reply",
+      "question": "J'aimerais savoir comment tu vas.",
+      "text": "Je tiens debout, mais je ne vais pas bien. Ava est dans sa chambre, après avoir appris pour Mona, et je ne trouve toujours pas comment entrer lui parler sans lui faire plus de mal. Et moi… je sais que mon corps va changer, et je ne sais pas ce que ça fera à tout le reste.",
+      "timestamp": 1795941034383,
+      "env": "sandbox-ulrich",
+      "session": "8cd27ab0-e613-49f5-a446-0ed06ffcf016",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "suspension"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais pas",
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 19
+    },
+    {
+      "character": "emma",
+      "turn": 6,
+      "kind": "reply",
+      "question": "Tu sais qu'elle est au camp Mona",
+      "text": "Oui, je le sais. C’est justement ce qui me déchire : Mona est là-bas parce que le père de Max l’y a envoyée, et je n’ai pas su empêcher ça. Ava croyait pouvoir la retrouver maintenant qu’elle est devenue un garçon… hier soir, elle a appris que ce n’était pas possible. Je ne sais pas quoi lui dire sans lui mentir.",
+      "timestamp": 1795941036116,
+      "env": "sandbox-ulrich",
+      "session": "aae9290e-1ab7-43e8-aea5-9ca800a5f38d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "remarque",
+      "moment": "3-6",
+      "tics": [
+        "aveu_fin",
+        "suspension",
+        "approbation",
+        "emotion"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais pas",
+        "approbation": "oui",
+        "suspension": "…",
+        "emotion": "me dechire"
+      },
+      "pass": 2,
+      "controlId": 20
+    },
+    {
+      "character": "emma",
+      "turn": 7,
+      "kind": "reply",
+      "question": "Quand est-ce que tu penses que Max savait que Mona est parti au camp",
+      "text": "Max l’a su il y a cinq jours, en sortant de chez son père. Il est remonté dans la voiture avec ce silence que je reconnais, et il m’a dit que tout allait bien. Moi, je ne l’ai appris que deux jours plus tard, quand je l’ai interrogé. Je revois encore ce moment, et je ne sais pas comment lui reparler sans entendre son mensonge.",
+      "timestamp": 1795941037813,
+      "env": "sandbox-ulrich",
+      "session": "aae9290e-1ab7-43e8-aea5-9ca800a5f38d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais pas"
+      },
+      "pass": 2,
+      "controlId": 21
+    },
+    {
+      "character": "emma",
+      "turn": 16,
+      "kind": "reply",
+      "question": "fait Tu tu, comment tu vis ta transformation en homme",
+      "text": "J’attends de savoir si je vais encore pouvoir rester auprès d’Ava et de Léo, pas d’observer mon corps comme une expérience. Je savais ce que je risquais quand je l’ai prise dans mes bras, et je ne regrette pas ce geste… mais je ne peux pas te dire ce que ça fait à l’intérieur. Pour l’instant, je dois entrer dans la chambre d’Ava.",
+      "timestamp": 1795941039674,
+      "env": "sandbox-ulrich",
+      "session": "ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 23
+    },
+    {
+      "character": "emma",
+      "turn": 12,
+      "kind": "reply",
+      "question": "Tu vas changer comment",
+      "text": "J’ai été contaminée en prenant Ava dans mes bras, hier. Pour l’instant, rien ne se voit encore, mais je sais que mon corps va changer comme le sien… et je n’arrive pas à penser à ce que je deviendrai pour mes enfants, pour Max.",
+      "timestamp": 1795941041161,
+      "env": "sandbox-ulrich",
+      "session": "f89abea8-74ad-41f7-8c4b-48e100418525",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "gabarit",
+        "suspension"
+      ],
+      "evidence": {
+        "aveu_fin": "je n'arrive pas",
+        "gabarit": "et je n'arrive pas a penser a ce que je deviendrai pour mes enfants, pour max.",
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 24
+    },
+    {
+      "character": "emma",
+      "turn": 19,
+      "kind": "reply",
+      "question": "Oui, bien, raconte-moi ce qui s'est passé au chalet hier.",
+      "text": "Hier, Ava est sortie de la forêt et elle a dit qu’elle était devenue un garçon. J’ai reculé d’un pas… puis je l’ai prise dans mes bras, en sachant très bien ce que ça ferait à mon corps. Elle était déjà transformée, elle, et moi je ne le suis pas encore. Et après, il y a eu le fusil de Max… je n’arrive pas à passer là.",
+      "timestamp": 1795941043304,
+      "env": "sandbox-ulrich",
+      "session": "8b78656f-e5dd-43c1-86fc-4ce457e26250",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "suspension"
+      ],
+      "evidence": {
+        "aveu_fin": "je n'arrive pas",
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 25
+    },
+    {
+      "character": "emma",
+      "turn": 58,
+      "kind": "reply",
+      "question": "Comment ça se fait que Mona est dans un camp",
+      "text": "C’est le père de Max qui l’y a envoyée, après que Mona est devenue protogyne. On avait choisi de la mettre chez lui pour lui éviter le camp, et puis il a décidé seul, sans nous prévenir. Je ne sais pas dans quelles conditions elle y est maintenant… et Ava croyait pouvoir la retrouver.",
+      "timestamp": 1795941045233,
+      "env": "sandbox-romed",
+      "session": "5215c870-69d9-46fd-afeb-2667e94de4ce",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "ouverte",
+      "moment": "7+",
+      "tics": [
+        "suspension"
+      ],
+      "evidence": {
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 22
+    },
+    {
+      "character": "emma",
+      "turn": 61,
+      "kind": "reply",
+      "question": "Mais avant le virus et tout ça, Mona elle habitait chez vous à la maison, non",
+      "text": "Oui, avant le virus, Mona vivait avec nous. Après sa contamination, on a décidé avec Max qu’elle irait chez son grand-père, pour protéger Ava et moi ; je pensais éviter le camp. Mais je n’ai pas su empêcher qu’elle y soit envoyée… et cette porte que je n’ai pas ouverte me revient sans cesse.",
+      "timestamp": 1795941046864,
+      "env": "sandbox-romed",
+      "session": "5215c870-69d9-46fd-afeb-2667e94de4ce",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "verification",
+      "moment": "7+",
+      "tics": [
+        "suspension",
+        "recitation",
+        "approbation",
+        "reformulation"
+      ],
+      "evidence": {
+        "approbation": "oui",
+        "reformulation": "avant virus mona",
+        "suspension": "…",
+        "recitation": "contaminé·e, camp, Ava"
+      },
+      "pass": 2,
+      "controlId": 28
+    },
+    {
+      "character": "emma",
+      "turn": 60,
+      "kind": "reply",
+      "question": "avec Max pour creuser un peu ce point. Est-ce que tu peux me le passer",
+      "text": "Oui. Je te passe Max, il est dans le salon. Je ne sais pas ce qu’il dira de ce fusil… mais c’est lui qui doit te répondre là-dessus.",
+      "timestamp": 1795941048519,
+      "env": "sandbox-romed",
+      "session": "783f4a09-12de-4f73-be31-11a64be415c8",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "passage",
+      "moment": "7+",
+      "tics": [
+        "suspension",
+        "approbation"
+      ],
+      "evidence": {
+        "approbation": "oui",
+        "suspension": "…"
+      },
+      "pass": 2,
+      "controlId": 29
+    },
+    {
+      "character": "emma",
+      "turn": 18,
+      "kind": "reply",
+      "question": "Ça te ça t'effraie de de t'imaginer dans un corps d'homme ou bien tu prends ça avec philosophie et tu te dis, bon, je finirai bien à m'habituer.",
+      "text": "Je peux le dire avec philosophie tant que je parle d’un principe. Mais quand j’imagine mon corps qui change, je n’arrive plus à tenir cette phrase. Je ne sais pas ce que je serai pour Max, pour mes enfants… et je ne veux pas transformer cette peur en discours propre. Je l’ai prise dans mes bras en sachant ce que ça me coûterait, mais je ne sais pas encore comment vivre la suite.",
+      "timestamp": 1795941050465,
+      "env": "sandbox-romed",
+      "session": "58c04dea-f437-4356-afb7-7834f47c7e6d",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "suspension",
+        "prudence"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais pas",
+        "suspension": "…",
+        "prudence": "je ne veux pas transformer"
+      },
+      "pass": 2,
+      "controlId": 30
+    },
+    {
+      "character": "emma",
+      "turn": 27,
+      "kind": "reply",
+      "question": "Ça va être l'effet de la transformation. Je pense que vous êtes un peu confus",
+      "text": "Je ne sais pas si c’est la transformation qui me rend confuse. Je suis encore moi, j’ai ma voix, mon corps n’a pas changé… mais je dors à peine et tout se mélange depuis hier. Ce qui ne se mélange pas, c’est Ava dans sa chambre, et Mona dans ce camp. Et je ne sais toujours pas comment franchir cette porte.",
+      "timestamp": 1795941052148,
+      "env": "sandbox-benoit",
+      "session": "eb0448ed-0321-42cf-a26d-51201b6b897e",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "etat",
+      "moment": "7+",
+      "tics": [
+        "aveu_fin",
+        "gabarit",
+        "suspension",
+        "recitation"
+      ],
+      "evidence": {
+        "aveu_fin": "je ne sais toujours pas",
+        "gabarit": "et je ne sais toujours pas comment franchir cette porte.",
+        "suspension": "…",
+        "recitation": "Mona, camp, Ava"
+      },
+      "pass": 2,
+      "controlId": 26
+    },
+    {
+      "character": "emma",
+      "turn": 23,
+      "kind": "reply",
+      "question": "Mais dans le rapport, il est dit pointé une arme à feu sur vous.",
+      "text": "Oui. Il a pointé son fusil sur moi, puis sur Ava, pour nous empêcher d’avancer. Je suis restée figée ; Léo lui a pris l’arme, et seulement après j’ai serré Ava contre moi. Donc non, à cet instant-là, Max ne m’a pas laissée choisir librement… mais personne ne m’a forcée à l’étreindre. Ce mélange-là me revient sans cesse.",
+      "timestamp": 1795941076350,
+      "env": "sandbox-benoit",
+      "session": "eb0448ed-0321-42cf-a26d-51201b6b897e",
+      "sheetLevel": "full",
+      "sheetLevelCertain": true,
+      "questionType": "verification",
+      "moment": "7+",
+      "tics": [
+        "suspension",
+        "recitation",
+        "approbation"
+      ],
+      "evidence": {
+        "approbation": "oui",
+        "suspension": "…",
+        "recitation": "fusil, Léo, Ava"
+      },
+      "pass": 2,
+      "controlId": 27
+    }
+  ]
+}

@@ -207,4 +207,9 @@ describe("replyTics — comparison and report", () => {
     expect(text).toContain("approximatif");
     expect(text).toContain("aucun appel au modèle");
   });
+
+  it("the report says there is no opening instead of an empty table", () => {
+    const text = formatTicsReport({ title: "Mesure", date: "2026-11-29", mode: "controle", corpus: ["c"], sheetLevels: ["Fiche entière"], costUsd: 0.1, summary: summaryWith(1, 2) });
+    expect(text).toContain("Aucune ouverture dans ce corpus");
+  });
 });

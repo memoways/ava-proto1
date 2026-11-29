@@ -29,11 +29,15 @@ import { updateCharacterRuntimeProfile } from '@/services/experienceOrchestratio
 import { saveSheetCompressionLevel } from '@/services/characterSheetCompression';
 import CharacterRuntimeSettingsTab from './CharacterRuntimeSettingsTab';
 
+// The first render loads profiles, voices and sheet levels; on a busy CI runner it
+// exceeded Testing Library's 1 s default (run 46245459624).
+const LOAD = { timeout: 5000 };
+
 describe('AP4-bis — character settings read voice IDs from TTS configuration', () => {
  beforeEach(() => vi.clearAllMocks());
  it('shows the catalogue ID read-only, keeps the game voice as prefill, and warns when the ID is missing or differs', async () => {
   render(<CharacterRuntimeSettingsTab />);
-  expect(await screen.findByLabelText('Voice ID Max')).toHaveTextContent('max-gradium');
+  expect(await screen.findByLabelText('Voice ID Max', undefined, LOAD)).toHaveTextContent('max-gradium');
   expect(screen.getByLabelText('Voice ID Emma')).toHaveTextContent('emma-new');
   expect(screen.getByText(/Le jeu utilise encore emma-old/)).toBeInTheDocument();
   expect(screen.getByLabelText('Voice ID Léo')).toHaveTextContent('Aucun Voice ID pour ce fournisseur');
@@ -42,14 +46,14 @@ describe('AP4-bis — character settings read voice IDs from TTS configuration',
  });
  it('saves the profile with the catalogue ID of the chosen provider', async () => {
   render(<CharacterRuntimeSettingsTab />);
-  await screen.findByLabelText('Voice ID Emma');
+  await screen.findByLabelText('Voice ID Emma', undefined, LOAD);
   const saveButtons = screen.getAllByRole('button', { name: /Enregistrer/ });
   fireEvent.click(saveButtons[1]);
-  await waitFor(() => expect(updateCharacterRuntimeProfile).toHaveBeenCalledWith('p-emma', expect.objectContaining({ tts_provider: 'gradium', tts_voice_id: 'emma-new' })));
+  await waitFor(() => expect(updateCharacterRuntimeProfile).toHaveBeenCalledWith('p-emma', expect.objectContaining({ tts_provider: 'gradium', tts_voice_id: 'emma-new' })), LOAD);
  });
  it('folds Audio and Vidéo by default, with a one-line summary each', async () => {
   render(<CharacterRuntimeSettingsTab />);
-  await screen.findByLabelText('Voice ID Max');
+  await screen.findByLabelText('Voice ID Max', undefined, LOAD);
   const audio = screen.getByTestId('audio-max');
   const video = screen.getByTestId('video-max');
   expect(audio).not.toHaveAttribute('open');
@@ -60,11 +64,11 @@ describe('AP4-bis — character settings read voice IDs from TTS configuration',
  });
  it('shows the saved sheet level per character and saves only a changed one', async () => {
   render(<CharacterRuntimeSettingsTab />);
-  await screen.findByLabelText('Voice ID Max');
+  await screen.findByLabelText('Voice ID Max', undefined, LOAD);
   expect(screen.getByTestId('sheet-compression-max-summary')).toHaveTextContent('Fiche entière');
-  await waitFor(() => expect(screen.getByTestId('sheet-compression-emma-summary')).toHaveTextContent('Consignes entières'));
+  await waitFor(() => expect(screen.getByTestId('sheet-compression-emma-summary')).toHaveTextContent('Consignes entières'), LOAD);
   fireEvent.click(screen.getAllByRole('button', { name: /Enregistrer/ })[0]);
-  await waitFor(() => expect(updateCharacterRuntimeProfile).toHaveBeenCalledWith('p-max', expect.anything()));
+  await waitFor(() => expect(updateCharacterRuntimeProfile).toHaveBeenCalledWith('p-max', expect.anything()), LOAD);
   expect(saveSheetCompressionLevel).not.toHaveBeenCalled();
  });
 });

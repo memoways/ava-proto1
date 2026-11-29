@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-28 (Un compteur de tics)  
+> **Last Updated**: 2026-11-29 (La mesure avant)  
+
+---
+
+## La mesure avant (29 novembre 2026)
+
+Trente questions tirées des vrais appels, posées deux fois chacune à Max et Emma avec toute leur fiche : soixante répliques pour quinze centimes. Les tics sont toujours là. Emma finit plus d'une réplique sur deux par « je ne sais pas » ou « je n'arrive pas », presque toutes ont des points de suspension. C'est le point de départ : chaque correctif sera rejoué sur les mêmes questions et comparé à celui-ci.
 
 ---
 

@@ -185,7 +185,7 @@ Deux natures de tics : **structurels** (répétition, gabarit d'accroche, récit
 
 | Ordre | Lot | Qui |
 |---|---|---|
-| 1 | **Outil de mesure des tics** : module, script `eval:tics`, mesure des appels et des 30 questions de contrôle, rapports consignés ([reprise](prompt_reprise_bible_reponses_outil_mesure_lot_1.md)) — **livré** (voir plus bas), contrôle « avant » à lancer | agent, lot de code |
+| 1 | **Outil de mesure des tics** : module, script `eval:tics`, mesure des appels et des 30 questions de contrôle, rapports consignés ([reprise](prompt_reprise_bible_reponses_outil_mesure_lot_1.md)) — **livré** (voir plus bas), contrôle « avant » fait le 29 novembre | agent, lot de code |
 | 2 | Correctifs structurels, chacun mesuré avant et après ([reprise](prompt_reprise_bible_reponses_correctifs_structurels_lot_1.md)) | agent, sur décision d'Ulrich |
 | 2a | Pourquoi, principe et bonnes réponses écrits dans la page Matière de Notion, en plusieurs fois, sans agent | Ulrich et Romed, en parallèle |
 | 2b | Décisions ouvertes, liste et emplacement des principes, mesure ([reprise](prompt_reprise_bible_reponses_lot_2.md)) | agent avec Ulrich, quand 2a est assez avancé |
@@ -201,7 +201,8 @@ Un seul agent de code à la fois : le questionnaire et ces lots se suivent ; le 
   - `--baseline` compare deux mesures (recompte la référence si la version des règles diffère) ; `--from-raw` recompte une mesure enregistrée sans base.
 - Consignation : sortie brute dans `output/eval-judge/` (non versionnée), résumé dans `docs/eval/tics_<date>_<mode>.md`.
 - **Première mesure, appels** ([rapport](eval/tics_20261128_appels.md)) : même corpus que la matière (433 répliques, 62 ouvertures, 49 appels, tours 72 / 135 / 226). Identiques : suspension, approbation, accusé, méta, relance. À 1 ou 2 près : aveu 154 / 29, gabarit 69 / 13. Écarts expliqués : récitation 44 / 14 au lieu de 75 / 20 (l'ancien comptage prenait « avant » pour « Ava » ; la citation du cas 8 n'a que deux repères), répétition 57 au lieu de 67 (découpage des mots), types de question (classement de l'ancien script perdu). Aucun appel joué depuis la PR #327.
-- **Mesure de contrôle « avant » : à lancer**, sur accord d'Ulrich. Dry-run vérifié : 30 questions reconstruites, 60 répliques en « Fiche entière », coût annoncé ≈ 0,29 $, aucun appel parti.
+- **Mesure de contrôle « avant » : faite le 29 novembre**, sur accord d'Ulrich (annoncé ≈ 0,29 $, plafond 0,40 $, coût réel 0,149 $) : 60 répliques en « Fiche entière » sur `sandbox-ulrich`. Aveu en fin 28 % (Max) / 54 % (Emma), gabarit 8 % / 25 %, suspension 94 % / 88 %, approbation en tête 11 % / 33 %, répétition 13 %. [Rapport](eval/tics_20261129_controle.md) ; sortie brute versionnée, référence `--baseline` des correctifs : [tics_20261129_controle_avant.json](eval/tics_20261129_controle_avant.json).
+- Correctif d'outil : un recompte `--from-raw` garde le mode de la mesure lue, et le rapport dit « aucune ouverture » au lieu d'un tableau vide.
 
 ## Plus tard : raccrocher
 

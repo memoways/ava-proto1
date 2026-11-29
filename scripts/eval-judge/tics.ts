@@ -305,7 +305,7 @@ async function runControl(args: Map<string, string>): Promise<{ lines: MeasuredL
 async function main(): Promise<void> {
   const args = readArgs(process.argv.slice(2));
   if (args.has("help")) { log(USAGE); return; }
-  const mode = (args.get("mode") ?? "appels") as RawMeasure["mode"];
+  let mode = (args.get("mode") ?? "appels") as RawMeasure["mode"];
   if (mode !== "appels" && mode !== "controle") fail(`--mode inconnu : ${mode}\n\n${USAGE}`);
   const outDir = path.resolve(process.cwd(), args.get("out") ?? "output/eval-judge");
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -321,6 +321,7 @@ async function main(): Promise<void> {
   if (fromRaw) {
     const raw = JSON.parse(readFileSync(path.resolve(process.cwd(), fromRaw), "utf8")) as RawMeasure;
     lines = remeasure(raw.lines);
+    mode = raw.mode; // a recount keeps the mode of the measure it reads
     params = { ...raw.params, fromRaw, remeasuredFrom: raw.version };
     costUsd = raw.costUsd;
     sheetLevels = raw.sheetLevels;
