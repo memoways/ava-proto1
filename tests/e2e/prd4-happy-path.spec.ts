@@ -2634,13 +2634,14 @@ for (const source of ['Max', 'Emma'] as const) for (const incrementalOutput of [
       gmStance: 'accept', gmHandoffAt: 1, characterReplies: [promise] });
     await startCharacterConversation(page, source);
     await sendHandoffTurn(page, question, incrementalOutput);
-    await expect.poll(fakes.getTtsSubmittedText).toMatch(/\?/);
+    // Tics lot 1: the purpose may be asked without « ? » (« Avant de vous le passer, j'aimerais comprendre pourquoi. »).
+    const purpose = /(?:lui (?:dire|parler|veu|vou)|pourquoi)/;
+    await expect.poll(fakes.getTtsSubmittedText).toMatch(purpose);
     const spoken = await fakes.getTtsSubmittedText();
     expect(spoken).not.toContain(promise);
     expect(spoken).not.toMatch(/passage|réessayer|pas prêt|game master|seuil|quota/i);
-    expect(spoken).toContain('?');
     await expect.poll(() => fakes.getSessionRow().conversation_log).toEqual(expect.arrayContaining([
-      expect.objectContaining({ role: source.toLowerCase(), content: expect.stringMatching(/\?/),
+      expect.objectContaining({ role: source.toLowerCase(), content: expect.stringMatching(purpose),
         delivery: expect.objectContaining({ status: 'completed' }) }),
     ]));
     await expect.poll(() => (fakes.getSessionRow().gm_post_turn_log as Array<Record<string, unknown>> | undefined)?.at(-1))
