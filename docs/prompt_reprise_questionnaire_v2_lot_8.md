@@ -19,7 +19,8 @@ Donner à Ulrich la main sur les questions du questionnaire `conversational-v2` 
 ## État au départ
 
 - Lot 7 : parcours allégé (commentaire de note, « prêt à payer » et montant retirés ; avis global à la voix,
-  `choices.global_opinion`, colonne « Avis global »). Vérifier dans `docs/etat_courant.md`, le CHANGELOG et la tâche
+  `choices.global_opinion`, colonne « Avis global »). Redéploiement, renommage et essai réel `56affea9…` consignés ;
+  la recette voix d'Ulrich sur iPhone après le lot 7 reste à demander (dictée de l'avis non essayée à la voix). Vérifier dans `docs/etat_courant.md`, le CHANGELOG et la tâche
   Notion que le redéploiement de `sync-questionnaire`, le renommage de la colonne et l'essai réel du lot 7 sont bien
   consignés ; sinon, s'arrêter et le dire.
 - Code concerné : `src/services/conversationalQuestionnaire.ts` (`baseDimensionQuestions`, `COVERAGE_POINTS`,
