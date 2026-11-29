@@ -22,6 +22,30 @@ export interface OpenRouterPayloadInput {
    * thinking (gpt-oss, Gemini 3.x). Ignored when reasoning is requested; absent for Ava callers.
    */
   reasoning_effort?: unknown;
+  /**
+   * Opt-in structured output (questionnaire score, v2 lot 2): only a bounded
+   * `json_schema` passes (`sanitizeResponseFormat`); absent for every other caller.
+   */
+  response_format?: unknown;
+}
+
+const SCHEMA_NAME = /^[a-z0-9_-]{1,64}$/i;
+const MAX_SCHEMA_CHARS = 4000;
+
+/** Keeps `{type: "json_schema", json_schema: {name, strict, schema}}` with a small object schema; null otherwise. */
+export function sanitizeResponseFormat(raw: unknown): Record<string, unknown> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const value = raw as Record<string, unknown>;
+  if (value.type !== "json_schema") return null;
+  const spec = value.json_schema as Record<string, unknown> | undefined;
+  if (!spec || typeof spec !== "object" || Array.isArray(spec)) return null;
+  if (typeof spec.name !== "string" || !SCHEMA_NAME.test(spec.name)) return null;
+  const schema = spec.schema as Record<string, unknown> | undefined;
+  if (!schema || typeof schema !== "object" || Array.isArray(schema) || schema.type !== "object") return null;
+  let size: number;
+  try { size = JSON.stringify(schema).length; } catch { return null; }
+  if (size > MAX_SCHEMA_CHARS) return null;
+  return { type: "json_schema", json_schema: { name: spec.name, strict: spec.strict === true, schema } };
 }
 
 const REASONING_EFFORTS = new Set(["none", "minimal", "low", "medium", "high"]);
@@ -92,6 +116,8 @@ export function buildOpenRouterPayload(body: OpenRouterPayloadInput) {
   }
   const provider = sanitizeProviderPreference(body.provider);
   if (provider) upstreamBody.provider = provider;
+  const responseFormat = sanitizeResponseFormat(body.response_format);
+  if (responseFormat) upstreamBody.response_format = responseFormat;
 
   return { model, temperature, max_tokens, top_p, stream, upstreamBody };
 }

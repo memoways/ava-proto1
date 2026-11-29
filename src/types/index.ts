@@ -642,8 +642,40 @@ export interface DimensionAnswer {
   answer: string;
   follow_up: { question: string; answer: string } | null;
   score: ConversationalScore;
-  score_source: "touch" | "voice_confirmed" | null;
+  /**
+   * How the validated score was given: tapped, a spoken score confirmed, the
+   * model's proposal confirmed (✓) or adjusted (− / +). `null` = not rated.
+   */
+  score_source: "touch" | "voice_confirmed" | "ai_confirmed" | "ai_adjusted" | null;
   score_comment: string | null;
+  /** Score proposed by the model before validation (« … note IA »), kept apart to measure corrections. */
+  ai_score: ConversationalScore;
+  /** Model confidence 0–1 for `ai_score`; null when nothing was inferred. */
+  ai_confidence: number | null;
+}
+
+/** Quick choices (steps 0, 6 and 7). Values are the exact Notion option names. */
+export type ConversationalAgeRange = "< 18" | "18–25" | "26–35" | "36–50" | "51–65" | "65+";
+export type ConversationalFamiliarity = "Jamais" | "Parfois" | "Souvent";
+export type ConversationalDurationFeeling = "Trop court" | "Juste" | "Trop long";
+export type ConversationalUsageContext = "Téléphone après le film" | "Station dédiée en festival" | "Chez soi" | "Autre";
+export type ConversationalWillingToPay = "Non" | "Peut-être" | "Oui";
+export type ConversationalPriceRange = "0–5 CHF" | "5–15 CHF" | "15–30 CHF" | "30+ CHF";
+
+export interface ConversationalQuickChoices {
+  /** Step 0. */
+  age: ConversationalAgeRange | null;
+  familiarity: ConversationalFamiliarity | null;
+  /** Step 6. */
+  duration: ConversationalDurationFeeling | null;
+  /** « Recommanderiez-vous l'expérience à un proche ? » 1–5, null = not answered. */
+  recommendation: ConversationalScore;
+  /** Step 7. */
+  usage_contexts: ConversationalUsageContext[];
+  willing_to_pay: ConversationalWillingToPay | null;
+  /** Only when `willing_to_pay` is « Peut-être » or « Oui ». */
+  amount: ConversationalPriceRange | null;
+  last_word: string | null;
 }
 
 /** Facts known from the session itself: never asked as questions. */
@@ -685,9 +717,10 @@ export interface QuestionnaireConversationalProgress {
   version: "conversational-v2";
   status: "in_progress";
   started_at: string;
-  /** Number (1–6) of the last fully validated step; 0 = none yet. */
-  last_step: number;
+  /** Number (0–7) of the last fully validated step; null = none yet (just opened). */
+  last_step: number | null;
   dimensions: Record<ConversationalDimensionKey, DimensionAnswer>;
+  choices: ConversationalQuickChoices;
   session_context: ConversationalSessionContext;
 }
 
@@ -698,6 +731,7 @@ export interface QuestionnaireConversationalData {
   last_step: number;
   submitted_at: string;
   dimensions: Record<ConversationalDimensionKey, DimensionAnswer>;
+  choices: ConversationalQuickChoices;
   summary: { text: string; edited_by_user: boolean; validated_at: string };
   consent: { transcript_storage: true; contact_email?: string; opt_in_updates: boolean; opt_in_feedback: boolean };
   session_context: ConversationalSessionContext;

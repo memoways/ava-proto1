@@ -30,6 +30,8 @@ function dims(scores: Array<1 | 2 | 3 | 4 | 5 | null>): Record<ConversationalDim
       score: scores[i] ?? null,
       score_source: (scores[i] ?? null) === null ? null : i === 0 ? "voice_confirmed" : "touch",
       score_comment: null,
+      ai_score: null,
+      ai_confidence: null,
     };
   });
   return out;
@@ -47,7 +49,7 @@ describe("final validation", () => {
     expect(data.summary).toEqual({ text: validatedSummary(data.dimensions), edited_by_user: false, validated_at: now.toISOString() });
     expect(data.summary.text).toContain("Utilisation et interface — non évalué");
     expect(data.summary.text).toContain("Bilan — non évalué");
-    expect(data).toMatchObject({ version: "conversational-v2", status: "completed", last_step: 6, started_at: now.toISOString() });
+    expect(data).toMatchObject({ version: "conversational-v2", status: "completed", last_step: 7, started_at: now.toISOString() });
     expect(data.consent).toEqual({ transcript_storage: true, opt_in_updates: false, opt_in_feedback: false });
     expect(data.dimensions.start_role.score_source).toBe("voice_confirmed");
   });

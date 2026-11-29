@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-29 (Le questionnaire garde les réponses en cours de route)  
+> **Last Updated**: 2026-11-29 (Le questionnaire propose la note et pose les choix rapides)  
 
 ---
+
+## Le questionnaire propose la note et pose les choix rapides (29 novembre 2026)
+
+Le questionnaire compte maintenant sept étapes. Il s'ouvre sur deux choix rapides (âge, habitude des expériences interactives) et se ferme sur l'usage : où vivre l'expérience, prêt à payer et combien, un dernier mot facultatif. Le bilan ajoute la durée ressentie et la recommandation à un proche. Après chaque réponse ouverte, une seule relance au plus vise le point le plus important que la personne n'a pas abordé ; si tout est dit, il n'y a pas de relance. La note n'est plus seulement demandée : le modèle la propose (« Je dirais 4/5 — est-ce correct ? ») quand il est assez sûr, la personne la confirme, l'ajuste ou refuse de noter. La proposition est gardée à part pour mesurer les corrections. Sur 24 vraies réponses, le modèle retenu tombe à un point près dans 95 % des cas, mais juste une fois sur deux à peine, ce qui confirme qu'on ne peut pas se passer de la validation. TypeSafe AI a été regardé et écarté : produit trop jeune, et il ferait sortir les réponses vers un nouveau prestataire. Pour l'essai en jeu, il faut encore que Lovable applique la limite de quarante envois par heure.
 
 ## Le questionnaire garde les réponses en cours de route (29 novembre 2026)
 

@@ -9,13 +9,21 @@
  * of the definitive save.
  */
 import type {
+  ConversationalQuickChoices,
   ConversationalDimensionKey,
   ConversationalScore,
   ConversationalSessionContext,
   DimensionAnswer,
   QuestionnaireConversationalData,
 } from "@/types";
-import { CONVERSATIONAL_DIMENSIONS, CONVERSATIONAL_VERSION, normalizeScore } from "./conversationalQuestionnaire";
+import {
+  CONVERSATIONAL_DIMENSIONS,
+  CONVERSATIONAL_VERSION,
+  emptyQuickChoices,
+  normalizeQuickChoices,
+  normalizeScore,
+  TOTAL_STEPS,
+} from "./conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "./conversationalQuestionnaireFlow";
 
 export type EditableField = "answer" | "follow_up" | "score_comment";
@@ -138,6 +146,7 @@ export function buildFinalQuestionnaire(
   context: ConversationalSessionContext,
   now: Date = new Date(),
   startedAt: string = now.toISOString(),
+  choices: ConversationalQuickChoices = emptyQuickChoices(),
 ): QuestionnaireConversationalData | null {
   if (reviewBlockers(state).length) return null;
   const timestamp = now.toISOString();
@@ -156,9 +165,10 @@ export function buildFinalQuestionnaire(
     version: CONVERSATIONAL_VERSION,
     status: "completed",
     started_at: startedAt,
-    last_step: CONVERSATIONAL_DIMENSIONS.length,
+    last_step: TOTAL_STEPS,
     submitted_at: timestamp,
     dimensions,
+    choices: normalizeQuickChoices(choices),
     summary: { text: validatedSummary(dimensions), edited_by_user: isEditedByUser(state), validated_at: timestamp },
     consent: {
       transcript_storage: true,

@@ -20,7 +20,7 @@ vi.mock("@/services/posthogService", () => ({ trackEvent: vi.fn() }));
 vi.mock("@/services/gameAuth", () => ({ authenticatedFunctionFetch: vi.fn() }));
 
 import { createConversationalNotionSync, saveConversationalQuestionnaire } from "./prd4Questionnaire";
-import { buildSessionContext, CONVERSATIONAL_DIMENSIONS, emptyDimensionAnswer } from "./conversationalQuestionnaire";
+import { buildSessionContext, CONVERSATIONAL_DIMENSIONS, emptyDimensionAnswer, emptyQuickChoices } from "./conversationalQuestionnaire";
 import type { QuestionnaireConversationalData, QuestionnaireConversationalProgress } from "@/types";
 
 function data(score: unknown): QuestionnaireConversationalData {
@@ -29,7 +29,7 @@ function data(score: unknown): QuestionnaireConversationalData {
   dimensions.start_role = { ...dimensions.start_role, score: score as 1, score_source: score == null ? null : "touch" };
   return {
     version: "conversational-v2", status: "completed", started_at: "2026-11-08T00:00:00.000Z", last_step: 6,
-    submitted_at: "2026-11-08T00:00:00.000Z", dimensions,
+    submitted_at: "2026-11-08T00:00:00.000Z", dimensions, choices: emptyQuickChoices(),
     summary: { text: "", edited_by_user: false, validated_at: "2026-11-08T00:00:00.000Z" },
     consent: { transcript_storage: true, opt_in_updates: false, opt_in_feedback: false },
     session_context: buildSessionContext({ sessionId: "s1", film: null, teaserSeen: false, teaserSkipped: false,

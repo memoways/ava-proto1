@@ -115,3 +115,16 @@ describe("effort de raisonnement facultatif (banc de latence, lot 2)", () => {
       .toEqual({ enabled: true, exclude: false });
   });
 });
+
+describe("sortie structurée facultative (note du questionnaire, v2 lot 2)", () => {
+  it("transmet un json_schema borné et rien d'autre", () => {
+    const format = { type: "json_schema", json_schema: { name: "questionnaire_score", strict: true, schema: { type: "object", properties: {} } } };
+    expect(buildOpenRouterPayload({ model: "google/gemini-2.5-flash-lite", response_format: format }).upstreamBody.response_format).toEqual(format);
+    expect(buildOpenRouterPayload({ model: "google/gemini-2.5-flash-lite" }).upstreamBody).not.toHaveProperty("response_format");
+    for (const bad of [{ type: "json_object" }, { type: "json_schema", json_schema: { name: "bad name!", schema: { type: "object" } } },
+      { type: "json_schema", json_schema: { name: "x", schema: { type: "array" } } },
+      { type: "json_schema", json_schema: { name: "x", schema: { type: "object", big: "a".repeat(5000) } } }, "json"]) {
+      expect(buildOpenRouterPayload({ model: "google/gemini-2.5-flash-lite", response_format: bad }).upstreamBody).not.toHaveProperty("response_format");
+    }
+  });
+});

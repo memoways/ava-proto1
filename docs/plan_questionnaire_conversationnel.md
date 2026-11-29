@@ -220,7 +220,7 @@ plus. Découpage décidé par Ulrich le 29 novembre (option « Nouvelles questio
   (relance unique libre, note au toucher ou dite puis confirmée).
 - **Lot 2** : étapes 0 et 7 et choix rapides de l'étape 6 (âge, familiarité, durée ressentie, recommandation,
   contexte d'usage, prêt à payer, montant, dernier mot), relance ciblée sur les points à couvrir, note inférée puis
-  validée (« note IA » enregistrée à part), banc d'essai du modèle. [Prompt](prompt_reprise_questionnaire_v2_lot_2.md).
+  validée (« note IA » enregistrée à part), banc d'essai du modèle. **Livré le 29 novembre (code)**, voir ci-dessous.
 
 ### Exécution lot 1 (29 novembre 2026)
 
@@ -244,6 +244,44 @@ plus. Découpage décidé par Ulrich le 29 novembre (option « Nouvelles questio
 - **Tests** : unitaires (modèle, déroulé, synthèse, mapping, file d'envoi, composant avec abandon à mi-parcours),
   E2E clavier (deux variantes) et `@iphone` / `@ipad` jusqu'à « Valider et envoyer ».
 - **Non fait** : envoi réel vers Notion, recette voix réelle, captures d'écran de l'accueil.
+
+### Exécution lot 2 (29 novembre 2026)
+
+- **Sept étapes** : étape 0 « Profil » (Âge, Familiarité interactif, choix rapides facultatifs, « Continuer »), étapes
+  1 à 6 ouvertes, puis à l'étape 6 deux choix rapides (Durée ressentie, Recommandation 1–5) après la note globale,
+  étape 7 « Usage et suite » (Contexte d'usage à choix multiples, Prêt à payer, Montant seulement après « Peut-être » /
+  « Oui », « Un dernier mot ? » facultatif avec « Passer »). Repère « X/7 » (aucun sur le profil). Valeurs = noms
+  exacts des options Notion (`ConversationalQuickChoices`, `normalizeQuickChoices` écarte le reste).
+- **« Dernière étape »** : 0 après le profil, 1 à 5 après chaque note, 6 après les choix du bilan, 7 après l'usage ;
+  vide à la seule ouverture.
+- **Relance ciblée** : `COVERAGE_POINTS` (points à couvrir de la tâche, du plus important au moins important ;
+  « moment d'hésitation » en tête pour l'interface). Le prompt reçoit question, points et réponse, relance seulement
+  sur le point manquant le plus important, aucune relance si tout est couvert. 25 mots au plus (contrôlé à la
+  réception), vouvoiement, aucune mesure citée ; le contexte de session (qualitatif) oriente l'angle.
+- **Note inférée puis validée** : `conversationalScoreInference.ts`, sortie typée `{score: 1–5 | null, confidence:
+  0–1}` par proxy-llm avec schéma JSON OpenRouter (`response_format`, filtré par `sanitizeResponseFormat`), prompt
+  `DEFAULT_QUESTIONNAIRE_SCORE_PROMPT` surchargeable (`ava_questionnaire_score_settings`). Proposée seulement si
+  la confiance atteint 0,6 : « Je dirais 4/5 — est-ce correct ? », ✓ / − / + / « je préfère ne pas noter » (null).
+  Sinon, ou en cas d'échec, la note est demandée directement (pastilles). Une note dite par la personne
+  (« je dirais 4 ») reste prioritaire, sans appel au modèle. `ai_score` / `ai_confidence` à part de la note validée,
+  sources `ai_confirmed` / `ai_adjusted`. Notion : « … note IA ».
+- **Micro** : gros bouton plein « Répondre à la voix » pour les réponses principales ; petit pour les champs
+  facultatifs ; le clavier reste disponible.
+- **TypeSafe AI (Jev)** : évalué sur sa page publique, non retenu. Modèle hébergé en accès anticipé (« Version
+  0.01 »), sans SDK ni méthode de calibration publiés ; il enverrait les verbatims des participants à un nouveau
+  prestataire. Le schéma JSON d'OpenRouter donne déjà la sortie typée, et le banc ci-dessous mesure la calibration
+  qui compte ici (proposer seulement quand c'est juste). Aucun gain net démontré.
+- **Banc d'essai** : `npm run eval:questionnaire-score` (corpus lu à l'exécution : réponses v1 réelles notées par
+  les participants eux-mêmes, jamais versionnées). Sur 24 réponses et 5 modèles (accord d'Ulrich, ≈ 0,014 $), `google/gemini-2.5-flash` est retenu par défaut : 95 % des notes proposées à un point près, latence médiane 421 ms. La note exacte n'est trouvée qu'une fois sur deux au mieux : la validation par la personne reste indispensable. [Rapport](eval/questionnaire_score_bench_20261129.md).
+- **Edge Functions à redéployer par Lovable** : `sync-questionnaire` (mapping partagé) et `proxy-llm`
+  (`response_format`). Sans le redéploiement de `proxy-llm`, le schéma est ignoré et la sortie JSON du prompt suffit.
+- **Tests** : unitaires (déroulé 0–7, choix, relance ciblée, analyse de la note, mapping « note IA » et choix,
+  composant : ✓, − / +, ne pas noter, confiance basse, montant conditionnel, gros micro), E2E clavier (deux
+  variantes) et `@iphone` / `@ipad` jusqu'à « Valider et envoyer », captures du profil, de la note proposée et de
+  l'usage regardées.
+- **Non fait** : envoi réel vers Notion (limite à 5 toujours en place le 29 novembre), recette voix réelle.
+
+Suite : [prompt du lot 3 (essai réel et recette)](prompt_reprise_questionnaire_v2_lot_3.md).
 
 Prompt du lot 4 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_4.md](prompt_reprise_questionnaire_conversationnel_lot_4.md).
 Prompt du lot 3 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_3.md](prompt_reprise_questionnaire_conversationnel_lot_3.md).

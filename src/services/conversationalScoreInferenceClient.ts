@@ -1,0 +1,42 @@
+/**
+ * Binds the pure score inference to proxy-llm (OpenRouter structured output)
+ * and its editorial prompt (admin_settings / localStorage override, default in
+ * settingsService.ts).
+ */
+import { callLLM } from "./openRouterLLM";
+import {
+  DEFAULT_QUESTIONNAIRE_SCORE_MODEL,
+  getQuestionnaireScoreSettings,
+  loadQuestionnaireScoreSettingsFromDB,
+} from "./settingsService";
+import { withTimeout } from "./asyncUtils";
+import { requestScoreInference, SCORE_RESPONSE_FORMAT, type ScoreInferenceRequest } from "./conversationalScoreInference";
+import type { ScoreInference } from "./conversationalQuestionnaireFlow";
+
+export async function requestQuestionnaireScore(
+  request: ScoreInferenceRequest,
+  sessionId: string | null,
+  signal?: AbortSignal,
+): Promise<ScoreInference | null> {
+  const settings = await withTimeout("questionnaire score settings", loadQuestionnaireScoreSettingsFromDB(), 1500).catch(() => getQuestionnaireScoreSettings());
+  if (signal?.aborted) return null;
+  return requestScoreInference(request, {
+    prompt: settings.prompt,
+    timeoutMs: settings.timeoutMs,
+    model: settings.model || DEFAULT_QUESTIONNAIRE_SCORE_MODEL,
+    signal,
+    llm: (messages, options) =>
+      callLLM(messages, {
+        model: options.model,
+        timeoutMs: options.timeoutMs,
+        signal: options.signal,
+        temperature: 0,
+        max_tokens: 60,
+        reasoning: false,
+        disableReasoning: true,
+        response_format: SCORE_RESPONSE_FORMAT,
+        feature_key: "questionnaire_score",
+        session_id: sessionId,
+      }),
+  });
+}

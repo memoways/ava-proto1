@@ -6,6 +6,8 @@ import {
   buildSessionContext,
   CONVERSATIONAL_DIMENSIONS,
   emptyDimensionAnswer,
+  emptyQuickChoices,
+  normalizeQuickChoices,
   normalizeScore,
   RADAR_DIMENSIONS,
   radarScores,
@@ -51,6 +53,7 @@ function questionnaire(scores: Partial<Record<string, unknown>> = {}): Questionn
     last_step: 6,
     submitted_at: "2026-11-08T10:00:00.000Z",
     dimensions,
+    choices: emptyQuickChoices(),
     summary: { text: "Synthèse", edited_by_user: false, validated_at: "2026-11-08T10:00:00.000Z" },
     consent: { transcript_storage: true, opt_in_updates: false, opt_in_feedback: false },
     session_context: buildSessionContext(input()),
@@ -130,14 +133,28 @@ describe("questions de base", () => {
 });
 
 describe("enregistrement progressif", () => {
-  it("construit un instantané « en cours » avec la dernière étape validée bornée à 0–6", () => {
+  it("construit un instantané « en cours » avec la dernière étape validée bornée à 0–7, null à l'ouverture", () => {
     const dimensions = questionnaire().dimensions;
     const context = buildSessionContext(input());
     expect(buildProgressQuestionnaire(dimensions, context, "2026-11-29T10:00:00.000Z", 2)).toMatchObject({
       version: "conversational-v2", status: "in_progress", started_at: "2026-11-29T10:00:00.000Z", last_step: 2,
     });
-    expect(buildProgressQuestionnaire(dimensions, context, "t", 9).last_step).toBe(6);
-    expect(buildProgressQuestionnaire(dimensions, context, "t", -1).last_step).toBe(0);
+    expect(buildProgressQuestionnaire(dimensions, context, "t", 9).last_step).toBe(7);
+    expect(buildProgressQuestionnaire(dimensions, context, "t", 0).last_step).toBe(0);
+    expect(buildProgressQuestionnaire(dimensions, context, "t", -1).last_step).toBeNull();
+    expect(buildProgressQuestionnaire(dimensions, context, "t", null).last_step).toBeNull();
+    expect(buildProgressQuestionnaire(dimensions, context, "t", 1).choices).toEqual(emptyQuickChoices());
+  });
+
+  it("ne garde des choix rapides que les options exactes de Notion", () => {
+    expect(normalizeQuickChoices({
+      age: "18-25" as never, familiarity: "Souvent", duration: "Juste", recommendation: 0 as never,
+      usage_contexts: ["Chez soi", "Plage" as never, "Téléphone après le film"], willing_to_pay: "Peut-être", amount: "15–30 CHF",
+      last_word: "   ",
+    })).toEqual({
+      age: null, familiarity: "Souvent", duration: "Juste", recommendation: null,
+      usage_contexts: ["Téléphone après le film", "Chez soi"], willing_to_pay: "Peut-être", amount: "15–30 CHF", last_word: null,
+    });
   });
 
   it("refuse de stocker en base un instantané non validé", () => {

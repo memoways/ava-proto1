@@ -3,43 +3,64 @@
  * validation (lot 3, `ConversationalReview`) and per-device layout (lot 4).
  *
  * Plan: docs/plan_questionnaire_conversationnel.md. v2 (Notion task « Mise à
- * jour questionnaire », lot 1): a welcome screen with the privacy notice
- * (« D'accord »), then six steps with a « X/6 » marker. Each validated answer
- * is reported through `onProgress`, so an abandoned questionnaire is kept
- * (status « En cours »). Questions and follow-ups are DISPLAYED, never read
- * aloud (no TTS here). Answers are dictated through the STT facade or typed,
- * shown while speaking and editable before validation. Nothing advances on
- * its own. A score is a tapped 1–5 pastille, a confirmed spoken score, or
- * « je préfère ne pas noter » (null) — never a default value.
+ * jour questionnaire »): a welcome screen with the privacy notice
+ * (« D'accord »), step 0 (profile, quick choices), six open steps, step 7
+ * (usage, quick choices), « X/7 » marker. Each validated step is reported
+ * through `onProgress`, so an abandoned questionnaire is kept (status « En
+ * cours »). Questions and follow-ups are DISPLAYED, never read aloud (no TTS
+ * here). Answers are dictated through the STT facade (large microphone
+ * button) or typed, shown while speaking and editable before validation.
+ * Nothing advances on its own. A score is the model's proposal confirmed (✓)
+ * or adjusted (− / +), a confirmed spoken score, a tapped 1–5 pastille when
+ * nothing is proposed, or « je préfère ne pas noter » (null) — never 0.
  *
  * Layout (from the session's device class): phone = microphone and validation
  * docked at the bottom; tablet = 44 px touch targets; desktop = question and
  * transcript side by side.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Loader2, Mic, Square } from "lucide-react";
+import { Check, Loader2, Mic, Minus, Plus, Square } from "lucide-react";
 import type {
   ConversationalDimensionKey,
+  ConversationalQuickChoices,
   ConversationalScore,
   ConversationalSessionContext,
   QuestionnaireConversationalData,
   QuestionnaireConversationalProgress,
 } from "@/types";
-import { buildProgressQuestionnaire, CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
 import {
+  AGE_OPTIONS,
+  buildProgressQuestionnaire,
+  DURATION_OPTIONS,
+  FAMILIARITY_OPTIONS,
+  PRICE_OPTIONS,
+  USAGE_CONTEXT_OPTIONS,
+  WILLING_TO_PAY_OPTIONS,
+} from "@/services/conversationalQuestionnaire";
+import {
+  adjustScore,
   applyFollowUp,
+  applyInferredScore,
   confirmScore,
   currentDimension,
-  DIMENSION_LABELS,
+  isPending,
   progressLabel,
   SCORE_PROMPTS,
+  scoreInferenceText,
   startFlow,
+  stepTitle,
   submitAnswer,
   submitFollowUpAnswer,
+  submitProfile,
+  submitUsage,
+  submitWrapUpChoices,
   validatedStepCount,
   type FlowState,
+  type ScoreInference,
+  type ScoreSource,
 } from "@/services/conversationalQuestionnaireFlow";
 import type { FollowUpRequest } from "@/services/conversationalFollowUp";
+import type { ScoreInferenceRequest } from "@/services/conversationalScoreInference";
 import { isTouchLayout, questionnaireLayoutFor, type QuestionnaireLayout } from "@/services/conversationalQuestionnaireLayout";
 import { useDictation } from "@/hooks/useDictation";
 import { cn } from "@/lib/utils";
@@ -51,6 +72,8 @@ interface Props {
   sessionContext: ConversationalSessionContext;
   /** Resolves to a follow-up question or null (none, failure, timeout). */
   requestFollowUp: (request: FollowUpRequest, signal: AbortSignal) => Promise<string | null>;
+  /** Resolves to the inferred score `{score, confidence}` or null (failure, timeout): the score is then asked directly. */
+  requestScore?: (request: ScoreInferenceRequest, signal: AbortSignal) => Promise<ScoreInference | null>;
   onSave: (data: QuestionnaireConversationalData) => void | Promise<void>;
   /** Called at the opening (after « D'accord ») and after each validated answer. */
   onProgress?: (progress: QuestionnaireConversationalProgress) => void;
@@ -76,6 +99,7 @@ function VoiceAnswerField({
   docked = false,
   actions,
   stackMic = false,
+  large = true,
 }: {
   id: string;
   label: string;
@@ -88,6 +112,8 @@ function VoiceAnswerField({
   docked?: boolean;
   actions?: ReactNode;
   stackMic?: boolean;
+  /** Large, filled microphone button (main answers); small for optional fields. */
+  large?: boolean;
 }) {
   const [partial, setPartial] = useState("");
   const valueRef = useRef(value);
@@ -130,9 +156,16 @@ function VoiceAnswerField({
       type="button"
       onClick={() => void dictation.start()}
       disabled={dictation.status === "starting"}
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary px-4 py-2 text-sm font-medium text-primary"
+      data-testid="questionnaire-mic"
+      className={cn(
+        "inline-flex items-center justify-center gap-2 rounded-full font-medium",
+        // The voice is the highlighted option (large button); the keyboard stays available.
+        large
+          ? "min-h-14 bg-primary px-6 py-3 text-base text-primary-foreground shadow-sm"
+          : "min-h-11 border border-primary px-4 py-2 text-sm text-primary",
+      )}
     >
-      {dictation.status === "starting" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Mic className="h-4 w-4" aria-hidden />}
+      {dictation.status === "starting" ? <Loader2 className={large ? "h-5 w-5 animate-spin" : "h-4 w-4 animate-spin"} aria-hidden /> : <Mic className={large ? "h-5 w-5" : "h-4 w-4"} aria-hidden />}
       {dictation.status === "starting" ? "Micro en cours d'ouverture…" : "Répondre à la voix"}
     </button>
   );
@@ -175,49 +208,89 @@ function ScoreStep({
 }: {
   state: FlowState;
   layout: QuestionnaireLayout;
-  onConfirm: (score: ConversationalScore, source: "touch" | "voice_confirmed", comment: string | null) => void;
+  onConfirm: (score: ConversationalScore, source: ScoreSource, comment: string | null) => void;
 }) {
-  const [choice, setChoice] = useState<{ score: ConversationalScore; source: "touch" | "voice_confirmed" } | null>(null);
+  const [choice, setChoice] = useState<{ score: ConversationalScore; source: ScoreSource } | null>(null);
   const [comment, setComment] = useState("");
   const [dictating, setDictating] = useState(false);
   const proposed = state.proposedScore;
+  const fromModel = proposed !== null && state.proposedSource === "ai";
+  const fromVoice = proposed !== null && state.proposedSource === "voice";
   const key = currentDimension(state);
+  // Model proposal: ✓ confirms, − / + adjust from the shown value.
+  const shown = fromModel ? (choice && choice.score !== null ? choice.score : proposed) : null;
+  const adjust = (delta: -1 | 1) => {
+    const next = adjustScore(shown, delta);
+    if (next !== null) setChoice({ score: next, source: next === proposed ? "ai_confirmed" : "ai_adjusted" });
+  };
 
   return (
     <div className="space-y-5">
-      <p className="text-base text-foreground">{SCORE_PROMPTS[key]}</p>
-      {proposed !== null && (
-        <div className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-3">
-          <p className="text-sm text-foreground">Vous avez parlé de {proposed}/5. Confirmez-vous cette note ?</p>
-          <button
-            type="button"
-            className={secondaryButton}
-            aria-pressed={choice?.source === "voice_confirmed"}
-            onClick={() => setChoice({ score: proposed, source: "voice_confirmed" })}
-          >
-            Confirmer {proposed}/5
-          </button>
-        </div>
-      )}
-      <div className="flex flex-wrap gap-3" role="group" aria-label="Note de 1 à 5">
-        {[1, 2, 3, 4, 5].map((value) => {
-          const selected = choice?.score === value;
-          return (
+      {fromModel ? (
+        <div className="space-y-3 rounded-md border border-primary/40 bg-primary/5 p-4" data-testid="questionnaire-score-proposal">
+          <p className="text-base text-foreground">
+            {choice === null || choice.score === proposed
+              ? `Je dirais ${proposed}/5 — est-ce correct ?`
+              : `Votre note : ${shown}/5`}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
             <button
-              key={value}
               type="button"
-              aria-label={`Note ${value} sur 5`}
-              aria-pressed={selected}
-              onClick={() => setChoice({ score: value as ConversationalScore, source: "touch" })}
-              className={`h-12 w-12 rounded-full border text-base font-medium transition-colors ${
-                selected ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-primary"
-              }`}
+              aria-label={`Diminuer la note (${shown}/5)`}
+              disabled={shown === 1}
+              onClick={() => adjust(-1)}
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border text-foreground hover:border-primary disabled:opacity-40"
             >
-              {value}
+              <Minus className="h-5 w-5" aria-hidden />
             </button>
-          );
-        })}
-      </div>
+            <span className="min-w-12 text-center font-mono text-2xl text-foreground" data-testid="questionnaire-score-value">{shown}/5</span>
+            <button
+              type="button"
+              aria-label={`Augmenter la note (${shown}/5)`}
+              disabled={shown === 5}
+              onClick={() => adjust(1)}
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border text-foreground hover:border-primary disabled:opacity-40"
+            >
+              <Plus className="h-5 w-5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-pressed={choice?.source === "ai_confirmed" && choice.score === proposed}
+              onClick={() => setChoice({ score: proposed, source: "ai_confirmed" })}
+              className={cn(
+                "inline-flex min-h-12 items-center gap-2 rounded-full border px-4 text-sm font-medium",
+                choice?.source === "ai_confirmed" && choice.score === proposed
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-primary text-primary",
+              )}
+            >
+              <Check className="h-5 w-5" aria-hidden /> C'est correct
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className="text-base text-foreground">{SCORE_PROMPTS[key]}</p>
+          {fromVoice && (
+            <div className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-3">
+              <p className="text-sm text-foreground">Vous avez parlé de {proposed}/5. Confirmez-vous cette note ?</p>
+              <button
+                type="button"
+                className={secondaryButton}
+                aria-pressed={choice?.source === "voice_confirmed"}
+                onClick={() => setChoice({ score: proposed, source: "voice_confirmed" })}
+              >
+                Confirmer {proposed}/5
+              </button>
+            </div>
+          )}
+          <ScorePastilles
+            label="Note de 1 à 5"
+            value={choice?.score ?? null}
+            onChange={(value) => setChoice({ score: value, source: "touch" })}
+          />
+        </>
+      )}
       <button
         type="button"
         aria-pressed={choice !== null && choice.score === null}
@@ -228,7 +301,7 @@ function ScoreStep({
       </button>
       <div className="space-y-1">
         <p className="text-sm text-muted-foreground">Un mot sur cette note ? (facultatif)</p>
-        <VoiceAnswerField id={`score-comment-${key}`} label="Commentaire sur la note" value={comment} onChange={setComment} minRows={false} placeholder="Facultatif" onListeningChange={setDictating} />
+        <VoiceAnswerField id={`score-comment-${key}`} label="Commentaire sur la note" value={comment} onChange={setComment} minRows={false} placeholder="Facultatif" onListeningChange={setDictating} large={false} />
       </div>
       <QuestionnaireActionBar docked={layout === "phone"}>
         <button
@@ -237,14 +310,174 @@ function ScoreStep({
           disabled={choice === null || dictating}
           onClick={() => choice && onConfirm(choice.score, choice.source, comment)}
         >
-          {state.index >= CONVERSATIONAL_DIMENSIONS.length - 1 ? "Terminer" : "Question suivante"}
+          Question suivante
         </button>
       </QuestionnaireActionBar>
     </div>
   );
 }
 
-const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowUp, onSave, onProgress, onSkip, submitting }: Props) => {
+function ScorePastilles({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: ConversationalScore;
+  onChange: (value: ConversationalScore) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-3" role="group" aria-label={label}>
+      {[1, 2, 3, 4, 5].map((option) => {
+        const selected = value === option;
+        return (
+          <button
+            key={option}
+            type="button"
+            aria-label={`Note ${option} sur 5`}
+            aria-pressed={selected}
+            onClick={() => onChange(option as ConversationalScore)}
+            className={`h-12 w-12 rounded-full border text-base font-medium transition-colors ${
+              selected ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-primary"
+            }`}
+          >
+            {option}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Quick choices as chips: one choice (`multiple` false, tap again to clear) or several. */
+function ChoiceChips<T extends string>({
+  label,
+  options,
+  selected,
+  onToggle,
+  multiple = false,
+}: {
+  label: string;
+  options: readonly T[];
+  selected: readonly T[];
+  onToggle: (option: T) => void;
+  multiple?: boolean;
+}) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-base text-foreground">{label}</legend>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+        {options.map((option) => {
+          const isSelected = selected.includes(option);
+          return (
+            <button
+              key={option}
+              type="button"
+              role={multiple ? "checkbox" : "radio"}
+              aria-checked={isSelected}
+              onClick={() => onToggle(option)}
+              className={cn(
+                "min-h-11 rounded-full border px-4 py-2 text-sm",
+                isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-primary",
+              )}
+            >
+              {option}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+const single = <T extends string>(current: T | null, option: T): T | null => (current === option ? null : option);
+
+function ProfileStep({ layout, onSubmit }: { layout: QuestionnaireLayout; onSubmit: (profile: Pick<ConversationalQuickChoices, "age" | "familiarity">) => void }) {
+  const [age, setAge] = useState<ConversationalQuickChoices["age"]>(null);
+  const [familiarity, setFamiliarity] = useState<ConversationalQuickChoices["familiarity"]>(null);
+  return (
+    <div className="space-y-6" data-testid="questionnaire-profile">
+      <ChoiceChips label="Votre âge" options={AGE_OPTIONS} selected={age ? [age] : []} onToggle={(o) => setAge((c) => single(c, o))} />
+      <ChoiceChips
+        label="Êtes-vous familier des expériences interactives ?"
+        options={FAMILIARITY_OPTIONS}
+        selected={familiarity ? [familiarity] : []}
+        onToggle={(o) => setFamiliarity((c) => single(c, o))}
+      />
+      <QuestionnaireActionBar docked={layout === "phone"}>
+        <button type="button" className={primaryButton} onClick={() => onSubmit({ age, familiarity })}>
+          Continuer
+        </button>
+      </QuestionnaireActionBar>
+    </div>
+  );
+}
+
+function WrapUpChoicesStep({ layout, onSubmit }: { layout: QuestionnaireLayout; onSubmit: (choices: Pick<ConversationalQuickChoices, "duration" | "recommendation">) => void }) {
+  const [duration, setDuration] = useState<ConversationalQuickChoices["duration"]>(null);
+  const [recommendation, setRecommendation] = useState<ConversationalScore>(null);
+  return (
+    <div className="space-y-6" data-testid="questionnaire-wrap-up-choices">
+      <ChoiceChips label="La durée de l'expérience était…" options={DURATION_OPTIONS} selected={duration ? [duration] : []} onToggle={(o) => setDuration((c) => single(c, o))} />
+      <div className="space-y-2">
+        <p className="text-base text-foreground">Recommanderiez-vous l'expérience à un proche ? (1 = pas du tout, 5 = certainement)</p>
+        <ScorePastilles label="Recommandation de 1 à 5" value={recommendation} onChange={(v) => setRecommendation((c) => (c === v ? null : v))} />
+      </div>
+      <QuestionnaireActionBar docked={layout === "phone"}>
+        <button type="button" className={primaryButton} onClick={() => onSubmit({ duration, recommendation })}>
+          Question suivante
+        </button>
+      </QuestionnaireActionBar>
+    </div>
+  );
+}
+
+function UsageStep({
+  layout,
+  onSubmit,
+}: {
+  layout: QuestionnaireLayout;
+  onSubmit: (usage: Pick<ConversationalQuickChoices, "usage_contexts" | "willing_to_pay" | "amount" | "last_word">) => void;
+}) {
+  const [contexts, setContexts] = useState<ConversationalQuickChoices["usage_contexts"]>([]);
+  const [willing, setWilling] = useState<ConversationalQuickChoices["willing_to_pay"]>(null);
+  const [amount, setAmount] = useState<ConversationalQuickChoices["amount"]>(null);
+  const [lastWord, setLastWord] = useState("");
+  const [dictating, setDictating] = useState(false);
+  const asksAmount = willing === "Peut-être" || willing === "Oui";
+  const submit = (word: string) => onSubmit({ usage_contexts: contexts, willing_to_pay: willing, amount: asksAmount ? amount : null, last_word: word.trim() || null });
+  return (
+    <div className="space-y-6" data-testid="questionnaire-usage">
+      <ChoiceChips
+        label="Dans quel contexte aimeriez-vous la vivre ? (plusieurs choix possibles)"
+        options={USAGE_CONTEXT_OPTIONS}
+        selected={contexts}
+        multiple
+        onToggle={(o) => setContexts((c) => (c.includes(o) ? c.filter((x) => x !== o) : [...c, o]))}
+      />
+      <ChoiceChips label="Seriez-vous prêt à payer pour la vivre ?" options={WILLING_TO_PAY_OPTIONS} selected={willing ? [willing] : []} onToggle={(o) => setWilling((c) => single(c, o))} />
+      {asksAmount && (
+        <ChoiceChips label="Combien, environ ?" options={PRICE_OPTIONS} selected={amount ? [amount] : []} onToggle={(o) => setAmount((c) => single(c, o))} />
+      )}
+      <div className="space-y-2">
+        <p className="text-base text-foreground">Un dernier mot ? (facultatif)</p>
+        <VoiceAnswerField id="last-word" label="Un dernier mot" value={lastWord} onChange={setLastWord} minRows={false} placeholder="Facultatif" onListeningChange={setDictating} large={false} />
+      </div>
+      <QuestionnaireActionBar docked={layout === "phone"}>
+        <button type="button" className={secondaryButton} disabled={dictating} onClick={() => submit("")}>
+          Passer
+        </button>
+        <button type="button" className={primaryButton} disabled={dictating} onClick={() => submit(lastWord)}>
+          Terminer
+        </button>
+      </QuestionnaireActionBar>
+    </div>
+  );
+}
+
+const noScore = async () => null;
+
+const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowUp, requestScore = noScore, onSave, onProgress, onSkip, submitting }: Props) => {
   const [state, setState] = useState<FlowState>(() => startFlow(questions));
   /** Set by « D'accord » on the welcome screen: the row is created from then on. */
   const [startedAt, setStartedAt] = useState<string | null>(null);
@@ -254,12 +487,15 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
   const [dictating, setDictating] = useState(false);
   const requestRef = useRef(requestFollowUp);
   requestRef.current = requestFollowUp;
+  const scoreRef = useRef(requestScore);
+  scoreRef.current = requestScore;
   const key = currentDimension(state);
   const dimension = state.dimensions[key];
   const layout = questionnaireLayoutFor(sessionContext.device_class);
   const phone = layout === "phone";
   const touch = isTouchLayout(layout);
-  const sideBySide = layout === "desktop" && state.step !== "review";
+  const quickStep = state.step === "profile" || state.step === "wrap_up_choices" || state.step === "usage";
+  const sideBySide = layout === "desktop" && state.step !== "review" && !quickStep;
 
   useEffect(() => {
     if (state.step !== "follow_up_pending") return;
@@ -274,11 +510,24 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.step, state.index]);
 
-  // Progressive save: the opening and every validated answer (never while a
-  // follow-up is being requested, never twice for the same state).
   useEffect(() => {
-    if (!startedAt || state.step === "follow_up_pending") return;
-    progressRef.current?.(buildProgressQuestionnaire(state.dimensions, sessionContext, startedAt, validatedStepCount(state)));
+    if (state.step !== "score_pending") return;
+    const controller = new AbortController();
+    let active = true;
+    scoreRef
+      .current({ dimension: key, question: dimension.question, text: scoreInferenceText(dimension) }, controller.signal)
+      .catch(() => null)
+      .then((result) => { if (active) setState((current) => applyInferredScore(current, result)); });
+    return () => { active = false; controller.abort(); };
+    // Runs once per pending inference; the dimension texts are frozen at that point.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.step, state.index]);
+
+  // Progressive save: the opening and every validated step (never while a
+  // model call is pending, never twice for the same state).
+  useEffect(() => {
+    if (!startedAt || isPending(state)) return;
+    progressRef.current?.(buildProgressQuestionnaire(state.dimensions, sessionContext, startedAt, validatedStepCount(state), state.choices));
     // The context is frozen when the questionnaire opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startedAt, state]);
@@ -334,7 +583,14 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
       )}
     </div>
   );
-  const context = hasFollowUp ? (
+  const QUICK_TITLES: Partial<Record<FlowState["step"], string>> = {
+    profile: "Pour commencer, deux choix rapides.",
+    wrap_up_choices: "Deux choix rapides pour terminer le bilan.",
+    usage: "Et pour la suite ?",
+  };
+  const context = quickStep ? (
+    <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">{QUICK_TITLES[state.step]}</h2>
+  ) : hasFollowUp ? (
     <div className="space-y-4">
       <div className="space-y-1 rounded-md border border-primary bg-primary/10 p-4" data-testid="questionnaire-follow-up">
         <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Une précision ?</p>
@@ -356,7 +612,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
       {state.step === "answer" && (
         <VoiceAnswerField key={`answer-${key}`} id={`answer-${key}`} label="Votre réponse" value={draft} onChange={setDraft} onListeningChange={setDictating} docked={phone} actions={validateAnswer} />
       )}
-      {state.step === "follow_up_pending" && (
+      {isPending(state) && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Un instant…
         </p>
@@ -372,6 +628,11 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
           onConfirm={(score, source, comment) => setState((current) => confirmScore(current, score, source, comment))}
         />
       )}
+      {state.step === "profile" && <ProfileStep layout={layout} onSubmit={(profile) => setState((current) => submitProfile(current, profile))} />}
+      {state.step === "wrap_up_choices" && (
+        <WrapUpChoicesStep layout={layout} onSubmit={(choices) => setState((current) => submitWrapUpChoices(current, choices))} />
+      )}
+      {state.step === "usage" && <UsageStep layout={layout} onSubmit={(usage) => setState((current) => submitUsage(current, usage))} />}
     </>
   );
 
@@ -389,11 +650,11 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
         <header className="space-y-2">
           <div className="flex items-center justify-between">
             <p className="text-xs font-mono uppercase tracking-[0.3em] text-primary">Votre retour</p>
-            {startedAt && state.step !== "review" && (
-              <p className="font-mono text-sm text-muted-foreground" aria-label={`Question ${progressLabel(state)}`}>{progressLabel(state)}</p>
+            {startedAt && state.step !== "review" && progressLabel(state) && (
+              <p className="font-mono text-sm text-muted-foreground" aria-label={`Étape ${progressLabel(state)}`}>{progressLabel(state)}</p>
             )}
           </div>
-          {startedAt && state.step !== "review" && <p className="text-sm text-muted-foreground">{DIMENSION_LABELS[key]}</p>}
+          {startedAt && state.step !== "review" && <p className="text-sm text-muted-foreground">{stepTitle(state)}</p>}
           {startedAt && state.index === 0 && state.step === "answer" && (
             <p className="rounded-md border border-border bg-secondary/30 p-3 text-sm text-foreground" data-testid="questionnaire-intro">
               Répondez à voix haute, librement, comme si vous racontiez à quelqu'un. Vous pouvez aussi écrire.
@@ -405,7 +666,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
           <section className="space-y-5 rounded-lg border border-border bg-secondary/30 p-5" data-testid="questionnaire-welcome">
             <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">Vos retours vont nous aider à améliorer l'expérience.</h2>
             <p className="text-sm text-foreground">
-              Six questions, environ 4 à 5 minutes. Vos réponses sont enregistrées au fur et à mesure, sous forme de texte, pour améliorer
+              Quelques choix rapides et six questions ouvertes, environ 4 à 5 minutes. Vos réponses sont enregistrées au fur et à mesure, sous forme de texte, pour améliorer
               l'expérience ; vous pourrez les relire et les corriger à la fin. L'audio n'est jamais enregistré.
             </p>
             <QuestionnaireActionBar docked={phone}>
@@ -437,6 +698,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
             submitting={submitting}
             layout={layout}
             startedAt={startedAt ?? undefined}
+            choices={state.choices}
           />
         )}
 

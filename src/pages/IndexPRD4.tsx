@@ -145,6 +145,7 @@ import QuestionnaireScreenPRD4 from "@/components/prd4/QuestionnaireScreenPRD4";
 import ConversationalQuestionnaire from "@/components/prd4/ConversationalQuestionnaire";
 import { baseDimensionQuestions, buildSessionContext } from "@/services/conversationalQuestionnaire";
 import { requestQuestionnaireFollowUp } from "@/services/conversationalFollowUpClient";
+import { requestQuestionnaireScore } from "@/services/conversationalScoreInferenceClient";
 import ThanksScreen from "@/components/ThanksScreen";
 import { requestGamiwaysNews } from "@/services/newsletterSubscribe";
 import GumletVideoPlayer, { type GumletVideoPlayerHandle } from "@/components/GumletVideoPlayer";
@@ -4310,6 +4311,7 @@ const IndexPRD4 = () => {
           questions={conversationalQuestions}
           sessionContext={conversationalContext}
           requestFollowUp={requestQuestionnaireFollowUp}
+          requestScore={(request, signal) => requestQuestionnaireScore(request, conversationalContext.session_id, signal)}
           onSave={handleConversationalSave}
           onProgress={handleConversationalProgress}
           onSkip={handleRestart}
