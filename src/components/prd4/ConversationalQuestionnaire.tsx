@@ -4,15 +4,17 @@
  *
  * Plan: docs/plan_questionnaire_conversationnel.md. v2 (Notion task « Mise à
  * jour questionnaire »): a welcome screen with the privacy notice
- * (« D'accord »), step 0 (profile, quick choices), six open steps, step 7
+ * (« D'accord, je réponds de vive voix »), step 0 (profile, quick choices), six open steps, step 7
  * (usage, quick choices), « X/7 » marker. Each validated step is reported
  * through `onProgress`, so an abandoned questionnaire is kept (status « En
  * cours »). Questions and follow-ups are DISPLAYED, never read aloud (no TTS
  * here). Answers are dictated through the STT facade (large microphone
  * button) or typed, shown while speaking and editable before validation.
- * Nothing advances on its own. A score is the model's proposal confirmed (✓)
- * or adjusted (− / +), a confirmed spoken score, a tapped 1–5 pastille when
- * nothing is proposed, or « je préfère ne pas noter » (null) — never 0.
+ * Nothing advances on its own. A score is the model's or the spoken proposal
+ * accepted by « Question suivante » or adjusted (− / +, pastille), a tapped
+ * 1–5 pastille when nothing is proposed, or « je préfère ne pas noter »
+ * (null) — never 0. Lot 4: one main action at a time, a discreet exit cross,
+ * the step name as the title with a progress bar.
  *
  * Layout (from the session's device class): phone = microphone and validation
  * docked at the bottom; tablet = 44 px touch targets; desktop = question and

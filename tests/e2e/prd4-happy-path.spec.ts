@@ -3174,16 +3174,20 @@ for (const device of [
     await page.getByRole('button', { name: 'Terminer l’expérience', exact: true }).click();
 
     await expect(page.locator(`[data-questionnaire-layout="${device.layout}"]`)).toBeVisible();
-    await scrolledTouchTarget(page, "D'accord");
-    await page.getByRole('button', { name: "D'accord" }).click();
+    await scrolledTouchTarget(page, "D'accord, je réponds de vive voix");
+    await expect(page.getByText('Passer le questionnaire')).toHaveCount(0);
+    await page.getByRole('button', { name: "D'accord, je réponds de vive voix" }).click();
     await scrolledTouchTarget(page, 'Continuer');
     await page.screenshot({ path: `output/playwright/questionnaire-v2-${device.layout}-profil.png`, fullPage: true });
     await page.getByRole('radio', { name: '18–25' }).click();
     await page.getByRole('button', { name: 'Continuer' }).click();
     await expect(page.getByText('1/7', { exact: true })).toBeVisible();
     await scrolledTouchTarget(page, 'Répondre à la voix');
+    await scrolledTouchTarget(page, 'Quitter le questionnaire');
+    // « Valider ma réponse » appears once some text is there (lot 4).
+    await expect(page.getByRole('button', { name: 'Valider ma réponse' })).toHaveCount(0);
+    await page.getByLabel('Votre réponse', { exact: true }).fill('Bof, ça accrochait.');
     await scrolledTouchTarget(page, 'Valider ma réponse');
-    await scrolledTouchTarget(page, 'Passer le questionnaire');
     if (device.layout === 'phone') {
       const viewport = page.viewportSize()!;
       const bar = (await page.locator('[data-docked="true"]').boundingBox())!;
@@ -3195,17 +3199,17 @@ for (const device of [
 
     for (let i = 0; i < 6; i += 1) {
       await expect(page.getByText(`${i + 1}/7`, { exact: true })).toBeVisible();
-      await page.getByLabel('Votre réponse').fill(i === 0 ? 'Bof, ça accrochait.' : `Réponse ${i + 1}, parce que c'était clair.`);
+      await page.getByLabel('Votre réponse', { exact: true }).fill(i === 0 ? 'Bof, ça accrochait.' : `Réponse ${i + 1}, parce que c'était clair.`);
       await page.getByRole('button', { name: 'Valider ma réponse' }).click();
       if (i === 0) {
         await expect(page.getByText("Qu'est-ce qui accrochait, exactement ?")).toBeVisible();
-        await page.getByLabel('Votre précision').fill('Les silences.');
-        await page.getByRole('button', { name: 'Valider ma précision' }).click();
+        await page.getByLabel('Votre réponse à cette question').fill('Les silences.');
+        await page.getByRole('button', { name: 'Valider ma réponse' }).click();
       }
       const next = page.getByRole('button', { name: 'Question suivante', exact: true });
       if (i === 0) {
         // Model proposal 4/5, adjusted with − on the touch screen.
-        await expect(page.getByText('Je dirais 4/5 — est-ce correct ?')).toBeVisible();
+        await expect(page.getByText("D'après votre réponse, je propose 4/5. Ajustez si besoin.")).toBeVisible();
         await page.screenshot({ path: `output/playwright/questionnaire-v2-${device.layout}-note-proposee.png`, fullPage: true });
         await page.getByRole('button', { name: /Diminuer la note/ }).click();
       } else {
