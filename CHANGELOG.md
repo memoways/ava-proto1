@@ -4,6 +4,10 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 5 : recette voix après le lot 4] — 2026-11-29
+
+- Recette d'Ulrich sur iPhone (`9485bfe1-0787-4b3f-b222-9a1da72cb47b`, « Complété »). Demandes consignées dans le plan et découpées en trois lots : Notion lisible (lot 6), parcours allégé (lot 7), questions éditables dans le back-office (lot 8). Aucun code modifié.
+
 ## [Questionnaire v2, lot 4 : corrections de la recette voix] — 2026-11-29
 
 - Relances presque jamais : prompt de relance réécrit (pas de relance par défaut, jamais pour approfondir, demander un exemple, creuser un point délicat ou reformuler), information essentielle par étape au lieu des points à couvrir, aspects secondaires jamais déclencheurs, 18 mots au plus. Banc `npm run eval:questionnaire-followup` : 42/42 conformes, aucune relance sur les réponses de la recette ([rapport](docs/eval/questionnaire_followup_bench_20261129.md)), 0,0082 $.

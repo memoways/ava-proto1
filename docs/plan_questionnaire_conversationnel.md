@@ -384,3 +384,27 @@ Corrections de la recette voix d'Ulrich, dans le code (aucune migration, schéma
   - Captures regardées à 375 px et en bureau : accueil, étape avec note proposée, relance, synthèse.
 - **Non fait** : nouvelle recette voix d'Ulrich ; aucune ligne Notion supprimée.
 
+
+### Recette voix d'Ulrich après le lot 4 (29 novembre 2026, lot 5)
+
+- Passe complète sur iPhone, Session ID `9485bfe1-0787-4b3f-b222-9a1da72cb47b` (« Complété », étape 7, Global 4/5),
+  sans blocage par la limite d'envois. Aucun code changé dans ce lot.
+- Verdict : le parcours tient, mais il faut **avoir la main sur les questions** et **nettoyer Notion**. Demandes :
+  1. **Questions éditables dans le back-office** (Admin › Données › Questionnaires, nouvel onglet « Questions ») au
+     lieu du texte en dur dans `baseDimensionQuestions` : pour chaque dimension, la question principale et une liste
+     en vrac de **questions complémentaires**. Ce ne sont pas des relances : quand la personne dit très peu, le
+     système choisit dans cette liste la question qui apporte le plus de finesse et l'envoie. La question d'avis
+     global (point 4) s'édite au même endroit.
+  2. **Notion lisible** : retirer tous les préfixes cryptiques (« PRD4 Erreurs PTT », « PRD4 Durée parole Max s »…,
+     et aussi « Conv … ») au profit de noms clairs, descriptions à jour.
+  3. **Note** : retirer « Ajouter un mot sur la note » (champ facultatif, pas vocal) et retirer la possibilité de
+     modifier la note (− / +, pastilles). Forme exacte à trancher au début du lot 7.
+  4. **Dernière étape** « Usage et suite » : retirer « Seriez-vous prêt à payer pour la vivre ? » (et le montant) et
+     « Un dernier mot ? » ; les remplacer par une **question libre d'avis global**, à la voix (encouragement, critique,
+     idée, envie, ce à quoi l'expérience a fait penser), éditable dans le back-office.
+- Découpage (un lot par conversation) :
+  - **Lot 6 — Notion lisible** : mapping par identifiant de propriété (insensible aux renommages), puis renommage des
+    colonnes PRD4 / Conv et descriptions. [Reprise lot 6](prompt_reprise_questionnaire_v2_lot_6.md).
+  - **Lot 7 — Parcours allégé** : note non modifiable sans commentaire, dernière étape réduite à l'avis global vocal.
+  - **Lot 8 — Questions dans le back-office** : questions principales, complémentaires et avis global éditables,
+    choix de la complémentaire par le modèle quand la réponse est maigre, banc rejoué.
