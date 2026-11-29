@@ -456,3 +456,17 @@ Corrections de la recette voix d'Ulrich, dans le code (aucune migration, schéma
 - **Validations** : `npm run test:quality`, `npm run test:delivery`, tests du questionnaire et du mapping, E2E
   conversationnels et tactiles (4) verts ; captures 375 px et bureau regardées.
 - **Observation pour le lot 8** : la question du bilan et l'avis global commencent toutes deux par « Pour finir ».
+- **Livraison** : PR #342, main `a835c558`, `sync-questionnaire` redéployée par Lovable (sans autre changement).
+- **Notion** (MCP Gamilab, get-self vérifié) : « Dernier mot » renommée « Avis global », description réécrite ;
+  descriptions de « Prêt à payer » et « Montant » mises à jour, les deux colonnes masquées de la vue (ordre et
+  largeurs rétablis), non supprimées. La commande combinée renommage + description a créé une colonne vide
+  « Avis global 1 », supprimée avec l'accord d'Ulrich : **renommer puis décrire en deux appels séparés**. Mêmes
+  valeurs avant et après (10 lignes, 1 avis, 2 « Prêt à payer », 2 « Montant »).
+- **Essai réel** (sandbox, serveur local, Browser pane 375 px, appel écourté, réponses écrites, coût de quelques
+  centimes au plus) : Session ID `56affea9-bab3-45fe-bd3a-cebd2e8ee936`
+  ([ligne](https://app.notion.com/42762322e595813384c4d72f6df252b2)). « Complété », étape 7, six notes et six notes
+  IA, verbatims, choix rapides, « Avis global » avec la correction faite à la relecture, synthèse qui le reprend,
+  titre lisible, « Prêt à payer » et « Montant » vides. Temps de réponse vides (aucune réplique) et email vide (non
+  saisi) : attendu.
+- **Non fait** : dictée de l'avis global à la voix (micro simulé muet) ; recette voix d'Ulrich sur iPhone.
+
