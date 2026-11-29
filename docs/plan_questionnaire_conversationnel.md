@@ -305,3 +305,33 @@ Prompt du lot 4 (historique) : [prompt_reprise_questionnaire_conversationnel_lot
 Prompt du lot 3 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_3.md](prompt_reprise_questionnaire_conversationnel_lot_3.md).
 Prompt du lot 2 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_2.md](prompt_reprise_questionnaire_conversationnel_lot_2.md).
 Prompt du lot 1 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_1.md](prompt_reprise_questionnaire_conversationnel_lot_1.md).
+
+### Exécution lot 3 bis (29 novembre 2026)
+
+- **Limite** relue en lecture seule (MCP Lovable, `consume_game_rate_limit`) : `'sync-questionnaire', 40, 3600`.
+  La migration est appliquée.
+- **Déploiement** prouvé par l'usage, sans lecture directe des Edge Functions : `proxy-llm` a servi
+  `questionnaire_follow_up` (`openai/gpt-5.6-luna`) et `questionnaire_score` (`google/gemini-2.5-flash`) dans
+  `llm_usage`, et `sync-questionnaire` a écrit le titre du lot 3 et les colonnes du lot 2.
+- **Essai réel** (sandbox `sandbox-ulrich`, serveur local, Browser pane connecté, micro simulé silencieux, réponses
+  écrites au clavier, séance « Voix seule » ouverte puis terminée aussitôt). Coût réel : 0,0019 $ pour 13 appels
+  (annoncé ≈ 0,03 $, plafond 0,10 $).
+  - Complet, Session ID `245e38bf-67ac-4399-9c0d-4f8cb87ecdf7`
+    ([ligne](https://app.notion.com/42762322e59581d1b04cf3f04c7b17bb)) : une seule ligne, « En cours » et étape 1
+    après la première réponse, puis « Complété » et étape 7. Notes validées et notes IA à part (Démarrage 4 / IA 5
+    après « − » ; Personnages vide / IA 5 après « Je préfère ne pas noter » ; Immersion 3 dite « je dirais 3 », sans
+    note IA). Choix rapides exacts (26–35, Parfois, Trop court, Recommandation 4, Téléphone après le film + Chez
+    soi, Peut-être, 5–15 CHF). Verbatims avec « Relance — … » et « Note — … ». Titre passé de
+    « 29.11.2026 17:50 · En cours · moy. 4/5 · Desktop · 26–35 · 245e38bf » à « 29.11.2026 17:50 · Global 4/5 ·
+    Desktop · 26–35 · « J'ai le plus aimé parler avec Max… » · 245e38bf ».
+  - Abandonné, Session ID `bb4ddab7-3224-4fed-bb91-4e404c6b4624`
+    ([ligne](https://app.notion.com/42762322e5958109a70ee51c94b76b5a)) : page quittée à l'étape 2 sans la valider.
+    Une seule ligne « En cours », « Dernière étape » 1, pas de note globale, Emma, « A vu le film » Non, titre
+    « 29.11.2026 17:56 · En cours · moy. 5/5 · Desktop · 51–65 · bb4ddab7 ».
+- **Relances conformes** : celles des étapes 3 (« un exemple précis ») et 4 (« ce que vous avez pensé de ne jamais
+  oublier l'IA ») portent sur des points à couvrir de la tâche Notion absents de la réponse (« crédibilité, avec un
+  exemple », « oubli de l'IA et ce qu'on en a pensé »). Pas de relance aux étapes 5 et 1 (essai 2), où la réponse
+  couvrait tout ; à l'étape 2, relance sur les consignes, non évoquées, puis « Passer » essayé. Aucun réglage fait :
+  le lot n'en prévoit que sur retour humain.
+- **Recette humaine non faite** (voix réelle sur iPhone, pertinence des relances, justesse ressentie des notes) :
+  [grille](eval/questionnaire_v2_recette_grille.md). Aucun code modifié ; aucune ligne Notion supprimée.
