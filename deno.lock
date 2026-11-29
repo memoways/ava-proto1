@@ -33,6 +33,7 @@
         "npm:@lovable.dev/mcp-js@3.0.5",
         "npm:@lovable.dev/vite-plugin-dev-server-bridge@^1.0.2",
         "npm:@lovable.dev/vite-plugin-hmr-gate@^1.8.3",
+        "npm:@nuancelabs/js-sdk@0.40.0",
         "npm:@playwright/test@^1.61.1",
         "npm:@radix-ui/react-accordion@^1.2.11",
         "npm:@radix-ui/react-alert-dialog@^1.1.14",
