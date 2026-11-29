@@ -41,7 +41,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -64,7 +64,13 @@ jobs:
           if [ -f /etc/apt/apt-mirrors.txt ]; then
             sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|http://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
           fi
-          npx playwright install --with-deps chromium firefox webkit
+          # Ubuntu mirrors sometimes drop runner connections (run 46245459624): retry, bounded.
+          for attempt in 1 2 3; do
+            timeout 300 npx playwright install --with-deps chromium firefox webkit && exit 0
+            echo "Playwright install failed (attempt $attempt/3)"
+            [ "$attempt" -lt 3 ] && sleep $((attempt * 30))
+          done
+          exit 1
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
       - name: Upload Playwright failure artifacts
         if: failure()
