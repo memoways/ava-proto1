@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 3 : titre de fiche lisible] — 2026-11-29
+
+- « Nom » des lignes `conversational-v2` construit par `conversationalTitle` (mapping pur `questionnaireNotionProps.ts`) : date et heure d'ouverture en Europe/Zurich (« 29.11.2026 14:05 »), « En cours » si non complété, « Global N/5 » ou « moy. 3,5/5 » des notes validées, appareil, tranche d'âge, extrait du Bilan (sinon du « Dernier mot ») coupé sur un mot avec « … », suffixe de 8 caractères du Session ID ; 100 caractères au plus. Recalculé à chaque mise à jour progressive. Sans modèle ; emails, liens, téléphones et guillemets retirés de l'extrait. PRD4 et legacy inchangés, schéma Notion inchangé.
+- Vérifié en lecture seule (MCP Lovable) : limite `sync-questionnaire` toujours à 5 par heure ; essai réel vers Notion et recette voix non faits. Le code du lot 2 est dans le dépôt Lovable ; son déploiement effectif n'a pas pu être lu sans passer par Supabase direct.
+
 ## [Questionnaire v2, lot 2 : choix rapides, relance ciblée, note inférée] — 2026-11-29
 
 - Étape 0 « Profil » (Âge, Familiarité interactif) et étape 7 « Usage et suite » (Contexte d'usage à choix multiples, Prêt à payer, Montant seulement après « Peut-être » / « Oui », « Un dernier mot ? » facultatif) en choix rapides ; à l'étape 6, Durée ressentie et Recommandation 1–5 après la note globale. Repère « X/7 », « Dernière étape » 0–7. Valeurs = noms exacts des options Notion.

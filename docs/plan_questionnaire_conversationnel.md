@@ -283,6 +283,24 @@ plus. Découpage décidé par Ulrich le 29 novembre (option « Nouvelles questio
 
 Suite : [prompt du lot 3 (essai réel et recette)](prompt_reprise_questionnaire_v2_lot_3.md).
 
+### Exécution lot 3 (29 novembre 2026)
+
+- **Limite** relue en lecture seule (MCP Lovable, `consume_game_rate_limit`) : `'sync-questionnaire', 5, 3600`.
+  La migration du lot 1 n'est toujours pas appliquée ; points 2 à 4 du lot (essai réel, recette, réglages) non
+  faits et reportés au [lot 3 bis](prompt_reprise_questionnaire_v2_lot_3_bis.md).
+- **Edge Functions** : le code du lot 2 est dans le dépôt Lovable (`buildConversationalProps` lu par `grep_files`).
+  Le déploiement effectif n'est pas lisible par le MCP Lovable sans `send_message` (crédits) ; non vérifié.
+- **Titre de fiche lisible** (ajout d'Ulrich du 29 novembre) : `conversationalTitle` dans le mapping pur, recalculé
+  à chaque PATCH progressif. Forme : `29.11.2026 14:05 · En cours · Global 4/5 · Smartphone · 26–35 · « mots du
+  bilan… » · abcdef12`. Date d'ouverture (`started_at`, sinon `submitted_at`, sinon « Questionnaire »), statut
+  seulement si en cours, note globale validée sinon moyenne des notes validées (une décimale), appareil, âge (option
+  exacte seulement), extrait du Bilan sinon du « Dernier mot » coupé sur un mot. Suffixe de session toujours gardé,
+  100 caractères au plus. Aucun modèle ; emails, liens, numéros de téléphone et guillemets retirés de l'extrait.
+  PRD4 et legacy gardent « PRD4 … » / « Session … ».
+- **Tests** : en cours, complété, ouverture sans réponse, réponses vides et date illisible, texte long, caractères
+  spéciaux et contact, heure d'été. `npm run test:quality` et `npm run test:delivery` verts. Aucun E2E touché (le
+  mapping n'a pas d'interface).
+
 Prompt du lot 4 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_4.md](prompt_reprise_questionnaire_conversationnel_lot_4.md).
 Prompt du lot 3 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_3.md](prompt_reprise_questionnaire_conversationnel_lot_3.md).
 Prompt du lot 2 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_2.md](prompt_reprise_questionnaire_conversationnel_lot_2.md).
