@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-29 (Un questionnaire qui ne pinaille plus)  
+> **Last Updated**: 2026-11-29 (Un questionnaire plus court, qui finit sur un avis libre)  
 
 ---
+
+## Un questionnaire plus court, qui finit sur un avis libre (29 novembre 2026)
+
+Après sa passe à la voix, Ulrich a retiré ce qui alourdissait la fin : le mot à taper sur chaque note, la question « prêt à payer » et son montant. La note reste proposée et modifiable au doigt. Le questionnaire se termine désormais sur une invitation ouverte, à dire de vive voix : encouragement, critique, idée, envie, ou ce à quoi l'expérience a fait penser. La personne la relit avec sa synthèse, et elle arrive dans Notion sous « Avis global ». Les anciennes réponses restent lisibles et aucune ligne n'est supprimée. Reste à l'essayer à la voix sur un téléphone.
 
 ## Un questionnaire qui ne pinaille plus (29 novembre 2026)
 

@@ -50,6 +50,18 @@ describe("QuestionnairesTab", () => {
     expect(within(panel).getByText("Aucune réponse conversationnelle pour ce filtre.")).toBeInTheDocument();
   });
 
+  it("lists global opinions, the former « dernier mot » included", () => {
+    const rows = [
+      row("new", { ...conversational([4, 4, 4, 4, 4], "smartphone", "A"), choices: { global_opinion: "Une belle idée" } }),
+      row("old", { ...conversational([4, 4, 4, 4, 4], "desktop", "B"), choices: { last_word: "Merci à tous" } }),
+    ];
+    render(<QuestionnairesTab sessions={rows} onRefresh={vi.fn()} />);
+    const opinions = screen.getByTestId("aggregate-global-opinion");
+    expect(opinions).toHaveTextContent("Avis global (2)");
+    expect(opinions).toHaveTextContent("Une belle idée");
+    expect(opinions).toHaveTextContent("Merci à tous");
+  });
+
   it("keeps the legacy row rendering unchanged", () => {
     render(<QuestionnairesTab sessions={sessions} onRefresh={vi.fn()} />);
     const legacy = screen.getByText("legacy").closest("tr")!;

@@ -243,16 +243,13 @@ export function confirmScore(
   state: FlowState,
   score: ConversationalScore,
   source: ScoreSource,
-  comment: string | null = null,
 ): FlowState {
   if (state.step !== "score") return state;
   const key = currentDimension(state);
   const normalized = normalizeScore(score);
-  const trimmedComment = comment?.trim() ? comment.trim() : null;
   const dimensions = patch(state, key, {
     score: normalized,
     score_source: effectiveSource(state, normalized, source),
-    score_comment: trimmedComment,
   });
   const isLast = state.index >= CONVERSATIONAL_DIMENSIONS.length - 1;
   return {
@@ -274,10 +271,10 @@ export function submitWrapUpChoices(
   return { ...state, choices: normalizeQuickChoices({ ...state.choices, ...choices }), step: "usage" };
 }
 
-/** Step 7: usage contexts, willingness to pay, amount, optional last word. */
+/** Step 7: usage contexts and the optional global opinion. */
 export function submitUsage(
   state: FlowState,
-  usage: Pick<ConversationalQuickChoices, "usage_contexts" | "willing_to_pay" | "amount" | "last_word">,
+  usage: Pick<ConversationalQuickChoices, "usage_contexts" | "global_opinion">,
 ): FlowState {
   if (state.step !== "usage") return state;
   return { ...state, choices: normalizeQuickChoices({ ...state.choices, ...usage }), step: "review" };

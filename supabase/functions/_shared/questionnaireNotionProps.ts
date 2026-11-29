@@ -71,8 +71,8 @@ interface ConversationalChoicesPayload {
   duration?: string | null;
   recommendation?: unknown;
   usage_contexts?: unknown;
-  willing_to_pay?: string | null;
-  amount?: string | null;
+  global_opinion?: string | null;
+  /** Former « Un dernier mot » (before lot 7), still sent by an older page. */
   last_word?: string | null;
 }
 
@@ -153,9 +153,7 @@ export const QUESTIONNAIRE_COLUMNS: Record<string, { id?: string; formerNames?: 
   "Durée ressentie": { id: "?D;b" },
   "Recommandation": {},
   "Contexte d'usage": { id: "p`ti" },
-  "Prêt à payer": { id: "D~|P" },
-  "Montant": { id: "FFFU" },
-  "Dernier mot": {},
+  "Avis global": { formerNames: ["Dernier mot"] },
   "Synthèse": { formerNames: ["Conv Synthèse"] },
   "Email": { formerNames: ["PRD4 Email contact"] },
   "Veut des nouvelles": { formerNames: ["PRD4 Être tenu au courant"] },
@@ -271,7 +269,7 @@ export function buildPRD4Props(payload: SyncQuestionnairePayload): NotionPropert
       ? { select: { name: PRD4_DURATION_MAP[a.q9_duration_feeling] } }
       : null,
   );
-  set("Dernier mot", textProp(a.q10_open_feedback));
+  set("Avis global", textProp(a.q10_open_feedback));
 
   if (a.contact_email) props["Email"] = { email: a.contact_email };
   props["Veut des nouvelles"] = { checkbox: !!a.opt_in_updates };
@@ -317,8 +315,6 @@ export const CONVERSATIONAL_CHOICE_OPTIONS = {
   familiarity: ["Jamais", "Parfois", "Souvent"],
   duration: ["Trop court", "Juste", "Trop long"],
   usage_contexts: ["Téléphone après le film", "Station dédiée en festival", "Chez soi", "Autre"],
-  willing_to_pay: ["Non", "Peut-être", "Oui"],
-  amount: ["0–5 CHF", "5–15 CHF", "15–30 CHF", "30+ CHF"],
 } as const;
 
 function selectProp(options: readonly string[], value: unknown) {
@@ -357,6 +353,11 @@ function callModeLabel(c: ConversationalContextPayload): string | null {
   if (c.call_mode === "streaming_avatar") return c.avatar_fallback ? "Avatar puis voix (repli)" : "Avatar vidéo";
   if (c.call_mode === "tts") return "Voix seule";
   return null;
+}
+
+/** Open global opinion, else the former « dernier mot ». */
+function globalOpinion(choices: ConversationalChoicesPayload): string | null {
+  return choices.global_opinion?.trim() || choices.last_word?.trim() || null;
 }
 
 // ============================================================================
@@ -433,7 +434,7 @@ export function conversationalTitle(payload: SyncQuestionnairePayload): string {
   ].filter((part): part is string => !!part);
 
   const fixed = [...head, suffix].join(TITLE_SEPARATOR);
-  const source = titleExcerptSource(dims.wrap_up?.answer) || titleExcerptSource(ch.last_word);
+  const source = titleExcerptSource(dims.wrap_up?.answer) || titleExcerptSource(globalOpinion(ch));
   // Room left for « « excerpt » » plus one separator.
   const room = CONVERSATIONAL_TITLE_MAX - fixed.length - TITLE_SEPARATOR.length - 4;
   const excerpt = source ? truncateWords(source, room) : "";
@@ -478,9 +479,7 @@ export function buildConversationalProps(payload: SyncQuestionnairePayload): Not
     ? opts.usage_contexts.filter((option) => (ch.usage_contexts as unknown[]).includes(option))
     : [];
   if (contexts.length) set("Contexte d'usage", { multi_select: contexts.map((name) => ({ name })) });
-  set("Prêt à payer", selectProp(opts.willing_to_pay, ch.willing_to_pay));
-  if (ch.willing_to_pay === "Peut-être" || ch.willing_to_pay === "Oui") set("Montant", selectProp(opts.amount, ch.amount));
-  set("Dernier mot", longTextProp(ch.last_word));
+  set("Avis global", longTextProp(globalOpinion(ch)));
 
   // End: validated summary and contact, only once the participant sent it.
   if (completed) {

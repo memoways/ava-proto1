@@ -6,7 +6,7 @@
  * their own rendering).
  */
 import type { ConversationalDimensionKey, ConversationalSessionContext, QuestionnaireConversationalData } from "@/types";
-import { CONVERSATIONAL_DIMENSIONS, isConversationalQuestionnaire, normalizeScore } from "./conversationalQuestionnaire";
+import { CONVERSATIONAL_DIMENSIONS, globalOpinionText, isConversationalQuestionnaire, normalizeScore } from "./conversationalQuestionnaire";
 
 export type DeviceFilter = "all" | ConversationalSessionContext["device_class"];
 
@@ -38,10 +38,19 @@ export interface Verbatim {
   comment: string | null;
 }
 
+export interface Opinion {
+  sessionId: string;
+  label: string;
+  device: ConversationalSessionContext["device_class"];
+  text: string;
+}
+
 export interface ConversationalAggregate {
   total: number;
   dimensions: Record<ConversationalDimensionKey, DimensionAggregate>;
   verbatims: Record<ConversationalDimensionKey, Verbatim[]>;
+  /** Open global opinions (older « dernier mot » included). */
+  opinions: Opinion[];
 }
 
 /** Picks the `conversational-v2` answers from admin session rows. */
@@ -90,5 +99,9 @@ export function aggregateConversational(rows: readonly ConversationalRow[]): Con
     }
     dimensions[key] = { mean: rated ? Math.round((sum / rated) * 10) / 10 : null, rated, notRated };
   }
-  return { total: rows.length, dimensions, verbatims };
+  const opinions = rows.flatMap((row) => {
+    const text = globalOpinionText(row.data.choices);
+    return text ? [{ sessionId: row.sessionId, label: row.label, device: row.data.session_context?.device_class, text }] : [];
+  });
+  return { total: rows.length, dimensions, verbatims, opinions };
 }

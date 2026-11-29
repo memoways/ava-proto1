@@ -20,18 +20,21 @@ import {
   CONVERSATIONAL_DIMENSIONS,
   CONVERSATIONAL_VERSION,
   emptyQuickChoices,
+  GLOBAL_OPINION_LABEL,
   normalizeQuickChoices,
   normalizeScore,
   TOTAL_STEPS,
 } from "./conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "./conversationalQuestionnaireFlow";
 
-export type EditableField = "answer" | "follow_up" | "score_comment";
+export type EditableField = "answer" | "follow_up";
 
 export interface ReviewState {
   /** Dimensions as captured during the conversation, kept to detect edits. */
   original: Record<ConversationalDimensionKey, DimensionAnswer>;
   dimensions: Record<ConversationalDimensionKey, DimensionAnswer>;
+  originalOpinion: string;
+  globalOpinion: string;
   consent: boolean;
   email: string;
   optInUpdates: boolean;
@@ -54,10 +57,13 @@ function clone(dimensions: Record<ConversationalDimensionKey, DimensionAnswer>) 
 export function startReview(
   dimensions: Record<ConversationalDimensionKey, DimensionAnswer>,
   consentGiven = false,
+  globalOpinion = "",
 ): ReviewState {
   return {
     original: clone(dimensions),
     dimensions: clone(dimensions),
+    originalOpinion: globalOpinion,
+    globalOpinion,
     consent: consentGiven,
     email: "",
     optInUpdates: false,
@@ -75,7 +81,6 @@ export function editDimensionText(
   const current = state.dimensions[key];
   let next: DimensionAnswer;
   if (field === "answer") next = { ...current, answer: text };
-  else if (field === "score_comment") next = { ...current, score_comment: text };
   else {
     if (!current.follow_up) return state;
     next = { ...current, follow_up: { ...current.follow_up, answer: text } };
@@ -104,12 +109,12 @@ const norm = (value: string | null | undefined) => (value ?? "").trim();
 
 /** True as soon as one text or one score differs from what was captured. */
 export function isEditedByUser(state: ReviewState): boolean {
+  if (norm(state.originalOpinion) !== norm(state.globalOpinion)) return true;
   return CONVERSATIONAL_DIMENSIONS.some((key) => {
     const a = state.original[key];
     const b = state.dimensions[key];
     return norm(a.answer) !== norm(b.answer)
       || norm(a.follow_up?.answer) !== norm(b.follow_up?.answer)
-      || norm(a.score_comment) !== norm(b.score_comment)
       || a.score !== b.score;
   });
 }
@@ -128,16 +133,20 @@ export function reviewBlockers(state: ReviewState): string[] {
   return blockers;
 }
 
-/** Validated summary text, one line per dimension, from the (possibly edited) texts. */
-export function validatedSummary(dimensions: Record<ConversationalDimensionKey, DimensionAnswer>): string {
-  return CONVERSATIONAL_DIMENSIONS.map((key) => {
+/** Validated summary text, one line per dimension then the global opinion, from the (possibly edited) texts. */
+export function validatedSummary(
+  dimensions: Record<ConversationalDimensionKey, DimensionAnswer>,
+  globalOpinion = "",
+): string {
+  const lines = CONVERSATIONAL_DIMENSIONS.map((key) => {
     const d = dimensions[key];
     const parts = [`${DIMENSION_LABELS[key]} — ${d.score === null ? "non évalué" : `${d.score}/5`}`];
     if (norm(d.answer)) parts.push(norm(d.answer));
     if (norm(d.follow_up?.answer)) parts.push(norm(d.follow_up?.answer));
-    if (norm(d.score_comment)) parts.push(norm(d.score_comment));
     return parts.join(" · ");
-  }).join("\n");
+  });
+  if (norm(globalOpinion)) lines.push(`${GLOBAL_OPINION_LABEL} — ${norm(globalOpinion)}`);
+  return lines.join("\n");
 }
 
 /** Definitive payload; returns null while a blocker remains (no save possible). */
@@ -157,7 +166,6 @@ export function buildFinalQuestionnaire(
       ...d,
       answer: norm(d.answer),
       follow_up: d.follow_up ? { question: d.follow_up.question, answer: norm(d.follow_up.answer) } : null,
-      score_comment: norm(d.score_comment) || null,
     };
   }
   const email = state.email.trim();
@@ -168,8 +176,8 @@ export function buildFinalQuestionnaire(
     last_step: TOTAL_STEPS,
     submitted_at: timestamp,
     dimensions,
-    choices: normalizeQuickChoices(choices),
-    summary: { text: validatedSummary(dimensions), edited_by_user: isEditedByUser(state), validated_at: timestamp },
+    choices: normalizeQuickChoices({ ...choices, global_opinion: state.globalOpinion }),
+    summary: { text: validatedSummary(dimensions, state.globalOpinion), edited_by_user: isEditedByUser(state), validated_at: timestamp },
     consent: {
       transcript_storage: true,
       ...(email ? { contact_email: email } : {}),

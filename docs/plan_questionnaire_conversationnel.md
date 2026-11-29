@@ -438,3 +438,21 @@ Corrections de la recette voix d'Ulrich, dans le code (aucune migration, schéma
   dont identifiants identiques avant / après renommage), E2E conversationnels (2) verts.
 - **Décision d'Ulrich pour le lot 7** reportée plus haut (point 3 et découpage). Les descriptions encore liées aux
   étapes (« Étape 7 », paiement) changent avec le lot 7.
+
+### Exécution lot 7 (29 novembre 2026)
+
+- **Libellé et colonne validés par Ulrich** : « Pour finir, votre avis sur l'ensemble ? Un encouragement, une
+  critique, une idée, une envie, ou ce à quoi l'expérience vous a fait penser. » (facultatif, en dur dans
+  `GLOBAL_OPINION_QUESTION`) ; colonne « Dernier mot » renommée « Avis global ».
+- **Interface** : commentaire de note retiré (étapes et synthèse) ; « Prêt à payer » et montant retirés ; avis global
+  avec le champ vocal des autres réponses (micro principal, « Passer » toujours, « Terminer » dès qu'il y a du texte,
+  barre ancrée sur téléphone). La synthèse montre l'avis seulement s'il a été donné, corrigeable.
+- **Données** : `choices.global_opinion` ; champs retirés conservés en lecture (`score_comment`, `willing_to_pay`,
+  `amount`, `last_word`). Admin : liste des avis globaux et avis dans le détail ; export Markdown : section « Avis
+  global ».
+- **Notion** : `sync-questionnaire` écrit « Avis global » (trouvée aussi sous « Dernier mot ») et plus « Prêt à
+  payer » / « Montant » ; une ancienne page qui envoie encore `last_word` remplit « Avis global ». Titre : avis global
+  à défaut du bilan.
+- **Validations** : `npm run test:quality`, `npm run test:delivery`, tests du questionnaire et du mapping, E2E
+  conversationnels et tactiles (4) verts ; captures 375 px et bureau regardées.
+- **Observation pour le lot 8** : la question du bilan et l'avis global commencent toutes deux par « Pour finir ».

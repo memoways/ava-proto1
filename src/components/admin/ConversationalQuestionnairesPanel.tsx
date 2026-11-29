@@ -5,7 +5,7 @@
  */
 import { useMemo, useState } from "react";
 import type { ConversationalDimensionKey, QuestionnaireConversationalData } from "@/types";
-import { CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
+import { CONVERSATIONAL_DIMENSIONS, GLOBAL_OPINION_LABEL, globalOpinionText } from "@/services/conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "@/services/conversationalQuestionnaireFlow";
 import {
   aggregateConversational,
@@ -116,6 +116,19 @@ export function ConversationalQuestionnairesPanel({ rows }: { rows: Conversation
               </ul>
             </details>
           ))}
+          <details className="rounded-md border p-2" data-testid="aggregate-global-opinion">
+            <summary className="cursor-pointer text-sm">
+              {GLOBAL_OPINION_LABEL} <span className="text-muted-foreground">({aggregate.opinions.length})</span>
+            </summary>
+            <ul className="mt-2 space-y-2">
+              {aggregate.opinions.map((o) => (
+                <li key={o.sessionId} className="rounded bg-muted/20 p-2 text-sm">
+                  <p className="text-xs text-muted-foreground">{o.label} · {o.device ? DEVICE_LABELS[o.device] : "appareil inconnu"}</p>
+                  <p className="italic">{o.text}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       )}
     </section>
@@ -149,6 +162,12 @@ export function ConversationalQuestionnaireDetail({ data }: { data: Questionnair
           </div>
         );
       })}
+      {globalOpinionText(data.choices) && (
+        <div className="border-t pt-2">
+          <p className="text-sm font-medium">{GLOBAL_OPINION_LABEL}</p>
+          <p className="text-sm italic">{globalOpinionText(data.choices)}</p>
+        </div>
+      )}
       {data.consent?.contact_email && (
         <p className="border-t pt-2 text-xs">
           Contact : {data.consent.contact_email}

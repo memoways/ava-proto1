@@ -83,21 +83,21 @@ describe("conversational questionnaire flow", () => {
     expect(state.step).toBe("usage");
     expect(progressLabel(state)).toBe("7/7");
     expect(validatedStepCount(state)).toBe(6);
-    state = submitUsage(state, { usage_contexts: ["Chez soi", "Autre"], willing_to_pay: "Oui", amount: "5–15 CHF", last_word: "  Merci  " });
+    state = submitUsage(state, { usage_contexts: ["Chez soi", "Autre"], global_opinion: "  Merci  " });
     expect(state.step).toBe("review");
     expect(validatedStepCount(state)).toBe(7);
     expect(state.choices).toEqual({
       age: "18–25", familiarity: "Jamais", duration: "Juste", recommendation: 4,
-      usage_contexts: ["Chez soi", "Autre"], willing_to_pay: "Oui", amount: "5–15 CHF", last_word: "Merci",
+      usage_contexts: ["Chez soi", "Autre"], global_opinion: "Merci",
     });
   });
 
-  it("drops the amount when paying is « Non » and keeps unanswered choices empty", () => {
+  it("keeps unanswered choices and a skipped opinion empty", () => {
     let state = submitProfile(startFlow(questions), { age: null, familiarity: null });
     expect(state.choices.age).toBeNull();
     state = { ...state, step: "usage" };
-    state = submitUsage(state, { usage_contexts: [], willing_to_pay: "Non", amount: "30+ CHF", last_word: "" });
-    expect(state.choices).toMatchObject({ willing_to_pay: "Non", amount: null, last_word: null, usage_contexts: [] });
+    state = submitUsage(state, { usage_contexts: [], global_opinion: "  " });
+    expect(state.choices).toMatchObject({ global_opinion: null, usage_contexts: [] });
   });
 
   it("asks at most one follow-up per dimension", () => {

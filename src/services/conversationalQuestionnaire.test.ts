@@ -152,11 +152,12 @@ describe("enregistrement progressif", () => {
   it("ne garde des choix rapides que les options exactes de Notion", () => {
     expect(normalizeQuickChoices({
       age: "18-25" as never, familiarity: "Souvent", duration: "Juste", recommendation: 0 as never,
-      usage_contexts: ["Chez soi", "Plage" as never, "Téléphone après le film"], willing_to_pay: "Peut-être", amount: "15–30 CHF",
-      last_word: "   ",
+      usage_contexts: ["Chez soi", "Plage" as never, "Téléphone après le film"],
+      // Retired questions are dropped.
+      willing_to_pay: "Oui", amount: "15–30 CHF", last_word: "Ancien", global_opinion: "   ",
     })).toEqual({
       age: null, familiarity: "Souvent", duration: "Juste", recommendation: null,
-      usage_contexts: ["Téléphone après le film", "Chez soi"], willing_to_pay: "Peut-être", amount: "15–30 CHF", last_word: null,
+      usage_contexts: ["Téléphone après le film", "Chez soi"], global_opinion: null,
     });
   });
 

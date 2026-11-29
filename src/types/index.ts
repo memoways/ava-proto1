@@ -647,7 +647,8 @@ export interface DimensionAnswer {
    * model's proposal confirmed (✓) or adjusted (− / +). `null` = not rated.
    */
   score_source: "touch" | "voice_confirmed" | "ai_confirmed" | "ai_adjusted" | null;
-  score_comment: string | null;
+  /** Typed comment on the score, no longer asked since v2 lot 7: kept to read older answers. */
+  score_comment?: string | null;
   /** Score proposed by the model before validation (« … note IA »), kept apart to measure corrections. */
   ai_score: ConversationalScore;
   /** Model confidence 0–1 for `ai_score`; null when nothing was inferred. */
@@ -659,8 +660,6 @@ export type ConversationalAgeRange = "< 18" | "18–25" | "26–35" | "36–50" 
 export type ConversationalFamiliarity = "Jamais" | "Parfois" | "Souvent";
 export type ConversationalDurationFeeling = "Trop court" | "Juste" | "Trop long";
 export type ConversationalUsageContext = "Téléphone après le film" | "Station dédiée en festival" | "Chez soi" | "Autre";
-export type ConversationalWillingToPay = "Non" | "Peut-être" | "Oui";
-export type ConversationalPriceRange = "0–5 CHF" | "5–15 CHF" | "15–30 CHF" | "30+ CHF";
 
 export interface ConversationalQuickChoices {
   /** Step 0. */
@@ -672,10 +671,13 @@ export interface ConversationalQuickChoices {
   recommendation: ConversationalScore;
   /** Step 7. */
   usage_contexts: ConversationalUsageContext[];
-  willing_to_pay: ConversationalWillingToPay | null;
-  /** Only when `willing_to_pay` is « Peut-être » or « Oui ». */
-  amount: ConversationalPriceRange | null;
-  last_word: string | null;
+  /** Open global opinion, spoken or typed (v2 lot 7). */
+  global_opinion: string | null;
+  /** No longer asked since v2 lot 7, only present on older answers. */
+  willing_to_pay?: string | null;
+  amount?: string | null;
+  /** Former « Un dernier mot », replaced by `global_opinion`. */
+  last_word?: string | null;
 }
 
 /** Facts known from the session itself: never asked as questions. */

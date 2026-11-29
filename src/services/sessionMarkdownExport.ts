@@ -3,7 +3,7 @@ import { describeStateLevels, type StateLevels } from "@/services/characterState
 import type { ConversationPipelineTimings } from "@/types";
 import { displayNameForCharacter } from "./characterRegistry";
 import { messageCharacter } from "./sessionCharacters";
-import { CONVERSATIONAL_DIMENSIONS, isConversationalQuestionnaire } from "./conversationalQuestionnaire";
+import { CONVERSATIONAL_DIMENSIONS, GLOBAL_OPINION_LABEL, globalOpinionText, isConversationalQuestionnaire } from "./conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "./conversationalQuestionnaireFlow";
 import { getPipelineServiceLatency, LATENCY_SEGMENT_LABELS, percentile, type LatencySegmentKey } from "./latencySegments";
 
@@ -109,6 +109,8 @@ export function buildSessionMarkdown({ session, telemetry, warnings }: SessionEx
       if (d.follow_up) lines.push("", `**Relance :** ${d.follow_up.question}`, "", d.follow_up.answer || "—");
       if (d.score_comment) lines.push("", `**Commentaire sur la note :** ${d.score_comment}`);
     }
+    const opinion = globalOpinionText(questionnaire.choices);
+    if (opinion) lines.push("", `### ${GLOBAL_OPINION_LABEL}`, "", opinion);
   }
   lines.push("", "## Conversation", "");
   const gmModeLabel = sessionGmModeLabel(gm as never);
