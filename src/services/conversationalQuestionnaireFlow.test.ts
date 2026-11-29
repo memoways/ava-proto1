@@ -11,6 +11,7 @@ import {
   startFlow,
   submitAnswer,
   submitFollowUpAnswer,
+  validatedStepCount,
   type FlowState,
 } from "./conversationalQuestionnaireFlow";
 import { getGameplaySettings, normalizeQuestionnaireMode } from "./settingsService";
@@ -40,18 +41,19 @@ const context: ConversationalSessionContext = {
 
 const questions = baseDimensionQuestions(context);
 
-/** Answer, follow-up (none), score: the five dimensions in order. */
+/** Answer, follow-up (none), score: one step. */
 function runDimension(state: FlowState, answer: string, score: 1 | 2 | 3 | 4 | 5 | null): FlowState {
   return confirmScore(applyFollowUp(submitAnswer(state, answer), null), score, "touch");
 }
 
 describe("conversational questionnaire flow", () => {
-  it("chains the five dimensions in order with a X/5 marker and never advances on its own", () => {
+  it("chains the six steps in order with a X/6 marker and never advances on its own", () => {
     let state = startFlow(questions);
     const seen: string[] = [];
     for (let i = 0; i < CONVERSATIONAL_DIMENSIONS.length; i += 1) {
       seen.push(currentDimension(state));
-      expect(progressLabel(state)).toBe(`${i + 1}/5`);
+      expect(progressLabel(state)).toBe(`${i + 1}/6`);
+      expect(validatedStepCount(state)).toBe(i);
       const answered = submitAnswer(state, "Ça marchait parce que la voix était claire.");
       // Still on the same dimension until the participant confirms a score.
       expect(currentDimension(answered)).toBe(seen[i]);
@@ -59,17 +61,18 @@ describe("conversational questionnaire flow", () => {
     }
     expect(seen).toEqual([...CONVERSATIONAL_DIMENSIONS]);
     expect(state.step).toBe("review");
+    expect(validatedStepCount(state)).toBe(6);
   });
 
   it("asks at most one follow-up per dimension", () => {
     let state = submitAnswer(startFlow(questions), "Bof.");
     expect(state.step).toBe("follow_up_pending");
-    expect(state.followUpRequested).toEqual(["fluidity"]);
+    expect(state.followUpRequested).toEqual(["start_role"]);
     state = applyFollowUp(state, "Qu'est-ce qui t'a fait dire bof ?");
     expect(state.step).toBe("follow_up");
     state = submitFollowUpAnswer(state, "Il y avait des blancs.");
     expect(state.step).toBe("score");
-    expect(state.dimensions.fluidity.follow_up).toEqual({ question: "Qu'est-ce qui t'a fait dire bof ?", answer: "Il y avait des blancs." });
+    expect(state.dimensions.start_role.follow_up).toEqual({ question: "Qu'est-ce qui t'a fait dire bof ?", answer: "Il y avait des blancs." });
     // Re-entering the answer step for the same dimension cannot request a second follow-up.
     const replay: FlowState = { ...state, step: "answer" };
     expect(canRequestFollowUp(replay)).toBe(false);
@@ -79,7 +82,7 @@ describe("conversational questionnaire flow", () => {
   it("goes straight to the score when the follow-up fails (null)", () => {
     const state = applyFollowUp(submitAnswer(startFlow(questions), "Très fluide, je dirais 4."), null);
     expect(state.step).toBe("score");
-    expect(state.dimensions.fluidity.follow_up).toBeNull();
+    expect(state.dimensions.start_role.follow_up).toBeNull();
     expect(state.proposedScore).toBe(4);
   });
 
@@ -87,18 +90,18 @@ describe("conversational questionnaire flow", () => {
     let state = startFlow(questions);
     for (const key of CONVERSATIONAL_DIMENSIONS) expect(state.dimensions[key].score).toBeNull();
     state = runDimension(state, "Je ne sais pas trop.", null);
-    expect(state.dimensions.fluidity.score).toBeNull();
-    expect(state.dimensions.fluidity.score_source).toBeNull();
-    expect(state.dimensions.fluidity.score).not.toBe(0);
+    expect(state.dimensions.start_role.score).toBeNull();
+    expect(state.dimensions.start_role.score_source).toBeNull();
+    expect(state.dimensions.start_role.score).not.toBe(0);
     state = runDimension(state, "Intéressant au début.", 1);
-    expect(state.dimensions.interest.score).toBe(1);
+    expect(state.dimensions.interface.score).toBe(1);
   });
 
   it("confirms a spoken score only for the score heard; otherwise it is a touch", () => {
     const scoring = applyFollowUp(submitAnswer(startFlow(questions), "Franchement 3 sur 5."), null);
     expect(scoring.proposedScore).toBe(3);
-    expect(confirmScore(scoring, 3, "voice_confirmed").dimensions.fluidity.score_source).toBe("voice_confirmed");
-    expect(confirmScore(scoring, 5, "voice_confirmed").dimensions.fluidity.score_source).toBe("touch");
+    expect(confirmScore(scoring, 3, "voice_confirmed").dimensions.start_role.score_source).toBe("voice_confirmed");
+    expect(confirmScore(scoring, 5, "voice_confirmed").dimensions.start_role.score_source).toBe("touch");
   });
 
   it("detects spoken scores without inventing one", () => {
@@ -113,7 +116,7 @@ describe("conversational questionnaire flow", () => {
 
   it("never turns session context into a question", () => {
     const texts = Object.values(questions).join(" ").toLowerCase();
-    for (const forbidden of ["film", "smartphone", "latence", "durée", "minutes", "avatar", "mains libres", "micro"]) {
+    for (const forbidden of ["avez-vous vu le film", "smartphone", "latence", "durée", "avatar", "mains libres"]) {
       expect(texts).not.toContain(forbidden);
     }
   });

@@ -620,12 +620,17 @@ export interface QuestionnairePRD4Data {
 // Questionnaire conversationnel de fin d'expérience (plan du 8 novembre 2026)
 // ============================================================================
 
+/**
+ * `conversational-v2` steps 1–6 (task « Mise à jour questionnaire », lot 1).
+ * The first five are the radar axes; `wrap_up` (Bilan) stays off the radar.
+ */
 export type ConversationalDimensionKey =
-  | "fluidity"
-  | "interest"
+  | "start_role"
+  | "interface"
+  | "characters"
   | "immersion"
-  | "character_credibility"
-  | "emotional_engagement";
+  | "technical"
+  | "wrap_up";
 
 /** 1–5 confirmed by the participant; `null` = not rated, never a default value. */
 export type ConversationalScore = 1 | 2 | 3 | 4 | 5 | null;
@@ -669,8 +674,28 @@ export interface ConversationalSessionContext {
   transcript_available: boolean;
 }
 
+/**
+ * Saved progressively: `in_progress` from the opening (after the privacy
+ * notice), updated after each validated answer, `completed` once validated.
+ */
+export type ConversationalQuestionnaireStatus = "in_progress" | "completed";
+
+/** What is sent while the questionnaire is still open (never stored in `sessions`). */
+export interface QuestionnaireConversationalProgress {
+  version: "conversational-v2";
+  status: "in_progress";
+  started_at: string;
+  /** Number (1–6) of the last fully validated step; 0 = none yet. */
+  last_step: number;
+  dimensions: Record<ConversationalDimensionKey, DimensionAnswer>;
+  session_context: ConversationalSessionContext;
+}
+
 export interface QuestionnaireConversationalData {
-  version: "conversational-v1";
+  version: "conversational-v2";
+  status: "completed";
+  started_at: string;
+  last_step: number;
   submitted_at: string;
   dimensions: Record<ConversationalDimensionKey, DimensionAnswer>;
   summary: { text: string; edited_by_user: boolean; validated_at: string };

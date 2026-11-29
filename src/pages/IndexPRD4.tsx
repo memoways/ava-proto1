@@ -151,7 +151,8 @@ import GumletVideoPlayer, { type GumletVideoPlayerHandle } from "@/components/Gu
 import {
   saveConversationalQuestionnaire,
   savePRD4Questionnaire,
-  syncConversationalQuestionnaireToNotion,
+  createConversationalNotionSync,
+  type ConversationalNotionSync,
   syncPRD4QuestionnaireToNotion,
 } from "@/services/prd4Questionnaire";
 import { getVideoTriggersCached, type VideoTriggerRow } from "@/services/videoTriggerService";
@@ -179,7 +180,7 @@ import {
   videoTriggerDefaults,
   type VideoTriggerSettings,
 } from "@/services/settingsService";
-import type { QuestionnaireConversationalData, QuestionnairePRD4Answers, QuestionnairePRD4Data, UserPosture } from "@/types";
+import type { QuestionnaireConversationalData, QuestionnaireConversationalProgress, QuestionnairePRD4Answers, QuestionnairePRD4Data, UserPosture } from "@/types";
 import { ensureGameAuth, isCurrentUserAdmin, isGameCaptchaEnabled, isGameSecurityEnabled } from "@/services/gameAuth";
 import {
   getPrivacyPreferences,
@@ -4048,13 +4049,30 @@ const IndexPRD4 = () => {
     [conversationalContext],
   );
 
+  // Progressive Notion save (v2): one serialized queue per questionnaire opening.
+  const conversationalSyncRef = useRef<{ sessionId: string; sync: ConversationalNotionSync } | null>(null);
+  const conversationalSync = useCallback((): ConversationalNotionSync | null => {
+    const sessionId = sessionIdRef.current;
+    if (!sessionId) return null;
+    if (conversationalSyncRef.current?.sessionId !== sessionId) {
+      conversationalSyncRef.current = { sessionId, sync: createConversationalNotionSync(sessionId) };
+    }
+    return conversationalSyncRef.current.sync;
+  }, []);
+  const handleConversationalProgress = useCallback(
+    (progress: QuestionnaireConversationalProgress) => { void conversationalSync()?.push(progress); },
+    [conversationalSync],
+  );
+
   const handleConversationalSave = useCallback(
     async (data: QuestionnaireConversationalData) => {
       setSubmittingQuestionnaire(true);
       try {
         if (sessionIdRef.current) {
           const result = await saveConversationalQuestionnaire(sessionIdRef.current, data);
-          if (result.saved) void syncConversationalQuestionnaireToNotion(sessionIdRef.current, data);
+          // The Notion row already exists (« En cours »): mark it « Complété »
+          // unless the payload itself is invalid.
+          if (result.saved === true || (result.saved === false && result.reason !== "invalid")) void conversationalSync()?.push(data);
         }
         requestNews(data.consent.contact_email, data.consent.opt_in_updates);
         trackEvent("conversational_questionnaire_submitted", {
@@ -4072,7 +4090,7 @@ const IndexPRD4 = () => {
         setPhase("thanks");
       }
     },
-    [setPhase, requestNews],
+    [setPhase, requestNews, conversationalSync],
   );
 
   const handleRestart = useCallback(() => {
@@ -4293,6 +4311,7 @@ const IndexPRD4 = () => {
           sessionContext={conversationalContext}
           requestFollowUp={requestQuestionnaireFollowUp}
           onSave={handleConversationalSave}
+          onProgress={handleConversationalProgress}
           onSkip={handleRestart}
           submitting={submittingQuestionnaire}
         />

@@ -8,15 +8,15 @@
  */
 import { useId } from "react";
 import type { ConversationalDimensionKey } from "@/types";
-import { CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
+import { RADAR_DIMENSIONS } from "@/services/conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "@/services/conversationalQuestionnaireFlow";
 
-const RADAR_SHORT_LABELS: Record<ConversationalDimensionKey, string> = {
-  fluidity: "Fluidité",
-  interest: "Intérêt",
+const RADAR_SHORT_LABELS: Partial<Record<ConversationalDimensionKey, string>> = {
+  start_role: "Démarrage",
+  interface: "Interface",
+  characters: "Personnages",
   immersion: "Immersion",
-  character_credibility: "Crédibilité",
-  emotional_engagement: "Émotion",
+  technical: "Technique",
 };
 
 interface Props {
@@ -35,11 +35,11 @@ const SIZE = 300;
 const CENTER = SIZE / 2;
 const RADIUS = 96;
 const MAX = 5;
-/** Horizontal room for the side labels (« Émotion », « Intérêt »). */
+/** Horizontal room for the side labels (« Interface », « Technique »). */
 const PAD_X = 36;
 
 function point(index: number, value: number) {
-  const angle = (-90 + index * (360 / CONVERSATIONAL_DIMENSIONS.length)) * (Math.PI / 180);
+  const angle = (-90 + index * (360 / RADAR_DIMENSIONS.length)) * (Math.PI / 180);
   const r = (value / MAX) * RADIUS;
   return { x: CENTER + r * Math.cos(angle), y: CENTER + r * Math.sin(angle) };
 }
@@ -49,7 +49,7 @@ const valid = (value: number | null | undefined): value is number =>
 
 export default function ConversationalRadar({ values, title, describe, notRatedLabel = "Non évalué", className, compact = false }: Props) {
   const titleId = useId();
-  const keys = CONVERSATIONAL_DIMENSIONS;
+  const keys = RADAR_DIMENSIONS;
   const rated = keys.map((key) => (valid(values[key]) ? (values[key] as number) : null));
   const notRated = keys.filter((_, i) => rated[i] === null);
   const allRated = notRated.length === 0;

@@ -7,7 +7,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn() } }
 import QuestionnairesTab from "./QuestionnairesTab";
 import type { SessionRow } from "./SessionsTab";
 
-const KEYS: ConversationalDimensionKey[] = ["fluidity", "interest", "immersion", "character_credibility", "emotional_engagement"];
+const KEYS: ConversationalDimensionKey[] = ["start_role", "interface", "immersion", "characters", "technical"];
 
 function conversational(scores: Array<1 | 2 | 3 | 4 | 5 | null>, device: "smartphone" | "tablet" | "desktop", answer: string) {
   const dimensions = {} as Record<ConversationalDimensionKey, DimensionAnswer>;
@@ -15,7 +15,7 @@ function conversational(scores: Array<1 | 2 | 3 | 4 | 5 | null>, device: "smartp
     dimensions[key] = { question: `Q ${key}`, answer, follow_up: null, score: scores[i], score_source: scores[i] === null ? null : "touch", score_comment: null };
   });
   return {
-    version: "conversational-v1", submitted_at: "2026-11-08T12:00:00Z", dimensions,
+    version: "conversational-v2", submitted_at: "2026-11-08T12:00:00Z", dimensions,
     summary: { text: `Synthèse ${answer}`, edited_by_user: false, validated_at: "2026-11-08T12:00:00Z" },
     consent: { transcript_storage: true, opt_in_updates: false, opt_in_feedback: false },
     session_context: { device_class: device, call_mode: "tts", avatar_fallback: false },
@@ -35,14 +35,14 @@ describe("QuestionnairesTab", () => {
   it("aggregates conversational scores apart from not-rated and filters by device", () => {
     render(<QuestionnairesTab sessions={sessions} onRefresh={vi.fn()} />);
     const panel = screen.getByRole("region", { name: "Questionnaire conversationnel" });
-    expect(within(panel).getByTestId("aggregate-fluidity")).toHaveTextContent("3.0/5");
-    expect(within(panel).getByTestId("aggregate-interest")).toHaveTextContent("—");
-    expect(within(panel).getByTestId("aggregate-interest")).toHaveTextContent("2");
-    expect(within(panel).getByTestId("radar-not-rated")).toHaveTextContent("Intérêt");
+    expect(within(panel).getByTestId("aggregate-start_role")).toHaveTextContent("3.0/5");
+    expect(within(panel).getByTestId("aggregate-interface")).toHaveTextContent("—");
+    expect(within(panel).getByTestId("aggregate-interface")).toHaveTextContent("2");
+    expect(within(panel).getByTestId("radar-not-rated")).toHaveTextContent("Utilisation et interface");
 
     fireEvent.click(within(panel).getByRole("button", { name: "Desktop" }));
     expect(within(panel).getByText("(1 réponse)")).toBeInTheDocument();
-    expect(within(panel).getByTestId("aggregate-fluidity")).toHaveTextContent("2.0/5");
+    expect(within(panel).getByTestId("aggregate-start_role")).toHaveTextContent("2.0/5");
     expect(within(panel).queryByText("Sur le téléphone")).not.toBeInTheDocument();
     expect(within(panel).getAllByText("Sur l'ordinateur").length).toBeGreaterThan(0);
 

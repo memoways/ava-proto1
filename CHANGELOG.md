@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 1 : enregistrement progressif] — 2026-11-29
+
+- Questionnaire conversationnel `conversational-v2` : accueil avec mention de confidentialité (« D'accord »), six questions ouvertes de la tâche Notion « Mise à jour questionnaire » au vouvoiement (Démarrage et rôle, Interface, Personnages, Immersion et émotion, Technique, Bilan), repère « X/6 », radar à cinq axes (Bilan hors radar). Relance et note inchangées (lot 2).
+- Enregistrement progressif dans Notion : ligne créée à l'ouverture (« En cours »), mise à jour après chaque réponse validée (« Dernière étape »), « Complété » à « Valider et envoyer ». File d'envoi sérialisée côté client ; `sync-questionnaire` retrouve la ligne par Session ID et ne rouvre jamais une ligne complétée.
+- Mapping `sync-questionnaire` aligné sur la base nettoyée du 27 novembre : plus aucune écriture vers les colonnes supprimées (v1, PRD1–3, questions PRD4 remplacées, « PRD4 Personnage actif », « PRD4 Rôle JSON »).
+- Migration `20261129120000_sync_questionnaire_progressive_rate_limit.sql` : `sync-questionnaire` 5 → 40 appels par heure et par joueur (accord d'Ulrich). À appliquer par le chat Lovable.
+- Relance par défaut au vouvoiement. Aucune écriture en base ni dans Notion pendant le lot ; production non publiée.
+
 ## [Bible des réponses : correctifs structurels des tics, lot 1] — 2026-11-29
 
 - Correctif 1 : la règle d'accroche commune (`src/agents/responseHook.ts`) ne donne plus de phrases modèles à remplir (« … je n'arrive pas à le dire », « C'est faux… », « Pas maintenant ») : « Aucune phrase modèle : dis-la avec tes mots du moment ».

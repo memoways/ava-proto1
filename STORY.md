@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-29 (Trois tics corrigés à la source)  
+> **Last Updated**: 2026-11-29 (Le questionnaire garde les réponses en cours de route)  
+
+---
+
+## Le questionnaire garde les réponses en cours de route (29 novembre 2026)
+
+Jusqu'ici, un questionnaire abandonné avant « Valider et envoyer » était perdu. Désormais, la ligne Notion naît dès que la personne accepte la mention de confidentialité, puis se complète après chaque réponse, avec le statut « En cours » et la dernière étape atteinte ; elle passe à « Complété » à la validation. Les cinq anciennes dimensions laissent place aux six questions de la tâche, au vouvoiement : démarrage et rôle, interface, personnages, immersion et émotion, technique, bilan. La relance ciblée, la note proposée par le modèle et les choix rapides (âge, usage, prix) viennent au lot 2. Une seule chose manque pour que cela marche en jeu : la limite de cinq envois par heure doit passer à quarante, par une migration à faire appliquer par Lovable.
 
 ---
 

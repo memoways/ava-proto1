@@ -15,21 +15,31 @@ import type {
   DimensionAnswer,
   FilmAnswer,
   QuestionnaireConversationalData,
+  QuestionnaireConversationalProgress,
   UserPosture,
   UserRoleProfile,
 } from "@/types";
 
-export const CONVERSATIONAL_VERSION = "conversational-v1" as const;
+export const CONVERSATIONAL_VERSION = "conversational-v2" as const;
 
+/** Steps 1–6 in order (profile and usage quick choices come in lot 2). */
 export const CONVERSATIONAL_DIMENSIONS: readonly ConversationalDimensionKey[] = [
-  "fluidity",
-  "interest",
+  "start_role",
+  "interface",
+  "characters",
   "immersion",
-  "character_credibility",
-  "emotional_engagement",
+  "technical",
+  "wrap_up",
 ];
 
-const CHARACTER_NAMES: Record<"max" | "emma", string> = { max: "Max", emma: "Emma" };
+/** The five radar axes; « Bilan » (`wrap_up`) is kept off the radar. */
+export const RADAR_DIMENSIONS: readonly ConversationalDimensionKey[] = [
+  "start_role",
+  "interface",
+  "characters",
+  "immersion",
+  "technical",
+];
 
 type SpeakingCharacter = "max" | "emma";
 
@@ -114,26 +124,26 @@ export function normalizeScore(value: unknown): ConversationalScore {
     : null;
 }
 
-function listNames(characters: readonly SpeakingCharacter[]): string {
-  const names = characters.map((character) => CHARACTER_NAMES[character]);
-  if (names.length <= 1) return names[0] ?? "les personnages";
-  return `${names.slice(0, -1).join(", ")} et ${names.at(-1)}`;
-}
-
 /**
- * Base open question per dimension (plan table). The session context only fills
- * the names of the characters actually called; it never asks for a known fact.
+ * Main open question per step (Notion task « Mise à jour questionnaire »,
+ * vouvoiement). The session context is never turned into a question.
  */
 export function baseDimensionQuestions(
-  context: Pick<ConversationalSessionContext, "characters_called">,
+  _context?: Pick<ConversationalSessionContext, "characters_called">,
 ): Record<ConversationalDimensionKey, string> {
-  const called = listNames(context.characters_called);
   return {
-    fluidity: "Le déroulé : qu'est-ce qui a bien fonctionné, qu'est-ce qui a accroché, et pourquoi ?",
-    interest: "À quel moment l'envie de continuer était la plus forte, et quand l'attention est-elle retombée ?",
-    immersion: "À quel moment l'expérience a cessé d'être un test pour devenir une histoire, et qu'est-ce qui l'a cassée ?",
-    character_credibility: `Qu'est-ce qui a rendu ${called} crédible${context.characters_called.length > 1 ? "s" : ""}, ou au contraire faux ?`,
-    emotional_engagement: "Qu'est-ce que tu as ressenti, et à quel moment ?",
+    start_role:
+      "Racontez-nous vos premières minutes : la vidéo d'introduction vous a-t-elle donné assez de contexte, ni trop ni trop peu ? Et votre rôle de bénévole de la cellule était-il clair, vous a-t-il aidé à entrer dans l'histoire ?",
+    interface:
+      "Comment s'est passée la prise en main ? Navigation, boutons, micro, consignes à l'écran : qu'est-ce qui était évident, et à quel moment avez-vous hésité ou ne saviez-vous plus quoi faire ?",
+    characters:
+      "Parlez-nous de vos échanges : les personnages vous ont-ils paru crédibles et cohérents ? Le rythme était-il naturel ? Les souvenirs et scènes du film arrivaient-ils au bon moment ? Aviez-vous l'impression de découvrir quelque chose, ou de tourner en rond ?",
+    immersion:
+      "Qu'avez-vous ressenti pendant l'expérience ? Un moment vous a-t-il marqué, en bien ou en mal, ou mis mal à l'aise ? Avez-vous parfois oublié que vous parliez à une IA ?",
+    technical:
+      "Côté technique, quelque chose vous a-t-il gêné ? Un bug, un blocage, une expérience à relancer, l'image ou le son (lèvres, saccades, voix robotique, écho), le temps de réponse des personnages ?",
+    wrap_up:
+      "Pour finir : ce que vous avez le plus aimé, le moins aimé, et la chose à corriger en priorité ?",
   };
 }
 
@@ -145,6 +155,7 @@ export function emptyDimensionAnswer(question: string): DimensionAnswer {
 export function validateConversationalQuestionnaire(data: QuestionnaireConversationalData): string[] {
   const errors: string[] = [];
   if (data.version !== CONVERSATIONAL_VERSION) errors.push("version");
+  if (data.status !== "completed") errors.push("status");
   for (const key of CONVERSATIONAL_DIMENSIONS) {
     const dimension = data.dimensions?.[key];
     if (!dimension) { errors.push(`dimensions.${key}: missing`); continue; }
@@ -165,7 +176,7 @@ export function radarScores(data: QuestionnaireConversationalData): {
 } {
   const rated: Partial<Record<ConversationalDimensionKey, 1 | 2 | 3 | 4 | 5>> = {};
   const notRated: ConversationalDimensionKey[] = [];
-  for (const key of CONVERSATIONAL_DIMENSIONS) {
+  for (const key of RADAR_DIMENSIONS) {
     const score = normalizeScore(data.dimensions[key]?.score);
     if (score === null) notRated.push(key);
     else rated[key] = score;
@@ -173,6 +184,29 @@ export function radarScores(data: QuestionnaireConversationalData): {
   return { rated, notRated };
 }
 
+/** Only `conversational-v2`: older `conversational-v1` answers keep the generic admin view. */
 export function isConversationalQuestionnaire(value: unknown): value is QuestionnaireConversationalData {
   return !!value && typeof value === "object" && (value as { version?: unknown }).version === CONVERSATIONAL_VERSION;
+}
+
+/** Number (1–6) of the last step whose score was validated, 0 when none. */
+export function lastValidatedStep(validatedCount: number): number {
+  return Math.max(0, Math.min(CONVERSATIONAL_DIMENSIONS.length, Math.floor(validatedCount)));
+}
+
+/** Snapshot sent after each validated answer while the questionnaire is open. */
+export function buildProgressQuestionnaire(
+  dimensions: Record<ConversationalDimensionKey, DimensionAnswer>,
+  context: ConversationalSessionContext,
+  startedAt: string,
+  lastStep: number,
+): QuestionnaireConversationalProgress {
+  return {
+    version: CONVERSATIONAL_VERSION,
+    status: "in_progress",
+    started_at: startedAt,
+    last_step: lastValidatedStep(lastStep),
+    dimensions,
+    session_context: context,
+  };
 }

@@ -34,7 +34,7 @@ const context: ConversationalSessionContext = {
 };
 
 const request: FollowUpRequest = {
-  dimension: "fluidity",
+  dimension: "start_role",
   question: "Le déroulé : qu'est-ce qui a bien fonctionné ?",
   answer: "Bof, ça accrochait.",
   context,

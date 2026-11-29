@@ -3,9 +3,11 @@
  *
  * Summary per dimension, every text editable; a score changes only after the
  * participant opens « Modifier la note » and taps a pastille. Radar of the
- * scores (not-rated dimensions listed apart, never at 0). Consent to keep the
- * transcript (never the audio) is required; email and opt-ins are optional.
- * « Valider et envoyer » is the only trigger of the definitive save.
+ * scores on the five radar axes (not-rated ones listed apart, never at 0).
+ * Consent to keep the transcript (never the audio) was given on the welcome
+ * screen; email and opt-ins are optional. Answers are already saved step by
+ * step (status « En cours »); « Valider et envoyer » marks them « Complété »
+ * with the corrected texts.
  *
  * Phone (lot 4): compact radar, dimension cards folded to a summary line (one
  * tap opens the editor), « Valider et envoyer » docked at the bottom.
@@ -19,7 +21,7 @@ import type {
   DimensionAnswer,
   QuestionnaireConversationalData,
 } from "@/types";
-import { CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
+import { CONVERSATIONAL_DIMENSIONS, RADAR_DIMENSIONS } from "@/services/conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "@/services/conversationalQuestionnaireFlow";
 import {
   buildFinalQuestionnaire,
@@ -41,6 +43,8 @@ interface Props {
   onSave: (data: QuestionnaireConversationalData) => void | Promise<void>;
   submitting?: boolean;
   layout?: QuestionnaireLayout;
+  /** When the questionnaire opened (ISO), kept in the final payload. */
+  startedAt?: string;
 }
 
 const textareaClass =
@@ -141,12 +145,12 @@ function DimensionCard({
       <h3 className="text-base font-medium text-foreground">{label}</h3>
       <p className="text-xs text-muted-foreground">{dimension.question}</p>
       <label className="block space-y-1">
-        <span className="sr-only">Ta réponse — {label}</span>
+        <span className="sr-only">Votre réponse — {label}</span>
         <textarea
           className={textareaClass}
           value={dimension.answer}
           onChange={(e) => onEdit("answer", e.target.value)}
-          aria-label={`Ta réponse — ${label}`}
+          aria-label={`Votre réponse — ${label}`}
         />
       </label>
       {dimension.follow_up && (
@@ -157,7 +161,7 @@ function DimensionCard({
             value={dimension.follow_up.answer}
             onChange={(e) => onEdit("follow_up", e.target.value)}
             placeholder="Pas de précision"
-            aria-label={`Ta précision — ${label}`}
+            aria-label={`Votre précision — ${label}`}
           />
         </div>
       )}
@@ -179,47 +183,38 @@ function DimensionCard({
   );
 }
 
-export default function ConversationalReview({ dimensions, sessionContext, onSave, submitting, layout = "desktop" }: Props) {
+export default function ConversationalReview({ dimensions, sessionContext, onSave, submitting, layout = "desktop", startedAt }: Props) {
   const phone = layout === "phone";
   const touchLabel = layout !== "desktop" ? "min-h-11" : "";
-  const [review, setReview] = useState<ReviewState>(() => startReview(dimensions));
+  const [review, setReview] = useState<ReviewState>(() => startReview(dimensions, true));
   const blockers = reviewBlockers(review);
   const emailInvalid = blockers.includes("email");
   const hasEmail = review.email.trim().length > 0 && isValidEmail(review.email);
   const radarValues = useMemo(() => {
     const values: Partial<Record<ConversationalDimensionKey, number | null>> = {};
-    for (const key of CONVERSATIONAL_DIMENSIONS) values[key] = review.dimensions[key].score;
+    for (const key of RADAR_DIMENSIONS) values[key] = review.dimensions[key].score;
     return values;
   }, [review.dimensions]);
 
   const send = () => {
-    const data = buildFinalQuestionnaire(review, sessionContext);
+    const data = buildFinalQuestionnaire(review, sessionContext, new Date(), startedAt);
     if (data) void onSave(data);
   };
 
   return (
     <section className="space-y-6 rounded-lg border border-border bg-secondary/30 p-5" aria-label="Validation finale">
       <header className="space-y-1">
-        <h2 className="font-serif text-xl text-foreground">Ta synthèse</h2>
+        <h2 className="font-serif text-xl text-foreground">Votre synthèse</h2>
         <p className="text-sm text-muted-foreground">
-          Rien n'est envoyé avant « Valider et envoyer » ci-dessous. Relis et corrige ensuite si besoin.
+          Vos réponses sont déjà enregistrées. Relisez et corrigez si besoin, puis « Valider et envoyer ».
         </p>
       </header>
 
       <div className="space-y-3 rounded-md border border-primary/50 bg-primary/5 p-4" data-testid="review-send-panel">
-        <p className="text-sm font-medium text-foreground">Pour envoyer tes réponses : accepte la conservation, puis « Valider et envoyer ».</p>
-        <label className={cn("flex items-start gap-3 text-sm text-foreground", touchLabel)}>
-          <input
-            type="checkbox"
-            checked={review.consent}
-            onChange={(e) => setReview((current) => ({ ...current, consent: e.target.checked }))}
-            className="mt-1 h-5 w-5 accent-primary"
-          />
-          J'accepte que la transcription de mes réponses soit conservée. L'audio n'est jamais enregistré.
-        </label>
+        <p className="text-sm font-medium text-foreground">Pour terminer : votre email si vous le souhaitez, puis « Valider et envoyer ».</p>
 
         <div className="space-y-2">
-          <label htmlFor="conversational-email" className="text-sm text-foreground">Ton email (facultatif)</label>
+          <label htmlFor="conversational-email" className="text-sm text-foreground">Votre email (facultatif)</label>
           <p className="text-xs text-muted-foreground">
             Pour être tenu·e au courant du projet ou être contacté·e pour un feedback plus détaillé.
           </p>
@@ -229,7 +224,7 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
             inputMode="email"
             autoComplete="email"
             className="min-h-11 w-full rounded-md border border-border bg-secondary px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-            placeholder="ton@email.com"
+            placeholder="votre@email.com"
             value={review.email}
             aria-invalid={emailInvalid}
             onChange={(e) => setReview((current) => ({ ...current, email: e.target.value }))}
@@ -268,9 +263,8 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
           {submitting ? "Envoi…" : "Valider et envoyer"}
         </button>
       </QuestionnaireActionBar>
-      {!review.consent && <p className="text-xs text-muted-foreground">Le bouton s'active quand tu as accepté la conservation de la transcription.</p>}
 
-      <ConversationalRadar values={radarValues} title="Tes notes par dimension" compact={phone} />
+      <ConversationalRadar values={radarValues} title="Vos notes par dimension" compact={phone} />
 
       <div className="space-y-4">
         {CONVERSATIONAL_DIMENSIONS.map((key) => (

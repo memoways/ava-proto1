@@ -1,5 +1,5 @@
 /**
- * Conversational questionnaire — voice path (lot 2), pure state machine.
+ * Conversational questionnaire — voice path, pure state machine (v2: six steps).
  *
  * Plan: docs/plan_questionnaire_conversationnel.md. One dimension at a time:
  * open answer → at most ONE follow-up → score (1–5 or "not rated") → the
@@ -30,18 +30,29 @@ export interface FlowState {
 }
 
 export const DIMENSION_LABELS: Record<ConversationalDimensionKey, string> = {
-  fluidity: "Fluidité",
-  interest: "Intérêt",
-  immersion: "Immersion",
-  character_credibility: "Crédibilité des personnages",
-  emotional_engagement: "Engagement émotionnel",
+  start_role: "Démarrage et rôle",
+  interface: "Utilisation et interface",
+  characters: "Conversation avec les personnages",
+  immersion: "Immersion et émotion",
+  technical: "Qualité technique",
+  wrap_up: "Bilan",
+};
+
+/** How the score question names each step (« … de 1 à 5 ? »). */
+export const SCORE_PROMPTS: Record<ConversationalDimensionKey, string> = {
+  start_role: "Quelle note donneriez-vous au démarrage et à votre rôle, de 1 à 5 ?",
+  interface: "Quelle note donneriez-vous à la prise en main, de 1 à 5 ?",
+  characters: "Quelle note donneriez-vous à la conversation avec les personnages, de 1 à 5 ?",
+  immersion: "Quelle note donneriez-vous à l'immersion et à l'émotion, de 1 à 5 ?",
+  technical: "Quelle note donneriez-vous à la qualité technique, de 1 à 5 (5 = aucun problème) ?",
+  wrap_up: "Quelle note globale donneriez-vous à l'expérience, de 1 à 5 ?",
 };
 
 export function currentDimension(state: FlowState): ConversationalDimensionKey {
   return CONVERSATIONAL_DIMENSIONS[Math.min(state.index, CONVERSATIONAL_DIMENSIONS.length - 1)];
 }
 
-/** « X/5 » marker. */
+/** « X/6 » marker. */
 export function progressLabel(state: FlowState): string {
   return `${Math.min(state.index + 1, CONVERSATIONAL_DIMENSIONS.length)}/${CONVERSATIONAL_DIMENSIONS.length}`;
 }
@@ -154,4 +165,9 @@ export function detectSpokenScore(text: string): ConversationalScore {
 
 export function isFlowComplete(state: FlowState): boolean {
   return state.step === "review";
+}
+
+/** Steps whose score was validated (« Dernière étape » in Notion). */
+export function validatedStepCount(state: FlowState): number {
+  return state.step === "review" ? CONVERSATIONAL_DIMENSIONS.length : state.index;
 }

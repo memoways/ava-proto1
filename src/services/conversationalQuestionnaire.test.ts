@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { ConversationMessage, QuestionnaireConversationalData } from "@/types";
 import {
   baseDimensionQuestions,
+  buildProgressQuestionnaire,
   buildSessionContext,
   CONVERSATIONAL_DIMENSIONS,
   emptyDimensionAnswer,
   normalizeScore,
+  RADAR_DIMENSIONS,
   radarScores,
   validateConversationalQuestionnaire,
   type SessionContextInput,
@@ -43,7 +45,10 @@ function questionnaire(scores: Partial<Record<string, unknown>> = {}): Questionn
     return [key, { ...emptyDimensionAnswer(`Question ${key}`), answer: "réponse", score, score_source: score == null ? null : "touch" }];
   })) as QuestionnaireConversationalData["dimensions"];
   return {
-    version: "conversational-v1",
+    version: "conversational-v2",
+    status: "completed",
+    started_at: "2026-11-08T09:55:00.000Z",
+    last_step: 6,
     submitted_at: "2026-11-08T10:00:00.000Z",
     dimensions,
     summary: { text: "Synthèse", edited_by_user: false, validated_at: "2026-11-08T10:00:00.000Z" },
@@ -100,17 +105,44 @@ describe("buildSessionContext", () => {
 });
 
 describe("questions de base", () => {
-  it("ne demandent jamais ce que la session connaît déjà", () => {
-    const questions = Object.values(baseDimensionQuestions({ characters_called: ["max", "emma"] })).join(" ").toLowerCase();
-    for (const known of ["film", "teaser", "appareil", "téléphone", "tablette", "ordinateur", "durée", "minute", "latence",
-      "combien", "avatar", "micro", "vidéo"]) {
+  it("ne demandent jamais un fait que la session connaît déjà (film vu, appareil, mesures)", () => {
+    const questions = Object.values(baseDimensionQuestions()).join(" ").toLowerCase();
+    for (const known of ["avez-vous vu le film", "teaser", "appareil", "téléphone", "tablette", "ordinateur", "durée",
+      "latence", "combien", "avatar", "milliseconde"]) {
       expect(questions).not.toContain(known);
     }
   });
 
-  it("nomment seulement les personnages réellement appelés", () => {
-    expect(baseDimensionQuestions({ characters_called: ["max"] }).character_credibility).toContain("Max crédible,");
-    expect(baseDimensionQuestions({ characters_called: ["max", "emma"] }).character_credibility).toContain("Max et Emma crédibles");
+  it("posent six questions ouvertes au vouvoiement, dans l'ordre des étapes", () => {
+    const questions = baseDimensionQuestions();
+    expect(Object.keys(questions)).toEqual([...CONVERSATIONAL_DIMENSIONS]);
+    for (const text of Object.values(questions)) {
+      expect(text).toMatch(/vous|Racontez|Parlez/);
+      expect(text).not.toMatch(/\b(tu|ton|ta|tes|toi)\b/i);
+      expect(text.trim().endsWith("?")).toBe(true);
+    }
+  });
+
+  it("garde le Bilan hors du radar à cinq axes", () => {
+    expect(RADAR_DIMENSIONS).toEqual(["start_role", "interface", "characters", "immersion", "technical"]);
+    expect(CONVERSATIONAL_DIMENSIONS.at(-1)).toBe("wrap_up");
+  });
+});
+
+describe("enregistrement progressif", () => {
+  it("construit un instantané « en cours » avec la dernière étape validée bornée à 0–6", () => {
+    const dimensions = questionnaire().dimensions;
+    const context = buildSessionContext(input());
+    expect(buildProgressQuestionnaire(dimensions, context, "2026-11-29T10:00:00.000Z", 2)).toMatchObject({
+      version: "conversational-v2", status: "in_progress", started_at: "2026-11-29T10:00:00.000Z", last_step: 2,
+    });
+    expect(buildProgressQuestionnaire(dimensions, context, "t", 9).last_step).toBe(6);
+    expect(buildProgressQuestionnaire(dimensions, context, "t", -1).last_step).toBe(0);
+  });
+
+  it("refuse de stocker en base un instantané non validé", () => {
+    const data = { ...questionnaire(), status: "in_progress" } as unknown as QuestionnaireConversationalData;
+    expect(validateConversationalQuestionnaire(data)).toContain("status");
   });
 });
 
@@ -121,21 +153,21 @@ describe("non évalué ≠ 0", () => {
   });
 
   it("refuse un score 0 au lieu de le stocker", () => {
-    expect(validateConversationalQuestionnaire(questionnaire({ fluidity: 0 }))).toContain("dimensions.fluidity.score");
+    expect(validateConversationalQuestionnaire(questionnaire({ start_role: 0 }))).toContain("dimensions.start_role.score");
   });
 
   it("accepte des dimensions non évaluées et les met à part dans le radar", () => {
-    const data = questionnaire({ fluidity: 4, immersion: 2 });
+    const data = questionnaire({ start_role: 4, immersion: 2 });
     expect(validateConversationalQuestionnaire(data)).toEqual([]);
     expect(radarScores(data)).toEqual({
-      rated: { fluidity: 4, immersion: 2 },
-      notRated: ["interest", "character_credibility", "emotional_engagement"],
+      rated: { start_role: 4, immersion: 2 },
+      notRated: ["interface", "characters", "technical"],
     });
   });
 
   it("exige une source de note cohérente", () => {
-    const data = questionnaire({ fluidity: 4 });
-    data.dimensions.fluidity.score_source = null;
-    expect(validateConversationalQuestionnaire(data)).toContain("dimensions.fluidity.score_source");
+    const data = questionnaire({ start_role: 4 });
+    data.dimensions.start_role.score_source = null;
+    expect(validateConversationalQuestionnaire(data)).toContain("dimensions.start_role.score_source");
   });
 });

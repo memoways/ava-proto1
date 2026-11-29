@@ -209,6 +209,42 @@ garde ses branches legacy et PRD4 et gagne une branche `conversational-v1`.
 - **Aucun lot ne suit.** Restent la recette humaine (voix réelle Android, iPad, desktop ; fin de dictée) et la
   décision d'Ulrich d'activer le mode conversationnel par défaut. Aucune Edge Function modifiée.
 
+## v2 — Mise à jour questionnaire (tâche Notion du 25 novembre 2026)
+
+Tâche : https://app.notion.com/p/42362322e5958036bdb0e6de216610fb. La base « Questionnaire AVA » a été nettoyée par
+Ulrich le 27 novembre : les colonnes v1 (« Conv Fluidité »…), PRD1–3 et les questions PRD4 remplacées n'existent
+plus. Découpage décidé par Ulrich le 29 novembre (option « Nouvelles questions ») :
+
+- **Lot 1 (livré le 29 novembre, code)** : enregistrement progressif, nouveau mapping `sync-questionnaire` et les six
+  questions ouvertes des étapes 1 à 6 (textes de la tâche, vouvoiement). Relance et note restent celles de la v1
+  (relance unique libre, note au toucher ou dite puis confirmée).
+- **Lot 2** : étapes 0 et 7 et choix rapides de l'étape 6 (âge, familiarité, durée ressentie, recommandation,
+  contexte d'usage, prêt à payer, montant, dernier mot), relance ciblée sur les points à couvrir, note inférée puis
+  validée (« note IA » enregistrée à part), banc d'essai du modèle. [Prompt](prompt_reprise_questionnaire_v2_lot_2.md).
+
+### Exécution lot 1 (29 novembre 2026)
+
+- **Format `conversational-v2`** : six étapes `start_role`, `interface`, `characters`, `immersion`, `technical`,
+  `wrap_up` (Bilan, hors radar) ; radar à cinq axes (`RADAR_DIMENSIONS`) ; repère « X/6 » ; `status`
+  (`in_progress` / `completed`), `started_at`, `last_step`.
+- **Accueil** : mention de confidentialité et « D'accord » (le consentement de conservation de la transcription est
+  donné là ; la case de la synthèse finale disparaît), puis « Répondez à voix haute, librement… ».
+- **Enregistrement progressif** : la ligne Notion est créée au « D'accord » (« En cours »), mise à jour après chaque
+  réponse, relance et note validées (« Dernière étape » = nombre d'étapes notées), puis « Complété » à « Valider et
+  envoyer » avec synthèse et contact. File côté client (`createConversationalNotionSync`) : un envoi à la fois, seul
+  le dernier instantané en attente part, la validation finale part en dernier. `sync-questionnaire` retrouve la
+  ligne par Session ID (idempotent) et ne rouvre jamais une ligne « Complété ». `sessions.questionnaire_responses`
+  n'est toujours écrit qu'à la validation finale (un questionnaire abandonné n'existe que dans Notion).
+- **Mapping** : uniquement les colonnes de la base nettoyée (test qui liste le schéma). PRD4 réduit aux colonnes
+  restantes (« Durée ressentie », « Dernier mot » pour la question libre) ; legacy et v1 : identification seulement.
+  Colonnes « note IA » et étapes 0 / 7 : vides jusqu'au lot 2.
+- **Limite d'appels** : `sync-questionnaire` passe de 5 à 40 par heure et par joueur (migration
+  `20261129120000_sync_questionnaire_progressive_rate_limit.sql`, accord d'Ulrich le 29 novembre). **Tant qu'elle
+  n'est pas appliquée par le chat Lovable, la ligne s'arrête vers la troisième étape et « Complété » est refusé.**
+- **Tests** : unitaires (modèle, déroulé, synthèse, mapping, file d'envoi, composant avec abandon à mi-parcours),
+  E2E clavier (deux variantes) et `@iphone` / `@ipad` jusqu'à « Valider et envoyer ».
+- **Non fait** : envoi réel vers Notion, recette voix réelle, captures d'écran de l'accueil.
+
 Prompt du lot 4 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_4.md](prompt_reprise_questionnaire_conversationnel_lot_4.md).
 Prompt du lot 3 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_3.md](prompt_reprise_questionnaire_conversationnel_lot_3.md).
 Prompt du lot 2 (historique) : [prompt_reprise_questionnaire_conversationnel_lot_2.md](prompt_reprise_questionnaire_conversationnel_lot_2.md).
