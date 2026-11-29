@@ -8,6 +8,7 @@ import { MAX_MAX_RAG_CONTEXT_CHARS, MAX_MAX_RAG_ITEM_CHARS, MAX_MAX_RAG_ITEMS } 
 import { trimRagContextToWholeSouvenirs } from "@/services/ragService";
 import { WORLD_BOUNDARY_RULE } from "@/agents/worldBoundary";
 import { RESPONSE_HOOK_RULE } from "@/agents/responseHook";
+import { ALREADY_SAID_TITLE } from "@/services/alreadySaid";
 import {
   REPLY_BLOCK_MAX_CHARS,
   REPLY_BLOCK_TITLE,
@@ -37,6 +38,9 @@ import {
   type SheetCompressionLevel,
 } from "@/agents/sheetCompression";
 import { PROXY_LLM_MAX_MESSAGE_CHARS } from "../../supabase/functions/_shared/proxyLlmLimits";
+
+/** Instruction plus at most 700 characters of sentences (`ALREADY_SAID_DEFAULTS`). */
+const ALREADY_SAID_MAX_SECTION_CHARS = 900;
 
 /** Room kept for what the agent appends after the compiler (stream contract, private continuity). */
 export const PROXY_LIMIT_APPENDED_MARGIN_CHARS = 4_000;
@@ -190,6 +194,8 @@ export interface OptimizedPromptInput {
    * in the core, which (and the context limit) grows by exactly their rendered size.
    */
   sheetCompression?: SheetCompressionLevel;
+  /** Tics lot 1: the character's own sentences already heard in this call (`alreadySaid.ts`). */
+  alreadySaid?: string;
 }
 
 /** The generated present is a dense list of facts: it anchors coherence but
@@ -873,7 +879,9 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
       : capAtBoundary(original, cap);
     // The shared frame and watched videos block must retain the same facts and
     // wording as the GM's; lexical overlap is not redundancy here.
-    const sharedFrame = key === "experience_frame" || key === "watched_videos";
+    // The already-said block quotes the character on purpose: trimming it against the
+    // sheet or the memory would drop exactly the sentences it must not repeat.
+    const sharedFrame = key === "experience_frame" || key === "watched_videos" || key === "already_said";
     const novelty = sharedFrame || source === "static" || source === "rag"
       ? { text: cappedOriginal, removedChars: 0, keptBy: undefined }
       : retainNovelContent(cappedOriginal, selectedForDedup);
@@ -933,6 +941,7 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   const runtime = [input.userRole ? `Interlocuteur : ${input.userRole}` : "", input.temporalContext || "", input.gmGuidance ? `Orientation de jeu : ${input.gmGuidance}` : "", input.guards || ""]
     .filter(Boolean).join("\n");
   append("runtime_context", "ÉTAT DU TOUR", runtime, OPTIMIZED_V3_LIMITS.runtimeChars, "runtime");
+  append("already_said", ALREADY_SAID_TITLE, input.alreadySaid, ALREADY_SAID_MAX_SECTION_CHARS, "runtime");
   const memorySent = append("conversation_memory", sectionTitles.conversation_memory, memoryText, OPTIMIZED_V3_LIMITS.memoryChars, "memory");
   const canonSent = append("character_canon", sectionTitles.character_canon, canon, staticSelection.limit, "static");
 

@@ -139,7 +139,7 @@ describe('a withheld transfer never loops on the same question', () => {
 
   it('asks the purpose once, only when the player gave no reason', () => {
     expect(withheldHandoffReply('max', [max('Allô.', { callStart: CALL })], 'Je te passe Emma.', 'Tu peux me passer Emma ?'))
-      .toMatch(/\?$/);
+      .toMatch(/(?:lui (?:dire|parler|veu|vou)|pourquoi)/);
   });
 
   it('keeps the character’s own words once the player explained (26d5a06a)', () => {
@@ -150,13 +150,13 @@ describe('a withheld transfer never loops on the same question', () => {
   it('never asks the purpose twice in the same call (5e8c0d40, ac9fd074)', () => {
     for (let i = 0; i < 4; i += 1) {
       const reply = withheldHandoffReply('max', asked, 'Je te passe Emma.', 'passe-la moi');
-      expect(reply).not.toMatch(/lui (?:dire|parler)/);
+      expect(reply).not.toMatch(/(?:lui (?:dire|parler|veu|vou)|pourquoi)/);
       expect(reply).not.toMatch(/\?$/);
     }
   });
 
   it('a previous call’s question does not count against the next call', () => {
     const nextCall = [...asked, max('Me revoilà.', { callTransfer: { from: 'emma', returning: true } })];
-    expect(withheldHandoffReply('max', nextCall, 'Je te passe Emma.', 'Tu peux me passer Emma ?')).toMatch(/\?$/);
+    expect(withheldHandoffReply('max', nextCall, 'Je te passe Emma.', 'Tu peux me passer Emma ?')).toMatch(/(?:lui (?:dire|parler|veu|vou)|pourquoi)/);
   });
 });

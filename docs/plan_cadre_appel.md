@@ -186,7 +186,7 @@ Deux natures de tics : **structurels** (répétition, gabarit d'accroche, récit
 | Ordre | Lot | Qui |
 |---|---|---|
 | 1 | **Outil de mesure des tics** : module, script `eval:tics`, mesure des appels et des 30 questions de contrôle, rapports consignés ([reprise](prompt_reprise_bible_reponses_outil_mesure_lot_1.md)) — **livré** (voir plus bas), contrôle « avant » fait le 29 novembre | agent, lot de code |
-| 2 | Correctifs structurels, chacun mesuré avant et après ([reprise](prompt_reprise_bible_reponses_correctifs_structurels_lot_1.md)) | agent, sur décision d'Ulrich |
+| 2 | Correctifs structurels, chacun mesuré avant et après ([reprise](prompt_reprise_bible_reponses_correctifs_structurels_lot_1.md)) — **lot 1 livré le 29 novembre** (voir plus bas) ; lot 2 : mesure sur appels réels ([reprise](prompt_reprise_bible_reponses_correctifs_structurels_lot_2.md)) | agent, sur décision d'Ulrich |
 | 2a | Pourquoi, principe et bonnes réponses écrits dans la page Matière de Notion, en plusieurs fois, sans agent | Ulrich et Romed, en parallèle |
 | 2b | Décisions ouvertes, liste et emplacement des principes, mesure ([reprise](prompt_reprise_bible_reponses_lot_2.md)) | agent avec Ulrich, quand 2a est assez avancé |
 
@@ -203,6 +203,25 @@ Un seul agent de code à la fois : le questionnaire et ces lots se suivent ; le 
 - **Première mesure, appels** ([rapport](eval/tics_20261128_appels.md)) : même corpus que la matière (433 répliques, 62 ouvertures, 49 appels, tours 72 / 135 / 226). Identiques : suspension, approbation, accusé, méta, relance. À 1 ou 2 près : aveu 154 / 29, gabarit 69 / 13. Écarts expliqués : récitation 44 / 14 au lieu de 75 / 20 (l'ancien comptage prenait « avant » pour « Ava » ; la citation du cas 8 n'a que deux repères), répétition 57 au lieu de 67 (découpage des mots), types de question (classement de l'ancien script perdu). Aucun appel joué depuis la PR #327.
 - **Mesure de contrôle « avant » : faite le 29 novembre**, sur accord d'Ulrich (annoncé ≈ 0,29 $, plafond 0,40 $, coût réel 0,149 $) : 60 répliques en « Fiche entière » sur `sandbox-ulrich`. Aveu en fin 28 % (Max) / 54 % (Emma), gabarit 8 % / 25 %, suspension 94 % / 88 %, approbation en tête 11 % / 33 %, répétition 13 %. [Rapport](eval/tics_20261129_controle.md) ; sortie brute versionnée, référence `--baseline` des correctifs : [tics_20261129_controle_avant.json](eval/tics_20261129_controle_avant.json).
 - Correctif d'outil : un recompte `--from-raw` garde le mode de la mesure lue, et le rapport dit « aucune ouverture » au lieu d'un tableau vide.
+
+#### Correctifs structurels des tics, lot 1 (livré le 29 novembre, code)
+
+Ordre choisi par Ulrich : 1, 2, 3. Mesures sur accord d'Ulrich, 60 répliques en « Fiche entière » sur `sandbox-ulrich`, comparées à la [référence « avant »](eval/tics_20261129_controle_avant.json) ; règles `2026-11-28.1`, repérage par mots approximatif.
+
+| Tic (sur 36 Max / 24 Emma) | Avant | Après 1 | Après 1 + 2 |
+|---|---|---|---|
+| Gabarit d'accroche, Max / Emma | 3 / 6 | 4 / 4 | 3 / 2 |
+| Aveu en fin, Max / Emma | 10 / 13 | 15 / 12 | **19** / 9 |
+| Suspension, Max / Emma | 34 / 21 | 25 / 17 | 24 / 14 |
+| Récitation, Max / Emma | 11 / 6 | 11 / 6 | 5 / 3 |
+| Répétition, les deux | 8 | 3 | 7 |
+| Coût réel | 0,149 $ | 0,149 $ | 0,139 $ |
+
+1. **Gabarit d'accroche** ([responseHook.ts](../src/agents/responseHook.ts)) : les trois phrases modèles sont retirées. Gabarit dans le bruit ; suspension en baisse (le modèle contenait « … ») ; aucune des deux autres phrases modèles n'est devenue figée ; aveu en fin de Max en hausse. Les fins « je ne sais pas comment lui parler » restent : tic de langage, lot 2a. [Rapport](eval/tics_20261129_controle_apres_gabarit.md).
+2. **Déjà dit** ([alreadySaid.ts](../src/services/alreadySaid.ts)) : le personnage ne voit que 8 à 10 messages récents ; ses phrases entendues de l'appel arrivent dans une section du prompt `optimized_v3` (pas les variantes legacy / rich). Répétition dans le bruit : les répétitions des questions de contrôle sont des reprises banales (« elle est dans la cuisine ») et le contrôle n'a presque pas d'appel long ; le cas du fusil ne revient plus. Récitation en baisse, effet non démontré. [Rapport](eval/tics_20261129_controle_apres_deja_dit.md).
+3. **Phrases fixes** ([characterConversationContinuity.ts](../src/services/characterConversationContinuity.ts)) : textes [proposés](proposition_phrases_fixes_tics.md) et validés par Ulrich. Sur les 62 ouvertures réelles, à fréquence égale : questions en fin de Max 28 → 10 (il reste la première réplique enregistrée d'un autre sandbox, hors code), suspension d'Emma 12 → environ 5. Le contrôle ne rejoue pas les ouvertures : effet à voir sur appels réels.
+
+Reste : mesurer sur de vrais appels (ouvertures, répétition dans un appel long) et décider du sort du correctif 1 si la hausse de l'aveu de Max se confirme ([reprise lot 2](prompt_reprise_bible_reponses_correctifs_structurels_lot_2.md)).
 
 ## Plus tard : raccrocher
 

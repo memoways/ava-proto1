@@ -228,7 +228,8 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
       timeElapsedSeconds: 10, handoffRequested: true, playedSpeechStateRef, prepareHandoff: async () => false });
     expect(result.maxResponse).not.toMatch(/passage|prêt|réessay|mécanique|game master|seuil|quota/i);
     expect(result.maxResponse).not.toBe(promise);
-    expect(result.maxResponse).toContain('?');
+    // Tics lot 1: the purpose question may also be asked without « ? ».
+    expect(result.maxResponse).toMatch(/(?:lui (?:dire|parler|veu|vou)|pourquoi)/);
     expect(result).toMatchObject({ handoffPreparationBlocked: true });
     expect(playedSpeechStateRef.current).toBeNull();
     expect(result.speechPerformanceContext?.state).toBeNull();

@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Bible des réponses : correctifs structurels des tics, lot 1] — 2026-11-29
+
+- Correctif 1 : la règle d'accroche commune (`src/agents/responseHook.ts`) ne donne plus de phrases modèles à remplir (« … je n'arrive pas à le dire », « C'est faux… », « Pas maintenant ») : « Aucune phrase modèle : dis-la avec tes mots du moment ».
+- Correctif 2 : `src/services/alreadySaid.ts` relève les phrases entendues du personnage dans l'appel en cours (8 au plus, 6 mots au moins, 700 caractères) ; section « DÉJÀ DIT PAR TOI DANS CET APPEL » du prompt `optimized_v3`, jamais rognée par la déduplication.
+- Correctif 3 (textes approuvés par Ulrich) : phrases fixes de `characterConversationContinuity.ts` : ouverture de Max sans question, ouvertures et passages d'Emma avec moins de « … », deux phrases de refus de passage ajoutées par personnage et registre.
+- Mesures de contrôle (60 répliques, « Fiche entière », `sandbox-ulrich`, accord d'Ulrich, 0,149 $ et 0,139 $) : `docs/eval/tics_20261129_controle_apres_gabarit.md` et `…_apres_deja_dit.md`, sorties brutes versionnées. Gabarit et répétition dans le bruit ; suspension et récitation en baisse ; aveu en fin de Max en hausse (10 → 15 → 19), signalé. Effet des phrases fixes compté sans modèle (`docs/proposition_phrases_fixes_tics.md`).
+- Règles de repérage inchangées (`2026-11-28.1`). Aucune écriture en base, aucun réglage, aucune fiche Notion ; production non lue.
+
 ## [Bible des réponses : contrôle « avant » des tics] — 2026-11-29
 
 - Mesure : 30 questions de contrôle × 2 passages en « Fiche entière » sur `sandbox-ulrich`, sur accord d'Ulrich (annoncé ≈ 0,29 $, plafond 0,40 $, réel 0,149 $). Rapport `docs/eval/tics_20261129_controle.md` ; sortie brute versionnée `docs/eval/tics_20261129_controle_avant.json`, référence `--baseline` des correctifs.

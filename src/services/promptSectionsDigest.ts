@@ -36,6 +36,7 @@ const SECTION_LABELS: Record<string, string> = {
   speech_state: "parole",
   character_state: "état",
   runtime_context: "état du tour",
+  already_said: "déjà dit",
   conversation_memory: "mémoire",
   character_canon: "canon",
   post_video: "après vidéo",
