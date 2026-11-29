@@ -335,3 +335,13 @@ Prompt du lot 1 (historique) : [prompt_reprise_questionnaire_conversationnel_lot
   le lot n'en prévoit que sur retour humain.
 - **Recette humaine non faite** (voix réelle sur iPhone, pertinence des relances, justesse ressentie des notes) :
   [grille](eval/questionnaire_v2_recette_grille.md). Aucun code modifié ; aucune ligne Notion supprimée.
+
+### Recette voix d'Ulrich (29 novembre 2026)
+
+- Passe complète sur iPhone, Session ID `a8dd3b1f-6510-489a-820e-9b2a667dc9dc`
+  ([ligne](https://app.notion.com/42762322e59581fdb957f8dcb91125ed)). Notes proposées : 2/4/2/3/2/4 pour des notes
+  retenues 3/4/2/3/2/4, soit 5 sur 6 exactes.
+- Relances jugées très mauvaises (Démarrage, Interface, Personnages, Technique) : elles pinaillent, reposent la
+  question ou creusent un point délicat, et donnent envie d'arrêter. Les relances « conformes aux points à couvrir »
+  de l'essai technique ne suffisent donc pas : ce sont les points à couvrir eux-mêmes qui poussent à pinailler.
+- Corrections demandées (interface, questions, relances, note, email) : [reprise lot 4](prompt_reprise_questionnaire_v2_lot_4.md).
