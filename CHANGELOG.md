@@ -8,6 +8,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 - `sync-questionnaire` écrit chaque colonne par son **identifiant de propriété** Notion, lu dans le schéma vivant (`QUESTIONNAIRE_COLUMNS`, `resolveNotionProperties`) : une colonne renommée continue de recevoir ses valeurs. Les anciens noms « PRD4 … » / « Conv … » restent reconnus le temps du renommage. La réponse de la fonction donne `property_ids`.
 - Noms validés par Ulrich : « Film vu avant », « Rappel du film affiché / passé », « Durée de session (s) », « Nombre de répliques », « Temps de réponse moyen / max (ms) », « Erreurs micro », « Transcription disponible », « Raison de fin », « Email », « Veut des nouvelles », « Accepte d'être recontacté », « Appareil », « Mode d'appel », « Passages Max ↔ Emma », « Personnages appelés », « Synthèse », « Version du questionnaire » ; les deux durées de parole deviennent « Ancien : … », masquées, non supprimées.
+- Notion : colonnes renommées et descriptions réécrites après le redéploiement (Lovable, 0,4 crédit) ; durées de parole masquées de la vue. Essai réel sandbox `0c2c5c05…` : ligne ouverte avant le renommage, complétée après, toutes les colonnes remplies sous les nouveaux noms.
+- Prompt du lot 7 (`docs/prompt_reprise_questionnaire_v2_lot_7.md`).
 - Plan et prompts : décision d'Ulrich pour le lot 7 (seul « Ajouter un mot sur la note » disparaît, la note reste modifiable au doigt ; « Prêt à payer » et « Montant » retirés ; « Un dernier mot » remplacé par l'avis global à la voix).
 
 ## [Questionnaire v2, lot 5 : recette voix après le lot 4] — 2026-11-29
