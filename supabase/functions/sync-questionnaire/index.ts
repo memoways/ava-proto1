@@ -3,7 +3,10 @@ import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import {
   buildQuestionnaireProps,
   isProgressiveQuestionnaire,
+  type NotionSchemaProperty,
+  notionPropertyId,
   questionnaireSessionId,
+  resolveNotionProperties,
   type SyncQuestionnairePayload,
 } from "../_shared/questionnaireNotionProps.ts";
 
@@ -24,14 +27,18 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
 
-async function fetchDatabaseProperties(): Promise<Set<string>> {
+/** Live schema: every column with its property ID (null if unreadable). */
+async function fetchDatabaseSchema(): Promise<NotionSchemaProperty[] | null> {
   const res = await fetch(`https://api.notion.com/v1/databases/${NOTION_DATABASE_ID}`, { headers: NOTION_HEADERS });
   if (!res.ok) {
-    console.warn("[Notion] Could not fetch DB schema, sending all props:", await res.text());
-    return new Set();
+    console.warn("[Notion] Could not fetch DB schema, sending props by known ID or name:", await res.text());
+    return null;
   }
   const data = await res.json();
-  return new Set(Object.keys(data.properties || {}));
+  return Object.entries(data.properties || {}).map(([name, property]) => ({
+    id: String((property as { id?: string }).id ?? name),
+    name,
+  }));
 }
 
 interface ExistingRow {
@@ -40,12 +47,14 @@ interface ExistingRow {
 }
 
 /** The row already created for this session, if any (progressive save). */
-async function findRowBySessionId(sessionId: string): Promise<ExistingRow | null> {
+async function findRowBySessionId(sessionId: string, schema: NotionSchemaProperty[] | null): Promise<ExistingRow | null> {
+  const sessionProperty = (schema && notionPropertyId("Session ID", schema)) || "Session ID";
+  const statusId = schema ? notionPropertyId("Statut questionnaire", schema) : null;
   const res = await fetch(`https://api.notion.com/v1/databases/${NOTION_DATABASE_ID}/query`, {
     method: "POST",
     headers: NOTION_HEADERS,
     body: JSON.stringify({
-      filter: { property: "Session ID", rich_text: { equals: sessionId } },
+      filter: { property: sessionProperty, rich_text: { equals: sessionId } },
       sorts: [{ timestamp: "created_time", direction: "ascending" }],
       page_size: 1,
     }),
@@ -54,7 +63,10 @@ async function findRowBySessionId(sessionId: string): Promise<ExistingRow | null
   const data = await res.json();
   const page = data.results?.[0];
   if (!page?.id) return null;
-  return { id: page.id, status: page.properties?.["Statut questionnaire"]?.select?.name ?? null };
+  // Page properties come keyed by name: find the status column by its ID.
+  const values = Object.entries(page.properties || {}) as [string, { id?: string; select?: { name?: string } }][];
+  const status = values.find(([name, value]) => (statusId ? value.id === statusId : name === "Statut questionnaire"))?.[1];
+  return { id: page.id, status: status?.select?.name ?? null };
 }
 
 serve(async (req) => {
@@ -69,25 +81,18 @@ serve(async (req) => {
     const version = payload?.questionnaire?.version;
     const allProps = buildQuestionnaireProps(payload);
 
-    // Filtre : ne garde que les propriétés qui existent dans la base Notion.
-    const existing = await fetchDatabaseProperties();
-    let props = allProps;
-    const skipped: string[] = [];
-    if (existing.size > 0) {
-      props = {};
-      for (const [k, v] of Object.entries(allProps)) {
-        if (existing.has(k)) props[k] = v;
-        else skipped.push(k);
-      }
-      if (skipped.length) console.warn("[Notion] Skipped missing props:", skipped);
-    }
+    // Values keyed by property ID (a renamed column keeps its values);
+    // columns absent from the base are skipped.
+    const schema = await fetchDatabaseSchema();
+    const { properties: props, skipped, ids: property_ids } = resolveNotionProperties(allProps, schema);
+    if (skipped.length) console.warn("[Notion] Skipped missing props:", skipped);
 
     // conversational-v2: one row per session, created at the opening and
     // updated after each answer. A late « En cours » update never reopens a
     // row already marked « Complété ».
     if (isProgressiveQuestionnaire(payload)) {
       if (!sessionId) return json({ error: "sessionId required" }, 400);
-      const row = await findRowBySessionId(sessionId);
+      const row = await findRowBySessionId(sessionId, schema);
       const incomingCompleted = payload.questionnaire?.status === "completed";
       if (row) {
         if (row.status === "Complété" && !incomingCompleted) {
@@ -104,7 +109,7 @@ serve(async (req) => {
           return json({ error: err, skipped_props: skipped }, 500);
         }
         console.log(`[Notion] Questionnaire updated (version=${version}, status=${payload.questionnaire?.status}):`, row.id);
-        return json({ success: true, notionPageId: row.id, version, created: false, skipped_props: skipped });
+        return json({ success: true, notionPageId: row.id, version, created: false, skipped_props: skipped, property_ids });
       }
     }
 
@@ -122,7 +127,7 @@ serve(async (req) => {
 
     const data = await res.json();
     console.log(`[Notion] Questionnaire synced (version=${version || "legacy"}):`, data.id);
-    return json({ success: true, notionPageId: data.id, version: version || "legacy", created: true, skipped_props: skipped });
+    return json({ success: true, notionPageId: data.id, version: version || "legacy", created: true, skipped_props: skipped, property_ids });
   } catch (error) {
     console.error("[Notion] Error:", error);
     return json({ error: String(error) }, 500);

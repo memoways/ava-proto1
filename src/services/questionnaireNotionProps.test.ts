@@ -5,7 +5,9 @@ import {
   conversationalScore,
   CONVERSATIONAL_SCORE_COLUMNS,
   isProgressiveQuestionnaire,
+  QUESTIONNAIRE_COLUMNS,
   questionnaireSessionId,
+  resolveNotionProperties,
 } from "../../supabase/functions/_shared/questionnaireNotionProps";
 import {
   buildProgressQuestionnaire,
@@ -18,11 +20,12 @@ import type { QuestionnaireConversationalData } from "@/types";
 
 /**
  * Columns of « Questionnaire AVA » after the 27.11.2026 cleanup (Notion task
- * « Mise à jour questionnaire »). The code must write nothing else.
+ * « Mise à jour questionnaire »), named as after lot 6 (no « PRD4 » or
+ * « Conv » prefix). The code must write nothing else.
  */
 const NOTION_COLUMNS = new Set([
   "Nom", "Session ID", "Date soumission",
-  "Statut questionnaire", "Dernière étape", "Conv Version",
+  "Statut questionnaire", "Dernière étape", "Version du questionnaire",
   "Âge", "Familiarité interactif",
   "Démarrage note", "Démarrage note IA", "Démarrage verbatim",
   "Interface note", "Interface note IA", "Interface verbatim",
@@ -31,11 +34,11 @@ const NOTION_COLUMNS = new Set([
   "Technique note", "Technique note IA", "Technique verbatim",
   "Global note", "Global note IA", "Bilan verbatim", "Durée ressentie", "Recommandation",
   "Contexte d'usage", "Prêt à payer", "Montant", "Dernier mot",
-  "Conv Synthèse", "PRD4 Email contact", "PRD4 Être tenu au courant", "PRD4 Contact feedback détaillé",
-  "PRD4 A vu le film", "PRD4 Durée réelle secondes", "PRD4 Nb tours", "PRD4 Latence moyenne ms",
-  "PRD4 Latence max ms", "PRD4 Durée parole utilisateur s", "PRD4 Durée parole Max s", "PRD4 Erreurs PTT",
-  "PRD4 Raison fin", "PRD4 Teaser vu", "PRD4 Teaser skippé", "PRD4 Transcript disponible",
-  "Conv Appareil", "Conv Mode appel", "Conv Personnages appelés", "Conv Passages",
+  "Synthèse", "Email", "Veut des nouvelles", "Accepte d'être recontacté",
+  "Film vu avant", "Durée de session (s)", "Nombre de répliques", "Temps de réponse moyen (ms)",
+  "Temps de réponse max (ms)", "Ancien : durée de parole participant (s)", "Ancien : durée de parole Max (s)", "Erreurs micro",
+  "Raison de fin", "Rappel du film affiché", "Rappel du film passé", "Transcription disponible",
+  "Appareil", "Mode d'appel", "Personnages appelés", "Passages Max ↔ Emma",
 ]);
 
 const context = () => buildSessionContext({
@@ -95,23 +98,23 @@ describe("sync-questionnaire — conversational-v2", () => {
       "Date soumission": { date: { start: "2026-11-08T10:00:00.000Z" } },
       "Statut questionnaire": { select: { name: "Complété" } },
       "Dernière étape": { number: 6 },
-      "Conv Version": { select: { name: "conversational-v2" } },
-      "Conv Synthèse": { rich_text: [{ text: { content: "Synthèse validée" } }] },
-      "PRD4 Email contact": { email: "a@b.ch" },
-      "PRD4 Être tenu au courant": { checkbox: true },
-      "PRD4 Contact feedback détaillé": { checkbox: false },
-      "PRD4 A vu le film": { select: { name: "Oui" } },
-      "PRD4 Teaser vu": { checkbox: true },
-      "PRD4 Durée réelle secondes": { number: 420 },
-      "PRD4 Nb tours": { number: 1 },
-      "PRD4 Latence moyenne ms": { number: 1500 },
-      "PRD4 Latence max ms": { number: 1800 },
-      "PRD4 Erreurs PTT": { number: 1 },
-      "PRD4 Raison fin": { rich_text: [{ text: { content: "timer" } }] },
-      "Conv Appareil": { select: { name: "Smartphone" } },
-      "Conv Mode appel": { select: { name: "Voix seule" } },
-      "Conv Personnages appelés": { multi_select: [{ name: "Max" }, { name: "Emma" }] },
-      "Conv Passages": { number: 1 },
+      "Version du questionnaire": { select: { name: "conversational-v2" } },
+      "Synthèse": { rich_text: [{ text: { content: "Synthèse validée" } }] },
+      "Email": { email: "a@b.ch" },
+      "Veut des nouvelles": { checkbox: true },
+      "Accepte d'être recontacté": { checkbox: false },
+      "Film vu avant": { select: { name: "Oui" } },
+      "Rappel du film affiché": { checkbox: true },
+      "Durée de session (s)": { number: 420 },
+      "Nombre de répliques": { number: 1 },
+      "Temps de réponse moyen (ms)": { number: 1500 },
+      "Temps de réponse max (ms)": { number: 1800 },
+      "Erreurs micro": { number: 1 },
+      "Raison de fin": { rich_text: [{ text: { content: "timer" } }] },
+      "Appareil": { select: { name: "Smartphone" } },
+      "Mode d'appel": { select: { name: "Voix seule" } },
+      "Personnages appelés": { multi_select: [{ name: "Max" }, { name: "Emma" }] },
+      "Passages Max ↔ Emma": { number: 1 },
     });
     expect(unknownColumns(props)).toEqual([]);
   });
@@ -181,7 +184,7 @@ describe("sync-questionnaire — conversational-v2", () => {
       "Date soumission": { date: { start: "2026-11-29T10:00:00.000Z" } },
       "Démarrage note": { number: 4 },
     });
-    for (const column of ["Conv Synthèse", "PRD4 Email contact", "PRD4 Être tenu au courant", "PRD4 Contact feedback détaillé"]) {
+    for (const column of ["Synthèse", "Email", "Veut des nouvelles", "Accepte d'être recontacté"]) {
       expect(props).not.toHaveProperty(column);
     }
     expect(unknownColumns(props)).toEqual([]);
@@ -306,16 +309,16 @@ describe("sync-questionnaire — autres versions, colonnes supprimées jamais é
       "Nom": { title: [{ text: { content: "PRD4 prd4sess" } }] },
       "Session ID": { rich_text: [{ text: { content: "prd4session" } }] },
       "Date soumission": { date: { start: "2026-11-01T00:00:00.000Z" } },
-      "PRD4 A vu le film": { select: { name: "Non" } },
-      "PRD4 Teaser vu": { checkbox: true },
-      "PRD4 Teaser skippé": { checkbox: false },
+      "Film vu avant": { select: { name: "Non" } },
+      "Rappel du film affiché": { checkbox: true },
+      "Rappel du film passé": { checkbox: false },
       "Durée ressentie": { select: { name: "Juste" } },
       "Dernier mot": { rich_text: [{ text: { content: "Rien" } }] },
-      "PRD4 Être tenu au courant": { checkbox: false },
-      "PRD4 Contact feedback détaillé": { checkbox: true },
-      "PRD4 Durée réelle secondes": { number: 300 },
-      "PRD4 Nb tours": { number: 6 },
-      "PRD4 Transcript disponible": { checkbox: false },
+      "Veut des nouvelles": { checkbox: false },
+      "Accepte d'être recontacté": { checkbox: true },
+      "Durée de session (s)": { number: 300 },
+      "Nombre de répliques": { number: 6 },
+      "Transcription disponible": { checkbox: false },
     });
     expect(unknownColumns(props)).toEqual([]);
   });
@@ -325,5 +328,51 @@ describe("sync-questionnaire — autres versions, colonnes supprimées jamais é
       const props = buildQuestionnaireProps({ sessionId: "legacy1234", trustLevel: 40, questionnaire: questionnaire as never });
       expect(Object.keys(props).sort()).toEqual(["Date soumission", "Nom", "Session ID"]);
     }
+  });
+});
+
+/** Schema before the lot 6 rename, then after it: same property IDs. */
+const SCHEMA_BEFORE = Object.entries(QUESTIONNAIRE_COLUMNS).map(([name, entry], index) => ({
+  id: entry.id ?? `id${index}`,
+  name: entry.formerNames?.[0] ?? name,
+}));
+const SCHEMA_AFTER = Object.entries(QUESTIONNAIRE_COLUMNS).map(([name, entry], index) => ({ id: entry.id ?? `id${index}`, name }));
+
+describe("sync-questionnaire — écriture par identifiant de propriété", () => {
+  const props = buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: conversational({ start_role: 4 }) as never });
+
+  it("chaque colonne écrite est déclarée, et les colonnes déclarées sont celles de la base", () => {
+    expect(Object.keys(props).filter((key) => !(key in QUESTIONNAIRE_COLUMNS))).toEqual([]);
+    expect(new Set(Object.keys(QUESTIONNAIRE_COLUMNS))).toEqual(NOTION_COLUMNS);
+  });
+
+  it("avant et après le renommage, les mêmes valeurs partent sous les mêmes identifiants", () => {
+    const before = resolveNotionProperties(props, SCHEMA_BEFORE);
+    const after = resolveNotionProperties(props, SCHEMA_AFTER);
+    expect(before.skipped).toEqual([]);
+    expect(after.skipped).toEqual([]);
+    expect(after.properties).toEqual(before.properties);
+    expect(Object.keys(after.properties)).toHaveLength(Object.keys(props).length);
+    expect(after.ids["Erreurs micro"]).toBe(before.ids["Erreurs micro"]);
+    expect(after.properties["title"]).toEqual(props["Nom"]);
+  });
+
+  it("l'identifiant connu prime sur le nom : une colonne renommée autrement reçoit encore ses valeurs", () => {
+    const schema = SCHEMA_AFTER.map((property) => (property.id === "PRtm" ? { ...property, name: "Type d'appareil" } : property));
+    const { properties, skipped } = resolveNotionProperties(props, schema);
+    expect(skipped).toEqual([]);
+    expect(properties["PRtm"]).toEqual({ select: { name: "Smartphone" } });
+  });
+
+  it("une colonne absente de la base n'est pas écrite", () => {
+    const schema = SCHEMA_AFTER.filter((property) => property.name !== "Synthèse");
+    const { properties, skipped } = resolveNotionProperties(props, schema);
+    expect(skipped).toEqual(["Synthèse"]);
+    expect(Object.values(properties)).not.toContainEqual(props["Synthèse"]);
+  });
+
+  it("sans schéma lisible : identifiant connu, sinon nom lisible", () => {
+    const { properties } = resolveNotionProperties({ "Appareil": 1, "Synthèse": 2 }, null);
+    expect(properties).toEqual({ "PRtm": 1, "Synthèse": 2 });
   });
 });
