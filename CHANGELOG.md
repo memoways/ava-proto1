@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 3 bis : essai réel vers Notion] — 2026-11-29
+
+- Limite `sync-questionnaire` relue à 40 par heure (migration appliquée par Lovable). Déploiement de `proxy-llm` et `sync-questionnaire` constaté par l'usage (relance, note proposée, titre du lot 3 écrits).
+- Premier essai réel sur sandbox : un questionnaire complet (Session ID `245e38bf-67ac-4399-9c0d-4f8cb87ecdf7`) et un abandonné à l'étape 2 (`bb4ddab7-3224-4fed-bb91-4e404c6b4624`). Une ligne par session, « En cours » puis « Complété », « Dernière étape », notes et notes IA à part, choix rapides et verbatims avec relance conformes, titre enrichi. Coût 0,0019 $.
+- Relances observées toutes conformes aux points à couvrir (consignes, exemple de crédibilité, avis sur l'oubli de l'IA), aucune sur réponse complète. Aucun réglage sans retour humain ; [grille de recette](docs/eval/questionnaire_v2_recette_grille.md) ajoutée. Aucun code modifié.
+
 ## [Questionnaire v2, lot 3 : titre de fiche lisible] — 2026-11-29
 
 - « Nom » des lignes `conversational-v2` construit par `conversationalTitle` (mapping pur `questionnaireNotionProps.ts`) : date et heure d'ouverture en Europe/Zurich (« 29.11.2026 14:05 »), « En cours » si non complété, « Global N/5 » ou « moy. 3,5/5 » des notes validées, appareil, tranche d'âge, extrait du Bilan (sinon du « Dernier mot ») coupé sur un mot avec « … », suffixe de 8 caractères du Session ID ; 100 caractères au plus. Recalculé à chaque mise à jour progressive. Sans modèle ; emails, liens, téléphones et guillemets retirés de l'extrait. PRD4 et legacy inchangés, schéma Notion inchangé.

@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-29 (Une fiche Notion qui se lit d'un coup d'œil)  
+> **Last Updated**: 2026-11-29 (Le questionnaire écrit enfin dans Notion)  
 
 ---
+
+## Le questionnaire écrit enfin dans Notion (29 novembre 2026)
+
+La limite d'envois est passée à quarante par heure. Deux questionnaires de test, l'un mené jusqu'au bout et l'autre abandonné en route, ont rempli chacun une seule ligne dans Notion. Le premier s'est ouvert « En cours », puis s'est complété. Le second est resté « En cours », arrêté à la première étape. Notes, notes proposées, choix rapides et relances sont à leur place, et le titre s'est enrichi au fil des réponses. Chaque relance a visé ce qui manquait vraiment, un exemple ou un avis, et aucune n'est venue après une réponse complète. Rien n'est réglé avant l'avis d'une personne qui aura passé le questionnaire à la voix sur un téléphone.
 
 ## Une fiche Notion qui se lit d'un coup d'œil (29 novembre 2026)
 
