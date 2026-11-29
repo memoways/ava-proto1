@@ -123,6 +123,9 @@ describe("questions de base", () => {
       expect(text).toMatch(/vous|Racontez|Parlez/);
       expect(text).not.toMatch(/\b(tu|ton|ta|tes|toi)\b/i);
       expect(text.trim().endsWith("?")).toBe(true);
+      // v2 lot 4: short, one main idea, a single question mark.
+      expect(text.length).toBeLessThanOrEqual(130);
+      expect(text.match(/\?/g)).toHaveLength(1);
     }
   });
 

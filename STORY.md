@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-29 (Le questionnaire écrit enfin dans Notion)  
+> **Last Updated**: 2026-11-29 (Un questionnaire qui ne pinaille plus)  
 
 ---
+
+## Un questionnaire qui ne pinaille plus (29 novembre 2026)
+
+Ulrich a passé le questionnaire à la voix sur son iPhone. Verdict : les relances donnent envie d'arrêter, elles reposent la question, demandent un exemple ou creusent un point délicat. Elles ne viennent plus que si l'essentiel manque vraiment : une réponse comme « tout était clair » suffit. Sur ses propres réponses, rejouées au banc puis en vrai, plus aucune relance ; un simple « Oui. » à la question technique en appelle encore une, courte. Les questions tiennent en une idée. La note proposée se valide en passant à la suite, sans « C'est correct ». On ne voit plus qu'un bouton principal à la fois, « Valider ma réponse » n'apparaît qu'une fois la dictée finie, l'en-tête donne le nom de l'étape avec une barre de progression, et une petite croix remplace « Passer le questionnaire ». Reste l'essentiel : qu'Ulrich le repasse à la voix.
 
 ## Le questionnaire écrit enfin dans Notion (29 novembre 2026)
 

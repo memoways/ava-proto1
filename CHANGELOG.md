@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 4 : corrections de la recette voix] — 2026-11-29
+
+- Relances presque jamais : prompt de relance réécrit (pas de relance par défaut, jamais pour approfondir, demander un exemple, creuser un point délicat ou reformuler), information essentielle par étape au lieu des points à couvrir, aspects secondaires jamais déclencheurs, 18 mots au plus. Banc `npm run eval:questionnaire-followup` : 42/42 conformes, aucune relance sur les réponses de la recette ([rapport](docs/eval/questionnaire_followup_bench_20261129.md)), 0,0082 $.
+- Six questions courtes, une idée chacune.
+- Note proposée validée par « Question suivante », sans « C'est correct » ; − / + et « Je préfère ne pas noter » restent ; note IA à part.
+- Moins de boutons : « Valider ma réponse » seulement après la dictée et avec du texte, micro secondaire ensuite, commentaire de note replié.
+- Accueil « D'accord, je réponds de vive voix » sans « Passer le questionnaire » ; croix discrète « Quitter le questionnaire » en haut à droite ; en-tête « Votre retour » remplacé par la dimension en titre, une barre de progression et « X/7 ».
+- Texte de l'email clarifié (nouvelles du projet, être recontacté) ; l'envoi de la synthèse par email n'existe pas et n'est pas promis.
+- Essai réel sur sandbox (`4ee8297b…`, `9c0f1d51…`) : aucune relance sur les réponses de `a8dd3b1f`. Limite `sync-questionnaire` (40 par heure et par compte) atteinte pendant l'essai. Aucune Edge Function à redéployer.
+
 ## [Questionnaire v2, lot 3 bis : essai réel vers Notion] — 2026-11-29
 
 - Limite `sync-questionnaire` relue à 40 par heure (migration appliquée par Lovable). Déploiement de `proxy-llm` et `sync-questionnaire` constaté par l'usage (relance, note proposée, titre du lot 3 écrits).

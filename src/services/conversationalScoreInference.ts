@@ -3,8 +3,9 @@
  *
  * proxy-llm (OpenRouter, structured JSON output) reads the answer and the
  * follow-up exchange and returns `{score: 1–5 | null, confidence: 0–1}`. The
- * participant always validates: « Je dirais 4/5 — est-ce correct ? » (✓,
- * − / +, « je préfère ne pas noter »). Any failure, timeout or malformed
+ * participant always validates (v2 lot 4): the proposal is preselected and
+ * « Question suivante » accepts it; − / + or « je préfère ne pas noter »
+ * change it. Any failure, timeout or malformed
  * output means "no proposal": the score is asked directly.
  */
 import type { ConversationalDimensionKey } from "@/types";

@@ -4,22 +4,24 @@
  *
  * Plan: docs/plan_questionnaire_conversationnel.md. v2 (Notion task « Mise à
  * jour questionnaire »): a welcome screen with the privacy notice
- * (« D'accord »), step 0 (profile, quick choices), six open steps, step 7
+ * (« D'accord, je réponds de vive voix »), step 0 (profile, quick choices), six open steps, step 7
  * (usage, quick choices), « X/7 » marker. Each validated step is reported
  * through `onProgress`, so an abandoned questionnaire is kept (status « En
  * cours »). Questions and follow-ups are DISPLAYED, never read aloud (no TTS
  * here). Answers are dictated through the STT facade (large microphone
  * button) or typed, shown while speaking and editable before validation.
- * Nothing advances on its own. A score is the model's proposal confirmed (✓)
- * or adjusted (− / +), a confirmed spoken score, a tapped 1–5 pastille when
- * nothing is proposed, or « je préfère ne pas noter » (null) — never 0.
+ * Nothing advances on its own. A score is the model's or the spoken proposal
+ * accepted by « Question suivante » or adjusted (− / +, pastille), a tapped
+ * 1–5 pastille when nothing is proposed, or « je préfère ne pas noter »
+ * (null) — never 0. Lot 4: one main action at a time, a discreet exit cross,
+ * the step name as the title with a progress bar.
  *
  * Layout (from the session's device class): phone = microphone and validation
  * docked at the bottom; tablet = 44 px touch targets; desktop = question and
  * transcript side by side.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Loader2, Mic, Minus, Plus, Square } from "lucide-react";
+import { Loader2, Mic, Minus, Plus, Square, X } from "lucide-react";
 import type {
   ConversationalDimensionKey,
   ConversationalQuickChoices,
@@ -31,6 +33,7 @@ import type {
 import {
   AGE_OPTIONS,
   buildProgressQuestionnaire,
+  TOTAL_STEPS,
   DURATION_OPTIONS,
   FAMILIARITY_OPTIONS,
   PRICE_OPTIONS,
@@ -44,6 +47,7 @@ import {
   confirmScore,
   currentDimension,
   isPending,
+  currentStepNumber,
   progressLabel,
   SCORE_PROMPTS,
   scoreInferenceText,
@@ -98,6 +102,7 @@ function VoiceAnswerField({
   onListeningChange,
   docked = false,
   actions,
+  idleActions,
   stackMic = false,
   large = true,
 }: {
@@ -110,7 +115,10 @@ function VoiceAnswerField({
   onListeningChange?: (listening: boolean) => void;
   /** Phone: microphone and `actions` docked at the bottom of the screen. */
   docked?: boolean;
+  /** Shown only once dictation is over and some text is present (v2 lot 4). */
   actions?: ReactNode;
+  /** Shown whenever no dictation runs (e.g. « Passer » a follow-up). */
+  idleActions?: ReactNode;
   stackMic?: boolean;
   /** Large, filled microphone button (main answers); small for optional fields. */
   large?: boolean;
@@ -140,6 +148,18 @@ function VoiceAnswerField({
 
   const busy = dictation.status !== "idle";
   useEffect(() => { onListeningChange?.(busy); }, [busy, onListeningChange]);
+  // One main action at a time: while speaking only « J'ai fini de parler »;
+  // once text is there, validating becomes the main action and the
+  // microphone steps back to a secondary « Compléter à la voix ».
+  const hasText = value.trim().length > 0;
+  const ready = !busy && hasText;
+  const shownActions = busy ? null : (
+    <>
+      {idleActions}
+      {ready && actions}
+    </>
+  );
+  const hasActions = !busy && (!!idleActions || (ready && !!actions));
 
   const micButton = listening ? (
     <button
@@ -151,6 +171,19 @@ function VoiceAnswerField({
       <Square className="h-4 w-4" aria-hidden />
       {dictation.status === "finalizing" ? "Je termine…" : "J'ai fini de parler"}
     </button>
+  ) : docked && hasText ? (
+    // Phone, text already there: a compact microphone, so « Valider ma réponse » stays on one line.
+    <button
+      type="button"
+      onClick={() => void dictation.start()}
+      disabled={dictation.status === "starting"}
+      data-testid="questionnaire-mic"
+      aria-label="Compléter à la voix"
+      title="Compléter à la voix"
+      className="inline-flex h-11 w-11 !flex-none items-center justify-center rounded-full border border-border text-foreground hover:border-primary"
+    >
+      {dictation.status === "starting" ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Mic className="h-5 w-5" aria-hidden />}
+    </button>
   ) : (
     <button
       type="button"
@@ -159,14 +192,15 @@ function VoiceAnswerField({
       data-testid="questionnaire-mic"
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-full font-medium",
-        // The voice is the highlighted option (large button); the keyboard stays available.
-        large
+        // The voice is the highlighted option (large button) until some text is
+        // there; the keyboard stays available.
+        large && !hasText
           ? "min-h-14 bg-primary px-6 py-3 text-base text-primary-foreground shadow-sm"
-          : "min-h-11 border border-primary px-4 py-2 text-sm text-primary",
+          : "min-h-11 border border-border px-4 py-2 text-sm text-foreground hover:border-primary",
       )}
     >
       {dictation.status === "starting" ? <Loader2 className={large ? "h-5 w-5 animate-spin" : "h-4 w-4 animate-spin"} aria-hidden /> : <Mic className={large ? "h-5 w-5" : "h-4 w-4"} aria-hidden />}
-      {dictation.status === "starting" ? "Micro en cours d'ouverture…" : "Répondre à la voix"}
+      {dictation.status === "starting" ? "Micro en cours d'ouverture…" : hasText ? "Compléter à la voix" : "Répondre à la voix"}
     </button>
   );
 
@@ -188,18 +222,20 @@ function VoiceAnswerField({
       {docked ? (
         <QuestionnaireActionBar docked>
           {/* With two actions the microphone takes its own row, so no label wraps. */}
-          {stackMic ? <div className="!basis-full [&>button]:w-full">{micButton}</div> : micButton}
-          {actions}
+          {stackMic && hasActions && !hasText ? <div className="!basis-full [&>button]:w-full">{micButton}</div> : micButton}
+          {shownActions}
         </QuestionnaireActionBar>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           {micButton}
-          {actions && <div className="ml-auto flex flex-wrap justify-end gap-3">{actions}</div>}
+          {hasActions && <div className="ml-auto flex flex-wrap justify-end gap-3">{shownActions}</div>}
         </div>
       )}
     </div>
   );
 }
+
+const linkButton = "min-h-11 px-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground";
 
 function ScoreStep({
   state,
@@ -210,14 +246,23 @@ function ScoreStep({
   layout: QuestionnaireLayout;
   onConfirm: (score: ConversationalScore, source: ScoreSource, comment: string | null) => void;
 }) {
-  const [choice, setChoice] = useState<{ score: ConversationalScore; source: ScoreSource } | null>(null);
-  const [comment, setComment] = useState("");
-  const [dictating, setDictating] = useState(false);
   const proposed = state.proposedScore;
   const fromModel = proposed !== null && state.proposedSource === "ai";
   const fromVoice = proposed !== null && state.proposedSource === "voice";
+  // v2 lot 4: a proposed score is accepted implicitly; « Question suivante »
+  // validates it as is (`ai_confirmed` / `voice_confirmed`), − / + or a tap
+  // changes it, « Je préfère ne pas noter » leaves it empty.
+  const initial: { score: ConversationalScore; source: ScoreSource } | null = fromModel
+    ? { score: proposed, source: "ai_confirmed" }
+    : fromVoice
+      ? { score: proposed, source: "voice_confirmed" }
+      : null;
+  const [choice, setChoice] = useState(initial);
+  const [comment, setComment] = useState("");
+  const [showComment, setShowComment] = useState(false);
+  const [dictating, setDictating] = useState(false);
   const key = currentDimension(state);
-  // Model proposal: ✓ confirms, − / + adjust from the shown value.
+  const notRated = choice !== null && choice.score === null;
   const shown = fromModel ? (choice && choice.score !== null ? choice.score : proposed) : null;
   const adjust = (delta: -1 | 1) => {
     const next = adjustScore(shown, delta);
@@ -227,13 +272,15 @@ function ScoreStep({
   return (
     <div className="space-y-5">
       {fromModel ? (
-        <div className="space-y-3 rounded-md border border-primary/40 bg-primary/5 p-4" data-testid="questionnaire-score-proposal">
+        <div className={cn("space-y-3 rounded-md border border-primary/40 bg-primary/5 p-4", notRated && "opacity-60")} data-testid="questionnaire-score-proposal">
           <p className="text-base text-foreground">
-            {choice === null || choice.score === proposed
-              ? `Je dirais ${proposed}/5 — est-ce correct ?`
-              : `Votre note : ${shown}/5`}
+            {notRated
+              ? "Pas de note pour cette étape."
+              : choice?.score === proposed
+                ? `D'après votre réponse, je propose ${proposed}/5. Ajustez si besoin.`
+                : `Votre note : ${shown}/5`}
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label={`Diminuer la note (${shown}/5)`}
@@ -253,56 +300,41 @@ function ScoreStep({
             >
               <Plus className="h-5 w-5" aria-hidden />
             </button>
-            <button
-              type="button"
-              aria-pressed={choice?.source === "ai_confirmed" && choice.score === proposed}
-              onClick={() => setChoice({ score: proposed, source: "ai_confirmed" })}
-              className={cn(
-                "inline-flex min-h-12 items-center gap-2 rounded-full border px-4 text-sm font-medium",
-                choice?.source === "ai_confirmed" && choice.score === proposed
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-primary text-primary",
-              )}
-            >
-              <Check className="h-5 w-5" aria-hidden /> C'est correct
-            </button>
           </div>
         </div>
       ) : (
         <>
-          <p className="text-base text-foreground">{SCORE_PROMPTS[key]}</p>
-          {fromVoice && (
-            <div className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-3">
-              <p className="text-sm text-foreground">Vous avez parlé de {proposed}/5. Confirmez-vous cette note ?</p>
-              <button
-                type="button"
-                className={secondaryButton}
-                aria-pressed={choice?.source === "voice_confirmed"}
-                onClick={() => setChoice({ score: proposed, source: "voice_confirmed" })}
-              >
-                Confirmer {proposed}/5
-              </button>
-            </div>
-          )}
+          <p className="text-base text-foreground">
+            {fromVoice ? `Vous avez parlé de ${proposed}/5. Changez la note si besoin.` : SCORE_PROMPTS[key]}
+          </p>
           <ScorePastilles
             label="Note de 1 à 5"
             value={choice?.score ?? null}
-            onChange={(value) => setChoice({ score: value, source: "touch" })}
+            onChange={(value) => setChoice({ score: value, source: fromVoice && value === proposed ? "voice_confirmed" : "touch" })}
           />
         </>
       )}
-      <button
-        type="button"
-        aria-pressed={choice !== null && choice.score === null}
-        onClick={() => setChoice({ score: null, source: "touch" })}
-        className={`${secondaryButton} ${choice !== null && choice.score === null ? "border-primary text-primary" : ""}`}
-      >
-        Je préfère ne pas noter
-      </button>
-      <div className="space-y-1">
-        <p className="text-sm text-muted-foreground">Un mot sur cette note ? (facultatif)</p>
-        <VoiceAnswerField id={`score-comment-${key}`} label="Commentaire sur la note" value={comment} onChange={setComment} minRows={false} placeholder="Facultatif" onListeningChange={setDictating} large={false} />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <button
+          type="button"
+          aria-pressed={notRated}
+          onClick={() => setChoice(notRated ? initial : { score: null, source: "touch" })}
+          className={cn(linkButton, notRated && "text-primary")}
+        >
+          Je préfère ne pas noter
+        </button>
+        {!showComment && (
+          <button type="button" className={linkButton} onClick={() => setShowComment(true)}>
+            Ajouter un mot sur la note
+          </button>
+        )}
       </div>
+      {showComment && (
+        <div className="space-y-1">
+          <p className="text-sm text-muted-foreground">Un mot sur cette note ? (facultatif)</p>
+          <VoiceAnswerField id={`score-comment-${key}`} label="Commentaire sur la note" value={comment} onChange={setComment} minRows={false} placeholder="Facultatif" onListeningChange={setDictating} large={false} />
+        </div>
+      )}
       <QuestionnaireActionBar docked={layout === "phone"}>
         <button
           type="button"
@@ -484,7 +516,6 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
   const progressRef = useRef(onProgress);
   progressRef.current = onProgress;
   const [draft, setDraft] = useState("");
-  const [dictating, setDictating] = useState(false);
   const requestRef = useRef(requestFollowUp);
   requestRef.current = requestFollowUp;
   const scoreRef = useRef(requestScore);
@@ -543,30 +574,28 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
     <button
       type="button"
       className={primaryButton}
-      disabled={!draft.trim() || dictating}
       onClick={() => { setState((current) => submitAnswer(current, draft)); setDraft(""); }}
     >
       Valider ma réponse
     </button>
   );
-  const followUpActions = (
-    <>
-      <button
-        type="button"
-        className={secondaryButton}
-        onClick={() => { setState((current) => submitFollowUpAnswer(current, "")); setDraft(""); }}
-      >
-        Passer
-      </button>
-      <button
-        type="button"
-        className={primaryButton}
-        disabled={!draft.trim() || dictating}
-        onClick={() => { setState((current) => submitFollowUpAnswer(current, draft)); setDraft(""); }}
-      >
-        Valider ma précision
-      </button>
-    </>
+  const followUpSkip = (
+    <button
+      type="button"
+      className={secondaryButton}
+      onClick={() => { setState((current) => submitFollowUpAnswer(current, "")); setDraft(""); }}
+    >
+      Passer
+    </button>
+  );
+  const followUpValidate = (
+    <button
+      type="button"
+      className={primaryButton}
+      onClick={() => { setState((current) => submitFollowUpAnswer(current, draft)); setDraft(""); }}
+    >
+      Valider ma réponse
+    </button>
   );
 
   // Follow-up first and prominent; the original question and what was already
@@ -593,7 +622,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
   ) : hasFollowUp ? (
     <div className="space-y-4">
       <div className="space-y-1 rounded-md border border-primary bg-primary/10 p-4" data-testid="questionnaire-follow-up">
-        <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Une précision ?</p>
+        <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Une autre question</p>
         <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">{dimension.follow_up!.question}</h2>
       </div>
       <details className="rounded-md border border-border p-3">
@@ -610,7 +639,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
   const input = (
     <>
       {state.step === "answer" && (
-        <VoiceAnswerField key={`answer-${key}`} id={`answer-${key}`} label="Votre réponse" value={draft} onChange={setDraft} onListeningChange={setDictating} docked={phone} actions={validateAnswer} />
+        <VoiceAnswerField key={`answer-${key}`} id={`answer-${key}`} label="Votre réponse" value={draft} onChange={setDraft} docked={phone} actions={validateAnswer} />
       )}
       {isPending(state) && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
@@ -618,7 +647,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
         </p>
       )}
       {state.step === "follow_up" && dimension.follow_up && (
-        <VoiceAnswerField key={`follow-up-${key}`} id={`follow-up-${key}`} label="Votre précision" value={draft} onChange={setDraft} onListeningChange={setDictating} docked={phone} actions={followUpActions} stackMic />
+        <VoiceAnswerField key={`follow-up-${key}`} id={`follow-up-${key}`} label="Votre réponse à cette question" value={draft} onChange={setDraft} docked={phone} actions={followUpValidate} idleActions={followUpSkip} stackMic />
       )}
       {state.step === "score" && (
         <ScoreStep
@@ -647,14 +676,41 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
       )}
     >
       <div className={cn("mx-auto space-y-6", sideBySide ? "max-w-5xl" : "max-w-xl tablet:max-w-2xl")}>
-        <header className="space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-mono uppercase tracking-[0.3em] text-primary">Votre retour</p>
-            {startedAt && state.step !== "review" && progressLabel(state) && (
-              <p className="font-mono text-sm text-muted-foreground" aria-label={`Étape ${progressLabel(state)}`}>{progressLabel(state)}</p>
-            )}
+        <header className="space-y-3">
+          <div className="flex items-start justify-between gap-4">
+            {startedAt && state.step !== "review" ? (
+              <h1 className="font-serif text-2xl leading-tight text-foreground tablet:text-3xl" data-testid="questionnaire-dimension">{stepTitle(state)}</h1>
+            ) : <span />}
+            <div className="flex shrink-0 items-center gap-3">
+              {startedAt && state.step !== "review" && progressLabel(state) && (
+                <p className="font-mono text-sm text-muted-foreground" aria-label={`Étape ${progressLabel(state)}`}>{progressLabel(state)}</p>
+              )}
+              {onSkip && (
+                // Discreet exit (v2 lot 4): the row already saved stays « En cours ».
+                <button
+                  type="button"
+                  onClick={onSkip}
+                  aria-label="Quitter le questionnaire"
+                  title="Quitter le questionnaire"
+                  className="-mr-2 -mt-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground/60 hover:text-foreground"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              )}
+            </div>
           </div>
-          {startedAt && state.step !== "review" && <p className="text-sm text-muted-foreground">{stepTitle(state)}</p>}
+          {startedAt && state.step !== "review" && (
+            <div
+              role="progressbar"
+              aria-label="Progression du questionnaire"
+              aria-valuemin={0}
+              aria-valuemax={TOTAL_STEPS}
+              aria-valuenow={currentStepNumber(state)}
+              className="h-1.5 w-full overflow-hidden rounded-full bg-secondary"
+            >
+              <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${(currentStepNumber(state) / TOTAL_STEPS) * 100}%` }} />
+            </div>
+          )}
           {startedAt && state.index === 0 && state.step === "answer" && (
             <p className="rounded-md border border-border bg-secondary/30 p-3 text-sm text-foreground" data-testid="questionnaire-intro">
               Répondez à voix haute, librement, comme si vous racontiez à quelqu'un. Vous pouvez aussi écrire.
@@ -666,12 +722,12 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
           <section className="space-y-5 rounded-lg border border-border bg-secondary/30 p-5" data-testid="questionnaire-welcome">
             <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">Vos retours vont nous aider à améliorer l'expérience.</h2>
             <p className="text-sm text-foreground">
-              Quelques choix rapides et six questions ouvertes, environ 4 à 5 minutes. Vos réponses sont enregistrées au fur et à mesure, sous forme de texte, pour améliorer
+              Quelques choix rapides et six questions courtes, environ 4 minutes. Vos réponses sont enregistrées au fur et à mesure, sous forme de texte, pour améliorer
               l'expérience ; vous pourrez les relire et les corriger à la fin. L'audio n'est jamais enregistré.
             </p>
             <QuestionnaireActionBar docked={phone}>
               <button type="button" className={primaryButton} onClick={() => setStartedAt(new Date().toISOString())}>
-                D'accord
+                D'accord, je réponds de vive voix
               </button>
             </QuestionnaireActionBar>
           </section>
@@ -702,17 +758,6 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
           />
         )}
 
-        {onSkip && (
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={onSkip}
-              className={cn("text-xs text-muted-foreground underline-offset-4 hover:underline", touch && "min-h-11 px-3")}
-            >
-              Passer le questionnaire
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

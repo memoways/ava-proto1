@@ -219,7 +219,8 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
         <div className="space-y-2">
           <label htmlFor="conversational-email" className="text-sm text-foreground">Votre email (facultatif)</label>
           <p className="text-xs text-muted-foreground">
-            Pour être tenu·e au courant du projet ou être contacté·e pour un feedback plus détaillé.
+            En le donnant, vous pouvez recevoir des nouvelles du projet et accepter qu'on vous recontacte pour un retour plus
+            détaillé. Cochez ce que vous acceptez.
           </p>
           <input
             id="conversational-email"
@@ -251,7 +252,7 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
               onChange={(e) => setReview((current) => ({ ...current, optInFeedback: e.target.checked }))}
               className="mt-1 h-5 w-5 accent-primary"
             />
-            J'accepte d'être contacté·e pour un feedback plus détaillé.
+            J'accepte d'être recontacté·e pour un feedback plus détaillé.
           </label>
         </div>
       </div>
