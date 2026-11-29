@@ -11,6 +11,11 @@ describe("gravity invariant (G1)", () => {
     expect(RESPONSE_HOOK_RULE).toMatch(/fil de ton drame/);
   });
 
+  it("gives no fill-in sentence the model could copy (tics lot 1)", () => {
+    expect(RESPONSE_HOOK_RULE).not.toMatch(/«|\[|Gabarit|n'arrive pas à le dire|Pas maintenant/);
+    expect(RESPONSE_HOOK_RULE).toMatch(/Aucune phrase modèle/);
+  });
+
   it("drops the coffee digressions observed in the 31 Oct recette, never the answer", () => {
     const reply = "À ce moment-là, dans la montagne. J’ai tiré, pas sur elle. Et pendant qu’elle est enfermée… même l’odeur du café me paraît déplacée.";
     expect(enforceGravity(reply)).toEqual({ text: "À ce moment-là, dans la montagne. J’ai tiré, pas sur elle.", removed: 1 });

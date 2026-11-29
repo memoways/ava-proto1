@@ -15,10 +15,11 @@ export function greetingDelivery(turnId: string, turnIndex: number, character: R
     scheduledSamples: null, playedSamples: null, sampleRate: null };
 }
 
-/** App greeting content approved by Ulrich on 2026-10-26, sandbox-ulrich only. */
+/** App greeting content approved by Ulrich on 2026-10-26, sandbox-ulrich only; tics lot 1 (29 Nov):
+ * fewer closing questions (Max) and « … » (Emma), approved by Ulrich. The first line stays the key. */
 const approvedSandboxGreetings: Record<RuntimeCharacter, readonly string[]> = {
-  max: ['Allô. Max à l’appareil. Je vous écoute.', 'Oui, c’est Max. Qu’est-ce qui vous amène ?'],
-  emma: ['Allô… c’est Emma. À qui je parle ?', 'Oui… je suis là. Vous vouliez me parler ?'],
+  max: ['Allô. Max à l’appareil. Je vous écoute.', 'Oui, c’est Max.'],
+  emma: ['Allô… c’est Emma. À qui je parle ?', 'Oui… je suis là. Je vous écoute.', 'Allô, c’est Emma.'],
 };
 
 export function initialGreetingLines(character: RuntimeCharacter, openingLine: string | null, environment = 'prod'): readonly string[] {
@@ -121,12 +122,16 @@ export function characterRecoveryLine(character: RuntimeCharacter, history: Conv
 
 const handoffPauseLines: Record<RuntimeCharacter, Record<'tu' | 'vous', readonly string[]>> = {
   max: {
-    tu: ['Attends. Qu’est-ce que tu voudrais lui dire ?', 'De quoi veux-tu lui parler, au juste ?'],
-    vous: ['Attendez. Qu’est-ce que vous voudriez lui dire ?', 'De quoi voulez-vous lui parler, au juste ?'],
+    tu: ['Attends. Qu’est-ce que tu voudrais lui dire ?', 'De quoi veux-tu lui parler, au juste ?',
+      'Je veux bien te la passer. Dis-moi d’abord ce que tu lui veux.', 'Avant de te la passer, j’aimerais savoir pourquoi.'],
+    vous: ['Attendez. Qu’est-ce que vous voudriez lui dire ?', 'De quoi voulez-vous lui parler, au juste ?',
+      'Je veux bien vous la passer. Dites-moi d’abord ce que vous lui voulez.', 'Avant de vous la passer, j’aimerais savoir pourquoi.'],
   },
   emma: {
-    tu: ['Attends… Qu’est-ce que tu veux lui dire ?', 'Qu’est-ce qui te donne envie de lui parler ?'],
-    vous: ['Attendez… Qu’est-ce que vous voulez lui dire ?', 'Qu’est-ce qui vous amène à vouloir lui parler ?'],
+    tu: ['Attends… Qu’est-ce que tu veux lui dire ?', 'Qu’est-ce qui te donne envie de lui parler ?',
+      'Je peux te le passer. Mais dis-moi d’abord ce que tu veux lui dire.', 'Avant de te le passer, j’aimerais comprendre pourquoi.'],
+    vous: ['Attendez… Qu’est-ce que vous voulez lui dire ?', 'Qu’est-ce qui vous amène à vouloir lui parler ?',
+      'Je peux vous le passer. Mais dites-moi d’abord ce que vous voulez lui dire.', 'Avant de vous le passer, j’aimerais comprendre pourquoi.'],
   },
 };
 
@@ -191,7 +196,7 @@ export function characterHandoffGreeting(target: RuntimeCharacter, from: Runtime
       ? informal
         ? [`${source} m’a repassé l’appel. Je suis là.`, 'Me revoilà… Prenons le temps de reprendre.', 'Oui, c’est de nouveau Emma. Je t’écoute.', 'Je suis là. On peut continuer.']
         : [`${source} m’a repassé l’appel. Je suis là.`, 'Me revoilà… Prenons le temps de reprendre.', 'Oui, c’est de nouveau Emma. Je vous écoute.', 'Je suis là. On peut continuer.']
-      : [`Allô… ${source} m’a passé l’appel. Je vous écoute.`, `C’est Emma. Vous étiez avec ${source}… Je suis là.`, `${source} vient de me passer la ligne… Je vous écoute.`, `Oui, Emma à l’appareil… ${source} m’a transmis l’appel.`];
+      : [`Allô, ${source} m’a passé l’appel. Je vous écoute.`, `C’est Emma. Vous étiez avec ${source}… Je suis là.`, `${source} vient de me passer la ligne. Je vous écoute.`, `Oui, Emma à l’appareil. ${source} m’a transmis l’appel.`];
   return unusedLine(lines, target, history);
 }
 
@@ -218,6 +223,6 @@ export function characterRecallGreeting(character: RuntimeCharacter, history: Co
       ? ['Oui, c’est de nouveau Max. Je t’écoute.', 'Me revoilà. On en était où ?']
       : ['Oui, c’est de nouveau Max. Je vous écoute.', 'Me revoilà. Nous en étions où ?']
     : informal
-      ? ['Oui… c’est de nouveau Emma. Je t’écoute.', 'Me revoilà… On peut reprendre.']
-      : ['Oui… c’est de nouveau Emma. Je vous écoute.', 'Me revoilà… On peut reprendre.'], character, history);
+      ? ['Oui, c’est de nouveau Emma. Je t’écoute.', 'Me revoilà… On peut reprendre.']
+      : ['Oui, c’est de nouveau Emma. Je vous écoute.', 'Me revoilà… On peut reprendre.'], character, history);
 }

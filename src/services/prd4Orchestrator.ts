@@ -70,6 +70,7 @@ import type { ConversationMessage, ConversationTurnTraceV1, ExperienceDirectorCo
 import type { ConversationMemoryV1 } from "@/types/conversationMemory";
 import type { PromptSectionsDigest } from "@/types";
 import { buildPromptSectionsDigest } from "@/services/promptSectionsDigest";
+import { buildAlreadySaidBlock } from "@/services/alreadySaid";
 
 export interface PRD4TurnInput {
   /** Internal shared execution seam; batch callers omit it. */
@@ -472,6 +473,8 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     rugosite,
     speechStateHistory: recentSpeechStates,
     sheetCompression: input.sheetCompression ?? sheetCompressionFor(getSheetCompressionSettings(), activeCharacter),
+    // Tics lot 1: its own words of the whole call, beyond the few recent messages it sees.
+    alreadySaid: buildAlreadySaidBlock(activeCharacter, input.conversationHistory),
   };
   observeVoice(input.onVoiceObservation, "context_ready");
   span("character_context_reads", maxStart);

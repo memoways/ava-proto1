@@ -8,14 +8,14 @@ describe('character call continuity', () => {
   it.each(['max', 'emma'] as const)('selects one %s profile alternative per call without immediate repetition across new calls', character => {
     const select = createInitialGreetingSelector();
     const profile = character === 'max' ? 'Allô. Max à l’appareil. Je vous écoute.' : 'Allô… c’est Emma. À qui je parle ?';
-    expect(initialGreetingLines(character, profile, 'sandbox-ulrich')).toHaveLength(2);
+    expect(initialGreetingLines(character, profile, 'sandbox-ulrich')).toHaveLength(character === 'max' ? 2 : 3);
     expect(initialGreetingLines(character, profile, 'prod')).toEqual([profile]);
     expect(initialGreetingLines(character, 'Édition du profil.', 'sandbox-ulrich')).toEqual(['Édition du profil.']);
     const first = select('call1', 'sandbox-ulrich', character, profile);
     expect(select('call1', 'sandbox-ulrich', character, 'Texte modifié après sélection.')).toBe(first);
     const next = select('call2', 'sandbox-ulrich', character, profile);
     expect(next).not.toBe(first);
-    expect(select('call3', 'sandbox-ulrich', character, profile)).toBe(first);
+    expect(select('call3', 'sandbox-ulrich', character, profile)).not.toBe(next);
     expect(select('call1', 'prod', character, 'Texte production.')).toBe('Texte production.');
     expect(select('single1', 'sandbox-ulrich', character, 'Unique.')).toBe('Unique.');
     expect(select('single2', 'sandbox-ulrich', character, 'Unique.')).toBe('Unique.');
@@ -113,5 +113,13 @@ describe('scripted lines follow the register already used in the call (recette G
       expect(characterHandoffGreeting('emma', 'max', [emma])).not.toMatch(/\bvous\b/);
       expect(characterRecallGreeting('emma', [emma], null)).not.toMatch(/\bvous\b/);
     }
+  });
+
+  it('opens with fewer closing questions and « … » (tics lot 1, approved 29 Nov)', () => {
+    const max = initialGreetingLines('max', 'Allô. Max à l’appareil. Je vous écoute.', 'sandbox-ulrich');
+    const emma = initialGreetingLines('emma', 'Allô… c’est Emma. À qui je parle ?', 'sandbox-ulrich');
+    expect(max.filter(line => line.endsWith('?'))).toHaveLength(0);
+    expect(emma.filter(line => line.includes('…'))).toHaveLength(2);
+    expect(emma).toContain('Allô, c’est Emma.');
   });
 });

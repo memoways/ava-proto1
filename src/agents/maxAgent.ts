@@ -126,6 +126,8 @@ export interface MaxAgentInput {
   characterState?: string;
   /** Compression de la fiche lot 1 — niveau du personnage lu au début de l'appel (optimized_v3). */
   sheetCompression?: import("@/agents/sheetCompression").SheetCompressionLevel;
+  /** Tics lot 1 — own heard sentences of the call, already formatted (`alreadySaid.ts`; optimized_v3). */
+  alreadySaid?: string;
 }
 
 export interface MaxTemporalContext {
@@ -827,6 +829,7 @@ export async function buildMaxSystemPrompt(
       establishedFacts: evaluation?.establishedFacts,
       instructionHierarchy: evaluation?.instructionHierarchy,
       sheetCompression: input.sheetCompression,
+      alreadySaid: input.alreadySaid,
     });
   }
 

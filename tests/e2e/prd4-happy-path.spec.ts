@@ -846,8 +846,8 @@ for (const character of ['Max', 'Emma'] as const) {
   test(`A4 : un seul accueil ${character} du profil, sans génération LLM`, async ({ page }) => {
     const key = character.toLowerCase() as 'max' | 'emma';
     const choices = character === 'Max'
-      ? ['Allô. Max à l’appareil. Je vous écoute.', 'Oui, c’est Max. Qu’est-ce qui vous amène ?']
-      : ['Allô… c’est Emma. À qui je parle ?', 'Oui… je suis là. Vous vouliez me parler ?'];
+      ? ['Allô. Max à l’appareil. Je vous écoute.', 'Oui, c’est Max.']
+      : ['Allô… c’est Emma. À qui je parle ?', 'Oui… je suis là. Je vous écoute.', 'Allô, c’est Emma.'];
     const fakes = await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true, diagnosticAdmin: true,
       openingLines: { [key]: choices[0] } });
     await page.addInitScript(() => { Math.random = () => 0.99; });
@@ -859,7 +859,7 @@ for (const character of ['Max', 'Emma'] as const) {
     await startCharacterConversation(page, character, '/?env=sandbox-ulrich');
     await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled();
     // Two syntheses: the rescue line prepared in advance, then the single greeting.
-    const greeting = choices[1].normalize('NFKC').replace(/\s+([?!])/g, '$1');
+    const greeting = choices.at(-1)!.normalize('NFKC').replace(/\s+([?!])/g, '$1');
     const rescue = character === 'Max' ? 'Reprenez, je vous écoute.' : 'Je vous écoute. On reprend doucement?';
     expect(fakes.getTtsText()).toBe(`${rescue} ${greeting}`);
     expect(fakes.getTtsCallCount()).toBe(2);
@@ -2634,13 +2634,14 @@ for (const source of ['Max', 'Emma'] as const) for (const incrementalOutput of [
       gmStance: 'accept', gmHandoffAt: 1, characterReplies: [promise] });
     await startCharacterConversation(page, source);
     await sendHandoffTurn(page, question, incrementalOutput);
-    await expect.poll(fakes.getTtsSubmittedText).toMatch(/\?/);
+    // Tics lot 1: the purpose may be asked without « ? » (« Avant de vous le passer, j'aimerais comprendre pourquoi. »).
+    const purpose = /(?:lui (?:dire|parler|veu|vou)|pourquoi)/;
+    await expect.poll(fakes.getTtsSubmittedText).toMatch(purpose);
     const spoken = await fakes.getTtsSubmittedText();
     expect(spoken).not.toContain(promise);
     expect(spoken).not.toMatch(/passage|réessayer|pas prêt|game master|seuil|quota/i);
-    expect(spoken).toContain('?');
     await expect.poll(() => fakes.getSessionRow().conversation_log).toEqual(expect.arrayContaining([
-      expect.objectContaining({ role: source.toLowerCase(), content: expect.stringMatching(/\?/),
+      expect.objectContaining({ role: source.toLowerCase(), content: expect.stringMatching(purpose),
         delivery: expect.objectContaining({ status: 'completed' }) }),
     ]));
     await expect.poll(() => (fakes.getSessionRow().gm_post_turn_log as Array<Record<string, unknown>> | undefined)?.at(-1))

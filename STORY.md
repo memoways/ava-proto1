@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-29 (La mesure avant)  
+> **Last Updated**: 2026-11-29 (Trois tics corrigés à la source)  
+
+---
+
+## Trois tics corrigés à la source (29 novembre 2026)
+
+Trois tics venaient du code lui-même. La règle d'accroche donnait des phrases à trous que Max et Emma remplissaient mot pour mot : elle n'en donne plus. Le personnage ne voyait que ses dernières répliques et redisait la même phrase sur le fusil : il reçoit maintenant la liste de ce qu'il a déjà dit dans l'appel. Les ouvertures écrites en dur finissaient trop souvent par une question ou par des points de suspension : Ulrich a validé de nouvelles phrases. Mesuré sur les trente questions de contrôle, ça ne règle pas tout : les points de suspension et la récitation de l'histoire baissent, mais Max finit encore plus souvent sur « je ne sais pas ». Ce tic-là vient de sa manière de parler, pas d'un gabarit : c'est le travail des principes.
 
 ---
 
