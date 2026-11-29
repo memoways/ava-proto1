@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 2 : choix rapides, relance ciblée, note inférée] — 2026-11-29
+
+- Étape 0 « Profil » (Âge, Familiarité interactif) et étape 7 « Usage et suite » (Contexte d'usage à choix multiples, Prêt à payer, Montant seulement après « Peut-être » / « Oui », « Un dernier mot ? » facultatif) en choix rapides ; à l'étape 6, Durée ressentie et Recommandation 1–5 après la note globale. Repère « X/7 », « Dernière étape » 0–7. Valeurs = noms exacts des options Notion.
+- Relance ciblée : points à couvrir par étape (tâche Notion), prompt `DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT` réécrit (relance sur le point manquant le plus important, aucune si tout est couvert), 25 mots au plus vérifiés à la réception.
+- Note inférée puis validée : `{score, confidence}` par proxy-llm avec schéma JSON (`response_format` optionnel et filtré dans `proxy-llm`), « Je dirais 4/5 — est-ce correct ? » avec ✓, − / +, « je préfère ne pas noter » ; confiance < 0,6 ou échec → note demandée directement. Note IA écrite à part (« … note IA »).
+- Banc d'essai `npm run eval:questionnaire-score` (accord d'Ulrich, ≈ 0,014 $) : `google/gemini-2.5-flash` retenu ([rapport](docs/eval/questionnaire_score_bench_20261129.md)). TypeSafe AI évalué, non retenu.
+- Gros bouton micro pour les réponses principales. `sync-questionnaire` et `proxy-llm` à redéployer par Lovable. Limite `sync-questionnaire` toujours à 5 (migration du lot 1 non appliquée) ; aucun envoi réel vers Notion ; production non publiée.
+
 ## [Questionnaire v2, lot 1 : enregistrement progressif] — 2026-11-29
 
 - Questionnaire conversationnel `conversational-v2` : accueil avec mention de confidentialité (« D'accord »), six questions ouvertes de la tâche Notion « Mise à jour questionnaire » au vouvoiement (Démarrage et rôle, Interface, Personnages, Immersion et émotion, Technique, Bilan), repère « X/6 », radar à cinq axes (Bilan hors radar). Relance et note inchangées (lot 2).

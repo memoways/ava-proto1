@@ -12,7 +12,7 @@ const KEYS: ConversationalDimensionKey[] = ["start_role", "interface", "immersio
 function conversational(scores: Array<1 | 2 | 3 | 4 | 5 | null>, device: "smartphone" | "tablet" | "desktop", answer: string) {
   const dimensions = {} as Record<ConversationalDimensionKey, DimensionAnswer>;
   KEYS.forEach((key, i) => {
-    dimensions[key] = { question: `Q ${key}`, answer, follow_up: null, score: scores[i], score_source: scores[i] === null ? null : "touch", score_comment: null };
+    dimensions[key] = { question: `Q ${key}`, answer, follow_up: null, score: scores[i], score_source: scores[i] === null ? null : "touch", score_comment: null, ai_score: null, ai_confidence: null };
   });
   return {
     version: "conversational-v2", submitted_at: "2026-11-08T12:00:00Z", dimensions,

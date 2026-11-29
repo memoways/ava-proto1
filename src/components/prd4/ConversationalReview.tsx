@@ -16,6 +16,7 @@ import { useMemo, useState } from "react";
 import { GAMIWAYS_NEWS_CONSENT_FR } from "@/services/newsletterSubscribe";
 import type {
   ConversationalDimensionKey,
+  ConversationalQuickChoices,
   ConversationalScore,
   ConversationalSessionContext,
   DimensionAnswer,
@@ -45,6 +46,8 @@ interface Props {
   layout?: QuestionnaireLayout;
   /** When the questionnaire opened (ISO), kept in the final payload. */
   startedAt?: string;
+  /** Quick choices of steps 0, 6 and 7, sent as given. */
+  choices?: ConversationalQuickChoices;
 }
 
 const textareaClass =
@@ -183,7 +186,7 @@ function DimensionCard({
   );
 }
 
-export default function ConversationalReview({ dimensions, sessionContext, onSave, submitting, layout = "desktop", startedAt }: Props) {
+export default function ConversationalReview({ dimensions, sessionContext, onSave, submitting, layout = "desktop", startedAt, choices }: Props) {
   const phone = layout === "phone";
   const touchLabel = layout !== "desktop" ? "min-h-11" : "";
   const [review, setReview] = useState<ReviewState>(() => startReview(dimensions, true));
@@ -197,7 +200,7 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
   }, [review.dimensions]);
 
   const send = () => {
-    const data = buildFinalQuestionnaire(review, sessionContext, new Date(), startedAt);
+    const data = buildFinalQuestionnaire(review, sessionContext, new Date(), startedAt, choices);
     if (data) void onSave(data);
   };
 

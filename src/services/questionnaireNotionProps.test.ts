@@ -11,6 +11,7 @@ import {
   buildSessionContext,
   CONVERSATIONAL_DIMENSIONS,
   emptyDimensionAnswer,
+  emptyQuickChoices,
 } from "./conversationalQuestionnaire";
 import type { QuestionnaireConversationalData } from "@/types";
 
@@ -64,6 +65,7 @@ function conversational(scores: Record<string, unknown>): QuestionnaireConversat
     last_step: 6,
     submitted_at: "2026-11-08T10:00:00.000Z",
     dimensions,
+    choices: emptyQuickChoices(),
     summary: { text: "Synthèse validée", edited_by_user: true, validated_at: "2026-11-08T10:00:00.000Z" },
     consent: { transcript_storage: true, contact_email: "a@b.ch", opt_in_updates: true, opt_in_feedback: false },
     session_context: context(),
@@ -121,9 +123,51 @@ describe("sync-questionnaire — conversational-v2", () => {
     expect(props["Démarrage verbatim"]).toEqual({ rich_text: [{ text: { content: "Réponse start_role" } }] });
   });
 
-  it("n'écrit pas encore les notes IA (lot 2)", () => {
-    const props = buildQuestionnaireProps({ sessionId: "s", questionnaire: conversational({ start_role: 3 }) as never });
-    expect(Object.keys(props).filter((key) => key.endsWith("note IA"))).toEqual([]);
+  it("écrit la note IA à part de la note validée ; une note IA absente laisse la cellule vide", () => {
+    const data = conversational({ start_role: 5, interface: 2 });
+    data.dimensions.start_role.ai_score = 4;
+    data.dimensions.start_role.ai_confidence = 0.8;
+    data.dimensions.interface.ai_score = 0 as never;
+    const props = buildQuestionnaireProps({ sessionId: "s", questionnaire: data as never });
+    expect(props["Démarrage note"]).toEqual({ number: 5 });
+    expect(props["Démarrage note IA"]).toEqual({ number: 4 });
+    expect(props["Interface note"]).toEqual({ number: 2 });
+    expect(props).not.toHaveProperty("Interface note IA");
+    expect(Object.keys(props).filter((key) => key.endsWith("note IA"))).toEqual(["Démarrage note IA"]);
+    expect(unknownColumns(props)).toEqual([]);
+  });
+
+  it("écrit les choix rapides des étapes 0, 6 et 7 avec les noms d'options exacts", () => {
+    const data = conversational({});
+    data.choices = {
+      age: "26–35", familiarity: "Souvent", duration: "Trop long", recommendation: 4,
+      usage_contexts: ["Téléphone après le film", "Autre"], willing_to_pay: "Peut-être", amount: "5–15 CHF", last_word: "Bravo",
+    };
+    const props = buildQuestionnaireProps({ sessionId: "s", questionnaire: data as never });
+    expect(props).toMatchObject({
+      "Âge": { select: { name: "26–35" } },
+      "Familiarité interactif": { select: { name: "Souvent" } },
+      "Durée ressentie": { select: { name: "Trop long" } },
+      "Recommandation": { number: 4 },
+      "Contexte d'usage": { multi_select: [{ name: "Téléphone après le film" }, { name: "Autre" }] },
+      "Prêt à payer": { select: { name: "Peut-être" } },
+      "Montant": { select: { name: "5–15 CHF" } },
+      "Dernier mot": { rich_text: [{ text: { content: "Bravo" } }] },
+    });
+    expect(unknownColumns(props)).toEqual([]);
+  });
+
+  it("n'écrit ni option inconnue, ni montant sans « Peut-être »/« Oui », ni recommandation 0", () => {
+    const data = conversational({});
+    data.choices = {
+      age: "18-25" as never, familiarity: null, duration: null, recommendation: 0 as never,
+      usage_contexts: ["Plage" as never], willing_to_pay: "Non", amount: "30+ CHF", last_word: null,
+    };
+    const props = buildQuestionnaireProps({ sessionId: "s", questionnaire: data as never });
+    for (const column of ["Âge", "Familiarité interactif", "Durée ressentie", "Recommandation", "Contexte d'usage", "Montant", "Dernier mot"]) {
+      expect(props).not.toHaveProperty(column);
+    }
+    expect(props["Prêt à payer"]).toEqual({ select: { name: "Non" } });
   });
 
   it("instantané « en cours » : statut, dernière étape, date d'ouverture, ni synthèse ni contact", () => {
@@ -142,11 +186,13 @@ describe("sync-questionnaire — conversational-v2", () => {
     expect(unknownColumns(props)).toEqual([]);
   });
 
-  it("à l'ouverture (aucune étape validée), « Dernière étape » reste vide", () => {
+  it("à l'ouverture (aucune étape validée), « Dernière étape » reste vide ; 0 une fois le profil validé", () => {
     const base = conversational({});
     const empty = Object.fromEntries(CONVERSATIONAL_DIMENSIONS.map((key) => [key, emptyDimensionAnswer(`Q ${key}`)])) as QuestionnaireConversationalData["dimensions"];
-    const props = buildQuestionnaireProps({ sessionId: "s", questionnaire: buildProgressQuestionnaire(empty, base.session_context, "t", 0) as never });
+    const props = buildQuestionnaireProps({ sessionId: "s", questionnaire: buildProgressQuestionnaire(empty, base.session_context, "t", null) as never });
     expect(props).not.toHaveProperty("Dernière étape");
+    const profile = buildQuestionnaireProps({ sessionId: "s", questionnaire: buildProgressQuestionnaire(empty, base.session_context, "t", 0) as never });
+    expect(profile["Dernière étape"]).toEqual({ number: 0 });
     expect(props["Statut questionnaire"]).toEqual({ select: { name: "En cours" } });
     expect(Object.keys(props).filter((key) => key.endsWith("verbatim"))).toEqual([]);
   });

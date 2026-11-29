@@ -8,7 +8,14 @@
  * `null` (not rated); there is no default score.
  */
 import type {
+  ConversationalAgeRange,
   ConversationalDimensionKey,
+  ConversationalDurationFeeling,
+  ConversationalFamiliarity,
+  ConversationalPriceRange,
+  ConversationalQuickChoices,
+  ConversationalUsageContext,
+  ConversationalWillingToPay,
   ConversationalScore,
   ConversationalSessionContext,
   ConversationMessage,
@@ -22,7 +29,7 @@ import type {
 
 export const CONVERSATIONAL_VERSION = "conversational-v2" as const;
 
-/** Steps 1–6 in order (profile and usage quick choices come in lot 2). */
+/** Open steps 1–6 in order; step 0 (profile) and step 7 (usage) are quick choices. */
 export const CONVERSATIONAL_DIMENSIONS: readonly ConversationalDimensionKey[] = [
   "start_role",
   "interface",
@@ -40,6 +47,74 @@ export const RADAR_DIMENSIONS: readonly ConversationalDimensionKey[] = [
   "immersion",
   "technical",
 ];
+
+/** Steps 0–7: profile, six open steps, usage. */
+export const TOTAL_STEPS = 7;
+
+/** Quick-choice options: the exact option names of the Notion base « Questionnaire AVA ». */
+export const AGE_OPTIONS: readonly ConversationalAgeRange[] = ["< 18", "18–25", "26–35", "36–50", "51–65", "65+"];
+export const FAMILIARITY_OPTIONS: readonly ConversationalFamiliarity[] = ["Jamais", "Parfois", "Souvent"];
+export const DURATION_OPTIONS: readonly ConversationalDurationFeeling[] = ["Trop court", "Juste", "Trop long"];
+export const USAGE_CONTEXT_OPTIONS: readonly ConversationalUsageContext[] = [
+  "Téléphone après le film",
+  "Station dédiée en festival",
+  "Chez soi",
+  "Autre",
+];
+export const WILLING_TO_PAY_OPTIONS: readonly ConversationalWillingToPay[] = ["Non", "Peut-être", "Oui"];
+export const PRICE_OPTIONS: readonly ConversationalPriceRange[] = ["0–5 CHF", "5–15 CHF", "15–30 CHF", "30+ CHF"];
+
+/**
+ * « Points à couvrir » per open step (Notion task), most important first. The
+ * follow-up only asks about the most important point the answer leaves out.
+ */
+export const COVERAGE_POINTS: Record<ConversationalDimensionKey, readonly string[]> = {
+  start_role: ["contexte apporté par la vidéo d'introduction", "clarté du rôle de bénévole", "utilité du rôle pour entrer dans l'histoire"],
+  interface: ["moment d'hésitation ou de blocage", "contrôles et micro intuitifs", "lisibilité des consignes à l'écran"],
+  characters: [
+    "crédibilité des personnages, avec un exemple",
+    "rythme (silences, temps de réponse, coupures de parole)",
+    "scènes du film (à-propos, fréquence)",
+    "impression de découvrir quelque chose ou de tourner en rond",
+  ],
+  immersion: ["émotions ressenties", "moment marquant", "malaise éventuel et pourquoi", "oubli de l'IA et ce qu'on en a pensé"],
+  technical: ["bugs, blocages et relances de l'expérience", "image et son", "temps de chargement et de réponse"],
+  wrap_up: ["ce qui a été le plus aimé", "ce qui a été le moins aimé", "la priorité de correction"],
+};
+
+export function emptyQuickChoices(): ConversationalQuickChoices {
+  return {
+    age: null,
+    familiarity: null,
+    duration: null,
+    recommendation: null,
+    usage_contexts: [],
+    willing_to_pay: null,
+    amount: null,
+    last_word: null,
+  };
+}
+
+/** Keeps only known option names; the amount only when paying is « Peut-être » or « Oui ». */
+export function normalizeQuickChoices(value: Partial<ConversationalQuickChoices> | null | undefined): ConversationalQuickChoices {
+  const pick = <T extends string>(options: readonly T[], raw: unknown): T | null =>
+    typeof raw === "string" && (options as readonly string[]).includes(raw) ? (raw as T) : null;
+  const willing = pick(WILLING_TO_PAY_OPTIONS, value?.willing_to_pay);
+  const contexts = Array.isArray(value?.usage_contexts)
+    ? USAGE_CONTEXT_OPTIONS.filter((option) => value!.usage_contexts!.includes(option))
+    : [];
+  const lastWord = typeof value?.last_word === "string" ? value.last_word.trim() : "";
+  return {
+    age: pick(AGE_OPTIONS, value?.age),
+    familiarity: pick(FAMILIARITY_OPTIONS, value?.familiarity),
+    duration: pick(DURATION_OPTIONS, value?.duration),
+    recommendation: normalizeScore(value?.recommendation),
+    usage_contexts: contexts,
+    willing_to_pay: willing,
+    amount: willing === "Peut-être" || willing === "Oui" ? pick(PRICE_OPTIONS, value?.amount) : null,
+    last_word: lastWord || null,
+  };
+}
 
 type SpeakingCharacter = "max" | "emma";
 
@@ -148,7 +223,16 @@ export function baseDimensionQuestions(
 }
 
 export function emptyDimensionAnswer(question: string): DimensionAnswer {
-  return { question, answer: "", follow_up: null, score: null, score_source: null, score_comment: null };
+  return {
+    question,
+    answer: "",
+    follow_up: null,
+    score: null,
+    score_source: null,
+    score_comment: null,
+    ai_score: null,
+    ai_confidence: null,
+  };
 }
 
 /** Returns the list of problems; an empty list means the payload can be stored. */
@@ -162,7 +246,9 @@ export function validateConversationalQuestionnaire(data: QuestionnaireConversat
     if (dimension.score !== null && normalizeScore(dimension.score) === null) errors.push(`dimensions.${key}.score`);
     if (dimension.score === null && dimension.score_source !== null) errors.push(`dimensions.${key}.score_source`);
     if (dimension.score !== null && dimension.score_source === null) errors.push(`dimensions.${key}.score_source`);
+    if (dimension.ai_score != null && normalizeScore(dimension.ai_score) === null) errors.push(`dimensions.${key}.ai_score`);
   }
+  if (!data.choices) errors.push("choices");
   if (!data.summary?.validated_at) errors.push("summary.validated_at");
   if (data.consent?.transcript_storage !== true) errors.push("consent.transcript_storage");
   if (!data.session_context) errors.push("session_context");
@@ -189,9 +275,10 @@ export function isConversationalQuestionnaire(value: unknown): value is Question
   return !!value && typeof value === "object" && (value as { version?: unknown }).version === CONVERSATIONAL_VERSION;
 }
 
-/** Number (1–6) of the last step whose score was validated, 0 when none. */
-export function lastValidatedStep(validatedCount: number): number {
-  return Math.max(0, Math.min(CONVERSATIONAL_DIMENSIONS.length, Math.floor(validatedCount)));
+/** Number (0–7) of the last validated step, null when none (« Dernière étape »). */
+export function lastValidatedStep(step: number | null): number | null {
+  if (step === null || !Number.isFinite(step) || step < 0) return null;
+  return Math.min(TOTAL_STEPS, Math.floor(step));
 }
 
 /** Snapshot sent after each validated answer while the questionnaire is open. */
@@ -199,7 +286,8 @@ export function buildProgressQuestionnaire(
   dimensions: Record<ConversationalDimensionKey, DimensionAnswer>,
   context: ConversationalSessionContext,
   startedAt: string,
-  lastStep: number,
+  lastStep: number | null,
+  choices: ConversationalQuickChoices = emptyQuickChoices(),
 ): QuestionnaireConversationalProgress {
   return {
     version: CONVERSATIONAL_VERSION,
@@ -207,6 +295,7 @@ export function buildProgressQuestionnaire(
     started_at: startedAt,
     last_step: lastValidatedStep(lastStep),
     dimensions,
+    choices,
     session_context: context,
   };
 }

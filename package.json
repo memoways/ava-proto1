@@ -30,6 +30,7 @@
     "eval:replay:compression": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/sheetCompressionReplay.ts --",
     "eval:llm-latency": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/llmLatency.ts --",
     "eval:tics": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/tics.ts --",
+    "eval:questionnaire-score": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/questionnaireScore.ts --",
     "eval:llm-recall": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/llmRecall.ts --",
     "test:e2e": "playwright test",
     "test:e2e:preview": "playwright test",

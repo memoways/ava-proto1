@@ -60,6 +60,19 @@ interface ConversationalDimensionPayload {
   score?: unknown;
   score_source?: string | null;
   score_comment?: string | null;
+  ai_score?: unknown;
+  ai_confidence?: number | null;
+}
+
+interface ConversationalChoicesPayload {
+  age?: string | null;
+  familiarity?: string | null;
+  duration?: string | null;
+  recommendation?: unknown;
+  usage_contexts?: unknown;
+  willing_to_pay?: string | null;
+  amount?: string | null;
+  last_word?: string | null;
 }
 
 interface ConversationalContextPayload {
@@ -91,6 +104,7 @@ interface QuestionnairePayload {
   technical?: PRD4TechnicalPayload;
   submitted_at?: string;
   dimensions?: Record<string, ConversationalDimensionPayload | undefined>;
+  choices?: ConversationalChoicesPayload;
   summary?: { text?: string; edited_by_user?: boolean; validated_at?: string };
   consent?: { contact_email?: string; opt_in_updates?: boolean; opt_in_feedback?: boolean };
   session_context?: ConversationalContextPayload;
@@ -173,7 +187,7 @@ export function buildPRD4Props(payload: SyncQuestionnairePayload): NotionPropert
 }
 
 // ============================================================================
-// conversational-v2 mapping (task « Mise à jour questionnaire », lot 1)
+// conversational-v2 mapping (task « Mise à jour questionnaire », lots 1–2)
 // ============================================================================
 export const CONVERSATIONAL_VERSION_V2 = "conversational-v2";
 
@@ -194,6 +208,20 @@ export const CONVERSATIONAL_VERBATIM_COLUMNS: Record<string, string> = {
   technical: "Technique verbatim",
   wrap_up: "Bilan verbatim",
 };
+/** Exact option names of the Notion selects (anything else is not written). */
+export const CONVERSATIONAL_CHOICE_OPTIONS = {
+  age: ["< 18", "18–25", "26–35", "36–50", "51–65", "65+"],
+  familiarity: ["Jamais", "Parfois", "Souvent"],
+  duration: ["Trop court", "Juste", "Trop long"],
+  usage_contexts: ["Téléphone après le film", "Station dédiée en festival", "Chez soi", "Autre"],
+  willing_to_pay: ["Non", "Peut-être", "Oui"],
+  amount: ["0–5 CHF", "5–15 CHF", "15–30 CHF", "30+ CHF"],
+} as const;
+
+function selectProp(options: readonly string[], value: unknown) {
+  return typeof value === "string" && options.includes(value) ? { select: { name: value } } : null;
+}
+
 const STATUS_LABELS: Record<string, string> = { in_progress: "En cours", completed: "Complété" };
 const DEVICE_LABELS: Record<string, string> = { smartphone: "Smartphone", tablet: "Tablette", desktop: "Desktop" };
 const CHARACTER_LABELS: Record<string, string> = { max: "Max", emma: "Emma" };
@@ -239,15 +267,35 @@ export function buildConversationalProps(payload: SyncQuestionnairePayload): Not
 
   // Progress.
   set("Statut questionnaire", { select: { name: STATUS_LABELS[completed ? "completed" : "in_progress"] } });
-  const lastStep = typeof questionnaire?.last_step === "number" ? Math.max(0, Math.min(7, Math.round(questionnaire.last_step))) : null;
-  if (lastStep) set("Dernière étape", numProp(lastStep));
+  // 0 = profile validated; absent (null) = just opened, nothing validated yet.
+  const lastStep = typeof questionnaire?.last_step === "number" && Number.isFinite(questionnaire.last_step)
+    ? Math.max(0, Math.min(7, Math.round(questionnaire.last_step)))
+    : null;
+  set("Dernière étape", numProp(lastStep));
   set("Conv Version", { select: { name: CONVERSATIONAL_VERSION_V2 } });
 
-  // Steps 1–6. A null score writes nothing (« non évalué », never 0).
+  // Steps 1–6. A null score writes nothing (« non évalué », never 0). The
+  // model's proposal goes to « … note IA », apart from the validated score.
   for (const [key, column] of Object.entries(CONVERSATIONAL_SCORE_COLUMNS)) {
     set(column, numProp(conversationalScore(dims[key]?.score)));
+    set(`${column} IA`, numProp(conversationalScore(dims[key]?.ai_score)));
     set(CONVERSATIONAL_VERBATIM_COLUMNS[key], longTextProp(dimensionVerbatim(dims[key])));
   }
+
+  // Quick choices (steps 0, 6, 7): exact option names only.
+  const ch = questionnaire?.choices || {};
+  const opts = CONVERSATIONAL_CHOICE_OPTIONS;
+  set("Âge", selectProp(opts.age, ch.age));
+  set("Familiarité interactif", selectProp(opts.familiarity, ch.familiarity));
+  set("Durée ressentie", selectProp(opts.duration, ch.duration));
+  set("Recommandation", numProp(conversationalScore(ch.recommendation)));
+  const contexts = Array.isArray(ch.usage_contexts)
+    ? opts.usage_contexts.filter((option) => (ch.usage_contexts as unknown[]).includes(option))
+    : [];
+  if (contexts.length) set("Contexte d'usage", { multi_select: contexts.map((name) => ({ name })) });
+  set("Prêt à payer", selectProp(opts.willing_to_pay, ch.willing_to_pay));
+  if (ch.willing_to_pay === "Peut-être" || ch.willing_to_pay === "Oui") set("Montant", selectProp(opts.amount, ch.amount));
+  set("Dernier mot", longTextProp(ch.last_word));
 
   // End: validated summary and contact, only once the participant sent it.
   if (completed) {

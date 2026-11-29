@@ -94,3 +94,31 @@ describe("conversational follow-up", () => {
     expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toMatch(/ne suggère aucune réponse/);
   });
 });
+
+describe("relance ciblée sur les points à couvrir (v2 lot 2)", () => {
+  it("transmet la question, les points à couvrir dans l'ordre d'importance et la réponse", () => {
+    const user = buildFollowUpMessages(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT, { ...request, dimension: "interface" })[1].content;
+    expect(user).toContain("Points à couvrir, du plus important au moins important :\n1. moment d'hésitation ou de blocage");
+    expect(user.indexOf("1. moment d'hésitation")).toBeLessThan(user.indexOf("2. contrôles et micro intuitifs"));
+    expect(user).toContain("Question posée :");
+    expect(user).toContain('"""Bof, ça accrochait."""');
+  });
+
+  it("le prompt par défaut relance seulement sur le point manquant le plus important, jamais si tout est couvert", () => {
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("point manquant le plus important");
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("Si tous les points sont couverts, pas de relance");
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("25 mots maximum");
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("vouvoiement");
+  });
+
+  it("relance absente si tout est couvert : {follow_up: null}", async () => {
+    const llm = vi.fn(async () => '{"follow_up": null}');
+    await expect(requestFollowUp(request, { llm, prompt: "p", timeoutMs: 1000 })).resolves.toBeNull();
+  });
+
+  it("refuse une relance de plus de 25 mots", () => {
+    const long = `${Array.from({ length: 26 }, () => "mot").join(" ")} ?`;
+    expect(sanitizeFollowUp(long)).toBeNull();
+    expect(sanitizeFollowUp("À quel moment avez-vous hésité ?")).toBe("À quel moment avez-vous hésité ?");
+  });
+});

@@ -45,6 +45,8 @@ interface LLMOptions {
   reasoningEffort?: string;
   /** Return the exact sanitized proxy/upstream payload for an admin diagnostic session. */
   diagnostic_trace?: boolean;
+  /** Opt-in OpenRouter structured output (`json_schema`), sanitized by proxy-llm. */
+  response_format?: Record<string, unknown>;
 }
 
 type StreamCallback = (text: string, done: boolean) => void;
@@ -261,6 +263,7 @@ export async function callLLMWithUsage(
         ...(options?.disableReasoning === true ? { disable_reasoning: true } : {}),
         ...(options?.reasoningEffort ? { reasoning_effort: options.reasoningEffort } : {}),
         ...(options?.provider ? { provider: options.provider } : {}),
+        ...(options?.response_format ? { response_format: options.response_format } : {}),
         diagnostic_trace: options?.diagnostic_trace === true,
       },
       timeoutMs,
