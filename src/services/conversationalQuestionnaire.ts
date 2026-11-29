@@ -65,21 +65,28 @@ export const WILLING_TO_PAY_OPTIONS: readonly ConversationalWillingToPay[] = ["N
 export const PRICE_OPTIONS: readonly ConversationalPriceRange[] = ["0–5 CHF", "5–15 CHF", "15–30 CHF", "30+ CHF"];
 
 /**
- * « Points à couvrir » per open step (Notion task), most important first. The
- * follow-up only asks about the most important point the answer leaves out.
+ * Essential information per open step (v2 lot 4, Ulrich's voice recette of
+ * 29 November): what the answer must let us know, most important first. A
+ * follow-up is asked only when one of these is entirely missing, never to
+ * dig deeper, ask for an example or probe a delicate point. « Rien à
+ * signaler » or « tout était clair » covers the point.
  */
 export const COVERAGE_POINTS: Record<ConversationalDimensionKey, readonly string[]> = {
-  start_role: ["contexte apporté par la vidéo d'introduction", "clarté du rôle de bénévole", "utilité du rôle pour entrer dans l'histoire"],
-  interface: ["moment d'hésitation ou de blocage", "contrôles et micro intuitifs", "lisibilité des consignes à l'écran"],
-  characters: [
-    "crédibilité des personnages, avec un exemple",
-    "rythme (silences, temps de réponse, coupures de parole)",
-    "scènes du film (à-propos, fréquence)",
-    "impression de découvrir quelque chose ou de tourner en rond",
-  ],
-  immersion: ["émotions ressenties", "moment marquant", "malaise éventuel et pourquoi", "oubli de l'IA et ce qu'on en a pensé"],
-  technical: ["bugs, blocages et relances de l'expérience", "image et son", "temps de chargement et de réponse"],
-  wrap_up: ["ce qui a été le plus aimé", "ce qui a été le moins aimé", "la priorité de correction"],
+  start_role: ["avis sur le démarrage (vidéo d'introduction, rôle de bénévole)"],
+  interface: ["avis sur la prise en main (facile, ou ce qui a bloqué)"],
+  characters: ["avis sur les personnages"],
+  immersion: ["ressenti pendant l'expérience"],
+  technical: ["problème technique rencontré, ou aucun"],
+  wrap_up: ["ce qui a plu ou déplu"],
+};
+
+/**
+ * Other aspects of a step, never a reason for a follow-up on their own: only
+ * a source of wording when an essential point is missing (v2 lot 4).
+ */
+export const SECONDARY_ASPECTS: Partial<Record<ConversationalDimensionKey, readonly string[]>> = {
+  characters: ["rythme de la conversation", "scènes du film", "impression de découvrir quelque chose ou de tourner en rond"],
+  wrap_up: ["la chose à corriger en priorité"],
 };
 
 export function emptyQuickChoices(): ConversationalQuickChoices {
@@ -206,19 +213,14 @@ export function normalizeScore(value: unknown): ConversationalScore {
 export function baseDimensionQuestions(
   _context?: Pick<ConversationalSessionContext, "characters_called">,
 ): Record<ConversationalDimensionKey, string> {
+  // One main idea per question (v2 lot 4): short enough to read at a glance.
   return {
-    start_role:
-      "Racontez-nous vos premières minutes : la vidéo d'introduction vous a-t-elle donné assez de contexte, ni trop ni trop peu ? Et votre rôle de bénévole de la cellule était-il clair, vous a-t-il aidé à entrer dans l'histoire ?",
-    interface:
-      "Comment s'est passée la prise en main ? Navigation, boutons, micro, consignes à l'écran : qu'est-ce qui était évident, et à quel moment avez-vous hésité ou ne saviez-vous plus quoi faire ?",
-    characters:
-      "Parlez-nous de vos échanges : les personnages vous ont-ils paru crédibles et cohérents ? Le rythme était-il naturel ? Les souvenirs et scènes du film arrivaient-ils au bon moment ? Aviez-vous l'impression de découvrir quelque chose, ou de tourner en rond ?",
-    immersion:
-      "Qu'avez-vous ressenti pendant l'expérience ? Un moment vous a-t-il marqué, en bien ou en mal, ou mis mal à l'aise ? Avez-vous parfois oublié que vous parliez à une IA ?",
-    technical:
-      "Côté technique, quelque chose vous a-t-il gêné ? Un bug, un blocage, une expérience à relancer, l'image ou le son (lèvres, saccades, voix robotique, écho), le temps de réponse des personnages ?",
-    wrap_up:
-      "Pour finir : ce que vous avez le plus aimé, le moins aimé, et la chose à corriger en priorité ?",
+    start_role: "Vos premières minutes : la vidéo d'introduction et votre rôle de bénévole vous ont-ils aidé à entrer dans l'histoire ?",
+    interface: "Comment avez-vous trouvé la prise en main de l'application ?",
+    characters: "Comment avez-vous trouvé les personnages ?",
+    immersion: "Qu'avez-vous ressenti pendant l'expérience ?",
+    technical: "Côté technique, quelque chose vous a-t-il gêné ?",
+    wrap_up: "Pour finir, qu'avez-vous le plus aimé, et le moins aimé ?",
   };
 }
 

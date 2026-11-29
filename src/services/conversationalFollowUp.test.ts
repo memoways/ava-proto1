@@ -95,30 +95,35 @@ describe("conversational follow-up", () => {
   });
 });
 
-describe("relance ciblée sur les points à couvrir (v2 lot 2)", () => {
-  it("transmet la question, les points à couvrir dans l'ordre d'importance et la réponse", () => {
-    const user = buildFollowUpMessages(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT, { ...request, dimension: "interface" })[1].content;
-    expect(user).toContain("Points à couvrir, du plus important au moins important :\n1. moment d'hésitation ou de blocage");
-    expect(user.indexOf("1. moment d'hésitation")).toBeLessThan(user.indexOf("2. contrôles et micro intuitifs"));
+describe("relance seulement si l'essentiel manque (v2 lot 4)", () => {
+  it("transmet la question, l'information essentielle, les aspects secondaires et la réponse", () => {
+    const user = buildFollowUpMessages(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT, { ...request, dimension: "characters" })[1].content;
+    expect(user).toContain("Information essentielle :\n- avis sur les personnages");
+    expect(user).toContain("Aspects secondaires (jamais une raison de relancer) : rythme de la conversation");
     expect(user).toContain("Question posée :");
     expect(user).toContain('"""Bof, ça accrochait."""');
+    // Nothing pushes to nitpick any more.
+    expect(user).not.toMatch(/exemple|hésitation|malaise/);
   });
 
-  it("le prompt par défaut relance seulement sur le point manquant le plus important, jamais si tout est couvert", () => {
-    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("point manquant le plus important");
-    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("Si tous les points sont couverts, pas de relance");
-    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("25 mots maximum");
+  it("le prompt par défaut ne relance pas par défaut, jamais pour approfondir ni reformuler", () => {
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain('Par défaut, il n\'y a PAS de relance : réponds {"follow_up": null}');
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("demander un exemple");
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("reposer la question autrement");
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("« tout était clair »");
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("15 mots maximum");
     expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("vouvoiement");
+    expect(DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT).toContain("court retour d'expérience");
   });
 
-  it("relance absente si tout est couvert : {follow_up: null}", async () => {
+  it("relance absente : {follow_up: null}", async () => {
     const llm = vi.fn(async () => '{"follow_up": null}');
     await expect(requestFollowUp(request, { llm, prompt: "p", timeoutMs: 1000 })).resolves.toBeNull();
   });
 
-  it("refuse une relance de plus de 25 mots", () => {
-    const long = `${Array.from({ length: 26 }, () => "mot").join(" ")} ?`;
+  it("refuse une relance de plus de 18 mots", () => {
+    const long = `${Array.from({ length: 19 }, () => "mot").join(" ")} ?`;
     expect(sanitizeFollowUp(long)).toBeNull();
-    expect(sanitizeFollowUp("À quel moment avez-vous hésité ?")).toBe("À quel moment avez-vous hésité ?");
+    expect(sanitizeFollowUp("Et votre rôle de bénévole, était-il clair ?")).toBe("Et votre rôle de bénévole, était-il clair ?");
   });
 });

@@ -345,3 +345,42 @@ Prompt du lot 1 (historique) : [prompt_reprise_questionnaire_conversationnel_lot
   question ou creusent un point délicat, et donnent envie d'arrêter. Les relances « conformes aux points à couvrir »
   de l'essai technique ne suffisent donc pas : ce sont les points à couvrir eux-mêmes qui poussent à pinailler.
 - Corrections demandées (interface, questions, relances, note, email) : [reprise lot 4](prompt_reprise_questionnaire_v2_lot_4.md).
+
+### Exécution lot 4 (29 novembre 2026)
+
+Corrections de la recette voix d'Ulrich, dans le code (aucune migration, schéma Notion inchangé).
+
+- **Relances presque jamais** : `DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT` réécrit (pas de relance par défaut ; jamais pour
+  approfondir, demander un exemple, creuser un point délicat ou reformuler ; « tout était clair » couvre l'essentiel ;
+  15 mots, 18 au plus à la réception). Les points à couvrir deviennent une **information essentielle** par étape
+  (`COVERAGE_POINTS`) ; rythme, scènes, découverte et priorité de correction passent en **aspects secondaires**,
+  jamais une raison de relancer (`SECONDARY_ASPECTS`). Retirés : « crédibilité, avec un exemple », « moment
+  d'hésitation », « malaise et pourquoi ». La tâche Notion décrit encore les anciens points : à Ulrich de décider.
+- **Questions courtes**, une idée par question (130 caractères et un seul « ? » au plus, testé).
+- **Note validée sans « C'est correct »** : une note proposée (modèle ou parole) est présélectionnée, « Question
+  suivante » la valide (`ai_confirmed` / `voice_confirmed`), − / + ou une pastille la change, « Je préfère ne pas
+  noter » (lien discret) la vide. Note IA toujours à part.
+- **Moins de boutons** : « Valider ma réponse » n'apparaît qu'une fois la dictée finie et du texte présent ; pendant
+  la dictée, seul « J'ai fini de parler ». Avec du texte, le micro devient secondaire (« Compléter à la voix », icône
+  seule sur téléphone). Relance : « Passer » toujours, « Valider ma réponse » avec du texte. Commentaire de note
+  replié derrière « Ajouter un mot sur la note ».
+- **Sortie** : accueil sans « Passer le questionnaire », bouton « D'accord, je réponds de vive voix » (ancré en bas sur
+  téléphone) ; croix discrète en haut à droite (« Quitter le questionnaire »), sur toutes les pages, accueil compris.
+- **En-tête** : « Votre retour » retiré ; nom de la dimension en titre, barre de progression et « X/7 ».
+- **Email** : le texte dit ce qu'on obtient (nouvelles du projet, être recontacté pour un retour plus détaillé),
+  opt-ins séparés inchangés. **L'envoi de la synthèse par email n'existe pas** : rien n'est promis.
+- **Banc des relances** (`npm run eval:questionnaire-followup`) : 42/42 conformes, aucune relance sur les réponses de
+  `a8dd3b1f` et `245e38bf`, coût 0,0082 $ au total. [Rapport](eval/questionnaire_followup_bench_20261129.md).
+- **Essai réel** (sandbox, serveur local, Browser pane, micro simulé, réponses écrites) :
+  - Téléphone, réponses de `a8dd3b1f`, Session ID `4ee8297b-44d9-4d7a-84a1-fe186085f985`
+    ([ligne](https://app.notion.com/42762322e59581008f6ef9cddfa60bab)) : **aucune relance** sur les six étapes, notes
+    proposées 3/4/2/3/3/4 validées par « Question suivante » (Démarrage 3 comme Ulrich, Technique 3 au lieu de 2). La
+    ligne est restée « En cours », étape 6 : les derniers envois ont reçu « Rate limit exceeded » (40 par heure et par
+    compte, atteint avec la recette d'Ulrich et les deux passes du jour sur le même compte admin). Pas un défaut du lot.
+  - Bureau, Session ID `9c0f1d51-ac09-43a9-832d-4cec782b726c`
+    ([ligne](https://app.notion.com/42762322e5958124ae8ecc3081abcad9)) : pas de relance sur « Tout était clair… »,
+    une relance « Quel problème technique vous a gêné ? » après « Oui. », puis sortie par la croix à la synthèse : la
+    ligne reste « En cours », étape 7.
+  - Captures regardées à 375 px et en bureau : accueil, étape avec note proposée, relance, synthèse.
+- **Non fait** : nouvelle recette voix d'Ulrich ; aucune ligne Notion supprimée.
+

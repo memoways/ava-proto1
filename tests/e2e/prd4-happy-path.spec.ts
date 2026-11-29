@@ -1658,7 +1658,9 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
 
     await expect(page.getByTestId("questionnaire-welcome")).toBeVisible();
     await expect(page.getByText("10 questions courtes — 2 min.")).toHaveCount(0);
-    await page.getByRole("button", { name: "D'accord" }).click();
+    // Welcome: explicit main button, no « Passer le questionnaire » (lot 4).
+    await expect(page.getByText("Passer le questionnaire")).toHaveCount(0);
+    await page.getByRole("button", { name: "D'accord, je réponds de vive voix" }).click();
     // The Notion row is created at the opening, « En cours ».
     await expect.poll(() => fakes.getSyncQuestionnaireBodies().length).toBeGreaterThanOrEqual(1);
     // Step 0: quick choices, no X/7 marker.
@@ -1667,23 +1669,34 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await page.getByRole("radio", { name: "Parfois" }).click();
     await page.getByRole("button", { name: "Continuer" }).click();
     await expect(page.getByText("1/7", { exact: true })).toBeVisible();
+    // Dimension name as the title, a progress bar and a discreet exit cross.
+    await expect(page.getByTestId("questionnaire-dimension")).toHaveText("Démarrage et rôle");
+    await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuenow", "1");
+    await expect(page.getByRole("button", { name: "Quitter le questionnaire" })).toBeVisible();
+    await expect(page.getByText("Votre retour", { exact: true })).toHaveCount(0);
     const ttsBefore = fakes.getTtsCallCount();
     const scores = ["ai", null, "3", "5", "2", "4"];
     for (let i = 0; i < 6; i += 1) {
       await expect(page.getByText(`${i + 1}/7`, { exact: true })).toBeVisible();
-      await page.getByLabel("Votre réponse").fill(i === 0 ? "Bof, ça accrochait." : `Réponse ${i + 1}, parce que c'était clair.`);
+      // « Valider ma réponse » appears only once some text is there.
+      await expect(page.getByRole("button", { name: "Valider ma réponse" })).toHaveCount(0);
+      await page.getByLabel("Votre réponse", { exact: true }).fill(i === 0 ? "Bof, ça accrochait." : `Réponse ${i + 1}, parce que c'était clair.`);
       await page.getByRole("button", { name: "Valider ma réponse" }).click();
       if (i === 0 && followUp !== "fail") {
         await expect(page.getByText(followUp)).toBeVisible();
-        await page.getByLabel("Votre précision").fill("Les silences avant chaque réponse.");
-        await page.getByRole("button", { name: "Valider ma précision" }).click();
+        await page.getByLabel("Votre réponse à cette question").fill("Les silences avant chaque réponse.");
+        await page.getByRole("button", { name: "Valider ma réponse" }).click();
       }
       const next = page.getByRole("button", { name: "Question suivante", exact: true });
-      await expect(next).toBeDisabled();
       if (scores[i] === "ai") {
-        await expect(page.getByText("Je dirais 4/5 — est-ce correct ?")).toBeVisible();
-        await page.getByRole("button", { name: /C'est correct/ }).click();
-      } else if (scores[i]) await page.getByRole("button", { name: `Note ${scores[i]} sur 5` }).click();
+        // The proposed score is validated by « Question suivante », without « C'est correct ».
+        await expect(page.getByText("D'après votre réponse, je propose 4/5. Ajustez si besoin.")).toBeVisible();
+        await expect(page.getByRole("button", { name: /C'est correct/ })).toHaveCount(0);
+        await expect(next).toBeEnabled();
+      } else if (scores[i]) {
+        await expect(next).toBeDisabled();
+        await page.getByRole("button", { name: `Note ${scores[i]} sur 5` }).click();
+      }
       else await page.getByRole("button", { name: "Je préfère ne pas noter" }).click();
       await next.click();
     }

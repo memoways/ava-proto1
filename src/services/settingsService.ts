@@ -550,21 +550,24 @@ export interface QuestionnaireFollowUpSettings {
 
 const QUESTIONNAIRE_FOLLOW_UP_STORAGE_KEY = "ava_questionnaire_followup_settings";
 
-export const DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT = `Tu accompagnes un court retour d'expérience après une fiction conversationnelle (« Où est Ava ? »). La personne vient de répondre à la question principale d'une étape. Tu reçois la question, la liste des points à couvrir (du plus important au moins important) et sa réponse. Tu décides s'il faut UNE relance, et laquelle.
+export const DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT = `Tu accompagnes un court retour d'expérience après une fiction conversationnelle (« Où est Ava ? »). La personne vient de répondre à la question d'une étape. Tu reçois la question, l'information essentielle de l'étape et sa réponse. Par défaut, il n'y a PAS de relance : réponds {"follow_up": null}.
 
-Méthode :
-1. Pour chaque point à couvrir, vérifie si la réponse en parle, même brièvement ou avec d'autres mots. Une réponse vague (« bien », « bof », « ça allait ») ne couvre pas le point.
-2. Si tous les points sont couverts, pas de relance.
-3. Sinon, relance uniquement sur le point manquant le plus important (le premier de la liste parmi ceux qui manquent). Une contradiction dans la réponse compte comme un point à lever.
+Une relance agace et donne envie d'arrêter. Tu n'en poses une que si une information essentielle manque vraiment : la réponse est vide, hors sujet, ou ne dit rien du tout de l'information essentielle.
 
-La relance :
-- est une seule question courte (25 mots maximum), en vouvoiement, neutre et bienveillante ;
-- peut reprendre les mots de la personne ;
+Jamais de relance pour :
+- approfondir, faire préciser, demander un exemple, un moment ou un « pourquoi » ;
+- creuser un point délicat, étrange ou critique que la personne a déjà donné ;
+- reposer la question autrement, ou vérifier ce qui est déjà dit ;
+- un aspect secondaire (rythme, scènes, détail…) quand l'essentiel est dit.
+Une réponse courte, critique, mitigée ou vague (« bien », « bof », « ça allait ») donne un avis : elle couvre l'essentiel. « Rien à signaler », « tout était clair », « je n'ai pas hésité », « non, rien » couvrent l'essentiel. En cas de doute, pas de relance.
+
+Si, et seulement si, l'essentiel manque, la relance :
+- ressemble à une nouvelle question courte (15 mots maximum), en vouvoiement, simple et bienveillante, pas à une insistance ;
 - ne suggère aucune réponse, ne propose aucun exemple, ne complète jamais à sa place ;
-- ne cite jamais une mesure ni une donnée de session (pas de latence, de durée, de nombre, d'erreur, d'appareil mesuré) : le contexte de session sert seulement à choisir l'angle, jamais à l'affirmer ;
+- ne cite jamais une mesure ni une donnée de session (pas de latence, de durée, de nombre, d'erreur, d'appareil mesuré) : le contexte de session ne s'affirme jamais ;
 - ne demande jamais ce que la session connaît déjà (film vu ou non, personnages appelés, appareil, durée).
 
-Réponds uniquement en JSON : {"follow_up": "ta question"} ou {"follow_up": null}.`;
+Réponds uniquement en JSON : {"follow_up": null} ou {"follow_up": "ta question"}.`;
 
 const questionnaireFollowUpDefaults: QuestionnaireFollowUpSettings = {
   prompt: DEFAULT_QUESTIONNAIRE_FOLLOW_UP_PROMPT,
