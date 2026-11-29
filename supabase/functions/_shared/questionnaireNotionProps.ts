@@ -4,7 +4,8 @@
  * 31d62322e595804795cbca5bf679d053, schema cleaned on 27.11.2026: only the
  * columns listed in the task « Mise à jour questionnaire » exist, and the
  * code writes nothing else (no PRD1–3 columns, no replaced PRD4 questions,
- * no conversational-v1 dimension columns).
+ * no conversational-v1 dimension columns). Builders use readable column
+ * names; `resolveNotionProperties` turns them into property IDs (lot 6).
  */
 
 function numProp(value: number | undefined | null) {
@@ -122,6 +123,104 @@ export interface SyncQuestionnairePayload {
 
 export type NotionProperties = Record<string, unknown>;
 
+// ============================================================================
+// Columns written by property ID (stable when a column is renamed in Notion)
+// ============================================================================
+/**
+ * Readable column name used by the builders → Notion property ID and the
+ * names the column had before (lot 6, 29.11.2026: « PRD4 » / « Conv »
+ * prefixes removed). At send time `resolveNotionProperties` keys every value
+ * by the column's property ID, read in the live schema: a renamed column keeps
+ * receiving its values. IDs come from the schema of « Questionnaire AVA »
+ * (collection 31d62322-e595-8036-af64-000b1236aaf2); a column without a known
+ * ID is found by its current or former name, then written by its ID.
+ */
+export const QUESTIONNAIRE_COLUMNS: Record<string, { id?: string; formerNames?: string[] }> = {
+  "Nom": { id: "title" },
+  "Session ID": {},
+  "Date soumission": {},
+  "Statut questionnaire": { id: "Dn~^" },
+  "Dernière étape": {},
+  "Version du questionnaire": { id: "g}q{", formerNames: ["Conv Version"] },
+  "Âge": { id: "ILcm" },
+  "Familiarité interactif": { id: "bR;F" },
+  "Démarrage note": {}, "Démarrage note IA": {}, "Démarrage verbatim": {},
+  "Interface note": {}, "Interface note IA": {}, "Interface verbatim": {},
+  "Personnages note": {}, "Personnages note IA": {}, "Personnages verbatim": {},
+  "Immersion note": {}, "Immersion note IA": {}, "Immersion verbatim": {},
+  "Technique note": {}, "Technique note IA": {}, "Technique verbatim": {},
+  "Global note": {}, "Global note IA": {}, "Bilan verbatim": {},
+  "Durée ressentie": { id: "?D;b" },
+  "Recommandation": {},
+  "Contexte d'usage": { id: "p`ti" },
+  "Prêt à payer": { id: "D~|P" },
+  "Montant": { id: "FFFU" },
+  "Dernier mot": {},
+  "Synthèse": { formerNames: ["Conv Synthèse"] },
+  "Email": { formerNames: ["PRD4 Email contact"] },
+  "Veut des nouvelles": { formerNames: ["PRD4 Être tenu au courant"] },
+  "Accepte d'être recontacté": { formerNames: ["PRD4 Contact feedback détaillé"] },
+  "Film vu avant": { id: "Chan", formerNames: ["PRD4 A vu le film"] },
+  "Rappel du film affiché": { formerNames: ["PRD4 Teaser vu"] },
+  "Rappel du film passé": { formerNames: ["PRD4 Teaser skippé"] },
+  "Durée de session (s)": { formerNames: ["PRD4 Durée réelle secondes"] },
+  "Nombre de répliques": { formerNames: ["PRD4 Nb tours"] },
+  "Temps de réponse moyen (ms)": { formerNames: ["PRD4 Latence moyenne ms"] },
+  "Temps de réponse max (ms)": { formerNames: ["PRD4 Latence max ms"] },
+  "Erreurs micro": { formerNames: ["PRD4 Erreurs PTT"] },
+  "Ancien : durée de parole Max (s)": { formerNames: ["PRD4 Durée parole Max s"] },
+  "Ancien : durée de parole participant (s)": { formerNames: ["PRD4 Durée parole utilisateur s"] },
+  "Transcription disponible": { formerNames: ["PRD4 Transcript disponible"] },
+  "Raison de fin": { formerNames: ["PRD4 Raison fin"] },
+  "Appareil": { id: "PRtm", formerNames: ["Conv Appareil"] },
+  "Mode d'appel": { id: "{woN", formerNames: ["Conv Mode appel"] },
+  "Personnages appelés": { id: "[th|", formerNames: ["Conv Personnages appelés"] },
+  "Passages Max ↔ Emma": { formerNames: ["Conv Passages"] },
+};
+
+/** One column of the live schema (`GET /v1/databases/{id}` → properties). */
+export interface NotionSchemaProperty {
+  id: string;
+  name: string;
+}
+
+/** Property ID of a readable column in the live schema, or null if absent. */
+export function notionPropertyId(column: string, schema: NotionSchemaProperty[]): string | null {
+  const entry = QUESTIONNAIRE_COLUMNS[column];
+  if (entry?.id && schema.some((property) => property.id === entry.id)) return entry.id;
+  for (const name of [column, ...(entry?.formerNames ?? [])]) {
+    const found = schema.find((property) => property.name === name);
+    if (found) return found.id;
+  }
+  return null;
+}
+
+export interface ResolvedNotionProperties {
+  /** Values keyed by property ID, ready for the Notion API. */
+  properties: NotionProperties;
+  /** Readable columns absent from the base (not written). */
+  skipped: string[];
+  /** Readable column → property ID actually used. */
+  ids: Record<string, string>;
+}
+
+/**
+ * Keys the builders' values by property ID. Without a readable schema (fetch
+ * failed), falls back to the known ID, else the readable name.
+ */
+export function resolveNotionProperties(props: NotionProperties, schema: NotionSchemaProperty[] | null): ResolvedNotionProperties {
+  const properties: NotionProperties = {};
+  const skipped: string[] = [];
+  const ids: Record<string, string> = {};
+  for (const [column, value] of Object.entries(props)) {
+    const id = schema?.length ? notionPropertyId(column, schema) : QUESTIONNAIRE_COLUMNS[column]?.id ?? column;
+    if (!id) { skipped.push(column); continue; }
+    properties[id] = value;
+    ids[column] = id;
+  }
+  return { properties, skipped, ids };
+}
+
 /** Session ID used to find the row again (idempotent upsert). */
 export function questionnaireSessionId(payload: SyncQuestionnairePayload): string | null {
   const id = typeof payload?.sessionId === "string" ? payload.sessionId.trim() : "";
@@ -163,9 +262,9 @@ export function buildPRD4Props(payload: SyncQuestionnairePayload): NotionPropert
   const props = identityProps("PRD4", payload, t.submitted_at || new Date().toISOString());
   const set = (key: string, value: unknown) => { if (value != null) props[key] = value; };
 
-  set("PRD4 A vu le film", a.q1_film_seen ? { select: { name: a.q1_film_seen === "oui" ? "Oui" : "Non" } } : null);
-  set("PRD4 Teaser vu", { checkbox: !!t.teaser_seen });
-  set("PRD4 Teaser skippé", { checkbox: !!t.teaser_skipped });
+  set("Film vu avant", a.q1_film_seen ? { select: { name: a.q1_film_seen === "oui" ? "Oui" : "Non" } } : null);
+  set("Rappel du film affiché", { checkbox: !!t.teaser_seen });
+  set("Rappel du film passé", { checkbox: !!t.teaser_skipped });
   set(
     "Durée ressentie",
     a.q9_duration_feeling && PRD4_DURATION_MAP[a.q9_duration_feeling]
@@ -174,19 +273,19 @@ export function buildPRD4Props(payload: SyncQuestionnairePayload): NotionPropert
   );
   set("Dernier mot", textProp(a.q10_open_feedback));
 
-  if (a.contact_email) props["PRD4 Email contact"] = { email: a.contact_email };
-  props["PRD4 Être tenu au courant"] = { checkbox: !!a.opt_in_updates };
-  props["PRD4 Contact feedback détaillé"] = { checkbox: !!a.opt_in_feedback };
+  if (a.contact_email) props["Email"] = { email: a.contact_email };
+  props["Veut des nouvelles"] = { checkbox: !!a.opt_in_updates };
+  props["Accepte d'être recontacté"] = { checkbox: !!a.opt_in_feedback };
 
-  set("PRD4 Durée réelle secondes", numProp(t.duration_seconds));
-  set("PRD4 Nb tours", numProp(t.turn_count));
-  set("PRD4 Latence moyenne ms", numProp(t.avg_latency_ms));
-  set("PRD4 Latence max ms", numProp(t.max_latency_ms));
-  set("PRD4 Erreurs PTT", numProp(t.ptt_errors));
-  set("PRD4 Durée parole utilisateur s", numProp(t.user_speech_seconds));
-  set("PRD4 Durée parole Max s", numProp(t.max_speech_seconds));
-  set("PRD4 Transcript disponible", { checkbox: !!t.transcript_available });
-  set("PRD4 Raison fin", textProp(payload.gameOverReason));
+  set("Durée de session (s)", numProp(t.duration_seconds));
+  set("Nombre de répliques", numProp(t.turn_count));
+  set("Temps de réponse moyen (ms)", numProp(t.avg_latency_ms));
+  set("Temps de réponse max (ms)", numProp(t.max_latency_ms));
+  set("Erreurs micro", numProp(t.ptt_errors));
+  set("Ancien : durée de parole participant (s)", numProp(t.user_speech_seconds));
+  set("Ancien : durée de parole Max (s)", numProp(t.max_speech_seconds));
+  set("Transcription disponible", { checkbox: !!t.transcript_available });
+  set("Raison de fin", textProp(payload.gameOverReason));
   return props;
 }
 
@@ -358,7 +457,7 @@ export function buildConversationalProps(payload: SyncQuestionnairePayload): Not
     ? Math.max(0, Math.min(7, Math.round(questionnaire.last_step)))
     : null;
   set("Dernière étape", numProp(lastStep));
-  set("Conv Version", { select: { name: CONVERSATIONAL_VERSION_V2 } });
+  set("Version du questionnaire", { select: { name: CONVERSATIONAL_VERSION_V2 } });
 
   // Steps 1–6. A null score writes nothing (« non évalué », never 0). The
   // model's proposal goes to « … note IA », apart from the validated score.
@@ -386,30 +485,30 @@ export function buildConversationalProps(payload: SyncQuestionnairePayload): Not
   // End: validated summary and contact, only once the participant sent it.
   if (completed) {
     const consent = questionnaire?.consent || {};
-    set("Conv Synthèse", longTextProp(questionnaire?.summary?.text));
-    if (consent.contact_email) props["PRD4 Email contact"] = { email: consent.contact_email };
-    props["PRD4 Être tenu au courant"] = { checkbox: !!consent.opt_in_updates };
-    props["PRD4 Contact feedback détaillé"] = { checkbox: !!consent.opt_in_feedback };
+    set("Synthèse", longTextProp(questionnaire?.summary?.text));
+    if (consent.contact_email) props["Email"] = { email: consent.contact_email };
+    props["Veut des nouvelles"] = { checkbox: !!consent.opt_in_updates };
+    props["Accepte d'être recontacté"] = { checkbox: !!consent.opt_in_feedback };
   }
 
   // Session facts (automatic, never asked).
-  if (c.film === "vu" || c.film === "rappel") set("PRD4 A vu le film", { select: { name: "Oui" } });
-  else if (c.film === "pas_vu") set("PRD4 A vu le film", { select: { name: "Non" } });
-  set("PRD4 Teaser vu", { checkbox: !!c.teaser?.seen });
-  set("PRD4 Teaser skippé", { checkbox: !!c.teaser?.skipped });
-  set("PRD4 Durée réelle secondes", numProp(c.duration_seconds));
-  set("PRD4 Nb tours", numProp(c.turn_count));
-  set("PRD4 Latence moyenne ms", numProp(c.avg_latency_ms));
-  set("PRD4 Latence max ms", numProp(c.max_latency_ms));
-  set("PRD4 Erreurs PTT", numProp(c.mic_errors));
-  set("PRD4 Transcript disponible", { checkbox: !!c.transcript_available });
-  set("PRD4 Raison fin", textProp(c.end_reason ?? payload.gameOverReason));
-  set("Conv Appareil", c.device_class && DEVICE_LABELS[c.device_class] ? { select: { name: DEVICE_LABELS[c.device_class] } } : null);
+  if (c.film === "vu" || c.film === "rappel") set("Film vu avant", { select: { name: "Oui" } });
+  else if (c.film === "pas_vu") set("Film vu avant", { select: { name: "Non" } });
+  set("Rappel du film affiché", { checkbox: !!c.teaser?.seen });
+  set("Rappel du film passé", { checkbox: !!c.teaser?.skipped });
+  set("Durée de session (s)", numProp(c.duration_seconds));
+  set("Nombre de répliques", numProp(c.turn_count));
+  set("Temps de réponse moyen (ms)", numProp(c.avg_latency_ms));
+  set("Temps de réponse max (ms)", numProp(c.max_latency_ms));
+  set("Erreurs micro", numProp(c.mic_errors));
+  set("Transcription disponible", { checkbox: !!c.transcript_available });
+  set("Raison de fin", textProp(c.end_reason ?? payload.gameOverReason));
+  set("Appareil", c.device_class && DEVICE_LABELS[c.device_class] ? { select: { name: DEVICE_LABELS[c.device_class] } } : null);
   const mode = callModeLabel(c);
-  set("Conv Mode appel", mode ? { select: { name: mode } } : null);
+  set("Mode d'appel", mode ? { select: { name: mode } } : null);
   const called = (c.characters_called || []).map((id) => CHARACTER_LABELS[id]).filter(Boolean);
-  if (called.length) set("Conv Personnages appelés", { multi_select: called.map((name) => ({ name })) });
-  if (Array.isArray(c.handoffs)) set("Conv Passages", numProp(c.handoffs.length));
+  if (called.length) set("Personnages appelés", { multi_select: called.map((name) => ({ name })) });
+  if (Array.isArray(c.handoffs)) set("Passages Max ↔ Emma", numProp(c.handoffs.length));
 
   return props;
 }

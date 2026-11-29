@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 6 : base Notion « Questionnaire AVA » lisible] — 2026-11-29
+
+- `sync-questionnaire` écrit chaque colonne par son **identifiant de propriété** Notion, lu dans le schéma vivant (`QUESTIONNAIRE_COLUMNS`, `resolveNotionProperties`) : une colonne renommée continue de recevoir ses valeurs. Les anciens noms « PRD4 … » / « Conv … » restent reconnus le temps du renommage. La réponse de la fonction donne `property_ids`.
+- Noms validés par Ulrich : « Film vu avant », « Rappel du film affiché / passé », « Durée de session (s) », « Nombre de répliques », « Temps de réponse moyen / max (ms) », « Erreurs micro », « Transcription disponible », « Raison de fin », « Email », « Veut des nouvelles », « Accepte d'être recontacté », « Appareil », « Mode d'appel », « Passages Max ↔ Emma », « Personnages appelés », « Synthèse », « Version du questionnaire » ; les deux durées de parole deviennent « Ancien : … », masquées, non supprimées.
+- Plan et prompts : décision d'Ulrich pour le lot 7 (seul « Ajouter un mot sur la note » disparaît, la note reste modifiable au doigt ; « Prêt à payer » et « Montant » retirés ; « Un dernier mot » remplacé par l'avis global à la voix).
+
 ## [Questionnaire v2, lot 5 : recette voix après le lot 4] — 2026-11-29
 
 - Recette d'Ulrich sur iPhone (`9485bfe1-0787-4b3f-b222-9a1da72cb47b`, « Complété »). Demandes consignées dans le plan et découpées en trois lots : Notion lisible (lot 6), parcours allégé (lot 7), questions éditables dans le back-office (lot 8). Aucun code modifié.

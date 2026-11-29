@@ -68,10 +68,10 @@ Selon `CLAUDE.md` / `AGENTS.md` : branche du lot, CI complète sur la PR au HEAD
 
 ## Lots suivants (déjà décidés par Ulrich, un par conversation)
 
-- **Lot 7 — Parcours allégé** : retirer « Ajouter un mot sur la note » et la modification de la note (− / +,
-  pastilles) ; à l'étape « Usage et suite », retirer « Seriez-vous prêt à payer » / « Combien » et « Un dernier mot » ;
-  ajouter une question libre d'**avis global**, à la voix (encouragement, critique, idée, envie, ce à quoi cela a fait
-  penser), écrite dans une colonne claire.
+- **Lot 7 — Parcours allégé** (décision d'Ulrich du 29 novembre, remplace la version précédente) : retirer
+  seulement « Ajouter un mot sur la note » ; la note proposée reste modifiable au doigt (− / +, pastilles) ;
+  retirer « Prêt à payer » et « Montant » ; remplacer « Un dernier mot » par une question libre d'**avis global**, à
+  la voix, écrite dans une colonne claire.
 - **Lot 8 — Questions dans le back-office** : onglet « Questions » dans Admin › Données › Questionnaires (réglage
   `admin_settings` sur le modèle de `settingsService.ts`) ; par dimension, question principale + questions
   complémentaires en vrac (pas des relances : envoyées seulement si la personne dit très peu, le modèle choisit celle

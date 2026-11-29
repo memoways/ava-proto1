@@ -397,14 +397,17 @@ Corrections de la recette voix d'Ulrich, dans le code (aucune migration, schéma
      global (point 4) s'édite au même endroit.
   2. **Notion lisible** : retirer tous les préfixes cryptiques (« PRD4 Erreurs PTT », « PRD4 Durée parole Max s »…,
      et aussi « Conv … ») au profit de noms clairs, descriptions à jour.
-  3. **Note** : retirer « Ajouter un mot sur la note » (champ facultatif, pas vocal) et retirer la possibilité de
-     modifier la note (− / +, pastilles). Forme exacte à trancher au début du lot 7.
-  4. **Dernière étape** « Usage et suite » : retirer « Seriez-vous prêt à payer pour la vivre ? » (et le montant) et
-     « Un dernier mot ? » ; les remplacer par une **question libre d'avis global**, à la voix (encouragement, critique,
-     idée, envie, ce à quoi l'expérience a fait penser), éditable dans le back-office.
+  3. **Note** : retirer « Ajouter un mot sur la note » (champ facultatif, pas vocal). **Décision d'Ulrich du
+     29 novembre (lot 6)** : la note proposée **reste modifiable au doigt** (− / +, pastilles) ; seul le champ de
+     commentaire disparaît.
+  4. **Dernière étape** « Usage et suite » : retirer « Seriez-vous prêt à payer pour la vivre ? » et le montant ;
+     **remplacer** « Un dernier mot ? » par une **question libre d'avis global**, à la voix (encouragement, critique,
+     idée, envie, ce à quoi l'expérience a fait penser), éditable dans le back-office au lot 8.
 - Découpage (un lot par conversation) :
   - **Lot 6 — Notion lisible** : mapping par identifiant de propriété (insensible aux renommages), puis renommage des
     colonnes PRD4 / Conv et descriptions. [Reprise lot 6](prompt_reprise_questionnaire_v2_lot_6.md).
-  - **Lot 7 — Parcours allégé** : note non modifiable sans commentaire, dernière étape réduite à l'avis global vocal.
+  - **Lot 7 — Parcours allégé** (décision d'Ulrich du 29 novembre) : retirer seulement « Ajouter un mot sur la
+    note », la note restant modifiable au doigt ; retirer « Prêt à payer » et « Montant » ; remplacer « Un dernier
+    mot » par l'avis global à la voix. [Reprise lot 7](prompt_reprise_questionnaire_v2_lot_7.md).
   - **Lot 8 — Questions dans le back-office** : questions principales, complémentaires et avis global éditables,
     choix de la complémentaire par le modèle quand la réponse est maigre, banc rejoué.
