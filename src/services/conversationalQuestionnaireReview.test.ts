@@ -58,9 +58,21 @@ describe("final validation", () => {
     const review = startReview(dims([4, 4, 4, 4, 4]));
     expect(isEditedByUser(editDimensionText(review, "immersion", "answer", "Réponse immersion  "))).toBe(false);
     expect(isEditedByUser(editDimensionText(review, "start_role", "follow_up", "Les longs silences."))).toBe(true);
-    expect(isEditedByUser(editDimensionText(review, "interface", "score_comment", "Bien"))).toBe(true);
     // No follow-up was asked: there is nothing to edit.
     expect(editDimensionText(review, "interface", "follow_up", "x")).toBe(review);
+  });
+
+  it("adds the global opinion to the choices and the summary, correctable in the review", () => {
+    const review = startReview(dims([4, 4, 4, 4, 4]), true, "Bravo à l'équipe");
+    const kept = buildFinalQuestionnaire(review, context(), now)!;
+    expect(kept.choices.global_opinion).toBe("Bravo à l'équipe");
+    expect(kept.summary.text).toContain("Avis global — Bravo à l'équipe");
+    expect(kept.summary.edited_by_user).toBe(false);
+    const edited = { ...review, globalOpinion: "  " };
+    expect(isEditedByUser(edited)).toBe(true);
+    const cleared = buildFinalQuestionnaire(edited, context(), now)!;
+    expect(cleared.choices.global_opinion).toBeNull();
+    expect(cleared.summary.text).not.toContain("Avis global");
   });
 
   it("changes a score only through an explicit tap and keeps the original source when unchanged", () => {

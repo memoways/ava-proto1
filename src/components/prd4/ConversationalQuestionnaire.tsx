@@ -36,9 +36,8 @@ import {
   TOTAL_STEPS,
   DURATION_OPTIONS,
   FAMILIARITY_OPTIONS,
-  PRICE_OPTIONS,
+  GLOBAL_OPINION_QUESTION,
   USAGE_CONTEXT_OPTIONS,
-  WILLING_TO_PAY_OPTIONS,
 } from "@/services/conversationalQuestionnaire";
 import {
   adjustScore,
@@ -97,22 +96,15 @@ function VoiceAnswerField({
   label,
   value,
   onChange,
-  placeholder,
-  minRows = true,
-  onListeningChange,
   docked = false,
   actions,
   idleActions,
   stackMic = false,
-  large = true,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
-  minRows?: boolean;
-  onListeningChange?: (listening: boolean) => void;
   /** Phone: microphone and `actions` docked at the bottom of the screen. */
   docked?: boolean;
   /** Shown only once dictation is over and some text is present (v2 lot 4). */
@@ -120,8 +112,6 @@ function VoiceAnswerField({
   /** Shown whenever no dictation runs (e.g. « Passer » a follow-up). */
   idleActions?: ReactNode;
   stackMic?: boolean;
-  /** Large, filled microphone button (main answers); small for optional fields. */
-  large?: boolean;
 }) {
   const [partial, setPartial] = useState("");
   const valueRef = useRef(value);
@@ -147,7 +137,6 @@ function VoiceAnswerField({
   }, [shown]);
 
   const busy = dictation.status !== "idle";
-  useEffect(() => { onListeningChange?.(busy); }, [busy, onListeningChange]);
   // One main action at a time: while speaking only « J'ai fini de parler »;
   // once text is there, validating becomes the main action and the
   // microphone steps back to a secondary « Compléter à la voix ».
@@ -194,12 +183,12 @@ function VoiceAnswerField({
         "inline-flex items-center justify-center gap-2 rounded-full font-medium",
         // The voice is the highlighted option (large button) until some text is
         // there; the keyboard stays available.
-        large && !hasText
+        !hasText
           ? "min-h-14 bg-primary px-6 py-3 text-base text-primary-foreground shadow-sm"
           : "min-h-11 border border-border px-4 py-2 text-sm text-foreground hover:border-primary",
       )}
     >
-      {dictation.status === "starting" ? <Loader2 className={large ? "h-5 w-5 animate-spin" : "h-4 w-4 animate-spin"} aria-hidden /> : <Mic className={large ? "h-5 w-5" : "h-4 w-4"} aria-hidden />}
+      {dictation.status === "starting" ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Mic className="h-5 w-5" aria-hidden />}
       {dictation.status === "starting" ? "Micro en cours d'ouverture…" : hasText ? "Compléter à la voix" : "Répondre à la voix"}
     </button>
   );
@@ -213,8 +202,8 @@ function VoiceAnswerField({
         value={shown}
         readOnly={listening}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder ?? "Répondez à voix haute ou écrivez ici…"}
-        className={minRows ? fieldClass : `${fieldClass} !min-h-[96px]`}
+        placeholder="Répondez à voix haute ou écrivez ici…"
+        className={fieldClass}
         aria-live={listening ? "polite" : undefined}
       />
       {listening && <p className="text-xs text-muted-foreground">Je vous écoute — le texte s'affiche au fil de votre parole.</p>}
@@ -244,7 +233,7 @@ function ScoreStep({
 }: {
   state: FlowState;
   layout: QuestionnaireLayout;
-  onConfirm: (score: ConversationalScore, source: ScoreSource, comment: string | null) => void;
+  onConfirm: (score: ConversationalScore, source: ScoreSource) => void;
 }) {
   const proposed = state.proposedScore;
   const fromModel = proposed !== null && state.proposedSource === "ai";
@@ -258,9 +247,6 @@ function ScoreStep({
       ? { score: proposed, source: "voice_confirmed" }
       : null;
   const [choice, setChoice] = useState(initial);
-  const [comment, setComment] = useState("");
-  const [showComment, setShowComment] = useState(false);
-  const [dictating, setDictating] = useState(false);
   const key = currentDimension(state);
   const notRated = choice !== null && choice.score === null;
   const shown = fromModel ? (choice && choice.score !== null ? choice.score : proposed) : null;
@@ -323,24 +309,13 @@ function ScoreStep({
         >
           Je préfère ne pas noter
         </button>
-        {!showComment && (
-          <button type="button" className={linkButton} onClick={() => setShowComment(true)}>
-            Ajouter un mot sur la note
-          </button>
-        )}
       </div>
-      {showComment && (
-        <div className="space-y-1">
-          <p className="text-sm text-muted-foreground">Un mot sur cette note ? (facultatif)</p>
-          <VoiceAnswerField id={`score-comment-${key}`} label="Commentaire sur la note" value={comment} onChange={setComment} minRows={false} placeholder="Facultatif" onListeningChange={setDictating} large={false} />
-        </div>
-      )}
       <QuestionnaireActionBar docked={layout === "phone"}>
         <button
           type="button"
           className={primaryButton}
-          disabled={choice === null || dictating}
-          onClick={() => choice && onConfirm(choice.score, choice.source, comment)}
+          disabled={choice === null}
+          onClick={() => choice && onConfirm(choice.score, choice.source)}
         >
           Question suivante
         </button>
@@ -469,15 +444,11 @@ function UsageStep({
   onSubmit,
 }: {
   layout: QuestionnaireLayout;
-  onSubmit: (usage: Pick<ConversationalQuickChoices, "usage_contexts" | "willing_to_pay" | "amount" | "last_word">) => void;
+  onSubmit: (usage: Pick<ConversationalQuickChoices, "usage_contexts" | "global_opinion">) => void;
 }) {
   const [contexts, setContexts] = useState<ConversationalQuickChoices["usage_contexts"]>([]);
-  const [willing, setWilling] = useState<ConversationalQuickChoices["willing_to_pay"]>(null);
-  const [amount, setAmount] = useState<ConversationalQuickChoices["amount"]>(null);
-  const [lastWord, setLastWord] = useState("");
-  const [dictating, setDictating] = useState(false);
-  const asksAmount = willing === "Peut-être" || willing === "Oui";
-  const submit = (word: string) => onSubmit({ usage_contexts: contexts, willing_to_pay: willing, amount: asksAmount ? amount : null, last_word: word.trim() || null });
+  const [opinion, setOpinion] = useState("");
+  const submit = (text: string) => onSubmit({ usage_contexts: contexts, global_opinion: text.trim() || null });
   return (
     <div className="space-y-6" data-testid="questionnaire-usage">
       <ChoiceChips
@@ -487,22 +458,27 @@ function UsageStep({
         multiple
         onToggle={(o) => setContexts((c) => (c.includes(o) ? c.filter((x) => x !== o) : [...c, o]))}
       />
-      <ChoiceChips label="Seriez-vous prêt à payer pour la vivre ?" options={WILLING_TO_PAY_OPTIONS} selected={willing ? [willing] : []} onToggle={(o) => setWilling((c) => single(c, o))} />
-      {asksAmount && (
-        <ChoiceChips label="Combien, environ ?" options={PRICE_OPTIONS} selected={amount ? [amount] : []} onToggle={(o) => setAmount((c) => single(c, o))} />
-      )}
       <div className="space-y-2">
-        <p className="text-base text-foreground">Un dernier mot ? (facultatif)</p>
-        <VoiceAnswerField id="last-word" label="Un dernier mot" value={lastWord} onChange={setLastWord} minRows={false} placeholder="Facultatif" onListeningChange={setDictating} large={false} />
+        <p className="text-base text-foreground">{GLOBAL_OPINION_QUESTION} (facultatif)</p>
+        <VoiceAnswerField
+          id="global-opinion"
+          label="Votre avis global"
+          value={opinion}
+          onChange={setOpinion}
+          docked={layout === "phone"}
+          stackMic
+          idleActions={
+            <button type="button" className={secondaryButton} onClick={() => submit("")}>
+              Passer
+            </button>
+          }
+          actions={
+            <button type="button" className={primaryButton} onClick={() => submit(opinion)}>
+              Terminer
+            </button>
+          }
+        />
       </div>
-      <QuestionnaireActionBar docked={layout === "phone"}>
-        <button type="button" className={secondaryButton} disabled={dictating} onClick={() => submit("")}>
-          Passer
-        </button>
-        <button type="button" className={primaryButton} disabled={dictating} onClick={() => submit(lastWord)}>
-          Terminer
-        </button>
-      </QuestionnaireActionBar>
     </div>
   );
 }
@@ -654,7 +630,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
           key={key}
           state={state}
           layout={layout}
-          onConfirm={(score, source, comment) => setState((current) => confirmScore(current, score, source, comment))}
+          onConfirm={(score, source) => setState((current) => confirmScore(current, score, source))}
         />
       )}
       {state.step === "profile" && <ProfileStep layout={layout} onSubmit={(profile) => setState((current) => submitProfile(current, profile))} />}

@@ -33,7 +33,7 @@ const NOTION_COLUMNS = new Set([
   "Immersion note", "Immersion note IA", "Immersion verbatim",
   "Technique note", "Technique note IA", "Technique verbatim",
   "Global note", "Global note IA", "Bilan verbatim", "Durée ressentie", "Recommandation",
-  "Contexte d'usage", "Prêt à payer", "Montant", "Dernier mot",
+  "Contexte d'usage", "Avis global",
   "Synthèse", "Email", "Veut des nouvelles", "Accepte d'être recontacté",
   "Film vu avant", "Durée de session (s)", "Nombre de répliques", "Temps de réponse moyen (ms)",
   "Temps de réponse max (ms)", "Ancien : durée de parole participant (s)", "Ancien : durée de parole Max (s)", "Erreurs micro",
@@ -145,7 +145,7 @@ describe("sync-questionnaire — conversational-v2", () => {
     const data = conversational({});
     data.choices = {
       age: "26–35", familiarity: "Souvent", duration: "Trop long", recommendation: 4,
-      usage_contexts: ["Téléphone après le film", "Autre"], willing_to_pay: "Peut-être", amount: "5–15 CHF", last_word: "Bravo",
+      usage_contexts: ["Téléphone après le film", "Autre"], global_opinion: "Bravo",
     };
     const props = buildQuestionnaireProps({ sessionId: "s", questionnaire: data as never });
     expect(props).toMatchObject({
@@ -154,24 +154,29 @@ describe("sync-questionnaire — conversational-v2", () => {
       "Durée ressentie": { select: { name: "Trop long" } },
       "Recommandation": { number: 4 },
       "Contexte d'usage": { multi_select: [{ name: "Téléphone après le film" }, { name: "Autre" }] },
-      "Prêt à payer": { select: { name: "Peut-être" } },
-      "Montant": { select: { name: "5–15 CHF" } },
-      "Dernier mot": { rich_text: [{ text: { content: "Bravo" } }] },
+      "Avis global": { rich_text: [{ text: { content: "Bravo" } }] },
     });
     expect(unknownColumns(props)).toEqual([]);
   });
 
-  it("n'écrit ni option inconnue, ni montant sans « Peut-être »/« Oui », ni recommandation 0", () => {
+  it("n'écrit ni option inconnue, ni avis vide, ni recommandation 0", () => {
     const data = conversational({});
     data.choices = {
       age: "18-25" as never, familiarity: null, duration: null, recommendation: 0 as never,
-      usage_contexts: ["Plage" as never], willing_to_pay: "Non", amount: "30+ CHF", last_word: null,
+      usage_contexts: ["Plage" as never], global_opinion: "  ",
     };
     const props = buildQuestionnaireProps({ sessionId: "s", questionnaire: data as never });
-    for (const column of ["Âge", "Familiarité interactif", "Durée ressentie", "Recommandation", "Contexte d'usage", "Montant", "Dernier mot"]) {
+    for (const column of ["Âge", "Familiarité interactif", "Durée ressentie", "Recommandation", "Contexte d'usage", "Avis global"]) {
       expect(props).not.toHaveProperty(column);
     }
-    expect(props["Prêt à payer"]).toEqual({ select: { name: "Non" } });
+  });
+
+  it("n'écrit plus « Prêt à payer » ni « Montant » ; un ancien « dernier mot » va dans « Avis global »", () => {
+    const data = conversational({});
+    data.choices = { ...emptyQuickChoices(), willing_to_pay: "Oui", amount: "30+ CHF", last_word: "Ancien mot" };
+    const props = buildQuestionnaireProps({ sessionId: "s", questionnaire: data as never });
+    expect(props["Avis global"]).toEqual({ rich_text: [{ text: { content: "Ancien mot" } }] });
+    expect(unknownColumns(props)).toEqual([]);
   });
 
   it("instantané « en cours » : statut, dernière étape, date d'ouverture, ni synthèse ni contact", () => {
@@ -283,11 +288,11 @@ describe("sync-questionnaire — titre lisible de la fiche (« Nom »)", () => {
     expect(title).not.toMatch(/\d{2} \d{2}$/);
   });
 
-  it("sans bilan, reprend le dernier mot ; heure d'été à Zurich", () => {
+  it("sans bilan, reprend l'avis global ; heure d'été à Zurich", () => {
     const data = conversational({});
     data.started_at = "2026-07-01T12:05:00.000Z";
     data.dimensions.wrap_up.answer = "";
-    data.choices.last_word = "Bravo à l'équipe";
+    data.choices.global_opinion = "Bravo à l'équipe";
     const title = titleOf(buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: data as never }));
     expect(title).toBe("01.07.2026 14:05 · Smartphone · « Bravo à l'équipe » · abcdef12");
   });
@@ -313,7 +318,7 @@ describe("sync-questionnaire — autres versions, colonnes supprimées jamais é
       "Rappel du film affiché": { checkbox: true },
       "Rappel du film passé": { checkbox: false },
       "Durée ressentie": { select: { name: "Juste" } },
-      "Dernier mot": { rich_text: [{ text: { content: "Rien" } }] },
+      "Avis global": { rich_text: [{ text: { content: "Rien" } }] },
       "Veut des nouvelles": { checkbox: false },
       "Accepte d'être recontacté": { checkbox: true },
       "Durée de session (s)": { number: 300 },

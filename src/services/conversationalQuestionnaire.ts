@@ -12,10 +12,8 @@ import type {
   ConversationalDimensionKey,
   ConversationalDurationFeeling,
   ConversationalFamiliarity,
-  ConversationalPriceRange,
   ConversationalQuickChoices,
   ConversationalUsageContext,
-  ConversationalWillingToPay,
   ConversationalScore,
   ConversationalSessionContext,
   ConversationMessage,
@@ -61,8 +59,16 @@ export const USAGE_CONTEXT_OPTIONS: readonly ConversationalUsageContext[] = [
   "Chez soi",
   "Autre",
 ];
-export const WILLING_TO_PAY_OPTIONS: readonly ConversationalWillingToPay[] = ["Non", "Peut-être", "Oui"];
-export const PRICE_OPTIONS: readonly ConversationalPriceRange[] = ["0–5 CHF", "5–15 CHF", "15–30 CHF", "30+ CHF"];
+
+/** Open global opinion at the end of step 7 (wording validated by Ulrich, v2 lot 7). */
+export const GLOBAL_OPINION_QUESTION =
+  "Pour finir, votre avis sur l'ensemble ? Un encouragement, une critique, une idée, une envie, ou ce à quoi l'expérience vous a fait penser.";
+export const GLOBAL_OPINION_LABEL = "Avis global";
+
+/** Global opinion of an answer, older « dernier mot » included; empty when none. */
+export function globalOpinionText(choices: Partial<ConversationalQuickChoices> | null | undefined): string {
+  return (choices?.global_opinion || choices?.last_word || "").trim();
+}
 
 /**
  * Essential information per open step (v2 lot 4, Ulrich's voice recette of
@@ -96,30 +102,25 @@ export function emptyQuickChoices(): ConversationalQuickChoices {
     duration: null,
     recommendation: null,
     usage_contexts: [],
-    willing_to_pay: null,
-    amount: null,
-    last_word: null,
+    global_opinion: null,
   };
 }
 
-/** Keeps only known option names; the amount only when paying is « Peut-être » or « Oui ». */
+/** Keeps only the asked choices, with known option names. */
 export function normalizeQuickChoices(value: Partial<ConversationalQuickChoices> | null | undefined): ConversationalQuickChoices {
   const pick = <T extends string>(options: readonly T[], raw: unknown): T | null =>
     typeof raw === "string" && (options as readonly string[]).includes(raw) ? (raw as T) : null;
-  const willing = pick(WILLING_TO_PAY_OPTIONS, value?.willing_to_pay);
   const contexts = Array.isArray(value?.usage_contexts)
     ? USAGE_CONTEXT_OPTIONS.filter((option) => value!.usage_contexts!.includes(option))
     : [];
-  const lastWord = typeof value?.last_word === "string" ? value.last_word.trim() : "";
+  const opinion = typeof value?.global_opinion === "string" ? value.global_opinion.trim() : "";
   return {
     age: pick(AGE_OPTIONS, value?.age),
     familiarity: pick(FAMILIARITY_OPTIONS, value?.familiarity),
     duration: pick(DURATION_OPTIONS, value?.duration),
     recommendation: normalizeScore(value?.recommendation),
     usage_contexts: contexts,
-    willing_to_pay: willing,
-    amount: willing === "Peut-être" || willing === "Oui" ? pick(PRICE_OPTIONS, value?.amount) : null,
-    last_word: lastWord || null,
+    global_opinion: opinion || null,
   };
 }
 
@@ -231,7 +232,6 @@ export function emptyDimensionAnswer(question: string): DimensionAnswer {
     follow_up: null,
     score: null,
     score_source: null,
-    score_comment: null,
     ai_score: null,
     ai_confidence: null,
   };

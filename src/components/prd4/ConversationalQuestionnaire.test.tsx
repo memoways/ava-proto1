@@ -33,20 +33,12 @@ function accept(profile: { age?: string; familiarity?: string } = {}) {
   fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
 }
 
-/** Step 6 quick choices, then step 7 (« Passer » the last word unless given). */
-function finishQuickChoices(usage: { duration?: string; recommendation?: number; contexts?: string[]; pay?: string; amount?: string; lastWord?: string } = {}) {
+/** Step 6 quick choices, then step 7 (« Passer » the global opinion unless given). */
+function finishQuickChoices(usage: { duration?: string; recommendation?: number } = {}) {
   if (usage.duration) fireEvent.click(screen.getByRole("radio", { name: usage.duration }));
   if (usage.recommendation) fireEvent.click(within(screen.getByRole("group", { name: "Recommandation de 1 à 5" })).getByRole("button", { name: `Note ${usage.recommendation} sur 5` }));
   fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
-  for (const option of usage.contexts ?? []) fireEvent.click(screen.getByRole("checkbox", { name: option }));
-  if (usage.pay) fireEvent.click(screen.getByRole("radio", { name: usage.pay }));
-  if (usage.amount) fireEvent.click(screen.getByRole("radio", { name: usage.amount }));
-  if (usage.lastWord) {
-    fireEvent.change(screen.getByLabelText("Un dernier mot"), { target: { value: usage.lastWord } });
-    fireEvent.click(screen.getByRole("button", { name: "Terminer" }));
-  } else {
-    fireEvent.click(screen.getByRole("button", { name: "Passer" }));
-  }
+  fireEvent.click(screen.getByRole("button", { name: "Passer" }));
 }
 
 const STEPS = 6;
@@ -112,7 +104,7 @@ describe("ConversationalQuestionnaire", () => {
     expect(data).toMatchObject({ version: "conversational-v2", status: "completed", last_step: 7 });
     expect(data.choices).toEqual({
       age: "36–50", familiarity: "Souvent", duration: "Juste", recommendation: 5,
-      usage_contexts: [], willing_to_pay: null, amount: null, last_word: null,
+      usage_contexts: [], global_opinion: null,
     });
     expect(data.summary.edited_by_user).toBe(true);
     expect(data.summary.text).toContain("Conversation avec les personnages — 3/5 · Réponse 3 corrigée");
@@ -218,6 +210,8 @@ describe("ConversationalQuestionnaire", () => {
     }
     expect(screen.getByRole("button", { name: "Question suivante" }).closest('[data-docked="true"]')).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    expect(screen.getByRole("button", { name: "Passer" }).closest('[data-docked="true"]')).not.toBeNull();
+    fireEvent.change(screen.getByLabelText("Votre avis global"), { target: { value: "Bravo" } });
     expect(screen.getByRole("button", { name: "Terminer" }).closest('[data-docked="true"]')).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Passer" }));
     // Folded cards: a summary line, the editor opens on demand.
@@ -350,7 +344,7 @@ describe("ConversationalQuestionnaire", () => {
     expect(screen.getByText(/Quelle note donneriez-vous au démarrage/)).toBeInTheDocument();
   });
 
-  it("asks the amount only after « Peut-être » or « Oui » and sends steps 6 and 7 with exact Notion values", async () => {
+  it("asks the global opinion instead of the price, and sends steps 6 and 7 with exact Notion values", async () => {
     const onSave = vi.fn<(data: QuestionnaireConversationalData) => void>();
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={onSave} />);
     accept({ age: "< 18" });
@@ -362,17 +356,20 @@ describe("ConversationalQuestionnaire", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Trop court" }));
     fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
     expect(screen.getByText("7/7")).toBeInTheDocument();
-    expect(screen.queryByRole("radio", { name: "5–15 CHF" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("radio", { name: "Peut-être" }));
-    fireEvent.click(screen.getByRole("radio", { name: "15–30 CHF" }));
+    expect(screen.queryByText(/prêt à payer/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Pour finir, votre avis sur l'ensemble \?/)).toBeInTheDocument();
+    // Voice is highlighted; « Terminer » appears once some text is there.
+    expect(screen.getByTestId("questionnaire-mic").className).toContain("min-h-14");
+    expect(screen.queryByRole("button", { name: "Terminer" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("checkbox", { name: "Station dédiée en festival" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Chez soi" }));
-    fireEvent.change(screen.getByLabelText("Un dernier mot"), { target: { value: "Bravo à l'équipe" } });
+    fireEvent.change(screen.getByLabelText("Votre avis global"), { target: { value: "Bravo à l'équipe" } });
     fireEvent.click(screen.getByRole("button", { name: "Terminer" }));
+    fireEvent.change(screen.getByLabelText("Votre avis global"), { target: { value: "Bravo à toute l'équipe" } });
     fireEvent.click(screen.getByRole("button", { name: "Valider et envoyer" }));
     expect(onSave.mock.calls[0][0].choices).toEqual({
       age: "< 18", familiarity: null, duration: "Trop court", recommendation: null,
-      usage_contexts: ["Station dédiée en festival", "Chez soi"], willing_to_pay: "Peut-être", amount: "15–30 CHF", last_word: "Bravo à l'équipe",
+      usage_contexts: ["Station dédiée en festival", "Chez soi"], global_opinion: "Bravo à toute l'équipe",
     });
   });
 
@@ -396,10 +393,8 @@ describe("ConversationalQuestionnaire", () => {
     answer("Réponse");
     const next = await screen.findByRole("button", { name: "Question suivante" });
     expect(next).toBeDisabled();
-    // The optional comment stays folded behind a link.
-    expect(screen.queryByLabelText("Commentaire sur la note")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Ajouter un mot sur la note" }));
-    expect(screen.getByLabelText("Commentaire sur la note")).toBeInTheDocument();
+    // No typed comment on the score any more (v2 lot 7).
+    expect(screen.queryByRole("button", { name: "Ajouter un mot sur la note" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Je préfère ne pas noter" }));
     expect(next).toBeEnabled();
   });

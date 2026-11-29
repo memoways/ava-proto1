@@ -1693,6 +1693,8 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
         await expect(page.getByText("D'après votre réponse, je propose 4/5. Ajustez si besoin.")).toBeVisible();
         await expect(page.getByRole("button", { name: /C'est correct/ })).toHaveCount(0);
         await expect(next).toBeEnabled();
+        await expect(page.getByRole("button", { name: "Ajouter un mot sur la note" })).toHaveCount(0);
+        if (followUp !== "fail") await page.screenshot({ path: "output/playwright/questionnaire-v2-desktop-note-proposee.png", fullPage: true });
       } else if (scores[i]) {
         await expect(next).toBeDisabled();
         await page.getByRole("button", { name: `Note ${scores[i]} sur 5` }).click();
@@ -1709,9 +1711,10 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await page.getByRole("button", { name: "Question suivante", exact: true }).click();
     await expect(page.getByText("7/7", { exact: true })).toBeVisible();
     await page.getByRole("checkbox", { name: "Téléphone après le film" }).click();
-    await page.getByRole("radio", { name: "Oui" }).click();
-    await page.getByRole("radio", { name: "0–5 CHF" }).click();
-    await page.getByRole("button", { name: "Passer", exact: true }).click();
+    await expect(page.getByText(/prêt à payer/i)).toHaveCount(0);
+    await page.getByLabel("Votre avis global").fill("Une expérience qui donne envie de revoir le film.");
+    if (followUp !== "fail") await page.screenshot({ path: "output/playwright/questionnaire-v2-desktop-usage.png", fullPage: true });
+    await page.getByRole("button", { name: "Terminer", exact: true }).click();
     // Final validation: radar with « non évalué » apart; the session row is written only at « Valider et envoyer ».
     await expect(page.getByTestId("radar-not-rated")).toContainText("Utilisation et interface");
     await expect(page.getByTestId("radar-point-interface")).toHaveCount(0);
@@ -1725,6 +1728,8 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await expect(send).toBeEnabled();
     await page.getByLabel("Votre réponse — Conversation avec les personnages").fill("Réponse 3, corrigée à la relecture.");
     await page.getByLabel("Votre email (facultatif)").fill("lea@example.com");
+    await expect(page.getByLabel("Votre avis global")).toHaveValue("Une expérience qui donne envie de revoir le film.");
+    if (followUp !== "fail") await page.screenshot({ path: "output/playwright/questionnaire-v2-desktop-synthese.png", fullPage: true });
     await page.getByRole("checkbox", { name: /feedback plus détaillé/ }).check();
     await send.click();
     await expect(page.getByRole("button", { name: /Recommencer/ })).toBeVisible();
@@ -1736,7 +1741,7 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
       status: "completed",
       last_step: 7,
       choices: { age: "26–35", familiarity: "Parfois", duration: "Trop long", recommendation: 4,
-        usage_contexts: ["Téléphone après le film"], willing_to_pay: "Oui", amount: "0–5 CHF", last_word: null },
+        usage_contexts: ["Téléphone après le film"], global_opinion: "Une expérience qui donne envie de revoir le film." },
       dimensions: {
         start_role: { answer: "Bof, ça accrochait.", score: 4, score_source: "ai_confirmed", ai_score: 4,
           follow_up: followUp === "fail" ? null : { question: followUp, answer: "Les silences avant chaque réponse." } },
@@ -3221,7 +3226,8 @@ for (const device of [
     await scrolledTouchTarget(page, 'Question suivante');
     await page.getByRole('button', { name: 'Question suivante', exact: true }).click();
     await page.getByRole('checkbox', { name: 'Chez soi' }).click();
-    await page.getByRole('radio', { name: 'Peut-être' }).click();
+    await expect(page.getByLabel('Votre avis global')).toBeVisible();
+    await scrolledTouchTarget(page, 'Répondre à la voix');
     await page.screenshot({ path: `output/playwright/questionnaire-v2-${device.layout}-usage.png`, fullPage: true });
     await scrolledTouchTarget(page, 'Passer');
     await page.getByRole('button', { name: 'Passer', exact: true }).click();

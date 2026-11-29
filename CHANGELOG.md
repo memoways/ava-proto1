@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 7 : parcours allégé] — 2026-11-29
+
+- Note : « Ajouter un mot sur la note » retiré (étapes et synthèse). La note proposée reste modifiable au doigt (− / +, pastilles) et « Question suivante » la valide comme avant.
+- Étape « Usage et suite » : « Seriez-vous prêt à payer pour la vivre ? » et le montant retirés.
+- « Un dernier mot ? » remplacé par la question d'avis global validée par Ulrich, facultative, dictée par la façade `src/services/stt` ou écrite, avec le grand bouton micro ; « Terminer » apparaît quand il y a du texte, « Passer » reste. L'avis donné est relu et corrigeable dans la synthèse et y figure sous « Avis global ».
+- Données : `choices.global_opinion` ; `score_comment`, `willing_to_pay`, `amount` et `last_word` ne sont plus saisis, les anciennes réponses restent lisibles (admin, export Markdown). L'admin liste les avis globaux, anciens « derniers mots » compris.
+- `sync-questionnaire` : écrit « Avis global » (ancien nom « Dernier mot » reconnu), n'écrit plus « Prêt à payer » ni « Montant » ; le titre de fiche reprend l'avis global à défaut du bilan. À redéployer par Lovable, puis renommer la colonne Notion.
+- Prompt du lot 8 (`docs/prompt_reprise_questionnaire_v2_lot_8.md`).
+
 ## [Questionnaire v2, lot 6 : base Notion « Questionnaire AVA » lisible] — 2026-11-29
 
 - `sync-questionnaire` écrit chaque colonne par son **identifiant de propriété** Notion, lu dans le schéma vivant (`QUESTIONNAIRE_COLUMNS`, `resolveNotionProperties`) : une colonne renommée continue de recevoir ses valeurs. Les anciens noms « PRD4 … » / « Conv … » restent reconnus le temps du renommage. La réponse de la fonction donne `property_ids`.

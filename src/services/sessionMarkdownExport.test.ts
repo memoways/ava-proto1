@@ -59,6 +59,16 @@ describe("session Markdown report", () => {
     expect(md).toContain("| Démarrage et rôle | 4/5 |");
     expect(md).toContain("**Relance :** Pourquoi ?");
     expect(md).toContain("Synthèse corrigée par la personne : oui");
+    expect(md).not.toContain("### Avis global");
+    // Older answers stay readable: score comment and former « dernier mot ».
+    const older = data.session.questionnaire_responses as { dimensions: Record<string, { score_comment: string | null }>; choices?: unknown };
+    older.dimensions.immersion.score_comment = "Un bon quatre";
+    older.choices = { last_word: "Merci à tous" };
+    const olderMd = buildSessionMarkdown(data);
+    expect(olderMd).toContain("**Commentaire sur la note :** Un bon quatre");
+    expect(olderMd).toContain("### Avis global\n\nMerci à tous");
+    older.choices = { global_opinion: "Une belle idée" };
+    expect(buildSessionMarkdown(data)).toContain("### Avis global\n\nUne belle idée");
     const prd4 = fixture();
     prd4.session.questionnaire_responses = { version: "prd4", answers: {}, technical: {} };
     expect(buildSessionMarkdown(prd4)).not.toContain("## Questionnaire conversationnel");
