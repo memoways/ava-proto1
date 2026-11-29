@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildQuestionnaireProps,
+  CONVERSATIONAL_TITLE_MAX,
   conversationalScore,
   CONVERSATIONAL_SCORE_COLUMNS,
   isProgressiveQuestionnaire,
@@ -89,7 +90,7 @@ describe("sync-questionnaire — conversational-v2", () => {
   it("écrit le suivi, la fin et le contexte de session dans les colonnes de la base nettoyée", () => {
     const props = buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: conversational({}) as never });
     expect(props).toMatchObject({
-      "Nom": { title: [{ text: { content: "Conv abcdef12" } }] },
+      "Nom": { title: [{ text: { content: "08.11.2026 10:55 · Smartphone · « Réponse wrap_up » · abcdef12" } }] },
       "Session ID": { rich_text: [{ text: { content: "abcdef1234" } }] },
       "Date soumission": { date: { start: "2026-11-08T10:00:00.000Z" } },
       "Statut questionnaire": { select: { name: "Complété" } },
@@ -214,6 +215,78 @@ describe("sync-questionnaire — conversational-v2", () => {
 
   it("garde le score strict : seul un entier 1–5 passe", () => {
     expect([0, 1, 5, 6, 3.5, null, "4"].map(conversationalScore)).toEqual([null, 1, 5, null, null, null, null]);
+  });
+});
+
+const titleOf = (props: Record<string, unknown>) =>
+  (props["Nom"] as { title: { text: { content: string } }[] }).title[0].text.content;
+
+describe("sync-questionnaire — titre lisible de la fiche (« Nom »)", () => {
+  it("en cours : date d'ouverture à Zurich, statut, repères, suffixe de session", () => {
+    const data = conversational({ start_role: 4, interface: 3 });
+    Object.assign(data, { status: "in_progress" });
+    data.choices.age = "26–35";
+    data.dimensions.wrap_up.answer = "";
+    const title = titleOf(buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: data as never }));
+    expect(title).toBe("08.11.2026 10:55 · En cours · moy. 3,5/5 · Smartphone · 26–35 · abcdef12");
+  });
+
+  it("complété : sans statut, note globale validée, quelques mots du bilan", () => {
+    const data = conversational({ start_role: 2, wrap_up: 4 });
+    data.choices.age = "51–65";
+    data.dimensions.wrap_up.answer = "Très prenant, Max m'a surpris.";
+    const title = titleOf(buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: data as never }));
+    expect(title).toBe("08.11.2026 10:55 · Global 4/5 · Smartphone · 51–65 · « Très prenant, Max m'a surpris. » · abcdef12");
+  });
+
+  it("s'enrichit au fil des mises à jour : la ligne qui vient d'ouvrir a déjà un titre daté", () => {
+    const opened = conversational({});
+    Object.assign(opened, { status: "in_progress" });
+    opened.last_step = undefined as never;
+    opened.session_context = {} as never;
+    opened.dimensions = {} as never;
+    const title = titleOf(buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: opened as never }));
+    expect(title).toBe("08.11.2026 10:55 · En cours · abcdef12");
+  });
+
+  it("réponses vides et date illisible : repli sobre, toujours le suffixe", () => {
+    const title = titleOf(buildQuestionnaireProps({ sessionId: "zz",
+      questionnaire: { version: "conversational-v2", status: "in_progress", started_at: "pas une date" } }));
+    expect(title).toBe("Questionnaire · En cours · zz");
+    const noId = titleOf(buildQuestionnaireProps({ questionnaire: { version: "conversational-v2" } }));
+    expect(noId).toBe("Questionnaire · En cours · session");
+  });
+
+  it("texte long : coupé sur un mot, « … », sous la limite, suffixe gardé", () => {
+    const data = conversational({ wrap_up: 5 });
+    data.choices.age = "18–25";
+    data.dimensions.wrap_up.answer = "J'ai trouvé l'expérience vraiment immersive et les personnages crédibles, "
+      + "surtout quand Emma a répondu à ma question sur le passé de Max, c'était inattendu et touchant.";
+    const title = titleOf(buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: data as never }));
+    expect(title.length).toBeLessThanOrEqual(CONVERSATIONAL_TITLE_MAX);
+    expect(title.endsWith("… » · abcdef12")).toBe(true);
+    expect(title).toBe("08.11.2026 10:55 · Global 5/5 · Smartphone · 18–25 · « J'ai trouvé l'expérience… » · abcdef12");
+    expect(title).not.toMatch(/ … »/);
+  });
+
+  it("caractères spéciaux : guillemets et retours à la ligne retirés, jamais d'email ni de téléphone", () => {
+    const data = conversational({});
+    data.dimensions.wrap_up.answer = "« Génial »\n\nécrivez-moi à jean.dupont@exemple.ch ou au +41 79 123 45 67 — merci !";
+    const props = buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: data as never });
+    const title = titleOf(props);
+    expect(title).toBe("08.11.2026 10:55 · Smartphone · « Génial écrivez-moi à ou au — merci ! » · abcdef12");
+    expect(title).not.toContain("@");
+    expect(title).not.toContain("a@b.ch");
+    expect(title).not.toMatch(/\d{2} \d{2}$/);
+  });
+
+  it("sans bilan, reprend le dernier mot ; heure d'été à Zurich", () => {
+    const data = conversational({});
+    data.started_at = "2026-07-01T12:05:00.000Z";
+    data.dimensions.wrap_up.answer = "";
+    data.choices.last_word = "Bravo à l'équipe";
+    const title = titleOf(buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: data as never }));
+    expect(title).toBe("01.07.2026 14:05 · Smartphone · « Bravo à l'équipe » · abcdef12");
   });
 });
 

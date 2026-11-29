@@ -128,10 +128,14 @@ export function questionnaireSessionId(payload: SyncQuestionnairePayload): strin
   return id || null;
 }
 
-function identityProps(prefix: string, payload: SyncQuestionnairePayload, date: string): NotionProperties {
+function sessionSuffix(sessionId: string | undefined): string {
+  return sessionId?.trim().slice(0, 8) || "session";
+}
+
+function identityProps(prefix: string, payload: SyncQuestionnairePayload, date: string, title?: string): NotionProperties {
   const { sessionId } = payload;
   const props: NotionProperties = {};
-  props["Nom"] = { title: [{ text: { content: `${prefix} ${sessionId?.slice(0, 8) || "session"}` } }] };
+  props["Nom"] = { title: [{ text: { content: title ?? `${prefix} ${sessionSuffix(sessionId)}` } }] };
   const id = textProp(sessionId);
   if (id) props["Session ID"] = id;
   props["Date soumission"] = { date: { start: date } };
@@ -256,13 +260,95 @@ function callModeLabel(c: ConversationalContextPayload): string | null {
   return null;
 }
 
+// ============================================================================
+// Readable row title (« Nom »), rebuilt on every progressive update
+// ============================================================================
+export const CONVERSATIONAL_TITLE_MAX = 100;
+const TITLE_SEPARATOR = " · ";
+
+/** « 29.11.2026 14:05 » in Europe/Zurich, or null for an unreadable date. */
+export function zurichDateTime(iso: string | undefined | null): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("fr-CH", {
+    timeZone: "Europe/Zurich", day: "2-digit", month: "2-digit", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(date).map((part) => [part.type, part.value]));
+  return `${parts.day}.${parts.month}.${parts.year} ${parts.hour}:${parts.minute}`;
+}
+
+/** Validated global score, else the mean of the validated scores (« moy. 3,5/5 »). */
+function titleScore(dims: Record<string, ConversationalDimensionPayload | undefined>): string | null {
+  const global = conversationalScore(dims.wrap_up?.score);
+  if (global != null) return `Global ${global}/5`;
+  const scores = Object.keys(CONVERSATIONAL_SCORE_COLUMNS)
+    .map((key) => conversationalScore(dims[key]?.score))
+    .filter((value): value is number => value != null);
+  if (!scores.length) return null;
+  const mean = Math.round((scores.reduce((sum, value) => sum + value, 0) / scores.length) * 10) / 10;
+  return `moy. ${String(mean).replace(".", ",")}/5`;
+}
+
+/**
+ * The participant's own words, cleaned for a title: no email, link or phone
+ * number (contact never goes in the title), quotes and line breaks removed.
+ */
+export function titleExcerptSource(text: string | undefined | null): string {
+  return (text ?? "")
+    .replace(/\S+@\S+/g, " ")
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, " ")
+    .replace(/\+?\d[\d\s()./-]{6,}\d/g, " ")
+    .replace(/[«»"“”„]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Cut on a word boundary and end with « … » when shortened; empty if too little room. */
+function truncateWords(text: string, max: number): string {
+  if (text.length <= max) return text;
+  if (max < 8) return "";
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  const base = (space >= max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.!?–-]+$/, "");
+  return base ? `${base}…` : "";
+}
+
+/**
+ * « 29.11.2026 14:05 · En cours · Global 4/5 · Smartphone · 26–35 · « mots du
+ * bilan… » · abcdef12 ». Built only from the answers (no model call), at most
+ * CONVERSATIONAL_TITLE_MAX characters, always ending with the session suffix.
+ */
+export function conversationalTitle(payload: SyncQuestionnairePayload): string {
+  const q = payload?.questionnaire;
+  const dims = q?.dimensions || {};
+  const ch = q?.choices || {};
+  const c = q?.session_context || {};
+  const suffix = sessionSuffix(payload?.sessionId);
+  const head = [
+    zurichDateTime(q?.started_at) ?? zurichDateTime(q?.submitted_at) ?? "Questionnaire",
+    q?.status === "completed" ? null : STATUS_LABELS.in_progress,
+    titleScore(dims),
+    c.device_class ? DEVICE_LABELS[c.device_class] ?? null : null,
+    selectProp(CONVERSATIONAL_CHOICE_OPTIONS.age, ch.age) ? ch.age as string : null,
+  ].filter((part): part is string => !!part);
+
+  const fixed = [...head, suffix].join(TITLE_SEPARATOR);
+  const source = titleExcerptSource(dims.wrap_up?.answer) || titleExcerptSource(ch.last_word);
+  // Room left for « « excerpt » » plus one separator.
+  const room = CONVERSATIONAL_TITLE_MAX - fixed.length - TITLE_SEPARATOR.length - 4;
+  const excerpt = source ? truncateWords(source, room) : "";
+  const parts = excerpt ? [...head, `« ${excerpt} »`, suffix] : [...head, suffix];
+  return parts.join(TITLE_SEPARATOR).slice(0, CONVERSATIONAL_TITLE_MAX);
+}
+
 export function buildConversationalProps(payload: SyncQuestionnairePayload): NotionProperties {
   const { questionnaire } = payload;
   const c = questionnaire?.session_context || {};
   const dims = questionnaire?.dimensions || {};
   const completed = questionnaire?.status === "completed";
   const date = (completed ? questionnaire?.submitted_at : questionnaire?.started_at) || new Date().toISOString();
-  const props = identityProps("Conv", payload, date);
+  const props = identityProps("Conv", payload, date, conversationalTitle(payload));
   const set = (key: string, value: unknown) => { if (value != null) props[key] = value; };
 
   // Progress.

@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-29 (Le questionnaire propose la note et pose les choix rapides)  
+> **Last Updated**: 2026-11-29 (Une fiche Notion qui se lit d'un coup d'œil)  
 
 ---
+
+## Une fiche Notion qui se lit d'un coup d'œil (29 novembre 2026)
+
+Chaque ligne du questionnaire dans Notion s'appelait « Conv » suivi d'un code. Elle porte maintenant la date et l'heure d'ouverture, « En cours » tant que la personne n'a pas fini, la note globale (ou la moyenne des notes déjà données), l'appareil, la tranche d'âge et quelques mots du bilan, puis un court code de session pour distinguer deux fiches. Le titre se refait à chaque réponse : la ligne a un titre daté dès l'ouverture et s'enrichit ensuite. Tout vient des réponses, sans appel au modèle ; adresse, lien et téléphone sont retirés de l'extrait. L'essai réel reste bloqué : la limite d'envois vers Notion est toujours à cinq par heure.
 
 ## Le questionnaire propose la note et pose les choix rapides (29 novembre 2026)
 
