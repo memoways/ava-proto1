@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin › Sessions : « Détail du tour », lot 3] — 2026-11-30
+
+- Tours où Max et Emma répondent tous deux : un détail par personnage (« Détail du tour · Max », « · Emma »), chacun avec ses propres GM, journal, visage, traces et télémétrie ; rien plutôt que les données de l'autre ; émotion et voix masquées faute de personnage dans `audio_latencies`.
+- « Étapes » : transcription, RAG, GM, modèle, voix (1er son), vidéo, total, depuis le journal de la réponse puis la télémétrie du même personnage (`t_stt_total_ms`, `t_tts_first_byte_ms`, `t_video_wait_ms`).
+- Souvenirs envoyés nommés par leur titre lu dans `embeddings` (lecture publique). Constat : leurs ids ne sont jamais enregistrés hors sessions tracées (`maxAgent` ne renvoie la trace qu'en diagnostic) ; ajout proposé au lot 4. Autre constat : 92 réponses sur 499 en 14 jours ont leur `voice_turn_finished` au tour suivant.
+- Lecture seule, aucun champ de trace, pipeline inchangé. Tests ajoutés ; captures avant/après en local sur `ab76a0c9…` tour 11. Rien en production. [Plan](docs/plan_detail_du_tour.md) · [reprise lot 4](docs/prompt_reprise_detail_du_tour_lot_4.md).
+
 ## [Multilingue : accueil localisé ajouté au lot M3] — 2026-11-30
 
 - Prompt M3 et plan : sur l'accueil, choix de langue en premier et bascule immédiate des textes
