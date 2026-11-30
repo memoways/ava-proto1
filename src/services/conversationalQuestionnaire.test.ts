@@ -119,14 +119,20 @@ describe("questions de base", () => {
   it("posent six questions ouvertes au vouvoiement, dans l'ordre des étapes", () => {
     const questions = baseDimensionQuestions();
     expect(Object.keys(questions)).toEqual([...CONVERSATIONAL_DIMENSIONS]);
-    for (const text of Object.values(questions)) {
+    for (const [key, text] of Object.entries(questions)) {
       expect(text).toMatch(/vous|Racontez|Parlez/);
       expect(text).not.toMatch(/\b(tu|ton|ta|tes|toi)\b/i);
-      expect(text.trim().endsWith("?")).toBe(true);
+      // v2 lot 7 ter: the wrap-up also invites any other feedback after its question.
+      expect(text.trim().endsWith("?")).toBe(key !== "wrap_up");
       // v2 lot 4: short, one main idea, a single question mark.
       expect(text.length).toBeLessThanOrEqual(130);
       expect(text.match(/\?/g)).toHaveLength(1);
     }
+  });
+
+  it("regroupe aimé, moins aimé, idées et tout retour dans le bilan", () => {
+    expect(baseDimensionQuestions().wrap_up).toBe(
+      "Pour finir : qu'avez-vous aimé ou moins aimé ? Idées, propositions ou tout autre retour sont les bienvenus.");
   });
 
   it("garde le Bilan hors du radar à cinq axes", () => {

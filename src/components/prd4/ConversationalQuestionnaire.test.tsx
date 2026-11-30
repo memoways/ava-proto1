@@ -1,10 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ConversationalSessionContext, QuestionnaireConversationalData } from "@/types";
 import { baseDimensionQuestions } from "@/services/conversationalQuestionnaire";
 
-const stt = vi.hoisted(() => ({ create: vi.fn() }));
-vi.mock("@/services/stt", () => ({ createConfiguredSTT: stt.create }));
+const stt = vi.hoisted(() => ({ create: vi.fn(), mode: "streaming" }));
+vi.mock("@/services/stt", () => ({
+  createConfiguredSTT: stt.create,
+  resolveRuntimeSTTProvider: async () => "deepgram",
+  getSTTProviderDefinition: () => ({ mode: stt.mode }),
+}));
 
 import ConversationalQuestionnaire from "./ConversationalQuestionnaire";
 
@@ -20,10 +24,36 @@ const questions = baseDimensionQuestions(context);
 
 const WELCOME = "D'accord, je réponds de vive voix";
 
-function answer(text: string) {
-  fireEvent.change(screen.getByLabelText("Votre réponse"), { target: { value: text } });
-  fireEvent.click(screen.getByRole("button", { name: "Valider ma réponse" }));
+async function submitText(label: string, text: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value: text } });
+  fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+  await waitFor(() => expect(screen.queryByLabelText(label)).not.toBeInTheDocument());
 }
+
+const answer = (text: string) => submitText("Votre réponse", text);
+
+/** A fake session of the STT facade; `say` plays the provider's partial words. */
+function fakeMicrophone() {
+  const tracks = { stop: vi.fn() };
+  const getUserMedia = vi.fn().mockResolvedValue({ getTracks: () => [tracks] });
+  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
+  let emit: (text: string, final: boolean) => void = () => {};
+  let heard = "";
+  const session = {
+    isActive: true,
+    start: vi.fn().mockResolvedValue(undefined),
+    stop: vi.fn(),
+    pause: vi.fn(),
+    resume: vi.fn(),
+    setManualMode: vi.fn(),
+    flush: vi.fn(async () => { if (heard) emit(`${heard}.`, true); heard = ""; }),
+  };
+  stt.create.mockImplementation(async (cb: typeof emit) => { emit = cb; return session; });
+  const say = (text: string) => act(() => { heard = text; emit(text, false); });
+  return { session, getUserMedia, tracks, say, silent: () => { heard = ""; } };
+}
+
+const micState = () => screen.getByTestId("questionnaire-mic-status").getAttribute("data-mic");
 
 /** Accepts the privacy notice, then passes step 0 (profile) with optional choices. */
 function accept(profile: { age?: string; familiarity?: string } = {}) {
@@ -43,6 +73,13 @@ function finishQuickChoices(usage: { duration?: string; recommendation?: number 
 const STEPS = 6;
 
 describe("ConversationalQuestionnaire", () => {
+  afterEach(() => {
+    stt.create.mockReset();
+    stt.mode = "streaming";
+    Reflect.deleteProperty(navigator, "mediaDevices");
+    Reflect.deleteProperty(document, "visibilityState");
+  });
+
   it("runs steps 0–6 by keyboard, skips a failed follow-up and validates and sends the edited summary", async () => {
     const requestFollowUp = vi.fn().mockRejectedValue(new Error("proxy-llm down"));
     const onSave = vi.fn<(data: QuestionnaireConversationalData) => void>();
@@ -53,7 +90,7 @@ describe("ConversationalQuestionnaire", () => {
     const scores = ["4", null, "3", "5", "2", "4"];
     for (let i = 0; i < STEPS; i += 1) {
       expect(screen.getByText(`${i + 1}/6`)).toBeInTheDocument();
-      answer(`Réponse ${i + 1}`);
+      await answer(`Réponse ${i + 1}`);
       // No automatic advance: the score must be chosen and confirmed.
       const next = await screen.findByRole("button", { name: "Question suivante" });
       expect(next).toBeDisabled();
@@ -114,10 +151,9 @@ describe("ConversationalQuestionnaire", () => {
     const requestFollowUp = vi.fn().mockResolvedValue("Qu'est-ce qui accrochait ?");
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={requestFollowUp} onSave={vi.fn()} />);
     accept();
-    answer("Bof, je dirais 2.");
+    await answer("Bof, je dirais 2.");
     expect(await screen.findByText("Qu'est-ce qui accrochait ?")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Votre réponse à cette question"), { target: { value: "Les silences." } });
-    fireEvent.click(screen.getByRole("button", { name: "Valider ma réponse" }));
+    await submitText("Votre réponse à cette question", "Les silences.");
     expect(screen.getByText("Vous avez parlé de 2/5. Changez la note si besoin.")).toBeInTheDocument();
     // The spoken score is selected: « Question suivante » validates it as is.
     expect(screen.getByRole("button", { name: "Note 2 sur 5" })).toHaveAttribute("aria-pressed", "true");
@@ -126,59 +162,177 @@ describe("ConversationalQuestionnaire", () => {
     expect(requestFollowUp).toHaveBeenCalledTimes(1);
   });
 
-  it("dictates through the STT facade, shows words live and keeps them editable", async () => {
-    let emit: (text: string, final: boolean) => void = () => {};
-    const session = {
-      isActive: true,
-      start: vi.fn().mockResolvedValue(undefined),
-      stop: vi.fn(),
-      pause: vi.fn(),
-      resume: vi.fn(),
-      setManualMode: vi.fn(),
-      flush: vi.fn(async () => { emit("Ça a bien marché", true); }),
-    };
-    stt.create.mockImplementation(async (cb: typeof emit) => { emit = cb; return session; });
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [] }) } });
+  it("allows the microphone once and keeps it open from question to question, without losing the last words", async () => {
+    const mic = fakeMicrophone();
+    const onProgress = vi.fn();
+    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} onProgress={onProgress} />);
+    accept();
+    await waitFor(() => expect(micState()).toBe("listening"));
+    expect(screen.queryByRole("button", { name: /J'ai fini de parler|Valider ma réponse|Répondre à la voix/ })).not.toBeInTheDocument();
+    const next = () => screen.getByRole("button", { name: "Question suivante" });
+    expect(next()).toBeDisabled();
+
+    for (let i = 0; i < STEPS; i += 1) {
+      await waitFor(() => expect(micState()).toBe("listening"));
+      mic.say(`Réponse dite ${i + 1}`);
+      expect(screen.getByLabelText("Votre réponse")).toHaveValue(`Réponse dite ${i + 1}`);
+      fireEvent.click(next());
+      // Score screen: the microphone is paused.
+      fireEvent.click(await screen.findByRole("button", { name: "Note 3 sur 5" }));
+      expect(micState()).toBe("paused");
+      fireEvent.click(next());
+    }
+    // The final wording of the flush is what gets saved.
+    expect(onProgress.mock.calls.at(-1)![0].dimensions.wrap_up.answer).toBe("Réponse dite 6.");
+    expect(onProgress.mock.calls.at(-1)![0].dimensions.start_role.answer).toBe("Réponse dite 1.");
+    expect(mic.getUserMedia).toHaveBeenCalledTimes(1);
+    // One session per answer on the same microphone, never paused and resumed.
+    expect(stt.create).toHaveBeenCalledTimes(STEPS);
+    expect(mic.session.setManualMode).toHaveBeenCalledWith(true);
+    expect(mic.session.flush).toHaveBeenCalledTimes(STEPS);
+    expect(mic.session.stop).toHaveBeenCalledTimes(STEPS);
+    expect(mic.session.pause).not.toHaveBeenCalled();
+    expect(mic.session.resume).not.toHaveBeenCalled();
+    // Between two answers the microphone stays allowed.
+    expect(mic.tracks.stop).not.toHaveBeenCalled();
+    finishQuickChoices();
+    // Released at the review.
+    await waitFor(() => expect(mic.tracks.stop).toHaveBeenCalled());
+  });
+
+  it("pauses listening when the text is touched, keeps the words, and resumes on request", async () => {
+    const mic = fakeMicrophone();
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
     accept();
-
-    fireEvent.click(screen.getByRole("button", { name: "Répondre à la voix" }));
-    await screen.findByRole("button", { name: "J'ai fini de parler" });
-    act(() => emit("Ça a bien", false));
-    expect(screen.getByLabelText("Votre réponse")).toHaveValue("Ça a bien");
-    // While speaking: a single action, no greyed « Valider ma réponse ».
-    expect(screen.queryByRole("button", { name: "Valider ma réponse" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /à la voix/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "J'ai fini de parler" }));
-    await waitFor(() => expect(screen.getByLabelText("Votre réponse")).toHaveValue("Ça a bien marché"));
-    expect(session.setManualMode).toHaveBeenCalledWith(true);
-    fireEvent.change(screen.getByLabelText("Votre réponse"), { target: { value: "Ça a très bien marché" } });
-    expect(screen.getByRole("button", { name: "Valider ma réponse" })).toBeEnabled();
+    await waitFor(() => expect(micState()).toBe("listening"));
+    mic.say("Ça a bien marché");
+    fireEvent.focus(screen.getByLabelText("Votre réponse"));
+    await waitFor(() => expect(screen.getByLabelText("Votre réponse")).toHaveValue("Ça a bien marché."));
+    expect(micState()).toBe("editing");
+    expect(mic.session.stop).toHaveBeenCalledTimes(1);
+    fireEvent.change(screen.getByLabelText("Votre réponse"), { target: { value: "Ça a très bien marché." } });
+    fireEvent.click(screen.getByRole("button", { name: "Reprendre le micro" }));
+    await waitFor(() => expect(micState()).toBe("listening"));
+    mic.say("Vraiment");
+    expect(screen.getByLabelText("Votre réponse")).toHaveValue("Ça a très bien marché. Vraiment");
+    expect(mic.getUserMedia).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the words already shown when the provider returns no final text", async () => {
-    let emit: (text: string, final: boolean) => void = () => {};
-    const session = {
-      isActive: true,
-      start: vi.fn().mockResolvedValue(undefined),
-      stop: vi.fn(),
-      pause: vi.fn(),
-      resume: vi.fn(),
-      setManualMode: vi.fn(),
-      flush: vi.fn(async () => { /* no final text */ }),
-    };
-    stt.create.mockImplementation(async (cb: typeof emit) => { emit = cb; return session; });
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [] }) } });
+    const mic = fakeMicrophone();
+    const requestFollowUp = vi.fn().mockResolvedValue(null);
+    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={requestFollowUp} onSave={vi.fn()} />);
+    accept();
+    await waitFor(() => expect(micState()).toBe("listening"));
+    mic.say("J'étais un peu perdu");
+    mic.silent();
+    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    await waitFor(() => expect(requestFollowUp).toHaveBeenCalled());
+    expect(requestFollowUp.mock.calls[0][0].answer).toBe("J'étais un peu perdu");
+  });
+
+  it("« Passer » a follow-up drops what was being said", async () => {
+    const mic = fakeMicrophone();
+    const onProgress = vi.fn();
+    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue("Et le rôle ?")} onSave={vi.fn()} onProgress={onProgress} />);
+    accept();
+    await waitFor(() => expect(micState()).toBe("listening"));
+    mic.say("Début");
+    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    await screen.findByLabelText("Votre réponse à cette question");
+    await waitFor(() => expect(micState()).toBe("listening"));
+    mic.say("Euh non");
+    fireEvent.click(screen.getByRole("button", { name: "Passer" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Note 3 sur 5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    expect(onProgress.mock.calls.at(-1)![0].dimensions.start_role.follow_up).toEqual({ question: "Et le rôle ?", answer: "" });
+    await waitFor(() => expect(screen.getByLabelText("Votre réponse")).toHaveValue(""));
+  });
+
+  it("stays off after « Couper le micro » until it is resumed", async () => {
+    const mic = fakeMicrophone();
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
     accept();
+    await waitFor(() => expect(micState()).toBe("listening"));
+    mic.say("Un début");
+    fireEvent.click(screen.getByRole("button", { name: "Couper le micro" }));
+    await waitFor(() => expect(micState()).toBe("cut"));
+    expect(screen.getByLabelText("Votre réponse")).toHaveValue("Un début.");
+    expect(mic.tracks.stop).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Note 3 sur 5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    expect(micState()).toBe("cut");
+    expect(stt.create).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Reprendre le micro" }));
+    await waitFor(() => expect(micState()).toBe("listening"));
+    expect(mic.getUserMedia).toHaveBeenCalledTimes(2);
+  });
 
-    fireEvent.change(screen.getByLabelText("Votre réponse"), { target: { value: "Début." } });
-    fireEvent.click(screen.getByRole("button", { name: "Compléter à la voix" }));
-    await screen.findByRole("button", { name: "J'ai fini de parler" });
-    act(() => emit("J'étais un peu perdu", false));
-    fireEvent.click(screen.getByRole("button", { name: "J'ai fini de parler" }));
-    await waitFor(() => expect(screen.getByLabelText("Votre réponse")).toHaveValue("Début. J'étais un peu perdu"));
-    expect(screen.getByRole("button", { name: "Valider ma réponse" })).toBeEnabled();
+  it("releases the microphone in the background and waits for « Reprendre le micro »", async () => {
+    const mic = fakeMicrophone();
+    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
+    accept();
+    await waitFor(() => expect(micState()).toBe("listening"));
+    mic.say("Avant de partir");
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    await waitFor(() => expect(micState()).toBe("background"));
+    await waitFor(() => expect(mic.tracks.stop).toHaveBeenCalled());
+    expect(mic.session.stop).toHaveBeenCalled();
+    expect(screen.getByLabelText("Votre réponse")).toHaveValue("Avant de partir");
+    expect(screen.getByRole("button", { name: "Reprendre le micro" })).toBeEnabled();
+  });
+
+  it("releases the microphone with the exit cross", async () => {
+    const mic = fakeMicrophone();
+    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} onSkip={vi.fn()} />);
+    accept();
+    await waitFor(() => expect(micState()).toBe("listening"));
+    fireEvent.click(screen.getByRole("button", { name: "Quitter le questionnaire" }));
+    await waitFor(() => expect(mic.tracks.stop).toHaveBeenCalled());
+    expect(mic.session.stop).toHaveBeenCalled();
+  });
+
+  it("falls back to writing when the microphone is refused", async () => {
+    const getUserMedia = vi.fn().mockRejectedValue(new DOMException("refusé", "NotAllowedError"));
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
+    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
+    accept();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Micro refusé");
+    expect(micState()).toBe("error");
+    await answer("Par écrit.");
+    expect(await screen.findByRole("button", { name: "Note 3 sur 5" })).toBeInTheDocument();
+    expect(stt.create).not.toHaveBeenCalled();
+  });
+
+  it("says it is listening only once the connection takes the audio", async () => {
+    const mic = fakeMicrophone();
+    mic.session.isActive = false;
+    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
+    accept();
+    await waitFor(() => expect(mic.session.start).toHaveBeenCalled());
+    expect(micState()).toBe("starting");
+    mic.session.isActive = true;
+    await waitFor(() => expect(micState()).toBe("listening"));
+  });
+
+  it("with a batch provider, opens « Question suivante » while listening, before any text", async () => {
+    stt.mode = "batch";
+    const mic = fakeMicrophone();
+    let emit: (text: string, final: boolean) => void = () => {};
+    mic.session.flush.mockImplementation(async () => { emit("Transcrit après coup.", true); });
+    stt.create.mockImplementation(async (cb: typeof emit) => { emit = cb; return mic.session; });
+    const requestFollowUp = vi.fn().mockResolvedValue(null);
+    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={requestFollowUp} onSave={vi.fn()} />);
+    accept();
+    await waitFor(() => expect(micState()).toBe("listening"));
+    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Note 3 sur 5" }));
+    expect(requestFollowUp.mock.calls[0][0].answer).toBe("Transcrit après coup.");
+    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    await waitFor(() => expect(stt.create).toHaveBeenCalledTimes(2));
+    expect(mic.getUserMedia).toHaveBeenCalledTimes(1);
   });
 
   it("docks the microphone and validation at the bottom on a phone and folds the review", async () => {
@@ -193,14 +347,13 @@ describe("ConversationalQuestionnaire", () => {
     expect(within(container.querySelector('[data-docked="true"]') as HTMLElement).getByRole("button", { name: "Continuer" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
     const docked = container.querySelector('[data-docked="true"]')!;
-    expect(within(docked as HTMLElement).getByRole("button", { name: "Répondre à la voix" })).toBeInTheDocument();
-    // « Valider ma réponse » appears only once some text is there.
-    expect(screen.queryByRole("button", { name: "Valider ma réponse" })).not.toBeInTheDocument();
+    expect(within(docked as HTMLElement).getByTestId("questionnaire-mic-status")).toBeInTheDocument();
+    expect(within(docked as HTMLElement).getByRole("button", { name: "Question suivante" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Votre réponse"), { target: { value: "Texte" } });
-    expect(within(container.querySelector('[data-docked="true"]') as HTMLElement).getByRole("button", { name: "Valider ma réponse" })).toBeInTheDocument();
+    expect(within(container.querySelector('[data-docked="true"]') as HTMLElement).getByRole("button", { name: "Question suivante" })).toBeEnabled();
 
     for (let i = 0; i < STEPS; i += 1) {
-      answer(`Réponse ${i + 1}`);
+      await answer(`Réponse ${i + 1}`);
       fireEvent.click(await screen.findByRole("button", { name: `Note ${(i % 5) + 1} sur 5` }));
       const next = screen.getByRole("button", { name: "Question suivante" });
       expect(next.closest('[data-docked="true"]')).not.toBeNull();
@@ -230,7 +383,7 @@ describe("ConversationalQuestionnaire", () => {
   it("shows the follow-up as the prominent question, with the earlier answer one tap away", async () => {
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue("Qu'est-ce qui accrochait ?")} onSave={vi.fn()} />);
     accept();
-    answer("Ma première réponse");
+    await answer("Ma première réponse");
     const box = await screen.findByTestId("questionnaire-follow-up");
     expect(box).toHaveTextContent("Qu'est-ce qui accrochait ?");
     expect(screen.getByText("Revoir ma question et ma réponse").closest("details")).not.toHaveAttribute("open");
@@ -240,7 +393,7 @@ describe("ConversationalQuestionnaire", () => {
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
     accept();
     for (let i = 0; i < STEPS; i += 1) {
-      answer(`Réponse ${i + 1}`);
+      await answer(`Réponse ${i + 1}`);
       fireEvent.click(await screen.findByRole("button", { name: "Note 3 sur 5" }));
       fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
     }
@@ -253,11 +406,11 @@ describe("ConversationalQuestionnaire", () => {
 
   it("opens on the privacy notice, then introduces the first question only", async () => {
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
-    expect(screen.getByTestId("questionnaire-welcome")).toHaveTextContent(/enregistrées au fur et à mesure.*L'audio n'est jamais enregistré/);
+    expect(screen.getByTestId("questionnaire-welcome")).toHaveTextContent(/enregistrées au fur et à mesure.*Le micro reste ouvert pendant les questions ; l'audio n'est jamais enregistré/);
     expect(screen.queryByLabelText("Votre réponse")).not.toBeInTheDocument();
     accept();
     expect(screen.getByTestId("questionnaire-intro")).toHaveTextContent("Répondez à voix haute, librement");
-    answer("Réponse 1");
+    await answer("Réponse 1");
     fireEvent.click(await screen.findByRole("button", { name: "Note 3 sur 5" }));
     fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
     expect(screen.queryByTestId("questionnaire-intro")).not.toBeInTheDocument();
@@ -272,7 +425,7 @@ describe("ConversationalQuestionnaire", () => {
     expect(onProgress).toHaveBeenCalledTimes(2);
     expect(onProgress.mock.calls[0][0]).toMatchObject({ version: "conversational-v2", status: "in_progress", last_step: null });
     expect(onProgress.mock.calls[1][0]).toMatchObject({ status: "in_progress", last_step: 0 });
-    answer("Le rôle était clair.");
+    await answer("Le rôle était clair.");
     fireEvent.click(await screen.findByRole("button", { name: "Note 4 sur 5" }));
     fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
     const last = onProgress.mock.calls.at(-1)![0];
@@ -288,9 +441,9 @@ describe("ConversationalQuestionnaire", () => {
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue("Et votre rôle ?")}
       requestScore={requestScore} onSave={vi.fn()} onProgress={onProgress} />);
     accept();
-    answer("La vidéo était claire.");
-    fireEvent.change(await screen.findByLabelText("Votre réponse à cette question"), { target: { value: "Rôle clair aussi." } });
-    fireEvent.click(screen.getByRole("button", { name: "Valider ma réponse" }));
+    await answer("La vidéo était claire.");
+    await screen.findByLabelText("Votre réponse à cette question");
+    await submitText("Votre réponse à cette question", "Rôle clair aussi.");
     expect(await screen.findByText("D'après votre réponse, je propose 4/5. Ajustez si besoin.")).toBeInTheDocument();
     expect(requestScore.mock.calls[0][0]).toMatchObject({
       dimension: "start_role",
@@ -310,7 +463,7 @@ describe("ConversationalQuestionnaire", () => {
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)}
       requestScore={requestScore} onSave={vi.fn()} onProgress={onProgress} />);
     accept();
-    answer("Plutôt bien.");
+    await answer("Plutôt bien.");
     await screen.findByText("D'après votre réponse, je propose 4/5. Ajustez si besoin.");
     fireEvent.click(screen.getByRole("button", { name: /Augmenter la note/ }));
     expect(screen.getByTestId("questionnaire-score-value")).toHaveTextContent("5/5");
@@ -321,7 +474,7 @@ describe("ConversationalQuestionnaire", () => {
     fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
     expect(onProgress.mock.calls.at(-1)![0].dimensions.start_role).toMatchObject({ score: 3, score_source: "ai_adjusted", ai_score: 4 });
 
-    answer("Je ne sais pas.");
+    await answer("Je ne sais pas.");
     await screen.findByText("D'après votre réponse, je propose 4/5. Ajustez si besoin.");
     fireEvent.click(screen.getByRole("button", { name: "Je préfère ne pas noter" }));
     fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
@@ -332,7 +485,7 @@ describe("ConversationalQuestionnaire", () => {
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)}
       requestScore={vi.fn().mockResolvedValue({ score: 2, confidence: 0.3 })} onSave={vi.fn()} />);
     accept();
-    answer("Mouais.");
+    await answer("Mouais.");
     expect(await screen.findByRole("button", { name: "Note 2 sur 5" })).toBeInTheDocument();
     expect(screen.queryByTestId("questionnaire-score-proposal")).not.toBeInTheDocument();
     expect(screen.getByText(/Quelle note donneriez-vous au démarrage/)).toBeInTheDocument();
@@ -343,7 +496,7 @@ describe("ConversationalQuestionnaire", () => {
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={onSave} />);
     accept({ age: "< 18" });
     for (let i = 0; i < STEPS; i += 1) {
-      answer(`Réponse ${i + 1}`);
+      await answer(`Réponse ${i + 1}`);
       fireEvent.click(await screen.findByRole("button", { name: "Note 3 sur 5" }));
       fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
     }
@@ -370,7 +523,7 @@ describe("ConversationalQuestionnaire", () => {
   it("validates the score step with « Question suivante » only once a score or « ne pas noter » is chosen when nothing is proposed", async () => {
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
     accept();
-    answer("Réponse");
+    await answer("Réponse");
     const next = await screen.findByRole("button", { name: "Question suivante" });
     expect(next).toBeDisabled();
     // No typed comment on the score any more (v2 lot 7).
@@ -379,10 +532,4 @@ describe("ConversationalQuestionnaire", () => {
     expect(next).toBeEnabled();
   });
 
-  it("highlights the voice with a large microphone button, the keyboard staying available", () => {
-    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
-    accept();
-    expect(screen.getByTestId("questionnaire-mic").className).toContain("min-h-14");
-    expect(screen.getByLabelText("Votre réponse")).toBeEnabled();
-  });
 });

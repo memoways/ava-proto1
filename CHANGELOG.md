@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 7 ter : micro ouvert et bilan élargi] — 2026-11-30
+
+- Parcours validé par Ulrich : micro autorisé une fois (« D'accord »), à l'écoute sur chaque question ; « Question suivante » garde les derniers mots et valide. « Répondre à la voix », « J'ai fini de parler » et « Valider ma réponse » disparaissent. Pause pendant l'attente, la note et les choix rapides ; état du micro affiché, « Couper le micro » / « Reprendre le micro » ; toucher le texte met l'écoute en pause ; micro libéré à la synthèse, à la croix et en arrière-plan ; micro refusé : réponse écrite.
+- Une session de transcription par réponse sur le même flux (façade `src/services/stt` seule, inchangée) ; rien n'est envoyé entre deux réponses, aucun audio enregistré. « Je vous écoute » seulement une fois la connexion prête.
+- Bilan : « Pour finir : qu'avez-vous aimé ou moins aimé ? Idées, propositions ou tout autre retour sont les bienvenus. » Relances inchangées (ce qui a plu ou déplu). Textes d'accueil, d'introduction et page Confidentialité ajustés au micro ouvert.
+- Essai réel sandbox `fcb1aae0…` « Complété » (phrases de synthèse, micro simulé). `sync-questionnaire` inchangée, aucune Edge Function à redéployer, production non publiée.
+
 ## [Questionnaire v2 : retours voix, lot 7 ter préparé] — 2026-11-30
 
 - Demandes d'Ulrich consignées (micro ouvert du début à la fin ; bilan élargi aux idées et à tout retour). Prompt `docs/prompt_reprise_questionnaire_v2_lot_7_ter.md`, à faire avant le lot 8. Aucun code modifié.

@@ -202,7 +202,7 @@ export function baseDimensionQuestions(
     characters: "Comment avez-vous trouvé les personnages ?",
     immersion: "Qu'avez-vous ressenti pendant l'expérience ?",
     technical: "Côté technique, quelque chose vous a-t-il gêné ?",
-    wrap_up: "Pour finir, qu'avez-vous le plus aimé, et le moins aimé ?",
+    wrap_up: "Pour finir : qu'avez-vous aimé ou moins aimé ? Idées, propositions ou tout autre retour sont les bienvenus.",
   };
 }
 

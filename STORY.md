@@ -7,6 +7,10 @@
 
 ---
 
+## Parler, puis « Question suivante » (30 novembre 2026)
+
+Ulrich trouvait qu'il fallait trop toucher l'écran : ouvrir le micro, le fermer, valider, passer. Le micro s'autorise maintenant une seule fois et écoute chaque question ; un bouton suffit pour répondre. Il se tait pendant la note et les choix rapides, et chacun peut le couper pour écrire. L'essai avec le vrai service de transcription a montré qu'une connexion mise en pause ne reprenait pas de façon fiable : chaque réponse ouvre donc la sienne, ce qui laisse environ une seconde avant « Je vous écoute ». Le bilan invite désormais aussi les idées et tout autre retour.
+
 ## La dernière page disparaît (30 novembre 2026)
 
 Au premier essai à la voix, Ulrich a tranché : la dernière page n'apporte rien. Le contexte d'usage n'intéresse pas, et l'avis sur l'ensemble redit le bilan. Le questionnaire compte désormais six étapes et passe du bilan à la synthèse. Rien n'est effacé des réponses déjà données.
