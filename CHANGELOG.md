@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, lot M1 : langue de session] — 2026-11-30
+
+- Migration `20261130120000_session_locale.sql` : `sessions.locale` (`fr` par défaut, `fr | en | de | es`), à appliquer par le chat Lovable. En attendant, la session démarre sans sa langue (repli testé).
+- Module unique `src/services/locale/` : langues, résolution (lien `?lang=` → invitation → station → choix mémorisé → navigateur → `fr`, langue fermée → `fr`), `LocaleRuntime` (code), `<html lang>` de la session.
+- Statut par langue et par environnement (`ava_locale_settings` : Fermée / Sandbox / Publique, français toujours public) et onglet **Admin › Expérience › Langues** (volet 1). Sélecteur de langue à l'accueil seulement si deux langues sont ouvertes ; textes inchangés.
+- Langue enregistrée sur la session, dans les métadonnées de chaque tour (`voice_turn_events`), dans PostHog ; filtre et fiche « Langue » dans Admin › Sessions ; ligne « Langue » dans l'export Markdown.
+- Test de garde `noHardcodedLocale.test.ts` : aucun code de langue `"fr"` hors du module, 15 exceptions listées pour M2 (STT, TTS), M3 (newsletter) et M7 (avatars).
+- Tests : module `locale`, repli de création de session, trois E2E (`?lang=en` ouvert → `en` ; sans réglage → `fr` sans sélecteur ; `?lang=en` fermé → `fr`). Aucune attente existante modifiée hormis la liste des onglets Expérience.
+- Comportement français inchangé par défaut ; aucune langue ouverte en base ; production non publiée.
+- Prompt `docs/prompt_reprise_multilingue_lot_m2.md`.
+
 ## [Fin d'expérience : un vrai bouton, image dédiée sur smartphone] — 2026-11-30
 
 - Grille « A qui veux-tu parler ? » : le lien « Terminer l'expérience », posé en bas à droite et mal placé, devient le bouton « Terminer et répondre au questionnaire » (rouge plein, sous les personnages, au-dessus de « Revoir la vidéo d'introduction »), même libellé sur tous les appareils, pleine largeur sur smartphone. Il apparaît aux mêmes conditions qu'avant (une session existe) et fait la même chose.

@@ -1183,6 +1183,51 @@ test("écran : ?ecran=telephone enregistre device_class smartphone sans changer 
   expect(JSON.stringify(inserts[0].device_info)).not.toMatch(/Mozilla|user_?agent/i);
 });
 
+async function recordSessionInserts(page: Page) {
+  const inserts: Array<Record<string, unknown>> = [];
+  await page.route(`${SUPABASE_ORIGIN}/rest/v1/sessions**`, async route => {
+    if (route.request().method() === "POST") inserts.push(route.request().postDataJSON() as Record<string, unknown>);
+    return route.fallback();
+  });
+  return inserts;
+}
+
+test("langue M1 : ?lang=en sur une langue ouverte enregistre en et affiche le sélecteur", async ({ page }) => {
+  await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true,
+    extraSettings: { ava_locale_settings: { en: "public" } } });
+  const inserts = await recordSessionInserts(page);
+  await page.goto("/?lang=en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const selector = page.getByRole("radiogroup", { name: "Langue" });
+  await expect(selector.getByRole("radio", { name: "English" })).toHaveAttribute("aria-checked", "true");
+  await expect(selector.getByRole("radio")).toHaveCount(2);
+  await startCharacterConversation(page, "Max", "/?lang=en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  expect(inserts).toHaveLength(1);
+  expect(inserts[0]).toMatchObject({ locale: "en" });
+});
+
+test("langue M1 : sans réglage, français enregistré et aucun sélecteur", async ({ page }) => {
+  await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true });
+  const inserts = await recordSessionInserts(page);
+  await startCharacterConversation(page, "Max");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  expect(inserts).toHaveLength(1);
+  expect(inserts[0]).toMatchObject({ locale: "fr" });
+});
+
+test("langue M1 : ?lang=en sur une langue fermée retombe sur le français", async ({ page }) => {
+  await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true });
+  const inserts = await recordSessionInserts(page);
+  await page.goto("/?lang=en");
+  await expect(page.getByRole("button", { name: "Commencer" })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Langue" })).toHaveCount(0);
+  await startCharacterConversation(page, "Max", "/?lang=en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  expect(inserts).toHaveLength(1);
+  expect(inserts[0]).toMatchObject({ locale: "fr" });
+});
+
 test("capture remplacée : un démarrage rejeté après recommencement laisse le nouveau micro actif", async ({ page }) => {
   test.setTimeout(45_000);
   await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true, skipQuestionnaire: true });

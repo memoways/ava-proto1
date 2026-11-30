@@ -1,5 +1,6 @@
 import { getRuntimeContext } from "@/services/environmentContext";
 import { getDeviceClass } from "@/services/deviceClass";
+import { getSessionLocale } from "@/services/locale/runtime";
 
 const POSTHOG_KEY = "phc_x9m2HnIiFcKH9kFDH5qujx10qEG2ENylEicki7sPyZr";
 const POSTHOG_HOST = "https://eu.i.posthog.com";
@@ -143,6 +144,7 @@ export function trackEvent(event: string, properties?: Record<string, unknown>) 
     tester_label: runtime.testerLabel,
     started_by: runtime.startedBy,
     device_class: getDeviceClass(),
+    locale: getSessionLocale(),
   });
   if (!initialized || !analyticsEnabled || !posthog) {
     enqueue({ kind: "capture", event, properties: sanitized });

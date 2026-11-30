@@ -34,6 +34,7 @@ import { EMPTY_SHEET_COMPRESSION, getSheetCompressionSettings, sheetCompressionF
 import {
   createPRD4Session,
   endPRD4Session,
+  fetchSessionLocale,
   recordPRD4EffectiveSettings,
   updatePRD4Onboarding,
   updatePRD4ExperienceState,
@@ -128,6 +129,16 @@ import {
 } from "@/services/streamingAvatar";
 
 import WelcomeScreen from "@/components/prd4/WelcomeScreen";
+import {
+  getLocaleSettings,
+  getSessionLocale,
+  openLocales,
+  readRememberedLocale,
+  rememberLocaleChoice,
+  resolveSessionLocale,
+  setSessionLocale,
+  type Locale,
+} from "@/services/locale";
 import FilmQuestionScreen from "@/components/prd4/FilmQuestionScreen";
 import TransitionScreen from "@/components/prd4/TransitionScreen";
 import CharacterSelectScreen from "@/components/prd4/CharacterSelectScreen";
@@ -283,6 +294,10 @@ const IndexPRD4 = () => {
   const [userSubtitle, setUserSubtitle] = useState("");
   const [maxSubtitle, setMaxSubtitle] = useState("");
   const [resumableSession, setResumableSession] = useState<ResumablePRD4Session | null>(null);
+  // Session language (multilingual lot M1): resolved at the welcome screen, fixed at session start.
+  const [localeOptions, setLocaleOptions] = useState<Locale[]>(() => [getSessionLocale()]);
+  const [selectedLocale, setSelectedLocale] = useState<Locale>(() => getSessionLocale());
+  const localePickedRef = useRef(false);
   const [technicalExpiresAt, setTechnicalExpiresAt] = useState<number | null>(null);
   const [resumeLoading, setResumeLoading] = useState(true);
   const [privacyPreferences, setPrivacyPreferences] = useState<PrivacyPreferences | null>(() => getPrivacyPreferences());
@@ -529,10 +544,32 @@ const IndexPRD4 = () => {
   // iOS stops Web Audio when the microphone starts; every later tap resumes it.
   useEffect(() => installAudioGestureUnlock(), []);
 
+  const resolveLocale = useCallback(() => {
+    if (localePickedRef.current) return;
+    const open = openLocales(getLocaleSettings(), getRuntimeContext().contextType);
+    const resolved = resolveSessionLocale({
+      link: new URLSearchParams(window.location.search).get("lang"),
+      remembered: readRememberedLocale(),
+      browser: typeof navigator !== "undefined" ? navigator.languages : [],
+    }, open);
+    setSessionLocale(resolved.locale);
+    setLocaleOptions(open);
+    setSelectedLocale(resolved.locale);
+  }, []);
+
+  const handleLocaleChange = useCallback((locale: Locale) => {
+    localePickedRef.current = true;
+    setSessionLocale(locale);
+    rememberLocaleChoice(locale);
+    setSelectedLocale(locale);
+  }, []);
+
   useEffect(() => {
     // Every setting that drives a call, read once from admin_settings (read-only) for the
     // active environment; the getters then read that copy. The first call waits for it.
+    resolveLocale();
     const settingsLoad = startExperienceSettingsLoad().catch(() => null);
+    void settingsLoad.then(() => resolveLocale());
     const outputPromise = settingsLoad.then(
       () => [getOutputSettings(), getStreamingAvatarSettings()] as [OutputSettings, StreamingAvatarSettings],
     );
@@ -550,7 +587,7 @@ const IndexPRD4 = () => {
       questionnaireModeRef.current = settings.QUESTIONNAIRE_MODE;
       setSessionDurationSeconds(duration);
     });
-  }, []);
+  }, [resolveLocale]);
 
   // Sans CAPTCHA, démarre l'identité anonyme dès que l'information obligatoire
   // est acceptée. Le clic « Commencer » réutilise cette promesse et ne paie donc
@@ -1182,6 +1219,13 @@ const IndexPRD4 = () => {
       } catch { toast({ title: 'Fermeture non sauvegardée', description: 'Réessaie la reprise quand le réseau revient.', variant: 'destructive' }); return; }
     }
     const session = { ...resumableSession, ...resumedSnapshot };
+    // A resumed call keeps the language it started with.
+    void fetchSessionLocale(session.id).then((locale) => {
+      if (!locale) return;
+      localePickedRef.current = true;
+      setSessionLocale(locale);
+      setSelectedLocale(locale);
+    });
     incrementalOutputEnabledRef.current = session.conversation_memory.incrementalOutputEnabled === true;
     const preset = session.conversation_memory.voicePreset;
     handsFreeSettingsRef.current = normalizeHandsFreeSettings(preset?.handsFree ?? { ...getGameplaySettings().VOICE_HANDS_FREE, interruptionStrategy: "text" });
@@ -4230,6 +4274,9 @@ const IndexPRD4 = () => {
           resumeAvailable={Boolean(resumableSession)}
           resumeLoading={resumeLoading}
           onResume={handleResumeCall}
+          locales={localeOptions}
+          locale={selectedLocale}
+          onLocaleChange={handleLocaleChange}
         />
       );
       break;

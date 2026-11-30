@@ -44,6 +44,7 @@ import SandboxGuideTab from "@/components/admin/SandboxGuideTab";
 import TestInvitationsTab from "@/components/admin/TestInvitationsTab";
 import ExperienceArchitectureTab from "@/components/ExperienceArchitectureTab";
 import DevicesTab from "@/components/admin/DevicesTab";
+import LocalesTab from "@/components/admin/LocalesTab";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -653,6 +654,10 @@ export default function Admin() {
 
           <TabsContent value="devices">
             {activeTab === "devices" && <DevicesTab />}
+          </TabsContent>
+
+          <TabsContent value="locales">
+            {activeTab === "locales" && <LocalesTab />}
           </TabsContent>
 
           <TabsContent value="video-triggers">

@@ -38,6 +38,7 @@ import { adminTabPath } from "@/services/adminNavigation";
 import type { QuestionnaireData } from "@/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DEVICE_CLASSES, DEVICE_CLASS_LABELS, UNKNOWN_DEVICE, sessionDeviceKey, sessionDeviceLabel } from "@/services/deviceClass";
+import { LOCALES, LOCALE_ADMIN_NAMES, UNKNOWN_LOCALE, sessionLocaleAdminLabel, sessionLocaleKey } from "@/services/locale/locales";
 import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
@@ -78,6 +79,8 @@ export interface SessionRow {
   device_class?: string | null;
   /** Device snapshot; since the per-device settings lot 1 it carries `effective_settings`. */
   device_info?: unknown;
+  /** Session language (multilingual lot M1); absent until the migration is applied. */
+  locale?: string | null;
   account_display_name?: string;
 }
 
@@ -722,6 +725,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
   const [campaignFilter, setCampaignFilter] = useState("all");
   const [characterFilter, setCharacterFilter] = useState("all");
   const [deviceFilter, setDeviceFilter] = useState("all");
+  const [localeFilter, setLocaleFilter] = useState("all");
   const characterOptions = useMemo(() => sessionCharacterOptions(sessions), [sessions]);
   const campaigns = useMemo(
     () => [...new Set(sessions.map((session) => session.campaign_id).filter((value): value is string => Boolean(value)))],
@@ -733,7 +737,8 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
     && (campaignFilter === "all" || session.campaign_id === campaignFilter)
     && (characterFilter === "all" || sessionCharacterMetadata(session).character_keys.includes(characterFilter))
     && (deviceFilter === "all" || sessionDeviceKey(session) === deviceFilter)
-  )), [campaignFilter, characterFilter, contextFilter, deviceFilter, environmentFilter, sessions]);
+    && (localeFilter === "all" || sessionLocaleKey(session) === localeFilter)
+  )), [campaignFilter, characterFilter, contextFilter, deviceFilter, environmentFilter, localeFilter, sessions]);
 
   useEffect(() => {
     if (!selectedSessionId) {
@@ -1008,6 +1013,14 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
               <SelectItem value={UNKNOWN_DEVICE}>Inconnu</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={localeFilter} onValueChange={setLocaleFilter}>
+            <SelectTrigger aria-label="Filtrer par langue"><SelectValue placeholder="Langue" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Toutes les langues</SelectItem>
+              {LOCALES.map((locale) => <SelectItem key={locale} value={locale}>{LOCALE_ADMIN_NAMES[locale]}</SelectItem>)}
+              <SelectItem value={UNKNOWN_LOCALE}>Inconnue</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <p className="mb-2 shrink-0 text-xs text-muted-foreground">{visibleSessions.length} sessions affichées sur {sessions.length} chargées.</p>
         <div className="mb-2 flex shrink-0 flex-wrap items-center gap-3 text-sm">
@@ -1212,6 +1225,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
               <Stat label="Environnement" value={selected.environment_id} />
               <Stat label="Contexte" value={selected.context_type} />
               <Stat label="Appareil" value={sessionDeviceLabel(selected)} />
+              <Stat label="Langue" value={sessionLocaleAdminLabel(selected)} />
               <Stat label="Campagne" value={selected.campaign_id || "—"} />
               <Stat label="Testeur" value={selected.tester_label || "—"} />
               <Stat label="Invitation" value={selected.test_invitation_id?.slice(0, 8) || "—"} />

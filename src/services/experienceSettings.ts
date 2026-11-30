@@ -23,6 +23,7 @@ import {
   type EnvironmentId,
 } from "@/services/environmentContext";
 import { primeDeviceServicesFromLocal } from "@/services/deviceServices";
+import { LOCALE_SETTINGS_KEY, primeLocaleSettingsFromLocal } from "@/services/locale/settings";
 import { resetSTTSettingsCache } from "@/services/stt/settings";
 import { resetSTTProviderSettingsCache } from "@/services/stt/providerSettings";
 import { resetSTTDictionaryCache } from "@/services/stt/dictionary";
@@ -51,6 +52,7 @@ export const EXPERIENCE_SETTING_KEYS = [
   "ava_stt_provider_settings",
   "ava_stt_dictionary",
   "ava_character_sheet_compression",
+  LOCALE_SETTINGS_KEY,
 ] as const;
 
 export type ExperienceSettingKey = (typeof EXPERIENCE_SETTING_KEYS)[number];
@@ -122,6 +124,7 @@ function refreshInMemoryCaches(): void {
   resetSTTProviderSettingsCache();
   resetSTTDictionaryCache();
   primeDeviceServicesFromLocal();
+  primeLocaleSettingsFromLocal();
 }
 
 /**

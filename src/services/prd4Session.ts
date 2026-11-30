@@ -13,8 +13,24 @@ import { trackEvent } from "@/services/posthogService";
 import { getRuntimeContext } from "@/services/environmentContext";
 import { getDeviceSnapshot } from "@/services/deviceClass";
 import type { SessionEffectiveSettings } from "@/services/sessionEffectiveSettings";
+import { getSessionLocale, isLocale, type Locale } from "@/services/locale";
 
 type SessionInsert = Database["public"]["Tables"]["sessions"]["Insert"];
+
+/** PostgREST answer when the `locale` column is not in the schema yet (migration pending). */
+export function isMissingLocaleColumn(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  const message = error.message ?? "";
+  return /\blocale\b/.test(message) && (error.code === "PGRST204" || error.code === "42703" || /column/i.test(message));
+}
+
+/** Language of an existing session (resume); `null` when unknown or not readable yet. */
+export async function fetchSessionLocale(sessionId: string): Promise<Locale | null> {
+  const { data, error } = await supabase.from("sessions").select("locale").eq("id", sessionId).maybeSingle();
+  if (error || !data) return null;
+  const locale = (data as { locale?: unknown }).locale;
+  return isLocale(locale) ? locale : null;
+}
 
 function trackPersistence(operation: string, success: boolean, sessionId?: string): void {
   trackEvent("prd4_persistence_result", {
@@ -54,15 +70,23 @@ export async function createPRD4Session(
     test_invitation_id: runtime.testInvitationId,
     started_by_user_id: runtime.startedByUserId,
     ...deviceColumns(),
+    locale: getSessionLocale(),
   };
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("sessions")
     .insert(session)
     .select("id")
     .single();
-  if (error) {
+  if (error && isMissingLocaleColumn(error)) {
+    // Until Lovable applies the `sessions.locale` migration, the session starts
+    // without its language (French by default once the column exists).
+    console.warn("[PRD4 session] sessions.locale unavailable, session created without its language");
+    const { locale: _locale, ...withoutLocale } = session;
+    ({ data, error } = await supabase.from("sessions").insert(withoutLocale).select("id").single());
+  }
+  if (error || !data) {
     trackPersistence("create_session", false);
-    throw error;
+    throw error ?? new Error("Session non créée");
   }
   trackPersistence("create_session", true, data.id);
   // Additive migration: older Lovable environments may not expose the RPC yet.

@@ -36,6 +36,7 @@ export function buildSessionMarkdown({ session, telemetry, warnings }: SessionEx
     `- Testeur : ${text(session.tester_label)}`, `- Environnement : ${text(session.environment_id)}`,
     `- Type de contexte : ${text(session.context_type)}`, `- Campagne : ${text(session.campaign_id)}`,
     `- Appareil : ${session.device_class == null ? "inconnu" : text(session.device_class)}`,
+    `- Langue : ${session.locale == null ? "inconnue" : text(session.locale)}`,
     `- Durée : ${text(session.duration_seconds)} s`, `- Fin de session : ${text(session.game_over_reason)}`,
     `- Messages utilisateur : ${messages.filter(m => m.role === "user").length}`,
     `- Réponses personnages : ${messages.filter(m => messageCharacter(m as { role?: string; spokenWith?: string })).length}`,
