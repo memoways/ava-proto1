@@ -6,6 +6,8 @@
 
 > **Mise à jour du 30 novembre** : les correctifs structurels sont faits (lot 1, #332) et mesurés sur 5 appels réels ([rapport](eval/tics_20261130_appels.md)) : ouvertures de Max sans question en fin, répétition et aveu en fin de Max dans le bruit, les trois correctifs gardés sauf avis contraire d'Ulrich. La formule de première réplique « [où est chacun] … et je ne sais pas comment lui / leur parler » (6 premières réponses sur 7) vient de la fiche : bon cas concret pour la décision 1. Le vouvoiement après « Je vous écoute. » (phrase fixe préexistante) relève de la décision 4. Même obligation de clôture : à la fin de ce lot, livrer le prompt du lot suivant, ou dire qu'il ne reste rien.
 
+> **Mise à jour du 30 novembre, tri** : les cas sont rangés en quatre familles dans [bible_reponses_tri_familles.md](bible_reponses_tri_familles.md) (copie en tête de la page Notion « Matière »). Au début du lot, relire ce que Romed et Ulrich ont écrit, famille par famille.
+
 ## Objectif
 
 Écrire avec Ulrich les principes de la Bible des réponses, à partir de la matière du lot 1. Pour chaque tic retenu : le « pourquoi » et le « quoi faire à la place », puis deux ou trois bonnes réponses très différentes. Ensuite, décider où vivent ces principes et la place qu'ils prennent. **C'est Ulrich qui écrit.** L'agent propose une formulation seulement si Ulrich la demande, la montre, puis la reprend selon son retour.
