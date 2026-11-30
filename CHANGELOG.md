@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin › Données › Sessions : mise en page plus compacte] — 2026-11-30
+
+- Filtres de la liste sur deux colonnes en format réduit ; filtre « Campagne » retiré de la liste (le champ reste visible dans le détail). Compteur et sélection sur une ligne, « Exporter » et « Supprimer la sélection » côte à côte : la liste montre nettement plus de sessions.
+- Colonne de détail droite élargie (18 → 22 rem) au détriment de la conversation ; boutons du détail avec retour à la ligne, « Supprimer » n'est plus collé au bord.
+- Mise en page seule, aucune donnée ni logique modifiée. Vérifié en local à 1440 × 900. Rien en production.
+
 ## [Admin › Sessions : « Détail du tour », lot 3] — 2026-11-30
 
 - Tours où Max et Emma répondent tous deux : un détail par personnage (« Détail du tour · Max », « · Emma »), chacun avec ses propres GM, journal, visage, traces et télémétrie ; rien plutôt que les données de l'autre ; émotion et voix masquées faute de personnage dans `audio_latencies`.
