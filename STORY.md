@@ -57,6 +57,12 @@ Jusqu'ici, un questionnaire abandonné avant « Valider et envoyer » était per
 
 ---
 
+## Les correctifs à l'épreuve des vrais appels (30 novembre 2026)
+
+Cinq appels joués depuis les correctifs, dont deux longs avec Max et un passage à Emma. Max ne décroche plus en posant une question : sur douze ouvertures, aucune. Il ne se répète pas plus qu'avant, et son « je ne sais pas » en fin de réplique reste au niveau des anciens appels : la hausse vue sur les questions de contrôle ne se retrouve pas. On garde les trois correctifs. Reste une formule que le code ne produit plus mais que la fiche entretient : dès la première réponse, Max dit où est chacun et qu'il ne sait pas comment leur parler. C'est l'affaire des principes qu'Ulrich et Romed écrivent.
+
+---
+
 ## Trois tics corrigés à la source (29 novembre 2026)
 
 Trois tics venaient du code lui-même. La règle d'accroche donnait des phrases à trous que Max et Emma remplissaient mot pour mot : elle n'en donne plus. Le personnage ne voyait que ses dernières répliques et redisait la même phrase sur le fusil : il reçoit maintenant la liste de ce qu'il a déjà dit dans l'appel. Les ouvertures écrites en dur finissaient trop souvent par une question ou par des points de suspension : Ulrich a validé de nouvelles phrases. Mesuré sur les trente questions de contrôle, ça ne règle pas tout : les points de suspension et la récitation de l'histoire baissent, mais Max finit encore plus souvent sur « je ne sais pas ». Ce tic-là vient de sa manière de parler, pas d'un gabarit : c'est le travail des principes.

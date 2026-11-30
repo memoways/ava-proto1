@@ -4,6 +4,8 @@
 
 > **Mise à jour du 28 novembre** : ce lot devient le **2b**. Avant lui : l'[outil de mesure](prompt_reprise_bible_reponses_outil_mesure_lot_1.md), puis les correctifs structurels. En parallèle, le **2a** se fait sans agent : Ulrich et Romed écrivent pourquoi, principe et bonnes réponses dans la page [Matière](https://app.notion.com/p/42662322e5958115a285c2a26eb5e6c0) de la tâche Notion. À la reprise, partir de ce qu'ils y ont écrit (le reporter dans `docs/bible_reponses_matiere.md`), et utiliser `npm run eval:tics` pour les mesures.
 
+> **Mise à jour du 30 novembre** : les correctifs structurels sont faits (lot 1, #332) et mesurés sur 5 appels réels ([rapport](eval/tics_20261130_appels.md)) : ouvertures de Max sans question en fin, répétition et aveu en fin de Max dans le bruit, les trois correctifs gardés sauf avis contraire d'Ulrich. La formule de première réplique « [où est chacun] … et je ne sais pas comment lui / leur parler » (6 premières réponses sur 7) vient de la fiche : bon cas concret pour la décision 1. Le vouvoiement après « Je vous écoute. » (phrase fixe préexistante) relève de la décision 4. Même obligation de clôture : à la fin de ce lot, livrer le prompt du lot suivant, ou dire qu'il ne reste rien.
+
 ## Objectif
 
 Écrire avec Ulrich les principes de la Bible des réponses, à partir de la matière du lot 1. Pour chaque tic retenu : le « pourquoi » et le « quoi faire à la place », puis deux ou trois bonnes réponses très différentes. Ensuite, décider où vivent ces principes et la place qu'ils prennent. **C'est Ulrich qui écrit.** L'agent propose une formulation seulement si Ulrich la demande, la montre, puis la reprend selon son retour.
