@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin › Sessions : « Détail du tour » lisible, lot 2] — 2026-11-30
+
+- Le détail de chaque tour est rangé en cinq groupes : Écoute (statut du tour, entrée et déclencheur, transcription), Game Master, Ce que le personnage a reçu (taille du prompt, souvenirs, sections retirées, état joué), Réponse (modèle effectif, émotion, voix, visage, mode de sortie), Temps (premier son, étapes, étape la plus longue en clair). Sections, souvenirs et chunks dans un sous-détail replié.
+- Pastilles en couleur à côté de « Tour N » : échec et sa cause, erreur micro, GM de secours, voix en échec (rouge) ; GM invalide, repli, sections retirées faute de place, modération (ambre) ; interrompu ou annulé avant la réponse (gris). Un tour interrompu n'est plus présenté comme une réponse manquante.
+- Données déjà enregistrées seulement (`voice_turn_events` : `voice_turn_finished` et `voice_turn_completed`), lues par chemins JSON étroits ; aucun champ de trace ajouté, pipeline inchangé. Nouveaux `src/services/turnDetailReading.ts` et `src/components/admin/TurnDetailPanel.tsx` ; `replyContextLine` remplacé par `emotionLabel`.
+- Tests : lecture des événements vocaux et alertes, groupes du détail, pastilles. Captures avant/après en local sur la session Benoît 24.11.26. Rien en production. [Plan](docs/plan_detail_du_tour.md) · [reprise lot 3](docs/prompt_reprise_detail_du_tour_lot_3.md).
+
 ## [Bible des réponses : tri des cas par famille] — 2026-11-30
 
 - Aide au lot 2a (Ulrich et Romed) : `docs/bible_reponses_tri_familles.md` range les 12 tics et 20 cas de la matière en quatre familles (dire au lieu de montrer, tout ramène au drame, le bon élève, on entend la machine) plus les phrases fixes du code, avec deux cas pour commencer et les questions à trancher par famille. Aucun principe écrit. Copie en tête de la page Notion « Matière ». Documentation seulement.
