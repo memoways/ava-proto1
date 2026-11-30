@@ -11,6 +11,7 @@ import { resolveGradiumSettings, type GradiumSettings } from "@/services/tts/pro
 import { applyGradiumPerformance, resolveGradiumPauseSeconds } from "@/services/tts/performanceIntent";
 import type { PerformanceIntent } from "@/services/tts/performanceIntent";
 import { debugLogger } from "@/services/debugLogger";
+import { getLocaleRuntime, serviceLanguageCode } from "@/services/locale";
 import { createGradiumSpeechPreparer, planGradiumSpeech, prepareTextForGradium } from '../gradiumSpeech';
 import { validateSpeechAudition, getSpeechPerformanceSettings } from '../speechPerformanceSettings';
 import { withTimeout } from "@/services/asyncUtils";
@@ -45,8 +46,17 @@ function auditionSnapshot(ctx?: TTSGenerateContext) {
   }
   return snapshot;
 }
+/**
+ * Lot M2: `rewrite_rules` carries the language for Gradium. French keeps the
+ * setting; another language sends its own code (or the language's explicit one).
+ */
+export function withLocaleRewriteRules(s: GradiumSettings, ctx?: TTSGenerateContext): GradiumSettings {
+  const locale = getLocaleRuntime(ctx?.locale);
+  const rewriteRules = serviceLanguageCode(locale.code, locale.tts.languageCode, s.rewriteRules);
+  return rewriteRules === s.rewriteRules ? s : { ...s, rewriteRules };
+}
 function effectiveSettings(ctx?: TTSGenerateContext) {
-  return auditionSnapshot(ctx)?.gradium ?? resolveGradiumSettings(ctx?.characterKey);
+  return withLocaleRewriteRules(auditionSnapshot(ctx)?.gradium ?? resolveGradiumSettings(ctx?.characterKey), ctx);
 }
 function pauseForContext(ctx?: TTSGenerateContext) {
   return resolveGradiumPauseSeconds(ctx?.performance, ctx?.characterKey, auditionSnapshot(ctx)?.settings);
@@ -69,9 +79,9 @@ function resolveRestFormat(format: GradiumSettings["outputFormat"]): GradiumSett
 
 async function generateGradiumSpeech(text: string, ctx: TTSGenerateContext | undefined, s: GradiumSettings): Promise<TTSGenerateResult> {
     if (ctx?.signal?.aborted) throw new DOMException('Annulé', 'AbortError');
-    const preparedText = prepareTextForGradium(text, { keepEllipses: ctx?.performance?.source === 'manual' });
+    const preparedText = prepareTextForGradium(text, { keepEllipses: ctx?.performance?.source === 'manual', locale: ctx?.locale });
     const pauseSeconds = pauseForContext(ctx);
-    const pauseRendering = planGradiumSpeech(text, pauseSeconds).some(part => part.type === 'pause') ? 'rest_unavailable' : 'disabled';
+    const pauseRendering = planGradiumSpeech(text, pauseSeconds, undefined, ctx?.locale).some(part => part.type === 'pause') ? 'rest_unavailable' : 'disabled';
     if (pauseRendering === 'rest_unavailable') debugLogger.log({ service: 'tts', level: 'warn', direction: 'out', label: 'TTS-GR REST: experimental pauses unavailable; cleaned speech preserved' });
     const voiceId = ctx?.voiceId || s.voiceId;
 
@@ -188,7 +198,7 @@ function createStreamingHandleWithFallback(
   const pauseSeconds = pauseForContext(ctx);
   const t0 = performance.now();
 
-  const parts = planGradiumSpeech(text, pauseSeconds);
+  const parts = planGradiumSpeech(text, pauseSeconds, undefined, ctx?.locale);
   const observeSetup = () => ctx?.onAuditionRequest?.({ transport: 'websocket', controls: parts, body: {
     model_name: 'default', voice_id: ctx?.voiceId || s.voiceId,
     output_format: s.streamingFormat === 'pcm_48000' ? 'pcm' : s.streamingFormat,
@@ -204,7 +214,7 @@ function createStreamingHandleWithFallback(
     bufferPreset: ctx?.bufferPreset,
     signal: ctx?.signal,
     onVoiceObservation: ctx?.onVoiceObservation,
-    prepareText: createGradiumSpeechPreparer(() => pauseSeconds),
+    prepareText: createGradiumSpeechPreparer(() => pauseSeconds, ctx?.locale),
   });
 
   // Single state machine: "ws" until a pre-audio failure flips it to "fallback".
@@ -339,11 +349,11 @@ function createStreamingHandleWithFallback(
 
 /** Freezes the existing character voice and settings at turn preparation. */
 export function createGradiumIncrementalTurn(ctx: TTSGenerateContext, onProgress?: import("../gradiumStreamPlayer").GradiumStreamOptions["onProgress"]) {
-  const s = resolveGradiumSettings(ctx.characterKey);
+  const s = withLocaleRewriteRules(resolveGradiumSettings(ctx.characterKey), ctx);
   const speechSettings = getSpeechPerformanceSettings();
   let intent = ctx.performance;
   let appended = false;
-  const prepareText = createGradiumSpeechPreparer(() => resolveGradiumPauseSeconds(intent, ctx.characterKey, speechSettings));
+  const prepareText = createGradiumSpeechPreparer(() => resolveGradiumPauseSeconds(intent, ctx.characterKey, speechSettings), ctx.locale);
   const session = createGradiumTurnSession({
     voiceId: ctx.voiceId || s.voiceId,
     format: s.outputFormat === "pcm_24000" ? "pcm_24000" : "pcm_48000",

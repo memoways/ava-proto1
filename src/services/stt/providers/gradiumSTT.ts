@@ -1,7 +1,7 @@
 import { observeVoice } from "../../voiceTurnTelemetryV2";
 import { debugLogger } from "@/services/debugLogger";
 import { recordAudioLatency } from "@/services/latencyTelemetry";
-import type { STTCreateOptions, STTSession, TranscriptCallback } from "../types";
+import type { STTCreateOptions, STTLanguageRequest, STTSession, TranscriptCallback } from "../types";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 import { waitForCondition } from "../finalization";
 import { getSTTProviderSettings } from "../providerSettings";
@@ -47,6 +47,12 @@ export class GradiumSTT implements STTSession {
   private lastFinalTelemetry: import("../types").STTFinalTelemetryBase | null = null;
   private flushPromise: Promise<void> | null = null;
   private initialStream?: MediaStream | Promise<MediaStream>;
+  private languageRequest: STTLanguageRequest | undefined;
+
+  /** Session language code (lot M2), else the STT Config setting. */
+  private requestLanguage(): string {
+    return this.languageRequest?.code || getSTTProviderSettings("gradium").language;
+  }
   private textParts: string[] = [];
 
   constructor(onTranscript: TranscriptCallback, opts?: STTCreateOptions) {
@@ -55,6 +61,7 @@ export class GradiumSTT implements STTSession {
     this.onError = opts?.onError;
     this.getTelemetryContext = opts?.getTelemetryContext;
     this.initialStream = opts?.initialStream;
+    this.languageRequest = opts?.language;
   }
 
   get isActive() { return this._active; }
@@ -87,9 +94,9 @@ export class GradiumSTT implements STTSession {
       const timeout = window.setTimeout(() => reject(new Error("Gradium WS open timeout")), 8000);
       this.ws!.onopen = () => {
         window.clearTimeout(timeout);
-        const g = getSTTProviderSettings("gradium");
+        const language = this.requestLanguage();
         const jsonConfig: Record<string, unknown> = { delay_in_frames: GRADIUM_DELAY_IN_FRAMES };
-        if (g.language && g.language !== "auto") jsonConfig.language = g.language;
+        if (language && language !== "auto") jsonConfig.language = language;
         this.ws!.send(JSON.stringify({
           type: "setup",
           model_name: "default",
@@ -251,14 +258,14 @@ export class GradiumSTT implements STTSession {
     const context = this.getTelemetryContext?.() ?? {};
     const now = performance.now();
     const t_stt_ms = Math.max(0, Math.round(now - (this.firstPartialAt || this.startedAt || now)));
-    const g = getSTTProviderSettings("gradium");
+    const language = this.requestLanguage();
     this.lastFinalTelemetry = {
       t_stt_ms,
       stt_text_len: text.length,
       trigger,
       provider: "Gradium",
       model: "gradium-asr-realtime",
-      language: g.language && g.language !== "auto" ? g.language : "auto",
+      language: language && language !== "auto" ? language : "auto",
     };
     recordAudioLatency({
       session_id: context.session_id ?? undefined,
@@ -271,7 +278,7 @@ export class GradiumSTT implements STTSession {
         provider: "Gradium",
         model: "gradium-asr-realtime",
         mode: "realtime",
-        language: g.language && g.language !== "auto" ? g.language : "auto",
+        language: language && language !== "auto" ? language : "auto",
         trigger,
       },
     });

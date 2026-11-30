@@ -1,6 +1,8 @@
 /**
  * Guard of the multilingual plan (section 3.1): no language code `"fr"` written
- * outside `src/services/locale/`. Every module reads the session language there.
+ * outside `src/services/locale/` and its Edge twin
+ * `supabase/functions/_shared/locales.ts` (lot M2). Every module reads the
+ * session language there.
  *
  * Remaining exceptions are listed below with the lot that removes them. The
  * list may only shrink: a listed file that no longer holds the literal fails
@@ -15,24 +17,11 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 const SCANNED = ["src", "supabase/functions"];
-const OWNER = "src/services/locale/";
+const OWNERS = ["src/services/locale/", "supabase/functions/_shared/locales.ts"];
 const IGNORED = [/\.test\.tsx?$/, /__fixtures__\//, /^src\/integrations\/supabase\/types\.ts$/];
 
 /** File → lot that moves its language code into `src/services/locale/`. */
 const REMAINING_EXCEPTIONS: Record<string, string> = {
-  // M2 — voice: STT and TTS per language.
-  "src/components/TTSConfigTab.tsx": "M2",
-  "src/components/stt/ProviderSettingsPanel.tsx": "M2",
-  "src/services/settingsService.ts": "M2",
-  "src/services/stt/providerSettings.ts": "M2",
-  "src/services/stt/providers/assemblyaiSTT.ts": "M2",
-  "src/services/stt/providers/gamilabSTT.ts": "M2",
-  "src/services/stt/providers/openaiWhisperSTT.ts": "M2",
-  "src/services/tts/providerSettings.ts": "M2",
-  "supabase/functions/_shared/deepgramDefaults.ts": "M2",
-  "supabase/functions/proxy-stt-whisper/index.ts": "M2",
-  "supabase/functions/proxy-tts-cartesia/index.ts": "M2",
-  "supabase/functions/proxy-tts/index.ts": "M2",
   // M3 — texts: newsletter sign-up language.
   "src/services/newsletterSubscribe.ts": "M3",
   // M7 — avatars per language.
@@ -60,7 +49,7 @@ function codeOf(line: string): string {
 function filesWithLocaleLiteral(): Map<string, number[]> {
   const found = new Map<string, number[]>();
   for (const file of SCANNED.flatMap((dir) => sourceFiles(join(ROOT, dir)))) {
-    if (file.startsWith(OWNER) || IGNORED.some((pattern) => pattern.test(file))) continue;
+    if (OWNERS.some((owner) => file.startsWith(owner)) || IGNORED.some((pattern) => pattern.test(file))) continue;
     const lines = readFileSync(join(ROOT, file), "utf8").split("\n");
     const hits = lines.flatMap((line, index) => (LITERAL.test(codeOf(line)) ? [index + 1] : []));
     if (hits.length) found.set(file, hits);

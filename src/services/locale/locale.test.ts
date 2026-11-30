@@ -104,7 +104,11 @@ describe("session language runtime", () => {
     expect(getSessionLocale()).toBe("fr");
     setSessionLocale("en");
     expect(getSessionLocale()).toBe("en");
-    expect(getLocaleRuntime()).toEqual({ code: "en" });
+    expect(getLocaleRuntime()).toEqual({
+      code: "en",
+      stt: { provider: null, model: "", languageCode: "", dictionary: [] },
+      tts: { languageCode: "", pronunciations: [] },
+    });
     expect(document.documentElement.lang).toBe("en");
   });
 

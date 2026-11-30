@@ -130,11 +130,13 @@ import {
 
 import WelcomeScreen from "@/components/prd4/WelcomeScreen";
 import {
+  getLocaleServices,
   getLocaleSettings,
   getSessionLocale,
   openLocales,
   readRememberedLocale,
   rememberLocaleChoice,
+  resolveLocaleVoice,
   resolveSessionLocale,
   setSessionLocale,
   type Locale,
@@ -265,7 +267,14 @@ const MIC_HOLD_RELEASE_DELAY_MS = 6_000;
  */
 async function getCharacterRuntimeProfile(character: "max" | "emma"): Promise<CharacterRuntimeReadiness | null> {
   const [profile, services] = await Promise.all([getCharacterRuntimeReadiness(character), deviceServicesReady()]);
-  return profile ? resolveDeviceVoice(profile, character, services[getDeviceClass()], getCharacterVoices()) : null;
+  if (!profile) return null;
+  const device = getDeviceClass();
+  const catalogue = getCharacterVoices();
+  // Lot M2: engine and voice of the session language (device × language → language), over the device choice.
+  return resolveLocaleVoice(
+    resolveDeviceVoice(profile, character, services[device], catalogue),
+    character, device, getSessionLocale(), getLocaleServices(), catalogue,
+  );
 }
 
 function asTTSProviderId(value: string | null | undefined): TTSProviderId | null {

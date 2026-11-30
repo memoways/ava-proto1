@@ -1,0 +1,33 @@
+/**
+ * Language codes known to Ava, shared by the browser (`src/services/locale/`)
+ * and the Edge Functions (multilingual plan, lot M2). The only other place
+ * where a language code is written; guarded by
+ * `src/services/locale/noHardcodedLocale.test.ts`.
+ *
+ * Adding a language means adding its code here and to the `sessions.locale`
+ * constraint.
+ */
+export const LOCALES = ["fr", "en", "de", "es"] as const;
+
+export type Locale = (typeof LOCALES)[number];
+
+/** Reference language: every fallback lands here. */
+export const DEFAULT_LOCALE: Locale = "fr";
+
+export function isLocale(value: unknown): value is Locale {
+  return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
+}
+
+/**
+ * Edge allow-list for the language code a proxy forwards upstream: a known
+ * language (`de`, `de-CH` → `de`, `EN` → `en`) or, when allowed, detection
+ * (`auto`, or `any` for Gradium).
+ * Missing or unknown values give the French default, as before lot M2.
+ */
+export function edgeLanguageCode(value: unknown, options: { allowAuto?: boolean } = {}): string {
+  if (typeof value !== "string") return DEFAULT_LOCALE;
+  const text = value.trim().toLowerCase();
+  if (options.allowAuto && (text === "auto" || text === "any")) return text;
+  const primary = text.split(/[-_]/)[0];
+  return isLocale(primary) ? primary : DEFAULT_LOCALE;
+}

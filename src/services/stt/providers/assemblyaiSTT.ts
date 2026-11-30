@@ -1,10 +1,11 @@
 import { observeVoice } from "../../voiceTurnTelemetryV2";
 import { debugLogger } from "@/services/debugLogger";
 import { recordAudioLatency } from "@/services/latencyTelemetry";
-import type { STTCreateOptions, STTSession, TranscriptCallback } from "../types";
+import type { STTCreateOptions, STTLanguageRequest, STTSession, TranscriptCallback } from "../types";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 import { waitForCondition } from "../finalization";
 import { getDictionaryTerms } from "../dictionary";
+import { DEFAULT_LOCALE, mergeDictionaryTerms } from "@/services/locale";
 import { getSTTProviderSettings } from "../providerSettings";
 import { createPcmCapture, encodePcm16 } from "../pcmCapture";
 
@@ -12,6 +13,21 @@ import { createPcmCapture, encodePcm16 } from "../pcmCapture";
 
 const SUPABASE_PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID;
 const TOKEN_ENDPOINT = `https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1/proxy-stt-assemblyai`;
+
+/**
+ * Connection parameters for the session language (lot M2). Without a language
+ * request nothing is added (requests stay as before). AssemblyAI documentation
+ * (30 November 2026): the default streaming model serves 32 languages (en, fr,
+ * de, es included) without a code; `language_detection=true` reports the
+ * language heard. Only the language's model and detection are sent.
+ */
+export function assemblyAILanguageParams(request: STTLanguageRequest | undefined): Record<string, string> {
+  if (!request) return {};
+  const params: Record<string, string> = {};
+  if (request.model) params.speech_model = request.model;
+  if (request.code?.toLowerCase() === "multi") params.language_detection = "true";
+  return params;
+}
 
 /**
  * AssemblyAI Universal Streaming v3 STT.
@@ -39,6 +55,11 @@ export class AssemblyAISTT implements STTSession {
   private startedAt = 0;
   private firstPartialAt = 0;
   private lastFinalTelemetry: import("../types").STTFinalTelemetryBase | null = null;
+  private languageRequest: STTLanguageRequest | undefined;
+
+  private telemetryLanguage(): string {
+    return this.languageRequest?.code || this.languageRequest?.locale || DEFAULT_LOCALE;
+  }
 
   constructor(onTranscript: TranscriptCallback, opts?: STTCreateOptions) {
     this.onTranscript = onTranscript;
@@ -46,6 +67,7 @@ export class AssemblyAISTT implements STTSession {
     this.onError = opts?.onError;
     this.getTelemetryContext = opts?.getTelemetryContext;
     this.initialStream = opts?.initialStream;
+    this.languageRequest = opts?.language;
   }
 
   get isActive() {
@@ -72,7 +94,7 @@ export class AssemblyAISTT implements STTSession {
     this.initialStream = undefined;
     if (generation !== this.generation) { this.stream.getTracks().forEach(track => track.stop()); this.stream = null; throw new DOMException("Capture replaced", "AbortError"); }
     // AssemblyAI v3 accepts a `keyterms_prompt` JSON array + turn-detection knobs.
-    const keyterms = getDictionaryTerms();
+    const keyterms = mergeDictionaryTerms(getDictionaryTerms(), this.languageRequest?.extraTerms ?? []);
     const aa = getSTTProviderSettings("assemblyai");
     const params = new URLSearchParams({
       sample_rate: String(sample_rate),
@@ -82,6 +104,7 @@ export class AssemblyAISTT implements STTSession {
       token,
     });
     if (keyterms.length > 0) params.set("keyterms_prompt", JSON.stringify(keyterms));
+    for (const [key, value] of Object.entries(assemblyAILanguageParams(this.languageRequest))) params.set(key, value);
     const wsUrl = `wss://streaming.assemblyai.com/v3/ws?${params.toString()}`;
 
 
@@ -214,7 +237,7 @@ export class AssemblyAISTT implements STTSession {
       trigger,
       provider: "AssemblyAI",
       model: "universal-streaming-v3",
-      language: "fr",
+      language: this.telemetryLanguage(),
     };
     recordAudioLatency({
       session_id: context.session_id ?? undefined,
@@ -227,7 +250,7 @@ export class AssemblyAISTT implements STTSession {
         provider: "AssemblyAI",
         model: "universal-streaming-v3",
         mode: "realtime",
-        language: "fr",
+        language: this.telemetryLanguage(),
         trigger,
       },
     });

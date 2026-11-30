@@ -9,6 +9,7 @@ import { getFishSettings } from "@/services/tts/providerSettings";
 import { applyFishPerformance, expressiveTemperature } from "@/services/tts/performanceIntent";
 import { debugLogger } from "@/services/debugLogger";
 import { prepareTextForTTS } from "@/services/tts/textPrep";
+import { getLocaleRuntime } from "@/services/locale";
 import { createTimeoutSignal, withTimeout } from "@/services/asyncUtils";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 
@@ -22,7 +23,8 @@ export const fishProvider: TTSProvider = {
 
   async generate(text: string, ctx?: TTSGenerateContext): Promise<TTSGenerateResult> {
     const s = getFishSettings();
-    const shaped = applyFishPerformance(s, prepareTextForTTS(text), ctx?.performance);
+    // Fish has no language parameter: it reads the text as written (lot M2).
+    const shaped = applyFishPerformance(s, prepareTextForTTS(text, getLocaleRuntime(ctx?.locale).code), ctx?.performance);
     const body = {
       text: shaped.text,
       referenceId: ctx?.voiceId || s.referenceId || undefined,

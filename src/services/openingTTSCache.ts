@@ -11,8 +11,12 @@ const MAX_ENTRIES = 16;
 const MAX_BYTES = 8 * 1024 * 1024;
 let epoch = 0;
 
+/** Greetings are cached per language (lot M2): the same line in another language is another audio. */
 export function openingTTSCacheKey(context: {
   environmentId: string;
+  locale?: string;
+  /** Language code and pronunciations of that language. */
+  localeTTS?: unknown;
   text: string;
   providerId: string;
   voiceId?: string;

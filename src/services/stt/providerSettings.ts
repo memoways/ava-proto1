@@ -10,6 +10,7 @@
 
 import { resolveDeepgramLanguage } from "../../../supabase/functions/_shared/deepgramDefaults";
 import type { STTProviderId } from "./types";
+import { DEFAULT_LOCALE } from "@/services/locale/locales";
 import { loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting, writeEnvironmentStorage } from "@/services/environmentContext";
 
 // ---------------- Types ----------------
@@ -37,12 +38,12 @@ export interface AssemblyAIProviderSettings {
 
 export interface OpenAIWhisperProviderSettings {
   model: string; // "whisper-1" | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe"
-  language: string; // "fr" | "en" | "auto"
+  language: string; // a language code (fr, en, …) or "auto"
   temperature: number; // 0..1
 }
 
 export interface GradiumProviderSettings {
-  language: string; // "fr" | "en" | "auto"
+  language: string; // a language code (fr, en, …) or "auto"
 }
 
 export type GamilabProviderSettings = Record<string, never>;
@@ -77,11 +78,11 @@ export const DEFAULT_STT_PROVIDER_SETTINGS: STTProviderSettingsMap = {
   },
   openai_whisper: {
     model: "whisper-1",
-    language: "fr",
+    language: DEFAULT_LOCALE,
     temperature: 0.0,
   },
   gradium: {
-    language: "fr",
+    language: DEFAULT_LOCALE,
   },
   gamilab: {},
 };

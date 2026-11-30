@@ -128,14 +128,19 @@ export function providerPlan(provider: TTSProviderId, intent: WorkshopIntent, ba
  return { model: base.cartesia.modelId, parameters: [{ label: 'Vitesse', value: round(config.speed) }, { label: 'Volume', value: round(config.volume) }, ...(config.emotion ? [{ label: 'Émotion', value: config.emotion }] : [])], ignored };
 }
 
-export type VoiceSource = 'catalogue' | 'game' | 'workshop' | 'provider_default';
+export type VoiceSource = 'locale' | 'catalogue' | 'game' | 'workshop' | 'provider_default';
 export interface CardVoice { voice: string | null; source: VoiceSource | null; label: string }
-/** Technique → Configuration TTS first; then Max's game voice; a provider default is never presented as Max. */
-export function resolveCardVoice(provider: TTSProviderId, game: { provider: TTSProviderId | null; voice: string | null }, catalogue: string | null | undefined, providerDefault: string | null): CardVoice {
- if (catalogue?.trim()) return { voice: catalogue.trim(), source: 'catalogue', label: 'Voix de Max (configuration TTS)' };
- if (game.provider === provider && game.voice?.trim()) return { voice: game.voice.trim(), source: 'game', label: 'Voix de Max (jeu)' };
- if (provider === 'elevenlabs') return { voice: null, source: 'provider_default', label: 'Voix par défaut du serveur ElevenLabs — pas la voix de Max' };
- if (providerDefault?.trim()) return { voice: providerDefault.trim(), source: 'provider_default', label: 'Voix par défaut du fournisseur — pas la voix de Max' };
+/**
+ * Voice of the language first (Expérience › Langues, lot M2); then Technique →
+ * Configuration TTS; then the character's game voice; a provider default is
+ * never presented as the character.
+ */
+export function resolveCardVoice(provider: TTSProviderId, game: { provider: TTSProviderId | null; voice: string | null }, catalogue: string | null | undefined, providerDefault: string | null, name = 'Max', localeVoice?: { voice: string | null | undefined; language: string }): CardVoice {
+ if (localeVoice?.voice?.trim()) return { voice: localeVoice.voice.trim(), source: 'locale', label: `Voix de ${name} en ${localeVoice.language} (Langues)` };
+ if (catalogue?.trim()) return { voice: catalogue.trim(), source: 'catalogue', label: `Voix de ${name} (configuration TTS)` };
+ if (game.provider === provider && game.voice?.trim()) return { voice: game.voice.trim(), source: 'game', label: `Voix de ${name} (jeu)` };
+ if (provider === 'elevenlabs') return { voice: null, source: 'provider_default', label: `Voix par défaut du serveur ElevenLabs — pas la voix de ${name}` };
+ if (providerDefault?.trim()) return { voice: providerDefault.trim(), source: 'provider_default', label: `Voix par défaut du fournisseur — pas la voix de ${name}` };
  return { voice: null, source: null, label: 'Indisponible : aucune voix configurée pour ce fournisseur' };
 }
 

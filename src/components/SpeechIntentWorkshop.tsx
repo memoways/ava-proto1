@@ -17,6 +17,9 @@ import {
 import { cardEvidence, readWorkshop, saveIntentTrial, type IntentTrial, type WorkshopDocument } from '@/services/tts/speechWorkshopStore';
 import type { TTSProviderId } from '@/services/tts/types';
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_ADMIN_NAMES, loadLocaleServicesFromDB, type Locale, type LocaleServicesSettings, type LocaleVoiceCharacter } from '@/services/locale';
+
+const CHARACTER_NAMES: Record<LocaleVoiceCharacter, string> = { max: 'Max', emma: 'Emma' };
 
 type PassageId = IntentTrial['passage']['id'];
 interface Generated { key: string; evidence: AuditionEvidence }
@@ -27,20 +30,24 @@ function save(content: string, name: string, type: string) {
  const url = URL.createObjectURL(new Blob([content], { type }));
  const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
 }
-function baseSettings(): ProviderBaseSettings {
- const gradium = resolveGradiumSettings('max'), fish = getFishSettings(), eleven = getTTSSettings(), inworld = getInworldSettings(), cartesia = getCartesiaSettings();
+function baseSettings(character: LocaleVoiceCharacter): ProviderBaseSettings {
+ const gradium = resolveGradiumSettings(character), fish = getFishSettings(), eleven = getTTSSettings(), inworld = getInworldSettings(), cartesia = getCartesiaSettings();
  return { gradium: { temp: gradium.temp, paddingBonus: gradium.paddingBonus, cfgCoef: gradium.cfgCoef }, fish: { speed: fish.speed, emotionTags: fish.emotionTags, defaultEmotion: fish.defaultEmotion, model: fish.model, temperature: fish.temperature },
   elevenlabs: { style: eleven.style, stability: eleven.stability, speed: eleven.speed }, inworld: { deliveryMode: inworld.deliveryMode, speakingRate: inworld.speakingRate, modelId: inworld.modelId }, cartesia: { language: cartesia.language, modelId: cartesia.modelId } };
 }
-function providerDefaultVoice(provider: TTSProviderId): string | null {
- if (provider === 'gradium') return resolveGradiumSettings('max').voiceId;
+function providerDefaultVoice(provider: TTSProviderId, character: LocaleVoiceCharacter): string | null {
+ if (provider === 'gradium') return resolveGradiumSettings(character).voiceId;
  if (provider === 'fish') return getFishSettings().referenceId;
  if (provider === 'inworld') return getInworldSettings().voiceId;
  if (provider === 'cartesia') return getCartesiaSettings().voiceId;
  return null;
 }
 
-/** AP4: one text, one acting intent, one card per provider, rated by ear. The AP2 bench stays under advanced options. */
+/**
+ * AP4: one text, one acting intent, one card per provider, rated by ear. The AP2
+ * bench stays under advanced options. Lot M2: Max or Emma, in the language
+ * chosen (code, pronunciations and voice of that language, as in a session).
+ */
 export default function SpeechIntentWorkshop() {
  const environment = getActiveEnvironment();
  const [ready, setReady] = useState(false);
@@ -49,8 +56,10 @@ export default function SpeechIntentWorkshop() {
  const [storeError, setStoreError] = useState('');
  const [storeReady, setStoreReady] = useState(false);
  const [document, setDocument] = useState<WorkshopDocument | null>(null);
- const [game, setGame] = useState<{ provider: TTSProviderId | null; voice: string | null }>({ provider: null, voice: null });
- const [base, setBase] = useState<ProviderBaseSettings | null>(null);
+ const [character, setCharacter] = useState<LocaleVoiceCharacter>('max');
+ const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
+ const [localeServices, setLocaleServices] = useState<LocaleServicesSettings | null>(null);
+ const [profiles, setProfiles] = useState<Array<{ character_key: string; tts_provider: string | null; tts_voice_id: string | null }>>([]);
  const [step, setStep] = useState(1);
  const [passageId, setPassageId] = useState<PassageId>('P1');
  const [text, setText] = useState(INTENT_PASSAGES[0].text);
@@ -76,23 +85,30 @@ export default function SpeechIntentWorkshop() {
   if (environment === 'prod') return;
   const owner = runner.current, counter = sequence;
   void readWorkshop(environment).then(value => { if (stillHere()) { setDocument(value); setStoreReady(true); } }).catch(e => { if (stillHere()) setStoreError(e instanceof Error ? e.message : String(e)); });
-  Promise.all([listCharacterRuntimeProfiles(), loadCharacterVoicesFromDB(), loadFishSettingsFromDB(), loadInworldSettingsFromDB(), loadCartesiaSettingsFromDB()]).then(([profiles, catalogue]) => {
+  Promise.all([listCharacterRuntimeProfiles(), loadCharacterVoicesFromDB(), loadFishSettingsFromDB(), loadInworldSettingsFromDB(), loadCartesiaSettingsFromDB(), loadLocaleServicesFromDB()]).then(([loadedProfiles, catalogue, , , , services]) => {
    if (!stillHere()) return;
-   const max = profiles.find(p => p.character_key === 'max');
-   setVoices(catalogue); setGame({ provider: (max?.tts_provider as TTSProviderId | null) ?? null, voice: max?.tts_voice_id ?? null }); setBase(baseSettings()); setReady(true);
+   setVoices(catalogue); setProfiles(loadedProfiles); setLocaleServices(services); setReady(true);
   }).catch(e => { if (stillHere()) setError(e instanceof Error ? e.message : String(e)); });
   return () => { mounted.current = false; counter.current++; owner.clear(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [environment]);
+ const name = CHARACTER_NAMES[character];
+ const game = useMemo(() => {
+  const profile = profiles.find(p => p.character_key === character);
+  return { provider: (profile?.tts_provider as TTSProviderId | null) ?? null, voice: profile?.tts_voice_id ?? null };
+ }, [profiles, character]);
+ const base = useMemo<ProviderBaseSettings | null>(() => ready ? baseSettings(character) : null, [ready, character]);
  const intent = intentId ? workshopIntent(intentId) : null;
  const passage = INTENT_PASSAGES.find(p => p.id === passageId);
  const situation = passage?.situation ?? 'Texte libre écrit dans l’atelier.';
  const cards = useMemo(() => !intent || !base ? [] : INTENT_PROVIDERS.map(provider => {
-  const voice = resolveCardVoice(provider, game, characterVoice(voices, 'max', provider), providerDefaultVoice(provider));
+  const localeVoice = localeServices?.[locale].characters[character].voices[provider];
+  const voice = resolveCardVoice(provider, game, characterVoice(voices, character, provider), providerDefaultVoice(provider, character), name,
+   { voice: localeVoice, language: LOCALE_ADMIN_NAMES[locale].toLowerCase() });
   const plan = providerPlan(provider, intent, base);
-  const key = auditionKey({ text: performedText(intent, text), intent: intent.recipe, provider, voice: voice.voice, plan });
+  const key = auditionKey({ text: performedText(intent, text), intent: intent.recipe, provider, voice: voice.voice, plan, character, locale, localeTTS: localeServices?.[locale].tts });
   return { provider, voice, plan, key, available: voice.source !== null };
- }), [intent, base, game, voices, text]);
+ }), [intent, base, game, voices, text, character, locale, localeServices, name]);
  const chosen = cards.filter(card => selected.includes(card.provider));
  const ratedCards = chosen.filter(card => ratings[card.provider]?.key === card.key && ratings[card.provider]?.rating);
  const canSave = storeReady && ratedCards.length > 0 && ratedCards.every(card => ratings[card.provider]!.rating === 5 || ratings[card.provider]!.off.trim()) && !busy && !saving;
@@ -109,7 +125,7 @@ export default function SpeechIntentWorkshop() {
   stop(); const request = ++sequence.current; setBusy(card.provider); setFailures(old => ({ ...old, [card.provider]: '' }));
   try {
    const evidence = await runner.current.listen(card.key, performedText(intent, text), getProviderById(card.provider), {
-    characterKey: 'max', ...(card.voice.voice ? { voiceId: card.voice.voice } : {}), performance: intentPerformance(intent),
+    characterKey: character, locale, ...(card.voice.voice ? { voiceId: card.voice.voice } : {}), performance: intentPerformance(intent),
     ...(card.provider === 'elevenlabs' ? { auditionModelId: ELEVENLABS_WORKSHOP_MODEL } : {}),
    }, 'rest');
    if (request !== sequence.current || !stillHere()) return;
@@ -126,7 +142,7 @@ export default function SpeechIntentWorkshop() {
   if (!intent || !canSave) return;
   stop(); setSaving(true); setStoreError(''); setStatus('');
   const trial: IntentTrial = {
-   id: trialId, environment, createdAt: new Date().toISOString(), character: 'max',
+   id: trialId, environment, createdAt: new Date().toISOString(), character, locale,
    passage: { id: passageId, situation, text: text.trim(), edited: passage ? text.trim() !== passage.text : false },
    intent: { id: intent.id, label: intent.label, recipe: structuredClone(intent.recipe) },
    cards: chosen.map(card => {
@@ -167,7 +183,7 @@ export default function SpeechIntentWorkshop() {
  if (environment === 'prod') return <section><h3>Atelier de parole</h3><p>Réservé aux environnements sandbox.</p></section>;
  return <section aria-label="Atelier de parole" className="min-w-0 max-w-5xl space-y-4 break-words">
   <fieldset disabled={saving} className="min-w-0 space-y-4">
-  <h3 className="text-xl font-semibold">Atelier de parole — Max</h3>
+  <h3 className="text-xl font-semibold">Atelier de parole — {name}{locale === DEFAULT_LOCALE ? '' : ` en ${LOCALE_ADMIN_NAMES[locale].toLowerCase()}`}</h3>
   <p>Un texte, une émotion, plusieurs fournisseurs côte à côte. Vous notez à l’oreille ; rien ne change dans le jeu. <span className="text-sm text-muted-foreground">{environment}</span></p>
   {error && <p role="alert" className="text-destructive">{error}</p>}
   {status && <p role="status">{status}</p>}
@@ -175,6 +191,13 @@ export default function SpeechIntentWorkshop() {
   <div className="flex flex-wrap items-center justify-between gap-2"><p ref={heading} tabIndex={-1} aria-label="Étape courante" className="font-medium outline-none">Étape {step} sur 4 — {STEPS[step - 1]}</p>
    {step > 1 && <Button size="sm" variant="outline" disabled={saving} onClick={() => newTest(1)}>Recommencer un test</Button>}</div>
   {step === 1 && <div className="space-y-3 rounded border p-4">
+   <div className="flex flex-wrap gap-3">
+    <label className="block">Personnage<select className="block rounded border bg-background p-2" aria-label="Personnage" value={character} onChange={e => { stop(); setCharacter(e.target.value as LocaleVoiceCharacter); }}>
+     {(Object.keys(CHARACTER_NAMES) as LocaleVoiceCharacter[]).map(key => <option key={key} value={key}>{CHARACTER_NAMES[key]}</option>)}</select></label>
+    <label className="block">Langue d’écoute<select className="block rounded border bg-background p-2" aria-label="Langue d’écoute" value={locale} onChange={e => { stop(); setLocale(e.target.value as Locale); }}>
+     {LOCALES.map(code => <option key={code} value={code}>{LOCALE_ADMIN_NAMES[code]} ({code})</option>)}</select></label>
+   </div>
+   {locale !== DEFAULT_LOCALE && <p className="text-sm text-muted-foreground">Écoute comme une session en {LOCALE_ADMIN_NAMES[locale].toLowerCase()} : code « {localeServices?.[locale].tts.languageCode || locale} » envoyé au moteur, prononciations et voix de la langue (Expérience › Langues), sinon la voix française du personnage. Écrire le texte dans la langue pour juger la voix native.</p>}
    <label className="block">Passage de Max<select className="block w-full max-w-full rounded border bg-background p-2" aria-label="Passage" value={passageId} onChange={e => choosePassage(e.target.value as PassageId)}>
     {INTENT_PASSAGES.map(p => <option key={p.id} value={p.id}>{p.id} — {p.title}</option>)}<option value="libre">Texte libre</option></select></label>
    <p className="text-sm"><strong>Situation :</strong> {situation}</p>
@@ -182,7 +205,7 @@ export default function SpeechIntentWorkshop() {
    <p className="text-sm text-muted-foreground">Ce texte sert seulement à l’atelier : il n’est pas injecté dans le jeu et la fiche Notion n’est pas modifiée.</p>
    <Button disabled={!text.trim() || !ready} onClick={() => goTo(2)}>Continuer vers l’émotion</Button>
   </div>}
-  {step === 2 && <fieldset className="space-y-2 rounded border p-4"><legend className="px-1 font-medium">Quelle émotion Max doit-il jouer ?</legend>
+  {step === 2 && <fieldset className="space-y-2 rounded border p-4"><legend className="px-1 font-medium">Quelle émotion {name} doit-{character === 'emma' ? 'elle' : 'il'} jouer ?</legend>
    <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">{WORKSHOP_INTENTS.map(item => <label key={item.id} className="flex gap-2 rounded border p-2 text-sm"><input type="radio" name="intent" value={item.id} checked={intentId === item.id} onChange={() => { stop(); setIntentId(item.id); }}/><span><strong>{item.label}</strong> — {item.explanation}<br/><span className="text-xs text-muted-foreground">Recette : {recipeWords(item.recipe)}</span></span></label>)}</div>
    <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => goTo(1)}>Revenir au texte</Button><Button disabled={!intent} onClick={() => goTo(3)}>Continuer vers les fournisseurs</Button></div>
   </fieldset>}
@@ -190,7 +213,7 @@ export default function SpeechIntentWorkshop() {
   {step === 3 && <fieldset className="space-y-2 rounded border p-4"><legend className="px-1 font-medium">Fournisseurs à comparer</legend>
    <p className="text-sm">Même texte, même intention, même recette neutre. Les réglages natifs et la voix diffèrent par nature : chaque carte les montre.</p>
    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{cards.map(card => <label key={card.provider} className={`flex gap-2 rounded border p-2 text-sm ${card.available ? '' : 'opacity-70'}`}><input type="checkbox" aria-label={`Comparer ${PROVIDER_LABELS[card.provider]}`} checked={selected.includes(card.provider)} disabled={!card.available} onChange={e => toggle(card.provider, e.target.checked)}/><span><strong>{PROVIDER_LABELS[card.provider]}</strong><br/><span className="text-xs">{card.voice.label}</span></span></label>)}</div>
-   <p className="text-xs text-muted-foreground">Les voix de Max se saisissent une seule fois dans <a className="underline" href={adminTabPath('voice')}>Technique → Configuration TTS</a>. Une clé absente ou refusée apparaît sur la carte au premier essai ; aucun son n’est simulé.</p>
+   <p className="text-xs text-muted-foreground">Les voix de {name} se saisissent une seule fois dans <a className="underline" href={adminTabPath('voice')}>Technique → Configuration TTS</a>. Une clé absente ou refusée apparaît sur la carte au premier essai ; aucun son n’est simulé.</p>
    <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => goTo(2)}>Revenir à l’émotion</Button><Button disabled={!chosen.some(card => card.available)} onClick={() => goTo(4)}>Afficher les cartes côte à côte</Button></div>
   </fieldset>}
   {step === 4 && intent && <div className="space-y-3">

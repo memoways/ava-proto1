@@ -2,7 +2,8 @@ import { observeVoice } from "../../voiceTurnTelemetryV2";
 import { debugLogger } from "@/services/debugLogger";
 import { recordAudioLatency } from "@/services/latencyTelemetry";
 import { getSTTRuntimeConfig } from "../runtimeConfig";
-import type { STTCreateOptions, STTSession, TranscriptCallback } from "../types";
+import type { STTCreateOptions, STTLanguageRequest, STTSession, TranscriptCallback } from "../types";
+import { DEFAULT_LOCALE } from "@/services/locale";
 import { waitForCondition } from "../finalization";
 import { buildGamilabTranscript, isMeaningfulGamilabTranscript } from "./gamilabTranscript";
 
@@ -115,12 +116,15 @@ export class GamilabSTT implements STTSession {
   private firstPartialAt = 0;
   private lastTextAt = 0;
   private lastFinalTelemetry: import("../types").STTFinalTelemetryBase | null = null;
+  /** Gamilab only serves French (the façade falls back to Deepgram otherwise); kept for telemetry. */
+  private languageRequest: STTLanguageRequest | undefined;
 
   constructor(onTranscript: TranscriptCallback, opts?: STTCreateOptions) {
     this.onTranscript = onTranscript;
     this.onVoiceObservation = opts?.onVoiceObservation;
     this.onError = opts?.onError;
     this.getTelemetryContext = opts?.getTelemetryContext;
+    this.languageRequest = opts?.language;
   }
 
   get isActive() {
@@ -296,7 +300,7 @@ export class GamilabSTT implements STTSession {
       trigger,
       provider: "Gamilab",
       model: "gamilab-browser-sdk",
-      language: "fr",
+      language: this.languageRequest?.locale || DEFAULT_LOCALE,
     };
     recordAudioLatency({
       session_id: context.session_id ?? undefined,
@@ -309,7 +313,7 @@ export class GamilabSTT implements STTSession {
         provider: "Gamilab",
         model: "gamilab-browser-sdk",
         mode: "realtime",
-        language: "fr",
+        language: this.languageRequest?.locale || DEFAULT_LOCALE,
         trigger,
       },
     });

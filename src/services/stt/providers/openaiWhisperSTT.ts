@@ -2,7 +2,8 @@ import { observeVoice } from "../../voiceTurnTelemetryV2";
 import { debugLogger } from "@/services/debugLogger";
 import { recordAudioLatency } from "@/services/latencyTelemetry";
 import { selectMediaRecorderMimeType } from "@/services/browserCapabilities";
-import type { STTCreateOptions, STTSession, TranscriptCallback } from "../types";
+import type { STTCreateOptions, STTLanguageRequest, STTSession, TranscriptCallback } from "../types";
+import { DEFAULT_LOCALE, mergeDictionaryTerms } from "@/services/locale";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 import { requestLatestRecorderData } from "../finalization";
 import { getDictionaryTerms } from "../dictionary";
@@ -33,6 +34,7 @@ export class OpenAIWhisperSTT implements STTSession {
   private lastFinalTelemetry: import("../types").STTFinalTelemetryBase | null = null;
   private finalizePromise: Promise<void> | null = null;
   private initialStream?: MediaStream | Promise<MediaStream>;
+  private languageRequest: STTLanguageRequest | undefined;
 
   constructor(onTranscript: TranscriptCallback, opts?: STTCreateOptions) {
     this.onTranscript = onTranscript;
@@ -40,6 +42,7 @@ export class OpenAIWhisperSTT implements STTSession {
     this.onError = opts?.onError;
     this.getTelemetryContext = opts?.getTelemetryContext;
     this.initialStream = opts?.initialStream;
+    this.languageRequest = opts?.language;
   }
 
   get isActive() {
@@ -126,7 +129,7 @@ export class OpenAIWhisperSTT implements STTSession {
           trigger,
           provider: "OpenAI Whisper",
           model: "whisper-1",
-          language: "fr",
+          language: this.requestLanguage(),
         };
         recordAudioLatency({
           session_id: context.session_id ?? undefined,
@@ -139,7 +142,7 @@ export class OpenAIWhisperSTT implements STTSession {
             provider: "OpenAI Whisper",
             model: "whisper-1",
             mode: "batch",
-            language: "fr",
+            language: this.requestLanguage(),
             trigger,
           },
         });
@@ -152,16 +155,25 @@ export class OpenAIWhisperSTT implements STTSession {
     }
   }
 
+  /** Session language code (lot M2), else the STT Config setting, else French. */
+  private requestLanguage(): string {
+    return this.languageRequest?.code || getSTTProviderSettings("openai_whisper").language || DEFAULT_LOCALE;
+  }
+
+  private requestModel(): string {
+    return this.languageRequest?.model || getSTTProviderSettings("openai_whisper").model || "whisper-1";
+  }
+
   private async transcribe(blob: Blob): Promise<string> {
     const form = new FormData();
     const ext = (this.mimeType.includes("mp4") ? "mp4" : "webm");
     const w = getSTTProviderSettings("openai_whisper");
     form.append("file", blob, `audio.${ext}`);
-    form.append("language", w.language || "fr");
-    form.append("model", w.model || "whisper-1");
+    form.append("language", this.requestLanguage());
+    form.append("model", this.requestModel());
     form.append("temperature", String(w.temperature ?? 0));
     // Whisper `prompt` biases recognition toward the listed terms (≤ 224 tokens).
-    const dict = getDictionaryTerms();
+    const dict = mergeDictionaryTerms(getDictionaryTerms(), this.languageRequest?.extraTerms ?? []);
     if (dict.length > 0) {
       form.append("prompt", `Contexte : ${dict.join(", ")}.`);
     }

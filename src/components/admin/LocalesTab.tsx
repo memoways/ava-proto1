@@ -22,11 +22,12 @@ import {
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import LocaleServicesPanel from "@/components/admin/LocaleServicesPanel";
 
 /**
- * Admin Expérience › Langues, part 1 (multilingual plan, lot M1): status of each
- * language in the active environment. Voices per language (M2), translations
- * (M3) and acceptance (M9) come later in this same tab.
+ * Admin Expérience › Langues: part 1 (multilingual plan, lot M1), status of each
+ * language in the active environment; part 2 (lot M2), services per language.
+ * Translations (M3) and acceptance (M9) come later in this same tab.
  */
 export default function LocalesTab() {
   const [value, setValue] = useState<LocaleSettings>(() => getLocaleSettings());
@@ -65,43 +66,46 @@ export default function LocalesTab() {
   const setStatus = (locale: Locale, status: LocaleStatus) => setValue((current) => ({ ...current, [locale]: status }));
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Languages className="h-5 w-5" /> Langues</CardTitle>
-        <CardDescription>
-          Langues jouables dans l'environnement <strong>{environment?.label ?? getActiveEnvironment()}</strong>.
-          « Fermée » : personne ne la joue. « Sandbox » : l'équipe et les testeurs invités seulement, jamais le public.
-          « Publique » : tout le monde. Le français reste toujours public. Le sélecteur de langue n'apparaît à l'accueil
-          que si au moins deux langues sont ouvertes ; un lien <code>?lang=en</code> sur une langue fermée joue le
-          français. À ce stade, seule la langue est enregistrée sur la session : textes, voix et personnages restent en
-          français (lots M2 à M4).
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {loading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Chargement…</p> : null}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {LOCALES.map((locale) => (
-            <div key={locale} className="space-y-1.5 rounded-lg border p-3">
-              <Label htmlFor={`locale-status-${locale}`}>
-                {LOCALE_ADMIN_NAMES[locale]} <span className="text-muted-foreground">({LOCALE_NATIVE_NAMES[locale]}, {locale})</span>
-              </Label>
-              <Select
-                value={value[locale]}
-                disabled={locale === DEFAULT_LOCALE || loading}
-                onValueChange={(status) => setStatus(locale, status as LocaleStatus)}
-              >
-                <SelectTrigger id={`locale-status-${locale}`} aria-label={`Statut : ${LOCALE_ADMIN_NAMES[locale]}`}><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {LOCALE_STATUSES.map((status) => <SelectItem key={status} value={status}>{LOCALE_STATUS_LABELS[status]}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-end">
-          <SaveButton size="default" dirty={dirty} saving={saving} disabled={loading} onClick={() => void save()} />
-        </div>
-      </CardContent>
-    </Card>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Languages className="h-5 w-5" /> Langues</CardTitle>
+          <CardDescription>
+            Langues jouables dans l'environnement <strong>{environment?.label ?? getActiveEnvironment()}</strong>.
+            « Fermée » : personne ne la joue. « Sandbox » : l'équipe et les testeurs invités seulement, jamais le public.
+            « Publique » : tout le monde. Le français reste toujours public. Le sélecteur de langue n'apparaît à l'accueil
+            que si au moins deux langues sont ouvertes ; un lien <code>?lang=en</code> sur une langue fermée joue le
+            français. La langue est enregistrée sur la session ; l'écoute et la voix suivent la langue (services
+            ci-dessous) ; textes et personnages restent en français (lots M3 et M4).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {loading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Chargement…</p> : null}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {LOCALES.map((locale) => (
+              <div key={locale} className="space-y-1.5 rounded-lg border p-3">
+                <Label htmlFor={`locale-status-${locale}`}>
+                  {LOCALE_ADMIN_NAMES[locale]} <span className="text-muted-foreground">({LOCALE_NATIVE_NAMES[locale]}, {locale})</span>
+                </Label>
+                <Select
+                  value={value[locale]}
+                  disabled={locale === DEFAULT_LOCALE || loading}
+                  onValueChange={(status) => setStatus(locale, status as LocaleStatus)}
+                >
+                  <SelectTrigger id={`locale-status-${locale}`} aria-label={`Statut : ${LOCALE_ADMIN_NAMES[locale]}`}><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {LOCALE_STATUSES.map((status) => <SelectItem key={status} value={status}>{LOCALE_STATUS_LABELS[status]}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end">
+            <SaveButton size="default" dirty={dirty} saving={saving} disabled={loading} onClick={() => void save()} />
+          </div>
+        </CardContent>
+      </Card>
+      <LocaleServicesPanel />
+    </div>
   );
 }

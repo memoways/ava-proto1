@@ -1,6 +1,8 @@
 /**
  * Cartesia Sonic TTS provider — wraps `proxy-tts-cartesia`.
- * Emotion tags are English-only; French requests send speed/volume only.
+ * Emotion tags are sent in English only (our choice, `applyCartesiaGenerationConfig`
+ * and the proxy): any other language sends speed/volume only. The language is the
+ * session's (lot M2), else the Cartesia setting for a French session.
  */
 
 import type { TTSProvider, TTSGenerateContext, TTSGenerateResult } from "@/services/tts/types";
@@ -8,6 +10,7 @@ import { getCartesiaSettings } from "@/services/tts/providerSettings";
 import { applyCartesiaGenerationConfig } from "@/services/tts/performanceIntent";
 import { debugLogger } from "@/services/debugLogger";
 import { prepareTextForTTS } from "@/services/tts/textPrep";
+import { getLocaleRuntime, serviceLanguageCode } from "@/services/locale";
 import { createTimeoutSignal, withTimeout } from "@/services/asyncUtils";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 
@@ -20,15 +23,17 @@ export const cartesiaProvider: TTSProvider = {
 
   async generate(text: string, ctx?: TTSGenerateContext): Promise<TTSGenerateResult> {
     const s = getCartesiaSettings();
-    const preparedText = prepareTextForTTS(text);
+    const locale = getLocaleRuntime(ctx?.locale);
+    const language = serviceLanguageCode(locale.code, locale.tts.languageCode, s.language);
+    const preparedText = prepareTextForTTS(text, locale.code);
     const voiceId = ctx?.voiceId || s.voiceId;
-    const generationConfig = applyCartesiaGenerationConfig(ctx?.performance, s.language);
+    const generationConfig = applyCartesiaGenerationConfig(ctx?.performance, language);
 
     const body = {
       text: preparedText,
       voiceId,
       modelId: s.modelId,
-      language: s.language,
+      language,
       generationConfig,
     };
 

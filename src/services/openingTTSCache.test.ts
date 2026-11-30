@@ -18,6 +18,16 @@ describe('completed opening audio cache', () => {
     }
     expect(generate).toHaveBeenCalledTimes(11);
   });
+  it('keeps one greeting audio per language (lot M2)', async () => {
+    const generate = vi.fn(async () => ({ blob: new Blob(['audio']) }));
+    const base = { environmentId: 'sandbox-ulrich', text: 'Allô.', providerId: 'elevenlabs', settings: {} };
+    const fr = openingTTSCacheKey({ ...base, locale: 'fr', localeTTS: { languageCode: '', pronunciations: [] } });
+    const en = openingTTSCacheKey({ ...base, locale: 'en', localeTTS: { languageCode: '', pronunciations: [] } });
+    expect(fr).not.toBe(en);
+    await getOpeningTTSBlob(fr, generate);
+    expect((await getOpeningTTSBlob(en, generate)).cached).toBe(false);
+    expect((await getOpeningTTSBlob(fr, generate)).cached).toBe(true);
+  });
   it('does not retain failures, cancelled results or results arriving after reset', async () => {
     const failure = vi.fn().mockRejectedValue(new Error('network'));
     await expect(getOpeningTTSBlob('k', failure)).rejects.toThrow('network');

@@ -12,6 +12,7 @@ import type { STTProviderId } from "@/services/stt";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import { DEFAULT_LOCALE } from "@/services/locale";
 
 interface Props {
   providerId: STTProviderId;
@@ -226,7 +227,7 @@ function renderBody<K extends STTProviderId>(
             />
           </Row>
           <Row label="language" hint="fr, en, auto">
-            <TextInput value={w.language} onChange={(v) => set({ language: v })} placeholder="fr" width={80} />
+            <TextInput value={w.language} onChange={(v) => set({ language: v })} placeholder={DEFAULT_LOCALE} width={80} />
           </Row>
           <Row label="temperature" hint="0.0 = déterministe">
             <NumberInput value={w.temperature} onChange={(v) => set({ temperature: Math.max(0, Math.min(1, v)) })} min={0} max={1} step={0.05} />
@@ -240,7 +241,7 @@ function renderBody<K extends STTProviderId>(
       return (
         <>
           <Row label="language" hint="Hint envoyé via json_config">
-            <TextInput value={g.language} onChange={(v) => set({ language: v })} placeholder="fr" width={80} />
+            <TextInput value={g.language} onChange={(v) => set({ language: v })} placeholder={DEFAULT_LOCALE} width={80} />
           </Row>
           <p className="text-[10px] italic text-muted-foreground/70">
             L'API REST Gradium ne documente pas d'autres réglages STT à ce jour.

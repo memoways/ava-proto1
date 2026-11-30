@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, lot M2 : écoute et voix par langue] — 2026-11-30
+
+- Réglage par environnement `ava_locale_services` (sans migration) : par langue, fournisseur, modèle, code et noms propres du STT ; code envoyé au moteur de voix et prononciations ; moteur et voix par personnage ; moteur par appareil. Résolution appareil × langue → langue → appareil → global ; sans réglage, rien ne change.
+- STT : la façade `src/services/stt` passe la langue de session aux fournisseurs (Deepgram `language=en` hors français, AssemblyAI détection, Whisper et Gradium code de langue) ; Gamilab hors français → Deepgram. Français : requêtes identiques (Deepgram `multi`, indices `fr, en, de`).
+- TTS : code de langue pour ElevenLabs, Cartesia, Inworld, Gradium (`rewrite_rules`) ; « Ahva » et `IA` → « I A » réservés au français ; prononciations par langue ; cache d'accueil par langue ; émotion Cartesia seulement en anglais (documenté).
+- Edge Functions `proxy-tts`, `proxy-tts-cartesia`, `proxy-stt-whisper`, `proxy-stt-gradium` : liste blanche des codes (`_shared/locales.ts`), défaut français inchangé. Redéploiement par Lovable.
+- Admin › Expérience › Langues, volet 2 « Services par langue » avec la ligne « Joué » ; Atelier de parole : Max ou Emma, langue d'écoute.
+- Garde `noHardcodedLocale.test.ts` : les 12 exceptions M2 retirées. Tableau des capacités par langue (documentation) dans le plan ; essais réels à la recette.
+- Tests : résolution, requêtes STT et TTS par langue, panneau Langues, atelier, deux E2E (`en` → anglais au STT et au TTS ; `fr` → requêtes d'avant). Aucune attente existante modifiée hormis la forme de `getLocaleRuntime()`.
+- Production non publiée ; migration M1 toujours à appliquer.
+- Prompt `docs/prompt_reprise_multilingue_lot_m3.md`.
+
 ## [Question du film : deux boutons côte à côte] — 2026-11-30
 
 - Retour d'Ulrich : empilés sur smartphone, les boutons couvraient Ava. « J'ai vu le film » et « Je n'ai pas vu le film » sont maintenant côte à côte, de même largeur, sur tous les écrans ; couleurs inchangées, dégradé du bas réduit sur smartphone. À 320 px, le second libellé passe sur deux lignes.

@@ -8,6 +8,7 @@ import { getInworldSettings } from "@/services/tts/providerSettings";
 import { applyInworldPerformance, expressiveTemperature } from "@/services/tts/performanceIntent";
 import { debugLogger } from "@/services/debugLogger";
 import { prepareTextForTTS } from "@/services/tts/textPrep";
+import { getLocaleRuntime, inworldLanguage } from "@/services/locale";
 import { createTimeoutSignal, withTimeout } from "@/services/asyncUtils";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 
@@ -20,7 +21,8 @@ export const inworldProvider: TTSProvider = {
 
   async generate(text: string, ctx?: TTSGenerateContext): Promise<TTSGenerateResult> {
     const s = getInworldSettings();
-    const preparedText = prepareTextForTTS(text);
+    const locale = getLocaleRuntime(ctx?.locale);
+    const preparedText = prepareTextForTTS(text, locale.code);
     const voiceId = ctx?.voiceId || s.voiceId;
     const actingPatch = applyInworldPerformance(
       { deliveryMode: s.deliveryMode, speakingRate: s.speakingRate },
@@ -32,7 +34,7 @@ export const inworldProvider: TTSProvider = {
       voiceId,
       modelId: s.modelId,
       deliveryMode: actingPatch.deliveryMode ?? s.deliveryMode,
-      language: s.language,
+      language: inworldLanguage(s.language, locale.code, locale.tts.languageCode),
       speakingRate: actingPatch.speakingRate ?? s.speakingRate,
       temperature: expressiveTemperature(s.temperature, ctx?.performance),
       stream: false,

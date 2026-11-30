@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { buildElevenLabsModelParts } from "../_shared/elevenLabsModels.ts";
+import { edgeLanguageCode } from "../_shared/locales.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -87,7 +88,8 @@ serve(async (req) => {
 
     // Defaults: prioritize diction and prosody. Latency optimizations can degrade quality.
     const outputFormat = body.outputFormat || 'mp3_44100_128';
-    const languageCode = body.languageCode || 'fr';
+    // Allow-list (lot M2): a known language code, else French as before.
+    const languageCode = edgeLanguageCode(body.languageCode);
     const applyTextNormalization = body.applyTextNormalization || 'on';
 
     const stitching = parts.stitching;

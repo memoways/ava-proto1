@@ -12,6 +12,8 @@ import {
   resolveDeepgramLanguage,
 } from "../../supabase/functions/_shared/deepgramDefaults";
 import { getDictionaryTerms } from "./stt/dictionary";
+import { mergeDictionaryTerms } from "./locale/services";
+import type { STTLanguageRequest } from "./stt/types";
 import { getSTTProviderSettings } from "./stt/providerSettings";
 
 
@@ -164,6 +166,8 @@ export class DeepgramSTT {
   private generation = 0;
   private config: DeepgramConfig | null = null;
   private streamLanguage = DEEPGRAM_DEFAULT_LANGUAGE;
+  /** Session language from the STT façade (lot M2); absent: STT Config as before. */
+  private languageRequest: STTLanguageRequest | undefined;
   private initialStream?: MediaStream | Promise<MediaStream>;
 
   /** Disable automatic silence-based finalization. Caller must invoke `flush()` to end an utterance. */
@@ -176,12 +180,13 @@ export class DeepgramSTT {
   }
 
 
-  constructor(onTranscript: TranscriptCallback, opts?: { onError?: STTErrorCallback; getTelemetryContext?: () => STTTelemetryContext; onVoiceObservation?: VoiceObserver; initialStream?: MediaStream | Promise<MediaStream> }) {
+  constructor(onTranscript: TranscriptCallback, opts?: { onError?: STTErrorCallback; getTelemetryContext?: () => STTTelemetryContext; onVoiceObservation?: VoiceObserver; initialStream?: MediaStream | Promise<MediaStream>; language?: STTLanguageRequest }) {
     this.onTranscript = onTranscript;
     this.onVoiceObservation = opts?.onVoiceObservation;
     this.onError = opts?.onError;
     this.getTelemetryContext = opts?.getTelemetryContext;
     this.initialStream = opts?.initialStream;
+    this.languageRequest = opts?.language;
   }
 
   get isActive() {
@@ -301,12 +306,13 @@ export class DeepgramSTT {
     if (generation !== this.generation) throw new DOMException("Capture replaced", "AbortError");
 
     // Connect to Deepgram WebSocket with project keyterm dictionary + admin overrides.
-    const keyterms = getDictionaryTerms();
+    const languageRequest = this.languageRequest;
+    const keyterms = mergeDictionaryTerms(getDictionaryTerms(), languageRequest?.extraTerms ?? []);
     const dg = getSTTProviderSettings("deepgram");
-    this.streamLanguage = resolveDeepgramLanguage(dg.language || config.language);
+    this.streamLanguage = resolveDeepgramLanguage(languageRequest?.code || dg.language || config.language);
     const wsUrl = buildDeepgramWebSocketUrl(config, {
       keyterms,
-      model: dg.model,
+      model: languageRequest?.model || dg.model,
       language: this.streamLanguage,
       smartFormat: dg.smartFormat,
       punctuate: dg.punctuate,
@@ -317,7 +323,7 @@ export class DeepgramSTT {
       endpointing: dg.endpointing,
       utteranceEndMs: dg.utteranceEndMs,
     });
-    console.info("[Deepgram] Connecting", { model: dg.model || config.model, language: dg.language || config.language, keyterms: keyterms.length });
+    console.info("[Deepgram] Connecting", { model: languageRequest?.model || dg.model || config.model, language: this.streamLanguage, keyterms: keyterms.length });
 
 
 
