@@ -221,7 +221,9 @@ Ordre choisi par Ulrich : 1, 2, 3. Mesures sur accord d'Ulrich, 60 répliques en
 2. **Déjà dit** ([alreadySaid.ts](../src/services/alreadySaid.ts)) : le personnage ne voit que 8 à 10 messages récents ; ses phrases entendues de l'appel arrivent dans une section du prompt `optimized_v3` (pas les variantes legacy / rich). Répétition dans le bruit : les répétitions des questions de contrôle sont des reprises banales (« elle est dans la cuisine ») et le contrôle n'a presque pas d'appel long ; le cas du fusil ne revient plus. Récitation en baisse, effet non démontré. [Rapport](eval/tics_20261129_controle_apres_deja_dit.md).
 3. **Phrases fixes** ([characterConversationContinuity.ts](../src/services/characterConversationContinuity.ts)) : textes [proposés](proposition_phrases_fixes_tics.md) et validés par Ulrich. Sur les 62 ouvertures réelles, à fréquence égale : questions en fin de Max 28 → 10 (il reste la première réplique enregistrée d'un autre sandbox, hors code), suspension d'Emma 12 → environ 5. Le contrôle ne rejoue pas les ouvertures : effet à voir sur appels réels.
 
-Reste : mesurer sur de vrais appels (ouvertures, répétition dans un appel long) et décider du sort du correctif 1 si la hausse de l'aveu de Max se confirme ([reprise lot 2](prompt_reprise_bible_reponses_correctifs_structurels_lot_2.md)).
+#### Correctifs structurels des tics, lot 2 (30 novembre, mesure sur appels réels, documentaire)
+
+5 appels joués sur `sandbox-ulrich` depuis le lot 1 (deux appels longs de Max, un passage Max → Emma), variante `optimized_v3` lue en base. Ouvertures de Max terminées par une question 0 sur 12 (référence 28 sur 50) : correctif 3 confirmé. Répétition 2 sur 28 et aveu en fin de Max 13 sur 28 (46 %, référence 42 %) : dans le bruit, la hausse du contrôle n'est pas retrouvée. Recommandation : garder les trois correctifs, aucun code. Signalés hors lot : formule de première réplique « … je ne sais pas comment lui parler » (fiche, lot 2a) ; vouvoiement après « Je vous écoute. » (préexistant). Petit corpus. [Rapport](eval/tics_20261130_appels.md). Suite : lot 2b ([reprise](prompt_reprise_bible_reponses_lot_2.md)).
 
 ## Plus tard : raccrocher
 

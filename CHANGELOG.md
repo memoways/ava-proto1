@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Bible des réponses : correctifs des tics mesurés sur appels réels] — 2026-11-30
+
+- Lot 2 des correctifs structurels, mesure seulement : `npm run eval:tics -- --mode appels` depuis la fusion du lot 1 (#332), 5 appels sur `sandbox-ulrich`, aucun appel au modèle, production non lue. Variante de prompt lue en base : `optimized_v3`.
+- Ouvertures de Max terminées par une question : 0 sur 12 (référence 28 sur 50). Répétition et aveu en fin de Max dans le bruit ; la hausse vue au contrôle n'est pas retrouvée. Recommandation : garder les trois correctifs.
+- Rapport `docs/eval/tics_20261130_appels.md` ; plan, état courant et STORY mis à jour. Documentation seulement, aucun code.
+
 ## [Multilingue : chantier en pause] — 2026-11-30
 
 - Décision d'Ulrich : chantier multilingue arrêté après M2, reprise plus tard par M3 ([prompt](docs/prompt_reprise_multilingue_lot_m3.md)).
