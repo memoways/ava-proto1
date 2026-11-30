@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 9 : recette des questions complémentaires] — 2026-11-30
+
+- Ulrich a enregistré ses questions complémentaires depuis l'onglet sur sandbox-ulrich (ligne `admin_settings` relue : cinq étapes avec liste, prise en main vide, seuil 8, questions principales par défaut), puis fait la passe à la voix sur iPhone : `8411e712-b846-4310-8a38-89e68501bb82`, « Complété ». Aucun défaut signalé.
+- Constat : la question sur les vidéos intercalaires a été posée alors que la session n'en avait joué aucune ; le choix dans la liste ne tient pas compte des vidéos vues. Rien de modifié.
+- Aucun code modifié.
+
 ## [Questionnaire v2, lot 8 : questions dans le back-office] — 2026-11-30
 
 - Nouvel onglet **Questions** (Admin › Données › Questionnaires) : question principale par étape (défauts = textes actuels, sans obligation de finir par « ? »), liste de questions complémentaires par étape (une par ligne, 20 au plus, vide par défaut), seuil de réponse courte (8 mots, 0 = jamais). Réglage `admin_settings` `ava_questionnaire_questions`, par environnement, lu à l'ouverture du questionnaire (cache ou défauts si la base tarde plus de 2 s).

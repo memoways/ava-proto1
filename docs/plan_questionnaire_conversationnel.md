@@ -537,3 +537,27 @@ et idées, propositions, tout retour. [Reprise lot 7 ter](prompt_reprise_questio
 - **Non fait** : enregistrement réel depuis l'onglet vers la base (test unitaire seulement) ; recette voix d'Ulrich ;
   production non publiée.
 
+## Lot 9 (30 novembre 2026) — recette des questions complémentaires
+
+- **Enregistrement réel** depuis l'onglet (sandbox-ulrich, 10:41 UTC), relu en lecture seule dans `admin_settings` :
+  complémentaires pour le démarrage (1), les personnages (1), l'immersion (1), la technique (2) et le bilan (1) ; prise en
+  main vide ; seuil 8 mots ; questions principales identiques aux défauts.
+- **Passe voix sur iPhone** (appel écourté, un tour), Session ID `8411e712-b846-4310-8a38-89e68501bb82`
+  ([ligne](https://app.notion.com/42862322e5958112bdc6d3608ba98498)), « Complété », étape 6, voix seule, aucune erreur
+  micro. Les textes enregistrés ont été lus depuis le téléphone.
+
+| Étape | Réponse | Question en plus |
+|---|---|---|
+| Démarrage | longue | aucune |
+| Prise en main | longue, liste vide | aucune |
+| Personnages | « Plutôt crédible. » | celle de la liste, mot pour mot |
+| Immersion | « Alors, oui, j'ai j'ai j'ai bien aimé. » (courte) | celle de la liste, mot pour mot |
+| Technique | « Rien à signaler. » | aucune |
+| Bilan | plus de 8 mots | aucune |
+
+- **Recette** : aucun défaut signalé par Ulrich.
+- **Constat non traité** : la question sur les vidéos intercalaires a été posée alors que la session n'en avait joué
+  aucune (`cinematics` vide), et la réponse dit qu'elles ont aidé. Le choix dans la liste ne reçoit pas les vidéos vues.
+  Sans code : reformuler la question dans l'onglet (« Si des vidéos sont apparues… »).
+- **Non traité, sur demande seulement** : information essentielle éditable, envoi de la synthèse par email, « Points à
+  couvrir » de la tâche Notion. Publication : aucune faite par l'agent.
