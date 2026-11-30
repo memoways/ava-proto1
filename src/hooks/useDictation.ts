@@ -1,138 +1,258 @@
 /**
- * Dictation for the conversational questionnaire: one microphone press opens a
- * capture through the STT facade (`src/services/stt`, the only STT entry), the
- * text is shown while the participant speaks, and the stop gesture flushes the
- * last words. The caller keeps the text editable; nothing is sent on its own.
- * No audio is stored.
+ * Open microphone of the conversational questionnaire (v2 lot 7 ter): allowed
+ * once from a gesture, kept for the whole questionnaire. Capture goes through
+ * the STT facade only (`src/services/stt`): `listen()` opens a session,
+ * `finish()` flushes the last words and closes it, `close()` releases
+ * everything. The text is shown while the participant speaks and stays
+ * editable; nothing is sent on its own. No audio is stored.
  *
- * Lot 4: if the provider returns no final text when the participant stops,
- * the words already shown (last partial) are kept instead of being erased.
- * `conversational_dictation_finished` records lengths only (no content), to
- * diagnose a cut answer during the human test run.
+ * The microphone stream stays here and each answer gets its own session on a
+ * clone of it: no new permission request, and nothing leaves the device between
+ * two answers. Sessions are not paused and resumed: in the 30 November 2026
+ * trial (simulated microphone) resumed Deepgram streams were closed by the
+ * provider, cause not established.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createConfiguredSTT, type STTSession } from "@/services/stt";
+import { createConfiguredSTT, getSTTProviderDefinition, resolveRuntimeSTTProvider, type STTSession } from "@/services/stt";
 import { describeMicStartError } from "@/services/micStartError";
 import { trackEvent } from "@/services/posthogService";
 
-export type DictationStatus = "idle" | "starting" | "listening" | "finalizing";
+export type DictationStatus = "paused" | "starting" | "listening" | "finalizing";
+/** Why the microphone is off until the participant asks for it again. */
+export type DictationOff = "cut" | "error" | "background";
 
-export interface DictationHandlers {
-  /** Live hypothesis of the current utterance (replaces the previous one). */
-  onPartial: (text: string) => void;
-  /** Final text of the utterance, to append to the field. */
-  onFinal: (text: string) => void;
+export const joinDictation = (current: string, addition: string): string =>
+  [current.trim(), addition.trim()].filter(Boolean).join(" ");
+
+/** Longest wait for the provider connection before the words are expected. */
+const READY_TIMEOUT_MS = 10_000;
+
+const MIC_ERROR = "Micro indisponible : vous pouvez écrire votre réponse.";
+
+function stopTracks(stream: Promise<MediaStream> | null) {
+  void stream?.then((s) => s.getTracks().forEach((track) => track.stop())).catch(() => {});
 }
 
-export function useDictation(handlers: DictationHandlers) {
-  const [status, setStatus] = useState<DictationStatus>("idle");
+async function isBatchProvider(): Promise<boolean> {
+  try {
+    return getSTTProviderDefinition(await resolveRuntimeSTTProvider()).mode === "batch";
+  } catch {
+    return false;
+  }
+}
+
+/** `onFinal` receives text the provider finalizes outside of `finish()`. */
+export function useDictation({ onFinal }: { onFinal: (text: string) => void }) {
+  const [status, setStatus] = useState<DictationStatus>("paused");
+  const [off, setOff] = useState<DictationOff | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const sttRef = useRef<STTSession | null>(null);
-  const handlersRef = useRef(handlers);
-  handlersRef.current = handlers;
-  /** Text currently shown but not yet final. */
-  const lastPartialRef = useRef("");
-  /** Characters of final text received since the stop gesture (null = not stopping). */
-  const finalCharsSinceStopRef = useRef<number | null>(null);
+  const [partial, setPartialState] = useState("");
+  const [batch, setBatch] = useState(false);
+  const onFinalRef = useRef(onFinal);
+  onFinalRef.current = onFinal;
+  const streamRef = useRef<Promise<MediaStream> | null>(null);
+  const sessionRef = useRef<STTSession | null>(null);
+  const partialRef = useRef("");
+  /** Final texts received while `finish()` runs (null = not finishing). */
+  const finishingRef = useRef<{ texts: string[]; hidden: boolean } | null>(null);
+  /** Bumped by `close()`: whatever was pending belongs to a released microphone. */
+  const epochRef = useRef(0);
+  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
+  /** Same as `off`, readable inside a queued operation. */
+  const offRef = useRef<DictationOff | null>(null);
+
+  const setPartial = useCallback((text: string) => {
+    partialRef.current = text;
+    setPartialState(finishingRef.current?.hidden ? "" : text);
+  }, []);
 
   const release = useCallback((session: STTSession | null) => {
     if (!session) return;
+    if (sessionRef.current === session) sessionRef.current = null;
     try { void Promise.resolve(session.stop()).catch(() => {}); } catch { /* already closed */ }
   }, []);
 
-  const start = useCallback(async () => {
-    if (sttRef.current) return;
+  const turnOff = useCallback((reason: DictationOff | null) => {
+    offRef.current = reason;
+    setOff(reason);
+  }, []);
+
+  /** Releases the session and the microphone. */
+  const close = useCallback(() => {
+    epochRef.current += 1;
+    queueRef.current = Promise.resolve();
+    release(sessionRef.current);
+    stopTracks(streamRef.current);
+    streamRef.current = null;
+    finishingRef.current = null;
+    setPartial("");
+    setStatus("paused");
+  }, [release, setPartial]);
+
+  const fail = useCallback((message: string) => {
+    // Keep what the participant saw.
+    const seen = partialRef.current.trim();
+    close();
+    if (seen) onFinalRef.current(seen);
+    turnOff("error");
+    setError(message);
+  }, [close, turnOff]);
+
+  const failMic = useCallback((err: unknown) => {
+    const info = describeMicStartError(err);
+    fail(info.kind === "permission"
+      ? "Micro refusé : vous pouvez écrire votre réponse, ou autoriser le micro dans les réglages du navigateur."
+      : `${info.title} : vous pouvez écrire votre réponse.`);
+  }, [fail]);
+
+  const acquire = useCallback((): Promise<MediaStream> => {
+    if (streamRef.current) return streamRef.current;
+    const request = navigator.mediaDevices?.getUserMedia
+      ? navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      : Promise.reject(new Error("getUserMedia unavailable"));
+    streamRef.current = request;
+    request.catch((err) => { if (streamRef.current === request) failMic(err); });
+    return request;
+  }, [failMic]);
+
+  /** Must be called from a gesture (iOS): allows the microphone, or asks for it again. */
+  const enable = useCallback(() => {
+    turnOff(null);
     setError(null);
+    void acquire().catch(() => { /* reported by acquire */ });
+  }, [acquire, turnOff]);
+
+  const run = useCallback(<T,>(operation: () => Promise<T>): Promise<T> => {
+    const result = queueRef.current.then(operation);
+    queueRef.current = result.catch(() => {});
+    return result;
+  }, []);
+
+  const open = useCallback(async (epoch: number) => {
     setStatus("starting");
-    // Requested synchronously from the gesture (iOS needs it).
-    const initialStream = navigator.mediaDevices?.getUserMedia({ audio: true });
-    initialStream?.catch(() => { /* reported below */ });
     let session: STTSession | null = null;
     try {
+      const master = await acquire();
+      if (epoch !== epochRef.current) return;
+      // The session owns (and stops) its clone; the master stream stays allowed.
+      const initialStream = typeof master.clone === "function" ? master.clone() : master;
+      const isBatch = await isBatchProvider();
       session = await createConfiguredSTT(
         (text, isFinal) => {
-          if (sttRef.current !== session) return;
-          if (isFinal) {
-            if (text.trim()) {
-              handlersRef.current.onFinal(text.trim());
-              if (finalCharsSinceStopRef.current !== null) finalCharsSinceStopRef.current += text.trim().length;
-            }
-            lastPartialRef.current = "";
-            handlersRef.current.onPartial("");
-          } else {
-            lastPartialRef.current = text;
-            handlersRef.current.onPartial(text);
+          if (!session || sessionRef.current !== session) return;
+          if (!isFinal) {
+            setPartial(text);
+            return;
           }
+          const clean = text.trim();
+          const finishing = finishingRef.current;
+          if (finishing) {
+            if (clean) finishing.texts.push(clean);
+          } else if (clean) onFinalRef.current(clean);
+          setPartial("");
         },
         {
           initialStream,
           onError: (err) => {
-            if (sttRef.current !== session) return;
+            if (!session || sessionRef.current !== session) return;
             console.warn("[Conversational questionnaire] dictation error:", err);
-            sttRef.current = null;
-            release(session);
-            handlersRef.current.onPartial("");
-            setStatus("idle");
-            setError("Micro indisponible — tu peux écrire ta réponse.");
+            fail(MIC_ERROR);
           },
         },
       );
-      sttRef.current = session;
+      if (epoch !== epochRef.current) {
+        release(session);
+        return;
+      }
+      sessionRef.current = session;
+      setBatch(isBatch);
       await session.start();
       session.setManualMode(true);
+      // « Je vous écoute » only once the connection takes the audio.
+      const deadline = Date.now() + READY_TIMEOUT_MS;
+      while (!session.isActive && epoch === epochRef.current && sessionRef.current === session && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      if (epoch !== epochRef.current || sessionRef.current !== session) return;
+      if (!session.isActive) {
+        fail(MIC_ERROR);
+        return;
+      }
       setStatus("listening");
     } catch (err) {
-      void initialStream?.then((stream) => stream.getTracks().forEach((track) => track.stop())).catch(() => {});
-      if (session) release(session);
-      sttRef.current = null;
-      setStatus("idle");
-      const info = describeMicStartError(err);
-      setError(`${info.title} — ${info.description} Tu peux aussi écrire ta réponse.`);
-    }
-  }, [release]);
-
-  const stop = useCallback(async () => {
-    const session = sttRef.current;
-    if (!session) return;
-    setStatus("finalizing");
-    const partialAtStop = lastPartialRef.current.trim();
-    finalCharsSinceStopRef.current = 0;
-    let flushFailed = false;
-    try {
-      await session.flush();
-    } catch (err) {
-      flushFailed = true;
-      console.warn("[Conversational questionnaire] dictation flush failed:", err);
-    } finally {
-      if (sttRef.current === session) sttRef.current = null;
+      if (epoch !== epochRef.current) return;
       release(session);
-      const finalChars = finalCharsSinceStopRef.current ?? 0;
-      finalCharsSinceStopRef.current = null;
-      // Keep what the participant saw rather than erasing it.
-      const keptPartial = finalChars === 0 ? lastPartialRef.current.trim() : "";
-      if (keptPartial) handlersRef.current.onFinal(keptPartial);
-      lastPartialRef.current = "";
-      handlersRef.current.onPartial("");
-      setStatus("idle");
+      failMic(err);
+    }
+  }, [acquire, fail, failMic, release, setPartial]);
+
+  const listen = useCallback(() => run(async () => {
+    if (offRef.current || sessionRef.current) return;
+    await open(epochRef.current);
+  }), [open, run]);
+
+  /**
+   * Ends the current answer: resolves with the words not yet delivered through
+   * `onFinal`, then the session is closed. `hidden` removes the live text at
+   * once (the caller already copied it into the field).
+   */
+  const finish = useCallback((options: { hidden?: boolean } = {}): Promise<string> => {
+    if (options.hidden) setPartialState("");
+    return run(async () => {
+      const session = sessionRef.current;
+      if (!session) return "";
+      const epoch = epochRef.current;
+      const finishing = { texts: [] as string[], hidden: options.hidden === true };
+      finishingRef.current = finishing;
+      setStatus("finalizing");
+      const partialAtStop = partialRef.current.trim();
+      let flushFailed = false;
+      try {
+        await session.flush();
+      } catch (err) {
+        flushFailed = true;
+        console.warn("[Conversational questionnaire] dictation flush failed:", err);
+      }
+      if (epoch !== epochRef.current) return "";
+      const finalText = finishing.texts.join(" ");
+      // The words already shown are kept when no final text comes back.
+      const kept = finalText ? "" : partialRef.current.trim();
+      release(session);
+      finishingRef.current = null;
+      setPartial("");
+      setStatus("paused");
       trackEvent("conversational_dictation_finished", {
         partial_chars_at_stop: partialAtStop.length,
-        final_chars: finalChars,
-        kept_partial_chars: keptPartial.length,
+        final_chars: finalText.length,
+        kept_partial_chars: kept.length,
         flush_failed: flushFailed,
       });
-    }
-  }, [release]);
+      return finalText || kept;
+    });
+  }, [release, run, setPartial]);
 
-  const cancel = useCallback(() => {
-    const session = sttRef.current;
-    sttRef.current = null;
-    lastPartialRef.current = "";
-    release(session);
-    handlersRef.current.onPartial("");
-    setStatus("idle");
-  }, [release]);
+  /** The participant turns the microphone off: it stays off until `enable()`. */
+  const cut = useCallback(async () => {
+    const tail = await finish();
+    close();
+    turnOff("cut");
+    return tail;
+  }, [close, finish, turnOff]);
 
-  useEffect(() => () => { release(sttRef.current); sttRef.current = null; }, [release]);
+  // Backgrounded app: the microphone is released and comes back on request only.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState !== "hidden" || !streamRef.current) return;
+      const seen = partialRef.current.trim();
+      close();
+      if (seen) onFinalRef.current(seen);
+      turnOff("background");
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [close, turnOff]);
 
-  return { status, error, start, stop, cancel };
+  useEffect(() => close, [close]);
+
+  return { status, off, error, partial, batch, enable, listen, finish, cut, close };
 }

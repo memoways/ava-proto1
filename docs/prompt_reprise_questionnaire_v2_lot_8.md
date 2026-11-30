@@ -17,11 +17,16 @@ Donner à Ulrich la main sur les questions du questionnaire `conversational-v2` 
 
 ## État au départ
 
-- **Le lot 7 ter (micro ouvert, bilan élargi) passe avant** : le vérifier consigné comme livré, sinon s'arrêter.
+- Lot 7 ter livré (30 novembre) : micro ouvert (`useDictation.ts`, une session de transcription par réponse, jamais de
+  pause / reprise), bilan « … Idées, propositions ou tout autre retour sont les bienvenus. » Le vérifier consigné,
+  sinon s'arrêter. Sa recette voix sur iPhone peut être encore à faire : demander son résultat à Ulrich avant de
+  coder, et traiter d'abord un défaut du micro s'il en signale un. La question du bilan comporte une phrase après son
+  « ? » : l'éditeur ne doit pas imposer qu'une question finisse par « ? ».
 - Lots 7 et 7 bis : commentaire de note, « prêt à payer », montant, puis toute l'étape « Usage et suite » (contexte,
   avis global) retirés ; six étapes. Il n'y a plus de question d'avis global à rendre éditable. Recette voix d'Ulrich
   du lot 7 faite (`88fe2efd…`). Vérifier dans `docs/etat_courant.md`, le CHANGELOG et la tâche Notion que le lot 7 bis
-  est consigné ; sinon, s'arrêter et le dire.
+  est consigné ; sinon, s'arrêter et le dire. Essai réel avec micro simulé : ajouter un bruit de fond léger (un silence numérique parfait
+  fait perdre des mots à la transcription).
 - Code concerné : `src/services/conversationalQuestionnaire.ts` (`baseDimensionQuestions`, `COVERAGE_POINTS`,
   `SECONDARY_ASPECTS`), `conversationalFollowUp.ts`, `questionnaireFollowUpBench.ts`,
   `settingsService.ts`, `QuestionnairesTab.tsx`, `IndexPRD4.tsx`.

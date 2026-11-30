@@ -131,6 +131,7 @@ async function installNetworkFakes(
       /** Fake play() also emits « playing » (overlay cinematics wait for real playback). */
       __e2eVideoPlayingEvent?: boolean;
       __e2eSTTFinals?: number;
+      __e2eSay?: (text: string) => void;
       __e2eGradiumTexts?: string[];
       __e2eGradiumSetups?: number;
       __e2eGradiumEos?: number;
@@ -243,6 +244,11 @@ async function installNetworkFakes(
           ? transcripts[websocketIndex++] ?? `Tour simulé ${websocketIndex}`
           : "";
         this.transcript = transcript;
+        // Words said on the latest open connection (questionnaire open microphone).
+        if (isDeepgram) testWindow.__e2eSay = text => {
+          this.transcript = text;
+          this.onmessage?.(new MessageEvent("message", { data: JSON.stringify({ type: "Results", is_final: false, channel: { alternatives: [{ transcript: text }] } }) }));
+        };
         if (isDeepgram && p2) testWindow.__e2eRecognize = text => {
           this.transcript = text;
           this.onmessage?.(new MessageEvent("message", { data: JSON.stringify({ type: "Results", is_final: false, channel: { alternatives: [{ transcript: text }] } }) }));
@@ -305,6 +311,7 @@ async function installNetworkFakes(
       private dataAvailableListeners: EventListenerOrEventListenerObject[] = [];
       start() { this.state = "recording"; }
       pause() { this.state = "paused"; }
+      resume() { this.state = "recording"; }
       addEventListener(type: string, listener: EventListenerOrEventListenerObject) {
         if (type === "dataavailable") this.dataAvailableListeners.push(listener);
       }
@@ -1640,6 +1647,86 @@ test("parcours PRD4 heureux avec trois tours de conversation", async ({ page }) 
   await expect.poll(fakes.getPosthogRequestCount, { timeout: 10_000 }).toBeGreaterThan(0);
 });
 
+async function cutQuestionnaireMic(page: Page) {
+  const status = page.getByTestId("questionnaire-mic-status");
+  await expect(status).toHaveAttribute("data-mic", "listening");
+  await page.getByRole("button", { name: "Couper le micro" }).click();
+  await expect(status).toHaveAttribute("data-mic", "cut");
+  // The words heard before the cut stay in the field: empty it for a typed path.
+  await page.getByLabel("Votre réponse", { exact: true }).fill("");
+}
+
+/** « Question suivante » on an answer, then waits for that answer field to leave. */
+async function submitQuestionnaireAnswer(page: Page, label: string) {
+  await page.getByRole("button", { name: "Question suivante", exact: true }).click();
+  await expect(page.getByLabel(label, { exact: true })).toHaveCount(0);
+}
+
+for (const screenCase of [
+  { name: "bureau", query: "", viewport: { width: 1280, height: 800 } },
+  { name: "375", query: "?ecran=telephone", viewport: { width: 375, height: 812 } },
+] as const) {
+  test(`questionnaire à micro ouvert (${screenCase.name}) : une seule ouverture, aucun mot perdu d'une question à l'autre`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize(screenCase.viewport);
+    const fakes = await installNetworkFakes(page, TRANSCRIPTS, { conversationalQuestionnaire: { followUp: "fail" } });
+    await page.goto(`/${screenCase.query}`);
+    await page.getByRole("button", { name: "Commencer" }).click();
+    await page.getByRole("button", { name: /Passer/ }).click();
+    await answerFilmQuestion(page);
+    await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
+    await page.getByRole("button", { name: "Terminer", exact: true }).click();
+    await page.getByRole("button", { name: "Terminer l’expérience", exact: true }).click();
+    await expect(page.getByTestId("questionnaire-welcome")).toBeVisible();
+
+    await page.evaluate(() => {
+      const target = window as Window & { __captureAttempts?: number; __sockets?: number };
+      const previous = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      target.__captureAttempts = 0;
+      navigator.mediaDevices.getUserMedia = constraints => { target.__captureAttempts! += 1; return previous(constraints); };
+      const Socket = window.WebSocket;
+      target.__sockets = 0;
+      window.WebSocket = class extends Socket {
+        constructor(url: string | URL, protocols?: string | string[]) { super(url, protocols); if (String(url).includes("deepgram")) target.__sockets! += 1; }
+      };
+    });
+    await page.getByRole("button", { name: "D'accord, je réponds de vive voix" }).click();
+    const status = page.getByTestId("questionnaire-mic-status");
+    await expect(status).toHaveAttribute("data-mic", "paused");
+    await page.getByRole("button", { name: "Continuer" }).click();
+    const next = page.getByRole("button", { name: "Question suivante", exact: true });
+    for (let i = 0; i < 6; i += 1) {
+      await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
+      await expect(status).toHaveAttribute("data-mic", "listening");
+      const words = `Réponse dite numéro ${i + 1}, jusqu'au dernier mot`;
+      // The fake connection is ready once its first words have arrived.
+      await expect(page.getByLabel("Votre réponse", { exact: true })).not.toHaveValue("");
+      await page.evaluate(text => (window as Window & { __e2eSay?: (value: string) => void }).__e2eSay!(text), words);
+      await expect(page.getByLabel("Votre réponse", { exact: true })).toHaveValue(words);
+      if (i === 5) await page.screenshot({ path: `output/playwright/questionnaire-v2-micro-${screenCase.name}-bilan.png` });
+      if (i === 0) await page.screenshot({ path: `output/playwright/questionnaire-v2-micro-${screenCase.name}-ecoute.png` });
+      await submitQuestionnaireAnswer(page, "Votre réponse");
+      await page.getByRole("button", { name: `Note ${(i % 5) + 1} sur 5` }).or(page.getByTestId("questionnaire-score-proposal")).first().waitFor();
+      await expect(status).toHaveAttribute("data-mic", "paused");
+      if (i === 0) await page.screenshot({ path: `output/playwright/questionnaire-v2-micro-${screenCase.name}-note.png` });
+      if (await next.isDisabled()) await page.getByRole("button", { name: `Note ${(i % 5) + 1} sur 5` }).click();
+      await next.click();
+    }
+    await page.getByRole("button", { name: "Voir ma synthèse", exact: true }).click();
+    await expect(status).toHaveCount(0);
+    expect(await page.evaluate(() => {
+      const target = window as Window & { __captureAttempts?: number; __sockets?: number };
+      return { microphone: target.__captureAttempts, connections: target.__sockets };
+    })).toEqual({ microphone: 1, connections: 6 });
+    await page.getByRole("button", { name: "Valider et envoyer" }).click();
+    await expect(page.getByRole("button", { name: /Recommencer/ })).toBeVisible();
+    const saved = fakes.getSessionUpdates().find((patch): patch is { questionnaire_responses: { dimensions: Record<string, { answer: string }> } } =>
+      typeof patch === "object" && patch !== null && "questionnaire_responses" in patch);
+    expect(Object.values(saved!.questionnaire_responses.dimensions).map(d => d.answer))
+      .toEqual([1, 2, 3, 4, 5, 6].map(n => `Réponse dite numéro ${n}, jusqu'au dernier mot`));
+  });
+}
+
 for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as const) {
   test(`questionnaire conversationnel au clavier : étapes 0 à 6, ${followUp === "fail" ? "relance en échec ignorée" : "une relance"}, note proposée, aucune voix de sortie`, async ({ page }) => {
     test.setTimeout(60_000);
@@ -1674,18 +1761,19 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuenow", "1");
     await expect(page.getByRole("button", { name: "Quitter le questionnaire" })).toBeVisible();
     await expect(page.getByText("Votre retour", { exact: true })).toHaveCount(0);
+    // Keyboard path: the microphone is turned off once, and stays off.
+    await cutQuestionnaireMic(page);
     const ttsBefore = fakes.getTtsCallCount();
     const scores = ["ai", null, "3", "5", "2", "4"];
     for (let i = 0; i < 6; i += 1) {
       await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
-      // « Valider ma réponse » appears only once some text is there.
-      await expect(page.getByRole("button", { name: "Valider ma réponse" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Question suivante", exact: true })).toBeDisabled();
       await page.getByLabel("Votre réponse", { exact: true }).fill(i === 0 ? "Bof, ça accrochait." : `Réponse ${i + 1}, parce que c'était clair.`);
-      await page.getByRole("button", { name: "Valider ma réponse" }).click();
+      await submitQuestionnaireAnswer(page, "Votre réponse");
       if (i === 0 && followUp !== "fail") {
         await expect(page.getByText(followUp)).toBeVisible();
         await page.getByLabel("Votre réponse à cette question").fill("Les silences avant chaque réponse.");
-        await page.getByRole("button", { name: "Valider ma réponse" }).click();
+        await submitQuestionnaireAnswer(page, "Votre réponse à cette question");
       }
       const next = page.getByRole("button", { name: "Question suivante", exact: true });
       if (scores[i] === "ai") {
@@ -3181,17 +3269,17 @@ for (const device of [
     await page.getByRole('radio', { name: '18–25' }).click();
     await page.getByRole('button', { name: 'Continuer' }).click();
     await expect(page.getByText('1/6', { exact: true })).toBeVisible();
-    await scrolledTouchTarget(page, 'Répondre à la voix');
     await scrolledTouchTarget(page, 'Quitter le questionnaire');
-    // « Valider ma réponse » appears once some text is there (lot 4).
-    await expect(page.getByRole('button', { name: 'Valider ma réponse' })).toHaveCount(0);
+    await cutQuestionnaireMic(page);
+    await scrolledTouchTarget(page, 'Reprendre le micro');
+    await expect(page.getByRole('button', { name: 'Question suivante', exact: true })).toBeDisabled();
     await page.getByLabel('Votre réponse', { exact: true }).fill('Bof, ça accrochait.');
-    await scrolledTouchTarget(page, 'Valider ma réponse');
+    await scrolledTouchTarget(page, 'Question suivante');
     if (device.layout === 'phone') {
       const viewport = page.viewportSize()!;
       const bar = (await page.locator('[data-docked="true"]').boundingBox())!;
       expect(bar.y + bar.height).toBeGreaterThan(viewport.height - 2);
-      await expect(page.locator('[data-docked="true"]').getByRole('button', { name: 'Valider ma réponse' })).toBeVisible();
+      await expect(page.locator('[data-docked="true"]').getByRole('button', { name: 'Question suivante' })).toBeVisible();
     } else {
       await expect(page.locator('[data-docked="true"]')).toHaveCount(0);
     }
@@ -3199,11 +3287,11 @@ for (const device of [
     for (let i = 0; i < 6; i += 1) {
       await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
       await page.getByLabel('Votre réponse', { exact: true }).fill(i === 0 ? 'Bof, ça accrochait.' : `Réponse ${i + 1}, parce que c'était clair.`);
-      await page.getByRole('button', { name: 'Valider ma réponse' }).click();
+      await submitQuestionnaireAnswer(page, 'Votre réponse');
       if (i === 0) {
         await expect(page.getByText("Qu'est-ce qui accrochait, exactement ?")).toBeVisible();
         await page.getByLabel('Votre réponse à cette question').fill('Les silences.');
-        await page.getByRole('button', { name: 'Valider ma réponse' }).click();
+        await submitQuestionnaireAnswer(page, 'Votre réponse à cette question');
       }
       const next = page.getByRole('button', { name: 'Question suivante', exact: true });
       if (i === 0) {

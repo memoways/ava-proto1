@@ -8,20 +8,23 @@
  * « X/6 » marker. Each validated step is reported
  * through `onProgress`, so an abandoned questionnaire is kept (status « En
  * cours »). Questions and follow-ups are DISPLAYED, never read aloud (no TTS
- * here). Answers are dictated through the STT facade (large microphone
- * button) or typed, shown while speaking and editable before validation.
+ * here). The microphone is allowed once (« D'accord ») and stays open for the
+ * whole questionnaire (v2 lot 7 ter): it listens on each question, « Question
+ * suivante » keeps the last words and validates, it pauses elsewhere and is
+ * released at the review, the exit cross or in the background. Typing stays
+ * possible; touching the text pauses listening.
  * Nothing advances on its own. A score is the model's or the spoken proposal
  * accepted by « Question suivante » or adjusted (− / +, pastille), a tapped
  * 1–5 pastille when nothing is proposed, or « je préfère ne pas noter »
  * (null) — never 0. Lot 4: one main action at a time, a discreet exit cross,
  * the step name as the title with a progress bar.
  *
- * Layout (from the session's device class): phone = microphone and validation
+ * Layout (from the session's device class): phone = microphone state and validation
  * docked at the bottom; tablet = 44 px touch targets; desktop = question and
  * transcript side by side.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Loader2, Mic, Minus, Plus, Square, X } from "lucide-react";
+import { Loader2, Mic as MicIcon, MicOff, Minus, Plus, X } from "lucide-react";
 import type {
   ConversationalDimensionKey,
   ConversationalQuickChoices,
@@ -62,7 +65,7 @@ import {
 import type { FollowUpRequest } from "@/services/conversationalFollowUp";
 import type { ScoreInferenceRequest } from "@/services/conversationalScoreInference";
 import { isTouchLayout, questionnaireLayoutFor, type QuestionnaireLayout } from "@/services/conversationalQuestionnaireLayout";
-import { useDictation } from "@/hooks/useDictation";
+import { joinDictation, useDictation } from "@/hooks/useDictation";
 import { cn } from "@/lib/utils";
 import ConversationalReview from "./ConversationalReview";
 import QuestionnaireActionBar from "./QuestionnaireActionBar";
@@ -87,42 +90,84 @@ const primaryButton =
   "min-h-11 rounded-md bg-primary px-5 py-2 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton =
   "min-h-11 rounded-md border border-border px-4 py-2 text-sm text-foreground hover:border-primary disabled:opacity-50";
+const linkButton = "min-h-11 px-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground";
 
-function VoiceAnswerField({
+type Mic = ReturnType<typeof useDictation>;
+
+/** State of the open microphone, with the gesture to cut or resume it. */
+function MicStatus({ mic, editing, onCut, onResume }: { mic: Mic; editing: boolean; onCut: () => void; onResume: () => void }) {
+  const stopped = mic.off !== null || editing;
+  const label = mic.off === "cut" || mic.off === "error"
+    ? "Micro coupé"
+    : mic.off === "background"
+      ? "Micro en pause"
+      : mic.status === "listening"
+        ? "Micro ouvert, je vous écoute"
+        : mic.status === "starting"
+          ? "Micro en cours d'ouverture…"
+          : mic.status === "finalizing"
+            ? "Je termine…"
+            : "Micro en pause";
+  return (
+    <div className="space-y-1" data-testid="questionnaire-mic-status" data-mic={mic.off ?? (editing ? "editing" : mic.status)}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <p className="flex items-center gap-2 text-sm text-foreground" role="status">
+          {mic.status === "starting" ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          ) : mic.status === "listening" && !stopped ? (
+            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-destructive" aria-hidden />
+          ) : mic.off ? (
+            <MicOff className="h-4 w-4 text-muted-foreground" aria-hidden />
+          ) : (
+            <MicIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
+          )}
+          {label}
+        </p>
+        {stopped ? (
+          <button type="button" className={secondaryButton} onClick={onResume} data-testid="questionnaire-mic">
+            Reprendre le micro
+          </button>
+        ) : (
+          <button type="button" className={linkButton} onClick={onCut}>
+            Couper le micro
+          </button>
+        )}
+      </div>
+      {mic.error && <p role="alert" className="text-xs text-destructive">{mic.error}</p>}
+    </div>
+  );
+}
+
+/** Action row of a step: the microphone state first, on its own line. */
+function StepActions({ layout, mic, children }: { layout: QuestionnaireLayout; mic: ReactNode; children?: ReactNode }) {
+  return (
+    <QuestionnaireActionBar docked={layout === "phone"}>
+      <div className="!basis-full">{mic}</div>
+      {children}
+    </QuestionnaireActionBar>
+  );
+}
+
+function AnswerField({
   id,
   label,
   value,
+  partial,
+  locked,
   onChange,
-  docked = false,
-  actions,
-  idleActions,
-  stackMic = false,
+  onTakeOver,
 }: {
   id: string;
   label: string;
   value: string;
+  /** Words being recognized, shown after the text already there. */
+  partial: string;
+  locked: boolean;
   onChange: (value: string) => void;
-  /** Phone: microphone and `actions` docked at the bottom of the screen. */
-  docked?: boolean;
-  /** Shown only once dictation is over and some text is present (v2 lot 4). */
-  actions?: ReactNode;
-  /** Shown whenever no dictation runs (e.g. « Passer » a follow-up). */
-  idleActions?: ReactNode;
-  stackMic?: boolean;
+  /** The participant touches the text: listening pauses. */
+  onTakeOver: () => void;
 }) {
-  const [partial, setPartial] = useState("");
-  const valueRef = useRef(value);
-  valueRef.current = value;
-  const dictation = useDictation({
-    onPartial: setPartial,
-    onFinal: (text) => {
-      const current = valueRef.current.trim();
-      onChange(current ? `${current} ${text}` : text);
-    },
-  });
-  const listening = dictation.status === "listening" || dictation.status === "finalizing";
-  const shown = partial ? `${value.trim() ? `${value.trim()} ` : ""}${partial}` : value;
-
+  const shown = partial ? joinDictation(value, partial) : value;
   // The field grows with the dictated text (up to 60% of the screen, then it
   // scrolls inside itself), so reading it never fights with the page scroll.
   const fieldRef = useRef<HTMLTextAreaElement>(null);
@@ -132,104 +177,33 @@ function VoiceAnswerField({
     el.style.height = "auto";
     if (el.scrollHeight) el.style.height = `${el.scrollHeight + 2}px`;
   }, [shown]);
-
-  const busy = dictation.status !== "idle";
-  // One main action at a time: while speaking only « J'ai fini de parler »;
-  // once text is there, validating becomes the main action and the
-  // microphone steps back to a secondary « Compléter à la voix ».
-  const hasText = value.trim().length > 0;
-  const ready = !busy && hasText;
-  const shownActions = busy ? null : (
-    <>
-      {idleActions}
-      {ready && actions}
-    </>
-  );
-  const hasActions = !busy && (!!idleActions || (ready && !!actions));
-
-  const micButton = listening ? (
-    <button
-      type="button"
-      onClick={() => void dictation.stop()}
-      disabled={dictation.status === "finalizing"}
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground"
-    >
-      <Square className="h-4 w-4" aria-hidden />
-      {dictation.status === "finalizing" ? "Je termine…" : "J'ai fini de parler"}
-    </button>
-  ) : docked && hasText ? (
-    // Phone, text already there: a compact microphone, so « Valider ma réponse » stays on one line.
-    <button
-      type="button"
-      onClick={() => void dictation.start()}
-      disabled={dictation.status === "starting"}
-      data-testid="questionnaire-mic"
-      aria-label="Compléter à la voix"
-      title="Compléter à la voix"
-      className="inline-flex h-11 w-11 !flex-none items-center justify-center rounded-full border border-border text-foreground hover:border-primary"
-    >
-      {dictation.status === "starting" ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Mic className="h-5 w-5" aria-hidden />}
-    </button>
-  ) : (
-    <button
-      type="button"
-      onClick={() => void dictation.start()}
-      disabled={dictation.status === "starting"}
-      data-testid="questionnaire-mic"
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full font-medium",
-        // The voice is the highlighted option (large button) until some text is
-        // there; the keyboard stays available.
-        !hasText
-          ? "min-h-14 bg-primary px-6 py-3 text-base text-primary-foreground shadow-sm"
-          : "min-h-11 border border-border px-4 py-2 text-sm text-foreground hover:border-primary",
-      )}
-    >
-      {dictation.status === "starting" ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Mic className="h-5 w-5" aria-hidden />}
-      {dictation.status === "starting" ? "Micro en cours d'ouverture…" : hasText ? "Compléter à la voix" : "Répondre à la voix"}
-    </button>
-  );
-
   return (
-    <div className="space-y-2">
+    <div>
       <label htmlFor={id} className="sr-only">{label}</label>
       <textarea
         ref={fieldRef}
         id={id}
         value={shown}
-        readOnly={listening}
+        readOnly={locked}
+        onFocus={onTakeOver}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Répondez à voix haute ou écrivez ici…"
         className={fieldClass}
-        aria-live={listening ? "polite" : undefined}
+        aria-live="polite"
       />
-      {listening && <p className="text-xs text-muted-foreground">Je vous écoute — le texte s'affiche au fil de votre parole.</p>}
-      {dictation.error && <p role="alert" className="text-xs text-destructive">{dictation.error}</p>}
-      {docked ? (
-        <QuestionnaireActionBar docked>
-          {/* With two actions the microphone takes its own row, so no label wraps. */}
-          {stackMic && hasActions && !hasText ? <div className="!basis-full [&>button]:w-full">{micButton}</div> : micButton}
-          {shownActions}
-        </QuestionnaireActionBar>
-      ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          {micButton}
-          {hasActions && <div className="ml-auto flex flex-wrap justify-end gap-3">{shownActions}</div>}
-        </div>
-      )}
     </div>
   );
 }
 
-const linkButton = "min-h-11 px-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground";
-
 function ScoreStep({
   state,
   layout,
+  mic,
   onConfirm,
 }: {
   state: FlowState;
   layout: QuestionnaireLayout;
+  mic: ReactNode;
   onConfirm: (score: ConversationalScore, source: ScoreSource) => void;
 }) {
   const proposed = state.proposedScore;
@@ -307,7 +281,7 @@ function ScoreStep({
           Je préfère ne pas noter
         </button>
       </div>
-      <QuestionnaireActionBar docked={layout === "phone"}>
+      <StepActions layout={layout} mic={mic}>
         <button
           type="button"
           className={primaryButton}
@@ -316,7 +290,7 @@ function ScoreStep({
         >
           Question suivante
         </button>
-      </QuestionnaireActionBar>
+      </StepActions>
     </div>
   );
 }
@@ -396,7 +370,7 @@ function ChoiceChips<T extends string>({
 
 const single = <T extends string>(current: T | null, option: T): T | null => (current === option ? null : option);
 
-function ProfileStep({ layout, onSubmit }: { layout: QuestionnaireLayout; onSubmit: (profile: Pick<ConversationalQuickChoices, "age" | "familiarity">) => void }) {
+function ProfileStep({ layout, mic, onSubmit }: { layout: QuestionnaireLayout; mic: ReactNode; onSubmit: (profile: Pick<ConversationalQuickChoices, "age" | "familiarity">) => void }) {
   const [age, setAge] = useState<ConversationalQuickChoices["age"]>(null);
   const [familiarity, setFamiliarity] = useState<ConversationalQuickChoices["familiarity"]>(null);
   return (
@@ -408,16 +382,16 @@ function ProfileStep({ layout, onSubmit }: { layout: QuestionnaireLayout; onSubm
         selected={familiarity ? [familiarity] : []}
         onToggle={(o) => setFamiliarity((c) => single(c, o))}
       />
-      <QuestionnaireActionBar docked={layout === "phone"}>
+      <StepActions layout={layout} mic={mic}>
         <button type="button" className={primaryButton} onClick={() => onSubmit({ age, familiarity })}>
           Continuer
         </button>
-      </QuestionnaireActionBar>
+      </StepActions>
     </div>
   );
 }
 
-function WrapUpChoicesStep({ layout, onSubmit }: { layout: QuestionnaireLayout; onSubmit: (choices: Pick<ConversationalQuickChoices, "duration" | "recommendation">) => void }) {
+function WrapUpChoicesStep({ layout, mic, onSubmit }: { layout: QuestionnaireLayout; mic: ReactNode; onSubmit: (choices: Pick<ConversationalQuickChoices, "duration" | "recommendation">) => void }) {
   const [duration, setDuration] = useState<ConversationalQuickChoices["duration"]>(null);
   const [recommendation, setRecommendation] = useState<ConversationalScore>(null);
   return (
@@ -427,11 +401,11 @@ function WrapUpChoicesStep({ layout, onSubmit }: { layout: QuestionnaireLayout; 
         <p className="text-base text-foreground">Recommanderiez-vous l'expérience à un proche ? (1 = pas du tout, 5 = certainement)</p>
         <ScorePastilles label="Recommandation de 1 à 5" value={recommendation} onChange={(v) => setRecommendation((c) => (c === v ? null : v))} />
       </div>
-      <QuestionnaireActionBar docked={layout === "phone"}>
+      <StepActions layout={layout} mic={mic}>
         <button type="button" className={primaryButton} onClick={() => onSubmit({ duration, recommendation })}>
           Voir ma synthèse
         </button>
-      </QuestionnaireActionBar>
+      </StepActions>
     </div>
   );
 }
@@ -444,7 +418,17 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const progressRef = useRef(onProgress);
   progressRef.current = onProgress;
-  const [draft, setDraft] = useState("");
+  const [draft, setDraftState] = useState("");
+  const draftRef = useRef("");
+  const setDraft = (value: string) => {
+    draftRef.current = value;
+    setDraftState(value);
+  };
+  /** The participant is correcting the text: listening is paused. */
+  const [editing, setEditing] = useState(false);
+  const [advancing, setAdvancing] = useState(false);
+  const advancingRef = useRef(false);
+  const mic = useDictation({ onFinal: (text) => setDraft(joinDictation(draftRef.current, text)) });
   const requestRef = useRef(requestFollowUp);
   requestRef.current = requestFollowUp;
   const scoreRef = useRef(requestScore);
@@ -456,6 +440,22 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
   const touch = isTouchLayout(layout);
   const quickStep = state.step === "profile" || state.step === "wrap_up_choices";
   const sideBySide = layout === "desktop" && state.step !== "review" && !quickStep;
+  const answering = state.step === "answer" || state.step === "follow_up";
+  const wantListening = !!startedAt && answering && !editing && !mic.off;
+
+  const { listen, finish, close } = mic;
+  // Listening only while an answer is expected; paused everywhere else.
+  useEffect(() => {
+    if (wantListening) void listen();
+    else void finish();
+  }, [wantListening, state.index, state.step, listen, finish]);
+
+  useEffect(() => { setEditing(false); }, [state.index, state.step]);
+
+  // The review is typed: the microphone is released.
+  useEffect(() => {
+    if (state.step === "review") close();
+  }, [state.step, close]);
 
   useEffect(() => {
     if (state.step !== "follow_up_pending") return;
@@ -499,32 +499,70 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
     document.body.scrollTop = 0;
   }, [state.index, state.step]);
 
-  const validateAnswer = (
-    <button
-      type="button"
-      className={primaryButton}
-      onClick={() => { setState((current) => submitAnswer(current, draft)); setDraft(""); }}
-    >
-      Valider ma réponse
-    </button>
+  /** « Question suivante » / « Passer »: keeps the last words, then validates. */
+  const advance = async (submit: (current: FlowState, text: string) => FlowState, { skip = false } = {}) => {
+    if (advancingRef.current) return;
+    advancingRef.current = true;
+    setAdvancing(true);
+    const tail = await mic.finish();
+    const text = skip ? "" : joinDictation(draftRef.current, tail);
+    advancingRef.current = false;
+    setAdvancing(false);
+    // Nothing was heard after all: the question stays, the microphone listens again.
+    if (!text && !skip) {
+      if (!editing) void mic.listen();
+      return;
+    }
+    setDraft("");
+    setState((current) => submit(current, text));
+  };
+
+  const takeOver = () => {
+    if (editing || mic.off || advancingRef.current) return;
+    setEditing(true);
+    const base = draftRef.current;
+    const shown = mic.partial ? joinDictation(base, mic.partial) : base;
+    setDraft(shown);
+    // The final wording replaces the live one, unless the text was changed meanwhile.
+    void mic.finish({ hidden: true }).then((tail) => {
+      if (tail && draftRef.current === shown) setDraft(joinDictation(base, tail));
+    });
+  };
+
+  const micStatus = (
+    <MicStatus
+      mic={mic}
+      editing={editing && answering}
+      onCut={() => void mic.cut().then((tail) => { if (tail) setDraft(joinDictation(draftRef.current, tail)); })}
+      onResume={() => { setEditing(false); mic.enable(); }}
+    />
   );
-  const followUpSkip = (
-    <button
-      type="button"
-      className={secondaryButton}
-      onClick={() => { setState((current) => submitFollowUpAnswer(current, "")); setDraft(""); }}
-    >
-      Passer
-    </button>
-  );
-  const followUpValidate = (
-    <button
-      type="button"
-      className={primaryButton}
-      onClick={() => { setState((current) => submitFollowUpAnswer(current, draft)); setDraft(""); }}
-    >
-      Valider ma réponse
-    </button>
+
+  // A batch provider shows no live text: the button is then open while listening.
+  const canValidate = !advancing && (joinDictation(draft, mic.partial) !== "" || (mic.batch && mic.status === "listening"));
+  const answerInput = (id: string, label: string, submit: (current: FlowState, text: string) => FlowState, skippable = false) => (
+    <div className="space-y-3">
+      <AnswerField
+        key={id}
+        id={id}
+        label={label}
+        value={draft}
+        partial={mic.partial}
+        locked={advancing}
+        onChange={setDraft}
+        onTakeOver={takeOver}
+      />
+      <StepActions layout={layout} mic={micStatus}>
+        {skippable && (
+          <button type="button" className={secondaryButton} disabled={advancing} onClick={() => void advance(submit, { skip: true })}>
+            Passer
+          </button>
+        )}
+        <button type="button" className={primaryButton} disabled={!canValidate} onClick={() => void advance(submit)}>
+          Question suivante
+        </button>
+      </StepActions>
+    </div>
   );
 
   // Follow-up first and prominent; the original question and what was already
@@ -566,28 +604,28 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
 
   const input = (
     <>
-      {state.step === "answer" && (
-        <VoiceAnswerField key={`answer-${key}`} id={`answer-${key}`} label="Votre réponse" value={draft} onChange={setDraft} docked={phone} actions={validateAnswer} />
-      )}
+      {state.step === "answer" && answerInput(`answer-${key}`, "Votre réponse", submitAnswer)}
       {isPending(state) && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Un instant…
-        </p>
+        <>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Un instant…
+          </p>
+          <StepActions layout={layout} mic={micStatus} />
+        </>
       )}
-      {state.step === "follow_up" && dimension.follow_up && (
-        <VoiceAnswerField key={`follow-up-${key}`} id={`follow-up-${key}`} label="Votre réponse à cette question" value={draft} onChange={setDraft} docked={phone} actions={followUpValidate} idleActions={followUpSkip} stackMic />
-      )}
+      {state.step === "follow_up" && dimension.follow_up && answerInput(`follow-up-${key}`, "Votre réponse à cette question", submitFollowUpAnswer, true)}
       {state.step === "score" && (
         <ScoreStep
           key={key}
           state={state}
           layout={layout}
+          mic={micStatus}
           onConfirm={(score, source) => setState((current) => confirmScore(current, score, source))}
         />
       )}
-      {state.step === "profile" && <ProfileStep layout={layout} onSubmit={(profile) => setState((current) => submitProfile(current, profile))} />}
+      {state.step === "profile" && <ProfileStep layout={layout} mic={micStatus} onSubmit={(profile) => setState((current) => submitProfile(current, profile))} />}
       {state.step === "wrap_up_choices" && (
-        <WrapUpChoicesStep layout={layout} onSubmit={(choices) => setState((current) => submitWrapUpChoices(current, choices))} />
+        <WrapUpChoicesStep layout={layout} mic={micStatus} onSubmit={(choices) => setState((current) => submitWrapUpChoices(current, choices))} />
       )}
     </>
   );
@@ -599,7 +637,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
         "bg-background px-4 py-8 tablet:px-10",
         touch ? "min-h-[100svh]" : "min-h-screen",
         // Room for the docked action bar.
-        phone && "pb-44",
+        phone && "pb-56",
       )}
     >
       <div className={cn("mx-auto space-y-6", sideBySide ? "max-w-5xl" : "max-w-xl tablet:max-w-2xl")}>
@@ -616,7 +654,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
                 // Discreet exit (v2 lot 4): the row already saved stays « En cours ».
                 <button
                   type="button"
-                  onClick={onSkip}
+                  onClick={() => { mic.close(); onSkip(); }}
                   aria-label="Quitter le questionnaire"
                   title="Quitter le questionnaire"
                   className="-mr-2 -mt-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground/60 hover:text-foreground"
@@ -640,7 +678,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
           )}
           {startedAt && state.index === 0 && state.step === "answer" && (
             <p className="rounded-md border border-border bg-secondary/30 p-3 text-sm text-foreground" data-testid="questionnaire-intro">
-              Répondez à voix haute, librement, comme si vous racontiez à quelqu'un. Vous pouvez aussi écrire.
+              Répondez à voix haute, librement, comme si vous racontiez à quelqu'un, puis touchez «&nbsp;Question suivante&nbsp;». Vous pouvez aussi écrire.
             </p>
           )}
         </header>
@@ -650,10 +688,10 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
             <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">Vos retours vont nous aider à améliorer l'expérience.</h2>
             <p className="text-sm text-foreground">
               Quelques choix rapides et six questions courtes, environ 4 minutes. Vos réponses sont enregistrées au fur et à mesure, sous forme de texte, pour améliorer
-              l'expérience ; vous pourrez les relire et les corriger à la fin. L'audio n'est jamais enregistré.
+              l'expérience ; vous pourrez les relire et les corriger à la fin. Le micro reste ouvert pendant les questions ; l'audio n'est jamais enregistré.
             </p>
             <QuestionnaireActionBar docked={phone}>
-              <button type="button" className={primaryButton} onClick={() => setStartedAt(new Date().toISOString())}>
+              <button type="button" className={primaryButton} onClick={() => { mic.enable(); setStartedAt(new Date().toISOString()); }}>
                 D'accord, je réponds de vive voix
               </button>
             </QuestionnaireActionBar>

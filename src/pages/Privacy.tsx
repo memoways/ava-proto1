@@ -25,14 +25,15 @@ export default function Privacy() {
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">AVA Proto 1 — tests internes</p>
           <h1 className="font-serif text-4xl">Confidentialité et données</h1>
-          <p className="text-sm text-muted-foreground">Version du 13 juillet 2026</p>
+          <p className="text-sm text-muted-foreground">Version du 30 novembre 2026</p>
         </div>
 
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">Ce qui est nécessaire à l’expérience</h2>
           <p>
-            Le microphone est utilisé uniquement lorsque tu déclenches un enregistrement. L’audio est transmis au
-            fournisseur de transcription sélectionné par l’équipe. La transcription sert ensuite à générer la réponse
+            Le microphone est utilisé uniquement lorsque tu déclenches un enregistrement. Pendant le questionnaire de
+            fin, le micro que tu actives reste ouvert sur les questions, jusqu’à la synthèse ; tu peux le couper à tout
+            moment. L’audio est transmis au fournisseur de transcription sélectionné par l’équipe. La transcription sert ensuite à générer la réponse
             du personnage via les services narratifs, puis cette réponse est transformée en voix.
           </p>
           <p>

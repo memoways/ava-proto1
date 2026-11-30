@@ -486,3 +486,25 @@ Corrections de la recette voix d'Ulrich, dans le code (aucune migration, schéma
 Micro activé une fois et ouvert jusqu'à la fin, passage par « Question suivante » ; bilan regroupant aimé / moins aimé
 et idées, propositions, tout retour. [Reprise lot 7 ter](prompt_reprise_questionnaire_v2_lot_7_ter.md), avant le lot 8.
 
+
+## Lot 7 ter (30 novembre 2026) — micro ouvert : parcours validé par Ulrich
+
+- Micro demandé au geste « D'accord, je réponds de vive voix », gardé pendant tout le questionnaire. La session de
+  transcription (façade `src/services/stt` seule) s'ouvre à la question 1 ; rien n'est ouvert pendant le profil.
+- Question et relance : l'écoute est active ; « Question suivante » fait `flush` (derniers mots conservés), valide, puis
+  met en pause. « J'ai fini de parler » et « Valider ma réponse » disparaissent ; « Passer » reste sur la relance.
+- Attente du modèle, écran de note, choix rapides : pause, rien n'est transcrit ; indicateur d'état du micro.
+- Toucher le texte met l'écoute en pause (« Reprendre le micro »). « Couper le micro » : repli écrit, qui reste jusqu'à
+  réactivation. Micro refusé : repli écrit sans blocage.
+- Micro fermé à la synthèse, à la croix, en arrière-plan (bouton « Reprendre le micro » au retour) et à la fin.
+- Bilan : « Pour finir : qu'avez-vous aimé ou moins aimé ? Idées, propositions ou tout autre retour sont les
+  bienvenus. » Relances seulement sur ce qui a plu ou déplu ; description Notion de « Bilan verbatim » à mettre à jour.
+- Réalisation : le micro reste autorisé, mais chaque réponse a sa propre session de transcription (clone du flux),
+  fermée à « Question suivante ». « Je vous écoute » ne s'affiche qu'une fois la connexion prête (1,1 à 1,6 s dans
+  l'essai, Browser pane en arrière-plan). Entre deux réponses, rien n'est envoyé.
+- Pourquoi pas pause / reprise : à l'essai réel, des sessions Deepgram reprises après pause ont été fermées par le
+  fournisseur (code 1000). Micro simulé, cause non établie ; une session par réponse l'évite.
+- Essai réel (sandbox, serveur local, 375 px, appel écourté, phrases de synthèse françaises envoyées à Deepgram) :
+  une seule demande de micro, sept sessions (six questions et une relance), micro libéré à la synthèse, « Complété ».
+  Une réponse tronquée et un « flou » perdu : reproduits avec un silence numérique parfait, absents avec un bruit de
+  fond léger (artefact du micro simulé). La recette voix sur iPhone reste à faire.
