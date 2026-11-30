@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE } from "@/services/locale/locales";
 import { HANDS_FREE_DEFAULTS, normalizeHandsFreeSettings, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
 import defaultSettings from "@/config/settings.json";
 import { DEFAULT_MIN_EXTRACTS_BEFORE_CINEMATIC } from "@/services/videoEligibility";
@@ -442,7 +443,7 @@ const ttsDefaults: TTSSettings = {
   speed: 1.0,
   outputFormat: "mp3_44100_128",
   optimizeStreamingLatency: 0,
-  languageCode: "fr",
+  languageCode: DEFAULT_LOCALE,
   applyTextNormalization: "on",
   seed: 19051976,
 };
@@ -459,7 +460,7 @@ export const TTS_PRESETS: Record<string, { label: string; description: string; s
       speed: 0.94,
       useSpeakerBoost: true,
       optimizeStreamingLatency: 0,
-      languageCode: "fr",
+      languageCode: DEFAULT_LOCALE,
       applyTextNormalization: "on",
       seed: 19051976,
     },

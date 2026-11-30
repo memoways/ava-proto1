@@ -3,6 +3,7 @@
 // - POST: legacy REST batch fallback via /api/post/speech/asr
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { edgeLanguageCode } from "../_shared/locales.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -65,7 +66,9 @@ serve(async (req) => {
     const startedAt = Date.now();
     // Optional language hint forwarded via json_config query param (mirror of TTS convention).
     const reqUrl = new URL(req.url);
-    const language = reqUrl.searchParams.get("language") || "";
+    // Allow-list (lot M2): a known language code or "auto"; absent stays absent.
+    const rawLanguage = reqUrl.searchParams.get("language");
+    const language = rawLanguage ? edgeLanguageCode(rawLanguage, { allowAuto: true }) : "";
     const upstream = new URL("https://api.gradium.ai/api/post/speech/asr");
     if (language && language !== "auto") {
       upstream.searchParams.set("json_config", JSON.stringify({ language }));

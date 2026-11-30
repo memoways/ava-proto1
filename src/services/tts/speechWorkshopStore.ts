@@ -41,13 +41,15 @@ export type WorkshopComparison = z.infer<typeof comparisonSchema> & {
 const providerId = z.enum(['gradium', 'fish', 'inworld', 'elevenlabs', 'cartesia']);
 const cardEvidenceSchema = evidenceSchema.omit({ variant: true });
 const intentCardSchema = z.object({
- provider: providerId, voice: z.string().max(500).nullable(), voiceSource: z.enum(['catalogue', 'game', 'workshop', 'provider_default']), model: short.optional(),
+ provider: providerId, voice: z.string().max(500).nullable(), voiceSource: z.enum(['locale', 'catalogue', 'game', 'workshop', 'provider_default']), model: short.optional(),
  planned: z.record(scalar), ignored: z.array(short).max(12), evidence: cardEvidenceSchema.nullable(),
  rating: z.number().int().min(1).max(5).nullable(), off: z.string().max(500),
 });
 /** AP4: one text, one neutral intent, one card per provider; ratings are human opinions only. */
 export const intentTrialSchema = z.object({
  id: short.min(1), environment: short, createdAt: short, character: short,
+ /** Language listened to (lot M2); absent on earlier trials: French. */
+ locale: short.optional(),
  passage: z.object({ id: z.enum(['P1', 'P2', 'P3', 'libre']), situation: short, text: z.string().trim().min(1).max(1200), edited: z.boolean() }),
  intent: z.object({ id: short.min(1), label: short.min(1), recipe: z.object({ emotion: short, intensity: z.number().int().min(0).max(2), delivery: short.optional(), speedHint: z.number().min(0.7).max(1.2), pauses: z.enum(['short', 'normal', 'long']), actingNl: z.string().max(100) }) }),
  cards: z.array(intentCardSchema.passthrough()).min(1).max(5),
@@ -61,12 +63,12 @@ export const intentTrialSchema = z.object({
  }
 });
 export interface IntentTrialCard {
- provider: z.infer<typeof providerId>; voice: string | null; voiceSource: 'catalogue' | 'game' | 'workshop' | 'provider_default'; model?: string;
+ provider: z.infer<typeof providerId>; voice: string | null; voiceSource: 'locale' | 'catalogue' | 'game' | 'workshop' | 'provider_default'; model?: string;
  planned: Record<string, string | number | boolean | null>; ignored: string[]; evidence: Omit<WorkshopComparison['evidence'][number], 'variant'> | null;
  rating: number | null; off: string;
 }
 export interface IntentTrial {
- id: string; environment: string; createdAt: string; character: string;
+ id: string; environment: string; createdAt: string; character: string; locale?: string;
  passage: { id: 'P1' | 'P2' | 'P3' | 'libre'; situation: string; text: string; edited: boolean };
  intent: { id: string; label: string; recipe: { emotion: string; intensity: number; delivery?: string; speedHint: number; pauses: 'short' | 'normal' | 'long'; actingNl: string } };
  cards: IntentTrialCard[];

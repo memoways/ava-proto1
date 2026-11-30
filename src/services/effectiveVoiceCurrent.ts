@@ -17,6 +17,8 @@ import {
 } from "./tts/providerSettings";
 import { getCharacterVoices, type CharacterVoiceCatalogue } from "./tts/characterVoices";
 import { getOutputSettings, getStreamingAvatarSettings } from "./streamingAvatar/settings";
+import { getLocaleServices, type LocaleServicesSettings } from "./locale/services";
+import type { Locale } from "./locale/locales";
 import type { OutputMode, StreamingAvatarSettings } from "./streamingAvatar/types";
 
 export interface EffectiveVoiceOverrides {
@@ -25,6 +27,10 @@ export interface EffectiveVoiceOverrides {
   avatar?: StreamingAvatarSettings;
   /** Catalogue just loaded by an editor (else the local copy). */
   catalogue?: CharacterVoiceCatalogue;
+  /** Language to describe (lot M2); absent: no language applied. */
+  locale?: Locale;
+  /** Language services just edited (else the local copy). */
+  localeServices?: LocaleServicesSettings;
 }
 
 export function currentEffectiveVoiceInput(
@@ -49,6 +55,7 @@ export function currentEffectiveVoiceInput(
       inworld: getInworldSettings(),
       cartesia: getCartesiaSettings(),
     },
+    ...(overrides.locale ? { locale: { code: overrides.locale, services: overrides.localeServices ?? getLocaleServices() } } : {}),
   };
 }
 

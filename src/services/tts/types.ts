@@ -45,6 +45,8 @@ export interface TTSGenerateContext {
   onServiceObserved?: (value: import("../voiceTurnTelemetryV2").ServiceObservation) => void;
   /** Cancels provider generation when the owning conversation turn becomes stale. */
   signal?: AbortSignal;
+  /** Language of this line (speech workshop); omitted: the session language. */
+  locale?: import("@/services/locale").Locale;
   /** Lab-only Gradium buffer preset; omitted means the current live default. */
   bufferPreset?: import("./gradiumStreamPlayer").GradiumBufferPreset;
 }

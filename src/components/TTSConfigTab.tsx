@@ -53,6 +53,7 @@ import CharacterVoicesPanel from "@/components/CharacterVoicesPanel";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import { DEFAULT_LOCALE } from "@/services/locale";
 const GRADIUM_CHARACTER_ORDER = ["max", "emma"];
 
 function ActingNote({
@@ -689,7 +690,7 @@ export default function TTSConfigTab() {
               <span className="font-medium text-muted-foreground">Rewrite rules</span>
               <input value={grTuning.rewriteRules}
                 onChange={(e) => updateGrTuning({ rewriteRules: e.target.value })}
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="fr" />
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder={DEFAULT_LOCALE} />
               <span className="block text-xs text-muted-foreground/60">Code langue (fr, en, de, es, pt) ou règles custom. Vide = désactivé.</span>
             </label>
 
@@ -794,9 +795,9 @@ export default function TTSConfigTab() {
           <label className="space-y-1 text-sm">
             <span className="font-medium text-muted-foreground">Langue</span>
             <input value={caSettings.language}
-              onChange={(e) => updateCa({ language: e.target.value.trim().toLowerCase() || "fr" })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="fr" />
-            <span className="block text-xs text-muted-foreground/60">Mettre `en` pour tester les tags émotion. Secret Lovable : CARTESIA_API_KEY.</span>
+              onChange={(e) => updateCa({ language: e.target.value.trim().toLowerCase() || DEFAULT_LOCALE })}
+              className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder={DEFAULT_LOCALE} />
+            <span className="block text-xs text-muted-foreground/60">Langue d'une session française. Une session dans une autre langue envoie sa propre langue (Expérience › Langues). Les tags émotion ne partent qu'en anglais. Secret Lovable : CARTESIA_API_KEY.</span>
           </label>
         </div>
       </section>

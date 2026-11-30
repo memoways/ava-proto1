@@ -1,8 +1,8 @@
 # Plan — Ava multilingue (FR / EN / DE)
 
-Date : 12 novembre 2026. Statut : **en cours**. Écoute seulement, 25 novembre 2026 : Deepgram détecte le français, l'anglais et l'allemand à la volée. **Lot M1 (langue de session) livré le 30 novembre 2026** ; textes, voix et avatars ne sont pas commencés. Tâche Notion (Gamilab) :
+Date : 12 novembre 2026. Statut : **en cours**. Écoute seulement, 25 novembre 2026 : Deepgram détecte le français, l'anglais et l'allemand à la volée. **Lot M1 (langue de session) livré le 30 novembre 2026** ; **lot M2 (voix : STT et TTS par langue) livré le 30 novembre 2026**, en attente de l'écoute d'Ulrich ; textes et avatars ne sont pas commencés. Tâche Notion (Gamilab) :
 [Multilingue AVA (FR/EN/DE)](https://app.notion.com/p/521102f199d34abdade41f1b84cd97ac).
-Premier lot : [prompt de reprise M1](prompt_reprise_multilingue_lot_m1.md). Lot suivant : [prompt de reprise M2](prompt_reprise_multilingue_lot_m2.md).
+Premier lot : [prompt de reprise M1](prompt_reprise_multilingue_lot_m1.md), puis [M2](prompt_reprise_multilingue_lot_m2.md). Lot suivant : [prompt de reprise M3](prompt_reprise_multilingue_lot_m3.md).
 
 Objectif : une expérience **native** en français, anglais et allemand — interface, conversation
 voix à voix, voix, avatars vidéo, vidéos — réglée depuis le back-office, traductions en base.
@@ -217,6 +217,70 @@ Livré sur la branche du lot, main de départ `aa7b2c9f`.
 - **Reste** : migration à faire appliquer ; recette d'Ulrich (anglais en « Sandbox » sur
   sandbox-ulrich, session `?lang=en`, langue lue dans Sessions). STT, TTS et avatars restent en
   français : c'est le lot M2 (voix) puis M7.
+
+### Exécution lot M2 (30 novembre 2026)
+
+Livré sur la branche du lot, main de départ `aa53e390`.
+
+- **Réglage** `ava_locale_services` (admin_settings, par environnement, héritage prod → sandbox), dans
+  `src/services/locale/services.ts`. Par langue : STT (fournisseur, modèle, code, noms propres ajoutés
+  au dictionnaire), TTS (code envoyé au moteur, prononciations « écrit = prononcé »), par personnage
+  (moteur de la langue, une voix par moteur), par appareil × personnage (moteur). Tout champ vide
+  hérite ; aucune ligne = comportement d'avant. Aucune migration (une clé de plus dans `admin_settings`),
+  chargée avec les autres réglages de l'expérience.
+- **Résolution de la voix** (`resolveLocaleVoice`, appelée par l'expérience et par la ligne « Joué ») :
+  appareil × langue → langue → appareil (`ava_device_services`) → réglage global. Un moteur de langue
+  sans voix propre prend la voix du catalogue pour ce moteur, sinon la voix de base si le moteur est le
+  même, sinon la voix par défaut du moteur. **Repli** = cette chaîne : sans voix de la langue, la voix
+  française du personnage lit le code de langue reçu.
+- **Code de langue** (`serviceLanguageCode`) : code explicite de la langue ; sinon le français garde le
+  réglage du fournisseur (requêtes identiques), une autre langue envoie son propre code — la langue
+  est fixe pour la session. `multi` demande la détection (Deepgram `multi`, AssemblyAI
+  `language_detection`, Whisper `auto`, Gradium `any`).
+- **STT** : `LocaleRuntime` porte `stt` et `tts`. La façade `createConfiguredSTT` est seule à lire la
+  langue et passe `STTCreateOptions.language` (code, modèle, noms propres) ; sans réglage en français,
+  aucun champ n'est passé. Un fournisseur qui ne sert pas la langue (Gamilab hors français) passe à
+  Deepgram, signalé comme repli. **Décision Deepgram** : en français, `multi` avec indices `fr, en, de`
+  (inchangé) ; dans une autre langue, code explicite (`en`, `de`), la langue étant fixe. À mesurer à la
+  recette (noms propres) ; « multi » reste réglable par langue pour comparer.
+- **TTS** : ElevenLabs `language_code`, Cartesia `language`, Inworld `language` (`AUTO` conservé sauf
+  code explicite), Gradium `rewrite_rules` ; Fish lit le texte tel quel. Nettoyage : « Ahva »
+  (ElevenLabs v3/v4), `IA` → « I A », `RAG` → « rague » seulement en français ; prononciations de la
+  langue appliquées en dernier (mot entier ; une forme parlée qui contient encore le mot écrit est
+  refusée, le texte étant préparé plusieurs fois). Cache des phrases d'accueil indexé par langue.
+  Cartesia : l'émotion n'est envoyée qu'en anglais (choix de notre code, conforme à la documentation).
+- **Edge Functions** : liste blanche `edgeLanguageCode` dans `supabase/functions/_shared/locales.ts`
+  (codes connus, `auto`/`any` pour la détection, sinon `fr`) dans `proxy-tts`, `proxy-tts-cartesia`,
+  `proxy-stt-whisper`, `proxy-stt-gradium`. À redéployer par Lovable. `proxy-tts-inworld` inchangé.
+- **Admin** : Expérience › Langues, volet 2 « Services par langue », avec la ligne « Joué » par appareil
+  et personnage (moteur, voix, source « langue », code envoyé). **Atelier de parole** : Max ou Emma,
+  langue d'écoute (code, prononciations et voix de la langue, comme en session) ; l'essai noté garde la
+  langue.
+- **Garde** : les 12 exceptions M2 de `noHardcodedLocale.test.ts` retirées ; la liste partagée
+  `supabase/functions/_shared/locales.ts` devient la seconde source autorisée. Restent newsletter (M3)
+  et avatars (M7).
+- **Non-régression** : aucune attente de test existante modifiée, sauf la forme de `getLocaleRuntime()`
+  dans le test du module. E2E : session `en` → `language=en` vers Deepgram sans indices et
+  `languageCode: en` vers ElevenLabs ; session `fr` → `multi` + `fr, en, de` et `fr`, comme avant.
+- **Reste** : migration M1 non appliquée (lue le 30 novembre par le MCP Lovable : `sessions.locale`
+  absente) ; synchro Lovable et redéploiement des Edge Functions ; essai réel en sandbox ; écoute
+  d'Ulrich (voix clonée multilingue contre voix native, Max et Emma, EN et DE) et relevé STT sur les
+  noms propres. Aucune dépense engagée par ce lot.
+
+#### Capacités par langue (documentation lue le 30 novembre 2026 ; essais réels à faire à la recette)
+
+| Service | Langue transmise | fr / en / de / es | Notes |
+| --- | --- | --- | --- |
+| Deepgram Nova-3 (STT) | `language` (code ou `multi` + `language_hint`) | oui, monolingue et `multi` | Keyterms avec `multi` : non documenté, à essayer |
+| AssemblyAI streaming v3 (STT) | aucun code ; `language_detection`, `language_codes` | oui (32 langues, modèle par défaut) | Le modèle « universal-streaming-multilingual » n'existe plus dans la doc : non utilisé |
+| OpenAI Whisper / gpt-4o-transcribe (STT) | `language` ISO 639-1 | oui | — |
+| Gradium (STT) | `json_config.language` | `en, fr, de, es, pt`, `any` | Requête sans langue refusée selon la doc : `auto` du réglage actuel à vérifier |
+| Gamilab (STT) | — | français seulement (à confirmer avec Nicolas Goy) | Repli Deepgram hors français |
+| ElevenLabs (TTS) | `language_code` ISO 639-1 | oui | **Ignoré par `eleven_multilingual_v2`** (modèle par défaut) : la langue vient du texte ; imposée sur Flash/Turbo v2.5 |
+| Cartesia Sonic 3.x (TTS) | `language` | oui (44 langues) | Émotion « seulement en anglais » (doc) |
+| Inworld TTS-2 (TTS) | `language` BCP-47 | oui (niveau 1) | Pas de valeur `AUTO` dans la doc : champ absent = détection ; notre `AUTO` est envoyé tel quel, à vérifier |
+| Gradium (TTS) | `rewrite_rules` (`en`, `fr`, `de`, `es`, `pt`, `none`) | règles de réécriture | Liste des langues de voix non publiée |
+| Fish Audio S2 (TTS) | aucun (champ `language` optionnel : normalisation seulement) | 83 langues annoncées | Détection par morceau |
 
 ## 5. Chantiers à venir déjà pris en compte
 

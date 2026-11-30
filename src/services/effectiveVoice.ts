@@ -17,6 +17,8 @@ import type { CharacterVoiceCatalogue } from "./tts/characterVoices";
 import type { CartesiaSettings, FishSettings, GradiumSettings, InworldSettings } from "./tts/providerSettings";
 import type { TTSSettings } from "./settingsService";
 import type { OutputMode, StreamingAvatarProviderId, StreamingAvatarSettings } from "./streamingAvatar/types";
+import { inworldLanguage, resolveLocaleVoice, serviceLanguageCode, type LocaleServicesSettings } from "./locale/services";
+import type { Locale } from "./locale/locales";
 
 export type VoiceCharacter = "max" | "emma";
 
@@ -30,6 +32,8 @@ export type EffectiveVoiceSource =
   | "profile"
   /** No voice chosen: the engine's own default voice. */
   | "engine_default"
+  /** Engine or voice of the session language (Expérience › Langues, lot M2). */
+  | "locale"
   /** The avatar provider speaks with its own voice. */
   | "avatar";
 
@@ -55,6 +59,8 @@ export interface EffectiveVoiceInput {
   activeProvider: TTSProviderId;
   catalogue: CharacterVoiceCatalogue;
   engines: EffectiveVoiceEngines;
+  /** Session language and its services (lot M2); absent: the language is not applied (French). */
+  locale?: { code: Locale; services: LocaleServicesSettings };
 }
 
 export interface EffectiveVoiceSetting {
@@ -102,6 +108,7 @@ const VOICE_SOURCE_LABELS: Record<EffectiveVoiceSource, string> = {
   catalogue: "catalogue",
   profile: "profil",
   engine_default: "défaut du moteur",
+  locale: "langue",
   avatar: "avatar",
 };
 
@@ -210,9 +217,35 @@ function avaSpeech(input: EffectiveVoiceInput): {
   if (voiceSource === "profile" && voiceId && catalogue[character]?.[engine]?.trim() === voiceId) {
     voiceSource = "catalogue";
   }
+  if (input.locale) {
+    // Same rule as the experience: the language's engine or voice over the device-resolved one.
+    const localized = resolveLocaleVoice({ ttsProvider: engine, ttsVoiceId: voiceId }, character, input.device, input.locale.code, input.locale.services, catalogue);
+    if (localized.localeVoiceSource && localized.ttsProvider) {
+      engine = localized.ttsProvider as TTSProviderId;
+      voiceId = localized.ttsVoiceId;
+      voiceSource = "locale";
+    }
+  }
   const details = engineDetails(engine, character, input.engines);
   if (!voiceId && details.engineVoice) voiceId = details.engineVoice;
-  return { engine, voiceId, voiceSource, model: details.model, settings: details.settings };
+  const settings = input.locale
+    ? [...details.settings.filter((setting) => setting.label !== "langue"), { label: "langue", value: engineLanguage(engine, input) }]
+    : details.settings;
+  return { engine, voiceId, voiceSource, model: details.model, settings };
+}
+
+/** Language code the engine receives for the described language (same rules as the providers, lot M2). */
+function engineLanguage(engine: TTSProviderId, input: EffectiveVoiceInput): string {
+  if (!input.locale) return "";
+  const { code, services } = input.locale;
+  const explicit = services[code].tts.languageCode;
+  switch (engine) {
+    case "elevenlabs": return serviceLanguageCode(code, explicit, input.engines.elevenlabs.languageCode);
+    case "cartesia": return serviceLanguageCode(code, explicit, input.engines.cartesia.language);
+    case "gradium": return serviceLanguageCode(code, explicit, input.engines.gradium.rewriteRules) || "—";
+    case "inworld": return inworldLanguage(input.engines.inworld.language, code, explicit);
+    case "fish": return "détectée sur le texte";
+  }
 }
 
 function line(parts: Array<string | null | undefined | false>): string {

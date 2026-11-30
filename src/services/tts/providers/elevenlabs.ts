@@ -15,6 +15,7 @@ import { applyElevenLabsPerformance } from "@/services/tts/performanceIntent";
 import { supportsElevenLabsAudioTags } from "../../../../supabase/functions/_shared/elevenLabsModels";
 import { debugLogger } from "@/services/debugLogger";
 import { prepareTextForTTS } from "@/services/tts/textPrep";
+import { DEFAULT_LOCALE, getLocaleRuntime, getSessionLocale, serviceLanguageCode, type Locale } from "@/services/locale";
 import { createTimeoutSignal, withTimeout } from "@/services/asyncUtils";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 import {
@@ -66,22 +67,26 @@ export function parseElevenLabsErrorDetails(raw: string): {
  * Lot G1: v4 Turbo reads « Ava » the English way (heard « Éva ») although the
  * request is `language_code: fr`; text and STT both said « Ava ». The expressive
  * models (audio tags: v3/v4) get a French phonetic spelling; v2/Flash keep the
- * written name. Spelling chosen by ear in the G1.2 recette.
+ * written name. Spelling chosen by ear in the G1.2 recette. French sessions
+ * only (lot M2): another language uses its own pronunciations.
  */
 export const ELEVENLABS_AVA_SPELLING = "Ahva";
 
-export function prepareElevenLabsText(text: string, modelId: string): string {
-  const prepared = prepareTextForTTS(text);
-  return supportsElevenLabsAudioTags(modelId) ? prepared.replace(/\bAva\b/g, ELEVENLABS_AVA_SPELLING) : prepared;
+export function prepareElevenLabsText(text: string, modelId: string, locale: Locale = getSessionLocale()): string {
+  const prepared = prepareTextForTTS(text, locale);
+  return locale === DEFAULT_LOCALE && supportsElevenLabsAudioTags(modelId)
+    ? prepared.replace(/\bAva\b/g, ELEVENLABS_AVA_SPELLING)
+    : prepared;
 }
 
 /** Request body for `proxy-tts`, shared by the blob and streaming paths. */
 export function buildElevenLabsRequest(text: string, ctx?: TTSGenerateContext) {
   const tts = getTTSSettings();
+  const locale = getLocaleRuntime(ctx?.locale);
   const modelId = ctx?.auditionModelId ?? tts.modelId;
   const shaped = applyElevenLabsPerformance(
     { style: tts.style, stability: tts.stability, speed: tts.speed, modelId },
-    prepareElevenLabsText(text, modelId),
+    prepareElevenLabsText(text, modelId, locale.code),
     ctx?.performance,
   );
   const body = {
@@ -94,12 +99,12 @@ export function buildElevenLabsRequest(text: string, ctx?: TTSGenerateContext) {
     useSpeakerBoost: tts.useSpeakerBoost,
     outputFormat: tts.outputFormat,
     optimizeStreamingLatency: tts.optimizeStreamingLatency,
-    languageCode: tts.languageCode,
+    languageCode: serviceLanguageCode(locale.code, locale.tts.languageCode, tts.languageCode),
     applyTextNormalization: tts.applyTextNormalization,
     seed: tts.seed,
     ...(ctx?.voiceId ? { voiceId: ctx.voiceId } : {}),
-    ...(ctx?.previousText ? { previousText: prepareElevenLabsText(ctx.previousText, modelId) } : {}),
-    ...(ctx?.nextText ? { nextText: prepareElevenLabsText(ctx.nextText, modelId) } : {}),
+    ...(ctx?.previousText ? { previousText: prepareElevenLabsText(ctx.previousText, modelId, locale.code) } : {}),
+    ...(ctx?.nextText ? { nextText: prepareElevenLabsText(ctx.nextText, modelId, locale.code) } : {}),
   };
   return { body, modelId, label: `TTS-EL "${shaped.text.slice(0, 60)}…"` };
 }

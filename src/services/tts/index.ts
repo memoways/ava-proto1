@@ -22,6 +22,7 @@ import { performanceLogFields } from "@/services/tts/performanceIntent";
 import { playAudioBlobRobust, type PlaybackResult } from "@/services/audioPlayback";
 import { getOpeningTTSBlob, openingTTSCacheKey } from '../openingTTSCache';
 import { getActiveEnvironment } from '../environmentContext';
+import { getLocaleRuntime } from '../locale';
 import { getTTSSettings } from '../settingsService';
 import { getCartesiaSettings, getFishSettings, getInworldSettings, resolveGradiumSettings } from './providerSettings';
 import type { ServiceObservation } from '../voiceTurnTelemetryV2';
@@ -121,7 +122,8 @@ export async function generateSpeech(text: string, opts?: TTSOptions): Promise<B
     : provider.id === 'inworld' ? getInworldSettings()
     : provider.id === 'fish' ? getFishSettings()
     : provider.id === 'cartesia' ? getCartesiaSettings() : getTTSSettings();
-  const key = openingTTSCacheKey({ environmentId: getActiveEnvironment(), text, providerId: provider.id,
+  const locale = getLocaleRuntime(opts.locale);
+  const key = openingTTSCacheKey({ environmentId: getActiveEnvironment(), locale: locale.code, localeTTS: locale.tts, text, providerId: provider.id,
     voiceId: opts.voiceId, characterKey: opts.characterKey, settings, performance: opts.performance,
     previousText: opts.previousText, nextText: opts.nextText });
   const result = await getOpeningTTSBlob(key, async () => {

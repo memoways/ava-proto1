@@ -2,6 +2,7 @@
 // Docs: https://docs.cartesia.ai/build-with-cartesia/capability-guides/volume-speed-emotion
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { edgeLanguageCode } from "../_shared/locales.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -38,11 +39,13 @@ serve(async (req) => {
     if (!voiceId) throw new Error("Voice ID is required");
 
     const modelId = body.modelId || "sonic-3.5";
-    const language = (body.language || "fr").trim() || "fr";
+    // Allow-list (lot M2): a known language code, else French as before.
+    const language = edgeLanguageCode(body.language);
     const generationConfig: Record<string, unknown> = {};
     if (typeof body.generationConfig?.speed === "number") generationConfig.speed = body.generationConfig.speed;
     if (typeof body.generationConfig?.volume === "number") generationConfig.volume = body.generationConfig.volume;
-    const langIsEnglish = language.toLowerCase() === "en" || language.toLowerCase().startsWith("en-");
+    // Emotion is only sent in English (our choice, the Sonic emotion control being documented for English).
+    const langIsEnglish = language === "en";
     if (langIsEnglish && body.generationConfig?.emotion) {
       generationConfig.emotion = body.generationConfig.emotion;
     }

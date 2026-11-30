@@ -10,6 +10,7 @@ import {
   removeEnvironmentStorage,
   saveEnvironmentSetting,
 } from "@/services/environmentContext";
+import { DEFAULT_LOCALE } from "@/services/locale/locales";
 
 // ---------------- Inworld ----------------
 
@@ -151,7 +152,7 @@ export const GRADIUM_VOICE_TUNING_DEFAULTS: GradiumVoiceTuning = {
   temp: 0.7,
   cfgCoef: 2.0,
   paddingBonus: 0.0,
-  rewriteRules: "fr",
+  rewriteRules: DEFAULT_LOCALE,
   pronunciationId: "",
 };
 
@@ -310,7 +311,7 @@ const CARTESIA_KEY = "ava_tts_settings_cartesia";
 const cartesiaDefaults: CartesiaSettings = {
   voiceId: "0834f3df-e650-4766-a20c-5a93a43aa6e3",
   modelId: "sonic-3.5",
-  language: "fr",
+  language: DEFAULT_LOCALE,
 };
 
 export const CARTESIA_MODELS: Array<{ id: CartesiaSettings["modelId"]; label: string; description: string }> = [

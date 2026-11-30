@@ -1228,6 +1228,63 @@ test("langue M1 : ?lang=en sur une langue fermée retombe sur le français", asy
   expect(inserts[0]).toMatchObject({ locale: "fr" });
 });
 
+/** Records the Deepgram stream URLs and the ElevenLabs request bodies of the call (lot M2). */
+async function recordVoiceRequests(page: Page) {
+  await page.addInitScript(() => {
+    const target = window as Window & { __sttUrls?: string[] };
+    target.__sttUrls = [];
+    const Socket = window.WebSocket;
+    Object.defineProperty(window, "WebSocket", {
+      configurable: true,
+      value: class extends Socket {
+        constructor(url: string | URL, protocols?: string | string[]) {
+          super(url, protocols);
+          if (String(url).includes("deepgram")) target.__sttUrls!.push(String(url));
+        }
+      },
+    });
+  });
+  const ttsBodies: Array<Record<string, unknown>> = [];
+  await page.route(`${SUPABASE_ORIGIN}/functions/v1/proxy-tts`, async route => {
+    ttsBodies.push(route.request().postDataJSON() as Record<string, unknown>);
+    return route.fallback();
+  });
+  const sttUrls = async () => (await page.evaluate(() => (window as Window & { __sttUrls?: string[] }).__sttUrls ?? []))
+    .map(url => new URL(url));
+  return { ttsBodies, sttUrls };
+}
+
+test("langue M2 : une session en envoie l'anglais au STT et au TTS", async ({ page }) => {
+  await installNetworkFakes(page, HANDOFF_TURNS, { ttsSuccess: true, characterOpenings: true,
+    extraSettings: { ava_locale_settings: { en: "public" } } });
+  const voice = await recordVoiceRequests(page);
+  await startCharacterConversation(page, "Max", "/?lang=en");
+  await sendHandoffTurn(page, HANDOFF_TURNS[0]);
+  await expect.poll(() => voice.ttsBodies.length).toBeGreaterThan(0);
+  expect(new Set(voice.ttsBodies.map(body => body.languageCode))).toEqual(new Set(["en"]));
+  const urls = await voice.sttUrls();
+  expect(urls.length).toBeGreaterThan(0);
+  for (const url of urls) {
+    expect(url.searchParams.get("language")).toBe("en");
+    expect(url.searchParams.getAll("language_hint")).toEqual([]);
+  }
+});
+
+test("langue M2 : une session fr envoie les mêmes requêtes qu'avant", async ({ page }) => {
+  await installNetworkFakes(page, HANDOFF_TURNS, { ttsSuccess: true, characterOpenings: true });
+  const voice = await recordVoiceRequests(page);
+  await startCharacterConversation(page, "Max");
+  await sendHandoffTurn(page, HANDOFF_TURNS[0]);
+  await expect.poll(() => voice.ttsBodies.length).toBeGreaterThan(0);
+  expect(new Set(voice.ttsBodies.map(body => body.languageCode))).toEqual(new Set(["fr"]));
+  const urls = await voice.sttUrls();
+  expect(urls.length).toBeGreaterThan(0);
+  for (const url of urls) {
+    expect(url.searchParams.get("language")).toBe("multi");
+    expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
+  }
+});
+
 test("capture remplacée : un démarrage rejeté après recommencement laisse le nouveau micro actif", async ({ page }) => {
   test.setTimeout(45_000);
   await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true, skipQuestionnaire: true });

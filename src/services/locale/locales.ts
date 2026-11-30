@@ -1,19 +1,17 @@
 /**
- * Languages known to Ava (multilingual plan, lot M1). The only place in the
- * application where a language code is written: every other module reads the
- * session language through `src/services/locale/` (guarded by
- * `noHardcodedLocale.test.ts`).
+ * Languages known to Ava (multilingual plan, lot M1). With
+ * `supabase/functions/_shared/locales.ts` (the same list, shared with the Edge
+ * Functions since lot M2), the only place where a language code is written:
+ * every other module reads the session language through `src/services/locale/`
+ * (guarded by `noHardcodedLocale.test.ts`).
  *
  * Spanish is an extension (plan, lot M11): nothing here is limited to three
- * languages. Adding a language means adding its code here and to the
+ * languages. Adding a language means adding its code there and to the
  * `sessions.locale` constraint.
  */
-export const LOCALES = ["fr", "en", "de", "es"] as const;
+import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "../../../supabase/functions/_shared/locales";
 
-export type Locale = (typeof LOCALES)[number];
-
-/** Reference language: French is always open and every fallback lands here. */
-export const DEFAULT_LOCALE: Locale = "fr";
+export { DEFAULT_LOCALE, LOCALES, isLocale, type Locale };
 
 /** Each language named in itself (shown to players in the language selector). */
 export const LOCALE_NATIVE_NAMES: Record<Locale, string> = {
@@ -30,10 +28,6 @@ export const LOCALE_ADMIN_NAMES: Record<Locale, string> = {
   de: "Allemand",
   es: "Espagnol",
 };
-
-export function isLocale(value: unknown): value is Locale {
-  return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
-}
 
 /**
  * Language code of a link value or a browser tag (`de-CH` → `de`, `EN` → `en`);

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { edgeLanguageCode } from "../_shared/locales.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,7 +19,8 @@ serve(async (req) => {
 
     const inForm = await req.formData();
     const file = inForm.get("file");
-    const language = (inForm.get("language") as string) || "fr";
+    // Allow-list (lot M2): a known language code or "auto", else French as before.
+    const language = edgeLanguageCode(inForm.get("language"), { allowAuto: true });
     const model = (inForm.get("model") as string) || "whisper-1";
     const prompt = (inForm.get("prompt") as string) || "";
     const temperatureRaw = (inForm.get("temperature") as string) || "";

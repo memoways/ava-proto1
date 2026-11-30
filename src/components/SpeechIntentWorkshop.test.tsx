@@ -12,7 +12,7 @@ vi.mock('@/services/tts/providerSettings', async original => {
 vi.mock('@/services/tts/speechWorkshopStore', async original => ({ ...await original<typeof import('@/services/tts/speechWorkshopStore')>(), readWorkshop: vi.fn(async () => null), saveIntentTrial: vi.fn() }));
 vi.mock('./SpeechAuditionBench', () => ({ default: () => <p>Banc A/B AP2 monté</p> }));
 vi.mock('@/services/tts/characterVoices', async original => ({ ...await original<typeof import('@/services/tts/characterVoices')>(), loadCharacterVoicesFromDB: vi.fn(async () => ({})) }));
-import { setActiveEnvironment } from '@/services/environmentContext';
+import { setActiveEnvironment, writeEnvironmentStorage } from '@/services/environmentContext';
 import { SpeechAuditionRunner } from '@/services/tts/speechAudition';
 import { INTENT_PASSAGES, performedText, workshopIntent } from '@/services/tts/speechIntentWorkshop';
 import { readWorkshop, saveIntentTrial, type WorkshopDocument } from '@/services/tts/speechWorkshopStore';
@@ -68,6 +68,28 @@ describe('AP4 — intent workshop', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Générer et écouter Fish Audio' }));
   await screen.findByRole('button', { name: 'Réécouter Fish Audio (sans nouvel appel)' });
   expect(listen.mock.calls[0][3]).toMatchObject({ voiceId: 'max-fish' });
+ });
+ it('listens to Emma in English with the language voice (lot M2)', async () => {
+  vi.mocked(loadCharacterVoicesFromDB).mockResolvedValueOnce({ emma: { fish: 'emma-fish-fr' } });
+  writeEnvironmentStorage('ava_locale_services', JSON.stringify({ en: { characters: { emma: { voices: { fish: 'emma-fish-en' } } } } }));
+  const listen = vi.spyOn(SpeechAuditionRunner.prototype, 'listen').mockResolvedValue(heard);
+  render(<MemoryRouter><SpeechIntentWorkshop /></MemoryRouter>);
+  const next = await screen.findByRole('button', { name: 'Continuer vers l’émotion' });
+  await waitFor(() => expect(next).toBeEnabled());
+  fireEvent.change(screen.getByLabelText('Personnage'), { target: { value: 'emma' } });
+  fireEvent.change(screen.getByLabelText('Langue d’écoute'), { target: { value: 'en' } });
+  expect(screen.getByRole('heading', { name: 'Atelier de parole — Emma en anglais' })).toBeInTheDocument();
+  fireEvent.click(next);
+  expect(screen.getByText('Quelle émotion Emma doit-elle jouer ?')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('radio', { name: /Peur — La peur accélère/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continuer vers les fournisseurs' }));
+  for (const box of screen.getAllByRole('checkbox')) if ((box as HTMLInputElement).checked) fireEvent.click(box);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Comparer Fish Audio' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Afficher les cartes côte à côte' }));
+  expect(screen.getByRole('article', { name: 'Carte Fish Audio' })).toHaveTextContent('Voix de Emma en anglais (Langues)');
+  fireEvent.click(screen.getByRole('button', { name: 'Générer et écouter Fish Audio' }));
+  await screen.findByRole('button', { name: 'Réécouter Fish Audio (sans nouvel appel)' });
+  expect(listen.mock.calls[0][3]).toMatchObject({ characterKey: 'emma', locale: 'en', voiceId: 'emma-fish-en' });
  });
  it('sends the same text and intent to every card, one provider call per click, and replays without a new call', async () => {
   const listen = vi.spyOn(SpeechAuditionRunner.prototype, 'listen').mockResolvedValue(heard);
