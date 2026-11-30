@@ -1252,7 +1252,6 @@ export type Database = {
           handoff_count: number
           has_seen_film: string | null
           id: string
-          locale: string
           memory_last_turn: number
           modalite_voix: string | null
           name: string | null
@@ -1308,7 +1307,6 @@ export type Database = {
           handoff_count?: number
           has_seen_film?: string | null
           id?: string
-          locale?: string
           memory_last_turn?: number
           modalite_voix?: string | null
           name?: string | null
@@ -1364,7 +1362,6 @@ export type Database = {
           handoff_count?: number
           has_seen_film?: string | null
           id?: string
-          locale?: string
           memory_last_turn?: number
           modalite_voix?: string | null
           name?: string | null
