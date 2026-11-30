@@ -481,3 +481,8 @@ Corrections de la recette voix d'Ulrich, dans le code (aucune migration, schéma
 - **Notion** : « Contexte d'usage » et « Avis global » masquées de la vue, non supprimées.
 - **Validations** : `npm run test:quality`, `npm run test:delivery`, E2E conversationnels et tactiles verts.
 
+### Retours voix du 30 novembre (lot 7 ter, à faire)
+
+Micro activé une fois et ouvert jusqu'à la fin, passage par « Question suivante » ; bilan regroupant aimé / moins aimé
+et idées, propositions, tout retour. [Reprise lot 7 ter](prompt_reprise_questionnaire_v2_lot_7_ter.md), avant le lot 8.
+
