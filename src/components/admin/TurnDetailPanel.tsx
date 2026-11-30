@@ -9,6 +9,7 @@ import {
   formatSeconds,
   pipelineSummary,
   inputLabel,
+  readSouvenirs,
   outputLabel,
   serviceLabel,
   statusLabel,
@@ -91,7 +92,7 @@ function promptSummary(digest: PromptSectionsDigest | null | undefined): string 
   ].join(" · ");
 }
 
-function TraceRows({ sessionId, turn, status, traces }: { sessionId: string; turn: number; status: TraceStatus; traces: TurnTraceView[] }) {
+function TraceRows({ sessionId, turn, status, traces, character }: { sessionId: string; turn: number; status: TraceStatus; traces: TurnTraceView[]; character?: string | null }) {
   const link = (
     <Link
       to={`${adminTabPath("pipeline")}?session=${encodeURIComponent(sessionId)}&turn=${turn}`}
@@ -103,7 +104,11 @@ function TraceRows({ sessionId, turn, status, traces }: { sessionId: string; tur
   if (status === "untraced") return null;
   if (status === "loading" || status === "idle") return <p className="text-muted-foreground">Lecture des traces…</p>;
   if (status === "error") return <p className="text-muted-foreground">Traces illisibles pour cette session.</p>;
-  const rows = tracesForTurn(traces, turn);
+  const all = tracesForTurn(traces, turn);
+  // Lot 3: in a turn answered by two characters, each detail shows its own trace.
+  const rows = character && all.length > 1
+    ? all.filter((row) => (row.characterName ?? "").toLowerCase() === character.toLowerCase())
+    : all;
   return (
     <div className="space-y-1" data-testid="turn-trace">
       {rows.length === 0 && <p className="text-muted-foreground">Aucun enregistrement de trace pour ce tour.</p>}
@@ -144,6 +149,12 @@ export interface TurnDetailPanelProps {
   hasLabels: boolean;
   traceStatus: TraceStatus;
   traces: TurnTraceView[];
+  /** Lot 3 — set when two characters answered this turn: the detail reads one of them. */
+  character?: { key: string; label: string } | null;
+  /** Lot 3 — souvenir id → readable heading, from the readable RAG index. */
+  souvenirTitles?: ReadonlyMap<string, string>;
+  /** False while the souvenir headings are being read. */
+  souvenirTitlesReady?: boolean;
   pin?: { checked: boolean; disabled: boolean; storageMissing: boolean; onChange: (checked: boolean) => void } | null;
 }
 
@@ -155,7 +166,8 @@ export interface TurnDetailPanelProps {
 export function TurnDetailPanel(props: TurnDetailPanelProps) {
   const { voice, gm, tts, digest } = props;
   const received = describePromptSections(digest);
-  const timings = pipelineSummary(props.timings);
+  const timings = pipelineSummary(props.timings, voice);
+  const souvenirs = readSouvenirs(digest?.souvenirs, props.souvenirTitles ?? new Map());
   const blocker = stepLabel(props.timings?.blocker ?? voice?.blocker);
   const emotion = emotionLabel(tts);
   const gmStatus = gm?.status
@@ -168,7 +180,7 @@ export function TurnDetailPanel(props: TurnDetailPanelProps) {
   return (
     <details className="rounded-md border border-border/60 bg-muted/10 text-xs" data-testid="turn-detail">
       <summary className="cursor-pointer select-none px-3 py-2 font-medium text-foreground/80">
-        <span>Détail du tour</span>
+        <span>Détail du tour{props.character ? ` · ${props.character.label}` : ""}</span>
       </summary>
       <div className="space-y-4 border-t border-border/60 px-3 pb-3 pt-3">
         {props.alerts.length > 0 && <TurnAlertChips alerts={props.alerts} />}
@@ -235,12 +247,22 @@ export function TurnDetailPanel(props: TurnDetailPanelProps) {
                   {received.dropped && <p className="text-amber-200/90">{received.dropped}</p>}
                 </div>
               )}
-              {digest?.souvenirs?.length ? (
-                <p className="break-words text-muted-foreground" data-testid="turn-souvenirs">
-                  Souvenirs envoyés : <span className="font-mono text-foreground/80">{digest.souvenirs.join(", ")}</span>
-                </p>
-              ) : null}
-              <TraceRows sessionId={props.sessionId} turn={props.turn} status={props.traceStatus} traces={props.traces} />
+              {souvenirs.length > 0 && (
+                <div className="space-y-0.5 text-muted-foreground" data-testid="turn-souvenirs">
+                  <p>Souvenirs envoyés :</p>
+                  <ol className="list-decimal space-y-0.5 pl-5">
+                    {souvenirs.map((souvenir) => (
+                      <li key={souvenir.id} className="break-words" data-testid="turn-souvenir">
+                        <span className="text-foreground/90">
+                          {souvenir.title ?? (props.souvenirTitlesReady === false ? "Lecture…" : "Introuvable dans l'index actuel (réindexé depuis)")}
+                        </span>
+                        <span className="ml-1 font-mono text-[10px] text-muted-foreground/70">{souvenir.id}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+              <TraceRows sessionId={props.sessionId} turn={props.turn} status={props.traceStatus} traces={props.traces} character={props.character?.key} />
             </div>
           </details>
         )}

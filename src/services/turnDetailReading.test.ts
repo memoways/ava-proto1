@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatSeconds, indexVoiceTurns, inputLabel, pipelineSummary, serviceLabel, stepLabel, turnAlerts } from "./turnDetailReading";
+import { formatSeconds, indexVoiceTurns, inputLabel, pipelineSummary, readSouvenirs, serviceLabel, souvenirTitle, stepLabel, turnAlerts, voiceForCharacter } from "./turnDetailReading";
 
 describe("turn detail reading", () => {
   it("merges the finished and completed voice events of a turn, without guessing missing fields", () => {
@@ -32,5 +32,40 @@ describe("turn detail reading", () => {
     expect(formatSeconds(3483)).toBe("3,5 s");
     expect(stepLabel("max_ms")).toBe("modèle");
     expect(pipelineSummary({ rag_ms: 120, max_ms: 800, total_ms: 1000, blocker: "max_ms" })).toBe("RAG 120 ms · modèle 800 ms · total 1000 ms");
+  });
+
+  it("reads a Max → Emma turn per character instead of merging the two replies", () => {
+    const byTurn = indexVoiceTurns([
+      { turn_index: 12, event_name: "voice_turn_finished", character: "max", status: "completed", first_sound: 4456 },
+      { turn_index: 12, event_name: "voice_turn_completed", character: "max", stt_ms: "21" },
+      { turn_index: 12, event_name: "voice_turn_finished", character: "emma", status: "interrupted" },
+    ]);
+    const turn = byTurn.get(12)!;
+    expect(turn.status).toBe("interrupted");
+    expect(voiceForCharacter(turn, "Max")).toMatchObject({ status: "completed", firstSoundMs: 4456, sttMs: 21 });
+    expect(voiceForCharacter(turn, "emma")?.status).toBe("interrupted");
+    expect(voiceForCharacter(turn, "léo")).toBeUndefined();
+    const single = indexVoiceTurns([{ turn_index: 3, event_name: "voice_turn_finished", status: "completed" }]).get(3);
+    expect(voiceForCharacter(single, "max")?.status).toBe("completed");
+    const maxOnly = indexVoiceTurns([{ turn_index: 11, event_name: "voice_turn_finished", character: "max", status: "interrupted" }]).get(11);
+    expect(voiceForCharacter(maxOnly, "emma", true)).toBeUndefined();
+    expect(voiceForCharacter(maxOnly, "max", true)?.status).toBe("interrupted");
+  });
+
+  it("orders voice-side durations with the journal first and telemetry filling the gaps", () => {
+    expect(pipelineSummary({ stt_service_ms: 19, stt_ms: 40, rag_ms: 120, max_ms: 800, tts_ms: 355, video_ms: 2100, video_status: "failed", total_ms: 3000 }, { sttMs: 99, ttsFirstByteMs: 200 }))
+      .toBe("transcription 19 ms · RAG 120 ms · modèle 800 ms · voix (1er son) 355 ms · vidéo 2100 ms (échec) · total 3000 ms");
+    expect(pipelineSummary({ max_ms: 800 }, { sttMs: 25, ttsFirstByteMs: 310, videoWaitMs: 1500 }))
+      .toBe("transcription 25 ms · modèle 800 ms · voix (1er octet) 310 ms · vidéo 1500 ms");
+    expect(pipelineSummary(undefined, {})).toBeNull();
+  });
+
+  it("names a souvenir from its indexed heading and keeps unknown ids visible", () => {
+    const content = "Personnage: Max Lorenzo | Partie 42/124\n## Il y a quatre jours, jour 1 à la montagne\n\n### SOUVENIR MAX J-4.04 — Emma t'appelle à la fenêtre\n\nPoint de vue : Max";
+    expect(souvenirTitle(content)).toBe("SOUVENIR MAX J-4.04 — Emma t'appelle à la fenêtre");
+    expect(souvenirTitle("Personnage: Emma\n## Le chalet")).toBe("Le chalet");
+    expect(souvenirTitle("Personnage: Emma\nLe lac gelé ce matin-là.")).toBe("Le lac gelé ce matin-là.");
+    expect(souvenirTitle("   ")).toBeNull();
+    expect(readSouvenirs(["a", "b"], new Map([["a", "Souvenir A"]]))).toEqual([{ id: "a", title: "Souvenir A" }, { id: "b", title: null }]);
   });
 });

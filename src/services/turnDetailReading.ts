@@ -1,5 +1,5 @@
 /**
- * Admin › Sessions › « Détail du tour », lot 2 — reads the voice telemetry already
+ * Admin › Sessions › « Détail du tour », lots 2 and 3 — reads the voice telemetry already
  * written for each turn (`voice_turn_events`: `voice_turn_finished` and
  * `voice_turn_completed`) and turns it, with the GM entry and the prompt digest,
  * into plain French rows and visible alerts. Read only: nothing here is recorded,
@@ -38,6 +38,12 @@ export interface VoiceTurnReading {
   hadFallback?: boolean;
   ragMatches?: number;
   ttsFailed?: number;
+  /** Lot 3 — voice-side step durations of voice_turn_completed (ms). */
+  sttMs?: number;
+  ttsFirstByteMs?: number;
+  videoWaitMs?: number;
+  /** Lot 3 — the same readings split by character (lower case), when the rows name one. */
+  byCharacter?: Record<string, VoiceTurnReading>;
 }
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -72,51 +78,92 @@ function captureErrorOf(value: unknown): string | undefined {
   return [text(error.kind), text(error.name)].filter(Boolean).join(" · ") || undefined;
 }
 
+/** One `voice_turn_events` row applied over the previous reading; null for another event. */
+function applyRow(previous: VoiceTurnReading | undefined, row: Record<string, unknown>): VoiceTurnReading | null {
+  const next: VoiceTurnReading = { ...previous };
+  delete next.byCharacter;
+  if (row.event_name === "voice_turn_finished") {
+    const status = text(row.status);
+    if (status) next.status = status;
+    const mode = text(row.input_mode);
+    if (mode) next.inputMode = mode;
+    const firstSound = num(row.first_sound);
+    if (firstSound != null) next.firstSoundMs = firstSound;
+    const stt = service(row.services, "stt");
+    if (stt) next.stt = stt;
+    const llm = service(row.services, "llm");
+    if (llm) next.llm = llm;
+    const capture = captureErrorOf(row.capture_error);
+    if (capture) next.captureError = capture;
+    const output = text(record(row.output_stream)?.mode);
+    if (output) next.outputMode = output;
+  } else if (row.event_name === "voice_turn_completed") {
+    const trigger = text(row.trigger);
+    if (trigger) next.trigger = trigger;
+    const severity = text(row.severity);
+    if (severity) next.severity = severity;
+    const blocker = text(row.blocker_step);
+    if (blocker && blocker !== "unknown") next.blocker = blocker;
+    const errorType = text(row.error_type);
+    if (errorType) next.errorType = errorType;
+    if (row.had_fallback === true || row.had_fallback === "true") next.hadFallback = true;
+    const matches = num(row.rag_matches);
+    if (matches != null) next.ragMatches = matches;
+    const failed = num(row.tts_failed);
+    if (failed != null) next.ttsFailed = failed;
+    const sttMs = num(row.stt_ms);
+    if (sttMs != null) next.sttMs = sttMs;
+    const firstByte = num(row.tts_first_byte_ms);
+    if (firstByte != null) next.ttsFirstByteMs = firstByte;
+    const video = num(row.video_wait_ms);
+    if (video != null) next.videoWaitMs = video;
+  } else {
+    return null;
+  }
+  return next;
+}
+
 /**
  * Rows from the two narrow selects of `voice_turn_events` (JSON paths flattened by
- * PostgREST). The last readable row of each turn wins, field by field.
+ * PostgREST). The last readable row of each turn wins, field by field; when the
+ * rows name their character, each character also keeps its own reading, so a
+ * turn where Max hands over to Emma is not read as one merged reply.
  */
 export function indexVoiceTurns(rows: ReadonlyArray<Record<string, unknown>>): Map<number, VoiceTurnReading> {
   const map = new Map<number, VoiceTurnReading>();
   for (const row of rows) {
     const turn = num(row.turn_index);
     if (turn == null) continue;
-    const next: VoiceTurnReading = { ...map.get(turn) };
-    if (row.event_name === "voice_turn_finished") {
-      const status = text(row.status);
-      if (status) next.status = status;
-      const mode = text(row.input_mode);
-      if (mode) next.inputMode = mode;
-      const firstSound = num(row.first_sound);
-      if (firstSound != null) next.firstSoundMs = firstSound;
-      const stt = service(row.services, "stt");
-      if (stt) next.stt = stt;
-      const llm = service(row.services, "llm");
-      if (llm) next.llm = llm;
-      const capture = captureErrorOf(row.capture_error);
-      if (capture) next.captureError = capture;
-      const output = text(record(row.output_stream)?.mode);
-      if (output) next.outputMode = output;
-    } else if (row.event_name === "voice_turn_completed") {
-      const trigger = text(row.trigger);
-      if (trigger) next.trigger = trigger;
-      const severity = text(row.severity);
-      if (severity) next.severity = severity;
-      const blocker = text(row.blocker_step);
-      if (blocker && blocker !== "unknown") next.blocker = blocker;
-      const errorType = text(row.error_type);
-      if (errorType) next.errorType = errorType;
-      if (row.had_fallback === true || row.had_fallback === "true") next.hadFallback = true;
-      const matches = num(row.rag_matches);
-      if (matches != null) next.ragMatches = matches;
-      const failed = num(row.tts_failed);
-      if (failed != null) next.ttsFailed = failed;
-    } else {
-      continue;
+    const previous = map.get(turn);
+    const next = applyRow(previous, row);
+    if (!next) continue;
+    const character = text(row.character)?.toLowerCase();
+    const byCharacter = { ...previous?.byCharacter };
+    if (character) {
+      const own = applyRow(byCharacter[character], row);
+      if (own) byCharacter[character] = own;
     }
-    map.set(turn, next);
+    map.set(turn, Object.keys(byCharacter).length ? { ...next, byCharacter } : next);
   }
   return map;
+}
+
+/**
+ * The voice reading of one character's reply. A turn answered by a single
+ * character keeps the whole reading; when two characters answered (`strict`), or
+ * the rows name two characters, only the rows of the asked character count, and
+ * nothing is shown rather than the other's data.
+ */
+export function voiceForCharacter(
+  voice: VoiceTurnReading | undefined,
+  character: string | null | undefined,
+  strict = false,
+): VoiceTurnReading | undefined {
+  if (!voice) return undefined;
+  const characters = Object.keys(voice.byCharacter ?? {});
+  if (!strict && characters.length < 2) return voice;
+  const key = character?.toLowerCase();
+  return key ? voice.byCharacter?.[key] : undefined;
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -252,19 +299,68 @@ export function turnAlerts(input: TurnAlertInput): TurnAlert[] {
 
 export interface TurnTimings {
   blocker?: string;
+  stt_ms?: number;
+  stt_service_ms?: number;
   rag_ms?: number;
-  max_ms?: number;
   gm_pre_ms?: number;
+  max_ms?: number;
+  tts_ms?: number;
+  tts_first_playback_ms?: number;
+  video_ms?: number;
+  video_status?: string;
   total_ms?: number;
 }
 
-/** Step durations stored on the reply (`conversation_log[].pipeline`). */
-export function pipelineSummary(timings: TurnTimings | undefined): string | null {
-  if (!timings) return null;
+function finiteMs(...values: Array<number | undefined>): number | undefined {
+  return values.find((value) => typeof value === "number" && Number.isFinite(value));
+}
+
+const VIDEO_STATUS_LABELS: Record<string, string> = { failed: "échec", cancelled: "annulée" };
+
+/**
+ * Step durations in the order the turn ran. The reply's own journal
+ * (`conversation_log[].pipeline`) comes first; the voice telemetry of the same
+ * character fills a step the journal did not record (lot 3).
+ */
+export function pipelineSummary(timings: TurnTimings | undefined, voice?: VoiceTurnReading): string | null {
   const bits: string[] = [];
-  if (typeof timings.rag_ms === "number") bits.push(`RAG ${timings.rag_ms} ms`);
-  if (typeof timings.gm_pre_ms === "number") bits.push(`GM ${timings.gm_pre_ms} ms`);
-  if (typeof timings.max_ms === "number") bits.push(`modèle ${timings.max_ms} ms`);
-  if (typeof timings.total_ms === "number") bits.push(`total ${timings.total_ms} ms`);
+  const stt = finiteMs(timings?.stt_service_ms, timings?.stt_ms, voice?.sttMs);
+  if (stt != null) bits.push(`transcription ${stt} ms`);
+  if (typeof timings?.rag_ms === "number") bits.push(`RAG ${timings.rag_ms} ms`);
+  if (typeof timings?.gm_pre_ms === "number") bits.push(`GM ${timings.gm_pre_ms} ms`);
+  if (typeof timings?.max_ms === "number") bits.push(`modèle ${timings.max_ms} ms`);
+  const firstSound = finiteMs(timings?.tts_first_playback_ms, timings?.tts_ms);
+  if (firstSound != null) bits.push(`voix (1er son) ${firstSound} ms`);
+  else if (voice?.ttsFirstByteMs != null) bits.push(`voix (1er octet) ${voice.ttsFirstByteMs} ms`);
+  const video = finiteMs(timings?.video_ms, voice?.videoWaitMs);
+  if (video != null) {
+    const status = timings?.video_status ? VIDEO_STATUS_LABELS[timings.video_status] : undefined;
+    bits.push(`vidéo ${video} ms${status ? ` (${status})` : ""}`);
+  }
+  if (typeof timings?.total_ms === "number") bits.push(`total ${timings.total_ms} ms`);
   return bits.length ? bits.join(" · ") : null;
+}
+
+export interface SouvenirReading {
+  id: string;
+  /** Heading of the indexed souvenir; null when the id is no longer in the index. */
+  title: string | null;
+}
+
+/**
+ * Readable name of an indexed souvenir (`embeddings.content`): its first `###`
+ * heading (« SOUVENIR MAX J-4.04 — … »), else its first `##` heading, else its
+ * first line of text.
+ */
+export function souvenirTitle(content: string | null | undefined): string | null {
+  if (!content?.trim()) return null;
+  const lines = content.split("\n").map((line) => line.trim()).filter(Boolean);
+  const heading = lines.find((line) => /^###\s+/.test(line)) ?? lines.find((line) => /^##\s+/.test(line));
+  const raw = heading ? heading.replace(/^#+\s+/, "") : lines.find((line) => !/^Personnage\s*:/i.test(line)) ?? lines[0];
+  return raw.length > 140 ? `${raw.slice(0, 139)}…` : raw;
+}
+
+/** The souvenirs sent at a turn, in prompt order, named from the readable index rows. */
+export function readSouvenirs(ids: readonly string[] | undefined, titles: ReadonlyMap<string, string>): SouvenirReading[] {
+  return (ids ?? []).map((id) => ({ id, title: titles.get(id) ?? null }));
 }
