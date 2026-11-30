@@ -24,8 +24,6 @@ import type {
 } from "@/types";
 import {
   CONVERSATIONAL_DIMENSIONS,
-  GLOBAL_OPINION_LABEL,
-  GLOBAL_OPINION_QUESTION,
   RADAR_DIMENSIONS,
 } from "@/services/conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "@/services/conversationalQuestionnaireFlow";
@@ -180,7 +178,7 @@ function DimensionCard({
 export default function ConversationalReview({ dimensions, sessionContext, onSave, submitting, layout = "desktop", startedAt, choices }: Props) {
   const phone = layout === "phone";
   const touchLabel = layout !== "desktop" ? "min-h-11" : "";
-  const [review, setReview] = useState<ReviewState>(() => startReview(dimensions, true, choices?.global_opinion ?? ""));
+  const [review, setReview] = useState<ReviewState>(() => startReview(dimensions, true));
   const blockers = reviewBlockers(review);
   const emailInvalid = blockers.includes("email");
   const hasEmail = review.email.trim().length > 0 && isValidEmail(review.email);
@@ -272,19 +270,6 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
             folded={phone}
           />
         ))}
-        {/* Shown only when an opinion was given; clearing it here keeps the field. */}
-        {review.originalOpinion && (
-          <article className="space-y-3 rounded-md border border-border bg-background/40 p-4" data-testid="review-global-opinion">
-            <h3 className="text-base font-medium text-foreground">{GLOBAL_OPINION_LABEL}</h3>
-            <p className="text-xs text-muted-foreground">{GLOBAL_OPINION_QUESTION}</p>
-            <textarea
-              className={textareaClass}
-              value={review.globalOpinion}
-              onChange={(e) => setReview((current) => ({ ...current, globalOpinion: e.target.value }))}
-              aria-label="Votre avis global"
-            />
-          </article>
-        )}
       </div>
 
     </section>

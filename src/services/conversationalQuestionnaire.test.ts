@@ -136,13 +136,13 @@ describe("questions de base", () => {
 });
 
 describe("enregistrement progressif", () => {
-  it("construit un instantané « en cours » avec la dernière étape validée bornée à 0–7, null à l'ouverture", () => {
+  it("construit un instantané « en cours » avec la dernière étape validée bornée à 0–6, null à l'ouverture", () => {
     const dimensions = questionnaire().dimensions;
     const context = buildSessionContext(input());
     expect(buildProgressQuestionnaire(dimensions, context, "2026-11-29T10:00:00.000Z", 2)).toMatchObject({
       version: "conversational-v2", status: "in_progress", started_at: "2026-11-29T10:00:00.000Z", last_step: 2,
     });
-    expect(buildProgressQuestionnaire(dimensions, context, "t", 9).last_step).toBe(7);
+    expect(buildProgressQuestionnaire(dimensions, context, "t", 9).last_step).toBe(6);
     expect(buildProgressQuestionnaire(dimensions, context, "t", 0).last_step).toBe(0);
     expect(buildProgressQuestionnaire(dimensions, context, "t", -1).last_step).toBeNull();
     expect(buildProgressQuestionnaire(dimensions, context, "t", null).last_step).toBeNull();
@@ -152,12 +152,10 @@ describe("enregistrement progressif", () => {
   it("ne garde des choix rapides que les options exactes de Notion", () => {
     expect(normalizeQuickChoices({
       age: "18-25" as never, familiarity: "Souvent", duration: "Juste", recommendation: 0 as never,
-      usage_contexts: ["Chez soi", "Plage" as never, "Téléphone après le film"],
       // Retired questions are dropped.
-      willing_to_pay: "Oui", amount: "15–30 CHF", last_word: "Ancien", global_opinion: "   ",
+      usage_contexts: ["Chez soi"], willing_to_pay: "Oui", amount: "15–30 CHF", last_word: "Ancien", global_opinion: "Ancien",
     })).toEqual({
       age: null, familiarity: "Souvent", duration: "Juste", recommendation: null,
-      usage_contexts: ["Téléphone après le film", "Chez soi"], global_opinion: null,
     });
   });
 

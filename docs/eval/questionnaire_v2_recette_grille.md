@@ -11,7 +11,7 @@ environ dix minutes après une courte séance. Noter le Session ID (Admin → Qu
 | 4 | Ton | Les relances sont-elles courtes, neutres, sans suggérer de réponse ? | |
 | 5 | Note proposée | La note « Je dirais N/5 » correspond-elle à ce que vous pensiez ? Écart d'un point ou plus ? | |
 | 6 | Correction | − / + et « Je préfère ne pas noter » sont-ils évidents ? | |
-| 7 | Choix rapides | Les options (âge, familiarité, durée, recommandation, usage, prix) couvrent-elles votre cas ? | |
+| 7 | Choix rapides | Les options (âge, familiarité, durée, recommandation) couvrent-elles votre cas ? | |
 | 8 | Durée | Le questionnaire paraît-il trop long ? À partir de quelle étape ? | |
 | 9 | Synthèse | Le radar et la synthèse finale reflètent-ils vos réponses ? | |
 

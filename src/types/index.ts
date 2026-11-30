@@ -655,11 +655,10 @@ export interface DimensionAnswer {
   ai_confidence: number | null;
 }
 
-/** Quick choices (steps 0, 6 and 7). Values are the exact Notion option names. */
+/** Quick choices (steps 0 and 6). Values are the exact Notion option names. */
 export type ConversationalAgeRange = "< 18" | "18–25" | "26–35" | "36–50" | "51–65" | "65+";
 export type ConversationalFamiliarity = "Jamais" | "Parfois" | "Souvent";
 export type ConversationalDurationFeeling = "Trop court" | "Juste" | "Trop long";
-export type ConversationalUsageContext = "Téléphone après le film" | "Station dédiée en festival" | "Chez soi" | "Autre";
 
 export interface ConversationalQuickChoices {
   /** Step 0. */
@@ -669,14 +668,11 @@ export interface ConversationalQuickChoices {
   duration: ConversationalDurationFeeling | null;
   /** « Recommanderiez-vous l'expérience à un proche ? » 1–5, null = not answered. */
   recommendation: ConversationalScore;
-  /** Step 7. */
-  usage_contexts: ConversationalUsageContext[];
-  /** Open global opinion, spoken or typed (v2 lot 7). */
-  global_opinion: string | null;
-  /** No longer asked since v2 lot 7, only present on older answers. */
+  /** The former step 7 (« Usage et suite », removed on 30.11.2026): only present on older answers. */
+  usage_contexts?: string[];
+  global_opinion?: string | null;
   willing_to_pay?: string | null;
   amount?: string | null;
-  /** Former « Un dernier mot », replaced by `global_opinion`. */
   last_word?: string | null;
 }
 
@@ -719,7 +715,7 @@ export interface QuestionnaireConversationalProgress {
   version: "conversational-v2";
   status: "in_progress";
   started_at: string;
-  /** Number (0–7) of the last fully validated step; null = none yet (just opened). */
+  /** Number (0–6) of the last fully validated step; null = none yet (just opened). */
   last_step: number | null;
   dimensions: Record<ConversationalDimensionKey, DimensionAnswer>;
   choices: ConversationalQuickChoices;

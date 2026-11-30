@@ -13,7 +13,6 @@ import type {
   ConversationalDurationFeeling,
   ConversationalFamiliarity,
   ConversationalQuickChoices,
-  ConversationalUsageContext,
   ConversationalScore,
   ConversationalSessionContext,
   ConversationMessage,
@@ -27,7 +26,7 @@ import type {
 
 export const CONVERSATIONAL_VERSION = "conversational-v2" as const;
 
-/** Open steps 1–6 in order; step 0 (profile) and step 7 (usage) are quick choices. */
+/** Open steps 1–6 in order; step 0 (profile) is quick choices. */
 export const CONVERSATIONAL_DIMENSIONS: readonly ConversationalDimensionKey[] = [
   "start_role",
   "interface",
@@ -46,26 +45,16 @@ export const RADAR_DIMENSIONS: readonly ConversationalDimensionKey[] = [
   "technical",
 ];
 
-/** Steps 0–7: profile, six open steps, usage. */
-export const TOTAL_STEPS = 7;
+/** Steps 0–6: profile, then six open steps. */
+export const TOTAL_STEPS = 6;
 
 /** Quick-choice options: the exact option names of the Notion base « Questionnaire AVA ». */
 export const AGE_OPTIONS: readonly ConversationalAgeRange[] = ["< 18", "18–25", "26–35", "36–50", "51–65", "65+"];
 export const FAMILIARITY_OPTIONS: readonly ConversationalFamiliarity[] = ["Jamais", "Parfois", "Souvent"];
 export const DURATION_OPTIONS: readonly ConversationalDurationFeeling[] = ["Trop court", "Juste", "Trop long"];
-export const USAGE_CONTEXT_OPTIONS: readonly ConversationalUsageContext[] = [
-  "Téléphone après le film",
-  "Station dédiée en festival",
-  "Chez soi",
-  "Autre",
-];
-
-/** Open global opinion at the end of step 7 (wording validated by Ulrich, v2 lot 7). */
-export const GLOBAL_OPINION_QUESTION =
-  "Pour finir, votre avis sur l'ensemble ? Un encouragement, une critique, une idée, une envie, ou ce à quoi l'expérience vous a fait penser.";
 export const GLOBAL_OPINION_LABEL = "Avis global";
 
-/** Global opinion of an answer, older « dernier mot » included; empty when none. */
+/** Global opinion of an older answer (no longer asked), « dernier mot » included; empty when none. */
 export function globalOpinionText(choices: Partial<ConversationalQuickChoices> | null | undefined): string {
   return (choices?.global_opinion || choices?.last_word || "").trim();
 }
@@ -101,8 +90,6 @@ export function emptyQuickChoices(): ConversationalQuickChoices {
     familiarity: null,
     duration: null,
     recommendation: null,
-    usage_contexts: [],
-    global_opinion: null,
   };
 }
 
@@ -110,17 +97,11 @@ export function emptyQuickChoices(): ConversationalQuickChoices {
 export function normalizeQuickChoices(value: Partial<ConversationalQuickChoices> | null | undefined): ConversationalQuickChoices {
   const pick = <T extends string>(options: readonly T[], raw: unknown): T | null =>
     typeof raw === "string" && (options as readonly string[]).includes(raw) ? (raw as T) : null;
-  const contexts = Array.isArray(value?.usage_contexts)
-    ? USAGE_CONTEXT_OPTIONS.filter((option) => value!.usage_contexts!.includes(option))
-    : [];
-  const opinion = typeof value?.global_opinion === "string" ? value.global_opinion.trim() : "";
   return {
     age: pick(AGE_OPTIONS, value?.age),
     familiarity: pick(FAMILIARITY_OPTIONS, value?.familiarity),
     duration: pick(DURATION_OPTIONS, value?.duration),
     recommendation: normalizeScore(value?.recommendation),
-    usage_contexts: contexts,
-    global_opinion: opinion || null,
   };
 }
 
@@ -277,7 +258,7 @@ export function isConversationalQuestionnaire(value: unknown): value is Question
   return !!value && typeof value === "object" && (value as { version?: unknown }).version === CONVERSATIONAL_VERSION;
 }
 
-/** Number (0–7) of the last validated step, null when none (« Dernière étape »). */
+/** Number (0–6) of the last validated step, null when none (« Dernière étape »). */
 export function lastValidatedStep(step: number | null): number | null {
   if (step === null || !Number.isFinite(step) || step < 0) return null;
   return Math.min(TOTAL_STEPS, Math.floor(step));
