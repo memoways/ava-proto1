@@ -681,23 +681,17 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
   const [traceStatus, setTraceStatus] = useState<TraceStatus>("idle");
   const [environmentFilter, setEnvironmentFilter] = useState("all");
   const [contextFilter, setContextFilter] = useState("all");
-  const [campaignFilter, setCampaignFilter] = useState("all");
   const [characterFilter, setCharacterFilter] = useState("all");
   const [deviceFilter, setDeviceFilter] = useState("all");
   const [localeFilter, setLocaleFilter] = useState("all");
   const characterOptions = useMemo(() => sessionCharacterOptions(sessions), [sessions]);
-  const campaigns = useMemo(
-    () => [...new Set(sessions.map((session) => session.campaign_id).filter((value): value is string => Boolean(value)))],
-    [sessions],
-  );
   const visibleSessions = useMemo(() => sessions.filter((session) => (
     (environmentFilter === "all" || session.environment_id === environmentFilter)
     && (contextFilter === "all" || session.context_type === contextFilter)
-    && (campaignFilter === "all" || session.campaign_id === campaignFilter)
     && (characterFilter === "all" || sessionCharacterMetadata(session).character_keys.includes(characterFilter))
     && (deviceFilter === "all" || sessionDeviceKey(session) === deviceFilter)
     && (localeFilter === "all" || sessionLocaleKey(session) === localeFilter)
-  )), [campaignFilter, characterFilter, contextFilter, deviceFilter, environmentFilter, localeFilter, sessions]);
+  )), [characterFilter, contextFilter, deviceFilter, environmentFilter, localeFilter, sessions]);
 
   useEffect(() => {
     if (!selectedSessionId) {
@@ -949,17 +943,17 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
   });
 
   return (
-    <div data-testid="sessions-layout" className="grid grid-cols-1 items-stretch gap-4 lg:h-[calc(100dvh-15rem)] lg:min-h-[32rem] lg:grid-cols-[22rem_minmax(0,1fr)_18rem]">
+    <div data-testid="sessions-layout" className="grid grid-cols-1 items-stretch gap-4 lg:h-[calc(100dvh-15rem)] lg:min-h-[32rem] lg:grid-cols-[22rem_minmax(0,1fr)_22rem]">
       <section data-testid="session-list" className="flex h-[40vh] min-h-0 flex-col lg:h-full">
         <div className="mb-2 flex shrink-0 items-center justify-between">
           <h2 className="text-lg font-semibold">Sessions</h2>
           <Button size="sm" variant="outline" onClick={onRefresh}>Rafraîchir</Button>
         </div>
-        <div className="mb-3 grid shrink-0 gap-2">
+        <div className="mb-2 grid shrink-0 grid-cols-2 gap-1.5 [&_button[role=combobox]]:h-8 [&_button[role=combobox]]:px-2 [&_button[role=combobox]]:text-xs">
           <Select value={environmentFilter} onValueChange={setEnvironmentFilter}>
             <SelectTrigger aria-label="Filtrer par environnement"><SelectValue placeholder="Environnement" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tous les environnements</SelectItem>
+              <SelectItem value="all">Tous environnements</SelectItem>
               <SelectItem value="prod">Production</SelectItem>
               <SelectItem value="sandbox-ulrich">Sandbox — Ulrich</SelectItem>
               <SelectItem value="sandbox-romed">Sandbox — Romed</SelectItem>
@@ -977,15 +971,6 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
               <SelectItem value="internal">Interne</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={campaignFilter} onValueChange={setCampaignFilter}>
-            <SelectTrigger aria-label="Filtrer par campagne"><SelectValue placeholder="Campagne" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Toutes les campagnes</SelectItem>
-              {campaigns.map((campaign) => <SelectItem key={campaign} value={campaign}>{campaign}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="mb-2 flex shrink-0 flex-col gap-2 text-sm">
           <Select value={characterFilter} onValueChange={setCharacterFilter}>
             <SelectTrigger aria-label="Filtrer les sessions par personnage"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -1010,27 +995,29 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
             </SelectContent>
           </Select>
         </div>
-        <p className="mb-2 shrink-0 text-xs text-muted-foreground">{visibleSessions.length} sessions affichées sur {sessions.length} chargées.</p>
-        <div className="mb-2 flex shrink-0 flex-wrap items-center gap-3 text-sm">
+        <div className="mb-2 flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
           <Checkbox
             aria-label="Tout sélectionner"
             disabled={exporting}
             checked={visibleSessions.length > 0 && visibleSessions.every((s) => checkedIds.has(s.id))}
             onCheckedChange={(v) => setCheckedIds(v === true ? new Set(visibleSessions.map((s) => s.id)) : new Set())}
           />
-          <span className="text-muted-foreground">{checkedIds.size} sélectionnée(s)</span>
-          <Button size="sm" variant="outline" disabled={checkedIds.size === 0 || exporting || bulkDeleting} onClick={() => void exportChecked()}>
+          <span className="text-muted-foreground">{checkedIds.size} sélectionnée(s) · {visibleSessions.length} affichées sur {sessions.length}</span>
+        </div>
+        <div className="mb-2 grid shrink-0 grid-cols-2 gap-1.5">
+          <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={checkedIds.size === 0 || exporting || bulkDeleting} onClick={() => void exportChecked()}>
             {exporting ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Download className="mr-1 h-3 w-3" />}
             {exporting ? "Préparation…" : preparedExport ? "Télécharger Markdown" : "Exporter en Markdown"}
           </Button>
           <Button
             size="sm"
             variant={armedBulk ? "destructive" : "outline"}
+            className="h-7 px-2 text-xs"
             disabled={checkedIds.size === 0 || bulkDeleting || exporting}
             onClick={deleteChecked}
           >
             <Trash2 className="mr-1 h-3 w-3" />
-            {armedBulk ? `Confirmer la suppression (${checkedIds.size})` : "Supprimer la sélection"}
+            {armedBulk ? `Confirmer (${checkedIds.size})` : "Supprimer la sélection"}
           </Button>
         </div>
         <ScrollArea className="min-h-0 flex-1 rounded-lg border">
@@ -1173,7 +1160,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
               <h2 className="text-lg font-semibold">
                 {selected.name || autoSessionTitle(selected)}
               </h2>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {selected.diagnostic_trace_enabled && (
                   <Link to={`${adminTabPath("pipeline")}?session=${encodeURIComponent(selected.id)}`}>
                     <Button size="sm" variant="outline">
