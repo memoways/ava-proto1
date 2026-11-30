@@ -208,23 +208,9 @@ export function indexTtsByTurn(rows: ReadonlyArray<{ turn_index?: unknown; metad
   return map;
 }
 
-export function replyContextLine(parts: {
-  speechState?: string | null;
-  playedState?: string | null;
-  gmToCharacter?: string | null;
-  tts?: TtsReading | null;
-  face?: string | null;
-}): string | null {
-  const bits: string[] = [];
-  if (parts.speechState) bits.push(`État de parole : ${parts.speechState}`);
-  if (parts.playedState) bits.push(`État joué : ${parts.playedState}`);
-  if (parts.gmToCharacter) bits.push(`GM → personnage : ${parts.gmToCharacter}`);
-  if (parts.tts?.emotion) {
-    const level = parts.tts.intensity != null ? ` ${parts.tts.intensity}/2` : "";
-    bits.push(`Émotion de jeu : ${parts.tts.emotion}${level}${parts.tts.guard ? ` (${parts.tts.guard})` : ""}`);
-  }
-  if (parts.tts?.speechState) bits.push(`Parole TTS : ${parts.tts.speechState}`);
-  if (parts.tts?.model) bits.push(`Voix : ${parts.tts.model}`);
-  if (parts.face) bits.push(`Visage : ${parts.face}`);
-  return bits.length ? bits.join(" · ") : null;
+/** « tense 1/2 (rampe, au lieu de 2) »: played emotion, rendered intensity and pacing guard. */
+export function emotionLabel(tts: TtsReading | null | undefined): string | null {
+  if (!tts?.emotion) return null;
+  const level = tts.intensity != null ? ` ${tts.intensity}/2` : "";
+  return `${tts.emotion}${level}${tts.guard ? ` (${tts.guard})` : ""}`;
 }

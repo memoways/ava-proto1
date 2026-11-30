@@ -15,6 +15,15 @@ const traceRow = {
   settings: { model: "anthropic/claude-test", temperature: 0.4, maxTokens: 800 },
 };
 
+const defaultVoiceRows = [
+  { turn_index: 1, event_name: "voice_turn_finished", character: "max", cue: { provider: "tavus", cue: "concerned", sent: true, origin: "intent", emotion: "tense", intensity: 1, source: "speech_state", speech_state: "à vif", tempered: false },
+    status: "completed", input_mode: "hands_free", first_sound: 3483,
+    services: [{ service: "stt", effective_provider: "Deepgram", effective_model: "nova-3", fallback: false }, { service: "llm", effective_provider: "OpenAI", effective_model: "openai/gpt-test", fallback: false }],
+    output_stream: { output: "tavus", mode: "feed", llm_transport: "sse" } },
+  { turn_index: 1, event_name: "voice_turn_completed", severity: "slow", blocker_step: "rag", trigger: "silence", rag_matches: 6 },
+];
+let voiceRows: unknown[] = defaultVoiceRows;
+
 function query(data: unknown) {
   const result = Promise.resolve({ data, error: null });
   const chain = {
@@ -34,9 +43,7 @@ vi.mock("@/integrations/supabase/client", () => ({
       if (table === "audio_latencies") {
         return query([{ turn_index: 1, metadata_json: { performance_emotion: "tense", performance_speech_state: "à vif", model: "eleven_v3" } }]);
       }
-      if (table === "voice_turn_events") {
-        return query([{ turn_index: 1, character: "max", cue: { provider: "tavus", cue: "concerned", sent: true, origin: "intent", emotion: "tense", intensity: 1, source: "speech_state", speech_state: "à vif", tempered: false } }]);
-      }
+      if (table === "voice_turn_events") return query(voiceRows);
       if (table === "rag_lab_pinned_questions") {
         return {
           select: vi.fn(() => ({ eq: vi.fn(async () => ({ data: [], error: null })) })),
@@ -94,7 +101,10 @@ function open(row: SessionRow) {
 }
 
 describe("SessionsTab — lecture d'une session", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    voiceRows = defaultVoiceRows;
+  });
 
   it("met la liste, la conversation et les détails dans trois régions, avec le numéro de tour", async () => {
     open(session(false));
@@ -126,9 +136,9 @@ describe("SessionsTab — lecture d'une session", () => {
     expect(within(conversation).queryByText("Chunks et paramètres du modèle non enregistrés pour cette session")).not.toBeInTheDocument();
     expect(within(conversation).getByRole("link", { name: "Analyser ce tour" })).toBeInTheDocument();
     expect(await within(conversation).findByRole("checkbox", { name: "Épingler pour le laboratoire RAG" })).toBeInTheDocument();
-    expect(within(conversation).getByText(/État de parole : à vif/)).toBeInTheDocument();
-    expect(within(conversation).getByText(/Émotion de jeu : tense/)).toBeInTheDocument();
-    expect(within(conversation).getByText(/Visage : concerned · tense/)).toBeInTheDocument();
+    expect(within(conversation).getByTestId("gm-to-character-reply")).toHaveTextContent("Réponds court. [état de parole proposé : à vif]");
+    expect(within(conversation).getByTestId("turn-emotion")).toHaveTextContent("tense");
+    expect(await within(conversation).findByTestId("turn-face")).toHaveTextContent("concerned · tense");
     expect(within(conversation).getByTestId("turn-pipeline")).toHaveTextContent("RAG 120 ms · modèle 800 ms · total 1000 ms");
   });
 
@@ -138,5 +148,54 @@ describe("SessionsTab — lecture d'une session", () => {
     const conversation = screen.getByTestId("session-conversation");
     expect(await within(conversation).findByTestId("missing-character-reply")).toHaveTextContent("Réponse du personnage non enregistrée pour ce tour.");
     expect(within(conversation).getByText(/Aucun thème ni mot-clé enregistré/)).toBeInTheDocument();
+  });
+
+  it("range le détail par étape et montre ce qui a été entendu, répondu et mesuré", async () => {
+    open(session(false));
+    const detail = screen.getByTestId("turn-detail") as HTMLDetailsElement;
+    detail.open = true;
+    const listen = await within(detail).findByRole("region", { name: "Écoute" });
+    expect(await within(listen).findByText("mains libres · fin de parole (silence)")).toBeInTheDocument();
+    expect(within(listen).getByText("Deepgram · nova-3")).toBeInTheDocument();
+    expect(within(listen).getByText("terminé")).toBeInTheDocument();
+    const answer = within(detail).getByRole("region", { name: "Réponse" });
+    expect(within(answer).getByText("OpenAI · openai/gpt-test")).toBeInTheDocument();
+    expect(within(answer).getByText("parle pendant que le modèle écrit")).toBeInTheDocument();
+    const time = within(detail).getByRole("region", { name: "Temps" });
+    expect(within(time).getByText("3,5 s")).toBeInTheDocument();
+    expect(within(time).getByText("souvenirs (RAG)")).toBeInTheDocument();
+    const received = within(detail).getByRole("region", { name: "Ce que le personnage a reçu" });
+    expect(within(received).getByText("6 trouvés")).toBeInTheDocument();
+    expect(screen.queryByTestId("turn-alerts")).not.toBeInTheDocument();
+  });
+
+  it("remonte les problèmes du tour en couleur à côté de son numéro", async () => {
+    voiceRows = [
+      { turn_index: 1, event_name: "voice_turn_finished", status: "failed", input_mode: "hands_free" },
+      { turn_index: 1, event_name: "voice_turn_completed", severity: "failed", error_type: "streaming_avatar" },
+      { turn_index: 2, event_name: "voice_turn_finished", status: "interrupted", input_mode: "hands_free" },
+    ];
+    const row = session(false);
+    open({
+      ...row,
+      conversation_log: [
+        { role: "user", content: "Où est Mona ?" },
+        { role: "max", content: "Au camp.", gmFallback: { kind: "timeout", elapsed_ms: 4000 },
+          pipeline: { prompt: { variant: "optimized_v3", systemChars: 9000, limitChars: 9000,
+            sections: [{ key: "rag_context", chars: 0, included: false, reason: "budget_contexte_epuise" }], warnings: ["souvenirs_evinces"] } } },
+        { role: "user", content: "Et puis" },
+      ],
+    });
+    const turns = screen.getAllByTestId("conversation-turn");
+    const first = await within(turns[0]).findAllByTestId("turn-alerts");
+    expect(first[0]).toHaveTextContent("Échec · avatar vidéo");
+    expect(first[0]).toHaveTextContent("GM de secours · timeout");
+    expect(first[0]).toHaveTextContent("souvenirs retirés faute de place");
+    expect(within(first[0]).getByText("Échec · avatar vidéo")).toHaveAttribute("data-tone", "error");
+    expect(within(first[0]).getByText("souvenirs retirés faute de place")).toHaveAttribute("data-tone", "warning");
+    expect(within(turns[0]).getByTestId("turn-prompt-summary")).toHaveTextContent("9000 / 9000 car. · 0 souvenir entier · 1 section retirée");
+    expect(within(turns[0]).getByTestId("turn-prompt-sections")).toHaveTextContent("Retiré : souvenirs (manque de place)");
+    expect(await within(turns[1]).findByTestId("missing-character-reply")).toHaveTextContent("Pas de réponse : tour interrompu avant la réponse du personnage.");
+    expect(within(turns[1]).getAllByTestId("turn-alerts")[0]).toHaveTextContent("Interrompu avant la réponse");
   });
 });

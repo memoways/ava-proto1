@@ -7,7 +7,7 @@ import {
   indexTtsByTurn,
   labelSummary,
   readTurnTrace,
-  replyContextLine,
+  emotionLabel,
 } from "./sessionTurnReading";
 
 describe("session turn reading", () => {
@@ -51,12 +51,8 @@ describe("session turn reading", () => {
     ]);
     expect(byTurn.get(1)).toEqual({ emotion: "tense", speechState: "à vif", model: "eleven_v3" });
     expect(byTurn.has(2)).toBe(false);
-    expect(replyContextLine({
-      speechState: "à vif",
-      gmToCharacter: "Laisse-la parler.",
-      tts: byTurn.get(1),
-      face: "concerned · tense",
-    })).toBe("État de parole : à vif · GM → personnage : Laisse-la parler. · Émotion de jeu : tense · Parole TTS : à vif · Voix : eleven_v3 · Visage : concerned · tense");
+    expect(emotionLabel(byTurn.get(1))).toBe("tense");
+    expect(emotionLabel(null)).toBeNull();
   });
 
   it("shows the rendered intensity and the voice pacing guard of a reply", () => {
@@ -66,8 +62,8 @@ describe("session turn reading", () => {
       { turn_index: 4, metadata_json: { performance_emotion: "tense", performance_intensity: 1, performance_tempered: "calmed" } },
       { turn_index: 5, metadata_json: { performance_emotion: "urgent", performance_intensity: 2, performance_outburst: true } },
     ]);
-    expect(replyContextLine({ tts: byTurn.get(3) })).toBe("Émotion de jeu : urgent 1/2 (rampe, au lieu de 2) · Voix : eleven_v4_turbo");
-    expect(replyContextLine({ tts: byTurn.get(4) })).toBe("Émotion de jeu : tense 1/2 (retenu, budget d'éclats)");
-    expect(replyContextLine({ tts: byTurn.get(5) })).toBe("Émotion de jeu : urgent 2/2 (éclat autorisé)");
+    expect(emotionLabel(byTurn.get(3))).toBe("urgent 1/2 (rampe, au lieu de 2)");
+    expect(emotionLabel(byTurn.get(4))).toBe("tense 1/2 (retenu, budget d'éclats)");
+    expect(emotionLabel(byTurn.get(5))).toBe("urgent 2/2 (éclat autorisé)");
   });
 });

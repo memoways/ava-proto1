@@ -1,5 +1,6 @@
-import { describePromptSections } from "@/services/promptSectionsDigest";
 import type { PromptSectionsDigest } from "@/types";
+import { TurnAlertChips, TurnDetailPanel, type TraceStatus } from "@/components/admin/TurnDetailPanel";
+import { indexVoiceTurns, turnAlerts, type VoiceTurnReading } from "@/services/turnDetailReading";
 import { useEffect, useMemo, useState } from "react";
 import { readSessionEffectiveSettings } from "@/services/sessionEffectiveSettings";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,17 +17,14 @@ import { prepareSessionsMarkdown, downloadSessionMarkdown } from "@/services/ses
 import { sessionCharacterLabel, sessionCharacterMetadata, sessionCharacterOptions } from "@/services/sessionCharacters";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
-import { Trash2, Pencil, MessageSquare, Check, X, ExternalLink, Activity, ScanSearch, FlaskConical, Download, Loader2 } from "lucide-react";
+import { Trash2, Pencil, MessageSquare, Check, X, ExternalLink, Activity, ScanSearch, Download, Loader2 } from "lucide-react";
 import { describeGmToCharacter, findGmEntryForReply, sessionGmModeLabel } from "@/services/gmInjectedView";
 import {
   MISSING_CHARACTER_REPLY,
   UNTRACED_CHUNKS_SENTENCE,
-  formatModelRequest,
   indexTtsByTurn,
   labelSummary,
   readTurnTrace,
-  replyContextLine,
-  tracesForTurn,
   type TtsReading,
   type TurnTraceView,
 } from "@/services/sessionTurnReading";
@@ -108,7 +106,6 @@ interface AdminConversationMessage {
 }
 
 type FaceCueRow = { turn_index: number | null; character: string | null; cue: AvatarCueObservation | null };
-type TraceStatus = "idle" | "untraced" | "loading" | "ready" | "error";
 
 interface ConversationGroup {
   turn: number | null;
@@ -140,70 +137,6 @@ function faceForReply(rows: FaceCueRow[], turn: number, character: string): stri
   return row.cue.emotion ? `${row.cue.cue} · ${row.cue.emotion}` : row.cue.cue;
 }
 
-function TurnTraceBlock({
-  sessionId,
-  turn,
-  status,
-  traces,
-}: {
-  sessionId: string;
-  turn: number | null;
-  status: TraceStatus;
-  traces: TurnTraceView[];
-}) {
-  if (turn == null) return null;
-  if (status === "untraced") return null;
-  if (status === "loading" || status === "idle") {
-    return <p className="mt-3 text-xs text-muted-foreground">Lecture des traces…</p>;
-  }
-  if (status === "error") {
-    return <p className="mt-3 text-xs text-muted-foreground">Traces illisibles pour cette session.</p>;
-  }
-  const rows = tracesForTurn(traces, turn);
-  return (
-    <div className="mt-3 space-y-1" data-testid="turn-trace">
-      {rows.length === 0 && <p className="text-xs text-muted-foreground">Aucun enregistrement de trace pour ce tour.</p>}
-      {rows.map((row) => (
-        <div key={`${row.turnIndex}-${row.characterName || "personnage"}`}>
-          {row.characterName && rows.length > 1 && <p className="text-xs font-semibold text-foreground">{row.characterName}</p>}
-          {row.search && (
-            <p className="break-words text-xs text-muted-foreground" data-testid="turn-search">Recherche : {row.search}</p>
-          )}
-          {row.chunks.length === 0 && <p className="text-xs text-muted-foreground">Aucun chunk injecté pour ce tour.</p>}
-          {row.chunks.map((chunk, index) => (
-            <p key={`${chunk.sourceId}-${index}`} className="break-words text-xs text-muted-foreground" data-testid="turn-chunk">
-              <span className="font-mono">{chunk.sourceId}</span>
-              {` · ${chunk.scoreLabel}`}
-              {chunk.excerpt ? ` · ${chunk.excerpt}` : ""}
-            </p>
-          ))}
-          <p className="text-xs text-muted-foreground" data-testid="turn-model">
-            {formatModelRequest(row.model) ?? "Modèle demandé non enregistré pour ce tour."}
-          </p>
-        </div>
-      ))}
-      <Link
-        to={`${adminTabPath("pipeline")}?session=${encodeURIComponent(sessionId)}&turn=${turn}`}
-        className="inline-flex items-center gap-1 text-xs font-medium text-violet-300 hover:underline"
-      >
-        <ScanSearch className="h-3 w-3" /> Analyser ce tour
-      </Link>
-    </div>
-  );
-}
-
-function pipelineSummary(msg: AdminConversationMessage): string | null {
-  const timings = msg.pipeline;
-  if (!timings) return null;
-  const bits: string[] = [];
-  if (typeof timings.rag_ms === "number") bits.push(`RAG ${timings.rag_ms} ms`);
-  if (typeof timings.gm_pre_ms === "number") bits.push(`GM ${timings.gm_pre_ms} ms`);
-  if (typeof timings.max_ms === "number") bits.push(`modèle ${timings.max_ms} ms`);
-  if (typeof timings.total_ms === "number") bits.push(`total ${timings.total_ms} ms`);
-  if (timings.blocker) bits.push(`bloquant ${timings.blocker}`);
-  return bits.length ? bits.join(" · ") : null;
-}
-
 function ConversationColumn({
   session,
   pinnedMessageIndexes,
@@ -214,6 +147,7 @@ function ConversationColumn({
   turnTraces,
   ttsByTurn,
   faceRows,
+  voiceByTurn,
 }: {
   session: SessionRow;
   pinnedMessageIndexes: Set<number>;
@@ -224,6 +158,7 @@ function ConversationColumn({
   turnTraces: TurnTraceView[];
   ttsByTurn: Map<number, TtsReading>;
   faceRows: FaceCueRow[];
+  voiceByTurn: Map<number, VoiceTurnReading>;
 }) {
   const log = Array.isArray(session.conversation_log) ? session.conversation_log : [];
   if (!log.length) {
@@ -251,22 +186,27 @@ function ConversationColumn({
             ? findGmEntryForReply(gmLog, turn, reply?.msg.role ?? null)
             : null;
           const labels = labelSummary(userItem?.msg.labels ?? gmEntry?.labels ?? null);
-          const context = reply && turn != null && turn > 0 ? replyContextLine({
-            speechState: gmEntry?.injected?.speechState ?? null,
-            playedState: gmEntry?.character_state_used ? describeStateLevels(gmEntry.character_state_used) : null,
-            gmToCharacter: gmEntry || gmLog.length ? describeGmToCharacter(gmEntry) : null,
-            tts: ttsByTurn.get(turn) ?? null,
-            face: faceForReply(faceRows, turn, reply.msg.role),
-          }) : null;
-          const timings = reply ? pipelineSummary(reply.msg) : null;
-          const received = reply ? describePromptSections(reply.msg.pipeline?.prompt) : null;
+          const voice = turn != null ? voiceByTurn.get(turn) : undefined;
+          const digest = reply?.msg.pipeline?.prompt ?? null;
+          const alerts = turn != null && turn > 0 ? turnAlerts({
+            voice,
+            hasReply: Boolean(reply),
+            gmFallbackKind: reply?.msg.gmFallback ? reply.msg.gmFallback.kind ?? "inconnu" : null,
+            gmStatus: gmEntry?.execution_status ?? null,
+            gmReason: gmEntry?.execution_reason ?? null,
+            moderation: gmEntry?.moderation_flag === true,
+            digest,
+          }) : [];
           const question = userItem && typeof userItem.msg.content === "string" && isQuestionLike(userItem.msg.content)
             ? userItem
             : null;
           return (
             <article key={group.items[0]?.index ?? "ouverture"} data-testid={turn == null ? undefined : "conversation-turn"} className="border-b border-border/50 pb-5 last:border-b-0">
               {turn != null && (
-                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tour {turn}</h3>
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tour {turn}</h3>
+                  <TurnAlertChips alerts={alerts} />
+                </div>
               )}
               {group.items.map(({ msg, index }) => {
                 const fb = msg.gmFallback;
@@ -332,45 +272,44 @@ function ConversationColumn({
                   </div>
                 );
               })}
-              {turn != null && !reply && (
+              {turn != null && !reply && (voice?.status === "interrupted" || voice?.status === "cancelled" ? (
+                <p className="mb-3 text-sm text-muted-foreground" data-testid="missing-character-reply">
+                  Pas de réponse : tour {voice.status === "interrupted" ? "interrompu" : "annulé"} avant la réponse du personnage.
+                </p>
+              ) : (
                 <p className="mb-3 text-sm text-amber-200/90" data-testid="missing-character-reply">{MISSING_CHARACTER_REPLY}</p>
-              )}
+              ))}
               {turn != null && (
-                <details className="text-xs text-muted-foreground" data-testid="turn-detail">
-                  <summary className="cursor-pointer font-medium text-foreground/80">Détail du tour</summary>
-                  <div className="mt-2 space-y-1.5">
-                    {context && <p data-testid="gm-to-character-reply">{context}</p>}
-                    {gmEntry?.execution_status && (
-                      <p>Game Master : {gmEntry.execution_status}{gmEntry.execution_reason ? ` / ${gmEntry.execution_reason}` : ""}{typeof gmEntry.latency_ms === "number" ? ` · ${gmEntry.latency_ms} ms` : ""}{gmEntry.model ? ` · ${gmEntry.model}` : ""}</p>
-                    )}
-                    {gmEntry?.next_turn_guidance && <p>Conseil pour la suite : {gmEntry.next_turn_guidance}</p>}
-                    {Array.isArray(gmEntry?.topics_covered) && gmEntry.topics_covered.length > 0 && (
-                      <p>Sujets couverts : {gmEntry.topics_covered.join(", ")}</p>
-                    )}
-                    {timings && <p data-testid="turn-pipeline">{timings}</p>}
-                    {received && (
-                      <div data-testid="turn-prompt-sections" className="space-y-0.5">
-                        <p>{received.sent}</p>
-                        {received.dropped && <p>{received.dropped}</p>}
-                        {received.warnings && <p role="alert" className="text-destructive">{received.warnings}</p>}
-                      </div>
-                    )}
-                    {!labels && <p>Aucun thème ni mot-clé enregistré pour ce tour.</p>}
-                    <TurnTraceBlock sessionId={session.id} turn={turn} status={traceStatus} traces={turnTraces} />
-                    {question && (
-                      <label className="flex w-fit items-center gap-1.5 pt-1 text-[11px] text-muted-foreground/80">
-                        <Checkbox
-                          checked={pinnedMessageIndexes.has(question.index)}
-                          disabled={pinnedStorageReady !== true || pinningMessageIndexes.has(question.index)}
-                          onCheckedChange={(checked) => void onToggleRag(question.index, question.msg.content, checked === true)}
-                          aria-label="Épingler pour le laboratoire RAG"
-                        />
-                        <FlaskConical className="h-3 w-3" />
-                        <span>{pinnedStorageReady === false ? "Migration Laboratoire RAG requise" : "Épingler pour le laboratoire RAG"}</span>
-                      </label>
-                    )}
-                  </div>
-                </details>
+                <TurnDetailPanel
+                  sessionId={session.id}
+                  turn={turn}
+                  hasReply={Boolean(reply)}
+                  alerts={alerts}
+                  voice={voice}
+                  gm={gmEntry || gmLog.length ? {
+                    status: gmEntry?.execution_status ?? null,
+                    reason: gmEntry?.execution_reason ?? null,
+                    latencyMs: gmEntry?.latency_ms ?? null,
+                    model: gmEntry?.model ?? null,
+                    toCharacter: reply ? describeGmToCharacter(gmEntry) : null,
+                    guidance: gmEntry?.next_turn_guidance ?? null,
+                    topics: Array.isArray(gmEntry?.topics_covered) ? gmEntry.topics_covered : [],
+                  } : null}
+                  playedState={gmEntry?.character_state_used ? describeStateLevels(gmEntry.character_state_used) : null}
+                  tts={reply && turn > 0 ? ttsByTurn.get(turn) ?? null : null}
+                  face={reply && turn > 0 ? faceForReply(faceRows, turn, reply.msg.role) : null}
+                  timings={reply?.msg.pipeline}
+                  digest={digest}
+                  hasLabels={Boolean(labels)}
+                  traceStatus={traceStatus}
+                  traces={turnTraces}
+                  pin={question ? {
+                    checked: pinnedMessageIndexes.has(question.index),
+                    disabled: pinnedStorageReady !== true || pinningMessageIndexes.has(question.index),
+                    storageMissing: pinnedStorageReady === false,
+                    onChange: (checked) => void onToggleRag(question.index, question.msg.content, checked),
+                  } : null}
+                />
               )}
             </article>
           );
@@ -718,6 +657,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
   const [pinnedStorageReady, setPinnedStorageReady] = useState<boolean | null>(null);
   const [faceRows, setFaceRows] = useState<FaceCueRow[]>([]);
   const [ttsByTurn, setTtsByTurn] = useState<Map<number, TtsReading>>(new Map());
+  const [voiceByTurn, setVoiceByTurn] = useState<Map<number, VoiceTurnReading>>(new Map());
   const [turnTraces, setTurnTraces] = useState<TurnTraceView[]>([]);
   const [traceStatus, setTraceStatus] = useState<TraceStatus>("idle");
   const [environmentFilter, setEnvironmentFilter] = useState("all");
@@ -778,6 +718,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
     if (!selected) {
       setFaceRows([]);
       setTtsByTurn(new Map());
+      setVoiceByTurn(new Map());
       setTurnTraces([]);
       setTraceStatus("idle");
       return;
@@ -786,13 +727,25 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
     const sessionId = selected.id;
     setFaceRows([]);
     setTtsByTurn(new Map());
+    setVoiceByTurn(new Map());
     setTurnTraces([]);
     setTraceStatus(selected.diagnostic_trace_enabled ? "loading" : "untraced");
-    void supabase.from("voice_turn_events" as never)
-      .select("turn_index,character:metadata_json->>character,cue:metadata_json->avatar_cue")
+    // Turn detail lot 2: only telemetry already written per turn, read through narrow JSON paths.
+    const finished = supabase.from("voice_turn_events" as never)
+      .select("turn_index,event_name,character:metadata_json->>character,cue:metadata_json->avatar_cue,status:metadata_json->>status,input_mode:metadata_json->>input_mode,services:metadata_json->services,first_sound:metadata_json->durations->origin_to_output_estimated_ms,capture_error:metadata_json->capture_error,output_stream:metadata_json->output_stream")
       .eq("session_id", sessionId).eq("event_name", "voice_turn_finished")
-      .order("created_at", { ascending: true }).limit(500)
-      .then(({ data }) => { if (active) setFaceRows((data ?? []) as unknown as FaceCueRow[]); });
+      .order("created_at", { ascending: true }).limit(500);
+    const completed = supabase.from("voice_turn_events" as never)
+      .select("turn_index,event_name,severity,blocker_step,trigger:metadata_json->>stt_trigger,error_type:metadata_json->>error_type,had_fallback:metadata_json->had_fallback,rag_matches:metadata_json->rag->matches_count,tts_failed:metadata_json->tts_segments_failed")
+      .eq("session_id", sessionId).eq("event_name", "voice_turn_completed")
+      .order("created_at", { ascending: true }).limit(500);
+    void Promise.all([finished, completed]).then(([finishedResult, completedResult]) => {
+      if (!active) return;
+      const finishedRows = (finishedResult.data ?? []) as unknown as Array<Record<string, unknown>>;
+      const completedRows = (completedResult.data ?? []) as unknown as Array<Record<string, unknown>>;
+      setFaceRows(finishedRows as unknown as FaceCueRow[]);
+      setVoiceByTurn(indexVoiceTurns([...finishedRows, ...completedRows]));
+    });
     void supabase.from("audio_latencies" as never)
       .select("turn_index,metadata_json")
       .eq("session_id", sessionId).eq("direction", "out")
@@ -1165,6 +1118,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
                 traceStatus={traceStatus}
                 turnTraces={turnTraces}
                 ttsByTurn={ttsByTurn}
+                voiceByTurn={voiceByTurn}
                 faceRows={faceRows}
               />
             </div>
