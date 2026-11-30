@@ -39,6 +39,17 @@ LLM, statut périmé, porte de publication. Le français ne change pas.
 3. Interface joueur externalisée : accueil, briefing, question du film, appel, fin, confidentialité,
    portes d'accès ; `IndexPRD4.tsx` et `src/components/prd4/*`. Inscription newsletter dans la
    langue de session.
+   **Accueil localisé (demande d'Ulrich, 30 novembre 2026).** Aujourd'hui, l'accueil
+   (`WelcomeScreen.tsx`) affiche titre, accroche et texte d'introduction en français, et le choix
+   Français / English / Deutsch n'arrive qu'après. Attendu :
+   - le choix de langue passe **en premier**, au-dessus du texte d'introduction ;
+   - le français reste la langue par défaut ;
+   - un clic sur une langue **change immédiatement** tous les textes de l'accueil (titre, accroche,
+     introduction, bouton « Commencer »), sans rechargement ni lancement de session ;
+   - la suite du parcours (briefing, film, appel, fin) reste dans la langue choisie.
+   Les traductions de la langue choisie se chargent au clic (cache, un appel par langue). Une
+   langue sans traduction validée n'apparaît pas hors sandbox. E2E : clic sur English → texte
+   d'accueil anglais avant « Start », retour Français → texte d'origine identique.
 4. Éditeur « Traductions » : filtres portée / statut / langue, français à gauche, langue à droite,
    « Générer un brouillon » (LLM côté serveur), « Marquer relu », « Valider », liste des périmés,
    export et import pour un relecteur externe.
@@ -60,8 +71,8 @@ avatars (M7), questionnaire et analyse (M8). Le back-office reste en français.
 ## Validations
 
 `npm run test:quality` et `npm run test:delivery` verts ; test du catalogue (toutes les clés
-présentes en français) ; garde `noHardcodedLocale.test.ts` sans la ligne M3 ; E2E : parcours complet
-sans voix en `en` affiche l'anglais, `fr` inchangé, langue sans traduction validée refusée à la
+présentes en français) ; garde `noHardcodedLocale.test.ts` sans la ligne M3 ; E2E : accueil qui bascule
+de langue au clic, parcours complet sans voix en `en` affiche l'anglais, `fr` inchangé, langue sans traduction validée refusée à la
 publication. Essai réel en sandbox après synchro Lovable.
 
 ## Recette humaine (distincte de la livraison technique)

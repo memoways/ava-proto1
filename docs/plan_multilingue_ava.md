@@ -292,6 +292,9 @@ Décision d'Ulrich : le chantier s'arrête après M2 et reprendra plus tard par 
   les autres langues restent fermées ou en sandbox (Admin › Expérience › Langues).
 - En attente : l'écoute EN/DE de Max et Emma dans l'Atelier de parole (recette M2), qui décide
   des voix avant M4 et M7.
+- Ajout au périmètre de M3 (demande d'Ulrich, 30 novembre) : sur l'accueil, le choix de langue
+  vient en premier et un clic bascule aussitôt titre, accroche, introduction et bouton dans la
+  langue choisie ; aujourd'hui ces textes restent en français. Détail dans le prompt M3.
 - Reprise : [prompt du lot M3](prompt_reprise_multilingue_lot_m3.md), à revérifier sur origin/main
   (main a pu avancer entre-temps).
 

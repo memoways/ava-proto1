@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue : accueil localisé ajouté au lot M3] — 2026-11-30
+
+- Prompt M3 et plan : sur l'accueil, choix de langue en premier et bascule immédiate des textes
+  au clic (demande d'Ulrich). Documentation seulement, aucun code modifié.
+
 ## [Admin › Sessions : « Détail du tour » lisible, lot 2] — 2026-11-30
 
 - Le détail de chaque tour est rangé en cinq groupes : Écoute (statut du tour, entrée et déclencheur, transcription), Game Master, Ce que le personnage a reçu (taille du prompt, souvenirs, sections retirées, état joué), Réponse (modèle effectif, émotion, voix, visage, mode de sortie), Temps (premier son, étapes, étape la plus longue en clair). Sections, souvenirs et chunks dans un sous-détail replié.
