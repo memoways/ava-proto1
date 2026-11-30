@@ -9,7 +9,7 @@ Admin → **🧭 Expérience → Orchestration** : « Questionnaire en fin d'exp
 conversationnel (à la voix) » activé, **Enregistrer**. Le réglage vaut pour l'environnement choisi ; recharger la
 page de l'expérience ensuite.
 
-Sortie rapide d'une expérience : pendant l'appel « Terminer » (retour à la grille), puis « Terminer l'expérience »
+Sortie rapide d'une expérience : pendant l'appel « Terminer » (retour à la grille), puis « Terminer et répondre au questionnaire »
 en bas à droite, puis « Continuer » sur l'écran de fin.
 
 ## Déjà vérifié

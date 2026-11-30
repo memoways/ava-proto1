@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-30 (Les questions d'Ulrich, à la voix)  
+> **Last Updated**: 2026-11-30 (Donner envie de finir)  
+
+---
+
+## Donner envie de finir (30 novembre 2026)
+
+La sortie vers le questionnaire n'était qu'un lien souligné, coincé dans un coin. Ulrich a voulu un vrai bouton qui dise où il mène : « Terminer et répondre au questionnaire ». Sur téléphone, la première image change aussi : les parents serrant leurs enfants remplissent désormais l'écran, au moment de dire si l'on a vu le film.
 
 ---
 

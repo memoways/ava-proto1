@@ -104,3 +104,15 @@ describe("CharacterSelectScreen — touch-first (tablet)", () => {
     expect(link().className.split(" ")).toContain("min-h-11");
   });
 });
+
+describe("CharacterSelectScreen — end of experience", () => {
+  it("shows a button leading to the questionnaire only when the experience can end", () => {
+    const onEndExperience = vi.fn();
+    const { rerender } = render(<CharacterSelectScreen onSelect={vi.fn()} />);
+    const name = "Terminer et répondre au questionnaire";
+    expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    rerender(<CharacterSelectScreen onSelect={vi.fn()} onEndExperience={onEndExperience} />);
+    screen.getByRole("button", { name }).click();
+    expect(onEndExperience).toHaveBeenCalledTimes(1);
+  });
+});

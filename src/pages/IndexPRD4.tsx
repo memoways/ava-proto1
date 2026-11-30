@@ -154,7 +154,6 @@ import { getCharacterVoices } from "@/services/tts/characterVoices";
 import { ensureExperienceSettings, startExperienceSettingsLoad } from "@/services/experienceSettings";
 import { describeCurrentEffectiveVoice } from "@/services/effectiveVoiceCurrent";
 import { buildSessionEffectiveSettings } from "@/services/sessionEffectiveSettings";
-import { cn } from "@/lib/utils";
 import QuestionnaireScreenPRD4 from "@/components/prd4/QuestionnaireScreenPRD4";
 import ConversationalQuestionnaire from "@/components/prd4/ConversationalQuestionnaire";
 import { buildSessionContext } from "@/services/conversationalQuestionnaire";
@@ -4301,9 +4300,9 @@ const IndexPRD4 = () => {
           onSelect={handleSelectCharacter}
           onLockedClick={handleLockedClick}
           onReviewIntroduction={handleIntroductionReview}
+          onEndExperience={sessionIdRef.current ? () => void finalizeAndEnd('user_end_experience') : undefined}
           touchFirst={touchFirst}
         />
-        {sessionIdRef.current ? <button className={cn("fixed bottom-4 right-4 underline max-sm:bottom-[max(1rem,env(safe-area-inset-bottom))] max-sm:min-h-11 max-sm:px-3", touchFirst && "min-h-11 px-3")} onClick={() => void finalizeAndEnd('user_end_experience')}>Terminer l’expérience</button> : null}
         </>
       );
       break;
