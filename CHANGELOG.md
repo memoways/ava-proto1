@@ -4,6 +4,10 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2 : retours voix, lot 7 ter préparé] — 2026-11-30
+
+- Demandes d'Ulrich consignées (micro ouvert du début à la fin ; bilan élargi aux idées et à tout retour). Prompt `docs/prompt_reprise_questionnaire_v2_lot_7_ter.md`, à faire avant le lot 8. Aucun code modifié.
+
 ## [Questionnaire v2, lot 7 bis : fin de l'étape « Usage et suite »] — 2026-11-30
 
 - Décision d'Ulrich après sa recette voix du lot 7 : la page « Usage et suite » disparaît en entier (« Dans quel contexte… » et la question d'avis global, qui doublait le bilan). Après les deux choix rapides du bilan (« Voir ma synthèse »), la synthèse s'affiche. Repère X/6, « Dernière étape » de 0 à 6.

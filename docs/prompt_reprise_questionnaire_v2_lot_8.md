@@ -17,6 +17,7 @@ Donner à Ulrich la main sur les questions du questionnaire `conversational-v2` 
 
 ## État au départ
 
+- **Le lot 7 ter (micro ouvert, bilan élargi) passe avant** : le vérifier consigné comme livré, sinon s'arrêter.
 - Lots 7 et 7 bis : commentaire de note, « prêt à payer », montant, puis toute l'étape « Usage et suite » (contexte,
   avis global) retirés ; six étapes. Il n'y a plus de question d'avis global à rendre éditable. Recette voix d'Ulrich
   du lot 7 faite (`88fe2efd…`). Vérifier dans `docs/etat_courant.md`, le CHANGELOG et la tâche Notion que le lot 7 bis
