@@ -4,6 +4,10 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Bible des réponses : tri des cas par famille] — 2026-11-30
+
+- Aide au lot 2a (Ulrich et Romed) : `docs/bible_reponses_tri_familles.md` range les 12 tics et 20 cas de la matière en quatre familles (dire au lieu de montrer, tout ramène au drame, le bon élève, on entend la machine) plus les phrases fixes du code, avec deux cas pour commencer et les questions à trancher par famille. Aucun principe écrit. Copie en tête de la page Notion « Matière ». Documentation seulement.
+
 ## [Bible des réponses : correctifs des tics mesurés sur appels réels] — 2026-11-30
 
 - Lot 2 des correctifs structurels, mesure seulement : `npm run eval:tics -- --mode appels` depuis la fusion du lot 1 (#332), 5 appels sur `sandbox-ulrich`, aucun appel au modèle, production non lue. Variante de prompt lue en base : `optimized_v3`.
