@@ -7,7 +7,8 @@ sans ouvrir chaque détail. Lecture seule côté admin.
 - Lot 1 (23 novembre) : conversation lisible, détail replié par tour
   (`prompt_reprise_sessions_lecture_lot_1.md`).
 - Lot 2 (30 novembre) : contexte et hiérarchie visuelle, ci-dessous.
-- Lot 3 : proposé, non commencé ([reprise](prompt_reprise_detail_du_tour_lot_3.md)).
+- Lot 3 (30 novembre) : deux personnages, durées voix, titres des souvenirs, ci-dessous.
+- Lot 4 : proposé, non commencé ([reprise](prompt_reprise_detail_du_tour_lot_4.md)).
 
 ## Lot 2 (30 novembre 2026) — contexte et lisibilité
 
@@ -74,9 +75,79 @@ local (serveur de dev, compte admin sandbox) : tours 1–7, 12–14, 17, 22–24
 « Interrompu avant la réponse », tour 27 « Échec · avatar vidéo », tour 28
 « Annulé avant la réponse ».
 
-## Lot 3 — proposé
+## Lot 3 (30 novembre 2026) — souvenirs, durées, deux personnages
 
-Souvenirs et canon lisibles (titres des souvenirs envoyés au lieu des ids),
-durées STT et voix par étape, tours à deux personnages (Max → Emma) lus par
-personnage, puis recette d'Ulrich sur une session récente. Voir la
-[reprise](prompt_reprise_detail_du_tour_lot_3.md).
+### Ce que la base contient (lu en lecture seule par le MCP Lovable)
+
+- **Texte des souvenirs** : la table `embeddings` (politique « Public read
+  access », lisible par l'admin). L'id d'un souvenir envoyé est `embeddings.id`
+  (`query-rag` → `ragCandidates` → `sentRagIds`). Le contenu commence par
+  « Personnage… », puis `### SOUVENIR MAX J-4.04 — titre`.
+- **Ids des souvenirs envoyés** : **jamais enregistrés en pratique**. Aucune
+  session des 30 derniers jours n'a de `conversation_log[].pipeline.prompt`.
+  Cause : `src/agents/maxAgent.ts` ne renvoie `promptTrace` que si la trace de
+  diagnostic est active (`promptTrace: opts?.diagnosticTrace ? promptTrace :
+  undefined`), et aucune session récente n'est tracée. Le résumé « toujours
+  écrit » du lot Souvenirs 1 ne l'est donc pas.
+- **Durées voix** : chaque réponse porte déjà `pipeline.stt_ms` /
+  `stt_service_ms`, `tts_ms` / `tts_first_playback_ms` (premier son) et
+  `video_ms`, par personnage. `voice_turn_completed` porte `t_stt_total_ms`,
+  `t_tts_first_byte_ms`, `t_video_wait_ms` (souvent vides pour la voix et la
+  vidéo).
+- **Deux personnages** : 4 tours sur 30 jours où Max et Emma ont tous deux une
+  ligne au même `turn_index` (ex. `ab76a0c9-9d18-4786-a5e8-de5e9ddbafd1`, tour
+  11 : Max passe l'appel, Emma salue). `audio_latencies` ne nomme pas le
+  personnage.
+- **Décalage de tour dans la télémétrie** (constat, non corrigé) : sur 14 jours,
+  92 réponses sur 499 (24 sessions) ont leur `voice_turn_finished` « terminé »
+  enregistré au `turn_index` suivant celui de leur `voice_turn_completed`
+  (souvent après une première tentative interrompue). Le statut, le premier son
+  et le modèle de ces réponses s'affichent donc au tour d'après (déjà vrai au
+  lot 2). Lot 4.
+
+  Mesure : pour chaque `voice_turn_completed` des 14 derniers jours, chercher un
+  `voice_turn_finished` du même `session_id`, `metadata_json->>'status' =
+  'completed'`, écrit à moins de 3 s, au même `turn_index` (406) ou au suivant
+  (92).
+
+### Réalisation
+
+- Tours à deux personnages : un « Détail du tour · Max » et un « Détail du tour ·
+  Emma », chacun avec son entrée GM, son journal, son visage, ses traces et la
+  télémétrie de son seul personnage (`voiceForCharacter`, strict dans ce cas :
+  rien plutôt que les données de l'autre). Pastilles préfixées « Max · » /
+  « Emma · ». Émotion et voix (`audio_latencies`, sans personnage) masquées
+  dans ces tours. Épinglage RAG sur le premier détail seulement.
+- Durées : « Étapes » dans l'ordre du tour — transcription, RAG, GM, modèle,
+  voix (1er son), vidéo (avec « échec » / « annulée »), total. Journal de la
+  réponse d'abord ; la télémétrie du même personnage comble une étape absente
+  (« voix (1er octet) » quand elle vient de `t_tts_first_byte_ms`).
+- Souvenirs : dans le détail replié, liste numérotée des souvenirs envoyés avec
+  leur titre lu dans `embeddings` (une lecture par session, ids du journal),
+  l'id en petit ; « Introuvable dans l'index actuel (réindexé depuis) » sinon.
+  Inopérant tant que les ids ne sont pas enregistrés (voir ci-dessus).
+- Aucun champ de trace ajouté, pipeline de jeu inchangé.
+
+### Vérifications
+
+Typecheck, lint (0 erreur), tests Sessions et lecture (nouveaux cas : Max →
+Emma, durées, titres), `npm run test:quality`, `npm run test:delivery`.
+Captures avant/après en local, session `ab76a0c9…` tour 11 : avant, un seul
+détail (Max), étapes « RAG 581 ms · modèle 962 ms · total 4456 ms », émotion
+non attribuable affichée ; après, deux détails, étapes « transcription 21 ms ·
+RAG 581 ms · modèle 962 ms · voix (1er son) 550 ms · total 4456 ms ». Titres
+des souvenirs vérifiés par tests seulement (aucune session réelle n'a d'ids).
+Le statut « interrompu » de Max à ce tour vient du décalage de télémétrie.
+
+## Lot 4 — proposé
+
+1. Lecture : rattacher chaque `voice_turn_finished` « terminé » au tour de la
+   `voice_turn_completed` du même personnage écrite dans la même seconde
+   (corrige 18 % des réponses, côté admin seulement).
+2. Plus petit ajout de trace, à faire valider par Ulrich : écrire le résumé
+   `pipeline.prompt` même sans trace de diagnostic (renvoyer depuis `maxAgent`
+   le seul résumé, sans texte de prompt). Justification : c'est la seule source
+   des souvenirs et sections envoyés ; le lot Souvenirs 1 le voulait toujours
+   écrit ; quelques centaines d'octets par réponse, aucun texte joueur.
+3. Recette d'Ulrich sur une session récente.
+Voir la [reprise](prompt_reprise_detail_du_tour_lot_4.md).

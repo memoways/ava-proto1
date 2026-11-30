@@ -29,6 +29,7 @@ function query(data: unknown) {
   const chain = {
     select: vi.fn(() => chain),
     eq: vi.fn(() => chain),
+    in: vi.fn(() => chain),
     order: vi.fn(() => chain),
     limit: vi.fn(() => result),
     then: result.then.bind(result),
@@ -44,6 +45,9 @@ vi.mock("@/integrations/supabase/client", () => ({
         return query([{ turn_index: 1, metadata_json: { performance_emotion: "tense", performance_speech_state: "à vif", model: "eleven_v3" } }]);
       }
       if (table === "voice_turn_events") return query(voiceRows);
+      if (table === "embeddings") {
+        return query([{ id: "emb-1", content: "Personnage: Max Lorenzo | Partie 42/124\n## Jour 1\n\n### SOUVENIR MAX J-4.04 — Emma t'appelle à la fenêtre\n\nPoint de vue : Max" }]);
+      }
       if (table === "rag_lab_pinned_questions") {
         return {
           select: vi.fn(() => ({ eq: vi.fn(async () => ({ data: [], error: null })) })),
@@ -197,5 +201,39 @@ describe("SessionsTab — lecture d'une session", () => {
     expect(within(turns[0]).getByTestId("turn-prompt-sections")).toHaveTextContent("Retiré : souvenirs (manque de place)");
     expect(await within(turns[1]).findByTestId("missing-character-reply")).toHaveTextContent("Pas de réponse : tour interrompu avant la réponse du personnage.");
     expect(within(turns[1]).getAllByTestId("turn-alerts")[0]).toHaveTextContent("Interrompu avant la réponse");
+  });
+
+  it("lit séparément Max et Emma quand les deux répondent au même tour, et nomme les souvenirs envoyés", async () => {
+    voiceRows = [
+      { turn_index: 1, event_name: "voice_turn_finished", character: "max", status: "completed", first_sound: 4456,
+        services: [{ service: "llm", effective_provider: "Amazon Bedrock", effective_model: "openai/gpt-test", fallback: false }] },
+      { turn_index: 1, event_name: "voice_turn_completed", character: "max", stt_ms: 21 },
+      { turn_index: 1, event_name: "voice_turn_finished", character: "emma", status: "interrupted" },
+    ];
+    const row = session(false);
+    open({
+      ...row,
+      conversation_log: [
+        { role: "user", content: "Je peux parler à Emma ?" },
+        { role: "max", content: "Je te la passe.", pipeline: { max_ms: 800, tts_ms: 550,
+          prompt: { variant: "optimized_v3", systemChars: 8000, limitChars: 9000, sections: [], souvenirs: ["emb-1", "emb-gone"] } } },
+        { role: "emma", content: "Max vient de me passer la ligne." },
+      ],
+    });
+    const turn = screen.getByTestId("conversation-turn");
+    const details = within(turn).getAllByTestId("turn-detail") as HTMLDetailsElement[];
+    expect(details).toHaveLength(2);
+    expect(details[0]).toHaveTextContent("Détail du tour · Max");
+    expect(details[1]).toHaveTextContent("Détail du tour · Emma");
+    details.forEach((detail) => { detail.open = true; });
+    expect(await within(details[0]).findByText("terminé")).toBeInTheDocument();
+    expect(within(details[1]).getByText("interrompu")).toBeInTheDocument();
+    expect(within(details[0]).getByTestId("turn-pipeline")).toHaveTextContent("transcription 21 ms · modèle 800 ms · voix (1er son) 550 ms");
+    expect(within(details[1]).queryByText("Amazon Bedrock · openai/gpt-test")).not.toBeInTheDocument();
+    expect(within(turn).queryByTestId("turn-alerts")).not.toBeInTheDocument();
+    const souvenirs = await within(details[0]).findAllByTestId("turn-souvenir");
+    expect(souvenirs[0]).toHaveTextContent("SOUVENIR MAX J-4.04 — Emma t'appelle à la fenêtre");
+    expect(souvenirs[1]).toHaveTextContent("Introuvable dans l'index actuel");
+    expect(within(details[1]).queryByTestId("turn-souvenirs")).not.toBeInTheDocument();
   });
 });

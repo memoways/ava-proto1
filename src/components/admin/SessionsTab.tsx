@@ -1,6 +1,6 @@
 import type { PromptSectionsDigest } from "@/types";
 import { TurnAlertChips, TurnDetailPanel, type TraceStatus } from "@/components/admin/TurnDetailPanel";
-import { indexVoiceTurns, turnAlerts, type VoiceTurnReading } from "@/services/turnDetailReading";
+import { indexVoiceTurns, souvenirTitle, turnAlerts, voiceForCharacter, type TurnAlert, type TurnTimings, type VoiceTurnReading } from "@/services/turnDetailReading";
 import { useEffect, useMemo, useState } from "react";
 import { readSessionEffectiveSettings } from "@/services/sessionEffectiveSettings";
 import { supabase } from "@/integrations/supabase/client";
@@ -94,14 +94,7 @@ interface AdminConversationMessage {
     model?: string;
     error_excerpt?: string;
   };
-  pipeline?: {
-    blocker?: string;
-    rag_ms?: number;
-    max_ms?: number;
-    gm_pre_ms?: number;
-    total_ms?: number;
-    prompt?: PromptSectionsDigest;
-  };
+  pipeline?: TurnTimings & { prompt?: PromptSectionsDigest };
   labels?: { themes?: string[]; topics?: string[]; intentions?: string[] };
 }
 
@@ -148,6 +141,7 @@ function ConversationColumn({
   ttsByTurn,
   faceRows,
   voiceByTurn,
+  souvenirTitles,
 }: {
   session: SessionRow;
   pinnedMessageIndexes: Set<number>;
@@ -159,6 +153,7 @@ function ConversationColumn({
   ttsByTurn: Map<number, TtsReading>;
   faceRows: FaceCueRow[];
   voiceByTurn: Map<number, VoiceTurnReading>;
+  souvenirTitles: { titles: Map<string, string>; ready: boolean };
 }) {
   const log = Array.isArray(session.conversation_log) ? session.conversation_log : [];
   if (!log.length) {
@@ -181,22 +176,39 @@ function ConversationColumn({
         {conversationGroups(log).map((group) => {
           const turn = group.turn;
           const reply = group.items.find(({ msg }) => msg.role !== "user");
+          // Lot 3: one detail per character who answered (Max → Emma hand-over turns).
+          const replies = group.items.filter(({ msg }, position, items) => (
+            msg.role !== "user" && items.findIndex((other) => other.msg.role === msg.role) === position
+          ));
+          const twoCharacters = replies.length > 1;
           const userItem = group.items.find(({ msg }) => msg.role === "user");
           const gmEntry = turn != null && turn > 0 && gmLog.length
             ? findGmEntryForReply(gmLog, turn, reply?.msg.role ?? null)
             : null;
           const labels = labelSummary(userItem?.msg.labels ?? gmEntry?.labels ?? null);
           const voice = turn != null ? voiceByTurn.get(turn) : undefined;
-          const digest = reply?.msg.pipeline?.prompt ?? null;
-          const alerts = turn != null && turn > 0 ? turnAlerts({
-            voice,
-            hasReply: Boolean(reply),
-            gmFallbackKind: reply?.msg.gmFallback ? reply.msg.gmFallback.kind ?? "inconnu" : null,
-            gmStatus: gmEntry?.execution_status ?? null,
-            gmReason: gmEntry?.execution_reason ?? null,
-            moderation: gmEntry?.moderation_flag === true,
-            digest,
-          }) : [];
+          const details = (replies.length ? replies : [null]).map((item) => {
+            const role = item?.msg.role ?? null;
+            const label = role === "emma" ? "Emma" : "Max";
+            const entry = turn != null && turn > 0 && gmLog.length
+              ? (item === reply ? gmEntry : findGmEntryForReply(gmLog, turn, role))
+              : null;
+            const ownVoice = role ? voiceForCharacter(voice, role, twoCharacters) : voice;
+            const ownDigest = item?.msg.pipeline?.prompt ?? null;
+            const ownAlerts: TurnAlert[] = turn != null && turn > 0 ? turnAlerts({
+              voice: ownVoice,
+              hasReply: Boolean(item),
+              gmFallbackKind: item?.msg.gmFallback ? item.msg.gmFallback.kind ?? "inconnu" : null,
+              gmStatus: entry?.execution_status ?? null,
+              gmReason: entry?.execution_reason ?? null,
+              moderation: entry?.moderation_flag === true,
+              digest: ownDigest,
+            }) : [];
+            return { item, role, label, entry, voice: ownVoice, digest: ownDigest, alerts: ownAlerts };
+          });
+          const alerts = twoCharacters
+            ? details.flatMap((detail) => detail.alerts.map((alert) => ({ ...alert, text: `${detail.label} · ${alert.text}` })))
+            : details[0]?.alerts ?? [];
           const question = userItem && typeof userItem.msg.content === "string" && isQuestionLike(userItem.msg.content)
             ? userItem
             : null;
@@ -279,38 +291,44 @@ function ConversationColumn({
               ) : (
                 <p className="mb-3 text-sm text-amber-200/90" data-testid="missing-character-reply">{MISSING_CHARACTER_REPLY}</p>
               ))}
-              {turn != null && (
+              {turn != null && details.map((detail, position) => (
+                <div key={detail.role ?? "aucun"} className={position > 0 ? "mt-2" : undefined}>
                 <TurnDetailPanel
                   sessionId={session.id}
                   turn={turn}
-                  hasReply={Boolean(reply)}
-                  alerts={alerts}
-                  voice={voice}
-                  gm={gmEntry || gmLog.length ? {
-                    status: gmEntry?.execution_status ?? null,
-                    reason: gmEntry?.execution_reason ?? null,
-                    latencyMs: gmEntry?.latency_ms ?? null,
-                    model: gmEntry?.model ?? null,
-                    toCharacter: reply ? describeGmToCharacter(gmEntry) : null,
-                    guidance: gmEntry?.next_turn_guidance ?? null,
-                    topics: Array.isArray(gmEntry?.topics_covered) ? gmEntry.topics_covered : [],
+                  hasReply={Boolean(detail.item)}
+                  alerts={detail.alerts}
+                  voice={detail.voice}
+                  gm={detail.entry || gmLog.length ? {
+                    status: detail.entry?.execution_status ?? null,
+                    reason: detail.entry?.execution_reason ?? null,
+                    latencyMs: detail.entry?.latency_ms ?? null,
+                    model: detail.entry?.model ?? null,
+                    toCharacter: detail.item ? describeGmToCharacter(detail.entry) : null,
+                    guidance: detail.entry?.next_turn_guidance ?? null,
+                    topics: Array.isArray(detail.entry?.topics_covered) ? detail.entry.topics_covered : [],
                   } : null}
-                  playedState={gmEntry?.character_state_used ? describeStateLevels(gmEntry.character_state_used) : null}
-                  tts={reply && turn > 0 ? ttsByTurn.get(turn) ?? null : null}
-                  face={reply && turn > 0 ? faceForReply(faceRows, turn, reply.msg.role) : null}
-                  timings={reply?.msg.pipeline}
-                  digest={digest}
+                  playedState={detail.entry?.character_state_used ? describeStateLevels(detail.entry.character_state_used) : null}
+                  // audio_latencies does not name the character: emotion and voice stay unshown when two answered.
+                  tts={detail.item && turn > 0 && !twoCharacters ? ttsByTurn.get(turn) ?? null : null}
+                  face={detail.item && turn > 0 ? faceForReply(faceRows, turn, detail.item.msg.role) : null}
+                  timings={detail.item?.msg.pipeline}
+                  digest={detail.digest}
                   hasLabels={Boolean(labels)}
                   traceStatus={traceStatus}
                   traces={turnTraces}
-                  pin={question ? {
+                  character={twoCharacters && detail.role ? { key: detail.role, label: detail.label } : null}
+                  souvenirTitles={souvenirTitles.titles}
+                  souvenirTitlesReady={souvenirTitles.ready}
+                  pin={position === 0 && question ? {
                     checked: pinnedMessageIndexes.has(question.index),
                     disabled: pinnedStorageReady !== true || pinningMessageIndexes.has(question.index),
                     storageMissing: pinnedStorageReady === false,
                     onChange: (checked) => void onToggleRag(question.index, question.msg.content, checked),
                   } : null}
                 />
-              )}
+                </div>
+              ))}
             </article>
           );
         })}
@@ -658,6 +676,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
   const [faceRows, setFaceRows] = useState<FaceCueRow[]>([]);
   const [ttsByTurn, setTtsByTurn] = useState<Map<number, TtsReading>>(new Map());
   const [voiceByTurn, setVoiceByTurn] = useState<Map<number, VoiceTurnReading>>(new Map());
+  const [souvenirTitles, setSouvenirTitles] = useState<{ titles: Map<string, string>; ready: boolean }>({ titles: new Map(), ready: true });
   const [turnTraces, setTurnTraces] = useState<TurnTraceView[]>([]);
   const [traceStatus, setTraceStatus] = useState<TraceStatus>("idle");
   const [environmentFilter, setEnvironmentFilter] = useState("all");
@@ -730,13 +749,29 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
     setVoiceByTurn(new Map());
     setTurnTraces([]);
     setTraceStatus(selected.diagnostic_trace_enabled ? "loading" : "untraced");
+    // Turn detail lot 3: headings of the souvenirs sent, from the readable RAG index (public read).
+    const souvenirIds = [...new Set((Array.isArray(selected.conversation_log) ? selected.conversation_log : [])
+      .flatMap((msg) => (msg as AdminConversationMessage).pipeline?.prompt?.souvenirs ?? []))].slice(0, 300);
+    setSouvenirTitles({ titles: new Map(), ready: souvenirIds.length === 0 });
+    if (souvenirIds.length) {
+      void supabase.from("embeddings").select("id,content").in("id", souvenirIds)
+        .then(({ data }) => {
+          if (!active) return;
+          const titles = new Map<string, string>();
+          for (const row of data ?? []) {
+            const title = souvenirTitle(row.content);
+            if (title) titles.set(row.id, title);
+          }
+          setSouvenirTitles({ titles, ready: true });
+        });
+    }
     // Turn detail lot 2: only telemetry already written per turn, read through narrow JSON paths.
     const finished = supabase.from("voice_turn_events" as never)
       .select("turn_index,event_name,character:metadata_json->>character,cue:metadata_json->avatar_cue,status:metadata_json->>status,input_mode:metadata_json->>input_mode,services:metadata_json->services,first_sound:metadata_json->durations->origin_to_output_estimated_ms,capture_error:metadata_json->capture_error,output_stream:metadata_json->output_stream")
       .eq("session_id", sessionId).eq("event_name", "voice_turn_finished")
       .order("created_at", { ascending: true }).limit(500);
     const completed = supabase.from("voice_turn_events" as never)
-      .select("turn_index,event_name,severity,blocker_step,trigger:metadata_json->>stt_trigger,error_type:metadata_json->>error_type,had_fallback:metadata_json->had_fallback,rag_matches:metadata_json->rag->matches_count,tts_failed:metadata_json->tts_segments_failed")
+      .select("turn_index,event_name,severity,blocker_step,character:metadata_json->>character,trigger:metadata_json->>stt_trigger,error_type:metadata_json->>error_type,had_fallback:metadata_json->had_fallback,rag_matches:metadata_json->rag->matches_count,tts_failed:metadata_json->tts_segments_failed,stt_ms:metadata_json->t_stt_total_ms,tts_first_byte_ms:metadata_json->t_tts_first_byte_ms,video_wait_ms:metadata_json->t_video_wait_ms")
       .eq("session_id", sessionId).eq("event_name", "voice_turn_completed")
       .order("created_at", { ascending: true }).limit(500);
     void Promise.all([finished, completed]).then(([finishedResult, completedResult]) => {
@@ -1119,6 +1154,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
                 turnTraces={turnTraces}
                 ttsByTurn={ttsByTurn}
                 voiceByTurn={voiceByTurn}
+                souvenirTitles={souvenirTitles}
                 faceRows={faceRows}
               />
             </div>
