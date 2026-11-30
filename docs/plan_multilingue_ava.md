@@ -1,8 +1,8 @@
 # Plan — Ava multilingue (FR / EN / DE)
 
-Date : 12 novembre 2026. Statut : **plan**. Écoute seulement, 25 novembre 2026 : Deepgram détecte le français, l'anglais et l'allemand à la volée. Le reste de ce plan (langue de session, textes, voix, avatars) n'est pas commencé. Tâche Notion (Gamilab) :
+Date : 12 novembre 2026. Statut : **en cours**. Écoute seulement, 25 novembre 2026 : Deepgram détecte le français, l'anglais et l'allemand à la volée. **Lot M1 (langue de session) livré le 30 novembre 2026** ; textes, voix et avatars ne sont pas commencés. Tâche Notion (Gamilab) :
 [Multilingue AVA (FR/EN/DE)](https://app.notion.com/p/521102f199d34abdade41f1b84cd97ac).
-Premier lot : [prompt de reprise M1](prompt_reprise_multilingue_lot_m1.md).
+Premier lot : [prompt de reprise M1](prompt_reprise_multilingue_lot_m1.md). Lot suivant : [prompt de reprise M2](prompt_reprise_multilingue_lot_m2.md).
 
 Objectif : une expérience **native** en français, anglais et allemand — interface, conversation
 voix à voix, voix, avatars vidéo, vidéos — réglée depuis le back-office, traductions en base.
@@ -185,6 +185,38 @@ enregistrements éventuels de comédiens ont le délai le plus long.
 
 Migrations : `sessions.locale` (M1), `translations` (M3), colonnes de `video_triggers` (M6) —
 appliquées par le chat Lovable, comme les précédentes.
+
+### Exécution lot M1 (30 novembre 2026)
+
+Livré sur la branche du lot, main de départ `aa7b2c9f`.
+
+- **Base** : `supabase/migrations/20261130120000_session_locale.sql` — `sessions.locale text not null
+  default 'fr'`, contrainte `fr | en | de | es`. Les sessions existantes lisent `fr`. Appliquée par le
+  chat Lovable (action d'Ulrich). Avant son application, `createPRD4Session` repère l'erreur
+  « colonne `locale` absente » et crée la session sans sa langue ; toute autre erreur reste levée.
+- **Module** `src/services/locale/` : `locales.ts` (codes, noms, lecture `de-CH` → `de`),
+  `resolve.ts` (`resolveSessionLocale`), `runtime.ts` (`getSessionLocale`, `LocaleRuntime { code }`,
+  `<html lang>`, choix mémorisé `ava:locale:choice`), `settings.ts` (`ava_locale_settings`).
+- **Règle de résolution retenue** : la première source qui nomme une langue connue décide ; si cette
+  langue n'est pas ouverte, c'est le français (on ne passe pas à la source suivante) ; une valeur
+  inconnue est ignorée. Invitation et station sont prévues dans la signature, sans donnée encore.
+- **Statuts** : « Fermée », « Sandbox » (ouverte aux contextes `sandbox`, `internal` et `user_test`,
+  jamais `public`), « Publique ». Par défaut (aucune ligne) : français seul, sélecteur masqué.
+- **Sélecteur** à l'accueil (noms natifs, boutons radio), visible seulement avec deux langues ouvertes.
+  Les textes restent français (M3). Une reprise d'appel relit la langue de sa session.
+- **Télémétrie** : `locale` dans chaque `voice_turn_completed`, `voice_turn_*` V2, `avatar_av_sync`,
+  `voice_error` (métadonnées, pas de nouvelle colonne) et dans toutes les propriétés PostHog.
+- **Admin** : filtre et fiche « Langue » dans Sessions (« Inconnue » si la colonne n'est pas lisible),
+  ligne « Langue » dans l'export Markdown, onglet **Expérience › Langues** (volet 1).
+- **Garde** `src/services/locale/noHardcodedLocale.test.ts` : aucun `"fr"` de langue hors du module ;
+  la casse et le tri de texte français (`toLocaleLowerCase("fr")`, `localeCompare(…, "fr")`) ne
+  comptent pas. 15 exceptions listées : STT et TTS (M2), inscription newsletter (M3), avatars (M7).
+  La liste ne peut que diminuer : une exception disparue fait échouer le test.
+- **Non-régression** : aucune attente de test existante modifiée, sauf la liste des onglets
+  Expérience (`Admin.navigation.test.ts`), qui reçoit « Langues ».
+- **Reste** : migration à faire appliquer ; recette d'Ulrich (anglais en « Sandbox » sur
+  sandbox-ulrich, session `?lang=en`, langue lue dans Sessions). STT, TTS et avatars restent en
+  français : c'est le lot M2 (voix) puis M7.
 
 ## 5. Chantiers à venir déjà pris en compte
 

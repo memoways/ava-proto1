@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, lot M1 : langue de session] — 2026-11-30
+
+- Migration `20261130120000_session_locale.sql` : `sessions.locale` (`fr` par défaut, `fr | en | de | es`), à appliquer par le chat Lovable. En attendant, la session démarre sans sa langue (repli testé).
+- Module unique `src/services/locale/` : langues, résolution (lien `?lang=` → invitation → station → choix mémorisé → navigateur → `fr`, langue fermée → `fr`), `LocaleRuntime` (code), `<html lang>` de la session.
+- Statut par langue et par environnement (`ava_locale_settings` : Fermée / Sandbox / Publique, français toujours public) et onglet **Admin › Expérience › Langues** (volet 1). Sélecteur de langue à l'accueil seulement si deux langues sont ouvertes ; textes inchangés.
+- Langue enregistrée sur la session, dans les métadonnées de chaque tour (`voice_turn_events`), dans PostHog ; filtre et fiche « Langue » dans Admin › Sessions ; ligne « Langue » dans l'export Markdown.
+- Test de garde `noHardcodedLocale.test.ts` : aucun code de langue `"fr"` hors du module, 15 exceptions listées pour M2 (STT, TTS), M3 (newsletter) et M7 (avatars).
+- Tests : module `locale`, repli de création de session, trois E2E (`?lang=en` ouvert → `en` ; sans réglage → `fr` sans sélecteur ; `?lang=en` fermé → `fr`). Aucune attente existante modifiée hormis la liste des onglets Expérience.
+- Comportement français inchangé par défaut ; aucune langue ouverte en base ; production non publiée.
+- Prompt `docs/prompt_reprise_multilingue_lot_m2.md`.
+
 ## [Questionnaire v2, lot 9 : recette des questions complémentaires] — 2026-11-30
 
 - Ulrich a enregistré ses questions complémentaires depuis l'onglet sur sandbox-ulrich (ligne `admin_settings` relue : cinq étapes avec liste, prise en main vide, seuil 8, questions principales par défaut), puis fait la passe à la voix sur iPhone : `8411e712-b846-4310-8a38-89e68501bb82`, « Complété ». Aucun défaut signalé.

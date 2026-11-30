@@ -38,6 +38,7 @@ describe("Admin navigation invariants", () => {
       "gm-settings",
       "character-runtime",
       "devices",
+      "locales",
       "video-triggers",
       "extracts",
       "video-decisions",
