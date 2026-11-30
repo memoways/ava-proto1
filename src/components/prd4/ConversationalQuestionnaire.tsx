@@ -62,7 +62,8 @@ import {
   type ScoreInference,
   type ScoreSource,
 } from "@/services/conversationalQuestionnaireFlow";
-import type { FollowUpRequest } from "@/services/conversationalFollowUp";
+import { complementaryCandidates, type FollowUpRequest } from "@/services/conversationalFollowUp";
+import type { QuestionnaireQuestionsSettings } from "@/services/settingsService";
 import type { ScoreInferenceRequest } from "@/services/conversationalScoreInference";
 import { isTouchLayout, questionnaireLayoutFor, type QuestionnaireLayout } from "@/services/conversationalQuestionnaireLayout";
 import { joinDictation, useDictation } from "@/hooks/useDictation";
@@ -72,6 +73,8 @@ import QuestionnaireActionBar from "./QuestionnaireActionBar";
 
 interface Props {
   questions: Record<ConversationalDimensionKey, string>;
+  /** Back-office complementary questions; absent = follow-ups only. */
+  complementary?: Pick<QuestionnaireQuestionsSettings, "complementary" | "shortAnswerMaxWords">;
   sessionContext: ConversationalSessionContext;
   /** Resolves to a follow-up question or null (none, failure, timeout). */
   requestFollowUp: (request: FollowUpRequest, signal: AbortSignal) => Promise<string | null>;
@@ -412,7 +415,7 @@ function WrapUpChoicesStep({ layout, mic, onSubmit }: { layout: QuestionnaireLay
 
 const noScore = async () => null;
 
-const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowUp, requestScore = noScore, onSave, onProgress, onSkip, submitting }: Props) => {
+const ConversationalQuestionnaire = ({ questions, complementary, sessionContext, requestFollowUp, requestScore = noScore, onSave, onProgress, onSkip, submitting }: Props) => {
   const [state, setState] = useState<FlowState>(() => startFlow(questions));
   /** Set by « D'accord » on the welcome screen: the row is created from then on. */
   const [startedAt, setStartedAt] = useState<string | null>(null);
@@ -462,7 +465,13 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
     const controller = new AbortController();
     let active = true;
     requestRef
-      .current({ dimension: key, question: dimension.question, answer: dimension.answer, context: sessionContext }, controller.signal)
+      .current({
+        dimension: key,
+        question: dimension.question,
+        answer: dimension.answer,
+        context: sessionContext,
+        complementary: complementary ? complementaryCandidates(dimension.answer, complementary.complementary[key], complementary.shortAnswerMaxWords) : [],
+      }, controller.signal)
       .catch(() => null)
       .then((question) => { if (active) setState((current) => applyFollowUp(current, question)); });
     return () => { active = false; controller.abort(); };

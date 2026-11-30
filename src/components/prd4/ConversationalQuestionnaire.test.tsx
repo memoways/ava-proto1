@@ -80,6 +80,26 @@ describe("ConversationalQuestionnaire", () => {
     Reflect.deleteProperty(document, "visibilityState");
   });
 
+  it("offers the complementary list to a short answer only, and shows the chosen question", async () => {
+    const list = ["À quel moment avez-vous hésité ?"];
+    const requestFollowUp = vi.fn(async (request: { complementary?: readonly string[] }) => request.complementary?.[0] ?? null);
+    const complementary = {
+      complementary: { start_role: list, interface: list, characters: [], immersion: [], technical: [], wrap_up: [] },
+      shortAnswerMaxWords: 8,
+    };
+    render(<ConversationalQuestionnaire questions={{ ...questions, start_role: "Ma question réécrite" }} complementary={complementary} sessionContext={context} requestFollowUp={requestFollowUp} onSave={vi.fn()} />);
+    accept();
+    expect(screen.getByText("Ma question réécrite")).toBeInTheDocument();
+    await answer("Plutôt facile.");
+    expect(await screen.findByText(list[0])).toBeInTheDocument();
+    await submitText("Votre réponse à cette question", "Au début.");
+    fireEvent.click(await screen.findByRole("button", { name: "Je préfère ne pas noter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    await answer("Assez facile, mais j'ai cherché le micro un long moment au début.");
+    await screen.findByRole("button", { name: "Je préfère ne pas noter" });
+    expect(requestFollowUp.mock.calls.map(([request]) => request.complementary)).toEqual([list, []]);
+  });
+
   it("runs steps 0–6 by keyboard, skips a failed follow-up and validates and sends the edited summary", async () => {
     const requestFollowUp = vi.fn().mockRejectedValue(new Error("proxy-llm down"));
     const onSave = vi.fn<(data: QuestionnaireConversationalData) => void>();

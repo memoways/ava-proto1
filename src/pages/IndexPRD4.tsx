@@ -55,7 +55,10 @@ import {
   getGameplaySettings,
   getLLMSettings,
   loadGameplaySettingsFromDB,
+  getQuestionnaireQuestionsSettings,
+  loadQuestionnaireQuestionsSettingsFromDB,
   type GameplaySettings,
+  type QuestionnaireQuestionsSettings,
 } from "@/services/settingsService";
 import { withTimeout } from "@/services/asyncUtils";
 import {
@@ -143,7 +146,7 @@ import { buildSessionEffectiveSettings } from "@/services/sessionEffectiveSettin
 import { cn } from "@/lib/utils";
 import QuestionnaireScreenPRD4 from "@/components/prd4/QuestionnaireScreenPRD4";
 import ConversationalQuestionnaire from "@/components/prd4/ConversationalQuestionnaire";
-import { baseDimensionQuestions, buildSessionContext } from "@/services/conversationalQuestionnaire";
+import { buildSessionContext } from "@/services/conversationalQuestionnaire";
 import { requestQuestionnaireFollowUp } from "@/services/conversationalFollowUpClient";
 import { requestQuestionnaireScore } from "@/services/conversationalScoreInferenceClient";
 import ThanksScreen from "@/components/ThanksScreen";
@@ -4045,10 +4048,17 @@ const IndexPRD4 = () => {
     // Frozen when the questionnaire opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase]);
-  const conversationalQuestions = useMemo(
-    () => (conversationalContext ? baseDimensionQuestions(conversationalContext) : null),
-    [conversationalContext],
-  );
+  // Back-office questions, read once at the opening (cached or default ones when the database is slow).
+  const [conversationalQuestions, setConversationalQuestions] = useState<QuestionnaireQuestionsSettings | null>(null);
+  useEffect(() => {
+    setConversationalQuestions(null);
+    if (!conversationalContext) return;
+    let active = true;
+    void withTimeout("questionnaire questions", loadQuestionnaireQuestionsSettingsFromDB(), 2000)
+      .catch(() => getQuestionnaireQuestionsSettings())
+      .then((settings) => { if (active) setConversationalQuestions(settings); });
+    return () => { active = false; };
+  }, [conversationalContext]);
 
   // Progressive Notion save (v2): one serialized queue per questionnaire opening.
   const conversationalSyncRef = useRef<{ sessionId: string; sync: ConversationalNotionSync } | null>(null);
@@ -4306,9 +4316,10 @@ const IndexPRD4 = () => {
       screen = null; // transient: the layout effect above moves on before paint
       break;
     case "questionnaire":
-      screen = conversationalContext && conversationalQuestions ? (
+      screen = conversationalContext ? (conversationalQuestions &&
         <ConversationalQuestionnaire
-          questions={conversationalQuestions}
+          questions={conversationalQuestions.questions}
+          complementary={conversationalQuestions}
           sessionContext={conversationalContext}
           requestFollowUp={requestQuestionnaireFollowUp}
           requestScore={(request, signal) => requestQuestionnaireScore(request, conversationalContext.session_id, signal)}

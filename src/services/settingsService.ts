@@ -12,6 +12,8 @@ import {
   type SmartphoneVideoMode,
 } from "@/services/videoFraming";
 import { GM_MIN_MAX_TOKENS } from "@/services/gameMasterContract";
+import { baseDimensionQuestions, CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
+import type { ConversationalDimensionKey } from "@/types";
 import { ELEVENLABS_EXPRESSIVE_MODEL, ELEVENLABS_MODEL_CAPABILITIES, normalizeElevenLabsModelId } from "../../supabase/functions/_shared/elevenLabsModels";
 import {
   deleteEnvironmentSetting,
@@ -595,6 +597,70 @@ export function getQuestionnaireFollowUpSettings(): QuestionnaireFollowUpSetting
 
 export async function loadQuestionnaireFollowUpSettingsFromDB(): Promise<QuestionnaireFollowUpSettings> {
   return normalizeQuestionnaireFollowUpSettings(await loadFromDB(QUESTIONNAIRE_FOLLOW_UP_STORAGE_KEY, questionnaireFollowUpDefaults));
+}
+
+// ===== Conversational questionnaire questions (v2 lot 8) =====
+const QUESTIONNAIRE_QUESTIONS_STORAGE_KEY = "ava_questionnaire_questions";
+
+/**
+ * Edited in Admin › Données › Questionnaires › Questions. A complementary
+ * question is not a follow-up: it may be sent only when the answer is short,
+ * the model picks it in the list and its text is sent as written.
+ */
+export interface QuestionnaireQuestionsSettings {
+  questions: Record<ConversationalDimensionKey, string>;
+  complementary: Record<ConversationalDimensionKey, string[]>;
+  /** An answer of at most this many words may get a complementary question; 0 = never. */
+  shortAnswerMaxWords: number;
+}
+
+export const MAX_SHORT_ANSWER_WORDS = 50;
+export const MAX_COMPLEMENTARY_PER_DIMENSION = 20;
+
+export function defaultQuestionnaireQuestionsSettings(): QuestionnaireQuestionsSettings {
+  return {
+    questions: baseDimensionQuestions(),
+    complementary: Object.fromEntries(CONVERSATIONAL_DIMENSIONS.map((key) => [key, [] as string[]])) as Record<ConversationalDimensionKey, string[]>,
+    shortAnswerMaxWords: 8,
+  };
+}
+
+/** Field by field: what `value` does not hold (or holds blank) comes from `base`. */
+export function mergeQuestionnaireQuestionsSettings(
+  base: QuestionnaireQuestionsSettings,
+  value: Partial<QuestionnaireQuestionsSettings> | null | undefined,
+): QuestionnaireQuestionsSettings {
+  const merged = defaultQuestionnaireQuestionsSettings();
+  for (const key of CONVERSATIONAL_DIMENSIONS) {
+    const question = value?.questions?.[key];
+    merged.questions[key] = typeof question === "string" && question.trim() ? question.trim() : base.questions[key];
+    const list: unknown = value?.complementary?.[key];
+    merged.complementary[key] = Array.isArray(list)
+      ? list.filter((q): q is string => typeof q === "string").map((q) => q.trim()).filter(Boolean).slice(0, MAX_COMPLEMENTARY_PER_DIMENSION)
+      : [...base.complementary[key]];
+  }
+  const words = value?.shortAnswerMaxWords;
+  merged.shortAnswerMaxWords = typeof words === "number" && Number.isInteger(words) && words >= 0 && words <= MAX_SHORT_ANSWER_WORDS
+    ? words
+    : base.shortAnswerMaxWords;
+  return merged;
+}
+
+export function getQuestionnaireQuestionsSettings(): QuestionnaireQuestionsSettings {
+  const defaults = defaultQuestionnaireQuestionsSettings();
+  try {
+    const stored = readEnvironmentStorage(QUESTIONNAIRE_QUESTIONS_STORAGE_KEY);
+    if (stored) return mergeQuestionnaireQuestionsSettings(defaults, JSON.parse(stored));
+  } catch { /* ignore */ }
+  return defaults;
+}
+
+export async function loadQuestionnaireQuestionsSettingsFromDB(): Promise<QuestionnaireQuestionsSettings> {
+  return loadEnvironmentSetting<QuestionnaireQuestionsSettings>(QUESTIONNAIRE_QUESTIONS_STORAGE_KEY, defaultQuestionnaireQuestionsSettings(), mergeQuestionnaireQuestionsSettings);
+}
+
+export async function saveQuestionnaireQuestionsSettingsToDB(settings: QuestionnaireQuestionsSettings): Promise<void> {
+  await saveToDB(QUESTIONNAIRE_QUESTIONS_STORAGE_KEY, mergeQuestionnaireQuestionsSettings(defaultQuestionnaireQuestionsSettings(), settings));
 }
 
 // ============================================================================

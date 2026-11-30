@@ -28,7 +28,7 @@ async function main(): Promise<void> {
   if (error) fail(`Lecture des sessions refusée : ${error.message}`);
   const fromSessions = bench.corpusFromSessions(data ?? []);
   log(`Sessions lues : ${(data ?? []).length}/${bench.FOLLOW_UP_BENCH_SESSIONS.length} · réponses réelles ${fromSessions.length}`);
-  const items = [...fromSessions, ...bench.SYNTHETIC_ITEMS];
+  const items = [...fromSessions, ...bench.SYNTHETIC_ITEMS, ...bench.COMPLEMENTARY_ITEMS];
 
   const [settings, followUp, { callLLMWithUsage }, questionnaire] = await Promise.all([
     import("@/services/settingsService"),
@@ -60,13 +60,18 @@ async function main(): Promise<void> {
       try {
         // Same options as conversationalFollowUpClient.ts.
         const result = await callLLMWithUsage(
-          followUp.buildFollowUpMessages(prompt, { dimension: item.dimension, question: item.question, answer: item.answer, context }),
+          followUp.buildFollowUpMessages(prompt, {
+            dimension: item.dimension, question: item.question, answer: item.answer, context,
+            // The lists of the short cases only: real and long answers are replayed without any.
+            complementary: followUp.complementaryCandidates(item.answer, item.complementary ?? [], 8),
+          }),
           { model, timeoutMs: 15000, temperature: 0.2, max_tokens: 120, reasoning: false, feature_key: "questionnaire_follow_up_bench" },
         );
         const cost = typeof (result.usage as { cost?: unknown } | null)?.cost === "number" ? (result.usage as { cost: number }).cost : null;
         spent += cost ?? 0;
         records.push({ itemId: item.id, origin: item.origin, expectFollowUp: item.expectFollowUp,
-          followUp: followUp.parseFollowUpResponse(result.content), latencyMs: result.latencyMs, costUsd: cost });
+          complementary: item.complementary,
+          followUp: followUp.parseFollowUpResponse(result.content, item.complementary), latencyMs: result.latencyMs, costUsd: cost });
       } catch (err) {
         records.push({ itemId: item.id, origin: item.origin, expectFollowUp: item.expectFollowUp, followUp: null,
           latencyMs: Math.round(performance.now() - started), costUsd: null, error: err instanceof Error ? err.message.slice(0, 200) : String(err) });
