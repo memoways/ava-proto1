@@ -33,27 +33,26 @@ function accept(profile: { age?: string; familiarity?: string } = {}) {
   fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
 }
 
-/** Step 6 quick choices, then step 7 (« Passer » the global opinion unless given). */
+/** Step 6 quick choices, then the review. */
 function finishQuickChoices(usage: { duration?: string; recommendation?: number } = {}) {
   if (usage.duration) fireEvent.click(screen.getByRole("radio", { name: usage.duration }));
   if (usage.recommendation) fireEvent.click(within(screen.getByRole("group", { name: "Recommandation de 1 à 5" })).getByRole("button", { name: `Note ${usage.recommendation} sur 5` }));
-  fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
-  fireEvent.click(screen.getByRole("button", { name: "Passer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Voir ma synthèse" }));
 }
 
 const STEPS = 6;
 
 describe("ConversationalQuestionnaire", () => {
-  it("runs steps 0–7 by keyboard, skips a failed follow-up and validates and sends the edited summary", async () => {
+  it("runs steps 0–6 by keyboard, skips a failed follow-up and validates and sends the edited summary", async () => {
     const requestFollowUp = vi.fn().mockRejectedValue(new Error("proxy-llm down"));
     const onSave = vi.fn<(data: QuestionnaireConversationalData) => void>();
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={requestFollowUp} onSave={onSave} />);
-    expect(screen.queryByText(/\/7/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\/6/)).not.toBeInTheDocument();
     accept({ age: "36–50", familiarity: "Souvent" });
 
     const scores = ["4", null, "3", "5", "2", "4"];
     for (let i = 0; i < STEPS; i += 1) {
-      expect(screen.getByText(`${i + 1}/7`)).toBeInTheDocument();
+      expect(screen.getByText(`${i + 1}/6`)).toBeInTheDocument();
       answer(`Réponse ${i + 1}`);
       // No automatic advance: the score must be chosen and confirmed.
       const next = await screen.findByRole("button", { name: "Question suivante" });
@@ -63,10 +62,10 @@ describe("ConversationalQuestionnaire", () => {
       fireEvent.click(next);
     }
     expect(requestFollowUp).toHaveBeenCalledTimes(STEPS);
-    expect(screen.getByText("6/7")).toBeInTheDocument();
+    expect(screen.getByText("6/6")).toBeInTheDocument();
     expect(screen.getByTestId("questionnaire-wrap-up-choices")).toBeInTheDocument();
     finishQuickChoices({ duration: "Juste", recommendation: 5 });
-    // Step 7 is reached before the final validation.
+    // Step 6 choices come before the final validation.
     expect(onSave).not.toHaveBeenCalled();
 
     // Final validation: radar with the not-rated dimension apart, nothing validated yet.
@@ -101,10 +100,9 @@ describe("ConversationalQuestionnaire", () => {
     expect(data.dimensions.interface).toMatchObject({ score: 2, score_source: "touch" });
     expect(data.dimensions.characters.answer).toBe("Réponse 3 corrigée");
     expect(data.dimensions.wrap_up).toMatchObject({ answer: "Réponse 6", score: 4 });
-    expect(data).toMatchObject({ version: "conversational-v2", status: "completed", last_step: 7 });
+    expect(data).toMatchObject({ version: "conversational-v2", status: "completed", last_step: 6 });
     expect(data.choices).toEqual({
       age: "36–50", familiarity: "Souvent", duration: "Juste", recommendation: 5,
-      usage_contexts: [], global_opinion: null,
     });
     expect(data.summary.edited_by_user).toBe(true);
     expect(data.summary.text).toContain("Conversation avec les personnages — 3/5 · Réponse 3 corrigée");
@@ -124,7 +122,7 @@ describe("ConversationalQuestionnaire", () => {
     // The spoken score is selected: « Question suivante » validates it as is.
     expect(screen.getByRole("button", { name: "Note 2 sur 5" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
-    expect(screen.getByText("2/7")).toBeInTheDocument();
+    expect(screen.getByText("2/6")).toBeInTheDocument();
     expect(requestFollowUp).toHaveBeenCalledTimes(1);
   });
 
@@ -208,12 +206,8 @@ describe("ConversationalQuestionnaire", () => {
       expect(next.closest('[data-docked="true"]')).not.toBeNull();
       fireEvent.click(next);
     }
-    expect(screen.getByRole("button", { name: "Question suivante" }).closest('[data-docked="true"]')).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
-    expect(screen.getByRole("button", { name: "Passer" }).closest('[data-docked="true"]')).not.toBeNull();
-    fireEvent.change(screen.getByLabelText("Votre avis global"), { target: { value: "Bravo" } });
-    expect(screen.getByRole("button", { name: "Terminer" }).closest('[data-docked="true"]')).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Passer" }));
+    expect(screen.getByRole("button", { name: "Voir ma synthèse" }).closest('[data-docked="true"]')).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Voir ma synthèse" }));
     // Folded cards: a summary line, the editor opens on demand.
     expect(screen.queryByLabelText("Votre réponse — Immersion et émotion")).not.toBeInTheDocument();
     expect(screen.getByTestId("review-score-immersion")).toHaveTextContent("4/5");
@@ -344,7 +338,7 @@ describe("ConversationalQuestionnaire", () => {
     expect(screen.getByText(/Quelle note donneriez-vous au démarrage/)).toBeInTheDocument();
   });
 
-  it("asks the global opinion instead of the price, and sends steps 6 and 7 with exact Notion values", async () => {
+  it("goes from the step-6 choices straight to the review, without usage or global opinion", async () => {
     const onSave = vi.fn<(data: QuestionnaireConversationalData) => void>();
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={onSave} />);
     accept({ age: "< 18" });
@@ -353,24 +347,10 @@ describe("ConversationalQuestionnaire", () => {
       fireEvent.click(await screen.findByRole("button", { name: "Note 3 sur 5" }));
       fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
     }
-    fireEvent.click(screen.getByRole("radio", { name: "Trop court" }));
-    fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
-    expect(screen.getByText("7/7")).toBeInTheDocument();
-    expect(screen.queryByText(/prêt à payer/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Pour finir, votre avis sur l'ensemble \?/)).toBeInTheDocument();
-    // Voice is highlighted; « Terminer » appears once some text is there.
-    expect(screen.getByTestId("questionnaire-mic").className).toContain("min-h-14");
-    expect(screen.queryByRole("button", { name: "Terminer" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("checkbox", { name: "Station dédiée en festival" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Chez soi" }));
-    fireEvent.change(screen.getByLabelText("Votre avis global"), { target: { value: "Bravo à l'équipe" } });
-    fireEvent.click(screen.getByRole("button", { name: "Terminer" }));
-    fireEvent.change(screen.getByLabelText("Votre avis global"), { target: { value: "Bravo à toute l'équipe" } });
+    finishQuickChoices({ duration: "Trop court" });
+    expect(screen.queryByText(/Usage et suite|Et pour la suite|Dans quel contexte|avis sur l'ensemble/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Valider et envoyer" }));
-    expect(onSave.mock.calls[0][0].choices).toEqual({
-      age: "< 18", familiarity: null, duration: "Trop court", recommendation: null,
-      usage_contexts: ["Station dédiée en festival", "Chez soi"], global_opinion: "Bravo à toute l'équipe",
-    });
+    expect(onSave.mock.calls[0][0].choices).toEqual({ age: "< 18", familiarity: null, duration: "Trop court", recommendation: null });
   });
 
   it("opens on an explicit welcome button without « Passer le questionnaire », then offers a discreet exit cross", () => {
@@ -379,10 +359,10 @@ describe("ConversationalQuestionnaire", () => {
     expect(screen.queryByText("Passer le questionnaire")).not.toBeInTheDocument();
     expect(screen.queryByText("Votre retour")).not.toBeInTheDocument();
     accept();
-    // Dimension name as the title, with a progress bar and the « X/7 » marker.
+    // Dimension name as the title, with a progress bar and the « X/6 » marker.
     expect(screen.getByTestId("questionnaire-dimension")).toHaveTextContent("Démarrage et rôle");
     expect(screen.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuenow", "1");
-    expect(screen.getByText("1/7")).toBeInTheDocument();
+    expect(screen.getByText("1/6")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Quitter le questionnaire" }));
     expect(onSkip).toHaveBeenCalledTimes(1);
   });

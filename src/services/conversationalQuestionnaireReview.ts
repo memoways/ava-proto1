@@ -20,7 +20,6 @@ import {
   CONVERSATIONAL_DIMENSIONS,
   CONVERSATIONAL_VERSION,
   emptyQuickChoices,
-  GLOBAL_OPINION_LABEL,
   normalizeQuickChoices,
   normalizeScore,
   TOTAL_STEPS,
@@ -33,8 +32,6 @@ export interface ReviewState {
   /** Dimensions as captured during the conversation, kept to detect edits. */
   original: Record<ConversationalDimensionKey, DimensionAnswer>;
   dimensions: Record<ConversationalDimensionKey, DimensionAnswer>;
-  originalOpinion: string;
-  globalOpinion: string;
   consent: boolean;
   email: string;
   optInUpdates: boolean;
@@ -57,13 +54,10 @@ function clone(dimensions: Record<ConversationalDimensionKey, DimensionAnswer>) 
 export function startReview(
   dimensions: Record<ConversationalDimensionKey, DimensionAnswer>,
   consentGiven = false,
-  globalOpinion = "",
 ): ReviewState {
   return {
     original: clone(dimensions),
     dimensions: clone(dimensions),
-    originalOpinion: globalOpinion,
-    globalOpinion,
     consent: consentGiven,
     email: "",
     optInUpdates: false,
@@ -109,7 +103,6 @@ const norm = (value: string | null | undefined) => (value ?? "").trim();
 
 /** True as soon as one text or one score differs from what was captured. */
 export function isEditedByUser(state: ReviewState): boolean {
-  if (norm(state.originalOpinion) !== norm(state.globalOpinion)) return true;
   return CONVERSATIONAL_DIMENSIONS.some((key) => {
     const a = state.original[key];
     const b = state.dimensions[key];
@@ -133,20 +126,15 @@ export function reviewBlockers(state: ReviewState): string[] {
   return blockers;
 }
 
-/** Validated summary text, one line per dimension then the global opinion, from the (possibly edited) texts. */
-export function validatedSummary(
-  dimensions: Record<ConversationalDimensionKey, DimensionAnswer>,
-  globalOpinion = "",
-): string {
-  const lines = CONVERSATIONAL_DIMENSIONS.map((key) => {
+/** Validated summary text, one line per dimension, from the (possibly edited) texts. */
+export function validatedSummary(dimensions: Record<ConversationalDimensionKey, DimensionAnswer>): string {
+  return CONVERSATIONAL_DIMENSIONS.map((key) => {
     const d = dimensions[key];
     const parts = [`${DIMENSION_LABELS[key]} — ${d.score === null ? "non évalué" : `${d.score}/5`}`];
     if (norm(d.answer)) parts.push(norm(d.answer));
     if (norm(d.follow_up?.answer)) parts.push(norm(d.follow_up?.answer));
     return parts.join(" · ");
-  });
-  if (norm(globalOpinion)) lines.push(`${GLOBAL_OPINION_LABEL} — ${norm(globalOpinion)}`);
-  return lines.join("\n");
+  }).join("\n");
 }
 
 /** Definitive payload; returns null while a blocker remains (no save possible). */
@@ -176,8 +164,8 @@ export function buildFinalQuestionnaire(
     last_step: TOTAL_STEPS,
     submitted_at: timestamp,
     dimensions,
-    choices: normalizeQuickChoices({ ...choices, global_opinion: state.globalOpinion }),
-    summary: { text: validatedSummary(dimensions, state.globalOpinion), edited_by_user: isEditedByUser(state), validated_at: timestamp },
+    choices: normalizeQuickChoices(choices),
+    summary: { text: validatedSummary(dimensions), edited_by_user: isEditedByUser(state), validated_at: timestamp },
     consent: {
       transcript_storage: true,
       ...(email ? { contact_email: email } : {}),

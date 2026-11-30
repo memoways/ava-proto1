@@ -13,26 +13,22 @@ Donner à Ulrich la main sur les questions du questionnaire `conversational-v2` 
 2. Par dimension : la **question principale** et une liste en vrac de **questions complémentaires**. Ce ne sont pas
    des relances : envoyées seulement si la personne dit très peu, et le modèle choisit dans la liste celle qui apporte
    le plus de finesse.
-3. La **question d'avis global** (`GLOBAL_OPINION_QUESTION`) éditable au même endroit.
-4. Banc des relances rejoué (`npm run eval:questionnaire-followup`, payant : annoncer le coût avant).
+3. Banc des relances rejoué (`npm run eval:questionnaire-followup`, payant : annoncer le coût avant).
 
 ## État au départ
 
-- Lot 7 : parcours allégé (commentaire de note, « prêt à payer » et montant retirés ; avis global à la voix,
-  `choices.global_opinion`, colonne « Avis global »). Redéploiement, renommage et essai réel `56affea9…` consignés ;
-  la recette voix d'Ulrich sur iPhone après le lot 7 reste à demander (dictée de l'avis non essayée à la voix). Vérifier dans `docs/etat_courant.md`, le CHANGELOG et la tâche
-  Notion que le redéploiement de `sync-questionnaire`, le renommage de la colonne et l'essai réel du lot 7 sont bien
-  consignés ; sinon, s'arrêter et le dire.
+- Lots 7 et 7 bis : commentaire de note, « prêt à payer », montant, puis toute l'étape « Usage et suite » (contexte,
+  avis global) retirés ; six étapes. Il n'y a plus de question d'avis global à rendre éditable. Recette voix d'Ulrich
+  du lot 7 faite (`88fe2efd…`). Vérifier dans `docs/etat_courant.md`, le CHANGELOG et la tâche Notion que le lot 7 bis
+  est consigné ; sinon, s'arrêter et le dire.
 - Code concerné : `src/services/conversationalQuestionnaire.ts` (`baseDimensionQuestions`, `COVERAGE_POINTS`,
-  `SECONDARY_ASPECTS`, `GLOBAL_OPINION_QUESTION`), `conversationalFollowUp.ts`, `questionnaireFollowUpBench.ts`,
+  `SECONDARY_ASPECTS`), `conversationalFollowUp.ts`, `questionnaireFollowUpBench.ts`,
   `settingsService.ts`, `QuestionnairesTab.tsx`, `IndexPRD4.tsx`.
-- À trancher avec Ulrich : la question du bilan (« Pour finir, qu'avez-vous le plus aimé, et le moins aimé ? ») et
-  l'avis global commencent toutes deux par « Pour finir ».
 
 ## Première action
 
 Lire `docs/etat_courant.md`, `git status`, les six derniers commits de `origin/main` et les sections « Recette voix
-d'Ulrich après le lot 4 » et « Exécution lot 7 » de `docs/plan_questionnaire_conversationnel.md`. Puis expliquer
+d'Ulrich après le lot 4 » et « Lot 7 bis » de `docs/plan_questionnaire_conversationnel.md`. Puis expliquer
 concrètement à Ulrich le mécanisme (quand une complémentaire part, qui la choisit, un exemple, ce qui est éditable ou
 en dur) et obtenir sa validation avant de coder.
 

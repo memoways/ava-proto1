@@ -17,7 +17,6 @@ import {
   submitAnswer,
   submitFollowUpAnswer,
   submitProfile,
-  submitUsage,
   submitWrapUpChoices,
   validatedStepCount,
   type FlowState,
@@ -58,7 +57,7 @@ function runDimension(state: FlowState, answer: string, score: 1 | 2 | 3 | 4 | 5
 }
 
 describe("conversational questionnaire flow", () => {
-  it("chains steps 0–7 in order with a X/7 marker and never advances on its own", () => {
+  it("chains steps 0–6 in order with a X/6 marker and never advances on its own", () => {
     let state = startFlow(questions);
     expect(state.step).toBe("profile");
     expect(progressLabel(state)).toBeNull();
@@ -68,7 +67,7 @@ describe("conversational questionnaire flow", () => {
     const seen: string[] = [];
     for (let i = 0; i < CONVERSATIONAL_DIMENSIONS.length; i += 1) {
       seen.push(currentDimension(state));
-      expect(progressLabel(state)).toBe(`${i + 1}/7`);
+      expect(progressLabel(state)).toBe(`${i + 1}/6`);
       expect(validatedStepCount(state)).toBe(i);
       const answered = submitAnswer(state, "Ça marchait parce que la voix était claire.");
       // Still on the same dimension until the participant confirms a score.
@@ -77,27 +76,18 @@ describe("conversational questionnaire flow", () => {
     }
     expect(seen).toEqual([...CONVERSATIONAL_DIMENSIONS]);
     expect(state.step).toBe("wrap_up_choices");
-    expect(progressLabel(state)).toBe("6/7");
+    expect(progressLabel(state)).toBe("6/6");
     expect(validatedStepCount(state)).toBe(5);
     state = submitWrapUpChoices(state, { duration: "Juste", recommendation: 4 });
-    expect(state.step).toBe("usage");
-    expect(progressLabel(state)).toBe("7/7");
-    expect(validatedStepCount(state)).toBe(6);
-    state = submitUsage(state, { usage_contexts: ["Chez soi", "Autre"], global_opinion: "  Merci  " });
     expect(state.step).toBe("review");
-    expect(validatedStepCount(state)).toBe(7);
-    expect(state.choices).toEqual({
-      age: "18–25", familiarity: "Jamais", duration: "Juste", recommendation: 4,
-      usage_contexts: ["Chez soi", "Autre"], global_opinion: "Merci",
-    });
+    expect(progressLabel(state)).toBe("6/6");
+    expect(validatedStepCount(state)).toBe(6);
+    expect(state.choices).toEqual({ age: "18–25", familiarity: "Jamais", duration: "Juste", recommendation: 4 });
   });
 
-  it("keeps unanswered choices and a skipped opinion empty", () => {
-    let state = submitProfile(startFlow(questions), { age: null, familiarity: null });
-    expect(state.choices.age).toBeNull();
-    state = { ...state, step: "usage" };
-    state = submitUsage(state, { usage_contexts: [], global_opinion: "  " });
-    expect(state.choices).toMatchObject({ global_opinion: null, usage_contexts: [] });
+  it("keeps unanswered choices empty", () => {
+    const state = submitProfile(startFlow(questions), { age: null, familiarity: null });
+    expect(state.choices).toEqual({ age: null, familiarity: null, duration: null, recommendation: null });
   });
 
   it("asks at most one follow-up per dimension", () => {

@@ -5,7 +5,7 @@
  * Plan: docs/plan_questionnaire_conversationnel.md. v2 (Notion task « Mise à
  * jour questionnaire »): a welcome screen with the privacy notice
  * (« D'accord, je réponds de vive voix »), step 0 (profile, quick choices), six open steps, step 7
- * (usage, quick choices), « X/7 » marker. Each validated step is reported
+ * « X/6 » marker. Each validated step is reported
  * through `onProgress`, so an abandoned questionnaire is kept (status « En
  * cours »). Questions and follow-ups are DISPLAYED, never read aloud (no TTS
  * here). Answers are dictated through the STT facade (large microphone
@@ -36,8 +36,6 @@ import {
   TOTAL_STEPS,
   DURATION_OPTIONS,
   FAMILIARITY_OPTIONS,
-  GLOBAL_OPINION_QUESTION,
-  USAGE_CONTEXT_OPTIONS,
 } from "@/services/conversationalQuestionnaire";
 import {
   adjustScore,
@@ -55,7 +53,6 @@ import {
   submitAnswer,
   submitFollowUpAnswer,
   submitProfile,
-  submitUsage,
   submitWrapUpChoices,
   validatedStepCount,
   type FlowState,
@@ -432,53 +429,9 @@ function WrapUpChoicesStep({ layout, onSubmit }: { layout: QuestionnaireLayout; 
       </div>
       <QuestionnaireActionBar docked={layout === "phone"}>
         <button type="button" className={primaryButton} onClick={() => onSubmit({ duration, recommendation })}>
-          Question suivante
+          Voir ma synthèse
         </button>
       </QuestionnaireActionBar>
-    </div>
-  );
-}
-
-function UsageStep({
-  layout,
-  onSubmit,
-}: {
-  layout: QuestionnaireLayout;
-  onSubmit: (usage: Pick<ConversationalQuickChoices, "usage_contexts" | "global_opinion">) => void;
-}) {
-  const [contexts, setContexts] = useState<ConversationalQuickChoices["usage_contexts"]>([]);
-  const [opinion, setOpinion] = useState("");
-  const submit = (text: string) => onSubmit({ usage_contexts: contexts, global_opinion: text.trim() || null });
-  return (
-    <div className="space-y-6" data-testid="questionnaire-usage">
-      <ChoiceChips
-        label="Dans quel contexte aimeriez-vous la vivre ? (plusieurs choix possibles)"
-        options={USAGE_CONTEXT_OPTIONS}
-        selected={contexts}
-        multiple
-        onToggle={(o) => setContexts((c) => (c.includes(o) ? c.filter((x) => x !== o) : [...c, o]))}
-      />
-      <div className="space-y-2">
-        <p className="text-base text-foreground">{GLOBAL_OPINION_QUESTION} (facultatif)</p>
-        <VoiceAnswerField
-          id="global-opinion"
-          label="Votre avis global"
-          value={opinion}
-          onChange={setOpinion}
-          docked={layout === "phone"}
-          stackMic
-          idleActions={
-            <button type="button" className={secondaryButton} onClick={() => submit("")}>
-              Passer
-            </button>
-          }
-          actions={
-            <button type="button" className={primaryButton} onClick={() => submit(opinion)}>
-              Terminer
-            </button>
-          }
-        />
-      </div>
     </div>
   );
 }
@@ -501,7 +454,7 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
   const layout = questionnaireLayoutFor(sessionContext.device_class);
   const phone = layout === "phone";
   const touch = isTouchLayout(layout);
-  const quickStep = state.step === "profile" || state.step === "wrap_up_choices" || state.step === "usage";
+  const quickStep = state.step === "profile" || state.step === "wrap_up_choices";
   const sideBySide = layout === "desktop" && state.step !== "review" && !quickStep;
 
   useEffect(() => {
@@ -591,7 +544,6 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
   const QUICK_TITLES: Partial<Record<FlowState["step"], string>> = {
     profile: "Pour commencer, deux choix rapides.",
     wrap_up_choices: "Deux choix rapides pour terminer le bilan.",
-    usage: "Et pour la suite ?",
   };
   const context = quickStep ? (
     <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">{QUICK_TITLES[state.step]}</h2>
@@ -637,7 +589,6 @@ const ConversationalQuestionnaire = ({ questions, sessionContext, requestFollowU
       {state.step === "wrap_up_choices" && (
         <WrapUpChoicesStep layout={layout} onSubmit={(choices) => setState((current) => submitWrapUpChoices(current, choices))} />
       )}
-      {state.step === "usage" && <UsageStep layout={layout} onSubmit={(usage) => setState((current) => submitUsage(current, usage))} />}
     </>
   );
 

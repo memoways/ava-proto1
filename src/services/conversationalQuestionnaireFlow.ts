@@ -1,5 +1,5 @@
 /**
- * Conversational questionnaire — pure state machine (v2 lot 2: steps 0–7).
+ * Conversational questionnaire — pure state machine (v2 lot 2: steps 0–6).
  *
  * Plan: docs/plan_questionnaire_conversationnel.md. Step 0 (profile) is two
  * quick choices; steps 1–6 are one open question each: open answer → at most
@@ -32,7 +32,6 @@ export type FlowStep =
   | "score_pending"
   | "score"
   | "wrap_up_choices"
-  | "usage"
   | "review";
 
 export type ScoreSource = NonNullable<DimensionAnswer["score_source"]>;
@@ -69,7 +68,6 @@ export const DIMENSION_LABELS: Record<ConversationalDimensionKey, string> = {
 };
 
 export const PROFILE_LABEL = "Profil";
-export const USAGE_LABEL = "Usage et suite";
 
 /** How the score question names each step (« … de 1 à 5 ? »). */
 export const SCORE_PROMPTS: Record<ConversationalDimensionKey, string> = {
@@ -85,14 +83,14 @@ export function currentDimension(state: FlowState): ConversationalDimensionKey {
   return CONVERSATIONAL_DIMENSIONS[Math.min(state.index, CONVERSATIONAL_DIMENSIONS.length - 1)];
 }
 
-/** Step number 0–7 shown to the participant. */
+/** Step number 0–6 shown to the participant. */
 export function currentStepNumber(state: FlowState): number {
   if (state.step === "profile") return 0;
-  if (state.step === "usage" || state.step === "review") return TOTAL_STEPS;
+  if (state.step === "review") return TOTAL_STEPS;
   return Math.min(state.index, CONVERSATIONAL_DIMENSIONS.length - 1) + 1;
 }
 
-/** « X/7 » marker; the profile (step 0) has none. */
+/** « X/6 » marker; the profile (step 0) has none. */
 export function progressLabel(state: FlowState): string | null {
   const step = currentStepNumber(state);
   return step === 0 ? null : `${step}/${TOTAL_STEPS}`;
@@ -100,7 +98,6 @@ export function progressLabel(state: FlowState): string | null {
 
 export function stepTitle(state: FlowState): string {
   if (state.step === "profile") return PROFILE_LABEL;
-  if (state.step === "usage" || state.step === "review") return USAGE_LABEL;
   return DIMENSION_LABELS[currentDimension(state)];
 }
 
@@ -268,16 +265,7 @@ export function submitWrapUpChoices(
   choices: Pick<ConversationalQuickChoices, "duration" | "recommendation">,
 ): FlowState {
   if (state.step !== "wrap_up_choices") return state;
-  return { ...state, choices: normalizeQuickChoices({ ...state.choices, ...choices }), step: "usage" };
-}
-
-/** Step 7: usage contexts and the optional global opinion. */
-export function submitUsage(
-  state: FlowState,
-  usage: Pick<ConversationalQuickChoices, "usage_contexts" | "global_opinion">,
-): FlowState {
-  if (state.step !== "usage") return state;
-  return { ...state, choices: normalizeQuickChoices({ ...state.choices, ...usage }), step: "review" };
+  return { ...state, choices: normalizeQuickChoices({ ...state.choices, ...choices }), step: "review" };
 }
 
 const NUMBER_WORDS: Record<string, 1 | 2 | 3 | 4 | 5> = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5 };
@@ -314,7 +302,7 @@ export function isPending(state: FlowState): boolean {
 }
 
 /**
- * Number (0–7) of the last fully validated step (« Dernière étape »), null
+ * Number (0–6) of the last fully validated step (« Dernière étape »), null
  * while the profile is not validated. Step 6 counts once its quick choices
  * are validated.
  */
@@ -322,7 +310,6 @@ export function validatedStepCount(state: FlowState): number | null {
   switch (state.step) {
     case "profile": return null;
     case "wrap_up_choices": return CONVERSATIONAL_DIMENSIONS.length - 1;
-    case "usage": return CONVERSATIONAL_DIMENSIONS.length;
     case "review": return TOTAL_STEPS;
     default: return state.index;
   }

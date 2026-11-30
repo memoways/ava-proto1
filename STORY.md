@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-29 (Un questionnaire plus court, qui finit sur un avis libre)  
+> **Last Updated**: 2026-11-30 (La dernière page disparaît)  
 
 ---
+
+## La dernière page disparaît (30 novembre 2026)
+
+Au premier essai à la voix, Ulrich a tranché : la dernière page n'apporte rien. Le contexte d'usage n'intéresse pas, et l'avis sur l'ensemble redit le bilan. Le questionnaire compte désormais six étapes et passe du bilan à la synthèse. Rien n'est effacé des réponses déjà données.
 
 ## Un questionnaire plus court, qui finit sur un avis libre (29 novembre 2026)
 

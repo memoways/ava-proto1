@@ -49,7 +49,7 @@ describe("final validation", () => {
     expect(data.summary).toEqual({ text: validatedSummary(data.dimensions), edited_by_user: false, validated_at: now.toISOString() });
     expect(data.summary.text).toContain("Utilisation et interface — non évalué");
     expect(data.summary.text).toContain("Bilan — non évalué");
-    expect(data).toMatchObject({ version: "conversational-v2", status: "completed", last_step: 7, started_at: now.toISOString() });
+    expect(data).toMatchObject({ version: "conversational-v2", status: "completed", last_step: 6, started_at: now.toISOString() });
     expect(data.consent).toEqual({ transcript_storage: true, opt_in_updates: false, opt_in_feedback: false });
     expect(data.dimensions.start_role.score_source).toBe("voice_confirmed");
   });
@@ -60,19 +60,6 @@ describe("final validation", () => {
     expect(isEditedByUser(editDimensionText(review, "start_role", "follow_up", "Les longs silences."))).toBe(true);
     // No follow-up was asked: there is nothing to edit.
     expect(editDimensionText(review, "interface", "follow_up", "x")).toBe(review);
-  });
-
-  it("adds the global opinion to the choices and the summary, correctable in the review", () => {
-    const review = startReview(dims([4, 4, 4, 4, 4]), true, "Bravo à l'équipe");
-    const kept = buildFinalQuestionnaire(review, context(), now)!;
-    expect(kept.choices.global_opinion).toBe("Bravo à l'équipe");
-    expect(kept.summary.text).toContain("Avis global — Bravo à l'équipe");
-    expect(kept.summary.edited_by_user).toBe(false);
-    const edited = { ...review, globalOpinion: "  " };
-    expect(isEditedByUser(edited)).toBe(true);
-    const cleared = buildFinalQuestionnaire(edited, context(), now)!;
-    expect(cleared.choices.global_opinion).toBeNull();
-    expect(cleared.summary.text).not.toContain("Avis global");
   });
 
   it("changes a score only through an explicit tap and keeps the original source when unchanged", () => {

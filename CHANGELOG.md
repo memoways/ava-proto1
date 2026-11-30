@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 7 bis : fin de l'étape « Usage et suite »] — 2026-11-30
+
+- Décision d'Ulrich après sa recette voix du lot 7 : la page « Usage et suite » disparaît en entier (« Dans quel contexte… » et la question d'avis global, qui doublait le bilan). Après les deux choix rapides du bilan (« Voir ma synthèse »), la synthèse s'affiche. Repère X/6, « Dernière étape » de 0 à 6.
+- Les anciennes réponses (contexte, avis global, « dernier mot ») restent lisibles dans l'admin et l'export. `sync-questionnaire` inchangée : elle n'écrit ces colonnes que si une ancienne page les envoie.
+
 ## [Questionnaire v2, lot 7 : parcours allégé] — 2026-11-29
 
 - Note : « Ajouter un mot sur la note » retiré (étapes et synthèse). La note proposée reste modifiable au doigt (− / +, pastilles) et « Question suivante » la valide comme avant.

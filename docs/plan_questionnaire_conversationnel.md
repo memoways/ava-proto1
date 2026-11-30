@@ -470,3 +470,14 @@ Corrections de la recette voix d'Ulrich, dans le code (aucune migration, schéma
   saisi) : attendu.
 - **Non fait** : dictée de l'avis global à la voix (micro simulé muet) ; recette voix d'Ulrich sur iPhone.
 
+### Lot 7 bis (30 novembre 2026)
+
+- **Recette voix d'Ulrich** après le lot 7 : Session ID `88fe2efd-8e2e-4165-b30e-aa8861ceeca7` (iPhone, « Complété »).
+  Le reste convient ; la page « Usage et suite » est à retirer en entier : « Dans quel contexte… » est sans intérêt,
+  et l'avis sur l'ensemble double la question du bilan. Cette décision remplace le point 4 de la recette du lot 4.
+- **Réalisation** : étape `usage` supprimée ; « Voir ma synthèse » après les choix du bilan ; X/6 et « Dernière
+  étape » 0–6 (les anciennes lignes gardent 7). `usage_contexts`, `global_opinion`, `willing_to_pay`, `amount` et
+  `last_word` ne sont plus saisis, restent lisibles. `sync-questionnaire` non modifiée, pas de redéploiement.
+- **Notion** : « Contexte d'usage » et « Avis global » masquées de la vue, non supprimées.
+- **Validations** : `npm run test:quality`, `npm run test:delivery`, E2E conversationnels et tactiles verts.
+
