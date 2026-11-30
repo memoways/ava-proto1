@@ -1206,7 +1206,7 @@ test("capture remplacée : un démarrage rejeté après recommencement laisse le
   await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
   await expect(page.getByText("Micro en cours d'ouverture…", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Terminer", exact: true }).click();
-  await page.getByRole('button', { name: 'Terminer l’expérience', exact: true }).click();
+  await page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true }).click();
   await page.getByRole("button", { name: /Recommencer/ }).click();
   await page.getByRole("button", { name: "Commencer" }).click();
   await page.getByRole("button", { name: /Passer/ }).click();
@@ -1678,7 +1678,7 @@ for (const screenCase of [
     await answerFilmQuestion(page);
     await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
     await page.getByRole("button", { name: "Terminer", exact: true }).click();
-    await page.getByRole("button", { name: "Terminer l’expérience", exact: true }).click();
+    await page.getByRole("button", { name: "Terminer et répondre au questionnaire", exact: true }).click();
     await expect(page.getByTestId("questionnaire-welcome")).toBeVisible();
 
     await page.evaluate(() => {
@@ -1743,7 +1743,7 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await page.getByRole("button", { name: "Arrêter l'enregistrement" }).click();
     await expect.poll(fakes.getMaxTurnCount).toBe(1);
     await page.getByRole("button", { name: "Terminer", exact: true }).click();
-    await page.getByRole("button", { name: "Terminer l’expérience", exact: true }).click();
+    await page.getByRole("button", { name: "Terminer et répondre au questionnaire", exact: true }).click();
 
     await expect(page.getByTestId("questionnaire-welcome")).toBeVisible();
     await expect(page.getByText("10 questions courtes — 2 min.")).toHaveCount(0);
@@ -2449,7 +2449,7 @@ test('lot 2 : une révocation ancienne retardée ne remplace pas la nouvelle ses
   await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
   await expect.poll(() => revocationStarted).toBe(true);
   await page.getByRole('button', { name: 'Terminer', exact: true }).click();
-  await page.getByRole('button', { name: 'Terminer l’expérience', exact: true }).click();
+  await page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true }).click();
   await page.getByRole('button', { name: /Recommencer/ }).click();
   disabled = false;
   await page.getByRole('button', { name: 'Commencer' }).click();
@@ -3108,13 +3108,13 @@ test('écran téléphone : appel vocal sans avatar, passage Emma puis raccrocher
   await inThumbZone('Commencer');
   await page.getByRole('button', { name: 'Commencer' }).click();
   await page.getByRole('button', { name: /Passer/ }).click();
-  // Film question: the whole image across the full width, both answers below it.
+  // Film question: the phone picture fills the screen, both answers over its bottom.
   const image = (await page.getByTestId('film-question-image').boundingBox())!;
   expect(image.x).toBe(0);
   expect(image.width).toBe(390);
-  expect(image.height).toBeLessThan(844 / 2);
-  const seen = (await page.getByRole('button', { name: "J'ai vu le film", exact: true }).boundingBox())!;
-  expect(seen.y).toBeGreaterThanOrEqual(image.y + image.height);
+  expect(image.height).toBe(844);
+  await expect.poll(() => page.getByTestId('film-question-image').evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('film-question-phone');
+  await inThumbZone("J'ai vu le film");
   await inThumbZone("Je n'ai pas vu le film");
   await answerFilmQuestion(page);
   await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
@@ -3131,6 +3131,12 @@ test('écran téléphone : appel vocal sans avatar, passage Emma puis raccrocher
   await expect(page.getByRole('heading', { name: 'Emma', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Terminer', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
+  // Back on the grid: the way to the questionnaire is a full button, on screen without scrolling.
+  await page.setViewportSize({ width: 390, height: 664 });
+  const end = (await page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true }).boundingBox())!;
+  expect(end.height).toBeGreaterThanOrEqual(44);
+  expect(end.width).toBeGreaterThanOrEqual(340);
+  expect(end.y + end.height).toBeLessThanOrEqual(664);
   expect(fakes.getSessionRow()).toMatchObject({ output_mode: 'tts', streaming_avatar_provider: null, device_class: 'smartphone' });
   expect(fakes.getSessionInsertCount()).toBe(1);
   expect(avatarRequests).toEqual([]);
@@ -3252,7 +3258,7 @@ test("questionnaire : question principale et complémentaire du back-office, cho
   await answerFilmQuestion(page);
   await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
   await page.getByRole("button", { name: "Terminer", exact: true }).click();
-  await page.getByRole("button", { name: "Terminer l’expérience", exact: true }).click();
+  await page.getByRole("button", { name: "Terminer et répondre au questionnaire", exact: true }).click();
   await page.getByRole("button", { name: "D'accord, je réponds de vive voix" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   await expect(page.getByText("Question écrite dans le back-office")).toBeVisible();
@@ -3290,7 +3296,7 @@ for (const device of [
     await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Terminer', exact: true })).toBeVisible({ timeout: 10_000 });
     await page.getByRole('button', { name: 'Terminer', exact: true }).click();
-    await page.getByRole('button', { name: 'Terminer l’expérience', exact: true }).click();
+    await page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true }).click();
 
     await expect(page.locator(`[data-questionnaire-layout="${device.layout}"]`)).toBeVisible();
     await scrolledTouchTarget(page, "D'accord, je réponds de vive voix");

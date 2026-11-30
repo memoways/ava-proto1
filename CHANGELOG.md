@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fin d'expérience : un vrai bouton, image dédiée sur smartphone] — 2026-11-30
+
+- Grille « A qui veux-tu parler ? » : le lien « Terminer l'expérience », posé en bas à droite et mal placé, devient le bouton « Terminer et répondre au questionnaire » (rouge plein, sous les personnages, au-dessus de « Revoir la vidéo d'introduction »), même libellé sur tous les appareils, pleine largeur sur smartphone. Il apparaît aux mêmes conditions qu'avant (une session existe) et fait la même chose.
+- Grille sur smartphone resserrée : le bouton tient à l'écran sans défiler à 390 × 664 (iPhone avec la barre de Safari).
+- Écran « J'ai vu le film / Je n'ai pas vu le film », sous 640 px seulement : nouvelle photo (`src/assets/film-question-phone.jpg`) en plein écran, cadrée sur les visages, boutons sur le bas de l'image. Tablette et bureau gardent l'image précédente.
+- Contrôles : `test:quality`, tests de livraison, 21 parcours Playwright (Chromium, iPhone, iPad émulés), captures de 320 × 568 à 1440 × 900. Pas de vérification sur appareil réel. Aucune migration ni Edge Function, production non publiée.
+
 ## [Questionnaire v2, lot 9 : recette des questions complémentaires] — 2026-11-30
 
 - Ulrich a enregistré ses questions complémentaires depuis l'onglet sur sandbox-ulrich (ligne `admin_settings` relue : cinq étapes avec liste, prise en main vide, seuil 8, questions principales par défaut), puis fait la passe à la voix sur iPhone : `8411e712-b846-4310-8a38-89e68501bb82`, « Complété ». Aucun défaut signalé.

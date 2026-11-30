@@ -36,7 +36,7 @@ Date : ____ · Modèle / iOS : ____ · Session : ____
 - [ ] Cinématique : capsule « Une vidéo arrive / Ignorer », vidéo lue plein écran avec le son, retour à l'appel
       et micro rendu ; « Ignorer » touchable.
 - [ ] Passage Max → Emma : capsule « Appeler Emma », appel d'Emma, Emma audible ; « Rester avec Max » possible.
-- [ ] Raccrocher (« Terminer ») → retour à la grille ; « Terminer l'expérience » → questionnaire.
+- [ ] Raccrocher (« Terminer ») → retour à la grille ; « Terminer et répondre au questionnaire » → questionnaire.
 - [ ] Questionnaire lisible et remplissable au clavier tactile ; fin de l'expérience.
 - [ ] Rotation paysage pendant l'appel : l'écran reste l'appel vocal (classe figée).
 
