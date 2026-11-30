@@ -197,6 +197,13 @@
       "when": 1795970588443,
       "tag": "0027_sync_questionnaire_progressive_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796059435179,
+      "tag": "0028_session_locale",
+      "breakpoints": true
     }
   ]
 }
