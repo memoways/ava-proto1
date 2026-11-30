@@ -12,7 +12,8 @@ const FilmQuestionScreen = ({ onAnswer }: Props) => {
   return (
     <section className="relative min-h-screen bg-background max-sm:min-h-[100svh]" aria-label="As-tu vu le film Où est Ava ?">
       {/* Phones get their own picture, cropped to fill the portrait screen with the characters centred.
-          From 640 px: the wide picture. Buttons sit over the bottom of the image on every screen. */}
+          From 640 px: the wide picture. Both answers share one row over the bottom of the image,
+          so they leave the characters visible. */}
       <picture className="absolute inset-0">
         <source media="(max-width: 639px)" srcSet={phoneImage} />
         <img
@@ -22,13 +23,13 @@ const FilmQuestionScreen = ({ onAnswer }: Props) => {
           className="h-full w-full object-cover object-center max-sm:object-[44%_top]"
         />
       </picture>
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background/95 to-transparent max-sm:h-1/3" />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background/95 to-transparent max-sm:h-1/4" />
       <div className="relative flex min-h-screen items-end justify-center px-6 pb-12 pt-10 sm:pb-20 max-sm:min-h-[100svh] max-sm:px-4 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <div className="flex w-full max-w-xl flex-col items-stretch gap-3 sm:flex-row sm:justify-center">
-          <Button size="lg" onClick={() => onAnswer("vu")} className="h-auto min-h-12 flex-1 whitespace-normal px-6 py-3">
+        <div className="grid w-full max-w-xl grid-cols-2 gap-3">
+          <Button size="lg" onClick={() => onAnswer("vu")} className="h-auto min-h-12 whitespace-normal px-6 py-3 max-sm:px-2">
             J'ai vu le film
           </Button>
-          <Button variant="outline" size="lg" onClick={() => onAnswer("pas_vu")} className="h-auto min-h-12 flex-1 whitespace-normal border-foreground/40 bg-background/80 px-6 py-3">
+          <Button variant="outline" size="lg" onClick={() => onAnswer("pas_vu")} className="h-auto min-h-12 whitespace-normal border-foreground/40 bg-background/80 px-6 py-3 max-sm:px-2">
             Je n'ai pas vu le film
           </Button>
         </div>
