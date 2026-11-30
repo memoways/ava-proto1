@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-30 (Les questions passent entre les mains d'Ulrich)  
+> **Last Updated**: 2026-11-30 (Les questions d'Ulrich, à la voix)  
+
+---
+
+## Les questions d'Ulrich, à la voix (30 novembre 2026)
+
+Ulrich a écrit ses questions complémentaires, puis a répondu au questionnaire sur son téléphone. Deux réponses courtes ont appelé une question de sa liste, mot pour mot ; « Rien à signaler » n'en a appelé aucune. Il n'a signalé aucun défaut. Une limite apparaît pourtant : on lui a demandé si les vidéos avaient aidé à l'immersion alors qu'aucune n'avait été jouée. Une question complémentaire ne sait pas ce que la personne a vu ; c'est à sa formulation de le prévoir.
 
 ---
 
