@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-30 (La dernière page disparaît)  
+> **Last Updated**: 2026-11-30 (Les questions passent entre les mains d'Ulrich)  
 
 ---
+
+## Les questions passent entre les mains d'Ulrich (30 novembre 2026)
+
+Pour changer une question du questionnaire, il fallait toucher au code. Ulrich les écrit maintenant dans le back-office : la question principale de chaque étape, et une réserve de questions complémentaires. Celles-ci ne sont pas des relances. Quand une personne répond en quelques mots, le modèle pioche dans la réserve la question qui peut apporter une nuance, ou n'en pose aucune ; il ne réécrit rien. Les réserves partent vides, donc rien ne change tant qu'elles ne sont pas remplies. Reste à les écrire, puis à les entendre à la voix.
 
 ## Parler, puis « Question suivante » (30 novembre 2026)
 

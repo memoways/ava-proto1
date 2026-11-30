@@ -53,7 +53,7 @@ interface NetworkFakeOptions {
   handsFree?: boolean;
   skipQuestionnaire?: boolean;
   /** Conversational questionnaire (lot 2); `followUp` = proxy-llm reply ("fail" → 503). */
-  conversationalQuestionnaire?: { followUp: string | null | "fail" };
+  conversationalQuestionnaire?: { followUp: string | null | "fail" | { choice: number } };
   delayFirstSTTFinalMs?: number;
   /** Server output setting; "streaming_avatar" makes the avatar the configured mode. */
   outputMode?: "streaming_avatar";
@@ -655,10 +655,12 @@ async function installNetworkFakes(
         const followUp = options.conversationalQuestionnaire?.followUp ?? null;
         if (followUp === "fail") return json(route, { error: "simulated_follow_up_failure" }, 503);
         // Only the first dimension gets a follow-up; the others need none.
-        const reply = followUpCallCount === 1 ? followUp : null;
+        const first = followUpCallCount === 1 ? followUp : null;
+        // A string is a written follow-up; { choice } picks a complementary question.
+        const reply = first && typeof first === "object" ? { follow_up: null, ...first } : { follow_up: first };
         return json(route, {
           id: `follow-up-${followUpCallCount}`, model: "e2e-model",
-          choices: [{ message: { content: JSON.stringify({ follow_up: reply }) }, finish_reason: "stop" }],
+          choices: [{ message: { content: JSON.stringify(reply) }, finish_reason: "stop" }],
           usage: { prompt_tokens: 10, completion_tokens: 8, total_tokens: 18 },
         });
       }
@@ -3229,6 +3231,36 @@ test('@device @iphone écran téléphone (WebKit) : appel vocal sans avatar, Max
   }
   expect(fakes.getSessionRow()).toMatchObject({ output_mode: 'tts', streaming_avatar_provider: null, device_class: 'smartphone' });
   expect(avatarRequests).toEqual([]);
+});
+
+test("questionnaire : question principale et complémentaire du back-office, choisie par le modèle sur une réponse courte", async ({ page }) => {
+  test.setTimeout(60_000);
+  const complementary = ["Qu'est-ce qui vous a paru évident ?", "À quel moment avez-vous hésité ?"];
+  const fakes = await installNetworkFakes(page, TRANSCRIPTS, {
+    conversationalQuestionnaire: { followUp: { choice: 2 } },
+    extraSettings: {
+      ava_questionnaire_questions: {
+        questions: { start_role: "Question écrite dans le back-office" },
+        complementary: { start_role: complementary },
+        shortAnswerMaxWords: 8,
+      },
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await page.getByRole("button", { name: /Passer/ }).click();
+  await answerFilmQuestion(page);
+  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
+  await page.getByRole("button", { name: "Terminer", exact: true }).click();
+  await page.getByRole("button", { name: "Terminer l’expérience", exact: true }).click();
+  await page.getByRole("button", { name: "D'accord, je réponds de vive voix" }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(page.getByText("Question écrite dans le back-office")).toBeVisible();
+  await cutQuestionnaireMic(page);
+  await page.getByLabel("Votre réponse", { exact: true }).fill("Plutôt facile.");
+  await submitQuestionnaireAnswer(page, "Votre réponse");
+  await expect(page.getByTestId("questionnaire-follow-up")).toContainText(complementary[1]);
+  await page.screenshot({ path: "output/playwright/questionnaire-v2-desktop-complementaire.png", fullPage: true });
 });
 
 // Conversational questionnaire, lot 4 — same keyboard path on emulated Apple

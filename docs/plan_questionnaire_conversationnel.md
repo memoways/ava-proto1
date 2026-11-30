@@ -508,3 +508,32 @@ et idées, propositions, tout retour. [Reprise lot 7 ter](prompt_reprise_questio
   une seule demande de micro, sept sessions (six questions et une relance), micro libéré à la synthèse, « Complété ».
   Une réponse tronquée et un « flou » perdu : reproduits avec un silence numérique parfait, absents avec un bruit de
   fond léger (artefact du micro simulé). La recette voix sur iPhone reste à faire.
+
+## Lot 8 (30 novembre 2026) — questions dans le back-office
+
+- **Recette voix d'Ulrich du lot 7 ter** (iPhone) : « tout va bien », Session ID `4c24561d-f702-4962-802b-92a711464d48`,
+  « Complété ». Aucun défaut.
+- **Mécanisme validé par Ulrich avant le code** : au plus une question en plus par étape. L'essentiel manque : relance
+  écrite par le modèle, prioritaire. L'essentiel est là et la réponse compte 8 mots au plus (seuil réglable) : le modèle
+  choisit dans la liste de l'étape la question qui apporte le plus de finesse, ou rien ; elle part telle quelle. Réponse
+  plus longue ou liste vide : comme avant. Listes livrées vides.
+- **Éditable** : six questions principales, listes complémentaires, seuil. **En dur** : noms des étapes, questions de
+  note, information essentielle (`COVERAGE_POINTS` : changer le sujet d'une question principale ne la change pas),
+  profil, choix rapides, consignes au modèle.
+- **Réalisation** : `ava_questionnaire_questions` (`settingsService.ts`), `QuestionnaireQuestionsEditor.tsx`, consigne
+  de choix ajoutée au prompt de relance seulement quand une liste est offerte (`conversationalFollowUp.ts`). Écriture
+  permise par les règles existantes (`ava_%`). Héritage : une sandbox sans enregistrement suit la production ;
+  « Enregistrer » écrit tout le réglage, la sandbox suit alors ses propres textes.
+- **Banc** : premier passage, « Oui. » (technique) a reçu une question de la liste ; consigne précisée. Second passage
+  55/58, aucune question en trop ni prise à la mauvaise source ; manques : « Oui. » sans liste 1 fois sur 2, « Le micro
+  m'a un peu gêné. » sans choix 2 fois sur 2. [Rapport](eval/questionnaire_followup_bench_20261130.md), 0,013 $.
+- **Essai réel** (sandbox, serveur local, 375 px, appel écourté, phrases de synthèse, micro simulé avec bruit léger) :
+  Session ID `18f33580-78bd-4e3d-b4b5-dda255c087ab` ([ligne](https://app.notion.com/42862322e59581c6a856f65dfd8e58cb)),
+  « Complété ». Question principale réécrite affichée ; « Plutôt facile. » et « Bof, pas très convaincants. » (transcrit
+  « Boeuf… ») ont reçu une question de la liste ; « Rien à signaler. » et les réponses longues, rien. Le réglage venait
+  du stockage local du navigateur (retiré après) : aucune ligne `admin_settings` créée.
+- **Validations** : `npm run test:quality`, `npm run test:delivery`, E2E questionnaire (7, dont la complémentaire),
+  onglet regardé au bureau et à 375 px.
+- **Non fait** : enregistrement réel depuis l'onglet vers la base (test unitaire seulement) ; recette voix d'Ulrich ;
+  production non publiée.
+

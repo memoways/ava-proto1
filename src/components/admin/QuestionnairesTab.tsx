@@ -2,6 +2,9 @@ import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useConfirmLeave } from "@/components/admin/unsaved/context";
+import QuestionnaireQuestionsEditor from "./QuestionnaireQuestionsEditor";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { Trash2, Eye } from "lucide-react";
@@ -26,7 +29,23 @@ interface Props {
   onRefresh: () => void;
 }
 
-export default function QuestionnairesTab({ sessions, onRefresh }: Props) {
+/** Admin › Données › Questionnaires: the answers, and the questions that are asked. */
+export default function QuestionnairesTab(props: Props) {
+  const [tab, setTab] = useState("answers");
+  const confirmLeave = useConfirmLeave();
+  return (
+    <Tabs value={tab} onValueChange={(next) => confirmLeave(() => setTab(next))}>
+      <TabsList className="mb-3">
+        <TabsTrigger value="answers">Réponses</TabsTrigger>
+        <TabsTrigger value="questions">Questions</TabsTrigger>
+      </TabsList>
+      <TabsContent value="answers"><QuestionnaireAnswers {...props} /></TabsContent>
+      <TabsContent value="questions"><QuestionnaireQuestionsEditor /></TabsContent>
+    </Tabs>
+  );
+}
+
+function QuestionnaireAnswers({ sessions, onRefresh }: Props) {
   const [viewSession, setViewSession] = useState<SessionRow | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [deleting, setDeleting] = useState(false);

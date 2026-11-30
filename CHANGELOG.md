@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire v2, lot 8 : questions dans le back-office] — 2026-11-30
+
+- Nouvel onglet **Questions** (Admin › Données › Questionnaires) : question principale par étape (défauts = textes actuels, sans obligation de finir par « ? »), liste de questions complémentaires par étape (une par ligne, 20 au plus, vide par défaut), seuil de réponse courte (8 mots, 0 = jamais). Réglage `admin_settings` `ava_questionnaire_questions`, par environnement, lu à l'ouverture du questionnaire (cache ou défauts si la base tarde plus de 2 s).
+- Question complémentaire : même appel que la relance. Réponse courte et liste non vide : le modèle choisit un numéro (ou rien), le texte part mot pour mot sous « Une autre question » ; une information essentielle manquante garde la relance écrite par le modèle. Au plus une question en plus par étape ; enregistrée comme la relance (`follow_up`, « Relance — … » dans Notion). Sans liste, messages identiques à avant.
+- Banc `eval:questionnaire-followup` étendu (8 réponses courtes avec listes inventées, contrôle de la source) : 55/58 au second passage, aucune question en trop ([rapport](docs/eval/questionnaire_followup_bench_20261130.md)), 0,013 $ les deux passages.
+- Essai réel sandbox `18f33580…` « Complété » (phrases de synthèse, micro simulé). Aucune migration, aucune Edge Function à redéployer, aucun réglage enregistré, production non publiée.
+- Recette voix d'Ulrich sur iPhone du lot 7 ter : conforme (`4c24561d-f702-4962-802b-92a711464d48`, « Complété »).
+- Prompt `docs/prompt_reprise_questionnaire_v2_lot_9.md`.
+
 ## [Questionnaire v2, lot 7 ter : micro ouvert et bilan élargi] — 2026-11-30
 
 - Parcours validé par Ulrich : micro autorisé une fois (« D'accord »), à l'écoute sur chaque question ; « Question suivante » garde les derniers mots et valide. « Répondre à la voix », « J'ai fini de parler » et « Valider ma réponse » disparaissent. Pause pendant l'attente, la note et les choix rapides ; état du micro affiché, « Couper le micro » / « Reprendre le micro » ; toucher le texte met l'écoute en pause ; micro libéré à la synthèse, à la croix et en arrière-plan ; micro refusé : réponse écrite.
