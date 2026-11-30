@@ -282,6 +282,19 @@ Livré sur la branche du lot, main de départ `aa53e390`.
 | Gradium (TTS) | `rewrite_rules` (`en`, `fr`, `de`, `es`, `pt`, `none`) | règles de réécriture | Liste des langues de voix non publiée |
 | Fish Audio S2 (TTS) | aucun (champ `language` optionnel : normalisation seulement) | 83 langues annoncées | Détection par morceau |
 
+### Pause du chantier (30 novembre 2026)
+
+Décision d'Ulrich : le chantier s'arrête après M2 et reprendra plus tard par M3.
+
+- État laissé : M1 et M2 sur main ; migration `20261130120000_session_locale.sql` appliquée par
+  Lovable (`drizzle/migrations/0028_session_locale.sql`, commit `c4e38b2f`). Rien en production.
+- Sans risque pour le jeu : le français garde le comportement d'avant (critère de chaque lot) ;
+  les autres langues restent fermées ou en sandbox (Admin › Expérience › Langues).
+- En attente : l'écoute EN/DE de Max et Emma dans l'Atelier de parole (recette M2), qui décide
+  des voix avant M4 et M7.
+- Reprise : [prompt du lot M3](prompt_reprise_multilingue_lot_m3.md), à revérifier sur origin/main
+  (main a pu avancer entre-temps).
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).

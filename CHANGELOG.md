@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue : chantier en pause] — 2026-11-30
+
+- Décision d'Ulrich : chantier multilingue arrêté après M2, reprise plus tard par M3 ([prompt](docs/prompt_reprise_multilingue_lot_m3.md)).
+- État courant et plan : pause consignée ; migration M1 notée appliquée par Lovable (`0028_session_locale`, commit `c4e38b2f`). Documentation seulement, aucun code.
+
 ## [Multilingue, lot M2 : écoute et voix par langue] — 2026-11-30
 
 - Réglage par environnement `ava_locale_services` (sans migration) : par langue, fournisseur, modèle, code et noms propres du STT ; code envoyé au moteur de voix et prononciations ; moteur et voix par personnage ; moteur par appareil. Résolution appareil × langue → langue → appareil → global ; sans réglage, rien ne change.

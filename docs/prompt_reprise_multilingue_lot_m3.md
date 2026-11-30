@@ -16,7 +16,8 @@ LLM, statut périmé, porte de publication. Le français ne change pas.
   volet 2 « Services par langue », Atelier de parole par langue) : voir le CHANGELOG et les sections
   « Exécution M1 » et « Exécution M2 » de [plan_multilingue_ava.md](plan_multilingue_ava.md).
 - **Vérifier d'abord** : `sessions.locale` existe-t-elle sur Lovable (lecture par le MCP Lovable Ava,
-  projet `1265958d-b74e-40f2-917d-182fe05163fc`) ? Absente le 30 novembre : si toujours absente, le
+  projet `1265958d-b74e-40f2-917d-182fe05163fc`) ? Lovable a enregistré la migration le 30 novembre
+  (`drizzle/migrations/0028_session_locale.sql`, commit `c4e38b2f`) ; si elle manque malgré tout, le
   signaler à Ulrich comme unique action humaine (faire appliquer
   `supabase/migrations/20261130120000_session_locale.sql` par le chat Lovable).
 - Vérifier aussi : les Edge Functions M2 (`proxy-tts`, `proxy-tts-cartesia`, `proxy-stt-whisper`,
