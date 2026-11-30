@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Question du film : deux boutons côte à côte] — 2026-11-30
+
+- Retour d'Ulrich : empilés sur smartphone, les boutons couvraient Ava. « J'ai vu le film » et « Je n'ai pas vu le film » sont maintenant côte à côte, de même largeur, sur tous les écrans ; couleurs inchangées, dégradé du bas réduit sur smartphone. À 320 px, le second libellé passe sur deux lignes.
+- Contrôles : `test:quality`, tests de livraison, parcours téléphone (Chromium et iPhone émulé), captures. Production non publiée.
+
 ## [Multilingue, lot M1 : langue de session] — 2026-11-30
 
 - Migration `20261130120000_session_locale.sql` : `sessions.locale` (`fr` par défaut, `fr | en | de | es`), à appliquer par le chat Lovable. En attendant, la session démarre sans sa langue (repli testé).

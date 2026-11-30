@@ -3153,7 +3153,7 @@ test('écran téléphone : appel vocal sans avatar, passage Emma puis raccrocher
   await inThumbZone('Commencer');
   await page.getByRole('button', { name: 'Commencer' }).click();
   await page.getByRole('button', { name: /Passer/ }).click();
-  // Film question: the phone picture fills the screen, both answers over its bottom.
+  // Film question: the phone picture fills the screen, both answers side by side at its bottom.
   const image = (await page.getByTestId('film-question-image').boundingBox())!;
   expect(image.x).toBe(0);
   expect(image.width).toBe(390);
@@ -3161,6 +3161,11 @@ test('écran téléphone : appel vocal sans avatar, passage Emma puis raccrocher
   await expect.poll(() => page.getByTestId('film-question-image').evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('film-question-phone');
   await inThumbZone("J'ai vu le film");
   await inThumbZone("Je n'ai pas vu le film");
+  const seen = (await page.getByRole('button', { name: "J'ai vu le film", exact: true }).boundingBox())!;
+  const unseen = (await page.getByRole('button', { name: "Je n'ai pas vu le film", exact: true }).boundingBox())!;
+  expect(unseen.y).toBe(seen.y);
+  expect(unseen.x).toBeGreaterThanOrEqual(seen.x + seen.width);
+  expect(Math.abs(unseen.width - seen.width)).toBeLessThanOrEqual(1);
   await answerFilmQuestion(page);
   await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
   await expect(page.getByRole('img', { name: 'Portrait d’Max' })).toBeVisible({ timeout: 10_000 });

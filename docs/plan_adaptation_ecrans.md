@@ -241,5 +241,5 @@ Personnages : Max et Emma actifs ; Ava et Léo restent grisés (aucune promesse 
 Demande d'Ulrich. Remplace, pour ces deux écrans, ce que les lots précédents décrivent.
 
 - Grille : « Terminer l'expérience » devient le bouton « Terminer et répondre au questionnaire », rendu par `CharacterSelectScreen` (`onEndExperience`) sous les cartes ; libellé unique, pleine largeur sous 640 px. Cartes et marges resserrées sous 640 px (portraits bornés à `13svh`) pour qu'il tienne sans défiler à 390 × 664 ; à 320 × 568 le défilement reste d'environ 16 px.
-- Question du film sous 640 px : `film-question-phone.jpg` (2000 × 1843, `<picture>`) en `object-cover`, position `44% haut`, boutons sur un dégradé. Les visages restent entiers aux formats testés ; la main droite du père est coupée au bord. Un téléphone tenu en paysage (≥ 640 px) garde l'image large.
+- Question du film sous 640 px : `film-question-phone.jpg` (2000 × 1843, `<picture>`) en `object-cover`, position `44% haut`, boutons sur un dégradé, côte à côte et de même largeur (retour d'Ulrich : empilés, ils couvraient Ava). Les visages restent entiers aux formats testés ; la main droite du père est coupée au bord. Un téléphone tenu en paysage (≥ 640 px) garde l'image large.
 - Reste : regard sur un appareil réel.
