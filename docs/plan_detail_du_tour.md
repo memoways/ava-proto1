@@ -139,15 +139,42 @@ RAG 581 ms · modèle 962 ms · voix (1er son) 550 ms · total 4456 ms ». Titre
 des souvenirs vérifiés par tests seulement (aucune session réelle n'a d'ids).
 Le statut « interrompu » de Max à ce tour vient du décalage de télémétrie.
 
-## Lot 4 — proposé
+## Lot 4 (1er décembre 2026) — bon tour pour la télémétrie, souvenirs enregistrés
 
-1. Lecture : rattacher chaque `voice_turn_finished` « terminé » au tour de la
-   `voice_turn_completed` du même personnage écrite dans la même seconde
-   (corrige 18 % des réponses, côté admin seulement).
-2. Plus petit ajout de trace, à faire valider par Ulrich : écrire le résumé
-   `pipeline.prompt` même sans trace de diagnostic (renvoyer depuis `maxAgent`
-   le seul résumé, sans texte de prompt). Justification : c'est la seule source
-   des souvenirs et sections envoyés ; le lot Souvenirs 1 le voulait toujours
-   écrit ; quelques centaines d'octets par réponse, aucun texte joueur.
-3. Recette d'Ulrich sur une session récente.
-Voir la [reprise](prompt_reprise_detail_du_tour_lot_4.md).
+### Réalisation
+
+1. **Décalage de tour corrigé à la lecture** (`alignFinishedTurns`,
+   `turnDetailReading.ts`) : chaque `voice_turn_finished` est rattaché au tour de
+   la `voice_turn_completed` du même personnage écrite à moins d'une seconde (la
+   plus proche) ; sinon il garde son `turn_index`. `created_at` ajouté aux deux
+   lectures étroites de `SessionsTab.tsx` ; le visage (avatar_cue) suit la même
+   correction. L'écriture de la télémétrie vocale n'est pas modifiée.
+2. **Résumé du budget toujours écrit** (accord d'Ulrich, 1er décembre) :
+   `simulateMaxResponse` renvoie toujours `promptSections`
+   (`buildPromptSectionsDigest`), sans texte de prompt ni texte joueur ;
+   `prd4Orchestrator` s'en sert quand la trace de diagnostic est absente, et
+   `IndexPRD4` l'écrit comme `pipeline.prompt`. Ce que reçoit le personnage ne
+   change pas.
+
+### Vérifications
+
+Typecheck, lint (0 erreur), `turnDetailReading.test.ts` (cas `ab76a0c9…` tours
+10 à 14, cas sans rapprochement), `maxAgent.richV2.test.ts` (résumé sans trace,
+sans texte du souvenir ni du joueur), tests Sessions, `prd4Orchestrator.test.ts`,
+`npm run test:quality` (289 fichiers), `npm run test:delivery`.
+
+Local, session `ab76a0c9…` tour 11 · Max : avant, « Statut du tour :
+interrompu » et le premier son de Max (4,5 s) affiché au tour 12 ; après,
+« terminé », premier son 4,5 s au tour 11, le tour 12 ne garde que la tentative
+interrompue d'Emma. Session sandbox locale `d3f0a292-7f2f-4fa5-9881-875d5c1e2a7a`
+(1er décembre, micro simulé, sans trace de diagnostic) : « 3 souvenirs envoyés »
+nommés (J-3.10, J-3.12, J-1.01). Rien en production.
+
+### Reste
+
+- Recette d'Ulrich : relire `ab76a0c9…` tour 11 et une nouvelle session après
+  publication.
+- La cause reste à la source (le `voice_turn_finished` d'une réponse reprise
+  après interruption est écrit avec le `turn_index` suivant) ; les autres
+  lectures par tour de `voice_turn_events` ne bénéficient pas de la correction.
+  Voir la [reprise lot 5](prompt_reprise_detail_du_tour_lot_5.md).

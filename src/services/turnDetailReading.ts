@@ -123,6 +123,38 @@ function applyRow(previous: VoiceTurnReading | undefined, row: Record<string, un
   return next;
 }
 
+const SAME_REPLY_MS = 1000;
+
+/**
+ * Lot 4 — a reply's `voice_turn_finished` is sometimes written with the next
+ * turn_index (often after a first interrupted attempt), while its
+ * `voice_turn_completed` keeps the right one. Each finished row is moved to the
+ * turn of the completed row of the same character written within one second of
+ * it (the nearest); otherwise it keeps its own turn_index. Read only.
+ */
+export function alignFinishedTurns<T extends Record<string, unknown>>(
+  finishedRows: ReadonlyArray<T>,
+  completedRows: ReadonlyArray<Record<string, unknown>>,
+): T[] {
+  const completed = completedRows.flatMap((row) => {
+    const turn = num(row.turn_index);
+    const at = typeof row.created_at === "string" ? Date.parse(row.created_at) : NaN;
+    return turn == null || !Number.isFinite(at) ? [] : [{ turn, at, character: text(row.character)?.toLowerCase() }];
+  });
+  return finishedRows.map((row) => {
+    const at = typeof row.created_at === "string" ? Date.parse(row.created_at) : NaN;
+    if (!Number.isFinite(at)) return row;
+    const character = text(row.character)?.toLowerCase();
+    let best: { turn: number; gap: number } | null = null;
+    for (const candidate of completed) {
+      if (candidate.character !== character) continue;
+      const gap = Math.abs(candidate.at - at);
+      if (gap <= SAME_REPLY_MS && (!best || gap < best.gap)) best = { turn: candidate.turn, gap };
+    }
+    return best && best.turn !== num(row.turn_index) ? { ...row, turn_index: best.turn } : row;
+  });
+}
+
 /**
  * Rows from the two narrow selects of `voice_turn_events` (JSON paths flattened by
  * PostgREST). The last readable row of each turn wins, field by field; when the

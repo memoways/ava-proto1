@@ -937,7 +937,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
       ...(diagnosticTraceEnabled ? { trace_write_ms: traceWriteMs } : {}),
     },
     ragMatches: matchesCount,
-    promptSections: buildPromptSectionsDigest(maxResult?.promptTrace ?? maxFailureDiagnostic?.promptTrace),
+    promptSections: buildPromptSectionsDigest(maxResult?.promptTrace ?? maxFailureDiagnostic?.promptTrace) ?? maxResult?.promptSections,
     memory: {
       totalMessages: input.conversationHistory.length,
       recentMessages: maxConversationHistory.length,

@@ -5,7 +5,8 @@ import { buildResponseStreamContract, ResponseIntentParser, validateRecoverySpee
 import { formatPrivateDeliveryContext } from "@/services/responseDelivery";
 import { callLLM, callLLMWithUsage, LLMProxyRequestError, streamLLM, type LLMUsage } from "@/services/openRouterLLM";
 import { debugLogger } from "@/services/debugLogger";
-import type { ConversationMemoryV1, ConversationMessage, LLMCallDiagnosticTrace, MaxConstraintCheckResult, MaxPromptAssemblyTrace, MaxTurnKnowledgeContext, TraceMessage } from "@/types";
+import type { ConversationMemoryV1, ConversationMessage, LLMCallDiagnosticTrace, MaxConstraintCheckResult, MaxPromptAssemblyTrace, MaxTurnKnowledgeContext, PromptSectionsDigest, TraceMessage } from "@/types";
+import { buildPromptSectionsDigest } from "@/services/promptSectionsDigest";
 import { getAntiHallucinationValidatorSettings, getGameplaySettings, getLLMSettings, isReasoningEnabledForModel } from "@/services/settingsService";
 import { buildCharacterPromptSections, loadCharacterPrompt, loadCharacterPromptByName, clearCharacterPromptCache } from "@/services/characterPromptService";
 import {
@@ -243,6 +244,11 @@ export interface SimulateMaxResult {
   model?: string;
   characterName?: string;
   promptTrace?: MaxPromptAssemblyTrace;
+  /**
+   * Turn detail lot 4 — the budget digest of what the character received (section
+   * sizes, souvenir ids, warnings), always returned, without any prompt or player text.
+   */
+  promptSections?: PromptSectionsDigest;
   messages?: TraceMessage[];
   diagnosticTrace?: LLMCallDiagnosticTrace | null;
   promptBuildLatencyMs?: number;
@@ -469,6 +475,7 @@ export async function simulateMaxResponse(
     model: result.model,
     characterName,
     promptTrace: opts?.diagnosticTrace ? promptTrace : undefined,
+    promptSections: buildPromptSectionsDigest(promptTrace),
     messages: opts?.diagnosticTrace ? messages : undefined,
     diagnosticTrace: opts?.diagnosticTrace ? result.diagnosticTrace : undefined,
     promptBuildLatencyMs,
