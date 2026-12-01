@@ -8,7 +8,8 @@ sans ouvrir chaque détail. Lecture seule côté admin.
   (`prompt_reprise_sessions_lecture_lot_1.md`).
 - Lot 2 (30 novembre) : contexte et hiérarchie visuelle, ci-dessous.
 - Lot 3 (30 novembre) : deux personnages, durées voix, titres des souvenirs, ci-dessous.
-- Lot 4 : proposé, non commencé ([reprise](prompt_reprise_detail_du_tour_lot_4.md)).
+- Lot 4 (1er décembre) : télémétrie lue au bon tour, souvenirs enregistrés, ci-dessous.
+- Lot 5 (1er décembre) : télémétrie écrite au bon tour, ci-dessous. Aucun lot ne suit.
 
 ## Lot 2 (30 novembre 2026) — contexte et lisibilité
 
@@ -178,3 +179,47 @@ nommés (J-3.10, J-3.12, J-1.01). Rien en production.
   après interruption est écrit avec le `turn_index` suivant) ; les autres
   lectures par tour de `voice_turn_events` ne bénéficient pas de la correction.
   Voir la [reprise lot 5](prompt_reprise_detail_du_tour_lot_5.md).
+
+## Lot 5 (1er décembre 2026) — télémétrie écrite au bon tour
+
+### Cause
+
+Le numéro de tour de la tentative est pris à l'ouverture de l'écoute (messages du
+joueur + 1). Quand le joueur reprend la parole pendant que le personnage
+réfléchit, le message annulé est encore compté ; il est ensuite fusionné avec la
+suite (`continueCancelledPlayerTurn`) et le tour traité reprend son numéro, alors
+que la tentative gardait le suivant. Base relue (`ab76a0c9…` tour 11) :
+`started` et `finished` au tour 12, `completed` au tour 11. Mesure sur 14 jours :
+406 réponses au bon tour, 93 au suivant.
+
+### Réalisation
+
+- `bindTurn(turnId, turnIndex)` (`voiceTurnTelemetryV2.ts`), appelé par
+  `processTurn` (`IndexPRD4.tsx`) : `voice_turn_finished` et `voice_turn_gm`
+  portent le `turn_id` et le `turn_index` du tour traité. Sans effet après la
+  clôture. Aucun champ ajouté, supprimé ou renommé ; aucune décision de parole
+  ni de mains libres modifiée.
+- `voice_turn_started`, déjà écrit à l'ouverture de l'écoute, garde le numéro
+  pris à ce moment : pour une reprise, joindre `started` et `finished` par
+  `attempt_id`. Un filtre `turn_id` sur `get-voice-latencies` ne remonte donc pas
+  ce `started`.
+- `alignFinishedTurns` reste pour les sessions déjà enregistrées (sans effet sur
+  les lignes justes).
+- Lectures par tour vérifiées : `AlertsTab.tsx` (comptes par gravité),
+  `LatencyTelemetryTab.tsx` (`voice_turn_completed` et `turn_id`),
+  `voiceTurnQuery.ts` / `voiceTurnProjection.ts` (regroupement par
+  `attempt_id`). Aucune ne dépend de l'ancien décalage.
+- Inchangé : les erreurs STT (`getTelemetryContext`) gardent le numéro pris à la
+  création de l'écoute.
+
+### Vérifications
+
+Typecheck, lint (0 erreur), tests de télémétrie vocale, MCP et
+`turnDetailReading.test.ts`, `npm run test:quality` (289 fichiers ; au premier
+passage, 2 tests d'un fichier ont échoué, verts au second sans changement),
+`npm run test:delivery` (36). Local, session sandbox
+`963cfd55-0b11-4555-a469-ccc1c5059b61` (micro simulé, parole reprise pendant la
+réflexion de Max) : tentative interrompue au tour 1, nouvelle tentative `started`
+au tour 2, `completed`, `finished` « completed » et `gm` au tour 1. Rien en
+production.
+

@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Télémétrie vocale écrite au bon tour (« Détail du tour », lot 5)] — 2026-12-01
+
+- Quand le joueur reprend la parole pendant que le personnage réfléchit, `voice_turn_finished` et `voice_turn_gm` portent désormais le `turn_index` / `turn_id` de la réponse (93 réponses sur 499 étaient au tour suivant en 14 jours). `voice_turn_started` garde le numéro pris à l'ouverture de l'écoute (joindre par `attempt_id`).
+- `alignFinishedTurns` conservé pour les anciennes sessions. Aucun champ supprimé ou renommé, aucune migration, aucune Edge Function.
+- Vérifié en local (session sandbox `963cfd55…`, micro simulé). Rien en production. [Plan](docs/plan_detail_du_tour.md#lot-5-1er-décembre-2026--télémétrie-écrite-au-bon-tour).
+
 ## [Admin › Sessions : liste sans doublon, épinglage RAG expliqué] — 2026-12-01
 
 - Liste des sessions : la ligne des personnages sous la date disparaît quand le titre la contient déjà (titre automatique) ; elle reste sous un nom saisi à la main.

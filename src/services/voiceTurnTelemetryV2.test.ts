@@ -26,6 +26,18 @@ describe("V2 observations without changing voice decisions", () => {
     expect(value.coverage.state).toBe("partial");
     expect(value.critical_wait).toBe("coverage_incomplete");
   });
+  it("closes a continued utterance on the turn it answers, not the one numbered at capture", () => {
+    const { turn, events } = attempt();
+    turn.bindTurn("s1:11", 11);
+    turn.finish("completed");
+    turn.bindTurn("s1:12", 12);
+    turn.gm({ service: "gm", requested_provider: null, requested_model: null, resolved_provider: null, resolved_model: null, effective_provider: null, effective_model: null, transport: null },
+      { request_id: "r1", clock: "edge_monotonic", spans: [] });
+    expect(events.map((event) => [event.event, event.value.turn_id, event.value.turn_index])).toEqual([
+      ["voice_turn_started", "s1:1", 1], ["voice_turn_finished", "s1:11", 11], ["voice_turn_gm", "s1:11", 11],
+    ]);
+    expect(new Set(events.map((event) => event.value.attempt_id)).size).toBe(1);
+  });
   it("keeps the avatar face cue of the line in the finished record, ignored once finished", () => {
     const { turn, events } = attempt();
     const cue = { provider: "anam" as const, cue: "concerned", sent: true, origin: "intent" as const, emotion: "tense", intensity: 1, source: "speech_state", speech_state: "Tu tournes autour", tempered: false };
