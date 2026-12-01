@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin › Sessions : « Détail du tour », lot 4] — 2026-12-01
+
+- Télémétrie au bon tour : un `voice_turn_finished` est lu au tour de la `voice_turn_completed` du même personnage écrite dans la même seconde (`alignFinishedTurns`) ; sinon il garde son `turn_index`. Corrige le statut, le premier son, les services et le visage de 18 % des réponses (ex. `ab76a0c9…` tour 11 : Max « terminé » au lieu d'« interrompu »). Lecture seule.
+- Souvenirs envoyés enregistrés pour toutes les sessions (accord d'Ulrich) : `simulateMaxResponse` renvoie toujours le résumé du budget (`promptSections`, sans texte de prompt ni texte joueur), écrit dans `pipeline.prompt`. Le personnage reçoit le même prompt.
+- Tests ajoutés ; vérifié en local (avant/après sur `ab76a0c9…`, session sandbox `d3f0a292…` avec titres de souvenirs). Rien en production. [Plan](docs/plan_detail_du_tour.md) · [reprise lot 5](docs/prompt_reprise_detail_du_tour_lot_5.md).
+
 ## [Admin › Données › Sessions : mise en page plus compacte] — 2026-11-30
 
 - Filtres de la liste sur deux colonnes en format réduit ; filtre « Campagne » retiré de la liste (le champ reste visible dans le détail). Compteur et sélection sur une ligne, « Exporter » et « Supprimer la sélection » côte à côte : la liste montre nettement plus de sessions.

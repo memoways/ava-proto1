@@ -1,6 +1,6 @@
 import type { PromptSectionsDigest } from "@/types";
 import { TurnAlertChips, TurnDetailPanel, type TraceStatus } from "@/components/admin/TurnDetailPanel";
-import { indexVoiceTurns, souvenirTitle, turnAlerts, voiceForCharacter, type TurnAlert, type TurnTimings, type VoiceTurnReading } from "@/services/turnDetailReading";
+import { alignFinishedTurns, indexVoiceTurns, souvenirTitle, turnAlerts, voiceForCharacter, type TurnAlert, type TurnTimings, type VoiceTurnReading } from "@/services/turnDetailReading";
 import { useEffect, useMemo, useState } from "react";
 import { readSessionEffectiveSettings } from "@/services/sessionEffectiveSettings";
 import { supabase } from "@/integrations/supabase/client";
@@ -761,17 +761,18 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
     }
     // Turn detail lot 2: only telemetry already written per turn, read through narrow JSON paths.
     const finished = supabase.from("voice_turn_events" as never)
-      .select("turn_index,event_name,character:metadata_json->>character,cue:metadata_json->avatar_cue,status:metadata_json->>status,input_mode:metadata_json->>input_mode,services:metadata_json->services,first_sound:metadata_json->durations->origin_to_output_estimated_ms,capture_error:metadata_json->capture_error,output_stream:metadata_json->output_stream")
+      .select("turn_index,event_name,created_at,character:metadata_json->>character,cue:metadata_json->avatar_cue,status:metadata_json->>status,input_mode:metadata_json->>input_mode,services:metadata_json->services,first_sound:metadata_json->durations->origin_to_output_estimated_ms,capture_error:metadata_json->capture_error,output_stream:metadata_json->output_stream")
       .eq("session_id", sessionId).eq("event_name", "voice_turn_finished")
       .order("created_at", { ascending: true }).limit(500);
     const completed = supabase.from("voice_turn_events" as never)
-      .select("turn_index,event_name,severity,blocker_step,character:metadata_json->>character,trigger:metadata_json->>stt_trigger,error_type:metadata_json->>error_type,had_fallback:metadata_json->had_fallback,rag_matches:metadata_json->rag->matches_count,tts_failed:metadata_json->tts_segments_failed,stt_ms:metadata_json->t_stt_total_ms,tts_first_byte_ms:metadata_json->t_tts_first_byte_ms,video_wait_ms:metadata_json->t_video_wait_ms")
+      .select("turn_index,event_name,created_at,severity,blocker_step,character:metadata_json->>character,trigger:metadata_json->>stt_trigger,error_type:metadata_json->>error_type,had_fallback:metadata_json->had_fallback,rag_matches:metadata_json->rag->matches_count,tts_failed:metadata_json->tts_segments_failed,stt_ms:metadata_json->t_stt_total_ms,tts_first_byte_ms:metadata_json->t_tts_first_byte_ms,video_wait_ms:metadata_json->t_video_wait_ms")
       .eq("session_id", sessionId).eq("event_name", "voice_turn_completed")
       .order("created_at", { ascending: true }).limit(500);
     void Promise.all([finished, completed]).then(([finishedResult, completedResult]) => {
       if (!active) return;
-      const finishedRows = (finishedResult.data ?? []) as unknown as Array<Record<string, unknown>>;
       const completedRows = (completedResult.data ?? []) as unknown as Array<Record<string, unknown>>;
+      // Lot 4: a reply's finished row can carry the next turn_index; read it at its completed row's turn.
+      const finishedRows = alignFinishedTurns((finishedResult.data ?? []) as unknown as Array<Record<string, unknown>>, completedRows);
       setFaceRows(finishedRows as unknown as FaceCueRow[]);
       setVoiceByTurn(indexVoiceTurns([...finishedRows, ...completedRows]));
     });

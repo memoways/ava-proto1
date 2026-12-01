@@ -133,6 +133,26 @@ describe("buildMaxSystemPrompt — variante rich_v2", () => {
     expect(trace.budget?.withinBudget).toBe(true);
   });
 
+  it("renvoie toujours le résumé du budget, sans texte de prompt, même sans trace de diagnostic", async () => {
+    vi.mocked(loadCharacterPromptByName).mockResolvedValue(FIELDS as never);
+    vi.mocked(callLLMWithUsage).mockResolvedValue({
+      content: "Je vous écoute.", usage: null, generationId: "gen-2", model: "openai/gpt-4.1-mini", latencyMs: 90, diagnosticTrace: null,
+    } as never);
+    const result = await simulateMaxResponse({
+      conversationHistory: [],
+      userMessage: "Que s'est-il passé hier ?",
+      ragContext: "Souvenir 1\nLe thermos était encore chaud.",
+    });
+    expect(result.promptTrace).toBeUndefined();
+    expect(result.messages).toBeUndefined();
+    const digest = result.promptSections!;
+    expect(digest.variant).toBe("rich_v2");
+    expect(digest.sections.length).toBeGreaterThan(0);
+    const serialized = JSON.stringify(digest);
+    expect(serialized).not.toContain("thermos");
+    expect(serialized).not.toContain("Que s'est-il passé");
+  });
+
   it("trace les sous-parties, la timeline retenue et le niveau de profondeur", async () => {
     vi.mocked(loadCharacterPromptByName).mockResolvedValue(FIELDS as never);
     const result = await simulateMaxResponse({

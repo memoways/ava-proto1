@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatSeconds, indexVoiceTurns, inputLabel, pipelineSummary, readSouvenirs, serviceLabel, souvenirTitle, stepLabel, turnAlerts, voiceForCharacter } from "./turnDetailReading";
+import { alignFinishedTurns, formatSeconds, indexVoiceTurns, inputLabel, pipelineSummary, readSouvenirs, serviceLabel, souvenirTitle, stepLabel, turnAlerts, voiceForCharacter } from "./turnDetailReading";
 
 describe("turn detail reading", () => {
   it("merges the finished and completed voice events of a turn, without guessing missing fields", () => {
@@ -50,6 +50,44 @@ describe("turn detail reading", () => {
     const maxOnly = indexVoiceTurns([{ turn_index: 11, event_name: "voice_turn_finished", character: "max", status: "interrupted" }]).get(11);
     expect(voiceForCharacter(maxOnly, "emma", true)).toBeUndefined();
     expect(voiceForCharacter(maxOnly, "max", true)?.status).toBe("interrupted");
+  });
+
+  it("reads a completed reply at the turn of its completed row, not the next turn_index (session ab76a0c9, turn 11)", () => {
+    const finished = [
+      { turn_index: 10, event_name: "voice_turn_finished", created_at: "2026-11-27 18:31:49.763416+00", character: "max", status: "completed", first_sound: "2477" },
+      { turn_index: 11, event_name: "voice_turn_finished", created_at: "2026-11-27 18:31:55.855563+00", character: "max", status: "interrupted" },
+      { turn_index: 12, event_name: "voice_turn_finished", created_at: "2026-11-27 18:32:07.945381+00", character: "max", status: "completed", first_sound: "4456" },
+      { turn_index: 12, event_name: "voice_turn_finished", created_at: "2026-11-27 18:32:26.677969+00", character: "emma", status: "interrupted" },
+      { turn_index: 14, event_name: "voice_turn_finished", created_at: "2026-11-27 18:32:47.453401+00", character: "emma", status: "completed" },
+    ];
+    const completed = [
+      { turn_index: 10, event_name: "voice_turn_completed", created_at: "2026-11-27 18:31:49.76248+00", character: "max" },
+      { turn_index: 11, event_name: "voice_turn_completed", created_at: "2026-11-27 18:32:07.93404+00", character: "max" },
+      { turn_index: 14, event_name: "voice_turn_completed", created_at: "2026-11-27 18:32:47.458432+00", character: "emma" },
+    ];
+    const aligned = alignFinishedTurns(finished, completed);
+    expect(aligned.map((row) => row.turn_index)).toEqual([10, 11, 11, 12, 14]);
+    expect(finished[2].turn_index).toBe(12);
+    const byTurn = indexVoiceTurns([...aligned, ...completed]);
+    expect(voiceForCharacter(byTurn.get(11), "max")?.status).toBe("completed");
+    expect(voiceForCharacter(byTurn.get(11), "max")?.firstSoundMs).toBe(4456);
+    expect(Object.keys(byTurn.get(12)?.byCharacter ?? {})).toEqual(["emma"]);
+  });
+
+  it("keeps a finished row at its own turn without a completed row of the same character in the same second", () => {
+    const aligned = alignFinishedTurns(
+      [
+        { turn_index: 5, created_at: "2026-11-27 10:00:01.500+00", character: "max", status: "completed" },
+        { turn_index: 7, created_at: "2026-11-27 10:00:10.000+00", character: "max", status: "completed" },
+        { turn_index: 8, character: "max", status: "completed" },
+      ],
+      [
+        { turn_index: 4, created_at: "2026-11-27 10:00:01.400+00", character: "emma" },
+        { turn_index: 6, created_at: "2026-11-27 10:00:08.500+00", character: "max" },
+        { turn_index: 7, created_at: "2026-11-27 10:00:20.000+00", character: "max" },
+      ],
+    );
+    expect(aligned.map((row) => row.turn_index)).toEqual([5, 7, 8]);
   });
 
   it("orders voice-side durations with the journal first and telemetry filling the gaps", () => {
