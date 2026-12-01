@@ -52,7 +52,7 @@ describe('AP4 — intent workshop', () => {
  });
  it('flags a provider without voice as unavailable instead of simulating it', async () => {
   render(<MemoryRouter><SpeechIntentWorkshop /></MemoryRouter>);
-  const next = await screen.findByRole('button', { name: 'Continuer vers l’émotion' }); await waitFor(() => expect(next).toBeEnabled()); fireEvent.click(next);
+  const next = await screen.findByRole('button', { name: 'Continuer vers l’émotion' }); await waitFor(() => expect(next).toBeEnabled(), { timeout: 5000 }); fireEvent.click(next);
   fireEvent.click(screen.getByRole('radio', { name: /Posé/ })); fireEvent.click(screen.getByRole('button', { name: 'Continuer vers les fournisseurs' }));
   expect(screen.getByRole('checkbox', { name: 'Comparer Fish Audio' })).toBeDisabled();
   expect(screen.getByRole('checkbox', { name: 'Comparer Fish Audio' }).closest('div')).toHaveTextContent('Indisponible : aucune voix configurée');

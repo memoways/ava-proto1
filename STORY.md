@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-11-30 (Donner envie de finir)  
+> **Last Updated**: 2026-12-01 (Une case qui s'explique)  
+
+---
+
+## Une case qui s'explique (1er décembre 2026)
+
+En relisant les sessions, Ulrich voyait les personnages écrits deux fois et une case « Épingler pour le laboratoire RAG » dont rien ne disait l'usage. Le doublon est parti, la case porte désormais sa phrase d'explication et son lien. En cherchant la réponse, une limite est apparue : épingler propose une question au laboratoire sans garantir qu'elle y apparaisse.
 
 ---
 

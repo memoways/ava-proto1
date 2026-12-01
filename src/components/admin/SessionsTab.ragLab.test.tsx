@@ -99,6 +99,31 @@ describe("SessionsTab — envoi vers le laboratoire RAG", () => {
     }));
   });
 
+  it("explique à quoi sert l’épinglage et mène au laboratoire", async () => {
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <SessionsTab sessions={[session]} selectedSessionId={null} onSelectSession={vi.fn()} onRefresh={vi.fn()} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText("Session test"));
+    fireEvent.click(screen.getByText("Détail du tour"));
+
+    expect(await screen.findByRole("link", { name: "Laboratoire RAG" }))
+      .toHaveAttribute("href", "/admin/qualite/laboratoire-rag");
+  });
+
+  it("ne répète pas les personnages sous un titre automatique", () => {
+    const view = (name: string | null) => (
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <SessionsTab sessions={[{ ...session, name }]} selectedSessionId={null} onSelectSession={vi.fn()} onRefresh={vi.fn()} />
+      </MemoryRouter>
+    );
+    const { rerender } = render(view(null));
+    expect(screen.queryByText("Max", { selector: "p" })).not.toBeInTheDocument();
+    rerender(view("Session test"));
+    expect(screen.getByText("Max", { selector: "p" })).toBeInTheDocument();
+  });
+
   it("montre la trajectoire de l'émotion du visage Anam, réplique par réplique", async () => {
     render(
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
