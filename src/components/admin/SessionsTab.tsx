@@ -1045,7 +1045,10 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
                 <div className="min-w-0">
                   <span className="text-sm font-semibold">{s.name || autoSessionTitle(s)}</span>
                   <p className="text-xs text-muted-foreground">{fmt(s.started_at)}</p>
-                  <p className="text-xs text-muted-foreground">{sessionCharacterLabel(s)}</p>
+                  {/* The automatic title already names the characters; only a custom name needs this line. */}
+                  {!(s.name || autoSessionTitle(s)).includes(sessionCharacterLabel(s)) && (
+                    <p className="text-xs text-muted-foreground">{sessionCharacterLabel(s)}</p>
+                  )}
                 </div>
               </div>
               {/* Action buttons on hover */}

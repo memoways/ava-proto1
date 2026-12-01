@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin › Sessions : liste sans doublon, épinglage RAG expliqué] — 2026-12-01
+
+- Liste des sessions : la ligne des personnages sous la date disparaît quand le titre la contient déjà (titre automatique) ; elle reste sous un nom saisi à la main.
+- « Détail du tour » : une phrase sous « Épingler pour le laboratoire RAG » dit à quoi sert la case et mène à Qualité › Laboratoire RAG. Constat non traité : l'épinglage ne garantit pas que la question apparaisse (filtre des questions courtes ou vagues, synthèse limitée à 20 types).
+- Tests ajoutés ; vérifié en local à 1440 × 900. Aucune migration, aucune Edge Function, rien en production.
+
 ## [Admin › Sessions : « Détail du tour », lot 4] — 2026-12-01
 
 - Télémétrie au bon tour : un `voice_turn_finished` est lu au tour de la `voice_turn_completed` du même personnage écrite dans la même seconde (`alignFinishedTurns`) ; sinon il garde son `turn_index`. Corrige le statut, le premier son, les services et le visage de 18 % des réponses (ex. `ab76a0c9…` tour 11 : Max « terminé » au lieu d'« interrompu »). Lecture seule.

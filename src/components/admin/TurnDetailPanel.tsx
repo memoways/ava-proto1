@@ -268,16 +268,23 @@ export function TurnDetailPanel(props: TurnDetailPanelProps) {
         )}
 
         {props.pin && (
-          <label className="flex w-fit items-center gap-1.5 text-[11px] text-muted-foreground/80">
-            <Checkbox
-              checked={props.pin.checked}
-              disabled={props.pin.disabled}
-              onCheckedChange={(checked) => props.pin?.onChange(checked === true)}
-              aria-label="Épingler pour le laboratoire RAG"
-            />
-            <FlaskConical className="h-3 w-3" />
-            <span>{props.pin.storageMissing ? "Migration Laboratoire RAG requise" : "Épingler pour le laboratoire RAG"}</span>
-          </label>
+          <div className="space-y-1">
+            <label className="flex w-fit items-center gap-1.5 text-[11px] text-muted-foreground/80">
+              <Checkbox
+                checked={props.pin.checked}
+                disabled={props.pin.disabled}
+                onCheckedChange={(checked) => props.pin?.onChange(checked === true)}
+                aria-label="Épingler pour le laboratoire RAG"
+              />
+              <FlaskConical className="h-3 w-3" />
+              <span>{props.pin.storageMissing ? "Migration Laboratoire RAG requise" : "Épingler pour le laboratoire RAG"}</span>
+            </label>
+            <p className="text-[11px] text-muted-foreground/70">
+              Propose cette question (★) dans les « Questions fréquentes » du{" "}
+              <Link to={adminTabPath("max-test")} className="text-primary hover:underline">Laboratoire RAG</Link>
+              , pour tester les souvenirs qu'elle fait remonter. Sans effet sur les conversations.
+            </p>
+          </div>
         )}
       </div>
     </details>
