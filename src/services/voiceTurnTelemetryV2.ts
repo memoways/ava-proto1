@@ -153,6 +153,12 @@ export function createVoiceTurnV2(
   };
   return {
     attemptId: value.attempt_id, observe,
+    /**
+     * The turn number is only settled once the utterance is processed: a capture opened while a
+     * cancelled player message was still counted holds the next one. `voice_turn_started` is
+     * already written and keeps the capture value; `attempt_id` links the two.
+     */
+    bindTurn(turnId: string, turnIndex: number) { if (!finished) { value.turn_id = turnId; value.turn_index = turnIndex; } },
     interruption(event: import("./handsFreeVoice").InterruptionObservation) {
       if (finished) return;
       if (value.interruptions!.length >= 64) { value.interruptions_capped = true; return; }

@@ -1828,6 +1828,7 @@ const IndexPRD4 = () => {
         latency_origin: "transcript_final",
       }, inputReadyAt, recordVoiceTurnV2);
       inputTelemetryRef.current = null;
+      telemetry.bindTurn(turnId, turnIndex);
       telemetry.setOrigin(inputReadyAt, latencyOrigin === "ptt_finalized" ? "ptt_release" : inputMode === "hands_free" ? "app_turn_decision" : latencyOrigin);
       telemetry.observe("transcript_final");
       activeVoiceTelemetryRef.current = telemetry;
