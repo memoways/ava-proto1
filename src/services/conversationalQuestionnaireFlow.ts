@@ -42,8 +42,13 @@ export interface ScoreInference {
   confidence: number;
 }
 
-/** Below this confidence the model's score is not proposed: the score is asked directly. */
-export const SCORE_CONFIDENCE_THRESHOLD = 0.6;
+/**
+ * Below this confidence the model's score is not proposed: the score is asked directly.
+ * 0.75 and not 0.6: on « Oui. » alone, gpt-5.6-luna answers 4 with 0.72, which proposes a
+ * note from no appraisal at all (2 December 2026). Provisional, to measure again on the bench
+ * (`npm run eval:questionnaire-score`) with Luna, whose confidences run higher than flash-lite's.
+ */
+export const SCORE_CONFIDENCE_THRESHOLD = 0.75;
 
 export interface FlowState {
   index: number;

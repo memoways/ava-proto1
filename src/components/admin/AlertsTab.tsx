@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
+import { QUESTIONNAIRE_SCORE_ERROR_PREFIX } from "@/services/conversationalScoreInferenceClient";
 
 interface VoiceErrorRow {
   id: string;
@@ -80,11 +81,12 @@ export default function AlertsTab() {
     const p95 = values.length ? values[Math.min(values.length - 1, Math.floor(values.length * 0.95))] : null;
     return {
       p95,
+      scoreFailures: errors.filter((error) => error.error_type.startsWith(QUESTIONNAIRE_SCORE_ERROR_PREFIX)).length,
       fallbacks: turns.filter((turn) => turn.metadata_json?.had_fallback === true).length,
       criticalTurns: turns.filter((turn) => turn.severity === "critical" || turn.severity === "failed").length,
       budgetWarnings: usage.filter((row) => (row.total_tokens ?? 0) >= LLM_BUDGET_WARNING_TOKENS).length,
     };
-  }, [latencies, turns, usage]);
+  }, [errors, latencies, turns, usage]);
 
   return (
     <div className="space-y-4">
@@ -97,15 +99,16 @@ export default function AlertsTab() {
           <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Rafraîchir
         </Button>
       </div>
-      <div className="grid gap-3 md:grid-cols-4">
-        <MetricCard icon={ShieldAlert} label="Erreurs voix" value={errors.length} alert={errors.length > 0} />
+      <div className="grid gap-3 md:grid-cols-5">
+        <MetricCard icon={ShieldAlert} label="Erreurs voix" value={errors.length - metrics.scoreFailures} alert={errors.length - metrics.scoreFailures > 0} />
+        <MetricCard icon={AlertTriangle} label="Note proposée en échec" value={metrics.scoreFailures} alert={metrics.scoreFailures > 0} />
         <MetricCard icon={Waves} label="Fallbacks" value={metrics.fallbacks} alert={metrics.fallbacks >= 3} />
         <MetricCard icon={Clock3} label="p95 latence" value={metrics.p95 === null ? "—" : `${metrics.p95} ms`} alert={(metrics.p95 ?? 0) > P95_TARGET_MS} />
         <MetricCard icon={AlertTriangle} label="Budgets LLM" value={metrics.budgetWarnings} alert={metrics.budgetWarnings > 0} />
       </div>
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Erreurs voix récentes</CardTitle>
+          <CardTitle className="text-base">Erreurs récentes</CardTitle>
           <CardDescription>{metrics.criticalTurns} tour(s) critique(s) ou échoué(s), objectif p95 ≤ 2 s.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
