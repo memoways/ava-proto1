@@ -4,7 +4,7 @@ import type {
   ExperienceDirectorEditorConfig,
   ExperienceDirectorGuardrails,
 } from "@/types";
-import { EXPERIENCE_FRAME_POSTURE_TEXT, FORBID_SPONTANEOUS_HANDOFF_TEXT, normalizeExperienceFrameConfig } from "@/services/experienceFrame";
+import { EXPERIENCE_FRAME_POSTURE_TEXT, normalizeExperienceFrameConfig } from "@/services/experienceFrame";
 import { CHARACTER_TIME_CUE_PHASES, CHARACTER_TIME_CUE_SUFFIX, isCharacterTimeCuesEnabled } from "@/services/characterTimeCues";
 import { PRIORITY_LEVEL_TEXT, priorityLevelsFragment } from "@/services/gmPriorities";
 import { displayNameForCharacter } from "@/services/characterRegistry";
@@ -93,18 +93,6 @@ export const guidanceLengthFragment = (config: ExperienceDirectorConfig) =>
   `Longueur de next_turn_guidance : ${GUIDANCE_LABELS[config.editor.guidanceLength]}`;
 export const prioritiesFragment = priorityLevelsFragment;
 
-const handoffsActive = (config: ExperienceDirectorConfig) => config.editor.allowHandoffs && config.maximumHandoffsPerSession > 0;
-
-export function handoffFragment(config: ExperienceDirectorConfig): string {
-  return `- Handoff entre Max et Emma : ${handoffsActive(config) ? `autorisé à partir du tour ${config.minimumHandoffTurn} (suggestions GM seulement), au maximum ${config.maximumHandoffsPerSession} fois, avec ${config.minimumTurnsBetweenHandoffs} tour(s) de pause entre deux propositions. Bidirectionnel. Ne force jamais le joueur.` : "désactivé — retourne action.type=none à la place"}.`;
-}
-
-export function handoffRulesFragment(config: ExperienceDirectorConfig): string {
-  return config.editor.handoffRules.length
-    ? `- Règles thématiques : ${config.editor.handoffRules.map((rule) => `${rule.targetCharacter} si thèmes/topics [${[...rule.themes, ...rule.topics].join(", ")}]`).join(" ; ")}.`
-    : "- Aucune règle thématique supplémentaire.";
-}
-
 export function cinematicsFragment(config: ExperienceDirectorConfig): string {
   return `- Cinématiques : ${config.editor.allowCinematics ? "autorisées lorsqu'une vidéo disponible rejoint le sens de l'échange (contexte d'abord, voir Règles \"trigger_video_id\") et que les garde-fous valident l'action" : "désactivées — retourne trigger_video_id=null et aucune action cinematic"}.`;
 }
@@ -128,10 +116,10 @@ export function customInstructionsFragment(config: ExperienceDirectorConfig): st
 // ---------------------------------------------------------------------------
 
 export type GmSettingId =
-  | "tone" | "guidanceLength" | "priorities" | "allowHandoffs" | "allowCinematics" | "gmMode"
-  | "frameEnabled" | "frameText" | "frameExposure" | "framePosture" | "forbidSpontaneousHandoff" | "activeCharacters"
-  | "minimumHandoffTurn" | "maximumHandoffsPerSession" | "minimumTurnsBetweenHandoffs" | "directorTimeoutMs"
-  | "handoffRules" | "projectContext" | "openQuestions" | "opennessPace" | "derailTolerance" | "falseStatusGuidance"
+  | "tone" | "guidanceLength" | "priorities" | "allowCinematics" | "gmMode"
+  | "frameEnabled" | "frameText" | "frameExposure" | "framePosture" | "activeCharacters"
+  | "directorTimeoutMs"
+  | "projectContext" | "openQuestions" | "opennessPace" | "derailTolerance" | "falseStatusGuidance"
   | "customInstructions" | "characterTimeCues";
 
 export interface GmSettingEntry {
@@ -154,23 +142,17 @@ function frameFragments(config: ExperienceDirectorConfig, text: (frame: ReturnTy
   return [character(value), gm(value)];
 }
 
-const handoffCode = (config: ExperienceDirectorConfig) => handoffsActive(config)
-  ? `Le garde valide chaque proposition de passage : au moins ${config.minimumHandoffTurn} échange(s) complet(s), ${config.maximumHandoffsPerSession} passage(s) max par session, ${config.minimumTurnsBetweenHandoffs} tour(s) entre deux. Les mêmes seuils s'appliquent aux demandes explicites du joueur.`
-  : "Le garde refuse toute proposition de passage du GM. Une demande explicite du joueur reste possible.";
-
 /** One sentence per mode: what it cuts. Shown under the selector and in the preview. */
 export const GM_MODE_TEXT: Record<"off" | "light" | "full", string> = {
-  off: "Aucun appel GM après les tours : ni mémoire structurée, relation, passage proposé par le GM, cinématique ni conseil ; la fin se fait au minuteur. Le personnage garde sa fiche, le RAG, l'historique de la conversation et le cadre ; la demande explicite du joueur de changer de personnage garde sa règle de procédure.",
-  light: "Le GM tourne (mémoire, relation, passages, cinématiques, fin d'appel) mais le conseil du tour suivant, l'état de parole proposé et les sujets déjà abordés ne sont pas transmis au personnage ; le conseil reste visible dans l'historique.",
-  full: "Tout est actif : le conseil du tour suivant, l'état de parole proposé et les sujets déjà abordés sont transmis au personnage, en plus de la mémoire, des passages, des cinématiques et de la fin d'appel.",
+  off: "Aucun appel GM après les tours : ni mémoire structurée, relation, cinématique ni conseil ; la fin se fait au minuteur. Le personnage garde sa fiche, le RAG, l'historique de la conversation et le cadre ; la demande explicite du joueur de changer de personnage garde sa règle de procédure.",
+  light: "Le GM tourne (mémoire, relation, cinématiques, fin d'appel) mais le conseil du tour suivant, l'état de parole proposé et les sujets déjà abordés ne sont pas transmis au personnage ; le conseil reste visible dans l'historique.",
+  full: "Tout est actif : le conseil du tour suivant, l'état de parole proposé et les sujets déjà abordés sont transmis au personnage, en plus de la mémoire, des cinématiques et de la fin d'appel.",
 };
 
 export const GM_SETTINGS_REGISTRY: readonly GmSettingEntry[] = [
   { id: "tone", label: "Posture du directeur", destinations: ["gm_prompt"], fragment: (c) => [gm(toneFragment(c))] },
   { id: "guidanceLength", label: "Longueur de la guidance", destinations: ["gm_prompt"], fragment: (c) => [gm(guidanceLengthFragment(c))] },
   { id: "priorities", label: "Priorités d'analyse", destinations: ["gm_prompt"], fragment: (c) => [gm(prioritiesFragment(c))] },
-  { id: "allowHandoffs", label: "Suggestions de passage Max ↔ Emma", destinations: ["gm_prompt", "code"],
-    fragment: (c) => [gm(handoffFragment(c)), code(handoffCode(c))] },
   { id: "allowCinematics", label: "Cinématiques pilotées par le GM", destinations: ["gm_prompt", "code"],
     fragment: (c) => [gm(cinematicsFragment(c)), code(c.editor.allowCinematics
       ? "Le garde laisse passer une cinématique proposée si les règles de l'onglet Cinématiques la valident."
@@ -188,22 +170,10 @@ export const GM_SETTINGS_REGISTRY: readonly GmSettingEntry[] = [
     ].filter(Boolean).join("\n") || "(aucune exposition envoyée)") },
   { id: "framePosture", label: "Posture soutien / confiance", destinations: ["character_prompt", "gm_prompt"],
     fragment: (c) => frameFragments(c, (frame) => [EXPERIENCE_FRAME_POSTURE_TEXT[frame.posture], frame.postureNotes].filter(Boolean).join("\n")) },
-  { id: "forbidSpontaneousHandoff", label: "Interdire les renvois spontanés", destinations: ["character_prompt", "gm_prompt"],
-    fragment: (c) => frameFragments(c, (frame) => frame.forbidSpontaneousHandoff ? FORBID_SPONTANEOUS_HANDOFF_TEXT : "Aucune consigne : le personnage peut renvoyer de lui-même vers un autre personnage.") },
   { id: "activeCharacters", label: "Personnages actifs", destinations: ["code"],
-    fragment: (c) => [code(`Personnages proposés au joueur et seules cibles de passage acceptées : ${(c.activeCharacters ?? []).map(displayNameForCharacter).join(", ") || "aucun"}.`)] },
-  { id: "minimumHandoffTurn", label: "Échanges complets par appel", destinations: ["gm_prompt", "code"],
-    fragment: (c) => [gm(handoffFragment(c)), code(handoffCode(c))] },
-  { id: "maximumHandoffsPerSession", label: "Passages max par session", destinations: ["gm_prompt", "code"],
-    fragment: (c) => [gm(handoffFragment(c)), code(handoffCode(c))] },
-  { id: "minimumTurnsBetweenHandoffs", label: "Pause entre deux suggestions", destinations: ["gm_prompt", "code"],
-    fragment: (c) => [gm(handoffFragment(c)), code(handoffCode(c))] },
+    fragment: (c) => [code(`Personnages proposés au joueur (grille et raccourci d'appel) : ${(c.activeCharacters ?? []).map(displayNameForCharacter).join(", ") || "aucun"}.`)] },
   { id: "directorTimeoutMs", label: "Timeout du directeur", destinations: ["code"],
     fragment: (c) => [code(`Le GM dispose de ${c.directorTimeoutMs} ms pour décider ; au-delà, la conversation continue avec une décision neutre.`)] },
-  { id: "handoffRules", label: "Règles thématiques de suggestion", destinations: ["gm_prompt", "code"],
-    fragment: (c) => [gm(handoffRulesFragment(c)), code(c.editor.handoffRules.length
-      ? "Si le GM ne propose rien et qu'un thème ou sujet du tour recoupe une règle, le code propose le passage correspondant (toujours soumis au garde)."
-      : "Aucune règle : le code ne propose aucun passage de lui-même.")] },
   { id: "projectContext", label: "Contexte du projet", destinations: ["gm_prompt"],
     fragment: (c) => [gm(projectContextFragment(c) || "Contexte vide : aucune section CONTEXTE DU PROJET.")] },
   { id: "openQuestions", label: "Questions ouvertes", destinations: ["gm_prompt"],

@@ -1,6 +1,6 @@
 /** PRD4 — Écran 8 : Conversation avec Max (toggle-to-talk, fond Max plein écran) */
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Mic, Square, PhoneOff, Loader2, VideoOff, PhoneCall } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Mic, Square, PhoneOff, Loader2, VideoOff, Phone } from "lucide-react";
 import maxLarge from "@/assets/characters/max-large.jpg";
 import maxAvatar from "@/assets/characters/max.jpg";
 import emmaAvatar from "@/assets/characters/emma.jpg";
@@ -8,7 +8,6 @@ import { displayNameForCharacter } from "@/services/characterRegistry";
 import type { AudioState, ConversationMessage } from "@/types";
 import { cn } from "@/lib/utils";
 import type { StreamingAvatarConnectionState } from "@/services/streamingAvatar";
-import { Button } from "@/components/ui/button";
 import { sliceConversationForCharacter } from "@/services/characterConversation";
 
 interface Props {
@@ -45,12 +44,13 @@ interface Props {
   /** Character the live video room was opened for (Max unless another one is linked). */
   avatarCharacter?: "max" | "emma";
   portraitUrl?: string | null;
-  handoffIssue?: { phase: 'preparing' | 'error'; reason: string; reload?: boolean } | null;
-  onRetryHandoff?: () => void;
-  handoffOffer?: { reason: string; targetCharacter?: "max" | "emma" } | null;
-  handoffPortraitUrl?: string | null;
-  handoffCalling?: boolean;
-  handoffInputLocked?: boolean;
+  /**
+   * Call shortcut: characters the player may call next (active, ready, never called in the session,
+   * not the one on the line). Empty before the exchange threshold: nothing is shown.
+   */
+  shortcutCharacters?: Array<"max" | "emma">;
+  /** A click closes this call normally, then opens the chosen character's call screen. */
+  onCallCharacter?: (character: "max" | "emma") => void;
   /** A cinematic is announced: no new turn and no interruption until it is over. */
   inputHeld?: boolean;
   /** A cinematic is coming: discreet capsule under the characters, with « Ignorer ». */
@@ -62,9 +62,6 @@ interface Props {
    * mounted so its voice goes on, and every control stays usable.
    */
   cinematicOverlay?: boolean;
-  handoffCallingTarget?: "max" | "emma";
-  onAcceptHandoff?: () => void;
-  onRejectHandoff?: () => void;
 }
 
 const characterCapsuleClass = "flex min-h-14 w-full items-center gap-3 rounded-full border bg-background/60 px-3 py-2 text-left backdrop-blur-md";
@@ -89,40 +86,30 @@ const ConversationScreen = ({
   activeCharacter,
   avatarCharacter = "max",
   portraitUrl = null,
-  handoffIssue = null,
-  handoffOffer = null,
-  handoffPortraitUrl = null,
-  handoffCalling = false,
-  handoffInputLocked = false,
+  shortcutCharacters = [],
+  onCallCharacter,
   inputHeld = false,
   cinematicAnnounced = false,
   onIgnoreCinematic,
   cinematicOverlay = false,
-  handoffCallingTarget = "emma",
-  onAcceptHandoff,
-  onRejectHandoff,
 }: Props) => {
-  const handoffStatusId = useId();
   // Le flux vidéo en direct est celui du personnage qui a ouvert l'appel. Pour tout
   // autre personnage, on n'affiche ni le flux, ni sa dernière image figée : sa photo.
   const callLayout = layout === "call";
   const touchTargets = callLayout || touchFirst;
   // The call screen never shows the avatar stream, whatever the caller requests.
   const streamingAvatarActive = streamingAvatarRequested && activeCharacter === avatarCharacter && !callLayout;
-  const handoffInputBlocked = handoffCalling || handoffInputLocked;
-  const disabled = handoffInputBlocked || inputHeld || audioState === "mic_starting" || audioState === "user_finalizing" || audioState === "max_thinking" || audioState === "max_speaking";
+  const disabled = inputHeld || audioState === "mic_starting" || audioState === "user_finalizing" || audioState === "max_thinking" || audioState === "max_speaking";
   const recording = audioState === "user_speaking";
 
   const handleToggleTalk = useCallback(() => {
     if (handsFree) {
-      if ((handoffInputBlocked) && !handsFreeListening) return;
       if (audioState !== "mic_starting") onToggleHandsFree?.();
       return;
     }
-    if (handoffInputBlocked) return;
     if (audioState === "idle" && !inputHeld) onPTTPress();
     else if (audioState === "user_speaking") onPTTRelease();
-  }, [audioState, handoffInputBlocked, handsFree, handsFreeListening, inputHeld, onPTTPress, onPTTRelease, onToggleHandsFree]);
+  }, [audioState, handsFree, handsFreeListening, inputHeld, onPTTPress, onPTTRelease, onToggleHandsFree]);
 
   useEffect(() => {
     const isInteractiveTarget = (target: EventTarget | null) => {
@@ -131,13 +118,12 @@ const ConversationScreen = ({
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.code !== "Space" || event.repeat || isInteractiveTarget(event.target)) return;
-      if (handoffInputBlocked) return;
       event.preventDefault();
       handleToggleTalk();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleToggleTalk, handoffInputBlocked]);
+  }, [handleToggleTalk]);
 
   // Only the user's words are displayed, scoped to the active character.
   const lastUserText = useMemo(() => {
@@ -224,52 +210,39 @@ const ConversationScreen = ({
   const displayName = displayNameForCharacter(activeCharacter);
   const portrait = portraitUrl ?? (activeCharacter === "emma" ? emmaAvatar : maxAvatar);
   const backgroundPortrait = portraitUrl ?? (activeCharacter === "emma" ? emmaAvatar : maxLarge);
-  const offerTarget = handoffOffer?.targetCharacter ?? (activeCharacter === "max" ? "emma" : "max");
-  const offerTargetName = displayNameForCharacter(offerTarget);
-  const offerPortrait = handoffPortraitUrl ?? (offerTarget === "max" ? maxAvatar : emmaAvatar);
-  const handoffPreparing = !handoffOffer && handoffIssue?.phase === "preparing";
-  const handoffCaptureBusy = audioState === "mic_starting" || audioState === "user_finalizing" || recording;
-  const handoffReady = Boolean(handoffOffer) && !handoffInputBlocked && !handoffCaptureBusy;
-  const handoffStatus = handoffInputBlocked ? "Connexion…"
-    : handoffOffer ? (handoffCaptureBusy ? "Parole en cours" : "Disponible")
-    : handoffPreparing ? "En préparation…" : "Indisponible";
-  const callingName = displayNameForCharacter(handoffCallingTarget ?? "emma");
+  const shortcutControls = shortcutCharacters.length > 0 && onCallCharacter ? (
+    <div data-testid="call-shortcuts" className="flex w-full flex-col items-stretch gap-2">
+      {shortcutCharacters.map(target => {
+        const targetName = displayNameForCharacter(target);
+        return (
+          <button
+            key={target}
+            type="button"
+            data-character-capsule="shortcut"
+            data-character={target}
+            aria-label={`Appeler ${targetName}`}
+            onClick={() => onCallCharacter(target)}
+            className={cn(characterCapsuleClass, touchTargets && "min-h-11",
+              "border-accent bg-accent/15 text-foreground transition-colors hover:bg-accent/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent",
+            )}
+          >
+            <img src={target === "max" ? maxAvatar : emmaAvatar} alt="" className="h-8 w-8 shrink-0 rounded-full border border-border object-cover" />
+            <span className="min-w-0 pr-1">
+              <span className="block text-xs font-medium leading-none">Appeler {targetName}</span>
+              <span className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-accent">
+                <Phone aria-hidden="true" className="h-3 w-3 shrink-0" />
+                Raccourci
+              </span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  ) : null;
 
-  const handoffControls = (
+  const headerExtras = (
     <>
-    <span className="sr-only" aria-live="polite" aria-atomic="true">
-      {handoffOffer ? `${displayName} vous propose de parler avec ${offerTargetName}.`
-        : handoffPreparing ? `Passage vers ${offerTargetName} en préparation.` : ""}
-    </span>
-    <button
-      type="button"
-      data-character-capsule="handoff"
-      data-state={handoffReady ? "ready" : handoffOffer ? "busy" : handoffPreparing ? "preparing" : "unavailable"}
-      aria-label={handoffOffer ? `Appeler ${offerTargetName}` : `Passage vers ${offerTargetName} — ${handoffPreparing ? "en préparation" : "indisponible"}`}
-      aria-describedby={handoffStatusId}
-      disabled={!handoffReady}
-      onClick={onAcceptHandoff}
-      className={cn(characterCapsuleClass,
-        "transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed",
-        handoffReady ? "animate-handoff-ready border-accent bg-accent/15 text-foreground hover:bg-accent/25"
-          : handoffPreparing || handoffOffer ? "border-border/70 text-foreground/80" : "border-dashed border-border/60 text-foreground/60",
-      )}
-    >
-      <img src={offerPortrait} alt="" className={cn("h-8 w-8 shrink-0 rounded-full border border-border object-cover", !handoffOffer && "opacity-60")} />
-      <span className="min-w-0 pr-1">
-        <span className="block text-xs font-medium leading-none">{handoffOffer ? `Appeler ${offerTargetName}` : offerTargetName}</span>
-        <span id={handoffStatusId} className={cn("mt-1 flex items-center gap-1 text-[10px]", handoffReady && "font-semibold text-accent")}>
-          {(handoffPreparing || handoffInputBlocked) && <Loader2 aria-hidden="true" className="h-3 w-3 shrink-0 animate-spin motion-reduce:animate-none" />}
-          {handoffStatus}
-        </span>
-      </span>
-    </button>
-    {handoffOffer && (
-        <button type="button" disabled={handoffInputBlocked} onClick={onRejectHandoff}
-          className="min-h-11 rounded-full px-3 text-xs text-foreground/80 underline underline-offset-4 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50">
-          Rester avec {displayName}
-        </button>
-    )}
+    {shortcutControls}
     {/* In the header column, never over the conversation text. */}
     {cinematicAnnounced && (
       <div role="status" data-testid="cinematic-announced"
@@ -312,7 +285,7 @@ const ConversationScreen = ({
         </p>
         <button
           onClick={handleToggleTalk}
-          disabled={handoffInputBlocked || audioState === "mic_starting"}
+          disabled={audioState === "mic_starting"}
           className={cn(
             "mt-1 flex min-h-12 items-center gap-3 rounded-full border-2 px-6 py-3 text-sm font-semibold uppercase tracking-wider backdrop-blur-md transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 tablet:min-h-14 tablet:px-8 tablet:text-base",
             handsFreeListening
@@ -353,16 +326,6 @@ const ConversationScreen = ({
     </>
   );
 
-  if (handoffCalling) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background text-center">
-        <div className="flex h-24 w-24 items-center justify-center rounded-full border bg-muted"><PhoneCall className="h-9 w-9 animate-pulse text-primary" /></div>
-        <Button variant="destructive" onClick={onHangUp}>Terminer</Button>
-        <div><h1 className="font-serif text-3xl">{callingName === "Emma" ? "Appel d’Emma…" : "Appel de Max…"}</h1><p className="mt-2 text-sm text-muted-foreground">La session et le temps restant sont conservés · {sessionTimeRemaining}</p></div>
-      </div>
-    );
-  }
-
   if (callLayout) {
     const callStatus = audioState === "max_speaking" ? "parle…"
       : audioState === "max_thinking" ? "réfléchit…"
@@ -380,10 +343,10 @@ const ConversationScreen = ({
           paddingRight: "env(safe-area-inset-right)",
         }}
       >
-        {/* Top left: other characters (handoff, cinematic); top right: Terminer, timer below. */}
+        {/* Top left: call shortcut and cinematic capsule; top right: Terminer l'appel, timer below. */}
         <header className="relative z-10 flex items-start justify-between gap-3 px-4 pt-4">
           <div data-call-slot="characters" className="flex w-44 min-w-0 max-w-[60%] flex-col items-stretch gap-2">
-            {handoffControls}
+            {headerExtras}
           </div>
           <div data-call-slot="hang-up" className="flex shrink-0 flex-col items-end gap-2">
             <button
@@ -391,7 +354,7 @@ const ConversationScreen = ({
               className="flex min-h-11 items-center gap-2 rounded-full border border-border/40 bg-background/60 px-4 py-2 text-sm text-foreground/80 transition-colors hover:bg-destructive/20 hover:text-destructive"
             >
               <PhoneOff className="h-4 w-4" />
-              Terminer
+              Terminer l'appel
             </button>
             <span
               aria-label="Temps restant"
@@ -502,7 +465,7 @@ const ConversationScreen = ({
               <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">en ligne</p>
             </div>
           </div>
-          {handoffControls}
+          {headerExtras}
         </div>
         {streamingAvatarActive && (streamingAvatarState === "connecting" || warming) && (
           <div className="flex items-center gap-2 rounded-full border border-border/40 bg-background/60 px-3 py-2 text-xs text-muted-foreground backdrop-blur-md">
@@ -532,7 +495,7 @@ const ConversationScreen = ({
             )}
           >
             <PhoneOff className="h-4 w-4" />
-            Terminer
+            Terminer l'appel
           </button>
         </div>
       </header>

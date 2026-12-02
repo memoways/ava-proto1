@@ -5,7 +5,7 @@ import { matchesHandoffWrite, type HandoffSnapshot } from './sessionHandoff';
 import { advanceHandoffTurn } from './characterHandoffState';
 
 const next = advanceHandoffTurn(null, { sessionId: 'session', sourceCharacter: 'emma',
-  orchestrationVersionId: 'v1', turnId: 'session:2', turnIndex: 2 }, 'Je veux parler à Max.');
+  orchestrationVersionId: 'v1', turnId: 'session:2', turnIndex: 2 });
 const expected: HandoffSnapshot = { id: 'session', orchestration_version_id: 'v1', active_character: 'emma',
   handoff_count: 0, pending_handoff: null, conversation_log: [] };
 const actual: HandoffSnapshot = { ...expected, pending_handoff: next as unknown as Json };

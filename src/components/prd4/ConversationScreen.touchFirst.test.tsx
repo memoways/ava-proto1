@@ -17,9 +17,8 @@ const props = {
   streamingAvatarActive: true,
   streamingAvatarState: "connecting" as const,
   attachAvatarMedia: vi.fn(),
-  handoffOffer: { reason: "test", targetCharacter: "emma" as const },
-  onAcceptHandoff: vi.fn(),
-  onRejectHandoff: vi.fn(),
+  shortcutCharacters: ["emma" as const],
+  onCallCharacter: vi.fn(),
   cinematicAnnounced: true,
   onIgnoreCinematic: vi.fn(),
 };
@@ -48,7 +47,7 @@ describe("ConversationScreen — touch-first video screen (tablet)", () => {
     expect(root.className).toContain("min-h-screen");
     expect(root.hasAttribute("data-touch-first")).toBe(false);
     expect(screen.getByText("Clique pour parler")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Terminer" }).className).not.toContain("min-h-11");
+    expect(screen.getByRole("button", { name: "Terminer l'appel" }).className).not.toContain("min-h-11");
     expect(screen.getByRole("button", { name: "Ignorer" }).className).not.toContain("min-h-11");
     expect(screen.getByLabelText("Temps restant").parentElement!.className).not.toContain("flex-col");
   });
@@ -60,9 +59,9 @@ describe("ConversationScreen — touch-first video screen (tablet)", () => {
     expect(root.className).not.toContain("min-h-screen");
     expect(root.getAttribute("data-touch-first")).toBe("true");
     expect(screen.getByText("Touche pour parler")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Terminer" }).className).toContain("min-h-11");
+    expect(screen.getByRole("button", { name: "Terminer l'appel" }).className).toContain("min-h-11");
     expect(screen.getByRole("button", { name: "Ignorer" }).className).toContain("min-h-11");
-    expect(screen.getByRole("button", { name: "Rester avec Max" }).className).toContain("min-h-11");
+    expect(screen.getByRole("button", { name: "Appeler Emma" }).className).toContain("min-h-11");
     // Terminer on top, timer below; desktop keeps them side by side.
     expect(screen.getByLabelText("Temps restant").parentElement!.className).toContain("flex-col-reverse");
   });

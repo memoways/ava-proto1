@@ -49,7 +49,7 @@ describe("ConversationScreen — smartphone call layout", () => {
     const { rerender } = render(<ConversationScreen {...baseProps} onPTTPress={onPTTPress} onHangUp={onHangUp} />);
     fireEvent.click(screen.getByRole("button", { name: "Démarrer l'enregistrement" }));
     expect(onPTTPress).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Terminer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Terminer l'appel" }));
     expect(onHangUp).toHaveBeenCalledTimes(1);
     const onToggleHandsFree = vi.fn();
     rerender(<ConversationScreen {...baseProps} handsFree onToggleHandsFree={onToggleHandsFree} />);
@@ -57,32 +57,28 @@ describe("ConversationScreen — smartphone call layout", () => {
     expect(onToggleHandsFree).toHaveBeenCalledTimes(1);
   });
 
-  it("reuses the handoff and cinematic capsules", () => {
-    const onAcceptHandoff = vi.fn();
-    const onRejectHandoff = vi.fn();
+  it("reuses the shortcut and cinematic capsules", () => {
+    const onCallCharacter = vi.fn();
     const onIgnoreCinematic = vi.fn();
-    render(<ConversationScreen {...baseProps} handoffOffer={{ reason: "Emma sait", targetCharacter: "emma" }}
-      onAcceptHandoff={onAcceptHandoff} onRejectHandoff={onRejectHandoff}
+    render(<ConversationScreen {...baseProps} shortcutCharacters={["emma"]} onCallCharacter={onCallCharacter}
       cinematicAnnounced onIgnoreCinematic={onIgnoreCinematic} />);
     fireEvent.click(screen.getByRole("button", { name: "Appeler Emma" }));
-    fireEvent.click(screen.getByRole("button", { name: "Rester avec Max" }));
     expect(screen.getByTestId("cinematic-announced")).toHaveTextContent("Une vidéo arrive");
     fireEvent.click(screen.getByRole("button", { name: "Ignorer" }));
-    expect(onAcceptHandoff).toHaveBeenCalledTimes(1);
-    expect(onRejectHandoff).toHaveBeenCalledTimes(1);
+    expect(onCallCharacter).toHaveBeenCalledExactlyOnceWith("emma");
     expect(onIgnoreCinematic).toHaveBeenCalledTimes(1);
   });
 
-  it("puts the other characters top left and Terminer top right with the timer below", () => {
-    const { container } = render(<ConversationScreen {...baseProps} handoffOffer={{ reason: "Emma sait", targetCharacter: "emma" }} />);
+  it("puts the shortcut characters top left and Terminer l'appel top right with the timer below", () => {
+    const { container } = render(<ConversationScreen {...baseProps} shortcutCharacters={["emma"]} onCallCharacter={vi.fn()} />);
     const header = container.querySelector("header")!;
     const characters = header.querySelector("[data-call-slot=characters]")!;
     const hangUp = header.querySelector("[data-call-slot=hang-up]")!;
     expect(header.firstElementChild).toBe(characters);
     expect(header.lastElementChild).toBe(hangUp);
-    expect(characters.querySelector("[data-character-capsule=handoff]")).not.toBeNull();
+    expect(characters.querySelector("[data-character-capsule=shortcut]")).not.toBeNull();
     const [first, second] = [...hangUp.children];
-    expect(first).toBe(screen.getByRole("button", { name: "Terminer" }));
+    expect(first).toBe(screen.getByRole("button", { name: "Terminer l'appel" }));
     expect(second).toBe(screen.getByLabelText("Temps restant"));
     expect(hangUp.className).toContain("flex-col");
     expect(hangUp.className).toContain("items-end");

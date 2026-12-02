@@ -1,6 +1,4 @@
-import { sourceCallId } from './callCycle';
-import { completedCallExchanges, HANDOFF_DEPENDENCY_TIMEOUT_MS } from './handoffCoordinator';
-import { withTimeout } from './asyncUtils';
+import { HANDOFF_DEPENDENCY_TIMEOUT_MS } from './handoffCoordinator';
 import { supabase } from '@/integrations/supabase/client';
 import { ensureGameAuth } from './gameAuth';
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
@@ -75,38 +73,4 @@ export async function writeHandoffSnapshot(expected: HandoffSnapshot, next: Hand
     ...(gridTarget ? { active_character: gridTarget } : {}),
     ...(conversation ? { conversation_log: conversation } : {}),
     ...(target ? { active_character: target, handoff_count: expected.handoff_count + 1 } : {}) };
-}
-
-export async function revalidateHandoffCall(expected: HandoffSnapshot) {
-  const { parseHandoffState, restoreHandoffOffer } = await import('./characterHandoffState');
-  const { fetchPinnedDirectorRuntime, getCharacterRuntimeReadiness } = await import('./experienceOrchestration');
-  const { validateDirectorDecision } = await import('./experienceDirector');
-  const { lastHandoffUserTurn } = await import('./characterConversation');
-  const state = parseHandoffState(expected.pending_handoff);
-  if (!state?.offer || state.state !== 'available') throw new HandoffConflictError();
-  const [current, runtime, profile] = await withTimeout('handoff_revalidation', Promise.all([readHandoffSnapshot(expected.id),
-    fetchPinnedDirectorRuntime(expected.id), getCharacterRuntimeReadiness(state.offer.targetCharacter)]), HANDOFF_DEPENDENCY_TIMEOUT_MS);
-  const actual = parseHandoffState(current.pending_handoff);
-  if ((state.sourceCallId && state.sourceCallId !== sourceCallId(current))
-    || actual?.revision !== state.revision || current.active_character !== state.sourceCharacter
-    || current.handoff_count !== expected.handoff_count || current.orchestration_version_id !== state.orchestrationVersionId
-    || runtime.versionId !== state.orchestrationVersionId) throw new HandoffConflictError();
-  const turnIndex = current.conversation_log.filter(m => m.role === 'user').length;
-  const offer = restoreHandoffOffer(current.pending_handoff, { ...state, turnIndex }, current.conversation_log);
-  if (!offer) throw new HandoffConflictError();
-  const config = runtime.config;
-  const guard = validateDirectorDecision({ labels: { themes: [], topics: [], intentions: [] }, nextTurnGuidance: null,
-    memoryDelta: null, action: { type: 'handoff', targetCharacter: offer.targetCharacter,
-      reason: offer.reason, proposalGuidance: offer.proposalGuidance } }, {
-    configPublished: Boolean(runtime.versionId && config), currentCharacter: current.active_character, userTurn: turnIndex,
-    completedExchanges: completedCallExchanges(current.conversation_log, current.active_character),
-    handoffCount: current.handoff_count, handoffPending: false, lastHandoffTurn: lastHandoffUserTurn(current.conversation_log),
-    handoffsEnabled: config?.editor.allowHandoffs ?? false, minimumHandoffTurn: config?.minimumHandoffTurn ?? 4,
-    maximumHandoffsPerSession: config?.maximumHandoffsPerSession ?? 1,
-    minimumTurnsBetweenHandoffs: config?.minimumTurnsBetweenHandoffs ?? 2,
-    targetReady: profile?.enabled === true && profile.ready === true && Boolean(config?.activeCharacters.includes(offer.targetCharacter)), resultIsCurrent: true,
-    playedVideoIds: [], availableVideoIds: [], lastVideoTurn: null, minimumVideoTurn: 0,
-    minimumTurnsBetweenVideos: 0, maximumVideosPerSession: 0, cinematicsEnabled: false,
-  });
-  return { snapshot: current, state: actual, offer, profile, blockedReason: guard.blockedReason };
 }

@@ -55,7 +55,9 @@ describe("GM settings at runtime", () => {
     expect(countOf(system, GM_SETTINGS_BLOCK_HEADER)).toBe(1);
     expect(system).toContain("Posture du directeur : Directif");
     expect(system).toContain("Rester très sobre.");
-    expect(system).toContain("au maximum 1 fois");
+    // The old passage rules are gone: a pinned config that still carries them changes nothing.
+    expect(system).not.toContain("au maximum 1 fois");
+    expect(system).not.toMatch(/Handoff entre/);
     expect(system).toContain(GM_RUNTIME_OUTPUT_INSTRUCTIONS);
   });
 
