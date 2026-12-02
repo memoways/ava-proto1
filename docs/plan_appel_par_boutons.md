@@ -22,8 +22,8 @@ Ce plan remplace le contrat de passage décrit dans [plan_changement_interlocute
 
 ## Lots
 
-- **Lot 1 — appel par boutons, ancienne mécanique retirée.** Décisions 1 à 4 ; retrait du code et des réglages de l'ancienne mécanique. [Prompt de reprise](prompt_reprise_appel_par_boutons_lot_1.md).
-- **Lot 2 — souvenir du départ sans au revoir.** Décisions 5 et 6 : détection de l'adieu (liste dans le back-office), drapeau sur `callClose`, consigne au rappel, salut neutre. Prompt écrit à la fin du lot 1.
+- **Lot 1 — appel par boutons, ancienne mécanique retirée.** Décisions 1 à 4 ; retrait du code et des réglages de l'ancienne mécanique. [Prompt de reprise](prompt_reprise_appel_par_boutons_lot_1.md). **Fait le 2 décembre** (voir CHANGELOG) : code et tests ; rejeu d'appel complet à faire par Ulrich sur sandbox.
+- **Lot 2 — souvenir du départ sans au revoir.** Décisions 5 et 6 : détection de l'adieu (liste dans le back-office), drapeau sur `callClose`, consigne au rappel, salut neutre. [Prompt de reprise](prompt_reprise_appel_par_boutons_lot_2.md).
 
 ## Points d'attention
 
