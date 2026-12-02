@@ -1800,7 +1800,7 @@ for (const screenCase of [
     await page.getByRole("button", { name: "Continuer" }).click();
     const next = page.getByRole("button", { name: "Question suivante", exact: true });
     for (let i = 0; i < 6; i += 1) {
-      await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
+      await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", `Dimension ${i + 1} sur 6`);
       await expect(status).toHaveAttribute("data-mic", "listening");
       const words = `Réponse dite numéro ${i + 1}, jusqu'au dernier mot`;
       // The fake connection is ready once its first words have arrived.
@@ -1859,7 +1859,8 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await page.getByRole("radio", { name: "26–35" }).click();
     await page.getByRole("radio", { name: "Parfois" }).click();
     await page.getByRole("button", { name: "Continuer" }).click();
-    await expect(page.getByText("1/6", { exact: true })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", "Dimension 1 sur 6");
+    await expect(page.getByText("1/6", { exact: true })).toHaveCount(0);
     // Dimension name as the title, a progress bar and a discreet exit cross.
     await expect(page.getByTestId("questionnaire-dimension")).toHaveText("Démarrage et rôle");
     await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuenow", "1");
@@ -1870,7 +1871,7 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     const ttsBefore = fakes.getTtsCallCount();
     const scores = ["ai", null, "3", "5", "2", "4"];
     for (let i = 0; i < 6; i += 1) {
-      await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
+      await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", `Dimension ${i + 1} sur 6`);
       await expect(page.getByRole("button", { name: "Question suivante", exact: true })).toBeDisabled();
       await page.getByLabel("Votre réponse", { exact: true }).fill(i === 0 ? "Bof, ça accrochait." : `Réponse ${i + 1}, parce que c'était clair.`);
       await submitQuestionnaireAnswer(page, "Votre réponse");
@@ -1897,7 +1898,8 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     expect(fakes.getFollowUpCallCount()).toBe(6);
     expect(fakes.getScoreCallCount()).toBe(6);
     // Step 6 quick choices, then straight to the review.
-    await expect(page.getByText("6/6", { exact: true })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", "Dimension 6 sur 6");
+    await expect(page.getByText("6/6", { exact: true })).toHaveCount(0);
     await page.getByRole("radio", { name: "Trop long" }).click();
     await page.getByRole("group", { name: "Recommandation de 1 à 5" }).getByRole("button", { name: "Note 4 sur 5" }).click();
     if (followUp !== "fail") await page.screenshot({ path: "output/playwright/questionnaire-v2-desktop-choix-bilan.png", fullPage: true });
@@ -3413,7 +3415,7 @@ for (const device of [
     await page.screenshot({ path: `output/playwright/questionnaire-v2-${device.layout}-profil.png`, fullPage: true });
     await page.getByRole('radio', { name: '18–25' }).click();
     await page.getByRole('button', { name: 'Continuer' }).click();
-    await expect(page.getByText('1/6', { exact: true })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", "Dimension 1 sur 6");
     await scrolledTouchTarget(page, 'Quitter le questionnaire');
     await cutQuestionnaireMic(page);
     await scrolledTouchTarget(page, 'Reprendre le micro');
@@ -3430,7 +3432,7 @@ for (const device of [
     }
 
     for (let i = 0; i < 6; i += 1) {
-      await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
+      await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", `Dimension ${i + 1} sur 6`);
       await page.getByLabel('Votre réponse', { exact: true }).fill(i === 0 ? 'Bof, ça accrochait.' : `Réponse ${i + 1}, parce que c'était clair.`);
       await submitQuestionnaireAnswer(page, 'Votre réponse');
       if (i === 0) {

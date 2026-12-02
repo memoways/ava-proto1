@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire : progression sans compteur « X/6 »] — 2026-12-02
+
+- Le compteur numérique « 2/6 » à côté du titre est retiré (trompeur quand des questions complémentaires s'ajoutent). Barre de progression et titre de la dimension conservés ; aucun autre compteur à l'écran.
+- La barre garde son nom « Progression du questionnaire » et expose `aria-valuetext` (« Dimension 2 sur 6 ») aux lecteurs d'écran. `progressLabel` remplacé par `progressValueText`.
+- Réponses, notation, choix rapides de fin et ordre des questions inchangés. Tests unitaires et E2E mis à jour. Rien en production.
+
 ## [Questionnaire : la note proposée revient (modèle retiré d'OpenRouter)] — 2026-12-02
 
 - Cause : le modèle de la note inférée, `google/gemini-2.5-flash`, répond 404 sur OpenRouter (« no provider serves this model anymore »). L'inférence échouait en silence et la note était toujours demandée à la main. Modèle par défaut → `google/gemini-2.5-flash-lite` (autre candidat du banc du 29 novembre), vérifié sur le vrai chemin (`proxy-llm`, schéma JSON, température 0) : réponses positives 5/5 (confiance ≥ 0,9), négative 1, mitigée 3, « Oui. » seul sans proposition (confiance 0,4).
