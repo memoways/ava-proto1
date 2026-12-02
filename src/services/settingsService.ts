@@ -689,8 +689,13 @@ export interface QuestionnaireScoreSettings {
   model: string;
 }
 
-/** Chosen after the bench on real verbatims (docs/eval/questionnaire_score_bench_20261129.md). */
-export const DEFAULT_QUESTIONNAIRE_SCORE_MODEL = "google/gemini-2.5-flash";
+/**
+ * Chosen after the bench on real verbatims (docs/eval/questionnaire_score_bench_20261129.md).
+ * `google/gemini-2.5-flash` (first choice) answers 404 on OpenRouter since early December 2026
+ * (« no provider serves this model anymore »), so no score was ever proposed: flash-lite is the
+ * next bench candidate and was checked on positive, negative and ambiguous answers (2 December).
+ */
+export const DEFAULT_QUESTIONNAIRE_SCORE_MODEL = "google/gemini-2.5-flash-lite";
 
 const questionnaireScoreDefaults: QuestionnaireScoreSettings = {
   prompt: DEFAULT_QUESTIONNAIRE_SCORE_PROMPT,

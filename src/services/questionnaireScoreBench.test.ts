@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_QUESTIONNAIRE_SCORE_MODEL } from "./settingsService";
 import { corpusFromV1, estimateCostUsd, SCORE_BENCH_CANDIDATES, summarize, summaryMarkdown } from "./questionnaireScoreBench";
 
 const rows = [{
@@ -13,6 +14,13 @@ const rows = [{
     },
   },
 }, { id: "zz", questionnaire_responses: { version: "conversational-v2" } }];
+
+describe("modèle par défaut de la note inférée", () => {
+  it("n'est pas le modèle retiré d'OpenRouter et reste un candidat du banc", () => {
+    expect(DEFAULT_QUESTIONNAIRE_SCORE_MODEL).not.toBe("google/gemini-2.5-flash");
+    expect(SCORE_BENCH_CANDIDATES.map((c) => c.model)).toContain(DEFAULT_QUESTIONNAIRE_SCORE_MODEL);
+  });
+});
 
 describe("banc de la note inférée", () => {
   it("garde seulement les réponses v1 notées par le participant, avec leur relance", () => {
