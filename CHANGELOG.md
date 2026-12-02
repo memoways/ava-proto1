@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Appel par boutons : plan et décisions (docs seulement)] — 2026-12-02
+
+- Décisions d'Ulrich consignées : plus de transfert entre personnages pendant l'appel ; « Terminer l'appel » toujours actif dans l'appel, « Terminer l'expérience » seulement sur la grille ; après X échanges (réglable, défaut 6, 7 évoqué), raccourci vers les personnages actifs pas encore appelés ; seul souvenir consigné : un départ sans au revoir, relevé par le personnage avec ses mots au rappel.
+- Plan en deux lots et prompt du lot 1 ([plan](docs/plan_appel_par_boutons.md)). Aucun code modifié.
+
 ## [Lot 3 : mesures des modèles remplaçants (sandbox, docs seulement)] — 2026-12-02
 
 - Vérifié sur sandbox : `voice_error_events` existe (migration appliquée) ; aucun 404 dans `llm_usage` depuis 11:42 ; Game Master sur `openai/gpt-5.6-luna` : 24 tours réussis sur 25 (1 « Conversation turn aborted » côté client), latence médiane 4,6 s, p95 5,6 s, max 6,2 s (l'ancien modèle : 128 délais de 12 s). `check:openrouter-models` : tout au vert.
