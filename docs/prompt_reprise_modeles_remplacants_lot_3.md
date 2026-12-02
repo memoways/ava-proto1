@@ -1,10 +1,10 @@
-# Prompt de reprise — Lot 3 : mesurer les modèles remplaçants (après #368 et migration `voice_error_events`)
+# Prompt de reprise — Lot 3 : mesurer les modèles remplaçants (reprend les points 1 à 3 de `prompt_reprise_modeles_lot_2.md`, hors migration déjà faite)
 
 À copier dans un nouveau chat Ava (dépôt `/Users/ulrich/CodeProjects/memoways/ava-proto1`, remote `https://github.com/memoways/ava-proto1`, en français). Lire CLAUDE.md, AGENTS.md, docs/etat_courant.md, `git status`, les six derniers commits de main, le début du CHANGELOG, puis ce fichier.
 
 ## État vérifié (2 décembre 2026, à revérifier sur main)
 
-- La PR #368 (« replace the retired gemini-2.5-flash everywhere », branche `claude/replace-gemini-flash-retired-0339b0`) était **ouverte, CI en cours** ; `supabase/functions/_shared/llmModels.ts` et `npm run check:openrouter-models` n'existaient pas sur main. Vérifier son état : si fusionnée, enchaîner ; sinon la faire livrer d'abord (autre travail, ne pas la modifier sans accord).
+- La PR #368 est **fusionnée** (main `183d9469`) : `llmModels.ts` et `npm run check:openrouter-models` existent (à revérifier). Aucun choix de modèle n'a encore été mesuré sur banc.
 - Le lot 2 a livré seulement la migration `20261202120000_voice_error_events_storage.sql` + test PGlite. Vérifier qu'Ulrich l'a fait appliquer par Lovable (`select to_regclass('public.voice_error_events')` sur sandbox).
 
 ## Objectif

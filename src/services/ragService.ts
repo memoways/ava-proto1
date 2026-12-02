@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { MaxTurnKnowledgeContext } from "@/types";
 import { authenticatedFunctionFetch } from "./gameAuth";
 import { createTimeoutSignal } from "./asyncUtils";
+import { recordVoiceError } from "./voiceTelemetry";
 import type { CharacterExecutionContext } from "@/services/characterIdentityGuard";
 import { getActiveEnvironment } from "@/services/environmentContext";
 
@@ -517,6 +518,11 @@ export async function rewriteRAGQuery(userMessage: string, recentContext?: strin
     });
     if (!response.ok) return null;
     const data = await response.json();
+    // rewrite-query fails open (HTTP 200, original message) and reports the model error here.
+    if (typeof data?.error === "string") {
+      recordVoiceError({ component: "rag", provider: "openrouter", error_type: "rewrite_query_failed", error_message: data.error,
+        recoverable: true, fallback_used: "original_query" });
+    }
     const q = (data?.query || "").toString().trim();
     return q.length > 0 ? q : null;
   } catch {

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
 import { QUESTIONNAIRE_SCORE_ERROR_PREFIX } from "@/services/conversationalScoreInferenceClient";
+import { summarizeLlmFailures, type LlmFailureRow } from "@/services/llmFailureSummary";
 
 interface VoiceErrorRow {
   id: string;
@@ -38,6 +39,7 @@ export default function AlertsTab() {
   const [turns, setTurns] = useState<TurnEventRow[]>([]);
   const [latencies, setLatencies] = useState<LatencyRow[]>([]);
   const [usage, setUsage] = useState<LlmUsageRow[]>([]);
+  const [llmFailures, setLlmFailures] = useState<LlmFailureRow[]>([]);
   const [loading, setLoading] = useState(false);
 
   const load = useCallback(async () => {
@@ -49,7 +51,7 @@ export default function AlertsTab() {
       .eq("environment_id", environmentId)
       .gte("started_at", since);
     const sessionIds = (sessionRows ?? []).map((row) => row.id);
-    const [errorResult, turnResult, latencyResult, usageResult] = await Promise.all([
+    const [errorResult, turnResult, latencyResult, usageResult, failureResult] = await Promise.all([
       supabase.from("voice_error_events" as never)
         .select("id,created_at,component,error_type,provider")
         .eq("environment_id", environmentId).gte("created_at", since)
@@ -63,16 +65,21 @@ export default function AlertsTab() {
       sessionIds.length > 0
         ? supabase.from("llm_usage").select("total_tokens,model,session_id").in("session_id", sessionIds).gte("created_at", since).limit(500)
         : Promise.resolve({ data: [] as LlmUsageRow[] }),
+      sessionIds.length > 0
+        ? supabase.from("llm_usage").select("feature_key,model,error_message").eq("status", "error").in("session_id", sessionIds).gte("created_at", since).limit(1000)
+        : Promise.resolve({ data: [] as LlmFailureRow[] }),
     ]);
     setErrors((errorResult.data ?? []) as VoiceErrorRow[]);
     setTurns((turnResult.data ?? []) as TurnEventRow[]);
     setLatencies((latencyResult.data ?? []) as LatencyRow[]);
     setUsage((usageResult.data ?? []) as LlmUsageRow[]);
+    setLlmFailures((failureResult.data ?? []) as LlmFailureRow[]);
     setLoading(false);
   }, [environmentId]);
 
   useEffect(() => { void load(); }, [load]);
 
+  const failureSummary = useMemo(() => summarizeLlmFailures(llmFailures), [llmFailures]);
   const metrics = useMemo(() => {
     const values = latencies
       .map((row) => row.t_turn_total_ms)
@@ -99,9 +106,10 @@ export default function AlertsTab() {
           <RefreshCw className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`} /> Rafraîchir
         </Button>
       </div>
-      <div className="grid gap-3 md:grid-cols-5">
+      <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">
         <MetricCard icon={ShieldAlert} label="Erreurs voix" value={errors.length - metrics.scoreFailures} alert={errors.length - metrics.scoreFailures > 0} />
         <MetricCard icon={AlertTriangle} label="Note proposée en échec" value={metrics.scoreFailures} alert={metrics.scoreFailures > 0} />
+        <MetricCard icon={AlertTriangle} label="Modèle LLM indisponible" value={failureSummary.retired} alert={failureSummary.retired > 0} />
         <MetricCard icon={Waves} label="Fallbacks" value={metrics.fallbacks} alert={metrics.fallbacks >= 3} />
         <MetricCard icon={Clock3} label="p95 latence" value={metrics.p95 === null ? "—" : `${metrics.p95} ms`} alert={(metrics.p95 ?? 0) > P95_TARGET_MS} />
         <MetricCard icon={AlertTriangle} label="Budgets LLM" value={metrics.budgetWarnings} alert={metrics.budgetWarnings > 0} />
@@ -119,6 +127,26 @@ export default function AlertsTab() {
             </div>
           ))}
           {!loading && errors.length === 0 ? <p className="text-sm text-muted-foreground">Aucune erreur voix récente.</p> : null}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Appels de modèle en échec</CardTitle>
+          <CardDescription>
+            Lus dans le journal des appels LLM (sessions des dernières 24 h). Un modèle retiré d'OpenRouter répond 404 : changer le modèle du réglage concerné.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {failureSummary.groups.slice(0, 12).map((group) => (
+            <div key={`${group.feature}|${group.model}|${group.retiredModel}`} className="flex flex-wrap items-center justify-between gap-2 border-b py-2 text-sm">
+              <span>
+                {group.feature} · {group.model}
+                {group.retiredModel ? <strong className="ml-2 text-destructive">modèle retiré (404)</strong> : null}
+              </span>
+              <span className="text-xs text-muted-foreground">{group.count} échec(s) · {group.lastMessage}</span>
+            </div>
+          ))}
+          {!loading && failureSummary.groups.length === 0 ? <p className="text-sm text-muted-foreground">Aucun appel de modèle en échec.</p> : null}
         </CardContent>
       </Card>
     </div>

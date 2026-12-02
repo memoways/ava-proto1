@@ -20,7 +20,7 @@ import {
 import { listLlmConfigModels } from "./settingsService";
 
 const live: EvalLiveSnapshot = {
-  model: "google/gemini-2.5-flash",
+  model: "openai/gpt-5.6-luna",
   temperature: 0.8,
   topP: 0.9,
   maxTokens: 220,
@@ -57,7 +57,7 @@ function item(id: string, question: string): EvalItem {
 describe("OFAT configs", () => {
   it("keeps the live baseline and varies one factor at a time", () => {
     const configs = buildOfatConfigs(live, {
-      extraModels: ["openai/gpt-5-mini", "google/gemini-2.5-flash"],
+      extraModels: ["openai/gpt-5-mini", "openai/gpt-5.6-luna"],
       samplingTemps: [0, 0.8],
       ragVariants: [
         { key: "conservative", topK: 1, rerank: true },

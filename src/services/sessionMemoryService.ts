@@ -3,6 +3,7 @@ import { debugLogger } from "./debugLogger";
 import type { ConversationMessage, RuntimeCharacter } from "@/types";
 import { authenticatedFunctionFetch } from "./gameAuth";
 import { createTimeoutSignal } from "./asyncUtils";
+import { recordVoiceError } from "./voiceTelemetry";
 import type { CharacterExecutionContext } from "./characterIdentityGuard";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
@@ -122,6 +123,9 @@ export async function summarizeSessionAsync(
     if (!r.ok) {
       const txt = await r.text();
       debugLogger.logResponse(debugId, "other", "summarize-session failed", r.status, startTime, txt.slice(0, 200));
+      // Never silent: the summary silently stops updating when its model is gone (llm_404).
+      recordVoiceError({ session_id: sessionId, component: "llm", provider: "openrouter", error_type: "summarize_session_failed",
+        error_message: `${r.status} ${txt.slice(0, 200)}`, recoverable: true, fallback_used: "previous_summary" });
       return;
     }
     const data = await r.json();

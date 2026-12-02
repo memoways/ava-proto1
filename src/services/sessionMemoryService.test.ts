@@ -12,6 +12,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 vi.mock("./gameAuth", () => ({ authenticatedFunctionFetch: vi.fn() }));
+vi.mock("./voiceTelemetry", () => ({ recordVoiceError: vi.fn() }));
 vi.mock("./debugLogger", () => ({
   debugLogger: {
     logFetch: vi.fn(() => "debug-id"),
@@ -21,6 +22,7 @@ vi.mock("./debugLogger", () => ({
 }));
 
 import { authenticatedFunctionFetch } from "./gameAuth";
+import { recordVoiceError } from "./voiceTelemetry";
 import {
   clearSessionSummaryCache,
   fetchSessionSummary,
@@ -55,6 +57,20 @@ describe("sessionMemoryService — cache mémoire des résumés", () => {
     expect(maybeSingle).toHaveBeenCalledOnce();
     resolveRead({ data: null, error: null });
     await expect(Promise.all([first, second])).resolves.toEqual([null, null]);
+  });
+
+  it("enregistre l'échec du résumé (modèle retiré) au lieu de le taire", async () => {
+    vi.mocked(authenticatedFunctionFetch).mockResolvedValue({
+      ok: false,
+      status: 502,
+      text: async () => '{"error":"llm_404"}',
+    } as unknown as Response);
+
+    await summarizeSessionAsync(SESSION_ID, conversation, 4, "max");
+
+    expect(recordVoiceError).toHaveBeenCalledWith(expect.objectContaining({
+      session_id: SESSION_ID, component: "llm", error_type: "summarize_session_failed", fallback_used: "previous_summary",
+    }));
   });
 
   it("relit le résumé depuis le cache après une summarisation réussie, sans requête BDD", async () => {

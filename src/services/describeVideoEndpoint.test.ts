@@ -87,7 +87,7 @@ describe("describe-video edge function", () => {
 
     const [[, aiInit]] = callsTo(fetch, "openrouter.ai");
     const aiBody = JSON.parse(String(aiInit?.body));
-    expect(aiBody.model).toBe("google/gemini-2.5-flash");
+    expect(aiBody.model).toBe("google/gemini-2.5-flash-lite");
     expect(aiBody.messages[0].content[1].video_url.url).toBe("data:video/mp4;base64,AQID");
 
     const notionCalls = callsTo(fetch, "api.notion.com");

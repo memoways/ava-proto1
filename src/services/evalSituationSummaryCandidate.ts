@@ -11,6 +11,7 @@ import { getCharacterRuntimeReadiness } from "@/services/experienceOrchestration
 import { EVAL_FEATURE_KEY, EVAL_SITUATION_SUMMARY_MAX_CHARS } from "@/services/evalJudgePipeline";
 import {
   buildSituationSummaryPrompt,
+  SITUATION_SUMMARY_TEMPERATURE,
   situationSummaryRequest,
   type SituationSummaryPromptVersion,
 } from "../../supabase/functions/_shared/situationSummaryPrompt";
@@ -50,7 +51,8 @@ async function generate(prompt: string, version: SituationSummaryPromptVersion) 
   const request = situationSummaryRequest(prompt, version);
   const result = await callLLMWithUsage(request.messages, {
     model: request.model,
-    temperature: request.temperature,
+    // proxy-llm drops it for models that reject sampling parameters (gpt-5.6).
+    temperature: SITUATION_SUMMARY_TEMPERATURE,
     max_tokens: request.max_tokens,
     reasoning: false,
     feature_key: EVAL_FEATURE_KEY,
