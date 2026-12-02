@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire : la note proposée revient (modèle retiré d'OpenRouter)] — 2026-12-02
+
+- Cause : le modèle de la note inférée, `google/gemini-2.5-flash`, répond 404 sur OpenRouter (« no provider serves this model anymore »). L'inférence échouait en silence et la note était toujours demandée à la main. Modèle par défaut → `google/gemini-2.5-flash-lite` (autre candidat du banc du 29 novembre), vérifié sur le vrai chemin (`proxy-llm`, schéma JSON, température 0) : réponses positives 5/5 (confiance ≥ 0,9), négative 1, mitigée 3, « Oui. » seul sans proposition (confiance 0,4).
+- Test ajouté : le défaut n'est plus le modèle retiré et reste un candidat du banc. Aucune migration, aucune Edge Function. Rien en production. À signaler : `google/gemini-2.5-flash` sert encore ailleurs (Game Master, `rewrite-query`, `summarize-session`, description vidéo).
+
 ## [Questionnaire : confidentialité claire à l'introduction] — 2026-12-02
 
 - Introduction du questionnaire v2 en cinq puces courtes + lien « Détail de la confidentialité » (`/confidentialite`, nouvel onglet). Vérifié dans le code : l'audio part en streaming vers le service de transcription (Deepgram par défaut, réglable en admin) et Ava n'en garde aucun fichier ; les textes sont enregistrés (Supabase, ligne Notion « Questionnaire AVA » avec Session ID, appareil, âge ; email facultatif dans la colonne Email) et traités par OpenRouter pour relance et note proposée.
