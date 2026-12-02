@@ -6,6 +6,7 @@ import {
   END_OF_SPEECH_MAX_MS,
   END_OF_SPEECH_MIN_MS,
   HESITATION_EXTRA_MAX_MS,
+  SOFT_INTERRUPT_MAX_MS,
   type HandsFreeVoiceSettings,
 } from "@/services/handsFreeVoice";
 import { toast } from "sonner";
@@ -305,6 +306,14 @@ export default function GameMasterConfigTab() {
               <option value="text">Paroles reconnues</option><option value="acoustic_confirmed">Voix candidate puis parole confirmée</option>
             </select>
             <p className="text-xs text-muted-foreground">« Voix candidate » coupe le personnage dès qu’une voix est entendue puis confirmée, seulement avec la voix Gradium pendant la génération et l’annulation d’écho ; sinon Ava attend des paroles reconnues.</p>
+          </div>
+
+          <div className={voice.enabled ? "space-y-2" : "pointer-events-none space-y-2 opacity-50"}>
+            <label htmlFor="soft-interrupt-ms" className="text-sm">Interruption douce (fin de phrase, en ms)<TestSettingState state="en mesure" /></label>
+            <input id="soft-interrupt-ms" type="number" min={0} max={SOFT_INTERRUPT_MAX_MS} step={100} className="block w-32 rounded-md border bg-background p-2 text-sm"
+              value={voice.softInterruptMs ?? 0}
+              onChange={event => setVoice({ softInterruptMs: Math.min(SOFT_INTERRUPT_MAX_MS, Math.max(0, Math.round(Number(event.target.value) || 0))) })} />
+            <p className="text-xs text-muted-foreground">0 = arrêt net (actuel). Au-delà : quand le joueur coupe la parole, le personnage finit la phrase qu’il est en train de dire, au plus ce délai, puis la voix s’éteint en fondu ; les phrases suivantes sont abandonnées. Voix seule avec ElevenLabs ou un autre moteur hors Gradium incrémental ; avatars vidéo inchangés. Conseillé pour l’essai : 2000. Pris en compte à la prochaine coupure.</p>
           </div>
         </TestSettingsFold>
 

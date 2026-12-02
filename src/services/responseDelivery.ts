@@ -15,6 +15,22 @@ export interface ResponseDeliveryReceipt {
   playedSamples: number | null;
   sampleRate: number | null;
 }
+/**
+ * Soft interruption: the part of `generated` that the player heard to the end. The segments played
+ * in full are matched in order inside the generated text; the first one not found stops the prefix.
+ * `delivered` is always a prefix of `generated` (what `normalizeDeliveries` requires).
+ */
+export function heardPrefix(generated: string, heardTexts: string[]): { delivered: string; uncertain: string } {
+  let end = 0;
+  for (const text of heardTexts) {
+    const needle = text.trim();
+    if (!needle) continue;
+    const at = generated.indexOf(needle, end);
+    if (at < 0 || generated.slice(end, at).trim()) break;
+    end = at + needle.length;
+  }
+  return { delivered: generated.slice(0, end), uncertain: generated.slice(end).trim() };
+}
 export type DeliveryByCharacter = Partial<Record<RuntimeCharacter, ResponseDeliveryReceipt[]>>;
 export function normalizeDeliveries(raw: unknown): DeliveryByCharacter {
   const result: DeliveryByCharacter = {};

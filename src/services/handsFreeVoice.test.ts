@@ -32,3 +32,16 @@ describe("hands-free voice", () => {
     expect(shouldBargeIn("Attendez Max", max, { ...on, bargeInEnabled: false })).toBe(false);
   });
 });
+
+describe("softInterruptMs (interruption douce)", () => {
+  it("is off by default and when absent", () => {
+    expect(normalizeHandsFreeSettings(undefined).softInterruptMs).toBe(0);
+    expect(normalizeHandsFreeSettings({ enabled: true }).softInterruptMs).toBe(0);
+  });
+  it("is clamped to 0–5000 ms", () => {
+    expect(normalizeHandsFreeSettings({ softInterruptMs: 2000 }).softInterruptMs).toBe(2000);
+    expect(normalizeHandsFreeSettings({ softInterruptMs: 99999 }).softInterruptMs).toBe(5000);
+    expect(normalizeHandsFreeSettings({ softInterruptMs: -5 }).softInterruptMs).toBe(0);
+    expect(normalizeHandsFreeSettings({ softInterruptMs: "x" as unknown as number }).softInterruptMs).toBe(0);
+  });
+});

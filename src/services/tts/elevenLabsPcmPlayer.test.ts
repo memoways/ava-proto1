@@ -195,3 +195,44 @@ describe("ElevenLabs PCM playback through Web Audio (latency lot 1)", () => {
     expect(generateBlob).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("ElevenLabs PCM soft interruption (fade out)", () => {
+  function gainContext() {
+    const ramp = vi.fn();
+    const gain = { gain: { value: 1, cancelScheduledValues: vi.fn(), setValueAtTime: vi.fn(), linearRampToValueAtTime: ramp }, connect: vi.fn(), disconnect: vi.fn() };
+    const audio = new FakeContext() as FakeContext & { createGain: () => typeof gain };
+    audio.createGain = () => gain;
+    return { audio, gain, ramp };
+  }
+
+  it("ramps the line volume to zero, then cancels", async () => {
+    vi.useFakeTimers();
+    try {
+      const { audio, gain, ramp } = gainContext();
+      const { handle } = setup({ audioContext: () => audio as unknown as AudioContext });
+      const finished = handle.finished.catch((e) => e);
+      handle.open();
+      await vi.advanceTimersByTimeAsync(20);
+      audio.advance(0.01);
+      handle.fadeOutAndCancel!(200);
+      expect(ramp).toHaveBeenCalledWith(0, expect.closeTo(audio.currentTime + 0.2, 5));
+      expect(audio.sources.every((s) => !s.stopped)).toBe(true);
+      await vi.advanceTimersByTimeAsync(260);
+      expect(audio.sources.every((s) => s.stopped)).toBe(true);
+      expect(((await finished) as Error).name).toBe("AbortError");
+      expect(gain.disconnect).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("cancels at once when the line cannot ramp", async () => {
+    const { audio, handle } = setup();
+    const finished = handle.finished.catch((e) => e);
+    handle.open();
+    await flush();
+    handle.fadeOutAndCancel!(200);
+    expect(audio.sources.every((s) => s.stopped)).toBe(true);
+    expect(((await finished) as Error).name).toBe("AbortError");
+  });
+});

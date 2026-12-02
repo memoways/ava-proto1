@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeDeliveries, projectDeliveredConversation, formatPrivateDeliveryContext, type ResponseDeliveryReceipt } from './responseDelivery';
+import { normalizeDeliveries, heardPrefix, projectDeliveredConversation, formatPrivateDeliveryContext, type ResponseDeliveryReceipt } from './responseDelivery';
 import { createEmptyConversationMemory, normalizeConversationMemory, mergeConversationMemory, filterConversationMemoryForCharacter } from './conversationMemoryV1';
 const receipt: ResponseDeliveryReceipt = {turnId:'turn-1',turnIndex:1,character:'max',intent:{goal:'Répondre prudemment',points:[]},generated:'Bonjour. Mon secret.',delivered:'Bonjour.',uncertain:' Mon',privateContinuation:' secret.',status:'interrupted',scheduledSamples:100,playedSamples:50,sampleRate:24000};
 describe('P1 V4 delivery memory',()=>{
@@ -23,5 +23,26 @@ describe('P1 V4 delivery memory',()=>{
   it('rejects foreign receipts and invented prefix while bounding storage',()=>{
     const normalized=normalizeDeliveries({max:[{...receipt,character:'emma'}, {...receipt,delivered:'Ava est ici.',uncertain:'faux'}]});expect(normalized.max).toHaveLength(1);expect(normalized.max?.[0].delivered).toBe('');expect(normalized.max?.[0].privateContinuation).toBe(receipt.generated);
     expect(normalizeDeliveries({max:Array.from({length:50},(_,i)=>({...receipt,turnId:`t${i}`}))}).max).toHaveLength(16);
+  });
+});
+
+
+describe('heardPrefix (interruption douce)', () => {
+  const generated = 'Bonjour à toi. Je voulais te dire quelque chose. Et puis tu verras.';
+  it('keeps the sentences heard to the end, in order, as a prefix of the generated text', () => {
+    const r = heardPrefix(generated, ['Bonjour à toi.', 'Je voulais te dire quelque chose.']);
+    expect(r.delivered).toBe('Bonjour à toi. Je voulais te dire quelque chose.');
+    expect(generated.startsWith(r.delivered)).toBe(true);
+    expect(r.uncertain).toBe('Et puis tu verras.');
+  });
+  it('is empty when nothing was heard to the end, and stops at a segment that does not match', () => {
+    expect(heardPrefix(generated, [])).toEqual({ delivered: '', uncertain: generated });
+    expect(heardPrefix(generated, ['Bonjour à toi.', 'Autre chose.']).delivered).toBe('Bonjour à toi.');
+  });
+  it('does not skip a sentence: a later segment alone is not a heard prefix', () => {
+    expect(heardPrefix(generated, ['Et puis tu verras.']).delivered).toBe('');
+  });
+  it('everything heard gives no uncertain part', () => {
+    expect(heardPrefix(generated, ['Bonjour à toi.', 'Je voulais te dire quelque chose.', 'Et puis tu verras.']).uncertain).toBe('');
   });
 });

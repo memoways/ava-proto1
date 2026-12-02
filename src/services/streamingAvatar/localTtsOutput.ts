@@ -22,6 +22,8 @@ export class LocalTTSOutput implements ResponseOutput {
   readonly provider = "tts";
   readonly externalSessionId = null;
   private queue: TTSQueue | null = null;
+  /** Resolves when a soft-interrupted reply is silent: the next reply never overlaps its tail. */
+  private softTail: Promise<void> | null = null;
 
   async prepare(_context: ResponseOutputPrepareContext): Promise<void> {
     // TTS providers are already lazily prepared by their existing façade.
@@ -41,6 +43,7 @@ export class LocalTTSOutput implements ResponseOutput {
     context?: ResponseOutputTurnContext,
   ): Promise<ResponseOutputResult> {
     const providerId = context?.providerId ?? getActiveProviderId();
+    await this.softTail;
     const { queue, release } = this.openQueue(context);
     for (const chunk of chunkTextForTTS(text, chunkOptions(providerId))) queue.enqueue(chunk, enqueueOptions(providerId, context));
     return finishQueue(queue, release);
@@ -56,6 +59,7 @@ export class LocalTTSOutput implements ResponseOutput {
     context?: ResponseOutputTurnContext,
   ): Promise<ResponseOutputResult> {
     const providerId = context?.providerId ?? getActiveProviderId();
+    await this.softTail;
     const { queue, release } = this.openQueue(context);
     try {
       for (let index = 0; !queue.cancelled; index++) {
@@ -65,7 +69,8 @@ export class LocalTTSOutput implements ResponseOutput {
         for (const chunk of chunkTextForTTS(segment, chunkOptions(providerId))) queue.enqueue(chunk, enqueueOptions(providerId, context));
       }
     } catch (error) {
-      queue.cancel();
+      // A soft interruption aborts the turn but lets the sentence being heard finish.
+      if (!queue.softStopped) queue.cancel();
       const result = await finishQueue(queue, release);
       if (context?.signal?.aborted) return result;
       throw error;
@@ -78,7 +83,7 @@ export class LocalTTSOutput implements ResponseOutput {
       onFirstPlaybackStart: context?.onPlaybackStart,
     });
     this.queue = queue;
-    const cancel = () => queue.cancel();
+    const cancel = () => { if (!queue.softStopped) queue.cancel(); };
     if (context?.signal?.aborted) cancel();
     else context?.signal?.addEventListener("abort", cancel, { once: true });
     return {
@@ -96,6 +101,15 @@ export class LocalTTSOutput implements ResponseOutput {
 
   interrupt(): void {
     this.queue?.cancel();
+  }
+
+  softInterrupt(maxMs: number): boolean {
+    const queue = this.queue;
+    if (!queue || queue.cancelled || queue.softStopped || !(maxMs > 0)) return false;
+    const tail = queue.softStop(maxMs).then(() => undefined, () => undefined);
+    const tracked = tail.finally(() => { if (this.softTail === tracked) this.softTail = null; });
+    this.softTail = tracked;
+    return true;
   }
 
   async dispose(): Promise<void> {
@@ -125,6 +139,7 @@ async function finishQueue(queue: TTSQueue, release: () => void): Promise<Respon
   const result = await queue.drain().finally(release);
   return {
     ...result,
+    soft: result.soft,
     provider: result.services?.[0]?.effective_provider ?? "unknown",
     model: result.services?.[0]?.effective_model ?? undefined,
     started: result.playedSegments > 0,

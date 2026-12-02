@@ -127,6 +127,7 @@ export function createElevenLabsStreamingPlayback(
   let openRequested = false;
   let openedAt = 0;
   let cancelled = false;
+  let fadeTimer: ReturnType<typeof setInterval> | null = null;
   let audible = false;
   let settled = false;
   let streamDone = false;
@@ -420,9 +421,24 @@ export function createElevenLabsStreamingPlayback(
     started: startedP,
     finished: finishedP,
     generationDone: generationP,
+    fadeOutAndCancel(fadeMs: number, reason?: unknown) {
+      const element = audio;
+      if (cancelled || fadeTimer) return;
+      if (mode !== "mse" || !element) { handle.cancel(reason); return; }
+      const steps = Math.max(2, Math.round(fadeMs / 25));
+      const from = element.volume;
+      let step = 0;
+      fadeTimer = setInterval(() => {
+        step++;
+        try { element.volume = Math.max(0, from * (1 - step / steps)); } catch { /* element gone */ }
+        if (step >= steps) handle.cancel(reason);
+      }, fadeMs / steps);
+    },
     cancel(reason?: unknown) {
       if (cancelled) return;
       cancelled = true;
+      if (fadeTimer) clearInterval(fadeTimer);
+      fadeTimer = null;
       controller.abort(reason);
       const err = abortError(reason);
       teardownMse();
