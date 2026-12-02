@@ -1,14 +1,14 @@
 import { GRAVITY_INVARIANT } from "@/agents/gravity";
-import { CHARACTER_CALL_TRANSFER_INSTRUCTIONS } from "@/services/characterConversation";
+import { CHARACTER_NO_TRANSFER_INSTRUCTIONS } from "@/services/characterConversation";
 
 /**
  * The non-truncatable block every prompt variant opens with: identity, gravity and
- * the phone transfer procedure. Shared by the live turn and the admin preview
+ * the fixed no-transfer rule. Shared by the live turn and the admin preview
  * (souvenirs lot 1), so « Ce que reçoit le personnage » counts the same 5 000
  * characters of rules as the game instead of the bare identity line.
  */
 export function buildCharacterRulesInvariant(characterIdentity: string): string {
-  return `${characterIdentity}\n\n${GRAVITY_INVARIANT}\n\n## PROCÉDURE DE PASSAGE TÉLÉPHONIQUE\n${CHARACTER_CALL_TRANSFER_INSTRUCTIONS}`;
+  return `${characterIdentity}\n\n${GRAVITY_INVARIANT}\n\n## APPELS\n${CHARACTER_NO_TRANSFER_INSTRUCTIONS}`;
 }
 
 /**

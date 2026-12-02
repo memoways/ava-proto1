@@ -3,7 +3,6 @@ import type { SheetCompressionLevel } from "@/agents/sheetCompression";
 import { getSheetCompressionSettings, sheetCompressionFor } from "@/services/characterSheetCompression";
 import { isCharacterTimeCuesEnabled } from "@/services/characterTimeCues";
 import { projectDeliveredConversation, type ResponseDeliveryReceipt } from "./responseDelivery";
-import type { OpenHandoffRequest } from './characterHandoffState';
 import { observeVoice, observeService, type VoiceObserver, type ServiceObservation, type ServerObservation, type ProcessSpan } from "./voiceTurnTelemetryV2";
 /**
  * PRD4 — Orchestrateur lean d'un tour de conversation.
@@ -15,8 +14,7 @@ import { observeVoice, observeService, type VoiceObserver, type ServiceObservati
  *  - Post-tour ordinaire asynchrone ; candidat de passage préparé avant sa confirmation vocale.
  */
 import { SimulateMaxResponseError, simulateMaxResponse, type MaxAgentInput, type SimulateMaxDiagnosticContext } from "@/agents/maxAgent";
-import { candidateEvidence, needsHandoffPreparation, HANDOFF_PREPARATION_TIMEOUT_MS } from "./handoffCoordinator";
-import { evaluatePostTurnPRD4, commitHandoffCandidate, type PRD4PostTurnDetailedResult } from "@/agents/gameMasterPRD4";
+import { evaluatePostTurnPRD4, type PRD4PostTurnDetailedResult } from "@/agents/gameMasterPRD4";
 import type { PRD4LabelResult } from "@/agents/gameMasterLabelPRD4";
 import {
   buildKnowledgeContextFromRAG,
@@ -62,7 +60,7 @@ import {
   normalizeSessionDurationSeconds,
 } from "@/config/experienceRuntime";
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
-import { canRetryCharacterResponse, characterRecoveryLine, withheldHandoffReply, latestCallTransfer } from './characterConversationContinuity';
+import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
 import { buildGmOffEvaluation, resolveCharacterGuidance, resolveGmMode, type GmGuidancePart } from './gmSpeechGuidance';
 import type { GmMode, PriorityLevels } from "@/types";
@@ -77,15 +75,9 @@ export interface PRD4TurnInput {
   streamControl?: { onToken: (text: string) => void; finishSpeech: (normalCompletion?: boolean) => string;
     delivery: Promise<string>; onFallback: (text: string) => void; hasSegments: () => boolean;
     onRetry: () => void; onRecovered: (text: string) => void };
-  handoffRequested?: boolean;
   postTurnSignal?: AbortSignal;
   /** Passage lease: cancels a transfer preparation once the request is superseded, never an ordinary post-turn. */
-  handoffSignal?: AbortSignal;
-  prepareHandoff?: (evaluation: PRD4PostTurnEvaluation, text: string, signal: AbortSignal, startedAt: number) => Promise<boolean>;
   handoffDelivery?: Promise<ResponseDeliveryReceipt | undefined>;
-  handoffOpenRequest?: OpenHandoffRequest | null;
-  /** Whole player utterance for handoff proofs (STT fragments since the last reply). */
-  handoffUserText?: string;
   onVoiceObservation?: VoiceObserver;
   onServiceObserved?: (value: ServiceObservation) => void;
   onServerObserved?: (value: ServerObservation) => void;
@@ -192,8 +184,6 @@ export interface PRD4TurnResult {
   maxResponse: string;
   /** Character LLM failure message when `maxResponse` is the fallback line; null otherwise. */
   characterError?: string | null;
-  /** The original candidate must stay withheld; consumers render only maxResponse. */
-  handoffPreparationBlocked: boolean;
   speechPerformanceContext?: { state: string | null; rugosite: number; states: string[] };
   timings: {
     rag_ms: number;
@@ -421,7 +411,6 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   const gmMode: GmMode = evaluationOverrides?.gmMode ?? resolveGmMode(frameRuntime.config);
   const characterGuidance = resolveCharacterGuidance({
     enabled: gmMode === "full",
-    gmMode,
     parts: input.gmGuidanceParts,
     legacyGuidance: input.gmGuidance,
     topicsCovered: input.gmTopicsCovered,
@@ -575,20 +564,18 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   }
 
   // --- GM post-turn (void) ---------------------------------------------------
-  const candidateText = maxResponse;
-  const runPostTurn = async (candidate = false, candidateSignal?: AbortSignal) => {
-    const handoffDelivery = candidate ? candidateEvidence(candidateText, input.turnId!, turnIndex, activeCharacter)
-      : input.handoffDelivery ? await input.handoffDelivery : undefined;
+  const runPostTurn = async () => {
+    const handoffDelivery = input.handoffDelivery ? await input.handoffDelivery : undefined;
     // The post-turn outlives its turn: once superseded without a receipt, nothing counts as heard.
     const deliveredResponse = handoffDelivery ? handoffDelivery.delivered
       : input.streamControl ? await input.streamControl.delivery
-      : input.handoffDelivery && !candidate && input.signal?.aborted ? '' : maxResponse;
+      : input.handoffDelivery && input.signal?.aborted ? '' : maxResponse;
     const playedState = deliveredResponse.trim() && !identityGuard.blocked && maxResult
       ? selectSpeechState(input.playedSpeechStateRef?.current ?? maxResult.responseIntent?.parole, speechStates)
       : null;
-    (candidateSignal ?? input.postTurnSignal ?? input.signal)?.throwIfAborted();
+    (input.postTurnSignal ?? input.signal)?.throwIfAborted();
     // An unheard superseded turn is never recorded: the next one may reuse its turn index.
-    if ((input.streamControl || (!candidate && input.signal?.aborted)) && !deliveredResponse.trim()) {
+    if ((input.streamControl || input.signal?.aborted) && !deliveredResponse.trim()) {
       throw new Error("No confirmed delivery for GM");
     }
     if (gmMode === "off") {
@@ -598,14 +585,14 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
         characterKey: activeCharacter, turnIndex, injected: characterGuidance.injected,
         orchestrationVersionId: frameRuntime.versionId ?? null, orchestrationConfig: frameRuntime.config ?? null,
         characterState: characterStateLevels });
-      if (input.sessionId && !candidate) {
+      if (input.sessionId) {
         try { await persistPostTurnMemory(input.sessionId, skipped, null, turnIndex, activeCharacter,
           ...((input.postTurnSignal ?? input.signal) ? [(input.postTurnSignal ?? input.signal)!] as const : [])); }
         catch (error) { console.warn("[PRD4] GM-off turn log not persisted:", error); }
       }
       return skipped;
     }
-    if (!candidate && input.streamControl && diagnosticTraceEnabled && input.sessionId) {
+    if (input.streamControl && diagnosticTraceEnabled && input.sessionId) {
       void patchQueuedConversationTurnTrace(input.sessionId, turnIndex, ["response", "deliveredResponse"], deliveredResponse).catch(() => {});
     }
     const gmStart = performance.now();
@@ -621,10 +608,6 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
         }
         : frameRuntime;
       return await evaluatePostTurnPRD4({
-        handoffContext: input.handoffDelivery && input.turnId ? { turnId: input.turnId,
-          openRequest: input.handoffOpenRequest ?? null, delivery: candidate ? null : handoffDelivery ?? null,
-          userText: input.handoffUserText ?? input.userMessage,
-          ...(candidate ? { candidateText } : {}) } : undefined,
         onGmObserved: input.onGmObserved,
         sessionId: input.sessionId,
         conversationHistory: recentConversation,
@@ -642,8 +625,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
         experiencePath: experiencePathFromFilmAnswer(input.hasSeenFilm),
         minExtractsBeforeCinematic: input.minExtractsBeforeCinematic,
         extractsSeparate: input.extractsSeparate,
-        signal: candidateSignal ?? input.postTurnSignal ?? input.signal,
-        persist: candidate ? false : undefined,
+        signal: input.postTurnSignal ?? input.signal,
         diagnosticTrace: diagnosticTraceEnabled,
         systemPromptOverride: directorRuntime.prompt,
         orchestrationVersionId: directorRuntime.versionId,
@@ -655,7 +637,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
         experienceFrame: experienceFrame.prompt || null,
         speechStates,
         rugosite,
-        speechStatePlayed: candidate ? null : playedState,
+        speechStatePlayed: playedState,
         recentSpeechStates: [playedState, ...recentSpeechStates].slice(0, 2),
         speechSettingsVersion: speechRuntime?.settingsVersion,
         gmMode,
@@ -671,51 +653,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
       });
     }
   };
-  // Transfers alone await preparation. Ordinary turns keep their streaming path.
-  let candidateResult: PRD4PostTurnDetailedResult | null = null;
-  let candidateReleased = false;
-  let handoffPreparationBlocked = false;
-  if (input.prepareHandoff && (needsHandoffPreparation(maxResponse)
-    || (input.handoffOpenRequest && /^(?:oui|d[’']accord|ok(?:ay)?|bien s[uû]r)[ .!…]*$/i.test(maxResponse.trim())))) {
-    const preparationStartedAt = performance.now();
-    const controller = new AbortController();
-    const parent = input.handoffSignal ?? input.postTurnSignal ?? input.signal;
-    const signal = parent ? AbortSignal.any([parent, controller.signal]) : controller.signal;
-    try {
-      await withTimeout('handoff_preparation', (async () => {
-        const evaluated = await runPostTurn(true, signal);
-        signal.throwIfAborted();
-        candidateResult = evaluated;
-        candidateReleased = await input.prepareHandoff!(candidateResult, maxResponse, signal, preparationStartedAt);
-      })(), HANDOFF_PREPARATION_TIMEOUT_MS, () => controller.abort('handoff-deadline'));
-      span("character_handoff_preparation", preparationStartedAt);
-    } catch {
-      span("character_handoff_preparation", preparationStartedAt, performance.now(), "failed");
-      candidateReleased = false;
-      candidateResult = { engagement_delta: 0, confusion_detected: false, role_usage_quality: 'unknown',
-        topics_covered: [], transition_recommended: false, cinematic_hint: null, next_turn_guidance: '',
-        end_recommended: false, moderation_flag: false, notes: 'Préparation indisponible', action: { type: 'none' },
-        execution_status: 'failed', execution_reason: 'client_timeout', character_key: activeCharacter, turn_index: turnIndex,
-        orchestration_version_id: frameRuntime.versionId };
-    }
-    if (!candidateReleased) {
-      handoffPreparationBlocked = true;
-      // A second pause in a row loops the scene (session e6918bd8): keep the
-      // character's own words, without the transfer it cannot promise yet.
-      maxResponse = withheldHandoffReply(activeCharacter, input.conversationHistory, maxResponse,
-        input.handoffUserText ?? input.userMessage);
-      if (input.playedSpeechStateRef) input.playedSpeechStateRef.current = null;
-    }
-  }
-  const finishPostTurn = () => candidateResult
-    ? (input.handoffDelivery ?? Promise.resolve(undefined)).then(receipt => {
-      if (input.signal?.aborted && !receipt?.delivered.trim()) throw new Error("No confirmed delivery for GM");
-      return commitHandoffCandidate({
-        sessionId: input.sessionId, signal: input.postTurnSignal ?? input.signal,
-        userText: input.handoffUserText ?? input.userMessage, openRequest: input.handoffOpenRequest ?? null,
-        speechStatePlayed: candidateReleased ? selectSpeechState(input.playedSpeechStateRef?.current ?? maxResult?.responseIntent?.parole, speechStates) : null }, candidateResult!, receipt, candidateReleased);
-    })
-    : runPostTurn();
+  const finishPostTurn = () => runPostTurn();
   // En diagnostic, le post-tour (qui prépare la suite et écrit son propre log)
   // ne démarre qu'après la mise en file locale durable de la réponse.
   if (characterSpans.length) {
@@ -822,7 +760,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
       response: {
         rawLlmResponse: maxResult?.response ?? null,
         deliveredResponse: input.streamControl ? "" : maxResponse,
-        source: identityGuard.blocked ? "identity_guard" : handoffPreparationBlocked ? "fallback" : maxResult ? "llm" : "fallback",
+        source: identityGuard.blocked ? "identity_guard" : maxResult ? "llm" : "fallback",
         identityGuardReason: identityGuard.reason,
       },
       gm: {
@@ -928,8 +866,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     maxResponse,
     /** Set when the character LLM failed and `maxResponse` is the fallback line (read by the judge replay). */
     characterError: maxError,
-    handoffPreparationBlocked,
-    speechPerformanceContext: { state: maxResult && !identityGuard.blocked && !handoffPreparationBlocked ? selectSpeechState(input.playedSpeechStateRef?.current ?? maxResult.responseIntent?.parole, speechStates) : null, rugosite, states: speechStates.map(state => state.name) },
+    speechPerformanceContext: { state: maxResult && !identityGuard.blocked ? selectSpeechState(input.playedSpeechStateRef?.current ?? maxResult.responseIntent?.parole, speechStates) : null, rugosite, states: speechStates.map(state => state.name) },
     timings: {
       rag_ms,
       max_ms,

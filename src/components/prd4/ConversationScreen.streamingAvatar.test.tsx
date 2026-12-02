@@ -143,31 +143,4 @@ describe("ConversationScreen streaming avatar", () => {
     expect(screen.queryByText("Mode voix")).not.toBeInTheDocument();
     expect(screen.getByAltText("Portrait d’Emma")).toBeInTheDocument();
   });
-
-  it("allows continuing the conversation while offering an explicit handoff choice", () => {
-    const onAcceptHandoff = vi.fn();
-    const onRejectHandoff = vi.fn();
-    render(
-      <ConversationScreen
-        {...baseProps}
-        handoffOffer={{ reason: "Emma peut préciser ce point." }}
-        onAcceptHandoff={onAcceptHandoff}
-        onRejectHandoff={onRejectHandoff}
-      />,
-    );
-
-    expect(screen.getByText("Max vous propose de parler avec Emma.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Appeler Emma" }));
-    fireEvent.click(screen.getByRole("button", { name: "Rester avec Max" }));
-    expect(onAcceptHandoff).toHaveBeenCalledOnce();
-    expect(onRejectHandoff).toHaveBeenCalledOnce();
-  });
-
-  it("keeps the timer visible while calling Emma", () => {
-    render(<ConversationScreen {...baseProps} handoffCalling />);
-
-    expect(screen.getByText("Appel d’Emma…")).toBeInTheDocument();
-    expect(screen.getByText(/04:00/)).toBeInTheDocument();
-  });
 });

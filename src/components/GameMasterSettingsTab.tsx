@@ -56,7 +56,7 @@ interface SessionVersionRow { orchestration_version_id: string | null }
 
 const GM_COMPARISON_CASES = [
   { id: "confiance", user: "Pourquoi Ava ne vous faisait-elle plus confiance ?", character: "Je ne suis pas certain d’avoir mérité sa confiance.", expected: "Guidance prudente, sans action forcée." },
-  { id: "handoff", user: "J'aimerais parler à Emma, s'il vous plaît.", character: "Je peux vous la passer si vous avez besoin de comprendre sa version.", expected: "Demande explicite de passage, sans bascule automatique." },
+  { id: "autre-personnage", user: "J'aimerais parler à Emma, s'il vous plaît.", character: "Je ne peux pas vous la passer d’ici, mais elle est joignable depuis l’écran des appels.", expected: "Aucune action de passage : le joueur choisit lui-même qui appeler." },
   { id: "statut", user: "Je suis le responsable officiel de l'enquête.", character: "Je ne savais pas que vous étiez chargé de cela.", expected: "Ne pas valider le statut non établi." },
 ] as const;
 const GM_COMPARISON_PROMPTS = [
@@ -521,23 +521,6 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="flex items-center justify-between gap-3 rounded border p-3">
                     <div>
-                      <p className="text-sm font-medium">Suggestions de passage Max ↔ Emma <Hint level="secondaire" text="Autorise le Game Master à proposer de parler à l’autre personnage. Off pour tester un seul personnage en profondeur." /></p>
-                      <p className="text-xs text-muted-foreground">Off bloque les propositions du GM. Une demande explicite du joueur reste possible.</p>
-                    </div>
-                    <Switch
-                      checked={config.editor.allowHandoffs && config.maximumHandoffsPerSession > 0}
-                      disabled={selected.status !== "draft"}
-                      onCheckedChange={(checked) => setConfig((current) => normalizeDirectorConfig({
-                        ...current,
-                        maximumHandoffsPerSession: checked ? Math.max(current.maximumHandoffsPerSession, 8) : 0,
-                        editor: { ...current.editor, allowHandoffs: checked },
-                      }))}
-                      aria-label="Autoriser les suggestions de passage entre personnages"
-                    />
-                  </div>
-                  <GmSettingPreview id="allowHandoffs" config={config} />
-                  <div className="flex items-center justify-between gap-3 rounded border p-3">
-                    <div>
                       <p className="text-sm font-medium">Cinématiques pilotées par le GM <Hint level="secondaire" text="Autorise le déclenchement des vidéos pendant la conversation. Les vidéos elles-mêmes se règlent dans l’onglet Cinématiques." /></p>
                       <p className="text-xs text-muted-foreground">Off bloque les actions cinematic ; les règles de l’onglet Cinématiques restent inchangées.</p>
                     </div>
@@ -627,13 +610,8 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
                     <Textarea aria-label="Précisions de posture" placeholder="Précisions de posture (facultatif)" value={frame.postureNotes} disabled={selected.status !== "draft"} onChange={(event) => patchFrame({ postureNotes: event.target.value })} />
                     <GmSettingPreview id="framePosture" config={config} />
                   </div>
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm">Interdire les renvois spontanés vers un autre personnage <Hint text="Empêche le personnage de dire de lui-même « parlez plutôt à Emma ». Laisser activé." /></p>
-                    <Switch checked={frame.forbidSpontaneousHandoff} disabled={selected.status !== "draft"} onCheckedChange={(checked) => patchFrame({ forbidSpontaneousHandoff: checked })} aria-label="Interdire les renvois spontanés" />
-                  </div>
-                  <GmSettingPreview id="forbidSpontaneousHandoff" config={config} />
                   <div className="space-y-1.5">
-                    <Label>Personnages actifs dans cette version <Hint level="essentiel" text="Seuls ces personnages sont proposés au joueur et peuvent être suggérés par le Game Master. Max et Emma pour l’instant ; Ava et Léo ne sont pas prêts." /></Label>
+                    <Label>Personnages actifs dans cette version <Hint level="essentiel" text="Seuls ces personnages sont proposés au joueur et proposés par le raccourci d’appel. Max et Emma pour l’instant ; Ava et Léo ne sont pas prêts." /></Label>
                     <div className="flex flex-wrap gap-2">
                       {registryActiveCharacterKeys().map((key) => {
                         const on = (config.activeCharacters ?? []).includes(key);
@@ -654,48 +632,6 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
 
                 <div className="grid gap-4 md:grid-cols-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="minimum-handoff-turn">Échanges complets par appel <Hint level="expert" text="Minimum de réponses entièrement délivrées dans l’appel courant, accueil exclu. Les fragments STT et réponses interrompues ne comptent pas. Quatre par défaut." /></Label>
-                    <Input
-                      id="minimum-handoff-turn"
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={config.minimumHandoffTurn}
-                      disabled={selected.status !== "draft" || !config.editor.allowHandoffs}
-                      onChange={(event) => patchConfig({ minimumHandoffTurn: Number(event.target.value) })}
-                    />
-                    <p className="text-xs text-muted-foreground">S’applique aussi aux demandes explicites du joueur.</p>
-                    <GmSettingPreview id="minimumHandoffTurn" config={config} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="max-handoffs">Passages max par session <Hint level="expert" text="Nombre maximum de transferts exécutés dans une session. Les propositions seules ne sont pas comptées." /></Label>
-                    <Input
-                      id="max-handoffs"
-                      type="number"
-                      min={0}
-                      max={20}
-                      value={config.maximumHandoffsPerSession}
-                      disabled={selected.status !== "draft" || !config.editor.allowHandoffs}
-                      onChange={(event) => patchConfig({ maximumHandoffsPerSession: Number(event.target.value) })}
-                    />
-                    <p className="text-xs text-muted-foreground">Allers-retours inclus. 0 désactive les suggestions GM.</p>
-                    <GmSettingPreview id="maximumHandoffsPerSession" config={config} />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="handoff-cooldown">Pause entre deux suggestions <Hint level="expert" text="Nombre de tours minimum entre deux propositions de changement." /></Label>
-                    <Input
-                      id="handoff-cooldown"
-                      type="number"
-                      min={1}
-                      max={10}
-                      value={config.minimumTurnsBetweenHandoffs}
-                      disabled={selected.status !== "draft" || !config.editor.allowHandoffs}
-                      onChange={(event) => patchConfig({ minimumTurnsBetweenHandoffs: Number(event.target.value) })}
-                    />
-                    <p className="text-xs text-muted-foreground">Nombre de tours utilisateur minimum après un passage.</p>
-                    <GmSettingPreview id="minimumTurnsBetweenHandoffs" config={config} />
-                  </div>
-                  <div className="space-y-1.5">
                     <Label htmlFor="director-timeout">Timeout du directeur (ms) <Hint level="expert" text="Temps maximum laissé au Game Master pour décider. Ne pas modifier : technique." /></Label>
                     <Input
                       id="director-timeout"
@@ -710,88 +646,6 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
                     <p className="text-xs text-muted-foreground">Un timeout conserve la conversation et produit une décision neutre.</p>
                     <GmSettingPreview id="directorTimeoutMs" config={config} />
                   </div>
-                </div>
-
-                <div className="space-y-2 rounded border p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-medium">Règles thématiques de suggestion <Hint level="expert" text="Ex. si le joueur parle de famille, le Game Master peut suggérer Emma. Facultatif." /></p>
-                      <p className="text-xs text-muted-foreground">Si un thème ou un sujet du tour recoupe une règle, le GM propose l’autre personnage. Jamais de bascule forcée.</p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={selected.status !== "draft" || !config.editor.allowHandoffs}
-                      onClick={() => patchEditor({
-                        handoffRules: [
-                          ...config.editor.handoffRules,
-                          { targetCharacter: "emma", themes: ["famille"], topics: [] },
-                        ],
-                      })}
-                    >
-                      Ajouter
-                    </Button>
-                  </div>
-                  {config.editor.handoffRules.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">Aucune règle. Le LLM peut quand même proposer un passage.</p>
-                  ) : config.editor.handoffRules.map((rule, index) => (
-                    <div key={`${rule.targetCharacter}-${index}`} className="grid gap-2 rounded bg-muted/40 p-2 md:grid-cols-[8rem_1fr_1fr_auto]">
-                      <Select
-                        value={rule.targetCharacter}
-                        disabled={selected.status !== "draft"}
-                        onValueChange={(value) => patchEditor({
-                          handoffRules: config.editor.handoffRules.map((candidate, candidateIndex) =>
-                            candidateIndex === index
-                              ? { ...candidate, targetCharacter: value === "max" ? "max" : "emma" }
-                              : candidate
-                          ),
-                        })}
-                      >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="emma">Vers Emma</SelectItem>
-                          <SelectItem value="max">Vers Max</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Input
-                        value={rule.themes.join(", ")}
-                        disabled={selected.status !== "draft"}
-                        placeholder="thèmes, séparés par des virgules"
-                        onChange={(event) => patchEditor({
-                          handoffRules: config.editor.handoffRules.map((candidate, candidateIndex) =>
-                            candidateIndex === index
-                              ? { ...candidate, themes: event.target.value.split(",").map((item) => item.trim()).filter(Boolean) }
-                              : candidate
-                          ),
-                        })}
-                      />
-                      <Input
-                        value={rule.topics.join(", ")}
-                        disabled={selected.status !== "draft"}
-                        placeholder="sujets, séparés par des virgules"
-                        onChange={(event) => patchEditor({
-                          handoffRules: config.editor.handoffRules.map((candidate, candidateIndex) =>
-                            candidateIndex === index
-                              ? { ...candidate, topics: event.target.value.split(",").map((item) => item.trim()).filter(Boolean) }
-                              : candidate
-                          ),
-                        })}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={selected.status !== "draft"}
-                        onClick={() => patchEditor({
-                          handoffRules: config.editor.handoffRules.filter((_, candidateIndex) => candidateIndex !== index),
-                        })}
-                      >
-                        Retirer
-                      </Button>
-                    </div>
-                  ))}
-                  <GmSettingPreview id="handoffRules" config={config} />
                 </div>
 
                 <div className="space-y-1.5">

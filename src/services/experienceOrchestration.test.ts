@@ -7,8 +7,7 @@ describe("normalizeDirectorConfig", () => {
     const result = normalizeDirectorConfig({
       // Legacy versions stored a dead handoffTarget: tolerated, then dropped.
       ...({ handoffTarget: "emma" } as object),
-      minimumHandoffTurn: 99,
-      maximumHandoffsPerSession: 7,
+      ...({ minimumHandoffTurn: 99, maximumHandoffsPerSession: 7, allowHandoffs: true } as object),
       directorTimeoutMs: 100,
       editor: {
         ...DEFAULT_DIRECTOR_CONFIG.editor,
@@ -16,10 +15,11 @@ describe("normalizeDirectorConfig", () => {
       },
     });
 
-    expect(result.minimumHandoffTurn).toBe(20);
-    expect(result.maximumHandoffsPerSession).toBe(7);
-    expect(result).not.toHaveProperty("handoffTarget");
-    expect(result.minimumTurnsBetweenHandoffs).toBe(2);
+    for (const legacy of ["handoffTarget", "minimumHandoffTurn", "maximumHandoffsPerSession", "minimumTurnsBetweenHandoffs"]) {
+      expect(result).not.toHaveProperty(legacy);
+    }
+    expect(result.editor).not.toHaveProperty("allowHandoffs");
+    expect(result.editor).not.toHaveProperty("handoffRules");
     expect(result.directorTimeoutMs).toBe(3_000);
     expect(result.editor.customInstructions).toBe("Keep the answer short.");
   });
@@ -49,7 +49,7 @@ describe("normalizeDirectorConfig — lot A", () => {
     const config = normalizeDirectorConfig({ handoffTarget: "emma", schemaVersion: 1, directorTimeoutMs: 12000,
       minimumHandoffTurn: 4, maximumHandoffsPerSession: 1 } as never);
     expect(config).not.toHaveProperty("handoffTarget");
-    expect(config.maximumHandoffsPerSession).toBe(1);
+    expect(config).not.toHaveProperty("maximumHandoffsPerSession");
     expect(config.editor).toEqual({ ...DEFAULT_DIRECTOR_CONFIG.editor, characterTimeCues: true });
   });
 });

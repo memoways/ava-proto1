@@ -31,7 +31,7 @@ describe('F2 cycle metadata', () => {
     expect(completedCallExchanges(history, 'max')).toBe(0);
     expect(sourceCallId(snapshot(history))).toBe(next.callStart!.id);
     expect(freshCallState(snapshot(history), 'max', next.callStart!.id)).toMatchObject({ sourceCallId: next.callStart!.id,
-      sourceCharacter: 'max', state: 'none', openRequest: null, offer: null, orchestrationVersionId: 'v' });
+      sourceCharacter: 'max', state: 'none', orchestrationVersionId: 'v' });
     expect(snapshot(history).handoff_count).toBe(3);
     expect(history[1].content).toBe('Secret Max');
   });

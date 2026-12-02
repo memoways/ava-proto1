@@ -31,12 +31,12 @@ describe("GM mode (off / light / full)", () => {
     expect(isGmSpeechGuidanceEnabled({ editor: { gmMode: "off" } } as never)).toBe(false);
   });
 
-  it("off also drops a GM handoff proposal but keeps the player's explicit switch rule", () => {
-    const resolved = resolveCharacterGuidance({ enabled: false, gmMode: "off", topicsCovered: ["a"], speechState: "Bloqué", parts: [
-      { kind: "gm_advice", text: "Conseil." }, { kind: "handoff_proposal", text: "Propose Emma." }, { kind: "switch_request", text: "Règle." },
+  it("off sends nothing to the character: no advice, no speech state, no topics", () => {
+    const resolved = resolveCharacterGuidance({ enabled: false, topicsCovered: ["a"], speechState: "Bloqué", parts: [
+      { kind: "gm_advice", text: "Conseil." },
     ] });
-    expect(resolved.guidance).toBe("Règle.");
-    expect(resolved.injected).toEqual({ text: "Règle.", speechState: null, topicsCovered: [] });
+    expect(resolved.guidance).toBeNull();
+    expect(resolved.injected).toEqual({ text: "", speechState: null, topicsCovered: [] });
   });
 
   it("exposes the exact text injected into the character", () => {
@@ -47,7 +47,7 @@ describe("GM mode (off / light / full)", () => {
   });
 
   it("joins parts exactly like the historical guidance string", () => {
-    expect(joinGuidanceParts([{ kind: "gm_advice", text: "A." }, { kind: "switch_request", text: "B." }])).toBe("A. B.");
+    expect(joinGuidanceParts([{ kind: "gm_advice", text: "A." }, { kind: "gm_advice", text: "B." }])).toBe("A. B.");
     expect(joinGuidanceParts([{ kind: "gm_advice", text: "  " }])).toBeNull();
   });
 
@@ -57,11 +57,11 @@ describe("GM mode (off / light / full)", () => {
       withheld: { advice: null, speechState: null, topicsCovered: 0 } });
   });
 
-  it("withholds only the GM advice, the proposed speech state and the topics when off", () => {
+  it("withholds the GM advice, the proposed speech state and the topics when off", () => {
     const resolved = resolveCharacterGuidance({ enabled: false, topicsCovered: ["a", "b"], speechState: "Bloqué", parts: [
-      { kind: "gm_advice", text: "Conseil." }, { kind: "handoff_proposal", text: "Propose Emma." }, { kind: "switch_request", text: "Règle." },
+      { kind: "gm_advice", text: "Conseil." },
     ] });
-    expect(resolved).toMatchObject({ mode: "off", guidance: "Propose Emma. Règle.", topicsCovered: [], speechState: null,
+    expect(resolved).toMatchObject({ mode: "off", guidance: null, topicsCovered: [], speechState: null,
       withheld: { advice: "Conseil.", speechState: "Bloqué", topicsCovered: 2 } });
     expect(resolveCharacterGuidance({ enabled: false, legacyGuidance: "Conseil." }).guidance).toBeNull();
   });

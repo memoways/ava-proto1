@@ -43,8 +43,8 @@ describe("trace légère des sections envoyées (lot souvenirs 1)", () => {
     expect(trace.budget?.historyChars).toBe(LONG_TURN_HISTORY_CHARS);
     expect(trace.injectedSections.find((section) => section.key === "experience_frame")?.content).toMatch(/Emma/);
     expect(trace.injectedSections.some((section) => section.key === "conversation_memory")).toBe(true);
-    // The live rules (identity, gravity, transfer) are counted, not the bare identity line.
-    expect(trace.budget?.sections.find((section) => section.key === "technical_rules")?.chars).toBeGreaterThan(4_500);
+    // The live rules (identity, gravity, no call transfer) are counted, not the bare identity line.
+    expect(trace.budget?.sections.find((section) => section.key === "technical_rules")?.chars).toBeGreaterThan(4_000);
   });
 
   it("décrit en clair ce qui est reçu, retiré et signalé", () => {

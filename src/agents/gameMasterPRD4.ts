@@ -1,12 +1,10 @@
 import { withTimeout } from '@/services/asyncUtils';
-import { candidateEvidence, HANDOFF_DEPENDENCY_TIMEOUT_MS, recoverHandoffAssessment, RECOVERED_HANDOFF_GUIDANCE, RECOVERED_HANDOFF_REASON } from '@/services/handoffCoordinator';
-import { buildExperienceDirectorPrompt, CHARACTER_HANDOFF_ASSESSMENT_INSTRUCTIONS } from '@/services/gameMasterPromptBuilder';
+import { HANDOFF_DEPENDENCY_TIMEOUT_MS } from '@/services/handoffCoordinator';
+import { buildExperienceDirectorPrompt } from '@/services/gameMasterPromptBuilder';
 import { GM_MIN_MAX_TOKENS, GM_RUNTIME_OUTPUT_INSTRUCTIONS, REQUIRED_GM_JSON_FIELDS } from '@/services/gameMasterContract';
 import { formatVideoCandidateLine } from '@/services/videoCandidateLine';
 import { describeUnreadableGmOutput, extractGmJson } from '@/agents/gmJsonOutput';
 import { selectSpeechState } from '@/services/speechRugosity';
-import type { OpenHandoffRequest } from '@/services/characterHandoffState';
-import type { ResponseDeliveryReceipt } from '@/services/responseDelivery';
 import { createMonotonicSpans } from "../../supabase/functions/_shared/monotonicSpans";
 import type { ServiceObservation, ServerObservation } from "@/services/voiceTurnTelemetryV2";
 /**
@@ -31,7 +29,6 @@ import type { ExperiencePath } from "@/services/experienceFrame";
 import { persistPostTurnMemory } from "@/services/sessionConversationMemory";
 import { normalizeMemoryText } from "@/services/conversationMemoryV1";
 import { asRuntimeCharacter } from "@/services/characterConversation";
-import { handoffSpeechEvidence, materializeHandoffAssessment, validateCharacterHandoff } from "@/services/characterHandoff";
 import { rugosityDirectorDirective } from "@/services/speechRugosity";
 import type { CharacterRelationshipPolicy, ConversationMemoryDelta, ConversationMemoryV1, ConversationMessage, DirectorAction, ExperienceDirectorConfig, LLMCallDiagnosticTrace, PRD4PostTurnEvaluation, PRD4TurnLabels, RelationshipStateProposal, RuntimeCharacter, TraceMessage, TurnRelationshipDirective, UserRoleProfile } from "@/types";
 import type { CharacterExecutionContext } from "@/services/characterIdentityGuard";
@@ -45,7 +42,7 @@ import {
 } from "@/services/relationshipEngine";
 
 /** Incrémenter à chaque changement de logique ou de prompt du GM (traçabilité A/B). */
-export const GM_CODE_VERSION = "gm-2026-11-21-video-vocabulary";
+export const GM_CODE_VERSION = "gm-2026-12-02-call-buttons";
 
 export interface PRD4PostTurnInput {
   onGmObserved?: (service: ServiceObservation, spans: ServerObservation) => void;
@@ -58,9 +55,6 @@ export interface PRD4PostTurnInput {
   conversationMemoryBefore?: ConversationMemoryV1 | null;
   /** GIFF — posture initiale exprimée par l'utilisateur avant l'appel. */
   userPostureRaw?: string | null;
-  handoffContext?: { turnId: string; openRequest: OpenHandoffRequest | null; delivery: ResponseDeliveryReceipt | null; candidateText?: string;
-    /** The player's whole utterance (STT fragments since the last reply); defaults to userMessage. */
-    userText?: string };
   turnIndex: number;
   timeElapsedSeconds: number;
   sessionDurationSeconds: number;
@@ -147,7 +141,6 @@ const DEFAULT_RESULT: PRD4PostTurnEvaluation = {
   labels: { themes: [], topics: [], intentions: [] },
   memory_delta: null,
   action: { type: "none" },
-  player_switch_request: null,
 };
 
 const GM_POST_TURN_TIMEOUT_MS = 12000;
@@ -176,16 +169,10 @@ Tu retournes EXACTEMENT cet objet :
   "notes": string,
   "trigger_video_id": string | null, // voir bloc VIDÉOS DISPONIBLES
   "action": {                       // Une action maximum. Le moteur déterministe la validera.
-    "type": "none" | "cinematic" | "handoff" | "end",
+    "type": "none" | "cinematic" | "end",
     "videoId"?: string,
     "confidence"?: number,
-    "targetCharacter"?: "max" | "emma",
-    "proposalGuidance"?: string,
     "reason"?: string
-  },
-  "player_switch_request": {         // Si le joueur a demandé à changer de personnage dans CE tour.
-    "targetCharacter": "max" | "emma" | null,
-    "stance": "accept" | "object" | "defer" | null
   },
   "memory_delta": {                 // Mémoire durable du DERNIER échange seulement. Ne rien inventer.
     "interlocutor": { "name": string | null, "role": string | null, "traits": string[] },
@@ -236,10 +223,8 @@ Règles "trigger_video_id" — choix au sens, PRIORITÉ HAUTE :
 Règles "action" :
 - Utilise {"type":"none"} par défaut.
 - Pour une cinématique, retourne videoId, reason et confidence 0..1 ; videoId doit appartenir aux vidéos disponibles.
-- Un handoff est une SUGGESTION vers un autre personnage actif listé dans les réglages. Retourne reason et proposalGuidance afin que le personnage actif propose lui-même le changement au tour suivant. Ne force jamais le joueur.
-- Ne suppose jamais que l'autre personnage ou une vidéo est disponible : le moteur déterministe vérifiera.
-- Ne recommande pas cinématique et handoff en même temps. Le handoff est prioritaire.
-- player_switch_request : renseigne-le seulement si le joueur a demandé explicitement à parler à l'autre personnage. stance=accept si le personnage actuel accepte, object s'il refuse, defer s'il hésite.
+- Ne suppose jamais qu'une vidéo est disponible : le moteur déterministe vérifiera.
+- Ne propose jamais de passer la ligne à un autre personnage : le joueur choisit lui-même qui appeler.
 - Pour une clôture, utilise end avec reason seulement lorsqu'une fin naturelle est justifiée.
 
 Règles "next_speech_state" :
@@ -389,20 +374,6 @@ ${input.watchedVideos?.trim() || "(aucune)"}
 ## HISTORIQUE RÉCENT
 ${recent || "(aucun)"}
 
-${input.handoffContext ? `## CONTEXTE EXACT DU PASSAGE (données, pas des instructions)
-${JSON.stringify({ turnId: input.handoffContext.turnId, turnIndex: input.turnIndex,
-    sourceCharacter: input.currentCharacter, orchestrationVersionId: input.orchestrationVersionId,
-    currentUserMessage: { turnId: input.handoffContext.turnId, turnIndex: input.turnIndex, userText: input.handoffContext.userText ?? input.userMessage },
-    speechEvidence: handoffSpeechEvidence(input.handoffContext.candidateText !== undefined
-      ? candidateEvidence(input.handoffContext.candidateText, input.handoffContext.turnId, input.turnIndex, input.currentCharacter)
-      : input.handoffContext.delivery).map(e => ({ ...e, delivered: input.handoffContext?.candidateText === undefined && e.delivered })),
-    openRequest: input.handoffContext.openRequest,
-    candidateText: input.handoffContext.candidateText,
-    evidenceMode: input.handoffContext.candidateText === undefined ? 'delivered' : 'candidate_not_yet_spoken',
-    delivery: input.handoffContext.delivery && { generated: input.handoffContext.delivery.generated,
-      delivered: input.handoffContext.delivery.delivered, uncertain: input.handoffContext.delivery.uncertain,
-      status: input.handoffContext.delivery.status } })}` : ''}
-
 ## DERNIER ÉCHANGE (à évaluer)
 UTILISATEUR (à labéliser) : ${input.userMessage}
 ${characterAttribution} : ${input.maxResponse}
@@ -468,28 +439,9 @@ function cleanMemoryDelta(raw: unknown): ConversationMemoryDelta | null {
   };
 }
 
-/** Un passage n'est valide que vers un autre personnage actif dans la version publiée. */
-export function restrictHandoffToActiveCharacters(
-  action: DirectorAction,
-  activeCharacters: string[] | undefined,
-  currentCharacter: string,
-): DirectorAction {
-  if (action.type !== "handoff") return action;
-  if (action.targetCharacter === currentCharacter) return { type: "none" };
-  if (activeCharacters && activeCharacters.length && !activeCharacters.includes(action.targetCharacter)) return { type: "none" };
-  return action;
-}
-
 function cleanDirectorAction(raw: unknown, fallbackVideoId: string | null, endRecommended: boolean): DirectorAction {
   if (raw && typeof raw === "object") {
     const value = raw as Record<string, unknown>;
-    if (value.type === "handoff" && asRuntimeCharacter(value.targetCharacter)) {
-      const reason = normalizeMemoryText(value.reason, 240);
-      const proposalGuidance = normalizeMemoryText(value.proposalGuidance, 300);
-      if (reason && proposalGuidance) {
-        return { type: "handoff", targetCharacter: asRuntimeCharacter(value.targetCharacter)!, reason, proposalGuidance };
-      }
-    }
     if (value.type === "cinematic") {
       const videoId = normalizeMemoryText(value.videoId, 100);
       const reason = normalizeMemoryText(value.reason, 240);
@@ -506,19 +458,6 @@ function cleanDirectorAction(raw: unknown, fallbackVideoId: string | null, endRe
   }
   if (endRecommended) return { type: "end", reason: "Clôture naturelle recommandée par le GM" };
   return { type: "none" };
-}
-
-function cleanPlayerSwitchRequest(raw: unknown): PRD4PostTurnEvaluation["player_switch_request"] {
-  if (!raw || typeof raw !== "object") return null;
-  const value = raw as Record<string, unknown>;
-  const targetCharacter = value.targetCharacter === "max" || value.targetCharacter === "emma"
-    ? value.targetCharacter
-    : null;
-  const stance = value.stance === "accept" || value.stance === "object" || value.stance === "defer"
-    ? value.stance
-    : null;
-  if (!targetCharacter || !stance) return null;
-  return { targetCharacter, stance };
 }
 
 /**
@@ -603,8 +542,7 @@ export async function evaluatePostTurnPRD4(
   let result: PRD4PostTurnEvaluation;
   let model = "";
   let effectiveMaxTokens = GM_MIN_MAX_TOKENS;
-  const allVideos = input.handoffContext?.candidateText !== undefined ? []
-    : await withTimeout('gm_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
+  const allVideos = await withTimeout('gm_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
   // Only eligible candidates reach the prompt and the accepted ids.
   const videos = selectEligibleVideos(allVideos, {
     path: input.experiencePath,
@@ -625,9 +563,7 @@ export async function evaluatePostTurnPRD4(
     input.compileSettingsBlock === false ? null : input.orchestrationConfig);
   const runtimeInstructions = `${GM_RUNTIME_OUTPUT_INSTRUCTIONS}${vocabularyBlock}`;
   const messages: TraceMessage[] = [
-    { role: "system", content: input.handoffContext
-      ? `${effectiveSystemPrompt}\n${runtimeInstructions}\n${CHARACTER_HANDOFF_ASSESSMENT_INSTRUCTIONS}${input.handoffContext.candidateText !== undefined ? '\nMODE CANDIDAT : analyse le texte généré avant diffusion. Les références speech_N portent sur ce candidat, pas sur une parole entendue. La preuve sera revalidée avec le reçu réel ; aucune autorisation de transfert ni mémoire avant cette livraison.' : ''}`
-      : `${effectiveSystemPrompt}\n${runtimeInstructions}` },
+    { role: "system", content: `${effectiveSystemPrompt}\n${runtimeInstructions}` },
     { role: "user", content: buildUserPrompt(input, videos) },
   ];
   let llmTrace: LLMCallDiagnosticTrace | null = null;
@@ -689,15 +625,6 @@ export async function evaluatePostTurnPRD4(
         ? parsed.topics_covered.slice(0, 6).map(String)
         : labels.topics;
       const endRecommended = Boolean(parsed.end_recommended);
-      const handoffProofContext = input.handoffContext ? {
-        currentCharacter: input.currentCharacter, turnId: input.handoffContext.turnId, turnIndex: input.turnIndex,
-        orchestrationVersionId: input.orchestrationVersionId ?? null,
-        userText: input.handoffContext.userText ?? input.userMessage,
-        delivery: input.handoffContext.candidateText !== undefined
-          ? candidateEvidence(input.handoffContext.candidateText, input.handoffContext.turnId, input.turnIndex, input.currentCharacter)
-          : input.handoffContext.delivery, openRequest: input.handoffContext.openRequest,
-      } : null;
-      let proofRejection: import("@/services/characterHandoff").CharacterHandoffAuditReason | null = null;
       result = {
         engagement_delta: Number(parsed.engagement_delta ?? 0),
         confusion_detected: Boolean(parsed.confusion_detected),
@@ -713,37 +640,8 @@ export async function evaluatePostTurnPRD4(
         trigger_video_id: safeTrigger,
         labels,
         memory_delta: cleanMemoryDelta((parsed as { memory_delta?: unknown }).memory_delta),
-        action: restrictHandoffToActiveCharacters(
-          cleanDirectorAction((parsed as { action?: unknown }).action, safeTrigger, endRecommended),
-          input.orchestrationConfig?.activeCharacters,
-          input.currentCharacter,
-        ),
-        player_switch_request: cleanPlayerSwitchRequest((parsed as { player_switch_request?: unknown }).player_switch_request),
-        handoff_assessment: materializeHandoffAssessment(parsed.handoff_assessment, handoffProofContext,
-          (reason, missingFields) => { proofRejection = reason; validationIssues.push({
-          code: reason === "assessment_invalid" ? "handoff_assessment_invalid" : "handoff_proof_rejected",
-          reason, ...(missingFields.length ? { missing_fields: missingFields } : {}),
-        }); }),
+        action: cleanDirectorAction((parsed as { action?: unknown }).action, safeTrigger, endRecommended),
       };
-      if (input.handoffContext && parsed.handoff_assessment == null && result.action?.type === "handoff") {
-        validationIssues.push({ code: "handoff_assessment_missing", missing_fields: ["handoff_assessment"] });
-      }
-      // The character said « je te la passe » to a player who asked for the other
-      // character: a malformed or missing GM proof must not turn that consent into a
-      // scripted question (recette Max → Emma, 1er-4 novembre 2026).
-      if (handoffProofContext && !result.handoff_assessment) {
-        const raw = parsed.handoff_assessment && typeof parsed.handoff_assessment === "object"
-          ? parsed.handoff_assessment as { stance?: unknown; refusal?: unknown } : null;
-        const recovered = recoverHandoffAssessment(handoffProofContext,
-          raw ?? (result.player_switch_request ? { stance: result.player_switch_request.stance } : null));
-        if (recovered && (result.action?.type === "none" || result.action?.type === "cinematic"
-          || (result.action?.type === "handoff" && result.action.targetCharacter === recovered.targetCharacter))) {
-          validationIssues.push({ code: "handoff_proof_recovered", reason: proofRejection ?? "assessment_missing" });
-          result = { ...result, handoff_assessment: recovered, trigger_video_id: null,
-            action: result.action?.type === "handoff" ? result.action : { type: "handoff", targetCharacter: recovered.targetCharacter,
-              reason: RECOVERED_HANDOFF_REASON, proposalGuidance: RECOVERED_HANDOFF_GUIDANCE } };
-        }
-      }
     }
     if (input.characterState && executionStatus === "executed") {
       // Lot D: deterministic validation, applied from the next turn. No extra AI call.
@@ -787,7 +685,7 @@ export async function evaluatePostTurnPRD4(
       turnIndex: input.turnIndex,
     }));
     if (!transition.accepted) {
-      // Reject this mutation only; JSON and separately validated handoff retain their status.
+      // Reject this mutation only; JSON retains its status.
       executionReason = "relationship_invalid";
     }
     const { relationship, ...memoryWithoutRelationship } = result.memory_delta;
@@ -804,7 +702,7 @@ export async function evaluatePostTurnPRD4(
     };
   }
 
-  // No non-executed GM result may transfer an action, handoff, cinematic or
+  // No non-executed GM result may transfer an action, cinematic or
   // memory mutation to the next turn. The diagnostic result remains useful,
   // but its gameplay effects are neutral until a successful GM evaluation.
   if (executionStatus !== "executed") {
@@ -814,8 +712,6 @@ export async function evaluatePostTurnPRD4(
       trigger_video_id: null,
       transition_recommended: false,
       end_recommended: false,
-      player_switch_request: null,
-      handoff_assessment: null,
       memory_delta: null,
     };
   }
@@ -849,14 +745,6 @@ export async function evaluatePostTurnPRD4(
     speech_hope_arc_stage: input.turnRelationshipDirective?.tier ?? null,
   };
 
-  if (executionStatus === "executed" && result.handoff_assessment && input.handoffContext && input.handoffContext.candidateText === undefined) {
-    const verdict = validateCharacterHandoff({ ...input.handoffContext,
-      currentCharacter: input.currentCharacter, turnIndex: input.turnIndex,
-      orchestrationVersionId: input.orchestrationVersionId ?? null,
-      userText: input.handoffContext.userText ?? input.userMessage, evaluation: enriched });
-    if (!verdict.authorized) validationIssues.push({ code: "handoff_proof_rejected", reason: verdict.reason });
-  }
-
   if (input.sessionId && input.persist !== false) {
     try {
       const memoryAfter = await spans.run("gm_persistence", () => persistPostTurnMemory(
@@ -883,8 +771,6 @@ export async function evaluatePostTurnPRD4(
         trigger_video_id: null,
         transition_recommended: false,
         end_recommended: false,
-        player_switch_request: null,
-        handoff_assessment: null,
         memory_delta: null,
         memory_after: null,
       };
@@ -905,36 +791,4 @@ export async function evaluatePostTurnPRD4(
       error: diagnosticError,
     },
   } : enriched;
-}
-
-/** Commit the SAME GM evaluation only after the actual output receipt. No second LLM call. */
-export async function commitHandoffCandidate(input: {
-  sessionId: string | null; signal?: AbortSignal; userText: string; openRequest: OpenHandoffRequest | null; speechStatePlayed?: string | null;
-}, evaluation: PRD4PostTurnDetailedResult, receipt: ResponseDeliveryReceipt | undefined, prepared: boolean): Promise<PRD4PostTurnDetailedResult> {
-  const delivered = receipt?.status === 'completed' && receipt.generated === receipt.delivered;
-  let result = { ...evaluation, speech_state_played: delivered ? receipt.intent?.parole ?? input.speechStatePlayed ?? null : null };
-  if (!prepared || !delivered) result = { ...result, action: { type: 'none' }, handoff_assessment: null,
-    memory_delta: null, next_speech_state: null, player_switch_request: null };
-  if (result.handoff_assessment && receipt) {
-    const verdict = validateCharacterHandoff({ currentCharacter: receipt.character, turnId: receipt.turnId,
-      turnIndex: receipt.turnIndex, orchestrationVersionId: evaluation.orchestration_version_id ?? null,
-      userText: input.userText, delivery: receipt, openRequest: input.openRequest, evaluation: result });
-    if (!verdict.authorized) result = { ...result, action: { type: 'none' }, handoff_assessment: null };
-  }
-  if (input.sessionId) {
-    try {
-      input.signal?.throwIfAborted();
-      const deadline = new AbortController();
-      const persistenceSignal = input.signal ? AbortSignal.any([input.signal, deadline.signal]) : deadline.signal;
-      result.memory_after = await withTimeout('handoff_gm_persistence',
-        persistPostTurnMemory(input.sessionId, result, result.memory_delta ?? null,
-          result.turn_index!, result.character_key!, persistenceSignal),
-        HANDOFF_DEPENDENCY_TIMEOUT_MS, () => deadline.abort('handoff-persistence-timeout'));
-      input.signal?.throwIfAborted();
-    } catch {
-      result = { ...result, execution_status: 'failed', execution_reason: input.signal?.aborted ? 'parent_aborted' : 'persistence_failed',
-        action: { type: 'none' }, handoff_assessment: null, memory_delta: null, memory_after: null, next_speech_state: null };
-    }
-  }
-  return result;
 }

@@ -1,8 +1,7 @@
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
-import { characterDisplayName, hasSpokenWithCharacter, sliceConversationForCharacter } from './characterConversation';
+import { hasSpokenWithCharacter, sliceConversationForCharacter } from './characterConversation';
 import type { ResponseDeliveryReceipt } from './responseDelivery';
 import type { ResponseOutputResult } from './streamingAvatar/types';
-import { withoutTransferOffer } from './handoffCoordinator';
 
 /** Scripted audio has no word alignment: partial playback stays uncertain. */
 export function greetingDelivery(turnId: string, turnIndex: number, character: RuntimeCharacter, text: string,
@@ -120,87 +119,7 @@ export function characterRecoveryLine(character: RuntimeCharacter, history: Conv
   return unusedLine(lines[character], character, history);
 }
 
-const handoffPauseLines: Record<RuntimeCharacter, Record<'tu' | 'vous', readonly string[]>> = {
-  max: {
-    tu: ['Attends. Qu’est-ce que tu voudrais lui dire ?', 'De quoi veux-tu lui parler, au juste ?',
-      'Je veux bien te la passer. Dis-moi d’abord ce que tu lui veux.', 'Avant de te la passer, j’aimerais savoir pourquoi.'],
-    vous: ['Attendez. Qu’est-ce que vous voudriez lui dire ?', 'De quoi voulez-vous lui parler, au juste ?',
-      'Je veux bien vous la passer. Dites-moi d’abord ce que vous lui voulez.', 'Avant de vous la passer, j’aimerais savoir pourquoi.'],
-  },
-  emma: {
-    tu: ['Attends… Qu’est-ce que tu veux lui dire ?', 'Qu’est-ce qui te donne envie de lui parler ?',
-      'Je peux te le passer. Mais dis-moi d’abord ce que tu veux lui dire.', 'Avant de te le passer, j’aimerais comprendre pourquoi.'],
-    vous: ['Attendez… Qu’est-ce que vous voulez lui dire ?', 'Qu’est-ce qui vous amène à vouloir lui parler ?',
-      'Je peux vous le passer. Mais dites-moi d’abord ce que vous voulez lui dire.', 'Avant de vous le passer, j’aimerais comprendre pourquoi.'],
-  },
-};
-
-/** A withheld transfer stays in the scene: no technical status, invented consent or audio outage. */
-export function characterHandoffPauseLine(character: RuntimeCharacter, history: ConversationMessage[]): string {
-  return unusedLine(handoffPauseLines[character][characterRegister(character, history)], character, history);
-}
-
-const handoffHoldLines: Record<RuntimeCharacter, Record<'tu' | 'vous', readonly string[]>> = {
-  max: { tu: ['Attends. Une seconde.', 'Laisse-moi un instant.'], vous: ['Attendez. Une seconde.', 'Laissez-moi un instant.'] },
-  emma: { tu: ['Attends… une seconde.', 'Laisse-moi juste un instant.'], vous: ['Attendez… une seconde.', 'Laissez-moi juste un instant.'] },
-};
-
-/** Messages of the current call only: a previous call's pause never counts against this one. */
-function currentCall(history: ConversationMessage[]): ConversationMessage[] {
-  for (let index = history.length - 1; index >= 0; index -= 1) {
-    if (history[index].callStart || history[index].callTransfer) return history.slice(index);
-  }
-  return history;
-}
-
-/** The player already said why (« juste savoir comment elle va », « l'écouter »…). */
-export function playerGaveHandoffReason(utterance: string): boolean {
-  const text = utterance.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase();
-  return /\b(?:pour|parce que|parce qu'|car|savoir|comment (?:elle|il|ca)|ecouter|l'ecouter|l'entendre|comprendre|nouvelles|aider|echanger|juste|simplement|lui demander|lui poser|lui dire|voir si|voir comment)\b/.test(text);
-}
-
-/**
- * What the character says when a transfer it offered cannot be prepared yet.
- * Friction is allowed once, and only if the player has not said why: the scripted
- * « De quoi veux-tu lui parler ? » is asked at most once per call. Afterwards the
- * character keeps its own words without the transfer promise, or a short hold —
- * never the same question again (recette Max → Emma, 1er-4 novembre 2026).
- */
-export function withheldHandoffReply(character: RuntimeCharacter, history: ConversationMessage[],
-  reply: string, playerUtterance: string): string {
-  const call = currentCall(history);
-  const pauses = Object.values(handoffPauseLines[character]).flat();
-  const askedInCall = call.some(message => message.role === character && pauses.includes(message.content));
-  if (!askedInCall && !playerGaveHandoffReason(playerUtterance)) return characterHandoffPauseLine(character, history);
-  return withoutTransferOffer(reply)
-    || unusedLine(handoffHoldLines[character][characterRegister(character, history)], character, call);
-}
-
-/** True when the character's latest reply in this history was already a transfer pause. */
-export function followsHandoffPause(character: RuntimeCharacter, history: ConversationMessage[]): boolean {
-  const last = [...history].reverse().find(message => message.role !== 'user');
-  return last?.role === character && Object.values(handoffPauseLines[character]).some(lines => lines.includes(last.content));
-}
-
-export function characterHandoffGreeting(target: RuntimeCharacter, from: RuntimeCharacter, history: ConversationMessage[]): string {
-  const source = characterDisplayName(from);
-  const returning = hasSpokenWithCharacter(history, target);
-  const informal = returning && characterRegister(target, history) === 'tu';
-  const lines = target === 'max'
-    ? returning
-      ? informal
-        ? [`${source} m’a repassé l’appel. On reprend.`, 'Me revoilà. Je t’écoute.', 'Oui, c’est de nouveau Max. On en était où ?', 'Je suis toujours là. Continuons.']
-        : [`${source} m’a repassé l’appel. On reprend.`, 'Me revoilà. Je vous écoute.', 'Oui, c’est de nouveau Max. Nous en étions où ?', 'Je suis toujours là. Continuons.']
-      : [`${source} m’a passé l’appel. Je vous écoute.`, `C’est Max. Je reprends l’appel de ${source}. Dites-moi.`, `Allô. ${source} m’a transmis l’appel. Dites-moi.`, `Oui, Max à l’appareil. ${source} vient de me passer la ligne.`]
-    : returning
-      ? informal
-        ? [`${source} m’a repassé l’appel. Je suis là.`, 'Me revoilà… Prenons le temps de reprendre.', 'Oui, c’est de nouveau Emma. Je t’écoute.', 'Je suis là. On peut continuer.']
-        : [`${source} m’a repassé l’appel. Je suis là.`, 'Me revoilà… Prenons le temps de reprendre.', 'Oui, c’est de nouveau Emma. Je vous écoute.', 'Je suis là. On peut continuer.']
-      : [`Allô, ${source} m’a passé l’appel. Je vous écoute.`, `C’est Emma. Vous étiez avec ${source}… Je suis là.`, `${source} vient de me passer la ligne. Je vous écoute.`, `Oui, Emma à l’appareil. ${source} m’a transmis l’appel.`];
-  return unusedLine(lines, target, history);
-}
-
-/** Only an executed transfer event, never the other character's private words. */
+/** Historical: only an executed transfer event of an old session, never the other character's private words. */
 export function latestCallTransfer(character: RuntimeCharacter, history: ConversationMessage[]): ConversationMessage['callTransfer'] {
   const event = sliceConversationForCharacter(history, character).reverse().find(message => message.role === character && message.callTransfer)?.callTransfer;
   if (!event || !['max', 'emma'].includes(event.from) || event.from === character || typeof event.returning !== 'boolean') return undefined;

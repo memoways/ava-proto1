@@ -20,10 +20,9 @@ describe("gmSettingsRegistry", () => {
     const ids = GM_SETTINGS_REGISTRY.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(expect.arrayContaining([
-      "tone", "guidanceLength", "priorities", "allowHandoffs", "allowCinematics", "gmMode",
-      "frameEnabled", "frameText", "frameExposure", "framePosture", "forbidSpontaneousHandoff", "activeCharacters",
-      "minimumHandoffTurn", "maximumHandoffsPerSession", "minimumTurnsBetweenHandoffs", "directorTimeoutMs",
-      "handoffRules", "projectContext", "openQuestions", "opennessPace", "derailTolerance", "falseStatusGuidance",
+      "tone", "guidanceLength", "priorities", "allowCinematics", "gmMode",
+      "frameEnabled", "frameText", "frameExposure", "framePosture", "activeCharacters",
+      "directorTimeoutMs", "projectContext", "openQuestions", "opennessPace", "derailTolerance", "falseStatusGuidance",
       "customInstructions", "characterTimeCues",
     ]));
     for (const entry of GM_SETTINGS_REGISTRY) {
@@ -47,7 +46,7 @@ describe("gmSettingsRegistry", () => {
     // Every GM-prompt fragment is literally present in the compiled block.
     const block = compileGmSettingsBlock(directive);
     // The shared frame reaches the GM in its turn message (CADRE DE L'APPEL), not in this block.
-    const frameIds = ["frameEnabled", "frameText", "frameExposure", "framePosture", "forbidSpontaneousHandoff"];
+    const frameIds = ["frameEnabled", "frameText", "frameExposure", "framePosture"];
     for (const entry of GM_SETTINGS_REGISTRY.filter((candidate) => !frameIds.includes(candidate.id))) {
       const text = gm(entry.id, directive);
       if (text) for (const line of text.split("\n")) expect(block).toContain(line);
@@ -116,11 +115,16 @@ describe("runtime compilation of the settings block", () => {
     expect(base.endsWith("Pas de markdown, pas de ```. Uniquement l'objet JSON.")).toBe(true);
     const recompiled = buildExperienceDirectorPrompt(base, DEFAULT_DIRECTOR_CONFIG);
     expect(countOf(recompiled, GM_SETTINGS_BLOCK_HEADER)).toBe(1);
-    // Every frozen line comes back, except the wording updated since v7 for cinematics
-    // and the off-world rule added since: equivalent text, current wording.
+    // Every frozen line comes back, except the wording updated since v7 for cinematics, the off-world rule
+    // added since, and the two passage lines removed with the call buttons (the GM no longer handles passages).
     const frozenLines = publishedV7Prompt.slice(base.length).split("\n").filter((line) => line.trim());
     const changed = frozenLines.filter((line) => !recompiled.includes(line));
-    expect(changed).toEqual(["- Cinématiques : autorisées lorsqu'un thème correspond et que les garde-fous valident l'action."]);
+    expect(changed).toEqual([
+      expect.stringContaining("- Handoff entre Max et Emma"),
+      "- Aucune règle thématique supplémentaire.",
+      "- Cinématiques : autorisées lorsqu'un thème correspond et que les garde-fous valident l'action.",
+    ]);
     expect(recompiled).toContain("Hors-monde :");
+    expect(recompiled).not.toMatch(/Handoff entre|règle thématique/);
   });
 });

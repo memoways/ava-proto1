@@ -81,20 +81,15 @@ export const DEFAULT_OPEN_QUESTIONS: string[] = [
 
 export const DEFAULT_DIRECTOR_CONFIG: ExperienceDirectorConfig = {
   schemaVersion: 2,
-  minimumHandoffTurn: 4,
-  maximumHandoffsPerSession: 8,
-  minimumTurnsBetweenHandoffs: 2,
   directorTimeoutMs: 12_000,
   editor: {
     tone: "balanced",
     guidanceLength: "balanced",
     priorityLevels: { narrative_continuity: 2, player_engagement: 2, safety: 2, pace: 2 },
-    allowHandoffs: true,
     allowCinematics: true,
     gmMode: "full",
     characterTimeCues: true,
     customInstructions: "",
-    handoffRules: [],
     projectContext: DEFAULT_PROJECT_CONTEXT,
     openQuestions: DEFAULT_OPEN_QUESTIONS,
     guardrails: { falseStatusGuidance: true, derailTolerance: "medium", opennessPace: "balanced" },
@@ -120,39 +115,21 @@ function normalizeOpenQuestions(raw: unknown): string[] {
   return raw.map((item) => String(item).slice(0, OPEN_QUESTION_MAX_CHARS)).slice(0, OPEN_QUESTIONS_MAX);
 }
 
-function sanitizeHandoffRules(raw: unknown): ExperienceDirectorConfig["editor"]["handoffRules"] {
-  if (!Array.isArray(raw)) return [];
-  return raw.flatMap((entry) => {
-    if (!entry || typeof entry !== "object") return [];
-    const value = entry as { targetCharacter?: unknown; themes?: unknown; topics?: unknown };
-    const targetCharacter: "max" | "emma" | null = value.targetCharacter === "max" || value.targetCharacter === "emma"
-      ? value.targetCharacter
-      : null;
-    if (!targetCharacter) return [];
-    const themes = Array.isArray(value.themes) ? value.themes.map((item) => String(item).trim().toLowerCase()).filter(Boolean).slice(0, 8) : [];
-    const topics = Array.isArray(value.topics) ? value.topics.map((item) => String(item).trim().toLowerCase()).filter(Boolean).slice(0, 8) : [];
-    if (!themes.length && !topics.length) return [];
-    return [{ targetCharacter, themes, topics }];
-  }).slice(0, 12);
-}
-
 export function normalizeDirectorConfig(value: Partial<ExperienceDirectorConfig> | null | undefined): ExperienceDirectorConfig {
   const editor = value?.editor;
   // Legacy speechGuidance is replaced by gmMode and never written back.
   // Legacy `priorities` (checkbox list) is read into priorityLevels and never written back.
-  const { speechGuidance: _legacySpeechGuidance, priorities: legacyPriorities, ...editorWithoutLegacy } = (editor ?? {}) as Partial<ExperienceDirectorConfig["editor"]> & { speechGuidance?: unknown; priorities?: unknown };
-  const rawMaxHandoffs = Number(value?.maximumHandoffsPerSession);
-  // Older versions stored a never-read handoffTarget: drop it on read.
-  const { handoffTarget: _legacyHandoffTarget, ...rest } = (value ?? {}) as Partial<ExperienceDirectorConfig> & { handoffTarget?: unknown };
+  const { speechGuidance: _legacySpeechGuidance, priorities: legacyPriorities, allowHandoffs: _legacyAllowHandoffs, handoffRules: _legacyHandoffRules, ...editorWithoutLegacy } = (editor ?? {}) as Partial<ExperienceDirectorConfig["editor"]> & { speechGuidance?: unknown; allowHandoffs?: unknown; handoffRules?: unknown; priorities?: unknown };
+  // Settings of the removed character passage (and a never-read handoffTarget) stay in old stored versions: dropped on read.
+  const {
+    handoffTarget: _legacyHandoffTarget, minimumHandoffTurn: _legacyMinimumHandoffTurn,
+    maximumHandoffsPerSession: _legacyMaximumHandoffs, minimumTurnsBetweenHandoffs: _legacyHandoffPause, ...rest
+  } = (value ?? {}) as Partial<ExperienceDirectorConfig> & {
+    handoffTarget?: unknown; minimumHandoffTurn?: unknown; maximumHandoffsPerSession?: unknown; minimumTurnsBetweenHandoffs?: unknown };
   return {
     ...DEFAULT_DIRECTOR_CONFIG,
     ...rest,
     schemaVersion: 2,
-    minimumHandoffTurn: Math.min(20, Math.max(1, Math.round(Number(value?.minimumHandoffTurn) || DEFAULT_DIRECTOR_CONFIG.minimumHandoffTurn))),
-    maximumHandoffsPerSession: Number.isFinite(rawMaxHandoffs)
-      ? Math.min(20, Math.max(0, Math.round(rawMaxHandoffs)))
-      : DEFAULT_DIRECTOR_CONFIG.maximumHandoffsPerSession,
-    minimumTurnsBetweenHandoffs: Math.min(10, Math.max(1, Math.round(Number(value?.minimumTurnsBetweenHandoffs) || DEFAULT_DIRECTOR_CONFIG.minimumTurnsBetweenHandoffs))),
     directorTimeoutMs: Math.min(30_000, Math.max(3_000, Math.round(Number(value?.directorTimeoutMs) || DEFAULT_DIRECTOR_CONFIG.directorTimeoutMs))),
     editor: {
       ...DEFAULT_DIRECTOR_CONFIG.editor,
@@ -162,7 +139,6 @@ export function normalizeDirectorConfig(value: Partial<ExperienceDirectorConfig>
       gmMode: normalizeGmMode(editor as { gmMode?: unknown; speechGuidance?: unknown } | undefined),
       characterTimeCues: editor?.characterTimeCues !== false,
       customInstructions: editor?.customInstructions?.trim() ?? "",
-      handoffRules: sanitizeHandoffRules(editor?.handoffRules ?? DEFAULT_DIRECTOR_CONFIG.editor.handoffRules),
       projectContext: typeof editor?.projectContext === "string"
         ? editor.projectContext.trim().slice(0, PROJECT_CONTEXT_MAX_CHARS)
         : DEFAULT_PROJECT_CONTEXT,

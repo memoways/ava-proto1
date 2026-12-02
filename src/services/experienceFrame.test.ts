@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildExperienceFrame, experiencePathFromFilmAnswer, normalizeExperienceFrameConfig } from "@/services/experienceFrame";
 import { normalizeDirectorConfig } from "@/services/experienceOrchestration";
-import { restrictHandoffToActiveCharacters } from "@/agents/gameMasterPRD4";
 import { DEFAULT_CALL_PRESENT_TEXT as CALL_PRESENT_INVARIANT } from "./experienceFrame";
 
 const enabled = normalizeExperienceFrameConfig({ enabled: true });
@@ -46,9 +45,10 @@ describe("experienceFrame", () => {
     expect(frame.prompt).toContain("prénom : Lina");
   });
 
-  it("forbids spontaneous handoffs unless disabled", () => {
-    expect(buildExperienceFrame({ config: enabled, filmAnswer: "vu" }).prompt).toContain("Ne renvoie jamais");
-    expect(buildExperienceFrame({ config: { ...enabled, forbidSpontaneousHandoff: false }, filmAnswer: "vu" }).prompt).not.toContain("Ne renvoie jamais");
+  it("no longer carries a handoff instruction: the rule is fixed in the character prompt", () => {
+    const prompt = buildExperienceFrame({ config: enabled, filmAnswer: "vu" }).prompt;
+    expect(prompt).not.toContain("Ne renvoie jamais");
+    expect(prompt).not.toMatch(/passer la ligne|transf[ée]rer l.appel/i);
   });
 });
 
@@ -56,12 +56,5 @@ describe("active characters", () => {
   it("defaults to every active character of the registry and ignores unavailable ones", () => {
     expect(normalizeDirectorConfig({}).activeCharacters).toEqual(["max", "emma"]);
     expect(normalizeDirectorConfig({ activeCharacters: ["emma", "ava"] }).activeCharacters).toEqual(["emma"]);
-  });
-
-  it("drops a GM handoff toward an inactive character or the current one", () => {
-    const handoff = { type: "handoff", targetCharacter: "emma", reason: "r", proposalGuidance: "g" } as const;
-    expect(restrictHandoffToActiveCharacters(handoff, ["max"], "max").type).toBe("none");
-    expect(restrictHandoffToActiveCharacters(handoff, ["max", "emma"], "emma").type).toBe("none");
-    expect(restrictHandoffToActiveCharacters(handoff, ["max", "emma"], "max").type).toBe("handoff");
   });
 });
