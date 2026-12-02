@@ -1859,7 +1859,8 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await page.getByRole("radio", { name: "26–35" }).click();
     await page.getByRole("radio", { name: "Parfois" }).click();
     await page.getByRole("button", { name: "Continuer" }).click();
-    await expect(page.getByText("1/6", { exact: true })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", "Dimension 1 sur 6");
+    await expect(page.getByText("1/6", { exact: true })).toHaveCount(0);
     // Dimension name as the title, a progress bar and a discreet exit cross.
     await expect(page.getByTestId("questionnaire-dimension")).toHaveText("Démarrage et rôle");
     await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuenow", "1");
@@ -1897,7 +1898,8 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     expect(fakes.getFollowUpCallCount()).toBe(6);
     expect(fakes.getScoreCallCount()).toBe(6);
     // Step 6 quick choices, then straight to the review.
-    await expect(page.getByText("6/6", { exact: true })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", "Dimension 6 sur 6");
+    await expect(page.getByText("6/6", { exact: true })).toHaveCount(0);
     await page.getByRole("radio", { name: "Trop long" }).click();
     await page.getByRole("group", { name: "Recommandation de 1 à 5" }).getByRole("button", { name: "Note 4 sur 5" }).click();
     if (followUp !== "fail") await page.screenshot({ path: "output/playwright/questionnaire-v2-desktop-choix-bilan.png", fullPage: true });

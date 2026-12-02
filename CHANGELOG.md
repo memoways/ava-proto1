@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire : progression sans compteur « X/6 »] — 2026-12-02
+
+- Le compteur numérique « 2/6 » à côté du titre est retiré (trompeur quand des questions complémentaires s'ajoutent). Barre de progression et titre de la dimension conservés ; aucun autre compteur à l'écran.
+- La barre garde son nom « Progression du questionnaire » et expose `aria-valuetext` (« Dimension 2 sur 6 ») aux lecteurs d'écran. `progressLabel` remplacé par `progressValueText`.
+- Réponses, notation, choix rapides de fin et ordre des questions inchangés. Tests unitaires et E2E mis à jour. Rien en production.
+
 ## [Questionnaire : confidentialité claire à l'introduction] — 2026-12-02
 
 - Introduction du questionnaire v2 en cinq puces courtes + lien « Détail de la confidentialité » (`/confidentialite`, nouvel onglet). Vérifié dans le code : l'audio part en streaming vers le service de transcription (Deepgram par défaut, réglable en admin) et Ava n'en garde aucun fichier ; les textes sont enregistrés (Supabase, ligne Notion « Questionnaire AVA » avec Session ID, appareil, âge ; email facultatif dans la colonne Email) et traités par OpenRouter pour relance et note proposée.

@@ -109,7 +109,8 @@ describe("ConversationalQuestionnaire", () => {
 
     const scores = ["4", null, "3", "5", "2", "4"];
     for (let i = 0; i < STEPS; i += 1) {
-      expect(screen.getByText(`${i + 1}/6`)).toBeInTheDocument();
+      expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", `Dimension ${i + 1} sur 6`);
+      expect(screen.queryByText(/\d\/6/)).not.toBeInTheDocument();
       await answer(`Réponse ${i + 1}`);
       // No automatic advance: the score must be chosen and confirmed.
       const next = await screen.findByRole("button", { name: "Question suivante" });
@@ -119,7 +120,8 @@ describe("ConversationalQuestionnaire", () => {
       fireEvent.click(next);
     }
     expect(requestFollowUp).toHaveBeenCalledTimes(STEPS);
-    expect(screen.getByText("6/6")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Dimension 6 sur 6");
+    expect(screen.queryByText("6/6")).not.toBeInTheDocument();
     expect(screen.getByTestId("questionnaire-wrap-up-choices")).toBeInTheDocument();
     finishQuickChoices({ duration: "Juste", recommendation: 5 });
     // Step 6 choices come before the final validation.
@@ -178,7 +180,8 @@ describe("ConversationalQuestionnaire", () => {
     // The spoken score is selected: « Question suivante » validates it as is.
     expect(screen.getByRole("button", { name: "Note 2 sur 5" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
-    expect(screen.getByText("2/6")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Dimension 2 sur 6");
+    expect(screen.queryByText("2/6")).not.toBeInTheDocument();
     expect(requestFollowUp).toHaveBeenCalledTimes(1);
   });
 
@@ -543,7 +546,8 @@ describe("ConversationalQuestionnaire", () => {
     // Dimension name as the title, with a progress bar and the « X/6 » marker.
     expect(screen.getByTestId("questionnaire-dimension")).toHaveTextContent("Démarrage et rôle");
     expect(screen.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuenow", "1");
-    expect(screen.getByText("1/6")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Dimension 1 sur 6");
+    expect(screen.queryByText("1/6")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Quitter le questionnaire" }));
     expect(onSkip).toHaveBeenCalledTimes(1);
   });

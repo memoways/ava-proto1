@@ -90,10 +90,14 @@ export function currentStepNumber(state: FlowState): number {
   return Math.min(state.index, CONVERSATIONAL_DIMENSIONS.length - 1) + 1;
 }
 
-/** « X/6 » marker; the profile (step 0) has none. */
-export function progressLabel(state: FlowState): string | null {
+/**
+ * Spoken value of the progress bar (aria-valuetext). Never shown on screen:
+ * a visible « X/6 » misled when complementary questions appear (task of
+ * 2 December 2026). The profile (step 0) has none.
+ */
+export function progressValueText(state: FlowState): string | undefined {
   const step = currentStepNumber(state);
-  return step === 0 ? null : `${step}/${TOTAL_STEPS}`;
+  return step === 0 ? undefined : `Dimension ${step} sur ${TOTAL_STEPS}`;
 }
 
 export function stepTitle(state: FlowState): string {
