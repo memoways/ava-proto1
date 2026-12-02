@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Lot 4 : bancs vidéo et synthèse du corpus RAG (sandbox)] — 2026-12-02
+
+- Nouveaux bancs sans écriture : `npm run eval:media` (description et transcription vidéo, catalogue lu en lecture seule, appel OpenRouter direct avec `OPENROUTER_API_KEY`), `npm run eval:rag-corpus` (étape d'analyse et sélection finale sur de vraies questions, cache non touché), `npm run eval:voice-errors` (lecture des alertes). Helpers purs et tests dans `src/services/mediaBench.ts`.
+- Prompts, schémas et payloads de `rag-question-corpus` déplacés dans `core.ts` (texte identique) pour que le banc mesure ce que la fonction envoie. Edge Function à redéployer par Lovable : `rag-question-corpus`.
+- Mesures (0,004 $ vidéo, 0,033 $ corpus) : `gemini-3.5-flash-lite` meilleure transcription et plus rapide que `gemini-2.5-flash-lite` sur 2 clips, réflexion obligatoire ; `gpt-5.6-luna` fiable sur la synthèse (couverture 100 %, 0 relance), 88 % d'accord avec Flash-Lite 3.5. Aucun défaut modifié (échantillon trop petit).
+- `voice_error_events` : 0 événement sur 72 h, capture applicative non encore observée.
+
 ## [Lot 3 : mesures des modèles remplaçants (sandbox, docs seulement)] — 2026-12-02
 
 - Vérifié sur sandbox : `voice_error_events` existe (migration appliquée) ; aucun 404 dans `llm_usage` depuis 11:42 ; Game Master sur `openai/gpt-5.6-luna` : 24 tours réussis sur 25 (1 « Conversation turn aborted » côté client), latence médiane 4,6 s, p95 5,6 s, max 6,2 s (l'ancien modèle : 128 délais de 12 s). `check:openrouter-models` : tout au vert.
