@@ -9,9 +9,11 @@ vi.mock("@/services/debugLogger", () => ({
   },
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+vi.mock("./voiceTelemetry", () => ({ recordVoiceError: vi.fn() }));
 
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
-import { formatMaxRAGContext, queryRAGDetailed, type RAGMatch } from "@/services/ragService";
+import { formatMaxRAGContext, queryRAGDetailed, rewriteRAGQuery, type RAGMatch } from "@/services/ragService";
+import { recordVoiceError } from "./voiceTelemetry";
 
 const MAX_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -202,5 +204,15 @@ describe("formatMaxRAGContext — contexte live compact", () => {
 
     const tooLong = `${"c".repeat(150)}Fin qui ne doit pas apparaître coupée.`;
     expect(formatMaxRAGContext([match("1", tooLong)], { itemChars: 100 })).toBe("");
+  });
+});
+
+describe("rewriteRAGQuery — échec du modèle visible", () => {
+  it("garde la phrase d'origine et enregistre l'erreur renvoyée par rewrite-query", async () => {
+    vi.mocked(authenticatedFunctionFetch).mockResolvedValue({
+      ok: true, json: async () => ({ query: "et toi ?", rewritten: false, error: "llm_404" }),
+    } as unknown as Response);
+    await expect(rewriteRAGQuery("et toi ?")).resolves.toBe("et toi ?");
+    expect(recordVoiceError).toHaveBeenCalledWith(expect.objectContaining({ error_type: "rewrite_query_failed", error_message: "llm_404" }));
   });
 });

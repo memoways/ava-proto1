@@ -7,6 +7,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/adminAuth.ts";
+import { llmFailureJournal } from "../_shared/llmModels.ts";
 import { gumletAssetId, gumletMasterPlaylistUrl, variantMediaFileUrl } from "../_shared/videoDescription.ts";
 import {
   assertOnlyTranscription,
@@ -124,7 +125,7 @@ serve(async (req) => {
     const aiRes = await callModel(OPENROUTER_API_KEY, toBase64(bytes));
     if (!aiRes.ok) {
       const txt = await aiRes.text();
-      console.error('[transcribe-video] LLM error', aiRes.status, txt.slice(0, 300));
+      console.error(llmFailureJournal('transcribe-video', TRANSCRIBE_VIDEO_MODEL, aiRes.status, txt));
       return json({ error: `llm_${aiRes.status}`, detail: txt.slice(0, 200) }, 502);
     }
     const ai = await aiRes.json();

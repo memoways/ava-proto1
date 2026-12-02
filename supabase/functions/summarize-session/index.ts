@@ -3,6 +3,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { DEFAULT_TEXT_MODEL, llmFailureJournal, modelRequestOptions } from "../_shared/llmModels.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,7 +12,7 @@ const corsHeaders = {
 };
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const MODEL = "google/gemini-2.5-flash";
+const MODEL = DEFAULT_TEXT_MODEL;
 
 interface ConversationMessage {
   role: "user" | "max" | "emma" | "assistant";
@@ -96,14 +97,14 @@ serve(async (req) => {
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },
         ],
-        temperature: 0.2,
+        ...modelRequestOptions(MODEL, 0.2),
         max_tokens: 400,
       }),
     });
 
     if (!aiRes.ok) {
       const txt = await aiRes.text();
-      console.error("[summarize-session] LLM error", aiRes.status, txt.slice(0, 300));
+      console.error(llmFailureJournal("summarize-session", MODEL, aiRes.status, txt));
       return new Response(
         JSON.stringify({ error: `llm_${aiRes.status}`, detail: txt.slice(0, 200) }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },

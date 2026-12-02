@@ -32,6 +32,7 @@
     "eval:tics": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/tics.ts --",
     "eval:questionnaire-score": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/questionnaireScore.ts --",
     "eval:questionnaire-followup": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/questionnaireFollowUp.ts --",
+    "check:openrouter-models": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/checkOpenrouterModels.ts",
     "eval:llm-recall": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/llmRecall.ts --",
     "test:e2e": "playwright test",
     "test:e2e:preview": "playwright test",

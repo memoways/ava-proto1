@@ -14,7 +14,9 @@ export const SITUATION_SUMMARY_PROMPT_VERSIONS: SituationSummaryPromptVersion[] 
 /** Version used by `sync-notion`. A change applies only after a Lovable redeploy and an explicit resync. */
 export const ACTIVE_SITUATION_SUMMARY_PROMPT_VERSION: SituationSummaryPromptVersion = "v1_coverage";
 
-export const SITUATION_SUMMARY_MODEL = "google/gemini-2.5-flash";
+import { DEFAULT_TEXT_MODEL, modelRequestOptions } from "./llmModels.ts";
+
+export const SITUATION_SUMMARY_MODEL = DEFAULT_TEXT_MODEL;
 export const SITUATION_SUMMARY_TEMPERATURE = 0.3;
 export const SITUATION_SUMMARY_STORY_TAIL_CHARS = 4500;
 
@@ -168,7 +170,7 @@ export function situationSummaryRequest(prompt: string, version: SituationSummar
   return {
     model: SITUATION_SUMMARY_MODEL,
     messages: [{ role: "user" as const, content: prompt }],
-    temperature: SITUATION_SUMMARY_TEMPERATURE,
+    ...modelRequestOptions(SITUATION_SUMMARY_MODEL, SITUATION_SUMMARY_TEMPERATURE),
     max_tokens: situationSummaryMaxTokens(version),
   };
 }

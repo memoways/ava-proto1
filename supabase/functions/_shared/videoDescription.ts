@@ -2,12 +2,14 @@
 // Shared by the describe-video edge function and the admin editor; no Deno or
 // browser API here so vitest covers every rule.
 
+import { DEFAULT_MEDIA_MODEL } from "./llmModels.ts";
+
 /** The only Notion property describe-video may ever write. */
 export const AI_DESCRIPTION_PROPERTY = "Description IA";
 /** Human property: never read for the analysis, never written. */
 export const HUMAN_DESCRIPTION_PROPERTY = "Description";
 
-export const DESCRIBE_VIDEO_MODEL = "google/gemini-2.5-flash";
+export const DESCRIBE_VIDEO_MODEL = DEFAULT_MEDIA_MODEL;
 export const AI_DESCRIPTION_MAX_CHARS = 300;
 /** Gemini inline requests stay under 20 MB; base64 adds a third. */
 export const MAX_VIDEO_BYTES = 12 * 1024 * 1024;

@@ -63,9 +63,10 @@ describe("buildSituationSummaryPrompt", () => {
     expect(prompt).toContain("OBLIGATION DE COUVERTURE");
     expect(prompt).toContain("FORME : 90-130 mots, français, 3e personne");
     expect(prompt).toContain(max.timeline.trim());
-    expect(situationSummaryRequest(prompt, "v1_coverage")).toMatchObject({
-      model: "google/gemini-2.5-flash", temperature: 0.3, max_tokens: 260,
-    });
+    const request = situationSummaryRequest(prompt, "v1_coverage");
+    expect(request).toMatchObject({ model: "openai/gpt-5.6-luna", max_tokens: 260, reasoning: { effort: "none", exclude: true } });
+    // gpt-5.6 rejects `temperature` (OpenRouter 400).
+    expect(request).not.toHaveProperty("temperature");
   });
 
   it("v2 speaks in the second person, without the coverage obligation", () => {

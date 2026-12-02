@@ -1,6 +1,7 @@
 import { DEFAULT_LOCALE } from "@/services/locale/locales";
 import { HANDS_FREE_DEFAULTS, normalizeHandsFreeSettings, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
 import defaultSettings from "@/config/settings.json";
+import { DEFAULT_TEXT_MODEL } from "../../supabase/functions/_shared/llmModels";
 import { DEFAULT_MIN_EXTRACTS_BEFORE_CINEMATIC } from "@/services/videoEligibility";
 import {
   DEFAULT_CINEMATIC_PRESENTATION,
@@ -105,14 +106,14 @@ export interface OpenRouterModel {
 // Prix indicatifs OpenRouter (USD / 1M tokens) — vérifier openrouter.ai/models pour la valeur exacte.
 export const OPENROUTER_MODELS: OpenRouterModel[] = [
   {
-    id: "google/gemini-2.5-flash",
-    label: "Gemini 2.5 Flash",
-    description: "Défaut live — rapide, fiable, excellent rapport qualité/prix",
+    id: "google/gemini-2.5-flash-lite",
+    label: "Gemini 2.5 Flash-Lite",
+    description: "Rapide et très économique, accepte image, audio et vidéo",
     tier: "fast",
-    costInput: "$0.30",
-    costOutput: "$2.50",
-    pros: ["Latence très basse (~400ms TTFT)", "Bon français", "Fiable pour JSON structuré (GM)", "Contexte 1M tokens"],
-    cons: ["Moins nuancé qu'un Pro sur le roleplay long", "Créativité limitée en température basse"],
+    costInput: "$0.10",
+    costOutput: "$0.40",
+    pros: ["Latence très basse", "Prix minimal", "Réflexion coupée par proxy-llm"],
+    cons: ["Moins nuancé sur le roleplay long", "Famille 2.5 : retrait possible (voir le contrôle du catalogue)"],
   },
   {
     id: "google/gemini-2.5-pro-preview-06-05",
@@ -256,7 +257,7 @@ const llmDefaults: LLMSettings = {
   // Le GM ne fait QUE du JSON structuré déterministe (brief de tour, évaluation post-turn).
   // Un modèle "flash/lite" est ~5-10x plus rapide qu'un 72B pour la même qualité sur cette tâche
   // → réduit drastiquement la latence du GM pre-turn (vue dans le panneau Latence & blocage).
-  LLM_MODEL_GM: "google/gemini-2.5-flash",
+  LLM_MODEL_GM: DEFAULT_TEXT_MODEL,
   LLM_TEMPERATURE: defaultSettings.LLM_TEMPERATURE,
   LLM_MAX_TOKENS: clampCharacterMaxTokens(defaultSettings.LLM_MAX_TOKENS),
   LLM_TOP_P: defaultSettings.LLM_TOP_P,
@@ -269,9 +270,11 @@ const llmDefaults: LLMSettings = {
 };
 
 const DEPRECATED_OPENROUTER_MODELS: Record<string, string> = {
-  "google/gemini-2.0-flash-001": "google/gemini-2.5-flash",
-  "qwen/qwen-2.5-32b-instruct": "google/gemini-2.5-flash",
-  "qwen/qwen-2.5-72b-instruct": "google/gemini-2.5-flash",
+  // Retired from OpenRouter (404, 2 December 2026): stored settings migrate on read.
+  "google/gemini-2.5-flash": DEFAULT_TEXT_MODEL,
+  "google/gemini-2.0-flash-001": DEFAULT_TEXT_MODEL,
+  "qwen/qwen-2.5-32b-instruct": DEFAULT_TEXT_MODEL,
+  "qwen/qwen-2.5-72b-instruct": DEFAULT_TEXT_MODEL,
   "meta-llama/llama-3.1-70b-instruct": "meta-llama/llama-4-maverick",
   "meta-llama/llama-3.1-8b-instruct": "meta-llama/llama-4-maverick",
   "openai/gpt-4o-mini": "openai/gpt-5-mini",
@@ -281,9 +284,9 @@ const DEPRECATED_OPENROUTER_MODELS: Record<string, string> = {
 };
 
 const SLOW_LIVE_MODEL_FALLBACKS: Record<string, string> = {
-  "qwen/qwen-2.5-72b-instruct": "google/gemini-2.5-flash",
-  "meta-llama/llama-3.1-70b-instruct": "google/gemini-2.5-flash",
-  "google/gemini-2.5-pro-preview-06-05": "google/gemini-2.5-flash",
+  "qwen/qwen-2.5-72b-instruct": DEFAULT_TEXT_MODEL,
+  "meta-llama/llama-3.1-70b-instruct": DEFAULT_TEXT_MODEL,
+  "google/gemini-2.5-pro-preview-06-05": DEFAULT_TEXT_MODEL,
 };
 
 export type LLMModelField = "LLM_MODEL" | "LLM_MODEL_GM";
@@ -296,7 +299,7 @@ export interface LLMValidationIssue {
 }
 
 const SUPPORTED_OPENROUTER_MODEL_IDS = new Set(OPENROUTER_MODELS.map((model) => model.id));
-const FALLBACK_OPENROUTER_MODEL = OPENROUTER_MODELS[0].id;
+const FALLBACK_OPENROUTER_MODEL = DEFAULT_TEXT_MODEL;
 let lastLLMValidationIssues: LLMValidationIssue[] = [];
 
 function validateOpenRouterModel(field: LLMModelField, modelId: string): { modelId: string; issue?: LLMValidationIssue } {

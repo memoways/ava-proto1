@@ -64,7 +64,7 @@ const STEPS: Step[] = [
     id: "max",
     label: "Max Agent",
     role: "Génère la réponse avec RAG, mémoire et guidance du tour précédent",
-    provider: "OpenRouter (modèle configurable · google/gemini-2.5-flash par défaut)",
+    provider: "OpenRouter (modèle configurable · openai/gpt-5.6-luna par défaut)",
     color: "bg-secondary/40 text-secondary-foreground border-secondary",
   },
   {

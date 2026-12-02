@@ -30,7 +30,7 @@ const MOCK_STATS: PosthogLatencyStats = {
   },
   blockers: [{ key: "rag", count: 11 }, { key: "max_llm", count: 8 }, { key: "tts", count: 5 }, { key: "stt", count: 3 }],
   providers: {
-    models: [{ key: "openai/gpt-5.6-luna", count: 26 }, { key: "google/gemini-2.5-flash", count: 11 }],
+    models: [{ key: "openai/gpt-5.6-luna", count: 26 }, { key: "google/gemini-2.5-flash-lite", count: 11 }],
     stt: [{ key: "Deepgram", count: 37 }],
     tts: [{ key: "Gradium", count: 26 }, { key: "ElevenLabs", count: 11 }],
     browsers: [{ key: "Chromium", count: 25 }, { key: "Safari", count: 12 }],
@@ -49,7 +49,7 @@ const MOCK_STATS: PosthogLatencyStats = {
     timestamp: new Date(Date.parse("2026-08-09T09:31:00.000Z") - index * 9 * 60_000).toISOString(),
     turnIndex: 12 - index,
     character: "max",
-    model: index % 3 === 0 ? "google/gemini-2.5-flash" : "openai/gpt-5.6-luna",
+    model: index % 3 === 0 ? "google/gemini-2.5-flash-lite" : "openai/gpt-5.6-luna",
     stt: "Deepgram",
     tts: index % 3 === 0 ? "ElevenLabs" : "Gradium",
     browser: index % 4 === 0 ? "Safari" : "Chromium",
@@ -74,7 +74,7 @@ function previewSamples(): LatencySample[] {
   const from = Date.parse(MOCK_STATS.period.from);
   return Array.from({ length: 180 }, (_, index) => {
     const createdAt = new Date(from + (index / 180) * 86_400_000 + random() * 300_000).toISOString();
-    const model = random() < 0.65 ? "openai/gpt-5.6-luna" : "google/gemini-2.5-flash";
+    const model = random() < 0.65 ? "openai/gpt-5.6-luna" : "google/gemini-2.5-flash-lite";
     const tts = random() < 0.7 ? "Gradium" : "ElevenLabs";
     const video = random() < 0.25 ? "LemonSlice" : null;
     const drift = 1 + index / 360;

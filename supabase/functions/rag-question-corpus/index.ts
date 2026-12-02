@@ -19,8 +19,10 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+import { DEFAULT_TEXT_MODEL, llmFailureJournal, modelRequestOptions } from "../_shared/llmModels.ts";
+
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const SYNTHESIS_MODEL = "google/gemini-2.5-flash";
+const SYNTHESIS_MODEL = DEFAULT_TEXT_MODEL;
 const PAGE_SIZE = 500;
 const ANALYSIS_BATCH_SIZE = 60;
 const MERGE_BATCH_SIZE = 80;
@@ -160,12 +162,16 @@ async function callJsonLLM(
           { role: "system", content: system },
           { role: "user", content: JSON.stringify(payload) },
         ],
-        temperature: 0.05,
+        ...modelRequestOptions(SYNTHESIS_MODEL, 0.05),
         max_tokens: maxTokens,
         ...structuredJsonOptions(contract.name, contract.schema),
       }),
     });
-    if (!response.ok) throw new Error(`Synthèse LLM ${response.status}: ${(await response.text()).slice(0, 300)}`);
+    if (!response.ok) {
+      const detail = (await response.text()).slice(0, 300);
+      console.error(llmFailureJournal("rag-question-corpus", SYNTHESIS_MODEL, response.status, detail));
+      throw new Error(`Synthèse LLM ${response.status}: ${detail}`);
+    }
     const data = await response.json();
     try {
       return parseJsonObject(String(data?.choices?.[0]?.message?.content || ""));

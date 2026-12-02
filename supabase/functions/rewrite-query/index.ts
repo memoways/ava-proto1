@@ -2,6 +2,7 @@
 // search query that RAG (vector + rerank) can match meaningfully.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { DEFAULT_TEXT_MODEL, llmFailureJournal, modelRequestOptions } from "../_shared/llmModels.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,7 +11,7 @@ const corsHeaders = {
 };
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const MODEL = "google/gemini-2.5-flash";
+const MODEL = DEFAULT_TEXT_MODEL;
 
 
 serve(async (req) => {
@@ -67,14 +68,14 @@ serve(async (req) => {
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },
         ],
-        temperature: 0.1,
+        ...modelRequestOptions(MODEL, 0.1),
         max_tokens: 80,
       }),
     });
 
     if (!aiRes.ok) {
       const txt = await aiRes.text();
-      console.error("[rewrite-query] LLM error", aiRes.status, txt.slice(0, 300));
+      console.error(llmFailureJournal("rewrite-query", MODEL, aiRes.status, txt));
       // Fail-open: return original message
       return new Response(
         JSON.stringify({ query: userMessage, rewritten: false, error: `llm_${aiRes.status}`, latency_ms: Date.now() - startedAt }),

@@ -179,7 +179,7 @@ describe("requêtes du banc", () => {
     expect(buildProxyBenchBody(messages, BENCH_CANDIDATES.find((c) => c.id === "haiku-55")!, { max_tokens: 360 }, 18_000)).toMatchObject({ reasoning_effort: "none" });
     const luna = BENCH_CANDIDATES.find((c) => c.id === "luna")!;
     expect(buildProxyBenchBody(messages, luna, { max_tokens: 360 }, 18_000)).not.toHaveProperty("provider");
-    const flash = BENCH_CANDIDATES.find((c) => c.id === "gemini-25-flash")!;
+    const flash = BENCH_CANDIDATES.find((c) => c.id === "gemini-25-flash-lite")!;
     expect(buildProxyBenchBody(messages, flash, { max_tokens: 360, temperature: 0.7 }, 18_000)).toMatchObject({ disable_reasoning: true, temperature: 0.7 });
   });
 

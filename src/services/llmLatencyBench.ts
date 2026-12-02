@@ -54,8 +54,6 @@ export const BENCH_CANDIDATES: BenchCandidate[] = [
     price: { input: 0.2, output: 1.2, cachedInput: 0.02 } },
   { id: "luna-latency", label: "gpt-5.6-luna · provider.sort latency", model: "openai/gpt-5.6-luna", transport: "proxy",
     provider: { sort: "latency" }, price: { input: 0.2, output: 1.2, cachedInput: 0.02 } },
-  { id: "gemini-25-flash", label: "Gemini 2.5 Flash · sans raisonnement", model: "google/gemini-2.5-flash", transport: "proxy",
-    disableReasoning: true, price: { input: 0.3, output: 2.5, cachedInput: 0.03 } },
   { id: "gemini-25-flash-lite", label: "Gemini 2.5 Flash-Lite · sans raisonnement", model: "google/gemini-2.5-flash-lite", transport: "proxy",
     disableReasoning: true, price: { input: 0.1, output: 0.4, cachedInput: 0.01 } },
   { id: "gemini-35-flash-lite", label: "Gemini 3.5 Flash-Lite (raisonnement par défaut)", model: "google/gemini-3.5-flash-lite", transport: "proxy",
@@ -87,10 +85,6 @@ export const BENCH_CANDIDATES: BenchCandidate[] = [
     direct: { url: "https://api.groq.com/openai/v1/chat/completions", keyEnv: "GROQ_API_KEY", model: "openai/gpt-oss-120b",
       extraBody: { reasoning_effort: "low" } },
     price: { input: 0.05, output: 0.25 } },
-  { id: "direct-gemini-25-flash", label: "Gemini 2.5 Flash · Google en direct", model: "google/gemini-2.5-flash", transport: "direct",
-    direct: { url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", keyEnv: "GEMINI_API_KEY",
-      model: "gemini-2.5-flash", extraBody: { reasoning_effort: "none" } },
-    price: { input: 0.3, output: 2.5 } },
 ];
 
 /** Candidates of the first run: everything reachable through proxy-llm. */

@@ -77,7 +77,7 @@ describe("analysis request and instruction", () => {
   it("sends the video inline to Gemini 2.5 Flash with the instruction", () => {
     const request = buildDescribeVideoRequest("QUJD");
     expect(request.model).toBe(DESCRIBE_VIDEO_MODEL);
-    expect(DESCRIBE_VIDEO_MODEL).toBe("google/gemini-2.5-flash");
+    expect(DESCRIBE_VIDEO_MODEL).toBe("google/gemini-2.5-flash-lite");
     const [text, video] = request.messages[0].content;
     expect(text).toEqual({ type: "text", text: VIDEO_DESCRIPTION_PROMPT });
     expect(video).toEqual({ type: "video_url", video_url: { url: "data:video/mp4;base64,QUJD" } });
