@@ -6,8 +6,15 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Appel par boutons : plan et décisions (docs seulement)] — 2026-12-02
 
-- Décisions d'Ulrich consignées : plus de transfert entre personnages pendant l'appel ; « Terminer l'appel » toujours actif dans l'appel, « Terminer l'expérience » seulement sur la grille ; après X échanges (réglable, défaut 6, 7 évoqué), raccourci vers les personnages actifs pas encore appelés ; seul souvenir consigné : un départ sans au revoir, relevé par le personnage avec ses mots au rappel.
+- Décisions d'Ulrich consignées : plus de transfert entre personnages pendant l'appel ; « Terminer l'appel » toujours actif dans l'appel, « Terminer l'expérience » seulement sur la grille ; après X échanges (réglable, défaut 6, confirmé par Ulrich), raccourci vers les personnages actifs pas encore appelés ; seul souvenir consigné : un départ sans au revoir, relevé par le personnage avec ses mots au rappel.
 - Plan en deux lots et prompt du lot 1 ([plan](docs/plan_appel_par_boutons.md)). Aucun code modifié.
+
+## [Lot 4 : bancs vidéo et synthèse du corpus RAG (sandbox)] — 2026-12-02
+
+- Nouveaux bancs sans écriture : `npm run eval:media` (description et transcription vidéo, catalogue lu en lecture seule, appel OpenRouter direct avec `OPENROUTER_API_KEY`), `npm run eval:rag-corpus` (étape d'analyse et sélection finale sur de vraies questions, cache non touché), `npm run eval:voice-errors` (lecture des alertes). Helpers purs et tests dans `src/services/mediaBench.ts`.
+- Prompts, schémas et payloads de `rag-question-corpus` déplacés dans `core.ts` (texte identique) pour que le banc mesure ce que la fonction envoie. Edge Function à redéployer par Lovable : `rag-question-corpus`.
+- Mesures (0,004 $ vidéo, 0,033 $ corpus) : `gemini-3.5-flash-lite` meilleure transcription et plus rapide que `gemini-2.5-flash-lite` sur 2 clips, réflexion obligatoire ; `gpt-5.6-luna` fiable sur la synthèse (couverture 100 %, 0 relance), 88 % d'accord avec Flash-Lite 3.5. Aucun défaut modifié (échantillon trop petit).
+- `voice_error_events` : 0 événement sur 72 h, capture applicative non encore observée.
 
 ## [Lot 3 : mesures des modèles remplaçants (sandbox, docs seulement)] — 2026-12-02
 
