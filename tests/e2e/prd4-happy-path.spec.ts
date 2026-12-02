@@ -1800,7 +1800,7 @@ for (const screenCase of [
     await page.getByRole("button", { name: "Continuer" }).click();
     const next = page.getByRole("button", { name: "Question suivante", exact: true });
     for (let i = 0; i < 6; i += 1) {
-      await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
+      await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", `Dimension ${i + 1} sur 6`);
       await expect(status).toHaveAttribute("data-mic", "listening");
       const words = `Réponse dite numéro ${i + 1}, jusqu'au dernier mot`;
       // The fake connection is ready once its first words have arrived.
@@ -1871,7 +1871,7 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     const ttsBefore = fakes.getTtsCallCount();
     const scores = ["ai", null, "3", "5", "2", "4"];
     for (let i = 0; i < 6; i += 1) {
-      await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
+      await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", `Dimension ${i + 1} sur 6`);
       await expect(page.getByRole("button", { name: "Question suivante", exact: true })).toBeDisabled();
       await page.getByLabel("Votre réponse", { exact: true }).fill(i === 0 ? "Bof, ça accrochait." : `Réponse ${i + 1}, parce que c'était clair.`);
       await submitQuestionnaireAnswer(page, "Votre réponse");
@@ -3415,7 +3415,7 @@ for (const device of [
     await page.screenshot({ path: `output/playwright/questionnaire-v2-${device.layout}-profil.png`, fullPage: true });
     await page.getByRole('radio', { name: '18–25' }).click();
     await page.getByRole('button', { name: 'Continuer' }).click();
-    await expect(page.getByText('1/6', { exact: true })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", "Dimension 1 sur 6");
     await scrolledTouchTarget(page, 'Quitter le questionnaire');
     await cutQuestionnaireMic(page);
     await scrolledTouchTarget(page, 'Reprendre le micro');
@@ -3432,7 +3432,7 @@ for (const device of [
     }
 
     for (let i = 0; i < 6; i += 1) {
-      await expect(page.getByText(`${i + 1}/6`, { exact: true })).toBeVisible();
+      await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", `Dimension ${i + 1} sur 6`);
       await page.getByLabel('Votre réponse', { exact: true }).fill(i === 0 ? 'Bof, ça accrochait.' : `Réponse ${i + 1}, parce que c'était clair.`);
       await submitQuestionnaireAnswer(page, 'Votre réponse');
       if (i === 0) {
