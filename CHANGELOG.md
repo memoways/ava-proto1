@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Appel par boutons : plan et décisions (docs seulement)] — 2026-12-02
+
+- Décisions d'Ulrich consignées : plus de transfert entre personnages pendant l'appel ; « Terminer l'appel » toujours actif dans l'appel, « Terminer l'expérience » seulement sur la grille ; après X échanges (réglable, défaut 6, 7 évoqué), raccourci vers les personnages actifs pas encore appelés ; seul souvenir consigné : un départ sans au revoir, relevé par le personnage avec ses mots au rappel.
+- Plan en deux lots et prompt du lot 1 ([plan](docs/plan_appel_par_boutons.md)). Aucun code modifié.
+
 ## [Lot 4 : bancs vidéo et synthèse du corpus RAG (sandbox)] — 2026-12-02
 
 - Nouveaux bancs sans écriture : `npm run eval:media` (description et transcription vidéo, catalogue lu en lecture seule, appel OpenRouter direct avec `OPENROUTER_API_KEY`), `npm run eval:rag-corpus` (étape d'analyse et sélection finale sur de vraies questions, cache non touché), `npm run eval:voice-errors` (lecture des alertes). Helpers purs et tests dans `src/services/mediaBench.ts`.
