@@ -6,7 +6,7 @@
  * participant always validates (v2 lot 4): the proposal is preselected and
  * « Question suivante » accepts it; − / + or « je préfère ne pas noter »
  * change it. Any failure, timeout or malformed
- * output means "no proposal": the score is asked directly.
+ * output means "no proposal" once the fallback model was tried: the score is asked directly.
  */
 import type { ConversationalDimensionKey } from "@/types";
 import { normalizeScore } from "./conversationalQuestionnaire";
@@ -77,21 +77,66 @@ export function parseScoreResponse(raw: string): ScoreInference | null {
   }
 }
 
+export type ScoreFailureKind = "model_unavailable" | "timeout" | "invalid_output" | "request_failed";
+
+export interface ScoreFailure {
+  /** Which attempt failed. */
+  attempt: "main" | "fallback";
+  model: string | null;
+  kind: ScoreFailureKind;
+  message: string;
+  /** True when a fallback attempt follows this failure. */
+  willRetry: boolean;
+}
+
+/** 404 / « no longer available » is the case that went unseen for days: it gets its own kind. */
+export function classifyScoreFailure(error: unknown): ScoreFailureKind {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/\b404\b|no longer available|no provider|no endpoints?|not found|model.*(unavailable|retired|deprecated)/i.test(message)) return "model_unavailable";
+  if (/timeout|timed out|abort/i.test(message)) return "timeout";
+  return "request_failed";
+}
+
+/**
+ * One attempt on the main model; on failure (error, timeout, output outside the contract) one single
+ * attempt on the fallback model; then only "no proposal" (null). A valid answer with `score: null`
+ * is an answer, not a failure: no fallback. Every failed attempt goes to `onFailure`, never silent.
+ */
 export async function requestScoreInference(
   request: ScoreInferenceRequest,
-  deps: { llm: ScoreLLM; prompt: string; timeoutMs: number; model?: string; signal?: AbortSignal },
+  deps: {
+    llm: ScoreLLM;
+    prompt: string;
+    timeoutMs: number;
+    model?: string;
+    fallbackModel?: string;
+    signal?: AbortSignal;
+    onFailure?: (failure: ScoreFailure) => void;
+  },
 ): Promise<ScoreInference | null> {
   // Empty text: nothing to infer, the score is asked directly.
   if (!request.text.trim()) return null;
-  try {
-    const raw = await deps.llm(buildScoreMessages(deps.prompt, request), {
-      timeoutMs: deps.timeoutMs,
-      signal: deps.signal,
-      model: deps.model || undefined,
-    });
-    return parseScoreResponse(raw);
-  } catch (error) {
-    console.warn("[Conversational questionnaire] score inference unavailable:", error);
-    return null;
+  const main = deps.model || undefined;
+  const fallback = deps.fallbackModel && deps.fallbackModel !== main ? deps.fallbackModel : undefined;
+  const attempts: Array<{ attempt: ScoreFailure["attempt"]; model: string | undefined }> = [{ attempt: "main", model: main }];
+  if (fallback) attempts.push({ attempt: "fallback", model: fallback });
+
+  for (const [index, { attempt, model }] of attempts.entries()) {
+    if (deps.signal?.aborted) return null;
+    const willRetry = index < attempts.length - 1;
+    const report = (kind: ScoreFailureKind, message: string) => {
+      console.warn(`[Conversational questionnaire] score inference unavailable (${attempt}, ${model ?? "default"}):`, message);
+      deps.onFailure?.({ attempt, model: model ?? null, kind, message: message.slice(0, 300), willRetry });
+    };
+    try {
+      const raw = await deps.llm(buildScoreMessages(deps.prompt, request), { timeoutMs: deps.timeoutMs, signal: deps.signal, model });
+      const parsed = parseScoreResponse(raw);
+      if (parsed) return parsed;
+      report("invalid_output", `output outside the contract: ${raw.slice(0, 120)}`);
+    } catch (error) {
+      if (deps.signal?.aborted) return null;
+      report(classifyScoreFailure(error), error instanceof Error ? error.message : String(error));
+    }
   }
+  return null;
 }

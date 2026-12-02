@@ -684,23 +684,30 @@ Réponds uniquement en JSON : {"score": 1 à 5 ou null, "confidence": nombre ent
 
 export interface QuestionnaireScoreSettings {
   prompt: string;
+  /** Time allowed to each attempt (main model, then fallback model). */
   timeoutMs: number;
-  /** Empty = default model of the bench (see docs/eval). */
+  /** Empty = DEFAULT_QUESTIONNAIRE_SCORE_MODEL. */
   model: string;
+  /** Tried once when the main model fails. Empty = DEFAULT_QUESTIONNAIRE_SCORE_FALLBACK_MODEL. */
+  fallbackModel: string;
 }
 
 /**
- * Chosen after the bench on real verbatims (docs/eval/questionnaire_score_bench_20261129.md).
- * `google/gemini-2.5-flash` (first choice) answers 404 on OpenRouter since early December 2026
- * (« no provider serves this model anymore »), so no score was ever proposed: flash-lite is the
- * next bench candidate and was checked on positive, negative and ambiguous answers (2 December).
+ * Main model of the proposed note. `google/gemini-2.5-flash` (first bench choice) was retired from
+ * OpenRouter (404 « no longer available ») and no note was proposed for days without any visible
+ * error; the model must therefore be one the OpenRouter catalogue lists (checked on 2 December 2026)
+ * and a failure is recorded (see `conversationalScoreInferenceClient`).
  */
-export const DEFAULT_QUESTIONNAIRE_SCORE_MODEL = "google/gemini-2.5-flash-lite";
+export const DEFAULT_QUESTIONNAIRE_SCORE_MODEL = "openai/gpt-5.6-luna";
+
+/** Another provider than the main model, so that one provider outage does not take both down. */
+export const DEFAULT_QUESTIONNAIRE_SCORE_FALLBACK_MODEL = "google/gemini-2.5-flash-lite";
 
 const questionnaireScoreDefaults: QuestionnaireScoreSettings = {
   prompt: DEFAULT_QUESTIONNAIRE_SCORE_PROMPT,
   timeoutMs: 5000,
   model: "",
+  fallbackModel: "",
 };
 
 function normalizeQuestionnaireScoreSettings(value: Partial<QuestionnaireScoreSettings> | null | undefined): QuestionnaireScoreSettings {
@@ -710,6 +717,7 @@ function normalizeQuestionnaireScoreSettings(value: Partial<QuestionnaireScoreSe
     prompt,
     timeoutMs: Number.isFinite(timeout) && timeout >= 1000 && timeout <= 20000 ? Math.round(timeout) : questionnaireScoreDefaults.timeoutMs,
     model: typeof value?.model === "string" ? value.model.trim() : "",
+    fallbackModel: typeof value?.fallbackModel === "string" ? value.fallbackModel.trim() : "",
   };
 }
 
@@ -723,6 +731,14 @@ export function getQuestionnaireScoreSettings(): QuestionnaireScoreSettings {
 
 export async function loadQuestionnaireScoreSettingsFromDB(): Promise<QuestionnaireScoreSettings> {
   return normalizeQuestionnaireScoreSettings(await loadFromDB(QUESTIONNAIRE_SCORE_STORAGE_KEY, questionnaireScoreDefaults));
+}
+
+export async function saveQuestionnaireScoreSettingsToDB(settings: QuestionnaireScoreSettings): Promise<void> {
+  await saveToDB(QUESTIONNAIRE_SCORE_STORAGE_KEY, normalizeQuestionnaireScoreSettings(settings));
+}
+
+export function defaultQuestionnaireScoreSettings(): QuestionnaireScoreSettings {
+  return { ...questionnaireScoreDefaults };
 }
 
 // ===== Gameplay / Experience Settings =====

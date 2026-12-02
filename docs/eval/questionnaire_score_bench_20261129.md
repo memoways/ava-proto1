@@ -36,3 +36,10 @@ Petit corpus (24 réponses d'une équipe de test), questions v1 et non v2, un se
 modèles n'est significatif. La note exacte n'est trouvée qu'une fois sur deux au mieux, ce qui confirme que la note
 doit rester validée par la personne. À remesurer sur les premières réponses v2 réelles, en comparant « note IA » et
 note validée dans Notion. Le seuil de confiance 0,6 n'a pas été réglé sur ce corpus.
+
+## Suite du 2 décembre 2026 : modèles retirés, secours, seuil
+
+- `google/gemini-2.5-flash`, choisi ci-dessus, est retiré d'OpenRouter (404) : il est absent du catalogue le 2 décembre. La note n'était plus proposée et rien ne le montrait.
+- Nouveau défaut `openai/gpt-5.6-luna` (au catalogue ; 83 % de notes proposées, exacte 45 % et à un point près 90 % sur les proposées, écart moyen 0,70, latence médiane 868 ms), secours `google/gemini-2.5-flash-lite` (autre fournisseur, 88 %). Un échec du principal passe au secours, puis plus rien ; chaque échec est enregistré (Admin › Alertes).
+- Seuil de confiance 0,6 → 0,75 : sur « Oui. » seul, Luna renvoie 4 avec 0,72. **Provisoire** : une seule mesure, banc non relancé pour ce changement (appel payant sans accord d'Ulrich). À remesurer avec `npm run eval:questionnaire-score -- --candidates gpt-5.6-luna,gemini-flash-lite` et des réponses courtes ajoutées au corpus.
+- `gemini-flash` reste dans `SCORE_BENCH_CANDIDATES` comme trace du banc d'origine ; il répondrait 404 si on le relançait.

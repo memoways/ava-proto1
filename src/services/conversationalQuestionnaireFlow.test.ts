@@ -149,6 +149,11 @@ describe("conversational questionnaire flow", () => {
     expect(proposableScore({ score: 2, confidence: SCORE_CONFIDENCE_THRESHOLD })).toBe(2);
   });
 
+  it("proposes nothing for « Oui. » alone: gpt-5.6-luna answers 4 with 0.72, below the threshold", () => {
+    expect(proposableScore({ score: 4, confidence: 0.72 })).toBeNull();
+    expect(proposableScore({ score: 4, confidence: 0.9 })).toBe(4);
+  });
+
   it("adjusts within 1–5 only", () => {
     expect(adjustScore(5, 1)).toBe(5);
     expect(adjustScore(1, -1)).toBe(1);

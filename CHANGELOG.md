@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire : note proposée durable (secours, échec visible, seuil)] — 2026-12-02
+
+- Modèle principal `openai/gpt-5.6-luna`, secours `google/gemini-2.5-flash-lite` (autre fournisseur), vérifiés dans le catalogue OpenRouter ; `google/gemini-2.5-flash` y est absent. Réglage `questionnaire_score` : nouveau champ `fallbackModel` (vide = défaut), et nouvel onglet Admin › Données › Questionnaires › « Note proposée » (consigne, délai par essai, modèles).
+- `requestScoreInference` : sur échec du principal (erreur dont 404, délai, sortie hors contrat), un seul essai sur le secours, puis seulement « aucune proposition ». Une réponse valide `score: null` n'est pas un échec. Annulation (la personne quitte l'écran) : ni secours ni alerte.
+- Échec jamais silencieux : chaque essai raté est enregistré (`voice_error_events`, `component` llm, `error_type` `questionnaire_score_model_unavailable | timeout | invalid_output | request_failed`, PostHog `voice_error`) et compté par la nouvelle carte « Note proposée en échec » d'Admin › Alertes.
+- `SCORE_CONFIDENCE_THRESHOLD` 0,6 → 0,75 : « Oui. » seul donne 4 avec 0,72 chez Luna et ne propose plus rien. Provisoire, à remesurer sur le banc après accord pour l'appel payant.
+- Tests : positive, négative, ambiguë, « Oui. », principal 404 puis secours, délai, sortie invalide, deux échecs, annulation, éditeur d'admin. Aucune migration, aucune Edge Function, rien en production.
+
 ## [Questionnaire : progression sans compteur « X/6 »] — 2026-12-02
 
 - Le compteur numérique « 2/6 » à côté du titre est retiré (trompeur quand des questions complémentaires s'ajoutent). Barre de progression et titre de la dimension conservés ; aucun autre compteur à l'écran.

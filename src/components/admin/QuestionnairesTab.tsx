@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useConfirmLeave } from "@/components/admin/unsaved/context";
 import QuestionnaireQuestionsEditor from "./QuestionnaireQuestionsEditor";
+import QuestionnaireScoreEditor from "./QuestionnaireScoreEditor";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { Trash2, Eye } from "lucide-react";
@@ -29,7 +30,7 @@ interface Props {
   onRefresh: () => void;
 }
 
-/** Admin › Données › Questionnaires: the answers, and the questions that are asked. */
+/** Admin › Données › Questionnaires: the answers, the questions that are asked, the proposed note. */
 export default function QuestionnairesTab(props: Props) {
   const [tab, setTab] = useState("answers");
   const confirmLeave = useConfirmLeave();
@@ -38,9 +39,11 @@ export default function QuestionnairesTab(props: Props) {
       <TabsList className="mb-3">
         <TabsTrigger value="answers">Réponses</TabsTrigger>
         <TabsTrigger value="questions">Questions</TabsTrigger>
+        <TabsTrigger value="score">Note proposée</TabsTrigger>
       </TabsList>
       <TabsContent value="answers"><QuestionnaireAnswers {...props} /></TabsContent>
       <TabsContent value="questions"><QuestionnaireQuestionsEditor /></TabsContent>
+      <TabsContent value="score"><QuestionnaireScoreEditor /></TabsContent>
     </Tabs>
   );
 }
