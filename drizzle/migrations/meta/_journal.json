@@ -204,6 +204,13 @@
       "when": 1796059435179,
       "tag": "0028_session_locale",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796231067643,
+      "tag": "0029_voice_error_events_storage",
+      "breakpoints": true
     }
   ]
 }
