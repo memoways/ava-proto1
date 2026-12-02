@@ -4,13 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
-<<<<<<< HEAD
 ## [Télémétrie : table voice_error_events à créer] — 2026-12-02
 
 - Migration `20261202120000_voice_error_events_storage.sql` (additive, idempotente) : crée `voice_error_events` avec `environment_id` et `context_type`, mêmes droits que `voice_turn_events` (insertion par le participant de sa propre session de moins de 4 h, lecture réservée aux admins, rien pour `anon`). Cause : la migration historique `20260522103000` n'avait jamais été appliquée, donc les alertes `questionnaire_score_*`, `summarize_session_failed` et `rewrite_query_failed` n'étaient pas enregistrées.
 - Test de droits `voiceErrorEventsRls.integration.test.ts` (PGlite) : capture propre, admin, refus des sessions étrangères, expirées ou sans session, `anon` refusé, table historique sécurisée et rejouable.
 - Aucun changement de code applicatif, de prompt, de personnage ni d'Edge Function. **À faire par Ulrich** : faire appliquer la migration par le chat Lovable.
-=======
 ## [Modèle retiré `google/gemini-2.5-flash` remplacé partout, échecs visibles] — 2026-12-02
 
 - Mesure sandbox (`llm_usage`, 14 jours) : le Game Master (`prd4_gm_post_turn`, 43 échecs 404 depuis le 1er décembre au soir, 128 délais de 12 s avant) et la sélection de vidéo en overlay (`prd4_overlay_video_selection`, 31 échecs 404) tombaient en repli sans alerte ; `rewrite-query`, `summarize-session`, `rag-question-corpus`, la situation de `sync-notion`, `describe-video` et `transcribe-video` appelaient le même id (échec silencieux ou 502, l'application garde le dernier texte).
@@ -21,7 +19,6 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - Échec visible : Admin › Alertes affiche la carte « Modèle LLM indisponible » et la liste « Appels de modèle en échec » (lues dans `llm_usage`, donc sans `voice_error_events`) ; les Edge Functions écrivent `[llm-failure]` ; le résumé de session et la réécriture de requête appellent `recordVoiceError`. Retirés des bancs : candidats `gemini-25-flash`, `direct-gemini-25-flash` et `gemini-flash`.
 - **Constat non traité** : la table `voice_error_events` n'existe pas dans la base sandbox (aucune migration `supabase/migrations` de ce nom appliquée, hors `drizzle/migrations`) : les alertes `questionnaire_score_*` et les nouvelles `summarize_session_failed` / `rewrite_query_failed` n'y sont donc pas enregistrées (PostHog les reçoit). Une migration est nécessaire, non faite dans ce lot.
 - Edge Functions à redéployer par Lovable : `rewrite-query`, `summarize-session`, `rag-question-corpus`, `sync-notion`, `describe-video`, `transcribe-video`. Aucun essai payant, aucune migration, rien en production.
->>>>>>> origin/main
 
 ## [Questionnaire : note proposée durable (secours, échec visible, seuil)] — 2026-12-02
 
