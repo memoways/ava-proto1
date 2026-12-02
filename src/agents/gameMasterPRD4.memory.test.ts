@@ -49,7 +49,6 @@ describe("Game Master PRD4 — memory_delta", () => {
     expect(result.memory_delta).toBeNull();
     expect(result.memory_after).toEqual(kind === "parent-abort" ? null : before);
     expect(result.action).toEqual({ type: "none" });
-    expect(result.player_switch_request).toBeNull();
     expect(result.trigger_video_id).toBeNull();
     expect(result.end_recommended).toBe(false);
     expect(persistPostTurnMemory).toHaveBeenCalledWith("p1-session", expect.objectContaining({ execution_status: "failed" }), null, 4, "max", parent.signal);

@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Appel par boutons, lot 1 : fin du passage direct entre personnages] — 2026-12-02
+
+- Écran d'appel : « Terminer » devient « Terminer l'appel » (toujours actif, même comportement que le raccrochage) ; aucun « Terminer l'expérience » dans l'appel.
+- Raccourci d'appel en haut à gauche : après X échanges complets de l'appel en cours, un bouton par personnage actif, prêt, jamais appelé dans la session et différent du personnage en ligne (`callShortcutTargets`). Un clic ferme l'appel comme « Terminer l'appel », vérifie l'enregistrement, puis ouvre l'écran d'appel du personnage choisi.
+- Réglage `CALL_SHORTCUT_AFTER_EXCHANGES` (Expérience › « Échanges avant le raccourci d'appel », 1 à 20, défaut 6), lu au démarrage de la session.
+- Retiré : évaluation de passage du Game Master (consigne, JSON, réglages `allowHandoffs`, `minimumHandoffTurn`, `maximumHandoffsPerSession`, `minimumTurnsBetweenHandoffs`, `handoffRules`, `forbidSpontaneousHandoff`, `VOICE_HANDOFF_WAIT_ON_NAME`), réplique retenue, appel transféré, capsule « Appeler X » de passage, état d'offre. Le bail du `HandoffCoordinator` ne sert plus qu'à fermer proprement le post-tour du GM d'un appel. Consigne fixe au personnage : ne jamais proposer de transférer l'appel. `GM_CODE_VERSION` : `gm-2026-12-02-call-buttons`.
+- Anciennes sessions : `pending_handoff`, `handoff_count`, `callTransfer`, `handoff_assessment` toujours lus (Admin › Sessions, reprise, export Markdown) ; aucune colonne supprimée, aucune migration. Une action de passage historique sortie d'un Game Master est neutralisée (`unsupported_action`).
+- Tests : seuil, personnages proposés, clic → fermeture puis appel, « Terminer l'appel » avant le seuil, réponse GM tardive, reprise d'une session avec `callTransfer`, écrans (mobile, tablette, ordinateur) ; anciens tests de passage supprimés ou réécrits. `test:quality` (2 524 tests), `test:delivery` verts.
+- Non fait : rejeu d'un appel complet avec micro simulé ; souvenir d'un départ sans au revoir (lot 2).
+
 ## [Appel par boutons : plan et décisions (docs seulement)] — 2026-12-02
 
 - Décisions d'Ulrich consignées : plus de transfert entre personnages pendant l'appel ; « Terminer l'appel » toujours actif dans l'appel, « Terminer l'expérience » seulement sur la grille ; après X échanges (réglable, défaut 6, confirmé par Ulrich), raccourci vers les personnages actifs pas encore appelés ; seul souvenir consigné : un départ sans au revoir, relevé par le personnage avec ses mots au rappel.

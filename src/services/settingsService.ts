@@ -780,10 +780,21 @@ export interface GameplaySettings {
    */
   VOICE_STREAMED_LLM: boolean;
   /**
-   * Handoff wait lot 1: wait for the previous Game Master post-turn even when the other character is only
-   * named (rule used before the lot). Off by default; turn on to roll back.
+   * Call shortcut: number of complete exchanges (one player sentence + the character's reply heard to the end)
+   * in the current call before the buttons to call another character appear. Read when a session starts.
    */
-  VOICE_HANDOFF_WAIT_ON_NAME: boolean;
+  CALL_SHORTCUT_AFTER_EXCHANGES: number;
+}
+
+export const CALL_SHORTCUT_DEFAULT_EXCHANGES = 6;
+export const CALL_SHORTCUT_MIN_EXCHANGES = 1;
+export const CALL_SHORTCUT_MAX_EXCHANGES = 20;
+
+/** An integer from 1 to 20; anything else falls back to the default. */
+export function normalizeCallShortcutExchanges(value: unknown): number {
+  const n = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  if (!Number.isFinite(n)) return CALL_SHORTCUT_DEFAULT_EXCHANGES;
+  return Math.min(CALL_SHORTCUT_MAX_EXCHANGES, Math.max(CALL_SHORTCUT_MIN_EXCHANGES, Math.round(n)));
 }
 
 const GAMEPLAY_STORAGE_KEY = "ava_gameplay_settings";
@@ -821,7 +832,7 @@ const gameplayDefaults: GameplaySettings = {
   VOICE_HANDS_FREE: { ...HANDS_FREE_DEFAULTS },
   VOICE_INCREMENTAL_OUTPUT: false,
   VOICE_STREAMED_LLM: false,
-  VOICE_HANDOFF_WAIT_ON_NAME: false,
+  CALL_SHORTCUT_AFTER_EXCHANGES: CALL_SHORTCUT_DEFAULT_EXCHANGES,
 };
 
 export function getGameplaySettings(): GameplaySettings {
@@ -836,7 +847,7 @@ export function getGameplaySettings(): GameplaySettings {
         VOICE_HANDS_FREE: normalizeHandsFreeSettings(parsed.VOICE_HANDS_FREE),
         VOICE_INCREMENTAL_OUTPUT: parsed.VOICE_INCREMENTAL_OUTPUT === true,
         VOICE_STREAMED_LLM: parsed.VOICE_STREAMED_LLM === true,
-        VOICE_HANDOFF_WAIT_ON_NAME: parsed.VOICE_HANDOFF_WAIT_ON_NAME === true,
+        CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(parsed.CALL_SHORTCUT_AFTER_EXCHANGES),
         QUESTIONNAIRE_MODE: normalizeQuestionnaireMode(parsed.QUESTIONNAIRE_MODE),
       };
     }
@@ -852,7 +863,7 @@ export async function loadGameplaySettingsFromDB(): Promise<GameplaySettings> {
     VOICE_HANDS_FREE: normalizeHandsFreeSettings(loaded.VOICE_HANDS_FREE),
     VOICE_INCREMENTAL_OUTPUT: loaded.VOICE_INCREMENTAL_OUTPUT === true,
     VOICE_STREAMED_LLM: loaded.VOICE_STREAMED_LLM === true,
-    VOICE_HANDOFF_WAIT_ON_NAME: loaded.VOICE_HANDOFF_WAIT_ON_NAME === true,
+    CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(loaded.CALL_SHORTCUT_AFTER_EXCHANGES),
     QUESTIONNAIRE_MODE: normalizeQuestionnaireMode(loaded.QUESTIONNAIRE_MODE),
   };
 }

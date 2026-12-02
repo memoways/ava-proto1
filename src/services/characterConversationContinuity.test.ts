@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { characterHandoffGreeting, characterHandoffPauseLine, followsHandoffPause, characterRecallGreeting, characterRecoveryLine, characterRegister, latestCallTransfer, createInitialGreetingSelector, initialGreetingLines, greetingDelivery } from './characterConversationContinuity';
+import { characterRecallGreeting, characterRecoveryLine, characterRegister, latestCallTransfer, createInitialGreetingSelector, initialGreetingLines, greetingDelivery } from './characterConversationContinuity';
 import { projectDeliveredConversation } from './responseDelivery';
 import { buildExperienceFrame } from './experienceFrame';
 import type { ConversationMessage } from '@/types';
@@ -30,21 +30,9 @@ describe('character call continuity', () => {
       .toMatchObject({ delivered: '', uncertain: text, privateContinuation: '', status: 'cancelled' });
     expect(greetingDelivery('s:opening', 0, 'max', text, { status: 'failed', started: false }))
       .toMatchObject({ delivered: '', uncertain: '', privateContinuation: text });
-    const firstTransfer = characterHandoffGreeting('emma', 'max', []);
-    const returning = characterHandoffGreeting('emma', 'max', [{ role: 'emma', content: firstTransfer, timestamp: 0 }]);
-    expect(firstTransfer).not.toBe(text);
-    expect(returning).not.toBe(firstTransfer);
   });
-  it.each(['max', 'emma'] as const)('varies %s recoveries and transfer greetings without another character’s words', character => {
+  it.each(['max', 'emma'] as const)('varies %s recoveries without another character’s words', character => {
     const from = character === 'max' ? 'emma' : 'max';
-    const history: ConversationMessage[] = [];
-    const greetings = new Set<string>();
-    for (let i = 0; i < 4; i++) {
-      const text = characterHandoffGreeting(character, from, history);
-      expect(greetings.has(text)).toBe(false);
-      greetings.add(text);
-      history.push({ role: character, content: text, timestamp: i, spokenWith: character });
-    }
     const recovery = characterRecoveryLine(character, []);
     expect(characterRecoveryLine(character, [{ role: character, content: recovery, timestamp: 1 }])).not.toBe(recovery);
     expect(characterRecoveryLine(from, [])).not.toBe(recovery);
@@ -90,27 +78,15 @@ describe('scripted lines follow the register already used in the call (recette G
     expect(characterRegister('max', [max('Je te passe Emma, et vous verrez.'), max('Rien.')])).toBe('vous');
   });
 
-  it('keeps the withheld-transfer pause and recoveries in « tu » once Max says « tu »', () => {
+  it('keeps recoveries in « tu » once Max says « tu »', () => {
     for (let i = 0; i < 6; i += 1) {
-      expect(characterHandoffPauseLine('max', recette)).not.toMatch(/\bvous\b|voulez|voudriez/);
       expect(characterRecoveryLine('max', recette)).not.toMatch(/\bvous\b|Reprenez|Attendez/);
     }
-    expect(characterHandoffPauseLine('max', recette.slice(0, 1))).toMatch(/vous/);
-  });
-
-  it('recognizes a pause the character just said, in either register', () => {
-    const user: ConversationMessage = { role: 'user', content: 'Tu pourrais me passer Emma', timestamp: 0 };
-    const pause: ConversationMessage = { role: 'max', content: 'De quoi veux-tu lui parler, au juste ?', timestamp: 1 };
-    expect(followsHandoffPause('max', [user, pause])).toBe(true);
-    expect(followsHandoffPause('max', [user, pause, user])).toBe(true);
-    expect(followsHandoffPause('max', [pause, user, { role: 'max', content: 'Je ne sais pas.', timestamp: 2 }, user])).toBe(false);
-    expect(followsHandoffPause('emma', [user, pause])).toBe(false);
   });
 
   it('greets a returning player in the register the target already used', () => {
     const emma: ConversationMessage = { role: 'emma', content: 'Je t’écoute, dis-moi ce que tu sais.', timestamp: 0 };
     for (let i = 0; i < 6; i += 1) {
-      expect(characterHandoffGreeting('emma', 'max', [emma])).not.toMatch(/\bvous\b/);
       expect(characterRecallGreeting('emma', [emma], null)).not.toMatch(/\bvous\b/);
     }
   });

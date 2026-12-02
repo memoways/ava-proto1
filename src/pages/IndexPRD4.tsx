@@ -1,6 +1,7 @@
 import { joinGuidanceParts, type GmGuidancePart } from '@/services/gmSpeechGuidance';
 import { rebuildCharacterStates, type StateLevels } from '@/services/characterState';
-import { HandoffCoordinator, prepareCharacterHandoff, finalizeCharacterHandoff, completedCallExchanges, needsHandoffPreparation, handoffFinalizationMode, handoffFinalizationStep, HANDOFF_DEPENDENCY_TIMEOUT_MS } from '@/services/handoffCoordinator';
+import { HandoffCoordinator, completedCallExchanges, HANDOFF_DEPENDENCY_TIMEOUT_MS } from '@/services/handoffCoordinator';
+import { callShortcutTargets, CALLABLE_CHARACTERS } from '@/services/callShortcut';
 import { createVoiceTurnV2, handleVoiceInputError, type AvatarCueObservation, type ServiceObservation, type VoiceObserver } from "@/services/voiceTurnTelemetryV2";
 import { renderWithVideoLatency, splitOutputLatency } from "@/services/streamingAvatar/latency";
 import type { AvatarVideoFit, VideoLatencyObservation } from "@/services/streamingAvatar/types";
@@ -26,10 +27,10 @@ import { identifyUser, trackEvent } from "@/services/posthogService";
 import { prepareStreamedVoiceTurn } from "@/services/streamedVoiceTurn";
 import { persistDeliveryReceipt } from "@/services/sessionConversationMemory";
 import { getActiveProviderId } from "@/services/tts/providerSettings";
-import { advanceHandoffTurn, parseHandoffState, restoreHandoffOffer, revokeHandoff, type HandoffState } from '@/services/characterHandoffState';
-import { readHandoffSnapshot, writeHandoffSnapshot, revalidateHandoffCall, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
+import { advanceHandoffTurn, parseHandoffState, type HandoffState } from '@/services/characterHandoffState';
+import { readHandoffSnapshot, writeHandoffSnapshot, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
 import { heardPrefix, type ResponseDeliveryReceipt } from "@/services/responseDelivery";
-import { processPRD4Turn, streamPRD4Turn, type PRD4StreamEvent } from "@/services/prd4Orchestrator";
+import { processPRD4Turn, streamPRD4Turn } from "@/services/prd4Orchestrator";
 import { EMPTY_SHEET_COMPRESSION, getSheetCompressionSettings, sheetCompressionFor, type SheetCompressionSettings } from "@/services/characterSheetCompression";
 import {
   createPRD4Session,
@@ -54,6 +55,8 @@ import { disableScreenWakeLock, enableScreenWakeLock } from "@/services/screenWa
 import { describeMicStartError } from "@/services/micStartError";
 import {
   getGameplaySettings,
+  CALL_SHORTCUT_DEFAULT_EXCHANGES,
+  normalizeCallShortcutExchanges,
   getLLMSettings,
   loadGameplaySettingsFromDB,
   getQuestionnaireQuestionsSettings,
@@ -147,7 +150,7 @@ import CharacterSelectScreen from "@/components/prd4/CharacterSelectScreen";
 import CallingMaxScreen from "@/components/prd4/CallingMaxScreen";
 import ConversationScreen from "@/components/prd4/ConversationScreen";
 import { conversationLayoutFor, touchFirstFor } from "@/services/callOutputMode";
-import { leavesAvatarRoom, resolveCallVideo } from "@/services/callVideoRouting";
+import { resolveCallVideo } from "@/services/callVideoRouting";
 import { avatarConnectBudgetMs } from "@/services/streamingAvatar/settings";
 import { getDeviceClass } from "@/services/deviceClass";
 import { effectiveSmartphoneVideoMode, smartphonePanStartFrom } from "@/services/videoFraming";
@@ -227,29 +230,25 @@ import {
 import { withLegacyCallMarker, callTime, currentCall, newCall, sourceCallId, freshCallState, closedCallHistory,
   TECHNICAL_RESUME_SECONDS, savePendingCallClose, readPendingCallClose, clearPendingCallClose, canApplyPendingClose } from '@/services/callCycle';
 import { resolveResumeTimerWindow } from "@/services/resumeTimer";
-import { DEFAULT_DIRECTOR_CONFIG, fetchPinnedDirectorRuntime, getCharacterRuntimeReadiness, type CharacterRuntimeReadiness } from "@/services/experienceOrchestration";
+import { fetchPinnedDirectorRuntime, getCharacterRuntimeReadiness, type CharacterRuntimeReadiness } from "@/services/experienceOrchestration";
 import {
   guardCharacterResponse,
   responseClaimsForeignIdentity,
   toCharacterExecutionContext,
   type CharacterExecutionContext,
 } from "@/services/characterIdentityGuard";
-import { appendExperienceEvent, applyTopicHandoffFallback, validateDirectorDecision, type GuardedDirectorDecision } from "@/services/experienceDirector";
+import { appendExperienceEvent, validateDirectorDecision, type GuardedDirectorDecision } from "@/services/experienceDirector";
 import type { ExperienceDirectorDecisionV1, PRD4PostTurnEvaluation, RuntimeCharacter } from "@/types";
 import { createAcousticInterruptionController, recognizedWordsChanged, withoutRejectedPrefix, endOfSpeechDelayMs, normalizeHandsFreeSettings, shouldBargeIn, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
 import { createMicRecoveryPolicy, isMicSilentlyDead, MIC_WATCHDOG_STRIKES } from "@/services/handsFreeRecovery";
-import { characterRecallGreeting, characterHandoffGreeting, characterRecoveryLine, createInitialGreetingSelector, greetingDelivery } from '@/services/characterConversationContinuity';
+import { characterRecallGreeting, characterRecoveryLine, createInitialGreetingSelector, greetingDelivery } from '@/services/characterConversationContinuity';
 import {
-  buildSwitchRequestGuidance,
   characterDisplayName,
-  detectPlayerSwitchRequest,
-  continueCancelledPlayerTurn, playerUtteranceSinceLastReply,
+  continueCancelledPlayerTurn,
   hasSpokenWithCharacter,
   inferSpokenWith,
-  lastHandoffUserTurn,
   sliceConversationForCharacter,
   tagSpokenWith,
-  type CharacterHandoffOffer,
 } from "@/services/characterConversation";
 
 /** Longest extra wait for the player to stop audibly speaking before the turn is closed. */
@@ -355,7 +354,6 @@ const IndexPRD4 = () => {
   const rescuePendingRef = useRef(new Set<RuntimeCharacter>());
   const preloadRescueRef = useRef<(character: RuntimeCharacter, voiceId?: string, providerId?: TTSProviderId) => void>(() => {});
   const handsFreeNeedsRearmRef = useRef(false);
-  const handoffMicResumeRef = useRef(false);
   const rearmHandsFreeRef = useRef<() => Promise<void>>(async () => {});
   // Reprise automatique du micro : la conversation reste intacte, seul le flux STT est rouvert.
   const micRecoveryRef = useRef(createMicRecoveryPolicy());
@@ -387,6 +385,9 @@ const IndexPRD4 = () => {
   const gridSelectionLockRef = useRef(false);
   const closeWriteRef = useRef<Promise<void> | null>(null);
   const [callSaveIssue, setCallSaveIssue] = useState<string | null>(null);
+  // Mirrored synchronously: the call shortcut reads it right after the close write settles, before any re-render.
+  const callSaveIssueRef = useRef<string | null>(null);
+  const updateCallSaveIssue = useCallback((issue: string | null) => { callSaveIssueRef.current = issue; setCallSaveIssue(issue); }, []);
   const callPreparationRef = useRef<Promise<void> | null>(null);
   const expectedAvatarTextRef = useRef(new Map<string, string>());
   const avatarConnectStartedAtRef = useRef<number | null>(null);
@@ -461,33 +462,15 @@ const IndexPRD4 = () => {
   const callModeRef = useRef<{ mode: "streaming_avatar" | "tts"; avatarFallback: boolean }>({ mode: "tts", avatarFallback: false });
   const activeVoiceIdRef = useRef<string | null>(null);
   const activeTTSProviderIdRef = useRef<TTSProviderId | null>(null);
-  const handoffCountRef = useRef(0);
   const handoffCoordinatorRef = useRef(new HandoffCoordinator());
-  const [handoffIssue, setHandoffIssue] = useState<{ phase: 'preparing' | 'error'; reason: string; retryText: string; reload?: boolean } | null>(null);
   const handoffSnapshotRef = useRef<HandoffSnapshot | null>(null);
   const handoffWriteRef = useRef<Promise<HandoffSnapshot> | null>(null);
-  const persistHandoffChange = useCallback((...args: Parameters<typeof writeHandoffSnapshot>) => {
-    const write = writeHandoffSnapshot(...args);
-    handoffWriteRef.current = write;
-    void write.finally(() => { if (handoffWriteRef.current === write) handoffWriteRef.current = null; }).catch(() => {});
-    return write;
-  }, []);
-  const handoffPhaseRef = useRef<'none' | 'validating' | 'calling' | 'switching' | 'completed' | 'failed' | 'declined' | 'revoked'>('none');
-  const [handoffPortraits, setHandoffPortraits] = useState<Partial<Record<RuntimeCharacter, string | null>>>({});
-  const [handoffOffer, setHandoffOffer] = useState<CharacterHandoffOffer | null>(null);
-  const handoffOfferRef = useRef<CharacterHandoffOffer | null>(null);
-  const acceptedHandoffRef = useRef<CharacterHandoffOffer | null>(null);
-  const setCurrentHandoffOffer = useCallback((offer: CharacterHandoffOffer | null) => {
-    handoffOfferRef.current = offer;
-    setHandoffOffer(offer);
-  }, []);
-  const [handoffCalling, setHandoffCalling] = useState(false);
-  const [handoffInputLocked, setHandoffInputLocked] = useState(false);
-  const [handoffCallingTarget, setHandoffCallingTarget] = useState<RuntimeCharacter>("emma");
-  const handoffCallingRef = useRef(false);
-  const approvedCallingTargetRef = useRef<RuntimeCharacter | null>(null);
-  const handoffAttemptIdRef = useRef<string | null>(null);
-  const [approvedCallingTarget, setApprovedCallingTarget] = useState<RuntimeCharacter | null>(null);
+  // Call shortcut: threshold read from the global settings at session start; targets recomputed once per call.
+  const callShortcutThresholdRef = useRef(CALL_SHORTCUT_DEFAULT_EXCHANGES);
+  const [shortcutTargets, setShortcutTargets] = useState<RuntimeCharacter[]>([]);
+  const shortcutCallIdRef = useRef<string | null>(null);
+  const closeOkRef = useRef(true);
+  const refreshCallShortcutRef = useRef<() => void>(() => undefined);
   const [submittingQuestionnaire, setSubmittingQuestionnaire] = useState(false);
   /** A Gamiways news request reached Memoways: the thanks screen asks to confirm by email. */
   const [newsletterRequested, setNewsletterRequested] = useState(false);
@@ -593,6 +576,7 @@ const IndexPRD4 = () => {
       const duration = normalizeSessionDurationSeconds(settings.TIMEOUT_SECONDS);
       configuredSessionDurationRef.current = duration;
       showQuestionnaireRef.current = settings.SHOW_QUESTIONNAIRE;
+      callShortcutThresholdRef.current = normalizeCallShortcutExchanges(settings.CALL_SHORTCUT_AFTER_EXCHANGES);
       questionnaireModeRef.current = settings.QUESTIONNAIRE_MODE;
       setSessionDurationSeconds(duration);
     });
@@ -638,16 +622,9 @@ const IndexPRD4 = () => {
     isProcessingRef.current = false;
     if (processingWatchdogRef.current) window.clearTimeout(processingWatchdogRef.current);
     processingWatchdogRef.current = null;
-    setHandoffIssue(null);
+    setShortcutTargets([]); shortcutCallIdRef.current = null;
     initialGreetingRef.current?.abort('experience-cleanup');
     initialGreetingRef.current = null;
-    approvedCallingTargetRef.current = null;
-    acceptedHandoffRef.current = null;
-    handoffAttemptIdRef.current = null;
-    setApprovedCallingTarget(null);
-    handoffCallingRef.current = false;
-    setHandoffCalling(false);
-    setHandoffInputLocked(false);
     detectorRef.current?.stop(); detectorRef.current = null;
     acousticRef.current?.reset(); acousticVoiceRef.current = false;
     streamedVoiceRef.current = null; rescueLifetimeRef.current.abort(); rescueRef.current.clear(); handsFreeNeedsRearmRef.current = false;
@@ -661,7 +638,6 @@ const IndexPRD4 = () => {
     if (handsFreeTimerRef.current) window.clearTimeout(handsFreeTimerRef.current);
     handsFreeTimerRef.current = null;
     handsFreeListeningRef.current = false;
-    handoffMicResumeRef.current = false;
     setHandsFreeListening(false);
     const stt = sttRef.current;
     sttRef.current = null;
@@ -1186,7 +1162,7 @@ const IndexPRD4 = () => {
   ]);
 
   const handleSelectCharacter = useCallback((character: RuntimeCharacter, profile: CharacterRuntimeReadiness | null) => {
-    if (gridSelectionLockRef.current || closeWriteRef.current || callSaveIssue) return;
+    if (gridSelectionLockRef.current || closeWriteRef.current || callSaveIssueRef.current) return;
     gridSelectionLockRef.current = true;
     gridCallRef.current = Boolean(sessionIdRef.current);
     endedRef.current = false;
@@ -1202,7 +1178,7 @@ const IndexPRD4 = () => {
       console.error("[PRD4] call preparation failed", error);
       throw error;
     });
-  }, [callSaveIssue, prepareCall, setPhase, setSelectedCharacter]);
+  }, [prepareCall, setPhase, setSelectedCharacter]);
 
   const handleResumeCall = useCallback(async () => {
     if (!resumableSession) return;
@@ -1289,27 +1265,10 @@ const IndexPRD4 = () => {
     activeVoiceIdRef.current = profile.ttsVoiceId;
     activeTTSProviderIdRef.current = asTTSProviderId(profile.ttsProvider);
     setActivePortraitUrl(profile.portraitUrl);
-    handoffCountRef.current = session.handoff_count;
     startingCharacterRef.current = session.active_character;
     setSelectedCharacter(session.active_character);
     const handoffSnapshot = resumedSnapshot;
     handoffSnapshotRef.current = handoffSnapshot;
-    const restoredState = parseHandoffState(handoffSnapshot?.pending_handoff);
-    const restoredOffer = restoredState && handoffSnapshot?.orchestration_version_id ? restoreHandoffOffer(restoredState,
-      { ...restoredState, sessionId: session.id, sourceCharacter: session.active_character,
-        orchestrationVersionId: handoffSnapshot.orchestration_version_id,
-        turnIndex: safeConversationLog.filter(m => m.role === 'user').length }, safeConversationLog) : null;
-    setHandoffPortraits({});
-    setCurrentHandoffOffer(restoredOffer);
-    if (restoredState?.openRequest && !restoredOffer) setHandoffIssue({ phase: 'error',
-      reason: 'Le passage n’a pas été finalisé. Tu peux réessayer.', retryText: restoredState.openRequest.userText });
-    if (restoredOffer) {
-      // Display data must never delay resume or update a replaced offer.
-      void getCharacterRuntimeProfile(restoredOffer.targetCharacter).then(targetProfile => {
-        if (endedRef.current || sessionIdRef.current !== session.id || handoffOfferRef.current !== restoredOffer) return;
-        setHandoffPortraits({ [restoredOffer.targetCharacter]: targetProfile?.portraitUrl ?? null });
-      }).catch(() => {});
-    }
     // Second gate at the source: advice from a GM whose pinned version turned
     // speech guidance off is never queued, even if a later lookup times out.
     const resumedGuidanceAllowed = latestGm?.execution_status === "executed" && latestGm.speech_guidance !== "off";
@@ -1347,7 +1306,6 @@ const IndexPRD4 = () => {
     setUserSubtitle(lastUser?.content ?? "");
     if (cycleTime?.paused) {
       endedRef.current = true;
-      setCurrentHandoffOffer(null);
       setPhase('character_select');
     }
     if (remainingSeconds <= 0) { void finalizeAndEnd('timeout_configured_duration'); return; }
@@ -1357,7 +1315,7 @@ const IndexPRD4 = () => {
       remaining_seconds: remainingSeconds,
       turns: safeConversationLog.filter((message) => message.role === "user").length,
     });
-  }, [cleanupAudio, finalizeAndEnd, restoreConversation, resumableSession, setCurrentHandoffOffer, setSelectedCharacter, setPhase, timer]);
+  }, [cleanupAudio, finalizeAndEnd, restoreConversation, resumableSession, setSelectedCharacter, setPhase, timer]);
   const handleLockedClick = useCallback(
     (id: "emma" | "ava" | "leo") => trackEvent("prd4_character_locked_clicked", { character: id }),
     [],
@@ -1385,6 +1343,7 @@ const IndexPRD4 = () => {
     const configuredDuration = normalizeSessionDurationSeconds(gameplaySettings.TIMEOUT_SECONDS);
     configuredSessionDurationRef.current = configuredDuration;
     showQuestionnaireRef.current = gameplaySettings.SHOW_QUESTIONNAIRE;
+    callShortcutThresholdRef.current = normalizeCallShortcutExchanges(gameplaySettings.CALL_SHORTCUT_AFTER_EXCHANGES);
     questionnaireModeRef.current = gameplaySettings.QUESTIONNAIRE_MODE;
     // Voice behavior was pinned with the session; admin changes affect new sessions.
     setHandsFreeEnabled(handsFreeSettingsRef.current.enabled);
@@ -1455,11 +1414,6 @@ const IndexPRD4 = () => {
     activeTTSProviderIdRef.current = asTTSProviderId(profile?.ttsProvider);
     setActivePortraitUrl(profile?.portraitUrl ?? null);
     handoffSnapshotRef.current = null;
-    handoffPhaseRef.current = 'none';
-    handoffCountRef.current = 0;
-
-    setCurrentHandoffOffer(null);
-    setHandoffCalling(false);
     pendingGmGuidanceRef.current = null;
     pendingEmotionalStateRef.current = null;
     characterStateRef.current = {};
@@ -1579,7 +1533,6 @@ const IndexPRD4 = () => {
     setAudioState,
     setPhase,
     setSelectedCharacter,
-    setCurrentHandoffOffer,
     timer,
   ]);
 
@@ -1756,7 +1709,6 @@ const IndexPRD4 = () => {
   const processTurn = useCallback(
     async (userText: string) => {
       if (isProcessingRef.current || !userText.trim() || endedRef.current
-        || ['validating', 'calling', 'switching'].includes(handoffPhaseRef.current)
         || cinematicHoldsInput(cinematicRef.current)) return;
       // One spoken block is one turn: the player spoke on while the previous turn was still
       // thinking (cancelled, nothing heard), so this text continues that message.
@@ -1818,8 +1770,6 @@ const IndexPRD4 = () => {
       const turnIndex = conversationRef.current.filter((m) => m.role === "user").length;
       const turnId = createVoiceTurnId(sessionIdRef.current, turnIndex);
       const turnCharacter = activeCharacterRef.current;
-      // STT splits one request into fragments; handoff proofs read the whole utterance.
-      const handoffUserText = playerUtteranceSinceLastReply(conversationRef.current);
       const inputMode = handsFreeListeningRef.current ? "hands_free" : "push_to_talk";
       const runtime = getRuntimeContext();
       const telemetry = inputTelemetryRef.current ?? createVoiceTurnV2({
@@ -1881,11 +1831,7 @@ const IndexPRD4 = () => {
       turnController.signal.addEventListener('abort', () => resolveHandoffDelivery(responseReceipt), { once: true });
       let turnHandoffState: HandoffState | null = null;
       let turnHandoffSnapshot: HandoffSnapshot | null = null;
-      let preparedState: HandoffState | null = null;
-      let handoffFinalizationScheduled = false;
       let handoffLease: ReturnType<HandoffCoordinator['bind']> | null = null;
-      let heldOutput = false;
-      const heldEvents: Parameters<ReturnType<typeof prepareStreamedVoiceTurn>['onEvent']>[0][] = [];
       let responseMessage: ConversationMessage | null = null;
       const owningSessionId = sessionIdRef.current;
       const owningCallGeneration = callGenerationRef.current;
@@ -1913,6 +1859,7 @@ const IndexPRD4 = () => {
         if (owningSessionId && sessionIdRef.current === owningSessionId) {
           persistTurnConversation();
         }
+        if (receipt.status === 'completed') refreshCallShortcutRef.current();
       };
       try {
         const sid = sessionIdRef.current;
@@ -1926,14 +1873,10 @@ const IndexPRD4 = () => {
           if (!isCurrentTurn()) return;
           if (expected.active_character !== turnCharacter || !expected.orchestration_version_id) throw new HandoffConflictError();
           turnHandoffState = advanceHandoffTurn(expected.pending_handoff, { sessionId: sid,
-            sourceCharacter: turnCharacter, orchestrationVersionId: expected.orchestration_version_id, turnId, turnIndex }, handoffUserText);
+            sourceCharacter: turnCharacter, orchestrationVersionId: expected.orchestration_version_id, turnId, turnIndex });
           turnHandoffState.sourceCallId ??= sourceCallId(expected);
           handoffLease = handoffCoordinatorRef.current.bind(sid, turnHandoffState.sourceCallId, turnCharacter,
-            expected.orchestration_version_id, turnHandoffState.requestId ?? turnHandoffState.revision);
-          heldOutput = turnHandoffState.state !== 'available' && Boolean(turnHandoffState.openRequest);
-          if (turnHandoffState.openRequest && turnHandoffState.state !== 'available') setHandoffIssue({
-            phase: 'preparing', reason: 'Préparation du passage…', retryText: userText });
-          if (turnHandoffState.state !== 'available') setCurrentHandoffOffer(null);
+            expected.orchestration_version_id, turnHandoffState.revision);
           const write = writeHandoffSnapshot(expected, turnHandoffState, undefined, conversationRef.current).then(saved => {
             if (isCurrentTurn()) handoffSnapshotRef.current = saved;
             return saved;
@@ -1951,10 +1894,6 @@ const IndexPRD4 = () => {
               handoffSpan('pre_turn_handoff_read', handoffPriorWriteEndedAt, handoffReadEndedAt),
               handoffSpan('pre_turn_handoff_own_write', handoffReadEndedAt, handoffWaitEndedAt)] });
           if (!isCurrentTurn()) return;
-          handoffPhaseRef.current = 'revoked';
-          if (parseHandoffState(expected.pending_handoff)?.state === 'available' && turnHandoffState.state !== 'available') void appendExperienceEvent({
-            sessionId: sid, eventKey: `handoff-revoked:${turnId}`, eventType: 'handoff_revoked', turnId, turnIndex,
-            character: turnCharacter, payload: { reason: 'explicit_request_change' } });
         }
         const turnCharacterContext = activeCharacterContextRef.current;
         if (!turnCharacterContext || turnCharacterContext.characterKey !== activeCharacterRef.current) {
@@ -1971,13 +1910,8 @@ const IndexPRD4 = () => {
         const postVideoContext = pendingPostVideoContextRef.current ?? undefined;
         pendingPostVideoContextRef.current = null;
         // Consommation one-shot : une guidance périmée ne doit pas survivre à son tour.
-        const requestedSwitch = detectPlayerSwitchRequest(handoffUserText, activeCharacterRef.current);
-        const switchGuidance = requestedSwitch
-          ? buildSwitchRequestGuidance(activeCharacterRef.current, requestedSwitch)
-          : null;
         const gmGuidanceParts: GmGuidancePart[] = [
           ...(pendingGmGuidanceRef.current ? [pendingGmGuidanceRef.current] : []),
-          ...(switchGuidance ? [{ kind: "switch_request" as const, text: switchGuidance }] : []),
         ];
         const gmGuidance = joinGuidanceParts(gmGuidanceParts);
         pendingGmGuidanceRef.current = null;
@@ -2036,12 +1970,12 @@ const IndexPRD4 = () => {
         }
         // Lot T7 (prototype), generalized by latency lot 4: an output whose switch is on (Tavus with Ava's
         // audio, Anam, voice-only TTS) speaks the first safe phrase while the LLM is still answering.
-        // Never with an open passage request (output stays held), never when Gradium's progressive voice runs.
+        // Never when Gradium's progressive voice runs.
         let avatarPlaybackAt: number | null = null;
         let latePlaybackStart: (() => void) | null = null;
         let avatarStream: StreamedOutputSink | null = null;
         const streamingOutput = responseOutputRef.current;
-        const outputStreamMode = chooseOutputStreamMode({ gradiumIncremental: Boolean(streamedVoice), held: heldOutput,
+        const outputStreamMode = chooseOutputStreamMode({ gradiumIncremental: Boolean(streamedVoice), held: false,
           streamable: Boolean(streamingOutput?.renderTextStream) && streamingOutput?.canStreamText?.() === true });
         telemetry.outputStream({ output: streamingOutput?.mode === 'streaming_avatar' ? streamingOutput.provider : 'tts', mode: outputStreamMode });
         if (outputStreamMode === 'feed') {
@@ -2065,52 +1999,11 @@ const IndexPRD4 = () => {
             if (streamingOutput?.mode === 'streaming_avatar') expectedAvatarTextRef.current.set(turnId, response);
           }, turnController.signal);
         }
-        const prepareHandoff = async (ev: import('@/types').PRD4PostTurnEvaluation, text: string, preparationSignal: AbortSignal, started: number): Promise<boolean> => {
-          if (!turnHandoffState || !turnHandoffSnapshot || !handoffLease?.current() || endedRef.current) return false;
-          if (turnHandoffState.state === 'available') return true;
-          if (!ev.handoff_assessment && ev.action?.type === 'none' && ev.execution_status === 'executed'
-            && !needsHandoffPreparation(text)) return true;
-          // A refusal/defer is a valid conversational response, never an offer.
-          if (ev.execution_status === 'executed' && ev.handoff_assessment?.consent.stance !== 'accept'
-            && ev.handoff_assessment) return true;
-          setHandoffIssue({ phase: 'preparing', reason: 'Préparation du passage…', retryText: userText });
-          try {
-            const prepared = await prepareCharacterHandoff({ state: turnHandoffState, evaluation: ev, text, userText: handoffUserText,
-              history: conversationRef.current, handoffCount: handoffCountRef.current, signal: preparationSignal,
-              current: handoffLease.current, readiness: getCharacterRuntimeProfile,
-              persist: async next => {
-                const saved = await writeHandoffSnapshot(turnHandoffSnapshot!, next, undefined, conversationRef.current, preparationSignal);
-                turnHandoffSnapshot = saved; handoffSnapshotRef.current = saved;
-              } });
-            preparedState = prepared.state;
-            setHandoffPortraits({ [prepared.target]: prepared.portraitUrl });
-            if (owningSessionId) void appendExperienceEvent({ sessionId: owningSessionId, eventKey: `handoff-prepared:${turnId}`,
-              eventType: 'handoff_prepared', turnId, turnIndex, character: turnCharacter,
-              payload: { requestId: preparedState.requestId, offerId: preparedState.revision,
-                preparationMs: Math.round(performance.now() - started), targetCharacter: prepared.target } });
-            return true;
-          } catch (error) {
-            if (handoffLease?.current()) {
-              const reason = error instanceof HandoffConflictError ? 'offer_conflict' : error instanceof Error ? error.message : 'preparation_failed';
-              setHandoffIssue({ phase: 'error', reason: error instanceof HandoffConflictError ? 'L’appel a changé dans une autre fenêtre. Recharge cet appel.' : reason === 'request_unresolved' ? 'Précise le nom du personnage à appeler.' : 'Ce passage n’est pas encore disponible. Réessaie.', retryText: userText, reload: error instanceof HandoffConflictError });
-              if (owningSessionId) void appendExperienceEvent({ sessionId: owningSessionId, eventKey: `handoff-prepare-failed:${turnId}`,
-                eventType: 'handoff_blocked', turnId, turnIndex, character: turnCharacter,
-                payload: { stage: 'preparation', blockedReason: reason, requestId: turnHandoffState.requestId,
-                  preparationMs: Math.round(performance.now() - started) } });
-            }
-            return false;
-          }
-        };
         const turnInput = {
           onSpeechRuntimeReady: (value: { rugosite: number; states: string[] }) => { speechRuntimeForVoice = value; },
           sessionId: sessionIdRef.current,
           handoffDelivery,
-          handoffRequested: Boolean(requestedSwitch),
-          handoffSignal: handoffLease?.signal,
           postTurnSignal: handoffLease?.postTurnSignal,
-          prepareHandoff,
-          handoffOpenRequest: turnHandoffState?.openRequest ?? null,
-          handoffUserText,
           conversationHistory: priorConversation,
           userMessage: userText,
           userRole: userRoleRef.current,
@@ -2145,9 +2038,7 @@ const IndexPRD4 = () => {
         const streamSink = streamedVoice ?? avatarStream;
         const result = streamSink
           ? await streamPRD4Turn(turnInput, event => {
-              if (event.type === 'segment' && needsHandoffPreparation(event.text)) heldOutput = true;
-              if (heldOutput) heldEvents.push(event);
-              else streamSink.onEvent(event);
+              streamSink.onEvent(event);
               if (isCurrentTurn() && event.type === 'segment') {
                 lastCharacterTextRef.current += ` ${event.text}`;
               }
@@ -2155,116 +2046,12 @@ const IndexPRD4 = () => {
           : await processPRD4Turn(turnInput);
 
         if (!isCurrentTurn()) return;
-        if (heldOutput && streamSink) {
-          if (result.handoffPreparationBlocked) {
-            streamSink.onEvent({ type: 'reset' });
-            streamSink.onEvent({ type: 'segment', text: result.maxResponse });
-            streamSink.onEvent({ type: 'complete', response: result.maxResponse });
-          } else for (const event of heldEvents) streamSink.onEvent(event);
-        }
         streamGenerationComplete = true;
 
         if (processingWatchdogRef.current) {
           window.clearTimeout(processingWatchdogRef.current);
           processingWatchdogRef.current = null;
         }
-
-        // Finalize only the prepared request, using the ACTUAL complete receipt and the same GM evaluation.
-        handoffFinalizationScheduled = true;
-        // Lot T2: only a turn where a passage may be in play makes the next turn wait for the GM post-turn and its write.
-        // A name alone validates in the background (see handoffFinalizationMode).
-        const finalizationMode = preparedState ? 'blocking' : handoffFinalizationMode(turnHandoffState, handoffUserText,
-          result.maxResponse, turnCharacter, getGameplaySettings().VOICE_HANDOFF_WAIT_ON_NAME);
-        const holdNextTurn = () => {
-          handoffWriteRef.current = finalizeHandoff;
-          void finalizeHandoff.finally(() => { if (handoffWriteRef.current === finalizeHandoff) handoffWriteRef.current = null; }).catch(() => {});
-        };
-        const finalizeHandoff: Promise<HandoffSnapshot> = result.postTurnPromise.then(async ev => {
-          if (!turnHandoffState || !turnHandoffSnapshot || endedRef.current) return handoffSnapshotRef.current!;
-          const validatesOnReceipt = () => responseReceipt?.status === 'completed' && responseReceipt.delivered === responseReceipt.generated
-            && finalizeCharacterHandoff(turnHandoffState!, ev, handoffUserText, responseReceipt, true).validation.authorized;
-          const step = handoffFinalizationStep(finalizationMode, handoffLease?.current() === true, validatesOnReceipt);
-          if (step === 'late' || step === 'drop') {
-            // A passage validated after the next turn started is dropped, never written over it: record the loss.
-            if (step === 'late' && owningSessionId) {
-              void appendExperienceEvent({ sessionId: owningSessionId, eventKey: `handoff-late:${turnId}`,
-                eventType: 'handoff_blocked', turnId, turnIndex, character: turnCharacter,
-                payload: { stage: 'validation', blockedReason: 'late_after_next_turn', requestId: turnHandoffState.requestId } });
-            }
-            return handoffSnapshotRef.current!;
-          }
-          if (turnHandoffState.state === 'available') return handoffSnapshotRef.current!;
-          // Nothing to write (state 'none' and no consent the GM validated on the heard reply): the next turn does not
-          // wait; the transcript is persisted by the receipt and by the next turn's own write.
-          if (step === 'idle') {
-            if (owningSessionId && ev.action?.type === 'handoff') {
-              const idle = finalizeCharacterHandoff(turnHandoffState, ev, handoffUserText, responseReceipt, false);
-              void appendExperienceEvent({ sessionId: owningSessionId, eventKey: `handoff-final:${turnId}`,
-                eventType: 'handoff_blocked', turnId, turnIndex, character: turnCharacter,
-                payload: { stage: 'delivery', requestId: idle.state.requestId, offerId: idle.state.revision,
-                  targetCharacter: idle.state.offer?.targetCharacter, blockedReason: idle.validation.reason } });
-            }
-            return handoffSnapshotRef.current!;
-          }
-          // A passage granted in the background before the next turn: that turn now waits for this write only.
-          if (step === 'hold') holdNextTurn();
-          // A consent the GM validated on the heard receipt, spoken without an output
-          // hold, gets the same readiness/director guards instead of being dropped.
-          if (!preparedState && validatesOnReceipt()) {
-            try {
-              const prepared = await prepareCharacterHandoff({ state: turnHandoffState, evaluation: ev, text: responseReceipt.generated,
-                userText: handoffUserText, history: conversationRef.current.filter(message => message.delivery?.turnId !== turnId),
-                handoffCount: handoffCountRef.current, signal: handoffLease.signal, current: handoffLease.current,
-                readiness: getCharacterRuntimeProfile,
-                persist: async next => {
-                  const saved = await writeHandoffSnapshot(turnHandoffSnapshot!, next, undefined, conversationRef.current, handoffLease!.signal);
-                  turnHandoffSnapshot = saved; handoffSnapshotRef.current = saved;
-                } });
-              preparedState = prepared.state;
-              setHandoffPortraits({ [prepared.target]: prepared.portraitUrl });
-            } catch { /* A guard or readiness refusal keeps the offer revoked below. */ }
-            if (!handoffLease.current()) return handoffSnapshotRef.current!;
-          }
-          const assessed = finalizeCharacterHandoff(turnHandoffState, ev, handoffUserText, responseReceipt, Boolean(preparedState));
-          const next = assessed.state;
-          try {
-            const saved = await writeHandoffSnapshot(turnHandoffSnapshot, next, undefined, conversationRef.current);
-            if (!handoffLease.current()) return saved;
-            handoffSnapshotRef.current = saved;
-            setCurrentHandoffOffer(next.state === 'available' ? next.offer : null);
-            if (next.state === 'available') {
-              setHandoffIssue(null);
-              if (owningSessionId) void appendExperienceEvent({ sessionId: owningSessionId, eventKey: `handoff-validated:${turnId}`,
-                eventType: 'handoff_validated', turnId, turnIndex, character: turnCharacter, payload: { requestId: next.requestId } });
-            }
-            else if (preparedState || turnHandoffState.openRequest) setHandoffIssue({ phase: 'error',
-              reason: assessed.validation.reason === 'character_refused' ? 'Le personnage préfère poursuivre cet appel.'
-                : assessed.validation.reason === 'character_deferred' ? 'Le passage attend son accord.'
-                : 'Ce passage n’est pas disponible. Tu peux réessayer.', retryText: userText });
-            if (owningSessionId && (preparedState || turnHandoffState.openRequest || ev.action?.type === 'handoff')) {
-              void appendExperienceEvent({ sessionId: owningSessionId, eventKey: `handoff-final:${turnId}`,
-                eventType: next.state === 'available' ? 'handoff_proposed' : 'handoff_blocked', turnId, turnIndex, character: turnCharacter,
-                payload: { stage: next.state === 'available' ? 'available' : 'delivery', requestId: next.requestId,
-                  offerId: next.revision, targetCharacter: next.offer?.targetCharacter, blockedReason: next.state === 'available' ? null : assessed.validation.reason } });
-            }
-            return saved;
-          } catch (error) {
-            if (handoffLease.current()) setHandoffIssue({ phase: 'error', reason: 'Le passage n’a pas pu être enregistré. Recharge cet appel.', retryText: userText, reload: true });
-            if (owningSessionId) void appendExperienceEvent({ sessionId: owningSessionId, eventKey: `handoff-final-failed:${turnId}`,
-              eventType: 'handoff_blocked', turnId, turnIndex, character: turnCharacter,
-              payload: { stage: 'persistence', blockedReason: error instanceof HandoffConflictError ? 'offer_conflict' : 'persistence_failed' } });
-            return handoffSnapshotRef.current!;
-          }
-        }).catch(() => {
-          if (handoffLease?.current() && turnHandoffState?.openRequest) {
-            setHandoffIssue({ phase: 'error', reason: 'La validation du passage a échoué. Tu peux réessayer.', retryText: userText });
-            if (owningSessionId) void appendExperienceEvent({ sessionId: owningSessionId, eventKey: `handoff-gm-failed:${turnId}`,
-              eventType: 'handoff_blocked', turnId, turnIndex, character: turnCharacter,
-              payload: { stage: 'validation', blockedReason: 'gm_unavailable', requestId: turnHandoffState.requestId } });
-          }
-          return handoffSnapshotRef.current!;
-        });
-        if (finalizationMode === 'blocking') holdNextTurn();
 
         const ttsStart = streamTtsStartedAt ?? performance.now();
         const responseReadyMs = Math.max(0, Math.round(performance.now() - inputReadyAt));
@@ -2365,24 +2152,14 @@ const IndexPRD4 = () => {
         }
         const guardDirector = (decision: ExperienceDirectorDecisionV1,
           director: { config: PRD4PostTurnEvaluation["orchestration_config"]; versionId: string | null | undefined },
-          videos: VideoTriggerRow[], proposalProfile: { enabled?: boolean; ready?: boolean } | null) => {
+          videos: VideoTriggerRow[]) => {
           const directorConfig = director.config;
           const settings = videoTriggerSettingsRef.current;
-          const proposalTarget = decision.action.type === 'handoff' ? decision.action.targetCharacter : null;
           return validateDirectorDecision(decision, {
             configPublished: Boolean(director.versionId && directorConfig),
             currentCharacter: activeCharacterRef.current,
             userTurn: turnIndex,
             completedExchanges: completedCallExchanges(conversationRef.current, turnCharacter),
-            handoffCount: handoffCountRef.current,
-            handoffPending: Boolean(handoffOfferRef.current),
-            lastHandoffTurn: lastHandoffUserTurn(conversationRef.current),
-            handoffsEnabled: directorConfig?.editor.allowHandoffs ?? DEFAULT_DIRECTOR_CONFIG.editor.allowHandoffs,
-            minimumHandoffTurn: directorConfig?.minimumHandoffTurn ?? DEFAULT_DIRECTOR_CONFIG.minimumHandoffTurn,
-            maximumHandoffsPerSession: directorConfig?.maximumHandoffsPerSession ?? DEFAULT_DIRECTOR_CONFIG.maximumHandoffsPerSession,
-            minimumTurnsBetweenHandoffs: directorConfig?.minimumTurnsBetweenHandoffs ?? DEFAULT_DIRECTOR_CONFIG.minimumTurnsBetweenHandoffs,
-            targetReady: proposalProfile?.enabled === true && proposalProfile.ready === true
-              && Boolean(proposalTarget && directorConfig?.activeCharacters.includes(proposalTarget)),
             playedVideoIds: triggeredVideoIdsRef.current,
             availableVideoIds: videos.filter((video) => Boolean(video.video_url)).map((video) => video.id),
             eligibleVideoIds: selectEligibleVideos(videos, {
@@ -2414,7 +2191,7 @@ const IndexPRD4 = () => {
           if (sid) void appendExperienceEvent({
             sessionId: sid,
             eventKey: `director-blocked:${turnId}:${guarded.recommendedAction.type}`,
-            eventType: guarded.recommendedAction.type === "handoff" ? "handoff_blocked" : "cinematic_blocked",
+            eventType: "cinematic_blocked",
             turnId,
             turnIndex,
             character: activeCharacterRef.current,
@@ -2460,7 +2237,7 @@ const IndexPRD4 = () => {
               nextTurnGuidance: ev.next_turn_guidance || null,
               memoryDelta: ev.memory_delta ?? null,
               action: ev.action,
-            }, { config: ev.orchestration_config, versionId: ev.orchestration_version_id }, videos, null);
+            }, { config: ev.orchestration_config, versionId: ev.orchestration_version_id }, videos);
             const triggerSettings = videoTriggerSettingsRef.current;
             const eligible = selectEligibleVideos(videos, {
               path: experiencePathFromFilmAnswer(hasSeenFilmRef.current),
@@ -2476,7 +2253,7 @@ const IndexPRD4 = () => {
                 nextTurnGuidance: null,
                 memoryDelta: null,
                 action: { type: "cinematic", videoId: video.id, reason: "journal", confidence: 1 },
-              }, { config: ev.orchestration_config, versionId: ev.orchestration_version_id }, videos, null);
+              }, { config: ev.orchestration_config, versionId: ev.orchestration_version_id }, videos);
               return guard.accepted ? [] : [{ id: video.id, reason: guard.blockedReason }];
             });
             const journal = journalFor("game_master", eligible, excluded);
@@ -2524,11 +2301,11 @@ const IndexPRD4 = () => {
               const remainingSpeechMs = estimatedRemainingSpeechMs(result.maxResponse, firstPlaybackAt, performance.now());
               return { inFlight, remainingSpeechMs, enough: overlayHasTimeToShow(remainingSpeechMs) };
             };
-            if (cinematicRef.current.phase !== "idle" || !result.maxResponse.trim() || result.handoffPreparationBlocked) return;
+            if (cinematicRef.current.phase !== "idle" || !result.maxResponse.trim()) return;
             const videos = await withTimeout('overlay_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
             const noLabels = { themes: [], topics: [], intentions: [] };
             const guardVideo = (video: VideoTriggerRow) => guardDirector({ labels: noLabels, nextTurnGuidance: null, memoryDelta: null,
-              action: { type: "cinematic", videoId: video.id, reason: "overlay", confidence: 1 } }, director, videos, null);
+              action: { type: "cinematic", videoId: video.id, reason: "overlay", confidence: 1 } }, director, videos);
             const allowed = (video: VideoTriggerRow) => guardVideo(video).accepted;
             // Frequency, eligibility and played videos first: no selection call when nothing may play.
             const playable = videos.filter((video) => Boolean(video.video_url));
@@ -2611,7 +2388,7 @@ const IndexPRD4 = () => {
         // the cinematics. Decided while the reply is still ahead; a late decision, another turn,
         // character or video in progress drops it (no waiting). Spoken → after the reply with its own
         // sound; silent → laid over the voice.
-        if (extractSettingsRef.current.ENABLED && !result.handoffPreparationBlocked && result.maxResponse.trim()) void (async () => {
+        if (extractSettingsRef.current.ENABLED && result.maxResponse.trim()) void (async () => {
           const sid = sessionIdRef.current;
           const director = result.director ?? { versionId: null, config: null };
           const logExtractSkip = (blockedReason: string, payload: Record<string, unknown> = {}) => {
@@ -2959,30 +2736,18 @@ const IndexPRD4 = () => {
 
           // Cinematics are owned by the transition path registered before playback.
           if (gmExecuted && ev.action?.type === 'cinematic') return;
-          const directorConfig = ev.orchestration_config;
-          // Offer creation is owned above. Unconfirmed GM recommendations still guide the next turn.
-          const coordinatedHandoff = Boolean(preparedState || turnHandoffState?.state === 'available');
-          const currentAction = coordinatedHandoff && ev.action?.type === 'handoff'
-            ? { type: 'none' as const } : ev.action ?? { type: 'none' as const };
-          const decision: ExperienceDirectorDecisionV1 = applyTopicHandoffFallback({
+          const decision: ExperienceDirectorDecisionV1 = {
             labels: gmExecuted ? ev.labels ?? { themes: [], topics: [], intentions: [] } : { themes: [], topics: [], intentions: [] },
             nextTurnGuidance: gmExecuted ? ev.next_turn_guidance || null : null,
             memoryDelta: gmExecuted ? ev.memory_delta ?? null : null,
-            action: gmExecuted ? currentAction : { type: 'none' },
-          }, gmExecuted && !coordinatedHandoff ? directorConfig : null, activeCharacterRef.current);
-          const proposalTarget = decision.action.type === 'handoff' ? decision.action.targetCharacter : null;
-          const proposalProfile = proposalTarget
-            ? await withTimeout('handoff_recommendation', getCharacterRuntimeProfile(proposalTarget), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => null)
-            : null;
+            action: gmExecuted ? ev.action ?? { type: 'none' as const } : { type: 'none' },
+          };
           if (!isCurrentTurn()) return;
-          const guarded = guardDirector(decision, { config: ev.orchestration_config, versionId: ev.orchestration_version_id }, [], proposalProfile);
+          const guarded = guardDirector(decision, { config: ev.orchestration_config, versionId: ev.orchestration_version_id }, []);
           const sid = sessionIdRef.current;
           logDirectorBlocked(guarded, ev);
 
-          if (guarded.action.type === 'handoff') {
-            // Guidance is a proposal to the character, never permission or a UI offer.
-            pendingGmGuidanceRef.current = { kind: "handoff_proposal", text: guarded.action.proposalGuidance };
-          } else if (guarded.action.type === "end") {
+          if (guarded.action.type === "end") {
             const minimumClosureSeconds = getSessionMinimumClosureSeconds(configuredSessionDurationRef.current);
             if (elapsed >= minimumClosureSeconds && !endedRef.current) {
               endedRef.current = true;
@@ -3030,12 +2795,6 @@ const IndexPRD4 = () => {
           variant: "destructive",
         });
       } finally {
-        if (!handoffFinalizationScheduled && handoffLease?.current() && (turnHandoffState?.openRequest || needsHandoffPreparation(userText))) {
-          setHandoffIssue({ phase: 'error', reason: 'La préparation du passage a été interrompue. Tu peux réessayer.', retryText: userText });
-          if (owningSessionId) void appendExperienceEvent({ sessionId: owningSessionId, eventKey: `handoff-interrupted:${turnId}`,
-            eventType: 'handoff_blocked', turnId, turnIndex, character: turnCharacter,
-            payload: { stage: 'output', blockedReason: 'preparation_interrupted', requestId: turnHandoffState?.requestId } });
-        }
         resolveHandoffDelivery(responseReceipt);
         if (streamedVoiceRef.current === streamedVoice) { streamedVoiceRef.current = null; acousticRef.current?.reset(); }
         streamedVoice?.cancel('turn-cleanup');
@@ -3064,7 +2823,6 @@ const IndexPRD4 = () => {
       renderResponseText,
       endLatencySegment,
       finalizeAndEnd,
-      setCurrentHandoffOffer,
       latencyOverlayEnabled,
       setAudioState,
       setLastUserLabels,
@@ -3183,8 +2941,7 @@ const IndexPRD4 = () => {
   }, [endLatencySegment, finishInputTelemetry, incrementPttError, processTurn, setAudioState, teardownSTT]);
 
   const handlePTTPress = useCallback(async () => {
-    if (endedRef.current || ['validating', 'calling', 'switching'].includes(handoffPhaseRef.current)
-      || cinematicHoldsInput(cinematicRef.current)) return;
+    if (endedRef.current || cinematicHoldsInput(cinematicRef.current)) return;
     // Filet anti-blocage : si le verrou est resté coincé mais que l'état audio est
     // au repos (signe que le tour précédent a bien fini), on libère le verrou.
     if (isProcessingRef.current && state.audioState === "idle") {
@@ -3297,7 +3054,7 @@ const IndexPRD4 = () => {
 
   // ---- Mains libres -----------------------------------------------------------
   useEffect(() => {
-    handsFreeBlockedRef.current = handoffInputLocked || handoffCalling || Boolean(activeVideo) || state.phase !== "conversation_max";
+    handsFreeBlockedRef.current = Boolean(activeVideo) || state.phase !== "conversation_max";
     if (handsFreeBlockedRef.current) {
       finishInputTelemetry("cancelled");
       if (handsFreeTimerRef.current) clearTimeout(handsFreeTimerRef.current);
@@ -3317,7 +3074,7 @@ const IndexPRD4 = () => {
       handsFreeListeningRef.current = false;
       void rearmHandsFreeRef.current();
     }
-  }, [activeVideo, finishInputTelemetry, handoffCalling, handoffInputLocked, handoffOffer, state.phase, teardownSTT]);
+  }, [activeVideo, finishInputTelemetry, state.phase, teardownSTT]);
 
   /** Le joueur coupe la parole : la voix s'arrête, le tour en cours est abandonné. */
   const interruptCharacter = useCallback(() => {
@@ -3434,7 +3191,7 @@ const IndexPRD4 = () => {
   };
 
   const handleToggleHandsFree = useCallback(async () => {
-    if (endedRef.current || ['validating', 'calling', 'switching'].includes(handoffPhaseRef.current)) return;
+    if (endedRef.current) return;
     if (handsFreeListeningRef.current) {
       handsFreeNeedsRearmRef.current = false;
       if (micRecoveryTimerRef.current) window.clearTimeout(micRecoveryTimerRef.current);
@@ -3590,7 +3347,7 @@ const IndexPRD4 = () => {
     if (!pending) return;
     const expected = handoffSnapshotRef.current ?? await readHandoffSnapshot(sid);
     if (currentCall(expected.conversation_log)?.callClose?.at === pending.at) {
-      clearPendingCallClose(sid); setCallSaveIssue(null); return;
+      clearPendingCallClose(sid); updateCallSaveIssue(null); return;
     }
     if (!canApplyPendingClose(expected, pending)) throw new HandoffConflictError();
     const history = closedCallHistory(conversationRef.current, pending);
@@ -3600,31 +3357,31 @@ const IndexPRD4 = () => {
     handoffSnapshotRef.current = saved;
     conversationRef.current = history;
     clearPendingCallClose(sid);
-    setCallSaveIssue(null);
+    updateCallSaveIssue(null);
     void appendExperienceEvent({ sessionId: sid, eventKey: `call-closed:${pending.callId}`,
       eventType: 'call_closed', character: expected.active_character, orchestrationVersionId: saved.orchestration_version_id,
       payload: { callId: pending.callId, reason: pending.reason, remainingSeconds: pending.remainingSeconds,
         durationSeconds: Math.max(0, Math.floor((pending.at - (currentCall(history)?.callStart?.startedAt ?? pending.at)) / 1000)) } });
-  }, []);
+  }, [updateCallSaveIssue]);
 
   const retryClosedCall = useCallback(() => {
     if (closeWriteRef.current) return;
     const write = persistClosedCall().catch(error => {
-      setCallSaveIssue(error instanceof HandoffConflictError ? 'La session a changé. Recharge la page pour vérifier son état.'
+      updateCallSaveIssue(error instanceof HandoffConflictError ? 'La session a changé. Recharge la page pour vérifier son état.'
         : 'La fermeture n’est pas sauvegardée. Réessaie quand le réseau revient.');
     }).finally(() => { if (closeWriteRef.current === write) closeWriteRef.current = null; });
     closeWriteRef.current = write;
-  }, [persistClosedCall]);
+  }, [persistClosedCall, updateCallSaveIssue]);
 
   const handleHangUp = useCallback(() => {
     if (endedRef.current) return;
+    closeOkRef.current = true;
     endedRef.current = true; // retire all async owners before stopping providers
     const remaining = timerRef.current.pause();
     const snapshot = handoffSnapshotRef.current;
     const call = currentCall(conversationRef.current);
     cleanupAudio();
     setActiveVideo(null);
-    setCurrentHandoffOffer(null);
     setUserSubtitle(''); setMaxSubtitle(''); setAudioState('idle');
     gridSelectionLockRef.current = false;
     gridCallRef.current = false;
@@ -3643,8 +3400,8 @@ const IndexPRD4 = () => {
     let close = { callId: call?.callStart?.id ?? '', at: Date.now(), remainingSeconds: remaining,
       reason: 'user_hangup', revision: parseHandoffState(snapshot?.pending_handoff)?.revision ?? null };
     try { if (!openingCommit) savePendingCallClose(sid, close); }
-    catch { setCallSaveIssue('La sauvegarde locale est indisponible. Garde cette page ouverte et réessaie.'); return; }
-    setCallSaveIssue('Sauvegarde de la fermeture…');
+    catch { closeOkRef.current = false; updateCallSaveIssue('La sauvegarde locale est indisponible. Garde cette page ouverte et réessaie.'); return; }
+    updateCallSaveIssue('Sauvegarde de la fermeture…');
     // A voice-turn CAS already sent may finish after cleanup. Settle it before
     // closing; never let its old owner republish UI or a snapshot afterwards.
     const write = (async () => {
@@ -3665,12 +3422,57 @@ const IndexPRD4 = () => {
       savePendingCallClose(sid, { ...close, revision: parseHandoffState(expected.pending_handoff)?.revision ?? null });
       await persistClosedCall();
     })().catch(error => {
+      closeOkRef.current = false;
       if (generation !== callGenerationRef.current || sid !== sessionIdRef.current) return;
-      setCallSaveIssue(error instanceof HandoffConflictError ? 'La session a changé. Recharge la page pour vérifier son état.'
+      updateCallSaveIssue(error instanceof HandoffConflictError ? 'La session a changé. Recharge la page pour vérifier son état.'
         : 'La fermeture n’est pas sauvegardée. Réessaie quand le réseau revient.');
     }).finally(() => { if (closeWriteRef.current === write) closeWriteRef.current = null; });
     closeWriteRef.current = write;
-  }, [cleanupAudio, persistClosedCall, setAudioState, setCurrentHandoffOffer, setPhase]);
+  }, [cleanupAudio, persistClosedCall, setAudioState, setPhase, updateCallSaveIssue]);
+
+  // Call shortcut: computed once per call, when the exchange threshold is first reached.
+  const refreshCallShortcut = useCallback(() => {
+    const sid = sessionIdRef.current;
+    const character = activeCharacterRef.current;
+    const history = conversationRef.current;
+    const callId = currentCall(history)?.callStart?.id ?? null;
+    const threshold = callShortcutThresholdRef.current;
+    if (!sid || !callId || endedRef.current || shortcutCallIdRef.current === callId) return;
+    if (completedCallExchanges(history, character) < threshold) return;
+    shortcutCallIdRef.current = callId;
+    const generation = callGenerationRef.current;
+    void (async () => {
+      const [runtime, ...readiness] = await Promise.all([
+        fetchPinnedDirectorRuntime(sid),
+        ...CALLABLE_CHARACTERS.map(candidate => getCharacterRuntimeReadiness(candidate).catch(() => null)),
+      ]);
+      if (endedRef.current || generation !== callGenerationRef.current || sessionIdRef.current !== sid) return;
+      setShortcutTargets(callShortcutTargets({
+        current: character, history: conversationRef.current, threshold,
+        activeCharacters: runtime.config?.activeCharacters,
+        readiness: Object.fromEntries(CALLABLE_CHARACTERS.map((candidate, index) => [candidate, readiness[index]])),
+      }));
+    })().catch(() => { if (shortcutCallIdRef.current === callId) shortcutCallIdRef.current = null; });
+  }, []);
+  useEffect(() => {
+    if (state.phase === 'conversation_max') refreshCallShortcut();
+  }, [refreshCallShortcut, state.conversationLog, state.phase, state.selectedCharacter]);
+  refreshCallShortcutRef.current = refreshCallShortcut;
+
+  // A click closes this call exactly like « Terminer l'appel », then goes through the chosen character's call screen.
+  const selectCharacterRef = useRef(handleSelectCharacter);
+  selectCharacterRef.current = handleSelectCharacter;
+  const handleCallShortcut = useCallback((target: RuntimeCharacter) => {
+    if (endedRef.current || !shortcutTargets.includes(target)) return;
+    handleHangUp();
+    void (async () => {
+      await closeWriteRef.current?.catch(() => undefined);
+      // A failed close leaves its message on the grid; the player retries there.
+      if (!closeOkRef.current) return;
+      const profile = await getCharacterRuntimeReadiness(target).catch(() => null);
+      selectCharacterRef.current(target, profile);
+    })();
+  }, [handleHangUp, shortcutTargets]);
 
   answerGridCallRef.current = async () => {
     if (initialGreetingRef.current || endedRef.current || !sessionIdRef.current) return;
@@ -3716,7 +3518,7 @@ const IndexPRD4 = () => {
       setActivePortraitUrl(profile.portraitUrl); setSelectedCharacter(target);
       pendingGmGuidanceRef.current = null; pendingSpeechStateRef.current = null;
       pendingEmotionalStateRef.current = null; pendingPostVideoContextRef.current = null;
-      gmTopicsCoveredRef.current = []; handoffPhaseRef.current = 'none'; setCurrentHandoffOffer(null);
+      gmTopicsCoveredRef.current = [];
       addMessage(opening); setUserSubtitle(''); setMaxSubtitle(text);
       setPhase('conversation_max'); setAudioState('max_speaking');
       timerRef.current.reset(time.remainingSeconds); timerRef.current.start();
@@ -3750,253 +3552,6 @@ const IndexPRD4 = () => {
       gridSelectionLockRef.current = false;
     }
   };
-
-  const revalidateCall = useCallback(async () => {
-    const expected = handoffSnapshotRef.current;
-    if (!expected) throw new HandoffConflictError();
-    const attempt = handoffAttemptIdRef.current;
-    const sequence = activeTurnSequenceRef.current;
-    const current = () => sessionIdRef.current === expected.id && handoffAttemptIdRef.current === attempt
-      && activeTurnSequenceRef.current === sequence && !endedRef.current;
-    const validated = await revalidateHandoffCall(expected);
-    if (!current()) throw new HandoffConflictError();
-    if (validated.blockedReason) {
-      const revoked = revokeHandoff(validated.state!);
-      const saved = await persistHandoffChange(validated.snapshot, revoked);
-      if (!current()) throw new HandoffConflictError();
-      handoffSnapshotRef.current = saved;
-      setCurrentHandoffOffer(null);
-      throw new Error(`${characterDisplayName(validated.offer.targetCharacter)} n’est plus disponible pour cet appel.`);
-    }
-    return validated;
-  }, [persistHandoffChange, setCurrentHandoffOffer]);
-
-  const switchToCharacter = useCallback(async (target: RuntimeCharacter) => {
-    if (endedRef.current || handoffCallingRef.current || activeCharacterRef.current === target
-      || acceptedHandoffRef.current?.targetCharacter !== target || handoffPhaseRef.current !== 'calling') return;
-    handoffCallingRef.current = true;
-    handoffPhaseRef.current = 'switching';
-    const from = activeCharacterRef.current;
-    activeTurnControllerRef.current?.abort('character-switch');
-    activeOutputControllerRef.current?.abort('character-switch');
-    activeTurnSequenceRef.current += 1;
-    const switchSequence = activeTurnSequenceRef.current;
-    handoffCoordinatorRef.current.endCall();
-    setHandoffCallingTarget(target);
-    setHandoffCalling(true);
-    setApprovedCallingTarget(null);
-    const sid = sessionIdRef.current;
-    const isSwitchCurrent = () => !endedRef.current && activeTurnSequenceRef.current === switchSequence && sessionIdRef.current === sid;
-    const eventSuffix = handoffAttemptIdRef.current ?? crypto.randomUUID();
-    const targetName = characterDisplayName(target);
-    let committed = false;
-    try {
-      const validated = await revalidateCall();
-      if (!isSwitchCurrent()) return;
-      const { profile, snapshot, state: savedState } = validated;
-      const characterContext = toCharacterExecutionContext(profile);
-      if (!profile || !characterContext || !savedState) throw new HandoffConflictError();
-      // The video room belongs to the character that opened the call: any other one is voice-only.
-      if (leavesAvatarRoom(responseOutputRef.current?.mode, avatarRoomCharacterRef.current, target)) {
-        await activateTTSFallback(`${target}_handoff_tts_v1`);
-      }
-      if (!isSwitchCurrent()) return;
-      const firstContact = !hasSpokenWithCharacter(conversationRef.current, target);
-      // The CAS consumes this exact offer and increments the counter once.
-      const transferredCall = newCall(configuredSessionDurationRef.current, timerRef.current.snapshot());
-      const previousCall = currentCall(snapshot.conversation_log);
-      if (previousCall?.callStart) transferredCall.deadlineAt = previousCall.callStart.deadlineAt;
-      const closedPrevious = previousCall ? closedCallHistory(snapshot.conversation_log, {
-        at: transferredCall.startedAt, remainingSeconds: transferredCall.remainingSeconds, reason: 'gm_handoff',
-      }) : snapshot.conversation_log;
-      const consumed = { ...revokeHandoff(savedState), sourceCharacter: target, sourceCallId: transferredCall.id, requestId: crypto.randomUUID() };
-      const saved = await persistHandoffChange(snapshot, consumed, target, closedPrevious);
-      committed = true;
-      if (sid) void appendExperienceEvent({ sessionId: sid, eventKey: `handoff-executed:${eventSuffix}`,
-        eventType: 'handoff_executed', character: target, orchestrationVersionId: saved.orchestration_version_id,
-        payload: { stage: 'connected', offerId: savedState.revision, timerPreserved: true, sessionPreserved: true, firstContact, source: 'gm' } });
-      if (!isSwitchCurrent()) return;
-      handoffSnapshotRef.current = saved;
-      conversationRef.current = closedPrevious;
-      pendingGmGuidanceRef.current = null;
-      pendingEmotionalStateRef.current = null;
-      pendingPostVideoContextRef.current = null;
-      gmTopicsCoveredRef.current = [];
-
-      activeCharacterRef.current = target;
-      activeCharacterContextRef.current = characterContext;
-      activeVoiceIdRef.current = profile.ttsVoiceId;
-      activeTTSProviderIdRef.current = asTTSProviderId(profile.ttsProvider);
-      setActivePortraitUrl(profile.portraitUrl);
-      handoffCountRef.current = saved.handoff_count;
-      setSelectedCharacter(target);
-      setCurrentHandoffOffer(null);
-      trackEvent('prd4_handoff_executed', { session_id: sid, target_character: target, first_contact: firstContact, source: 'gm' });
-      const rawOpeningLine = characterHandoffGreeting(target, from, conversationRef.current);
-      const openingLine = guardCharacterResponse(rawOpeningLine, characterContext).response;
-      const openingTurnId = `${sid ?? 'local'}:${target}-opening:${eventSuffix}`;
-      const openingTurnIndex = conversationRef.current.filter(m => m.role === 'user').length;
-      const opening = tagSpokenWith({ role: target, content: openingLine, timestamp: Date.now(),
-        delivery: greetingDelivery(openingTurnId, openingTurnIndex, target, openingLine),
-        callStart: transferredCall, callTransfer: { from, returning: !firstContact } }, target);
-      conversationRef.current = [...conversationRef.current, opening];
-      addMessage(opening);
-      setMaxSubtitle(openingLine);
-      const withOpening = await persistHandoffChange(saved, consumed, undefined, conversationRef.current);
-      if (sessionIdRef.current === sid) handoffSnapshotRef.current = withOpening;
-      if (!isSwitchCurrent()) return;
-      acceptedHandoffRef.current = null;
-      approvedCallingTargetRef.current = null;
-      setHandoffCalling(false);
-      setAudioState('max_speaking');
-      preloadRescueRef.current(target, profile.ttsVoiceId ?? undefined, asTTSProviderId(profile.ttsProvider) ?? undefined);
-      const openingController = new AbortController();
-      activeOutputControllerRef.current = openingController;
-      let openingStarted = false;
-      const output = await renderResponseText(openingLine, {
-        turnId: openingTurnId,
-        turnIndex: openingTurnIndex,
-        voiceId: profile.ttsVoiceId ?? undefined, providerId: asTTSProviderId(profile.ttsProvider) ?? undefined,
-        characterKey: target, signal: openingController.signal,
-        cacheOpening: true,
-        onPlaybackStart: () => { openingStarted = true; },
-      });
-      opening.delivery = greetingDelivery(openingTurnId, openingTurnIndex, target, openingLine,
-        { ...output, started: output.started || openingStarted });
-      if (activeOutputControllerRef.current === openingController) activeOutputControllerRef.current = null;
-      if (!isSwitchCurrent()) return;
-      const deliveredOpening = await persistHandoffChange(withOpening, consumed, undefined, conversationRef.current);
-      if (!isSwitchCurrent()) return;
-      handoffSnapshotRef.current = deliveredOpening;
-      if (output.status !== 'played') throw new Error('La connexion est établie, mais sa voix est indisponible. Réactive le micro pour reprendre.');
-      handoffPhaseRef.current = 'completed';
-      // Restore the player's choice only after successful pickup and greeting.
-      handsFreeNeedsRearmRef.current = handoffMicResumeRef.current;
-      handsFreeListeningRef.current = handoffMicResumeRef.current;
-      setHandoffInputLocked(false);
-      setHandoffCalling(false);
-      setAudioState('idle');
-    } catch (error) {
-      if (!isSwitchCurrent()) return;
-      handoffPhaseRef.current = 'failed';
-      if (!committed) {
-        handsFreeNeedsRearmRef.current = handoffMicResumeRef.current;
-        handsFreeListeningRef.current = handoffMicResumeRef.current;
-      }
-      setHandoffInputLocked(false);
-      setHandoffCalling(false);
-      setAudioState('idle');
-      if (!committed && !(error instanceof HandoffConflictError)
-        && parseHandoffState(handoffSnapshotRef.current?.pending_handoff)?.state === 'available') {
-        setCurrentHandoffOffer(acceptedHandoffRef.current);
-      }
-      toast({ title: committed ? `${targetName} est connecté, voix indisponible` : `${targetName} n’est pas disponible`,
-        description: error instanceof Error ? error.message : `Restez avec ${characterDisplayName(from)}.`, variant: 'destructive' });
-      if (sid) void appendExperienceEvent({ sessionId: sid, eventKey: `handoff-failed:${eventSuffix}`,
-        eventType: 'handoff_blocked', character: committed ? target : from,
-        payload: { stage: committed ? 'audio_after_commit' : 'before_commit',
-          blockedReason: error instanceof HandoffConflictError ? 'offer_conflict' : committed ? 'audio_failed' : 'persistence_or_availability_failed' } });
-    } finally {
-      if (isSwitchCurrent()) {
-        handoffMicResumeRef.current = false;
-        handoffCallingRef.current = false;
-        approvedCallingTargetRef.current = null;
-        acceptedHandoffRef.current = null;
-      }
-    }
-  }, [activateTTSFallback, addMessage, persistHandoffChange, renderResponseText, revalidateCall, setAudioState, setCurrentHandoffOffer, setSelectedCharacter]);
-
-  const handleAcceptHandoff = useCallback(async () => {
-    if (endedRef.current || isProcessingRef.current || ['mic_starting', 'user_finalizing', 'user_speaking'].includes(state.audioState)
-      || ['validating', 'calling', 'switching'].includes(handoffPhaseRef.current) || approvedCallingTargetRef.current) return;
-    const offer = handoffOfferRef.current;
-    if (!offer?.gmApproval || offer.targetCharacter === activeCharacterRef.current) return;
-    handoffPhaseRef.current = 'validating'; // synchronous lock before the first await
-    const sid = sessionIdRef.current;
-    dispatchCinematicRef.current({ type: "cancel" }, "handoff");
-    finishInputTelemetry('cancelled');
-    const resumeMicrophone = handsFreeListeningRef.current || handsFreeNeedsRearmRef.current;
-    cleanupAudio();
-    handoffMicResumeRef.current = resumeMicrophone;
-    handsFreeBlockedRef.current = true;
-    setHandoffCallingTarget(offer.targetCharacter);
-    setHandoffInputLocked(true);
-    setAudioState('idle');
-    const sequence = activeTurnSequenceRef.current;
-    const eventId = crypto.randomUUID();
-    handoffAttemptIdRef.current = eventId;
-    if (sid) void appendExperienceEvent({ sessionId: sid, eventKey: `handoff-click:${eventId}`,
-      eventType: 'handoff_accepted', character: activeCharacterRef.current,
-      payload: { stage: 'click', targetCharacter: offer.targetCharacter, offerId: parseHandoffState(handoffSnapshotRef.current?.pending_handoff)?.revision } });
-    try {
-      const validated = await revalidateCall();
-      if (endedRef.current || sessionIdRef.current !== sid || activeTurnSequenceRef.current !== sequence) return;
-      setHandoffPortraits({ [offer.targetCharacter]: validated.profile?.portraitUrl ?? null });
-      setHandoffCalling(true);
-      acceptedHandoffRef.current = offer;
-      setCurrentHandoffOffer(null);
-      if (processingWatchdogRef.current) window.clearTimeout(processingWatchdogRef.current);
-      processingWatchdogRef.current = null;
-      isProcessingRef.current = false;
-      resumeConversationTraceSync(true);
-      setUserSubtitle(''); setMaxSubtitle(''); setAudioState('idle');
-      handoffPhaseRef.current = 'calling';
-      approvedCallingTargetRef.current = offer.targetCharacter;
-      setApprovedCallingTarget(offer.targetCharacter);
-    } catch (error) {
-      if (endedRef.current || sessionIdRef.current !== sid || activeTurnSequenceRef.current !== sequence) return;
-      handoffPhaseRef.current = 'failed';
-      handsFreeNeedsRearmRef.current = handoffMicResumeRef.current;
-      handsFreeListeningRef.current = handoffMicResumeRef.current;
-      handoffMicResumeRef.current = false;
-      setHandoffInputLocked(false);
-      setHandoffCalling(false);
-      if (error instanceof HandoffConflictError) setCurrentHandoffOffer(null);
-      toast({ title: 'Appel indisponible', description: error instanceof Error ? error.message : 'Réessaie.', variant: 'destructive' });
-      if (sid) void appendExperienceEvent({ sessionId: sid, eventKey: `handoff-click-blocked:${eventId}`,
-        eventType: 'handoff_blocked', character: activeCharacterRef.current,
-        payload: { stage: 'click_validation', blockedReason: error instanceof HandoffConflictError ? 'offer_conflict' : 'validation_failed' } });
-    }
-  }, [cleanupAudio, finishInputTelemetry, revalidateCall, setAudioState, setCurrentHandoffOffer, state.audioState]);
-
-  const handleApprovedCallAnswered = useCallback(() => {
-    const target = approvedCallingTargetRef.current;
-    if (target && !endedRef.current) void switchToCharacter(target);
-  }, [switchToCharacter]);
-
-  const handleRejectHandoff = useCallback(async () => {
-    if (['validating', 'calling', 'switching'].includes(handoffPhaseRef.current)) return;
-    const expected = handoffSnapshotRef.current;
-    const savedState = parseHandoffState(expected?.pending_handoff);
-    if (!expected || !savedState?.offer) return;
-    handoffCoordinatorRef.current.invalidate();
-    cinematicPlayerRef.current?.stop();
-    callPreparationRef.current = null;
-    if (micRecoveryTimerRef.current) window.clearTimeout(micRecoveryTimerRef.current);
-    micRecoveryTimerRef.current = null;
-    inputTelemetryRef.current?.finish('cancelled'); inputTelemetryRef.current = null;
-    activeVoiceTelemetryRef.current?.finish('cancelled'); activeVoiceTelemetryRef.current = null;
-    isProcessingRef.current = false;
-    if (processingWatchdogRef.current) window.clearTimeout(processingWatchdogRef.current);
-    processingWatchdogRef.current = null;
-    setHandoffIssue(null);
-    handoffPhaseRef.current = 'validating';
-    setCurrentHandoffOffer(null);
-    try {
-      const saved = await persistHandoffChange(expected, revokeHandoff(savedState));
-      if (sessionIdRef.current !== expected.id) return;
-      handoffSnapshotRef.current = saved;
-      handoffPhaseRef.current = 'declined';
-      void appendExperienceEvent({ sessionId: expected.id, eventKey: `handoff-refused:${savedState.revision}`,
-        eventType: 'handoff_refused', character: activeCharacterRef.current, payload: { offerId: savedState.revision } });
-      trackEvent('prd4_handoff_refused', { session_id: expected.id, target_character: savedState.offer.targetCharacter });
-    } catch (error) {
-      if (sessionIdRef.current !== expected.id) return;
-      handoffPhaseRef.current = 'failed';
-      if (!(error instanceof HandoffConflictError)) setCurrentHandoffOffer(savedState.offer);
-      toast({ title: 'Choix non enregistré', description: error instanceof Error ? error.message : 'Réessaie.', variant: 'destructive' });
-    }
-  }, [persistHandoffChange, setCurrentHandoffOffer]);
 
   // Cleanup au démontage
   useEffect(() => () => { cleanupAudio(); }, [cleanupAudio]);
@@ -4168,7 +3723,7 @@ const IndexPRD4 = () => {
   const handleRestart = useCallback(() => {
     cleanupAudio();
     reset();
-    setTechnicalExpiresAt(null); setCallSaveIssue(null);
+    setTechnicalExpiresAt(null); updateCallSaveIssue(null);
     setNewsletterRequested(false);
     gridSelectionLockRef.current = false; gridCallRef.current = false;
     closeWriteRef.current = null; openingCommitRef.current = null;
@@ -4191,13 +3746,10 @@ const IndexPRD4 = () => {
     activeVoiceIdRef.current = null;
     activeTTSProviderIdRef.current = null;
     handoffSnapshotRef.current = null;
-    handoffPhaseRef.current = 'none';
-    handoffCountRef.current = 0;
+    setShortcutTargets([]); shortcutCallIdRef.current = null;
 
     startingCharacterRef.current = "max";
     callModeRef.current = { mode: "tts", avatarFallback: false };
-    setCurrentHandoffOffer(null);
-    setHandoffCalling(false);
     activeTurnControllerRef.current?.abort("experience-restart");
     activeTurnControllerRef.current = null;
     activeOutputControllerRef.current?.abort("experience-restart");
@@ -4208,7 +3760,7 @@ const IndexPRD4 = () => {
     callPreparationRef.current = null;
     expectedAvatarTextRef.current.clear();
     endedRef.current = false;
-  }, [cleanupAudio, reset, setCurrentHandoffOffer]);
+  }, [cleanupAudio, reset, updateCallSaveIssue]);
 
   const finishActiveVideo = useCallback((outcome: "completed" | "skipped" | "error") => {
     const transition = cinematicRef.current;
@@ -4331,9 +3883,6 @@ const IndexPRD4 = () => {
       screen = (
         <>
           {!activeVideo?.video_url ? (
-            approvedCallingTarget ? (
-              <CallingMaxScreen character={approvedCallingTarget} portraitUrl={handoffPortraits[approvedCallingTarget]} onAnswered={handleApprovedCallAnswered} onHangUp={handleHangUp} />
-            ) : (
             <ConversationScreen
               audioState={state.audioState}
               userSubtitle={userSubtitle}
@@ -4355,22 +3904,13 @@ const IndexPRD4 = () => {
               avatarCharacter={avatarRoomCharacter}
               activeCharacter={state.selectedCharacter}
               portraitUrl={activePortraitUrl}
-              handoffIssue={handoffIssue}
-              onRetryHandoff={() => { if (handoffIssue?.reload) window.location.reload();
-                else if (handoffIssue?.retryText) void processTurn(handoffIssue.retryText); }}
-              handoffOffer={handoffOffer}
-              handoffPortraitUrl={handoffOffer ? handoffPortraits[handoffOffer.targetCharacter] : null}
-              handoffCalling={handoffCalling}
-              handoffInputLocked={handoffInputLocked}
+              shortcutCharacters={shortcutTargets}
+              onCallCharacter={handleCallShortcut}
               inputHeld={cinematicHoldsInput(cinematic)}
               cinematicAnnounced={cinematicAnnounced}
               onIgnoreCinematic={() => dispatchCinematicRef.current({ type: "skip" })}
               cinematicOverlay={cinematicOverlayVisible(cinematic)}
-              handoffCallingTarget={handoffCallingTarget}
-              onAcceptHandoff={() => void handleAcceptHandoff()}
-              onRejectHandoff={handleRejectHandoff}
             />
-            )
           ) : null}
           <LatencyOverlay enabled={latencyOverlayEnabled} segments={latencySegments} currentTurn={latencyCurrentTurn} />
         </>

@@ -28,7 +28,6 @@ export const DEFAULT_EXPERIENCE_FRAME_CONFIG: ExperienceFrameConfig = {
   exposureUnseen: "Le joueur découvre les faits. Donne progressivement les éléments nécessaires pour comprendre, sans détails incompréhensibles ni révélation prématurée.",
   posture: "reserved",
   postureNotes: "",
-  forbidSpontaneousHandoff: true,
   callPresentText: DEFAULT_CALL_PRESENT_TEXT,
 };
 
@@ -36,8 +35,6 @@ export const EXPERIENCE_FRAME_POSTURE_TEXT: Record<ExperienceFrameConfig["postur
   reserved: "Posture : tu as besoin d'aide mais tu restes pudique ; l'intime se confie à mesure que la douceur et l'écoute s'installent.",
   open: "Posture : tu es plutôt ouvert dès le départ ; la douceur de l'interlocuteur permet d'approfondir.",
 };
-
-export const FORBID_SPONTANEOUS_HANDOFF_TEXT = "Ne renvoie jamais de toi-même vers un autre personnage : ne le fais que si une consigne de mise en scène te le demande.";
 
 export function normalizeExperienceFrameConfig(raw: Partial<ExperienceFrameConfig> | null | undefined): ExperienceFrameConfig {
   const base = DEFAULT_EXPERIENCE_FRAME_CONFIG;
@@ -50,7 +47,6 @@ export function normalizeExperienceFrameConfig(raw: Partial<ExperienceFrameConfi
     exposureUnseen: text(raw?.exposureUnseen, base.exposureUnseen, 800),
     posture: raw?.posture === "open" ? "open" : "reserved",
     postureNotes: text(raw?.postureNotes, "", 600),
-    forbidSpontaneousHandoff: raw?.forbidSpontaneousHandoff !== false,
     callPresentText: text(raw?.callPresentText, base.callPresentText),
   };
 }
@@ -101,8 +97,5 @@ export function buildExperienceFrame(input: ExperienceFrameInput): ExperienceFra
   if (config.postureNotes) lines.push(config.postureNotes);
   const known = (input.knownAboutPlayer ?? []).map((item) => item.trim()).filter(Boolean).slice(0, 6);
   if (known.length) lines.push(`Déjà connu de l'interlocuteur (ne pas redemander) : ${known.join(" ; ")}.`);
-  if (config.forbidSpontaneousHandoff) {
-    lines.push(FORBID_SPONTANEOUS_HANDOFF_TEXT);
-  }
   return { enabled: true, path, prompt: lines.join("\n") };
 }

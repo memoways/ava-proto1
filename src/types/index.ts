@@ -417,11 +417,12 @@ export interface PRD4PostTurnEvaluation {
   /** Bounded technical metadata only: no raw response, quotes or transcript. */
   validation_issues?: Array<{
     code: "json_unreadable" | "schema_incomplete" | "unknown_speech_state"
+      /** Historical codes of the removed character passage; still present in old session events. */
       | "handoff_assessment_missing" | "handoff_assessment_invalid" | "handoff_proof_rejected"
       | "handoff_proof_recovered"
       | import("@/services/characterState").StateDeltaIssue;
     missing_fields?: string[];
-    reason?: import("@/services/characterHandoff").CharacterHandoffAuditReason;
+    reason?: string;
     /** json_unreadable only: bounded shape of the output, never its text. */
     output_shape?: import("@/agents/gmJsonOutput").GmOutputShape;
     finish_reason?: string | null;
@@ -438,13 +439,13 @@ export interface PRD4PostTurnEvaluation {
   relationship_transition?: import("./relationship").RelationshipTransitionAudit | null;
   /** Structured Experience Director action. The deterministic guard may replace it with none. */
   action?: DirectorAction;
-  /** Present when the player asked to switch character during this turn. */
+  /** Historical: no longer produced (the character passage was removed); old session events may carry it. */
   player_switch_request?: {
     targetCharacter: "max" | "emma";
     stance: "accept" | "object" | "defer";
   } | null;
-  /** Additive, fail-closed consent contract. Not consumed by live calls in lot 1. */
-  handoff_assessment?: import("./characterHandoff").CharacterHandoffAssessment | null;
+  /** Historical: no longer produced (the character passage was removed); old session events may carry it. */
+  handoff_assessment?: unknown;
   orchestration_version_id?: string | null;
   /** Configuration publiée qui a produit cette décision, pour les garde-fous runtime. */
   orchestration_config?: ExperienceDirectorConfig | null;
@@ -476,12 +477,6 @@ export interface GmInjectedToCharacter {
   topicsCovered: string[];
 }
 
-export interface HandoffTopicRule {
-  targetCharacter: "max" | "emma";
-  themes: string[];
-  topics: string[];
-}
-
 export type PriorityKey = "narrative_continuity" | "player_engagement" | "safety" | "pace";
 export type PriorityLevel = 0 | 1 | 2 | 3;
 export type PriorityLevels = Record<PriorityKey, PriorityLevel>;
@@ -494,7 +489,6 @@ export interface ExperienceDirectorEditorConfig {
    * priority). Safety is floored at 1. Replaces the legacy `priorities` list.
    */
   priorityLevels: PriorityLevels;
-  allowHandoffs: boolean;
   allowCinematics: boolean;
   /**
    * How much the GM acts on the call, fixed for the session (pinned version).
@@ -510,7 +504,6 @@ export interface ExperienceDirectorEditorConfig {
    */
   characterTimeCues: boolean;
   customInstructions: string;
-  handoffRules: HandoffTopicRule[];
   /** Enjeux, promesse et règles méta du projet, rédigés dans l'app (remplace la fiche Notion GM). */
   projectContext: string;
   /** Questions narratives encore non tranchées, signalées au GM comme à traiter prudemment. */
@@ -536,7 +529,6 @@ export interface ExperienceFrameConfig {
   exposureUnseen: string;
   posture: "reserved" | "open";
   postureNotes: string;
-  forbidSpontaneousHandoff: boolean;
   /**
    * Lot F: règle d'expérience (pas un fait de personnage) « l'appel attendu a lieu maintenant »,
    * envoyée au personnage et au GM même quand le cadre est désactivé. Vide = rien n'est envoyé.
@@ -546,9 +538,6 @@ export interface ExperienceFrameConfig {
 
 export interface ExperienceDirectorConfig {
   schemaVersion: 1 | 2;
-  minimumHandoffTurn: number;
-  maximumHandoffsPerSession: number;
-  minimumTurnsBetweenHandoffs: number;
   directorTimeoutMs: number;
   editor: ExperienceDirectorEditorConfig;
   frame?: ExperienceFrameConfig;
@@ -559,7 +548,6 @@ export interface ExperienceDirectorConfig {
 export type DirectorAction =
   | { type: "none" }
   | { type: "cinematic"; videoId: string; reason: string; confidence: number }
-  | { type: "handoff"; targetCharacter: "max" | "emma"; reason: string; proposalGuidance: string }
   | { type: "end"; reason: string };
 
 export interface ExperienceDirectorDecisionV1 {

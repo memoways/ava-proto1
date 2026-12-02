@@ -37,7 +37,7 @@ export function freshCallState(snapshot: HandoffSnapshot, character: RuntimeChar
   return { schemaVersion: 2, sessionId: snapshot.id, sourceCharacter: character,
     orchestrationVersionId: snapshot.orchestration_version_id, turnId: `${callId}:opening`,
     turnIndex: Math.max(1, snapshot.conversation_log.filter(m => m.role === 'user').length),
-    requestId: crypto.randomUUID(), sourceCallId: callId, revision: crypto.randomUUID(), state: 'none', openRequest: null, offer: null };
+    sourceCallId: callId, revision: crypto.randomUUID(), state: 'none' };
 }
 export function closedCallHistory(history: ConversationMessage[], close: CallClose) {
   const last = currentCall(history);

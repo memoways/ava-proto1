@@ -17,7 +17,10 @@ import { NewsletterSettingsPanel } from "@/components/admin/NewsletterSettingsPa
 import { TestSettingsFold, TestSettingState } from "@/components/admin/SettingsFold";
 import {
   getGameplaySettings,
+  CALL_SHORTCUT_MAX_EXCHANGES,
+  CALL_SHORTCUT_MIN_EXCHANGES,
   loadGameplaySettingsFromDB,
+  normalizeCallShortcutExchanges,
   saveGameplaySettings,
   saveGameplaySettingsToDB,
   type GameplaySettings,
@@ -88,7 +91,7 @@ export default function GameMasterConfigTab() {
         VOICE_HANDS_FREE: gameplay.VOICE_HANDS_FREE,
         VOICE_INCREMENTAL_OUTPUT: gameplay.VOICE_INCREMENTAL_OUTPUT,
         VOICE_STREAMED_LLM: gameplay.VOICE_STREAMED_LLM,
-        VOICE_HANDOFF_WAIT_ON_NAME: gameplay.VOICE_HANDOFF_WAIT_ON_NAME,
+        CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(gameplay.CALL_SHORTCUT_AFTER_EXCHANGES),
       });
       await saveGameplaySettingsToDB(updated);
       setGameplay(updated);
@@ -121,7 +124,7 @@ export default function GameMasterConfigTab() {
     || gameplay.QUESTIONNAIRE_MODE !== savedGameplay.QUESTIONNAIRE_MODE
     || gameplay.VOICE_INCREMENTAL_OUTPUT !== savedGameplay.VOICE_INCREMENTAL_OUTPUT
     || gameplay.VOICE_STREAMED_LLM !== savedGameplay.VOICE_STREAMED_LLM
-    || gameplay.VOICE_HANDOFF_WAIT_ON_NAME !== savedGameplay.VOICE_HANDOFF_WAIT_ON_NAME
+    || gameplay.CALL_SHORTCUT_AFTER_EXCHANGES !== savedGameplay.CALL_SHORTCUT_AFTER_EXCHANGES
     || JSON.stringify(gameplay.VOICE_HANDS_FREE) !== JSON.stringify(savedGameplay.VOICE_HANDS_FREE);
   const voice = gameplay.VOICE_HANDS_FREE;
   const setVoice = (patch: Partial<HandsFreeVoiceSettings>) =>
@@ -177,6 +180,27 @@ export default function GameMasterConfigTab() {
             step={30}
             onValueChange={([value]) => setGameplay((current) => ({ ...current, TIMEOUT_SECONDS: value }))}
             aria-label="Durée maximale de session"
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-4 rounded-md bg-muted/40 p-3">
+          <div>
+            <label htmlFor="call-shortcut-exchanges" className="text-sm font-medium">Échanges avant le raccourci d’appel</label>
+            <p className="text-xs text-muted-foreground">
+              Après ce nombre d’échanges complets dans l’appel en cours (une phrase du joueur et la réponse entendue jusqu’au bout),
+              les personnages pas encore appelés dans la session apparaissent en haut à gauche de l’écran d’appel. De {CALL_SHORTCUT_MIN_EXCHANGES} à {CALL_SHORTCUT_MAX_EXCHANGES} ; lu au démarrage de chaque session.
+            </p>
+          </div>
+          <input
+            id="call-shortcut-exchanges"
+            type="number"
+            inputMode="numeric"
+            min={CALL_SHORTCUT_MIN_EXCHANGES}
+            max={CALL_SHORTCUT_MAX_EXCHANGES}
+            step={1}
+            value={gameplay.CALL_SHORTCUT_AFTER_EXCHANGES}
+            onChange={(event) => setGameplay((current) => ({ ...current, CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(event.target.value) }))}
+            className="w-20 rounded-md border bg-background p-2 text-right text-sm"
           />
         </div>
 
@@ -289,14 +313,6 @@ export default function GameMasterConfigTab() {
               <p className="text-xs text-muted-foreground">Avec ElevenLabs et les autres voix hors Gradium, la première phrase part à la voix dès qu’elle est écrite au lieu d’attendre la réponse entière. Pris en compte au tour suivant.</p>
             </div>
             <Switch checked={gameplay.VOICE_STREAMED_LLM} onCheckedChange={checked => setGameplay(current => ({ ...current, VOICE_STREAMED_LLM: checked }))} aria-label="Voix seule : réponse parlée en cours de génération" />
-          </div>
-
-          <div className="flex items-center justify-between gap-4 rounded-md bg-muted/40 p-3">
-            <div>
-              <p className="text-sm font-medium">Passage : attendre même sur un simple nom<TestSettingState state="en mesure" /></p>
-              <p className="text-xs text-muted-foreground">Éteint (conseillé) : quand l’autre personnage est seulement nommé, la réponse suivante n’attend pas le Game Master ; un passage accordé trop tard est abandonné et noté dans la session. Allumé : ancienne règle, réponses parfois retardées. Une demande de passage fait toujours attendre. Pris en compte au tour suivant.</p>
-            </div>
-            <Switch checked={gameplay.VOICE_HANDOFF_WAIT_ON_NAME} onCheckedChange={checked => setGameplay(current => ({ ...current, VOICE_HANDOFF_WAIT_ON_NAME: checked }))} aria-label="Passage : attendre même sur un simple nom" />
           </div>
 
           <div className={voice.enabled ? "space-y-2" : "pointer-events-none space-y-2 opacity-50"}>

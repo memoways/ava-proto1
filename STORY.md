@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-01 (Une case qui s'explique)  
+> **Last Updated**: 2026-12-02 (Appeler plutôt que passer la ligne)  
+
+---
+
+## Appeler plutôt que passer la ligne (2 décembre 2026)
+
+Après la réunion avec Romed, Ulrich a tranché : un personnage ne passe plus la ligne à un autre. Le joueur raccroche avec « Terminer l'appel », ou, une fois six échanges faits, appelle lui-même un personnage qu'il n'a pas encore eu, depuis un bouton en haut à gauche. Le Game Master n'écoute plus les demandes de passage ni ne retient de réplique : il a moins de travail. Les anciennes sessions restent lisibles. Reste à essayer sur un vrai appel, et au lot suivant, la mémoire d'un départ sans au revoir.
 
 ---
 

@@ -6,21 +6,16 @@ import type { ExperienceDirectorConfig, GmInjectedToCharacter, GmMode, PRD4PostT
  * "Speech guidance" is what the post-turn GM tells the character about what to
  * say or how to say it on the next turn: `next_turn_guidance`, the proposed
  * `next_speech_state` and the "already covered" topics attached to it.
- * Turning it off never stops the GM: labels, memory, relationship, cinematics,
- * handoff proposals and end decisions keep running; the GM still computes its
+ * Turning it off never stops the GM: labels, memory, relationship, cinematics
+ * and end decisions keep running; the GM still computes its
  * advice, which stays visible in the logs but is not sent to the character.
  *
  * The switch is read from the orchestration version pinned to the session, so
  * a session never changes mode midway.
  */
 
-export type GmGuidancePartKind =
-  /** `next_turn_guidance` of the previous post-turn: speech guidance. */
-  | "gm_advice"
-  /** Handoff proposal decided by the GM: the passage between characters. */
-  | "handoff_proposal"
-  /** Procedure rule when the player asks for the other character. */
-  | "switch_request";
+/** `next_turn_guidance` of the previous post-turn: speech guidance. The only kind since the call buttons. */
+export type GmGuidancePartKind = "gm_advice";
 
 export interface GmGuidancePart {
   kind: GmGuidancePartKind;
@@ -32,11 +27,10 @@ export type GmSpeechGuidanceMode = "on" | "off";
 /**
  * GM mode (lot C) replaces the speech guidance boolean:
  * - full: historical behaviour;
- * - light: the GM runs (memory, relationship, passages, cinematics, end) but its
+ * - light: the GM runs (memory, relationship, cinematics, end) but its
  *   speech guidance is withheld from the character (former `speechGuidance: false`);
  * - off: no post-turn GM call; the character keeps sheet, RAG, conversation
- *   history and frame; the session ends on the timer; an explicit player request
- *   to change character keeps its procedure rule.
+ *   history and frame; the session ends on the timer.
  */
 export const GM_MODES: readonly GmMode[] = ["off", "light", "full"];
 
@@ -86,8 +80,6 @@ export function joinGuidanceParts(parts: readonly GmGuidancePart[]): string | nu
  */
 export function resolveCharacterGuidance(input: {
   enabled: boolean;
-  /** "off" also drops a GM handoff proposal; the player's explicit switch rule stays. */
-  gmMode?: GmMode;
   parts?: readonly GmGuidancePart[] | null;
   legacyGuidance?: string | null;
   topicsCovered?: readonly string[] | null;
@@ -111,14 +103,11 @@ export function resolveCharacterGuidance(input: {
       withheld: { advice: null, speechState: null, topicsCovered: 0 },
     };
   }
-  const gmOff = input.gmMode === "off";
-  const kept = parts.filter((part) => part.kind === "switch_request" || (!gmOff && part.kind !== "gm_advice"));
-  const advice = joinGuidanceParts(parts.filter((part) => part.kind === "gm_advice"));
-  const keptText = joinGuidanceParts(kept);
+  const advice = joinGuidanceParts(parts);
   return {
     mode: "off",
-    guidance: keptText,
-    injected: { text: keptText ?? "", speechState: null, topicsCovered: [] },
+    guidance: null,
+    injected: { text: "", speechState: null, topicsCovered: [] },
     topicsCovered: [],
     speechState: null,
     withheld: { advice, speechState, topicsCovered: topics.length },

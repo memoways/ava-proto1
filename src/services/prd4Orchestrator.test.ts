@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/agents/maxAgent", async (importOriginal) => ({
   ...await importOriginal<typeof import('@/agents/maxAgent')>(), simulateMaxResponse: vi.fn(),
 }));
-vi.mock("@/agents/gameMasterPRD4", () => ({ evaluatePostTurnPRD4: vi.fn(), commitHandoffCandidate: vi.fn() }));
+vi.mock("@/agents/gameMasterPRD4", () => ({ evaluatePostTurnPRD4: vi.fn() }));
 vi.mock("@/services/experienceOrchestration", () => ({
   fetchPinnedDirectorRuntime: vi.fn(async () => ({ versionId: "gm-v1", versionNumber: 1, prompt: "DIRECTOR", config: null })),
   fetchCharacterSpeechRuntime: vi.fn(async () => ({ rugosite: 0, settingsVersion: "test-v1", environmentId: "sandbox-ulrich", recentStates: [] })),
@@ -68,7 +68,7 @@ vi.mock("@/services/characterPromptService", () => ({
 }));
 
 import { simulateMaxResponse } from "@/agents/maxAgent";
-import { evaluatePostTurnPRD4, commitHandoffCandidate } from "@/agents/gameMasterPRD4";
+import { evaluatePostTurnPRD4 } from "@/agents/gameMasterPRD4";
 import { persistPostTurnMemory } from "@/services/sessionConversationMemory";
 import type { ResponseDeliveryReceipt } from "@/services/responseDelivery";
 import { queryRAGDetailed } from "@/services/ragService";
@@ -199,71 +199,19 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     });
     vi.mocked(simulateMaxResponse).mockResolvedValue({ response: "Je vous écoute.", systemPrompt: "system" });
     vi.mocked(evaluatePostTurnPRD4).mockResolvedValue(postTurnResult);
-    vi.mocked(commitHandoffCandidate).mockResolvedValue({ ...postTurnResult, action: { type: 'none' }, handoff_assessment: null });
     vi.mocked(summarizeSessionAsync).mockResolvedValue();
     vi.mocked(enqueueConversationTurnTrace).mockResolvedValue({ durable: true, enqueueMs: 3 });
     vi.mocked(patchQueuedConversationTurnTrace).mockResolvedValue();
   });
 
-  it.each([MAX_CONTEXT, EMMA_CONTEXT])('F3 $characterKey keeps its own reply and speech state when a request is not accepted', async characterContext => {
+  it.each([MAX_CONTEXT, EMMA_CONTEXT])("$characterKey answers a request for the other character like any other turn", async characterContext => {
     const response = 'Pourquoi voulez-vous parler avec Emma ? Je voudrais comprendre.';
-    const prepareHandoff = vi.fn(async () => false);
     vi.mocked(simulateMaxResponse).mockResolvedValueOnce({ response, systemPrompt: 'system' });
     const result = await processPRD4Turn({ sessionId: 'session', characterContext,
-      conversationHistory: [], userMessage: 'Je peux parler avec Emma ?', userRole: null,
-      timeElapsedSeconds: 10, handoffRequested: true, prepareHandoff });
+      conversationHistory: [], userMessage: 'Je peux parler avec Emma ?', userRole: null, timeElapsedSeconds: 10 });
     expect(result.maxResponse).toBe(response);
-    expect(result.handoffPreparationBlocked).toBe(false);
-    expect(prepareHandoff).not.toHaveBeenCalled();
-    await result.postTurnPromise;
-  });
-
-  it.each([MAX_CONTEXT, EMMA_CONTEXT])('F3 $characterKey never speaks technical preparation mechanics', async characterContext => {
-    const promise = characterContext.characterKey === 'max' ? 'Je te passe Emma.' : 'Je te passe Max.';
-    const playedSpeechStateRef = { current: 'Bloqué' as string | null };
-    vi.mocked(simulateMaxResponse).mockResolvedValueOnce({ response: promise, systemPrompt: 'system',
-      responseIntent: { goal: 'Passer l’appel', points: [], parole: 'Bloqué' } });
-    const result = await processPRD4Turn({ sessionId: 'session', characterContext,
-      conversationHistory: [], userMessage: 'Je peux lui parler ?', userRole: null,
-      timeElapsedSeconds: 10, handoffRequested: true, playedSpeechStateRef, prepareHandoff: async () => false });
-    expect(result.maxResponse).not.toMatch(/passage|prêt|réessay|mécanique|game master|seuil|quota/i);
-    expect(result.maxResponse).not.toBe(promise);
-    // Tics lot 1: the purpose question may also be asked without « ? ».
-    expect(result.maxResponse).toMatch(/(?:lui (?:dire|parler|veu|vou)|pourquoi)/);
-    expect(result).toMatchObject({ handoffPreparationBlocked: true });
-    expect(playedSpeechStateRef.current).toBeNull();
-    expect(result.speechPerformanceContext?.state).toBeNull();
-    await result.postTurnPromise;
-    expect(commitHandoffCandidate).toHaveBeenCalledWith(expect.anything(), expect.anything(), undefined, false);
-  });
-
-  it('G1.3 never repeats a transfer pause: the next withheld reply keeps its own words', async () => {
-    const history: ConversationMessage[] = [
-      { role: 'user', content: 'Tu pourrais me passer Emma', timestamp: 0, spokenWith: 'max' },
-      { role: 'max', content: 'De quoi veux-tu lui parler, au juste ?', timestamp: 1, spokenWith: 'max' },
-    ];
-    vi.mocked(simulateMaxResponse).mockResolvedValueOnce({ systemPrompt: 'system',
-      response: 'Elle est dans la cuisine, elle ne dit rien. Je te la passe.' });
-    const result = await processPRD4Turn({ sessionId: 'session', characterContext: MAX_CONTEXT,
-      conversationHistory: history, userMessage: 'Comment elle va ?', userRole: null,
-      timeElapsedSeconds: 10, handoffRequested: true, prepareHandoff: async () => false });
-    expect(result).toMatchObject({ handoffPreparationBlocked: true,
-      maxResponse: 'Elle est dans la cuisine, elle ne dit rien.' });
-    await result.postTurnPromise;
-  });
-
-  it('F1: ordinary continuation with an open request returns before GM, with one existing call', async () => {
-    let finish!: (value: PRD4PostTurnEvaluation) => void;
-    vi.mocked(evaluatePostTurnPRD4).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
-    const prepareHandoff = vi.fn();
-    const result = await processPRD4Turn({ sessionId: 'session', conversationHistory: [], userMessage: 'Merci.',
-      userRole: null, timeElapsedSeconds: 10, prepareHandoff,
-      handoffOpenRequest: { turnId: 'session:1', turnIndex: 1, expiresAfterTurnIndex: Number.MAX_SAFE_INTEGER,
-        sourceCharacter: 'max', targetCharacter: 'emma', orchestrationVersionId: 'gm-v1', userText: 'Je veux parler avec Emma.' } });
-    expect(result.maxResponse).toBe('Je vous écoute.');
-    expect(prepareHandoff).not.toHaveBeenCalled();
+    expect(result).not.toHaveProperty('handoffPreparationBlocked');
     expect(evaluatePostTurnPRD4).toHaveBeenCalledOnce();
-    finish(postTurnResult);
     await result.postTurnPromise;
   });
 
@@ -297,14 +245,13 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
   it("runs the post-turn on its own call signal once the next turn has superseded a heard reply", async () => {
     const turn = cancellableTurn();
     const call = cancellableTurn();
-    const passage = cancellableTurn();
     let deliver!: (receipt: ResponseDeliveryReceipt) => void;
     const handoffDelivery = new Promise<ResponseDeliveryReceipt>(resolve => { deliver = resolve; });
     vi.mocked(evaluatePostTurnPRD4).mockClear();
     const result = await processPRD4Turn({ sessionId: null, characterContext: MAX_CONTEXT, conversationHistory: [],
       userMessage: 'Et Emma ?', userRole: null, timeElapsedSeconds: 30, turnId: 's:1', turnIndex: 1,
-      signal: turn.signal, postTurnSignal: call.signal, handoffSignal: passage.signal, handoffDelivery });
-    turn.abort('superseded-turn'); passage.abort('handoff-invalidated');
+      signal: turn.signal, postTurnSignal: call.signal, handoffDelivery });
+    turn.abort('superseded-turn');
     deliver({ turnId: 's:1', turnIndex: 1, character: 'max', generated: result.maxResponse, delivered: result.maxResponse,
       uncertain: '', privateContinuation: '', status: 'completed', intent: null, scheduledSamples: null,
       playedSamples: null, sampleRate: null });
@@ -1156,7 +1103,6 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     });
     const parts = [
       { kind: "gm_advice" as const, text: "Laisse-le parler de sa sœur." },
-      { kind: "switch_request" as const, text: "Règle de passage." },
     ];
 
     it.each([MAX_CONTEXT, EMMA_CONTEXT])("$characterKey keeps today's guidance when the switch is on or absent", async (characterContext) => {
@@ -1166,32 +1112,32 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
         vi.mocked(loadCharacterPrompt).mockResolvedValueOnce(sheet as never);
         const result = await processPRD4Turn({ sessionId: "ab-on", characterContext, conversationHistory: [],
           userMessage: "Et ensuite ?", userRole: null, timeElapsedSeconds: 30, diagnosticTraceEnabled: true,
-          gmGuidance: "Laisse-le parler de sa sœur. Règle de passage.", gmGuidanceParts: parts,
+          gmGuidance: "Laisse-le parler de sa sœur.", gmGuidanceParts: parts,
           gmTopicsCovered: ["la soeur"], gmSpeechState: sheet.speech_states[1].name });
         const maxInput = vi.mocked(simulateMaxResponse).mock.calls.at(-1)![0];
-        expect(maxInput.gmGuidance).toEqual({ guidance: "Laisse-le parler de sa sœur. Règle de passage.", topicsCovered: ["la soeur"] });
+        expect(maxInput.gmGuidance).toEqual({ guidance: "Laisse-le parler de sa sœur.", topicsCovered: ["la soeur"] });
         expect(maxInput.speechStateDirective).toBe(sheet.speech_states[1].name);
         expect(result.gmMode).toBe("full");
         const evalInput = vi.mocked(evaluatePostTurnPRD4).mock.calls.at(-1)![0];
-        expect(evalInput.injectedToCharacter).toEqual({ text: "Laisse-le parler de sa sœur. Règle de passage.", speechState: sheet.speech_states[1].name, topicsCovered: ["la soeur"] });
+        expect(evalInput.injectedToCharacter).toEqual({ text: "Laisse-le parler de sa sœur.", speechState: sheet.speech_states[1].name, topicsCovered: ["la soeur"] });
         await result.postTurnPromise;
       }
     });
 
-    it.each([MAX_CONTEXT, EMMA_CONTEXT])("$characterKey receives no GM advice, speech state or topics in light mode, but keeps the passage rules", async (characterContext) => {
+    it.each([MAX_CONTEXT, EMMA_CONTEXT])("$characterKey receives no GM advice, speech state or topics in light mode", async (characterContext) => {
       pinned("light");
       const sheet = speechSheets.find(entry => entry.name.startsWith(characterContext.displayName))!;
       vi.mocked(loadCharacterPrompt).mockResolvedValueOnce(sheet as never);
       const result = await processPRD4Turn({ sessionId: "ab-off", characterContext, conversationHistory: [],
         userMessage: "Et ensuite ?", userRole: null, timeElapsedSeconds: 30, diagnosticTraceEnabled: true,
-        gmGuidance: "Laisse-le parler de sa sœur. Règle de passage.", gmGuidanceParts: parts,
+        gmGuidance: "Laisse-le parler de sa sœur.", gmGuidanceParts: parts,
         gmTopicsCovered: ["la soeur"], gmSpeechState: sheet.speech_states[1].name });
       const maxInput = vi.mocked(simulateMaxResponse).mock.calls.at(-1)![0];
-      expect(maxInput.gmGuidance).toEqual({ guidance: "Règle de passage.", topicsCovered: [] });
+      expect(maxInput.gmGuidance).toBeUndefined();
       expect(maxInput.speechStateDirective).toBeNull();
       expect(result.gmMode).toBe("light");
       await result.postTurnPromise;
-      expect(vi.mocked(evaluatePostTurnPRD4).mock.calls.at(-1)![0].injectedToCharacter).toEqual({ text: "Règle de passage.", speechState: null, topicsCovered: [] });
+      expect(vi.mocked(evaluatePostTurnPRD4).mock.calls.at(-1)![0].injectedToCharacter).toEqual({ text: "", speechState: null, topicsCovered: [] });
       // The GM itself still runs on the same turn, with the same pinned version.
       expect(evaluatePostTurnPRD4).toHaveBeenCalledTimes(1);
       const trace = vi.mocked(enqueueConversationTurnTrace).mock.calls.at(-1)![0];
@@ -1208,15 +1154,6 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
       await result.postTurnPromise;
     });
 
-    it("keeps a GM handoff proposal in light mode: passages are not speech guidance", async () => {
-      pinned("light");
-      const result = await processPRD4Turn({ sessionId: "ab-handoff", conversationHistory: [], userMessage: "Oui",
-        userRole: null, timeElapsedSeconds: 0, gmGuidance: "Propose de parler à Emma.",
-        gmGuidanceParts: [{ kind: "handoff_proposal", text: "Propose de parler à Emma." }] });
-      expect(vi.mocked(simulateMaxResponse).mock.calls.at(-1)![0].gmGuidance).toEqual({ guidance: "Propose de parler à Emma.", topicsCovered: [] });
-      await result.postTurnPromise;
-    });
-
     it("lets a sessionless replay force each mode", async () => {
       const result = await processPRD4Turn({ sessionId: null, conversationHistory: [], userMessage: "Bonjour",
         userRole: null, timeElapsedSeconds: 0, gmGuidance: "Recadre-le.", evaluationOverrides: { gmMode: "light" } });
@@ -1230,22 +1167,21 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
       await full.postTurnPromise.catch(() => undefined);
     });
 
-    it("off: the post-turn GM is never called, the character keeps only the explicit switch rule, and the skipped turn is logged", async () => {
+    it("off: the post-turn GM is never called, the character receives no guidance, and the skipped turn is logged", async () => {
       vi.mocked(evaluatePostTurnPRD4).mockClear();
       vi.mocked(persistPostTurnMemory).mockClear();
       pinned("off");
       const result = await processPRD4Turn({ sessionId: "ab-gm-off", conversationHistory: [], userMessage: "Et ensuite ?",
-        userRole: null, timeElapsedSeconds: 30, gmGuidance: "Conseil. Propose Emma. Règle de passage.",
-        gmGuidanceParts: [{ kind: "gm_advice", text: "Conseil." }, { kind: "handoff_proposal", text: "Propose Emma." },
-          { kind: "switch_request", text: "Règle de passage." }], gmTopicsCovered: ["x"] });
+        userRole: null, timeElapsedSeconds: 30, gmGuidance: "Conseil.",
+        gmGuidanceParts: [{ kind: "gm_advice", text: "Conseil." }], gmTopicsCovered: ["x"] });
       expect(result.gmMode).toBe("off");
-      expect(vi.mocked(simulateMaxResponse).mock.calls.at(-1)![0].gmGuidance).toEqual({ guidance: "Règle de passage.", topicsCovered: [] });
+      expect(vi.mocked(simulateMaxResponse).mock.calls.at(-1)![0].gmGuidance).toBeUndefined();
       const evaluation = await result.postTurnPromise;
       const labels = await result.labelPromise;
       expect(evaluatePostTurnPRD4).not.toHaveBeenCalled();
       expect(evaluation).toMatchObject({ execution_status: "skipped", execution_reason: "gm_off", gm_mode: "off",
         speech_guidance: "off", action: { type: "none" }, end_recommended: false, trigger_video_id: null,
-        injected: { text: "Règle de passage.", speechState: null, topicsCovered: [] } });
+        injected: { text: "", speechState: null, topicsCovered: [] } });
       expect(labels.ok).toBe(true);
       expect(persistPostTurnMemory).toHaveBeenCalledTimes(1);
       expect(vi.mocked(persistPostTurnMemory).mock.calls[0][1]).toMatchObject({ gm_mode: "off", execution_status: "skipped" });
