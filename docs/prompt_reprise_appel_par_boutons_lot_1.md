@@ -7,7 +7,7 @@
 - main `46e3c5eb` puis la PR de ce plan. Décisions d'Ulrich dans le plan (section « Décisions »).
 - Grille, raccrochage → grille, rappel et chrono partagé existent déjà (`IndexPRD4.tsx` : `handleHangUp`, `answerGridCallRef`, `handleSelectCharacter` ; `callCycle.ts` ; `characterConversationContinuity.ts`).
 - L'ancienne mécanique de passage touche environ 80 fichiers (`grep -rli handoff src supabase/functions`). Attention : `sessionHandoff.ts` / `writeHandoffSnapshot` servent aussi à l'écriture concurrente de la session et à la reprise ; ne pas confondre avec le passage de personnage.
-- Valeur par défaut de X : 6, à confirmer avec Ulrich (7 évoqué à l'oral) au début du lot si sa réponse n'est pas dans la conversation.
+- Valeur par défaut de X : 6, confirmée par Ulrich le 2 décembre.
 
 ## Objectif
 
