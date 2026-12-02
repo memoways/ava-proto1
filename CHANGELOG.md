@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Télémétrie : table voice_error_events à créer] — 2026-12-02
+
+- Migration `20261202120000_voice_error_events_storage.sql` (additive, idempotente) : crée `voice_error_events` avec `environment_id` et `context_type`, mêmes droits que `voice_turn_events` (insertion par le participant de sa propre session de moins de 4 h, lecture réservée aux admins, rien pour `anon`). Cause : la migration historique `20260522103000` n'avait jamais été appliquée, donc les alertes `questionnaire_score_*`, `summarize_session_failed` et `rewrite_query_failed` n'étaient pas enregistrées.
+- Test de droits `voiceErrorEventsRls.integration.test.ts` (PGlite) : capture propre, admin, refus des sessions étrangères, expirées ou sans session, `anon` refusé, table historique sécurisée et rejouable.
+- Aucun changement de code applicatif, de prompt, de personnage ni d'Edge Function. **À faire par Ulrich** : faire appliquer la migration par le chat Lovable.
+
 ## [Questionnaire : note proposée durable (secours, échec visible, seuil)] — 2026-12-02
 
 - Modèle principal `openai/gpt-5.6-luna`, secours `google/gemini-2.5-flash-lite` (autre fournisseur), vérifiés dans le catalogue OpenRouter ; `google/gemini-2.5-flash` y est absent. Réglage `questionnaire_score` : nouveau champ `fallbackModel` (vide = défaut), et nouvel onglet Admin › Données › Questionnaires › « Note proposée » (consigne, délai par essai, modèles).
