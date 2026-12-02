@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Lot 3 : mesures des modèles remplaçants (sandbox, docs seulement)] — 2026-12-02
+
+- Vérifié sur sandbox : `voice_error_events` existe (migration appliquée) ; aucun 404 dans `llm_usage` depuis 11:42 ; Game Master sur `openai/gpt-5.6-luna` : 24 tours réussis sur 25 (1 « Conversation turn aborted » côté client), latence médiane 4,6 s, p95 5,6 s, max 6,2 s (l'ancien modèle : 128 délais de 12 s). `check:openrouter-models` : tout au vert.
+- Note proposée (`eval:questionnaire-score`, 14 réponses × 2, 0,012 $) : `gpt-5.6-luna` 28/28 proposées, 0 échec, ±1 : 86 % ; `gemini-2.5-flash-lite` 20/28 proposées, ±1 : 80 % ; `gpt-4.1-mini` 21/28, ±1 : 90 % (1 échec) ; `mistral-small` 23/28, 3 échecs. Le seuil de confiance et le modèle principal restent inchangés.
+- Écriture de `voice_error_events` : un insert sans `session_id` est refusé par la RLS (voulu) ; un insert direct passe (ligne de test supprimée). Capture de bout en bout par l'application non encore observée (aucun échec naturel depuis la création de la table).
+- Non mesuré : description et transcription vidéo (`proxy-llm` n'accepte que du texte ; `describe-video` appelle OpenRouter directement et écrit « Description IA » dans Notion), synthèse du corpus RAG. Aucun code applicatif modifié.
+
 ## [Télémétrie : table voice_error_events à créer] — 2026-12-02
 
 - Migration `20261202120000_voice_error_events_storage.sql` (additive, idempotente) : crée `voice_error_events` avec `environment_id` et `context_type`, mêmes droits que `voice_turn_events` (insertion par le participant de sa propre session de moins de 4 h, lecture réservée aux admins, rien pour `anon`). Cause : la migration historique `20260522103000` n'avait jamais été appliquée, donc les alertes `questionnaire_score_*`, `summarize_session_failed` et `rewrite_query_failed` n'étaient pas enregistrées.
