@@ -1,10 +1,11 @@
 // Admin-only: watches one catalogue video (Gumlet 360p rendition, no sound) with
-// Gemini 2.5 Flash and writes the result to its Notion "Description IA" property,
+// a Gemini model (DESCRIBE_VIDEO_MODEL) and writes the result to its Notion "Description IA" property,
 // then mirrors it to video_triggers.ai_description. Never reads or writes the
 // human Description, nor any other field.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/adminAuth.ts";
+import { llmFailureJournal } from "../_shared/llmModels.ts";
 import {
   assertOnlyAiDescription,
   buildAiDescriptionNotionPatch,
@@ -99,7 +100,7 @@ serve(async (req) => {
     });
     if (!aiRes.ok) {
       const txt = await aiRes.text();
-      console.error('[describe-video] LLM error', aiRes.status, txt.slice(0, 300));
+      console.error(llmFailureJournal('describe-video', DESCRIBE_VIDEO_MODEL, aiRes.status, txt));
       return json({ error: `llm_${aiRes.status}`, detail: txt.slice(0, 200) }, 502);
     }
     const ai = await aiRes.json();

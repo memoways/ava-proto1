@@ -15,7 +15,7 @@ import path from "node:path";
 import { fail, log, openEvalSession, readArgs } from "./session";
 
 const USAGE = `npm run eval:llm-recall -- --models a,b [options]
-  --models a,b             modèles OpenRouter, ou candidats du banc (oss-cerebras, gemini-25-flash,
+  --models a,b             modèles OpenRouter, ou candidats du banc (oss-cerebras, gemini-25-flash-lite,
                            luna-latency…) joués avec leur routage et leur raisonnement (défaut : modèle réglé)
   --character all|max|emma conversations jouées (défaut all)
   --scenario FICHIER       défaut docs/eval/rappel_long_v1.json
@@ -59,7 +59,7 @@ async function main(): Promise<void> {
   if (!Number.isFinite(temperature) || !Number.isFinite(topP)) fail("--temperature et --top-p doivent être des nombres");
   const models = (args.get("models")?.split(",").map((m) => m.trim()).filter(Boolean)) ?? [liveSnapshot.model];
   const configs = models.map((name) => {
-    // A bench candidate id (oss-cerebras, gemini-25-flash…) plays the model the way the bench measured it.
+    // A bench candidate id (oss-cerebras, gemini-25-flash-lite…) plays the model the way the bench measured it.
     const bench = BENCH_CANDIDATES.find((c) => c.id === name && c.transport === "proxy");
     const model = bench?.model ?? name;
     const snapshot = { model, temperature, topP,

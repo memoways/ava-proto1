@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/adminAuth.ts";
+import { llmFailureJournal } from "../_shared/llmModels.ts";
 import { parseSpeechStates } from "../_shared/speechStates.ts";
 import {
   ACTIVE_SITUATION_SUMMARY_PROMPT_VERSION,
@@ -663,7 +664,7 @@ serve(async (req) => {
           body: JSON.stringify(situationSummaryRequest(prompt, version)),
         });
         if (!r.ok) {
-          console.error('[sync-notion] situation_summary error:', r.status, await r.text());
+          console.error(llmFailureJournal('sync-notion/situation_summary', situationSummaryRequest(prompt, version).model, r.status, await r.text()));
           return '';
         }
         const d = await r.json();

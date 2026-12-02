@@ -1,6 +1,7 @@
 // Pure building blocks of the admin "Transcrire" action for spoken film extracts
 // (extracts lot 1b). Shared by the transcribe-video edge function and the admin
 // editor; no Deno or browser API here so vitest covers every rule.
+import { DEFAULT_MEDIA_MODEL } from "./llmModels.ts";
 import { gumletAssetId, MAX_VIDEO_BYTES } from "./videoDescription.ts";
 
 /** The only Notion property transcribe-video writes (plus the unticking exception below). */
@@ -9,7 +10,7 @@ export const TRANSCRIPTION_PROPERTY = "Transcription";
 export const TRANSCRIPTION_VERIFIED_PROPERTY = "Transcription vérifiée";
 export const FORBIDDEN_PROPERTIES = ["Description", "Description IA", "Dialogue"] as const;
 
-export const TRANSCRIBE_VIDEO_MODEL = "google/gemini-2.5-flash";
+export const TRANSCRIBE_VIDEO_MODEL = DEFAULT_MEDIA_MODEL;
 /** Notion caps one rich_text element at 2000 chars and a property at 100 elements. */
 export const NOTION_RICH_TEXT_CHUNK = 2000;
 export const NOTION_RICH_TEXT_MAX_ELEMENTS = 100;

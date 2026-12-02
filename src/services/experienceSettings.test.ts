@@ -76,10 +76,10 @@ describe("resolveExperienceSettingRows", () => {
 
 describe("hydrateExperienceSettings", () => {
   it("a blank browser plays the database LLM and ElevenLabs values (one read-only request)", async () => {
-    expect(getLLMSettings().LLM_MODEL).not.toBe("openai/gpt-5.6-luna");
+    expect(getLLMSettings().LLM_MODEL).not.toBe("google/gemini-2.5-flash-lite");
     expect(getTTSSettings().modelId).toBe("eleven_multilingual_v2");
     db.rows = [
-      { key: "ava_llm_settings", environment_id: "sandbox-ulrich", value: { LLM_MODEL: "openai/gpt-5.6-luna" }, updated_at: "2026-11-08T15:42:00Z" },
+      { key: "ava_llm_settings", environment_id: "sandbox-ulrich", value: { LLM_MODEL: "google/gemini-2.5-flash-lite" }, updated_at: "2026-11-08T15:42:00Z" },
       { key: "ava_tts_settings", environment_id: "sandbox-ulrich", value: { modelId: "eleven_v4_turbo", stability: 0.38, style: 0.38 }, updated_at: "2026-11-08T15:40:00Z" },
       { key: "ava_tts_active_provider", environment_id: "prod", value: { provider: "gradium" }, updated_at: null },
       { key: "ava_device_services", environment_id: "sandbox-ulrich", value: { smartphone: { output: "settings" } }, updated_at: null },
@@ -89,7 +89,7 @@ describe("hydrateExperienceSettings", () => {
     expect(db.queries[0].keys).toEqual([...EXPERIENCE_SETTING_KEYS]);
     expect(db.queries[0].environments).toEqual(["sandbox-ulrich", "prod"]);
     expect(state).toMatchObject({ source: "database", settingsUpdatedAt: "2026-11-08T15:42:00Z", inheritedFromProd: ["ava_tts_active_provider"] });
-    expect(getLLMSettings().LLM_MODEL).toBe("openai/gpt-5.6-luna");
+    expect(getLLMSettings().LLM_MODEL).toBe("google/gemini-2.5-flash-lite");
     expect(getTTSSettings()).toMatchObject({ modelId: "eleven_v4_turbo", stability: 0.38, style: 0.38 });
     expect(getActiveProviderId()).toBe("gradium");
     // In-memory device services cache follows the database too.

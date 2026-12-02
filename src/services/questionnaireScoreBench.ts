@@ -39,7 +39,6 @@ export interface BenchCandidate {
 
 export const SCORE_BENCH_CANDIDATES: readonly BenchCandidate[] = [
   { id: "gemini-flash-lite", model: "google/gemini-2.5-flash-lite", price: [0.1, 0.4] },
-  { id: "gemini-flash", model: "google/gemini-2.5-flash", price: [0.3, 2.5] },
   { id: "gpt-4.1-mini", model: "openai/gpt-4.1-mini", price: [0.4, 1.6] },
   { id: "gpt-5.6-luna", model: "openai/gpt-5.6-luna", price: [0.5, 4] },
   { id: "mistral-small", model: "mistralai/mistral-small-2603", price: [0.1, 0.3] },
