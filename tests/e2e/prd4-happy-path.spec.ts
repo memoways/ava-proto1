@@ -2397,7 +2397,7 @@ async function expectTouchTarget(page: Page, name: string) {
 /** Current character top left; Terminer l'appel top right with the timer just below it. */
 async function expectCallCorners(page: Page) {
   const viewport = page.viewportSize()!;
-  const handoff = (await page.locator('[data-character-capsule="current"]').boundingBox())!;
+  const handoff = (await page.locator('[data-call-slot="characters"], [data-character-capsule="current"]').first().boundingBox())!;
   const hangUp = (await page.getByRole('button', { name: "Terminer l'appel", exact: true }).boundingBox())!;
   const timer = (await page.getByLabel('Temps restant').boundingBox())!;
   expect(handoff.x).toBeLessThan(viewport.width / 2);
