@@ -48,7 +48,7 @@ import {
   currentDimension,
   isPending,
   currentStepNumber,
-  progressLabel,
+  progressValueText,
   SCORE_PROMPTS,
   scoreInferenceText,
   startFlow,
@@ -656,9 +656,6 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
               <h1 className="font-serif text-2xl leading-tight text-foreground tablet:text-3xl" data-testid="questionnaire-dimension">{stepTitle(state)}</h1>
             ) : <span />}
             <div className="flex shrink-0 items-center gap-3">
-              {startedAt && state.step !== "review" && progressLabel(state) && (
-                <p className="font-mono text-sm text-muted-foreground" aria-label={`Étape ${progressLabel(state)}`}>{progressLabel(state)}</p>
-              )}
               {onSkip && (
                 // Discreet exit (v2 lot 4): the row already saved stays « En cours ».
                 <button
@@ -680,6 +677,7 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
               aria-valuemin={0}
               aria-valuemax={TOTAL_STEPS}
               aria-valuenow={currentStepNumber(state)}
+              aria-valuetext={progressValueText(state)}
               className="h-1.5 w-full overflow-hidden rounded-full bg-secondary"
             >
               <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${(currentStepNumber(state) / TOTAL_STEPS) * 100}%` }} />

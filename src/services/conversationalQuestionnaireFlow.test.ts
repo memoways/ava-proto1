@@ -9,7 +9,7 @@ import {
   confirmScore,
   currentDimension,
   detectSpokenScore,
-  progressLabel,
+  progressValueText,
   proposableScore,
   SCORE_CONFIDENCE_THRESHOLD,
   scoreInferenceText,
@@ -57,17 +57,17 @@ function runDimension(state: FlowState, answer: string, score: 1 | 2 | 3 | 4 | 5
 }
 
 describe("conversational questionnaire flow", () => {
-  it("chains steps 0–6 in order with a X/6 marker and never advances on its own", () => {
+  it("chains steps 0–6 in order with a spoken progress value and never advances on its own", () => {
     let state = startFlow(questions);
     expect(state.step).toBe("profile");
-    expect(progressLabel(state)).toBeNull();
+    expect(progressValueText(state)).toBeUndefined();
     expect(validatedStepCount(state)).toBeNull();
     state = submitProfile(state, { age: "18–25", familiarity: "Jamais" });
     expect(state.choices).toMatchObject({ age: "18–25", familiarity: "Jamais" });
     const seen: string[] = [];
     for (let i = 0; i < CONVERSATIONAL_DIMENSIONS.length; i += 1) {
       seen.push(currentDimension(state));
-      expect(progressLabel(state)).toBe(`${i + 1}/6`);
+      expect(progressValueText(state)).toBe(`Dimension ${i + 1} sur 6`);
       expect(validatedStepCount(state)).toBe(i);
       const answered = submitAnswer(state, "Ça marchait parce que la voix était claire.");
       // Still on the same dimension until the participant confirms a score.
@@ -76,11 +76,11 @@ describe("conversational questionnaire flow", () => {
     }
     expect(seen).toEqual([...CONVERSATIONAL_DIMENSIONS]);
     expect(state.step).toBe("wrap_up_choices");
-    expect(progressLabel(state)).toBe("6/6");
+    expect(progressValueText(state)).toBe("Dimension 6 sur 6");
     expect(validatedStepCount(state)).toBe(5);
     state = submitWrapUpChoices(state, { duration: "Juste", recommendation: 4 });
     expect(state.step).toBe("review");
-    expect(progressLabel(state)).toBe("6/6");
+    expect(progressValueText(state)).toBe("Dimension 6 sur 6");
     expect(validatedStepCount(state)).toBe(6);
     expect(state.choices).toEqual({ age: "18–25", familiarity: "Jamais", duration: "Juste", recommendation: 4 });
   });
