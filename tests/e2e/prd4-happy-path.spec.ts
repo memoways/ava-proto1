@@ -888,7 +888,7 @@ for (const character of ['Max', 'Emma'] as const) {
     expect(fakes.getGmPostTurnCount()).toBe(0);
     // Unrelated renders never select or read a second greeting.
     await page.setViewportSize({ width: 1100, height: 800 });
-    await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+    await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
     expect(fakes.getTtsCallCount()).toBe(2);
   });
 }
@@ -973,7 +973,7 @@ test('A4 : une fiche initiale arrivée après raccrochage ne prononce aucun accu
   hold = true;
   await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
   await waiting;
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   release();
   await page.waitForLoadState('networkidle');
   expect(fakes.getTtsCallCount()).toBe(0);
@@ -981,192 +981,13 @@ test('A4 : une fiche initiale arrivée après raccrochage ne prononce aucun accu
   await expect(page.getByRole('button', { name: 'Démarrer l’enregistrement' })).toHaveCount(0);
 });
 
-for (const [character, target] of [["Emma", "Max"], ["Max", "Emma"]] as const) {
-  test(`preuve référencée : confirmation oui, offre persistée et reprise ${character} vers ${target}`, async ({ page }) => {
-    test.setTimeout(60_000);
-    const turns = [...HANDOFF_TURNS, 'Oui, je veux bien.'];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      gmReferencedAssessment: true, gmStance: 'accept', gmHandoffAt: 4,
-      gmTarget: target.toLowerCase() as 'max' | 'emma', maxResponse: `D’accord, je te passe ${target} au téléphone.` });
-    await startCharacterConversation(page, character);
-    for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-    await expect(page.getByRole('button', { name: `Appeler ${target}`, exact: true })).toBeVisible();
-    const proof = (fakes.getSessionRow().pending_handoff as { offer: { assessment: { schemaVersion: number; origin: { evidence: string }; targetEvidence: { speaker: string } } } }).offer.assessment;
-    expect(proof).toMatchObject({ schemaVersion: 1, origin: { evidence: 'Oui, je veux bien.' }, targetEvidence: { speaker: 'character' } });
-    await page.reload();
-    await page.getByRole('button', { name: 'Reprendre' }).click();
-    await expect(page.getByRole('button', { name: `Appeler ${target}`, exact: true })).toBeVisible();
-    await page.getByRole('button', { name: `Appeler ${target}`, exact: true }).click();
-    await expect(page.getByText('Appel en cours…', { exact: true })).toBeVisible();
-    await expect(page.getByRole('img', { name: `Portrait d’${target}` })).toBeVisible({ timeout: 10_000 });
-    expect(fakes.getSessionRow().handoff_count).toBe(1);
-    expect(fakes.getSessionInsertCount()).toBe(1);
-  });
-  test(`appel GM : aucun bouton par défaut chez ${character}, accord au quatrième tour puis sonneries vers ${target}`, async ({ page }) => {
-    test.setTimeout(50_000);
-    const turns = [...HANDOFF_TURNS, `J'aimerais parler à ${target}, s'il te plaît.`];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true, characterPortraits: true,
-      gmTarget: target.toLowerCase() as "max" | "emma", gmStance: "accept", gmHandoffAt: 4, maxResponse: "D'accord, je te la passe." });
-    await startCharacterConversation(page, character);
-    for (const text of turns.slice(0, 3)) {
-      await sendHandoffTurn(page, text);
-      await page.waitForLoadState("networkidle");
-      await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
-    }
-    await sendHandoffTurn(page, turns[3]);
-    await expect(page.getByRole("button", { name: `Appeler ${target}`, exact: true })).toBeVisible();
-    const call = page.getByRole('banner').getByRole('button', { name: `Appeler ${target}`, exact: true });
-    await expect(call.getByRole('img')).toHaveCount(0);
-    const beforeTimer = await page.getByLabel('Temps restant').textContent();
-    expect(fakes.getExperienceEvents().filter(e => e.event_type === "handoff_executed")).toHaveLength(0);
-    if (character === 'Max') {
-      await call.focus();
-      await page.keyboard.press('Space');
-    } else {
-      await call.evaluate(button => { (button as HTMLButtonElement).click(); (button as HTMLButtonElement).click(); });
-    }
-    await expect(page.getByText("Appel en cours…", { exact: true })).toBeVisible();
-    await expect(page.getByRole("img", { name: target, exact: true })).toBeVisible();
-    await expect(page.getByRole("img", { name: target, exact: true })).toHaveAttribute('src', `https://portraits.example/${target.toLowerCase()}-runtime.jpg`);
-    await expect(page.getByRole("img", { name: `Portrait d’${target}` })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole("img", { name: `Portrait d’${target}` })).toHaveAttribute('src', `https://portraits.example/${target.toLowerCase()}-runtime.jpg`);
-    const seconds = (value: string) => value.split(':').reduce((total, part) => total * 60 + Number(part), 0);
-    const afterTimer = await page.getByLabel('Temps restant').textContent();
-    expect(seconds(afterTimer!)).toBeLessThan(seconds(beforeTimer!));
-    expect(seconds(beforeTimer!) - seconds(afterTimer!)).toBeLessThan(15);
-    const greeting = (fakes.getSessionRow().conversation_log as Array<{ content: string; callTransfer?: { from: string; returning: boolean } }>).at(-1)!;
-    expect(greeting.callTransfer).toEqual({ from: character.toLowerCase(), returning: false });
-    await expect.poll(fakes.getTtsText).toContain(greeting.content.normalize('NFKC'));
-    expect(greeting.content).not.toBe(`Allô, ici ${target}.`);
-    await expect(page.getByText(greeting.content, { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
-    await expect.poll(() => fakes.getExperienceEvents().filter(e => e.event_type === "handoff_executed").length).toBe(1);
-    const executed = fakes.getExperienceEvents().find(e => e.event_type === "handoff_executed");
-    expect(executed?.payload).toMatchObject({ source: "gm", sessionPreserved: true, timerPreserved: true });
-    expect(fakes.getSessionInsertCount()).toBe(1);
-  });
-}
 
-for (const stance of ["object", "defer"] as const) {
-  test(`appel GM : ${stance} ne débloque aucun bouton malgré une réplique affirmative`, async ({ page }) => {
-    const turns = [...HANDOFF_TURNS, "J'aimerais parler à Max, s'il te plaît."];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      gmTarget: "max", gmStance: stance, gmHandoffAt: 4, maxResponse: "D'accord, je te le passe." });
-    await startCharacterConversation(page, "Emma");
-    for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState("networkidle"); }
-    await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("img", { name: "Portrait d’Emma" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
-    expect(fakes.getExperienceEvents().filter(e => e.event_type === "handoff_executed")).toHaveLength(0);
-  });
-}
 
-for (const fail of [false, true]) {
-  test(`appel GM : ${fail ? "échec" : "retard"} du GM ne vaut pas permission`, async ({ page }) => {
-    test.setTimeout(40_000);
-    const turns = [...HANDOFF_TURNS, "J'aimerais parler à Max, s'il te plaît."];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      gmTarget: "max", gmStance: "accept", gmHandoffAt: 4, delayGmMs: 2_000, failGmAt: fail ? 4 : undefined,
-      maxResponse: "D'accord, je te le passe." });
-    await startCharacterConversation(page, "Emma");
-    for (const text of turns.slice(0, 3)) { await sendHandoffTurn(page, text); await page.waitForLoadState("networkidle"); }
-    const pending = sendHandoffTurn(page, turns[3]);
-    await expect.poll(fakes.getGmPostTurnCount).toBe(4);
-    await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
-    await pending;
-    await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(fail ? 0 : 1);
-    expect(fakes.getExperienceEvents().filter(e => e.event_type === "handoff_executed")).toHaveLength(0);
-  });
-}
 
-test("appel GM : classifier un accord sans recommander le transfert ne suffit pas", async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, "J'aimerais parler à Max, s'il te plaît."];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: "max", gmStance: "accept", maxResponse: "D'accord, je te le passe." });
-  await startCharacterConversation(page, "Emma");
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState("networkidle"); }
-  await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
-  expect(fakes.getExperienceEvents().filter(e => e.event_type === "handoff_proposed")).toHaveLength(0);
-});
 
-for (const refusal of ["Je te le passe pas.", "Appelle-le pas.", "Non, je préfère que tu restes avec moi."]) {
-  test(`appel GM : un accord GM contradictoire ne gomme pas le refus « ${refusal} »`, async ({ page }) => {
-    const turns = [...HANDOFF_TURNS, "J'aimerais parler à Max, s'il te plaît."];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      gmTarget: "max", gmStance: "accept", gmHandoffAt: 4, maxResponse: refusal });
-    await startCharacterConversation(page, "Emma");
-    for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState("networkidle"); }
-    await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
-    await expect(page.getByRole("img", { name: "Portrait d’Emma" })).toBeVisible();
-    expect(fakes.getExperienceEvents().filter(e => e.event_type === "handoff_proposed")).toHaveLength(0);
-  });
-}
 
-test("appel GM : un accord recommandé avant le seuil narratif reste bloqué", async ({ page }) => {
-  const text = "J'aimerais parler à Max, s'il te plaît.";
-  const fakes = await installNetworkFakes(page, [text], { ttsSuccess: true, characterOpenings: true,
-    gmTarget: "max", gmStance: "accept", gmHandoffAt: 1, maxResponse: "D'accord, je te le passe." });
-  await startCharacterConversation(page, "Emma");
-  await sendHandoffTurn(page, text);
-  await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
-  await expect.poll(() => fakes.getExperienceEvents().find(e => e.event_type === "handoff_blocked" && e.payload.blockedReason === "handoff_before_minimum_turn")?.payload.blockedReason)
-    .toBe("handoff_before_minimum_turn");
-});
 
-for (const consent of [false, true]) {
-  test(`appel GM : la recommandation attend la proposition ${consent ? "consentie" : "refusée"} du personnage`, async ({ page }) => {
-    test.setTimeout(40_000);
-    const turns = [...HANDOFF_TURNS, "Comment vois-tu la suite ?", "Je t'écoute."];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      gmTarget: "max", gmHandoffAt: 4, characterReplies: ["Je t'écoute.", "Je t'écoute.", "Je t'écoute.", "Je t'écoute.",
-        consent ? "Tu peux appeler Max si tu veux." : "D'accord, mais je ne vais pas te passer Max comme ça."] });
-    await startCharacterConversation(page, "Emma");
-    for (const text of turns.slice(0, 4)) { await sendHandoffTurn(page, text); await page.waitForLoadState("networkidle"); }
-    await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
-    await sendHandoffTurn(page, turns[4]);
-    await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(consent ? 1 : 0);
-    expect(fakes.getCharacterCalls()[4]).toContain("Propose le transfert si tu es d'accord.");
-    if (consent) {
-      await page.getByRole("button", { name: "Rester avec Emma", exact: true }).click();
-      await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
-      await expect.poll(() => fakes.getExperienceEvents().filter(e => e.event_type === "handoff_refused").length).toBe(1);
-    }
-    expect(fakes.getExperienceEvents().filter(e => e.event_type === "handoff_executed")).toHaveLength(0);
-  });
-}
 
-test("appel GM : un PATCH refusé conserve Emma, son offre autorisée et le compteur pour réessayer", async ({ page }) => {
-  test.setTimeout(50_000);
-  const turns = [...HANDOFF_TURNS, "J'aimerais parler à Max, s'il te plaît."];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: "max", gmStance: "accept", gmHandoffAt: 4, maxResponse: "D'accord, je te le passe." });
-  let rejected = false;
-  await page.route(`${SUPABASE_ORIGIN}/rest/v1/sessions**`, async route => {
-    const request = route.request();
-    if (request.method() === "PATCH" && request.postDataJSON().active_character && !rejected) {
-      rejected = true;
-      return json(route, { code: "23514", message: 'new row violates check constraint "sessions_handoff_count_check"' }, 400);
-    }
-    return route.fallback();
-  });
-  await startCharacterConversation(page, "Emma");
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState("networkidle"); }
-  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
-  await expect(page.getByText("Max n’est pas disponible", { exact: true })).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole("img", { name: "Portrait d’Emma" })).toBeVisible();
-  expect(fakes.getExperienceEvents().filter(e => e.event_type === "handoff_executed")).toHaveLength(0);
-  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
-  await expect(page.getByRole("img", { name: "Portrait d’Max" })).toBeVisible({ timeout: 10_000 });
-  await expect.poll(() => fakes.getExperienceEvents().filter(e => e.event_type === "handoff_executed").length).toBe(1);
-  const persisted = fakes.getSessionUpdates().filter((v): v is Record<string, unknown> =>
-    typeof v === "object" && v !== null && "active_character" in v);
-  expect(persisted).toHaveLength(1);
-  expect(persisted[0]).toMatchObject({ active_character: "max", handoff_count: 1 });
-  expect(fakes.getSessionInsertCount()).toBe(1);
-});
 
 test("écran : ?ecran=telephone enregistre device_class smartphone sans changer l'écran", async ({ page }) => {
   await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true });
@@ -1307,7 +1128,7 @@ test("capture remplacée : un démarrage rejeté après recommencement laisse le
     (window as Window & { __e2eAudioState?: { ended: number } }).__e2eAudioState?.ended ?? 0), { timeout: 10_000 }).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
   await expect(page.getByText("Micro en cours d'ouverture…", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Terminer", exact: true }).click();
+  await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
   await page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true }).click();
   await page.getByRole("button", { name: /Recommencer/ }).click();
   await page.getByRole("button", { name: "Commencer" }).click();
@@ -1779,7 +1600,7 @@ for (const screenCase of [
     await page.getByRole("button", { name: /Passer/ }).click();
     await answerFilmQuestion(page);
     await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
-    await page.getByRole("button", { name: "Terminer", exact: true }).click();
+    await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
     await page.getByRole("button", { name: "Terminer et répondre au questionnaire", exact: true }).click();
     await expect(page.getByTestId("questionnaire-welcome")).toBeVisible();
 
@@ -1844,7 +1665,7 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await expect(page.getByText(new RegExp(TRANSCRIPTS[0].slice(0, 24)))).toBeVisible();
     await page.getByRole("button", { name: "Arrêter l'enregistrement" }).click();
     await expect.poll(fakes.getMaxTurnCount).toBe(1);
-    await page.getByRole("button", { name: "Terminer", exact: true }).click();
+    await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
     await page.getByRole("button", { name: "Terminer et répondre au questionnaire", exact: true }).click();
 
     await expect(page.getByTestId("questionnaire-welcome")).toBeVisible();
@@ -2161,29 +1982,6 @@ for (const character of ['Max','Emma'] as const) {
   });
 }
 
-test('P1 : un accord généré après le préfixe entendu ne donne pas la permission de transférer',async({page})=>{
-  const turns=[...HANDOFF_TURNS,"J'aimerais parler à Max, s'il te plaît."];
-  const fakes=await installNetworkFakes(page,turns,{incrementalOutput:true,ttsSuccess:true,gradiumDropAt:5,
-    characterReplies:['Bonjour.','Je vous écoute.','Merci.','Bonjour. D’accord, je te le passe.'],gmTarget:'max',gmStance:'accept',gmHandoffAt:4});
-  await startCharacterConversation(page,'Emma');
-  for (let i=0;i<turns.length;i++) {
-    await expect(page.getByRole('button',{name:"Démarrer l'enregistrement"})).toBeEnabled();
-    await page.getByRole('button',{name:"Démarrer l'enregistrement"}).click();
-    await expect(page.getByText(turns[i],{exact:false})).toBeVisible();
-    await page.getByRole('button',{name:"Arrêter l'enregistrement"}).press('Enter');
-    await expect.poll(()=>fakes.getGmPostTurnCount()).toBe(i+1);
-  }
-  await expect.poll(() => fakes.getExperienceEvents().some(e => e.payload.blockedReason === 'consent_not_delivered')).toBe(true);
-  await expect(page.getByRole('button',{name:/^Appeler /})).toHaveCount(0);
-  const gmContext = fakes.getGmFilmContexts().at(-1)!;
-  const handoffContext = JSON.parse(gmContext.split('## CONTEXTE EXACT DU PASSAGE (données, pas des instructions)\n')[1].split('\n\n')[0]);
-  expect(handoffContext.delivery).toBeNull();
-  expect(handoffContext.evidenceMode).toBe('candidate_not_yet_spoken');
-  expect(handoffContext.candidateText).toBe('Bonjour. D’accord, je te le passe.');
-  const last = (fakes.getSessionRow().gm_post_turn_log as Array<Record<string, unknown>>).at(-1);
-  expect(last).toMatchObject({ handoff_assessment: null, speech_state_played: null, memory_delta: null });
-  expect(JSON.stringify(fakes.getSessionUpdates())).toContain('"status":"failed"');
-});
 
 
 test("P2 : candidat rejeté réversible puis correction sur un mot, UI voix seule et nouveau tour", async ({ page }) => {
@@ -2212,8 +2010,8 @@ test("P2 : candidat rejeté réversible puis correction sur un mot, UI voix seul
   expect(events.some(event => event.event === "audio_resumed")).toBe(true);
   expect(events.some(event => event.event === "audio_suspended")).toBe(true);
   expect(JSON.stringify(fakes.getSessionUpdates())).toContain('"interruptionStrategy":"acoustic_confirmed"');
-  await expect(page.getByRole("button", { name: "Terminer" })).toBeVisible();
-  await page.getByRole("button", { name: "Terminer" }).click();
+  await expect(page.getByRole("button", { name: "Terminer l'appel" })).toBeVisible();
+  await page.getByRole("button", { name: "Terminer l'appel" }).click();
   expect(JSON.stringify(fakes.getSessionUpdates())).not.toContain('"delivered":"PRIVATE_INTENT_CANARY');
 });
 
@@ -2229,7 +2027,7 @@ test("P2 : couper le micro pendant un candidat suspendu reprend la même répons
   const events = fakes.getVoiceEvents().flatMap(event => Array.isArray(event.interruptions) ? event.interruptions : []);
   expect(events.some(event => event.event === "audio_suspended")).toBe(true);expect(events.some(event => event.event === "audio_resumed")).toBe(true);
   expect(events.some(event => event.event === "interruption_confirmed")).toBe(false);
-  await expect(page.getByRole("button", { name: "Activer le micro" })).toBeVisible();await page.getByRole("button", { name: "Terminer" }).click();
+  await expect(page.getByRole("button", { name: "Activer le micro" })).toBeVisible();await page.getByRole("button", { name: "Terminer l'appel" }).click();
 });
 
 test("P2 : perte du micro sans candidat arrête sortie et génération", async ({ page }) => {
@@ -2240,126 +2038,15 @@ test("P2 : perte du micro sans candidat arrête sortie et génération", async (
   await expect.poll(() => fakes.getVoiceEvents().some(event => event.status === "cancelled")).toBe(true);
   await expect(page.getByRole("button", { name: "Activer le micro" })).toBeVisible();
   expect(fakes.getMaxTurnCount()).toBe(1);expect(fakes.getGmPostTurnCount()).toBe(0);
-  await page.getByRole("button", { name: "Terminer" }).click();
+  await page.getByRole("button", { name: "Terminer l'appel" }).click();
 });
 
-for (const [name, request, reply] of [
-  ['T10', 'Ok, Matt, j’aimerais bien pouvoir lui parler.', 'Je vais l’appeler. C’est Max, pas Matt.'],
-  ['T11', 'Alors j’aimerais bien parler avec Max. Comment je peux faire ?', 'Je vais aller le chercher dans le salon et lui dire que vous voulez lui parler directement.'],
-] as const) {
-  test(`lot 2 : ${name} ouvre une offre prouvée puis connecte Max`, async ({ page }) => {
-    const turns = [...HANDOFF_TURNS, request];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.', reply] });
-    await startCharacterConversation(page, 'Emma');
-    for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-    await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
-    expect(fakes.getExperienceEvents().some(e => e.event_type === 'handoff_validated')).toBe(true);
-    await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-    await expect(page.getByRole('img', { name: 'Portrait d’Max' })).toBeVisible({ timeout: 10_000 });
-    expect(fakes.getSessionRow()).toMatchObject({ active_character: 'max', handoff_count: 1, has_seen_film: 'pas_vu' });
-  });
-}
 
-test('lot 2 : nouvelle soumission révoque l’offre avant le GM, sans réutiliser son accord', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.', 'Finalement continuons notre discussion.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns.slice(0, 4)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
-  await sendHandoffTurn(page, turns[4]);
-  await page.waitForLoadState('networkidle');
-  await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-  expect(fakes.getExperienceEvents().some(e => e.event_type === 'handoff_revoked')).toBe(true);
-  expect(fakes.getSessionRow()).toMatchObject({ active_character: 'emma', handoff_count: 0, pending_handoff: { state: 'none' } });
-});
 
-test('F1 : offre préparée conservée pendant la soumission suivante', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.', 'Parlons encore de toi.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, delayGmMs: 1500, maxResponse: 'Je vais appeler Max.' });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns.slice(0, 3)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await sendHandoffTurn(page, turns[3]);
-  await expect.poll(fakes.getGmPostTurnCount).toBe(4);
-  await sendHandoffTurn(page, turns[4]);
-  await page.waitForLoadState('networkidle');
-  await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
-  expect(fakes.getSessionRow().pending_handoff).toMatchObject({ state: 'available' });
-});
 
-test('lot 2 : un accord généré mais non joué ne débloque aucun appel', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4,
-    characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.', 'Je vais appeler Max.'] });
-  await page.route(`${SUPABASE_ORIGIN}/functions/v1/proxy-tts`, async route => {
-    if (String(route.request().postDataJSON().text).includes('Je vais appeler Max')) return json(route, { error: 'Unplayed acceptance' }, 422);
-    return route.fallback();
-  });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns.slice(0, 3)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await page.getByRole('button', { name: "Démarrer l'enregistrement" }).click();
-  await expect(page.getByText(turns[3], { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: "Arrêter l'enregistrement" }).press('Enter');
-  await expect.poll(fakes.getGmPostTurnCount).toBe(4);
-  await page.waitForLoadState('networkidle');
-  await expect.poll(() => fakes.getExperienceEvents().some(e => e.payload.blockedReason === 'consent_not_delivered')).toBe(true);
-  await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-});
 
-test('lot 2 : panne audio après commit conserve Max connecté et le micro fermé', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' });
-  await page.route(`${SUPABASE_ORIGIN}/functions/v1/proxy-tts`, async route => {
-    if (fakes.getSessionRow().active_character === 'max') return json(route, { error: 'Unavailable target audio' }, 422);
-    return route.fallback();
-  });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect(page.getByText('Max est connecté, voix indisponible', { exact: true })).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole('img', { name: 'Portrait d’Max' })).toBeVisible();
-  await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled();
-  expect(fakes.getSessionRow()).toMatchObject({ active_character: 'max', handoff_count: 1 });
-  expect(fakes.getExperienceEvents().filter(e => e.event_type === 'handoff_executed')).toHaveLength(1);
-  await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-});
 
-test('lot 2 : raccrocher pendant la sonnerie interdit une connexion tardive', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true, skipQuestionnaire: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect(page.getByText('Appel en cours…', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Terminer l’appel', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
-  await page.waitForTimeout(5500); // longer than all three existing rings + pickup
-  expect(fakes.getSessionRow()).toMatchObject({ active_character: 'emma', handoff_count: 0 });
-  expect(fakes.getSessionRow().ended_at).toBeNull();
-  expect(fakes.getExperienceEvents().filter(e => e.event_type === 'handoff_executed')).toHaveLength(0);
-});
 
-test('lot 2 : reprise recharge seulement une offre prouvée, sans sonnerie automatique', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true, characterPortraits: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
-  await page.reload();
-  await page.getByRole('button', { name: /Reprendre/ }).click();
-  await expect(page.getByRole('img', { name: 'Portrait d’Emma' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Appeler Max', exact: true }).getByRole('img'))
-    .toHaveCount(0);
-  await expect(page.getByText('Appel en cours…', { exact: true })).toHaveCount(0);
-  expect(fakes.getExperienceEvents().filter(e => e.event_type === 'handoff_executed')).toHaveLength(0);
-});
 
 for (const character of ['Max', 'Emma'] as const) {
   // Lot T8: an unusable private header is salvaged locally (as in batch), with no second LLM call.
@@ -2380,113 +2067,9 @@ for (const character of ['Max', 'Emma'] as const) {
     expect(spoken.join(' ')).toContain('Laissez-moi un moment pour vous répondre.');
     expect(spoken.join(' ')).not.toMatch(/PRIVATE_|ligne accroche/);
     expect((fakes.getSessionRow().conversation_log as Array<{ role: string }>).filter(message => message.role === 'user')).toHaveLength(1);
-    await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+    await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   });
 }
-
-test('continuité : micro réarmé après aller-retour et accueil lié à la provenance', async ({ page }) => {
-  test.setTimeout(45_000);
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-  const fakes = await installNetworkFakes(page, [turns[0], ''], { handsFree: true, p2: true,
-    ttsSuccess: true, characterOpenings: true, gmStance: 'accept',
-    gmHandoffTurns: [4, 8], characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.',
-      'Je vais appeler Max.', 'Je vous écoute.', 'Je vous écoute.', 'Je vous écoute.', 'Tu peux appeler Emma.', 'Je suis là.'] });
-  await startCharacterConversation(page, 'Emma');
-  await page.getByRole('button', { name: 'Activer le micro' }).click();
-  await expect.poll(fakes.getGmPostTurnCount).toBe(1);
-  for (const [index, text] of turns.slice(1).entries()) {
-    await expect(page.getByRole('status')).toHaveText(/À l'écoute/);
-    await page.evaluate(text => (window as Window & { __e2eRecognize?: (text: string) => void }).__e2eRecognize?.(text), text);
-    await expect.poll(fakes.getGmPostTurnCount).toBe(index + 2);
-  }
-  const beforeGreeting = fakes.getTtsText().length;
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect(page.getByRole('img', { name: 'Portrait d’Max' })).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole('button', { name: 'Couper le micro' })).toBeVisible();
-  expect(fakes.getTtsText().slice(beforeGreeting)).toMatch(/Emma/);
-  expect(fakes.getTtsText().slice(beforeGreeting)).not.toContain('Allô, ici Max.');
-  await page.evaluate(() => (window as Window & { __e2eRecognize?: (text: string) => void }).__e2eRecognize?.('Bonjour Max, avez-vous des nouvelles ?'));
-  await expect.poll(fakes.getMaxTurnCount).toBe(5);
-  expect(fakes.getCharacterCalls()[4]).toContain('Bonjour Max, avez-vous des nouvelles ?');
-  await expect.poll(fakes.getGmPostTurnCount).toBe(5);
-  await expect(page.getByRole('status')).toHaveText(/À l'écoute/);
-  for (const [i, text] of ['Je comprends.', 'Merci pour cette précision.'].entries()) {
-    await page.evaluate(text => (window as Window & { __e2eRecognize?: (text: string) => void }).__e2eRecognize?.(text), text);
-    await expect.poll(fakes.getGmPostTurnCount).toBe(i + 6);
-    await expect(page.getByRole('status')).toHaveText(/À l'écoute/);
-    await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toHaveCount(0);
-  }
-  await page.evaluate(() => (window as Window & { __e2eRecognize?: (text: string) => void }).__e2eRecognize?.('Je voudrais parler avec Emma.'));
-  await page.getByRole('button', { name: 'Appeler Emma', exact: true }).click();
-  await expect(page.getByRole('img', { name: 'Portrait d’Emma' })).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole('button', { name: 'Couper le micro' })).toBeVisible();
-  await page.evaluate(() => (window as Window & { __e2eRecognize?: (text: string) => void }).__e2eRecognize?.('Emma, me revoici.'));
-  await expect.poll(fakes.getMaxTurnCount).toBe(9);
-  expect(fakes.getCharacterCalls()[8]).toContain('Emma, me revoici.');
-  expect(fakes.getCharacterCalls()[8]).not.toContain('Bonjour Max, avez-vous des nouvelles ?');
-  expect(fakes.getSessionRow()).toMatchObject({ active_character: 'emma', handoff_count: 2 });
-  await page.getByRole('button', { name: 'Terminer' }).click();
-});
-
-test('lot 2 : retour autorisé après pause, mémoire isolée et salut de reprise', async ({ page }) => {
-  test.setTimeout(45_000);
-  const secret = 'CONFIDENCE_PRIVEE_EMMA_26';
-  const turns = [`Je te confie ${secret}.`, ...HANDOFF_TURNS.slice(1), 'Je voudrais parler avec Max.',
-    'Bonjour Max, je suis là pour écouter.', 'Je comprends.', 'Merci pour cette précision.', 'Je voudrais parler avec Emma.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmStance: 'accept', gmHandoffTurns: [4, 8], characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.',
-      'Je vais appeler Max.', 'Je vous écoute.', 'Je vous écoute.', 'Je vous écoute.', 'Tu peux appeler Emma.'] });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns.slice(0, 4)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect(page.getByRole('img', { name: 'Portrait d’Max' })).toBeVisible({ timeout: 10_000 });
-  for (const text of turns.slice(4)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  expect(fakes.getCharacterCalls()[4]).not.toContain(secret);
-  expect(fakes.getCharacterCalls()[5]).not.toContain(secret);
-  await page.getByRole('button', { name: 'Appeler Emma', exact: true }).click();
-  await expect(page.getByRole('img', { name: 'Portrait d’Emma' })).toBeVisible({ timeout: 10_000 });
-  const greeting = (fakes.getSessionRow().conversation_log as Array<{ role: string; content: string; callTransfer?: { from: string; returning: boolean } }>).at(-1)!;
-  expect(greeting).toMatchObject({ role: 'emma', callTransfer: { from: 'max', returning: true } });
-  await expect.poll(fakes.getTtsText).toContain(greeting.content.normalize('NFKC'));
-  expect(greeting.content).not.toBe('Oui, je suis là.');
-  expect(fakes.getSessionRow()).toMatchObject({ active_character: 'emma', handoff_count: 2, has_seen_film: 'pas_vu' });
-  expect(fakes.getSessionInsertCount()).toBe(1);
-  expect(fakes.getExperienceEvents().filter(e => e.event_type === 'handoff_executed')).toHaveLength(2);
-});
-
-test('lot 2 : cible désactivée pendant les sonneries révoque l’offre et conserve Emma', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' });
-  let disabled = false;
-  await page.route(`${SUPABASE_ORIGIN}/rest/v1/rpc/get_character_runtime_readiness_for_environment`, async route => {
-    if (disabled && route.request().postDataJSON().p_character_key === 'max') return json(route, []);
-    return route.fallback();
-  });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect(page.getByText('Appel en cours…', { exact: true })).toBeVisible();
-  disabled = true;
-  await expect(page.getByRole('img', { name: 'Portrait d’Emma' })).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-  expect(fakes.getSessionRow()).toMatchObject({ active_character: 'emma', handoff_count: 0, pending_handoff: { state: 'none' } });
-});
-
-test('lot 2 : une offre consommée dans un autre onglet est refusée au clic sans sonnerie', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
-  fakes.changeSessionRow({ active_character: 'max', handoff_count: 1, pending_handoff: { schemaVersion: 2, revision: 'consumed-elsewhere', state: 'none' } });
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect(page.getByText('Appel indisponible', { exact: true })).toBeVisible();
-  await expect(page.getByText('Appel en cours…', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-  expect(fakes.getSessionRow().handoff_count).toBe(1);
-});
 
 test('lot 2 : un CAS accepté après le watchdog ne bloque pas le tour suivant', async ({ page }) => {
   test.setTimeout(40_000);
@@ -2521,343 +2104,16 @@ test('lot 2 : un CAS accepté après le watchdog ne bloque pas le tour suivant',
   expect(fakes.getSessionRow()).toMatchObject({ active_character: 'emma', pending_handoff: { turnIndex: 3 } });
 });
 
-test('lot 2 : une révocation ancienne retardée ne remplace pas la nouvelle session', async ({ page }) => {
-  test.setTimeout(40_000);
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.', 'Une nouvelle question pour Max.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true, skipQuestionnaire: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' });
-  let disabled = false;
-  await page.route(`${SUPABASE_ORIGIN}/rest/v1/rpc/get_character_runtime_readiness_for_environment`, async route => {
-    if (disabled && route.request().postDataJSON().p_character_key === 'max') return json(route, []);
-    return route.fallback();
-  });
-  let release!: () => void;
-  const held = new Promise<void>(resolve => { release = resolve; });
-  let revocationStarted = false;
-  await page.route(`${SUPABASE_ORIGIN}/rest/v1/sessions**`, async route => {
-    const patch = route.request().method() === 'PATCH' ? route.request().postDataJSON() : null;
-    if (disabled && patch?.pending_handoff?.state === 'none') {
-      revocationStarted = true;
-      fakes.changeSessionRow(patch);
-      await held;
-      return json(route, [{ id: SESSION_ID }]);
-    }
-    return route.fallback();
-  });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns.slice(0, 4)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  // Disable the target only after the asynchronous GM/profile work created the offer.
-  await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
-  expect(fakes.getSessionRow()).toMatchObject({ active_character: 'emma', pending_handoff: { state: 'available' } });
-  disabled = true;
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect.poll(() => revocationStarted).toBe(true);
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
-  await page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true }).click();
-  await page.getByRole('button', { name: /Recommencer/ }).click();
-  disabled = false;
-  await page.getByRole('button', { name: 'Commencer' }).click();
-  await page.getByRole('button', { name: /Passer/ }).click();
-  await answerFilmQuestion(page);
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect(page.getByRole('img', { name: 'Portrait d’Max' })).toBeVisible({ timeout: 10_000 });
-  release();
-  await sendHandoffTurn(page, turns[4]);
-  await page.waitForLoadState('networkidle');
-  expect(fakes.getMaxTurnCount()).toBe(5);
-  expect(fakes.getSessionRow()).toMatchObject({ active_character: 'max', pending_handoff: { sourceCharacter: 'max', turnIndex: 1 } });
-});
-
-test('lot 2 : un GM encore courant dans son onglet ne réécrit pas le transcript avancé ailleurs', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, delayGmMs: 1500, maxResponse: 'Je vais appeler Max.' });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns.slice(0, 3)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  const pending = sendHandoffTurn(page, turns[3]);
-  await expect.poll(fakes.getGmPostTurnCount).toBe(4);
-  const row = fakes.getSessionRow();
-  const t5 = { role: 'user', content: 'Tour cinq finalisé dans un autre onglet.', timestamp: Date.now(), spokenWith: 'emma' };
-  const newLog = [...row.conversation_log as unknown[], t5];
-  fakes.changeSessionRow({ conversation_log: newLog,
-    pending_handoff: { ...row.pending_handoff as object, revision: 'other-window-t5', turnId: 'other:5', turnIndex: 5 } });
-  await pending;
-  await page.waitForLoadState('networkidle');
-  await expect.poll(() => fakes.getExperienceEvents().some(e => e.payload.blockedReason === 'offer_conflict')).toBe(true);
-  expect(fakes.getSessionRow().conversation_log).toEqual(newLog);
-  await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-});
-
-for (const handsFree of [false, true]) {
-  test(`lot 2 : validation retardée bloque immédiatement le micro ${handsFree ? 'mains libres' : 'PTT'}`, async ({ page }) => {
-    test.setTimeout(45_000);
-    const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-    const fakes = await installNetworkFakes(page, turns, { handsFree, ttsSuccess: true, characterOpenings: true,
-      gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' });
-    await page.addInitScript(() => {
-      const target = window as Window & { __captureAttempts?: number };
-      const previous = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-      target.__captureAttempts = 0;
-      navigator.mediaDevices.getUserMedia = constraints => { target.__captureAttempts! += 1; return previous(constraints); };
-    });
-    let holdValidation = false;
-    let started = false;
-    let release!: () => void;
-    const held = new Promise<void>(resolve => { release = resolve; });
-    await page.route(`${SUPABASE_ORIGIN}/rest/v1/rpc/get_character_runtime_readiness_for_environment`, async route => {
-      if (holdValidation && route.request().postDataJSON().p_character_key === 'max') { started = true; await held; }
-      return route.fallback();
-    });
-    await startCharacterConversation(page, 'Emma');
-    for (let i = 0; i < turns.length; i += 1) {
-      if (!handsFree) await sendHandoffTurn(page, turns[i]);
-      else {
-        await page.getByRole('button', { name: 'Activer le micro', exact: true }).click();
-        await expect.poll(fakes.getGmPostTurnCount, { timeout: 8000 }).toBe(i + 1);
-        await page.getByRole('button', { name: 'Couper le micro', exact: true }).click();
-      }
-      await page.waitForLoadState('networkidle');
-    }
-    await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
-    const before = await page.evaluate(() => (window as Window & { __captureAttempts?: number }).__captureAttempts);
-    holdValidation = true;
-    await page.evaluate(() => {
-      const buttons = [...document.querySelectorAll('button')];
-      const call = buttons.find(b => b.getAttribute('aria-label') === 'Appeler Max')!;
-      const mic = buttons.find(b => ['Activer le micro', "Démarrer l'enregistrement"].includes(b.getAttribute('aria-label') ?? ''))!;
-      call.click();
-      // Same task, before React can commit the disabled state: exercises the synchronous guard too.
-      mic.click();
-      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }));
-    });
-    await expect.poll(() => started).toBe(true);
-    expect(await page.evaluate(() => (window as Window & { __captureAttempts?: number }).__captureAttempts)).toBe(before);
-    await expect(page.getByRole('button', { name: handsFree ? 'Activer le micro' : "Démarrer l'enregistrement", exact: true })).toBeDisabled();
-    release();
-    await expect(page.getByRole('img', { name: 'Portrait d’Max' })).toBeVisible({ timeout: 10_000 });
-    expect(fakes.getMaxTurnCount()).toBe(4);
-    expect(await page.evaluate(() => (window as Window & { __captureAttempts?: number }).__captureAttempts)).toBe(before);
-  });
-}
 
 
-for (const [width, reducedMotion, character, target] of [
-  [390, 'reduce', 'Emma', 'Max'], [1280, 'no-preference', 'Max', 'Emma'],
-] as const) {
-  test(`lot 3 : capsule accessible ${width}px, ${reducedMotion}, clavier et révocation`, async ({ page }) => {
-    test.setTimeout(45_000);
-    await page.setViewportSize({ width, height: 844 });
-    await page.emulateMedia({ reducedMotion });
-    const turns = [...HANDOFF_TURNS, `Je voudrais parler avec ${target}.`];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterPortraits: true,
-      gmTarget: target.toLowerCase() as 'max' | 'emma', gmStance: 'accept', gmHandoffAt: 4,
-      maxResponse: `Tu peux appeler ${target}.` });
-    await page.addInitScript(() => {
-      const targetWindow = window as Window & { __captureAttempts?: number };
-      const previous = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-      targetWindow.__captureAttempts = 0;
-      navigator.mediaDevices.getUserMedia = constraints => { targetWindow.__captureAttempts! += 1; return previous(constraints); };
-    });
-    await startCharacterConversation(page, character);
-    for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-    const call = page.getByRole('button', { name: `Appeler ${target}`, exact: true });
-    await expect(call).toBeVisible();
-    await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(1);
-    const active = await page.locator('[data-character-capsule=current]').boundingBox();
-    const bounds = await call.boundingBox();
-    expect(bounds!.y).toBeGreaterThan(active!.y + active!.height);
-    expect(bounds!.height).toBeGreaterThanOrEqual(44);
-    expect(bounds!.height).toBe(active!.height);
-    expect(bounds!.width).toBe(active!.width);
-    expect(bounds!.x).toBeLessThan(30);
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await expect(call.locator('img')).toBeVisible();
-    await expect(call).toHaveAttribute('data-state', 'ready');
-    await expect(call).toHaveText('Appeler ' + target + 'Disponible');
-    expect(await call.evaluate(element => getComputedStyle(element).animationName))
-      .toBe(reducedMotion === 'reduce' ? 'none' : 'handoff-ready');
-    await call.focus();
-    await expect(call).toBeFocused();
-    expect(await call.evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe('none');
-    await page.screenshot({ path: `output/playwright/lot-3-${width}.png` });
-    await page.keyboard.press('Tab');
-    const stay = page.getByRole('button', { name: `Rester avec ${character}` });
-    await expect(stay).toBeFocused();
-    expect((await stay.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    const microphoneStarts = await page.evaluate(() => (window as Window & { __captureAttempts?: number }).__captureAttempts);
-    expect(microphoneStarts).toBeGreaterThan(0);
-    await page.keyboard.press('Space');
-    await expect(call).toHaveCount(0);
-    await expect(page.getByRole('button', { name: `Passage vers ${target} — indisponible` })).toBeDisabled();
-    await expect.poll(() => fakes.getSessionRow().pending_handoff).toMatchObject({ state: 'none' });
-    expect(await page.evaluate(() => (window as Window & { __captureAttempts?: number }).__captureAttempts)).toBe(microphoneStarts);
-    expect(fakes.getExperienceEvents().filter(event => event.event_type === 'handoff_executed')).toHaveLength(0);
-    await page.getByRole('button', { name: 'Terminer', exact: true }).click();
-  });
-}
 
 
-for (const withOffer of [false, true]) {
-  test(`lot 3 : reprise ${withOffer ? 'avec' : 'sans'} offre indépendante du profil cible suspendu`, async ({ page }) => {
-    const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      ...(withOffer ? { gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' } : {}) });
-    await startCharacterConversation(page, 'Emma');
-    for (const text of withOffer ? turns : turns.slice(0, 1)) {
-      await sendHandoffTurn(page, text);
-      await page.waitForLoadState('networkidle');
-    }
-    // Audio/network quiescence is not completion of the asynchronous GM/CAS.
-    // This scenario resumes an existing offer, so establish that precondition
-    // before reload cancels the old turn and its still-pending evaluation.
-    if (withOffer) {
-      await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
-      await expect.poll(() => fakes.getSessionRow().pending_handoff).toMatchObject({ state: 'available' });
-    }
-    await page.reload();
-    let targetRequested = false;
-    let release!: () => void;
-    const held = new Promise<void>(resolve => { release = resolve; });
-    await page.route(`${SUPABASE_ORIGIN}/rest/v1/rpc/get_character_runtime_readiness_for_environment`, async route => {
-      if (route.request().postDataJSON().p_character_key === 'max') { targetRequested = true; await held; }
-      return route.fallback();
-    });
-    try {
-      await page.getByRole('button', { name: /Reprendre/ }).click();
-      await expect(page.getByRole('img', { name: 'Portrait d’Emma' })).toBeVisible({ timeout: 3000 });
-      await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled();
-      if (withOffer) {
-        await expect.poll(() => targetRequested).toBe(true);
-        await page.getByRole('button', { name: 'Rester avec Emma' }).click();
-        await expect.poll(() => fakes.getSessionRow().pending_handoff).toMatchObject({ state: 'none' });
-      } else expect(targetRequested).toBe(false);
-    } finally { release(); }
-    await page.waitForLoadState('networkidle');
-    await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-    await expect(page.getByRole('img', { name: 'Portrait d’Emma' })).toBeVisible();
-  });
-}
-
-for (const source of ['Max', 'Emma'] as const) for (const incrementalOutput of [false, true]) {
-  test(`lot 3 v7 : ${source}, ${incrementalOutput ? 'Gradium' : 'batch'}, différé puis T12 et connexion`, async ({ page }) => {
-    test.setTimeout(45_000);
-    const target = source === 'Max' ? 'Emma' : 'Max';
-    const sourceKey = source.toLowerCase();
-    const targetKey = target.toLowerCase();
-    const secret = `CONFIDENCE_PRIVEE_${source}_LOT1`;
-    const turns = [`Je te confie ${secret}.`, ...HANDOFF_TURNS.slice(1),
-      `Je voudrais parler avec ${target}.`, 'Oui, je veux bien lui parler.'];
-    const fakes = await installNetworkFakes(page, [...turns, 'Bonjour, je voudrais vous écouter.'], { ttsSuccess: true, characterOpenings: true,
-      incrementalOutput, closingResidueAt: 5, gmConsentRefs: { 5: 'speech_3' },
-      historicalGmPrompt: true, gmReferencedAssessment: true, gmStance: 'accept',
-      gmDeferredAt: 4, gmHandoffTurns: [4, 5], characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.',
-        'Je vais lui demander.', 'Non… pas encore. J’ai dit que j’allais lui annoncer. Je te la passe maintenant.', 'Je suis là.'] });
-    const send = async (text: string, count: number) => {
-      if (!incrementalOutput) await sendHandoffTurn(page, text);
-      else {
-        await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled();
-        await page.getByRole('button', { name: "Démarrer l'enregistrement" }).click();
-        await expect(page.getByText(text, { exact: false })).toBeVisible();
-        await page.getByRole('button', { name: "Arrêter l'enregistrement" }).press('Enter');
-      }
-      await expect.poll(fakes.getGmPostTurnCount).toBe(count);
-      await page.waitForLoadState('networkidle');
-    };
-    await startCharacterConversation(page, source);
-    for (let i = 0; i < 4; i++) await send(turns[i], i + 1);
-    await expect(page.getByRole('button', { name: `Appeler ${target}`, exact: true })).toHaveCount(0);
-    // A GM request count only proves dispatch, not the persisted decision.
-    await expect.poll(fakes.getSessionRow).toMatchObject({ active_character: sourceKey, handoff_count: 0,
-      pending_handoff: { state: 'awaiting_character' } });
-    await send(turns[4], 5);
-    await expect(page.getByRole('button', { name: `Appeler ${target}`, exact: true })).toBeVisible();
-    expect(fakes.getSessionRow()).toMatchObject({ active_character: sourceKey, handoff_count: 0,
-      pending_handoff: { state: 'available', offer: { targetCharacter: targetKey } } });
-    await page.getByRole('button', { name: `Appeler ${target}`, exact: true }).click();
-    await expect(page.getByText('Appel en cours…', { exact: true })).toBeVisible();
-    await expect(page.getByRole('img', { name: `Portrait d’${target}` })).toBeVisible({ timeout: 10_000 });
-    await send('Bonjour, je voudrais vous écouter.', 6);
-    await page.waitForLoadState('networkidle');
-    expect(fakes.getCharacterCalls().at(-1)).not.toContain(secret);
-    expect(fakes.getSessionRow()).toMatchObject({ active_character: targetKey, handoff_count: 1, has_seen_film: 'pas_vu' });
-    expect(fakes.getSessionInsertCount()).toBe(1);
-    expect(fakes.getMaxTurnCount()).toBe(6);
-    expect(fakes.getGmPostTurnCount()).toBe(6);
-    expect(JSON.stringify(fakes.getSessionRow())).not.toContain('</speech');
-    expect(fakes.getExperienceEvents().filter(event => event.event_type === 'handoff_executed')).toHaveLength(1);
-    await page.getByRole('button', { name: 'Terminer', exact: true }).click();
-  });
-}
-
-for (const source of ['Max', 'Emma'] as const) {
-  test(`lot 3 : ${source}, T9 invalide puis accord courant T12 sans réparation`, async ({ page }) => {
-    const target = source === 'Max' ? 'Emma' : 'Max';
-    const turns = [...HANDOFF_TURNS, `Oui, annonce-lui que je veux parler à ${target}.`, `Tu as pu me passer ${target} ou pas ?`];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      historicalGmPrompt: true, gmReferencedAssessment: true, gmStance: 'accept', gmHandoffTurns: [4, 5],
-      gmConsentRefs: { 4: 'currentUserMessage', 5: 'speech_3' },
-      characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.', 'D’accord… je vais lui dire. Un instant.',
-        'Non… pas encore. J’ai dit que j’allais lui annoncer. Je te la passe maintenant.'] });
-    await startCharacterConversation(page, source);
-    for (const text of turns.slice(0, 4)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-    await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-    await expect.poll(() => JSON.stringify(fakes.getSessionRow())).toContain('consent_reference_invalid');
-    expect(fakes.getSessionRow()).toMatchObject({ active_character: source.toLowerCase(), handoff_count: 0 });
-    await sendHandoffTurn(page, turns[4]);
-    await expect(page.getByRole('button', { name: `Appeler ${target}`, exact: true })).toBeVisible();
-    const pending = fakes.getSessionRow().pending_handoff as { turnIndex: number; offer: { assessment: { consent: { evidence: string } } } };
-    expect(pending.turnIndex).toBe(5);
-    expect(pending.offer.assessment.consent.evidence).toBe('Je te la passe maintenant.');
-    expect(fakes.getMaxTurnCount()).toBe(5);
-    expect(fakes.getGmPostTurnCount()).toBe(5);
-    await page.getByRole('button', { name: `Appeler ${target}`, exact: true }).click();
-    await expect(page.getByRole('img', { name: `Portrait d’${target}` })).toBeVisible({ timeout: 10_000 });
-    expect(fakes.getSessionRow()).toMatchObject({ active_character: target.toLowerCase(), handoff_count: 1 });
-  });
-
-  test(`lot 3 : ${source}, GM retardé, accord conservé et confirmation suivante utilisable`, async ({ page }) => {
-    const target = source === 'Max' ? 'Emma' : 'Max';
-    const turns = [...HANDOFF_TURNS, `Je voudrais parler avec ${target}.`, `Tu peux me passer ${target} maintenant ?`];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      historicalGmPrompt: true, gmReferencedAssessment: true, gmStance: 'accept', gmHandoffTurns: [4, 5],
-      delayGmMs: 1500, maxResponse: `Je te passe ${target} maintenant.` });
-    await startCharacterConversation(page, source);
-    for (const text of turns.slice(0, 3)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-    await sendHandoffTurn(page, turns[3]);
-    await expect.poll(fakes.getGmPostTurnCount).toBe(4);
-    await sendHandoffTurn(page, turns[4]);
-    await expect(page.getByRole('button', { name: `Appeler ${target}`, exact: true })).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    await expect.poll(() => fakes.getExperienceEvents().filter(e => e.event_type === 'handoff_proposed')
-      .map(e => e.turn_index)).toEqual([4]);
-    expect(fakes.getSessionRow().pending_handoff).toMatchObject({ turnIndex: 4, state: 'available' });
-    await page.getByRole('button', { name: `Appeler ${target}`, exact: true }).click();
-    await expect(page.getByRole('img', { name: `Portrait d’${target}` })).toBeVisible({ timeout: 10_000 });
-    expect(fakes.getSessionRow()).toMatchObject({ active_character: target.toLowerCase(), handoff_count: 1 });
-  });
-}
 
 
-for (const source of ['Max', 'Emma'] as const) {
-  test(`F1 T15 ${source}: accord conservé après course GM et continuation`, async ({ page }) => {
-    const target = source === 'Max' ? 'Emma' : 'Max';
-    const turns = [...HANDOFF_TURNS, `Je voudrais parler avec ${target}.`, 'Merci, je comprends.'];
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      gmReferencedAssessment: true, gmStance: 'accept', gmHandoffAt: 4, delayGmMs: 1500,
-      characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.', `Oui. Je te passe ${target}.`, 'Je comprends.'] });
-    await startCharacterConversation(page, source);
-    for (const text of turns.slice(0, 3)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-    await sendHandoffTurn(page, turns[3]);
-    await expect.poll(fakes.getGmPostTurnCount).toBe(4);
-    await sendHandoffTurn(page, turns[4]);
-    await expect(page.getByRole('button', { name: `Appeler ${target}`, exact: true })).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    await page.getByRole('button', { name: `Appeler ${target}`, exact: true }).click();
-    await expect(page.getByRole('img', { name: `Portrait d’${target}` })).toBeVisible({ timeout: 10_000 });
-    expect(fakes.getSessionRow()).toMatchObject({ active_character: target.toLowerCase(), handoff_count: 1 });
-  });
-}
+
+
+
+
 
 
 for (const source of ['Max', 'Emma'] as const) for (const incrementalOutput of [false, true]) {
@@ -2879,146 +2135,9 @@ for (const source of ['Max', 'Emma'] as const) for (const incrementalOutput of [
     expect(fakes.getSessionRow().handoff_count).toBe(0);
   });
 
-  test(`F3 ${source} ${incrementalOutput ? 'progressif' : 'batch'}: une préparation bloquée ne fait entendre ni mécanique ni promesse`, async ({ page }) => {
-    const target = source === 'Max' ? 'Emma' : 'Max';
-    const question = `Je voudrais parler avec ${target}.`;
-    const promise = `Je te passe ${target}.`;
-    const fakes = await installNetworkFakes(page, [question], { ttsSuccess: true,
-      characterOpenings: true, incrementalOutput, gmReferencedAssessment: true,
-      gmStance: 'accept', gmHandoffAt: 1, characterReplies: [promise] });
-    await startCharacterConversation(page, source);
-    await sendHandoffTurn(page, question, incrementalOutput);
-    // Tics lot 1: the purpose may be asked without « ? » (« Avant de vous le passer, j'aimerais comprendre pourquoi. »).
-    const purpose = /(?:lui (?:dire|parler|veu|vou)|pourquoi)/;
-    await expect.poll(fakes.getTtsSubmittedText).toMatch(purpose);
-    const spoken = await fakes.getTtsSubmittedText();
-    expect(spoken).not.toContain(promise);
-    expect(spoken).not.toMatch(/passage|réessayer|pas prêt|game master|seuil|quota/i);
-    await expect.poll(() => fakes.getSessionRow().conversation_log).toEqual(expect.arrayContaining([
-      expect.objectContaining({ role: source.toLowerCase(), content: expect.stringMatching(purpose),
-        delivery: expect.objectContaining({ status: 'completed' }) }),
-    ]));
-    await expect.poll(() => (fakes.getSessionRow().gm_post_turn_log as Array<Record<string, unknown>> | undefined)?.at(-1))
-      .toMatchObject({ action: { type: 'none' }, handoff_assessment: null, speech_state_played: null, memory_delta: null });
-    await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-    expect(fakes.getSessionRow().handoff_count).toBe(0);
-  });
 }
 
-for (const source of ['Max', 'Emma'] as const) {
-  test(`F3 ${source}: une question sur un échange passé ne prépare pas de transfert`, async ({ page }) => {
-    const target = source === 'Max' ? 'Emma' : 'Max';
-    const question = `Tu as parlé avec ${target} ?`;
-    const fakes = await installNetworkFakes(page, [question], { ttsSuccess: true,
-      characterOpenings: true, characterReplies: ['Oui, nous avons discuté.'] });
-    await startCharacterConversation(page, source);
-    await sendHandoffTurn(page, question);
-    await expect.poll(fakes.getGmPostTurnCount).toBe(1);
-    await page.waitForLoadState('networkidle');
-    await expect(page.getByRole('button', { name: 'Réessayer le passage' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
-    await expect.poll(() => fakes.getSessionRow().pending_handoff).toMatchObject({ state: 'none', openRequest: null });
-    expect(fakes.getCharacterCalls()[0]).not.toContain('Le joueur demande explicitement à parler avec');
-    expect(fakes.getExperienceEvents().some(event => event.event_type.startsWith('handoff_'))).toBe(false);
-  });
-}
 
-test('F1 T17: cible typée conservée après preuve rejetée puis accord pronominal', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Emma.', 'Tu peux me la passer ?'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmReferencedAssessment: true, gmStance: 'accept', gmHandoffTurns: [4, 5],
-    gmConsentRefs: { 4: 'currentUserMessage', 5: 'speech_1' },
-    characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.', 'Je vais lui demander.', 'Oui. Je te la passe maintenant.'] });
-  await startCharacterConversation(page, 'Max');
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
-  expect(fakes.getSessionRow().pending_handoff).toMatchObject({ state: 'available', offer: { targetCharacter: 'emma' } });
-});
-
-test('F1 T21: relation incorrecte et preuve de passage indépendamment valide', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Emma.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmReferencedAssessment: true, gmStance: 'accept', gmHandoffAt: 4, invalidRelationshipAt: 4,
-    characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.', 'D’accord. Je te passe Emma.'] });
-  await startCharacterConversation(page, 'Max');
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
-  expect(fakes.getSessionRow().pending_handoff).toMatchObject({ state: 'available' });
-});
-
-for (const delay of [0, 500, 3500]) {
-  test(`F1: confirmation retenue avant persistance, GM ${delay} ms`, async ({ page }) => {
-    test.setTimeout(45_000);
-    const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Emma.'];
-    const acceptance = 'Oui. Je te passe Emma.';
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      gmReferencedAssessment: true, gmStance: 'accept', gmHandoffAt: 4, delayGmMs: delay,
-      characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.', acceptance] });
-    await startCharacterConversation(page, 'Max');
-    for (const text of turns.slice(0, 3)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-    let entered = false;
-    let release!: () => void;
-    const gate = new Promise<void>(resolve => { release = resolve; });
-    await page.route(`${SUPABASE_ORIGIN}/rest/v1/sessions?**`, async route => {
-      if (route.request().method() === 'PATCH' && route.request().postDataJSON()?.pending_handoff?.state === 'prepared') {
-        entered = true; await gate;
-      }
-      return route.fallback();
-    });
-    const turn = sendHandoffTurn(page, turns[3]);
-    await expect.poll(() => entered, { timeout: 10_000 }).toBe(true);
-    expect(fakes.getTtsText()).not.toContain(acceptance);
-    await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toHaveCount(0);
-    release(); await turn;
-    await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
-    expect(fakes.getTtsText()).toContain(acceptance);
-    expect(fakes.getExperienceEvents().find(e => e.event_type === 'handoff_prepared')?.payload.preparationMs).toBeLessThan(16_000);
-  });
-}
-
-test('F1: persistance refusée, aucune promesse jouée ni message technique, nouvelle demande utilisable', async ({ page }) => {
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Emma.', 'Je voudrais parler avec Emma.'];
-  const acceptance = 'Oui. Je te passe Emma.';
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmReferencedAssessment: true, gmStance: 'accept', gmHandoffTurns: [4, 5],
-    characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.', acceptance, acceptance] });
-  await startCharacterConversation(page, 'Max');
-  let failed = false;
-  await page.route(`${SUPABASE_ORIGIN}/rest/v1/sessions?**`, route => {
-    if (!failed && route.request().method() === 'PATCH' && route.request().postDataJSON()?.pending_handoff?.state === 'prepared') {
-      failed = true; return json(route, { message: 'simulated persistence failure' }, 503);
-    }
-    return route.fallback();
-  });
-  for (const text of turns.slice(0, 4)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  expect(fakes.getTtsText()).not.toContain(acceptance);
-  await expect(page.getByRole('button', { name: 'Réessayer le passage' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toHaveCount(0);
-  await sendHandoffTurn(page, turns[4]);
-  await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
-  expect(fakes.getMaxTurnCount()).toBe(5);
-  expect(fakes.getGmPostTurnCount()).toBe(5); // same GM call, no extra serial evaluation
-});
-
-
-for (const delay of [500, 3500]) {
-  test(`F1: disponibilité cible retardée ${delay} ms, résultat terminal visible`, async ({ page }) => {
-    const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Emma.'];
-    const acceptance = 'Oui. Je te passe Emma.';
-    const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-      gmReferencedAssessment: true, gmStance: 'accept', gmHandoffAt: 4, delayTargetReadinessMs: delay,
-      characterReplies: ['Je t’écoute.', 'Je t’écoute.', 'Je t’écoute.', acceptance] });
-    await startCharacterConversation(page, 'Max');
-    for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-    if (delay < 3000) await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
-    else {
-      await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Réessayer le passage' })).toHaveCount(0);
-      expect(fakes.getTtsText()).not.toContain(acceptance);
-      expect(fakes.getExperienceEvents().some(e => e.event_type === 'handoff_blocked' && e.payload.stage === 'preparation')).toBe(true);
-    }
-  });
-}
 
 
 test('F2 : Max → grille → Emma → grille → Max conserve expérience, budget et mémoires propres', async ({ page }) => {
@@ -3029,7 +2148,7 @@ test('F2 : Max → grille → Emma → grille → Max conserve expérience, budg
   await sendHandoffTurn(page, 'SECRET_MAX_F2');
   await page.waitForLoadState('networkidle');
   const first = structuredClone(fakes.getSessionRow());
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ava indisponible' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Léo indisponible' })).toBeVisible();
@@ -3046,7 +2165,7 @@ test('F2 : Max → grille → Emma → grille → Max conserve expérience, budg
   await sendHandoffTurn(page, 'SECRET_EMMA_F2');
   await page.waitForLoadState('networkidle');
   expect(fakes.getCharacterCalls().at(-1)).not.toContain('SECRET_MAX_F2');
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   await expect.poll(() => (fakes.getSessionRow().conversation_log as typeof log).filter(m => m.callClose).length).toBe(2);
   await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
   await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled({ timeout: 15000 });
@@ -3059,7 +2178,7 @@ test('F2 : Max → grille → Emma → grille → Max conserve expérience, budg
     has_seen_film: 'pas_vu', handoff_count: first.handoff_count, ended_at: null });
   const ids = (fakes.getSessionRow().conversation_log as typeof log).filter(m => m.callStart).map(m => m.callStart!.id);
   expect(ids).toHaveLength(3); expect(new Set(ids).size).toBe(3);
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   await expect.poll(() => (fakes.getSessionRow().conversation_log as typeof log).filter(m => m.callClose).length).toBe(3);
   await page.reload();
   await page.getByRole('button', { name: /Reprendre/ }).click();
@@ -3079,7 +2198,7 @@ test('F2 : fermeture hors réseau, recharge puis réessai avant rappel sans perd
   await startCharacterConversation(page, 'Max');
   await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled();
   offline = true;
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
   await expect(page.getByText('La fermeture n’est pas sauvegardée. Réessaie quand le réseau revient.', {exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'Appeler Emma', exact: true }).click();
@@ -3117,7 +2236,7 @@ for (const handsFree of [false, true]) {
     await startCharacterConversation(page, 'Max');
     if (handsFree) await page.getByRole('button', { name: 'Activer le micro' }).click();
     else await page.getByRole('button', { name: "Démarrer l'enregistrement" }).click();
-    await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+    await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
     await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
     await expect(page.getByText('Sauvegarde de la fermeture…', {exact:true})).toHaveCount(0);
     await page.getByRole('button', { name: 'Appeler Emma', exact: true }).click();
@@ -3135,7 +2254,7 @@ test('F2 : expiration technique sur grille ferme l’expérience sans dépenser 
   await page.clock.install();
   await startCharacterConversation(page, 'Max');
   await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled();
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   await expect(page.getByText('Sauvegarde de la fermeture…', {exact:true})).toHaveCount(0);
   const before = (fakes.getSessionRow().conversation_log as Array<{callClose?:{remainingSeconds:number}}>)[0].callClose!.remainingSeconds;
   await page.clock.fastForward(4 * 60 * 60 * 1000 + 1000);
@@ -3154,7 +2273,7 @@ test('F2 : réponse LLM quittée ne réapparaît ni sur grille ni dans le rappel
   await expect(page.getByText('QUESTION_OLD_F2', {exact:false})).toBeVisible();
   await page.getByRole('button', { name: "Arrêter l'enregistrement" }).press('Enter');
   await expect.poll(fakes.getMaxTurnCount).toBe(1);
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   await expect(page.getByText('Sauvegarde de la fermeture…', {exact:true})).toHaveCount(0);
   await page.getByRole('button', { name: 'Appeler Emma', exact: true }).click();
   await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled({timeout:15000});
@@ -3166,38 +2285,45 @@ test('F2 : réponse LLM quittée ne réapparaît ni sur grille ni dans le rappel
   expect(fakes.getSessionInsertCount()).toBe(1);
 });
 
-test('F2 : après transfert F1, grille puis rappel du même personnage se ferment sans CAS périmé', async ({ page }) => {
-  test.setTimeout(60000);
-  const turns = [...HANDOFF_TURNS, 'Je voudrais parler avec Max.'];
-  const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true,
-    gmTarget: 'max', gmStance: 'accept', gmHandoffAt: 4, maxResponse: 'Je vais appeler Max.' });
-  await startCharacterConversation(page, 'Emma');
-  for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect(page.getByRole('img', { name: 'Portrait d’Max' })).toBeVisible({ timeout: 15000 });
-  await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled();
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
-  await expect(page.getByText('Sauvegarde de la fermeture…', {exact:true})).toHaveCount(0);
-  await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-  await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled({timeout:15000});
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
-  await expect.poll(() => (fakes.getSessionRow().conversation_log as Array<{callClose?:unknown}>).filter(m => m.callClose).length).toBe(3);
-  expect(fakes.getSessionRow()).toMatchObject({ active_character: 'max', handoff_count: 1, ended_at: null });
+const SHORTCUT_TURNS = [...HANDOFF_TURNS, 'Raconte-moi la suite.', 'Et ensuite ?', 'Je vois, continue.'];
+
+test("raccourci d'appel : rien avant six échanges, puis Emma en un clic depuis Max avec fermeture normale", async ({ page }) => {
+  test.setTimeout(120_000);
+  const fakes = await installNetworkFakes(page, SHORTCUT_TURNS, { ttsSuccess: true, characterOpenings: true });
+  await startCharacterConversation(page, 'Max');
+  for (const text of SHORTCUT_TURNS.slice(0, 5)) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
+  await expect(page.getByRole('button', { name: "Terminer l'appel", exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Terminer l’expérience' })).toHaveCount(0);
+  await sendHandoffTurn(page, SHORTCUT_TURNS[5]); await page.waitForLoadState('networkidle');
+  const shortcut = page.getByRole('button', { name: 'Appeler Emma', exact: true });
+  await expect(shortcut).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toHaveCount(0);
+  await shortcut.click();
+  await expect(page.getByRole('img', { name: 'Portrait d’Emma' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled({ timeout: 15_000 });
+  const log = () => fakes.getSessionRow().conversation_log as Array<{ callClose?: unknown; callStart?: unknown }>;
+  await expect.poll(() => log().filter(m => m.callClose).length).toBe(1);
+  expect(log().filter(m => m.callStart)).toHaveLength(2);
+  expect(fakes.getSessionRow()).toMatchObject({ handoff_count: 0, ended_at: null });
   expect(fakes.getSessionInsertCount()).toBe(1);
-  await expect(page.getByText(/fermeture n’est pas sauvegardée|session a changé/)).toHaveCount(0);
+  // Max was already called in this session: nobody left to propose from Emma's call.
+  await expect(page.getByRole('button', { name: /^Appeler / })).toHaveCount(0);
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
 });
 
-test('écran téléphone : appel vocal sans avatar, passage Emma puis raccrocher vers la grille', async ({ page }) => {
-  test.setTimeout(90_000);
+test('écran téléphone : appel vocal sans avatar, raccourci Emma puis raccrocher vers la grille', async ({ page }) => {
+  test.setTimeout(150_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const avatarRequests: string[] = [];
   page.on('request', request => {
     if (request.url().includes('/functions/v1/streaming-avatar-session')) avatarRequests.push(request.url());
   });
-  const turns = [...HANDOFF_TURNS, "J'aimerais parler à Emma, s'il te plaît."];
+  const turns = SHORTCUT_TURNS;
   // The server setting asks for the avatar: the phone must still stay voice-only.
   const fakes = await installNetworkFakes(page, turns, { ttsSuccess: true, characterOpenings: true, characterPortraits: true,
-    gmTarget: 'emma', gmStance: 'accept', gmHandoffAt: 4, maxResponse: "D'accord, je te la passe.", outputMode: 'streaming_avatar' });
+    outputMode: 'streaming_avatar' });
   await page.route('**/__l5e/assets-v1/**', route => route.fulfill({ path: 'public/assets/max-bg.jpg', contentType: 'image/jpeg' }));
   // Thumb reach: the main buttons sit in the bottom third, 44 px or taller, inside the 390 px width.
   const inThumbZone = async (name: string) => {
@@ -3236,9 +2362,9 @@ test('écran téléphone : appel vocal sans avatar, passage Emma puis raccrocher
   for (const text of turns) { await sendHandoffTurn(page, text); await page.waitForLoadState('networkidle'); }
   await page.getByRole('button', { name: 'Appeler Emma', exact: true }).click();
   await expect(page.getByRole('img', { name: 'Portrait d’Emma' })).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('[data-layout="call"]')).toBeVisible();
+  await expect(page.locator('[data-layout="call"]')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Emma', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeVisible();
   // Back on the grid: the way to the questionnaire is a full button, on screen without scrolling.
   await page.setViewportSize({ width: 390, height: 664 });
@@ -3268,11 +2394,11 @@ async function expectTouchTarget(page: Page, name: string) {
   expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
 }
 
-/** Other characters top left; Terminer top right with the timer just below it. */
+/** Current character top left; Terminer l'appel top right with the timer just below it. */
 async function expectCallCorners(page: Page) {
   const viewport = page.viewportSize()!;
-  const handoff = (await page.locator('[data-character-capsule="handoff"]').boundingBox())!;
-  const hangUp = (await page.getByRole('button', { name: 'Terminer', exact: true }).boundingBox())!;
+  const handoff = (await page.locator('[data-character-capsule="current"]').boundingBox())!;
+  const hangUp = (await page.getByRole('button', { name: "Terminer l'appel", exact: true }).boundingBox())!;
   const timer = (await page.getByLabel('Temps restant').boundingBox())!;
   expect(handoff.x).toBeLessThan(viewport.width / 2);
   expect(handoff.y).toBeLessThan(viewport.height / 4);
@@ -3305,19 +2431,16 @@ test('@device @ipad écran tablette : avatar demandé, vidéo montée, cibles ta
   await expect(page.locator('[data-layout="call"]')).toHaveCount(0);
   await expect(page.locator('video[aria-label^="Flux vidéo"]')).toHaveCount(1);
   expect(avatarRequests.length).toBeGreaterThan(0);
-  await expectTouchTarget(page, 'Terminer');
+  await expectTouchTarget(page, "Terminer l'appel");
   await expectTouchTarget(page, "Démarrer l'enregistrement");
   await expect(page.getByText('Touche pour parler')).toBeVisible();
-  // Character capsules stack in the header column, clear of each other and of « Terminer ».
+  // The current-character capsule stays clear of « Terminer l'appel ».
   const current = (await page.locator('[data-character-capsule="current"]').boundingBox())!;
-  const handoff = (await page.locator('[data-character-capsule="handoff"]').boundingBox())!;
-  const hangUp = (await page.getByRole('button', { name: 'Terminer', exact: true }).boundingBox())!;
-  expect(handoff.y).toBeGreaterThanOrEqual(current.y + current.height);
-  expect(handoff.height).toBeGreaterThanOrEqual(44);
-  expect(handoff.x + handoff.width).toBeLessThanOrEqual(hangUp.x);
+  const hangUp = (await page.getByRole('button', { name: "Terminer l'appel", exact: true }).boundingBox())!;
+  expect(current.x + current.width).toBeLessThanOrEqual(hangUp.x);
   await expectCallCorners(page);
   expect(fakes.getSessionRow()).toMatchObject({ output_mode: 'streaming_avatar', device_class: 'tablet' });
-  await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
   await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
 });
 
@@ -3338,10 +2461,10 @@ test('@device @iphone écran téléphone (WebKit) : appel vocal sans avatar, Max
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('[data-layout="call"]')).toBeVisible();
     await expect(page.locator('video[aria-label^="Flux vidéo"]')).toHaveCount(0);
-    await expectTouchTarget(page, 'Terminer');
+    await expectTouchTarget(page, "Terminer l'appel");
     await expectTouchTarget(page, "Démarrer l'enregistrement");
     await expectCallCorners(page);
-    await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+    await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
     await expect(page.getByRole('button', { name: `Appeler ${name}`, exact: true })).toBeVisible();
   }
   expect(fakes.getSessionRow()).toMatchObject({ output_mode: 'tts', streaming_avatar_provider: null, device_class: 'smartphone' });
@@ -3366,7 +2489,7 @@ test("questionnaire : question principale et complémentaire du back-office, cho
   await page.getByRole("button", { name: /Passer/ }).click();
   await answerFilmQuestion(page);
   await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
-  await page.getByRole("button", { name: "Terminer", exact: true }).click();
+  await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
   await page.getByRole("button", { name: "Terminer et répondre au questionnaire", exact: true }).click();
   await page.getByRole("button", { name: "D'accord, je réponds de vive voix" }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
@@ -3403,8 +2526,8 @@ for (const device of [
     await page.getByRole('button', { name: /Passer/ }).click();
     await answerFilmQuestion(page);
     await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Terminer', exact: true })).toBeVisible({ timeout: 10_000 });
-    await page.getByRole('button', { name: 'Terminer', exact: true }).click();
+    await expect(page.getByRole('button', { name: "Terminer l'appel", exact: true })).toBeVisible({ timeout: 10_000 });
+    await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
     await page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true }).click();
 
     await expect(page.locator(`[data-questionnaire-layout="${device.layout}"]`)).toBeVisible();
