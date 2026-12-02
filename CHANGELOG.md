@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire : confidentialité claire à l'introduction] — 2026-12-02
+
+- Introduction du questionnaire v2 en cinq puces courtes + lien « Détail de la confidentialité » (`/confidentialite`, nouvel onglet). Vérifié dans le code : l'audio part en streaming vers le service de transcription (Deepgram par défaut, réglable en admin) et Ava n'en garde aucun fichier ; les textes sont enregistrés (Supabase, ligne Notion « Questionnaire AVA » avec Session ID, appareil, âge ; email facultatif dans la colonne Email) et traités par OpenRouter pour relance et note proposée.
+- Retirés car non étayés : « environ 4 minutes » (durée jamais mesurée), « l'audio n'est jamais enregistré » (remplacé par « nous ne gardons aucun enregistrement audio »). Pas de « anonyme » ni « aucun tiers » : session liée aux réponses, prestataires de traitement. Consentement et page Confidentialité inchangés. Rien en production.
+
 ## [Interruption douce, lot 1 : finir la phrase au lieu d'un arrêt net (voix seule)] — 2026-12-02
 
 - Nouveau réglage `softInterruptMs` (Admin › Game Master › mains libres, « Interruption douce », **0 = arrêt net actuel, par défaut**). Au-delà, quand le joueur coupe la parole en voix seule (ElevenLabs et autres moteurs hors Gradium incrémental), la phrase en cours va jusqu'à sa fin, au plus ce délai (2000 conseillé pour l'essai), puis la voix s'éteint en fondu de 200 ms ; les phrases suivantes sont abandonnées et la réponse suivante attend le silence de la queue.

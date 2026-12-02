@@ -695,9 +695,15 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
         {!startedAt && (
           <section className="space-y-5 rounded-lg border border-border bg-secondary/30 p-5" data-testid="questionnaire-welcome">
             <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">Vos retours vont nous aider à améliorer l'expérience.</h2>
-            <p className="text-sm text-foreground">
-              Quelques choix rapides et six questions courtes, environ 4 minutes. Vos réponses sont enregistrées au fur et à mesure, sous forme de texte, pour améliorer
-              l'expérience ; vous pourrez les relire et les corriger à la fin. Le micro reste ouvert pendant les questions ; l'audio n'est jamais enregistré.
+            <ul className="list-disc space-y-2 pl-5 text-sm text-foreground" data-testid="questionnaire-privacy-points">
+              <li>Quelques choix rapides et six questions courtes, à voix haute ou par écrit.</li>
+              <li>Vos réponses sont enregistrées au fur et à mesure, sous forme de texte. Vous pourrez les relire et les corriger à la fin.</li>
+              <li>Le micro reste ouvert pendant les questions. Votre voix est transcrite en texte par un service spécialisé ; nous ne gardons aucun enregistrement audio.</li>
+              <li>L'équipe lit vos réponses pour améliorer l'expérience. Des services techniques (transcription, analyse, stockage) les traitent pour nous.</li>
+              <li>Aucun nom demandé, mais vos réponses restent liées à votre session de test. Si vous laissez votre email (facultatif), il est enregistré avec elles.</li>
+            </ul>
+            <p className="text-xs text-muted-foreground">
+              <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="underline">Détail de la confidentialité</a>
             </p>
             <QuestionnaireActionBar docked={phone}>
               <button type="button" className={primaryButton} onClick={() => { mic.enable(); setStartedAt(new Date().toISOString()); }}>

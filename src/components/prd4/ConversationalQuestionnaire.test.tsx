@@ -426,7 +426,15 @@ describe("ConversationalQuestionnaire", () => {
 
   it("opens on the privacy notice, then introduces the first question only", async () => {
     render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
-    expect(screen.getByTestId("questionnaire-welcome")).toHaveTextContent(/enregistrées au fur et à mesure.*Le micro reste ouvert pendant les questions ; l'audio n'est jamais enregistré/);
+    const welcome = screen.getByTestId("questionnaire-welcome");
+    const points = screen.getByTestId("questionnaire-privacy-points").querySelectorAll("li");
+    expect(points).toHaveLength(5);
+    expect(welcome).toHaveTextContent(/enregistrées au fur et à mesure, sous forme de texte/);
+    expect(welcome).toHaveTextContent(/nous ne gardons aucun enregistrement audio/);
+    // Nothing the code cannot back: no duration, no "anonyme", no "aucun tiers".
+    expect(welcome).not.toHaveTextContent(/minutes|anonyme|tiers|jamais/i);
+    expect(welcome).toHaveTextContent(/liées à votre session de test.*email \(facultatif\), il est enregistré/);
+    expect(screen.getByRole("link", { name: "Détail de la confidentialité" })).toHaveAttribute("href", "/confidentialite");
     expect(screen.queryByLabelText("Votre réponse")).not.toBeInTheDocument();
     accept();
     expect(screen.getByTestId("questionnaire-intro")).toHaveTextContent("Répondez à voix haute, librement");
