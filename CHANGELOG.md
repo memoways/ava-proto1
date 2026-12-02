@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Feuille de route de décembre 2026 (docs seulement)] — 2026-12-02
+
+- `docs/feuille_de_route_decembre_2026.md` : carte des tâches Notion et des chantiers ouverts, relations, cinq vagues, rang et point de reprise par tâche, compléments pour l'au revoir (A2) et l'ouverture avec le bénévole (A3), protocole de test des appels longs, cadrage des champs souvenir des extraits, chantiers anciens à classer, actions humaines en attente.
+- Notion (Gamilab, tâches seulement) : rang et lien sur 15 tâches ; « Corriger la proposition automatique des notes du questionnaire » passée Terminé (#366, #367). Aucun code modifié.
+
 ## [Appel par boutons, lot 1 : fin du passage direct entre personnages] — 2026-12-02
 
 - Écran d'appel : « Terminer » devient « Terminer l'appel » (toujours actif, même comportement que le raccrochage) ; aucun « Terminer l'expérience » dans l'appel.

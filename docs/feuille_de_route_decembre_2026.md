@@ -1,7 +1,6 @@
 # Feuille de route Ava — décembre 2026
 
-Date : 2 décembre 2026 (soir). Base : main `28be72af`, PR #374 (appel par boutons, lot 1) en
-cours de fusion. Sources : tâches Notion « Tâches Storygami » (Gamilab) ouvertes ou modifiées
+Date : 2 décembre 2026 (soir). Base : main `5beecaf0` (appel par boutons lot 1 fusionné, #374). Sources : tâches Notion « Tâches Storygami » (Gamilab) ouvertes ou modifiées
 depuis le 20 novembre, [réunion avec Romed du 2 décembre](https://app.notion.com/p/42a62322e5958080941fc423786abf5d),
 `docs/etat_courant.md`, prompts de reprise du dépôt.
 
@@ -35,7 +34,7 @@ Pixis le 5 décembre, Soleure en janvier 2027 (français et allemand publics).
 
 ### Vague 0 — finir l'ouvert (2 et 3 décembre)
 
-1. Fusion vérifiée de #374 (appel par boutons, lot 1).
+1. Appel par boutons lot 1 fusionné (#374, main `5beecaf0`).
 2. Tâches Notion remises à l'heure : « Remplacer le passage direct » → Terminé après fusion ;
    « Corriger la proposition automatique des notes du questionnaire » → Terminé (#366, #367).
 3. Lovable, à confirmer : redéploiement de `rag-question-corpus` (modèles lot 4) et de
@@ -95,7 +94,7 @@ Rang = ordre de passage dans les vagues. « Humain » : aucun agent de code.
 
 | Rang | Tâche Notion | État | Prochaine étape | Reprise |
 |---|---|---|---|---|
-| 0.1 | [Remplacer le passage direct entre personnages](https://app.notion.com/p/48a62322e59582ea90d401c4383b9afb) | En cours | Fusion de #374, puis Terminé | `prompt_reprise_appel_par_boutons_lot_1.md` (exécuté) |
+| 0.1 | [Remplacer le passage direct entre personnages](https://app.notion.com/p/48a62322e59582ea90d401c4383b9afb) | En cours | Lot 1 fusionné (#374) : Terminé après vérification | `prompt_reprise_appel_par_boutons_lot_1.md` (exécuté) |
 | 0.2 | [Corriger la proposition automatique des notes du questionnaire](https://app.notion.com/p/58b62322e595825791e401237256f267) | En cours → Terminé | Livré par #366, #367 | — |
 | 1.1 | [Gérer l'au revoir et la mémoire d'un raccrochage](https://app.notion.com/p/a4c62322e59583079fcb81bdcf05b640) | À faire | Lot 2 de l'appel par boutons + complément A2 | `prompt_reprise_appel_par_boutons_lot_2.md` (livré avec #374) |
 | 1.2 | [Cadrer l'ouverture de l'appel avec le bénévole](https://app.notion.com/p/c1662322e5958327b33881f7a23b0013) | À faire | Souvenirs absents lot 2 + complément A3 | `prompt_reprise_souvenirs_absents_lot_2.md` |
