@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ enqueue: vi.fn(), drain: vi.fn(), chunk: vi.fn((_text: string, _options?: unknown) => ["Bonjour"]), cancel: vi.fn() }));
-vi.mock("@/services/tts/queue", () => ({ TTSQueue: class { enqueue = mocks.enqueue; drain = mocks.drain; cancel = mocks.cancel; } }));
+const mocks = vi.hoisted(() => ({ enqueue: vi.fn(), drain: vi.fn(), chunk: vi.fn((_text: string, _options?: unknown) => ["Bonjour"]), cancel: vi.fn(),
+  softStop: vi.fn((_ms: number) => Promise.resolve()), soft: { stopped: false } }));
+vi.mock("@/services/tts/queue", () => ({ TTSQueue: class { enqueue = mocks.enqueue; drain = mocks.drain; cancel = mocks.cancel; softStop = (ms: number) => { mocks.soft.stopped = true; return mocks.softStop(ms); }; get softStopped() { return mocks.soft.stopped; } cancelled = false; } }));
 vi.mock("@/services/tts/textChunking", () => ({ chunkTextForTTS: mocks.chunk }));
 vi.mock("@/services/tts/providerSettings", () => ({ getActiveProviderId: () => "elevenlabs" }));
 const gameplay = vi.hoisted(() => ({ VOICE_STREAMED_LLM: false as boolean }));
@@ -91,5 +92,50 @@ describe("voice-only streamed reply (latency lot 4)", () => {
     feed.push("Jamais dite.");
     expect(mocks.enqueue).toHaveBeenCalledTimes(1);
     expect(mocks.cancel).toHaveBeenCalled();
+  });
+});
+
+
+describe("soft interruption (interruption douce)", () => {
+  beforeEach(() => { vi.clearAllMocks(); mocks.soft.stopped = false; mocks.chunk.mockImplementation((text: string) => [text]); });
+
+  it("does nothing when no reply is playing", () => {
+    expect(new LocalTTSOutput().softInterrupt(2000)).toBe(false);
+    expect(mocks.softStop).not.toHaveBeenCalled();
+  });
+
+  it("soft-stops the running reply, ignores the turn abort that follows, and returns what was heard", async () => {
+    const controller = new AbortController();
+    let finish!: (value: unknown) => void;
+    mocks.drain.mockReturnValue(new Promise(resolve => { finish = resolve; }));
+    const output = new LocalTTSOutput();
+    const render = output.renderText("Une phrase.", { signal: controller.signal });
+    await Promise.resolve(); await Promise.resolve();
+
+    expect(output.softInterrupt(2000)).toBe(true);
+    expect(mocks.softStop).toHaveBeenCalledWith(2000);
+    controller.abort("player-barge-in");
+    expect(mocks.cancel).not.toHaveBeenCalled();
+
+    finish({ status: "cancelled", playedSegments: 1, generatedSegments: 1, soft: { heardTexts: ["Une phrase."], cutMidSegment: false } });
+    const result = await render;
+    expect(result.soft).toEqual({ heardTexts: ["Une phrase."], cutMidSegment: false });
+  });
+
+  it("a hard interrupt (hang-up, dispose) still cancels at once", async () => {
+    mocks.drain.mockReturnValue(new Promise(() => {}));
+    const output = new LocalTTSOutput();
+    void output.renderText("Une phrase.");
+    await Promise.resolve(); await Promise.resolve();
+    output.interrupt();
+    expect(mocks.cancel).toHaveBeenCalledOnce();
+  });
+
+  it("refuses a zero cap: the setting off means the current net stop", async () => {
+    mocks.drain.mockReturnValue(new Promise(() => {}));
+    const output = new LocalTTSOutput();
+    void output.renderText("Une phrase.");
+    await Promise.resolve(); await Promise.resolve();
+    expect(output.softInterrupt(0)).toBe(false);
   });
 });

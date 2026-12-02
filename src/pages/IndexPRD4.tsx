@@ -28,7 +28,7 @@ import { persistDeliveryReceipt } from "@/services/sessionConversationMemory";
 import { getActiveProviderId } from "@/services/tts/providerSettings";
 import { advanceHandoffTurn, parseHandoffState, restoreHandoffOffer, revokeHandoff, type HandoffState } from '@/services/characterHandoffState';
 import { readHandoffSnapshot, writeHandoffSnapshot, revalidateHandoffCall, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
-import type { ResponseDeliveryReceipt } from "@/services/responseDelivery";
+import { heardPrefix, type ResponseDeliveryReceipt } from "@/services/responseDelivery";
 import { processPRD4Turn, streamPRD4Turn, type PRD4StreamEvent } from "@/services/prd4Orchestrator";
 import { EMPTY_SHEET_COMPRESSION, getSheetCompressionSettings, sheetCompressionFor, type SheetCompressionSettings } from "@/services/characterSheetCompression";
 import {
@@ -2766,9 +2766,12 @@ const IndexPRD4 = () => {
         if (!streamedVoice) {
           const complete = outputResult.status === 'played' && outputResult.failedSegments === 0
             && outputResult.playedSegments > 0 && outputResult.playedSegments === outputResult.generatedSegments;
+          // Interruption douce : le reçu garde seulement les phrases entendues jusqu'au bout.
+          const soft = outputResult.soft ? heardPrefix(result.maxResponse, outputResult.soft.heardTexts) : null;
           persistReceipt({ turnId, turnIndex, character: turnCharacter, intent: null, generated: result.maxResponse,
-            delivered: complete ? result.maxResponse : '', uncertain: complete ? '' : result.maxResponse, privateContinuation: '',
-            status: complete ? 'completed' : outputResult.status === 'cancelled' ? 'cancelled' : 'failed',
+            delivered: soft ? soft.delivered : complete ? result.maxResponse : '',
+            uncertain: soft ? soft.uncertain : complete ? '' : result.maxResponse, privateContinuation: '',
+            status: soft ? (!soft.delivered ? 'cancelled' : soft.uncertain ? 'interrupted' : 'completed') : complete ? 'completed' : outputResult.status === 'cancelled' ? 'cancelled' : 'failed',
             scheduledSamples: null, playedSamples: null, sampleRate: null });
         }
         resolveHandoffDelivery(responseReceipt);
@@ -3328,12 +3331,17 @@ const IndexPRD4 = () => {
     const lastMessage = conversationRef.current.at(-1);
     cancelledPlayerTurnRef.current = audioStateRef.current === "max_thinking" && lastMessage?.role === "user"
       ? lastMessage.timestamp : null;
+    // Interruption douce (réglage > 0, voix seule) : la phrase entendue va à sa fin, bornée, puis fondu.
+    // Marqué avant les abort : la sortie ignore alors l'annulation du tour et ne coupe pas net.
+    let softInterrupted = false;
+    const softMs = handsFreeSettingsRef.current.softInterruptMs ?? 0;
+    if (softMs > 0) { try { softInterrupted = responseOutputRef.current?.softInterrupt?.(softMs) === true; } catch { /* arrêt net */ } }
     activeTurnSequenceRef.current += 1;
     activeTurnControllerRef.current?.abort("player-barge-in");
     activeTurnControllerRef.current = null;
     activeOutputControllerRef.current?.abort("player-barge-in");
     activeOutputControllerRef.current = null;
-    try { responseOutputRef.current?.interrupt(); } catch { /* ignore */ }
+    if (!softInterrupted) { try { responseOutputRef.current?.interrupt(); } catch { /* ignore */ } }
     isProcessingRef.current = false;
     resumeConversationTraceSync(true);
     setAudioState("user_speaking");

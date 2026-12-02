@@ -149,3 +149,110 @@ describe("TTSQueue drain status", () => {
     expect(vi.mocked(generateSpeech)).not.toHaveBeenCalled();
   });
 });
+
+describe("TTSQueue soft stop (interruption douce)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(tryCreateStreamingPlayback).mockReset();
+    vi.mocked(tryCreateStreamingPlayback).mockReturnValue(null);
+  });
+
+  /** Blob playback that only ends when `end()` is called, or when its signal aborts. */
+  function controllablePlayback() {
+    const ends: Array<() => void> = [];
+    vi.mocked(generateSpeech).mockResolvedValue(new Blob(["audio"], { type: "audio/mpeg" }));
+    vi.mocked(playAudioBlob).mockImplementation((_blob, onPlaybackStart, signal) => new Promise((resolve, reject) => {
+      onPlaybackStart?.(0);
+      ends.push(() => resolve({ status: "played", playbackStartMs: 0, playbackTotalMs: 5 }));
+      signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")), { once: true });
+    }));
+    return ends;
+  }
+
+  it("lets the sentence being heard finish, drops the next ones, and reports only what was heard", async () => {
+    const ends = controllablePlayback();
+    const queue = new TTSQueue();
+    queue.enqueue("Première phrase.");
+    queue.enqueue("Deuxième phrase.");
+    queue.enqueue("Troisième phrase.");
+    await vi.waitFor(() => expect(ends).toHaveLength(1));
+
+    const stopped = queue.softStop(5_000);
+    ends[0]();
+    await stopped;
+    const result = await queue.drain();
+
+    expect(vi.mocked(playAudioBlob)).toHaveBeenCalledTimes(1);
+    expect(result.status).toBe("cancelled");
+    expect(result.playedSegments).toBe(1);
+    expect(result.failedSegments).toBe(0);
+    expect(result.soft).toEqual({ heardTexts: ["Première phrase."], cutMidSegment: false });
+  });
+
+  it("cuts the sentence at the cap and does not count it as heard", async () => {
+    controllablePlayback();
+    const queue = new TTSQueue();
+    queue.enqueue("Une très longue phrase qui ne finit pas.");
+    await vi.waitFor(() => expect(vi.mocked(playAudioBlob)).toHaveBeenCalledTimes(1));
+
+    const started = performance.now();
+    const stopped = queue.softStop(40);
+    await stopped;
+    const result = await queue.drain();
+
+    expect(performance.now() - started).toBeGreaterThanOrEqual(35);
+    expect(result.status).toBe("cancelled");
+    expect(result.failedSegments).toBe(0);
+    expect(result.soft).toEqual({ heardTexts: [], cutMidSegment: true });
+  });
+
+  it("fades a streamed sentence out at the cap when the handle can ramp", async () => {
+    const fade = vi.fn();
+    const cancel = vi.fn();
+    let rejectFinished!: (e: unknown) => void;
+    const finished = new Promise<{ playbackTotalMs: number }>((_res, rej) => { rejectFinished = rej; });
+    finished.catch(() => {});
+    vi.mocked(tryCreateStreamingPlayback).mockReturnValue({
+      open: vi.fn(), started: Promise.resolve(), finished,
+      generationDone: new Promise(() => {}),
+      fadeOutAndCancel: (ms: number) => { fade(ms); rejectFinished(new DOMException("aborted", "AbortError")); },
+      cancel,
+    } as never);
+    const queue = new TTSQueue();
+    queue.enqueue("Phrase streamée.");
+    await vi.waitFor(() => expect(vi.mocked(tryCreateStreamingPlayback)).toHaveBeenCalled());
+    await new Promise(r => setTimeout(r, 10));
+
+    await queue.softStop(20, 150);
+    const result = await queue.drain();
+
+    expect(fade).toHaveBeenCalledWith(150);
+    expect(cancel).not.toHaveBeenCalled();
+    expect(result.failedSegments).toBe(0);
+    expect(result.soft?.cutMidSegment).toBe(true);
+  });
+
+  it("cancels at once when nothing is playing yet", async () => {
+    vi.mocked(generateSpeech).mockImplementation(() => new Promise(() => {}));
+    const queue = new TTSQueue();
+    queue.enqueue("Pas encore audible.");
+    await queue.softStop(2_000);
+    const result = await queue.drain();
+    expect(result.status).toBe("cancelled");
+    expect(result.playedSegments).toBe(0);
+    expect(vi.mocked(playAudioBlob)).not.toHaveBeenCalled();
+  });
+
+  it("a hard cancel still stops immediately, also after a soft stop (hang-up)", async () => {
+    controllablePlayback();
+    const queue = new TTSQueue();
+    queue.enqueue("Phrase en cours.");
+    await vi.waitFor(() => expect(vi.mocked(playAudioBlob)).toHaveBeenCalledTimes(1));
+    const stopped = queue.softStop(60_000);
+    queue.cancel();
+    await stopped;
+    const result = await queue.drain();
+    expect(result.status).toBe("cancelled");
+    expect(result.failedSegments).toBe(0);
+  });
+});

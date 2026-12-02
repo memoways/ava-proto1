@@ -16,7 +16,14 @@ export interface HandsFreeVoiceSettings {
   /** Nombre de mots reconnus nécessaires pour interrompre (évite toux, bruits, écho). */
   bargeInMinWords: number;
   interruptionStrategy?: "text" | "acoustic_confirmed";
+  /**
+   * Interruption douce (voix seule) : au lieu d'un arrêt net, la phrase entendue va jusqu'à sa fin,
+   * au plus ce nombre de millisecondes, puis la voix s'éteint en fondu. 0 = arrêt net (défaut).
+   */
+  softInterruptMs?: number;
 }
+
+export const SOFT_INTERRUPT_MAX_MS = 5_000;
 
 export const END_OF_SPEECH_MIN_MS = 300;
 export const END_OF_SPEECH_MAX_MS = 3_000;
@@ -31,6 +38,7 @@ export const HANDS_FREE_DEFAULTS: HandsFreeVoiceSettings = {
   bargeInEnabled: true,
   bargeInMinWords: 2,
   interruptionStrategy: "text",
+  softInterruptMs: 0,
 };
 
 function clamp(value: unknown, min: number, max: number, fallback: number): number {
@@ -48,6 +56,7 @@ export function normalizeHandsFreeSettings(raw: Partial<HandsFreeVoiceSettings> 
     bargeInEnabled: value.bargeInEnabled !== false,
     bargeInMinWords: clamp(value.bargeInMinWords, BARGE_IN_MIN_WORDS_MIN, BARGE_IN_MIN_WORDS_MAX, HANDS_FREE_DEFAULTS.bargeInMinWords),
     interruptionStrategy: value.interruptionStrategy === "acoustic_confirmed" ? "acoustic_confirmed" : "text",
+    softInterruptMs: clamp(value.softInterruptMs, 0, SOFT_INTERRUPT_MAX_MS, 0),
   };
 }
 

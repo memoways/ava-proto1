@@ -89,6 +89,8 @@ export function createElevenLabsPcmPlayback(
   const live = new Set<AudioBufferSourceNode>();
   let playCursor = 0;
   let hasPlayed = false;
+  let outGain: GainNode | null = null;
+  let fadeTimer: ReturnType<typeof setTimeout> | null = null;
   let fallbackBlob: Blob | null = null;
   let blobLaunched = false;
 
@@ -115,6 +117,7 @@ export function createElevenLabsPcmPlayback(
     }
     live.clear();
     pending.length = 0;
+    try { outGain?.disconnect(); } catch { /* already disconnected */ }
   }
 
   function failAll(err: unknown) {
@@ -148,6 +151,15 @@ export function createElevenLabsPcmPlayback(
     resolveFinished({ playbackTotalMs: Math.round(performance.now() - openedAt) });
   }
 
+  /** One gain node per line, only created for the soft interruption ramp (absent in test doubles). */
+  function masterGain(audio: AudioContext): GainNode | null {
+    if (outGain) return outGain;
+    if (typeof audio.createGain !== "function") return null;
+    outGain = audio.createGain();
+    outGain.connect(audio.destination);
+    return outGain;
+  }
+
   function scheduleChunk(samples: Float32Array, audio: AudioContext, fadeIn: boolean) {
     const buffer = audio.createBuffer(1, samples.length, sampleRate);
     const data = buffer.getChannelData(0);
@@ -158,7 +170,7 @@ export function createElevenLabsPcmPlayback(
     }
     const source = audio.createBufferSource();
     source.buffer = buffer;
-    source.connect(audio.destination);
+    source.connect(masterGain(audio) ?? audio.destination);
     const startAt = Math.max(audio.currentTime + SCHEDULE_MARGIN_S, playCursor);
     source.start(startAt);
     playCursor = startAt + buffer.duration;
@@ -325,9 +337,24 @@ export function createElevenLabsPcmPlayback(
     started: startedP,
     finished: finishedP,
     generationDone: generationP,
+    fadeOutAndCancel(fadeMs: number, reason?: unknown) {
+      if (cancelled || fadeTimer) return;
+      const audio = audioContext();
+      const gain = outGain;
+      if (!gain || !audio || mode !== "pcm" || live.size === 0) { handle.cancel(reason); return; }
+      const now = audio.currentTime;
+      try {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(gain.gain.value, now);
+        gain.gain.linearRampToValueAtTime(0, now + fadeMs / 1000);
+      } catch { handle.cancel(reason); return; }
+      fadeTimer = setTimeout(() => handle.cancel(reason), fadeMs + 30);
+    },
     cancel(reason?: unknown) {
       if (cancelled) return;
       cancelled = true;
+      if (fadeTimer) clearTimeout(fadeTimer);
+      fadeTimer = null;
       controller.abort(reason);
       const err = abortError(reason);
       stopSources();

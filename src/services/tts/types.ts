@@ -114,6 +114,11 @@ export interface TTSStreamPlaybackHandle {
   generationDone: Promise<TTSStreamGenerationStats>;
   /** Stops generation and playback immediately. Idempotent. */
   cancel(reason?: unknown): void;
+  /**
+   * Soft interruption: ramps the volume to zero over `fadeMs`, then cancels. Absent when the
+   * transport cannot ramp (callers then use `cancel()`).
+   */
+  fadeOutAndCancel?(fadeMs: number, reason?: unknown): void;
 }
 
 export interface TTSProvider {

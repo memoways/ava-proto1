@@ -17,6 +17,8 @@ type Playable =
   | { kind: "stream"; handle: TTSStreamPlaybackHandle };
 
 interface PendingEntry {
+  /** Text as enqueued, before TTS preparation: what the receipt reports as heard. */
+  rawText: string;
   text: string;
   options?: TTSOptions;
   resolvePlayable: (p: Playable) => void;
@@ -27,6 +29,10 @@ interface TTSQueueOptions {
   onError?: (err: Error) => void;
   onFirstPlaybackStart?: (latencyMs: number) => void;
   maxConcurrentGenerations?: number;
+}
+
+function isAbortLike(err: unknown): boolean {
+  return err instanceof Error && (err.name === "AbortError" || /abort|soft-stopped/i.test(err.message));
 }
 
 export class TTSQueue {
@@ -51,6 +57,12 @@ export class TTSQueue {
   private activeGenerations = 0;
   private readonly maxConcurrentGenerations: number;
   private readonly abortController = new AbortController();
+  // Soft interruption (interruption douce): the segment playing ends at its boundary, bounded.
+  private _softStopped = false;
+  private softTimer: ReturnType<typeof setTimeout> | null = null;
+  private current: { playable: Playable; segmentAbort: AbortController } | null = null;
+  private cutMidSegment = false;
+  private playedTexts: string[] = [];
 
   constructor(opts?: TTSQueueOptions) {
     this.onError = opts?.onError;
@@ -82,23 +94,29 @@ export class TTSQueue {
       rejectPlayable = reject;
     });
 
-    this.pending.push({ text: prepareTextForTTS(text), options, resolvePlayable, rejectPlayable });
+    playablePromise.catch(() => { /* dropped by cancel or soft stop */ });
+    this.pending.push({ rawText: text, text: prepareTextForTTS(text), options, resolvePlayable, rejectPlayable });
     this.scheduleFlush();
 
     this.queue = this.queue.then(async () => {
-      if (this._cancelled) return;
+      if (this._cancelled || this._softStopped) return;
+      const segmentAbort = new AbortController();
+      const forwardAbort = () => segmentAbort.abort(this.abortController.signal.reason);
+      this.abortController.signal.addEventListener("abort", forwardAbort, { once: true });
       try {
         const playable = await playablePromise;
-        if (this._cancelled) {
+        if (this._cancelled || this._softStopped) {
           if (playable.kind === "stream") playable.handle.cancel();
           return;
         }
+        this.current = { playable, segmentAbort };
         const playStart = performance.now();
         if (playable.kind === "blob") {
-          const result = await playAudioBlob(playable.blob, () => this.markFirstPlayback(), this.abortController.signal);
+          const result = await playAudioBlob(playable.blob, () => this.markFirstPlayback(), segmentAbort.signal);
           this.playbackStartMsTotal += result?.playbackStartMs ?? 0;
           this.playbackTotalMs += result?.playbackTotalMs ?? Math.round(performance.now() - playStart);
           this.playbackCount++;
+          this.playedTexts.push(text);
           console.log(`[TTS-Queue] Played sentence #${this.playbackCount} in ${(performance.now() - playStart).toFixed(0)}ms`);
         } else {
           playable.handle.open();
@@ -108,14 +126,20 @@ export class TTSQueue {
           const result = await playable.handle.finished;
           this.playbackTotalMs += result.playbackTotalMs;
           this.playbackCount++;
+          this.playedTexts.push(text);
           console.log(`[TTS-Queue] Played sentence #${this.playbackCount} (streamed) in ${(performance.now() - playStart).toFixed(0)}ms`);
         }
       } catch (err) {
         if (this._cancelled) return;
+        // Soft stop: dropped segments and the faded-out one are not failures.
+        if (this._softStopped && (this.cutMidSegment || isAbortLike(err))) return;
         console.error("[TTS-Queue] Error:", err);
         this.failedCount++;
         this.lastError = err instanceof Error ? err : new Error(String(err));
         this.reportError(err);
+      } finally {
+        this.abortController.signal.removeEventListener("abort", forwardAbort);
+        this.current = null;
       }
     });
   }
@@ -211,11 +235,16 @@ export class TTSQueue {
     generationWallMs: number;
     error?: Error;
     services?: ServiceObservation[];
+    /** Present after a soft interruption. */
+    soft?: { heardTexts: string[]; cutMidSegment: boolean };
   }> {
     await this.queue;
+    if (this.softTimer) { clearTimeout(this.softTimer); this.softTimer = null; }
+    // Soft stop reached its end: release whatever was still generating.
+    if (this._softStopped && !this._cancelled) this.cancel();
     const firstPlaybackStartMs = this.firstPlaybackStartMs ?? 0;
     if (this._cancelled) {
-      return { ...(this.services.length ? { services: [...this.services] } : {}), status: "cancelled", playedSegments: this.playbackCount, failedSegments: this.failedCount, generatedSegments: this.generationCount, playbackStartMs: this.playbackStartMsTotal, playbackTotalMs: this.playbackTotalMs, firstPlaybackStartMs, generationWallMs: this.generationWallMs, error: this.lastError };
+      return { ...(this.services.length ? { services: [...this.services] } : {}), status: "cancelled", playedSegments: this.playbackCount, failedSegments: this.failedCount, generatedSegments: this.generationCount, playbackStartMs: this.playbackStartMsTotal, playbackTotalMs: this.playbackTotalMs, firstPlaybackStartMs, generationWallMs: this.generationWallMs, error: this.lastError, ...(this._softStopped ? { soft: { heardTexts: [...this.playedTexts], cutMidSegment: this.cutMidSegment } } : {}) };
     }
     if (this.failedCount > 0) {
       return { ...(this.services.length ? { services: [...this.services] } : {}), status: "failed", playedSegments: this.playbackCount, failedSegments: this.failedCount, generatedSegments: this.generationCount, playbackStartMs: this.playbackStartMsTotal, playbackTotalMs: this.playbackTotalMs, firstPlaybackStartMs, generationWallMs: this.generationWallMs, error: this.lastError };
@@ -235,6 +264,44 @@ export class TTSQueue {
       const entry = this.pending.shift();
       entry?.rejectPlayable(error);
     }
+  }
+
+  /**
+   * Interruption douce: segments not started are abandoned; the segment being heard goes to its
+   * natural end (the sentence boundary), but at most `maxMs`, then fades out over `fadeMs`.
+   * Resolves once the audio is silent. Without audio playing it just cancels.
+   */
+  softStop(maxMs: number, fadeMs = 200): Promise<void> {
+    if (this._cancelled || this._softStopped) return this.queue;
+    this._softStopped = true;
+    const error = new Error("TTS queue soft-stopped");
+    while (this.pending.length > 0) this.pending.shift()?.rejectPlayable(error);
+    if (!this.current) { this.cancel(); return this.queue; }
+    this.softTimer = setTimeout(() => {
+      this.softTimer = null;
+      const current = this.current;
+      if (!current || this._cancelled) return;
+      this.cutMidSegment = true;
+      if (current.playable.kind === "stream") {
+        const { handle } = current.playable;
+        if (handle.fadeOutAndCancel) handle.fadeOutAndCancel(fadeMs, "soft-interrupt-cap");
+        else handle.cancel("soft-interrupt-cap");
+      } else current.segmentAbort.abort("soft-interrupt-cap");
+    }, Math.max(0, maxMs));
+    return this.queue;
+  }
+
+  get softStopped(): boolean {
+    return this._softStopped;
+  }
+
+  /** Text of the segments heard to their end, in order; a segment cut by the cap is not in it. */
+  get heardTexts(): string[] {
+    return [...this.playedTexts];
+  }
+
+  get cutDuringSegment(): boolean {
+    return this.cutMidSegment;
   }
 
   get cancelled(): boolean {

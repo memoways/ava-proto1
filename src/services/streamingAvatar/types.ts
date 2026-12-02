@@ -228,6 +228,8 @@ export interface ResponseOutputResult {
   generationWallMs?: number;
   error?: Error;
   videoLatency?: VideoLatencyObservation;
+  /** Soft interruption only: the segments heard to their end, and whether the cap cut one. */
+  soft?: { heardTexts: string[]; cutMidSegment: boolean };
 }
 
 export interface VideoLatencyObservation {
@@ -319,6 +321,11 @@ export interface ResponseOutput {
   renderTextStream?(feed: AvatarLineFeed, context?: ResponseOutputTurnContext): Promise<ResponseOutputResult>;
   attachMedia(element: HTMLMediaElement): void;
   interrupt(): void;
+  /**
+   * Interruption douce (voice only): the sentence being heard goes to its end, at most `maxMs`, then
+   * fades. Returns false when this output has no such mode or nothing is playing: use `interrupt()`.
+   */
+  softInterrupt?(maxMs: number): boolean;
   /** Listening posture while the player speaks (HeyGen, LemonSlice); others ignore the call. */
   setListening?(listening: boolean): void;
   dispose(): Promise<void>;

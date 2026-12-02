@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Interruption douce, lot 1 : finir la phrase au lieu d'un arrêt net (voix seule)] — 2026-12-02
+
+- Nouveau réglage `softInterruptMs` (Admin › Game Master › mains libres, « Interruption douce », **0 = arrêt net actuel, par défaut**). Au-delà, quand le joueur coupe la parole en voix seule (ElevenLabs et autres moteurs hors Gradium incrémental), la phrase en cours va jusqu'à sa fin, au plus ce délai (2000 conseillé pour l'essai), puis la voix s'éteint en fondu de 200 ms ; les phrases suivantes sont abandonnées et la réponse suivante attend le silence de la queue.
+- `TTSQueue.softStop`, `LocalTTSOutput.softInterrupt`, `fadeOutAndCancel` sur les lecteurs ElevenLabs PCM (gain Web Audio) et MP3 progressif (volume) ; autres transports : coupure nette au plafond. Raccrochage, fin de session et `interrupt()` restent immédiats.
+- Reçu de livraison : seules les phrases entendues jusqu'au bout comptent (`heardPrefix`) ; la phrase coupée par le plafond est « incertaine », le statut est `interrupted` ; mémoire et prompt suivant lisent ce préfixe.
+- Tests ajoutés (file, lecteur PCM, sortie locale, réglage, reçu) ; `test:quality` et `test:delivery` verts en local. Pas de détection de creux d'énergie dans le mot (reste à décider). Aucune migration, aucune Edge Function, rien en production. À écouter par Ulrich (ordinateur et iPhone). [Reprise lot 2](docs/prompt_reprise_interruption_douce_lot_2.md).
+
 ## [Télémétrie vocale écrite au bon tour (« Détail du tour », lot 5)] — 2026-12-01
 
 - Quand le joueur reprend la parole pendant que le personnage réfléchit, `voice_turn_finished` et `voice_turn_gm` portent désormais le `turn_index` / `turn_id` de la réponse (93 réponses sur 499 étaient au tour suivant en 14 jours). `voice_turn_started` garde le numéro pris à l'ouverture de l'écoute (joindre par `attempt_id`).
