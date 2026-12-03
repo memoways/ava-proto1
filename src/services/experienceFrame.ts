@@ -10,6 +10,7 @@
 import type { ConversationMessage, ExperienceFrameConfig, FilmAnswer } from "@/types";
 import { characterDisplayName } from './characterConversation';
 import { ESTABLISHED_FACTS_DEFAULT } from './establishedFacts';
+import { ABRUPT_LEAVE_CONTEXT } from './callFarewell';
 
 export type ExperiencePath = "seen" | "unseen";
 
@@ -64,6 +65,8 @@ export interface ExperienceFrameInput {
   /** Faits sur l'interlocuteur déjà acquis (prénom, statut…), issus de la mémoire. */
   knownAboutPlayer?: string[];
   callTransfer?: ConversationMessage['callTransfer'];
+  /** Appel par boutons lot 2: first turn of a recall after this character's previous call ended without a farewell. */
+  abruptLeave?: boolean;
   /** Lot K1 invariant « the awaited call is the one taking place »; `false` only for the judge's reference side. */
   callPresent?: boolean;
 }
@@ -87,7 +90,7 @@ export function buildExperienceFrame(input: ExperienceFrameInput): ExperienceFra
   // Like the film answer, the present of the call is factual context shared
   // identically by the character and the GM, whatever the editorial frame.
   const callPresent = (input.callPresent ?? ESTABLISHED_FACTS_DEFAULT) ? config.callPresentText : "";
-  const facts = [callPresent, filmContext, transferContext].filter(Boolean);
+  const facts = [callPresent, filmContext, transferContext, input.abruptLeave ? ABRUPT_LEAVE_CONTEXT : ''].filter(Boolean);
   if (!config.enabled) return { enabled: false, path, prompt: facts.join('\n') };
   const lines: string[] = [...facts];
   if (config.frameText) lines.push(config.frameText);

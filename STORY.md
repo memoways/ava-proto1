@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-02 (Appeler plutôt que passer la ligne)  
+> **Last Updated**: 2026-12-03 (Partir sans dire au revoir)  
+
+---
+
+## Partir sans dire au revoir (3 décembre 2026)
+
+Raccrocher au nez d'un personnage laisse maintenant une trace, et une seule. Quand le joueur quitte un appel par « Terminer l'appel » ou par le raccourci sans qu'aucune formule d'adieu ne figure dans sa dernière phrase, la fermeture de l'appel le note. Si le joueur rappelle le même personnage dans la même session, celui-ci décroche sobrement, puis, à sa première réponse, il sait que la dernière fois on l'a quitté sans un mot : à lui de le relever, à sa façon. Emma n'en sait rien, la session suivante non plus. Un au revoir, lui, reste une réplique comme une autre : le personnage répond, et le Game Master ne peut plus clore l'expérience sur ce seul mot. La liste des formules d'adieu se modifie dans Expérience. Reste à l'entendre sur un vrai appel.
 
 ---
 

@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Appel par boutons, lot 2 : au revoir et souvenir d'un départ sans au revoir] — 2026-12-03
+
+- Détection de l'adieu (`src/services/callFarewell.ts`) : la dernière phrase du joueur dans l'appel est comparée à une liste de formules (sans majuscules, accents ni ponctuation, n'importe où dans la phrase, mot entier). Liste modifiable dans Expérience › Déroulement global › « Formules d'au revoir » (`CALL_FAREWELL_PHRASES`, une par ligne, vide = liste par défaut), lue au démarrage de la session.
+- Fermeture : quitter par « Terminer l'appel » ou par le raccourci sans adieu (ou sans avoir parlé) écrit `abrupt: true` sur `callClose` dans `conversation_log` et sur l'événement `call_closed`. Raccrocher pendant la sonnerie, chrono épuisé, rechargement, coupure réseau : jamais abrupt. Anciennes sessions sans le champ : jamais de souvenir. Aucune colonne, aucune migration, aucune Edge Function.
+- Rappel du même personnage dans la même session : salut court et neutre (« Allô. Oui, c'est Max. » / « Allô… Oui, c'est Emma. »), puis, au premier tour seulement, une ligne « CONTINUITÉ DE L'APPEL » dans le cadre partagé (personnage et GM, texte identique) : le joueur a quitté l'appel sans au revoir, à relever une fois avec ses mots, sans phrase imposée. Jamais chez l'autre personnage, jamais d'une session à l'autre.
+- Au revoir = réplique normale : une décision « fin » du Game Master prise sur le tour d'un adieu est ignorée (événement `prd4_farewell_end_blocked`) ; la règle « le personnage ne raccroche jamais de lui-même » reste dans le prompt GM. Raccrocher pendant la parole : coupure nette et réponses tardives écartées par la génération d'appel (inchangé, couvert par les tests).
+- Tests : adieu présent ou absent, majuscules, accents, milieu de phrase, liste du back-office ; au revoir suivi d'une réponse ; réponse coupée par le raccrochage ; rappel du même personnage (un seul tour) ; autre personnage ; nouvelle session ; chrono, rechargement et coupure réseau ; ancienne session ; cadre identique personnage/GM (`prd4Orchestrator.test.ts`). `test:quality` (2 546 tests unitaires), `test:delivery` verts.
+- Non fait : recette d'appel réel (le serveur local demande le mot de passe d'accès de l'expérience) ; phrases de rappel neutres à signaler dans la tâche Bible des réponses.
+
 ## [Feuille de route de décembre 2026 (docs seulement)] — 2026-12-02
 
 - `docs/feuille_de_route_decembre_2026.md` : carte des tâches Notion et des chantiers ouverts, relations, cinq vagues, rang et point de reprise par tâche, compléments pour l'au revoir (A2) et l'ouverture avec le bénévole (A3), protocole de test des appels longs, cadrage des champs souvenir des extraits, chantiers anciens à classer, actions humaines en attente.

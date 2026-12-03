@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE } from "@/services/locale/locales";
+import { DEFAULT_CALL_FAREWELL_PHRASES, normalizeCallFarewellPhrases } from "./callFarewell";
 import { HANDS_FREE_DEFAULTS, normalizeHandsFreeSettings, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
 import defaultSettings from "@/config/settings.json";
 import { DEFAULT_TEXT_MODEL } from "../../supabase/functions/_shared/llmModels";
@@ -784,6 +785,11 @@ export interface GameplaySettings {
    * in the current call before the buttons to call another character appear. Read when a session starts.
    */
   CALL_SHORTCUT_AFTER_EXCHANGES: number;
+  /**
+   * Appel par boutons lot 2: farewell phrases looked for in the player's last sentence of a call. Leaving with
+   * « Terminer l'appel » or the shortcut without one marks the close abrupt. Read when a session starts.
+   */
+  CALL_FAREWELL_PHRASES: string[];
 }
 
 export const CALL_SHORTCUT_DEFAULT_EXCHANGES = 6;
@@ -833,6 +839,7 @@ const gameplayDefaults: GameplaySettings = {
   VOICE_INCREMENTAL_OUTPUT: false,
   VOICE_STREAMED_LLM: false,
   CALL_SHORTCUT_AFTER_EXCHANGES: CALL_SHORTCUT_DEFAULT_EXCHANGES,
+  CALL_FAREWELL_PHRASES: [...DEFAULT_CALL_FAREWELL_PHRASES],
 };
 
 export function getGameplaySettings(): GameplaySettings {
@@ -848,6 +855,7 @@ export function getGameplaySettings(): GameplaySettings {
         VOICE_INCREMENTAL_OUTPUT: parsed.VOICE_INCREMENTAL_OUTPUT === true,
         VOICE_STREAMED_LLM: parsed.VOICE_STREAMED_LLM === true,
         CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(parsed.CALL_SHORTCUT_AFTER_EXCHANGES),
+        CALL_FAREWELL_PHRASES: normalizeCallFarewellPhrases(parsed.CALL_FAREWELL_PHRASES),
         QUESTIONNAIRE_MODE: normalizeQuestionnaireMode(parsed.QUESTIONNAIRE_MODE),
       };
     }
@@ -864,6 +872,7 @@ export async function loadGameplaySettingsFromDB(): Promise<GameplaySettings> {
     VOICE_INCREMENTAL_OUTPUT: loaded.VOICE_INCREMENTAL_OUTPUT === true,
     VOICE_STREAMED_LLM: loaded.VOICE_STREAMED_LLM === true,
     CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(loaded.CALL_SHORTCUT_AFTER_EXCHANGES),
+    CALL_FAREWELL_PHRASES: normalizeCallFarewellPhrases(loaded.CALL_FAREWELL_PHRASES),
     QUESTIONNAIRE_MODE: normalizeQuestionnaireMode(loaded.QUESTIONNAIRE_MODE),
   };
 }

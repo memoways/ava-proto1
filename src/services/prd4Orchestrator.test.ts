@@ -856,6 +856,28 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     expect(vi.mocked(evaluatePostTurnPRD4).mock.calls[0][0].experienceFrame).toBe(characterFrame);
   });
 
+  it('tells the recalled character once, identically to the GM, that the player left its last call without a word', async () => {
+    const call = (at: number) => ({ id: `c${at}`, startedAt: at, durationSeconds: 900, remainingSeconds: 600, deadlineAt: at + 600_000 });
+    const history: ConversationMessage[] = [
+      { role: 'max', content: 'Allô.', timestamp: 1, spokenWith: 'max', callStart: call(1),
+        callClose: { at: 5, remainingSeconds: 500, reason: 'user_hangup', abrupt: true } },
+      { role: 'user', content: 'Tu connais Emma ?', timestamp: 2, spokenWith: 'max' },
+      { role: 'max', content: 'Allô. Oui, c’est Max.', timestamp: 10, spokenWith: 'max', callStart: call(10) },
+    ];
+    const result = await processPRD4Turn({ sessionId: 'session-soak', conversationHistory: history,
+      userMessage: 'Bonjour', userRole: null, timeElapsedSeconds: 60 });
+    await Promise.all([result.labelPromise, result.postTurnPromise]);
+    const characterFrame = vi.mocked(simulateMaxResponse).mock.calls[0][0].experienceFrame;
+    expect(characterFrame).toContain('sans au revoir');
+    expect(vi.mocked(evaluatePostTurnPRD4).mock.calls[0][0].experienceFrame).toBe(characterFrame);
+    vi.mocked(simulateMaxResponse).mockClear();
+    // Second turn of the recall: nothing more.
+    await processPRD4Turn({ sessionId: 'session-soak', conversationHistory: [...history,
+      { role: 'user', content: 'Bonjour', timestamp: 11, spokenWith: 'max' }, { role: 'max', content: 'Vous étiez parti.', timestamp: 12, spokenWith: 'max' }],
+    userMessage: 'Oui, désolé.', userRole: null, timeElapsedSeconds: 70 });
+    expect(vi.mocked(simulateMaxResponse).mock.calls[0][0].experienceFrame ?? '').not.toContain('sans au revoir');
+  });
+
   it('bounds stalled generation and retries without cancelling the parent turn', async () => {
     vi.useFakeTimers();
     const parent = cancellableTurn();

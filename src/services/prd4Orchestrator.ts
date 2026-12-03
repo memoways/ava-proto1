@@ -60,6 +60,7 @@ import {
   normalizeSessionDurationSeconds,
 } from "@/config/experienceRuntime";
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
+import { previousCallLeftAbruptly } from "@/services/callFarewell";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
 import { buildGmOffEvaluation, resolveCharacterGuidance, resolveGmMode, type GmGuidancePart } from './gmSpeechGuidance';
@@ -427,6 +428,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     config: frameRuntime.config?.frame,
     filmAnswer: input.hasSeenFilm,
     callTransfer: latestCallTransfer(activeCharacter, input.conversationHistory),
+    abruptLeave: previousCallLeftAbruptly(input.conversationHistory, activeCharacter),
     callPresent: evaluationOverrides?.establishedFacts,
     knownAboutPlayer: [
       visibleStructuredMemory?.interlocutor?.name ? `prénom : ${visibleStructuredMemory.interlocutor.name}` : "",
