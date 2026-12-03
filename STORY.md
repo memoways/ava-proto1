@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Poser une question, puis se taire)  
+> **Last Updated**: 2026-12-03 (Deux metteurs en scène)  
+
+---
+
+## Deux metteurs en scène (3 décembre 2026)
+
+La mécanique d'appel tenait, mais Max récitait : à « je suis Protogyne », il répondait par une porte qui claque. Ulrich a refusé de corriger à l'aveugle et demandé un audit. Verdict : la fiche et le code dirigent le même acteur avec des consignes contraires. L'une permet trois mots, l'autre réclame deux à trois phrases et un fil du drame pour finir. Et la porte était écrite dans la fiche. Rien n'est changé avant sa décision.
 
 ---
 
