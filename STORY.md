@@ -7,6 +7,10 @@
 
 ---
 
+## 3 décembre 2026 — Crescendo de la parole (décision)
+
+Après le lot 5, les personnages déballent dès le début. Ulrich choisit une ouverture progressive réglée par le nombre d'échanges et le Game Master. Rien de codé : [prompt du lot](docs/prompt_reprise_crescendo_parole.md).
+
 ## La synchro qui effaçait (3 décembre 2026)
 
 Au moment d'écouter, Max ne répondait plus : « Ça a coupé. » La voix arrivait bien. Une resynchronisation avait écrit un vide par-dessus la situation actuelle de Max et d'Emma, en annonçant une réussite. Ulrich a posé la règle : une synchro ne casse rien et n'efface rien. Désormais un vide venu de Notion ou d'un modèle n'est plus écrit, il est signalé ; le prix : pour vider un champ, il faut le faire dans l'application.
