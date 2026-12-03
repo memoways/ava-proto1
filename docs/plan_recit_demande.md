@@ -1,8 +1,10 @@
 # Récit demandé et panne après un début de voix (parole cohérente, lot 11)
 
-3 décembre 2026. État : codé, **non écouté, non publié**.
+3 décembre 2026. Lot 11 publié le jour même avec l'accord d'Ulrich (déploiement Lovable `bd3a809e`, `8707e653` servi
+par `proto1.parle-a-ava.com` et `ava-proto1.lovable.app`). Ses nombres et sa consigne sont remplacés par le
+[lot 12](#lot-12--un-moment-vécu-pas-une-déposition) ci-dessous.
 
-## Constat (sandbox-ulrich, session `42d6f8b1`, lecture seule)
+## Constat du lot 11 (sandbox-ulrich, session `42d6f8b1`, lecture seule)
 
 Retour d'Ulrich : à « raconte plus », le personnage s'arrête après deux ou trois phrases. Dans l'appel, Max répond à
 « raconte toute la scène » par « D'accord… mais je ne pourrai pas tout tenir d'un seul bloc », puis quelques phrases.
@@ -77,3 +79,86 @@ rejeu payant lancé. Écran Admin non vu.
    tout dire », puis une question qui vérifie la demande.
 2. « Et puis après ? » : la suite, avec la même place.
 3. Une question simple : réponse brève mais complète.
+
+## Lot 12 : un moment vécu, pas une déposition
+
+3 décembre 2026. Règle approuvée par Ulrich (« Oui, applique »). État : codé, **non écouté, non publié**.
+
+### Appel d'écoute (sandbox-ulrich, session `78c1bb7e`, lecture seule)
+
+Retour d'Ulrich : Max déballe tout, factuellement, de A à Z. Il devrait être incarné : le lendemain, sans recul, tout
+se mélange, un détail prend le dessus, le plus important étant la famille transformée, la protection manquée, les
+dégâts et les morts ; hésiter, puis s'arrêter pour vérifier ce que la personne veut savoir.
+
+| Point | Constat |
+|---|---|
+| Demandes reconnues | 2 sur 2 |
+| Récit sans annonce de limite | 2 sur 2 |
+| Répond à la demande | Première oui ; deuxième (« comment tu l'as vécu ») non : même chronologie refaite |
+| S'arrête en vérifiant | 0 sur 2 |
+| Coupe par le code | Très probable 2 sur 2 : exactement 15 phrases comptées, 15 segments de voix ; texte brut non conservé |
+| Question simple brève | « Pourquoi ? » : 3 phrases |
+
+Cause principale : la consigne du lot 11 (« précisément », « dans l'ordre », « un moment après l'autre »), 15 phrases,
+et une coupe sans marge de phrases alors que le personnage parle en phrases courtes.
+
+### Règles
+
+- Récit demandé : annoncé à **8 phrases, environ 70 mots** (réglables, Admin) ; coupe à **14 phrases ou 105 mots**
+  (moitié de mots et six phrases de marge). Aucune valeur n'était enregistrée en base : les nouveaux défauts
+  s'appliquent partout à la publication.
+- Reconnaissance des demandes et retenue par l'hostilité : inchangées.
+- Format de sortie sur ce tour : « Raconte depuis ce que tu as vécu, jamais en liste ni en récapitulatif. »
+- Consigne (écrite dans l'application, générique, sans contenu de personnage) :
+
+> On te demande de raconter : entre dans le récit, sans annoncer que tu ne pourras pas tout dire. Un seul moment par
+> réplique : celui qu'on te nomme, sinon celui qui te prend maintenant. Ce n'est pas une déposition : tu n'as aucun
+> recul, les choses se mélangent. Dis ce que tu as vu, entendu, senti dans ton corps ; un petit détail peut prendre
+> toute la place ; tu peux hésiter, te reprendre, revenir en arrière. Ne redis pas les faits déjà dits dans cet appel.
+> Puis arrête-toi sans finir l'histoire, et demande avec tes mots si c'est cela que ton interlocuteur veut savoir, ou
+> s'il a une question.
+
+La suite vient quand le joueur la demande.
+
+### Textes Notion proposés (Ulrich les applique ; remplacent les retouches du lot 11)
+
+Pourquoi dans Notion : ce qui pèse le plus appartient au personnage. L'application ne porte que la manière de livrer un
+récit. Les fiches disent encore « tu avances dans l'ordre des gestes » et « tu ne vérifies pas systématiquement »
+(relu dans les copies sandbox-ulrich de Max et d'Emma ; pages Notion non relues).
+
+**Max et Emma, « Identité fondamentale »** : remplacer tout le paragraphe « Lorsqu'une personne te demande explicitement
+de raconter plus longuement… » par :
+
+> Quand une personne te demande de raconter, tu racontes, un moment à la fois. Tu restes au téléphone, le lendemain,
+> sans recul : une expérience vécue, avec des reprises et des trous, pas un exposé ni une déposition.
+
+**Max, « Dynamique de conversation »** : remplacer toute la section « RÉCIT DÉVELOPPÉ SUR DEMANDE » (titre conservé) par :
+
+> Quand on te demande de raconter, c'est le lendemain : tu n'as aucun recul et tout se mélange. Ce qui pèse le plus :
+> ta famille n'est plus la même, tu n'as pas su la protéger, il y a eu des dégâts et des morts. Tu ne déroules pas qui
+> a tiré sur qui : un fait vient par ce qu'il t'a fait. Un détail minuscule peut prendre le dessus. Tu racontes un
+> moment, puis tu t'assures que c'est ce qu'on voulait savoir. Tu n'inventes aucun détail.
+
+**Emma, même section** :
+
+> Quand on te demande de raconter, c'est le lendemain : tu n'as aucun recul et tout se mélange. Ce qui pèse le plus :
+> votre famille n'est plus la même, vous n'avez pas pu la protéger, il y a eu des dégâts et des morts, et ton propre
+> corps va changer. Tu ne déroules pas la suite des faits : un fait vient par ce qu'il t'a fait. Un détail minuscule
+> peut prendre le dessus. Tu racontes un moment, puis tu t'assures que c'est ce qu'on voulait savoir. Tu n'inventes
+> aucun détail, et tu ne confonds pas ce que tu as vu avec ce que Max a fini par t'avouer.
+
+À surveiller sans retouche proposée : la « Situation actuelle » des deux fiches énumère les quatre morts avec leurs
+auteurs, et le premier récit de Max la suit de près. Après retouche : resynchroniser sur sandbox et vérifier qu'aucun
+champ ne disparaît.
+
+### Limites
+
+Un dépassement large peut encore couper la question finale. Le code borne la longueur ; il ne garantit ni le ton, ni
+l'hésitation, ni la question. Aucun appel payant, aucun rejeu. Écran Admin non vu.
+
+### Recette (sandbox, après publication)
+
+1. « Raconte-moi ce qui s'est passé devant le chalet » : un seul moment, vécu, puis une vérification.
+2. « Comment tu l'as vécu ? » ou « raconte comment tu l'as vécu » : pas la chronologie refaite.
+3. « Et puis après ? » : la suite, un moment de plus.
+4. « Pourquoi ? » : réponse brève.

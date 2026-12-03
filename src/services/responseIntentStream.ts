@@ -27,7 +27,7 @@ const CONTRACT_DELIVERY: Record<ResponseStreamContractVariant, { scope: string; 
 /** A requested account replaces the « one thing only » and « no enumeration » wording of the contract. */
 const ACCOUNT_DELIVERY = {
   scope: "Termine le flux dans cette limite, avec une fin technique normale.",
-  delivery: "Raconte depuis ce que tu as vécu, un moment après l'autre, jamais en liste ni en récapitulatif.",
+  delivery: "Raconte depuis ce que tu as vécu, jamais en liste ni en récapitulatif.",
 };
 
 export function isResponseStreamContractVariant(value: unknown): value is ResponseStreamContractVariant {
