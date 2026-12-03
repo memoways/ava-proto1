@@ -4,6 +4,7 @@ import {
   CHARACTER_NO_TRANSFER_INSTRUCTIONS,
   continueCancelledPlayerTurn,
   hasSpokenWithCharacter,
+  joinUnheardPlayerTurn,
   sliceConversationForCharacter,
   tagSpokenWith,
 } from "./characterConversation";
@@ -82,5 +83,37 @@ describe("continueCancelledPlayerTurn", () => {
     expect(continueCancelledPlayerTurn(messages, 99, "suite")).toBeNull();
     const answered = [...messages, { role: "max" as const, content: "Oui ?", timestamp: 11 }];
     expect(continueCancelledPlayerTurn(answered, 10, "suite")).toBeNull();
+  });
+});
+
+describe("joinUnheardPlayerTurn", () => {
+  const user = (content: string, timestamp: number): ConversationMessage => ({ role: "user", content, timestamp });
+  const cut = (extra: Record<string, unknown>, timestamp: number): ConversationMessage => ({
+    role: "max", content: "Oui, c'est moi.", timestamp,
+    delivery: { turnId: `t${timestamp}`, turnIndex: 1, character: "max", intent: null, generated: "Oui, c'est moi.", delivered: "",
+      uncertain: "Oui, c'est moi.", privateContinuation: "", status: "cancelled", scheduledSamples: null, playedSamples: null,
+      sampleRate: null, cutByPlayer: true, audibleMs: 400, ...extra },
+  });
+  const greeting: ConversationMessage = { role: "max", content: "Allô ?", timestamp: 1 };
+
+  it("joins the sentence to the next one when its reply was cut before being heard", () => {
+    const history = [greeting, user("Ici, c'est Frederick.", 2), cut({}, 3)];
+    expect(joinUnheardPlayerTurn(history, "J'aimerais savoir comment.")).toEqual({
+      history: [greeting], text: "Ici, c'est Frederick. J'aimerais savoir comment.",
+    });
+    expect(history).toHaveLength(3);
+  });
+  it("joins several sentences cut in a row", () => {
+    const history = [greeting, user("Un.", 2), cut({ audibleMs: 0 }, 3), user("Deux.", 4), cut({}, 5)];
+    expect(joinUnheardPlayerTurn(history, "Trois.").text).toBe("Un. Deux. Trois.");
+  });
+  it.each([
+    ["two seconds of voice were heard", { audibleMs: 2000 }],
+    ["some text was delivered", { delivered: "Oui," }],
+    ["the player did not cut it", { cutByPlayer: undefined }],
+    ["the duration is unknown", { audibleMs: undefined }],
+  ])("keeps the sentences apart when %s", (_label, extra) => {
+    const history = [greeting, user("Un.", 2), cut(extra, 3)];
+    expect(joinUnheardPlayerTurn(history, "Deux.")).toEqual({ history, text: "Deux." });
   });
 });

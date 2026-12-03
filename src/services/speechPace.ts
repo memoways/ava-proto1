@@ -6,6 +6,9 @@
  */
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import type { ConversationMessage, RelationshipEvidence, RelationshipState } from '@/types';
+import { audibleReplyMs, HEARD_REPLY_MIN_AUDIBLE_MS } from "./responseDelivery";
+
+export { HEARD_REPLY_MIN_AUDIBLE_MS };
 
 export interface SpeechPaceSettings {
   openingMaxSentences: number;
@@ -79,15 +82,11 @@ const GUIDANCE: Record<SpeechPaceStage, string> = {
   trust: "La confiance est installée : un récit développé est possible si on te le demande, selon ta fiche.",
 };
 
-/** A cut reply counts once its voice was audible this long (Ulrich, 3 Dec 2026, lot 8). */
-export const HEARD_REPLY_MIN_AUDIBLE_MS = 2_000;
-
 /** Delivered text, or enough voice before the cut. No receipt (old sessions): the reply counts. */
 function replyWasHeard(reply: ConversationMessage): boolean {
   const receipt = reply.delivery;
   if (!receipt || receipt.delivered?.trim()) return true;
-  const played = receipt.playedSamples && receipt.sampleRate ? receipt.playedSamples / receipt.sampleRate * 1000 : 0;
-  return (receipt.audibleMs ?? played) >= HEARD_REPLY_MIN_AUDIBLE_MS;
+  return (audibleReplyMs(receipt) ?? 0) >= HEARD_REPLY_MIN_AUDIBLE_MS;
 }
 
 /**

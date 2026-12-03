@@ -256,3 +256,27 @@ describe("TTSQueue soft stop (interruption douce)", () => {
     expect(result.failedSegments).toBe(0);
   });
 });
+
+describe("TTSQueue hard cut", () => {
+  beforeEach(() => { vi.clearAllMocks(); vi.mocked(tryCreateStreamingPlayback).mockReturnValue(null); });
+
+  it("reports only the segments heard to their end", async () => {
+    vi.mocked(generateSpeech).mockResolvedValue(new Blob(["audio"], { type: "audio/mpeg" }));
+    let second!: () => void;
+    const secondStarted = new Promise<void>((resolve) => { second = resolve; });
+    vi.mocked(playAudioBlob)
+      .mockImplementationOnce(async () => ({ status: "played", playbackStartMs: 0, playbackTotalMs: 0 }))
+      .mockImplementationOnce((_blob, _start, signal) => new Promise((_resolve, reject) => {
+        second();
+        signal?.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })));
+      }));
+    const queue = new TTSQueue();
+    queue.enqueue("Première phrase.");
+    queue.enqueue("Deuxième phrase.");
+    await secondStarted;
+    queue.cancel();
+    const result = await queue.drain();
+    expect(result.status).toBe("cancelled");
+    expect(result.heardSegments).toEqual(["Première phrase."]);
+  });
+});

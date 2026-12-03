@@ -4,13 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente, lot 9 : réplique coupée] — 2026-12-03
+
+### Changed
+- Réplique coupée en sortie non progressive : les segments de voix locale joués en entier sont enregistrés comme livrés. Sans segment entier, la note privée du personnage dit la durée parlée (ou qu'on ne l'a pratiquement pas entendu), sans affirmer de mots entendus.
+- Réponse coupée par le joueur avant d'être entendue (aucun texte livré, moins de 2 s de voix) : sa phrase est jointe à la suivante pour le personnage, le Game Master et la recherche ; journal et écran inchangés (`joinUnheardPlayerTurn`).
+
+### Fixed
+- La partie incertaine d'un reçu à préfixe entendu était effacée à la relecture.
+
+Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté, non publié. [Règles et limites](docs/plan_replique_coupee.md).
+
 ## [Parole cohérente, lot 8 : seuls les échanges entendus ouvrent la parole] — 2026-12-03
 
 ### Changed
 - Le crescendo ne compte une phrase du joueur que si sa réponse a été entendue : texte livré, ou au moins 2 secondes de voix avant la coupure (`crescendoExchange`, `speechPace.ts`, seuil fixé dans le code). Réponse annulée, fragment sans réponse et salut d'appel ne comptent plus.
 - En voix ou avatar non progressifs, une réplique coupée enregistre sa durée audible (`audibleMs` du reçu de livraison). Texte d'aide de l'ouverture progressive et invariant d'AGENTS alignés.
 
-Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté, non publié. Parité des sandbox reportée à un lot à part. Le lot 7 est publié (`6bbf2f98`, relu le 3 décembre), contrairement à ce que disaient les documents. [Plan, mesures et décisions](docs/plan_parole_debut_appel_parite.md).
+Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté, non publié. Parité des sandbox reportée à un lot à part. Le lot 7 est publié (`6bbf2f98`, relu le 3 décembre), contrairement à ce que disaient les documents. Lot 8 publié ensuite (`67582efc`, relu le 3 décembre). [Plan, mesures et décisions](docs/plan_parole_debut_appel_parite.md).
 
 ## [Parole cohérente, lot 7 : déchets en fin de réplique] — 2026-12-03
 
