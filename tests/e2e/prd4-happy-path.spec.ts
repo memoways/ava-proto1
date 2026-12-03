@@ -1772,7 +1772,8 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
 }
 
 test("une réponse vocale plus longue que le watchdog est lue jusqu'au bout", async ({ page }) => {
-  const longResponse = "D'accord, je vais reprendre calmement. La tension à la maison est palpable. Emma et moi ne nous parlons presque plus, et Léo comme Ava restent profondément affectés. J'essaie de les protéger sans toujours savoir si je fais les bons choix.";
+  // Three sentences: a first exchange is capped there (speech crescendo).
+  const longResponse = "D'accord, je vais reprendre calmement. La tension à la maison est palpable. Emma et moi ne nous parlons presque plus, et Léo comme Ava restent profondément affectés, et j'essaie de les protéger sans toujours savoir si je fais les bons choix.";
   const fakes = await installNetworkFakes(page, ["Raconte-moi toute la suite sans couper."], {
     ttsSuccess: true,
     maxResponse: longResponse,
