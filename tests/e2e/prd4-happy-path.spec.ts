@@ -2605,3 +2605,55 @@ for (const device of [
     });
   });
 }
+
+test("texte en flux : une réplique coupée pendant que le modèle écrit encore garde un reçu", async ({ page }) => {
+  test.setTimeout(60_000);
+  const heard = "Je reste ici depuis le début de cette longue soirée.";
+  const fakes = await installNetworkFakes(page, ["Bonjour Max, je suis là pour écouter."], {
+    p2: true, handsFree: true, ttsSuccess: true,
+    extraSettings: { ava_gameplay_settings: { TIMEOUT_SECONDS: 930, VOICE_STREAMED_LLM: true, VOICE_HANDS_FREE: { enabled: true } } },
+  });
+  // `route.fulfill` sends a whole body: the character stream is faked in the page so it stays open.
+  await page.addInitScript((sentence) => {
+    const key = "ava:prod:ava_gameplay_settings";
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) ?? "{}"), VOICE_STREAMED_LLM: true }));
+    (window as Window & { __e2eLongAudioMs?: number }).__e2eLongAudioMs = 20_000;
+    const original = window.fetch.bind(window);
+    let opened = false;
+    window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (opened || !url.includes("/functions/v1/proxy-llm") || !String(init?.body ?? "").includes('"stream":true')) return original(input, init);
+      opened = true;
+      const text = `${JSON.stringify({ goal: "PRIVATE_INTENT_CANARY", points: [] })}\n<speech>\n${sentence} Et ensuite`;
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ id: "open", model: "e2e-model", choices: [{ delta: { content: text } }] })}\n\n`));
+          init?.signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")), { once: true });
+        },
+      });
+      return Promise.resolve(new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } }));
+    };
+  }, heard);
+  await startCharacterConversation(page, "Max");
+  await page.getByRole("button", { name: "Activer le micro" }).click();
+  await expect.poll(fakes.getTtsText).toContain("longue soirée");
+  await page.waitForTimeout(2_500);
+  await page.evaluate(() => {
+    const testWindow = window as Window & { __e2eLongAudioMs?: number; __e2eRecognize?: (text: string) => void };
+    testWindow.__e2eLongAudioMs = 10; // the next reply plays at once
+    testWindow.__e2eRecognize?.("attends je voudrais parler d'autre chose");
+  });
+  await expect.poll(() => fakes.getVoiceEvents().some(event => event.status === "interrupted")).toBe(true);
+  type Entry = { role: string; content: string; delivery?: { status: string; cutByPlayer?: boolean; delivered: string; uncertain: string; audibleMs?: number } };
+  const log = () => (fakes.getSessionUpdates() as Array<{ conversation_log?: Entry[] }>).findLast(update => update.conversation_log)?.conversation_log ?? [];
+  // The next turn goes through, and the cut reply stays between the two sentences of the player.
+  await expect.poll(() => log().map(entry => entry.role), { timeout: 20_000 }).toEqual(["max", "user", "max", "user", "max"]);
+  const entries = log();
+  const cut = entries[2];
+  expect(cut.content).toContain(heard);
+  expect(cut.delivery).toMatchObject({ status: "interrupted", cutByPlayer: true, delivered: "", uncertain: heard });
+  expect(cut.delivery!.audibleMs).toBeGreaterThanOrEqual(2_000);
+  expect(JSON.stringify(fakes.getSessionUpdates())).toContain("deliveryByCharacter");
+  // The player's next turn reads the private note of a reply heard for more than two seconds.
+  expect(fakes.getCharacterCalls().at(-1)).toContain("avant d'être coupé");
+});

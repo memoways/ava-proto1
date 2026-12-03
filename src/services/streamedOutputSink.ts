@@ -26,6 +26,8 @@ export interface StreamedOutputSink {
   readonly delivery: Promise<string>;
   /** The render started by the first segment, or null when no segment was spoken (T8 salvage, held output). */
   readonly render: Promise<ResponseOutputResult> | null;
+  /** What a reply cut while the model still writes leaves behind (`cutStreamedReceipt`). */
+  readonly written: { sent: readonly string[]; generated: string | null; intent: ResponseIntent | null };
   onEvent(event: PRD4StreamEvent): void;
   /** Called with the output receipt's heard text, empty when nothing is confirmed. A generated reply is not a heard one. */
   confirmHeard(text: string): void;
@@ -48,6 +50,8 @@ export function createStreamedOutputSink(
   let intent: ResponseIntent | null = null;
   let dropping = false;
   let render: Promise<ResponseOutputResult> | null = null;
+  const sent: string[] = [];
+  let generated: string | null = null;
   let resolveDelivery!: (text: string) => void, rejectDelivery!: (error: unknown) => void;
   const delivery = new Promise<string>((resolve, reject) => { resolveDelivery = resolve; rejectDelivery = reject; });
   delivery.catch(() => {});
@@ -57,6 +61,7 @@ export function createStreamedOutputSink(
   return {
     delivery,
     get render() { return render; },
+    get written() { return { sent: [...sent], generated, intent }; },
     confirmHeard(text) { if (text.trim()) resolveDelivery(text); else unheard(); },
     onEvent(event) {
       if (event.type === "intent") intent = event.intent;
@@ -67,11 +72,12 @@ export function createStreamedOutputSink(
           render = start(event.text, feed, intent);
           render.catch(() => {});
         }
+        sent.push(event.text);
         feed.push(event.text);
       } else if (event.type === "complete") {
         onComplete?.(event.response);
         feed.end();
-      } else { feed.fail(event.error); rejectDelivery(event.error); }
+      } else { generated = event.generated; feed.fail(event.error); rejectDelivery(event.error); }
     },
   };
 }
