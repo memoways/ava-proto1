@@ -79,6 +79,15 @@ describe("voice-only streamed reply (latency lot 4)", () => {
     expect(mocks.cancel).toHaveBeenCalled();
   });
 
+  it("keeps what was played to the end on the error of a failed generation (speech lot 11)", async () => {
+    mocks.drain.mockResolvedValue({ status: "cancelled", playedSegments: 1, generatedSegments: 2, heardSegments: ["Début."] });
+    const feed = createAvatarLineFeed();
+    const render = new LocalTTSOutput().renderTextStream(feed);
+    feed.push("Début.");
+    feed.fail(new Error("llm stream failed"));
+    await expect(render).rejects.toMatchObject({ message: "llm stream failed", heardSegments: ["Début."] });
+  });
+
   it("stops reading the feed and cancels the queue on interruption", async () => {
     mocks.drain.mockResolvedValue({ status: "cancelled", playedSegments: 1, generatedSegments: 1 });
     const feed = createAvatarLineFeed();

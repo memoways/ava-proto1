@@ -24,6 +24,12 @@ const CONTRACT_DELIVERY: Record<ResponseStreamContractVariant, { scope: string; 
   },
 };
 
+/** A requested account replaces the « one thing only » and « no enumeration » wording of the contract. */
+const ACCOUNT_DELIVERY = {
+  scope: "Termine le flux dans cette limite, avec une fin technique normale.",
+  delivery: "Raconte depuis ce que tu as vécu, un moment après l'autre, jamais en liste ni en récapitulatif.",
+};
+
 export function isResponseStreamContractVariant(value: unknown): value is ResponseStreamContractVariant {
   return typeof value === 'string' && (RESPONSE_STREAM_CONTRACT_VARIANTS as string[]).includes(value);
 }
@@ -33,7 +39,7 @@ export const ACTIVE_RESPONSE_STREAM_CONTRACT: ResponseStreamContractVariant = 'l
 
 export function buildResponseStreamContract(maxTokens: number, variant: ResponseStreamContractVariant = ACTIVE_RESPONSE_STREAM_CONTRACT,
   limit?: ReplyLimit): string {
-  const wording = CONTRACT_DELIVERY[variant] ?? CONTRACT_DELIVERY.v1;
+  const wording = limit?.stage === 'account' ? ACCOUNT_DELIVERY : CONTRACT_DELIVERY[variant] ?? CONTRACT_DELIVERY.v1;
   const budget = Number.isFinite(maxTokens) ? Math.max(1, Math.floor(maxTokens)) : 360;
   const small = budget < 120;
   const speechWords = Math.min(limit?.words ?? RESPONSE_TARGET_WORDS, Math.max(1, Math.floor((budget - (small ? 32 : 70)) / 3)));

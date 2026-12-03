@@ -14,6 +14,10 @@ Diagnostic et tableau d'origine : [prompt du lot](prompt_reprise_crescendo_parol
 | Ça s'ouvre | dès l'échange 5 | 5 phrases, environ 70 mots | 5 phrases, 88 mots | un fil à la fois |
 | Confiance | palier `trust` et échange 9 au moins | 180 mots au plus | 180 mots | récit développé selon la fiche |
 
+Depuis le [lot 11](plan_recit_demande.md) : une demande de récit ouvre 15 phrases / 120 mots à tout échange (sauf
+hostilité), et la coupe des autres paliers laisse la moitié de mots et deux phrases de marge. Le tableau ci-dessus
+décrit les longueurs annoncées, plus les coupes.
+
 ## Mécanique (`src/services/speechPace.ts`)
 
 - Échanges comptés par personnage sur toute la session (rappels compris) ; Emma repart au début. Un échange ne compte
