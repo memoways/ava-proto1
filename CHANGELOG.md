@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente : la fiche décide de la longueur et de la façon de dire (lot 5)] — 2026-12-03
+
+### Changed
+- Contrat de conversation : les consignes « Longueur » (deux à trois phrases) et « Accroche » sont remplacées par une phrase qui renvoie à la fiche et part de ce que la personne vient de dire.
+- Format de sortie : plus de longueur visée ni de fin imposée ; la limite de mots est présentée comme une sécurité technique. Plafond 70 → 180 mots, borne `LLM_MAX_TOKENS` du personnage 480 → 700 (96 mots à 360).
+- Gravité : « ta situation pèse sur tout ce que tu dis » ; plus de fil du drame obligatoire en fin de réplique, le détail du décor reste exclu.
+- Ligne d'usage des souvenirs : « ils t'aident à répondre juste à ce qu'on te dit ; ne les récite pas ».
+- Réglage `LLM_MAX_TOKENS` de sandbox-ulrich : 360 → 700 (accord d'Ulrich). Autres environnements inchangés.
+
+Aucune migration, aucune Edge Function, aucune fiche modifiée, aucun appel payant. Rien publié, rien écouté. [Reprise lot 6](docs/prompt_reprise_parole_coherente_lot_6.md).
+
 ## [Audit : longueur et manière de parler, fiches contre code (docs seulement)] — 2026-12-03
 
 - Recette d'Ulrich : mécanique d'appel bonne ; Max récite et dérive (session `90f52567`).
