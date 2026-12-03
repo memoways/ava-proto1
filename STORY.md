@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Un seul metteur en scène par sujet)  
+> **Last Updated**: 2026-12-03 (La synchro qui effaçait)  
+
+---
+
+## La synchro qui effaçait (3 décembre 2026)
+
+Au moment d'écouter, Max ne répondait plus : « Ça a coupé. » La voix arrivait bien. Une resynchronisation avait écrit un vide par-dessus la situation actuelle de Max et d'Emma, en annonçant une réussite. Ulrich a posé la règle : une synchro ne casse rien et n'efface rien. Désormais un vide venu de Notion ou d'un modèle n'est plus écrit, il est signalé ; le prix : pour vider un champ, il faut le faire dans l'application.
 
 ---
 
