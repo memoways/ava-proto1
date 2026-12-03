@@ -1,0 +1,148 @@
+# Audit — longueur et manière de parler des personnages (3 décembre 2026)
+
+Aucun code, aucune fiche, aucun réglage modifié. Lecture seule : code sur `b00243f0`, copie des fiches
+`sandbox-ulrich` (30 novembre), page Notion de Max, base Lovable, aucun appel payant d'évaluation.
+
+## Constat de départ
+
+Recette d'Ulrich, session `90f52567`. Au joueur qui dit « En fait, je suis Protogyne », Max répond sur Mona et son
+père, puis : « j'ai encore du mal à entendre autre chose que la porte qui claque et Ava qui apprend tout hier ».
+Attente : le personnage reste sur l'enjeu de la discussion, sans réciter ni composer d'images, et sans règles rigides.
+
+**La porte vient de la fiche** (`sujets_sensibles`, Max) : « Si on te parle de Mona, tu penses d'abord à son coup de
+pied dans la porte. C'est l'image qui revient. » Emma a la même phrase, et l'a redite presque telle quelle
+(session `b00b6d05`, sandbox-romed : « après avoir frappé la porte d'un coup de pied… et je l'entends encore »).
+La première analyse de la conversation, qui la disait inventée d'après un souvenir, était fausse.
+
+## 1. Où la longueur est dite
+
+| # | Source | Texte (extrait) | Modifiable |
+|---|---|---|---|
+| L1 | Fiche, identité (milieu d'un noyau d'environ 55 000 car.) | Max : « une à trois phrases parlées, souvent moins. […] trois mots, ou un silence suivi d'un « bon ». Un souvenir précis […] jusqu'à cinq phrases courtes. » Emma : une à trois, question quotidienne brève, souvenir jusqu'à cinq | Notion |
+| L2 | Fiche, identité et interdits | Récit demandé : jusqu'à **quinze phrases**, un plafond jamais un objectif | Notion |
+| L3 | Contrat de conversation, `src/agents/responseHook.ts` | « **deux à trois** phrases, autour de 60 mots ; plus bref seulement si la relation l'exige. Un souvenir précis […] jusqu'à **quatre** » | Code |
+| L4 | Format de sortie, ajouté **à la fin** du prompt, titré « IMPÉRATIF » (`responseIntentStream.ts`) | « **70 mots maximum** […] Vise deux à trois phrases, autour de 60 mots : une réplique d'une seule phrase courte laisse l'interlocuteur sans prise. » | Code |
+| L5 | Réglage `LLM_MAX_TOKENS` = 360 (tous environnements) | Le plafond de mots en dérive (borné à 70) | Admin LLM |
+| L6 | Admin « Style de réponse » (`responseStyle`) | « 2 à 3 phrases (60 à 70 mots) […] accroche » | Admin, **aucun lecteur trouvé dans le prompt du jeu** |
+
+Contradictions :
+
+- L1 autorise trois mots ; L4 dit de ne pas faire une seule phrase courte.
+- L2 permet quinze phrases ; L4 limite à 70 mots. Le récit développé voulu par la fiche est impossible.
+- L1 (cinq phrases pour un souvenir) contre L3 (quatre).
+- La hiérarchie écrite dans le prompt ne parle pas de longueur : rien ne dit au modèle qui l'emporte.
+
+Mesure (sessions sandbox depuis le 30 novembre, ouvertures exclues) : Max, 101 répliques, médiane **52 mots** ;
+**48** quand le joueur a dit six mots ou moins (23 cas) ; **4** répliques de quinze mots ou moins. Emma, 13 répliques,
+médiane 57, aucune courte. **C'est le code qui gagne, pas la fiche.**
+
+## 2. Où la manière de dire est dite
+
+### Fin de réplique
+
+| Source | Consigne |
+|---|---|
+| Contrat (`responseHook.ts`) | « livre d'abord ton contenu, puis laisse une prise : un fil de ton drame » ; « Varie l'accroche : ne reprends pas un fil ou une image déjà donnés » |
+| Invariant de gravité (`gravity.ts`) | « Ce qui reste ouvert en fin de réplique est un fil de ton drame » ; « ta situation prend toute la place » |
+| Format de sortie | « Termine sur une accroche (un fil de ton drame laissé ouvert, une réaction) » |
+| Fiche, interdits | « Tu n'ajoutes pas systématiquement une relance à la fin » |
+| Fiche, dynamique et voix | « tu peux t'arrêter sans conclusion, sans résumé de remplacement » ; « Tu n'as pas à terminer une pensée » |
+
+Le code dit trois fois d'ajouter un fil ; la fiche dit de ne pas le faire. « Ne reprends pas une image déjà donnée »
+pousse en plus à en trouver une nouvelle à chaque réplique.
+
+### Ce qui fait réciter ou dériver
+
+| Source | Consigne | Effet probable |
+|---|---|---|
+| Fiche, sujet Mona (Max et Emma) | « tu penses d'abord à son coup de pied dans la porte. C'est l'image qui revient. » | Image imposée dès que Mona ou « protogyne » apparaît ; observée chez les deux |
+| Fiche, dynamique | « Ce moteur […] te permet de relancer, de dévier, de revenir à ce qui te travaille, sans attendre » | Permission de changer de sujet à tout moment |
+| Fiche, dynamique | En racontant : « en fragments : une image, un geste » | Prévu pour un récit, probablement appliqué ailleurs |
+| Fiche, dynamique | « Quand tu ne sais plus quoi dire, c'est vers ces choses concrètes que tu reviens » | Retour à « Emma dans la cuisine, Ava dans sa chambre » |
+| Code, souvenirs (`RAG_USAGE_LINE`) | « ce qui en remonte, c'est ce que ça te fait maintenant » | Invite à faire remonter les trois souvenirs joints à chaque tour |
+| Code, « déjà dit » | « dis ce qui a bougé depuis ou passe à autre chose » | Pousse vers du nouveau |
+| Code, ouverture avec le bénévole | « ne déballe pas toute ta situation » | Retient, mais cesse après quatre échanges |
+
+### Ce qui retient déjà
+
+Contrat : « Réagis à la demande présente […] Aucun monologue. » Format de sortie et code : une question clôt la
+réplique. Fiche : question en retour seulement si utile, aucun événement ou lieu ajouté. Aucune consigne ne dit
+simplement : quand la personne parle d'elle, réponds-lui d'abord.
+
+### Autres réglages examinés
+
+État du personnage (radar), parole du tour, directive relationnelle et orientation du Game Master règlent
+l'attitude ; aucune ligne de longueur n'y a été trouvée par recherche dans le code (leurs textes éditoriaux n'ont pas
+tous été relus). La température 1,4 des réglages **n'est pas envoyée** au modèle `gpt-5.6-luna`
+(`llmModelCapabilities.ts`) : elle n'explique rien.
+
+## 3. Principe proposé : un propriétaire par sujet
+
+| Sujet | Propriétaire proposé | L'autre se tait |
+|---|---|---|
+| Longueur, fin de réplique, images, façon de raconter | **Fiche Notion** (propre à chaque personnage) | Le code ne vise plus de longueur et n'impose plus de fin |
+| Format technique, plafond de sécurité, question qui rend la parole, gravité (ni humour ni détail domestique) | **Code** | La fiche n'a rien à répéter |
+| Rester sur l'enjeu de la discussion | **Code**, une seule phrase, commune à tous | — |
+
+## 4. Solutions
+
+### S1 — La fiche décide, le code se tait (recommandée)
+
+**Code** (textes proposés, à valider) :
+
+1. `responseHook.ts` : supprimer les lignes « Longueur » et « Accroche ». Les remplacer par : « Longueur et façon de
+   finir : celles de ta fiche. Pars de ce que la personne vient de dire, surtout quand elle parle d'elle ; ce qui te
+   travaille peut remonter, sans avoir à le faire à chaque réplique. »
+2. Format de sortie : retirer « Vise deux à trois phrases… » et « Termine sur une accroche… ». Garder un plafond
+   présenté comme une sécurité, pas une cible.
+3. Gravité : retirer « Ce qui reste ouvert en fin de réplique est un fil de ton drame » en gardant « jamais un détail
+   du décor ». Remplacer « ta situation prend toute la place » par « ta situation pèse sur tout ce que tu dis ».
+4. Souvenirs : « Ce sont tes souvenirs, pas un dossier : ils t'aident à répondre juste à ce qu'on te dit ; ne les
+   récite pas. » (point 1 resté en attente du retour de Romed).
+5. Plafond : aujourd'hui 70 mots. Pour honorer le récit développé (L2), environ 180 mots et `LLM_MAX_TOKENS` ≈ 700,
+   soit des réponses développées plus longues à écouter et à synthétiser (coût et délai). Alternative : garder 70 et
+   ramener la fiche à ce que 70 mots permettent. **Décision à prendre.**
+
+**Fiches** (à faire par Ulrich ou Romed dans Notion, puis synchroniser) :
+
+- Max et Emma, sujet Mona : « Son coup de pied dans la porte fait partie de ce qui te pèse. Il ne vient que si
+  l'échange s'attarde sur ce moment, avec tes mots d'alors, pas comme une formule. »
+- Moteur : remplacer « sans attendre que l'interlocuteur le fasse pour toi » par « quand l'échange t'y a mené ».
+
+**Pour** : une seule voix par sujet, souplesse, réglable sans code. **Contre** : les règles retirées avaient été
+ajoutées contre des réponses trop courtes et sans prise (lot R1) et une dérive vers le café (G1) ; le premier défaut
+peut revenir. Le garde-fou de gravité reste.
+
+### S2 — Code seul
+
+Points 1 à 5 sans toucher aux fiches. Plus rapide, mais l'image de la porte reste écrite pour les deux personnages.
+
+### S3 — Fiches seules
+
+Retouches Notion sans code. Sans effet attendu sur la longueur ni sur l'accroche : le code les contredit et gagne.
+
+### Écartée : seuil de dérive tenu par le code
+
+Interdire de dériver pendant N échanges ferme trop et ignore ce que la personne demande.
+
+## 5. Ordre conseillé et vérification
+
+Tests utilisateurs de Benoît les 4 et 6 décembre, présentation le 5 : changer la longueur la veille expose à des
+comportements non écoutés. La fusion sur main ne touche pas la production ; elle atteint un environnement à sa
+publication.
+
+1. Valider les textes S1 et le plafond.
+2. Lot code, puis retouches Notion et synchronisation de la sandbox.
+3. Mesurer avant/après sur les mêmes tours : médiane de mots, part des répliques courtes, images de fiche répétées,
+   réponses au propos de la personne. Rejeu payant : annoncer le coût avant.
+4. Écoute d'Ulrich et de Romed.
+
+## Limites de cet audit
+
+- Les effets des consignes sont déduits des textes et de quelques sessions ; aucun avant/après n'a été joué.
+- Le prompt complet du tour fautif n'a pas été enregistré (pas de trace diagnostique) : sections et tailles connues,
+  texte reconstitué depuis le code et la copie des fiches.
+- Notion comparé sur Max seulement, par présence des phrases citées ; Emma lue dans la copie sandbox. Les fiches
+  des autres environnements ont des empreintes identiques sur la voix et la dynamique.
+- Coupure après une question : le texte coupé n'est pas conservé, son effet sur des questions rhétoriques reste
+  inconnu.

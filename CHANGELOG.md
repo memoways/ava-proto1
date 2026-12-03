@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Audit : longueur et manière de parler, fiches contre code (docs seulement)] — 2026-12-03
+
+- Recette d'Ulrich : mécanique d'appel bonne ; Max récite et dérive (session `90f52567`).
+- `docs/audit_longueur_maniere_de_parler_20261203.md` : le code (contrat, format de sortie) vise deux à trois phrases et impose un fil du drame en fin de réplique, la fiche autorise trois mots et refuse la relance systématique ; récit de quinze phrases impossible sous 70 mots ; l'image « coup de pied dans la porte » est écrite dans les fiches Max et Emma. Solutions proposées, aucune appliquée.
+- Aucun code, aucune fiche, aucun réglage modifié ; aucun appel payant. [Reprise lot 5](docs/prompt_reprise_parole_coherente_lot_5.md).
+
 ## [Question qui rend la parole, autre prénom au rappel, prénom fantaisiste ; cadre sandbox vérifié] — 2026-12-03
 
 - Constat (session sandbox-ulrich `1f7715ae`, 3 décembre) : « Tagada » accepté ; au rappel, « c'est Ulrich » sans réaction (notre ligne de rappel disait « même si elle en donne un autre ») ; « Tu peux me dire ce qui s'est passé ? Ensuite… Ava est enfermée… » (notre ligne de coupure disait « puis reprends la conversation »).
