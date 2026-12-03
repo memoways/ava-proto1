@@ -241,6 +241,7 @@ import { appendExperienceEvent, validateDirectorDecision, type GuardedDirectorDe
 import type { ExperienceDirectorDecisionV1, PRD4PostTurnEvaluation, RuntimeCharacter } from "@/types";
 import { createAcousticInterruptionController, recognizedWordsChanged, withoutRejectedPrefix, endOfSpeechDelayMs, normalizeHandsFreeSettings, shouldBargeIn, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
 import { createMicRecoveryPolicy, isMicSilentlyDead, MIC_WATCHDOG_STRIKES } from "@/services/handsFreeRecovery";
+import { DEFAULT_CALL_FAREWELL_PHRASES, directorMayEndAfter, isAbruptCallLeave, normalizeCallFarewellPhrases } from '@/services/callFarewell';
 import { characterRecallGreeting, characterRecoveryLine, createInitialGreetingSelector, greetingDelivery } from '@/services/characterConversationContinuity';
 import {
   characterDisplayName,
@@ -467,6 +468,7 @@ const IndexPRD4 = () => {
   const handoffWriteRef = useRef<Promise<HandoffSnapshot> | null>(null);
   // Call shortcut: threshold read from the global settings at session start; targets recomputed once per call.
   const callShortcutThresholdRef = useRef(CALL_SHORTCUT_DEFAULT_EXCHANGES);
+  const farewellPhrasesRef = useRef<readonly string[]>(DEFAULT_CALL_FAREWELL_PHRASES);
   const [shortcutTargets, setShortcutTargets] = useState<RuntimeCharacter[]>([]);
   const shortcutCallIdRef = useRef<string | null>(null);
   const closeOkRef = useRef(true);
@@ -577,6 +579,7 @@ const IndexPRD4 = () => {
       configuredSessionDurationRef.current = duration;
       showQuestionnaireRef.current = settings.SHOW_QUESTIONNAIRE;
       callShortcutThresholdRef.current = normalizeCallShortcutExchanges(settings.CALL_SHORTCUT_AFTER_EXCHANGES);
+      farewellPhrasesRef.current = normalizeCallFarewellPhrases(settings.CALL_FAREWELL_PHRASES);
       questionnaireModeRef.current = settings.QUESTIONNAIRE_MODE;
       setSessionDurationSeconds(duration);
     });
@@ -1344,6 +1347,7 @@ const IndexPRD4 = () => {
     configuredSessionDurationRef.current = configuredDuration;
     showQuestionnaireRef.current = gameplaySettings.SHOW_QUESTIONNAIRE;
     callShortcutThresholdRef.current = normalizeCallShortcutExchanges(gameplaySettings.CALL_SHORTCUT_AFTER_EXCHANGES);
+    farewellPhrasesRef.current = normalizeCallFarewellPhrases(gameplaySettings.CALL_FAREWELL_PHRASES);
     questionnaireModeRef.current = gameplaySettings.QUESTIONNAIRE_MODE;
     // Voice behavior was pinned with the session; admin changes affect new sessions.
     setHandsFreeEnabled(handsFreeSettingsRef.current.enabled);
@@ -2749,7 +2753,10 @@ const IndexPRD4 = () => {
 
           if (guarded.action.type === "end") {
             const minimumClosureSeconds = getSessionMinimumClosureSeconds(configuredSessionDurationRef.current);
-            if (elapsed >= minimumClosureSeconds && !endedRef.current) {
+            if (!directorMayEndAfter(userText, farewellPhrasesRef.current)) {
+              // A farewell is a normal line: the character answers it, the player hangs up themselves.
+              trackEvent("prd4_farewell_end_blocked", { session_id: sid, elapsed_seconds: elapsed });
+            } else if (elapsed >= minimumClosureSeconds && !endedRef.current) {
               endedRef.current = true;
               void finalizeAndEnd("gm_end_recommended");
             } else if (elapsed < minimumClosureSeconds) {
@@ -3360,7 +3367,7 @@ const IndexPRD4 = () => {
     updateCallSaveIssue(null);
     void appendExperienceEvent({ sessionId: sid, eventKey: `call-closed:${pending.callId}`,
       eventType: 'call_closed', character: expected.active_character, orchestrationVersionId: saved.orchestration_version_id,
-      payload: { callId: pending.callId, reason: pending.reason, remainingSeconds: pending.remainingSeconds,
+      payload: { callId: pending.callId, reason: pending.reason, abrupt: pending.abrupt === true, remainingSeconds: pending.remainingSeconds,
         durationSeconds: Math.max(0, Math.floor((pending.at - (currentCall(history)?.callStart?.startedAt ?? pending.at)) / 1000)) } });
   }, [updateCallSaveIssue]);
 
@@ -3373,6 +3380,8 @@ const IndexPRD4 = () => {
     closeWriteRef.current = write;
   }, [persistClosedCall, updateCallSaveIssue]);
 
+  // « Terminer l'appel », the call shortcut and the ringing screen's hang-up. Only a call the player was in
+  // (conversation screen) can end abruptly: hanging up while it rings, the timer, a reload or the network never do.
   const handleHangUp = useCallback(() => {
     if (endedRef.current) return;
     closeOkRef.current = true;
@@ -3380,6 +3389,9 @@ const IndexPRD4 = () => {
     const remaining = timerRef.current.pause();
     const snapshot = handoffSnapshotRef.current;
     const call = currentCall(conversationRef.current);
+    // Read before cleanup: only the player's committed sentences count, never a late reply.
+    const abrupt = phaseRef.current === 'conversation_max'
+      && isAbruptCallLeave(conversationRef.current, farewellPhrasesRef.current);
     cleanupAudio();
     setActiveVideo(null);
     setUserSubtitle(''); setMaxSubtitle(''); setAudioState('idle');
@@ -3398,7 +3410,7 @@ const IndexPRD4 = () => {
     }
     const sid = snapshot?.id ?? sessionIdRef.current!;
     let close = { callId: call?.callStart?.id ?? '', at: Date.now(), remainingSeconds: remaining,
-      reason: 'user_hangup', revision: parseHandoffState(snapshot?.pending_handoff)?.revision ?? null };
+      reason: 'user_hangup', abrupt, revision: parseHandoffState(snapshot?.pending_handoff)?.revision ?? null };
     try { if (!openingCommit) savePendingCallClose(sid, close); }
     catch { closeOkRef.current = false; updateCallSaveIssue('La sauvegarde locale est indisponible. Garde cette page ouverte et réessaie.'); return; }
     updateCallSaveIssue('Sauvegarde de la fermeture…');

@@ -1,0 +1,114 @@
+import type { ConversationMessage, RuntimeCharacter } from '@/types';
+
+/**
+ * Farewell of the player (decision 5, 2 Dec 2026). The code looks for one of these phrases in the player's last
+ * sentence of the call. Editable in Expérience › « Formules d'au revoir »; this list is only the default.
+ * Matching ignores case, accents and punctuation, and finds the phrase anywhere in the sentence.
+ */
+export const DEFAULT_CALL_FAREWELL_PHRASES: readonly string[] = [
+  'au revoir', 'aurevoir', 'salut', 'à plus', 'à plus tard', 'à bientôt', 'à la prochaine', 'à tout à l’heure',
+  'à demain', 'bye', 'bye bye', 'ciao', 'tchao', 'adieu', 'bonne soirée', 'bonne journée', 'bonne nuit', 'bonne fin de journée',
+  'je te laisse', 'je vous laisse', 'je dois y aller', 'je dois te laisser', 'je dois vous laisser', 'il faut que j’y aille',
+  'je raccroche', 'on se rappelle', 'je te rappelle', 'je vous rappelle', 'prends soin de toi', 'prenez soin de vous',
+];
+
+export const CALL_FAREWELL_MAX_PHRASES = 60;
+export const CALL_FAREWELL_MAX_PHRASE_CHARS = 60;
+
+/** Lower case, no accents, apostrophes and punctuation as spaces, single spaces. */
+export function normalizeFarewellText(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+/**
+ * Admin list: an array or one phrase per line. Blank, duplicate (after normalisation) and overlong phrases are
+ * dropped; an empty result falls back to the default list, so clearing the field never turns every leave abrupt.
+ */
+export function normalizeCallFarewellPhrases(value: unknown): string[] {
+  const raw = Array.isArray(value) ? value : typeof value === 'string' ? value.split(/\r?\n/) : null;
+  if (!raw) return [...DEFAULT_CALL_FAREWELL_PHRASES];
+  const seen = new Set<string>();
+  const phrases: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const phrase = item.trim();
+    const key = normalizeFarewellText(phrase);
+    if (!key || phrase.length > CALL_FAREWELL_MAX_PHRASE_CHARS || seen.has(key)) continue;
+    seen.add(key);
+    phrases.push(phrase);
+    if (phrases.length >= CALL_FAREWELL_MAX_PHRASES) break;
+  }
+  return phrases.length ? phrases : [...DEFAULT_CALL_FAREWELL_PHRASES];
+}
+
+/** True when a whole-word farewell phrase appears anywhere in the text. */
+export function containsFarewell(text: string, phrases: readonly string[]): boolean {
+  const haystack = ` ${normalizeFarewellText(text)} `;
+  if (!haystack.trim()) return false;
+  return phrases.some(phrase => {
+    const needle = normalizeFarewellText(phrase);
+    return Boolean(needle) && haystack.includes(` ${needle} `);
+  });
+}
+
+/**
+ * A farewell is a normal line (complément A2): the character answers it and never hangs up on that word alone.
+ * A director « end » decided on the turn of a farewell is therefore ignored; the player leaves with the buttons.
+ * The GM rule « le personnage ne raccroche jamais de lui-même » stays in its prompt.
+ */
+export function directorMayEndAfter(playerSentence: string, phrases: readonly string[]): boolean {
+  return !containsFarewell(playerSentence, phrases);
+}
+
+/** Index of the greeting that opened the current call (the latest call marker), or -1. */
+function currentCallIndex(history: ConversationMessage[]): number {
+  for (let index = history.length - 1; index >= 0; index -= 1) if (history[index].callStart) return index;
+  return -1;
+}
+
+/** The player's last sentence of the current call, or null when the player said nothing in it. */
+export function lastPlayerSentenceOfCall(history: ConversationMessage[]): string | null {
+  const start = currentCallIndex(history);
+  if (start < 0) return null;
+  for (let index = history.length - 1; index > start; index -= 1) {
+    const message = history[index];
+    if (message.role === 'user' && message.content.trim()) return message.content;
+  }
+  return null;
+}
+
+/**
+ * Leaving the current call with « Terminer l'appel » or the call shortcut: abrupt when the player's last sentence
+ * of the call holds no farewell (including a call where the player said nothing). Only these two exits call it;
+ * the timer, a reload or a network cut never do.
+ */
+export function isAbruptCallLeave(history: ConversationMessage[], phrases: readonly string[]): boolean {
+  const last = lastPlayerSentenceOfCall(history);
+  return !last || !containsFarewell(last, phrases);
+}
+
+/**
+ * Decision 6: the character recalled in the same session learns once that the player left its previous call
+ * without a word. Only for its own previous call (another character's close never counts), only on the first
+ * player turn of the new call, only from this session's log (a new session starts with an empty log).
+ * `history` excludes the current player message, as given to the character's turn.
+ */
+export function previousCallLeftAbruptly(history: ConversationMessage[], character: RuntimeCharacter): boolean {
+  const start = currentCallIndex(history);
+  if (start < 0 || history[start].role !== character) return false;
+  if (history.slice(start + 1).some(message => message.role === 'user')) return false;
+  return lastCallWithCharacterEndedAbruptly(history.slice(0, start), character);
+}
+
+/** Whether this character's latest call in the log was closed abruptly (old sessions: never). */
+export function lastCallWithCharacterEndedAbruptly(history: ConversationMessage[], character: RuntimeCharacter): boolean {
+  for (let index = history.length - 1; index >= 0; index -= 1) {
+    const message = history[index];
+    if (message.callStart && message.role === character) return message.callClose?.abrupt === true;
+  }
+  return false;
+}
+
+/** Fixed, shared by the character and the GM through the experience frame; no imposed sentence. */
+export const ABRUPT_LEAVE_CONTEXT = 'CONTINUITÉ DE L\'APPEL : la dernière fois, dans cette même session, le joueur a quitté ton appel sans rien dire, sans au revoir. Tu peux le relever une fois, avec tes propres mots et selon ton caractère (surprise, inquiétude, agacement léger…), puis reprendre la conversation ; n\'en fais ni un reproche répété ni le seul sujet.';

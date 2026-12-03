@@ -23,7 +23,7 @@ Ce plan remplace le contrat de passage décrit dans [plan_changement_interlocute
 ## Lots
 
 - **Lot 1 — appel par boutons, ancienne mécanique retirée.** Décisions 1 à 4 ; retrait du code et des réglages de l'ancienne mécanique. [Prompt de reprise](prompt_reprise_appel_par_boutons_lot_1.md). **Fait le 2 décembre** (voir CHANGELOG) : code et tests ; rejeu d'appel complet à faire par Ulrich sur sandbox.
-- **Lot 2 — souvenir du départ sans au revoir.** Décisions 5 et 6 : détection de l'adieu (liste dans le back-office), drapeau sur `callClose`, consigne au rappel, salut neutre. [Prompt de reprise](prompt_reprise_appel_par_boutons_lot_2.md).
+- **Lot 2 — souvenir du départ sans au revoir.** Décisions 5 et 6 : détection de l'adieu (liste dans le back-office), drapeau sur `callClose`, consigne au rappel, salut neutre. [Prompt de reprise](prompt_reprise_appel_par_boutons_lot_2.md). **Fait le 3 décembre** (voir CHANGELOG), élargi au complément A2 de la [feuille de route](feuille_de_route_decembre_2026.md) : `callFarewell.ts`, liste `CALL_FAREWELL_PHRASES` (Expérience › Déroulement global), `callClose.abrupt`, salut neutre puis ligne « CONTINUITÉ DE L'APPEL » du cadre partagé au premier tour du rappel, fin GM ignorée sur un adieu. Recette d'appel réel à faire par Ulrich. Aucun lot ne suit dans ce plan ; le personnage qui raccroche de lui-même reste hors périmètre (décision d'Ulrich après les tests).
 
 ## Points d'attention
 

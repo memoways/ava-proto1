@@ -10,6 +10,7 @@ const GAMEPLAY: GameplaySettings = {
   VOICE_INCREMENTAL_OUTPUT: false,
   VOICE_STREAMED_LLM: false,
   CALL_SHORTCUT_AFTER_EXCHANGES: 6,
+  CALL_FAREWELL_PHRASES: [],
   VOICE_HANDS_FREE: { enabled: false, endOfSpeechMs: 900, hesitationExtraMs: 700, bargeInEnabled: true, bargeInMinWords: 2 },
   RAG_TOP_K: 3,
   RAG_RETRIEVE_K: 10,

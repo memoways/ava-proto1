@@ -25,6 +25,7 @@ import {
   saveGameplaySettingsToDB,
   type GameplaySettings,
 } from "@/services/settingsService";
+import { normalizeCallFarewellPhrases } from "@/services/callFarewell";
 import {
   listCharacterRuntimeProfiles,
   updateCharacterRuntimeActivation,
@@ -92,6 +93,7 @@ export default function GameMasterConfigTab() {
         VOICE_INCREMENTAL_OUTPUT: gameplay.VOICE_INCREMENTAL_OUTPUT,
         VOICE_STREAMED_LLM: gameplay.VOICE_STREAMED_LLM,
         CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(gameplay.CALL_SHORTCUT_AFTER_EXCHANGES),
+        CALL_FAREWELL_PHRASES: normalizeCallFarewellPhrases(gameplay.CALL_FAREWELL_PHRASES),
       });
       await saveGameplaySettingsToDB(updated);
       setGameplay(updated);
@@ -125,6 +127,7 @@ export default function GameMasterConfigTab() {
     || gameplay.VOICE_INCREMENTAL_OUTPUT !== savedGameplay.VOICE_INCREMENTAL_OUTPUT
     || gameplay.VOICE_STREAMED_LLM !== savedGameplay.VOICE_STREAMED_LLM
     || gameplay.CALL_SHORTCUT_AFTER_EXCHANGES !== savedGameplay.CALL_SHORTCUT_AFTER_EXCHANGES
+    || JSON.stringify(gameplay.CALL_FAREWELL_PHRASES) !== JSON.stringify(savedGameplay.CALL_FAREWELL_PHRASES)
     || JSON.stringify(gameplay.VOICE_HANDS_FREE) !== JSON.stringify(savedGameplay.VOICE_HANDS_FREE);
   const voice = gameplay.VOICE_HANDS_FREE;
   const setVoice = (patch: Partial<HandsFreeVoiceSettings>) =>
@@ -201,6 +204,23 @@ export default function GameMasterConfigTab() {
             value={gameplay.CALL_SHORTCUT_AFTER_EXCHANGES}
             onChange={(event) => setGameplay((current) => ({ ...current, CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(event.target.value) }))}
             className="w-20 rounded-md border bg-background p-2 text-right text-sm"
+          />
+        </div>
+
+        <div className="space-y-2 rounded-md bg-muted/40 p-3">
+          <label htmlFor="call-farewell-phrases" className="text-sm font-medium">Formules d’au revoir</label>
+          <p className="text-xs text-muted-foreground">
+            Une formule par ligne. À la fin d’un appel par « Terminer l’appel » ou par le raccourci, la dernière phrase du joueur est
+            comparée à cette liste (sans tenir compte des majuscules, des accents ni de la ponctuation, n’importe où dans la phrase).
+            Sans formule, le départ est noté sans au revoir : au rappel du même personnage dans la session, il le relève avec ses mots.
+            Le chrono épuisé, un rechargement ou une coupure réseau ne comptent jamais. Liste vide = liste par défaut ; lue au démarrage de chaque session.
+          </p>
+          <textarea
+            id="call-farewell-phrases"
+            rows={6}
+            value={gameplay.CALL_FAREWELL_PHRASES.join("\n")}
+            onChange={(event) => setGameplay((current) => ({ ...current, CALL_FAREWELL_PHRASES: event.target.value.split("\n") }))}
+            className="w-full rounded-md border bg-background p-2 text-sm"
           />
         </div>
 

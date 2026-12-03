@@ -10,7 +10,11 @@ export interface CallStart {
   remainingSeconds: number;
   deadlineAt: number;
 }
-export interface CallClose { at: number; remainingSeconds: number; reason: string }
+/**
+ * `abrupt` (appel par boutons, lot 2): set only when the player left with « Terminer l'appel » or the call shortcut
+ * without a farewell in their last sentence. Absent on old sessions and on every other close (timer, reload, network).
+ */
+export interface CallClose { at: number; remainingSeconds: number; reason: string; abrupt?: boolean }
 export const TECHNICAL_RESUME_SECONDS = 4 * 60 * 60;
 
 export function currentCall(history: ConversationMessage[]) {
@@ -55,7 +59,8 @@ export function readPendingCallClose(id: string): PendingCallClose | null {
   try {
     const raw = JSON.parse(sessionStorage.getItem(closeKey(id)) ?? 'null');
     return raw && typeof raw.callId === 'string' && Number.isFinite(raw.at) && Number.isFinite(raw.remainingSeconds)
-      && raw.remainingSeconds >= 0 && (raw.revision === null || typeof raw.revision === 'string') ? raw : null;
+      && raw.remainingSeconds >= 0 && (raw.revision === null || typeof raw.revision === 'string')
+      && (raw.abrupt === undefined || typeof raw.abrupt === 'boolean') ? raw : null;
   } catch { return null; }
 }
 export function clearPendingCallClose(id: string) { sessionStorage.removeItem(closeKey(id)); }

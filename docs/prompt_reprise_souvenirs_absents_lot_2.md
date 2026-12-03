@@ -1,5 +1,7 @@
 # Prompt de reprise — souvenirs absents, lot 2 (consignes d'usage des souvenirs, cadre bénévole)
 
+> **Remplacé le 3 décembre 2026** par [prompt_reprise_ouverture_benevole_souvenirs_lot_2.md](prompt_reprise_ouverture_benevole_souvenirs_lot_2.md), qui reprend ce périmètre et l'élargit à l'ouverture avec le bénévole. Ce texte reste la référence des points 1 à 5.
+
 À coller dans une nouvelle conversation, dépôt `memoways/ava-proto1`, checkout canonique, branche de lot depuis
 `main` à jour (contenant le lot 1, PR « place réservée aux souvenirs »).
 

@@ -1,6 +1,7 @@
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
 import { hasSpokenWithCharacter, sliceConversationForCharacter } from './characterConversation';
 import type { ResponseDeliveryReceipt } from './responseDelivery';
+import { lastCallWithCharacterEndedAbruptly } from './callFarewell';
 import type { ResponseOutputResult } from './streamingAvatar/types';
 
 /** Scripted audio has no word alignment: partial playback stays uncertain. */
@@ -133,9 +134,19 @@ export function canRetryCharacterResponse(error: unknown): boolean {
   return /LLM|fetch|network|timeout|timed out|Missing response|Invalid response|Incomplete response|Empty response|Response intent/i.test(message);
 }
 
+/**
+ * After a previous call left without a farewell (appel par boutons lot 2): a short, neutral greeting. The character
+ * reacts in its own words on its first reply, from the experience frame; no line here assumes a warm reunion.
+ */
+const neutralRecallGreetings: Record<RuntimeCharacter, readonly string[]> = {
+  max: ['Allô. Oui, c’est Max.'],
+  emma: ['Allô… Oui, c’est Emma.'],
+};
+
 /** Direct grid calls never invent a transfer by the previous character. */
 export function characterRecallGreeting(character: RuntimeCharacter, history: ConversationMessage[], openingLine: string | null): string {
   if (!hasSpokenWithCharacter(history, character)) return initialGreetingLines(character, openingLine)[0];
+  if (lastCallWithCharacterEndedAbruptly(history, character)) return neutralRecallGreetings[character][0];
   const informal = characterRegister(character, history) === 'tu';
   return unusedLine(character === 'max'
     ? informal
