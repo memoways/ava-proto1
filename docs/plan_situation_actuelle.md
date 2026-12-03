@@ -1,8 +1,14 @@
 # Situation actuelle : écrite dans Notion, copiée mot pour mot
 
 Prompt d'origine : [prompt_reprise_situation_actuelle.md](prompt_reprise_situation_actuelle.md).
-État au 3 décembre 2026 : champ créé et rempli dans Notion, code sur cette branche. Redéploiement de `sync-notion`
-et resynchro de sandbox-ulrich après la fusion (résultat dans le compte rendu et la tâche Notion).
+État au 3 décembre 2026 : champ créé et rempli dans Notion, code sur main (PR #385), `sync-notion` redéployée.
+
+## Vérification (3 décembre, 14 h 35)
+
+Resynchro de Max puis d'Emma sur sandbox-ulrich depuis l'éditeur Admin local. Relevé des longueurs avant et après :
+« Identité fondamentale » Max 4 033 → 3 242, Emma 4 189 → 3 306 ; situation actuelle Max 762 → 846, Emma 836 → 938,
+identique au texte ci-dessous ; tous les autres champs de même longueur. `prod`, sandbox-romed et sandbox-benoit non
+réécrits (mêmes dates et empreintes). Rien écouté.
 
 ## Constat
 

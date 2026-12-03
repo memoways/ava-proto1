@@ -21,7 +21,7 @@ commits de main, le début du CHANGELOG, puis la section 6 de `docs/audit_longue
   `sync-notion` corrigée et redéployée, resynchro vérifiée ([détail](synchro_notion_sans_effacement.md)). Le texte
   « situation actuelle » régénéré mélange les personnes : traité par le point suivant.
 - 3 décembre, situation actuelle : champ Notion « Situation actuelle » copié mot pour mot
-  ([textes](plan_situation_actuelle.md)). Vérifier le redéploiement de `sync-notion` et le texte de sandbox-ulrich ;
+  ([textes](plan_situation_actuelle.md)). `sync-notion` redéployée, sandbox-ulrich resynchronisée et vérifiée ;
   écouter si les personnages parlent trop tôt des morts. Production sur l'ancien texte (mort de Peter mal datée) :
   à resynchroniser seulement avec accord. Retouche « récit seulement une fois la confiance installée » non appliquée
   au 3 décembre.
