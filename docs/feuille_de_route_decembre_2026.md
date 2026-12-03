@@ -56,8 +56,9 @@ Pixis le 5 décembre, Soleure en janvier 2027 (français et allemand publics).
    Lot 6 fait le 3 décembre ([mesures](audit_longueur_maniere_de_parler_20261203.md#7-mesure-avantaprès-3-décembre-2026-lot-6)) :
    publié, retouches du lot 5 faites ; lot 7 fait (déchets en fin de réplique retirés, publié) ; [lot 8](plan_parole_debut_appel_parite.md) fait (seuls les
    échanges entendus ouvrent la parole ; réglages inchangés) ; restent l'écoute, le
-   [lot 9](prompt_reprise_parole_coherente_lot_9.md) (ce qui a été entendu avant une coupure) et la parité des
-   sandbox, après l'échange d'Ulrich avec Benoît et Romed.
+   [lot 9](plan_replique_coupee.md) fait et publié (ce qui a été entendu avant une coupure) ; lot 10 fait (coupure
+   pendant l'écriture en texte en flux) ; restent la [panne après un début de voix](prompt_reprise_parole_coherente_lot_11.md)
+   et la parité des sandbox, après l'échange d'Ulrich avec Benoît et Romed.
 
 Une recette réelle sur sandbox après chaque lot (appel complet, micro simulé ou Ulrich).
 

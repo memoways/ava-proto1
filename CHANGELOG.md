@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente, lot 10 : coupure pendant l'écriture] — 2026-12-03
+
+### Fixed
+- Texte en flux : une réplique coupée pendant que le modèle écrit encore reste au journal avec un reçu (segments entendus, durée audible), placée juste après la phrase du joueur (`cutStreamedReceipt`). Les règles des lots 8 et 9 s'y appliquent.
+
+Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté, non publié. Le lot 9 est publié (`4d832266`, relu le 3 décembre). [Règles et limites](docs/plan_replique_coupee.md#coupure-pendant-que-le-modèle-écrit-encore-lot-10).
+
 ## [Parole cohérente, lot 9 : réplique coupée] — 2026-12-03
 
 ### Changed
@@ -13,7 +20,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Fixed
 - La partie incertaine d'un reçu à préfixe entendu était effacée à la relecture.
 
-Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté, non publié. [Règles et limites](docs/plan_replique_coupee.md).
+Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté. Publié ensuite (`4d832266`, relu le 3 décembre). [Règles et limites](docs/plan_replique_coupee.md).
 
 ## [Parole cohérente, lot 8 : seuls les échanges entendus ouvrent la parole] — 2026-12-03
 

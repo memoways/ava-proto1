@@ -30,6 +30,7 @@ import { getActiveProviderId } from "@/services/tts/providerSettings";
 import { advanceHandoffTurn, parseHandoffState, type HandoffState } from '@/services/characterHandoffState';
 import { readHandoffSnapshot, writeHandoffSnapshot, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
 import { heardPrefix, type ResponseDeliveryReceipt } from "@/services/responseDelivery";
+import { cutStreamedReceipt } from "@/services/cutStreamedReply";
 import { processPRD4Turn, streamPRD4Turn } from "@/services/prd4Orchestrator";
 import { EMPTY_SHEET_COMPRESSION, getSheetCompressionSettings, sheetCompressionFor, type SheetCompressionSettings } from "@/services/characterSheetCompression";
 import {
@@ -334,6 +335,8 @@ const IndexPRD4 = () => {
   const handsFreeFinalizingRef = useRef(false);
   /** User message whose turn was cancelled by the player speaking on, before any reply was heard. */
   const cancelledPlayerTurnRef = useRef<number | null>(null);
+  /** The last barge-in let the sentence being heard finish. */
+  const softCutRef = useRef(false);
   const handsFreeBlockedRef = useRef(false);
   const handsFreeTranscriptRef = useRef<((text: string, isFinal: boolean) => void) | null>(null);
   const lastCharacterTextRef = useRef("");
@@ -1846,7 +1849,7 @@ const IndexPRD4 = () => {
           parseHandoffState(handoffSnapshotRef.current?.pending_handoff) ?? turnHandoffState, undefined, conversationRef.current)
           .catch(error => { if (!(error instanceof HandoffConflictError)) console.warn('[PRD4] conversation persistence failed', error); });
       };
-      const persistReceipt = (receipt: ResponseDeliveryReceipt) => {
+      const persistReceipt = (receipt: ResponseDeliveryReceipt, writeConversation = true) => {
         if (endedRef.current || callGenerationRef.current !== owningCallGeneration) return;
         if (turnController.signal.reason === "player-barge-in") receipt = { ...receipt, cutByPlayer: true };
         responseReceipt = receipt;
@@ -1861,7 +1864,7 @@ const IndexPRD4 = () => {
           conversationRef.current = [...conversationRef.current, interrupted];
           addMessage(interrupted);
         }
-        if (owningSessionId && sessionIdRef.current === owningSessionId) {
+        if (writeConversation && owningSessionId && sessionIdRef.current === owningSessionId) {
           persistTurnConversation();
         }
         if (receipt.status === 'completed') refreshCallShortcutRef.current();
@@ -2041,6 +2044,30 @@ const IndexPRD4 = () => {
           onGmObserved: telemetry.gm,
         };
         const streamSink = streamedVoice ?? avatarStream;
+        // Speech lot 10: a streamed reply cut while the model still writes gets its receipt at once, so its
+        // message stays right after the player's sentence; the heard segments complete it once silent.
+        const cutSink = avatarStream;
+        const recordCutReply = () => {
+          const render = cutSink?.render;
+          if (!cutSink || !render) return;
+          const byPlayer = turnController.signal.reason === "player-barge-in";
+          const soft = byPlayer && softCutRef.current;
+          const cutAt = performance.now();
+          // Nothing audible while Max was still « thinking »: the player goes on, their sentences are merged.
+          if (earlyFirstPlaybackAt == null && cancelledPlayerTurnRef.current === userMsg.timestamp) return;
+          const audibleUntil = (at: number) => earlyFirstPlaybackAt == null ? 0 : at - earlyFirstPlaybackAt;
+          const identity = { turnId, turnIndex, character: turnCharacter, byPlayer };
+          const first = cutStreamedReceipt({ ...identity, written: cutSink.written, audibleMs: soft ? undefined : audibleUntil(cutAt) });
+          if (!first) return;
+          persistReceipt(first);
+          void render.then(output => {
+            const final = cutStreamedReceipt({ ...identity, written: cutSink.written, output,
+              audibleMs: audibleUntil(soft ? performance.now() : cutAt) });
+            // Once the conversation went on, the newer turn writes the conversation log.
+            if (final) persistReceipt(final, conversationRef.current.at(-1)?.delivery?.turnId === turnId);
+          }).catch(() => { /* the receipt written at the cut stays */ });
+        };
+        if (cutSink) turnController.signal.addEventListener("abort", recordCutReply, { once: true });
         const result = streamSink
           ? await streamPRD4Turn(turnInput, event => {
               streamSink.onEvent(event);
@@ -2049,6 +2076,8 @@ const IndexPRD4 = () => {
               }
             }, streamSink.delivery)
           : await processPRD4Turn(turnInput);
+        // The model finished: from here the receipt of the whole reply is written after its voice.
+        turnController.signal.removeEventListener("abort", recordCutReply);
 
         if (!isCurrentTurn()) return;
         streamGenerationComplete = true;
@@ -3109,6 +3138,7 @@ const IndexPRD4 = () => {
     let softInterrupted = false;
     const softMs = handsFreeSettingsRef.current.softInterruptMs ?? 0;
     if (softMs > 0) { try { softInterrupted = responseOutputRef.current?.softInterrupt?.(softMs) === true; } catch { /* arrêt net */ } }
+    softCutRef.current = softInterrupted;
     activeTurnSequenceRef.current += 1;
     activeTurnControllerRef.current?.abort("player-barge-in");
     activeTurnControllerRef.current = null;
