@@ -32,8 +32,10 @@ import CharacterRuntimeSettingsTab from './CharacterRuntimeSettingsTab';
 // The first render loads profiles, voices and sheet levels; on a busy CI runner it
 // exceeded Testing Library's 1 s default (run 46245459624).
 const LOAD = { timeout: 5000 };
+// The test itself must outlive that wait: Vitest's own 5 s limit cut it first (run 47064537135).
+const TEST_TIMEOUT = 15_000;
 
-describe('AP4-bis — character settings read voice IDs from TTS configuration', () => {
+describe('AP4-bis — character settings read voice IDs from TTS configuration', { timeout: TEST_TIMEOUT }, () => {
  beforeEach(() => vi.clearAllMocks());
  it('shows the catalogue ID read-only, keeps the game voice as prefill, and warns when the ID is missing or differs', async () => {
   render(<CharacterRuntimeSettingsTab />);
