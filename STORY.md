@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Plus court, et quatre mots venus d'ailleurs)  
+> **Last Updated**: 2026-12-03 (Deux sandbox, et un mot qui n'existe pas)  
 
 ---
+
+## 3 décembre 2026 — Deux sandbox, et un mot qui n'existe pas
+
+Ulrich a appelé Max dans sa sandbox puis dans celle de Romed et n'a pas reconnu la même expérience. La synchro Notion n'y était pour rien : les fiches sont identiques, ce sont les réglages (vidéo coupée, Game Master, rythme d'écoute) qui divergent. Le « mot bizarre » entendu était un déchet collé par le modèle après son dernier point ; le code le retire désormais avant la voix. Le début d'appel trop pressé et la réponse trop crue sur les morts restent à traiter. [Diagnostic](docs/diagnostic_deux_sandbox_20261203.md).
 
 ## 3 décembre 2026 — Plus court, et quatre mots venus d'ailleurs
 

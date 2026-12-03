@@ -138,6 +138,25 @@ function hasOpenQuote(text: string): boolean {
   return count(/«/g) !== count(/»/g) || count(/“/g) !== count(/”/g) || count(/"/g) % 2 === 1;
 }
 
+/**
+ * 3 Dec 2026 (call test « …pour protéger Louise.cuntegn… », 4 replayed replies of 109, 4 heard ones of 988 since
+ * 1 Nov): the model sometimes appends a stray token after its final punctuation, which the voice then reads.
+ * Only the very end of a finished reply is looked at: (a) a tail whose letters are all outside the Latin script,
+ * (b) one lower-case word glued to « . », « ! » or « ? » and left without punctuation of its own (or suspended).
+ * Returns the text without that tail.
+ */
+export function stripTrailingGarble(text: string): string {
+  const body = text.trimEnd();
+  const suffix = /[.!?…]*$/.exec(body)![0];
+  const match = /^([^]*[.!?…][»”"]?)([^.!?…]+)$/u.exec(body.slice(0, body.length - suffix.length));
+  if (!match) return text;
+  const [, kept, tail] = match;
+  const otherScript = /[^\P{L}\p{Script=Latin}]/u.test(tail) && !/\p{Script=Latin}/u.test(tail);
+  const gluedWord = /\p{L}{2}[.!?]$/u.test(kept) && /^\p{Ll}[\p{Ll}\p{M}'’-]*$/u.test(tail)
+    && (suffix === '' || suffix.includes('…') || suffix.startsWith('..'));
+  return otherScript || gluedWord ? kept : text;
+}
+
 export class ResponseIntentParser {
   private header = '';
   private pending = '';
@@ -230,6 +249,11 @@ export class ResponseIntentParser {
     const beforeResidue = this.pending;
     if (normalCompletion) this.pending = this.pending.replace(/\s*<\/speech>?\s*$/, '');
     const closingResidue = this.pending !== beforeResidue;
+    // The stray tail goes before the open-thought suspension below would dress it up as speech.
+    if (this.pending.trim()) {
+      const clean = stripTrailingGarble(this.emitted + this.pending);
+      this.pending = clean.slice(this.emitted.length);
+    }
     // R1 lets a thought stay open. After a normal upstream stop, an unpunctuated
     // final fragment is that open thought, not a cut stream: speak it as a
     // suspension instead of relaunching the whole LLM call (G1). Quotes and a
