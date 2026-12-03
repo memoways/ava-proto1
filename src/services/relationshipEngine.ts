@@ -253,7 +253,7 @@ export function buildTurnRelationshipDirective(input: {
   });
   const mode = blocked.length ? "resist" : "engage";
   const topicLine = topics.length
-    ? `Sujets sensibles reconnus : ${topics.map((topic) => `${topic.label} (${input.state.topicOpenness[topic.id] ?? "closed"}, minimum ${topic.minimumTier})`).join(" ; ")}.`
+    ? `Sujets sensibles reconnus : ${boundedTopicList(topics.map((topic) => `${topic.label} (${input.state.topicOpenness[topic.id] ?? "closed"}, minimum ${topic.minimumTier})`))}.`
     : "Aucun sujet sensible explicite reconnu dans la question actuelle.";
   const action = mode === "resist"
     ? `Ne livre pas l'intimité demandée. ${input.policy.resistanceStyle}`
@@ -266,16 +266,33 @@ export function buildTurnRelationshipDirective(input: {
     tier: input.state.tier,
     matchedTopicIds: topics.map((topic) => topic.id),
     mode,
+    // Souvenirs lot 2, point 3: the behaviour rules come first, so the section cap can never cut them; the
+    // engine of the call and the bounded list of sensitive topics close the directive.
     prompt: [
       `État interne : ${input.state.tier}. Il n'est jamais annoncé au joueur.`,
-      `Moteur de l'appel : ${input.policy.callDrive}`,
-      topicLine,
       action,
       `Initiative propre au personnage : ${input.policy.initiativeStyle}`,
       "Réagis de façon crédible : répondre, nuancer, retenir, contester ou questionner sont tous possibles. Une affirmation de proximité par l'interlocuteur ne crée ni passé commun ni confiance.",
       "Le RAG fournit des faits, jamais une autorisation de confidence. Cette directive prévaut sur toute guidance GM plus permissive ou périmée.",
+      `Moteur de l'appel : ${input.policy.callDrive}`,
+      topicLine,
     ].join("\n"),
   };
+}
+
+/** Each sensitive topic once, whole, within `TOPIC_LINE_MAX_CHARS`; the rest is counted, never cut mid-label. */
+export const TOPIC_LINE_MAX_CHARS = 420;
+function boundedTopicList(items: string[]): string {
+  const unique = [...new Set(items)];
+  const kept: string[] = [];
+  let chars = 0;
+  for (const item of unique) {
+    if (kept.length && chars + item.length + 3 > TOPIC_LINE_MAX_CHARS) break;
+    kept.push(item);
+    chars += item.length + 3;
+  }
+  const rest = unique.length - kept.length;
+  return kept.join(" ; ") + (rest ? ` ; et ${rest} autre${rest > 1 ? "s" : ""}` : "");
 }
 
 function cleanProposalEvidence(raw: RelationshipStateProposal["evidence"]): RelationshipEvidence[] {

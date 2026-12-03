@@ -60,7 +60,9 @@ import {
   normalizeSessionDurationSeconds,
 } from "@/config/experienceRuntime";
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
-import { previousCallLeftAbruptly } from "@/services/callFarewell";
+import { isRecallOfCharacter, previousCallLeftAbruptly } from "@/services/callFarewell";
+import { OPENING_PHASE_EXCHANGES } from "@/services/volunteerBriefing";
+import { sliceConversationForCharacter } from "@/services/characterConversation";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
 import { buildGmOffEvaluation, resolveCharacterGuidance, resolveGmMode, type GmGuidancePart } from './gmSpeechGuidance';
@@ -429,6 +431,9 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     filmAnswer: input.hasSeenFilm,
     callTransfer: latestCallTransfer(activeCharacter, input.conversationHistory),
     abruptLeave: previousCallLeftAbruptly(input.conversationHistory, activeCharacter),
+    recall: isRecallOfCharacter(input.conversationHistory, activeCharacter),
+    openingPhase: sliceConversationForCharacter(input.conversationHistory, activeCharacter)
+      .filter((message) => message.role === "user").length < OPENING_PHASE_EXCHANGES,
     callPresent: evaluationOverrides?.establishedFacts,
     knownAboutPlayer: [
       visibleStructuredMemory?.interlocutor?.name ? `prénom : ${visibleStructuredMemory.interlocutor.name}` : "",

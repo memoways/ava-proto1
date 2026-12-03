@@ -110,5 +110,19 @@ export function lastCallWithCharacterEndedAbruptly(history: ConversationMessage[
   return false;
 }
 
+/**
+ * Same-session recall (3 Dec 2026, Ulrich's call test: Max recalled after a cut answered as if nothing had happened,
+ * nearly word for word). True on every turn of a call with this character when it already had an earlier call in
+ * this session. The session is the identity: same session, same person, whatever name the player gives.
+ */
+export function isRecallOfCharacter(history: ConversationMessage[], character: RuntimeCharacter): boolean {
+  const start = currentCallIndex(history);
+  if (start < 0 || history[start].role !== character) return false;
+  return history.slice(0, start).some(message => message.callStart && message.role === character);
+}
+
 /** Fixed, shared by the character and the GM through the experience frame; no imposed sentence. */
-export const ABRUPT_LEAVE_CONTEXT = 'CONTINUITÉ DE L\'APPEL : la dernière fois, dans cette même session, le joueur a quitté ton appel sans rien dire, sans au revoir. Tu peux le relever une fois, avec tes propres mots et selon ton caractère (surprise, inquiétude, agacement léger…), puis reprendre la conversation ; n\'en fais ni un reproche répété ni le seul sujet.';
+export const RECALL_CONTEXT = 'RAPPEL DANS LA MÊME SESSION : tu as déjà parlé avec cette même personne tout à l\'heure, dans cette session. C\'est bien elle, même si elle ne redonne pas son nom ou en donne un autre. Ne te présente pas de nouveau, ne refais pas l\'accueil d\'un premier appel, ne redis pas ce que tu lui as déjà dit : reprends là où vous en étiez.';
+
+/** Fixed, shared by the character and the GM; mandatory on the first reply of the recall (3 Dec 2026). */
+export const ABRUPT_LEAVE_CONTEXT = 'CONTINUITÉ DE L\'APPEL : la dernière fois, cette même personne a quitté ton appel d\'un coup, sans rien dire, sans au revoir. Dans cette première réponse, relève-le d\'abord avec tes propres mots et selon ton caractère (surprise, inquiétude, agacement léger…) et demande-lui ce qui s\'est passé ; puis reprends la conversation. N\'en fais ni un reproche répété ni le seul sujet.';

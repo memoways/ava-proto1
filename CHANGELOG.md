@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Ouverture avec le bénévole et rappel dans la même session ; souvenirs lot 2, points 3 et 4] — 2026-12-03
+
+- Constat (session sandbox-ulrich `a342f409`, 3 décembre) : les quatre départs sans au revoir étaient bien notés, mais au rappel Max a redit presque mot pour mot sa réponse du premier appel ; la ligne « CONTINUITÉ » était facultative et rien n'interdisait de se répéter.
+- Rappel dans la même session (`isRecallOfCharacter`, `RECALL_CONTEXT`, `src/services/callFarewell.ts`) : à chaque tour d'un rappel du même personnage, ligne fixe du cadre partagé (personnage et GM) : même session = même personne, même si elle ne redonne pas son nom ou en donne un autre ; ne pas se représenter, ne pas refaire l'accueil, ne pas redire. La ligne d'un départ sans au revoir devient obligatoire à la première réponse (relever la coupure et demander ce qui s'est passé).
+- « Déjà dit » (`src/services/alreadySaid.ts`) couvre toute la session avec ce personnage, plus seulement l'appel en cours : au rappel, les phrases du premier appel sont listées. Titre : « DÉJÀ DIT PAR TOI À CETTE PERSONNE ».
+- Ouverture (`OPENING_PHASE_CONTEXT`, `src/services/volunteerBriefing.ts`) : pendant les 4 premiers échanges avec un personnage, ligne fixe du cadre partagé : il pense avoir la cellule de soutien au bout du fil, ne déballe pas tout, laisse l'appelant mener, et s'étonne si celui-ci sort du rôle (se présente comme quelqu'un d'autre, plaisante, part ailleurs), puis reprend. Briefing : un paragraphe « Mais on t'attend… » dans la carte « Ton rôle : être là » (version `2026-12-03`, la carte se rejoue une fois).
+- Plafond de la section cadre : 1 650 → 2 500 caractères (pire cas mesuré 2 471 avec le cadre éditorial activé) ; limite totale de contexte inchangée.
+- Souvenirs lot 2, point 3 : la directive relationnelle place ses consignes de comportement (intimité, initiative, réaction crédible, « le RAG fournit des faits… ») avant le moteur de l'appel et les sujets sensibles, chaque sujet cité une fois, liste bornée à 420 caractères (« et N autres »). Point 4 : la déduplication garde ses « ; » et retours à la ligne, et une section n'est marquée « coupé » que si du contenu est retiré.
+- Tests : rappel (nom différent, autre personnage), coupure obligatoire, cadre dans son plafond, déjà-dit sur deux appels, directive complète sur les vraies fiches Max et Emma, « coupé » juste. `typecheck`, `test:quality`, `test:delivery` verts. Aucune migration, aucune Edge Function.
+- Non fait : activation du cadre éditorial en sandbox (texte à valider), ligne d'usage des souvenirs et mesures (point 1, 2 et 5 : retour de Romed absent), recette d'appel réel.
+
 ## [Appel par boutons, lot 2 : au revoir et souvenir d'un départ sans au revoir] — 2026-12-03
 
 - Détection de l'adieu (`src/services/callFarewell.ts`) : la dernière phrase du joueur dans l'appel est comparée à une liste de formules (sans majuscules, accents ni ponctuation, n'importe où dans la phrase, mot entier). Liste modifiable dans Expérience › Déroulement global › « Formules d'au revoir » (`CALL_FAREWELL_PHRASES`, une par ligne, vide = liste par défaut), lue au démarrage de la session.

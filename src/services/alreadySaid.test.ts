@@ -28,9 +28,12 @@ describe('already said in the call (tics lot 1, correctif 2)', () => {
     expect(lines).not.toContain('J’avais peur de la perdre.');
   });
 
-  it('forgets a previous call and the other character’s words', () => {
+  it('keeps the previous call of the session (recall, 3 Dec 2026) but never the other character’s words', () => {
     const previous = [at('max', 'Je suis resté devant la porte du chalet toute la nuit sans rien dire.'), ...call];
-    expect(alreadySaidSentences('max', previous).join(' ')).not.toContain('toute la nuit');
+    expect(alreadySaidSentences('max', previous).join(' ')).toContain('toute la nuit');
+    // Session a342f409: right after the recall greeting, the first call fills the block.
+    const recall = [...call, at('max', 'Allô. Oui, c’est Max.', { callStart: { kind: 'grid' } as unknown as ConversationMessage['callStart'] })];
+    expect(alreadySaidSentences('max', recall)).toContain('J’ai pointé le fusil sur Emma, puis sur Ava.');
     const emma = [...call, at('emma', 'Il a pointé son fusil sur moi, puis sur Ava, devant les enfants.', { spokenWith: 'emma' })];
     expect(alreadySaidSentences('max', emma).join(' ')).not.toContain('devant les enfants');
   });
