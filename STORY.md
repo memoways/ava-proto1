@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (La synchro qui effaçait)  
+> **Last Updated**: 2026-12-03 (Le texte que personne ne voyait)  
 
 ---
+
+## 3 décembre 2026 — Le texte que personne ne voyait
+
+En voulant corriger la consigne d'un modèle, Claude a d'abord proposé d'améliorer le générateur. Ulrich n'a pas compris, puis a posé la bonne question : pourquoi un texte placé en tête des instructions du personnage n'existe-t-il que dans l'application ? Il redisait la fiche, la contredisait et oubliait qui avait tué qui. Il devient un champ Notion « Situation actuelle », copié mot pour mot ; le paragraphe équivalent quitte « Identité fondamentale » et les morts d'hier sont écrites avec leurs auteurs. Leçon : avant de réparer un texte généré, demander s'il doit être généré.
 
 ## 3 décembre 2026 — Crescendo de la parole (codé)
 

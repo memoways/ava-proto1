@@ -1,7 +1,7 @@
 /**
  * Candidate PRÉSENT for the LLM judge (lot P): generated in memory from the
- * synced sheet of the active environment, with the same generator prompt,
- * model and temperature as `sync-notion`. Read-only: nothing is written to
+ * synced sheet of the active environment, with the former `sync-notion`
+ * generator (the live text now comes from Notion). Read-only: nothing is written to
  * `character_prompts`, `characters` or `admin_settings`.
  */
 import { supabase } from "@/integrations/supabase/client";

@@ -184,7 +184,7 @@ export default function CharacterPromptEditorPanel({ characterId, characterName,
       } else if (warnings.length > 0) {
         toast.warning(`Resync OK mais ${warnings.length} champ(s) Notion non récupéré(s) — détails ci-dessous`);
       } else {
-        toast.success(`Champs éditoriaux resyncés : ${item?.prompt_fields_filled || 0}/${CHARACTER_PROMPT_FIELDS.length} champs, résumé ${item?.summary_chars || 0} chars (RAG inchangé)`);
+        toast.success(`Champs éditoriaux resyncés : ${item?.prompt_fields_filled || 0}/${CHARACTER_PROMPT_FIELDS.length + 1} champs, situation actuelle ${item?.summary_chars || 0} car. (RAG inchangé)`);
       }
       clearSystemPromptCache();
       await loadActive(resolvedId);
@@ -347,15 +347,15 @@ export default function CharacterPromptEditorPanel({ characterId, characterName,
       {/* Situation summary (read-only) */}
       <div className="space-y-2 border rounded-lg p-4 bg-muted/20">
         <div className="flex items-center justify-between">
-          <Label className="text-sm font-semibold">Situation actuelle (résumé pour le Game Master)</Label>
+          <Label className="text-sm font-semibold">Situation actuelle</Label>
           <span className="text-xs text-muted-foreground">{prompt.situation_summary.length} chars</span>
         </div>
         <p className="text-xs text-muted-foreground">
-          Généré automatiquement à partir du corps de la page Notion lors du sync.
-          Le personnage reçoit ce texte dans son noyau factuel à chaque tour.
+          Copiée mot pour mot du champ Notion « Situation actuelle » lors du sync.
+          Le personnage reçoit ce texte en tête de ses instructions à chaque tour.
         </p>
         <ScrollArea className="h-32 border rounded p-3 bg-background/50">
-          <pre className="text-xs whitespace-pre-wrap">{prompt.situation_summary || "(vide — relance un sync)"}</pre>
+          <pre className="text-xs whitespace-pre-wrap">{prompt.situation_summary || "(vide — remplis le champ Notion puis relance un sync)"}</pre>
         </ScrollArea>
       </div>
 
