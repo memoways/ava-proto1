@@ -9,7 +9,7 @@
  */
 import type { UserRoleProfile } from "@/types";
 
-export const VOLUNTEER_BRIEFING_VERSION = "2026-09-16";
+export const VOLUNTEER_BRIEFING_VERSION = "2026-12-03";
 export const VOLUNTEER_BRIEFING_STORAGE_KEY = "ava_volunteer_briefing";
 
 export interface VolunteerBriefingCard {
@@ -33,6 +33,7 @@ export const VOLUNTEER_BRIEFING_CARDS: readonly VolunteerBriefingCard[] = [
     paragraphs: [
       "Écouter, soutenir, chercher à comprendre.",
       "Tu n'es ni psychologue ni professionnel·le de santé. Tu n'as pas de solution à apporter, et personne n'attend ça de toi.",
+      "Mais on t'attend : la famille sait que la cellule de soutien va appeler. Elle est bloquée et compte sur cet appel. C'est nouveau pour tout le monde ; au début, reste dans ton rôle de bénévole.",
     ],
   },
   {
@@ -44,6 +45,16 @@ export const VOLUNTEER_BRIEFING_CARDS: readonly VolunteerBriefingCard[] = [
     ],
   },
 ];
+
+/** First exchanges with a character in the session that carry the opening rule (3 Dec 2026, approved by Ulrich). */
+export const OPENING_PHASE_EXCHANGES = 4;
+
+/**
+ * Opening of the call with the volunteer (rang 1.2, complément A3, approved by Ulrich on 3 Dec 2026). Fixed, sent
+ * identically to the character and the GM through the experience frame during the first exchanges only; no imposed
+ * sentence, no password, nothing blocking: the character questions a caller who leaves the role, then goes on.
+ */
+export const OPENING_PHASE_CONTEXT = "OUVERTURE DE L'APPEL : tu savais que la cellule de soutien allait t'appeler et c'est elle que tu penses avoir au bout du fil. Au début, ne déballe pas toute ta situation : dis simplement que c'est compliqué, que tu ne sais pas par où commencer, et laisse ton interlocuteur mener. S'il dit quelque chose qui ne colle pas avec ce rôle (il se présente comme quelqu'un d'autre, plaisante, part sur tout autre chose), ne joue pas le jeu : étonne-toi et demande-lui avec tes mots s'il appelle bien de la cellule de soutien, puis reprends.";
 
 /** Cadre transmis au personnage, à la mémoire et au Game Master dès le 1er tour. */
 export const VOLUNTEER_FRAME_FOR_CHARACTER = [

@@ -92,7 +92,7 @@ export const OPTIMIZED_V3_LIMITS = {
   /** Room kept for question-relevant canon when the speaking manner yields to the established facts. */
   minCanonChars: 650,
   relationshipChars: 1_400,
-  frameChars: 1_650, // 1 400 + the shared « présent de l'appel » line (lot K1); the total context limit is unchanged
+  frameChars: 2_500, // 1 400 + présent de l'appel (lot K1) + opening, recall and cut lines (3 Dec 2026); total context limit unchanged
   postVideoChars: POST_VIDEO_SECTION_MAX_CHARS,
   watchedVideosChars: WATCHED_VIDEOS_SECTION_MAX_CHARS,
 };
@@ -341,26 +341,37 @@ function splitDedupUnits(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Keeps the parts that are new, with their own separators (« ; », line breaks): re-joining them with a space lost
+ * the « ; » and made a whole section look cut (souvenirs lot 2, point 4). A part dropped as a duplicate takes its
+ * separator with it; a dangling « ; » at the end becomes a full stop.
+ */
 function retainNovelContent(text: string, selected: CandidateUnit[]): {
   text: string;
   removedChars: number;
   keptBy?: CandidateUnit;
 } {
-  const parts = splitDedupUnits(text);
-  const kept: string[] = [];
+  const pieces = text.split(/(\n+|(?<=[.!?…])\s+|\s*;\s+)/);
+  let out = "";
   let removedChars = 0;
   let keptBy: CandidateUnit | undefined;
-  for (const part of parts) {
+  for (let index = 0; index < pieces.length; index += 2) {
+    const part = pieces[index].trim();
+    const separator = pieces[index + 1] ?? "";
+    if (!part) continue;
     const duplicate = duplicateOf(part, selected);
     if (duplicate) {
       removedChars += part.length;
       keptBy ??= duplicate;
     } else {
-      kept.push(part);
+      out += part + separator;
     }
   }
-  return { text: kept.join(" ").trim(), removedChars, keptBy };
+  return { text: out.trim().replace(/;$/, "."), removedChars, keptBy };
 }
+
+/** Whitespace-insensitive length: spacing normalised by `capAtBoundary` is not content removed. */
+const contentLength = (value: string) => value.replace(/\s+/g, " ").trim().length;
 
 function capAtBoundary(value: string, maxChars: number): string {
   const clean = value
@@ -917,7 +928,9 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
     }
     prompt += `${prefix}${bounded}`;
     injectedSections.push({ key, title, content: bounded });
-    budgetSections.push({ key, title, chars: prefix.length + bounded.length, originalChars: original.length, included: true, truncated: bounded.length < original.length });
+    // « Coupé » only when content was removed (length, truncation or duplicate), never for spacing or punctuation.
+    const truncated = novelty.removedChars > 0 || contentLength(bounded) < contentLength(original);
+    budgetSections.push({ key, title, chars: prefix.length + bounded.length, originalChars: original.length, included: true, truncated });
     const candidate: CandidateUnit = { id, source, sourceKey: key, title, text: bounded, score: 0 };
     // A core holding whole fields shares nearly every word with any sentence: as a
     // reference it would trim memory and turn sections at random. Its parts already are.

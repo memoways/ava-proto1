@@ -3,7 +3,15 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Partir sans dire au revoir)  
+> **Last Updated**: 2026-12-03 (Même voix, même personne)  
+
+---
+
+## Même voix, même personne (3 décembre 2026)
+
+Ulrich a raccroché au nez de Max et d'Emma, puis les a rappelés. Emma a dit que l'appel s'était interrompu. Max, lui, a répondu comme au premier appel, presque mot pour mot : Emma dans la cuisine, « depuis hier ». Le départ sans au revoir était pourtant bien noté ; la consigne lui laissait simplement le choix d'en parler, et rien ne lui disait que c'était la même personne au bout du fil. Désormais, dans une même session, un personnage rappelé sait qu'il parle à la même personne, quel que soit le nom qu'elle donne : c'est la même voix. Il ne se représente pas, ne redit pas ce qu'il a déjà dit (ses phrases du premier appel lui sont rappelées) et, si on l'a quitté sans au revoir, il le relève tout de suite et demande pourquoi.
+
+Ulrich a aussi voulu que l'ouverture cadre les deux côtés. Pour la famille, l'appel de la cellule de soutien est attendu : pendant les premiers échanges, le personnage ne déballe pas tout, laisse l'appelant mener et s'étonne si celui-ci ne se comporte pas en bénévole. Le briefing le dit au joueur : on t'attend, et au début tu restes dans ton rôle. Au passage, la directive relationnelle arrive enfin entière au personnage, et l'aperçu ne marque plus « coupé » une section complète.
 
 ---
 

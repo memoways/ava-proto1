@@ -12,6 +12,7 @@ import { buildExperienceFrame } from "@/services/experienceFrame";
 import type { CharacterPrompt } from "@/services/characterPromptService";
 import { REPLY_BLOCK_MAX_CHARS, REPLY_BLOCK_TITLE, characterReplyBlock } from "@/services/characterEmbodiment";
 import { describeReplyBlock } from "@/services/replyBlockStatus";
+import { buildTurnRelationshipDirective, compileCharacterRelationshipPolicy, createInitialRelationshipState } from "@/services/relationshipEngine";
 
 /**
  * Souvenirs lot 1 — non-regression on the real Max and Emma sheets (read-only
@@ -200,5 +201,42 @@ describe("optimized_v3 — bloc « Comment tu réponds » (cadre de l'appel, lot
     expect(describeReplyBlock(undefined).text).toMatch(/absent de la fiche/);
     expect(describeReplyBlock({ field: "ce_que_tu_ne_fais_jamais", chars: 854, maxChars: 900, sent: true, roomChars: 878 }).text)
       .toBe("Bloc « Comment tu réponds » (champ « Ce que tu ne fais jamais ») : envoyé en entier, 854 car. sur 900.");
+  });
+});
+
+describe("souvenirs lot 2 — directive relationnelle entière et « coupé » juste", () => {
+  const consignes = [
+    "Ne livre pas l'intimité demandée",
+    "Initiative propre au personnage",
+    "Réagis de façon crédible",
+    "Le RAG fournit des faits, jamais une autorisation de confidence",
+  ];
+  it.each(["max", "emma"] as const)("tour long %s : les quatre consignes de fin arrivent, chaque sujet sensible une seule fois, sans débris", (character) => {
+    const sheet = sheets[character];
+    const policy = compileCharacterRelationshipPolicy(sheet, character);
+    // Every sensitive topic of the real sheet named in one question: the longest directive this sheet can produce.
+    const everything = policy.sensitiveTopics.flatMap((topic) => [topic.label, ...topic.keywords]).join(", ");
+    const directive = buildTurnRelationshipDirective({ policy, state: createInitialRelationshipState(character, policy.version), userMessage: everything });
+    const turn = turns.find((item) => item.character === character)!;
+    const trace = buildOptimizedPromptAssembly({ ...longTurn(turn), relationshipDirective: directive.prompt });
+    const sent = trace.injectedSections.find((item) => item.key === "relationship_directive")?.content ?? "";
+    for (const consigne of consignes) expect(sent, consigne).toContain(consigne);
+    expect(sent).not.toMatch(/\) \(|link\) [A-ZÉ]/);
+    const listed = sent.match(/Sujets sensibles reconnus : (.*)\./)?.[1] ?? "";
+    const labels = listed.split(" ; ").filter((item) => !item.startsWith("et "));
+    expect(new Set(labels).size).toBe(labels.length);
+  });
+
+  it("une section complète recollée n'est pas marquée coupée ; un doublon retiré l'est", () => {
+    const turn = turns[0];
+    const memory = "Romed rappellera ; il veut comprendre le camp.\nIl a demandé pourquoi le fusil était au chalet.";
+    const kept = buildOptimizedPromptAssembly({ ...longTurn(turn), relationshipDirective: memory });
+    const section = kept.budget?.sections.find((item) => item.key === "relationship_directive");
+    expect(kept.injectedSections.find((item) => item.key === "relationship_directive")?.content).toBe(memory);
+    expect(section?.truncated).toBe(false);
+    const core = kept.injectedSections.find((item) => item.key === "character_core")?.content ?? "";
+    const copied = core.split(/(?<=[.!?…])\s+/).find((sentence) => sentence.length > 80)!;
+    const trimmed = buildOptimizedPromptAssembly({ ...longTurn(turn), relationshipDirective: `${memory}\n${copied}` });
+    expect(trimmed.budget?.sections.find((item) => item.key === "relationship_directive")?.truncated).toBe(true);
   });
 });

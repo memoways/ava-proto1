@@ -3,7 +3,10 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
 import {
   ABRUPT_LEAVE_CONTEXT, DEFAULT_CALL_FAREWELL_PHRASES, containsFarewell, isAbruptCallLeave, lastCallWithCharacterEndedAbruptly,
   directorMayEndAfter, lastPlayerSentenceOfCall, normalizeCallFarewellPhrases, previousCallLeftAbruptly,
+  RECALL_CONTEXT, isRecallOfCharacter,
 } from './callFarewell';
+import { OPENING_PHASE_CONTEXT } from './volunteerBriefing';
+import { OPTIMIZED_V3_LIMITS } from '@/agents/maxOptimizedPromptCompiler';
 import { EXPERIENCE_DIRECTOR_SYSTEM_PROMPT } from '@/agents/gameMasterPRD4';
 import { closedCallHistory, newCall, readPendingCallClose, savePendingCallClose, type CallClose } from './callCycle';
 import { characterRecallGreeting, greetingDelivery } from './characterConversationContinuity';
@@ -107,6 +110,29 @@ describe('abrupt leave memory, same session and same character only', () => {
     const maxRecall = [...emmaClosed, greeting('max')];
     expect(emmaClosed.find(m => m.role === 'emma' && m.callStart)?.callClose?.abrupt).toBe(false);
     expect(previousCallLeftAbruptly(sliceConversationForCharacter(maxRecall, 'max'), 'max')).toBe(true);
+  });
+  it('same session, same person: every turn of a recall says so, whatever the name (3 Dec 2026, Max)', () => {
+    const first = [greeting('max'), player('max', 'Salut Max, comment tu vas'), reply('max', 'Je tiens, mais ça ne va pas vraiment.')];
+    expect(isRecallOfCharacter(first, 'max')).toBe(false);
+    const closed = hangUp(first);
+    const recall = [...closed, greeting('max', characterRecallGreeting('max', closed, 'Allô')), player('max', 'Ici Paul'), reply('max', 'Oui.')];
+    expect(isRecallOfCharacter(recall, 'max')).toBe(true);
+    expect(isRecallOfCharacter(sliceConversationForCharacter(recall, 'max'), 'max')).toBe(true);
+    // Emma's first call after Max is not a recall for her.
+    expect(isRecallOfCharacter([...closed, greeting('emma')], 'emma')).toBe(false);
+    const frame = buildExperienceFrame({ config: null, filmAnswer: 'vu', recall: true, abruptLeave: true });
+    expect(frame.prompt).toContain(RECALL_CONTEXT);
+    expect(RECALL_CONTEXT).toMatch(/même si elle ne redonne pas son nom ou en donne un autre/);
+    expect(RECALL_CONTEXT).toMatch(/ne redis pas ce que tu lui as déjà dit/);
+    // The cut is no longer optional: raised first, with a question, once.
+    expect(ABRUPT_LEAVE_CONTEXT).toMatch(/Dans cette première réponse, relève-le d'abord/);
+    expect(ABRUPT_LEAVE_CONTEXT).not.toMatch(/Tu peux le relever/);
+  });
+  it('the worst case of fixed facts and the default frame fits the frame section', () => {
+    const facts = buildExperienceFrame({ config: null, filmAnswer: 'pas_vu', openingPhase: true, recall: true, abruptLeave: true });
+    expect(facts.prompt).toContain(OPENING_PHASE_CONTEXT);
+    const withFrame = buildExperienceFrame({ config: { enabled: true } as never, filmAnswer: 'pas_vu', openingPhase: true, recall: true, abruptLeave: true });
+    expect(withFrame.prompt.length).toBeLessThanOrEqual(OPTIMIZED_V3_LIMITS.frameChars);
   });
   it('a new session starts with an empty log: no memory', () => {
     expect(previousCallLeftAbruptly([greeting('max')], 'max')).toBe(false);

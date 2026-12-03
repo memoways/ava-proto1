@@ -23,7 +23,7 @@ export const CHARACTER_LAYER_PROVENANCE: Record<string, LayerProvenance> = {
   relationship_directive: { label: "Directive relationnelle du tour", source: "GM (politique relationnelle), filtrée par le mode GM", rank: 3 },
   character_state: { label: "État du personnage à ce tour (radar)", source: "Réglages personnages › radar ; évolution décidée par le GM, bornée par le code", rank: 3 },
   runtime_context: { label: "État du tour (interlocuteur, repères de temps, orientation de jeu, garde-fous)", source: "Application et GM", rank: 3 },
-  already_said: { label: "Déjà dit dans cet appel (phrases entendues du personnage)", source: "Code (alreadySaid), depuis l'appel en cours", rank: 3 },
+  already_said: { label: "Déjà dit à cette personne (phrases entendues du personnage)", source: "Code (alreadySaid), depuis le début de la session", rank: 3 },
   speech_state: { label: "Parole du tour (état de parole, rugosité)", source: "États de parole de la fiche, choisis par le GM ; rugosité : réglage personnage", rank: 4 },
   conversation_memory: { label: "Historique de la conversation", source: "Mémoire de session (GM)", rank: 5 },
   post_video: { label: "Contexte post-vidéo", source: "Session (vidéo qui vient de passer)", rank: 5 },
