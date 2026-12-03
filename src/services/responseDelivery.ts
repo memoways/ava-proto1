@@ -14,6 +14,8 @@ export interface ResponseDeliveryReceipt {
   scheduledSamples: number | null;
   playedSamples: number | null;
   sampleRate: number | null;
+  /** Cut reply of a non-progressive output: how long its voice was audible before it stopped. */
+  audibleMs?: number;
 }
 /**
  * Soft interruption: the part of `generated` that the player heard to the end. The segments played
@@ -49,7 +51,8 @@ export function normalizeDeliveries(raw: unknown): DeliveryByCharacter {
       return [{ ...r, intent: normalizeResponseIntent(r.intent), delivered, uncertain,
         privateContinuation: r.generated.slice(delivered.length + uncertain.length),
         status: ['completed','interrupted','failed','cancelled','unknown'].includes(r.status) ? r.status : 'unknown' as const,
-        scheduledSamples: number(r.scheduledSamples), playedSamples: number(r.playedSamples), sampleRate: number(r.sampleRate) }];
+        scheduledSamples: number(r.scheduledSamples), playedSamples: number(r.playedSamples), sampleRate: number(r.sampleRate),
+        audibleMs: number(r.audibleMs) ?? undefined }];
     });
   }
   return result;

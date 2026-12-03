@@ -8,8 +8,10 @@ commits de main, le début du CHANGELOG, puis `docs/diagnostic_deux_sandbox_2026
 
 ## État (3 décembre 2026, à revérifier)
 
-Lot 7 livré : filtre des déchets en fin de réplique (`stripTrailingGarble`). Non écouté ; publication à relire
-(`data-commit-sha`). Température 1,4 comme cause : hypothèse non testée (rejeu estimé à 2,70 $, accord requis).
+**Lot réalisé le 3 décembre** ([plan et décisions](plan_parole_debut_appel_parite.md)) ; prompt conservé pour mémoire.
+
+Lot 7 livré : filtre des déchets en fin de réplique (`stripTrailingGarble`). Non écouté ; publié et relu le
+3 décembre (`6bbf2f98`). Température 1,4 comme cause : hypothèse non testée (rejeu estimé à 2,70 $, accord requis).
 
 Écarts mesurés entre sandbox-ulrich et sandbox-romed dans le diagnostic ; fiches identiques. Constats : fin de
 parole décidée trop tôt à la présentation ; fragment coupé compté comme échange dans le crescendo ; « La digue

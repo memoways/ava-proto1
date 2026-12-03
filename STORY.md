@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Deux sandbox, et un mot qui n'existe pas)  
+> **Last Updated**: 2026-12-03 (Une réponse que personne n'a entendue)  
 
 ---
+
+## 3 décembre 2026 — Une réponse que personne n'a entendue
+
+Au début d'un essai, Max avait été coupé après moins d'une demi-seconde de voix, et le code comptait quand même cet échange : la question sur les morts arrivait « plus tard » qu'en réalité, avec droit à une réponse plus longue. Ulrich a retenu une règle simple : un échange compte si la réponse a été entendue, au moins deux secondes quand elle est coupée. Il n'a rien changé aux réglages de voix et d'écoute, et a préféré parler avec Benoît et Romed avant de décider ce que les sandbox doivent avoir en commun. [Plan](docs/plan_parole_debut_appel_parite.md).
 
 ## 3 décembre 2026 — Deux sandbox, et un mot qui n'existe pas
 

@@ -61,7 +61,7 @@ import {
 } from "@/config/experienceRuntime";
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
 import { isRecallOfCharacter, earlierSelfIntroductions, previousCallLeftAbruptly } from "@/services/callFarewell";
-import { replyLimitForTurn, type ReplyLimit } from "@/services/speechPace";
+import { crescendoExchange, replyLimitForTurn, type ReplyLimit } from "@/services/speechPace";
 import { sliceConversationForCharacter } from "@/services/characterConversation";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
@@ -235,6 +235,8 @@ export function characterRetrySpanName(error: unknown): string {
 export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnResult> {
   assertCharacterExecutionContext(input.characterContext);
   input.signal?.throwIfAborted();
+  // The crescendo reads the receipts the projection drops (a cut reply can still have been heard).
+  const receiptedHistory = input.conversationHistory;
   input = { ...input, conversationHistory: projectDeliveredConversation(input.conversationHistory) };
   const t0 = performance.now();
   // G1: client spans for the character path (context, attempts, recovery reason,
@@ -428,9 +430,8 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   const characterStateForGm = stateProfile && characterStateLevels ? { profile: stateProfile, levels: characterStateLevels } : null;
   const characterTimeCues = isCharacterTimeCuesEnabled(frameRuntime.config);
   const temporalValues = { timeElapsedSeconds: input.timeElapsedSeconds, sessionDurationSeconds, turnIndex };
-  // Speech crescendo: rank of this sentence with this character in the session, and the tier the GM left.
-  const characterExchange = sliceConversationForCharacter(input.conversationHistory, activeCharacter)
-    .filter((message) => message.role === "user").length + 1;
+  // Speech crescendo: heard exchanges with this character in the session, and the tier the GM left.
+  const characterExchange = crescendoExchange(sliceConversationForCharacter(receiptedHistory, activeCharacter));
   const replyLimit = replyLimitForTurn({ exchange: characterExchange, relationship: relationshipState, settings: gameplay?.SPEECH_PACE });
   input.streamControl?.onReplyLimit(replyLimit);
   const experienceFrame = buildExperienceFrame({

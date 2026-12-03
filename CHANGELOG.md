@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente, lot 8 : seuls les échanges entendus ouvrent la parole] — 2026-12-03
+
+### Changed
+- Le crescendo ne compte une phrase du joueur que si sa réponse a été entendue : texte livré, ou au moins 2 secondes de voix avant la coupure (`crescendoExchange`, `speechPace.ts`, seuil fixé dans le code). Réponse annulée, fragment sans réponse et salut d'appel ne comptent plus.
+- En voix ou avatar non progressifs, une réplique coupée enregistre sa durée audible (`audibleMs` du reçu de livraison). Texte d'aide de l'ouverture progressive et invariant d'AGENTS alignés.
+
+Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté, non publié. Parité des sandbox reportée à un lot à part. Le lot 7 est publié (`6bbf2f98`, relu le 3 décembre), contrairement à ce que disaient les documents. [Plan, mesures et décisions](docs/plan_parole_debut_appel_parite.md).
+
 ## [Parole cohérente, lot 7 : déchets en fin de réplique] — 2026-12-03
 
 ### Fixed
