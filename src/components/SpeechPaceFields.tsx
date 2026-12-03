@@ -18,10 +18,10 @@ export function SpeechPaceFields({ value, onChange }: { value: SpeechPaceSetting
       <legend className="text-sm font-medium">Ouverture progressive de la parole</legend>
       <p className="text-xs text-muted-foreground">
         Échanges comptés par personnage dans la session ; un échange ne compte que si la réponse a été entendue (si elle est coupée : au moins 2 secondes de voix). Au début, le personnage parle peu et garde ce qu’on ne lui demande pas ;
-        ensuite un fil à la fois. Quand le joueur demande de raconter, de détailler ou la suite, le récit s’ouvre dès le premier échange
-        (180 mots au plus), sauf hostilité, et le personnage s’arrête en demandant si c’est ce que le joueur voulait savoir.
+        ensuite un fil à la fois. Quand le joueur demande de raconter, de détailler ou la suite, le récit s’ouvre dès le premier échange,
+        sauf hostilité : un seul moment par réplique, raconté comme vécu la veille, puis le personnage demande si c’est ce que le joueur voulait savoir.
         Si le Game Master juge que le joueur brusque (limite forcée, contradiction, hostilité), le personnage revient aux limites du début.
-        La longueur annoncée est une visée : la coupe en fin de phrase laisse la moitié de mots et deux phrases de marge. La façon de parler reste dans les fiches.
+        La longueur annoncée est une visée : la coupe en fin de phrase laisse la moitié de mots et deux phrases de marge (six pour un récit). La façon de parler reste dans les fiches.
       </p>
       <div className="grid gap-2 sm:grid-cols-3">
         {FIELDS.map(({ key, label }) => (

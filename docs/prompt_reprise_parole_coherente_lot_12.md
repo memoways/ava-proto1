@@ -6,6 +6,8 @@
 Lire CLAUDE.md, AGENTS.md (invariants expérience et parole), docs/etat_courant.md, `git status`, les six derniers
 commits de main, le début du CHANGELOG, puis `docs/plan_recit_demande.md`.
 
+Exécuté le 3 décembre 2026 : voir [lot 12](plan_recit_demande.md#lot-12--un-moment-vécu-pas-une-déposition). Conservé pour trace.
+
 ## État (3 décembre 2026, à revérifier)
 
 Lot 11 fusionné (récit demandé, reçu `failed` après panne). Non publié et non écouté à la clôture ; relire

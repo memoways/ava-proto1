@@ -39,7 +39,7 @@ describe('a request to be told gives room from the first exchange', () => {
     replyLimitForTurn({ exchange, relationship: { tier: 'contact', evidence }, playerText });
 
   it('opens the account at any stage, held only by hostility', () => {
-    expect(limit('Raconte-moi.')).toMatchObject({ stage: 'account', maxSentences: 15, words: 120, cutSentences: 15, cutWords: 180 });
+    expect(limit('Raconte-moi.')).toMatchObject({ stage: 'account', maxSentences: 8, words: 70, cutSentences: 14, cutWords: 105 });
     expect(limit('Raconte-moi.', 7, ['boundary_pressure']).stage).toBe('account');
     expect(limit('Raconte-moi.', 7, ['hostility']).stage).toBe('held_back');
     expect(limit('Tu as fait quoi ?').stage).toBe('opening');
@@ -47,14 +47,18 @@ describe('a request to be told gives room from the first exchange', () => {
 
   it('announces room and a closing check, never a limit to talk about', () => {
     const contract = buildResponseStreamContract(700, undefined, limit('Raconte-moi.'));
-    expect(contract).toContain('Place de ce récit : environ 120 mots');
+    expect(contract).toContain('Place de ce récit : environ 70 mots');
     expect(contract).toContain('sans annoncer que tu ne pourras pas tout dire');
-    expect(contract).toContain('voulait savoir');
+    expect(contract).toContain('Un seul moment par réplique');
+    expect(contract).toContain('Ce n\'est pas une déposition');
+    expect(contract).toContain('veut savoir, ou s\'il a une question');
+    expect(contract).not.toMatch(/dans l'ordre|un moment après l'autre/);
     expect(contract).not.toMatch(/ce qui dépasse n'est pas prononcé|n'en prends qu'une chose|tu n'énumères jamais/);
   });
 
-  it('speaks a whole account and its closing question', () => {
-    const account = `${Array.from({ length: 9 }, (_, i) => `Ensuite on a avancé vers la porte numéro ${i}.`).join(' ')} C’est ça que tu voulais savoir ?`;
+  // Call 78c1bb7e: accounts of short sentences ran past the announced count and lost their check question.
+  it('speaks an account of short sentences past the announced count, closing question included', () => {
+    const account = `${Array.from({ length: 12 }, (_, i) => `Je revois la porte ${i}.`).join(' ')} C’est ça que tu voulais savoir ?`;
     const context = { characterKey: 'max' as const, displayName: 'Max Lorenzo', characterId: '11111111-1111-4111-8111-111111111111', notionPageId: '30362322e5958011ad7bffb1ed6772bc', environmentId: 'sandbox-ulrich', promptUpdatedAt: '2026-10-13T00:00:00Z' };
     expect(validateRecoverySpeech(account, context, true, limit('Raconte-moi.'))).toBe(account);
     expect(validateRecoverySpeech(account, context, true, limit('Tu vas bien ?'))).not.toContain('voulais savoir');

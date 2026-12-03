@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (La réplique qui disparaissait)  
+> **Last Updated**: 2026-12-03 (Pas un procès-verbal)  
 
 ---
+
+## 3 décembre 2026 — Pas un procès-verbal
+
+Une fois publié, le récit demandé a basculé de l'autre côté : Max déroulait qui avait tiré sur qui, et recommençait
+quand Ulrich lui demandait comment il l'avait vécu. « C'est pas la police. » Claude a relu l'appel : sa propre consigne
+disait « dans l'ordre », et la coupe à quinze phrases avait sans doute avalé la question finale. Règle approuvée : un
+seul moment, vécu le lendemain, sans recul, puis s'arrêter et demander. Ce qui pèse le plus ira dans les fiches, par
+la main d'Ulrich. Pas encore écouté. [Détail](docs/plan_recit_demande.md).
 
 ## 3 décembre 2026 — « Raconte plus »
 

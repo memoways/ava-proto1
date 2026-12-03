@@ -20,7 +20,7 @@ export interface SpeechPaceSettings {
   openWords: number;
   /** The Game Master's `trust` tier counts from this exchange on, never before. */
   trustFromExchange: number;
-  /** The player asks to be told (`asksForAccount`): room from the first exchange on. */
+  /** The player asks to be told (`asksForAccount`): one moment per reply, from the first exchange on. */
   accountMaxSentences: number;
   accountWords: number;
 }
@@ -32,8 +32,8 @@ export const DEFAULT_SPEECH_PACE: SpeechPaceSettings = {
   openMaxSentences: 5,
   openWords: 70,
   trustFromExchange: 9,
-  accountMaxSentences: 15,
-  accountWords: 120,
+  accountMaxSentences: 8,
+  accountWords: 70,
 };
 
 export const SPEECH_PACE_BOUNDS: Record<keyof SpeechPaceSettings, { min: number; max: number }> = {
@@ -85,6 +85,11 @@ export interface ReplyLimit {
  */
 const CUT_TOLERANCE = 1.5;
 const CUT_EXTRA_SENTENCES = 2;
+/**
+ * An account is told in short sentences and ends on the check question: the sentence margin is wider, so the
+ * cut does not remove that question (call 78c1bb7e: both accounts stopped at exactly the announced count).
+ */
+const ACCOUNT_CUT_EXTRA_SENTENCES = 6;
 
 const HOLDING_EVIDENCE: readonly RelationshipEvidence[] = ['boundary_pressure', 'contradiction', 'hostility'];
 
@@ -94,7 +99,7 @@ const GUIDANCE: Record<SpeechPaceStage, string> = {
   held_back: `On vient de te brusquer, tu te refermes. ${OPENING_GUIDANCE}`,
   open: "Tu t'ouvres un peu : un seul fil à la fois, sans enchaîner sur un autre sujet qu'on ne t'a pas demandé.",
   trust: "La confiance est installée : un récit développé est possible si on te le demande, selon ta fiche.",
-  account: "On te demande de raconter : entre directement dans le récit, sans annoncer que tu ne pourras pas tout dire, pas d'un seul bloc ou pas en entier. Raconte précisément ce qu'on te demande (le moment, le lieu ou le geste nommé), dans l'ordre, avec ta manière de parler ; la brièveté demandée ailleurs ne vaut pas pour ce tour. Aucune question pendant le récit. Après un passage qui répond vraiment, arrête-toi et demande, avec tes mots, si c'est bien ce que ton interlocuteur voulait savoir ou ce qui l'intéresse.",
+  account: "On te demande de raconter : entre dans le récit, sans annoncer que tu ne pourras pas tout dire. Un seul moment par réplique : celui qu'on te nomme, sinon celui qui te prend maintenant. Ce n'est pas une déposition : tu n'as aucun recul, les choses se mélangent. Dis ce que tu as vu, entendu, senti dans ton corps ; un petit détail peut prendre toute la place ; tu peux hésiter, te reprendre, revenir en arrière. Ne redis pas les faits déjà dits dans cet appel. Puis arrête-toi sans finir l'histoire, et demande avec tes mots si c'est cela que ton interlocuteur veut savoir, ou s'il a une question.",
 };
 
 /** Delivered text, or enough voice before the cut. No receipt (old sessions): the reply counts. */
@@ -140,7 +145,8 @@ export function replyLimitForTurn(input: {
   const asked = asksForAccount(input.playerText ?? '') && !(input.relationship.evidence ?? []).includes('hostility');
   if (asked) {
     return { stage: 'account', exchange, maxSentences: settings.accountMaxSentences, words: settings.accountWords,
-      cutSentences: settings.accountMaxSentences, cutWords: RESPONSE_TARGET_WORDS, guidance: GUIDANCE.account };
+      cutSentences: settings.accountMaxSentences + ACCOUNT_CUT_EXTRA_SENTENCES,
+      cutWords: Math.min(RESPONSE_TARGET_WORDS, Math.round(settings.accountWords * CUT_TOLERANCE)), guidance: GUIDANCE.account };
   }
   const stage: SpeechPaceStage = exchange < settings.openFromExchange ? 'opening'
     : rushed ? 'held_back'

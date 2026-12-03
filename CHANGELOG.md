@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente, lot 12 : un moment vécu, pas une déposition] — 2026-12-03
+
+### Changed
+- Récit demandé : un seul moment par réplique, vécu et sans recul, hésitations permises, faits déjà dits non redits, puis vérification de ce que l'interlocuteur veut savoir. 8 phrases / environ 70 mots annoncés (15 / 120 avant) ; « dans l'ordre » et « un moment après l'autre » retirés.
+
+### Fixed
+- La coupe d'un récit a six phrases de marge (14 phrases / 105 mots) : sur l'appel `78c1bb7e`, les deux récits s'arrêtaient à exactement 15 phrases, sans la question finale.
+
+Aucune migration, aucune Edge Function, aucune fiche modifiée, aucun appel payant. Non écouté, non publié. Le lot 11 est publié (`8707e653`, relu le 3 décembre). [Règles et textes Notion proposés](docs/plan_recit_demande.md#lot-12--un-moment-vécu-pas-une-déposition).
+
 ## [Parole cohérente, lot 11 : récit demandé, panne après un début de voix] — 2026-12-03
 
 ### Changed
@@ -13,7 +23,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Fixed
 - Texte en flux : un modèle qui échoue après un début de voix laisse la réplique avec un reçu `failed` (segments joués en entier livrés en voix locale).
 
-Aucune migration, aucune Edge Function, aucune fiche modifiée, aucun appel payant. Non écouté, non publié. Le lot 10 est publié (`bf7dd969`, relu le 3 décembre). [Règles et retouches Notion proposées](docs/plan_recit_demande.md).
+Aucune migration, aucune Edge Function, aucune fiche modifiée, aucun appel payant. Publié le 3 décembre (`8707e653`). Le lot 10 est publié (`bf7dd969`, relu le 3 décembre). [Règles et retouches Notion proposées](docs/plan_recit_demande.md).
 
 ## [Parole cohérente, lot 10 : coupure pendant l'écriture] — 2026-12-03
 
