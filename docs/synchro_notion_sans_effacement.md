@@ -11,6 +11,16 @@ vidées à 10 h 46–10 h 47. Texte de production recopié à 10 h 57 (accord d'
 Cause de la génération vide : non prouvée (journaux Edge non lus). Hypothèse : fonction déployée antérieure à #368,
 qui appelle encore `google/gemini-2.5-flash`, retiré. La nouvelle version rapporte le modèle et le code HTTP.
 
+## Vérification après redéploiement (12 h 22)
+
+Lovable a redéployé `sync-notion` au commit `eee3c82f` (0,4 crédit). Resynchro de Max et d'Emma sur sandbox-ulrich :
+longueurs des champs, états de parole et corps de page de Max identiques au relevé d'avant ; situation actuelle
+régénérée (Max 847 → 762 caractères, Emma 922 → 836), ce qui concorde avec l'hypothèse ci-dessus.
+
+Défaut observé dans les deux textes régénérés : ils commencent à la 3e personne puis passent à « tu » et « vous »
+(la consigne `v1_coverage` demande la 3e) ; celui d'Emma contient une phrase tronquée de sens (« La police,
+surchargée, ne peut pas arrêter. »). Modèle jamais mesuré sur ce texte. À corriger dans un lot distinct.
+
 ## Règles tenues par le code
 
 | Cas | Avant | Maintenant |

@@ -19,7 +19,8 @@ commits de main, le début du CHANGELOG, puis la section 6 de `docs/audit_longue
 - Tâche Bible des réponses : phrases changées signalées en commentaire. Retour de Romed sur les souvenirs : non reçu.
 
 - 3 décembre : retouches Notion faites. Une resynchro avait vidé la situation actuelle des sandbox (réparé) ;
-  vérifier que `sync-notion` est redéployée avant toute resynchronisation ([détail](synchro_notion_sans_effacement.md)).
+  `sync-notion` corrigée et redéployée, resynchro vérifiée ([détail](synchro_notion_sans_effacement.md)). Le texte
+  « situation actuelle » régénéré mélange les personnes : à traiter avant de mesurer la parole.
 
 ## Objectif
 
