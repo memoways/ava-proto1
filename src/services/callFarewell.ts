@@ -122,7 +122,32 @@ export function isRecallOfCharacter(history: ConversationMessage[], character: R
 }
 
 /** Fixed, shared by the character and the GM through the experience frame; no imposed sentence. */
-export const RECALL_CONTEXT = 'RAPPEL DANS LA MÊME SESSION : tu as déjà parlé avec cette même personne tout à l\'heure, dans cette session. C\'est bien elle, même si elle ne redonne pas son nom ou en donne un autre. Ne te présente pas de nouveau, ne refais pas l\'accueil d\'un premier appel, ne redis pas ce que tu lui as déjà dit : reprends là où vous en étiez.';
+export const RECALL_CONTEXT = 'RAPPEL DANS LA MÊME SESSION : tu as déjà parlé avec cette même personne tout à l\'heure, dans cette session. C\'est bien elle, même si elle ne redonne pas son nom. Si elle donne un autre prénom que tout à l\'heure, ne laisse pas passer : étonne-toi tout de suite avec tes mots, rappelle-lui le prénom d\'avant et demande-lui lequel est le sien. Ne te présente pas de nouveau, ne refais pas l\'accueil d\'un premier appel, ne redis pas ce que tu lui as déjà dit : reprends là où vous en étiez.';
 
 /** Fixed, shared by the character and the GM; mandatory on the first reply of the recall (3 Dec 2026). */
-export const ABRUPT_LEAVE_CONTEXT = 'CONTINUITÉ DE L\'APPEL : la dernière fois, cette même personne a quitté ton appel d\'un coup, sans rien dire, sans au revoir. Dans cette première réponse, relève-le d\'abord avec tes propres mots et selon ton caractère (surprise, inquiétude, agacement léger…) et demande-lui ce qui s\'est passé ; puis reprends la conversation. N\'en fais ni un reproche répété ni le seul sujet.';
+export const ABRUPT_LEAVE_CONTEXT = 'CONTINUITÉ DE L\'APPEL : la dernière fois, cette même personne a quitté ton appel d\'un coup, sans rien dire, sans au revoir. Dans cette première réponse, relève-le d\'abord avec tes propres mots et selon ton caractère (surprise, inquiétude, agacement léger…) et demande-lui ce qui s\'est passé. Ta réplique s\'arrête sur cette question : laisse-la répondre avant de parler d\'autre chose. N\'en fais ni un reproche répété ni le seul sujet.';
+
+/** A player sentence that may carry a name (« c'est Tagada », « je m'appelle Paul »): a capitalised word follows. */
+const SELF_INTRODUCTION = /(?:^|[^\p{L}])(?:[Cc]['’]est|[Jj]e m['’]appelle|[Jj]e suis|[Ii]ci)\s+(?!(?:Max|Emma|Ava|Léo|Mona)(?![\p{L}]))\p{Lu}\p{Ll}+/u;
+export const EARLIER_INTRODUCTION_MAX_CHARS = 120;
+
+/**
+ * 3 Dec 2026 (Ulrich: « Tagada », then « Ulrich » on the recall, no reaction). The words the player used to name
+ * themself in this character's earlier calls of the session, quoted so the character can notice another name even
+ * once that call has left its history window. No name is extracted: the model reads the quote. Max two, latest kept.
+ * Another character's calls never count.
+ */
+export function earlierSelfIntroductions(history: ConversationMessage[], character: RuntimeCharacter): string | undefined {
+  const start = currentCallIndex(history);
+  if (start < 0 || history[start].role !== character) return undefined;
+  const quotes: string[] = [];
+  let inOwnCall = false;
+  for (const message of history.slice(0, start)) {
+    if (message.callStart) inOwnCall = message.role === character;
+    else if (inOwnCall && message.role === 'user' && SELF_INTRODUCTION.test(message.content)) {
+      const quote = message.content.replace(/\s+/g, ' ').trim().slice(0, EARLIER_INTRODUCTION_MAX_CHARS);
+      if (!quotes.includes(quote)) quotes.push(quote);
+    }
+  }
+  return quotes.length ? `Tout à l'heure, cette personne t'a dit : ${quotes.slice(-2).map(quote => `« ${quote} »`).join(' puis ')}.` : undefined;
+}

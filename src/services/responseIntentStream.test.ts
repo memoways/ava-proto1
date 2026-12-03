@@ -3,6 +3,32 @@ import { ResponseIntentParser, SPEECH_BOUNDARY, ACTIVE_RESPONSE_STREAM_CONTRACT,
 const context = { characterKey: 'max' as const, displayName: 'Max Lorenzo', characterId: '11111111-1111-4111-8111-111111111111', notionPageId: '30362322e5958011ad7bffb1ed6772bc', environmentId: 'sandbox-ulrich', promptUpdatedAt: '2026-10-13T00:00:00Z' };
 const header = JSON.stringify({ goal: 'Rassurer sans divulguer', points: ['Écouter'] }) + SPEECH_BOUNDARY;
 function parser() { const spoken: string[] = []; const intents: unknown[] = []; return { spoken, intents, p: new ResponseIntentParser(context, i => intents.push(i), s => spoken.push(s)) }; }
+describe('a question hands the turn over (3 Dec 2026)', () => {
+  const say = (speech: string) => {
+    const wire = header + speech;
+    let last = '';
+    for (let i = 0; i <= wire.length; i++) {
+      const { p, spoken } = parser(); p.push(wire.slice(0, i)); p.push(wire.slice(i));
+      last = p.finish(true);
+      expect(spoken.join(' ')).toBe(last);
+      expect(p.generated.trim()).toBe(last);
+    }
+    return last;
+  };
+  it('never speaks what follows the question (session 1f7715ae)', () => {
+    expect(say('Tu as quitté l’appel. Tu peux me dire ce qui s’est passé ? Ensuite… Ava est toujours enfermée dans sa chambre.'))
+      .toBe('Tu as quitté l’appel. Tu peux me dire ce qui s’est passé ?');
+  });
+  it('keeps questions that follow each other, a short opening echo and quoted questions', () => {
+    expect(say('Il s’est passé quelque chose ? Tu vas bien ?')).toBe('Il s’est passé quelque chose ? Tu vas bien ?');
+    expect(say('Tagada ? C’est vraiment ton prénom ?')).toBe('Tagada ? C’est vraiment ton prénom ?');
+    expect(say('Quoi ? Je ne comprends pas.')).toBe('Quoi ? Je ne comprends pas.');
+    expect(say('Elle m’a crié « Pourquoi ? » et elle est partie.')).toBe('Elle m’a crié « Pourquoi ? » et elle est partie.');
+  });
+  it('a cut unterminated tail never fails the turn', () => {
+    expect(say('Tu es toujours là ? Parce que « je')).toBe('Tu es toujours là ?');
+  });
+});
 describe('P1 private intent and safe speech', () => {
   it('puts the exact-name rule in the output contract', () => {
     expect(buildResponseStreamContract(360)).toContain('jamais Eva');

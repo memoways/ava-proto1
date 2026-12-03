@@ -70,6 +70,8 @@ export interface ExperienceFrameInput {
   abruptLeave?: boolean;
   /** Every turn of a call with this character after an earlier call with it in the same session. */
   recall?: boolean;
+  /** On a recall: the player's own words naming themself in this character's earlier calls (`earlierSelfIntroductions`). */
+  earlierIntroductions?: string;
   /** First exchanges with this character in the session (`OPENING_PHASE_EXCHANGES`). */
   openingPhase?: boolean;
   /** Lot K1 invariant « the awaited call is the one taking place »; `false` only for the judge's reference side. */
@@ -96,7 +98,8 @@ export function buildExperienceFrame(input: ExperienceFrameInput): ExperienceFra
   // identically by the character and the GM, whatever the editorial frame.
   const callPresent = (input.callPresent ?? ESTABLISHED_FACTS_DEFAULT) ? config.callPresentText : "";
   const facts = [callPresent, filmContext, transferContext, input.openingPhase ? OPENING_PHASE_CONTEXT : '',
-    input.recall ? RECALL_CONTEXT : '', input.abruptLeave ? ABRUPT_LEAVE_CONTEXT : ''].filter(Boolean);
+    input.recall ? RECALL_CONTEXT : '', (input.recall && input.earlierIntroductions) || '',
+    input.abruptLeave ? ABRUPT_LEAVE_CONTEXT : ''].filter(Boolean);
   if (!config.enabled) return { enabled: false, path, prompt: facts.join('\n') };
   const lines: string[] = [...facts];
   if (config.frameText) lines.push(config.frameText);
