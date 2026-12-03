@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente, lot 6 : mesure avant/après] — 2026-12-03
+
+### Added
+- `src/services/replyLength.ts` : longueurs des répliques entendues (médiane, courtes, longues, question finale, image de la porte), ajoutées au rapport `npm run eval:tics`.
+- 109 tours de référence (`scripts/eval-judge/speechLengthTurns.json`) et [rapport de leur rejeu](docs/eval/parole_longueur_20261203_rejeu.md).
+
+Aucun changement de l'application, aucune migration, aucune fiche modifiée. Un rejeu payant (0,488 $, accord d'Ulrich). Défaut trouvé et non corrigé : fragments d'autres alphabets en fin de 4 répliques sur 109. [Résultats](docs/audit_longueur_maniere_de_parler_20261203.md#7-mesure-avantaprès-3-décembre-2026-lot-6).
+
 ## [Situation actuelle écrite dans Notion] — 2026-12-03
 
 ### Added

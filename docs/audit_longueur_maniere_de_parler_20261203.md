@@ -183,3 +183,69 @@ Texte relu dans les pages Max et Emma le 3 décembre.
 | 4 | Emma, « Dynamique de la conversation » | « sans attendre que l’interlocuteur le fasse pour toi » | « quand l’échange t’y a mené » |
 
 Ensuite : synchroniser sandbox-ulrich.
+
+## 7. Mesure avant/après (3 décembre 2026, lot 6)
+
+### Vérifié le même jour (lecture seule)
+
+- Site publié : `155406552f9313a88f5ad8326197ae67efaf9102` (`data-commit-sha` de `proto1.parle-a-ava.com`), tête de main
+  d'alors ; le lot 5 et le crescendo sont en ligne.
+- Fiches Max et Emma : les quatre retouches de la section 6 sont faites. La retouche du crescendo (« Une fois la
+  confiance installée, et seulement alors… », [texte](plan_crescendo_parole.md#retouche-notion-proposée-ulrich-lapplique--lecture-seule-faite-le-3-décembre))
+  ne l'est pas. Fautes toujours là : « contaminé toi aussi » (Emma), « lors du contact un homme » (les deux).
+- `LLM_MAX_TOKENS` : 700 sur sandbox-ulrich ; 360 sur prod, sandbox-romed, sandbox-benoit, sandbox-julien.
+
+### Méthode
+
+- Avant : répliques entendues sur sandbox-ulrich, sandbox-romed et sandbox-benoit du 30 novembre au 3 décembre,
+  09 h 50 UTC (avant le lot 5) : Max 97, Emma 12.
+- Après : les mêmes 109 tours rejoués ([liste](../scripts/eval-judge/speechLengthTurns.json)) avec le code du jour,
+  la fiche et les réglages de sandbox-ulrich, historique réel entendu, RAG réel, **Game Master coupé** : le palier
+  « confiance » n'est pas testé. Un seul passage. Coût 0,488 $ (accord d'Ulrich, plafond 0,80 $), 0 erreur.
+- Détail et répliques : [rapport du rejeu](eval/parole_longueur_20261203_rejeu.md).
+
+### Chiffres
+
+| Mesure | Max avant → après | Emma avant → après |
+|---|---|---|
+| Répliques | 97 → 97 | 12 → 12 |
+| Médiane (mots) | 52 (≈ 21 s) → 37 (≈ 15 s) | 54 → 40 (≈ 16 s) |
+| La plus longue (mots) | 72 → 73 | 65 → 55 |
+| 15 mots ou moins | 4 (4 %) → 10 (10 %) | 0 → 1 |
+| 71 mots ou plus | 1 → 1 | 0 → 0 |
+| Médiane quand le joueur dit 6 mots ou moins | 47 (20 cas) → 23 (21 cas) | 44 → 9 (2 cas) |
+| Finit par une question | 3 (3 %) → 11 (11 %) | 0 → 4 |
+| Image du coup de pied dans la porte | 1 → 0 | 0 → 0 |
+| Aveu d'impuissance en fin | 34 % → 20 % | 8 → 4 répliques |
+| « Et… je ne sais pas » | 13 → 8 répliques | |
+| Récitation du canon | 27 % → 11 % | |
+| Approbation en tête | 17 → 22 répliques | |
+| Relance réflexe | 2 → 8 répliques | 0 → 3 |
+| Répétition dans l'appel (Max et Emma) | 8 (7 %) → 11 (10 %) | |
+
+Max par moment de l'appel : tours 1 à 4 (33), médiane 47 → 24 ; tours 5 à 8 (24), 53 → 40 ; tours 9 et après (40),
+55 → 43. La voix est estimée à 2,5 mots par seconde, non mesurée. La comptabilité des tics repère des formules, pas un
+ton. La médiane de référence du prompt du lot (Max 101 répliques, 52 mots) porte sur un relevé un peu plus large ;
+le tableau compare les mêmes 109 tours.
+
+### Lecture
+
+- Les répliques répondent au propos de la personne ; aucun monologue.
+- Réponses sèches (risque du lot R1) : limité. Une réplique d'un mot dans une session en allemand.
+- Dérive vers le décor (G1) : à surveiller. « Emma est dans la cuisine » revient dans 12 répliques sur 109, dont
+  quatre de suite (session `f84f`, tours 2 à 5) alors que le joueur parle de problèmes techniques.
+- La hausse des relances vient surtout de la vérification du bénévole aux premiers tours (« la cellule de soutien ? »).
+- Des joueurs germanophones reçoivent de Max des réponses en partie en allemand ; Emma demande le français.
+- Récit développé au palier « confiance » : non mesuré.
+
+### Défaut trouvé : caractères d'autres alphabets en fin de réplique
+
+4 répliques rejouées sur 109 finissent par un fragment que la voix lirait : `e019831f` tours 14 et 25, `57809577`
+tours 6 et 10. Rejeu : `openai/gpt-5.6-luna`, fournisseur OpenAI, tri par latence, température 1,4. Aucune des
+répliques réelles mesurées ici n'en contient ; en base depuis le 1er novembre, une seule (2 novembre). Aucun filtre
+dans le code. Cause non établie, trajet en direct non vérifié. Non corrigé dans ce lot.
+
+### Reste
+
+Écoute d'Ulrich et de Romed sur le site publié (rien écouté) ; ligne des souvenirs à revoir avec le retour de Romed
+(non reçu). [Prompt du lot 7](prompt_reprise_parole_coherente_lot_7.md).
