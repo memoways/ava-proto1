@@ -18,6 +18,9 @@ commits de main, le début du CHANGELOG, puis la section 6 de `docs/audit_longue
   donc `prod` ; elle demande son accord explicite après une écoute rapide. Environnement des testeurs à confirmer.
 - Tâche Bible des réponses : phrases changées signalées en commentaire. Retour de Romed sur les souvenirs : non reçu.
 
+- 3 décembre : retouches Notion faites. Une resynchro avait vidé la situation actuelle des sandbox (réparé) ;
+  vérifier que `sync-notion` est redéployée avant toute resynchronisation ([détail](synchro_notion_sans_effacement.md)).
+
 ## Objectif
 
 1. Première action : vérifier les retouches et la publication, et ne donner à Ulrich que la prochaine action humaine.

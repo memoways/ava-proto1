@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/adminAuth.ts";
 import { llmFailureJournal } from "../_shared/llmModels.ts";
+import { situationSummaryWrite, type SituationSummaryGeneration } from "../_shared/situationSummaryWrite.ts";
+import { withoutEmptyValues } from "../_shared/syncPreservation.ts";
 import { parseSpeechStates } from "../_shared/speechStates.ts";
 import {
   ACTIVE_SITUATION_SUMMARY_PROMPT_VERSION,
@@ -240,8 +242,8 @@ function extractPromptFields(
       const reason = aliasPresent ? "property_empty" : "property_missing";
       const expected = aliases[0];
       const message = aliasPresent
-        ? `« ${expected} » existe dans Notion mais est vide pour ${characterName} : remplis le champ puis relance la sync.`
-        : `Aucune propriété Notion ne correspond à « ${expected} » pour ${characterName} : renomme la propriété dans « Base Caractères AVA » (alias acceptés : ${aliases.join(" / ")}) ou fais évoluer le mapping.`;
+        ? `« ${expected} » existe dans Notion mais est vide pour ${characterName} : le texte déjà enregistré est conservé. Remplis le champ puis relance la sync (pour le vider, passe par l'éditeur de l'application).`
+        : `Aucune propriété Notion ne correspond à « ${expected} » pour ${characterName} : renomme la propriété dans « Base Caractères AVA » (alias acceptés : ${aliases.join(" / ")}) ou fais évoluer le mapping. Le texte déjà enregistré est conservé.`;
       warnings.push({ field: col, expected_notion_property: expected, accepted_aliases: aliases, reason, message });
       console.warn(`[sync-notion][mapping] ${characterName} · ${col} · ${reason} · ${message}`);
     } else if (matchedAlias && matchedAlias !== aliases[0]) {
@@ -408,9 +410,6 @@ serve(async (req) => {
     const videoSkippedDetails: Array<{ title: string; reason: string }> = [];
     if (videosDbId) {
       console.log('[sync-notion] Syncing videos DB:', videosDbId);
-      // Purge legacy fakes that never had a notion_id
-      await supabase.from('video_triggers').delete().is('notion_id', null);
-
       // Only videos flagged "En ligne" in Notion are exposed to the app.
       let videoPages: NotionPage[] = [];
       try {
@@ -422,7 +421,8 @@ serve(async (req) => {
         console.warn('[sync-notion] État status filter failed, falling back to client-side filter:', filterError);
         videoPages = await fetchNotionDatabase(videosDbId);
       }
-      const seenNotionIds: string[] = [];
+      // Every page still « En ligne », written or not: only the others may leave the catalogue.
+      const onlineNotionIds: string[] = [];
       try {
         const res = await fetch(`${NOTION_API_URL}/databases/${videosDbId}`, {
           headers: { Authorization: `Bearer ${NOTION_API_KEY}`, 'Notion-Version': '2022-06-28' },
@@ -438,8 +438,9 @@ serve(async (req) => {
       for (const page of videoPages) {
         const props = page.properties;
         const title = extractTitle(props['Titre de la vidéo']) || extractTitle(props['Titre']) || '';
-        if (!title.trim()) continue;
         const etat = extractStatus(props['État']) || extractStatus(props['Etat']);
+        if (etat === 'En ligne') onlineNotionIds.push(page.id);
+        if (!title.trim()) continue;
         if (etat !== 'En ligne') {
           videosSkipped++;
           videoSkippedDetails.push({ title, reason: `État = ${etat || 'non défini'}` });
@@ -447,21 +448,22 @@ serve(async (req) => {
         }
         const context = extractRichText(props['Contexte']);
         const description = extractRichText(props['Description']);
-        const priority = extractNumber(props['Priorité']) ?? extractNumber(props['Priorite']) ?? 1;
+        const storedPriority = extractNumber(props['Priorité']) ?? extractNumber(props['Priorite']);
+        const priority = storedPriority ?? 1;
         const themes = readVideoLabels(props, THEME_PROPERTY_NAMES);
         const type = extractSelect(props['Type']) || 'interlude';
-        const transition = extractSelect(props['Style de transition']) || 'fade_black';
+        const storedTransition = extractSelect(props['Style de transition']);
+        const transition = storedTransition || 'fade_black';
         const videoUrl = extractUrl(props['URL Gumlet']) || extractUrl(props['URL']);
         const nature = mapVideoNature(extractSelect(props['Nature']));
         const characters = mapVideoCharacters(extractMultiSelect(props['Personnages']));
         const aiDescription = extractRichText(props['Description IA']);
-        // Extracts lot 1: absent or cleared Notion values are written as null, never kept stale.
+        // Empty values never reach the database (see syncPreservation).
         const extractFields = {
           transcription: mapVideoTranscription(extractRichText(props['Transcription'])),
           dialogue: mapVideoDialogue(extractSelect(props['Dialogue'])),
           transcription_verified: extractCheckbox(props['Transcription vérifiée']),
         };
-        // Absent or cleared multi-selects are written as [] so a deletion reaches the database.
         const emotions = readVideoLabels(props, EMOTION_PROPERTY_NAMES);
         const stakes = readVideoLabels(props, STAKE_PROPERTY_NAMES);
         const onScreen = readVideoLabels(props, ON_SCREEN_PROPERTY_NAMES);
@@ -477,18 +479,21 @@ serve(async (req) => {
           type,
           themes,
           video_url: videoUrl,
-          priority,
-          transition_style: transition,
+          priority: storedPriority,
+          transition_style: storedTransition,
           context,
           description,
           post_video_context: context, // back-compat for legacy code path
           updated_at: new Date().toISOString(),
         };
         const metadata = { nature, characters, ai_description: aiDescription };
-        const videoPayload = () => ({
+        // An absent checkbox property is a renamed column, not an unchecked box.
+        const { transcription_verified, ...extractTexts } = extractFields;
+        const videoPayload = () => withoutEmptyValues({
           ...record,
           ...(videoMetadataColumnsAvailable ? metadata : {}),
-          ...(extractColumnsAvailable ? extractFields : {}),
+          ...(extractColumnsAvailable ? extractTexts : {}),
+          ...(extractColumnsAvailable && 'Transcription vérifiée' in props ? { transcription_verified } : {}),
           ...(labelColumnsAvailable ? labelFields : {}),
         });
         let { error: vErr } = await supabase.from('video_triggers').upsert(videoPayload(), { onConflict: 'notion_id' });
@@ -514,7 +519,6 @@ serve(async (req) => {
           videoSyncErrors.push({ title, error: vErr.message });
           continue;
         }
-        seenNotionIds.push(page.id);
         videosSynced++;
         perVideo.push({
           title, themes, priority, type, nature, characters, has_url: !!videoUrl, ...extractFields,
@@ -523,25 +527,30 @@ serve(async (req) => {
       }
 
       vocabulary = exportVideoVocabulary(videoSchema, vocabularyPages);
-      const { error: vocabularyError } = await supabase
-        .from('video_label_vocabulary')
-        .upsert({ id: 'current', ...vocabulary, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+      // A completely empty export means nothing was read: the stored snapshot stays.
+      const hasVocabulary = Object.values(vocabulary).some((list) => list.length > 0);
+      const { error: vocabularyError } = hasVocabulary
+        ? await supabase
+          .from('video_label_vocabulary')
+          .upsert({ id: 'current', ...vocabulary, updated_at: new Date().toISOString() }, { onConflict: 'id' })
+        : { error: null };
       if (vocabularyError && isMissingVocabularyStoreError(vocabularyError)) {
         console.warn('[sync-notion] vocabulary table missing, videos stay synced:', vocabularyError.message);
       } else if (vocabularyError) {
         console.warn('[sync-notion] vocabulary snapshot not written:', vocabularyError.message);
         videoSyncErrors.push({ title: '(vocabulaire)', error: vocabularyError.message });
       } else {
-        vocabularySynced = true;
+        vocabularySynced = hasVocabulary;
       }
 
-      // Prune rows whose Notion page disappeared or is no longer "En ligne"
-      if (seenNotionIds.length) {
+      // Prune rows whose Notion page disappeared or is no longer "En ligne",
+      // only after a run without any write error.
+      if (onlineNotionIds.length && videoSyncErrors.length === 0) {
         await supabase
           .from('video_triggers')
           .delete()
           .not('notion_id', 'is', null)
-          .not('notion_id', 'in', `(${seenNotionIds.map((id) => `"${id}"`).join(',')})`);
+          .not('notion_id', 'in', `(${onlineNotionIds.map((id) => `"${id}"`).join(',')})`);
       }
     }
 
@@ -647,7 +656,7 @@ serve(async (req) => {
       name: string,
       pageContent: string,
       promptFields: Record<string, string>,
-    ): Promise<string> {
+    ): Promise<SituationSummaryGeneration> {
       const version = ACTIVE_SITUATION_SUMMARY_PROMPT_VERSION;
       const prompt = buildSituationSummaryPrompt({
         name,
@@ -655,8 +664,10 @@ serve(async (req) => {
         timeline: promptFields.timeline || '',
         identity: promptFields.identite_fondamentale || '',
       }, version);
-      if (!OPENROUTER_API_KEY || !prompt) return '';
+      if (!OPENROUTER_API_KEY) return { text: '', failure: 'clé OpenRouter absente' };
+      if (!prompt) return { text: '', failure: 'fiche sans chronologie ni contenu de page' };
 
+      const { model } = situationSummaryRequest(prompt, version);
       try {
         const r = await fetch(`${OPENROUTER_API_URL}/chat/completions`, {
           method: 'POST',
@@ -664,20 +675,23 @@ serve(async (req) => {
           body: JSON.stringify(situationSummaryRequest(prompt, version)),
         });
         if (!r.ok) {
-          console.error(llmFailureJournal('sync-notion/situation_summary', situationSummaryRequest(prompt, version).model, r.status, await r.text()));
-          return '';
+          console.error(llmFailureJournal('sync-notion/situation_summary', model, r.status, await r.text()));
+          return { text: '', failure: `modèle ${model}, HTTP ${r.status}` };
         }
         const d = await r.json();
-        return (d.choices?.[0]?.message?.content || '').trim();
+        const text = (d.choices?.[0]?.message?.content || '').trim();
+        return { text, failure: text ? null : `modèle ${model}, réponse vide` };
       } catch (err) {
         console.error('[sync-notion] situation_summary exception:', err);
-        return '';
+        return { text: '', failure: `modèle ${model}, appel interrompu` };
       }
     }
 
     // ========== SYNC CHARACTERS ==========
     const perCharacter: CharacterSyncResult[] = [];
     const characterSyncErrors: string[] = [];
+    // Reported with the sync errors, but never blocks RAG activation or cleanup.
+    const summaryErrors: string[] = [];
     const mappingWarnings: (MappingWarning & { character: string })[] = [];
     if (charactersDbId) {
       console.log(`[sync-notion] Syncing characters DB: ${charactersDbId} (mode=${mode})`);
@@ -689,7 +703,6 @@ serve(async (req) => {
         throw new Error('No character sheet with État = En cours was returned; synchronization stopped to protect existing data');
       }
       const filtered = body.only_notion_id ? pages.filter((p) => p.id === body.only_notion_id) : pages;
-      const activeNotionIds = pages.map((page) => page.id);
 
       for (const page of filtered) {
       const props = page.properties;
@@ -723,13 +736,13 @@ serve(async (req) => {
         notion_id: page.id,
         name,
         personality: `${archetype}${mbti ? ` - ${mbti}` : ''}`.trim(),
-        branch: genre === 'Femme' ? 'female' : 'male',
+        branch: genre ? (genre === 'Femme' ? 'female' : 'male') : null,
         updated_at: new Date().toISOString(),
       };
       if (doRag) charRecord.backstory = pageContent || resume;
       const { data: charRow, error: charErr } = await supabase
         .from('characters')
-        .upsert(charRecord, { onConflict: 'notion_id' })
+        .upsert(withoutEmptyValues(charRecord), { onConflict: 'notion_id' })
         .select()
         .single();
       if (charErr) {
@@ -746,17 +759,21 @@ serve(async (req) => {
         fieldWarnings = warnings;
         mappingWarnings.push(...warnings.map((w) => ({ character: name, ...w })));
         filledCount = Object.values(promptFields).filter((v) => v && v.trim()).length;
-        situationSummary = await generateSituationSummary(name, pageContent, promptFields);
+        const summary = situationSummaryWrite(name, await generateSituationSummary(name, pageContent, promptFields));
+        situationSummary = summary.columns.situation_summary ?? '';
+        if (summary.error) summaryErrors.push(summary.error);
 
         const promptRow = {
           character_id: charRow.id,
           environment_id: targetEnvironmentId,
-          ...promptFields,
-          speech_states: parseSpeechStates(promptFields.maniere_de_parler || ''),
-          situation_summary: situationSummary,
+          ...withoutEmptyValues({
+            ...promptFields,
+            speech_states: parseSpeechStates(promptFields.maniere_de_parler || ''),
+          }),
+          ...summary.columns,
           updated_at: new Date().toISOString(),
         };
-        const optionalFields = extractOptionalPromptFields(props);
+        const optionalFields = withoutEmptyValues(extractOptionalPromptFields(props));
         const upsertPrompt = (row: Record<string, unknown>) => supabase
           .from('character_prompts')
           .upsert(row, { onConflict: 'character_id,environment_id' });
@@ -830,17 +847,8 @@ serve(async (req) => {
       });
       }
 
-      // Remove inactive sheets only after every active page has been read and
-      // rebuilt successfully. A pagination, parsing or embedding error exits
-      // before this cleanup and therefore cannot delete an unrelated corpus.
-      if (!body.only_notion_id && characterSyncErrors.length === 0) {
-        let staleQuery = supabase.from('characters').delete().not('notion_id', 'is', null);
-        staleQuery = staleQuery.not('notion_id', 'in', `(${activeNotionIds.join(',')})`);
-        const { error: staleDeleteError } = await staleQuery;
-        if (staleDeleteError) {
-          throw new Error(`Unable to remove inactive characters: ${staleDeleteError.message}`);
-        }
-      }
+      // A sheet that leaves « En cours » keeps its rows: the sync never deletes a
+      // character, whose prompts of every environment would go with it.
     }
 
     const { count: totalEmb } = await supabase
@@ -900,7 +908,7 @@ serve(async (req) => {
     return new Response(JSON.stringify({
       success: true,
       characters_synced: perCharacter.length,
-      sync_errors: characterSyncErrors,
+      sync_errors: [...characterSyncErrors, ...summaryErrors],
       mapping_warnings: mappingWarnings,
       per_character: perCharacter,
       videos_synced: videosSynced,

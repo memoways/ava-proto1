@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Synchronisation Notion : ne plus jamais effacer une valeur enregistrée] — 2026-12-03
+
+### Fixed
+- Constat (session sandbox-ulrich `3c3bf318`) : Max ne répondait que des phrases de secours (« Ça a coupé… ») ; les paroles du joueur arrivaient entières. Les resynchronisations de 10 h 46–10 h 47 avaient écrit un `situation_summary` vide dans sandbox-ulrich, sandbox-romed et sandbox-benoit ; sans ce champ, la réplique est refusée avant tout appel au modèle.
+- `sync-notion` n'écrit plus aucune valeur vide (situation actuelle, champs de fiche, personnage, vidéos), ne supprime plus de personnage ni de vidéo sans `notion_id`, ne retire une vidéo que si elle n'est plus « En ligne » et que la passe n'a eu aucune erreur, et ne remplace pas le vocabulaire par un instantané vide. Un échec de la situation actuelle est affiché avec le modèle et le code HTTP.
+- Conséquence : vider un champ dans Notion ne vide plus l'application (éditeur de l'application pour vider). [Détail](docs/synchro_notion_sans_effacement.md).
+
+### Données (sandbox, accord d'Ulrich)
+- Texte de production du 23 novembre recopié dans les six fiches vidées. Production intacte.
+- Quatre retouches Notion de la parole faites par Ulrich et vérifiées en lecture seule ; Max et Emma resynchronisés sur sandbox-ulrich.
+
+Edge Function `sync-notion` à redéployer par Lovable ; **ne pas resynchroniser avant**. Aucune migration, aucun appel payant.
+
 ## [Parole cohérente : la fiche décide de la longueur et de la façon de dire (lot 5)] — 2026-12-03
 
 ### Changed
