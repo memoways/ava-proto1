@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente, lot 11 : récit demandé, panne après un début de voix] — 2026-12-03
+
+### Changed
+- Une demande de récit (« raconte », « en détail », « m'en dire plus », « et puis après »…, `accountRequest.ts`) ouvre 15 phrases / environ 120 mots à tout échange, sauf hostilité vue par le Game Master ; le personnage entre dans le récit sans annoncer de limite et vérifie à la fin que c'est ce qu'on voulait savoir. Deux réglages Admin.
+- Hors demande : longueurs annoncées inchangées, coupe élargie (moitié de mots et deux phrases de marge) ; « au plus une information nouvelle » remplacé par « réponds vraiment à la question posée ».
+
+### Fixed
+- Texte en flux : un modèle qui échoue après un début de voix laisse la réplique avec un reçu `failed` (segments joués en entier livrés en voix locale).
+
+Aucune migration, aucune Edge Function, aucune fiche modifiée, aucun appel payant. Non écouté, non publié. Le lot 10 est publié (`bf7dd969`, relu le 3 décembre). [Règles et retouches Notion proposées](docs/plan_recit_demande.md).
+
 ## [Parole cohérente, lot 10 : coupure pendant l'écriture] — 2026-12-03
 
 ### Fixed

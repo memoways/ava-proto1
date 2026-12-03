@@ -80,8 +80,9 @@ import { fetchCharacterStateProfile, fetchCharacterSpeechRuntime, fetchPinnedDir
 import { loadCharacterPrompt } from '@/services/characterPromptService';
 import speechSheets from '@/agents/__fixtures__/speechSandbox20261025.json';
 import { getGameplaySettings } from "@/services/settingsService";
-import { createStreamedOutputSink } from "@/services/streamedOutputSink";
 import { streamPRD4Turn, processPRD4Turn as processPRD4TurnImpl, type PRD4TurnInput } from "@/services/prd4Orchestrator";
+import { createStreamedOutputSink } from "@/services/streamedOutputSink";
+import { cutStreamedReceipt } from "@/services/cutStreamedReply";
 import {
   MAX_LLM_RESPONSE_DEADLINE_MS,
   RAG_DEGRADED_MODE_DEADLINE_MS,
@@ -832,6 +833,26 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     expect(evaluatePostTurnPRD4).toHaveBeenCalledOnce();
   });
 
+  it('leaves spoken words without any abort when the model fails after the voice started (speech lot 11)', async () => {
+    vi.mocked(simulateMaxResponse).mockImplementationOnce(async (_input, options) => {
+      options!.onSpeechToken!('{"goal":"Répondre","points":[]}\n<speech>\nJe suis là. Et ensu');
+      throw new Error('upstream stream reset');
+    });
+    const turn = cancellableTurn();
+    const sink = createStreamedOutputSink(() => new Promise(() => {}), undefined, turn.signal);
+    const types: string[] = [];
+    await expect(streamPRD4Turn({ sessionId: 'session-soak', conversationHistory: [], userMessage: 'Bonjour',
+      userRole: null, timeElapsedSeconds: 60, characterContext: MAX_CONTEXT, signal: turn.signal },
+      event => { types.push(event.type); sink.onEvent(event); }, sink.delivery)).rejects.toThrow('upstream stream reset');
+    expect(types).toEqual(['intent', 'segment', 'failed']);
+    // No abort: the receipt listener of lot 10 never runs, although the voice already has a sentence.
+    expect(turn.signal.aborted).toBe(false);
+    expect(sink.written).toMatchObject({ sent: ['Je suis là.'], generated: 'Je suis là. Et ensu' });
+    const receipt = cutStreamedReceipt({ turnId: 't', turnIndex: 1, character: 'max', written: sink.written,
+      byPlayer: false, failed: true, audibleMs: 1_000 });
+    expect(receipt).toMatchObject({ status: 'failed', uncertain: 'Je suis là.' });
+  });
+
   it('reports the recovered speech if the consumer fails after recovery', async () => {
     vi.mocked(simulateMaxResponse).mockRejectedValueOnce(new Error('Missing response intent'))
       .mockResolvedValueOnce({ response: 'Je vous écoute.', systemPrompt: 'system' });
@@ -1284,8 +1305,8 @@ describe("speech crescendo through the turn", () => {
     vi.mocked(enqueueConversationTurnTrace).mockResolvedValue({ durable: true, enqueueMs: 3 });
   });
 
-  const turn = (conversationHistory: ConversationMessage[], characterContext: typeof MAX_CONTEXT | typeof EMMA_CONTEXT) =>
-    processPRD4Turn({ sessionId: null, characterContext, conversationHistory, userMessage: "Et hier ?", userRole: null, timeElapsedSeconds: 120 });
+  const turn = (conversationHistory: ConversationMessage[], characterContext: typeof MAX_CONTEXT | typeof EMMA_CONTEXT, userMessage?: string) =>
+    processPRD4Turn({ sessionId: null, characterContext, conversationHistory, userMessage: userMessage ?? "Et hier ?", userRole: null, timeElapsedSeconds: 120 });
 
   it("counts exchanges per character: Max has opened up, Emma starts over", async () => {
     const history = makeConversation(6);
@@ -1313,11 +1334,18 @@ describe("speech crescendo through the turn", () => {
 
   it("cuts the live stream at the limit of the turn", async () => {
     vi.mocked(simulateMaxResponse).mockImplementationOnce(async (_input, opts) => {
-      opts?.onSpeechToken?.('{"goal":"Retenir","points":[]}\n<speech>\nC’est compliqué ici. Je dors plus. Ava reste enfermée. Le fusil était chargé. ');
+      opts?.onSpeechToken?.('{"goal":"Retenir","points":[]}\n<speech>\nC’est compliqué ici. Je dors plus. Ava reste enfermée. Le fusil était chargé. Emma ne parle plus. Mona est loin. ');
       return { response: opts?.finishSpeech?.(true) ?? "", systemPrompt: "system" };
     });
     const result = await streamPRD4Turn({ sessionId: null, characterContext: MAX_CONTEXT, conversationHistory: [],
-      userMessage: "Raconte.", userRole: null, timeElapsedSeconds: 30 }, () => {}, Promise.resolve("C’est compliqué ici."));
-    expect(result.maxResponse).toBe("C’est compliqué ici. Je dors plus. Ava reste enfermée.");
+      userMessage: "Tu vas bien ?", userRole: null, timeElapsedSeconds: 30 }, () => {}, Promise.resolve("C’est compliqué ici."));
+    expect(result.maxResponse).toBe("C’est compliqué ici. Je dors plus. Ava reste enfermée. Le fusil était chargé. Emma ne parle plus.");
+  });
+
+  it("gives the account the player asks for, from the first exchange, without the opening brake", async () => {
+    await turn([], MAX_CONTEXT, "Raconte-moi la scène devant le chalet.");
+    const [input, options] = vi.mocked(simulateMaxResponse).mock.calls.at(-1)!;
+    expect(options!.replyLimit).toMatchObject({ stage: "account", exchange: 1 });
+    expect(input.experienceFrame ?? "").not.toContain("OUVERTURE DE L'APPEL");
   });
 });

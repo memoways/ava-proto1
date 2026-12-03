@@ -12,14 +12,14 @@ const limitAt = (exchange: number, tier: RelationshipTier = 'contact', evidence:
 describe('speech crescendo stages', () => {
   it('stays short for the first four exchanges, whatever the tier', () => {
     for (const exchange of [1, 2, 3, 4]) {
-      expect(limitAt(exchange, 'trust')).toMatchObject({ stage: 'opening', maxSentences: 3, words: 40, cutWords: 50 });
+      expect(limitAt(exchange, 'trust')).toMatchObject({ stage: 'opening', maxSentences: 3, words: 40, cutSentences: 5, cutWords: 60 });
     }
   });
   it('opens from the fifth exchange and needs trust and the ninth for a developed account', () => {
-    expect(limitAt(5)).toMatchObject({ stage: 'open', maxSentences: 5, words: 70, cutWords: 88 });
+    expect(limitAt(5)).toMatchObject({ stage: 'open', maxSentences: 5, words: 70, cutSentences: 7, cutWords: 105 });
     expect(limitAt(8, 'trust').stage).toBe('open');
     expect(limitAt(9, 'link').stage).toBe('open');
-    expect(limitAt(9, 'trust')).toMatchObject({ stage: 'trust', maxSentences: null, words: 180, cutWords: 180 });
+    expect(limitAt(9, 'trust')).toMatchObject({ stage: 'trust', maxSentences: null, cutSentences: null, words: 180, cutWords: 180 });
   });
   it('is held back when the Game Master saw the player rush', () => {
     for (const evidence of ['boundary_pressure', 'contradiction', 'hostility'] as const) {
@@ -37,7 +37,7 @@ describe('speech crescendo stages', () => {
   it('announces the turn limit in the output format instead of the single ceiling', () => {
     const opening = buildResponseStreamContract(700, undefined, limitAt(1));
     expect(opening).toContain('Limite de ce tour : 3 phrases au plus, environ 40 mots');
-    expect(opening).toContain('au plus une information nouvelle');
+    expect(opening).toContain('réponds vraiment à la question posée');
     expect(opening).not.toContain('180 mots');
     expect(buildResponseStreamContract(700, undefined, limitAt(9, 'trust'))).toContain('180 mots maximum');
     expect(buildResponseStreamContract(700)).toContain('180 mots maximum');
@@ -78,7 +78,7 @@ describe('heard exchanges only advance the crescendo', () => {
 });
 
 describe('cut at a sentence end beyond the limit', () => {
-  const long = 'Je sais pas par où commencer. Hier, devant le chalet, il y avait le fusil. Papa s’est transformé sous nos yeux. Ensuite la contamination a gagné la maison. Mona aussi.';
+  const long = 'Je sais pas par où commencer. Hier, devant le chalet, il y avait le fusil. Papa s’est transformé sous nos yeux. Anne criait très fort. Léo a tiré aussi. Ensuite la contamination a gagné la maison. Mona aussi.';
   const streamed = (speech: string, limit = limitAt(1)) => {
     const wire = header + speech;
     let last = '';
@@ -91,11 +91,11 @@ describe('cut at a sentence end beyond the limit', () => {
     }
     return last;
   };
-  it('speaks three sentences at most at the start, however the stream is split', () => {
-    expect(streamed(long)).toBe('Je sais pas par où commencer. Hier, devant le chalet, il y avait le fusil. Papa s’est transformé sous nos yeux.');
+  it('speaks the three announced sentences and two more of margin at the start, however the stream is split', () => {
+    expect(streamed(long)).toBe('Je sais pas par où commencer. Hier, devant le chalet, il y avait le fusil. Papa s’est transformé sous nos yeux. Anne criait très fort. Léo a tiré aussi.');
   });
   it('drops the sentence that would pass the words of the turn', () => {
-    const speech = `${'mot '.repeat(30)}fin. Encore ${'encore '.repeat(24)}fin. Court.`;
+    const speech = `${'mot '.repeat(30)}fin. Encore ${'encore '.repeat(34)}fin. Court.`;
     expect(countWords(streamed(speech))).toBe(31);
   });
   it('always keeps the first sentence, even longer than the turn', () => {
@@ -103,8 +103,8 @@ describe('cut at a sentence end beyond the limit', () => {
     expect(countWords(streamed(speech))).toBe(61);
   });
   it('does not count tiny fragments as sentences', () => {
-    expect(streamed('Oui. Non. C’est compliqué ici. Je dors plus. Ava reste enfermée. Papa crie encore fort.'))
-      .toBe('Oui. Non. C’est compliqué ici. Je dors plus. Ava reste enfermée.');
+    expect(streamed('Oui. Non. C’est compliqué ici. Je dors plus. Ava reste enfermée. Papa crie encore fort. Emma ne parle plus. Léo s’est enfermé. Mona est loin.'))
+      .toBe('Oui. Non. C’est compliqué ici. Je dors plus. Ava reste enfermée. Papa crie encore fort. Emma ne parle plus.');
   });
   it('still ends on a question, and never fails on an unfinished tail', () => {
     expect(streamed('Tu appelles de la cellule ? Parce que le fusil était là.')).toBe('Tu appelles de la cellule ?');
@@ -113,6 +113,6 @@ describe('cut at a sentence end beyond the limit', () => {
   it('applies to the recovery path and leaves a reply without limit whole', () => {
     expect(validateRecoverySpeech(long, context, true, limitAt(1))).not.toContain('contamination');
     expect(validateRecoverySpeech(long, context, true)).toBe(long);
-    expect(capSentences(['Un deux trois.'], { sentences: 3, words: 10 }, limitAt(1)).closed).toBe(true);
+    expect(capSentences(['Un deux trois.'], { sentences: 5, words: 10 }, limitAt(1)).closed).toBe(true);
   });
 });

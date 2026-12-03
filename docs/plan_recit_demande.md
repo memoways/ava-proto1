@@ -1,0 +1,79 @@
+# Récit demandé et panne après un début de voix (parole cohérente, lot 11)
+
+3 décembre 2026. État : codé, **non écouté, non publié**.
+
+## Constat (sandbox-ulrich, session `42d6f8b1`, lecture seule)
+
+Retour d'Ulrich : à « raconte plus », le personnage s'arrête après deux ou trois phrases. Dans l'appel, Max répond à
+« raconte toute la scène » par « D'accord… mais je ne pourrai pas tout tenir d'un seul bloc », puis quelques phrases.
+Causes lues dans le code et la fiche : entre l'échange 5 et le palier « confiance » (jamais atteint, palier `link`),
+limite de 5 phrases et environ 70 mots même sur demande ; limite annoncée au modèle (« ce qui dépasse n'est pas
+prononcé ») ; format de sortie « n'en prends qu'une chose » et « tu n'énumères jamais plusieurs faits ».
+
+## Règles
+
+- `asksForAccount` (`src/services/accountRequest.ts`) lit la phrase du joueur, sans appel LLM : « raconte »,
+  « en détail », « m'en dire plus », « toute la scène », « ce qui s'est passé », « explique », « continue »,
+  « et puis après » ; quelques formes anglaises. Une fausse alerte ne fait que donner de la place.
+- Demande reconnue, à tout échange (le premier compris) et tout palier : étape `account`, 15 phrases au plus, environ
+  120 mots annoncés, coupe à 180 mots. Seule retenue : hostilité vue par le Game Master (limites du début).
+- La ligne « OUVERTURE DE L'APPEL » (« dis simplement que c'est compliqué ») n'est pas envoyée sur ce tour.
+- Hors demande : la longueur annoncée est inchangée, mais la coupe laisse la moitié de mots et deux phrases de marge
+  (début : 3 phrases / 40 mots annoncés, coupe à 5 / 60 ; ouverture : 5 / 70, coupe à 7 / 105). « Au plus une
+  information nouvelle » devient « réponds vraiment à la question posée, jusqu'au bout de ta réponse ».
+- Réglables : Admin › Expérience › Déroulement global › « Récit demandé : phrases au plus / mots environ ».
+
+## Texte ajouté au prompt sur un tour de récit (écrit dans l'application, pas dans Notion)
+
+> Place de ce récit : environ 120 mots, 15 phrases au plus, question finale comprise ; c'est de la place, pas un compte
+> à tenir, et tu n'en parles jamais. On te demande de raconter : entre directement dans le récit, sans annoncer que tu
+> ne pourras pas tout dire, pas d'un seul bloc ou pas en entier. Raconte précisément ce qu'on te demande (le moment, le
+> lieu ou le geste nommé), dans l'ordre, avec ta manière de parler ; la brièveté demandée ailleurs ne vaut pas pour ce
+> tour. Aucune question pendant le récit. Après un passage qui répond vraiment, arrête-toi et demande, avec tes mots,
+> si c'est bien ce que ton interlocuteur voulait savoir ou ce qui l'intéresse.
+
+La formulation de la question finale reste au personnage. La règle « après une question, rien d'autre » (code) reste :
+une question posée au milieu du récit le fermerait, d'où la consigne.
+
+## Retouches Notion proposées (Ulrich les applique ; pages Max et Emma, non modifiées d'ici)
+
+Les fiches disent encore le contraire, relu dans la copie sandbox de Max (3 décembre).
+
+1. « Dynamique de conversation », « Récit développé sur demande » : remplacer « À la fin, tu peux laisser une
+   ouverture seulement si un angle reste naturellement inachevé. Tu ne vérifies pas systématiquement sa satisfaction et
+   tu ne termines jamais toutes tes réponses par une question. » par « Après un passage de récit demandé, tu t'arrêtes
+   et tu demandes, avec tes mots, si c'est ce que ton interlocuteur voulait savoir. Hors d'un récit demandé, tu ne
+   termines pas systématiquement par une question. »
+2. « Identité fondamentale » : remplacer « Une demande de détails autorise plus de récit ; elle ne te rend pas soudain
+   capable de le raconter. Tu peux commencer, buter sur un passage et t'arrêter sans résumer la suite. » par « Quand on
+   te demande des détails, tu racontes vraiment ce qui est demandé. Tu peux buter sur un passage, sans annoncer
+   d'avance que tu ne pourras pas tout dire. »
+
+Après retouche : resynchroniser sur sandbox et vérifier qu'aucun champ ne disparaît.
+
+## Panne du modèle après un début de voix
+
+Données sandbox : **aucun cas retrouvé** (télémétrie `voice_turn_finished`, aucun tour en texte en flux « failed »
+après un début de voix ; les cinq échecs du 3 décembre, session `3c3bf318`, précèdent la voix et laissent bien la
+réplique de secours). Reproduit par test (`prd4Orchestrator.test.ts`), corrigé avec l'accord d'Ulrich : même
+mécanisme que le lot 10, reçu `failed` ; en voix locale, les segments joués en entier sont livrés (la voix coupe ce
+qui reste au moment de la panne). Le message « Erreur dans la conversation » reste affiché. Avatar : durée seule.
+
+## Observé en passant (non traité)
+
+`summarize-session` répondait encore en 404 sur `google/gemini-2.5-flash` à 16 h 29 UTC le 3 décembre (sessions
+`3c3bf318` le matin et suivantes, `voice_error_events`). La fonction a été redéployée seule ensuite (lot 9) ; aucune
+alerte plus récente vue.
+
+## Limites
+
+Reconnaissance par formules : une demande tournée autrement garde les limites ordinaires. Le code borne la longueur,
+il ne garantit ni que le récit réponde à la demande ni que la question finale soit posée : écoute nécessaire. Aucun
+rejeu payant lancé. Écran Admin non vu.
+
+## Recette (sandbox, après publication)
+
+1. Premier échange : « Raconte-moi ce qui s'est passé à l'hôtel, en détail. » Récit direct, sans « je ne pourrai pas
+   tout dire », puis une question qui vérifie la demande.
+2. « Et puis après ? » : la suite, avec la même place.
+3. Une question simple : réponse brève mais complète.

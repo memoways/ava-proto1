@@ -67,6 +67,10 @@ pas un tour coupé pendant l'écriture. **Non couvert** : panne du modèle (sans
 n'enregistre rien (lu dans le code, non reproduit ; Ulrich ne l'a pas retenue ici) :
 [lot suivant](prompt_reprise_parole_coherente_lot_11.md). **Non écouté, non publié.**
 
+**Lot 11** : la panne après un début de voix laisse maintenant un reçu `failed` ; lot 10 publié (`bf7dd969`) et trois
+coupures écoutées le 3 décembre (session `42d6f8b1`), toutes après la fin d'écriture du modèle : le chemin du lot 10
+n'a pas été exercé en réel. [Lot 11](plan_recit_demande.md#panne-du-modèle-après-un-début-de-voix).
+
 ## Recette proposée (sandbox-ulrich, après publication)
 
 1. Poser une question, couper Max après deux phrases, puis demander « tu disais ? » : il ne doit ni redire le début

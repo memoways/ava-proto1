@@ -6,6 +6,7 @@
  */
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import type { ConversationMessage, RelationshipEvidence, RelationshipState } from '@/types';
+import { asksForAccount } from './accountRequest';
 import { audibleReplyMs, HEARD_REPLY_MIN_AUDIBLE_MS } from "./responseDelivery";
 
 export { HEARD_REPLY_MIN_AUDIBLE_MS };
@@ -19,6 +20,9 @@ export interface SpeechPaceSettings {
   openWords: number;
   /** The Game Master's `trust` tier counts from this exchange on, never before. */
   trustFromExchange: number;
+  /** The player asks to be told (`asksForAccount`): room from the first exchange on. */
+  accountMaxSentences: number;
+  accountWords: number;
 }
 
 export const DEFAULT_SPEECH_PACE: SpeechPaceSettings = {
@@ -28,6 +32,8 @@ export const DEFAULT_SPEECH_PACE: SpeechPaceSettings = {
   openMaxSentences: 5,
   openWords: 70,
   trustFromExchange: 9,
+  accountMaxSentences: 15,
+  accountWords: 120,
 };
 
 export const SPEECH_PACE_BOUNDS: Record<keyof SpeechPaceSettings, { min: number; max: number }> = {
@@ -37,6 +43,8 @@ export const SPEECH_PACE_BOUNDS: Record<keyof SpeechPaceSettings, { min: number;
   openMaxSentences: { min: 1, max: 15 },
   openWords: { min: 10, max: RESPONSE_TARGET_WORDS },
   trustFromExchange: { min: 1, max: 40 },
+  accountMaxSentences: { min: 3, max: 20 },
+  accountWords: { min: 40, max: RESPONSE_TARGET_WORDS },
 };
 
 /** Integers within bounds, anything else falls back to the default; trust never comes before opening. */
@@ -54,7 +62,7 @@ export function normalizeSpeechPace(raw: unknown): SpeechPaceSettings {
   return result;
 }
 
-export type SpeechPaceStage = 'opening' | 'held_back' | 'open' | 'trust';
+export type SpeechPaceStage = 'opening' | 'held_back' | 'open' | 'trust' | 'account';
 
 export interface ReplyLimit {
   stage: SpeechPaceStage;
@@ -63,23 +71,30 @@ export interface ReplyLimit {
   maxSentences: number | null;
   /** Announced to the model. */
   words: number;
+  /** The code never speaks a further sentence that would pass this count (above the announced sentences). */
+  cutSentences: number | null;
   /** The code never speaks a further sentence that would pass this count. */
   cutWords: number;
   /** What the character may deliver at this stage, not only how long. */
   guidance: string;
 }
 
-/** « Environ » 40 or 70 words: the cut leaves a quarter more before dropping a sentence. */
-const CUT_TOLERANCE = 1.25;
+/**
+ * The announced length is what the model aims at; the cut is a safety net that lets an answer reach its end:
+ * half as many words again, and two more sentences.
+ */
+const CUT_TOLERANCE = 1.5;
+const CUT_EXTRA_SENTENCES = 2;
 
 const HOLDING_EVIDENCE: readonly RelationshipEvidence[] = ['boundary_pressure', 'contradiction', 'hostility'];
 
-const OPENING_GUIDANCE = "Parler te coûte encore : au plus une information nouvelle, et rien que la question n'appelle ; ce qu'on ne t'a pas demandé, tu le gardes.";
+const OPENING_GUIDANCE = "Parler te coûte encore : réponds vraiment à la question posée, jusqu'au bout de ta réponse ; ce qu'on ne t'a pas demandé, tu le gardes.";
 const GUIDANCE: Record<SpeechPaceStage, string> = {
   opening: OPENING_GUIDANCE,
   held_back: `On vient de te brusquer, tu te refermes. ${OPENING_GUIDANCE}`,
   open: "Tu t'ouvres un peu : un seul fil à la fois, sans enchaîner sur un autre sujet qu'on ne t'a pas demandé.",
   trust: "La confiance est installée : un récit développé est possible si on te le demande, selon ta fiche.",
+  account: "On te demande de raconter : entre directement dans le récit, sans annoncer que tu ne pourras pas tout dire, pas d'un seul bloc ou pas en entier. Raconte précisément ce qu'on te demande (le moment, le lieu ou le geste nommé), dans l'ordre, avec ta manière de parler ; la brièveté demandée ailleurs ne vaut pas pour ce tour. Aucune question pendant le récit. Après un passage qui répond vraiment, arrête-toi et demande, avec tes mots, si c'est bien ce que ton interlocuteur voulait savoir ou ce qui l'intéresse.",
 };
 
 /** Delivered text, or enough voice before the cut. No receipt (old sessions): the reply counts. */
@@ -108,7 +123,8 @@ export function crescendoExchange(history: ConversationMessage[]): number {
 }
 
 /**
- * Limit of one turn. `exchange` is the rank of the player's current sentence with this character in the
+ * Limit of one turn. A request to be told (`playerText`) opens a developed account at every stage, unless the
+ * Game Master saw hostility. `exchange` is the rank of the player's current sentence with this character in the
  * session (1 for the first, see `crescendoExchange`). The relationship state is the one the Game Master left after the previous turn:
  * closing evidence there holds the character back, whatever the count.
  */
@@ -116,22 +132,30 @@ export function replyLimitForTurn(input: {
   exchange: number;
   relationship: Pick<RelationshipState, 'tier' | 'evidence'>;
   settings?: SpeechPaceSettings;
+  playerText?: string;
 }): ReplyLimit {
   const settings = normalizeSpeechPace(input.settings);
   const exchange = Math.max(1, Math.floor(input.exchange) || 1);
   const rushed = (input.relationship.evidence ?? []).some((item) => HOLDING_EVIDENCE.includes(item));
+  const asked = asksForAccount(input.playerText ?? '') && !(input.relationship.evidence ?? []).includes('hostility');
+  if (asked) {
+    return { stage: 'account', exchange, maxSentences: settings.accountMaxSentences, words: settings.accountWords,
+      cutSentences: settings.accountMaxSentences, cutWords: RESPONSE_TARGET_WORDS, guidance: GUIDANCE.account };
+  }
   const stage: SpeechPaceStage = exchange < settings.openFromExchange ? 'opening'
     : rushed ? 'held_back'
       : input.relationship.tier === 'trust' && exchange >= settings.trustFromExchange ? 'trust' : 'open';
   if (stage === 'trust') {
-    return { stage, exchange, maxSentences: null, words: RESPONSE_TARGET_WORDS, cutWords: RESPONSE_TARGET_WORDS, guidance: GUIDANCE.trust };
+    return { stage, exchange, maxSentences: null, cutSentences: null, words: RESPONSE_TARGET_WORDS, cutWords: RESPONSE_TARGET_WORDS, guidance: GUIDANCE.trust };
   }
   const early = stage !== 'open';
   const words = early ? settings.openingWords : settings.openWords;
+  const maxSentences = early ? settings.openingMaxSentences : settings.openMaxSentences;
   return {
     stage,
     exchange,
-    maxSentences: early ? settings.openingMaxSentences : settings.openMaxSentences,
+    maxSentences,
+    cutSentences: maxSentences + CUT_EXTRA_SENTENCES,
     words,
     cutWords: Math.min(RESPONSE_TARGET_WORDS, Math.round(words * CUT_TOLERANCE)),
     guidance: GUIDANCE[stage],
@@ -140,6 +164,9 @@ export function replyLimitForTurn(input: {
 
 /** Wording of the limit inside the output format (replaces the single technical ceiling below `trust`). */
 export function describeReplyLimit(limit: ReplyLimit, words: number = limit.words): string {
+  if (limit.stage === 'account') {
+    return `Place de ce récit : environ ${words} mots, ${limit.maxSentences} phrases au plus, question finale comprise ; c'est de la place, pas un compte à tenir, et tu n'en parles jamais. ${limit.guidance}`;
+  }
   const size = limit.maxSentences === null
     ? `Limite du discours : ${words} mots maximum, y compris citations et questions : c'est une sécurité technique, pas une longueur à atteindre.`
     : `Limite de ce tour : ${limit.maxSentences} phrase${limit.maxSentences > 1 ? 's' : ''} au plus, environ ${words} mots, y compris citations et questions, quelle que soit la longueur que permet ta fiche ; ce qui dépasse n'est pas prononcé.`;
@@ -166,7 +193,7 @@ export function capSentences(sentences: string[], spoken: SpokenAmount, limit: R
   for (const sentence of sentences) {
     const size = countWords(sentence);
     const weight = size > FRAGMENT_MAX_WORDS ? 1 : 0;
-    if (!first && (words + size > limit.cutWords || limit.maxSentences !== null && count + weight > limit.maxSentences)) {
+    if (!first && (words + size > limit.cutWords || limit.cutSentences !== null && count + weight > limit.cutSentences)) {
       return { kept, spoken: { sentences: count, words }, closed: true };
     }
     first = false;

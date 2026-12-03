@@ -30,7 +30,7 @@ import { getActiveProviderId } from "@/services/tts/providerSettings";
 import { advanceHandoffTurn, parseHandoffState, type HandoffState } from '@/services/characterHandoffState';
 import { readHandoffSnapshot, writeHandoffSnapshot, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
 import { heardPrefix, type ResponseDeliveryReceipt } from "@/services/responseDelivery";
-import { cutStreamedReceipt } from "@/services/cutStreamedReply";
+import { cutStreamedReceipt, heardBeforeFailure } from "@/services/cutStreamedReply";
 import { processPRD4Turn, streamPRD4Turn } from "@/services/prd4Orchestrator";
 import { EMPTY_SHEET_COMPRESSION, getSheetCompressionSettings, sheetCompressionFor, type SheetCompressionSettings } from "@/services/characterSheetCompression";
 import {
@@ -907,6 +907,7 @@ const IndexPRD4 = () => {
       if (output.mode === "tts" && streamedFeed?.failure() != null) {
         return { status: "failed", provider: output.provider, firstPlaybackStartMs: 0, playbackTotalMs: 0,
           generatedSegments: 1, playedSegments: 0, failedSegments: 1, started: false,
+          heardSegments: heardBeforeFailure(error),
           error: error instanceof Error ? error : new Error(String(error)) };
       }
       if (output.mode === "tts") {
@@ -1840,6 +1841,8 @@ const IndexPRD4 = () => {
       let turnHandoffSnapshot: HandoffSnapshot | null = null;
       let handoffLease: ReturnType<HandoffCoordinator['bind']> | null = null;
       let responseMessage: ConversationMessage | null = null;
+      /** Speech lot 11: keeps what a failing model already handed to the voice. */
+      let recordFailedReply: (() => void) | null = null;
       const owningSessionId = sessionIdRef.current;
       const owningCallGeneration = callGenerationRef.current;
       const persistTurnConversation = () => {
@@ -2047,7 +2050,7 @@ const IndexPRD4 = () => {
         // Speech lot 10: a streamed reply cut while the model still writes gets its receipt at once, so its
         // message stays right after the player's sentence; the heard segments complete it once silent.
         const cutSink = avatarStream;
-        const recordCutReply = () => {
+        const recordUnfinishedReply = (failed: boolean) => {
           const render = cutSink?.render;
           if (!cutSink || !render) return;
           const byPlayer = turnController.signal.reason === "player-barge-in";
@@ -2056,7 +2059,7 @@ const IndexPRD4 = () => {
           // Nothing audible while Max was still « thinking »: the player goes on, their sentences are merged.
           if (earlyFirstPlaybackAt == null && cancelledPlayerTurnRef.current === userMsg.timestamp) return;
           const audibleUntil = (at: number) => earlyFirstPlaybackAt == null ? 0 : at - earlyFirstPlaybackAt;
-          const identity = { turnId, turnIndex, character: turnCharacter, byPlayer };
+          const identity = { turnId, turnIndex, character: turnCharacter, byPlayer, failed };
           const first = cutStreamedReceipt({ ...identity, written: cutSink.written, audibleMs: soft ? undefined : audibleUntil(cutAt) });
           if (!first) return;
           persistReceipt(first);
@@ -2067,6 +2070,8 @@ const IndexPRD4 = () => {
             if (final) persistReceipt(final, conversationRef.current.at(-1)?.delivery?.turnId === turnId);
           }).catch(() => { /* the receipt written at the cut stays */ });
         };
+        const recordCutReply = () => recordUnfinishedReply(false);
+        recordFailedReply = () => recordUnfinishedReply(true);
         if (cutSink) turnController.signal.addEventListener("abort", recordCutReply, { once: true });
         const result = streamSink
           ? await streamPRD4Turn(turnInput, event => {
@@ -2818,7 +2823,9 @@ const IndexPRD4 = () => {
         telemetry.finish(turnController.signal.aborted ? "cancelled" : "failed");
         if (turnController.signal.aborted || activeTurnSequenceRef.current !== turnSequence) return;
         console.error("[PRD4] turn failed:", err);
-        const diagnosticFailure = diagnosticTraceEnabledRef.current && !streamedVoice;
+        // Speech lot 11: a model failing after the voice started leaves its receipt, like a cut (lot 10).
+        if (!streamGenerationComplete) recordFailedReply?.();
+        const diagnosticFailure = diagnosticTraceEnabledRef.current && !streamedVoice && !responseReceipt;
         if (diagnosticFailure) {
           // Le tour n'a pas été diffusé : retire le message optimiste afin qu'un
           // nouvel appui PTT rejoue bien le même index causal, sans doublon.

@@ -73,6 +73,8 @@ export class LocalTTSOutput implements ResponseOutput {
       if (!queue.softStopped) queue.cancel();
       const result = await finishQueue(queue, release);
       if (context?.signal?.aborted) return result;
+      // A failed generation keeps what was played to the end for the receipt of the reply (speech lot 11).
+      if (error instanceof Error && result.heardSegments?.length) Object.assign(error, { heardSegments: result.heardSegments });
       throw error;
     }
     return finishQueue(queue, release);

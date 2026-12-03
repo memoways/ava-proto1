@@ -7,6 +7,14 @@
 
 ---
 
+## 3 décembre 2026 — « Raconte plus »
+
+À « raconte toute la scène », Max répondait qu'il ne pourrait pas tout tenir d'un bloc, puis se taisait après quelques
+phrases. Le code lui annonçait la limite, et la lui appliquait. Ulrich : qu'il raconte quand on le lui demande,
+sans annoncer la limite, puis qu'il s'arrête en demandant si c'est bien cela qu'on voulait savoir. Fait, dès le premier
+échange. Au passage, la panne du modèle en pleine phrase ne fait plus oublier ce qui a été dit : jamais vue dans les
+données, reproduite par un test. Rien n'est encore écouté. [Détail](docs/plan_recit_demande.md).
+
 ## 3 décembre 2026 — La réplique qui disparaissait
 
 Il restait un cas où couper Max effaçait tout : quand le modèle écrivait encore pendant que la voix parlait déjà. Claude l'a d'abord fait échouer dans un navigateur simulé — deux phrases du joueur à la suite, rien entre elles — avant de proposer. Après l'accord d'Ulrich, la réplique est notée à l'instant de la coupure, à sa place, puis complétée par ce qui a vraiment été joué. La panne du modèle en cours de voix, voisine, attend une décision. [Règles](docs/plan_replique_coupee.md#coupure-pendant-que-le-modèle-écrit-encore-lot-10).
