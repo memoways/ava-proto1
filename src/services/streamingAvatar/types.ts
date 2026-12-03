@@ -230,6 +230,8 @@ export interface ResponseOutputResult {
   videoLatency?: VideoLatencyObservation;
   /** Soft interruption only: the segments heard to their end, and whether the cap cut one. */
   soft?: { heardTexts: string[]; cutMidSegment: boolean };
+  /** Cut reply of the local voice queue: segments heard to their end, in order. */
+  heardSegments?: string[];
 }
 
 export interface VideoLatencyObservation {

@@ -2,6 +2,7 @@ import type { ConversationMessage, RuntimeCharacter } from "@/types";
 import { responseClaimsForeignIdentity } from "@/services/characterIdentityGuard";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 import { combineTranscriptParts } from "@/services/stt/finalization";
+import { audibleReplyMs, HEARD_REPLY_MIN_AUDIBLE_MS } from "@/services/responseDelivery";
 
 /**
  * Fixed rule for every character (not a setting): the call stays between the character and the player. The player
@@ -84,4 +85,30 @@ export function continueCancelledPlayerTurn(
   if (!last || last.role !== "user" || last.timestamp !== cancelledTimestamp) return null;
   const text = combineTranscriptParts(last.content, nextText);
   return { messages: messages.slice(0, -1), removed: last, text };
+}
+
+/** The player spoke over this reply before any of it was heard (an unknown duration is not "unheard"). */
+function cutBeforeHeard(message: ConversationMessage): boolean {
+  const receipt = message.delivery;
+  if (!receipt?.cutByPlayer || message.callStart || receipt.delivered.trim()) return false;
+  const audible = audibleReplyMs(receipt);
+  return audible != null && audible < HEARD_REPLY_MIN_AUDIBLE_MS;
+}
+
+/**
+ * Same rule once the reply was ready: the player cut it before hearing it, so the sentence goes on. Only what the
+ * turn reads is joined (character, GM, search); the saved log and the screen keep both sentences and the cut reply.
+ * `history` is the active character's conversation with its receipts, without the current sentence.
+ */
+export function joinUnheardPlayerTurn(
+  history: ConversationMessage[],
+  nextText: string,
+): { history: ConversationMessage[]; text: string } {
+  let end = history.length;
+  let text = nextText;
+  while (end >= 2 && history[end - 1].role !== "user" && cutBeforeHeard(history[end - 1]) && history[end - 2].role === "user") {
+    text = combineTranscriptParts(history[end - 2].content, text);
+    end -= 2;
+  }
+  return end === history.length ? { history, text } : { history: history.slice(0, end), text };
 }

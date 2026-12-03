@@ -116,7 +116,7 @@ export class TTSQueue {
           this.playbackStartMsTotal += result?.playbackStartMs ?? 0;
           this.playbackTotalMs += result?.playbackTotalMs ?? Math.round(performance.now() - playStart);
           this.playbackCount++;
-          this.playedTexts.push(text);
+          if (!segmentAbort.signal.aborted) this.playedTexts.push(text);
           console.log(`[TTS-Queue] Played sentence #${this.playbackCount} in ${(performance.now() - playStart).toFixed(0)}ms`);
         } else {
           playable.handle.open();
@@ -126,7 +126,7 @@ export class TTSQueue {
           const result = await playable.handle.finished;
           this.playbackTotalMs += result.playbackTotalMs;
           this.playbackCount++;
-          this.playedTexts.push(text);
+          if (!segmentAbort.signal.aborted) this.playedTexts.push(text);
           console.log(`[TTS-Queue] Played sentence #${this.playbackCount} (streamed) in ${(performance.now() - playStart).toFixed(0)}ms`);
         }
       } catch (err) {
@@ -235,6 +235,8 @@ export class TTSQueue {
     generationWallMs: number;
     error?: Error;
     services?: ServiceObservation[];
+    /** Cut reply: segments heard to their end, in order. */
+    heardSegments?: string[];
     /** Present after a soft interruption. */
     soft?: { heardTexts: string[]; cutMidSegment: boolean };
   }> {
@@ -244,7 +246,7 @@ export class TTSQueue {
     if (this._softStopped && !this._cancelled) this.cancel();
     const firstPlaybackStartMs = this.firstPlaybackStartMs ?? 0;
     if (this._cancelled) {
-      return { ...(this.services.length ? { services: [...this.services] } : {}), status: "cancelled", playedSegments: this.playbackCount, failedSegments: this.failedCount, generatedSegments: this.generationCount, playbackStartMs: this.playbackStartMsTotal, playbackTotalMs: this.playbackTotalMs, firstPlaybackStartMs, generationWallMs: this.generationWallMs, error: this.lastError, ...(this._softStopped ? { soft: { heardTexts: [...this.playedTexts], cutMidSegment: this.cutMidSegment } } : {}) };
+      return { ...(this.services.length ? { services: [...this.services] } : {}), status: "cancelled", heardSegments: [...this.playedTexts], playedSegments: this.playbackCount, failedSegments: this.failedCount, generatedSegments: this.generationCount, playbackStartMs: this.playbackStartMsTotal, playbackTotalMs: this.playbackTotalMs, firstPlaybackStartMs, generationWallMs: this.generationWallMs, error: this.lastError, ...(this._softStopped ? { soft: { heardTexts: [...this.playedTexts], cutMidSegment: this.cutMidSegment } } : {}) };
     }
     if (this.failedCount > 0) {
       return { ...(this.services.length ? { services: [...this.services] } : {}), status: "failed", playedSegments: this.playbackCount, failedSegments: this.failedCount, generatedSegments: this.generationCount, playbackStartMs: this.playbackStartMsTotal, playbackTotalMs: this.playbackTotalMs, firstPlaybackStartMs, generationWallMs: this.generationWallMs, error: this.lastError };

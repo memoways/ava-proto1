@@ -62,7 +62,7 @@ import {
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
 import { isRecallOfCharacter, earlierSelfIntroductions, previousCallLeftAbruptly } from "@/services/callFarewell";
 import { crescendoExchange, replyLimitForTurn, type ReplyLimit } from "@/services/speechPace";
-import { sliceConversationForCharacter } from "@/services/characterConversation";
+import { sliceConversationForCharacter, joinUnheardPlayerTurn } from "@/services/characterConversation";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
 import { buildGmOffEvaluation, resolveCharacterGuidance, resolveGmMode, type GmGuidancePart } from './gmSpeechGuidance';
@@ -235,9 +235,11 @@ export function characterRetrySpanName(error: unknown): string {
 export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnResult> {
   assertCharacterExecutionContext(input.characterContext);
   input.signal?.throwIfAborted();
+  // A reply the player cut before hearing it: their sentence goes on, for this turn's readers.
+  const joined = joinUnheardPlayerTurn(input.conversationHistory, input.userMessage);
   // The crescendo reads the receipts the projection drops (a cut reply can still have been heard).
-  const receiptedHistory = input.conversationHistory;
-  input = { ...input, conversationHistory: projectDeliveredConversation(input.conversationHistory) };
+  const receiptedHistory = joined.history;
+  input = { ...input, userMessage: joined.text, conversationHistory: projectDeliveredConversation(joined.history) };
   const t0 = performance.now();
   // G1: client spans for the character path (context, attempts, recovery reason,
   // handoff wait), relative to t0. Diagnostic only, emitted once per turn.

@@ -33,7 +33,10 @@ describe('heardPrefix (interruption douce)', () => {
     const r = heardPrefix(generated, ['Bonjour à toi.', 'Je voulais te dire quelque chose.']);
     expect(r.delivered).toBe('Bonjour à toi. Je voulais te dire quelque chose.');
     expect(generated.startsWith(r.delivered)).toBe(true);
-    expect(r.uncertain).toBe('Et puis tu verras.');
+    expect(r.uncertain).toBe(' Et puis tu verras.');
+    // Survives the stored form: the uncertain part still follows the heard prefix exactly.
+    const stored = normalizeDeliveries({ max: [{ ...receipt, generated, delivered: r.delivered, uncertain: r.uncertain, privateContinuation: '' }] }).max?.[0];
+    expect(stored?.uncertain).toBe(' Et puis tu verras.');
   });
   it('is empty when nothing was heard to the end, and stops at a segment that does not match', () => {
     expect(heardPrefix(generated, [])).toEqual({ delivered: '', uncertain: generated });
@@ -44,5 +47,22 @@ describe('heardPrefix (interruption douce)', () => {
   });
   it('everything heard gives no uncertain part', () => {
     expect(heardPrefix(generated, ['Bonjour à toi.', 'Je voulais te dire quelque chose.', 'Et puis tu verras.']).uncertain).toBe('');
+  });
+});
+
+describe('private note of a cut reply with no confirmed text', () => {
+  const cut: ResponseDeliveryReceipt = { ...receipt, status: 'cancelled', delivered: '', uncertain: receipt.generated, privateContinuation: '', scheduledSamples: null, playedSamples: null, sampleRate: null };
+  it('says how long the voice ran, without claiming which words were heard', () => {
+    const note = formatPrivateDeliveryContext([{ ...cut, audibleMs: 6200 }]);
+    expect(note).toContain('environ 6 secondes');
+    expect(note).toContain('on ne sait pas jusqu\'où');
+    expect(note).toContain('(aucun confirmé)');
+  });
+  it('says the player hardly heard it under two seconds', () => {
+    expect(formatPrivateDeliveryContext([{ ...cut, audibleMs: 400 }])).toContain('pratiquement pas entendu');
+  });
+  it('adds nothing when the duration is unknown or a prefix is confirmed', () => {
+    expect(formatPrivateDeliveryContext([cut])).not.toMatch(/secondes|pratiquement/);
+    expect(formatPrivateDeliveryContext([{ ...cut, delivered: 'Bonjour.', uncertain: ' Mon secret.', audibleMs: 6200 }])).not.toMatch(/secondes|pratiquement/);
   });
 });

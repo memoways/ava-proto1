@@ -40,7 +40,8 @@ Pixis le 5 décembre, Soleure en janvier 2027 (français et allemand publics).
 3. Lovable, à confirmer : redéploiement de `rag-question-corpus` (modèles lot 4) et de
    `rewrite-query`, `summarize-session`, `sync-notion`, `describe-video`, `transcribe-video`
    (modèles lot 2). Contrôler aussi les migrations `20261121193000_video_triggers_label_vocabulary`
-   et `20261119140000_character_state_profile`.
+   et `20261119140000_character_state_profile`. 3 décembre : `summarize-session` redéployée et vérifiée (session
+   `a123050a`) ; `rewrite-query`, `rag-question-corpus`, `describe-video`, `transcribe-video` non vérifiées.
 4. Cette feuille de route.
 
 ### Vague 1 — un appel cohérent avant les tests (3 au 5 décembre)
@@ -105,7 +106,7 @@ Rang = ordre de passage dans les vagues. « Humain » : aucun agent de code.
 | 0.1 | [Remplacer le passage direct entre personnages](https://app.notion.com/p/48a62322e59582ea90d401c4383b9afb) | En cours | Lot 1 fusionné (#374) : Terminé après vérification | `prompt_reprise_appel_par_boutons_lot_1.md` (exécuté) |
 | 0.2 | [Corriger la proposition automatique des notes du questionnaire](https://app.notion.com/p/58b62322e595825791e401237256f267) | En cours → Terminé | Livré par #366, #367 | — |
 | 1.1 | [Gérer l'au revoir et la mémoire d'un raccrochage](https://app.notion.com/p/a4c62322e59583079fcb81bdcf05b640) | Terminé (code) | Lot 2 de l'appel par boutons + A2 livrés le 3 décembre ; recette d'appel réel par Ulrich | `prompt_reprise_appel_par_boutons_lot_2.md` (exécuté) |
-| 1.2 | [Cadrer l'ouverture de l'appel avec le bénévole](https://app.notion.com/p/c1662322e5958327b33881f7a23b0013) | Terminé (3 déc. : ouverture, rappel, question, prénom, souvenirs points 3-4 ; cadre sandbox déjà actif) | Lots 5 et 6 parole livrés (code, mesures) ; lots 7 (déchets en fin de réplique) et 8 (crescendo sur échanges entendus) livrés ; écoute, coupures, parité (tâche à part), ligne des souvenirs à revoir avec Romed | `prompt_reprise_parole_coherente_lot_9.md` |
+| 1.2 | [Cadrer l'ouverture de l'appel avec le bénévole](https://app.notion.com/p/c1662322e5958327b33881f7a23b0013) | Terminé (3 déc. : ouverture, rappel, question, prénom, souvenirs points 3-4 ; cadre sandbox déjà actif) | Lots 5 et 6 parole livrés (code, mesures) ; lots 7 (déchets en fin de réplique), 8 (crescendo sur échanges entendus) et 9 (réplique coupée, phrase recollée) livrés ; écoute, coupure pendant l'écriture (lot 10), parité (tâche à part), ligne des souvenirs à revoir avec Romed | `prompt_reprise_parole_coherente_lot_10.md` |
 | 2.1 | [Tester la mémoire des personnages sur des appels longs](https://app.notion.com/p/f1c62322e5958358a65281f3df763fad) | À faire | Protocole C | Ce document |
 | 2.2 | [Qualifier les extraits du film pour l'expérience AVA](https://app.notion.com/p/47762322e59583d18d1c815672d90bbf) | À faire | Humain (Romed), après D1 | — |
 | 2.3 | [Exporter les extraits de scènes du film pour l'usage « film pas vu »](https://app.notion.com/p/41462322e595803581e6f27b508c87ab) | À faire | Lot 4 | `prompt_reprise_extraits_film_lot_4.md` |

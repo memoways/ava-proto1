@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Une réponse que personne n'a entendue)  
+> **Last Updated**: 2026-12-03 (Ce qu'on a eu le temps d'entendre)  
 
 ---
+
+## 3 décembre 2026 — Ce qu'on a eu le temps d'entendre
+
+Couper la parole à Max effaçait tout : il pouvait avoir parlé treize secondes et n'en garder aucune trace. Inventer les mots entendus aurait été pire. La règle approuvée par Ulrich ne retient comme dit que ce qui a été joué en entier ; pour le reste, le personnage sait seulement qu'il a parlé, et combien de temps. Et quand le joueur est coupé par une réponse qu'il n'a pas eu le temps d'entendre, sa phrase redevient une seule phrase. [Règles](docs/plan_replique_coupee.md).
 
 ## 3 décembre 2026 — Une réponse que personne n'a entendue
 

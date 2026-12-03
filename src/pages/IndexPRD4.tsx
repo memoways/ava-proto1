@@ -1848,6 +1848,7 @@ const IndexPRD4 = () => {
       };
       const persistReceipt = (receipt: ResponseDeliveryReceipt) => {
         if (endedRef.current || callGenerationRef.current !== owningCallGeneration) return;
+        if (turnController.signal.reason === "player-barge-in") receipt = { ...receipt, cutByPlayer: true };
         responseReceipt = receipt;
         if (owningSessionId) void persistDeliveryReceipt(owningSessionId, receipt).catch(error => {
           console.error('[P1 delivery] Receipt persistence failed; local receipt retained', error);
@@ -2551,14 +2552,17 @@ const IndexPRD4 = () => {
             && outputResult.playedSegments > 0 && outputResult.playedSegments === outputResult.generatedSegments;
           // Interruption douce : le reçu garde seulement les phrases entendues jusqu'au bout.
           const soft = outputResult.soft ? heardPrefix(result.maxResponse, outputResult.soft.heardTexts) : null;
+          // Coupure nette : même règle avec les segments de voix joués en entier, quand la sortie les connaît.
+          const cut = !soft && !complete ? heardPrefix(result.maxResponse, outputResult.heardSegments ?? []) : null;
+          const heard = soft ?? cut;
           persistReceipt({ turnId, turnIndex, character: turnCharacter, intent: null, generated: result.maxResponse,
-            delivered: soft ? soft.delivered : complete ? result.maxResponse : '',
-            uncertain: soft ? soft.uncertain : complete ? '' : result.maxResponse, privateContinuation: '',
+            delivered: heard ? heard.delivered : complete ? result.maxResponse : '',
+            uncertain: heard ? heard.uncertain : complete ? '' : result.maxResponse, privateContinuation: '',
             status: soft ? (!soft.delivered ? 'cancelled' : soft.uncertain ? 'interrupted' : 'completed') : complete ? 'completed' : outputResult.status === 'cancelled' ? 'cancelled' : 'failed',
             scheduledSamples: null, playedSamples: null, sampleRate: null,
-            // A cut batch output delivers no text: keep how long it was heard (crescendo).
-            ...(!complete && firstPlaybackAt != null
-              ? { audibleMs: Math.max(0, Math.round((outputStoppedAt ?? performance.now()) - firstPlaybackAt)) } : {}) });
+            // How long a cut batch output was audible; a soft stop goes on until the queue is silent.
+            ...(!complete ? { audibleMs: firstPlaybackAt == null ? 0
+              : Math.max(0, Math.round((soft ? performance.now() : outputStoppedAt ?? performance.now()) - firstPlaybackAt)) } : {}) });
         }
         resolveHandoffDelivery(responseReceipt);
         avatarStream?.confirmHeard(responseReceipt?.delivered ?? '');

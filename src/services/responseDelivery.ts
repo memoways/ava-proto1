@@ -14,8 +14,20 @@ export interface ResponseDeliveryReceipt {
   scheduledSamples: number | null;
   playedSamples: number | null;
   sampleRate: number | null;
-  /** Cut reply of a non-progressive output: how long its voice was audible before it stopped. */
+  /** Cut reply of a non-progressive output: how long its voice was audible before it stopped (0: never). */
   audibleMs?: number;
+  /** The player spoke over this reply. */
+  cutByPlayer?: boolean;
+}
+
+/** A cut reply counts as heard once its voice was audible this long (Ulrich, 3 Dec 2026, lot 8). */
+export const HEARD_REPLY_MIN_AUDIBLE_MS = 2_000;
+
+/** How long the voice of a reply was audible; null when the output could not tell. */
+export function audibleReplyMs(receipt: ResponseDeliveryReceipt): number | null {
+  if (typeof receipt.audibleMs === 'number') return receipt.audibleMs;
+  if (receipt.playedSamples === 0) return 0;
+  return receipt.playedSamples && receipt.sampleRate ? receipt.playedSamples / receipt.sampleRate * 1000 : null;
 }
 /**
  * Soft interruption: the part of `generated` that the player heard to the end. The segments played
@@ -31,7 +43,9 @@ export function heardPrefix(generated: string, heardTexts: string[]): { delivere
     if (at < 0 || generated.slice(end, at).trim()) break;
     end = at + needle.length;
   }
-  return { delivered: generated.slice(0, end), uncertain: generated.slice(end).trim() };
+  const rest = generated.slice(end);
+  // `uncertain` keeps its leading space: it must follow `delivered` exactly in `generated` (`normalizeDeliveries`).
+  return { delivered: generated.slice(0, end), uncertain: rest.trim() ? rest.trimEnd() : '' };
 }
 export type DeliveryByCharacter = Partial<Record<RuntimeCharacter, ResponseDeliveryReceipt[]>>;
 export function normalizeDeliveries(raw: unknown): DeliveryByCharacter {
@@ -61,9 +75,17 @@ export function projectDeliveredConversation(history: ConversationMessage[]): Co
   return history.flatMap(m => m.role === 'user' || !m.delivery ? [m]
     : m.delivery.delivered.trim() ? [{ ...m, content: m.delivery.delivered }] : []);
 }
+/** A cut reply with no confirmed text: say what is known about the voice, never which words. */
+function describeAudibility(receipt: ResponseDeliveryReceipt): string {
+  if (receipt.delivered || (receipt.status !== 'interrupted' && receipt.status !== 'cancelled')) return '';
+  const audible = audibleReplyMs(receipt);
+  if (audible == null) return '';
+  if (audible < HEARD_REPLY_MIN_AUDIBLE_MS) return " Ton interlocuteur ne t'a pratiquement pas entendu.";
+  return ` Tu as parlé environ ${Math.round(audible / 1000)} secondes avant d'être coupé : ton interlocuteur a entendu le début de la portion incertaine, on ne sait pas jusqu'où. Ne redis pas ce début à l'identique et ne tiens pas la suite pour dite.`;
+}
 export function formatPrivateDeliveryContext(receipts: ResponseDeliveryReceipt[] = []): string {
   return receipts.slice(-2).map(r => {
     if (r.status === 'completed') return '';
-    return `Tour ${r.turnIndex} : livraison ${r.status}. Préfixe entendu : ${r.delivered || '(aucun confirmé)'}. Portion incertaine (ne pas affirmer entendue) : ${r.uncertain.slice(0, 400)}. Intention privée à reprendre si pertinente : ${JSON.stringify(r.intent)}. Continuation effectivement générée mais privée : ${r.privateContinuation.slice(0, 600)}. Ne jamais traiter ces éléments privés comme une confidence, un engagement ou un accord déjà partagé.`;
+    return `Tour ${r.turnIndex} : livraison ${r.status}. Préfixe entendu : ${r.delivered || '(aucun confirmé)'}. Portion incertaine (ne pas affirmer entendue) : ${r.uncertain.trim().slice(0, 400)}.${describeAudibility(r)} Intention privée à reprendre si pertinente : ${JSON.stringify(r.intent)}. Continuation effectivement générée mais privée : ${r.privateContinuation.slice(0, 600)}. Ne jamais traiter ces éléments privés comme une confidence, un engagement ou un accord déjà partagé.`;
   }).filter(Boolean).join('\n');
 }

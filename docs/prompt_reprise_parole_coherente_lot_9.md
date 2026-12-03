@@ -9,6 +9,8 @@ commits de main, le début du CHANGELOG, puis `docs/plan_parole_debut_appel_pari
 
 ## État (3 décembre 2026, à revérifier)
 
+**Lot réalisé le 3 décembre** ([règles et limites](plan_replique_coupee.md)) ; prompt conservé pour mémoire, état ci-dessous dépassé (lot 8 publié, `67582efc`).
+
 Lot 8 livré : le crescendo ne compte que les échanges entendus (texte livré ou 2 s de voix, `crescendoExchange`) ;
 en voix ou avatar non progressifs, une réplique coupée enregistre `audibleMs`. Non écouté. À la clôture du lot 8,
 publication non faite : relire `data-commit-sha`. Dernière publication connue : `6bbf2f98` (lot 7). Réglages non
