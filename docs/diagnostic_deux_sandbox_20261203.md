@@ -43,9 +43,11 @@ segments tous joués. Le défaut du lot 6 existe donc en direct, aussi en alphab
 Modèle `openai/gpt-5.6-luna`, fournisseur OpenAI, température 1,4 : cause non établie (la température est une
 hypothèse). La trancher demande un rejeu d'environ 300 répliques par température, estimé à 2,70 $, non lancé.
 
-Correctif proposé, non appliqué (accord requis) : à la fin d'une réplique, retirer (a) une queue contenant des
+Correctif appliqué avec l'accord d'Ulrich (lot 7, `stripTrailingGarble`) : à la fin d'une réplique, retirer (a) une queue contenant des
 lettres hors alphabet latin après la ponctuation finale, (b) un mot collé sans espace après `.`, `!` ou `?` et
-commençant par une minuscule. Tests sur les quatre cas, et non-régression sur prénoms, allemand, anglais, espagnol.
+commençant par une minuscule, sans ponctuation propre ou resté en suspension. Tests sur les quatre rejeux et quatre cas
+entendus, non-régression sur prénoms, allemand, anglais, espagnol. Un fragment ne remplissant aucune de ces deux formes
+(mot latin séparé par une espace) passerait encore.
 
 ## Réponse trop violente sur les morts (réplique 5)
 

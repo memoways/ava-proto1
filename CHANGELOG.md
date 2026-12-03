@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente, lot 7 : déchets en fin de réplique] — 2026-12-03
+
+### Fixed
+- Le modèle ajoute parfois un fragment après sa ponctuation finale, que la voix lisait (« …pour protéger Louise.cuntegn… »). `stripTrailingGarble` (`responseIntentStream.ts`) retire, en toute fin de réplique, une queue sans aucune lettre latine, ou un mot minuscule collé à « . », « ! » ou « ? ».
+
+Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Cause côté modèle non établie. Non écouté. [Diagnostic des essais du 3 décembre](docs/diagnostic_deux_sandbox_20261203.md).
+
 ## [Parole cohérente, lot 6 : mesure avant/après] — 2026-12-03
 
 ### Added

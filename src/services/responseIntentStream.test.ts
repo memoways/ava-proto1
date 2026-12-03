@@ -29,6 +29,45 @@ describe('a question hands the turn over (3 Dec 2026)', () => {
     expect(say('Tu es toujours là ? Parce que « je')).toBe('Tu es toujours là ?');
   });
 });
+describe('stray tail at the end of a reply (3 Dec 2026)', () => {
+  const say = (speech: string) => {
+    const wire = header + speech;
+    let last = '';
+    for (let i = 0; i <= wire.length; i++) {
+      const { p, spoken } = parser(); p.push(wire.slice(0, i)); p.push(wire.slice(i));
+      last = p.finish(true);
+      expect(spoken.join(' ')).toBe(last);
+      expect(p.generated.trim()).toBe(last);
+    }
+    return last;
+  };
+  it.each([
+    // The four replayed replies of speech lot 6, then the ones heard live.
+    ['Hier soir, il a appris pour Mona. Après… chacun s’est enfermé. қурул', 'Hier soir, il a appris pour Mona. Après… chacun s’est enfermé.'],
+    ['Oui… à tout à l’heure.ախոս', 'Oui… à tout à l’heure.'],
+    ['Le fusil, les mensonges. Là, je ne vois plus la suite très clairement. аҧс', 'Le fusil, les mensonges. Là, je ne vois plus la suite très clairement.'],
+    ['Elle a trouvé un thermos encore chaud sous le siège. шықәса', 'Elle a trouvé un thermos encore chaud sous le siège.'],
+    ['Léo avait déjà tiré sur Karine, pour protéger Louise.cuntegn…', 'Léo avait déjà tiré sur Karine, pour protéger Louise.'],
+    ['Après ça… je ne sais pas si elle voudra encore m’entendre. авази…', 'Après ça… je ne sais pas si elle voudra encore m’entendre.'],
+    ['J’ai menti sur ce que j’avais fait de lui. ગંભ', 'J’ai menti sur ce que j’avais fait de lui.'],
+    ['Quand tout ça sera allé jusqu’au bout. ฝ่ายขายข่าว…', 'Quand tout ça sera allé jusqu’au bout.'],
+  ])('never speaks it: %s', (speech, expected) => {
+    expect(say(speech)).toBe(expected);
+  });
+  it.each([
+    'Je parle de Mona. Louise',
+    'Il m’a dit. Ich weiß es nicht.',
+    'She left. I don’t know why',
+    'Se fue. No sé nada…',
+    'J’avais le fusil…et',
+    'Je ne sais pas… vraiment',
+    'On prend des choses, p.ex',
+    'Tout est sur memoways.com.',
+  ])('keeps legitimate speech: %s', speech => {
+    const out = say(speech);
+    expect(out.replace(/…$/, '')).toBe(speech.replace(/…$/, ''));
+  });
+});
 describe('P1 private intent and safe speech', () => {
   it('puts the exact-name rule in the output contract', () => {
     expect(buildResponseStreamContract(360)).toContain('jamais Eva');
