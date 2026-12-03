@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Même voix, même personne)  
+> **Last Updated**: 2026-12-03 (Poser une question, puis se taire)  
+
+---
+
+## Poser une question, puis se taire (3 décembre 2026)
+
+Au test suivant, Ulrich s'est présenté à Max comme « Tagada ». Max a dit « Bonjour… Tagada » et a enchaîné. Rappelé après un raccrochage, « c'est Ulrich » n'a rien provoqué. Et Max, inquiet, a demandé ce qui s'était passé avant de repartir aussitôt sur Ava : la question ne valait plus rien. Deux de ces trois défauts venaient de nos propres consignes. Désormais une question rend la parole, et c'est le code qui coupe, pas la bonne volonté du modèle. Un personnage rappelé qui entend un autre prénom le relève, et un prénom qui sonne comme une blague le fait tiquer.
 
 ---
 

@@ -92,7 +92,7 @@ export const OPTIMIZED_V3_LIMITS = {
   /** Room kept for question-relevant canon when the speaking manner yields to the established facts. */
   minCanonChars: 650,
   relationshipChars: 1_400,
-  frameChars: 2_500, // 1 400 + présent de l'appel (lot K1) + opening, recall and cut lines (3 Dec 2026); total context limit unchanged
+  frameChars: 3_400, // 1 400 + présent de l'appel (lot K1) + opening, recall, cut and name lines (3 Dec 2026); total context limit unchanged
   postVideoChars: POST_VIDEO_SECTION_MAX_CHARS,
   watchedVideosChars: WATCHED_VIDEOS_SECTION_MAX_CHARS,
 };

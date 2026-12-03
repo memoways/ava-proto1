@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Question qui rend la parole, autre prénom au rappel, prénom fantaisiste ; cadre sandbox vérifié] — 2026-12-03
+
+- Constat (session sandbox-ulrich `1f7715ae`, 3 décembre) : « Tagada » accepté ; au rappel, « c'est Ulrich » sans réaction (notre ligne de rappel disait « même si elle en donne un autre ») ; « Tu peux me dire ce qui s'est passé ? Ensuite… Ava est enfermée… » (notre ligne de coupure disait « puis reprends la conversation »).
+- Question = fin de réplique, tenue par le code (`stopAfterQuestion`, `src/services/responseIntentStream.ts`) : après une question, seules d'autres questions peuvent suivre ; le reste n'est ni prononcé ni gardé dans l'historique. Exceptions : écho d'ouverture d'un ou deux mots (« Quoi ? »), question entre guillemets. La consigne de sortie du personnage le dit aussi. Conséquence acceptée à surveiller : une question rhétorique (« Tu vois ? ») coupe la suite.
+- Rappel : un autre prénom doit être relevé (`RECALL_CONTEXT`), avec la citation des mots par lesquels le joueur s'est nommé dans les appels précédents avec ce personnage (`earlierSelfIntroductions`, deux au plus, 120 caractères).
+- Départ sans au revoir : la première réponse s'arrête sur la question (`ABRUPT_LEAVE_CONTEXT`).
+- Prénom qui sonne comme une blague : ligne ajoutée à `OPENING_PHASE_CONTEXT` (4 premiers échanges) ; un prénom rare ou étranger n'en est pas une. Jugement du modèle, sans liste.
+- Plafond de la section cadre : 2 500 → 3 400 caractères ; limite totale de contexte inchangée.
+- Cadre éditorial : la version d'orchestration sandbox publiée (`88c5eb8c`, n° 16, 19 novembre) a déjà `frame.enabled = true`, texte identique au défaut. L'état « éteint » noté le 3 décembre était faux ; aucune nouvelle version publiée.
+- `typecheck`, lint (0 erreur), `test:quality`, `test:delivery` verts. Aucune migration, aucune Edge Function.
+- Non fait : ligne d'usage des souvenirs et mesures (points 1 et 5 : retour de Romed non reçu) ; recette d'appel réel de ces corrections ; aucun appel payant d'évaluation.
+
 ## [Ouverture avec le bénévole et rappel dans la même session ; souvenirs lot 2, points 3 et 4] — 2026-12-03
 
 - Constat (session sandbox-ulrich `a342f409`, 3 décembre) : les quatre départs sans au revoir étaient bien notés, mais au rappel Max a redit presque mot pour mot sa réponse du premier appel ; la ligne « CONTINUITÉ » était facultative et rien n'interdisait de se répéter.

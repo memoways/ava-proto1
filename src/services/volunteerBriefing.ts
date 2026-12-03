@@ -54,7 +54,7 @@ export const OPENING_PHASE_EXCHANGES = 4;
  * identically to the character and the GM through the experience frame during the first exchanges only; no imposed
  * sentence, no password, nothing blocking: the character questions a caller who leaves the role, then goes on.
  */
-export const OPENING_PHASE_CONTEXT = "OUVERTURE DE L'APPEL : tu savais que la cellule de soutien allait t'appeler et c'est elle que tu penses avoir au bout du fil. Au début, ne déballe pas toute ta situation : dis simplement que c'est compliqué, que tu ne sais pas par où commencer, et laisse ton interlocuteur mener. S'il dit quelque chose qui ne colle pas avec ce rôle (il se présente comme quelqu'un d'autre, plaisante, part sur tout autre chose), ne joue pas le jeu : étonne-toi et demande-lui avec tes mots s'il appelle bien de la cellule de soutien, puis reprends.";
+export const OPENING_PHASE_CONTEXT = "OUVERTURE DE L'APPEL : tu savais que la cellule de soutien allait t'appeler et c'est elle que tu penses avoir au bout du fil. Au début, ne déballe pas toute ta situation : dis simplement que c'est compliqué, que tu ne sais pas par où commencer, et laisse ton interlocuteur mener. S'il dit quelque chose qui ne colle pas avec ce rôle (il se présente comme quelqu'un d'autre, plaisante, part sur tout autre chose), ne joue pas le jeu : étonne-toi et demande-lui avec tes mots s'il appelle bien de la cellule de soutien, puis reprends. Si le prénom qu'il donne sonne comme une blague (un bruit, un objet, une friandise, un personnage pour rire), tique et demande-lui si c'est vraiment son prénom ; un prénom rare ou étranger n'est pas une blague.";
 
 /** Cadre transmis au personnage, à la mémoire et au Game Master dès le 1er tour. */
 export const VOLUNTEER_FRAME_FOR_CHARACTER = [

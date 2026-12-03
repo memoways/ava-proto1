@@ -3,7 +3,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
 import {
   ABRUPT_LEAVE_CONTEXT, DEFAULT_CALL_FAREWELL_PHRASES, containsFarewell, isAbruptCallLeave, lastCallWithCharacterEndedAbruptly,
   directorMayEndAfter, lastPlayerSentenceOfCall, normalizeCallFarewellPhrases, previousCallLeftAbruptly,
-  RECALL_CONTEXT, isRecallOfCharacter,
+  RECALL_CONTEXT, isRecallOfCharacter, earlierSelfIntroductions, EARLIER_INTRODUCTION_MAX_CHARS,
 } from './callFarewell';
 import { OPENING_PHASE_CONTEXT } from './volunteerBriefing';
 import { OPTIMIZED_V3_LIMITS } from '@/agents/maxOptimizedPromptCompiler';
@@ -122,16 +122,28 @@ describe('abrupt leave memory, same session and same character only', () => {
     expect(isRecallOfCharacter([...closed, greeting('emma')], 'emma')).toBe(false);
     const frame = buildExperienceFrame({ config: null, filmAnswer: 'vu', recall: true, abruptLeave: true });
     expect(frame.prompt).toContain(RECALL_CONTEXT);
-    expect(RECALL_CONTEXT).toMatch(/même si elle ne redonne pas son nom ou en donne un autre/);
+    expect(RECALL_CONTEXT).toMatch(/autre prénom que tout à l'heure, ne laisse pas passer/);
     expect(RECALL_CONTEXT).toMatch(/ne redis pas ce que tu lui as déjà dit/);
     // The cut is no longer optional: raised first, with a question, once.
     expect(ABRUPT_LEAVE_CONTEXT).toMatch(/Dans cette première réponse, relève-le d'abord/);
     expect(ABRUPT_LEAVE_CONTEXT).not.toMatch(/Tu peux le relever/);
+    expect(ABRUPT_LEAVE_CONTEXT).toMatch(/s'arrête sur cette question/);
+  });
+  it('quotes how the player named themself earlier, to this character only (3 Dec 2026, « Tagada »)', () => {
+    const first = hangUp([greeting('max'), player('max', "Bonjour Max, c'est Tagada, comment tu vas"), reply('max', 'Ça ne va pas.'), player('max', "C'est compliqué")]);
+    const recall = [...first, greeting('max')];
+    const quote = earlierSelfIntroductions(recall, 'max');
+    expect(quote).toBe("Tout à l'heure, cette personne t'a dit : « Bonjour Max, c'est Tagada, comment tu vas ».");
+    expect(earlierSelfIntroductions(first, 'max')).toBeUndefined();
+    expect(earlierSelfIntroductions([...first, greeting('emma')], 'emma')).toBeUndefined();
+    expect(earlierSelfIntroductions([...hangUp([greeting('max'), player('max', "C'est Emma qui parle ?")]), greeting('max')], 'max')).toBeUndefined();
+    expect(buildExperienceFrame({ config: null, filmAnswer: 'vu', recall: true, earlierIntroductions: quote }).prompt).toContain('Tagada');
   });
   it('the worst case of fixed facts and the default frame fits the frame section', () => {
     const facts = buildExperienceFrame({ config: null, filmAnswer: 'pas_vu', openingPhase: true, recall: true, abruptLeave: true });
     expect(facts.prompt).toContain(OPENING_PHASE_CONTEXT);
-    const withFrame = buildExperienceFrame({ config: { enabled: true } as never, filmAnswer: 'pas_vu', openingPhase: true, recall: true, abruptLeave: true });
+    const longest = `Tout à l'heure, cette personne t'a dit : « ${'a'.repeat(EARLIER_INTRODUCTION_MAX_CHARS)} » puis « ${'b'.repeat(EARLIER_INTRODUCTION_MAX_CHARS)} ».`;
+    const withFrame = buildExperienceFrame({ config: { enabled: true } as never, filmAnswer: 'pas_vu', openingPhase: true, recall: true, abruptLeave: true, earlierIntroductions: longest });
     expect(withFrame.prompt.length).toBeLessThanOrEqual(OPTIMIZED_V3_LIMITS.frameChars);
   });
   it('a new session starts with an empty log: no memory', () => {
