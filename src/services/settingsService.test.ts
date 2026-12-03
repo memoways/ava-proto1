@@ -79,6 +79,7 @@ describe("settingsService recent additions", () => {
     expect(clampCharacterMaxTokens(220)).toBe(CHARACTER_MAX_TOKENS_FLOOR);
     expect(clampCharacterMaxTokens(400)).toBe(400);
     expect(clampCharacterMaxTokens(2000)).toBe(CHARACTER_MAX_TOKENS_CEILING);
+    expect(clampCharacterMaxTokens(700)).toBe(700);
     expect(clampCharacterMaxTokens(Number.NaN)).toBe(CHARACTER_MAX_TOKENS_FLOOR);
     expect(getLLMSettings().LLM_MAX_TOKENS).toBe(360);
   });

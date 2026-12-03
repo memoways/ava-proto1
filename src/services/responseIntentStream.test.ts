@@ -117,14 +117,15 @@ describe('lot 3 — terminal closing residue', () => {
     expect(contract).not.toContain('achève ta réponse');
     expect(contract).toContain('fin technique normale');
     expect(contract).toContain('pensée peut rester ouverte');
-    expect(contract).toContain('70 mots maximum');
+    expect(contract).toContain('96 mots maximum');
     expect(contract).toContain('goal : 8 mots maximum');
   });
-  it('R1 — livre le contenu avant de rester ouvert et finit sur une accroche, pas une question réflexe', () => {
+  it('livre le contenu avant de rester ouvert, sans longueur visée ni fin imposée', () => {
     const contract = buildResponseStreamContract(360, 'v1');
     expect(contract.indexOf("Livre d'abord le contenu")).toBeLessThan(contract.indexOf('pensée peut rester ouverte'));
-    expect(contract).toContain('Termine sur une accroche (un fil de ton drame laissé ouvert, une réaction), jamais sur un détail du décor ni sur une question réflexe');
-    expect(contract).toContain('Vise deux à trois phrases parlées');
+    expect(contract).toContain("c'est une sécurité technique, pas une longueur à atteindre");
+    expect(contract).not.toMatch(/Vise deux|autour de 60 mots|Termine sur une accroche|fil de ton drame/);
+    expect(contract).toContain('ta réplique s\'arrête dessus');
     expect(contract).not.toContain('sans explication ni conclusion ajoutée pour achever la pensée');
   });
   it('lot P — lived_v2, joué par défaut, remplace seulement la consigne de livraison de v1', () => {
@@ -143,12 +144,12 @@ describe('lot 3 — terminal closing residue', () => {
     expect(isResponseStreamContractVariant('lived_v2')).toBe(true);
     expect(isResponseStreamContractVariant('v3')).toBe(false);
   });
-  it('R1 — garde la limite de mots sous le budget et ne vise pas trois phrases en petit budget', () => {
-    expect(buildResponseStreamContract(480)).toContain('70 mots maximum');
+  it('garde la limite de mots sous le budget, plafonnée à 180 mots', () => {
+    expect(buildResponseStreamContract(700)).toContain('180 mots maximum');
+    expect(buildResponseStreamContract(2000)).toContain('180 mots maximum');
+    expect(buildResponseStreamContract(480)).toContain('136 mots maximum');
     expect(buildResponseStreamContract(220)).toContain('50 mots maximum');
-    const small = buildResponseStreamContract(100);
-    expect(small).toContain('22 mots maximum');
-    expect(small).not.toContain('Vise deux à trois phrases');
+    expect(buildResponseStreamContract(100)).toContain('22 mots maximum');
   });
   it('forbids model-generated closing markers in the effective contract', () => {
     expect(buildResponseStreamContract(220)).toContain('Ne ferme jamais <speech>');

@@ -243,11 +243,12 @@ export function listLlmConfigModels(): OpenRouterModel[] {
   return OPENROUTER_MODELS;
 }
 
-// Character replies carry the private intent JSON (~70 tokens) plus 2–3 spoken
-// sentences (~70 words) since lot R1. Stored 220 budgets predate R1 and would
-// truncate that target, so the effective floor wins, like the GM floor below.
+// Character replies carry the private intent JSON (~70 tokens) plus the speech.
+// 360 leaves about 95 words, 700 the full 180-word ceiling (3 Dec 2026: room for
+// the developed account the sheets allow). Stored 220 budgets predate lot R1, so
+// the effective floor wins, like the GM floor below.
 export const CHARACTER_MAX_TOKENS_FLOOR = 360;
-export const CHARACTER_MAX_TOKENS_CEILING = 480;
+export const CHARACTER_MAX_TOKENS_CEILING = 700;
 export function clampCharacterMaxTokens(value: number): number {
   const tokens = Math.floor(Number(value)) || CHARACTER_MAX_TOKENS_FLOOR;
   return Math.min(CHARACTER_MAX_TOKENS_CEILING, Math.max(CHARACTER_MAX_TOKENS_FLOOR, tokens));

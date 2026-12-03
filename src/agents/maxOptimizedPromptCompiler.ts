@@ -202,7 +202,7 @@ export interface OptimizedPromptInput {
  * must not become the content of the reply. */
 export const PRESENT_TITLE = "REPÈRES — CE QUE TU SAIS (jamais une liste à réciter)";
 export const LIVED_IMPACT_TITLE = "CE QUE ÇA TE FAIT";
-export const RAG_USAGE_LINE = "Ce sont tes souvenirs, pas un dossier : au téléphone, ce qui en remonte, c'est ce que ça te fait maintenant, jamais leur contenu récité.";
+export const RAG_USAGE_LINE = "Ce sont tes souvenirs, pas un dossier : ils t'aident à répondre juste à ce qu'on te dit ; ne les récite pas.";
 
 const FIELD_SPECS: Array<{
   key: keyof Pick<CharacterPrompt,

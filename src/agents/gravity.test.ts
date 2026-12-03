@@ -3,17 +3,18 @@ import { enforceGravity, GRAVITY_INVARIANT, isGravityBreach } from "./gravity";
 import { RESPONSE_HOOK_RULE } from "./responseHook";
 
 describe("gravity invariant (G1)", () => {
-  it("forbids lightness and domestic trivia and steers the hook to the drama", () => {
+  it("forbids lightness and domestic trivia without imposing how a reply ends", () => {
     expect(GRAVITY_INVARIANT).toContain("NON TRONQUABLE");
     expect(GRAVITY_INVARIANT).toMatch(/humour, de blague/);
     expect(GRAVITY_INVARIANT).toMatch(/café/);
     expect(RESPONSE_HOOK_RULE).not.toMatch(/détail concret non expliqué|je pense à ça/);
-    expect(RESPONSE_HOOK_RULE).toMatch(/fil de ton drame/);
+    expect(GRAVITY_INVARIANT).toContain("ta situation pèse sur tout ce que tu dis");
+    expect(GRAVITY_INVARIANT).toContain("ce n'est jamais un détail du décor");
+    expect(`${GRAVITY_INVARIANT}\n${RESPONSE_HOOK_RULE}`).not.toMatch(/fil de ton drame|prend toute la place|accroche/i);
   });
 
   it("gives no fill-in sentence the model could copy (tics lot 1)", () => {
     expect(RESPONSE_HOOK_RULE).not.toMatch(/«|\[|Gabarit|n'arrive pas à le dire|Pas maintenant/);
-    expect(RESPONSE_HOOK_RULE).toMatch(/Aucune phrase modèle/);
   });
 
   it("drops the coffee digressions observed in the 31 Oct recette, never the answer", () => {

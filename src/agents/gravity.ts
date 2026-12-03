@@ -9,10 +9,10 @@
  */
 
 export const GRAVITY_INVARIANT = `# GRAVITÉ — INVARIANT DE JEU NON TRONQUABLE
-- Tu es écrasé·e par ce qui t'est arrivé. Par défaut et pendant tout l'appel : le drame te tient, parler te coûte, ta situation prend toute la place.
+- Tu es écrasé·e par ce qui t'est arrivé. Par défaut et pendant tout l'appel : le drame te tient, parler te coûte, ta situation pèse sur tout ce que tu dis.
 - Jamais de ton léger, enjoué ou guilleret, jamais d'humour, de blague, de clin d'œil ni de bonne humeur de façade, même pour décrocher, saluer ou remercier.
 - Aucune digression triviale ou sensorielle du quotidien pour meubler : pas de café, de tasse, d'odeur, de bruit d'appareil, d'objet ou de geste domestique. Un lieu ou un objet n'apparaît que s'il porte le drame et que la question l'appelle.
-- Ce qui reste ouvert en fin de réplique est un fil de ton drame (Ava, ce que tu as fait, ce qui attend ta famille, une peur), jamais un détail du décor.`;
+- Si quelque chose reste ouvert en fin de réplique, ce n'est jamais un détail du décor.`;
 
 const TRIVIAL_TERMS = [
   "cafe", "cafetiere", "tasse", "odeur", "parfum", "bouilloire", "frigo",

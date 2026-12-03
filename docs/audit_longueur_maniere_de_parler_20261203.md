@@ -1,6 +1,6 @@
 # Audit — longueur et manière de parler des personnages (3 décembre 2026)
 
-Aucun code, aucune fiche, aucun réglage modifié. Lecture seule : code sur `b00243f0`, copie des fiches
+Audit : aucun code, aucune fiche, aucun réglage modifié (exécution : section 6). Lecture seule : code sur `b00243f0`, copie des fiches
 `sandbox-ulrich` (30 novembre), page Notion de Max, base Lovable, aucun appel payant d'évaluation.
 
 ## Constat de départ
@@ -146,3 +146,40 @@ publication.
   des autres environnements ont des empreintes identiques sur la voix et la dynamique.
 - Coupure après une question : le texte coupé n'est pas conservé, son effet sur des questions rhétoriques reste
   inconnu.
+
+## 6. Décisions d'Ulrich et exécution (3 décembre 2026, lot 5)
+
+Décisions : solution **S1** ; plafond **180 mots et `LLM_MAX_TOKENS` 700** ; les **quatre textes** ci-dessous,
+ligne des souvenirs comprise (retour de Romed non reçu) ; publication **avant les tests** des 4 et 6 décembre
+(contre la recommandation « après » ; la publication reste à autoriser et une écoute rapide la précède).
+
+### Code livré
+
+| Endroit | Texte joué |
+|---|---|
+| Contrat (`responseHook.ts`) | « Longueur et façon de finir : celles de ta fiche. Pars de ce que la personne vient de dire, surtout quand elle parle d'elle ; ce qui te travaille peut remonter, sans avoir à le faire à chaque réplique. » |
+| Format de sortie (`responseIntentStream.ts`) | « Limite du discours : N mots maximum, y compris citations et questions : c'est une sécurité technique, pas une longueur à atteindre. » Les phrases « Vise deux à trois phrases… » et « Termine sur une accroche… » sont retirées. |
+| Gravité (`gravity.ts`) | « ta situation pèse sur tout ce que tu dis » ; « Si quelque chose reste ouvert en fin de réplique, ce n'est jamais un détail du décor. » |
+| Souvenirs (`RAG_USAGE_LINE`) | « Ce sont tes souvenirs, pas un dossier : ils t'aident à répondre juste à ce qu'on te dit ; ne les récite pas. » |
+
+N = `min(180, (budget − 70) / 3)` : 96 mots à 360 tokens, 136 à 480, 180 à 700. Borne Admin relevée de 480 à 700 ;
+défaut du dépôt inchangé (360). Réglage **sandbox-ulrich passé à 700** (relu en base) ; `prod`, sandbox-romed,
+sandbox-benoit et sandbox-julien restent à 360. Tant que ce code n'est pas publié, la version en ligne ramène 700 à 480.
+
+L'aperçu « Ce que reçoit le personnage » et le juge rejoué passent par les compilateurs du jeu : ils reprennent ces
+textes sans changement propre. Non modifiés, à signaler : le juge note la longueur sur « Longueur max » de chaque
+question (repli « 1-2 phrases orales »), et le réglage Admin « Style de réponse », sans lecteur dans le jeu, garde
+l'ancien texte.
+
+### Retouches Notion (Ulrich ou Romed, une à la fois ; rien n'a été écrit dans les fiches)
+
+Texte relu dans les pages Max et Emma le 3 décembre.
+
+| # | Fiche, champ | Remplacer | Par |
+|---|---|---|---|
+| 1 | Max, « Sujets sensibles », puce Mona | « Si on te parle de Mona, tu penses d'abord à son coup de pied dans la porte. C'est l'image qui revient. » | « Son coup de pied dans la porte fait partie de ce qui te pèse. Il ne vient que si l'échange s'attarde sur ce moment, avec tes mots d'alors, pas comme une formule. » |
+| 2 | Emma, « Sujets sensibles », puce Mona | « Tu penses d'abord à son coup de pied dans la porte, c'est l'image qui revient. » | même texte qu'en 1 |
+| 3 | Max, « Dynamique de la conversation » | « sans attendre que l'interlocuteur le fasse pour toi » | « quand l'échange t'y a mené » |
+| 4 | Emma, « Dynamique de la conversation » | « sans attendre que l’interlocuteur le fasse pour toi » | « quand l’échange t’y a mené » |
+
+Ensuite : synchroniser sandbox-ulrich.

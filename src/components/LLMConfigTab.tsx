@@ -277,8 +277,8 @@ export default function LLMConfigTab() {
             min={CHARACTER_MAX_TOKENS_FLOOR} max={CHARACTER_MAX_TOKENS_CEILING} step={20}
           />
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
-            <span>{CHARACTER_MAX_TOKENS_FLOOR} — 2 à 3 phrases + intention</span>
-            <span>{CHARACTER_MAX_TOKENS_CEILING} — Marge</span>
+            <span>{CHARACTER_MAX_TOKENS_FLOOR} — environ 95 mots au plus</span>
+            <span>{CHARACTER_MAX_TOKENS_CEILING} — récit développé, 180 mots au plus</span>
           </div>
         </div>
 

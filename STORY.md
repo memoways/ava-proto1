@@ -3,7 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Deux metteurs en scène)  
+> **Last Updated**: 2026-12-03 (Un seul metteur en scène par sujet)  
+
+---
+
+## Un seul metteur en scène par sujet (3 décembre 2026)
+
+Ulrich a tranché : la fiche dit combien le personnage parle et comment il finit ; le code garde la technique, la gravité et une seule phrase, partir de ce que la personne vient de dire. Pas de seuil chiffré contre la dérive. Il veut publier avant les tests du 4 : le pari est qu'une écoute courte suffira à voir si Max récite moins sans redevenir sec.
 
 ---
 
