@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SPEECH_PACE, capSentences, countWords, normalizeSpeechPace, replyLimitForTurn } from './speechPace';
+import { DEFAULT_SPEECH_PACE, capSentences, countWords, crescendoExchange, normalizeSpeechPace, replyLimitForTurn } from './speechPace';
+import { normalizeDeliveries, type ResponseDeliveryReceipt } from './responseDelivery';
 import { ResponseIntentParser, SPEECH_BOUNDARY, buildResponseStreamContract, validateRecoverySpeech } from './responseIntentStream';
-import type { RelationshipEvidence, RelationshipTier } from '@/types';
+import type { ConversationMessage, RelationshipEvidence, RelationshipTier } from '@/types';
 
 const context = { characterKey: 'max' as const, displayName: 'Max Lorenzo', characterId: '11111111-1111-4111-8111-111111111111', notionPageId: '30362322e5958011ad7bffb1ed6772bc', environmentId: 'sandbox-ulrich', promptUpdatedAt: '2026-10-13T00:00:00Z' };
 const header = JSON.stringify({ goal: 'Retenir', points: [] }) + SPEECH_BOUNDARY;
@@ -40,6 +41,39 @@ describe('speech crescendo stages', () => {
     expect(opening).not.toContain('180 mots');
     expect(buildResponseStreamContract(700, undefined, limitAt(9, 'trust'))).toContain('180 mots maximum');
     expect(buildResponseStreamContract(700)).toContain('180 mots maximum');
+  });
+});
+
+describe('heard exchanges only advance the crescendo', () => {
+  const receipt = (over: Partial<ResponseDeliveryReceipt>): ResponseDeliveryReceipt => ({
+    turnId: 't', turnIndex: 1, character: 'max', intent: null, generated: 'Oui. Je suis là.', delivered: '', uncertain: 'Oui. Je suis là.',
+    privateContinuation: '', status: 'cancelled', scheduledSamples: null, playedSamples: null, sampleRate: null, ...over });
+  const said = (content: string): ConversationMessage => ({ role: 'user', content, timestamp: 1 });
+  const answered = (delivery?: ResponseDeliveryReceipt): ConversationMessage => ({ role: 'max', content: 'Oui. Je suis là.', timestamp: 2, delivery });
+  const greeting: ConversationMessage = { ...answered(receipt({ delivered: 'Oui. Je suis là.', status: 'completed' })),
+    callStart: { id: 'c', startedAt: 1, durationSeconds: 600, remainingSeconds: 600, deadlineAt: 2 } };
+  const heard = answered(receipt({ delivered: 'Oui. Je suis là.', uncertain: '', status: 'completed' }));
+
+  it('ignores a reply cut before it was heard, and the greeting', () => {
+    expect(crescendoExchange([])).toBe(1);
+    // Session fcd2eb8a: the first reply was cut after 0.4 s of voice.
+    expect(crescendoExchange([greeting, said('Ici, c’est Frederick'), answered(receipt({ audibleMs: 417 })),
+      said('J’aimerais savoir comment'), heard, said('Comment ça va'), heard])).toBe(3);
+  });
+  it('counts a cut reply heard for two seconds, in batch or progressive voice', () => {
+    expect(crescendoExchange([said('a'), answered(receipt({ audibleMs: 2000 }))])).toBe(2);
+    expect(crescendoExchange([said('a'), answered(receipt({ audibleMs: 1999 }))])).toBe(1);
+    expect(crescendoExchange([said('a'), answered(receipt({ playedSamples: 96000, sampleRate: 48000 }))])).toBe(2);
+    expect(crescendoExchange([said('a'), answered(receipt({ delivered: 'Oui.', status: 'interrupted' }))])).toBe(2);
+  });
+  it('counts a block once, fragments without a reply included, and keeps old sessions', () => {
+    expect(crescendoExchange([said('a'), said('b'), heard])).toBe(2);
+    expect(crescendoExchange([said('a'), greeting])).toBe(1);
+    expect(crescendoExchange([said('a'), answered(), said('b'), answered()])).toBe(3);
+  });
+  it('keeps the audible duration through the stored receipts', () => {
+    expect(normalizeDeliveries({ max: [receipt({ audibleMs: 3108 })] }).max?.[0].audibleMs).toBe(3108);
+    expect(normalizeDeliveries({ max: [receipt({})] }).max?.[0].audibleMs).toBeUndefined();
   });
 });
 

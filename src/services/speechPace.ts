@@ -5,12 +5,12 @@
  * stays in its sheet. See docs/plan_crescendo_parole.md.
  */
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
-import type { RelationshipEvidence, RelationshipState } from '@/types';
+import type { ConversationMessage, RelationshipEvidence, RelationshipState } from '@/types';
 
 export interface SpeechPaceSettings {
   openingMaxSentences: number;
   openingWords: number;
-  /** First exchange with a character (counted per character in the session) that opens up. */
+  /** First exchange with a character (counted per character in the session, `crescendoExchange`) that opens up. */
   openFromExchange: number;
   openMaxSentences: number;
   openWords: number;
@@ -79,9 +79,38 @@ const GUIDANCE: Record<SpeechPaceStage, string> = {
   trust: "La confiance est installée : un récit développé est possible si on te le demande, selon ta fiche.",
 };
 
+/** A cut reply counts once its voice was audible this long (Ulrich, 3 Dec 2026, lot 8). */
+export const HEARD_REPLY_MIN_AUDIBLE_MS = 2_000;
+
+/** Delivered text, or enough voice before the cut. No receipt (old sessions): the reply counts. */
+function replyWasHeard(reply: ConversationMessage): boolean {
+  const receipt = reply.delivery;
+  if (!receipt || receipt.delivered?.trim()) return true;
+  const played = receipt.playedSamples && receipt.sampleRate ? receipt.playedSamples / receipt.sampleRate * 1000 : 0;
+  return (receipt.audibleMs ?? played) >= HEARD_REPLY_MIN_AUDIBLE_MS;
+}
+
+/**
+ * Rank of the player's current sentence with one character: one more than the earlier exchanges whose reply
+ * was heard. A cancelled reply, or a fragment left without one, does not advance the crescendo. `history` is
+ * this character's conversation with its delivery receipts (not projected), without the current sentence.
+ */
+export function crescendoExchange(history: ConversationMessage[]): number {
+  let heard = 0;
+  let waiting = false;
+  for (const message of history) {
+    if (message.role === 'user') waiting = true;
+    else if (waiting && !message.callStart && replyWasHeard(message)) {
+      heard += 1;
+      waiting = false;
+    }
+  }
+  return heard + 1;
+}
+
 /**
  * Limit of one turn. `exchange` is the rank of the player's current sentence with this character in the
- * session (1 for the first). The relationship state is the one the Game Master left after the previous turn:
+ * session (1 for the first, see `crescendoExchange`). The relationship state is the one the Game Master left after the previous turn:
  * closing evidence there holds the character back, whatever the count.
  */
 export function replyLimitForTurn(input: {

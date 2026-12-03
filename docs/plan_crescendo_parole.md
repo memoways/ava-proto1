@@ -1,8 +1,9 @@
 # Plan — crescendo de la parole
 
 Décision d'Ulrich du 3 décembre 2026 : l'ouverture suit le nombre d'échanges **et** le jugement du Game Master.
-Diagnostic et tableau d'origine : [prompt du lot](prompt_reprise_crescendo_parole.md). État : **codé, non publié,
-non écouté**.
+Diagnostic et tableau d'origine : [prompt du lot](prompt_reprise_crescendo_parole.md). État : **publié le 3 décembre
+(`3fa90905`), non écouté** ; depuis le [lot 8](plan_parole_debut_appel_parite.md) (codé, non publié), seuls les
+échanges entendus comptent.
 
 ## Paliers (réglables : Admin › Expérience › Déroulement global › « Ouverture progressive de la parole »)
 
@@ -15,7 +16,8 @@ non écouté**.
 
 ## Mécanique (`src/services/speechPace.ts`)
 
-- Échanges comptés par personnage sur toute la session (rappels compris) ; Emma repart au début.
+- Échanges comptés par personnage sur toute la session (rappels compris) ; Emma repart au début. Un échange ne compte
+  que si sa réponse a été entendue : texte livré, ou 2 secondes de voix avant la coupure (`crescendoExchange`).
 - « Brusquer » : le dernier état relationnel accepté du Game Master porte `boundary_pressure`, `contradiction` ou
   `hostility`. Aucun appel LLM ajouté, prompt du Game Master inchangé. L'effet commence au tour suivant.
 - La limite du tour remplace le plafond unique dans le format de sortie (ou un bloc « LIMITE DE CE TOUR » sur la

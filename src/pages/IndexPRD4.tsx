@@ -2106,6 +2106,8 @@ const IndexPRD4 = () => {
         let firstPlaybackAt: number | null = earlyFirstPlaybackAt;
         const outputController = new AbortController();
         activeOutputControllerRef.current = outputController;
+        let outputStoppedAt: number | null = null;
+        outputController.signal.addEventListener("abort", () => { outputStoppedAt = performance.now(); }, { once: true });
         const abortOutputFromTurn = () => outputController.abort(turnController.signal.reason);
         turnController.signal.addEventListener("abort", abortOutputFromTurn, { once: true });
         if (earlyFirstPlaybackAt == null) processingWatchdogRef.current = window.setTimeout(() => {
@@ -2553,7 +2555,10 @@ const IndexPRD4 = () => {
             delivered: soft ? soft.delivered : complete ? result.maxResponse : '',
             uncertain: soft ? soft.uncertain : complete ? '' : result.maxResponse, privateContinuation: '',
             status: soft ? (!soft.delivered ? 'cancelled' : soft.uncertain ? 'interrupted' : 'completed') : complete ? 'completed' : outputResult.status === 'cancelled' ? 'cancelled' : 'failed',
-            scheduledSamples: null, playedSamples: null, sampleRate: null });
+            scheduledSamples: null, playedSamples: null, sampleRate: null,
+            // A cut batch output delivers no text: keep how long it was heard (crescendo).
+            ...(!complete && firstPlaybackAt != null
+              ? { audibleMs: Math.max(0, Math.round((outputStoppedAt ?? performance.now()) - firstPlaybackAt)) } : {}) });
         }
         resolveHandoffDelivery(responseReceipt);
         avatarStream?.confirmHeard(responseReceipt?.delivered ?? '');

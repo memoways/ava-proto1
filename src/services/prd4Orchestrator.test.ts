@@ -1298,6 +1298,19 @@ describe("speech crescendo through the turn", () => {
     expect(emma[0].experienceFrame).toContain("OUVERTURE DE L'APPEL");
   });
 
+  it("does not advance on a reply the player never heard", async () => {
+    const history = makeConversation(4);
+    const lastReply = history.map(message => message.role).lastIndexOf("max");
+    history[lastReply] = { ...history[lastReply], delivery: { turnId: "cut", turnIndex: 4, character: "max", intent: null,
+      generated: history[lastReply].content, delivered: "", uncertain: history[lastReply].content, privateContinuation: "",
+      status: "cancelled", scheduledSamples: null, playedSamples: null, sampleRate: null, audibleMs: 400 } };
+    await turn(history, MAX_CONTEXT);
+    expect(vi.mocked(simulateMaxResponse).mock.calls.at(-1)![1]?.replyLimit).toMatchObject({ exchange: 4, stage: "opening" });
+    history[lastReply] = { ...history[lastReply], delivery: { ...history[lastReply].delivery!, audibleMs: 6000 } };
+    await turn(history, MAX_CONTEXT);
+    expect(vi.mocked(simulateMaxResponse).mock.calls.at(-1)![1]?.replyLimit).toMatchObject({ exchange: 5, stage: "open" });
+  });
+
   it("cuts the live stream at the limit of the turn", async () => {
     vi.mocked(simulateMaxResponse).mockImplementationOnce(async (_input, opts) => {
       opts?.onSpeechToken?.('{"goal":"Retenir","points":[]}\n<speech>\nC’est compliqué ici. Je dors plus. Ava reste enfermée. Le fusil était chargé. ');
