@@ -1271,3 +1271,40 @@ describe("character state radar (lot D)", () => {
     expect(vi.mocked(simulateMaxResponse).mock.calls.at(-1)![0].characterState).toBeUndefined();
   });
 });
+
+describe("speech crescendo through the turn", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(queryRAGDetailed).mockRejectedValue(new Error("no rag"));
+    vi.mocked(fetchSessionSummary).mockResolvedValue(null);
+    vi.mocked(fetchConversationMemory).mockResolvedValue(null);
+    vi.mocked(simulateMaxResponse).mockResolvedValue({ response: "Je vous écoute.", systemPrompt: "system" });
+    vi.mocked(evaluatePostTurnPRD4).mockResolvedValue(postTurnResult);
+    vi.mocked(summarizeSessionAsync).mockResolvedValue();
+    vi.mocked(enqueueConversationTurnTrace).mockResolvedValue({ durable: true, enqueueMs: 3 });
+  });
+
+  const turn = (conversationHistory: ConversationMessage[], characterContext: typeof MAX_CONTEXT | typeof EMMA_CONTEXT) =>
+    processPRD4Turn({ sessionId: null, characterContext, conversationHistory, userMessage: "Et hier ?", userRole: null, timeElapsedSeconds: 120 });
+
+  it("counts exchanges per character: Max has opened up, Emma starts over", async () => {
+    const history = makeConversation(6);
+    await turn(history, MAX_CONTEXT);
+    await turn(history, EMMA_CONTEXT);
+    const [max, emma] = vi.mocked(simulateMaxResponse).mock.calls;
+    expect(max[1]?.replyLimit).toMatchObject({ exchange: 7, stage: "open" });
+    expect(max[0].experienceFrame ?? "").not.toContain("OUVERTURE DE L'APPEL");
+    expect(emma[1]?.replyLimit).toMatchObject({ exchange: 1, stage: "opening" });
+    expect(emma[0].experienceFrame).toContain("OUVERTURE DE L'APPEL");
+  });
+
+  it("cuts the live stream at the limit of the turn", async () => {
+    vi.mocked(simulateMaxResponse).mockImplementationOnce(async (_input, opts) => {
+      opts?.onSpeechToken?.('{"goal":"Retenir","points":[]}\n<speech>\nC’est compliqué ici. Je dors plus. Ava reste enfermée. Le fusil était chargé. ');
+      return { response: opts?.finishSpeech?.(true) ?? "", systemPrompt: "system" };
+    });
+    const result = await streamPRD4Turn({ sessionId: null, characterContext: MAX_CONTEXT, conversationHistory: [],
+      userMessage: "Raconte.", userRole: null, timeElapsedSeconds: 30 }, () => {}, Promise.resolve("C’est compliqué ici."));
+    expect(result.maxResponse).toBe("C’est compliqué ici. Je dors plus. Ava reste enfermée.");
+  });
+});

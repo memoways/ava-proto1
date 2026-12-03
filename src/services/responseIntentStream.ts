@@ -3,6 +3,7 @@ import { AVA_CHARACTER_REGISTRY } from './characterRegistry';
 import { CHARACTER_NAME_RULE, normalizeCharacterNames } from './characterNames';
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import { enforceGravity } from '@/agents/gravity';
+import { capSentences, describeReplyLimit, type ReplyLimit, type SpokenAmount } from './speechPace';
 
 export interface ResponseIntent { goal: string; points: string[]; parole?: string }
 export const SPEECH_BOUNDARY = '\n<speech>\n';
@@ -30,15 +31,18 @@ export function isResponseStreamContractVariant(value: unknown): value is Respon
 /** Played contract. `lived_v2` adopted by lot P on judge measurements (run 837feca1, +0,33/10); `v1` stays selectable by the judge. */
 export const ACTIVE_RESPONSE_STREAM_CONTRACT: ResponseStreamContractVariant = 'lived_v2';
 
-export function buildResponseStreamContract(maxTokens: number, variant: ResponseStreamContractVariant = ACTIVE_RESPONSE_STREAM_CONTRACT): string {
+export function buildResponseStreamContract(maxTokens: number, variant: ResponseStreamContractVariant = ACTIVE_RESPONSE_STREAM_CONTRACT,
+  limit?: ReplyLimit): string {
   const wording = CONTRACT_DELIVERY[variant] ?? CONTRACT_DELIVERY.v1;
   const budget = Number.isFinite(maxTokens) ? Math.max(1, Math.floor(maxTokens)) : 360;
   const small = budget < 120;
-  const speechWords = Math.min(RESPONSE_TARGET_WORDS, Math.max(1, Math.floor((budget - (small ? 32 : 70)) / 3)));
+  const speechWords = Math.min(limit?.words ?? RESPONSE_TARGET_WORDS, Math.max(1, Math.floor((budget - (small ? 32 : 70)) / 3)));
+  const length = limit ? describeReplyLimit(limit, speechWords)
+    : `Limite du discours : ${speechWords} mots maximum, y compris citations et questions : c'est une sécurité technique, pas une longueur à atteindre.`;
   const intent = small
     ? 'goal : 4 mots maximum ; points : tableau vide []'
     : 'goal : 8 mots maximum ; points : 0 à 2 points de 4 mots maximum chacun';
-  return `\n# FORMAT DE SORTIE IMPÉRATIF\nDans cette même réponse, écris d'abord une seule ligne JSON {"goal":"objectif privé","points":[],"parole":"état"}. Garde cet en-tête privé compact : ${intent}. Objectif ≤240 caractères, chaque point ≤160 caractères. Ce sont des intentions de communication, pas un raisonnement détaillé. "parole" : le nom exact d'un état de « Tes états de parole » que tu joues dans cette réponse (≤40 caractères) ; omets-le si aucun ne convient. Puis écris le marqueur <speech> seul sur une ligne entre le JSON et ton discours in character, avec de vrais retours à la ligne. Ne ferme jamais <speech> : aucun marqueur de fermeture, même en fin de réponse. Termine directement après les mots prononcés. Limite du discours : ${speechWords} mots maximum, y compris citations et questions : c'est une sécurité technique, pas une longueur à atteindre. Le budget total de ${budget} tokens inclut le JSON et la parole : ne consomme pas la place de la parole avec l'intention. ${wording.scope} ${wording.delivery} Si tu poses une question à ton interlocuteur, ta réplique s'arrête dessus : rien après, tu le laisses répondre. Une réponse nette reste possible. Aucun markdown, aucune autre métadonnée, aucun tag dans le discours. ${CHARACTER_NAME_RULE.slice(2)} Tu les écris et tu les prononces toujours exactement ainsi. L'intention est privée, jamais entendue. Une intention ou une continuation privée n'est jamais une confidence déjà entendue. Respecte les mêmes limites de confidences et le canon.\n`;
+  return `\n# FORMAT DE SORTIE IMPÉRATIF\nDans cette même réponse, écris d'abord une seule ligne JSON {"goal":"objectif privé","points":[],"parole":"état"}. Garde cet en-tête privé compact : ${intent}. Objectif ≤240 caractères, chaque point ≤160 caractères. Ce sont des intentions de communication, pas un raisonnement détaillé. "parole" : le nom exact d'un état de « Tes états de parole » que tu joues dans cette réponse (≤40 caractères) ; omets-le si aucun ne convient. Puis écris le marqueur <speech> seul sur une ligne entre le JSON et ton discours in character, avec de vrais retours à la ligne. Ne ferme jamais <speech> : aucun marqueur de fermeture, même en fin de réponse. Termine directement après les mots prononcés. ${length} Le budget total de ${budget} tokens inclut le JSON et la parole : ne consomme pas la place de la parole avec l'intention. ${wording.scope} ${wording.delivery} Si tu poses une question à ton interlocuteur, ta réplique s'arrête dessus : rien après, tu le laisses répondre. Une réponse nette reste possible. Aucun markdown, aucune autre métadonnée, aucun tag dans le discours. ${CHARACTER_NAME_RULE.slice(2)} Tu les écris et tu les prononces toujours exactement ainsi. L'intention est privée, jamais entendue. Une intention ou une continuation privée n'est jamais une confidence déjà entendue. Respecte les mêmes limites de confidences et le canon.\n`;
 }
 
 export function normalizeResponseIntent(value: unknown): ResponseIntent | null {
@@ -141,12 +145,19 @@ export class ResponseIntentParser {
   private intentValue: ResponseIntent | null = null;
   private terminal = false;
   private asked = false;
-  /** Set once a sentence followed a question: the rest of the stream is never spoken. */
+  private limit: ReplyLimit | null = null;
+  private spoken: SpokenAmount = { sentences: 0, words: 0 };
+  /** Set once a sentence followed a question or passed the turn limit: the rest of the stream is never spoken. */
   private closed = false;
   /** Sentences dropped by the gravity guard (G1), for diagnostics. */
   gravityRemoved = 0;
   constructor(private context: CharacterExecutionContext, private onIntent: (i: ResponseIntent) => void,
     private onSegment: (text: string) => void) {}
+  /** Limit of this turn (speech crescendo); set before the first token, null keeps the whole reply. */
+  setLimit(limit: ReplyLimit | null) {
+    this.limit = limit;
+    this.spoken = { sentences: 0, words: 0 };
+  }
   get intent() { return this.intentValue; }
   get generated() { return this.emitted + this.pending; }
   push(chunk: string) {
@@ -197,11 +208,19 @@ export class ResponseIntentParser {
     if (!grave.text.trim()) return;
     const turn = stopAfterQuestion(grave.text, this.asked, !this.emitted);
     this.asked = turn.asked;
-    if (turn.closed) { this.closed = true; this.pending = ''; }
-    if (!turn.text) return;
-    const rewritten = grave.removed > 0 || turn.closed;
-    this.emitted = rewritten ? `${this.emitted}${this.emitted ? ' ' : ''}${turn.text}` : prefix;
-    this.onSegment(turn.text.trim());
+    let text = turn.text;
+    let cut = false;
+    if (this.limit && text) {
+      const capped = capSentences(spokenSentences(text), this.spoken, this.limit);
+      this.spoken = capped.spoken;
+      cut = capped.closed;
+      if (cut) text = capped.kept.join(' ');
+    }
+    if (turn.closed || cut) { this.closed = true; this.pending = ''; }
+    if (!text) return;
+    const rewritten = grave.removed > 0 || turn.closed || cut;
+    this.emitted = rewritten ? `${this.emitted}${this.emitted ? ' ' : ''}${text}` : prefix;
+    this.onSegment(text.trim());
   }
   finish(normalCompletion = false) {
     if (!this.intentValue) throw new Error('Missing response intent');
@@ -229,8 +248,10 @@ export class ResponseIntentParser {
 }
 
 /** Validate a complete recovery before emitting any of it; same speech guards. */
-export function validateRecoverySpeech(text: string, context: CharacterExecutionContext, normalCompletion = false): string {
+export function validateRecoverySpeech(text: string, context: CharacterExecutionContext, normalCompletion = false,
+  limit: ReplyLimit | null = null): string {
   const parser = new ResponseIntentParser(context, () => {}, () => {});
+  parser.setLimit(limit);
   parser.push(JSON.stringify({ goal: 'Validation de parole', points: [] }) + SPEECH_BOUNDARY + text);
   return parser.finish(normalCompletion);
 }

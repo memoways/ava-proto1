@@ -1,6 +1,7 @@
 import { WATCHED_VIDEOS_SECTION_TITLE } from "@/services/watchedVideoMemory";
 import { CHARACTER_TIME_CUE_PHASES, CHARACTER_TIME_CUE_SUFFIX, CHARACTER_TIME_CUE_THRESHOLDS } from "@/services/characterTimeCues";
 import { trimRagContextToWholeSouvenirs } from "@/services/ragService";
+import { describeReplyLimit, type ReplyLimit } from "@/services/speechPace";
 import { buildResponseStreamContract, ResponseIntentParser, validateRecoverySpeech, type ResponseIntent, type ResponseStreamContractVariant } from "@/services/responseIntentStream";
 import { formatPrivateDeliveryContext } from "@/services/responseDelivery";
 import { callLLM, callLLMWithUsage, LLMProxyRequestError, streamLLM, type LLMUsage } from "@/services/openRouterLLM";
@@ -324,6 +325,8 @@ export async function simulateMaxResponse(
     /** Evaluation-only (lot H): `false` plays without the written instruction hierarchy (reference side). */
     instructionHierarchy?: boolean;
     onSpeechToken?: (text: string) => void;
+    /** Speech crescendo: limit of this turn, announced in the output format and enforced on the reply. */
+    replyLimit?: ReplyLimit;
     finishSpeech?: (normalCompletion?: boolean) => string;
     recoverySpeechOnly?: boolean;
   },
@@ -343,7 +346,8 @@ export async function simulateMaxResponse(
     ? formatPrivateDeliveryContext(input.conversationMemory?.deliveryByCharacter?.[opts.characterContext.characterKey]) : '';
   const privateProtocol = !opts?.recoverySpeechOnly && (Boolean(opts?.onSpeechToken) || (input.speechStateHistory !== undefined && Boolean(opts?.characterContext)));
   const systemPrompt = promptTrace.finalSystemPrompt + (privateContext ? `\n# CONTINUITÉ PRIVÉE\n${privateContext}` : '')
-    + (privateProtocol ? buildResponseStreamContract(maxTokens, opts?.streamContract) : '');
+    + (privateProtocol ? buildResponseStreamContract(maxTokens, opts?.streamContract, opts?.replyLimit)
+      : opts?.replyLimit ? `\n# LIMITE DE CE TOUR\n${describeReplyLimit(opts.replyLimit)}\n` : '');
   promptTrace.finalSystemPrompt = systemPrompt;
   const messages: TraceMessage[] = [
     { role: "system", content: systemPrompt },
@@ -416,7 +420,7 @@ export async function simulateMaxResponse(
         const salvage = normalCompletion && isPrivateHeaderError(error) && opts.characterContext
           ? salvageBatchSpeech(rawStream) : null;
         if (salvage === null || !opts.characterContext) throw error;
-        streamed = validateRecoverySpeech(salvage, opts.characterContext, true);
+        streamed = validateRecoverySpeech(salvage, opts.characterContext, true, opts.replyLimit);
         streamSalvaged = true;
       }
       result = { content: streamed, usage: null, generationId: null, model, latencyMs: performance.now() - started, diagnosticTrace: null };
@@ -444,6 +448,7 @@ export async function simulateMaxResponse(
   let gravityRemoved = 0;
   if (privateProtocol && !opts?.onSpeechToken && opts?.characterContext) {
     const parser = new ResponseIntentParser(opts.characterContext, intent => { responseIntent = intent; }, () => {});
+    parser.setLimit(opts.replyLimit ?? null);
     try {
       parser.push(response);
       response = parser.finish(result.finishReason === 'stop');
@@ -455,13 +460,14 @@ export async function simulateMaxResponse(
       const salvage = result.finishReason === 'stop' && /response intent/i.test(error instanceof Error ? error.message : '')
         ? salvageBatchSpeech(response) : null;
       if (salvage === null) throw error;
-      response = validateRecoverySpeech(salvage, opts.characterContext, true);
+      response = validateRecoverySpeech(salvage, opts.characterContext, true, opts.replyLimit);
       speechRecovery = 'local_salvage';
     }
   }
   if (!privateProtocol) {
     const grave = enforceGravity(response);
-    response = grave.text;
+    response = opts?.replyLimit && opts.characterContext
+      ? validateRecoverySpeech(grave.text, opts.characterContext, true, opts.replyLimit) : grave.text;
     gravityRemoved = grave.removed;
   }
   return {
