@@ -3,9 +3,13 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Le texte que personne ne voyait)  
+> **Last Updated**: 2026-12-03 (Plus court, et quatre mots venus d'ailleurs)  
 
 ---
+
+## 3 décembre 2026 — Plus court, et quatre mots venus d'ailleurs
+
+Avant de demander à Ulrich d'écouter, Claude a rejoué 109 tours réels pour un demi-dollar. Max répond nettement plus court, surtout aux petites phrases, sans redevenir sec, et le coup de pied dans la porte a disparu. Un autre refrain pointe : Emma est dans la cuisine. Et quatre répliques finissaient par des lettres arméniennes ou cyrilliques que la voix aurait lues ; les chiffres de longueur ne les auraient jamais montrées, la lecture oui. [Mesures](docs/audit_longueur_maniere_de_parler_20261203.md#7-mesure-avantaprès-3-décembre-2026-lot-6).
 
 ## 3 décembre 2026 — Le texte que personne ne voyait
 

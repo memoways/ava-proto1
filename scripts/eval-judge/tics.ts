@@ -37,6 +37,7 @@ import {
   type SheetSettingRow,
   type TicsSummary,
 } from "@/services/replyTics";
+import { formatLengthReport } from "@/services/replyLength";
 import type { ConversationMessage, RuntimeCharacter } from "@/types";
 
 const USAGE = `npm run eval:tics -- [options]
@@ -379,12 +380,12 @@ async function main(): Promise<void> {
   writeJson(rawFile, raw);
   log(`✓ Sortie brute : ${path.relative(process.cwd(), rawFile)}`);
 
-  const report = formatTicsReport({
+  const report = `${formatTicsReport({
     title: `Tics des répliques — ${mode === "appels" ? "appels réels" : "questions de contrôle"}${label ? ` (${label})` : ""}`,
     date: isoDay(), mode, corpus: [...corpus, `Sortie brute : \`${path.relative(process.cwd(), rawFile)}\` (non versionnée).`],
     sheetLevels, costUsd, summary, comparison, notes,
     examples: mode === "controle" ? lines : undefined,
-  });
+  })}\n${formatLengthReport(lines)}`;
   process.stdout.write(report);
   const reportArg = args.get("report");
   if (reportArg !== "none") {
