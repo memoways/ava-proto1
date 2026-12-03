@@ -4,6 +4,10 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Crescendo de la parole : diagnostic et décision] — 2026-12-03
+
+Documentation seule. Répliques trop longues au début depuis le lot 5 ; Ulrich choisit une ouverture réglée par le nombre d'échanges et le Game Master. [Prompt du lot](docs/prompt_reprise_crescendo_parole.md). Aucun code, réglage, fiche ni publication.
+
 ## [Synchronisation Notion : ne plus jamais effacer une valeur enregistrée] — 2026-12-03
 
 ### Fixed
