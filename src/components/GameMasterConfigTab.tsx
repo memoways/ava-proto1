@@ -38,6 +38,8 @@ import {
 import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import { SpeechPaceFields } from "@/components/SpeechPaceFields";
+import { normalizeSpeechPace } from "@/services/speechPace";
 
 const CHARACTER_ORDER = ["max", "emma"];
 
@@ -94,6 +96,7 @@ export default function GameMasterConfigTab() {
         VOICE_STREAMED_LLM: gameplay.VOICE_STREAMED_LLM,
         CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(gameplay.CALL_SHORTCUT_AFTER_EXCHANGES),
         CALL_FAREWELL_PHRASES: normalizeCallFarewellPhrases(gameplay.CALL_FAREWELL_PHRASES),
+        SPEECH_PACE: normalizeSpeechPace(gameplay.SPEECH_PACE),
       });
       await saveGameplaySettingsToDB(updated);
       setGameplay(updated);
@@ -128,6 +131,7 @@ export default function GameMasterConfigTab() {
     || gameplay.VOICE_STREAMED_LLM !== savedGameplay.VOICE_STREAMED_LLM
     || gameplay.CALL_SHORTCUT_AFTER_EXCHANGES !== savedGameplay.CALL_SHORTCUT_AFTER_EXCHANGES
     || JSON.stringify(gameplay.CALL_FAREWELL_PHRASES) !== JSON.stringify(savedGameplay.CALL_FAREWELL_PHRASES)
+    || JSON.stringify(gameplay.SPEECH_PACE) !== JSON.stringify(savedGameplay.SPEECH_PACE)
     || JSON.stringify(gameplay.VOICE_HANDS_FREE) !== JSON.stringify(savedGameplay.VOICE_HANDS_FREE);
   const voice = gameplay.VOICE_HANDS_FREE;
   const setVoice = (patch: Partial<HandsFreeVoiceSettings>) =>
@@ -223,6 +227,11 @@ export default function GameMasterConfigTab() {
             className="w-full rounded-md border bg-background p-2 text-sm"
           />
         </div>
+
+        <SpeechPaceFields
+          value={gameplay.SPEECH_PACE}
+          onChange={(SPEECH_PACE) => setGameplay((current) => ({ ...current, SPEECH_PACE }))}
+        />
 
         <div className="flex items-center justify-between gap-4 rounded-md bg-muted/40 p-3">
           <div>

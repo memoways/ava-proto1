@@ -61,7 +61,7 @@ import {
 } from "@/config/experienceRuntime";
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
 import { isRecallOfCharacter, earlierSelfIntroductions, previousCallLeftAbruptly } from "@/services/callFarewell";
-import { OPENING_PHASE_EXCHANGES } from "@/services/volunteerBriefing";
+import { replyLimitForTurn, type ReplyLimit } from "@/services/speechPace";
 import { sliceConversationForCharacter } from "@/services/characterConversation";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
@@ -77,7 +77,9 @@ export interface PRD4TurnInput {
   /** Internal shared execution seam; batch callers omit it. */
   streamControl?: { onToken: (text: string) => void; finishSpeech: (normalCompletion?: boolean) => string;
     delivery: Promise<string>; onFallback: (text: string) => void; hasSegments: () => boolean;
-    onRetry: () => void; onRecovered: (text: string) => void };
+    onRetry: () => void; onRecovered: (text: string) => void;
+    /** Called once the turn limit is known, before any token. */
+    onReplyLimit: (limit: ReplyLimit) => void };
   postTurnSignal?: AbortSignal;
   /** Passage lease: cancels a transfer preparation once the request is superseded, never an ordinary post-turn. */
   handoffDelivery?: Promise<ResponseDeliveryReceipt | undefined>;
@@ -426,6 +428,11 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   const characterStateForGm = stateProfile && characterStateLevels ? { profile: stateProfile, levels: characterStateLevels } : null;
   const characterTimeCues = isCharacterTimeCuesEnabled(frameRuntime.config);
   const temporalValues = { timeElapsedSeconds: input.timeElapsedSeconds, sessionDurationSeconds, turnIndex };
+  // Speech crescendo: rank of this sentence with this character in the session, and the tier the GM left.
+  const characterExchange = sliceConversationForCharacter(input.conversationHistory, activeCharacter)
+    .filter((message) => message.role === "user").length + 1;
+  const replyLimit = replyLimitForTurn({ exchange: characterExchange, relationship: relationshipState, settings: gameplay?.SPEECH_PACE });
+  input.streamControl?.onReplyLimit(replyLimit);
   const experienceFrame = buildExperienceFrame({
     config: frameRuntime.config?.frame,
     filmAnswer: input.hasSeenFilm,
@@ -433,8 +440,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     abruptLeave: previousCallLeftAbruptly(input.conversationHistory, activeCharacter),
     recall: isRecallOfCharacter(input.conversationHistory, activeCharacter),
     earlierIntroductions: earlierSelfIntroductions(input.conversationHistory, activeCharacter),
-    openingPhase: sliceConversationForCharacter(input.conversationHistory, activeCharacter)
-      .filter((message) => message.role === "user").length < OPENING_PHASE_EXCHANGES,
+    openingPhase: replyLimit.stage === "opening",
     callPresent: evaluationOverrides?.establishedFacts,
     knownAboutPlayer: [
       visibleStructuredMemory?.interlocutor?.name ? `prénom : ${visibleStructuredMemory.interlocutor.name}` : "",
@@ -502,6 +508,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
           signal: attempt.signal,
           diagnosticTrace: diagnosticTraceEnabled,
           recoverySpeechOnly: retry,
+          replyLimit,
           llmOverrides: evaluationOverrides?.llm,
           promptVariant: evaluationOverrides?.promptVariant,
           situationSummaryOverride: evaluationOverrides?.situationSummary,
@@ -548,7 +555,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
       if (!maxResult.response.trim()) throw new Error('Empty response speech');
       span(characterRetrySpanName(error), retryStart);
       if (input.streamControl) {
-        maxResult = { ...maxResult, response: validateRecoverySpeech(maxResult.response, input.characterContext) };
+        maxResult = { ...maxResult, response: validateRecoverySpeech(maxResult.response, input.characterContext, false, replyLimit) };
         input.streamControl.onRecovered(maxResult.response);
       }
     }
@@ -918,6 +925,7 @@ export async function streamPRD4Turn(input: PRD4TurnInput, onEvent: (event: PRD4
   });
   try {
     const result = await processPRD4Turn({ ...input, streamControl: {
+      onReplyLimit: limit => parser.setLimit(limit),
       onToken: text => parser.push(text), finishSpeech: normalCompletion => parser.finish(normalCompletion), delivery,
       hasSegments: () => segments > 0,
       onRetry: () => { recoveryText = ''; if (input.playedSpeechStateRef) input.playedSpeechStateRef.current = null; emit({ type: 'reset' }); },

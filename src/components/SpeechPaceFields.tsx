@@ -1,0 +1,43 @@
+import { SPEECH_PACE_BOUNDS, normalizeSpeechPace, type SpeechPaceSettings } from "@/services/speechPace";
+
+const FIELDS: { key: keyof SpeechPaceSettings; label: string }[] = [
+  { key: "openingMaxSentences", label: "Début : phrases au plus" },
+  { key: "openingWords", label: "Début : mots environ" },
+  { key: "openFromExchange", label: "Ça s’ouvre dès l’échange" },
+  { key: "openMaxSentences", label: "Ça s’ouvre : phrases au plus" },
+  { key: "openWords", label: "Ça s’ouvre : mots environ" },
+  { key: "trustFromExchange", label: "Confiance au plus tôt à l’échange" },
+];
+
+/** Speech crescendo settings, in Expérience › Déroulement global. Bounds are applied when saving. */
+export function SpeechPaceFields({ value, onChange }: { value: SpeechPaceSettings; onChange: (next: SpeechPaceSettings) => void }) {
+  return (
+    <fieldset className="space-y-2 rounded-md bg-muted/40 p-3">
+      <legend className="text-sm font-medium">Ouverture progressive de la parole</legend>
+      <p className="text-xs text-muted-foreground">
+        Échanges comptés par personnage dans la session. Au début, le personnage parle peu et ne livre au plus qu’une information
+        nouvelle ; ensuite un fil à la fois. Le récit développé (180 mots au plus) demande le palier « confiance » du Game Master.
+        Si le Game Master juge que le joueur brusque (limite forcée, contradiction, hostilité), le personnage revient aux limites du début.
+        Au-delà de la limite, la réplique est coupée en fin de phrase (marge d’un quart sur les mots). La façon de parler reste dans les fiches.
+      </p>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {FIELDS.map(({ key, label }) => (
+          <label key={key} className="flex flex-col gap-1 text-xs">
+            {label}
+            <input
+              type="number"
+              inputMode="numeric"
+              min={SPEECH_PACE_BOUNDS[key].min}
+              max={SPEECH_PACE_BOUNDS[key].max}
+              step={1}
+              value={value[key] || ""}
+              onChange={(event) => onChange({ ...value, [key]: Number(event.target.value) })}
+              onBlur={() => onChange(normalizeSpeechPace(value))}
+              className="w-24 rounded-md border bg-background p-2 text-right text-sm"
+            />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

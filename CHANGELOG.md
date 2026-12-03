@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Crescendo de la parole : ouverture réglée par les échanges et le Game Master] — 2026-12-03
+
+### Added
+- Limite par tour (`src/services/speechPace.ts`) : échanges 1 à 4 par personnage, 3 phrases et environ 40 mots, au plus une information nouvelle ; dès le 5e, 5 phrases et environ 70 mots, un fil à la fois ; récit développé (180 mots) au palier `trust` du Game Master, pas avant le 9e. Preuve de pression, contradiction ou hostilité : retour aux limites du début.
+- La limite remplace le plafond unique dans le format de sortie ; le code coupe en fin de phrase au-delà (marge d'un quart sur les mots, première phrase toujours gardée), en direct, en batch et en reprise.
+- Admin › Expérience › Déroulement global › « Ouverture progressive de la parole » : six nombres réglables (`SPEECH_PACE`).
+
+### Changed
+- La ligne d'ouverture du cadre partagé suit le palier Début (nombre réglable) ; `OPENING_PHASE_EXCHANGES` retiré.
+
+Aucune migration, aucune Edge Function, aucun appel LLM ajouté, aucune fiche modifiée, aucun appel payant. Rien publié, rien écouté. [Plan et retouche Notion proposée](docs/plan_crescendo_parole.md).
+
 ## [Crescendo de la parole : diagnostic et décision] — 2026-12-03
 
 Documentation seule. Répliques trop longues au début depuis le lot 5 ; Ulrich choisit une ouverture réglée par le nombre d'échanges et le Game Master. [Prompt du lot](docs/prompt_reprise_crescendo_parole.md). Aucun code, réglage, fiche ni publication.

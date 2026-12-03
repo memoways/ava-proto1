@@ -22,6 +22,9 @@ commits de main, le début du CHANGELOG, puis la section 6 de `docs/audit_longue
   `sync-notion` corrigée et redéployée, resynchro vérifiée ([détail](synchro_notion_sans_effacement.md)). Le texte
   « situation actuelle » régénéré mélange les personnes : à traiter avant de mesurer la parole.
 
+- 3 décembre, crescendo de la parole sur main ([plan](plan_crescendo_parole.md)) : la longueur dépend maintenant du
+  palier du tour ; mesurer par palier et écouter la recette du plan.
+
 ## Objectif
 
 1. Première action : vérifier les retouches et la publication, et ne donner à Ulrich que la prochaine action humaine.

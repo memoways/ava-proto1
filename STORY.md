@@ -7,6 +7,10 @@
 
 ---
 
+## 3 décembre 2026 — Crescendo de la parole (codé)
+
+Les personnages parlent désormais peu au début et s'ouvrent avec les échanges ; le Game Master referme quand on les brusque, la confiance ouvre le récit. Le pari assumé : le code sait couper une réplique en fin de phrase, il ne sait pas compter les informations livrées ; cette part reste une consigne, à juger à l'écoute. [Plan](docs/plan_crescendo_parole.md).
+
 ## 3 décembre 2026 — Crescendo de la parole (décision)
 
 Après le lot 5, les personnages déballent dès le début. Ulrich choisit une ouverture progressive réglée par le nombre d'échanges et le Game Master. Rien de codé : [prompt du lot](docs/prompt_reprise_crescendo_parole.md).

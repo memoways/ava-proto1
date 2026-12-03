@@ -1,6 +1,7 @@
 import RAGConfigTab from "@/components/RAGConfigTab";
 import type { GameplaySettings } from "@/services/settingsService";
 import type { RagIndexDashboardData } from "@/services/ragIndexService";
+import { DEFAULT_SPEECH_PACE } from "@/services/speechPace";
 
 const GAMEPLAY: GameplaySettings = {
   MAX_PROMPT_VARIANT: "legacy",
@@ -11,6 +12,7 @@ const GAMEPLAY: GameplaySettings = {
   VOICE_STREAMED_LLM: false,
   CALL_SHORTCUT_AFTER_EXCHANGES: 6,
   CALL_FAREWELL_PHRASES: [],
+  SPEECH_PACE: DEFAULT_SPEECH_PACE,
   VOICE_HANDS_FREE: { enabled: false, endOfSpeechMs: 900, hesitationExtraMs: 700, bargeInEnabled: true, bargeInMinWords: 2 },
   RAG_TOP_K: 3,
   RAG_RETRIEVE_K: 10,

@@ -72,7 +72,7 @@ export interface ExperienceFrameInput {
   recall?: boolean;
   /** On a recall: the player's own words naming themself in this character's earlier calls (`earlierSelfIntroductions`). */
   earlierIntroductions?: string;
-  /** First exchanges with this character in the session (`OPENING_PHASE_EXCHANGES`). */
+  /** First exchanges with this character in the session (`opening` stage of `speechPace.ts`). */
   openingPhase?: boolean;
   /** Lot K1 invariant « the awaited call is the one taking place »; `false` only for the judge's reference side. */
   callPresent?: boolean;
