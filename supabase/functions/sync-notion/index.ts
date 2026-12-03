@@ -1,15 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/adminAuth.ts";
-import { llmFailureJournal } from "../_shared/llmModels.ts";
-import { situationSummaryWrite, type SituationSummaryGeneration } from "../_shared/situationSummaryWrite.ts";
 import { withoutEmptyValues } from "../_shared/syncPreservation.ts";
 import { parseSpeechStates } from "../_shared/speechStates.ts";
-import {
-  ACTIVE_SITUATION_SUMMARY_PROMPT_VERSION,
-  buildSituationSummaryPrompt,
-  situationSummaryRequest,
-} from "../_shared/situationSummaryPrompt.ts";
 import {
   getRagEmbeddingProfile,
   isRagEmbeddingProfileId,
@@ -55,7 +48,6 @@ const corsHeaders = {
 const NOTION_API_URL = "https://api.notion.com/v1";
 const OPENAI_API_URL = "https://api.openai.com/v1";
 const VOYAGE_API_URL = "https://api.voyageai.com/v1";
-const OPENROUTER_API_URL = "https://openrouter.ai/api/v1";
 
 interface NotionRichTextItem {
   plain_text?: string;
@@ -172,6 +164,9 @@ function readVideoLabels(props: Record<string, NotionProperty>, names: readonly 
 
 // ---- Property name mapping (Notion → DB column) ----
 const PROMPT_FIELD_ALIASES: Record<string, string[]> = {
+  // The PRÉSENT is written in Notion and copied word for word: no model call.
+  // A character cannot answer without it, so an empty field keeps the stored text.
+  situation_summary: ["Situation actuelle"],
   identite_fondamentale: ["Identité fondamentale", "Identite fondamentale"],
   qui_tu_es: ["Qui tu es"],
   ce_que_tu_ne_fais_jamais: ["Ce que tu ne fais jamais"],
@@ -268,7 +263,6 @@ serve(async (req) => {
     const NOTION_API_KEY = Deno.env.get('NOTION_API_KEY');
     const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
     const VOYAGE_API_KEY = Deno.env.get('VOYAGE_API_KEY');
-    const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
 
     const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -652,46 +646,9 @@ serve(async (req) => {
       return base;
     }
 
-    async function generateSituationSummary(
-      name: string,
-      pageContent: string,
-      promptFields: Record<string, string>,
-    ): Promise<SituationSummaryGeneration> {
-      const version = ACTIVE_SITUATION_SUMMARY_PROMPT_VERSION;
-      const prompt = buildSituationSummaryPrompt({
-        name,
-        pageContent,
-        timeline: promptFields.timeline || '',
-        identity: promptFields.identite_fondamentale || '',
-      }, version);
-      if (!OPENROUTER_API_KEY) return { text: '', failure: 'clé OpenRouter absente' };
-      if (!prompt) return { text: '', failure: 'fiche sans chronologie ni contenu de page' };
-
-      const { model } = situationSummaryRequest(prompt, version);
-      try {
-        const r = await fetch(`${OPENROUTER_API_URL}/chat/completions`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify(situationSummaryRequest(prompt, version)),
-        });
-        if (!r.ok) {
-          console.error(llmFailureJournal('sync-notion/situation_summary', model, r.status, await r.text()));
-          return { text: '', failure: `modèle ${model}, HTTP ${r.status}` };
-        }
-        const d = await r.json();
-        const text = (d.choices?.[0]?.message?.content || '').trim();
-        return { text, failure: text ? null : `modèle ${model}, réponse vide` };
-      } catch (err) {
-        console.error('[sync-notion] situation_summary exception:', err);
-        return { text: '', failure: `modèle ${model}, appel interrompu` };
-      }
-    }
-
     // ========== SYNC CHARACTERS ==========
     const perCharacter: CharacterSyncResult[] = [];
     const characterSyncErrors: string[] = [];
-    // Reported with the sync errors, but never blocks RAG activation or cleanup.
-    const summaryErrors: string[] = [];
     const mappingWarnings: (MappingWarning & { character: string })[] = [];
     if (charactersDbId) {
       console.log(`[sync-notion] Syncing characters DB: ${charactersDbId} (mode=${mode})`);
@@ -717,7 +674,7 @@ serve(async (req) => {
         continue;
       }
 
-      // Page content is only needed when we touch RAG or generate summary (fields mode includes summary).
+      // Page content is only needed for the RAG corpus and the warnings on unread blocks.
       const pageResult = (doRag || doFields)
         ? await fetchPageContent(page.id)
         : { content: "", unreadBlocks: [] };
@@ -759,9 +716,7 @@ serve(async (req) => {
         fieldWarnings = warnings;
         mappingWarnings.push(...warnings.map((w) => ({ character: name, ...w })));
         filledCount = Object.values(promptFields).filter((v) => v && v.trim()).length;
-        const summary = situationSummaryWrite(name, await generateSituationSummary(name, pageContent, promptFields));
-        situationSummary = summary.columns.situation_summary ?? '';
-        if (summary.error) summaryErrors.push(summary.error);
+        situationSummary = promptFields.situation_summary;
 
         const promptRow = {
           character_id: charRow.id,
@@ -770,7 +725,6 @@ serve(async (req) => {
             ...promptFields,
             speech_states: parseSpeechStates(promptFields.maniere_de_parler || ''),
           }),
-          ...summary.columns,
           updated_at: new Date().toISOString(),
         };
         const optionalFields = withoutEmptyValues(extractOptionalPromptFields(props));
@@ -908,7 +862,7 @@ serve(async (req) => {
     return new Response(JSON.stringify({
       success: true,
       characters_synced: perCharacter.length,
-      sync_errors: [...characterSyncErrors, ...summaryErrors],
+      sync_errors: characterSyncErrors,
       mapping_warnings: mappingWarnings,
       per_character: perCharacter,
       videos_synced: videosSynced,

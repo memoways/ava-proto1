@@ -41,6 +41,7 @@ const characterPage = {
     "État": { status: { name: "En cours" } },
     "Nom du caractère": { title: [{ plain_text: "Max Lorenzo" }] },
     "Identité fondamentale": text("Max, 55 ans."),
+    "Situation actuelle": text(""),
     // « Qui tu es » emptied, « Timeline » renamed: both must keep their stored text.
     "Qui tu es": text(""),
     "Manière de parler": text(""),
@@ -55,14 +56,10 @@ const videoPage = (id: string, title: string) => ({
   },
 });
 
-function stubNetwork(summary: { status: number; content?: string }) {
+function stubNetwork() {
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
-    if (url.includes("openrouter.ai")) {
-      return summary.status === 200
-        ? Response.json({ choices: [{ message: { content: summary.content ?? "" } }] })
-        : new Response("model not found", { status: summary.status });
-    }
+    if (url.includes("openrouter.ai")) throw new Error("sync-notion must not call a text model");
     if (url.includes("/blocks/")) {
       return Response.json({ results: [{ id: "b1", type: "paragraph", has_children: false, paragraph: { rich_text: [{ plain_text: "Max est rentré de la montagne." }] } }], has_more: false });
     }
@@ -84,13 +81,13 @@ describe("sync-notion never erases stored values", () => {
   beforeEach(() => {
     mocks.writes.length = 0; mocks.filters.length = 0;
     vi.stubGlobal("Deno", { env: { get: (key: string) => ({
-      NOTION_API_KEY: "n", OPENROUTER_API_KEY: "o", OPENAI_API_KEY: "a", SUPABASE_URL: "https://db.invalid", SUPABASE_SERVICE_ROLE_KEY: "s",
+      NOTION_API_KEY: "n", OPENAI_API_KEY: "a", SUPABASE_URL: "https://db.invalid", SUPABASE_SERVICE_ROLE_KEY: "s",
     })[key] } });
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("leaves out empty fields, a failed summary and absent properties, and says so", async () => {
-    stubNetwork({ status: 404 });
+  it("leaves out empty fields and absent properties, and says so", async () => {
+    stubNetwork();
     const { status, data } = await sync({ databases: { characters: "chars" }, mode: "fields_only" });
     expect(status).toBe(200);
     const prompt = upsert("character_prompts");
@@ -101,19 +98,22 @@ describe("sync-notion never erases stored values", () => {
     expect(Object.values(prompt).filter(isEmpty)).toEqual([]);
     expect(Object.values(upsert("characters")).filter(isEmpty)).toEqual([]);
     expect(upsert("characters")).not.toHaveProperty("branch");
-    expect(data.sync_errors.join(" ")).toContain("HTTP 404");
+    expect(data.mapping_warnings.map((warning: { field: string }) => warning.field)).toContain("situation_summary");
   });
 
-  it("never deletes a character, even on a complete run", async () => {
-    stubNetwork({ status: 200, content: "Max est dans le salon." });
+  it("copies « Situation actuelle » word for word and never deletes a character", async () => {
+    stubNetwork();
+    const written = "Tu es dans le salon.\n\nHier, devant le chalet, Agotha a tué Peter.";
+    characterPage.properties["Situation actuelle"] = text(written);
     const { data } = await sync({ databases: { characters: "chars" }, mode: "fields_only" });
+    characterPage.properties["Situation actuelle"] = text("");
     expect(data.sync_errors).toEqual([]);
-    expect(upsert("character_prompts").situation_summary).toBe("Max est dans le salon.");
+    expect(upsert("character_prompts").situation_summary).toBe(written);
     expect(mocks.writes.filter((write: Write) => write.op === "delete")).toEqual([]);
   });
 
   it("keeps stored video values and prunes only pages that are no longer online", async () => {
-    stubNetwork({ status: 200 });
+    stubNetwork();
     const { status } = await sync({ databases: { videos: "videos" } });
     expect(status).toBe(200);
     const video = upsert("video_triggers");

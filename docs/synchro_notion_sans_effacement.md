@@ -19,13 +19,14 @@ régénérée (Max 847 → 762 caractères, Emma 922 → 836), ce qui concorde a
 
 Défaut observé dans les deux textes régénérés : ils commencent à la 3e personne puis passent à « tu » et « vous »
 (la consigne `v1_coverage` demande la 3e) ; celui d'Emma contient une phrase tronquée de sens (« La police,
-surchargée, ne peut pas arrêter. »). Modèle jamais mesuré sur ce texte. À corriger dans un lot distinct.
+surchargée, ne peut pas arrêter. »). Résolu le même jour : le texte n'est plus généré, il est copié du champ
+Notion « Situation actuelle » ([détail](plan_situation_actuelle.md)).
 
 ## Règles tenues par le code
 
 | Cas | Avant | Maintenant |
 | --- | --- | --- |
-| Situation actuelle non générée | écrite vide | colonne non écrite, erreur affichée avec la raison |
+| Champ « Situation actuelle » vide (il n'y a plus de génération) | écrite vide | texte conservé, avertissement affiché |
 | Champ de fiche vide ou propriété renommée | écrit vide | texte conservé, avertissement affiché |
 | Genre, archétype, corps de page absents | valeur par défaut ou vide | valeur conservée |
 | Champ de vidéo vide (contexte, thèmes, transcription, émotions…) | écrit vide | valeur conservée |

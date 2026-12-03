@@ -754,7 +754,7 @@ export default function Admin() {
               <h2 className="text-lg font-semibold mb-2">Sync Notion → DB</h2>
               <p className="text-sm text-muted-foreground mb-4">
                 Synchronise la base <strong>Caractères AVA</strong> (seule source) : champs éditoriaux,
-                résumé situation actuelle et embeddings RAG (corps de page uniquement, scoping strict par personnage).
+                situation actuelle et embeddings RAG (corps de page uniquement, scoping strict par personnage).
               </p>
               <div className="border rounded-lg p-4 mb-4">
                 <p className="text-xs font-mono text-muted-foreground mb-2">Database Notion configurée :</p>
@@ -796,8 +796,8 @@ export default function Admin() {
                         <div className="grid grid-cols-2 gap-x-4 text-xs text-muted-foreground">
                           <p>📄 Page : {c.page_chars} chars</p>
                           <p>🧩 RAG : {c.chunks_created} chunks</p>
-                          <p>✏️ Champs : {c.prompt_fields_filled}/8 remplis</p>
-                          <p>📝 Résumé : {c.summary_chars} chars</p>
+                          <p>✏️ Champs : {c.prompt_fields_filled}/10 remplis</p>
+                          <p>📝 Situation actuelle : {c.summary_chars} car.</p>
                         </div>
                       </div>
                     ))}

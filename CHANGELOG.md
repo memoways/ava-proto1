@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Situation actuelle écrite dans Notion] — 2026-12-03
+
+### Added
+- Base Caractères Notion : champ « Situation actuelle », rempli pour Max et Emma.
+
+### Changed
+- `sync-notion` copie ce champ mot pour mot dans `character_prompts.situation_summary` ; champ vide : texte conservé et avertissement.
+- Fiches Max et Emma : paragraphes « Ton présent immédiat » déplacés d'« Identité fondamentale » vers ce champ ; les quatre morts d'hier et leurs auteurs y sont ajoutés.
+- Admin : libellés « Situation actuelle ».
+
+### Removed
+- Génération de la situation actuelle par un modèle à la synchro (`situationSummaryWrite.ts`) ; la consigne ne sert plus qu'au juge.
+
+Aucune migration, aucun appel payant par le code. `sync-notion` à redéployer. [Textes et justification](docs/plan_situation_actuelle.md).
+
 ## [Crescendo de la parole : ouverture réglée par les échanges et le Game Master] — 2026-12-03
 
 ### Added

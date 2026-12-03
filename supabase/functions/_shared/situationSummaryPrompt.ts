@@ -1,9 +1,10 @@
 /**
  * Generator of the PRÉSENT text (`character_prompts.situation_summary`).
  *
- * Shared by the `sync-notion` Edge Function (which stores the text per
- * environment) and by the LLM judge (which can generate a candidate in memory
- * and compare it with the stored one). Pure: no I/O, no Deno or browser API.
+ * Used only by the LLM judge, which can generate a candidate in memory and
+ * compare it with the stored one. `sync-notion` no longer generates this text:
+ * it copies the Notion field « Situation actuelle » (3 December 2026, see
+ * docs/plan_situation_actuelle.md). Pure: no I/O, no Deno or browser API.
  * See docs/plan_parole_lot_p.md.
  */
 
@@ -11,7 +12,7 @@ export type SituationSummaryPromptVersion = "v1_coverage" | "v2_second_person";
 
 export const SITUATION_SUMMARY_PROMPT_VERSIONS: SituationSummaryPromptVersion[] = ["v1_coverage", "v2_second_person"];
 
-/** Version used by `sync-notion`. A change applies only after a Lovable redeploy and an explicit resync. */
+/** Reference version of the judge: the one `sync-notion` generated with until 3 December 2026. */
 export const ACTIVE_SITUATION_SUMMARY_PROMPT_VERSION: SituationSummaryPromptVersion = "v1_coverage";
 
 import { DEFAULT_TEXT_MODEL, modelRequestOptions } from "./llmModels.ts";

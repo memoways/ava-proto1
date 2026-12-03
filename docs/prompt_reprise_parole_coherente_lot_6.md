@@ -8,10 +8,9 @@ commits de main, le début du CHANGELOG, puis la section 6 de `docs/audit_longue
 
 ## État vérifié (3 décembre 2026, à revérifier)
 
-- Lot 5 : code S1 sur main (PR « parole cohérente »), qualité et gardes verts. Rien publié, rien écouté, aucun
-  avant/après, aucun appel payant.
+- Lot 5 : code S1 sur main (PR « parole cohérente »), publié ; rien écouté, aucun avant/après, aucun appel payant.
 - `LLM_MAX_TOKENS` : 700 sur sandbox-ulrich ; 360 sur prod, sandbox-romed, sandbox-benoit, sandbox-julien
-  (plafond 96 mots). La version encore publiée ramène 700 à 480.
+  (plafond 96 mots) ; relire la valeur avant de conclure.
 - Fiches Notion : quatre retouches (tableau de la section 6) à faire par Ulrich ou Romed ; vérifier en lecture
   seule lesquelles le sont, puis la synchronisation de la sandbox.
 - Décision d'Ulrich : publier avant les tests de Benoît (4 et 6 décembre). La publication touche le site publié,
@@ -20,7 +19,13 @@ commits de main, le début du CHANGELOG, puis la section 6 de `docs/audit_longue
 
 - 3 décembre : retouches Notion faites. Une resynchro avait vidé la situation actuelle des sandbox (réparé) ;
   `sync-notion` corrigée et redéployée, resynchro vérifiée ([détail](synchro_notion_sans_effacement.md)). Le texte
-  « situation actuelle » régénéré mélange les personnes : à traiter avant de mesurer la parole.
+  « situation actuelle » régénéré mélange les personnes : traité par le point suivant.
+- 3 décembre, situation actuelle : champ Notion « Situation actuelle » copié mot pour mot
+  ([textes](plan_situation_actuelle.md)). Vérifier le redéploiement de `sync-notion` et le texte de sandbox-ulrich ;
+  écouter si les personnages parlent trop tôt des morts. Production sur l'ancien texte (mort de Peter mal datée) :
+  à resynchroniser seulement avec accord. Retouche « récit seulement une fois la confiance installée » non appliquée
+  au 3 décembre.
+- Site publié vérifié le 3 décembre : `3fa90905` (lot 5 et crescendo compris).
 
 - 3 décembre, crescendo de la parole sur main ([plan](plan_crescendo_parole.md)) : la longueur dépend maintenant du
   palier du tour ; mesurer par palier et écouter la recette du plan.
