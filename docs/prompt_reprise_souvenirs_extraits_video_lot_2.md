@@ -15,9 +15,9 @@ comptent ; la mention « souvenir évoqué » ne déclenche jamais seule une vid
 
 État au 4 décembre 2026 : le lot 1 (synchro) ajoute `video_triggers.memory_refs` (format `max:J-1.11`),
 `parseVideoMemoryRefs` dans `supabase/functions/_shared/videoMetadata.ts` et l'écriture par
-`sync-notion`. Avant de coder : vérifier dans docs/etat_courant.md et en lecture seule si le lot 1 a été
-vérifié sur sandbox-ulrich (SQL appliqué, `sync-notion` redéployée, 33 extraits, 70 références). S'il ne
-l'est pas, le code du lot 2 reste possible (liste vide = comportement actuel) ; le dire.
+`sync-notion`. Vérifié en base le 4 décembre après migration, redéploiement et resynchro : 33 extraits avec
+références sur 37, 70 références, aucune absente des souvenirs synchronisés. `video_triggers` est commun à tous
+les environnements, production comprise.
 
 Points de départ lus dans le code : `orderExtractCandidates` (`src/services/extractSelection.ts`) trie par
 priorité puis position avant la coupe à 12 ; appel dans `src/pages/IndexPRD4.tsx` (sélection d'extrait) ;

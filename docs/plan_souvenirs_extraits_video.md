@@ -255,5 +255,5 @@ seuls les extraits silencieux sont montrables.
 3. **Règle** : préférence par défaut, réglage Sans / Préférence / Condition.
 4. **Portée** : seuls les souvenirs envoyés au personnage appelé pour la réplique en cours.
 
-Les quatre points sont acquis. Le code du lot 1 est livré le 4 décembre, sa vérification sandbox reste à faire ; les opérations Lovable
+Les quatre points sont acquis. Le lot 1 est livré et vérifié en base le 4 décembre ; les opérations Lovable
 (SQL, redéploiement, resynchro) gardent leur accord propre.
