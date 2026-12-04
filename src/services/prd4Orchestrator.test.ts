@@ -216,6 +216,45 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     await result.postTurnPromise;
   });
 
+  it("call replay (S1): plays the recorded inputs without a new search, live reads or a GM call", async () => {
+    const souvenir = { id: "souvenir-1", source_table: "characters", source_id: "max", content: "J-1.14 Le fusil.", similarity: 1 };
+    const result = await processPRD4Turn({ sessionId: null, conversationHistory: [], userMessage: "Et après ?", userRole: null,
+      timeElapsedSeconds: 40, turnIndex: 3,
+      gmGuidanceParts: [{ kind: "gm_advice", text: "Reste sur le chalet." }], gmTopicsCovered: ["chalet"], gmSpeechState: null,
+      evaluationOverrides: {
+        frozenRagMatches: [souvenir],
+        directorRuntime: { versionId: "recorded-v", config: null },
+        speechRuntime: { rugosite: 3, settingsVersion: "recorded", environmentId: "sandbox-ulrich", recentStates: ["Bloqué"] },
+        stateProfile: null,
+        sessionSummary: { summary: "- Le joueur demande le chalet.", lastTurn: 2 },
+        skipPostTurn: true,
+      } });
+    expect(queryRAGDetailed).not.toHaveBeenCalled();
+    expect(fetchCharacterSpeechRuntime).not.toHaveBeenCalled();
+    expect(fetchCharacterStateProfile).not.toHaveBeenCalled();
+    const input = vi.mocked(simulateMaxResponse).mock.calls[0][0];
+    expect(input.ragCandidates?.map((candidate) => candidate.id)).toEqual(["souvenir-1"]);
+    expect(input.sessionSummary).toBe("- Le joueur demande le chalet.");
+    expect(input.rugosite).toBe(3);
+    expect(input.speechStateHistory).toEqual(["Bloqué"]);
+    const post = await result.postTurnPromise;
+    expect(evaluatePostTurnPRD4).not.toHaveBeenCalled();
+    expect(persistPostTurnMemory).not.toHaveBeenCalled();
+    expect(post.injected).toEqual({ text: "Reste sur le chalet.", speechState: null, topicsCovered: ["chalet"] });
+    expect(post.orchestration_version_id).toBe("recorded-v");
+  });
+
+  it("call replay overrides are ignored when a session exists (live path unchanged)", async () => {
+    const result = await processPRD4Turn({ sessionId: "session-live", conversationHistory: [], userMessage: "Bonjour", userRole: null,
+      timeElapsedSeconds: 10, evaluationOverrides: { frozenRagMatches: [], skipPostTurn: true,
+        speechRuntime: { rugosite: 5, settingsVersion: "x", environmentId: "x", recentStates: [] } } });
+    await result.postTurnPromise;
+    expect(queryRAGDetailed).toHaveBeenCalledOnce();
+    expect(fetchCharacterSpeechRuntime).toHaveBeenCalledOnce();
+    expect(fetchPinnedDirectorRuntime).toHaveBeenCalledWith("session-live");
+    expect(evaluatePostTurnPRD4).toHaveBeenCalledOnce();
+  });
+
   it("streams with the shared Emma frame and waits for delivered text before GM", async () => {
     let deliver!: (text: string) => void;
     const delivery = new Promise<string>(resolve => { deliver = resolve; });

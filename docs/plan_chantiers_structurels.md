@@ -81,6 +81,11 @@ pour Soleure (M4 personnages après S3, puisque les textes vivront dans Notion),
 | S4 | [S4 — État d'appel unique](https://app.notion.com/p/42c62322e59581988e5adc7a3c41dc45) |
 | S5 | « Tester la mémoire des personnages sur des appels longs » (existante, section S5) |
 
+## Avancement
+
+- S1 lot 1 (4 décembre) : rejeu fidèle d'un appel enregistré, `npm run eval:replay:call`. Inventaire des entrées,
+  télémétrie proposée et essai sur `973aea25` dans [plan_banc_conversation.md](plan_banc_conversation.md).
+
 ## Prochain lot
 
-S1 lot 1 : [prompt de reprise](prompt_reprise_banc_conversation_lot_1.md).
+S1 lot 2 : [prompt de reprise](prompt_reprise_banc_conversation_lot_2.md) (scénarios fixes, mesures, juge).

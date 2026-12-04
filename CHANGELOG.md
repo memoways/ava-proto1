@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Banc de conversation S1, lot 1 : rejeu d'un appel enregistré] — 2026-12-04
+
+### Added
+- `npm run eval:replay:call` (`scripts/eval-judge/callReplay.ts`) rejoue un appel sandbox tour par tour avec le code
+  du checkout. Les souvenirs et la consigne du Game Master transmise sont figés depuis le journal : pas de nouvelle
+  recherche ni de nouveau Game Master. La mémoire est reconstruite depuis les deltas écrits avant chaque tour. Le
+  coût est annoncé et plafonné, et la simulation est gratuite. Un rapport côte à côte est écrit dans `docs/eval/`.
+- `src/services/callReplay.ts` (pur) : entrées par tour, chacune avec son statut (enregistrée, reconstruite,
+  approchée, absente ou actuelle), plus les mesures (mots, phrases, tics, phrases déjà dites) et le rapport.
+- `processPRD4Turn` : `evaluationOverrides` pour le rejeu (`frozenRagMatches`, `directorRuntime`, `speechRuntime`,
+  `stateProfile`, `sessionSummary`, `skipPostTurn`), ignorés quand une session existe.
+- `docs/plan_banc_conversation.md` : inventaire des entrées, télémétrie proposée (non faite), essai sur `973aea25`
+  (0,0256 $). `docs/prompt_reprise_banc_conversation_lot_2.md`.
+
+Comportement de la parole inchangé. Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés.
+
 ## [Chantiers structurels : gel des micro-lots de parole] — 2026-12-04
 
 ### Added
