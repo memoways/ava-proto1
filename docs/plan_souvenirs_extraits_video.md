@@ -2,7 +2,7 @@
 
 Date : 4 décembre 2026. Code lu sur `fa52a07c`. Cadrage seul : aucun code, aucune migration, aucune
 écriture dans les bases Notion « Caractères » ou « Vidéos AVA », production intacte.
-**Le schéma et la règle de choix ci-dessous attendent la validation d'Ulrich avant tout code.**
+**Schéma et règle de choix validés par Ulrich le 4 décembre 2026 (les 4 points de la section 7).**
 Tâche : [Synchroniser les champs souvenir des extraits vidéo](https://app.notion.com/p/d4962322e59582c092cc01275deaf40d).
 
 But : quand un souvenir est évoqué dans la conversation, choisir l'extrait du film qui lui correspond.
@@ -90,11 +90,11 @@ M = Max, E = Emma ; P = parlé, S = silencieux.
 | Max tue un protogyne à l'hôtel | S | M J-2.08 |
 | Mona adore être un garçon | P | E J-3.01 |
 
-## 3. Structure minimale proposée
+## 3. Structure minimale
 
 Aucun nouveau champ Notion, aucune nouvelle table.
 
-### Schéma (migration additive, non créée)
+### Schéma (migration additive, pas encore créée)
 
 ```
 video_triggers.memory_refs  text[]  not null  default '{}'
@@ -132,13 +132,13 @@ Fonction pure dans `supabase/functions/_shared/videoMetadata.ts`, partagée avec
 | Deux synchros sans changement | Même résultat. |
 | Code déployé avant la colonne | Nouvel essai sans la colonne et avertissement (même mécanique que les colonnes précédentes). |
 
-**Exception à valider.** La synchro ne remplace aujourd'hui jamais une valeur par du vide
+**Exception validée.** La synchro ne remplace aujourd'hui jamais une valeur par du vide
 ([règle](synchro_notion_sans_effacement.md), `withoutEmptyValues`). `memory_refs` y échapperait :
 la propriété présente et vide se distingue ici de la propriété renommée, et les liens ne sont saisis
-que dans Notion. Risque accepté si validé : un champ vidé par erreur retire les liens jusqu'à la
+que dans Notion. Risque accepté : un champ vidé par erreur retire les liens jusqu'à la
 synchro suivante après correction. Sans l'exception, un lien faux ne pourrait pas être retiré.
 
-## 4. Règle de choix proposée
+## 4. Règle de choix
 
 ### Principe
 
@@ -248,11 +248,12 @@ En parallèle (Romed, [tâche 3.2](https://app.notion.com/p/03362322e595831f9584
 ([qualification](https://app.notion.com/p/47762322e59583d18d1c815672d90bbf)). Sans cette dernière,
 seuls les extraits silencieux sont montrables.
 
-## 7. À valider par Ulrich
+## 7. Validé par Ulrich (4 décembre 2026)
 
 1. **Schéma** : une colonne `video_triggers.memory_refs` au format `max:J-1.11`.
 2. **Champ vidé** : « Timeline » vide efface les références (exception à la règle sans effacement).
 3. **Règle** : préférence par défaut, réglage Sans / Préférence / Condition.
 4. **Portée** : seuls les souvenirs envoyés au personnage appelé pour la réplique en cours.
 
-Validation de 1 et 2 : ouvre le lot 1. Validation de 3 et 4 : requise avant le lot 2.
+Les quatre points sont acquis. Le lot 1 attend une nouvelle demande ; les opérations Lovable
+(SQL, redéploiement, resynchro) gardent leur accord propre.

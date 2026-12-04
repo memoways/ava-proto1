@@ -16,7 +16,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Verification
 - Documentation seule : aucun code, aucune migration, aucune écriture dans « Caractères » ni « Vidéos AVA »,
-  production intacte. Schéma et règle non validés.
+  production intacte.
+- Les 4 points (schéma, champ vidé, préférence, portée) validés ensuite par Ulrich le 4 décembre.
 
 ## [Analyse des vidéos : fonctions Edge redéployées (llm_404)] — 2026-12-04
 
