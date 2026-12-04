@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Chantiers structurels : gel des micro-lots de parole] — 2026-12-04
+
+### Added
+- `docs/plan_chantiers_structurels.md` : diagnostic (consigne de parole répartie et contradictoire, filtres de sortie, état d'appel éparpillé, absence de rejeu fidèle, sandbox divergentes) et ordre des chantiers S1 à S5.
+- `docs/prompt_reprise_banc_conversation_lot_1.md` : rejeu fidèle d'un appel enregistré (S1 lot 1).
+
+### Changed
+- Feuille de route de décembre : la carte des chantiers structurels remplace l'ordre des vagues ; prompt de parole cohérente lot 15 marqué remplacé.
+
+Documentation seulement : aucun code, migration, fonction, réglage ni fiche modifiés.
+
 ## [Parole cohérente, lot 14 : un moment raconté est derrière toi] — 2026-12-04
 
 ### Changed
