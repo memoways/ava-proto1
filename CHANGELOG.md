@@ -4,6 +4,28 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 1 : synchro des références] — 2026-12-04
+
+### Added
+- `sync-notion` lit le champ « Timeline » de « Vidéos AVA » et écrit `video_triggers.memory_refs`
+  (`max:J-1.11`), par la fonction pure `parseVideoMemoryRefs`. Migration additive
+  `20261204200000_video_triggers_memory_refs.sql`, à appliquer par Lovable.
+- Résultat de synchro : `video_memory_refs_synced` et `video_memory_ref_warnings` (ligne illisible,
+  propriété absente, colonne manquante). L'écran admin ne les affiche pas.
+
+### Changed
+- Exception à la synchro sans effacement : « Timeline » présente et vide vide la liste. Propriété absente
+  ou d'un autre type : colonne non écrite.
+- Les nouveaux essais sur colonne manquante sont rejoués jusqu'à épuisement, quel que soit l'ordre dans
+  lequel la base nomme les colonnes.
+
+### Verification
+- Lint (0 erreur), typecheck, régression, unitaires (2708), intégration (53), build, livraison (36).
+- Lecture seule des textes réels du 4 décembre : 33 extraits remplis, 70 références (39 Max, 31 Emma,
+  66 distinctes), aucune ligne illisible.
+- Rien pour le joueur : aucune règle de choix. SQL, redéploiement et resynchro sandbox non faits à la
+  livraison (accord d'Ulrich requis). [Prompt du lot 2](docs/prompt_reprise_souvenirs_extraits_video_lot_2.md).
+
 ## [Souvenirs et extraits vidéo : cadrage D3] — 2026-12-04
 
 ### Added

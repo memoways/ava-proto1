@@ -3,9 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-04 (« Le lien était déjà dans Notion »)  
+> **Last Updated**: 2026-12-04 (« Le lien arrive dans l'application »)  
 
 ---
+
+## 4 décembre 2026 — Le lien arrive dans l'application
+
+La synchro lit désormais « Timeline » : chaque extrait garde la liste des souvenirs qu'il montre. Le point délicat
+était le vide. Partout ailleurs, la synchro refuse d'effacer ; ici, un lien faux doit pouvoir disparaître, donc un
+champ vidé vide la liste, tandis qu'un champ renommé ne touche à rien. Le lecteur a été passé sur les textes réels :
+70 références, aucune ligne perdue. Le joueur ne voit encore rien, et la base sandbox attend la migration.
 
 ## 4 décembre 2026 — Le lien était déjà dans Notion
 

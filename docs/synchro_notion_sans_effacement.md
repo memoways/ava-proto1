@@ -36,6 +36,7 @@ Notion « Situation actuelle » ([détail](plan_situation_actuelle.md)).
 | Vidéo sans `notion_id` | supprimée à chaque synchro | conservée |
 | Vidéo en ligne sans titre ou refusée à l'écriture | supprimée | conservée ; aucun retrait si une écriture a échoué |
 | Vocabulaire vidéo lu entièrement vide | écrase l'instantané | instantané conservé |
+| **Exception** : « Timeline » d'une vidéo présente et vide | non lue | `memory_refs` vidé (propriété absente : valeur conservée) ([décision](plan_souvenirs_extraits_video.md)) |
 
 Reste voulu : une vidéo retirée de « En ligne » quitte le catalogue ; le corpus RAG d'un personnage est remplacé par
 le contenu actuel de sa page (page vide ou bloc illisible : synchro arrêtée, ancien corpus conservé).

@@ -24,6 +24,8 @@ import {
   isMissingExtractColumnError,
   mapVideoDialogue,
   mapVideoTranscription,
+  isMissingMemoryRefColumnError,
+  parseVideoMemoryRefs,
 } from "../_shared/videoMetadata.ts";
 import {
   EMOTION_PROPERTY_NAMES,
@@ -87,6 +89,13 @@ interface VideoSyncResult {
   emotions?: string[];
   stakes?: string[];
   on_screen?: string[];
+  memory_refs?: string[];
+}
+
+interface MemoryRefWarning {
+  title: string;
+  reason: "property_missing" | "unreadable_line" | "column_missing";
+  line?: string;
 }
 
 interface CharacterSyncResult {
@@ -391,6 +400,8 @@ serve(async (req) => {
     let videoMetadataColumnsAvailable = true;
     let extractColumnsAvailable = true;
     let labelColumnsAvailable = true;
+    let memoryRefColumnAvailable = true;
+    const memoryRefWarnings: MemoryRefWarning[] = [];
     let vocabularySynced = false;
     let vocabulary: VideoLabelLists = { themes: [], emotions: [], stakes: [], on_screen: [] };
     const vocabularyPages = {
@@ -466,6 +477,12 @@ serve(async (req) => {
         vocabularyPages.stakes.push(stakes);
         vocabularyPages.on_screen.push(onScreen);
         const labelFields = { emotions, stakes, on_screen: onScreen };
+        // « Timeline » = memories shown by the video. A renamed or retyped property
+        // is not an emptied one: only a readable text property is written.
+        const hasTimeline = Array.isArray(props['Timeline']?.rich_text);
+        const memory = parseVideoMemoryRefs(extractRichText(props['Timeline']));
+        if (!hasTimeline) memoryRefWarnings.push({ title, reason: 'property_missing' });
+        for (const line of memory.unreadable) memoryRefWarnings.push({ title, reason: 'unreadable_line', line });
 
         const record = {
           notion_id: page.id,
@@ -483,30 +500,37 @@ serve(async (req) => {
         const metadata = { nature, characters, ai_description: aiDescription };
         // An absent checkbox property is a renamed column, not an unchecked box.
         const { transcription_verified, ...extractTexts } = extractFields;
-        const videoPayload = () => withoutEmptyValues({
-          ...record,
-          ...(videoMetadataColumnsAvailable ? metadata : {}),
-          ...(extractColumnsAvailable ? extractTexts : {}),
-          ...(extractColumnsAvailable && 'Transcription vérifiée' in props ? { transcription_verified } : {}),
-          ...(labelColumnsAvailable ? labelFields : {}),
+        const videoPayload = () => ({
+          ...withoutEmptyValues({
+            ...record,
+            ...(videoMetadataColumnsAvailable ? metadata : {}),
+            ...(extractColumnsAvailable ? extractTexts : {}),
+            ...(extractColumnsAvailable && 'Transcription vérifiée' in props ? { transcription_verified } : {}),
+            ...(labelColumnsAvailable ? labelFields : {}),
+          }),
+          // Outside the preservation rule on purpose: an emptied « Timeline » removes
+          // the links, which are only edited in Notion.
+          ...(memoryRefColumnAvailable && hasTimeline ? { memory_refs: memory.refs } : {}),
         });
-        let { error: vErr } = await supabase.from('video_triggers').upsert(videoPayload(), { onConflict: 'notion_id' });
-        if (labelColumnsAvailable && isMissingVideoLabelColumnError(vErr)) {
-          console.warn('[sync-notion] label columns missing, syncing without them:', vErr?.message);
-          labelColumnsAvailable = false;
-          ({ error: vErr } = await supabase.from('video_triggers').upsert(videoPayload(), { onConflict: 'notion_id' }));
-        }
-        if (extractColumnsAvailable && isMissingExtractColumnError(vErr)) {
-          // Transcription migration not applied yet: keep the selection metadata.
-          console.warn('[sync-notion] extract columns missing, syncing without them:', vErr?.message);
-          extractColumnsAvailable = false;
-          ({ error: vErr } = await supabase.from('video_triggers').upsert(videoPayload(), { onConflict: 'notion_id' }));
-        }
-        if (videoMetadataColumnsAvailable && isMissingVideoMetadataColumnError(vErr)) {
-          // Additive migration not applied yet: keep syncing the legacy columns.
-          console.warn('[sync-notion] video metadata columns missing, syncing without them:', vErr?.message);
-          videoMetadataColumnsAvailable = false;
-          ({ error: vErr } = await supabase.from('video_triggers').upsert(videoPayload(), { onConflict: 'notion_id' }));
+        const writeVideo = async () =>
+          (await supabase.from('video_triggers').upsert(videoPayload(), { onConflict: 'notion_id' })).error;
+        let vErr = await writeVideo();
+        // Additive migrations not applied yet: drop the missing group and retry. The
+        // database names one missing column at a time, in no guaranteed order.
+        while (vErr) {
+          if (memoryRefColumnAvailable && isMissingMemoryRefColumnError(vErr)) {
+            memoryRefColumnAvailable = false;
+          } else if (labelColumnsAvailable && isMissingVideoLabelColumnError(vErr)) {
+            labelColumnsAvailable = false;
+          } else if (extractColumnsAvailable && isMissingExtractColumnError(vErr)) {
+            extractColumnsAvailable = false;
+          } else if (videoMetadataColumnsAvailable && isMissingVideoMetadataColumnError(vErr)) {
+            videoMetadataColumnsAvailable = false;
+          } else {
+            break;
+          }
+          console.warn('[sync-notion] video columns missing, syncing without them:', vErr.message);
+          vErr = await writeVideo();
         }
         if (vErr) {
           console.error(`[sync-notion] video upsert error for ${title}:`, vErr);
@@ -517,8 +541,12 @@ serve(async (req) => {
         perVideo.push({
           title, themes, priority, type, nature, characters, has_url: !!videoUrl, ...extractFields,
           emotions, stakes, on_screen: onScreen,
+          ...(hasTimeline ? { memory_refs: memory.refs } : {}),
         });
       }
+
+      if (!memoryRefColumnAvailable) memoryRefWarnings.push({ title: '(toutes)', reason: 'column_missing' });
+      if (memoryRefWarnings.length) console.warn('[sync-notion] memory references:', JSON.stringify(memoryRefWarnings));
 
       vocabulary = exportVideoVocabulary(videoSchema, vocabularyPages);
       // A completely empty export means nothing was read: the stored snapshot stays.
@@ -874,6 +902,8 @@ serve(async (req) => {
       video_metadata_synced: Boolean(videosDbId) && videoMetadataColumnsAvailable,
       video_extract_columns_synced: Boolean(videosDbId) && videoMetadataColumnsAvailable && extractColumnsAvailable,
       video_label_columns_synced: Boolean(videosDbId) && videoMetadataColumnsAvailable && labelColumnsAvailable,
+      video_memory_refs_synced: Boolean(videosDbId) && memoryRefColumnAvailable,
+      video_memory_ref_warnings: memoryRefWarnings,
       video_vocabulary_synced: vocabularySynced,
       video_vocabulary: vocabulary,
       wiped_all: wipedAll,

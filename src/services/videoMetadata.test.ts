@@ -4,6 +4,8 @@ import {
   extractTranscriptStatus,
   isExtractTranscriptReliable,
   isMissingExtractColumnError,
+  isMissingMemoryRefColumnError,
+  parseVideoMemoryRefs,
   mapVideoDialogue,
   mapVideoTranscription,
   isMissingVideoMetadataColumnError,
@@ -111,5 +113,47 @@ describe("extract transcript reliability", () => {
     expect(extractTranscriptStatus({})).toBe("unknown");
     expect(extractTranscriptStatus({ dialogue: null, transcription_verified: true })).toBe("unknown");
     expect(isExtractTranscriptReliable({})).toBe(false);
+  });
+});
+
+describe("video « Timeline » memory references", () => {
+  it("reads one reference per line, for several characters, in Notion order", () => {
+    expect(parseVideoMemoryRefs("SOUVENIR MAX J-1.11\nSOUVENIR EMMA J-1.12\nsouvenir max M-2.01\nLéo S-3.02")).toEqual({
+      refs: ["max:J-1.11", "emma:J-1.12", "max:M-2.01", "leo:S-3.02"],
+      unreadable: [],
+    });
+  });
+
+  it("ignores blank lines and duplicates, and normalises identifiers and apostrophes", () => {
+    const written = "\n  souvenir Max j-1.11  \r\n\nMAX J-1.11\nSOUVENIR MAX Aujourd’hui.01\nSOUVENIR MAX aujourd'hui.01\nSOUVENIR EMMA Permanent.03\n";
+    expect(parseVideoMemoryRefs(written).refs).toEqual(["max:J-1.11", "max:aujourd'hui.01", "emma:permanent.03"]);
+  });
+
+  it("accepts a pasted page title: only its beginning counts", () => {
+    expect(parseVideoMemoryRefs("### SOUVENIR MAX J-2.08 / la cuisine de l'hôtel / jour — La poêle d'Anne\nSOUVENIR EMMA J-2.09 — la nouvelle\nSOUVENIR EMMA J-2.10 - le camp")).toEqual({
+      refs: ["max:J-2.08", "emma:J-2.09", "emma:J-2.10"],
+      unreadable: [],
+    });
+  });
+
+  it("keeps a reference that no character page may contain", () => {
+    expect(parseVideoMemoryRefs("SOUVENIR MAX J-99.99").refs).toEqual(["max:J-99.99"]);
+  });
+
+  it("reports unreadable lines instead of guessing", () => {
+    const bad = ["à compléter", "SOUVENIR J-1.11", "SOUVENIR MAX", "MAX J-1", "MAX J-1.11, J-1.12", "SOUVENIR MAX J-1.11 SOUVENIR MAX J-1.12"];
+    expect(parseVideoMemoryRefs(["SOUVENIR MAX J-1.01", ...bad].join("\n"))).toEqual({ refs: ["max:J-1.01"], unreadable: bad });
+  });
+
+  it("reads an empty field as an empty list", () => {
+    expect(parseVideoMemoryRefs("")).toEqual({ refs: [], unreadable: [] });
+    expect(parseVideoMemoryRefs(null)).toEqual({ refs: [], unreadable: [] });
+  });
+
+  it("detects the missing column only", () => {
+    expect(isMissingMemoryRefColumnError({ code: "PGRST204", message: "Could not find the 'memory_refs' column of 'video_triggers' in the schema cache" })).toBe(true);
+    expect(isMissingMemoryRefColumnError({ code: "42703", message: 'column "memory_refs" does not exist' })).toBe(true);
+    expect(isMissingMemoryRefColumnError({ code: "23505", message: "memory_refs" })).toBe(false);
+    expect(isMissingExtractColumnError({ code: "PGRST204", message: "Could not find the 'memory_refs' column" })).toBe(false);
   });
 });
