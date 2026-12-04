@@ -6,7 +6,7 @@
  */
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import type { ConversationMessage, RelationshipEvidence, RelationshipState } from '@/types';
-import { asksForAccount } from './accountRequest';
+import { acceptsAccount, asksForAccount } from './accountRequest';
 import { audibleReplyMs, HEARD_REPLY_MIN_AUDIBLE_MS } from "./responseDelivery";
 
 export { HEARD_REPLY_MIN_AUDIBLE_MS };
@@ -64,7 +64,12 @@ export function normalizeSpeechPace(raw: unknown): SpeechPaceSettings {
 
 export type SpeechPaceStage = 'opening' | 'held_back' | 'open' | 'trust' | 'account';
 
+/** How a requested account ends; decided by the code, since « from time to time » left to the model means every time. */
+export type AccountEnding = 'stall' | 'detail' | 'question';
+
 export interface ReplyLimit {
+  /** Account turns only. */
+  ending?: AccountEnding;
   stage: SpeechPaceStage;
   exchange: number;
   /** Null: no sentence count, the sheet's own length applies. */
@@ -86,8 +91,8 @@ export interface ReplyLimit {
 const CUT_TOLERANCE = 1.5;
 const CUT_EXTRA_SENTENCES = 2;
 /**
- * An account is told in short sentences and ends on the check question: the sentence margin is wider, so the
- * cut does not remove that question (call 78c1bb7e: both accounts stopped at exactly the announced count).
+ * An account is told in short sentences: the sentence margin is wider, so the cut does not remove its ending
+ * (call 78c1bb7e: both accounts stopped at exactly the announced count).
  */
 const ACCOUNT_CUT_EXTRA_SENTENCES = 6;
 
@@ -99,8 +104,60 @@ const GUIDANCE: Record<SpeechPaceStage, string> = {
   held_back: `On vient de te brusquer, tu te refermes. ${OPENING_GUIDANCE}`,
   open: "Tu t'ouvres un peu : un seul fil à la fois, sans enchaîner sur un autre sujet qu'on ne t'a pas demandé.",
   trust: "La confiance est installée : un récit développé est possible si on te le demande, selon ta fiche.",
-  account: "On te demande de raconter : entre dans le récit, sans annoncer que tu ne pourras pas tout dire. Un seul moment par réplique : celui qu'on te nomme, sinon celui qui te prend maintenant. Ce n'est pas une déposition : tu n'as aucun recul, les choses se mélangent. Dis ce que tu as vu, entendu, senti dans ton corps ; un petit détail peut prendre toute la place ; tu peux hésiter, te reprendre, revenir en arrière. Ne redis pas les faits déjà dits dans cet appel. Puis arrête-toi sans finir l'histoire, et demande avec tes mots si c'est cela que ton interlocuteur veut savoir, ou s'il a une question.",
+  account: "On te demande de raconter : entre dans le récit, sans annoncer que tu ne pourras pas tout dire. Raconter te coûte : tu revis ce que tu dis, rien n'est anodin. Un seul moment par réplique : celui qu'on te nomme, sinon celui qui te prend maintenant. Tu n'as aucun recul, les choses se mélangent : tu cherches tes mots, tu te trompes, tu reprends autrement, tu essaies de recoller les morceaux sans y arriver. Dis ce que tu as vu, entendu, senti dans ton corps ; un petit détail peut prendre toute la place. Jamais deux faits à la suite sans ce qu'ils te font. Ne redis pas les faits déjà dits dans cet appel. Tu ne demandes ni de l'aide, ni si c'est cela qu'on voulait savoir, ni si on a une question, ni s'il faut continuer.",
 };
+
+/** Order of the endings of the accounts of one call, then again (Ulrich, 4 Dec 2026, call 2a281016). */
+const ACCOUNT_ENDINGS: readonly AccountEnding[] = ['stall', 'detail', 'question'];
+
+const ENDING_GUIDANCE: Record<AccountEnding, string> = {
+  stall: "Fin de ce récit : tu cales sur quelque chose que tu n'arrives pas à dire, et tu t'arrêtes là. Aucune question à ton interlocuteur.",
+  detail: "Fin de ce récit : tu restes pris par un seul détail, sans conclure. Aucune question à ton interlocuteur.",
+  question: "Fin de ce récit : une seule question à ton interlocuteur, née de ce que tu viens de dire et qui te dépasse, qui l'oblige à prendre position ; jamais pour savoir si ton récit convient.",
+};
+
+/** A sentence spoken to the other person, as opposed to a question the character asks itself. */
+const ADDRESSED = /(?<![\p{L}])(?:(?:tu|toi|te|ton|ta|tes|vous|votre|vos)(?![\p{L}])|t['’])/iu;
+const ASKED_BEFORE_MAX = 4;
+
+/** A request to be told stays open for an acceptance over this many further player sentences. */
+const ACCEPTANCE_WINDOW = 2;
+
+export function addressesInterlocutor(sentence: string): boolean {
+  return ADDRESSED.test(sentence);
+}
+
+/**
+ * Accounts of the current call with one character: how many were heard, whether an acceptance (« pourquoi pas »)
+ * still continues one, and the questions the character already asked the other person in the session.
+ */
+export function accountState(history: ConversationMessage[]): { heard: number; open: boolean; asked: string[] } {
+  let heard = 0;
+  let since = Infinity;
+  let waiting = false;
+  const asked: string[] = [];
+  for (const message of history) {
+    if (message.role === 'user') {
+      const told = asksForAccount(message.content) || since < ACCEPTANCE_WINDOW && acceptsAccount(message.content);
+      since = told ? 0 : since + 1;
+      waiting ||= told;
+      continue;
+    }
+    if (message.callStart) { heard = 0; since = Infinity; waiting = false; }
+    if (!replyWasHeard(message)) continue;
+    if (waiting && !message.callStart) { heard += 1; waiting = false; }
+    for (const sentence of message.content.match(/[^.!?…]+\?/gu) ?? []) {
+      if (addressesInterlocutor(sentence)) asked.push(sentence.trim());
+    }
+  }
+  return { heard, open: since < ACCEPTANCE_WINDOW, asked: [...new Set(asked)].slice(-ASKED_BEFORE_MAX) };
+}
+
+function accountGuidance(ending: AccountEnding, asked: string[]): string {
+  const before = ending === 'question' && asked.length
+    ? ` Tu as déjà demandé : ${asked.map((question) => `« ${question} »`).join(' ; ')}. Ne repose aucune de ces questions, même autrement.` : '';
+  return `${GUIDANCE.account} ${ENDING_GUIDANCE[ending]}${before}`;
+}
 
 /** Delivered text, or enough voice before the cut. No receipt (old sessions): the reply counts. */
 function replyWasHeard(reply: ConversationMessage): boolean {
@@ -138,15 +195,21 @@ export function replyLimitForTurn(input: {
   relationship: Pick<RelationshipState, 'tier' | 'evidence'>;
   settings?: SpeechPaceSettings;
   playerText?: string;
+  /** This character's conversation with its delivery receipts, without the current sentence. */
+  history?: ConversationMessage[];
 }): ReplyLimit {
   const settings = normalizeSpeechPace(input.settings);
   const exchange = Math.max(1, Math.floor(input.exchange) || 1);
   const rushed = (input.relationship.evidence ?? []).some((item) => HOLDING_EVIDENCE.includes(item));
-  const asked = asksForAccount(input.playerText ?? '') && !(input.relationship.evidence ?? []).includes('hostility');
+  const account = accountState(input.history ?? []);
+  const playerText = input.playerText ?? '';
+  const asked = (asksForAccount(playerText) || account.open && acceptsAccount(playerText))
+    && !(input.relationship.evidence ?? []).includes('hostility');
   if (asked) {
-    return { stage: 'account', exchange, maxSentences: settings.accountMaxSentences, words: settings.accountWords,
+    const ending = ACCOUNT_ENDINGS[account.heard % ACCOUNT_ENDINGS.length];
+    return { stage: 'account', ending, exchange, maxSentences: settings.accountMaxSentences, words: settings.accountWords,
       cutSentences: settings.accountMaxSentences + ACCOUNT_CUT_EXTRA_SENTENCES,
-      cutWords: Math.min(RESPONSE_TARGET_WORDS, Math.round(settings.accountWords * CUT_TOLERANCE)), guidance: GUIDANCE.account };
+      cutWords: Math.min(RESPONSE_TARGET_WORDS, Math.round(settings.accountWords * CUT_TOLERANCE)), guidance: accountGuidance(ending, account.asked) };
   }
   const stage: SpeechPaceStage = exchange < settings.openFromExchange ? 'opening'
     : rushed ? 'held_back'
@@ -171,7 +234,7 @@ export function replyLimitForTurn(input: {
 /** Wording of the limit inside the output format (replaces the single technical ceiling below `trust`). */
 export function describeReplyLimit(limit: ReplyLimit, words: number = limit.words): string {
   if (limit.stage === 'account') {
-    return `Place de ce récit : environ ${words} mots, ${limit.maxSentences} phrases au plus, question finale comprise ; c'est de la place, pas un compte à tenir, et tu n'en parles jamais. ${limit.guidance}`;
+    return `Place de ce récit : environ ${words} mots, ${limit.maxSentences} phrases au plus${limit.ending === 'question' ? ', question finale comprise' : ''} ; c'est de la place, pas un compte à tenir, et tu n'en parles jamais. ${limit.guidance}`;
   }
   const size = limit.maxSentences === null
     ? `Limite du discours : ${words} mots maximum, y compris citations et questions : c'est une sécurité technique, pas une longueur à atteindre.`

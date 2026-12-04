@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente, lot 13 : raconter coûte, la fin change] — 2026-12-04
+
+### Changed
+- Récit demandé : raconter coûte au personnage (mots cherchés, reprises, morceaux qui ne se recollent pas, jamais deux faits à la suite sans ce qu'ils font) ; la vérification « c'est cela que tu veux savoir » est retirée.
+- La fin est décidée par le code, par personnage et dans l'appel : il cale, puis il reste pris par un détail, puis il pose une question qui oblige à prendre position, et le cycle reprend. Les questions déjà posées au joueur lui sont rappelées.
+- Dans un récit, une question que le personnage se pose à lui-même n'arrête plus la réplique.
+
+### Fixed
+- « C'est ça que tu veux savoir ? », « tu as une question ? », « tu veux que je continue ? » ne sont plus prononcés ; un récit sans question finale ne prononce aucune question adressée au joueur.
+- « Pourquoi pas », « vas-y », « je t'écoute » juste après une demande de récit continuent le récit.
+
+Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté, non publié. Le lot 12 est publié (`0a5d7e04`) et écouté (appel `2a281016`). [Règles et texte Notion proposé](docs/plan_recit_demande.md#lot-13--raconter-coûte-la-fin-change).
+
 ## [Parole cohérente, lot 12 : un moment vécu, pas une déposition] — 2026-12-03
 
 ### Changed
