@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-04 (« Comme des rustines »)  
+> **Last Updated**: 2026-12-04 (« Le lien était déjà dans Notion »)  
 
 ---
+
+## 4 décembre 2026 — Le lien était déjà dans Notion
+
+On voulait qu'un souvenir évoqué puisse appeler la scène du film qui lui correspond. La feuille de route disait que
+rien n'existait. En ouvrant la base des vidéos, le lien était là : un champ « Timeline », rempli pour 33 extraits sur 37,
+et ses 70 références retrouvées dans les pages de Max et d'Emma. Il manque le code qui le lit. La proposition reste
+prudente : le souvenir fait passer un extrait devant, il ne le déclenche pas seul, parce que le code sait ce que le
+personnage a reçu, pas ce qu'il a vraiment raconté. [Plan](docs/plan_souvenirs_extraits_video.md).
 
 ## 4 décembre 2026 — Rejouer avant d'écouter
 
