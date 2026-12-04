@@ -74,11 +74,11 @@ pour Soleure (M4 personnages après S3, puisque les textes vivront dans Notion),
 
 | Chantier | Tâche |
 |---|---|
-| Gel | « Parole cohérente (lots 5 à 14) — bilan et gel » (créée, En pause) |
-| S1 | « S1 — Rejeu d'appel et banc de conversation » (créée) |
+| Gel | [Parole cohérente (lots 5 à 14) — bilan et gel](https://app.notion.com/p/42c62322e59581f7a198f9044faa9d6b) (En pause) |
+| S1 | [S1 — Rejeu d'appel et banc de conversation](https://app.notion.com/p/42c62322e595815a98b6d833bd1f39df) |
 | S2 | « Décider ce qui est commun aux sandbox AVA et ce qui reste individuel » (existante, priorité relevée) |
 | S3 | « Bible des réponses : éviter les réponses qui sonnent « IA » » (existante, section « Contrat de parole ») |
-| S4 | « S4 — État d'appel unique » (créée) |
+| S4 | [S4 — État d'appel unique](https://app.notion.com/p/42c62322e59581988e5adc7a3c41dc45) |
 | S5 | « Tester la mémoire des personnages sur des appels longs » (existante, section S5) |
 
 ## Prochain lot
