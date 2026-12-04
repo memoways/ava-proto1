@@ -7,6 +7,8 @@ const mocks = vi.hoisted(() => ({
   handler: null as null | ((req: Request) => Promise<Response>),
   writes: [] as Array<{ table: string; op: "upsert" | "update" | "delete"; payload?: Record<string, unknown> }>,
   filters: [] as string[],
+  videoPages: null as null | unknown[],
+  missingColumns: [] as string[],
 }));
 vi.mock("https://deno.land/std@0.168.0/http/server.ts", () => ({ serve: (handler: typeof mocks.handler) => { mocks.handler = handler; } }));
 vi.mock("../../supabase/functions/_shared/adminAuth.ts", () => ({ requireAdmin: async () => ({ ok: true }) }));
@@ -24,7 +26,12 @@ vi.mock("https://esm.sh/@supabase/supabase-js@2", () => ({
         };
       }
       for (const op of ["upsert", "update", "delete"] as const) {
-        builder[op] = (payload?: Record<string, unknown>) => { mocks.writes.push({ table, op, payload }); return builder; };
+        builder[op] = (payload?: Record<string, unknown>) => {
+          mocks.writes.push({ table, op, payload });
+          const missing = table === "video_triggers" && mocks.missingColumns.find((column) => payload && column in payload);
+          if (!missing) return builder;
+          return Promise.resolve({ data: null, error: { code: "PGRST204", message: `Could not find the '${missing}' column of '${table}' in the schema cache` } });
+        };
       }
       return builder;
     },
@@ -64,7 +71,7 @@ function stubNetwork() {
       return Response.json({ results: [{ id: "b1", type: "paragraph", has_children: false, paragraph: { rich_text: [{ plain_text: "Max est rentré de la montagne." }] } }], has_more: false });
     }
     if (url.endsWith("/databases/chars/query")) return Response.json({ results: [characterPage], has_more: false });
-    if (url.endsWith("/databases/videos/query")) return Response.json({ results: [videoPage("v1", "Couteau"), videoPage("v2", "")], has_more: false });
+    if (url.endsWith("/databases/videos/query")) return Response.json({ results: mocks.videoPages ?? [videoPage("v1", "Couteau"), videoPage("v2", "")], has_more: false });
     if (url.includes("/databases/videos")) return Response.json({ properties: {} });
     return new Response("not found", { status: 404 });
   }));
@@ -125,5 +132,82 @@ describe("sync-notion never erases stored values", () => {
     // One prune, and the untitled page still online is protected from it.
     expect(mocks.writes.filter((write: Write) => write.op === "delete")).toHaveLength(1);
     expect(mocks.filters.join(" ")).toContain('"v1","v2"');
+  });
+});
+
+describe("sync-notion video memory references", () => {
+  beforeEach(() => {
+    mocks.writes.length = 0; mocks.filters.length = 0; mocks.videoPages = null; mocks.missingColumns.length = 0;
+    vi.stubGlobal("Deno", { env: { get: (key: string) => ({
+      NOTION_API_KEY: "n", OPENAI_API_KEY: "a", SUPABASE_URL: "https://db.invalid", SUPABASE_SERVICE_ROLE_KEY: "s",
+    })[key] } });
+  });
+  afterEach(() => { mocks.videoPages = null; mocks.missingColumns.length = 0; vi.unstubAllGlobals(); });
+
+  const withTimeline = (timeline: unknown) => {
+    const page = videoPage("v1", "Couteau");
+    return { ...page, properties: { ...page.properties, Timeline: timeline } };
+  };
+  const run = async (pages: unknown[]) => {
+    mocks.writes.length = 0; mocks.videoPages = pages;
+    stubNetwork();
+    return (await sync({ databases: { videos: "videos" } })).data;
+  };
+  const videoWrites = () => mocks.writes.filter((write: Write) => write.table === "video_triggers" && write.op === "upsert");
+  const stable = () => { const { updated_at: _, ...payload } = upsert("video_triggers"); return payload; };
+
+  it("writes the references, joins the text segments and reports unreadable lines", async () => {
+    const data = await run([withTimeline({ rich_text: [{ plain_text: "SOUVENIR MAX J-5.19\nSOUVENIR EM" }, { plain_text: "MA J-5.21\nà vérifier" }] })]);
+    expect(upsert("video_triggers").memory_refs).toEqual(["max:J-5.19", "emma:J-5.21"]);
+    expect(data.video_memory_refs_synced).toBe(true);
+    expect(data.video_memory_ref_warnings).toEqual([{ title: "Couteau", reason: "unreadable_line", line: "à vérifier" }]);
+    expect(data.per_video[0].memory_refs).toEqual(["max:J-5.19", "emma:J-5.21"]);
+    // A report is not a write error: pruning still happens.
+    expect(data.video_sync_errors).toEqual([]);
+    expect(mocks.writes.filter((write: Write) => write.op === "delete")).toHaveLength(1);
+  });
+
+  it("replaces the list on update and gives the same result twice", async () => {
+    await run([withTimeline(text("SOUVENIR MAX J-1.11"))]);
+    await run([withTimeline(text("SOUVENIR MAX J-2.04"))]);
+    const first = stable();
+    expect(first.memory_refs).toEqual(["max:J-2.04"]);
+    await run([withTimeline(text("SOUVENIR MAX J-2.04"))]);
+    expect(stable()).toEqual(first);
+  });
+
+  it("writes an empty list when « Timeline » is emptied, without erasing any other field", async () => {
+    await run([withTimeline(text(""))]);
+    const video = upsert("video_triggers");
+    expect(video.memory_refs).toEqual([]);
+    expect(Object.entries(video).filter(([, value]) => isEmpty(value)).map(([key]) => key)).toEqual(["memory_refs"]);
+  });
+
+  it("leaves the column alone when the property is absent or no longer text, and says so", async () => {
+    for (const page of [videoPage("v1", "Couteau"), withTimeline({ select: { name: "J-1" } })]) {
+      const data = await run([page]);
+      expect(upsert("video_triggers")).not.toHaveProperty("memory_refs");
+      expect(data.video_memory_ref_warnings).toEqual([{ title: "Couteau", reason: "property_missing" }]);
+    }
+  });
+
+  it("syncs the other columns while the migration is not applied", async () => {
+    mocks.missingColumns.push("memory_refs", "emotions", "transcription");
+    const data = await run([withTimeline(text("SOUVENIR MAX J-1.11"))]);
+    const written = videoWrites().at(-1)!.payload!;
+    expect(written).not.toHaveProperty("memory_refs");
+    expect(written.title).toBe("Couteau");
+    expect(written).toHaveProperty("nature");
+    expect(data.videos_synced).toBe(1);
+    expect(data.video_sync_errors).toEqual([]);
+    expect(data.video_memory_refs_synced).toBe(false);
+    expect(data.video_memory_ref_warnings).toEqual([{ title: "(toutes)", reason: "column_missing" }]);
+  });
+
+  it("drops a page that left « En ligne » from the protected list", async () => {
+    await run([withTimeline(text("SOUVENIR MAX J-1.11"))]);
+    expect(mocks.writes.filter((write: Write) => write.op === "delete")).toHaveLength(1);
+    expect(mocks.filters.join(" ")).toContain('("v1")');
+    expect(mocks.filters.join(" ")).not.toContain('"v2"');
   });
 });

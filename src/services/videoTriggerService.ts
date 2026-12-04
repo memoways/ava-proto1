@@ -33,6 +33,8 @@ export interface VideoTriggerRow {
   stakes?: string[] | null;
   /** Who is visible. Distinct from `characters`, which is who may speak. */
   on_screen?: string[] | null;
+  /** Memories shown, « character:identifier ». Absent until the additive migration is applied. */
+  memory_refs?: string[] | null;
 }
 
 // "*" keeps the read working before and after the additive metadata migration:

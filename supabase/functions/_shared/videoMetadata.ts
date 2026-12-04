@@ -109,3 +109,57 @@ export function isExtractTranscriptReliable(video: ExtractTranscriptFields): boo
   const status = extractTranscriptStatus(video);
   return status === "silent" || status === "spoken_verified";
 }
+
+// ---- Film extracts: memories shown by a video (memories lot 1) ----
+
+export interface MemoryRefParse {
+  /** Normalised « character:identifier » references, Notion order, without duplicates. */
+  refs: string[];
+  /** Non-blank lines that name no reference: ignored and reported. */
+  unreadable: string[];
+}
+
+// « SOUVENIR » (optional), name, identifier. Anything after a « / » or a dash is
+// the rest of a pasted page title. Other trailing text rejects the line, so a
+// second reference written on the same line is never silently lost.
+const MEMORY_REF_LINE =
+  /^(?:#+\s*)?(?:souvenir\s+)?(\p{L}[\p{L}\p{M}_-]*)\s+([jms]-\d+\.\d+|permanent\.\d+|aujourd['’]hui\.\d+)(?:\s*[/—–].*|\s+-\s.*)?$/iu;
+
+function normalizeMemoryId(value: string): string {
+  const id = value.toLowerCase().replace("’", "'");
+  return /^[jms]-/.test(id) ? id[0].toUpperCase() + id.slice(1) : id;
+}
+
+/**
+ * Reads the Notion « Timeline » text of a video, one memory reference per line.
+ * Whether the memory exists is not checked here: the character pages may be
+ * synchronised after the videos.
+ */
+export function parseVideoMemoryRefs(value: string | null | undefined): MemoryRefParse {
+  const refs: string[] = [];
+  const unreadable: string[] = [];
+  for (const raw of (value ?? "").split(/[\r\n\u2028\u2029]+/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const match = MEMORY_REF_LINE.exec(line);
+    const name = match ? normalizeLabel(match[1]) : "";
+    // « SOUVENIR J-1.11 » names nobody: the keyword is not a character.
+    if (!match || !name || name === "souvenir") {
+      unreadable.push(line);
+      continue;
+    }
+    const ref = `${name}:${normalizeMemoryId(match[2])}`;
+    if (!refs.includes(ref)) refs.push(ref);
+  }
+  return { refs, unreadable };
+}
+
+export const MEMORY_REF_COLUMN = "memory_refs";
+
+/** True when a write failed only because the memory reference migration is not applied yet. */
+export function isMissingMemoryRefColumnError(
+  error: { code?: string; message?: string } | null | undefined,
+): boolean {
+  if (!error || (error.code !== "PGRST204" && error.code !== "42703")) return false;
+  return (error.message ?? "").includes(MEMORY_REF_COLUMN);
+}
