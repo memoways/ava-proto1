@@ -3,9 +3,18 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-04 (« Max répète pas mal »)  
+> **Last Updated**: 2026-12-04 (« Comme des rustines »)  
 
 ---
+
+## 4 décembre 2026 — « Comme des rustines »
+
+Au quatorzième lot de parole, Ulrich arrête la série : chaque correction entendue en révélait une autre. La lecture du
+code a montré pourquoi. La façon de parler de Max est écrite à une quinzaine d'endroits qui se contredisent, neuf
+filtres réécrivent ensuite ce que le modèle a dit, l'état de l'appel est recalculé à plusieurs endroits, et rien ne
+permet de rejouer un appel pour mesurer un changement avant de l'écouter. Les sandbox ne jouaient d'ailleurs pas la
+même expérience. Ordre retenu : un rejeu fidèle d'abord, puis une configuration commune, un état d'appel unique, un
+contrat de parole tenu par Notion, et la mémoire des appels longs. [Plan](docs/plan_chantiers_structurels.md).
 
 ## 4 décembre 2026 — « Max répète pas mal »
 

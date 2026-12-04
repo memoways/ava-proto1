@@ -1,5 +1,28 @@
 # Feuille de route Ava — décembre 2026
 
+## Mise à jour du 4 décembre : chantiers structurels d'abord
+
+Décision d'Ulrich : les micro-lots de parole (lots 5 à 14) sont gelés après la publication et une écoute du lot 14.
+Les causes structurelles passent avant toute nouvelle retouche. Diagnostic complet :
+[plan des chantiers structurels](plan_chantiers_structurels.md).
+
+| Ordre | Chantier | Débloqué par | Tâche Notion |
+|---|---|---|---|
+| 1 | S1 — Rejeu d'appel et banc de conversation ([prompt lot 1](prompt_reprise_banc_conversation_lot_1.md)) | — | [S1](https://app.notion.com/p/42c62322e595815a98b6d833bd1f39df) |
+| 2 | S2 — Configuration de référence commune aux sandbox | discussion Ulrich / Benoît / Romed | [Commun / individuel](https://app.notion.com/p/42b62322e595810682eeef8c7c7fda66) |
+| 3 | S4 — État d'appel unique (sans changement de comportement) | S1 | [S4](https://app.notion.com/p/42c62322e59581988e5adc7a3c41dc45) |
+| 4 | S3 — Contrat de parole, source unique | Bible 2a (Ulrich et Romed), S1, S4 | [Bible des réponses](https://app.notion.com/p/42662322e59581b2b7eed9c856e02061) |
+| 5 | S5 — Mémoire des appels longs | S1, S4 | [Appels longs](https://app.notion.com/p/f1c62322e5958358a65281f3df763fad) |
+| ensuite | Vidéo (D1–D3), traduction M3–M6, avatars, latence | S3 pour M4 | inchangées |
+
+Série gelée : [Parole cohérente (lots 5 à 14)](https://app.notion.com/p/42c62322e59581f7a198f9044faa9d6b). Absorbées par S3 et mises en pause : « Rendre les dialogues moins écrits et moins lisses », « Évaluer un complément
+rumination », « Ava : parole sous le choc ». Les prompts de parole cohérente lots 11 à 14 ont été exécutés ; celui du lot 15 est remplacé.
+Les vagues ci-dessous restent comme historique du 2 décembre ; leur ordre ne s'applique plus.
+
+---
+
+## Historique : version du 2 décembre
+
 Date : 2 décembre 2026 (soir). Base : main `5beecaf0` (appel par boutons lot 1 fusionné, #374). Sources : tâches Notion « Tâches Storygami » (Gamilab) ouvertes ou modifiées
 depuis le 20 novembre, [réunion avec Romed du 2 décembre](https://app.notion.com/p/42a62322e5958080941fc423786abf5d),
 `docs/etat_courant.md`, prompts de reprise du dépôt.

@@ -1,5 +1,8 @@
 # Prompt de reprise — écoute du récit sans redites (parole cohérente, lot 15)
 
+> **Remplacé le 4 décembre 2026** : micro-lots de parole gelés par Ulrich. Ne pas exécuter ; voir
+> [chantiers structurels](plan_chantiers_structurels.md) et [S1 lot 1](prompt_reprise_banc_conversation_lot_1.md).
+
 À copier dans un nouveau chat Ava (dépôt `/Users/ulrich/CodeProjects/memoways/ava-proto1`, remote
 `https://github.com/memoways/ava-proto1`, en français), après la publication du lot 14 et un appel d'essai.
 
