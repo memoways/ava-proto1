@@ -16,14 +16,35 @@ const REQUESTS: readonly RegExp[] = [
   /(?:dire|savoir)\s+(?:en\s+|un peu\s+)?(?:plus|davantage)(?![\p{L}])(?!\s+(?:tard|rien))/iu,
   /(?<![\p{L}])dis[-\s](?:moi|nous|m['’]en|nous en)[-\s]*(?:en\s+)?(?:un peu\s+)?(?:plus|davantage)(?!\s+(?:tard|rien))/iu,
   /(?:qu['’]est[-\s]ce qui|ce qui|c['’]est qui)\s+s['’]\s*(?:est\s+)?pass[ée]/iu,
-  // A bare continuation: « Et puis après, », « D'accord. Puis, après », « Et ensuite ? ».
-  /^(?:(?:d['’]accord|ok|oui|ah|et|alors|bon)[\s,.…!]*)*(?:puis(?:[\s,]+(?:apr[èe]s|ensuite))?|apr[èe]s|ensuite|la suite)(?:[\s,]+(?:quoi|alors))?[\s,.…?!]*$/iu,
-  /\btell me (?:more|what|about|everything)\b|\bwhat happened\b|\bgo on\b|^(?:ok(?:ay)?[\s,.]*)?and then(?: what)?[\s,.…?!]*$/iu,
+  /\btell me (?:more|what|about|everything)\b|\bwhat happened\b|\bgo on\b/iu,
 ];
 
+/** Sentences that ask for nothing but the next part: « Et puis après, », « D'accord. Puis, après », « Continue. ». */
+const CONTINUATIONS: readonly RegExp[] = [
+  /^(?:(?:d['’]accord|ok|oui|ah|et|alors|bon)[\s,.…!]*)*(?:puis(?:[\s,]+(?:apr[èe]s|ensuite))?|apr[èe]s|ensuite|la suite)(?:[\s,]+(?:quoi|alors))?[\s,.…?!]*$/iu,
+  /^(?:(?:d['’]accord|ok|oui|ah|et|alors|bon)[\s,.…!]*)*(?:continue[zr]?|dis[-\s](?:moi|nous)[-\s]en (?:plus|davantage)|dis[-\s]m['’]en (?:plus|davantage))[\s,.…?!]*$/iu,
+  /^(?:ok(?:ay)?[\s,.]*)?(?:and then(?: what)?|go on|tell me more)[\s,.…?!]*$/iu,
+];
+
+/**
+ * What the recogniser left of an earlier sentence before a continuation (call 973aea25: « chalet. Et puis
+ * après, »): three words at most, closed by a full stop or a question mark.
+ */
+const LEFTOVER = /^(?:[\p{L}\p{N}'’-]+\s+){0,2}[\p{L}\p{N}'’-]+\s*[.?!…]+\s*/u;
+
+function withoutRefusals(playerText: string): string {
+  return playerText.trim().replace(REFUSALS, ' ').trim();
+}
+
+/** The player asks for the rest of what is being told, without naming anything new. */
+export function continuesAccount(playerText: string): boolean {
+  const text = withoutRefusals(playerText);
+  return [text, text.replace(LEFTOVER, '')].some((part) => CONTINUATIONS.some((pattern) => pattern.test(part)));
+}
+
 export function asksForAccount(playerText: string): boolean {
-  const text = playerText.trim().replace(REFUSALS, ' ').trim();
-  return Boolean(text) && REQUESTS.some((pattern) => pattern.test(text));
+  const text = withoutRefusals(playerText);
+  return Boolean(text) && (REQUESTS.some((pattern) => pattern.test(text)) || continuesAccount(text));
 }
 
 /**

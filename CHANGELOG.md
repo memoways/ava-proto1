@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Parole cohérente, lot 14 : un moment raconté est derrière toi] — 2026-12-04
+
+### Changed
+- Récit demandé : un moment déjà raconté n'est pas repassé, même autrement ; à la suite, le personnage avance ; il n'ajoute aucun geste que ses souvenirs ne donnent pas. La fin « détail » porte sur le moment en cours.
+- Sur une suite de récit (« et après », « continue », « pourquoi pas »), la recherche demande plus de résultats (15 au plus) et écarte les souvenirs déjà reçus dans l'appel avec ce personnage.
+
+### Fixed
+- Une suite précédée d'un reste de phrase (« chalet. Et puis après, ») est reconnue.
+
+Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté, non publié. [Diagnostic et limites](docs/plan_recit_demande.md#lot-14--un-moment-raconté-est-derrière-toi).
+
 ## [Parole cohérente, lot 13 : raconter coûte, la fin change] — 2026-12-04
 
 ### Changed
@@ -15,7 +26,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - « C'est ça que tu veux savoir ? », « tu as une question ? », « tu veux que je continue ? » ne sont plus prononcés ; un récit sans question finale ne prononce aucune question adressée au joueur.
 - « Pourquoi pas », « vas-y », « je t'écoute » juste après une demande de récit continuent le récit.
 
-Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Non écouté, non publié. Le lot 12 est publié (`0a5d7e04`) et écouté (appel `2a281016`). [Règles et texte Notion proposé](docs/plan_recit_demande.md#lot-13--raconter-coûte-la-fin-change).
+Aucune migration, aucune Edge Function, aucun réglage ni fiche modifiés, aucun appel payant. Publié ensuite (`73af31bc`, `data-commit-sha` relu le 4 décembre, déploiement Lovable `f45e8ed6`) ; texte de Max appliqué sur sandbox-ulrich seulement ; écouté (appel `973aea25`). Le lot 12 est publié (`0a5d7e04`) et écouté (appel `2a281016`). [Règles et texte Notion proposé](docs/plan_recit_demande.md#lot-13--raconter-coûte-la-fin-change).
 
 ## [Parole cohérente, lot 12 : un moment vécu, pas une déposition] — 2026-12-03
 

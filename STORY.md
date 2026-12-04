@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-04 (« Torture-moi encore »)  
+> **Last Updated**: 2026-12-04 (« Max répète pas mal »)  
 
 ---
+
+## 4 décembre 2026 — « Max répète pas mal »
+
+L'appel d'essai a montré deux causes qu'on pouvait vérifier : une relance mal transcrite, « chalet. Et puis après, »,
+passait inaperçue, et le même souvenir revenait trois tours de suite. La liste du « déjà dit » interdisait des phrases,
+pas des faits : Max les reracontait autrement. Un moment raconté est maintenant derrière lui, et une suite écarte les
+souvenirs déjà reçus. Rien ne garantit encore qu'il raconte le moment suivant. Pas encore écouté.
+[Détail](docs/plan_recit_demande.md#lot-14--un-moment-raconté-est-derrière-toi).
 
 ## 4 décembre 2026 — « Torture-moi encore »
 
@@ -13,7 +21,7 @@
 quelque chose de complètement anodin, alors que c'est monstrueux. » Claude a reconnu ses deux phrases, dans le code et
 dans le texte proposé pour la fiche. Désormais raconter coûte au personnage, et le code fait tourner la fin : il cale,
 il reste pris par un détail, il pose une question qui oblige à répondre de quelque chose. Une consigne « de temps en
-temps » n'aurait rien garanti. Pas encore écouté. [Détail](docs/plan_recit_demande.md#lot-13--raconter-coûte-la-fin-change).
+temps » n'aurait rien garanti. Publié puis écouté le jour même. [Détail](docs/plan_recit_demande.md#lot-13--raconter-coûte-la-fin-change).
 
 ## 3 décembre 2026 — Pas un procès-verbal
 

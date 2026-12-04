@@ -538,6 +538,22 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
       .toMatchObject({ ...structuredMemory, version: 4 });
   });
 
+  it("à une suite de récit, demande plus de résultats et écarte les souvenirs déjà reçus", async () => {
+    const matches = ["rag-1", "rag-2", "rag-3"].map((id) => ({ id, source_table: "storyworld", source_id: id, content: id, similarity: 0.9 }));
+    vi.mocked(queryRAGDetailed).mockResolvedValue({
+      matches, retrievalMatches: matches, latencyMs: 1, embeddingProvider: "voyage", rerankUsed: true, serverLatencyMs: 1, searchInput: "Et après.",
+      request: { userMessage: "Et après.", recentContext: "", rewrittenQuery: null, matchCount: 8, matchThreshold: 0.3,
+        characterId: MAX_CONTEXT.characterId, rerankRequested: true, retrieveK: 15, rerankModel: "rerank-2.5", rerankTruncation: true },
+    });
+    const history = makeConversation(1);
+    history[history.length - 1] = { ...history[history.length - 1],
+      pipeline: { prompt: { variant: "optimized_v3", systemChars: 0, limitChars: 0, sections: [], souvenirs: ["rag-1", "rag-2"] } } };
+    await processPRD4Turn({ sessionId: null, conversationHistory: history, userMessage: "Et après.", userRole: null, timeElapsedSeconds: 90 });
+    const call = vi.mocked(queryRAGDetailed).mock.calls[0];
+    expect(call[2]).toBeGreaterThan(2);
+    expect(vi.mocked(simulateMaxResponse).mock.calls[0][0].ragCandidates).toHaveLength(1);
+  });
+
   it("J3 : sans session, la mémoire rejouée en mémoire nourrit le personnage et le GM, sans lecture ni écriture de session", async () => {
     const replayed = (await vi.importActual<typeof import("@/services/conversationMemoryV1")>("@/services/conversationMemoryV1"))
       .mergeConversationMemory(null, { interlocutor: { name: "Claire" }, topics: ["chevreuil"] }, 2, "max");

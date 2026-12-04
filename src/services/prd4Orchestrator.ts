@@ -61,7 +61,7 @@ import {
 } from "@/config/experienceRuntime";
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
 import { isRecallOfCharacter, earlierSelfIntroductions, previousCallLeftAbruptly } from "@/services/callFarewell";
-import { crescendoExchange, replyLimitForTurn, type ReplyLimit } from "@/services/speechPace";
+import { crescendoExchange, replyLimitForTurn, souvenirsToSetAside, type ReplyLimit } from "@/services/speechPace";
 import { sliceConversationForCharacter, joinUnheardPlayerTurn } from "@/services/characterConversation";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
@@ -314,6 +314,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     400,
   ).catch(() => ({ versionId: null, versionNumber: null, prompt: null, config: null }));
 
+  const characterHistory = sliceConversationForCharacter(receiptedHistory, activeCharacter);
   // --- RAG (best-effort, non-bloquant en cas d'erreur) -----------------------
   const ragStart = performance.now();
   input.onLatencySegment?.({ type: "start", segment: "RAG", service: "RAG" });
@@ -325,18 +326,22 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   let ragErrorKind: "rag_timeout" | "rag_http_error" | "rag_client_error" | "rerank_failed" | null = null;
   try {
     const recent = recentConversation.slice(-2).map((m) => m.content).join(" ");
+    // A follow-up of an account asks for more results, then leaves out the souvenirs already received.
+    const setAside = souvenirsToSetAside(characterHistory, input.userMessage);
+    const topK = evaluationOverrides?.ragTopK ?? characterRagTopKForVariant(promptVariant, gameplay?.RAG_TOP_K);
+    const retrieveK = evaluationOverrides?.ragRetrieveK ?? gameplay?.RAG_RETRIEVE_K ?? RAG_DEFAULT_RETRIEVE_K;
     ragDetailed = await withTimeout(
       "prd4_rag",
       queryRAGDetailed(
         input.userMessage,
         recent,
-        evaluationOverrides?.ragTopK ?? characterRagTopKForVariant(promptVariant, gameplay?.RAG_TOP_K),
+        setAside.size ? Math.max(topK, Math.min(retrieveK, topK + setAside.size)) : topK,
         evaluationOverrides?.ragThreshold ?? gameplay?.RAG_MATCH_THRESHOLD,
         {
           characterId: input.characterContext.characterId,
           characterContext: input.characterContext,
           rerank: evaluationOverrides?.ragRerank ?? gameplay?.RAG_RERANK_ENABLED,
-          retrieveK: evaluationOverrides?.ragRetrieveK ?? gameplay?.RAG_RETRIEVE_K ?? RAG_DEFAULT_RETRIEVE_K,
+          retrieveK,
           rerankModel: evaluationOverrides?.ragRerankModel ?? gameplay?.RAG_RERANK_MODEL,
           rerankTruncation: evaluationOverrides?.ragRerankTruncation ?? gameplay?.RAG_RERANK_TRUNCATION,
           signal: input.signal,
@@ -346,6 +351,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
       RAG_DEGRADED_MODE_DEADLINE_MS,
     );
     try { if (ragDetailed.serverObservation) input.onServerObserved?.(ragDetailed.serverObservation); } catch { /* diagnostic only */ }
+    if (setAside.size) ragDetailed = { ...ragDetailed, matches: ragDetailed.matches.filter((match) => !setAside.has(match.id)).slice(0, topK) };
     const matches = ragDetailed.matches;
     ragError = ragDetailed.error || null;
     if (ragError) {
@@ -433,7 +439,6 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   const characterTimeCues = isCharacterTimeCuesEnabled(frameRuntime.config);
   const temporalValues = { timeElapsedSeconds: input.timeElapsedSeconds, sessionDurationSeconds, turnIndex };
   // Speech crescendo: heard exchanges with this character in the session, and the tier the GM left.
-  const characterHistory = sliceConversationForCharacter(receiptedHistory, activeCharacter);
   const characterExchange = crescendoExchange(characterHistory);
   const replyLimit = replyLimitForTurn({ exchange: characterExchange, relationship: relationshipState, settings: gameplay?.SPEECH_PACE, playerText: input.userMessage, history: characterHistory });
   input.streamControl?.onReplyLimit(replyLimit);
