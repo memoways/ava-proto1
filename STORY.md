@@ -12,7 +12,8 @@
 La synchro lit désormais « Timeline » : chaque extrait garde la liste des souvenirs qu'il montre. Le point délicat
 était le vide. Partout ailleurs, la synchro refuse d'effacer ; ici, un lien faux doit pouvoir disparaître, donc un
 champ vidé vide la liste, tandis qu'un champ renommé ne touche à rien. Le lecteur a été passé sur les textes réels :
-70 références, aucune ligne perdue. Le joueur ne voit encore rien, et la base sandbox attend la migration.
+70 références, aucune ligne perdue. Après la migration et une resynchro, la base les porte toutes les 70, sans qu'aucun
+autre champ ait bougé. Elle est la même pour tous les environnements. Le joueur ne voit encore rien.
 
 ## 4 décembre 2026 — Le lien était déjà dans Notion
 

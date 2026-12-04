@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 1 : vérifié en base] — 2026-12-04
+
+### Verification
+- Avec l'accord d'Ulrich (2,2 crédits) : Lovable a appliqué la migration (`drizzle/migrations/0030`, `d1115303`)
+  et redéployé `sync-notion` seule ; vidéos resynchronisées depuis sandbox-ulrich (application locale).
+- Relu en base : 86 vidéos, 37 extraits dont 33 avec références, 70 références (66 distinctes ; 39 Max, 31 Emma),
+  aucune absente des 246 titres « ### SOUVENIR » du même personnage. Empreintes de toutes les autres colonnes
+  (hors `updated_at`) identiques avant et après.
+- « Anne pense que Peter la protège pour lui » porte toujours `max:J-2.03` (à corriger dans Notion par Romed).
+- La réponse de synchro (avertissements) n'a pas été relue. `video_triggers` est commun à tous les
+  environnements ; site non publié.
+
 ## [Souvenirs et extraits vidéo, lot 1 : synchro des références] — 2026-12-04
 
 ### Added
