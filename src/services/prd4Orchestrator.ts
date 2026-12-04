@@ -170,6 +170,20 @@ export interface PRD4TurnInput {
      * previous GM deltas. Read only when there is no session; never persisted.
      */
     conversationMemory?: ConversationMemoryV1 | null;
+    /**
+     * Call replay (S1): values read from a recorded call, used instead of the live
+     * reads when there is no session. Absent: the live read, as before. Never persisted.
+     * `frozenRagMatches` are the souvenirs the character really received (no new search);
+     * `directorRuntime` the published version pinned to the call; `speechRuntime` and
+     * `stateProfile` the session snapshot; `sessionSummary` the summary read at that turn
+     * (null: none); `skipPostTurn` never calls the GM after the reply.
+     */
+    frozenRagMatches?: import("@/services/ragService").RAGMatch[];
+    directorRuntime?: { versionId: string | null; config: ExperienceDirectorConfig | null };
+    speechRuntime?: { rugosite: number; settingsVersion: string; environmentId: string; recentStates: Array<string | null> };
+    stateProfile?: import("@/services/characterState").CharacterStateProfile | null;
+    sessionSummary?: { summary: string; lastTurn: number } | null;
+    skipPostTurn?: boolean;
     ragTopK?: number;
     ragThreshold?: number;
     ragRetrieveK?: number;
@@ -270,7 +284,10 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
         fetchSessionSummary(input.sessionId, activeCharacter),
         SUMMARY_FETCH_DEADLINE_MS,
       ).catch(() => null)
-    : Promise.resolve(null)).then((record) => {
+    : Promise.resolve(evaluationOverrides?.sessionSummary ? {
+        session_id: "replay", character_key: activeCharacter, summary: evaluationOverrides.sessionSummary.summary,
+        last_turn: evaluationOverrides.sessionSummary.lastTurn, updated_at: "",
+      } : null)).then((record) => {
       summaryFetchMs = Math.round(performance.now() - summaryStartedAt);
       return record;
     });
@@ -287,14 +304,18 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   // Optional speech styling must not prevent a reply. Keep the authorized read
   // strict, but recover here without caching or inventing a settings snapshot.
   let speechRuntimeStatus: "available" | "timeout" | "unavailable" = "available";
-  const speechRuntimePromise = withTimeout("character_speech_runtime", fetchCharacterSpeechRuntime(activeCharacter, input.sessionId), SUMMARY_FETCH_DEADLINE_MS)
+  const speechRuntimePromise = (!input.sessionId && evaluationOverrides?.speechRuntime
+    ? Promise.resolve(evaluationOverrides.speechRuntime)
+    : withTimeout("character_speech_runtime", fetchCharacterSpeechRuntime(activeCharacter, input.sessionId), SUMMARY_FETCH_DEADLINE_MS))
     .catch((error: unknown) => {
       speechRuntimeStatus = error instanceof Error && error.name === "TimeoutError" ? "timeout" : "unavailable";
       console.warn("[PRD4 orchestrator] Speech runtime unavailable; neutral rendering for this turn:", speechRuntimeStatus);
       return null;
     });
   // Lot D: state radar profile; a failed read means no state this turn, never a failed reply.
-  const stateProfilePromise = withTimeout("character_state_profile", fetchCharacterStateProfile(activeCharacter, input.sessionId), SUMMARY_FETCH_DEADLINE_MS)
+  const stateProfilePromise = (!input.sessionId && evaluationOverrides?.stateProfile !== undefined
+    ? Promise.resolve(evaluationOverrides.stateProfile)
+    : withTimeout("character_state_profile", fetchCharacterStateProfile(activeCharacter, input.sessionId), SUMMARY_FETCH_DEADLINE_MS))
     .catch((error: unknown) => {
       console.warn("[PRD4 orchestrator] State profile unavailable; no state block this turn:", error instanceof Error ? error.name : "unknown");
       return null;
@@ -308,11 +329,13 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   // Bound the read so a Lovable RPC cannot block the character forever. The
   // resolved snapshot is shared by the character and GM; a timeout therefore
   // degrades both to the same explicit default instead of creating divergence.
-  const directorRuntimeSnapshotPromise = withTimeout(
+  const directorRuntimeSnapshotPromise = (!input.sessionId && evaluationOverrides?.directorRuntime
+    ? Promise.resolve({ versionNumber: null, prompt: null, ...evaluationOverrides.directorRuntime })
+    : withTimeout(
     "prd4_director_runtime",
     directorRuntimePromise,
     400,
-  ).catch(() => ({ versionId: null, versionNumber: null, prompt: null, config: null }));
+  )).catch(() => ({ versionId: null, versionNumber: null, prompt: null, config: null }));
 
   const characterHistory = sliceConversationForCharacter(receiptedHistory, activeCharacter);
   // --- RAG (best-effort, non-bloquant en cas d'erreur) -----------------------
@@ -324,7 +347,13 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   let ragDetailed: RAGQueryDetailed | null = null;
   let ragError: string | null = null;
   let ragErrorKind: "rag_timeout" | "rag_http_error" | "rag_client_error" | "rerank_failed" | null = null;
-  try {
+  const frozenRagMatches = !input.sessionId ? evaluationOverrides?.frozenRagMatches : undefined;
+  if (frozenRagMatches) {
+    // Call replay: the souvenirs the character received at that turn, no new search.
+    matchesCount = frozenRagMatches.length;
+    ragContext = formatMaxRAGContext(frozenRagMatches, maxRagFormatOptionsForVariant(promptVariant));
+    knowledgeContext = buildKnowledgeContextFromRAG(frozenRagMatches);
+  } else try {
     const recent = recentConversation.slice(-2).map((m) => m.content).join(" ");
     // A follow-up of an account asks for more results, then leaves out the souvenirs already received.
     const setAside = souvenirsToSetAside(characterHistory, input.userMessage);
@@ -467,7 +496,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     // Résumé lu depuis le cache mémoire scoped au personnage (jamais le log global).
     sessionSummary: summaryRecord?.summary,
     conversationMemory: visibleStructuredMemory,
-    ragCandidates: ragDetailed?.matches.map((match, index) => ({
+    ragCandidates: (frozenRagMatches ?? ragDetailed?.matches)?.map((match, index) => ({
       id: match.id,
       content: match.content,
       rank: index + 1,
@@ -589,6 +618,14 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
 
   // --- GM post-turn (void) ---------------------------------------------------
   const runPostTurn = async () => {
+    if (!input.sessionId && evaluationOverrides?.skipPostTurn) {
+      // Call replay: the reply is measured, the GM is never called after it.
+      const skippedForReplay: PRD4PostTurnDetailedResult = buildGmOffEvaluation({
+        characterKey: activeCharacter, turnIndex, injected: characterGuidance.injected,
+        orchestrationVersionId: frameRuntime.versionId ?? null, orchestrationConfig: frameRuntime.config ?? null,
+        characterState: characterStateLevels });
+      return skippedForReplay;
+    }
     const handoffDelivery = input.handoffDelivery ? await input.handoffDelivery : undefined;
     // The post-turn outlives its turn: once superseded without a receipt, nothing counts as heard.
     const deliveredResponse = handoffDelivery ? handoffDelivery.delivered

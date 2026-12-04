@@ -7,6 +7,15 @@
 
 ---
 
+## 4 décembre 2026 — Rejouer avant d'écouter
+
+Premier instrument des chantiers structurels : un appel de Max est rejoué tour par tour avec le code du jour, mais
+avec ce que Max avait réellement reçu ce jour-là, les mêmes souvenirs et la même consigne du Game Master. La lecture
+du journal a montré ce qui manque pour un rejeu exact : la mémoire lue à chaque tour se reconstruit, mais les réglages,
+le modèle et le niveau de fiche de l'heure de l'appel ne sont pas gardés. Le rapport le dit au lieu de l'inventer.
+Sur l'appel `973aea25`, le rejeu coûte moins de trois centimes. Il montre Max demander ce que voulait dire une transcription
+ratée, là où il avait continué son récit. Une mesure, pas une écoute. [Plan](docs/plan_banc_conversation.md).
+
 ## 4 décembre 2026 — « Comme des rustines »
 
 Au quatorzième lot de parole, Ulrich arrête la série : chaque correction entendue en révélait une autre. La lecture du
