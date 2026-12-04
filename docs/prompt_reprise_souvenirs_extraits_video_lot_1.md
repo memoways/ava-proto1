@@ -1,7 +1,7 @@
 # Prompt de reprise — Souvenirs et extraits vidéo, lot 1 (synchro des références)
 
-À copier dans un nouveau chat Ava, **après validation par Ulrich des points 1 et 2** du
-[plan](plan_souvenirs_extraits_video.md#7-à-valider-par-ulrich).
+À copier dans un nouveau chat Ava. Ulrich a validé les 4 points du
+[plan](plan_souvenirs_extraits_video.md#7-validé-par-ulrich-4-décembre-2026) le 4 décembre 2026.
 
 ---
 
@@ -9,10 +9,10 @@ Ava (memoways/ava-proto1) — en français, lot 1 de « Souvenirs et extraits vi
 Gamilab d4962322-e595-82c0-92cc-01275deaf40d). Lire AGENTS.md, CLAUDE.md, docs/etat_courant.md,
 docs/plan_souvenirs_extraits_video.md, git status.
 
-Validation d'Ulrich à confirmer avant de coder : colonne `video_triggers.memory_refs text[] not null
-default '{}'` au format `max:J-1.11` ; propriété « Timeline » présente et vide = liste vidée (exception
-à la règle de synchro sans effacement). Sans réponse claire dans le message d'ouverture : demander et
-ne rien coder.
+Validé par Ulrich le 4 décembre 2026, ne pas redemander : colonne `video_triggers.memory_refs text[]
+not null default '{}'` au format `max:J-1.11` ; propriété « Timeline » présente et vide = liste vidée
+(exception à la règle de synchro sans effacement) ; pour le lot 2, préférence par défaut (réglage Sans /
+Préférence / Condition), limitée aux souvenirs envoyés au personnage appelé pour la réplique en cours.
 
 État vérifié le 4 décembre 2026 (code lu sur fa52a07c ; reprendre depuis origin/main à jour) : base
 Vidéos AVA collection://009ca428-f888-43f4-a1ef-6c8dbefd6967, champ texte « Timeline » ; 37 extraits
@@ -40,4 +40,4 @@ HEAD exact. Livraison selon AGENTS.md (branche de lot, PR, garde `ship-pr.mjs`, 
 origin/main, STORY, CHANGELOG, docs/etat_courant.md).
 
 Un seul lot : livrer, puis stop. Écrire et donner le prompt de reprise du lot 2 (règle de choix,
-subordonné à la validation des points 3 et 4 du plan), avec cette même obligation.
+déjà validée), avec cette même obligation.

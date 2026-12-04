@@ -104,7 +104,7 @@ Une recette réelle sur sandbox après chaque lot (appel complet, micro simulé 
 - **B — Bible lot 2b** ([prompt](prompt_reprise_bible_reponses_lot_2.md)) quand 2a est assez
   avancé, puis mise en place des principes et mesure `npm run eval:tics`.
 - **D3 — champs souvenir des extraits** : [cadrage](#cadrage-d3--champs-souvenir-des-extraits)
-  écrit ; validation d'Ulrich, synchro, règle de choix, et corrections de références par Romed.
+  écrit et validé ; synchro, règle de choix, et corrections de références par Romed.
 - Si les écoutes sont faites : [interruption douce lot 2](prompt_reprise_interruption_douce_lot_2.md),
   [cohérence émotionnelle lot 2](prompt_reprise_coherence_emotionnelle_lot_2.md).
 
@@ -139,7 +139,7 @@ Rang = ordre de passage dans les vagues. « Humain » : aucun agent de code.
 | 2.6 | [Configurer et tester la voix d'Emma dans Anam](https://app.notion.com/p/f6262322e595835eb2cd81d870ce682f) | À faire | Après l'entraînement de l'avatar | — |
 | 2.7 | [Fournir les portraits d'Ava et Léo pour Anam](https://app.notion.com/p/00c62322e59582b884100122b1146734) | À faire | Humain (Romed) | — |
 | 2.8 | [Bible des réponses](https://app.notion.com/p/42662322e59581b2b7eed9c856e02061) | En cours | Lot 2a humain, puis 2b (vague 3) | `prompt_reprise_bible_reponses_lot_2.md` |
-| 3.1 | [Synchroniser les champs souvenir des extraits vidéo](https://app.notion.com/p/d4962322e59582c092cc01275deaf40d) | À faire (cadrage écrit le 4 déc.) | Ulrich valide schéma et règle, puis lot 1 (synchro) | `prompt_reprise_souvenirs_extraits_video_lot_1.md` |
+| 3.1 | [Synchroniser les champs souvenir des extraits vidéo](https://app.notion.com/p/d4962322e59582c092cc01275deaf40d) | À faire (cadrage écrit le 4 déc.) | Schéma et règle validés (4 déc.) ; lot 1 (synchro) | `prompt_reprise_souvenirs_extraits_video_lot_1.md` |
 | 3.2 | [Renseigner les liens entre souvenirs et extraits](https://app.notion.com/p/03362322e595831f95840164fde28873) | À faire | Humain (Romed), après 3.1 | — |
 | 3.3 | [Rendre les dialogues moins écrits et moins lisses](https://app.notion.com/p/f3944bc8e9ce48138f2b309db223035d) | En cours | Suit la Bible | — |
 | 3.4 | [Évaluer un complément rumination](https://app.notion.com/p/9b645b26a2154c8691a07effedac1623) | En cours | Suit la Bible | — |
@@ -214,7 +214,7 @@ porte déjà les liens : champ texte « Timeline », une référence par ligne (
 Aucun code ne lit ce champ : `sync-notion` l'ignore, `video_triggers` n'a pas de colonne et la
 sélection vidéo n'utilise pas les souvenirs.
 
-Suite : Ulrich valide le schéma et la règle, puis [lot 1, synchro](prompt_reprise_souvenirs_extraits_video_lot_1.md).
+Schéma et règle validés par Ulrich le 4 décembre. Suite : [lot 1, synchro](prompt_reprise_souvenirs_extraits_video_lot_1.md).
 Aucun nouveau déclencheur vidéo, aucun nouveau champ Notion.
 
 ## Chantiers anciens à classer
