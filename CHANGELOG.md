@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Analyse des vidéos : fonctions Edge redéployées (llm_404)] — 2026-12-04
+
+### Fixed
+- Admin › Expérience › Extraits : « Analyse impossible : llm_404 ». Le dépôt nommait déjà un modèle disponible
+  depuis le 2 décembre (#368), mais `describe-video` n'avait pas été redéployée et appelait encore
+  `google/gemini-2.5-flash`, retiré d'OpenRouter.
+- Redéployées par Lovable depuis `972257a5`, avec l'accord d'Ulrich (0,6 crédit) : `describe-video`,
+  `transcribe-video` (`google/gemini-2.5-flash-lite`), `rewrite-query`, `rag-question-corpus`
+  (`openai/gpt-5.6-luna`). Modèles tels que rapportés par Lovable.
+
+### Verification
+- Analyse relancée par Ulrich, relue en base sandbox : extraits sans Description IA passés de 34/37
+  (juste après le redéploiement) à 0/37 (relevé du 19 h 36 UTC).
+- Non vérifié par un appel réel : `transcribe-video`, `rewrite-query`, `rag-question-corpus`.
+  Aucun code modifié, aucune publication du site.
+
 ## [Banc de conversation S1, lot 1 : rejeu d'un appel enregistré] — 2026-12-04
 
 ### Added
