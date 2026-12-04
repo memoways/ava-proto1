@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { asksForAccount } from './accountRequest';
-import { addressesInterlocutor, replyLimitForTurn } from './speechPace';
+import { asksForAccount, continuesAccount } from './accountRequest';
+import { addressesInterlocutor, replyLimitForTurn, souvenirsToSetAside } from './speechPace';
 import { buildResponseStreamContract, validateRecoverySpeech } from './responseIntentStream';
 import type { ConversationMessage } from '@/types';
 
@@ -13,6 +13,7 @@ const ASKED = [
   'Qu’est-ce que, mais raconte-moi plus en détail.',
   'Et raconte-moi ce qui s’est passé à l’hôtel, mais vraiment en détail',
   'Et puis après,',
+  'chalet. Et puis après,',
   'D’accord. Puis, après',
   'Dis-m’en plus.',
   'Continue.',
@@ -28,6 +29,8 @@ const NOT_ASKED = [
   'Arrête de raconter.',
   'Ne me raconte pas ça.',
   'On se dira plus tard.',
+  'Je ne sais pas trop quoi te dire. Après la pandémie ?',
+  'Ja, per.',
   'Après la pandémie, tu feras quoi ?',
   '',
 ];
@@ -126,5 +129,32 @@ describe('the accounts of a call do not end the same way', () => {
     expect(speak(reply, 'Raconte-moi.')).toBe('Pourquoi j’ai fait ça ? Je revois la porte.');
     expect(speak(reply, 'Raconte-moi.', told(2))).toBe(reply);
     expect(speak(reply, 'Tu vas bien ?')).toBe('Pourquoi j’ai fait ça ?');
+  });
+});
+
+// Call 973aea25 (4 December): « Max repeats a lot of information ».
+describe('a follow-up of an account brings something else', () => {
+  const user = (content: string): ConversationMessage => ({ role: 'user', content, spokenWith: 'max', timestamp: 0 });
+  const max = (...souvenirs: string[]): ConversationMessage => ({ role: 'max', content: 'Je revois la porte.', spokenWith: 'max', timestamp: 0,
+    pipeline: { prompt: { variant: 'optimized_v3', systemChars: 0, limitChars: 0, sections: [], souvenirs } } });
+  const history = [user('Raconte-moi.'), max('a', 'b'), user('Et après.'), max('b', 'c')];
+
+  it.each(['chalet. Et puis après,', 'Et après.', 'D’accord. Puis, après', 'Continue.', 'Dis-m’en plus.', 'And then?'])(
+    'reads « %s » as asking for the rest', (text) => expect(continuesAccount(text)).toBe(true));
+  it.each(['Raconte-moi ce qui s’est passé à l’hôtel.', 'Après la pandémie, tu feras quoi ?', 'Continue à parler d’Ava.', 'Arrête de raconter.'])(
+    'reads « %s » as something else', (text) => expect(continuesAccount(text)).toBe(false));
+
+  it('sets aside what was already received, only on a follow-up', () => {
+    expect([...souvenirsToSetAside(history, 'Et puis après,')]).toEqual(['a', 'b', 'c']);
+    expect([...souvenirsToSetAside(history, 'Pourquoi pas.')]).toEqual(['a', 'b', 'c']);
+    expect(souvenirsToSetAside(history, 'Raconte-moi l’hôtel.').size).toBe(0);
+    expect(souvenirsToSetAside([user('Tu vas bien ?'), max('a')], 'Pourquoi pas.').size).toBe(0);
+  });
+
+  it('starts over on a new call and keeps what was never heard', () => {
+    const recalled: ConversationMessage = { ...max(), callStart: {} as ConversationMessage['callStart'] };
+    expect([...souvenirsToSetAside([...history, recalled, max('d')], 'Et après.')]).toEqual(['d']);
+    const unheard: ConversationMessage = { ...max('e'), delivery: { delivered: '', playedSamples: 0, sampleRate: 24000 } as ConversationMessage['delivery'] };
+    expect(souvenirsToSetAside([user('Raconte-moi.'), unheard], 'Et après.').size).toBe(0);
   });
 });

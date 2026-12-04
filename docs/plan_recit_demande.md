@@ -165,6 +165,8 @@ l'hésitation, ni la question. Aucun appel payant, aucun rejeu. Écran Admin non
 
 ## Lot 13 : raconter coûte, la fin change
 
+État au 4 décembre, après la clôture : Publié ensuite (`73af31bc`, `data-commit-sha` relu le 4 décembre, déploiement Lovable `f45e8ed6`) ; texte de Max appliqué sur sandbox-ulrich seulement ; écouté (appel `973aea25`).
+
 4 décembre 2026. Lot 12 publié (`0a5d7e04`), textes de Max appliqués par Ulrich, appel `2a281016` (sandbox-ulrich).
 Ressenti d'Ulrich : la vérification revient presque à chaque récit et rend anodin ce qui est monstrueux ; raconter doit
 être une torture, il doit être perdu, chercher ses mots, relancer parfois et jamais deux fois pareil, faire sentir un
@@ -206,3 +208,43 @@ sandbox-ulrich, Max est réglé sans éclat et à intensité 1 au plus ; la trac
 états vocaux joués ne sont pas connus. La neige parmi les corps et « tombé à genoux » n'ont pas été vérifiés contre le
 canon. Aucun appel payant, aucun rejeu. Écran Admin non vu.
 
+## Lot 14 : un moment raconté est derrière toi
+
+4 décembre 2026. Lot 13 publié (`73af31bc`). Appel d'essai `973aea25` (sandbox-ulrich), ressenti d'Ulrich : « Max
+répète pas mal des informations ». Proposition approuvée : « Oui, applique ». État : codé, **non écouté, non publié**.
+
+### Constats (lecture seule)
+
+| Point | Constat |
+|---|---|
+| « chalet. Et puis après, » | Non reconnu (formule attendue en début de phrase) ; deux récits comptés au lieu de trois, fin « question » jamais atteinte |
+| Souvenir `6c1d40b3` (J-1.14, « Léo te prend le fusil ») | Envoyé aux trois tours suivant le premier récit |
+| « Déjà dit » | Envoyé dès le deuxième tour ; le même fait est quand même redit autrement |
+| « On a ramené les autres vers la voiture » | Déformation : au canon, Anne demande à être ramenée à son chalet avec Louise et le corps de Peter (J-1.17), puis les corps vont dans la grange (J-1.18) ; ni l'un ni l'autre envoyé. « Ava avait faim » non retrouvé dans les passages cherchés |
+| Premier récit (« devant le chalet hier ») | Les trois souvenirs envoyés datent d'il y a deux et cinq jours |
+| Fiche de Max | Phrases toutes faites sur le fusil (« J'ai pointé le fusil sur Emma. Puis sur Ava… », « Le fusil. Dans mes mains. »), proches des répliques. Hypothèse non prouvée, comme le rôle de « chaque image revient » |
+
+### Règles (code, Max et Emma)
+
+- Une suite nue (« et puis après », « ensuite », « continue », « dis-m'en plus ») est reconnue aussi après un reste de
+  trois mots au plus fermé par un point ou un point d'interrogation.
+- Sur une suite nue ou une acceptation (« pourquoi pas »), les souvenirs reçus dans des répliques entendues de l'appel
+  en cours avec ce personnage sont écartés. La recherche en demande d'autant plus, dans la limite des candidats (15) ;
+  aucune Edge Function à redéployer. Une demande sur un autre sujet n'écarte rien.
+- Consigne du récit, à la place de « Ne redis pas les faits déjà dits dans cet appel » : « Un moment que tu as raconté
+  est derrière toi : ne le repasse pas, même avec d'autres mots. Quand on te demande la suite, avance à ce qui vient
+  après. Une image peut te hanter et revenir en un éclat, mais le fait n'est pas raconté une seconde fois. N'ajoute
+  aucun geste que tes souvenirs ne donnent pas. »
+- Fin « détail » : un seul détail du moment en cours, sans repasser ce qui précède.
+
+### Limites
+
+Écarter retire la redite des souvenirs, pas celle de la fiche, et ne garantit pas le moment suivant : sur cet appel,
+J-1.15 n'est sorti à aucun tour et d'autres souvenirs envoyés étaient antérieurs. Dans un très long appel, la
+recherche peut rendre peu de souvenirs, ou aucun. Les tests vérifient les règles, pas le jeu. Aucun rejeu payant.
+
+### Recette (sandbox-ulrich, après publication)
+
+1. « Raconte-moi ce qui s'est passé devant le chalet », puis « Et après », deux fois : pas de fait reraconté.
+2. La troisième réplique se termine par une question qui met en cause.
+3. Relire les gestes cités : rien d'absent du canon.

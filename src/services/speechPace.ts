@@ -6,7 +6,7 @@
  */
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import type { ConversationMessage, RelationshipEvidence, RelationshipState } from '@/types';
-import { acceptsAccount, asksForAccount } from './accountRequest';
+import { acceptsAccount, asksForAccount, continuesAccount } from './accountRequest';
 import { audibleReplyMs, HEARD_REPLY_MIN_AUDIBLE_MS } from "./responseDelivery";
 
 export { HEARD_REPLY_MIN_AUDIBLE_MS };
@@ -104,7 +104,7 @@ const GUIDANCE: Record<SpeechPaceStage, string> = {
   held_back: `On vient de te brusquer, tu te refermes. ${OPENING_GUIDANCE}`,
   open: "Tu t'ouvres un peu : un seul fil à la fois, sans enchaîner sur un autre sujet qu'on ne t'a pas demandé.",
   trust: "La confiance est installée : un récit développé est possible si on te le demande, selon ta fiche.",
-  account: "On te demande de raconter : entre dans le récit, sans annoncer que tu ne pourras pas tout dire. Raconter te coûte : tu revis ce que tu dis, rien n'est anodin. Un seul moment par réplique : celui qu'on te nomme, sinon celui qui te prend maintenant. Tu n'as aucun recul, les choses se mélangent : tu cherches tes mots, tu te trompes, tu reprends autrement, tu essaies de recoller les morceaux sans y arriver. Dis ce que tu as vu, entendu, senti dans ton corps ; un petit détail peut prendre toute la place. Jamais deux faits à la suite sans ce qu'ils te font. Ne redis pas les faits déjà dits dans cet appel. Tu ne demandes ni de l'aide, ni si c'est cela qu'on voulait savoir, ni si on a une question, ni s'il faut continuer.",
+  account: "On te demande de raconter : entre dans le récit, sans annoncer que tu ne pourras pas tout dire. Raconter te coûte : tu revis ce que tu dis, rien n'est anodin. Un seul moment par réplique : celui qu'on te nomme, sinon celui qui te prend maintenant. Tu n'as aucun recul, les choses se mélangent : tu cherches tes mots, tu te trompes, tu reprends autrement, tu essaies de recoller les morceaux sans y arriver. Dis ce que tu as vu, entendu, senti dans ton corps ; un petit détail peut prendre toute la place. Jamais deux faits à la suite sans ce qu'ils te font. Un moment que tu as raconté est derrière toi : ne le repasse pas, même avec d'autres mots. Quand on te demande la suite, avance à ce qui vient après. Une image peut te hanter et revenir en un éclat, mais le fait n'est pas raconté une seconde fois. N'ajoute aucun geste que tes souvenirs ne donnent pas. Tu ne demandes ni de l'aide, ni si c'est cela qu'on voulait savoir, ni si on a une question, ni s'il faut continuer.",
 };
 
 /** Order of the endings of the accounts of one call, then again (Ulrich, 4 Dec 2026, call 2a281016). */
@@ -112,7 +112,7 @@ const ACCOUNT_ENDINGS: readonly AccountEnding[] = ['stall', 'detail', 'question'
 
 const ENDING_GUIDANCE: Record<AccountEnding, string> = {
   stall: "Fin de ce récit : tu cales sur quelque chose que tu n'arrives pas à dire, et tu t'arrêtes là. Aucune question à ton interlocuteur.",
-  detail: "Fin de ce récit : tu restes pris par un seul détail, sans conclure. Aucune question à ton interlocuteur.",
+  detail: "Fin de ce récit : tu restes pris par un seul détail de ce moment-ci, sans repasser ce qui précède et sans conclure. Aucune question à ton interlocuteur.",
   question: "Fin de ce récit : une seule question à ton interlocuteur, née de ce que tu viens de dire et qui te dépasse, qui l'oblige à prendre position ; jamais pour savoir si ton récit convient.",
 };
 
@@ -151,6 +151,24 @@ export function accountState(history: ConversationMessage[]): { heard: number; o
     }
   }
   return { heard, open: since < ACCEPTANCE_WINDOW, asked: [...new Set(asked)].slice(-ASKED_BEFORE_MAX) };
+}
+
+/**
+ * On a follow-up of an account (« et après », « pourquoi pas »): the souvenirs this character already received
+ * in replies heard during the current call, so the search brings something else (call 973aea25: the same one
+ * three turns in a row). Empty on any other sentence. `history` as in `accountState`.
+ */
+export function souvenirsToSetAside(history: ConversationMessage[], playerText: string): ReadonlySet<string> {
+  const followUp = continuesAccount(playerText) || acceptsAccount(playerText) && accountState(history).open;
+  const sent = new Set<string>();
+  if (!followUp) return sent;
+  for (const message of history) {
+    if (message.role === 'user') continue;
+    if (message.callStart) sent.clear();
+    if (!replyWasHeard(message)) continue;
+    for (const id of message.pipeline?.prompt?.souvenirs ?? []) sent.add(id);
+  }
+  return sent;
 }
 
 function accountGuidance(ending: AccountEnding, asked: string[]): string {

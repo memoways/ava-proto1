@@ -57,7 +57,7 @@ Pixis le 5 décembre, Soleure en janvier 2027 (français et allemand publics).
    publié, retouches du lot 5 faites ; lot 7 fait (déchets en fin de réplique retirés, publié) ; [lot 8](plan_parole_debut_appel_parite.md) fait (seuls les
    échanges entendus ouvrent la parole ; réglages inchangés) ; restent l'écoute, le
    [lot 9](plan_replique_coupee.md) fait et publié (ce qui a été entendu avant une coupure) ; lot 10 fait (coupure
-   pendant l'écriture en texte en flux) ; [lot 11](plan_recit_demande.md) fait (récit demandé, panne après un début de voix) ; lot 11 publié ; [lot 12](plan_recit_demande.md#lot-12--un-moment-vécu-pas-une-déposition) fait (un moment vécu puis vérification) ; publié et écouté ; [lot 13](plan_recit_demande.md#lot-13--raconter-coûte-la-fin-change) fait (récit pénible, fins qui tournent) ; restent le texte Notion, la publication et l'[écoute](prompt_reprise_parole_coherente_lot_14.md)
+   pendant l'écriture en texte en flux) ; [lot 11](plan_recit_demande.md) fait (récit demandé, panne après un début de voix) ; lot 11 publié ; [lot 12](plan_recit_demande.md#lot-12--un-moment-vécu-pas-une-déposition) fait (un moment vécu puis vérification) ; publié et écouté ; [lot 13](plan_recit_demande.md#lot-13--raconter-coûte-la-fin-change) fait (récit pénible, fins qui tournent), publié et écouté ; [lot 14](plan_recit_demande.md#lot-14--un-moment-raconté-est-derrière-toi) fait (suites de récit sans redites) ; restent la publication et l'[écoute](prompt_reprise_parole_coherente_lot_15.md)
    et la parité des sandbox, après l'échange d'Ulrich avec Benoît et Romed.
 
 Une recette réelle sur sandbox après chaque lot (appel complet, micro simulé ou Ulrich).
