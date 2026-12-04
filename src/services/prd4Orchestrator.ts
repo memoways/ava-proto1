@@ -433,8 +433,9 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   const characterTimeCues = isCharacterTimeCuesEnabled(frameRuntime.config);
   const temporalValues = { timeElapsedSeconds: input.timeElapsedSeconds, sessionDurationSeconds, turnIndex };
   // Speech crescendo: heard exchanges with this character in the session, and the tier the GM left.
-  const characterExchange = crescendoExchange(sliceConversationForCharacter(receiptedHistory, activeCharacter));
-  const replyLimit = replyLimitForTurn({ exchange: characterExchange, relationship: relationshipState, settings: gameplay?.SPEECH_PACE, playerText: input.userMessage });
+  const characterHistory = sliceConversationForCharacter(receiptedHistory, activeCharacter);
+  const characterExchange = crescendoExchange(characterHistory);
+  const replyLimit = replyLimitForTurn({ exchange: characterExchange, relationship: relationshipState, settings: gameplay?.SPEECH_PACE, playerText: input.userMessage, history: characterHistory });
   input.streamControl?.onReplyLimit(replyLimit);
   const experienceFrame = buildExperienceFrame({
     config: frameRuntime.config?.frame,

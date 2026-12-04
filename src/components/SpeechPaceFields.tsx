@@ -19,7 +19,7 @@ export function SpeechPaceFields({ value, onChange }: { value: SpeechPaceSetting
       <p className="text-xs text-muted-foreground">
         Échanges comptés par personnage dans la session ; un échange ne compte que si la réponse a été entendue (si elle est coupée : au moins 2 secondes de voix). Au début, le personnage parle peu et garde ce qu’on ne lui demande pas ;
         ensuite un fil à la fois. Quand le joueur demande de raconter, de détailler ou la suite, le récit s’ouvre dès le premier échange,
-        sauf hostilité : un seul moment par réplique, raconté comme vécu la veille, puis le personnage demande si c’est ce que le joueur voulait savoir.
+        sauf hostilité : un seul moment par réplique, raconté comme vécu la veille et qui lui coûte. La fin change d’un récit à l’autre dans l’appel : il cale, puis il reste pris par un détail, puis il pose une question, et le cycle reprend ; il ne demande jamais si c’est ce que le joueur voulait savoir.
         Si le Game Master juge que le joueur brusque (limite forcée, contradiction, hostilité), le personnage revient aux limites du début.
         La longueur annoncée est une visée : la coupe en fin de phrase laisse la moitié de mots et deux phrases de marge (six pour un récit). La façon de parler reste dans les fiches.
       </p>

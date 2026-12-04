@@ -2,7 +2,7 @@
 
 3 décembre 2026. Lot 11 publié le jour même avec l'accord d'Ulrich (déploiement Lovable `bd3a809e`, `8707e653` servi
 par `proto1.parle-a-ava.com` et `ava-proto1.lovable.app`). Ses nombres et sa consigne sont remplacés par le
-[lot 12](#lot-12--un-moment-vécu-pas-une-déposition) ci-dessous.
+[lot 12](#lot-12--un-moment-vécu-pas-une-déposition) et le [lot 13](#lot-13--raconter-coûte-la-fin-change) ci-dessous.
 
 ## Constat du lot 11 (sandbox-ulrich, session `42d6f8b1`, lecture seule)
 
@@ -162,3 +162,47 @@ l'hésitation, ni la question. Aucun appel payant, aucun rejeu. Écran Admin non
 2. « Comment tu l'as vécu ? » ou « raconte comment tu l'as vécu » : pas la chronologie refaite.
 3. « Et puis après ? » : la suite, un moment de plus.
 4. « Pourquoi ? » : réponse brève.
+
+## Lot 13 : raconter coûte, la fin change
+
+4 décembre 2026. Lot 12 publié (`0a5d7e04`), textes de Max appliqués par Ulrich, appel `2a281016` (sandbox-ulrich).
+Ressenti d'Ulrich : la vérification revient presque à chaque récit et rend anodin ce qui est monstrueux ; raconter doit
+être une torture, il doit être perdu, chercher ses mots, relancer parfois et jamais deux fois pareil, faire sentir un
+besoin d'aide sans la demander. Constats : trois récits sur trois fermés par presque la même question ; premier récit
+en chaîne de faits ; « J'ai dit pourquoi pas » traité comme une question ordinaire. La question venait de deux phrases
+proposées au lot 12 (consigne du code et fiche de Max). Accord d'Ulrich : « Oui, applique ».
+
+### Règles (code, communes à Max et Emma)
+
+- Consigne du récit : raconter coûte ; pas de recul ; mots cherchés et repris ; jamais deux faits à la suite sans ce
+  qu'ils font ; ni demande d'aide, ni vérification, ni « tu as une question », ni « je continue ».
+- Fin de chaque récit, selon le nombre de récits entendus avec ce personnage dans l'appel : 1 il cale, 2 il reste pris
+  par un détail, 3 une question qui oblige l'interlocuteur à prendre position, puis le cycle reprend. Fixe dans le code.
+- Au tour « question », les questions déjà adressées au joueur dans la session (quatre dernières) sont rappelées.
+- Parole : les formules de vérification sont retirées à tout tour ; aux tours « il cale » et « détail », toute question
+  adressée au joueur (tu, toi, te, ton, vous…) est retirée. Une réplique faite de cette seule question est laissée.
+- Dans un récit, seule une question adressée au joueur lui rend la parole ; une question à soi-même n'arrête rien.
+- « Pourquoi pas », « vas-y », « je t'écoute », « je veux bien » continuent le récit jusqu'à deux phrases du joueur
+  après la demande.
+
+### Texte Notion proposé (à coller par Ulrich, non appliqué)
+
+**Max, « Dynamique de conversation », « RÉCIT DÉVELOPPÉ SUR DEMANDE »** : remplacer la seule phrase « Tu racontes un
+moment, puis tu t'assures que c'est ce que ton interlocuteur voulait savoir. » (la suivante reste) par :
+
+> Raconter est une torture : chaque image revient entière et tu n'en sors pas indemne. Tu continues pourtant, parce que
+> si tu ne passes pas par là, tu ne comprends rien et tu restes coincé. Tu es perdu : tu essaies de remettre les
+> morceaux ensemble et ils ne tiennent pas. Tu as besoin de quelqu'un, sans jamais le demander ; ça s'entend à la façon
+> dont tu cherches. Tu ne vérifies pas que ton récit convient. Quand une question te vient, c'est parce que ce que tu
+> viens de dire te dépasse.
+
+Emma reçoit les mêmes règles de code ; son texte Notion reste à compléter après l'écoute de Max.
+
+### Limites
+
+Les tests vérifient les règles, pas l'émotion. Le rythme des fins compte les récits entendus : un récit coupé avant
+d'être entendu ne l'avance pas. La détection « adressée au joueur » est lexicale. La voix n'est pas modifiée : sur
+sandbox-ulrich, Max est réglé sans éclat et à intensité 1 au plus ; la trace de diagnostic de l'appel était coupée, les
+états vocaux joués ne sont pas connus. La neige parmi les corps et « tombé à genoux » n'ont pas été vérifiés contre le
+canon. Aucun appel payant, aucun rejeu. Écran Admin non vu.
+

@@ -25,3 +25,13 @@ export function asksForAccount(playerText: string): boolean {
   const text = playerText.trim().replace(REFUSALS, ' ').trim();
   return Boolean(text) && REQUESTS.some((pattern) => pattern.test(text));
 }
+
+/**
+ * A short yes to being told more (call 2a281016: « J'ai dit pourquoi pas » fell back to a factual reply). Only
+ * meaningful just after a request to be told, see `accountState`.
+ */
+const ACCEPTANCE = /^(?:(?:euh|oui|ouais|ok|okay|d['’]accord|ah|bon|alors|ben|bah|j['’]ai dit|je dis)[\s,.…!]*)*(?:pourquoi pas|vas[-\s]y|allez[-\s]y|je (?:t['’]|vous )[ée]coute|je veux bien|(?:tu peux|vous pouvez) continuer|go ahead|why not)(?:[\s,.…!]*(?:vas[-\s]y|je t['’][ée]coute|max|emma))*[\s,.…?!]*$/iu;
+
+export function acceptsAccount(playerText: string): boolean {
+  return ACCEPTANCE.test(playerText.trim());
+}

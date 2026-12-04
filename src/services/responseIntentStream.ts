@@ -3,7 +3,7 @@ import { AVA_CHARACTER_REGISTRY } from './characterRegistry';
 import { CHARACTER_NAME_RULE, normalizeCharacterNames } from './characterNames';
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import { enforceGravity } from '@/agents/gravity';
-import { capSentences, describeReplyLimit, type ReplyLimit, type SpokenAmount } from './speechPace';
+import { addressesInterlocutor, capSentences, describeReplyLimit, type ReplyLimit, type SpokenAmount } from './speechPace';
 
 export interface ResponseIntent { goal: string; points: string[]; parole?: string }
 export const SPEECH_BOUNDARY = '\n<speech>\n';
@@ -125,18 +125,38 @@ const isQuestion = (sentence: string) => /\?[\s.!?…]*$/.test(sentence);
  * hands the turn over. Once the character has asked one, only further questions may follow; the first other
  * sentence and everything after it are never spoken. `asked` carries the state across streamed segments.
  */
-export function stopAfterQuestion(text: string, asked: boolean, opening: boolean): { text: string; asked: boolean; closed: boolean } {
+export function stopAfterQuestion(text: string, asked: boolean, opening: boolean,
+  handsOver: (question: string) => boolean = () => true): { text: string; asked: boolean; closed: boolean } {
   const kept: string[] = [];
   const sentences = spokenSentences(text);
   for (const [index, sentence] of sentences.entries()) {
     if (isQuestion(sentence)) {
       kept.push(sentence);
       const words = sentence.match(/[\p{L}\p{N}'’-]+/gu)?.length ?? 0;
-      if (!(opening && index === 0 && words <= ECHO_QUESTION_MAX_WORDS)) asked = true;
+      if (!(opening && index === 0 && words <= ECHO_QUESTION_MAX_WORDS) && handsOver(sentence)) asked = true;
     } else if (asked) return { text: kept.join(' '), asked, closed: true };
     else kept.push(sentence);
   }
   return { text: kept.length === sentences.length ? text.trim() : kept.join(' '), asked, closed: false };
+}
+
+/**
+ * 4 Dec 2026 (Ulrich, call 2a281016): « C'est ça que tu veux savoir ? » after something monstrous makes it sound
+ * trivial. These satisfaction checks are never spoken.
+ */
+const SATISFACTION_CHECK = /c['’]est (?:bien )?(?:[çc]a|cela|ce(?: moment(?:-là)?| passage| que)?)[^?]*(?<![\p{L}])(?:tu|vous) (?:veux|voulez|voulais|vouliez) (?:savoir|entendre|que je)|(?<![\p{L}])(?:tu as|t['’]as|vous avez|as-tu|avez-vous) (?:une |des |d['’]autres )(?:autres? )?questions?(?![\p{L}])|(?<![\p{L}])(?:tu veux|veux-tu|vous voulez|voulez-vous) que je (?:te |vous )?(?:raconte|continue|reprenne)/iu;
+
+/**
+ * Removes the questions the turn does not allow: satisfaction checks everywhere, and any question to the other
+ * person when the account of this turn ends without one. A reply made of nothing else is left whole.
+ */
+function dropUnwantedQuestions(text: string, limit: ReplyLimit | null, alreadySpeaking: boolean): { text: string; removed: boolean } {
+  const sentences = spokenSentences(text);
+  const closedEnding = limit?.stage === 'account' && limit.ending !== 'question';
+  const kept = sentences.filter((sentence) => !isQuestion(sentence)
+    || !(SATISFACTION_CHECK.test(sentence) || closedEnding && addressesInterlocutor(sentence)));
+  if (kept.length === sentences.length || !kept.length && !alreadySpeaking) return { text, removed: false };
+  return { text: kept.join(' '), removed: true };
 }
 
 function hasOpenQuote(text: string): boolean {
@@ -231,7 +251,11 @@ export class ResponseIntentParser {
     const grave = enforceGravity(segment.trim(), !this.emitted);
     this.gravityRemoved += grave.removed;
     if (!grave.text.trim()) return;
-    const turn = stopAfterQuestion(grave.text, this.asked, !this.emitted);
+    const wanted = dropUnwantedQuestions(grave.text, this.limit, Boolean(this.emitted));
+    if (!wanted.text) return;
+    // In an account the character also questions itself (« Pourquoi j'ai fait ça ? ») and goes on.
+    const turn = stopAfterQuestion(wanted.text, this.asked, !this.emitted,
+      this.limit?.stage === 'account' ? addressesInterlocutor : undefined);
     this.asked = turn.asked;
     let text = turn.text;
     let cut = false;
@@ -243,7 +267,7 @@ export class ResponseIntentParser {
     }
     if (turn.closed || cut) { this.closed = true; this.pending = ''; }
     if (!text) return;
-    const rewritten = grave.removed > 0 || turn.closed || cut;
+    const rewritten = grave.removed > 0 || wanted.removed || turn.closed || cut;
     this.emitted = rewritten ? `${this.emitted}${this.emitted ? ' ' : ''}${text}` : prefix;
     this.onSegment(text.trim());
   }

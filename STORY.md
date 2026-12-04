@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-03 (Pas un procès-verbal)  
+> **Last Updated**: 2026-12-04 (« Torture-moi encore »)  
 
 ---
+
+## 4 décembre 2026 — « Torture-moi encore »
+
+À l'écoute, chaque récit de Max se terminait par « c'est ça que tu veux savoir ? ». « C'est comme s'il racontait enfin
+quelque chose de complètement anodin, alors que c'est monstrueux. » Claude a reconnu ses deux phrases, dans le code et
+dans le texte proposé pour la fiche. Désormais raconter coûte au personnage, et le code fait tourner la fin : il cale,
+il reste pris par un détail, il pose une question qui oblige à répondre de quelque chose. Une consigne « de temps en
+temps » n'aurait rien garanti. Pas encore écouté. [Détail](docs/plan_recit_demande.md#lot-13--raconter-coûte-la-fin-change).
 
 ## 3 décembre 2026 — Pas un procès-verbal
 

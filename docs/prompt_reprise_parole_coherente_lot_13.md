@@ -1,5 +1,7 @@
 # Prompt de reprise — écoute du récit vécu (parole cohérente, lot 13)
 
+**Exécuté le 4 décembre 2026** : voir [plan](plan_recit_demande.md#lot-13--raconter-coûte-la-fin-change) et [reprise lot 14](prompt_reprise_parole_coherente_lot_14.md).
+
 À copier dans un nouveau chat Ava (dépôt `/Users/ulrich/CodeProjects/memoways/ava-proto1`, remote
 `https://github.com/memoways/ava-proto1`, en français), après la publication du lot 12 et un appel d'essai.
 
