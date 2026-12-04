@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo : cadrage D3] — 2026-12-04
+
+### Added
+- [Plan](docs/plan_souvenirs_extraits_video.md) : vérification en lecture seule des références « Timeline » de
+  « Vidéos AVA » (70 références, 33 extraits, aucune absente ; une probablement fausse), colonne proposée,
+  synchro, règle de choix, tests, lots. [Prompt du lot 1](docs/prompt_reprise_souvenirs_extraits_video_lot_1.md).
+
+### Fixed
+- Feuille de route : elle affirmait qu'aucun champ souvenir n'existait.
+
+### Verification
+- Documentation seule : aucun code, aucune migration, aucune écriture dans « Caractères » ni « Vidéos AVA »,
+  production intacte. Schéma et règle non validés.
+
 ## [Analyse des vidéos : fonctions Edge redéployées (llm_404)] — 2026-12-04
 
 ### Fixed
