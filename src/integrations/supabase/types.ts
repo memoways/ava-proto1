@@ -1641,7 +1641,6 @@ export type Database = {
           emotions: string[]
           gameplay_step_id: string | null
           id: string
-          memory_refs: string[]
           nature: string | null
           notion_id: string | null
           on_screen: string[]
@@ -1670,7 +1669,6 @@ export type Database = {
           emotions?: string[]
           gameplay_step_id?: string | null
           id?: string
-          memory_refs?: string[]
           nature?: string | null
           notion_id?: string | null
           on_screen?: string[]
@@ -1698,7 +1696,6 @@ export type Database = {
           emotions?: string[]
           gameplay_step_id?: string | null
           id?: string
-          memory_refs?: string[]
           nature?: string | null
           notion_id?: string | null
           on_screen?: string[]
