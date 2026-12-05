@@ -277,6 +277,12 @@ plus, mots vagues exclus) : la ligne « lien concret » de la section 4 se lit a
 `max:J-2.08` : problème de vivier de recherche, à mesurer. [Constat](constat_justesse_extraits_lot_4.md) ·
 [reprise lot 5](prompt_reprise_souvenirs_extraits_video_lot_5.md).
 
+### Lot 5 : mesure de la recherche (5 décembre)
+
+Vivier 11 contre 30 mesuré sur 93 vraies questions ; 30 proposé sur sandbox-ulrich, rien changé. Recette humaine
+non faite, extrait parlé non essayé. [Constat](constat_recherche_souvenirs_lot_5.md) ·
+[reprise lot 6](prompt_reprise_souvenirs_extraits_video_lot_6.md).
+
 ## 7. Validé par Ulrich (4 décembre 2026)
 
 1. **Schéma** : une colonne `video_triggers.memory_refs` au format `max:J-1.11`.

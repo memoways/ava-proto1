@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-05 (« Un mot en commun »)  
+> **Last Updated**: 2026-12-05 (« Chercher plus large »)  
 
 ---
+
+## 5 décembre 2026 — Chercher plus large
+
+Sur quatre-vingt-treize questions réellement posées, le souvenir de l'hôtel, celui de Peter ou le départ de Mona
+restaient juste hors du petit groupe qu'on relisait. En relire trente au lieu de onze les fait remonter, pour
+quelques centièmes de seconde. Mais un souvenir sur quatre change aussi ailleurs, et personne ne l'a entendu :
+le réglage reste tel quel jusqu'à la décision d'Ulrich. Les testeurs, eux, n'étaient pas là.
+[Constat](docs/constat_recherche_souvenirs_lot_5.md).
 
 ## 5 décembre 2026 — Un mot en commun
 

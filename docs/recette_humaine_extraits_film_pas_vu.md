@@ -3,6 +3,8 @@
 **Non faite.** Préparée le 5 décembre 2026. Décision d'Ulrich le même jour : publier après le
 [lot 4](constat_justesse_extraits_lot_4.md), puis inviter les testeurs vers `sandbox-ulrich` (lien d'invitation de
 test externe). Testeurs et date à choisir.
+Le 5 décembre (lot 5) : site en ligne à `c0efb28c`, extraits activés et « Préférence » sur `sandbox-ulrich` ; pas de
+testeurs ce jour-là, à relire avant la recette.
 
 ## Avant
 

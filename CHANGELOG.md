@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 5 : mesure de la recherche] — 2026-12-05
+
+### Added
+- `npm run eval:replay:pool` : rejoue en lecture seule la recherche des souvenirs avec deux viviers de candidats et
+  compare souvenirs, durée serveur et volume de reclassement estimé.
+
+### Verification
+- 93 vraies questions sandbox, 186 recherches (accord d'Ulrich), environ 0,08 $ estimés ; facture non relue.
+- Vivier 11 → 30 : souvenir attendu 7/12 → 11/12 (attendus choisis après lecture), 72/93 questions différentes,
+  médiane serveur 443 → 505 ms. Aucun réglage ni comportement modifié.
+- Site publié relu à `c0efb28c`. Non fait : recette humaine, extrait parlé, écoute à l'oreille.
+- Aucune migration ni Edge Function.
+- [Constat](docs/constat_recherche_souvenirs_lot_5.md) · [prompt du lot 6](docs/prompt_reprise_souvenirs_extraits_video_lot_6.md).
+
 ## [Souvenirs et extraits vidéo, lot 4 : justesse des extraits] — 2026-12-05
 
 ### Changed
