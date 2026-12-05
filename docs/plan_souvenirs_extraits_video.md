@@ -270,6 +270,13 @@ Rejeu et 5 appels courts au micro simulé. Décision d'Ulrich : extraits activé
 l'extrait. L'exemple de la section 4 ne retrouve pas `max:J-2.08` : l'extrait est choisi sans la préférence.
 [Constat](constat_recette_souvenirs_extraits_lot_3.md) · [reprise lot 4](prompt_reprise_souvenirs_extraits_video_lot_4.md).
 
+### Lot 4 : justesse (5 décembre)
+
+Un extrait exige désormais un mot concret commun avec la question ou la réplique (la « confiance 0,85 » ne suffit
+plus, mots vagues exclus) : la ligne « lien concret » de la section 4 se lit ainsi. Écartées listées par titre.
+`max:J-2.08` : problème de vivier de recherche, à mesurer. [Constat](constat_justesse_extraits_lot_4.md) ·
+[reprise lot 5](prompt_reprise_souvenirs_extraits_video_lot_5.md).
+
 ## 7. Validé par Ulrich (4 décembre 2026)
 
 1. **Schéma** : une colonne `video_triggers.memory_refs` au format `max:J-1.11`.

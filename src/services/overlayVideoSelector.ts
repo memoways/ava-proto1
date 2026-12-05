@@ -202,16 +202,22 @@ function wordIndex(text: string): { words: Set<string>; stems: Set<string> } {
 /** Above this confidence a link without a shared word (synonym, paraphrase) is still accepted. */
 export const OVERLAY_PARAPHRASE_MIN_CONFIDENCE = 0.85;
 
+/** Words too vague to be a link when a concrete shared word is required (« temps » of « à temps » is not « temps couvert »). */
+const VAGUE_LINK_WORDS = new Set(("temps chose choses moment moments fois jour jours vie vies gens monde").split(" "));
+
 /**
  * The quoted reply cue must come from the reply and hold a concrete word that is
  * not a first name; the video cue must echo the video's own texts. Reply cue and
  * video then share a concrete word, or the selector is very confident (paraphrase).
+ * `requireSharedWord` (film extracts) drops that exception: a concrete word of the whole heard
+ * text (`replyText`), quoted or not, must be in the video's texts; vague words never count.
  */
 export function checkOverlayLink(
   link: { replyCue: string; videoCue: string; confidence: number },
   replyText: string,
   video: Pick<VideoTriggerRow, "title" | "context" | "description" | "ai_description" | "themes"> & { transcription?: string | null },
   extraNames: readonly string[] = [],
+  options: { requireSharedWord?: boolean } = {},
 ): { ok: true } | { ok: false; detail: string } {
   const reply = cueWords(link.replyCue, extraNames);
   if (!reply.content.length) return { ok: false, detail: reply.names.length ? "name_only" : "no_reply_cue" };
@@ -224,8 +230,13 @@ export function checkOverlayLink(
   const videoIndex = wordIndex(videoText);
   const fromVideo = cueWords(link.videoCue, extraNames).content;
   if (!fromVideo.some((word) => wordIn(word, videoIndex.words, videoIndex.stems))) return { ok: false, detail: "cue_not_in_video" };
-  const shared = inReply.some((word) => wordIn(word, videoIndex.words, videoIndex.stems));
-  if (!shared && link.confidence < OVERLAY_PARAPHRASE_MIN_CONFIDENCE) return { ok: false, detail: "no_shared_word" };
+  // Sentence by sentence, so that a capital opening a sentence is not read as a proper name.
+  const linkWords = options.requireSharedWord
+    ? replyText.split(/[.!?…\n]+/).flatMap((sentence) => cueWords(sentence, extraNames).content).filter((word) => !VAGUE_LINK_WORDS.has(word))
+    : inReply;
+  const shared = linkWords.some((word) => wordIn(word, videoIndex.words, videoIndex.stems));
+  const paraphraseAccepted = !options.requireSharedWord && link.confidence >= OVERLAY_PARAPHRASE_MIN_CONFIDENCE;
+  if (!shared && !paraphraseAccepted) return { ok: false, detail: "no_shared_word" };
   return { ok: true };
 }
 

@@ -127,7 +127,7 @@ describe("groupBySession", () => {
           linkDetail: "name_only",
           candidates: [{ id: "v-suspendus", title: "court" }],
           candidateCount: 1,
-          excluded: { cinematic_cooldown: ["v-brouillard"] },
+          excluded: { cinematic_cooldown: ["v-brouillard", "v-retiree"] },
           replyExcerpt: "Elle parle d'Emma.",
           userExcerpt: "Où est Emma ?",
           rules: { lastVideoTurn: 2 },
@@ -137,7 +137,8 @@ describe("groupBySession", () => {
     const turn = sessions[0].turns[0];
     expect(turn.outcome).toBe("skipped");
     expect(turn.reasonLabel).toBe("lien trop faible : prénom seul");
-    expect(turn.excluded).toEqual([{ reason: "cinematic_cooldown", label: "espacement trop court", videoIds: ["v-brouillard"] }]);
+    expect(turn.excluded).toEqual([{ reason: "cinematic_cooldown", label: "espacement trop court", videoIds: ["v-brouillard", "v-retiree"],
+      titles: [catalog.find((video) => video.id === "v-brouillard")!.title, "titre introuvable (v-retiree)"] }]);
     expect(turn.replyExcerpt).toBe("Elle parle d'Emma.");
     expect(turn.themes).toEqual(["peur"]);
     expect(turn.degraded).toBe(false);

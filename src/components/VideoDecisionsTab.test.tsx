@@ -25,7 +25,7 @@ const report: VideoDecisionReport = {
         confidence: 0.8,
         candidates: [{ id: "v1", title: "Max, Emma et Leo suspendus, tension" }, { id: "v2", title: "Autre" }],
         candidateCount: 2,
-        excluded: [{ reason: "cinematic_cooldown", label: "espacement trop court", videoIds: ["v3"] }],
+        excluded: [{ reason: "cinematic_cooldown", label: "espacement trop court", videoIds: ["v3"], titles: ["Brouillard"] }],
         replyExcerpt: "On est devant le chalet.",
         userExcerpt: "Où es-tu ?",
         linkDetail: null,
@@ -111,7 +111,7 @@ describe("VideoDecisionsTab", () => {
     fireEvent.click(screen.getByText("Tour 3"));
     expect(await screen.findByText(/On est devant le chalet/)).toBeTruthy();
     expect(screen.getByText(/Cinématique montrée pendant que le personnage parle/)).toBeTruthy();
-    expect(screen.getByText(/Écartées · espacement trop court/)).toBeTruthy();
+    expect(screen.getByText("Écartées · espacement trop court : Brouillard")).toBeTruthy();
 
     const themesTab = screen.getByRole("tab", { name: "Par thèmes" });
     fireEvent.mouseDown(themesTab);

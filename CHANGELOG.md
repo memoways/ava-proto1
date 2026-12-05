@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 4 : justesse des extraits] — 2026-12-05
+
+### Changed
+- Un extrait du film exige un mot concret commun entre la question ou la réplique et ses textes : une confiance
+  élevée ne suffit plus, et « temps, chose, moment, fois, jour, vie, gens, monde » ne comptent pas (accord
+  d'Ulrich). Les cinématiques gardent leur contrôle.
+- Décisions vidéo : les vidéos écartées sont listées par titre.
+
+### Verification
+- Rejeu payant : 32 appels, environ 0,10 $ estimés. Réponses rejugées par la version livrée : extraits attendus
+  16/16, faux positifs 0/16 (4 auparavant). Exiger le mot dans la citation donnait 12/16.
+- `max:J-2.08` : 25e au vecteur à cause du contexte récent, hors des 11 candidats reclassés ; envoyé premier avec
+  30. Aucun réglage modifié.
+- Non fait : écoute à l'oreille, recette humaine, extrait parlé (0 transcription vérifiée sur 31).
+- Aucune migration ni Edge Function. Publication autorisée par Ulrich après fusion.
+- [Constat](docs/constat_justesse_extraits_lot_4.md) · [prompt du lot 5](docs/prompt_reprise_souvenirs_extraits_video_lot_5.md).
+
 ## [Souvenirs et extraits vidéo, lot 3 : recette sandbox] — 2026-12-05
 
 ### Changed

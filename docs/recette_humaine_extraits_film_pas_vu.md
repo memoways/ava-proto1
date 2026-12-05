@@ -1,11 +1,13 @@
 # Recette humaine — extraits du film, parcours « film pas vu »
 
-**Non faite.** Préparée le 5 décembre 2026, à planifier par Ulrich.
+**Non faite.** Préparée le 5 décembre 2026. Décision d'Ulrich le même jour : publier après le
+[lot 4](constat_justesse_extraits_lot_4.md), puis inviter les testeurs vers `sandbox-ulrich` (lien d'invitation de
+test externe). Testeurs et date à choisir.
 
 ## Avant
 
 - Publier la version voulue (accord d'Ulrich) et relire `data-commit-sha` sur la page publiée ; vérifier
-  « Activer les extraits » dans l'environnement utilisé (aucun réglage de production aujourd'hui).
+  « Activer les extraits » dans `sandbox-ulrich` (aucun réglage de production aujourd'hui).
 - Deux ou trois personnes **n'ayant pas vu le film** (pas Benoît). Ordinateur ou téléphone, son audible.
 - Ne rien leur dire des extraits : on veut leur réaction spontanée.
 

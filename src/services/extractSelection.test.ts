@@ -119,6 +119,24 @@ describe("selection answer", () => {
   it("a shared theme without a concrete link is refused", () => {
     expect(parseExtractSelection(answer({ replyCue: "famille", videoCue: "famille" }), [spokenVerified], ctx, ["Max"]).status).toBe("weak_link");
   });
+  it("high confidence without a shared concrete word, or on a vague word alone, never selects (5 Dec false positives)", () => {
+    const attack = extract({ id: "n", title: "Emma attaque inconnu qui s'avère être Max", description: null,
+      ai_description: "Une personne se déplace dans un environnement sombre, éclairé par une lampe torche. Des flocons tombent." });
+    const shelter = extract({ id: "h", title: "Max découvre l'homme inconnu sous l'abri effondré", description: null,
+      ai_description: "La lumière est douce, suggérant un temps couvert ou le crépuscule." });
+    const read = (video: ExtractVideo, userMessage: string, replyText: string, replyCue: string, videoCue: string, confidence: number) =>
+      parseExtractSelection(JSON.stringify({ videoId: "v1", confidence, replyCue, videoCue, complement: "on voit la scène elle-même" }),
+        [video], { userMessage, replyText }, ["Emma"]);
+    expect(read(attack, "Il fait quel temps chez vous ?", "Du brouillard, tout le temps.", "Du brouillard, tout le temps", "Des flocons tombent", 0.87))
+      .toMatchObject({ status: "weak_link", detail: "no_shared_word" });
+    expect(read(attack, "Vous vous disputez souvent ?", "Mais on tient ensemble.", "on tient ensemble", "les deux personnes", 0.99).status).toBe("weak_link");
+    expect(read(shelter, "C'est quoi ton plus grand regret ?", "Ne pas avoir été là à temps.", "pas avoir été là à temps", "un temps couvert", 0.99))
+      .toMatchObject({ status: "weak_link", detail: "no_shared_word" });
+    expect(read(attack, "Tu as eu peur ?", "J'avais la lampe torche.", "la lampe torche", "une lampe torche", 0.75).status).toBe("selected");
+    // The shared word may be outside the quoted cue, in the question or the reply.
+    expect(read(attack, "Qu'est-ce que tu tenais ?", "J'ai eu très peur. Torche à la main, dehors.", "J'ai eu très peur", "environnement sombre", 0.9).status)
+      .toBe("selected");
+  });
   it("an extract that adds nothing is refused", () => {
     expect(parseExtractSelection(answer({ complement: "" }), [spokenVerified], ctx, ["Max"]).status).toBe("no_complement");
   });

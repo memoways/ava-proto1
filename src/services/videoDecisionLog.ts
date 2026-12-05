@@ -249,7 +249,8 @@ export interface DecisionTurn {
   confidence: number | null;
   candidates: DecisionCandidate[];
   candidateCount: number | null;
-  excluded: { reason: string; label: string; videoIds: string[] }[];
+  /** `titles` follows `videoIds`: current catalogue title, else the title logged with the turn. */
+  excluded: { reason: string; label: string; videoIds: string[]; titles: string[] }[];
   replyExcerpt: string | null;
   userExcerpt: string | null;
   linkDetail: string | null;
@@ -463,15 +464,14 @@ export function decisionReasonLabel(reason: string | null, linkDetail: string | 
   return base;
 }
 
-function excludedFrom(payload: Payload): { reason: string; label: string; videoIds: string[] }[] {
+function excludedFrom(payload: Payload, titleFor: (id: string) => string): DecisionTurn["excluded"] {
   const raw = payload.excluded;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
   return Object.entries(raw as Record<string, unknown>)
-    .map(([reason, ids]) => ({
-      reason,
-      label: reasonLabel(reason),
-      videoIds: Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string" && Boolean(id)) : [],
-    }))
+    .map(([reason, ids]) => {
+      const videoIds = Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string" && Boolean(id)) : [];
+      return { reason, label: reasonLabel(reason), videoIds, titles: videoIds.map(titleFor) };
+    })
     .filter((entry) => entry.videoIds.length > 0);
 }
 
@@ -644,7 +644,9 @@ export function groupBySession(
       confidence,
       candidates: parsed.candidates.map((candidate) => ({ ...candidate, title: titles.get(candidate.id) ?? candidate.title })),
       candidateCount: parsed.count,
-      excluded: excludedFrom(richest).map((entry) => ({ ...entry, videoIds: entry.videoIds })),
+      excluded: excludedFrom(richest, (id) => titles.get(id)
+        ?? parsed.candidates.find((candidate) => candidate.id === id)?.title
+        ?? `titre introuvable (${id})`),
       replyExcerpt,
       userExcerpt,
       linkDetail,
