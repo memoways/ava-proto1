@@ -48,8 +48,10 @@ for (const item of corpus) {
     const linked = ex.orderExtractCandidates(gate.candidates, memoryRefs).filter((v) => ex.extractSharedMemoryRefs(v, memoryRefs).length).map((v) => v.title);
     rows.push({ id: item.id, run, memoryRefs, linked, status: selection.status, picked, confidence: selection.status === "selected" ? selection.confidence : null,
       presentation: selection.status === "selected" ? selection.presentation : null,
+      reason: selection.status === "selected" ? selection.reason : null, complement: selection.status === "selected" ? selection.complement : null,
       detail: selection.status === "selected" ? null : selection.detail ?? null, raw: selection.status === "invalid" || selection.status === "weak_link" ? lastRaw.slice(0, 400) : undefined, latencyMs: Math.round(selection.latencyMs), expect: item.expect,
-      ok: item.expect.length ? picked !== null && item.expect.includes(picked) : picked === null });
+      // Some Notion titles are stored decomposed (NFD): compare composed.
+      ok: item.expect.length ? picked !== null && item.expect.some((title) => title.normalize("NFC") === picked.normalize("NFC")) : picked === null });
   }
 }
 const withExpect = rows.filter((r) => (r.expect as string[]).length);

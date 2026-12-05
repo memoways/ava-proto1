@@ -168,10 +168,15 @@ function normalizeWord(word: string): string {
 }
 const STOPWORDS = new Set(STOPWORD_LIST.map(normalizeWord));
 
+/** Words of a text. Composed first: some Notion titles are stored decomposed (NFD), and a combining accent would cut the word. */
+function wordTokens(text: string): string[] {
+  return text.normalize("NFC").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+}
+
 /** Content words of a cue; proper names (story names, capitalized words after the first) are counted apart. */
 function cueWords(cue: string, extraNames: readonly string[]): { content: string[]; names: string[] } {
   const known = new Set([...STORY_NAMES, ...extraNames.map(normalizeWord)].map(normalizeWord));
-  const tokens = cue.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const tokens = wordTokens(cue);
   const content: string[] = [];
   const names: string[] = [];
   tokens.forEach((token, index) => {
@@ -190,7 +195,7 @@ function wordIn(word: string, haystackWords: ReadonlySet<string>, haystackStems:
 }
 
 function wordIndex(text: string): { words: Set<string>; stems: Set<string> } {
-  const words = new Set(text.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(normalizeWord));
+  const words = new Set(wordTokens(text).map(normalizeWord));
   return { words, stems: new Set([...words].filter((word) => word.length >= 5).map((word) => word.slice(0, 5))) };
 }
 

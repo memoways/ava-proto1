@@ -47,6 +47,7 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   overlay_no_allowed_video: "aucune vidéo autorisée",
   overlay_reply_too_short: "réplique trop courte pour superposer",
   overlay_reply_over: "réplique déjà terminée",
+  overlay_extract_priority: "un extrait du film passe devant",
   overlay_selection_none: "aucune vidéo ne convient",
   overlay_selection_low_confidence: "confiance trop faible",
   overlay_selection_weak_link: "lien trop faible",
