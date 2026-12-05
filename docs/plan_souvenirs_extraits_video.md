@@ -292,7 +292,7 @@ faite. [Constat](constat_recette_souvenirs_extraits_lot_6.md) · [reprise lot 7]
 ### Lot 7 : au tour de la question (5 décembre)
 
 Recherche fusionnée livrée en réglage désactivé, à activer sur sandbox-ulrich après publication. Extraits silencieux :
-4 s pour démarrer. Après synchronisation des vidéos par Ulrich : écart entre extraits 1 sur sandbox-ulrich. Parlé non
+4 s pour démarrer. Vidéos synchronisées par Ulrich, écart entre extraits 1 sur sandbox-ulrich seul. Parlé non
 essayé, recette humaine non faite. [Constat](constat_requete_et_demarrage_lot_7.md) ·
 [reprise lot 8](prompt_reprise_souvenirs_extraits_video_lot_8.md).
 

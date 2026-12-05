@@ -1,6 +1,6 @@
 # Bon souvenir et bon extrait au tour de la question (souvenirs et extraits, lot 7), constat
 
-Date : 5 décembre 2026. Code et mesure. Aucune écriture Notion, aucune écriture dans les bases du jeu, aucune
+Date : 5 décembre 2026. Code et mesure. Aucune écriture Notion, une seule écriture en base (§ 4), aucune
 migration ni Edge Function, aucune publication, aucune production. **Rien écouté ; la recette humaine avec des
 personnes n'ayant pas vu le film n'est toujours pas faite** (aucun testeur annoncé).
 
@@ -57,12 +57,15 @@ réplique, donc moins longtemps. Pas de préchargement : il demanderait de charg
 
 - Notion « Vidéos AVA » (lecture) : les 31 parlés « En ligne » portent « Transcription vérifiée » (cochée par Ulrich).
 - Base du jeu (lecture) : 37 extraits, **0 vérifié** au moment de la lecture : synchronisation des vidéos non faite.
-  Le catalogue est commun à tous les environnements, production comprise. Ulrich la lance lui-même.
+  Le catalogue est commun à tous les environnements, production comprise.
+- **Synchronisation faite ensuite par Ulrich** (relu à la livraison, mise à jour 15:23 UTC) : 36 extraits vérifiés
+  sur 37, dont les 31 parlés. Le seul non vérifié est silencieux (« Max tue un protogyne à l'hôtel »).
 - Certaines transcriptions cochées gardent des erreurs visibles (« L'homme inconnu était Lise » : « J'ai dit pour la
   vulve / pour nos vacances à » ; « Max attache l'homme inconnu » : « Parlons de notre projet de vacances à
   l'Atlantique. »). Le sélecteur d'extraits lit ce texte.
-- Écart entre extraits : accord pour passer à **1** sur `sandbox-ulrich` après la synchronisation (retour : 2).
-  **Pas encore fait.** Parlé non essayé.
+- Écart entre extraits passé à **1** sur `sandbox-ulrich` seulement (accord d'Ulrich, après la synchronisation) :
+  seule la clé `MIN_TURNS_BETWEEN` écrite par le connecteur Lovable, relue ; Benoît et Romed restent à 2.
+  Retour : remettre 2. **Parlé non essayé.**
 
 ## 5. Validations
 

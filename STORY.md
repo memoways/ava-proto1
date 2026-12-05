@@ -12,8 +12,8 @@
 La mesure a confirmé l'impression : la recherche écoutait trop la phrase d'avant. Mais n'écouter que la question
 laisse Max sans souvenir une fois sur quatre. Ulrich a retenu les deux écoutes à la fois, à essayer d'abord chez
 lui ; les relances gardent l'ancienne. Les scènes muettes reçoivent une seconde et demie de plus pour arriver, et
-le journal dira désormais ce qui manquait. Il a coché toutes les transcriptions parlées : reste à les faire
-entrer dans le jeu, et à les entendre. [Constat](docs/constat_requete_et_demarrage_lot_7.md).
+le journal dira désormais ce qui manquait. Il a coché toutes les transcriptions parlées et les a fait entrer
+dans le jeu : reste à les entendre. [Constat](docs/constat_requete_et_demarrage_lot_7.md).
 
 ## 5 décembre 2026 — Un tour de retard
 
