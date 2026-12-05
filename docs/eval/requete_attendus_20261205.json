@@ -1,0 +1,24 @@
+{
+  "note": "Souvenirs attendus, fixés avant la mesure du lot 7. Appel bc87b3f6 : choisis sur les souvenirs envoyés au tour suivant (constat lot 6). Autres : liste du constat lot 5. Choisis par l'agent sur les titres : indicatif.",
+  "expected": {
+    "bc87b3f6:3": ["max:J-2.08", "max:J-2.09", "max:J-2.06", "max:J-2.05"],
+    "bc87b3f6:4": ["max:J-3.16", "max:J-1.01"],
+    "bc87b3f6:5": ["max:J-3.16", "max:J-1.01"],
+    "bc87b3f6:6": ["max:J-1.08", "max:J-2.09"],
+    "bc87b3f6:8": ["max:J-4.10", "max:J-3.02"],
+    "bc87b3f6:9": ["max:J-4.10", "max:J-3.02", "max:J-3.03"],
+    "bc87b3f6:10": ["max:J-3.02", "max:J-3.03"],
+    "3146f3d3:3": ["max:J-2.08"],
+    "3146f3d3:4": ["max:J-4.10", "max:J-3.02"],
+    "3146f3d3:5": ["max:J-1.01", "max:J-3.16"],
+    "3146f3d3:8": ["emma:J-3.25"],
+    "3146f3d3:10": ["emma:J-3.25"],
+    "3146f3d3:11": ["emma:J-5.13"],
+    "ffe45068:5": ["max:J-1.08"],
+    "57809577:4": ["max:J-1.01", "max:J-3.16"],
+    "78c8cee7:10": ["max:J-1.08"],
+    "e019831f:4": ["max:S-3.01", "max:J-2.20"],
+    "e019831f:11": ["max:J-1.09"],
+    "e019831f:12": ["max:J-1.09"]
+  }
+}

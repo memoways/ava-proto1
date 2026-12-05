@@ -1,0 +1,4112 @@
+{
+  "environment": "sandbox-romed",
+  "pool": 30,
+  "topK": 6,
+  "capturedAt": "2026-12-05T15:17:08.039Z",
+  "tokens": {
+    "actuel": 349385,
+    "question": 174828,
+    "joueur": 283438
+  },
+  "questions": [
+    {
+      "session": "e019831f",
+      "turn": 1,
+      "character": "Max",
+      "question": "Bonjour Max. Moi, c'est Romed. Je fais partie de la cellule des bénévoles. Et on m'a dit de prendre avec toi pour pour voir comment comment vous allez, comment comment je peux t'aider,",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "actuel": [
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.77,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:permanent.02",
+            "title": "Ton métier, celui d'Emma",
+            "score": 0.47,
+            "vectorRank": 24
+          },
+          {
+            "ref": "max:J-3.14",
+            "title": "Tu les convaincs avec l'anecdote de la Volvo",
+            "score": 0.46,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.46,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.45,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-1.19",
+            "title": "À Lausanne : l'appel à la police et la procédure par téléphone",
+            "score": 0.44,
+            "vectorRank": 4
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.76,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.07",
+            "title": "L'homme à la casquette : « roulez du côté gauche »",
+            "score": 0.47,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-3.15",
+            "title": "Léo t'ouvre la porte, et vous vous retrouvez tous à l'étage",
+            "score": 0.47,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.46,
+            "vectorRank": 18
+          },
+          {
+            "ref": "max:J-3.14",
+            "title": "Tu les convaincs avec l'anecdote de la Volvo",
+            "score": 0.46,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-1.01",
+            "title": "Tu emmènes Peter et Anne voir l'homme sous l'abri",
+            "score": 0.45,
+            "vectorRank": 27
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.76,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.07",
+            "title": "L'homme à la casquette : « roulez du côté gauche »",
+            "score": 0.47,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-3.15",
+            "title": "Léo t'ouvre la porte, et vous vous retrouvez tous à l'étage",
+            "score": 0.47,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.46,
+            "vectorRank": 18
+          },
+          {
+            "ref": "max:J-3.14",
+            "title": "Tu les convaincs avec l'anecdote de la Volvo",
+            "score": 0.46,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-1.01",
+            "title": "Tu emmènes Peter et Anne voir l'homme sous l'abri",
+            "score": 0.45,
+            "vectorRank": 27
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.76,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.07",
+            "title": "L'homme à la casquette : « roulez du côté gauche »",
+            "score": 0.47,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:permanent.02",
+            "title": "Ton métier, celui d'Emma",
+            "score": 0.47,
+            "vectorRank": 24
+          },
+          {
+            "ref": "max:J-3.15",
+            "title": "Léo t'ouvre la porte, et vous vous retrouvez tous à l'étage",
+            "score": 0.47,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-3.14",
+            "title": "Tu les convaincs avec l'anecdote de la Volvo",
+            "score": 0.46,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.46,
+            "vectorRank": 18
+          }
+        ]
+      },
+      "serverMs": {
+        "actuel": 517,
+        "question": 478,
+        "joueur": 459
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 2,
+      "character": "Max",
+      "question": "Donc, si j'avais compris, vous êtes, vous étiez à la montagne. Vous êtes rentré hier soir Vous avez fait quoi à la montagne exactement",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "question": [
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.8,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.17",
+            "title": "Anne te demande de les ramener, tu leur dis que tu appelleras la police",
+            "score": 0.79,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.03",
+            "title": "Le gouffre : un emballage rouge dans ta poche",
+            "score": 0.76,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.01",
+            "title": "Tu emmènes Peter et Anne voir l'homme sous l'abri",
+            "score": 0.74,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.19",
+            "title": "À Lausanne : l'appel à la police et la procédure par téléphone",
+            "score": 0.72,
+            "vectorRank": 23
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.7,
+            "vectorRank": 16
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.78,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.17",
+            "title": "Anne te demande de les ramener, tu leur dis que tu appelleras la police",
+            "score": 0.76,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.03",
+            "title": "Le gouffre : un emballage rouge dans ta poche",
+            "score": 0.74,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:J-1.01",
+            "title": "Tu emmènes Peter et Anne voir l'homme sous l'abri",
+            "score": 0.72,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.19",
+            "title": "À Lausanne : l'appel à la police et la procédure par téléphone",
+            "score": 0.7,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-3.05",
+            "title": "À travers la forêt, jusqu'au chalet voisin",
+            "score": 0.7,
+            "vectorRank": 5
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.79,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.76,
+            "vectorRank": 20
+          },
+          {
+            "ref": "max:J-2.15",
+            "title": "Agotha parle des camps, et Emma quitte la table",
+            "score": 0.73,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.7,
+            "vectorRank": 17
+          },
+          {
+            "ref": "max:J-2.19",
+            "title": "« Agotha inventait-elle au sujet de Mona ? »",
+            "score": 0.7,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:J-3.15",
+            "title": "Léo t'ouvre la porte, et vous vous retrouvez tous à l'étage",
+            "score": 0.7,
+            "vectorRank": 3
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.8,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.79,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.17",
+            "title": "Anne te demande de les ramener, tu leur dis que tu appelleras la police",
+            "score": 0.79,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.76,
+            "vectorRank": 20
+          },
+          {
+            "ref": "max:J-1.03",
+            "title": "Le gouffre : un emballage rouge dans ta poche",
+            "score": 0.76,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-2.15",
+            "title": "Agotha parle des camps, et Emma quitte la table",
+            "score": 0.73,
+            "vectorRank": 6
+          }
+        ]
+      },
+      "serverMs": {
+        "question": 462,
+        "joueur": 466,
+        "actuel": 537
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 3,
+      "character": "Max",
+      "question": "Ouais, ok, comme ça, c'est c'est ça ça a l'air assez grave. Mais donc, vous êtes monté à la montagne à au début pour pour faire quoi exactement",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "joueur": [
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.72,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.17",
+            "title": "Anne te demande de les ramener, tu leur dis que tu appelleras la police",
+            "score": 0.72,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.03",
+            "title": "Le gouffre : un emballage rouge dans ta poche",
+            "score": 0.69,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-1.01",
+            "title": "Tu emmènes Peter et Anne voir l'homme sous l'abri",
+            "score": 0.68,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-3.10",
+            "title": "Tu ligotes l'homme et tu l'emmènes en forêt",
+            "score": 0.67,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-1.19",
+            "title": "À Lausanne : l'appel à la police et la procédure par téléphone",
+            "score": 0.66,
+            "vectorRank": 30
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.8,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.74,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-3.10",
+            "title": "Tu ligotes l'homme et tu l'emmènes en forêt",
+            "score": 0.71,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.71,
+            "vectorRank": 19
+          },
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.7,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-2.08",
+            "title": "La poêle d'Anne, et tes coups de fusil",
+            "score": 0.7,
+            "vectorRank": 26
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-3.10",
+            "title": "Tu ligotes l'homme et tu l'emmènes en forêt",
+            "score": 0.63,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.17",
+            "title": "Anne te demande de les ramener, tu leur dis que tu appelleras la police",
+            "score": 0.6,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-3.16",
+            "title": "L'abri s'est effondré : l'homme est mort",
+            "score": 0.59,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-4.06",
+            "title": "L'inventaire de Léo, et le panneau solaire qui ne donne rien",
+            "score": 0.59,
+            "vectorRank": 8
+          },
+          {
+            "ref": "max:J-3.06",
+            "title": "Dans le chalet voisin : un pull féminin, et un homme devant chez vous",
+            "score": 0.58,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-3.04",
+            "title": "Tu pars vérifier l'autre chalet, les enfants restent enfermés",
+            "score": 0.58,
+            "vectorRank": 15
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-3.10",
+            "title": "Tu ligotes l'homme et tu l'emmènes en forêt",
+            "score": 0.63,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.8,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.17",
+            "title": "Anne te demande de les ramener, tu leur dis que tu appelleras la police",
+            "score": 0.6,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.74,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-3.16",
+            "title": "L'abri s'est effondré : l'homme est mort",
+            "score": 0.59,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-4.06",
+            "title": "L'inventaire de Léo, et le panneau solaire qui ne donne rien",
+            "score": 0.59,
+            "vectorRank": 8
+          }
+        ]
+      },
+      "serverMs": {
+        "joueur": 482,
+        "actuel": 785,
+        "question": 466
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 4,
+      "character": "Max",
+      "question": "Et j'ai lu que as aussi une fille Mona. Pourquoi elle n'est pas venue avec vous",
+      "followUp": false,
+      "short": false,
+      "expected": [
+        "max:S-3.01",
+        "max:J-2.20"
+      ],
+      "matches": {
+        "actuel": [
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.82,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.8,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.76,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.73,
+            "vectorRank": 19
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.71,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-3.24",
+            "title": "Sur le canapé, la photo de Mona sur le téléphone d'Emma",
+            "score": 0.7,
+            "vectorRank": 11
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.8,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.77,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.76,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.72,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.7,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:M-1.03",
+            "title": "Mona, enfermée, veut voir Timothé",
+            "score": 0.69,
+            "vectorRank": 6
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.81,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.77,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.75,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.7,
+            "vectorRank": 23
+          },
+          {
+            "ref": "max:J-3.24",
+            "title": "Sur le canapé, la photo de Mona sur le téléphone d'Emma",
+            "score": 0.7,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.69,
+            "vectorRank": 13
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.8,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.77,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.76,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.76,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.7,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:M-1.03",
+            "title": "Mona, enfermée, veut voir Timothé",
+            "score": 0.69,
+            "vectorRank": 6
+          }
+        ]
+      },
+      "serverMs": {
+        "actuel": 537,
+        "question": 467,
+        "joueur": 570
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 5,
+      "character": "Max",
+      "question": "Donc, mon a était Protogyne, puis, elle habitait chez ton père.",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "question": [
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.85,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.67,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.65,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-2.04",
+            "title": "Dans la voiture, Anne parle de la protogynie et de Peter",
+            "score": 0.63,
+            "vectorRank": 2
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.86,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.81,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.79,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.69,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:J-3.24",
+            "title": "Sur le canapé, la photo de Mona sur le téléphone d'Emma",
+            "score": 0.65,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.64,
+            "vectorRank": 9
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.89,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.84,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.8,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.78,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-3.24",
+            "title": "Sur le canapé, la photo de Mona sur le téléphone d'Emma",
+            "score": 0.71,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-5.04",
+            "title": "Dans la voiture : « On est perdus ? », Mona, et la dispute des enfants",
+            "score": 0.7,
+            "vectorRank": 4
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.85,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.89,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.84,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.65,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-2.04",
+            "title": "Dans la voiture, Anne parle de la protogynie et de Peter",
+            "score": 0.63,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.78,
+            "vectorRank": 3
+          }
+        ]
+      },
+      "serverMs": {
+        "question": 419,
+        "joueur": 490,
+        "actuel": 509
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 6,
+      "character": "Max",
+      "question": "Ok. Alors, je comprends donc que que vous êtes parti à la montagne pour surtout mettre à l'abri à ma à et Emma. Et donc vous c'est c'est un chalet que tu connaissais déjà avant ou ou ou tu l'avais découvert",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "joueur": [
+          {
+            "ref": "max:J-7.02",
+            "title": "Vous décidez de quitter la ville, et ton père propose le chalet d'Éric",
+            "score": 0.76,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.75,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.05",
+            "title": "Dans le couloir : « ce chalet pouvait être celui d'Éric »",
+            "score": 0.72,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.71,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-3.05",
+            "title": "À travers la forêt, jusqu'au chalet voisin",
+            "score": 0.71,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-4.04",
+            "title": "Emma t'appelle à la fenêtre, et Léo et Ava ont vu un autre chalet",
+            "score": 0.69,
+            "vectorRank": 7
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.85,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-3.26",
+            "title": "Ta mauvaise conscience, et ce que tu dis à Philippe de Mona",
+            "score": 0.77,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.76,
+            "vectorRank": 12
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.73,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-3.24",
+            "title": "Sur le canapé, la photo de Mona sur le téléphone d'Emma",
+            "score": 0.72,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-7.02",
+            "title": "Vous décidez de quitter la ville, et ton père propose le chalet d'Éric",
+            "score": 0.72,
+            "vectorRank": 25
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-3.23",
+            "title": "Philippe connaît le chalet : la clé dans la corbeille, l'armoire aux provisions",
+            "score": 0.81,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-7.02",
+            "title": "Vous décidez de quitter la ville, et ton père propose le chalet d'Éric",
+            "score": 0.79,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-3.05",
+            "title": "À travers la forêt, jusqu'au chalet voisin",
+            "score": 0.75,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.04",
+            "title": "Emma t'appelle à la fenêtre, et Léo et Ava ont vu un autre chalet",
+            "score": 0.73,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-5.08",
+            "title": "Arrivée sous la neige, et le chevreuil qui agonise",
+            "score": 0.73,
+            "vectorRank": 28
+          },
+          {
+            "ref": "max:J-4.05",
+            "title": "Dans le couloir : « ce chalet pouvait être celui d'Éric »",
+            "score": 0.72,
+            "vectorRank": 24
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-3.23",
+            "title": "Philippe connaît le chalet : la clé dans la corbeille, l'armoire aux provisions",
+            "score": 0.81,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.85,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-7.02",
+            "title": "Vous décidez de quitter la ville, et ton père propose le chalet d'Éric",
+            "score": 0.79,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-3.26",
+            "title": "Ta mauvaise conscience, et ce que tu dis à Philippe de Mona",
+            "score": 0.77,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-3.05",
+            "title": "À travers la forêt, jusqu'au chalet voisin",
+            "score": 0.75,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.76,
+            "vectorRank": 12
+          }
+        ]
+      },
+      "serverMs": {
+        "joueur": 497,
+        "actuel": 507,
+        "question": 555
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 7,
+      "character": "Max",
+      "question": "Mais au début, quand vous êtes arrivé à la montagne, tout allait bien.",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "actuel": [
+          {
+            "ref": "max:J-7.02",
+            "title": "Vous décidez de quitter la ville, et ton père propose le chalet d'Éric",
+            "score": 0.77,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-4.05",
+            "title": "Dans le couloir : « ce chalet pouvait être celui d'Éric »",
+            "score": 0.75,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-5.09",
+            "title": "Aucune clé ne fonctionne, et Emma se fige devant la porte",
+            "score": 0.74,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.10",
+            "title": "Tu casses une vitre, et Emma te lance la clé de roue",
+            "score": 0.72,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-5.01",
+            "title": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp",
+            "score": 0.72,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-5.04",
+            "title": "Dans la voiture : « On est perdus ? », Mona, et la dispute des enfants",
+            "score": 0.72,
+            "vectorRank": 25
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-3.15",
+            "title": "Léo t'ouvre la porte, et vous vous retrouvez tous à l'étage",
+            "score": 0.74,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-5.08",
+            "title": "Arrivée sous la neige, et le chevreuil qui agonise",
+            "score": 0.68,
+            "vectorRank": 25
+          },
+          {
+            "ref": "max:J-5.04",
+            "title": "Dans la voiture : « On est perdus ? », Mona, et la dispute des enfants",
+            "score": 0.66,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-4.06",
+            "title": "L'inventaire de Léo, et le panneau solaire qui ne donne rien",
+            "score": 0.65,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-5.05",
+            "title": "La voiture secoue, le pneu est à plat, un chausse-trape",
+            "score": 0.65,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-4.01",
+            "title": "Le thé, la cuisinière, et une vieille voiture derrière le chalet",
+            "score": 0.65,
+            "vectorRank": 18
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-3.23",
+            "title": "Philippe connaît le chalet : la clé dans la corbeille, l'armoire aux provisions",
+            "score": 0.77,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-3.15",
+            "title": "Léo t'ouvre la porte, et vous vous retrouvez tous à l'étage",
+            "score": 0.75,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-3.05",
+            "title": "À travers la forêt, jusqu'au chalet voisin",
+            "score": 0.73,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-7.02",
+            "title": "Vous décidez de quitter la ville, et ton père propose le chalet d'Éric",
+            "score": 0.73,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-5.19",
+            "title": "Le premier repas devant la cheminée",
+            "score": 0.72,
+            "vectorRank": 23
+          },
+          {
+            "ref": "max:J-5.10",
+            "title": "Tu casses une vitre, et Emma te lance la clé de roue",
+            "score": 0.72,
+            "vectorRank": 8
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-3.15",
+            "title": "Léo t'ouvre la porte, et vous vous retrouvez tous à l'étage",
+            "score": 0.74,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-7.02",
+            "title": "Vous décidez de quitter la ville, et ton père propose le chalet d'Éric",
+            "score": 0.77,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-5.08",
+            "title": "Arrivée sous la neige, et le chevreuil qui agonise",
+            "score": 0.68,
+            "vectorRank": 25
+          },
+          {
+            "ref": "max:J-4.05",
+            "title": "Dans le couloir : « ce chalet pouvait être celui d'Éric »",
+            "score": 0.75,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-5.04",
+            "title": "Dans la voiture : « On est perdus ? », Mona, et la dispute des enfants",
+            "score": 0.66,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-5.09",
+            "title": "Aucune clé ne fonctionne, et Emma se fige devant la porte",
+            "score": 0.74,
+            "vectorRank": 1
+          }
+        ]
+      },
+      "serverMs": {
+        "actuel": 536,
+        "question": 476,
+        "joueur": 475
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 8,
+      "character": "Max",
+      "question": "Ok. Et puis, après, donc, vous êtes installé dans ce chalet. Et et puis c'est à quel moment que que les les problèmes ont commencé",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "question": [
+          {
+            "ref": "max:J-5.09",
+            "title": "Aucune clé ne fonctionne, et Emma se fige devant la porte",
+            "score": 0.71,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-5.08",
+            "title": "Arrivée sous la neige, et le chevreuil qui agonise",
+            "score": 0.69,
+            "vectorRank": 12
+          },
+          {
+            "ref": "max:J-5.10",
+            "title": "Tu casses une vitre, et Emma te lance la clé de roue",
+            "score": 0.69,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-4.06",
+            "title": "L'inventaire de Léo, et le panneau solaire qui ne donne rien",
+            "score": 0.69,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.11",
+            "title": "Léo force le cadenas, et tu perds ton calme",
+            "score": 0.69,
+            "vectorRank": 17
+          },
+          {
+            "ref": "max:J-5.19",
+            "title": "Le premier repas devant la cheminée",
+            "score": 0.68,
+            "vectorRank": 9
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-5.09",
+            "title": "Aucune clé ne fonctionne, et Emma se fige devant la porte",
+            "score": 0.74,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-5.08",
+            "title": "Arrivée sous la neige, et le chevreuil qui agonise",
+            "score": 0.73,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-4.11",
+            "title": "Léo force le cadenas, et tu perds ton calme",
+            "score": 0.72,
+            "vectorRank": 22
+          },
+          {
+            "ref": "max:J-3.15",
+            "title": "Léo t'ouvre la porte, et vous vous retrouvez tous à l'étage",
+            "score": 0.72,
+            "vectorRank": 18
+          },
+          {
+            "ref": "max:J-5.10",
+            "title": "Tu casses une vitre, et Emma te lance la clé de roue",
+            "score": 0.71,
+            "vectorRank": 19
+          },
+          {
+            "ref": "max:J-4.06",
+            "title": "L'inventaire de Léo, et le panneau solaire qui ne donne rien",
+            "score": 0.71,
+            "vectorRank": 1
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-5.10",
+            "title": "Tu casses une vitre, et Emma te lance la clé de roue",
+            "score": 0.86,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.09",
+            "title": "Aucune clé ne fonctionne, et Emma se fige devant la porte",
+            "score": 0.85,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.11",
+            "title": "Léo force le cadenas, et tu perds ton calme",
+            "score": 0.77,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-5.11",
+            "title": "Vous entrez : les lanternes LED et le plan du rez-de-chaussée",
+            "score": 0.69,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.69,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-3.21",
+            "title": "Un coup à la porte te fait lâcher son bras",
+            "score": 0.68,
+            "vectorRank": 22
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-5.09",
+            "title": "Aucune clé ne fonctionne, et Emma se fige devant la porte",
+            "score": 0.71,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-5.10",
+            "title": "Tu casses une vitre, et Emma te lance la clé de roue",
+            "score": 0.86,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.08",
+            "title": "Arrivée sous la neige, et le chevreuil qui agonise",
+            "score": 0.69,
+            "vectorRank": 12
+          },
+          {
+            "ref": "max:J-4.11",
+            "title": "Léo force le cadenas, et tu perds ton calme",
+            "score": 0.77,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-4.06",
+            "title": "L'inventaire de Léo, et le panneau solaire qui ne donne rien",
+            "score": 0.69,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.11",
+            "title": "Vous entrez : les lanternes LED et le plan du rez-de-chaussée",
+            "score": 0.69,
+            "vectorRank": 9
+          }
+        ]
+      },
+      "serverMs": {
+        "question": 800,
+        "joueur": 489,
+        "actuel": 512
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 9,
+      "character": "Max",
+      "question": "Alors, maintenant, avec la distance, c'était quoi cette ombre derrière la la la porte de la gauche",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "joueur": [
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.75,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.64,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-5.10",
+            "title": "Tu casses une vitre, et Emma te lance la clé de roue",
+            "score": 0.64,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-3.22",
+            "title": "Philippe sur le pas de la porte : la canne à pêche et le bateau",
+            "score": 0.64,
+            "vectorRank": 30
+          },
+          {
+            "ref": "max:J-5.11",
+            "title": "Vous entrez : les lanternes LED et le plan du rez-de-chaussée",
+            "score": 0.63,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-3.06",
+            "title": "Dans le chalet voisin : un pull féminin, et un homme devant chez vous",
+            "score": 0.63,
+            "vectorRank": 1
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-4.10",
+            "title": "Le thermos encore chaud sous le siège : tu décides de ne rien dire à Emma",
+            "score": 0.79,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.78,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-3.02",
+            "title": "Tu avoues le thermos à Emma",
+            "score": 0.71,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-4.02",
+            "title": "Tu préviens Emma et tu sors vérifier",
+            "score": 0.66,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.66,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-4.09",
+            "title": "Emma te parle d'Ava, et Ava s'éloigne vers la vieille voiture",
+            "score": 0.66,
+            "vectorRank": 4
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.64,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-2.09",
+            "title": "Derrière une porte : Peter, vivant",
+            "score": 0.61,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.53,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-5.11",
+            "title": "Vous entrez : les lanternes LED et le plan du rez-de-chaussée",
+            "score": 0.53,
+            "vectorRank": 20
+          },
+          {
+            "ref": "max:J-3.22",
+            "title": "Philippe sur le pas de la porte : la canne à pêche et le bateau",
+            "score": 0.52,
+            "vectorRank": 12
+          },
+          {
+            "ref": "max:J-3.06",
+            "title": "Dans le chalet voisin : un pull féminin, et un homme devant chez vous",
+            "score": 0.5,
+            "vectorRank": 2
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.64,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.10",
+            "title": "Le thermos encore chaud sous le siège : tu décides de ne rien dire à Emma",
+            "score": 0.79,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-2.09",
+            "title": "Derrière une porte : Peter, vivant",
+            "score": 0.61,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.53,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-3.02",
+            "title": "Tu avoues le thermos à Emma",
+            "score": 0.71,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-5.11",
+            "title": "Vous entrez : les lanternes LED et le plan du rez-de-chaussée",
+            "score": 0.53,
+            "vectorRank": 20
+          }
+        ]
+      },
+      "serverMs": {
+        "joueur": 527,
+        "actuel": 489,
+        "question": 480
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 10,
+      "character": "Max",
+      "question": "Mit mit neues Gehör wird ja dies tu arrives à dire d'où Venice, cette ombre derrière la porte Est-ce qu'il y a une explication pour ça",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "actuel": [
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.81,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.11",
+            "title": "Léo force le cadenas, et tu perds ton calme",
+            "score": 0.58,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:J-4.12",
+            "title": "Dans la grange : « Éric ne voulait pas qu'on entre ici »",
+            "score": 0.58,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-5.08",
+            "title": "Arrivée sous la neige, et le chevreuil qui agonise",
+            "score": 0.51,
+            "vectorRank": 26
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.49,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-4.13",
+            "title": "Le cadenas de remplacement : Léo te rend la clé",
+            "score": 0.49,
+            "vectorRank": 19
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.58,
+            "vectorRank": 1
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.58,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-2.09",
+            "title": "Derrière une porte : Peter, vivant",
+            "score": 0.49,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.42,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:J-3.22",
+            "title": "Philippe sur le pas de la porte : la canne à pêche et le bateau",
+            "score": 0.41,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-3.06",
+            "title": "Dans le chalet voisin : un pull féminin, et un homme devant chez vous",
+            "score": 0.4,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.4,
+            "vectorRank": 8
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.58,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.11",
+            "title": "Léo force le cadenas, et tu perds ton calme",
+            "score": 0.58,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:J-4.12",
+            "title": "Dans la grange : « Éric ne voulait pas qu'on entre ici »",
+            "score": 0.58,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-5.08",
+            "title": "Arrivée sous la neige, et le chevreuil qui agonise",
+            "score": 0.51,
+            "vectorRank": 26
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.49,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-4.13",
+            "title": "Le cadenas de remplacement : Léo te rend la clé",
+            "score": 0.49,
+            "vectorRank": 19
+          }
+        ]
+      },
+      "serverMs": {
+        "actuel": 487,
+        "question": 599,
+        "joueur": 468
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 11,
+      "character": "Max",
+      "question": "Ok. Moi, j'ai lu le protocole de que vous avez déposé à la police hier par téléphone, et il me semble qu'à la fin, de votre séjour, il y avait une Protogyne Karine, est sortie de la grange. L'ombre pourrait devenir pourrait être la, c'est à elle peut-être que vous avez déjà vu à l'époque.",
+      "followUp": false,
+      "short": false,
+      "expected": [
+        "max:J-1.09"
+      ],
+      "matches": {
+        "question": [
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.71,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.58,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.57,
+            "vectorRank": 20
+          },
+          {
+            "ref": "max:J-3.13",
+            "title": "Dans la grange du chalet voisin : un coup de feu",
+            "score": 0.56,
+            "vectorRank": 30
+          },
+          {
+            "ref": "max:J-1.05",
+            "title": "Anne a touché le corps, et l'emballage rouge dans ta poche",
+            "score": 0.53,
+            "vectorRank": 25
+          },
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.52,
+            "vectorRank": 23
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.65,
+            "vectorRank": 28
+          },
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.64,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-3.13",
+            "title": "Dans la grange du chalet voisin : un coup de feu",
+            "score": 0.54,
+            "vectorRank": 22
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.52,
+            "vectorRank": 25
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.51,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.48,
+            "vectorRank": 19
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.75,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.12",
+            "title": "Dans la grange : « Éric ne voulait pas qu'on entre ici »",
+            "score": 0.58,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.54,
+            "vectorRank": 28
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.53,
+            "vectorRank": 20
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.51,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.48,
+            "vectorRank": 23
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.71,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.75,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.58,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-4.12",
+            "title": "Dans la grange : « Éric ne voulait pas qu'on entre ici »",
+            "score": 0.58,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-3.13",
+            "title": "Dans la grange du chalet voisin : un coup de feu",
+            "score": 0.56,
+            "vectorRank": 30
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.53,
+            "vectorRank": 20
+          }
+        ]
+      },
+      "serverMs": {
+        "question": 572,
+        "joueur": 536,
+        "actuel": 925
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 12,
+      "character": "Max",
+      "question": "Et puis, explique-moi, c'était qui exactement cette Karine",
+      "followUp": false,
+      "short": false,
+      "expected": [
+        "max:J-1.09"
+      ],
+      "matches": {
+        "joueur": [
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.74,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.55,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.55,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-3.13",
+            "title": "Dans la grange du chalet voisin : un coup de feu",
+            "score": 0.52,
+            "vectorRank": 27
+          },
+          {
+            "ref": "max:J-1.05",
+            "title": "Anne a touché le corps, et l'emballage rouge dans ta poche",
+            "score": 0.5,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.46,
+            "vectorRank": 10
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.72,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.58,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.56,
+            "vectorRank": 8
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.55,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-4.05",
+            "title": "Dans le couloir : « ce chalet pouvait être celui d'Éric »",
+            "score": 0.49,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-3.06",
+            "title": "Dans le chalet voisin : un pull féminin, et un homme devant chez vous",
+            "score": 0.47,
+            "vectorRank": 18
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.65,
+            "vectorRank": 1
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.65,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.72,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-4.08",
+            "title": "L'ombre sous la porte de la grange : tu refuses de forcer le cadenas",
+            "score": 0.58,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.55,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-4.05",
+            "title": "Dans le couloir : « ce chalet pouvait être celui d'Éric »",
+            "score": 0.49,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-3.06",
+            "title": "Dans le chalet voisin : un pull féminin, et un homme devant chez vous",
+            "score": 0.47,
+            "vectorRank": 18
+          }
+        ]
+      },
+      "serverMs": {
+        "joueur": 887,
+        "actuel": 482,
+        "question": 609
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 13,
+      "character": "Max",
+      "question": "Donc tu es en train de me dire que Léo a",
+      "followUp": false,
+      "short": true,
+      "expected": null,
+      "matches": {
+        "actuel": [
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.8,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.68,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.10",
+            "title": "Agotha et Philippe meurent",
+            "score": 0.56,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.55,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.54,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.52,
+            "vectorRank": 7
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:permanent.04",
+            "title": "Léo, ton fils",
+            "score": 0.7,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.69,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-4.13",
+            "title": "Le cadenas de remplacement : Léo te rend la clé",
+            "score": 0.69,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.69,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-2.16",
+            "title": "Le pain, et le geste de Léo",
+            "score": 0.67,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.67,
+            "vectorRank": 5
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.66,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.64,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.59,
+            "vectorRank": 8
+          },
+          {
+            "ref": "max:permanent.04",
+            "title": "Léo, ton fils",
+            "score": 0.57,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.55,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.54,
+            "vectorRank": 17
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:permanent.04",
+            "title": "Léo, ton fils",
+            "score": 0.7,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.8,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.69,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.68,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.13",
+            "title": "Le cadenas de remplacement : Léo te rend la clé",
+            "score": 0.69,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.10",
+            "title": "Agotha et Philippe meurent",
+            "score": 0.56,
+            "vectorRank": 6
+          }
+        ]
+      },
+      "serverMs": {
+        "actuel": 514,
+        "question": 641,
+        "joueur": 459
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 14,
+      "character": "Max",
+      "question": "tué Karine Ok, mais ça va être assez traumatisant pour lui. Il il il vous a réussi à lui parler de de ça Il il va il il dit comment ça le fait d'avoir",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "question": [
+          {
+            "ref": "max:J-1.10",
+            "title": "Agotha et Philippe meurent",
+            "score": 0.55,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.55,
+            "vectorRank": 27
+          },
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.54,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.5,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.47,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-3.19",
+            "title": "Emma s'assoit près de toi : tu avoues la mort de l'homme",
+            "score": 0.44,
+            "vectorRank": 4
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.59,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.10",
+            "title": "Agotha et Philippe meurent",
+            "score": 0.57,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.55,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.53,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.51,
+            "vectorRank": 8
+          },
+          {
+            "ref": "max:J-4.18",
+            "title": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+            "score": 0.5,
+            "vectorRank": 13
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.75,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.10",
+            "title": "Agotha et Philippe meurent",
+            "score": 0.57,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.53,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.52,
+            "vectorRank": 24
+          },
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.52,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.47,
+            "vectorRank": 17
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-1.10",
+            "title": "Agotha et Philippe meurent",
+            "score": 0.55,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.75,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.55,
+            "vectorRank": 27
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.53,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.18",
+            "title": "Les corps dans la grange, les valises, la route",
+            "score": 0.5,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.47,
+            "vectorRank": 2
+          }
+        ]
+      },
+      "serverMs": {
+        "question": 484,
+        "joueur": 486,
+        "actuel": 472
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 15,
+      "character": "Max",
+      "question": "quelqu'un. Et puis il y a juste un truc que je n'ai pas compris, tu disais que c'était ton fusil à toi Ce n'est pas vraiment vrai non",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "joueur": [
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.64,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.61,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.61,
+            "vectorRank": 20
+          },
+          {
+            "ref": "max:J-1.10",
+            "title": "Agotha et Philippe meurent",
+            "score": 0.61,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.6,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-2.08",
+            "title": "La poêle d'Anne, et tes coups de fusil",
+            "score": 0.57,
+            "vectorRank": 10
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.67,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.62,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.10",
+            "title": "Agotha et Philippe meurent",
+            "score": 0.57,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.57,
+            "vectorRank": 20
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.56,
+            "vectorRank": 12
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.54,
+            "vectorRank": 3
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.72,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.67,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-2.08",
+            "title": "La poêle d'Anne, et tes coups de fusil",
+            "score": 0.64,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.62,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-3.07",
+            "title": "Emma tient un fusil sur un homme à genoux",
+            "score": 0.61,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-3.22",
+            "title": "Philippe sur le pas de la porte : la canne à pêche et le bateau",
+            "score": 0.6,
+            "vectorRank": 13
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.72,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.67,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-2.08",
+            "title": "La poêle d'Anne, et tes coups de fusil",
+            "score": 0.64,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.10",
+            "title": "Agotha et Philippe meurent",
+            "score": 0.57,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.62,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.09",
+            "title": "Anne, Karine, Léo : Karine tombe sur Louise",
+            "score": 0.57,
+            "vectorRank": 20
+          }
+        ]
+      },
+      "serverMs": {
+        "joueur": 472,
+        "actuel": 517,
+        "question": 475
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 16,
+      "character": "Max",
+      "question": "Ouais, effectivement. Donc, tu, tu as pointé le sur Ava et Emma, mais pourquoi tu as fait ça",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "actuel": [
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.82,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.81,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.76,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-3.10",
+            "title": "Tu ligotes l'homme et tu l'emmènes en forêt",
+            "score": 0.66,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.64,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-1.06",
+            "title": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+            "score": 0.61,
+            "vectorRank": 26
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.88,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-4.10",
+            "title": "Le thermos encore chaud sous le siège : tu décides de ne rien dire à Emma",
+            "score": 0.67,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.66,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.66,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-3.02",
+            "title": "Tu avoues le thermos à Emma",
+            "score": 0.65,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-4.16",
+            "title": "La bonne nuit aux enfants : la lanterne d'Ava",
+            "score": 0.64,
+            "vectorRank": 7
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.86,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.7,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.69,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-3.10",
+            "title": "Tu ligotes l'homme et tu l'emmènes en forêt",
+            "score": 0.65,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.65,
+            "vectorRank": 25
+          },
+          {
+            "ref": "max:J-3.07",
+            "title": "Emma tient un fusil sur un homme à genoux",
+            "score": 0.62,
+            "vectorRank": 18
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.88,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.82,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.10",
+            "title": "Le thermos encore chaud sous le siège : tu décides de ne rien dire à Emma",
+            "score": 0.67,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.66,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.76,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.66,
+            "vectorRank": 1
+          }
+        ]
+      },
+      "serverMs": {
+        "actuel": 936,
+        "question": 474,
+        "joueur": 539
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 17,
+      "character": "Max",
+      "question": "Donc, tu as essayé d'empêcher en fait, qu'ils ont eu un contact qu'il y a eu un contact entre Ava et Emma, c'est ça Je peux comprendre quelque part que que tu voulais empêcher ça. C'était quand même l'idée de base. C'est à la montagne, à la montagne peut empêcher que, que, qu'elle soit contaminée.",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "question": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.79,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-3.09",
+            "title": "Tu parles à Ava, enfermée dans sa chambre",
+            "score": 0.76,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.75,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.73,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.73,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-3.14",
+            "title": "Tu les convaincs avec l'anecdote de la Volvo",
+            "score": 0.71,
+            "vectorRank": 3
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.77,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.72,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-3.09",
+            "title": "Tu parles à Ava, enfermée dans sa chambre",
+            "score": 0.72,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.71,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.7,
+            "vectorRank": 17
+          },
+          {
+            "ref": "max:J-4.10",
+            "title": "Le thermos encore chaud sous le siège : tu décides de ne rien dire à Emma",
+            "score": 0.67,
+            "vectorRank": 24
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.86,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.83,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.72,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-3.09",
+            "title": "Tu parles à Ava, enfermée dans sa chambre",
+            "score": 0.72,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.7,
+            "vectorRank": 8
+          },
+          {
+            "ref": "max:J-3.08",
+            "title": "Papi a donné son fusil à Léo, dans ton dos, sans t'en parler",
+            "score": 0.68,
+            "vectorRank": 1
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.79,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.86,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-3.09",
+            "title": "Tu parles à Ava, enfermée dans sa chambre",
+            "score": 0.76,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.83,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.75,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.72,
+            "vectorRank": 5
+          }
+        ]
+      },
+      "serverMs": {
+        "question": 503,
+        "joueur": 511,
+        "actuel": 844
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 18,
+      "character": "Max",
+      "question": "Ok. Et puis maintenant, il faut il faut, qu'est-ce qu'il faut faire maintenant Donc vous êtes, vous êtes rentré à la maison et puis, est-ce que, est-ce que vous avez pu ensemble avec toi et Emma pour savoir comment comment faire pour la suite.",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "joueur": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.74,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.71,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.71,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-3.09",
+            "title": "Tu parles à Ava, enfermée dans sa chambre",
+            "score": 0.7,
+            "vectorRank": 8
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.7,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-3.14",
+            "title": "Tu les convaincs avec l'anecdote de la Volvo",
+            "score": 0.65,
+            "vectorRank": 2
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.77,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.76,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.74,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.74,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.72,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-3.09",
+            "title": "Tu parles à Ava, enfermée dans sa chambre",
+            "score": 0.7,
+            "vectorRank": 4
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.59,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-7.02",
+            "title": "Vous décidez de quitter la ville, et ton père propose le chalet d'Éric",
+            "score": 0.59,
+            "vectorRank": 19
+          },
+          {
+            "ref": "max:J-5.20",
+            "title": "Emma, dans la chambre : « combien de temps pourrons-nous tenir ? »",
+            "score": 0.58,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-3.15",
+            "title": "Léo t'ouvre la porte, et vous vous retrouvez tous à l'étage",
+            "score": 0.57,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-3.18",
+            "title": "Dans la cuisine, tu dis à Anne que tu n'as pas retrouvé Peter",
+            "score": 0.57,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-3.20",
+            "title": "« Il faut le dire à Anne » : tu lui agrippes le bras",
+            "score": 0.57,
+            "vectorRank": 8
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.59,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.77,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-7.02",
+            "title": "Vous décidez de quitter la ville, et ton père propose le chalet d'Éric",
+            "score": 0.59,
+            "vectorRank": 19
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.76,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-5.20",
+            "title": "Emma, dans la chambre : « combien de temps pourrons-nous tenir ? »",
+            "score": 0.58,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.74,
+            "vectorRank": 10
+          }
+        ]
+      },
+      "serverMs": {
+        "joueur": 529,
+        "actuel": 508,
+        "question": 601
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 19,
+      "character": "Max",
+      "question": "Je voulais dire que, est-ce que tu as réussi à discuter avec Emma depuis que vous êtes rentrée pour savoir un peu comment vous allez faire mais si vous arrivez à vous mettre d'accord sur sur sur ce qui reste à faire maintenant.",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "actuel": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.72,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.71,
+            "vectorRank": 8
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.66,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.14",
+            "title": "Léo te prend le fusil",
+            "score": 0.64,
+            "vectorRank": 19
+          },
+          {
+            "ref": "max:J-1.13",
+            "title": "Tu pointes ton fusil sur Emma, puis sur Ava",
+            "score": 0.61,
+            "vectorRank": 18
+          },
+          {
+            "ref": "max:J-3.09",
+            "title": "Tu parles à Ava, enfermée dans sa chambre",
+            "score": 0.6,
+            "vectorRank": 4
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-2.02",
+            "title": "Emma énervée : « quel est le plan ? »",
+            "score": 0.63,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:permanent.07",
+            "title": "Votre couple égalitaire",
+            "score": 0.61,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.20",
+            "title": "Emma, dans la chambre : « combien de temps pourrons-nous tenir ? »",
+            "score": 0.59,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-3.03",
+            "title": "« Tu deviens comme ton père »",
+            "score": 0.57,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-3.20",
+            "title": "« Il faut le dire à Anne » : tu lui agrippes le bras",
+            "score": 0.57,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.57,
+            "vectorRank": 8
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-2.02",
+            "title": "Emma énervée : « quel est le plan ? »",
+            "score": 0.58,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-5.20",
+            "title": "Emma, dans la chambre : « combien de temps pourrons-nous tenir ? »",
+            "score": 0.58,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:permanent.07",
+            "title": "Votre couple égalitaire",
+            "score": 0.57,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-2.18",
+            "title": "Tu te réveilles et tu attends Emma sur la banquette",
+            "score": 0.56,
+            "vectorRank": 18
+          },
+          {
+            "ref": "max:J-3.20",
+            "title": "« Il faut le dire à Anne » : tu lui agrippes le bras",
+            "score": 0.55,
+            "vectorRank": 8
+          },
+          {
+            "ref": "max:J-3.03",
+            "title": "« Tu deviens comme ton père »",
+            "score": 0.55,
+            "vectorRank": 6
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-2.02",
+            "title": "Emma énervée : « quel est le plan ? »",
+            "score": 0.63,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.72,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:permanent.07",
+            "title": "Votre couple égalitaire",
+            "score": 0.61,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.71,
+            "vectorRank": 8
+          },
+          {
+            "ref": "max:J-5.20",
+            "title": "Emma, dans la chambre : « combien de temps pourrons-nous tenir ? »",
+            "score": 0.59,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.07",
+            "title": "Peter et Anne arrivent, Léo et Louise sortent de la forêt, Ava est perdue",
+            "score": 0.66,
+            "vectorRank": 1
+          }
+        ]
+      },
+      "serverMs": {
+        "actuel": 545,
+        "question": 445,
+        "joueur": 608
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 20,
+      "character": "Max",
+      "question": "Et est-ce que tu appréhendes le le moment où Emma se va va se transformer en homme ou ou tu es assez sereine par rapport à ça.",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "question": [
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.78,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.74,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.65,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.65,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.6,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-2.15",
+            "title": "Agotha parle des camps, et Emma quitte la table",
+            "score": 0.58,
+            "vectorRank": 13
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.74,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.68,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.62,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.61,
+            "vectorRank": 26
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.57,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-2.15",
+            "title": "Agotha parle des camps, et Emma quitte la table",
+            "score": 0.54,
+            "vectorRank": 15
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.69,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.66,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.65,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.62,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-2.15",
+            "title": "Agotha parle des camps, et Emma quitte la table",
+            "score": 0.61,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.59,
+            "vectorRank": 12
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.78,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.74,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.65,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.65,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.65,
+            "vectorRank": 9
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.6,
+            "vectorRank": 15
+          }
+        ]
+      },
+      "serverMs": {
+        "question": 496,
+        "joueur": 510,
+        "actuel": 570
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 21,
+      "character": "Max",
+      "question": "Et ça, ça te fait peur de le le le fait que tout à coup, tu vas vivre avec un 1 homme",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "joueur": [
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.75,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.67,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.63,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.61,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.52,
+            "vectorRank": 27
+          },
+          {
+            "ref": "max:J-2.15",
+            "title": "Agotha parle des camps, et Emma quitte la table",
+            "score": 0.51,
+            "vectorRank": 22
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.71,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.67,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.65,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.59,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.51,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-2.15",
+            "title": "Agotha parle des camps, et Emma quitte la table",
+            "score": 0.49,
+            "vectorRank": 20
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.55,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.54,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.49,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:permanent.09",
+            "title": "Votre fidélité, et ce que vous vous dites quand l'un de vous est attiré ailleurs",
+            "score": 0.47,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:permanent.07",
+            "title": "Votre couple égalitaire",
+            "score": 0.44,
+            "vectorRank": 5
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.55,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.54,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.49,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.65,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:permanent.09",
+            "title": "Votre fidélité, et ce que vous vous dites quand l'un de vous est attiré ailleurs",
+            "score": 0.47,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.59,
+            "vectorRank": 21
+          }
+        ]
+      },
+      "serverMs": {
+        "joueur": 523,
+        "actuel": 569,
+        "question": 436
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 22,
+      "character": "Max",
+      "question": "Mais en tout cas, tu es euh tu es prêt à, à essayer tout ce que tu peux faire. Ce n'est pas du tout que tu dis, non, c'est exclu il faut que qu'on se sépare ou comme ça, tu tu tu es assez ouvert en fait pour affronter ce, de ce ce ce ce ce ce changement quoi.",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "actuel": [
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.7,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.61,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.59,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:permanent.09",
+            "title": "Votre fidélité, et ce que vous vous dites quand l'un de vous est attiré ailleurs",
+            "score": 0.51,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.20",
+            "title": "Emma, dans la chambre : « combien de temps pourrons-nous tenir ? »",
+            "score": 0.49,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-3.21",
+            "title": "Un coup à la porte te fait lâcher son bras",
+            "score": 0.49,
+            "vectorRank": 27
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.52,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.45,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.45,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.45,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-5.20",
+            "title": "Emma, dans la chambre : « combien de temps pourrons-nous tenir ? »",
+            "score": 0.44,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-3.03",
+            "title": "« Tu deviens comme ton père »",
+            "score": 0.43,
+            "vectorRank": 16
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.51,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-5.20",
+            "title": "Emma, dans la chambre : « combien de temps pourrons-nous tenir ? »",
+            "score": 0.43,
+            "vectorRank": 12
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.43,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:permanent.09",
+            "title": "Votre fidélité, et ce que vous vous dites quand l'un de vous est attiré ailleurs",
+            "score": 0.42,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.42,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.41,
+            "vectorRank": 8
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.52,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.45,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.61,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:J-7.01",
+            "title": "Mona sonne à la porte, et tu parles à travers",
+            "score": 0.45,
+            "vectorRank": 11
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.59,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:permanent.09",
+            "title": "Votre fidélité, et ce que vous vous dites quand l'un de vous est attiré ailleurs",
+            "score": 0.51,
+            "vectorRank": 1
+          }
+        ]
+      },
+      "serverMs": {
+        "actuel": 484,
+        "question": 440,
+        "joueur": 556
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 23,
+      "character": "Max",
+      "question": "Bon, en tout cas, je trouve ça courageux et et puis je trouve ça, oui, je je trouve ça très, ça montre quand même une grande ouverture de tapin. C'est plutôt bien. Après, c'est clair qu'on a la peine à s'imaginer qu'est-ce que ça va nous faire pour nous et puis aussi comment ça va influencer Emma, parce que les changements hormonais, ça ça peut quand même avoir une influence sur son caractère. Et puis, et puis elle peut être totalement troublée de tout à coup se retrouver dans un dans un corps d'homme, c'est clair.",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "question": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.65,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.62,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.57,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.54,
+            "vectorRank": 5
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.52,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.15",
+            "title": "Le virus, solution de la nature ? Et le virus injuste",
+            "score": 0.51,
+            "vectorRank": 4
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.63,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.6,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.57,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.55,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.5,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-4.15",
+            "title": "Le virus, solution de la nature ? Et le virus injuste",
+            "score": 0.48,
+            "vectorRank": 7
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.63,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.63,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.62,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.54,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.49,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-4.15",
+            "title": "Le virus, solution de la nature ? Et le virus injuste",
+            "score": 0.48,
+            "vectorRank": 7
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.65,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.63,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.62,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.57,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:S-3.01",
+            "title": "Mona devient protogyne et part chez ton père",
+            "score": 0.52,
+            "vectorRank": 2
+          },
+          {
+            "ref": "max:J-4.15",
+            "title": "Le virus, solution de la nature ? Et le virus injuste",
+            "score": 0.51,
+            "vectorRank": 4
+          }
+        ]
+      },
+      "serverMs": {
+        "question": 514,
+        "joueur": 476,
+        "actuel": 519
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 24,
+      "character": "Max",
+      "question": "Tu sais quoi, Max Moi, moi, je vais je vais raccrocher maintenant et je vais appeler Emma pour parler un peu avec elle et puis après, je, je te rappellerai. Est-ce que ça te va",
+      "followUp": false,
+      "short": false,
+      "expected": null,
+      "matches": {
+        "joueur": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.64,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.64,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.6,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-2.18",
+            "title": "Tu te réveilles et tu attends Emma sur la banquette",
+            "score": 0.58,
+            "vectorRank": 27
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.58,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.57,
+            "vectorRank": 22
+          }
+        ],
+        "actuel": [
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.66,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.63,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.6,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-1.11",
+            "title": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+            "score": 0.58,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-3.03",
+            "title": "« Tu deviens comme ton père »",
+            "score": 0.57,
+            "vectorRank": 7
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.56,
+            "vectorRank": 15
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:J-4.04",
+            "title": "Emma t'appelle à la fenêtre, et Léo et Ava ont vu un autre chalet",
+            "score": 0.67,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-4.02",
+            "title": "Tu préviens Emma et tu sors vérifier",
+            "score": 0.62,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.62,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.61,
+            "vectorRank": 3
+          },
+          {
+            "ref": "max:J-2.18",
+            "title": "Tu te réveilles et tu attends Emma sur la banquette",
+            "score": 0.61,
+            "vectorRank": 16
+          },
+          {
+            "ref": "max:J-4.10",
+            "title": "Le thermos encore chaud sous le siège : tu décides de ne rien dire à Emma",
+            "score": 0.6,
+            "vectorRank": 28
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:J-4.04",
+            "title": "Emma t'appelle à la fenêtre, et Léo et Ava ont vu un autre chalet",
+            "score": 0.67,
+            "vectorRank": 21
+          },
+          {
+            "ref": "max:J-1.12",
+            "title": "Ava dit vrai : Emma recule d'un pas, puis avance",
+            "score": 0.66,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.02",
+            "title": "Tu préviens Emma et tu sors vérifier",
+            "score": 0.62,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-1.15",
+            "title": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+            "score": 0.63,
+            "vectorRank": 4
+          },
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.62,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.17",
+            "title": "Devant la cheminée : « tu m'aimerais encore ? »",
+            "score": 0.6,
+            "vectorRank": 3
+          }
+        ]
+      },
+      "serverMs": {
+        "joueur": 485,
+        "actuel": 488,
+        "question": 473
+      }
+    },
+    {
+      "session": "e019831f",
+      "turn": 25,
+      "character": "Max",
+      "question": "Ok, alors à tout à l'heure.",
+      "followUp": false,
+      "short": true,
+      "expected": null,
+      "matches": {
+        "actuel": [
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.69,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.66,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-5.13",
+            "title": "Léo au feu, et la vaisselle mouillée dans la cuisine",
+            "score": 0.65,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-3.18",
+            "title": "Dans la cuisine, tu dis à Anne que tu n'as pas retrouvé Peter",
+            "score": 0.62,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.59,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-5.15",
+            "title": "Les provisions au garde-manger, et le collage de photos sans Éric",
+            "score": 0.59,
+            "vectorRank": 23
+          }
+        ],
+        "question": [
+          {
+            "ref": "max:permanent.07",
+            "title": "Votre couple égalitaire",
+            "score": 0.42,
+            "vectorRank": 1
+          }
+        ],
+        "joueur": [
+          {
+            "ref": "max:J-4.04",
+            "title": "Emma t'appelle à la fenêtre, et Léo et Ava ont vu un autre chalet",
+            "score": 0.62,
+            "vectorRank": 26
+          },
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.6,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.02",
+            "title": "Tu préviens Emma et tu sors vérifier",
+            "score": 0.58,
+            "vectorRank": 13
+          },
+          {
+            "ref": "max:J-1.20",
+            "title": "La déposition à quatre, Léo et Ava apprennent que Mona est dans un camp, la police qui ne peut plus arrêter, et la nuit",
+            "score": 0.58,
+            "vectorRank": 24
+          },
+          {
+            "ref": "max:J-2.18",
+            "title": "Tu te réveilles et tu attends Emma sur la banquette",
+            "score": 0.57,
+            "vectorRank": 14
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.57,
+            "vectorRank": 4
+          }
+        ],
+        "fusion": [
+          {
+            "ref": "max:permanent.07",
+            "title": "Votre couple égalitaire",
+            "score": 0.42,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:J-4.07",
+            "title": "La photo de Mona sur le téléphone d'Emma",
+            "score": 0.69,
+            "vectorRank": 1
+          },
+          {
+            "ref": "max:aujourd'hui.01",
+            "title": "Chacun de son côté, et l'appel de la cellule de bénévoles",
+            "score": 0.66,
+            "vectorRank": 10
+          },
+          {
+            "ref": "max:J-5.13",
+            "title": "Léo au feu, et la vaisselle mouillée dans la cuisine",
+            "score": 0.65,
+            "vectorRank": 15
+          },
+          {
+            "ref": "max:J-3.18",
+            "title": "Dans la cuisine, tu dis à Anne que tu n'as pas retrouvé Peter",
+            "score": 0.62,
+            "vectorRank": 6
+          },
+          {
+            "ref": "max:J-2.20",
+            "title": "Tu avoues, Emma s'en va, tu cries ton secret",
+            "score": 0.59,
+            "vectorRank": 13
+          }
+        ]
+      },
+      "serverMs": {
+        "actuel": 552,
+        "question": 388,
+        "joueur": 499
+      }
+    }
+  ]
+}

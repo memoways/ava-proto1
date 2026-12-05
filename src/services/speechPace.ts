@@ -153,15 +153,19 @@ export function accountState(history: ConversationMessage[]): { heard: number; o
   return { heard, open: since < ACCEPTANCE_WINDOW, asked: [...new Set(asked)].slice(-ASKED_BEFORE_MAX) };
 }
 
+/** The player asks for the rest of an account, or accepts to be told it. `history` as in `accountState`. */
+export function isAccountFollowUp(history: ConversationMessage[], playerText: string): boolean {
+  return continuesAccount(playerText) || acceptsAccount(playerText) && accountState(history).open;
+}
+
 /**
  * On a follow-up of an account (« et après », « pourquoi pas »): the souvenirs this character already received
  * in replies heard during the current call, so the search brings something else (call 973aea25: the same one
  * three turns in a row). Empty on any other sentence. `history` as in `accountState`.
  */
 export function souvenirsToSetAside(history: ConversationMessage[], playerText: string): ReadonlySet<string> {
-  const followUp = continuesAccount(playerText) || acceptsAccount(playerText) && accountState(history).open;
   const sent = new Set<string>();
-  if (!followUp) return sent;
+  if (!isAccountFollowUp(history, playerText)) return sent;
   for (const message of history) {
     if (message.role === 'user') continue;
     if (message.callStart) sent.clear();

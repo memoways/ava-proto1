@@ -593,6 +593,22 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     expect(vi.mocked(simulateMaxResponse).mock.calls[0][0].ragCandidates).toHaveLength(1);
   });
 
+  it("recherche fusionnée activée : deux recherches sur une phrase ordinaire, une seule sur une relance", async () => {
+    const base = getGameplaySettings();
+    vi.mocked(getGameplaySettings).mockReturnValue({ ...base, RAG_QUERY_FUSION: true });
+    try {
+      await processPRD4Turn({ sessionId: null, conversationHistory: makeConversation(2), userMessage: "Et l'hôtel ?", userRole: null, timeElapsedSeconds: 90 });
+      expect(vi.mocked(queryRAGDetailed).mock.calls.map((call) => [call[0], call[1]])).toEqual([
+        ["Et l'hôtel ?", "question-2 response-2"], ["Et l'hôtel ?", ""],
+      ]);
+      vi.mocked(queryRAGDetailed).mockClear();
+      await processPRD4Turn({ sessionId: null, conversationHistory: makeConversation(2), userMessage: "Et après.", userRole: null, timeElapsedSeconds: 120 });
+      expect(vi.mocked(queryRAGDetailed).mock.calls.map((call) => call[1])).toEqual(["question-2 response-2"]);
+    } finally {
+      vi.mocked(getGameplaySettings).mockReturnValue(base);
+    }
+  });
+
   it("J3 : sans session, la mémoire rejouée en mémoire nourrit le personnage et le GM, sans lecture ni écriture de session", async () => {
     const replayed = (await vi.importActual<typeof import("@/services/conversationMemoryV1")>("@/services/conversationMemoryV1"))
       .mergeConversationMemory(null, { interlocutor: { name: "Claire" }, topics: ["chevreuil"] }, 2, "max");

@@ -37,6 +37,15 @@ export const CINEMATIC_OVERLAY_REVEAL_MS = 400;
 export const CINEMATIC_OVERLAY_CLOSE_MS = 600;
 /** Overlay: from the decision, the media and the voice must both be ready within this delay. */
 export const CINEMATIC_OVERLAY_START_DEADLINE_MS = 2_500;
+/**
+ * Same delay for a silent film extract (memories lot 7): its first playable data is a whole 4 s segment,
+ * measured at 1.3 to 2.9 s on a cold start, so it may appear later in the reply rather than be dropped.
+ */
+export const CINEMATIC_EXTRACT_OVERLAY_START_DEADLINE_MS = 4_000;
+
+export function cinematicOverlayStartDeadlineMs(filmExtract: boolean): number {
+  return filmExtract ? CINEMATIC_EXTRACT_OVERLAY_START_DEADLINE_MS : CINEMATIC_OVERLAY_START_DEADLINE_MS;
+}
 
 /** « Interrompre la conversation » (current behaviour) or « Superposer à la réponse ». */
 export type CinematicPresentation = "interrupt" | "overlay";
@@ -245,6 +254,23 @@ export function cinematicDroppedBeforePlayback<T>(
 ): boolean {
   if (previous.phase === "overlay_waiting") return next.phase === "idle";
   return (previous.phase === "pending" || previous.phase === "fading_out") && (next.phase === "idle" || next.phase === "fading_in");
+}
+
+export interface OverlayStartReport {
+  /** What was not ready when the overlay was dropped. */
+  startMissing: "media" | "voice" | "media_and_voice" | null;
+  mediaReady: boolean;
+  replySpeaking: boolean;
+  waitedMs: number;
+  deadlineMs: number;
+}
+
+/** Journal of an overlay dropped while it waited: was the video or the voice not there? Null otherwise. */
+export function overlayStartReport<T>(previous: CinematicTransitionState<T>, now: number, deadlineMs: number): OverlayStartReport | null {
+  if (previous.phase !== "overlay_waiting") return null;
+  const { mediaReady, replySpeaking } = previous;
+  const startMissing = mediaReady ? (replySpeaking ? null : "voice") : replySpeaking ? "media" : "media_and_voice";
+  return { startMissing, mediaReady, replySpeaking, waitedMs: Math.max(0, Math.round(now - previous.decidedAt)), deadlineMs };
 }
 
 /** Normalises the stored setting: anything but « overlay » keeps the current behaviour. */

@@ -4,6 +4,25 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 7 : souvenir et extrait au tour de la question] — 2026-12-05
+
+### Added
+- Réglage « Recherche fusionnée (question seule + contexte) » (`RAG_QUERY_FUSION`), désactivé par défaut : deux
+  recherches en parallèle, résultats alternés ; relances et première phrase inchangées ; trace `rag.fusion`.
+- `npm run eval:replay:query` : compare en lecture seule les textes cherchés sur de vraies questions.
+
+### Changed
+- Extraits silencieux : 4 s pour démarrer au lieu de 2,5 (vidéo transformée en superposition inchangée). L'abandon
+  journalise ce qui manquait (vidéo, voix) ; Décisions vidéo l'affiche.
+
+### Verification
+- 104 vraies questions, 312 recherches (accord d'Ulrich, environ 0,13 $ estimés) : souvenir attendu dans les 3
+  premiers 10/19 → 16/19 avec la fusion (attendus fixés avant la mesure, sur les titres).
+- Lint, typecheck, `test:regression`, `test:quality`, `test:delivery` verts en local.
+- Non fait : activation sur sandbox, publication, synchronisation des vidéos, écart entre extraits, extrait parlé,
+  écoute, recette humaine. Aucune migration ni Edge Function.
+- [Constat](docs/constat_requete_et_demarrage_lot_7.md) · [prompt du lot 8](docs/prompt_reprise_souvenirs_extraits_video_lot_8.md).
+
 ## [Souvenirs et extraits vidéo, lot 6 : vivier à 30 et appel d'écoute] — 2026-12-05
 
 ### Changed

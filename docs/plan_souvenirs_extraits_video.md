@@ -289,6 +289,13 @@ Vivier à 30 sur sandbox-ulrich seulement. Un appel d'Ulrich : silencieux satisf
 transcription vérifiée, scène de l'abri en retard, souvenirs du sujet souvent au tour suivant. Recette humaine non
 faite. [Constat](constat_recette_souvenirs_extraits_lot_6.md) · [reprise lot 7](prompt_reprise_souvenirs_extraits_video_lot_7.md).
 
+### Lot 7 : au tour de la question (5 décembre)
+
+Recherche fusionnée livrée en réglage désactivé, à activer sur sandbox-ulrich après publication. Extraits silencieux :
+4 s pour démarrer. Après synchronisation des vidéos par Ulrich : écart entre extraits 1 sur sandbox-ulrich. Parlé non
+essayé, recette humaine non faite. [Constat](constat_requete_et_demarrage_lot_7.md) ·
+[reprise lot 8](prompt_reprise_souvenirs_extraits_video_lot_8.md).
+
 ## 7. Validé par Ulrich (4 décembre 2026)
 
 1. **Schéma** : une colonne `video_triggers.memory_refs` au format `max:J-1.11`.

@@ -439,7 +439,7 @@ export async function getRAGContext(
   return formatRAGContext(matches);
 }
 
-export function buildKnowledgeContextFromRAG(matches: RAGMatch[]): MaxTurnKnowledgeContext {
+export function buildKnowledgeContextFromRAG(matches: RAGMatch[], options: { keepOrder?: boolean } = {}): MaxTurnKnowledgeContext {
   if (!matches.length) {
     return {
       allowedFacts: [],
@@ -450,7 +450,8 @@ export function buildKnowledgeContextFromRAG(matches: RAGMatch[]): MaxTurnKnowle
     };
   }
 
-  const sorted = [...matches].sort((a, b) => b.similarity - a.similarity);
+  // Fused searches come with scores of two different rerank queries: their order is already decided.
+  const sorted = options.keepOrder ? matches : [...matches].sort((a, b) => b.similarity - a.similarity);
   const allowedFacts = sorted.slice(0, 5).map((match, index) => `[F${index + 1}] ${compactText(match.content, MAX_KNOWLEDGE_ITEM_CHARS)}`);
   const activeMemories = sorted.slice(0, 2).map((match, index) => `[M${index + 1}] ${compactText(match.content, MAX_KNOWLEDGE_ITEM_CHARS)}`);
 

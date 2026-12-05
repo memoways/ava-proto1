@@ -70,3 +70,23 @@ export function percentile(values: ReadonlyArray<number | null>, share: number):
 export function estimateRerankTokens(queryChars: number, pool: readonly PoolMatch[]): number {
   return Math.round(pool.reduce((total, match) => total + queryChars + match.content.length, 0) / 3.5);
 }
+
+/** Variants of the search text measured by `eval:replay:query` (memories lot 7). */
+export const QUERY_VARIANTS = ["actuel", "question", "joueur"] as const;
+export type QueryVariant = (typeof QUERY_VARIANTS)[number];
+
+/**
+ * « Recent context » sent with the question: as in live (the last two messages),
+ * none (question alone), or only the player's previous sentence (question favoured).
+ */
+export function queryContext(variant: QueryVariant, recent: readonly { role: string; content: string }[]): string {
+  if (variant === "question") return "";
+  if (variant === "actuel") return recent.slice(-2).map((message) => message.content).join(" ");
+  return [...recent].reverse().find((message) => message.role === "user")?.content ?? "";
+}
+
+/** Rank (1 = first) of the best expected souvenir among the results; null when absent. */
+export function expectedRank(matches: readonly PoolMatch[], expected: readonly string[]): number | null {
+  const index = matches.findIndex((match) => souvenirHeadingRefs(match.content).some((ref) => expected.includes(ref)));
+  return index < 0 ? null : index + 1;
+}

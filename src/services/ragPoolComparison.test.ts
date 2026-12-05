@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { diffPools, estimateRerankTokens, percentile, souvenirLabel, type PoolMatch, type PoolRun } from "./ragPoolComparison";
+import { diffPools, estimateRerankTokens, expectedRank, percentile, queryContext, souvenirLabel, type PoolMatch, type PoolRun } from "./ragPoolComparison";
+import { interleaveMatches } from "./ragQueryFusion";
 
 const souvenir = (id: string, code: string, similarity: number, rank: number): PoolMatch => ({
   id,
@@ -32,5 +33,27 @@ describe("ragPoolComparison", () => {
   it("counts the query once per reranked document", () => {
     const pool = [{ id: "a", similarity: 1, content: "x".repeat(60) }, { id: "b", similarity: 1, content: "x".repeat(60) }];
     expect(estimateRerankTokens(10, pool)).toBe(40);
+  });
+
+  it("builds the recent context of each search variant", () => {
+    const recent = [
+      { role: "user", content: "Et l'hôtel ?" },
+      { role: "max", content: "Une longue réplique." },
+    ];
+    expect(queryContext("actuel", recent)).toBe("Et l'hôtel ? Une longue réplique.");
+    expect(queryContext("question", recent)).toBe("");
+    expect(queryContext("joueur", recent)).toBe("Et l'hôtel ?");
+    expect(queryContext("joueur", [])).toBe("");
+  });
+
+  it("alternates two results without repeating a souvenir", () => {
+    const ids = (list: { id: string }[]) => list.map((item) => item.id);
+    expect(ids(interleaveMatches([{ id: "a" }, { id: "b" }], [{ id: "a" }, { id: "c" }, { id: "d" }], 4))).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("ranks the best expected souvenir", () => {
+    const matches = [souvenir("a", "J-1.02", 0.6, 1), souvenir("b", "J-2.08", 0.5, 2)];
+    expect(expectedRank(matches, ["max:J-2.08"])).toBe(2);
+    expect(expectedRank(matches, ["max:J-9.99"])).toBeNull();
   });
 });

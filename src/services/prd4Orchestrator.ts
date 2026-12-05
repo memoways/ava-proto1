@@ -61,7 +61,8 @@ import {
 } from "@/config/experienceRuntime";
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
 import { isRecallOfCharacter, earlierSelfIntroductions, previousCallLeftAbruptly } from "@/services/callFarewell";
-import { crescendoExchange, replyLimitForTurn, souvenirsToSetAside, type ReplyLimit } from "@/services/speechPace";
+import { crescendoExchange, replyLimitForTurn, isAccountFollowUp, souvenirsToSetAside, type ReplyLimit } from "@/services/speechPace";
+import { searchSouvenirs, type FusedRAGQueryDetailed } from "@/services/ragQueryFusion";
 import { sliceConversationForCharacter, joinUnheardPlayerTurn } from "@/services/characterConversation";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
@@ -344,7 +345,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   let ragContext = "";
   let knowledgeContext = buildKnowledgeContextFromRAG([]);
   let matchesCount = 0;
-  let ragDetailed: RAGQueryDetailed | null = null;
+  let ragDetailed: FusedRAGQueryDetailed | null = null;
   let ragError: string | null = null;
   let ragErrorKind: "rag_timeout" | "rag_http_error" | "rag_client_error" | "rerank_failed" | null = null;
   const frozenRagMatches = !input.sessionId ? evaluationOverrides?.frozenRagMatches : undefined;
@@ -357,16 +358,19 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     const recent = recentConversation.slice(-2).map((m) => m.content).join(" ");
     // A follow-up of an account asks for more results, then leaves out the souvenirs already received.
     const setAside = souvenirsToSetAside(characterHistory, input.userMessage);
+    // Follow-ups keep the contextualised search alone, even when nothing is to be set aside.
+    const fusion = gameplay?.RAG_QUERY_FUSION === true && !isAccountFollowUp(characterHistory, input.userMessage);
     const topK = evaluationOverrides?.ragTopK ?? characterRagTopKForVariant(promptVariant, gameplay?.RAG_TOP_K);
     const retrieveK = evaluationOverrides?.ragRetrieveK ?? gameplay?.RAG_RETRIEVE_K ?? RAG_DEFAULT_RETRIEVE_K;
     ragDetailed = await withTimeout(
       "prd4_rag",
-      queryRAGDetailed(
-        input.userMessage,
-        recent,
-        setAside.size ? Math.max(topK, Math.min(retrieveK, topK + setAside.size)) : topK,
-        evaluationOverrides?.ragThreshold ?? gameplay?.RAG_MATCH_THRESHOLD,
-        {
+      searchSouvenirs({
+        question: input.userMessage,
+        recentContext: recent,
+        matchCount: setAside.size ? Math.max(topK, Math.min(retrieveK, topK + setAside.size)) : topK,
+        matchThreshold: evaluationOverrides?.ragThreshold ?? gameplay?.RAG_MATCH_THRESHOLD,
+        fusion,
+        options: {
           characterId: input.characterContext.characterId,
           characterContext: input.characterContext,
           rerank: evaluationOverrides?.ragRerank ?? gameplay?.RAG_RERANK_ENABLED,
@@ -376,7 +380,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
           signal: input.signal,
           timeoutMs: RAG_DEGRADED_MODE_DEADLINE_MS,
         },
-      ),
+      }),
       RAG_DEGRADED_MODE_DEADLINE_MS,
     );
     try { if (ragDetailed.serverObservation) input.onServerObserved?.(ragDetailed.serverObservation); } catch { /* diagnostic only */ }
@@ -390,7 +394,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     }
     matchesCount = matches.length;
     ragContext = formatMaxRAGContext(matches, maxRagFormatOptionsForVariant(promptVariant));
-    knowledgeContext = buildKnowledgeContextFromRAG(matches);
+    knowledgeContext = buildKnowledgeContextFromRAG(matches, { keepOrder: Boolean(ragDetailed.fusion) });
   } catch (err) {
     // An aborted parent means this turn is obsolete, not that RAG merely
     // degraded. Let the caller stop the character path before it can emit a
@@ -806,6 +810,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
         rerankUsed: ragDetailed?.rerankUsed ?? false,
         rerankQuery: ragDetailed?.rerankQuery ?? null,
         error: ragError,
+        ...(ragDetailed?.fusion ? { fusion: ragDetailed.fusion } : {}),
         ...(ragErrorKind ? { errorKind: ragErrorKind } : {}),
         rerankError: ragDetailed?.rerankError ?? null,
         serverLatencyMs: ragDetailed?.serverLatencyMs ?? null,
