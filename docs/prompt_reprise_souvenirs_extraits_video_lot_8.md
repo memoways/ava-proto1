@@ -1,29 +1,27 @@
-# Prompt de reprise — Souvenirs et extraits vidéo, lot 8 (activation et appel d'écoute)
+# Prompt de reprise — Souvenirs et extraits vidéo, lot 8 (appel d'écoute)
 
 À copier dans un nouveau chat Ava.
 
 ---
 
-Ava (memoways/ava-proto1) — en français, lot 8 de « Souvenirs et extraits vidéo » : activer sur sandbox-ulrich ce
-que le lot 7 a livré, puis l'éprouver à l'oreille. Lire AGENTS.md, CLAUDE.md, docs/etat_courant.md,
+Ava (memoways/ava-proto1) — en français, lot 8 de « Souvenirs et extraits vidéo » : éprouver à l'oreille, sur
+sandbox-ulrich, ce que le lot 7 a livré. Lire AGENTS.md, CLAUDE.md, docs/etat_courant.md,
 docs/constat_requete_et_demarrage_lot_7.md, docs/plan_souvenirs_extraits_video.md, git status.
 
-État au 5 décembre 2026 (lot 7 ; SHA de main à relire avec git) : réglage « Recherche fusionnée » (`RAG_QUERY_FUSION`)
-livré, désactivé partout ; extraits silencieux : 4 s pour démarrer (vidéo transformée : 2,5 s), journal `startMissing` ;
-vidéos synchronisées par Ulrich : 31 parlés vérifiés en base (quelques textes cochés contiennent des erreurs
-visibles) ; écart entre extraits 1 sur sandbox-ulrich seul (`ava_extract_settings`, `MIN_TURNS_BETWEEN` ; retour : 2) ; vivier 30 sur sandbox-ulrich seul. Rien écouté,
-latence en jeu de la fusion non mesurée, parlé jamais essayé, recette humaine « film pas vu » non faite.
+État au 5 décembre 2026 (lot 7 ; SHA de main à relire avec git) : site publié relu à `dbc59587` à 16:23 UTC. Sur
+sandbox-ulrich seul : « Recherche fusionnée » activée (`ava_gameplay_settings`, `RAG_QUERY_FUSION` ; retour : false),
+vivier 30, écart entre extraits 1 (`ava_extract_settings`, `MIN_TURNS_BETWEEN` ; retour : 2). Extraits silencieux :
+4 s pour démarrer (vidéo transformée : 2,5 s), journal `startMissing`. 31 extraits parlés vérifiés en base (quelques
+textes cochés contiennent des erreurs visibles). La publication par le connecteur Lovable a échoué sans message
+(deux lancements) : le clic « Publish » dans Lovable a réussi. Rien écouté, latence en jeu de la fusion non mesurée,
+parlé jamais essayé, recette humaine « film pas vu » non faite.
 
-Accord déjà donné par Ulrich (5 décembre), à exécuter si ce n'est pas fait : fusion activée sur sandbox-ulrich
-seulement, après publication (`ava_gameplay_settings`, `RAG_QUERY_FUSION` ; retour : false). N'écrire que cette clé,
-relire. La publication demande son accord ; vérifier data-commit-sha avant toute affirmation.
-
-Périmètre du lot : (1) faire l'activation ci-dessus ; (2) préparer un appel d'écoute court (questions hôtel, abri,
-Peter, « et puis après », « je devenais comme mon père »), puis lire son journal : souvenirs au bon tour, durée de
-recherche, extraits silencieux démarrés ou non et pourquoi, premier extrait parlé (pas de double parole, entrée du
-joueur pendant l'attente) ; (3) proposer les corrections, ne rien changer sans mon accord ; (4) si j'ai des testeurs
-n'ayant pas vu le film, la recette passe devant tout (docs/recette_humaine_extraits_film_pas_vu.md) ; (5) mettre à
-jour les tâches Notion Ava (Gamilab, tâches seulement), non faites aux lots 6 et 7 sauf mention contraire.
+Périmètre du lot : (1) préparer un appel d'écoute court (questions hôtel, abri, Peter, « et puis après », « je
+devenais comme mon père »), page rechargée avant ; (2) lire son journal : souvenirs au bon tour, trace `rag.fusion`,
+durée de recherche, extraits silencieux démarrés ou non et pourquoi, premier extrait parlé (pas de double parole,
+entrée du joueur pendant l'attente) ; (3) proposer les corrections, ne rien changer sans mon accord ; (4) si j'ai des
+testeurs n'ayant pas vu le film, la recette passe devant tout (docs/recette_humaine_extraits_film_pas_vu.md) ;
+(5) mettre à jour les tâches Notion Ava (Gamilab, tâches seulement), non faites aux lots 6 et 7.
 
 Limites : base Caractères en lecture seule ; aucune écriture dans Vidéos AVA ; aucune production ; publication,
 opérations Lovable et dépenses payantes seulement avec mon accord (coût annoncé avant) ; ni Supabase direct ni

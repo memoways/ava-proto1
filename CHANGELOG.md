@@ -21,7 +21,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - 104 vraies questions, 312 recherches (accord d'Ulrich, environ 0,13 $ estimés) : souvenir attendu dans les 3
   premiers 10/19 → 16/19 avec la fusion (attendus fixés avant la mesure, sur les titres).
 - Lint, typecheck, `test:regression`, `test:quality`, `test:delivery` verts en local.
-- Non fait : activation de la fusion, publication, essai d'un extrait parlé, écoute, recette humaine. Aucune migration ni Edge Function.
+- Après fusion : site publié (`dbc59587` lu à 16:23 UTC), puis `RAG_QUERY_FUSION` activé sur `sandbox-ulrich` seul (relu).
+- Non fait : essai d'un extrait parlé, écoute, recette humaine. Aucune migration ni Edge Function.
 - [Constat](docs/constat_requete_et_demarrage_lot_7.md) · [prompt du lot 8](docs/prompt_reprise_souvenirs_extraits_video_lot_8.md).
 
 ## [Souvenirs et extraits vidéo, lot 6 : vivier à 30 et appel d'écoute] — 2026-12-05
