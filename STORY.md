@@ -3,9 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-04 (« Le lien arrive dans l'application »)  
+> **Last Updated**: 2026-12-05 (« Le souvenir passe devant, sans commander »)  
 
 ---
+
+## 5 décembre 2026 — Le souvenir passe devant, sans commander
+
+Quand Max reçoit un souvenir pour répondre, la scène du film qui le montre est maintenant proposée en premier. Elle
+ne s'impose pas : le sélecteur exige toujours un lien concret entre ce qui se dit et ce qui se voit. La correction la
+plus utile est discrète : seuls douze extraits lui étaient proposés, sans égard pour la conversation, et le bon pouvait
+ne jamais y être. Reste à l'entendre. [Plan](docs/plan_souvenirs_extraits_video.md).
 
 ## 4 décembre 2026 — Le lien arrive dans l'application
 

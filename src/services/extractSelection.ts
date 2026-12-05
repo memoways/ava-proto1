@@ -7,6 +7,9 @@
  *
  * - Candidates: extracts with a media, playable for the character, not shown yet,
  *   with a reliable transcript status (silent, or spoken + verified transcription).
+ * - Memories: an extract sharing a reference with a souvenir sent to the called character for this
+ *   reply comes first and is marked for the selector. A preference only (or, by setting, a condition):
+ *   it never triggers a video by itself.
  * - Selection: one bounded call as soon as the reply text exists (like the overlay
  *   selector). The question, the recent exchanges and the extracts already shown
  *   are given; what the extract SHOWS (description) and what it SAYS (transcription)
@@ -22,7 +25,7 @@ import { extractTranscriptStatus } from "../../supabase/functions/_shared/videoM
 import type { CinematicPresentation } from "@/services/cinematicTransition";
 import type { ExperiencePath } from "@/services/experienceFrame";
 import { checkOverlayLink, OVERLAY_MIN_CONFIDENCE, overlayShortId, type Message } from "@/services/overlayVideoSelector";
-import type { ExtractSettings } from "@/services/settingsService";
+import type { ExtractMemoryLink, ExtractSettings } from "@/services/settingsService";
 import { capVideoText } from "@/services/videoCandidateLine";
 import { videoAvailableForCharacter, videoNature } from "@/services/videoEligibility";
 import type { VideoTriggerRow } from "@/services/videoTriggerService";
@@ -42,7 +45,7 @@ const CUE_MAX_CHARS = 120;
 const SHOWN_LINE_MAX_CHARS = 140;
 
 export type ExtractVideo = Pick<VideoTriggerRow, "id" | "title" | "nature" | "characters" | "video_url" | "context" | "description"
-  | "ai_description" | "themes" | "priority" | "transcription" | "dialogue" | "transcription_verified">;
+  | "ai_description" | "themes" | "priority" | "transcription" | "dialogue" | "transcription_verified" | "memory_refs">;
 
 export type ExtractUsability = "usable" | "not_extract" | "no_media" | "other_character" | "already_shown" | "transcript_unreliable";
 
@@ -80,6 +83,24 @@ export function extractFrequencyBlock(
   return null;
 }
 
+// ── Memories in play ─────────────────────────────────────────────────────────
+
+/**
+ * References that count for this reply: those of the souvenirs sent to the called character, in search
+ * rank order. None when the setting ignores memories.
+ */
+export function extractMemoryRefsInPlay(sentRefs: readonly string[] | undefined, character: string, mode: ExtractMemoryLink): string[] {
+  if (mode === "off") return [];
+  const prefix = `${character.trim().toLowerCase()}:`;
+  return (sentRefs ?? []).filter((ref) => ref.startsWith(prefix));
+}
+
+/** References the extract shares with the memories in play, best search rank first. */
+export function extractSharedMemoryRefs(video: Pick<ExtractVideo, "memory_refs">, refsInPlay: readonly string[]): string[] {
+  const own = new Set(video.memory_refs ?? []);
+  return refsInPlay.filter((ref) => own.has(ref));
+}
+
 export interface ExtractCandidateInput {
   /** Only the « film pas vu » path (`unseen`) shows extracts. */
   path: ExperiencePath | null | undefined;
@@ -88,6 +109,8 @@ export interface ExtractCandidateInput {
   settings: ExtractSettings;
   userTurn: number;
   lastExtractTurn: number | null;
+  /** `extractMemoryRefsInPlay` of this reply; only read when the setting makes the link a condition. */
+  memoryRefs?: readonly string[];
 }
 
 export type ExtractCandidates =
@@ -109,7 +132,11 @@ export function selectExtractCandidates(videos: readonly ExtractVideo[], input: 
     else skippedByReason[usability] = (skippedByReason[usability] ?? 0) + 1;
   }
   if (!candidates.length) return { ok: false, reason: "extract_no_usable_candidate", skippedByReason };
-  return { ok: true, candidates, skippedByReason };
+  if (input.settings.MEMORY_LINK !== "required") return { ok: true, candidates, skippedByReason };
+  const linked = candidates.filter((video) => extractSharedMemoryRefs(video, input.memoryRefs ?? []).length > 0);
+  if (linked.length < candidates.length) skippedByReason.no_memory_link = candidates.length - linked.length;
+  if (!linked.length) return { ok: false, reason: "extract_no_linked_candidate", skippedByReason };
+  return { ok: true, candidates: linked, skippedByReason };
 }
 
 // ── Selection call ───────────────────────────────────────────────────────────
@@ -124,6 +151,8 @@ export interface ExtractSelectionInput {
   /** Extracts already shown this session (title and what they brought), so a new one must add something. */
   shown?: ReadonlyArray<{ title: string; summary: string }>;
   recentExchanges?: ExtractExchangeLine[];
+  /** Memories in play (`extractMemoryRefsInPlay`): linked extracts come first and are marked. */
+  memoryRefs?: readonly string[];
   signal?: AbortSignal;
   timeoutMs?: number;
 }
@@ -147,17 +176,30 @@ Réponds uniquement en JSON, sans autre texte :
 {"videoId": "id de l'extrait (ex. v2)" | null, "confidence": nombre 0..1, "replyCue": "mots exacts de la question du joueur ou de la réplique", "videoCue": "mots de « montre » ou « dit » de l'extrait qui y correspondent", "complement": "ce que l'extrait apporte de plus que la réplique"}
 Reste bref : replyCue et videoCue = quelques mots recopiés (moins de 15 mots chacun), jamais la description entière ; complement = une phrase courte.`;
 
-/** Candidate order: priority, then the most words shared with the question and the reply. */
-export function orderExtractCandidates(videos: readonly ExtractVideo[]): ExtractVideo[] {
+/** Added to the instructions only when at least one candidate carries the mention. */
+export const EXTRACT_MEMORY_LINK_RULE = `- « souvenir évoqué » signale un extrait qui montre un souvenir que le personnage avait en tête pour cette réplique. À lien égal, préfère-le. Cette mention ne suffit jamais à choisir : sans lien concret et sans apport, retourne null.`;
+const MEMORY_LINK_MENTION = "souvenir évoqué";
+const ANSWER_INSTRUCTION = "Réponds uniquement en JSON";
+
+/**
+ * Candidate order, before the cut: extracts linked to a memory in play (best search rank first), then
+ * priority, then the catalogue order.
+ */
+export function orderExtractCandidates(videos: readonly ExtractVideo[], memoryRefs: readonly string[] = []): ExtractVideo[] {
+  const rank = (video: ExtractVideo) => {
+    const best = extractSharedMemoryRefs(video, memoryRefs)[0];
+    return best == null ? memoryRefs.length : memoryRefs.indexOf(best);
+  };
   return videos
-    .map((video, position) => ({ video, position }))
-    .sort((a, b) => (a.video.priority ?? Number.MAX_SAFE_INTEGER) - (b.video.priority ?? Number.MAX_SAFE_INTEGER) || a.position - b.position)
+    .map((video, position) => ({ video, position, rank: rank(video) }))
+    .sort((a, b) => a.rank - b.rank
+      || (a.video.priority ?? Number.MAX_SAFE_INTEGER) - (b.video.priority ?? Number.MAX_SAFE_INTEGER) || a.position - b.position)
     .slice(0, EXTRACT_MAX_CANDIDATES)
     .map((entry) => entry.video);
 }
 
 /** One line: what the extract shows and what it says are two distinct fields. */
-export function formatExtractCandidateLine(video: ExtractVideo, shortId: string): string {
+export function formatExtractCandidateLine(video: ExtractVideo, shortId: string, memoryLinked = false): string {
   const shows = capVideoText(video.description, LINE_TEXT_MAX_CHARS) || capVideoText(video.ai_description, LINE_TEXT_MAX_CHARS);
   const context = capVideoText(video.context, LINE_TEXT_MAX_CHARS);
   const said = video.dialogue === "spoken" ? capVideoText(video.transcription, TRANSCRIPT_MAX_CHARS) : "";
@@ -165,7 +207,8 @@ export function formatExtractCandidateLine(video: ExtractVideo, shortId: string)
   return `- id=${shortId} | titre="${capVideoText(video.title, 80)}" | priorité=${video.priority ?? "?"} | thèmes=[${themes}]`
     + (context ? ` | contexte="${context}"` : "")
     + (shows ? ` | montre="${shows}"` : "")
-    + (video.dialogue === "spoken" ? ` | dit="${said}"` : " | dit=(rien : extrait silencieux)");
+    + (video.dialogue === "spoken" ? ` | dit="${said}"` : " | dit=(rien : extrait silencieux)")
+    + (memoryLinked ? ` | ${MEMORY_LINK_MENTION}` : "");
 }
 
 function cap(text: string, max: number): string {
@@ -174,14 +217,20 @@ function cap(text: string, max: number): string {
 }
 
 export function buildExtractSelectorMessages(input: Pick<ExtractSelectionInput,
-  "replyText" | "userMessage" | "characterName" | "candidates" | "shown" | "recentExchanges">): Message[] {
-  const lines = orderExtractCandidates(input.candidates).map((video, index) => formatExtractCandidateLine(video, overlayShortId(index))).join("\n");
+  "replyText" | "userMessage" | "characterName" | "candidates" | "shown" | "recentExchanges" | "memoryRefs">): Message[] {
+  const refs = input.memoryRefs ?? [];
+  const ordered = orderExtractCandidates(input.candidates, refs).map((video) => ({ video, linked: extractSharedMemoryRefs(video, refs).length > 0 }));
+  const lines = ordered.map(({ video, linked }, index) => formatExtractCandidateLine(video, overlayShortId(index), linked)).join("\n");
+  // No identifier and no memory text reaches the selector: only the mention and how to read it.
+  const system = ordered.some((entry) => entry.linked)
+    ? EXTRACT_SELECTOR_SYSTEM_PROMPT.replace(ANSWER_INSTRUCTION, `${EXTRACT_MEMORY_LINK_RULE}\n${ANSWER_INSTRUCTION}`)
+    : EXTRACT_SELECTOR_SYSTEM_PROMPT;
   const name = input.characterName.toUpperCase();
   const history = (input.recentExchanges ?? []).map((line) =>
     `${line.speaker === "player" ? "JOUEUR" : name} : « ${cap(line.text, HISTORY_LINE_MAX_CHARS)} »`).join("\n");
   const shown = (input.shown ?? []).map((entry) => `- « ${cap(entry.title, 80)} »${entry.summary ? ` : ${cap(entry.summary, SHOWN_LINE_MAX_CHARS)}` : ""}`).join("\n");
   return [
-    { role: "system", content: EXTRACT_SELECTOR_SYSTEM_PROMPT },
+    { role: "system", content: system },
     {
       role: "user",
       content: (history ? `ÉCHANGES PRÉCÉDENTS (contexte) :\n${history}\n\n` : "")
@@ -206,7 +255,7 @@ export function extractSelectionTimeoutMs(remainingSpeechMs: number | null): num
 /**
  * Strict reading of the answer. The link is checked against what the extract shows AND says;
  * the player's question counts as much as the reply for the reply cue.
- * `candidates` in prompt order (orderExtractCandidates).
+ * `candidates` in prompt order (orderExtractCandidates with the same memories).
  */
 export function parseExtractSelection(
   raw: string,
@@ -256,7 +305,7 @@ export async function selectExtract(input: ExtractSelectionInput, llm: ExtractSe
   try {
     const answer = await Promise.race([llm(buildExtractSelectorMessages(input), { signal: controller.signal, timeoutMs }), deadline]);
     if (answer === "timeout") return { status: "timeout", latencyMs: elapsed() };
-    const ordered = orderExtractCandidates(input.candidates);
+    const ordered = orderExtractCandidates(input.candidates, input.memoryRefs);
     const parsed = parseExtractSelection(answer, ordered, { replyText: input.replyText, userMessage: input.userMessage }, [input.characterName]);
     if (parsed.status !== "selected") return { ...parsed, latencyMs: elapsed() };
     const chosen = ordered.find((video) => video.id === parsed.videoId);

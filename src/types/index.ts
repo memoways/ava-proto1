@@ -156,6 +156,8 @@ export interface PromptSectionsDigest {
   sections: Array<{ key: string; chars: number; included: boolean; truncated?: boolean; reason?: string }>;
   /** Ids of the souvenirs sent whole (optimized_v3). */
   souvenirs?: string[];
+  /** References (« max:J-1.11 ») of those souvenirs, in search rank order. Absent on older turns. */
+  souvenirRefs?: string[];
   /** Budget warning codes (souvenirs_evinces, memoire_evincee, canon_evince…). */
   warnings?: string[];
 }

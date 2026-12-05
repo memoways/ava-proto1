@@ -23,6 +23,7 @@ export function buildPromptSectionsDigest(trace: MaxPromptAssemblyTrace | null |
         ...(!section.included && section.omissionReason ? { reason: section.omissionReason } : {}),
       })),
     ...(budget.sentRagIds ? { souvenirs: [...budget.sentRagIds] } : {}),
+    ...(budget.sentMemoryRefs?.length ? { souvenirRefs: [...budget.sentMemoryRefs] } : {}),
     ...(budget.warnings?.length ? { warnings: budget.warnings.map((warning) => warning.code) } : {}),
   };
 }

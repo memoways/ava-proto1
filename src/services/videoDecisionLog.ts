@@ -63,6 +63,8 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   extract_spacing: "espacement des extraits",
   extract_session_maximum: "maximum d'extraits atteint",
   extract_no_usable_candidate: "aucun extrait utilisable",
+  extract_no_linked_candidate: "aucun extrait relié à un souvenir en jeu",
+  no_memory_link: "sans lien avec un souvenir en jeu",
   extract_video_overlap: "une vidéo est déjà en cours",
   extract_reply_over: "réplique déjà terminée",
   extract_selection_none: "aucun extrait ne convient",
@@ -160,6 +162,44 @@ export function videoDecisionJournal(input: {
   return fields;
 }
 
+/**
+ * Memory fields of an extract decision: the setting, the references in play, which offered extracts
+ * were linked and, for a decided extract, whether it was one of them. References only, never any text.
+ */
+export function extractMemoryJournal(input: {
+  mode: string;
+  refsInPlay: readonly string[];
+  linked: readonly { id: string; refs: readonly string[] }[];
+  videoId?: string | null;
+}): Record<string, unknown> {
+  const linked = input.linked.filter((entry) => entry.refs.length > 0);
+  const chosen = input.videoId ? linked.find((entry) => entry.id === input.videoId) : undefined;
+  return {
+    memoryLink: input.mode,
+    memoryRefs: input.refsInPlay.slice(0, VIDEO_DECISION_CANDIDATE_LIMIT),
+    memoryLinkedIds: linked.map((entry) => entry.id).slice(0, VIDEO_DECISION_CANDIDATE_LIMIT),
+    ...(input.videoId ? { memoryLinked: Boolean(chosen), memorySharedRefs: chosen ? [...chosen.refs] : [] } : {}),
+  };
+}
+
+/** One French line for the admin tab, or null for events written without these fields. */
+export function memoryJournalLine(payload: Record<string, unknown>): string | null {
+  const mode = payload.memoryLink;
+  if (typeof mode !== "string") return null;
+  if (mode === "off") return "Souvenirs : lien désactivé";
+  const list = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+  const refs = list(payload.memoryRefs);
+  const parts = [`Souvenirs en jeu : ${refs.length ? refs.join(", ") : "aucun"}`];
+  if (refs.length) {
+    const count = list(payload.memoryLinkedIds).length;
+    parts.push(count ? `${count} extrait${count > 1 ? "s" : ""} relié${count > 1 ? "s" : ""}` : "aucun extrait relié");
+  }
+  if (payload.memoryLinked === true) parts.push(`extrait choisi relié (${list(payload.memorySharedRefs).join(", ")})`);
+  else if (payload.memoryLinked === false) parts.push("extrait choisi non relié");
+  if (mode === "required") parts.push("réglage : condition");
+  return parts.join(" · ");
+}
+
 export interface DecisionEventRow {
   id: string;
   session_id: string;
@@ -212,6 +252,8 @@ export interface DecisionTurn {
   replyExcerpt: string | null;
   userExcerpt: string | null;
   linkDetail: string | null;
+  /** Memory fields of an extract decision, in one line; absent on other and older events. */
+  memoryLine?: string | null;
   themes: string[];
   topics: string[];
   emotions: string[];
@@ -596,6 +638,7 @@ export function groupBySession(
       reasonLabel: outcome === "played" ? "jouée" : decisionReasonLabel(reason, linkDetail, richest, bucket.turnIndex),
       videoId: bucket.videoId,
       videoTitle: bucket.videoId ? (titles.get(bucket.videoId) ?? bucket.videoId) : null,
+      memoryLine: memoryJournalLine(richest),
       quote: quoteFrom(richest),
       confidence,
       candidates: parsed.candidates.map((candidate) => ({ ...candidate, title: titles.get(candidate.id) ?? candidate.title })),

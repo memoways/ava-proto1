@@ -29,6 +29,7 @@ import {
   resetExtractSettings,
   extractDefaults,
   type ExtractSettings,
+  extractMemoryLinkFrom,
   loadVideoTriggerSettingsFromDB,
   saveVideoTriggerSettingsToDB,
   resetVideoTriggerSettings,
@@ -130,6 +131,12 @@ function CompactNumber({
   );
 }
 
+const EXTRACT_MEMORY_LINK_OPTIONS: ReadonlyArray<{ value: ExtractSettings["MEMORY_LINK"]; label: string; hint: string }> = [
+  { value: "off", label: "Sans", hint: "Les souvenirs du personnage ne changent rien au choix des extraits." },
+  { value: "preference", label: "Préférence", hint: "À lien égal, l'extrait relié à un souvenir envoyé au personnage pour sa réplique passe devant. Un souvenir seul ne déclenche jamais une vidéo." },
+  { value: "required", label: "Condition", hint: "Seuls les extraits reliés à un souvenir de la réplique sont proposés. Les extraits sans référence « Timeline », et tout extrait pour un personnage sans souvenirs (Ava, Léo), ne sont plus montrés." },
+];
+
 function ExtractRulesPanel() {
   const [settings, setSettings] = useState<ExtractSettings>(extractDefaults);
   const [saved, setSaved] = useState<ExtractSettings>(extractDefaults);
@@ -183,6 +190,21 @@ function ExtractRulesPanel() {
       </div>
       <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
         Parcours « film pas vu », distinct des cinématiques. La bascule retire les extraits de leur pool : parlé après la réplique (son propre), silencieux superposé. Seuls les silencieux, ou les parlés à transcription vérifiée, sont proposés. Inactif par défaut.
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span id="extract-memory-link" className="text-sm font-medium">Lien avec les souvenirs</span>
+        <RadioGroup aria-labelledby="extract-memory-link" className="flex flex-wrap items-center gap-x-4 gap-y-1"
+          value={settings.MEMORY_LINK} onValueChange={(value) => update({ MEMORY_LINK: extractMemoryLinkFrom(value) })}>
+          {EXTRACT_MEMORY_LINK_OPTIONS.map((option) => (
+            <label key={option.value} className="flex items-center gap-1.5 text-sm">
+              <RadioGroupItem value={option.value} />
+              {option.label}
+            </label>
+          ))}
+        </RadioGroup>
+      </div>
+      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
+        {EXTRACT_MEMORY_LINK_OPTIONS.find((option) => option.value === settings.MEMORY_LINK)?.hint}
       </p>
       <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
         <CompactNumber label="Tours avant le 1er" hint="Tours avant le premier extrait." value={settings.MIN_TURNS_BEFORE_FIRST}

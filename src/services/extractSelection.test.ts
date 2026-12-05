@@ -4,6 +4,10 @@ import {
   buildExtractPostVideoContext,
   buildExtractSelectorMessages,
   extractDecisionBlockedReason,
+  EXTRACT_MAX_CANDIDATES,
+  EXTRACT_MEMORY_LINK_RULE,
+  EXTRACT_SELECTOR_SYSTEM_PROMPT,
+  extractMemoryRefsInPlay,
   extractPresentation,
   extractUsability,
   formatExtractCandidateLine,
@@ -13,6 +17,7 @@ import {
   selectExtractCandidates,
   type ExtractVideo,
 } from "./extractSelection";
+import { extractMemoryJournal, memoryJournalLine, reasonLabel } from "./videoDecisionLog";
 import { selectEligibleVideos } from "./videoEligibility";
 import { formatWatchedVideos, watchedVideoFrom } from "./watchedVideoMemory";
 
@@ -175,5 +180,98 @@ describe("selector answer budget", () => {
     const { EXTRACT_SELECTOR_MAX_TOKENS, EXTRACT_SELECTOR_SYSTEM_PROMPT } = await import("./extractSelection");
     expect(EXTRACT_SELECTOR_MAX_TOKENS).toBeGreaterThanOrEqual(400);
     expect(EXTRACT_SELECTOR_SYSTEM_PROMPT).toContain("Reste bref");
+  });
+});
+
+describe("memories in play (memories lot 2)", () => {
+  const hotel = extract({ id: "hotel", title: "L'hôtel", priority: null, memory_refs: ["max:J-2.08"] });
+  const camp = extract({ id: "camp", priority: null, memory_refs: ["max:J-2.20", "emma:J-2.15"] });
+  const fillers = Array.from({ length: EXTRACT_MAX_CANDIDATES + 3 }, (_, index) => extract({ id: `f${index}`, priority: 1 }));
+  const ids = (videos: ExtractVideo[]) => videos.map((video) => video.id);
+
+  it("keeps only the called character's references, in search rank order; « off » ignores them", () => {
+    const sent = ["max:J-2.20", "emma:J-2.15", "max:J-2.08"];
+    expect(extractMemoryRefsInPlay(sent, "max", "preference")).toEqual(["max:J-2.20", "max:J-2.08"]);
+    expect(extractMemoryRefsInPlay(sent, "emma", "required")).toEqual(["emma:J-2.15"]);
+    expect(extractMemoryRefsInPlay(sent, "max", "off")).toEqual([]);
+    expect(extractMemoryRefsInPlay(undefined, "max", "preference")).toEqual([]);
+  });
+  it("puts a linked extract first before the cut, even far down the catalogue and without priority", () => {
+    const videos = [...fillers, hotel];
+    expect(ids(orderExtractCandidates(videos))).not.toContain("hotel");
+    const ordered = orderExtractCandidates(videos, ["max:J-2.08"]);
+    expect(ordered[0].id).toBe("hotel");
+    expect(ordered).toHaveLength(EXTRACT_MAX_CANDIDATES);
+    // Extracts without a reference stay, in their usual order, after the linked ones.
+    expect(ids(ordered).slice(1, 3)).toEqual(["f0", "f1"]);
+  });
+  it("orders linked extracts by best search rank, then priority, then position", () => {
+    const first = extract({ id: "p2", priority: 2, memory_refs: ["max:J-2.08"] });
+    const second = extract({ id: "p1", priority: 1, memory_refs: ["max:J-2.08"] });
+    expect(ids(orderExtractCandidates([first, second, camp], ["max:J-2.20", "max:J-2.08"]))).toEqual(["camp", "p1", "p2"]);
+    expect(ids(orderExtractCandidates([camp, first], ["max:J-2.08", "max:J-2.20"]))).toEqual(["p2", "camp"]);
+  });
+  it("another character's reference on the same extract changes nothing", () => {
+    const videos = [extract({ id: "x", priority: 1 }), camp];
+    expect(ids(orderExtractCandidates(videos, extractMemoryRefsInPlay(["emma:J-2.15"], "max", "preference")))).toEqual(["x", "camp"]);
+  });
+  it("without any sent souvenir, order and selector messages are the current ones", () => {
+    const videos = [hotel, extract({ id: "x" })];
+    const input = { replyText: "J'ai tiré.", userMessage: "Et à l'hôtel ?", characterName: "Max", candidates: videos };
+    expect(ids(orderExtractCandidates(videos, []))).toEqual(["x", "hotel"]);
+    expect(buildExtractSelectorMessages({ ...input, memoryRefs: [] })).toEqual(buildExtractSelectorMessages(input));
+    expect(buildExtractSelectorMessages(input)[0].content).toBe(EXTRACT_SELECTOR_SYSTEM_PROMPT);
+  });
+  it("marks the linked line only, without any identifier or memory text", () => {
+    const [system, user] = buildExtractSelectorMessages({ replyText: "J'ai tiré.", userMessage: "Et à l'hôtel ?", characterName: "Max",
+      candidates: [extract({ id: "x" }), hotel], memoryRefs: ["max:J-2.08"] });
+    expect(system.content).toContain(EXTRACT_MEMORY_LINK_RULE);
+    const lines = user.content.split("\n").filter((line) => line.startsWith("- id="));
+    expect(lines[0]).toContain("L'hôtel");
+    expect(lines[0]).toMatch(/\| souvenir évoqué$/);
+    expect(lines[1]).not.toContain("souvenir évoqué");
+    expect(`${system.content}${user.content}`).not.toMatch(/J-2\.08|max:/);
+  });
+  it("reads the answer against the same order, and the mention never makes a link", async () => {
+    const ctx = { replyText: "J'ai vu le policier lire le procès-verbal.", userMessage: "Qu'est-ce qu'il a lu ?", characterName: "Max" };
+    const linked = extract({ id: "linked", priority: 9, memory_refs: ["max:J-2.08"] });
+    const candidates = [extract({ id: "x" }), linked];
+    const answer = (extra: Record<string, unknown>) => async () => JSON.stringify({ videoId: "v1", confidence: 0.9,
+      replyCue: "procès-verbal", videoCue: "procès-verbal de l'interrogatoire", complement: "On voit la famille écouter.", ...extra });
+    expect(await selectExtract({ ...ctx, candidates, memoryRefs: ["max:J-2.08"] }, answer({}))).toMatchObject({ status: "selected", videoId: "linked" });
+    expect(await selectExtract({ ...ctx, candidates, memoryRefs: ["max:J-2.08"] }, answer({ videoCue: "souvenir évoqué" }))).toMatchObject({ status: "weak_link" });
+    expect(await selectExtract({ ...ctx, candidates, memoryRefs: ["max:J-2.08"] }, async () => '{"videoId": null}')).toMatchObject({ status: "none" });
+  });
+  it("the default is « preference » and keeps extracts without reference", () => {
+    expect(extractDefaults).toMatchObject({ ENABLED: false, MEMORY_LINK: "preference" });
+    const result = selectExtractCandidates([extract({ id: "x" }), hotel], { ...base, memoryRefs: ["max:J-2.08"] });
+    expect(result.ok && ids(result.candidates)).toEqual(["x", "hotel"]);
+  });
+  it("« required » offers linked extracts only, and nothing without a sent souvenir", () => {
+    const required: ExtractSettings = { ...settings, MEMORY_LINK: "required" };
+    const videos = [extract({ id: "x" }), hotel];
+    const result = selectExtractCandidates(videos, { ...base, settings: required, memoryRefs: ["max:J-2.08"] });
+    expect(result).toMatchObject({ ok: true, skippedByReason: { no_memory_link: 1 } });
+    expect(result.ok && ids(result.candidates)).toEqual(["hotel"]);
+    expect(selectExtractCandidates(videos, { ...base, settings: required, memoryRefs: [] }))
+      .toMatchObject({ ok: false, reason: "extract_no_linked_candidate", skippedByReason: { no_memory_link: 2 } });
+  });
+  it("a link changes none of the other filters", () => {
+    const refs = ["max:J-2.08"];
+    const input = { character: "max", shownVideoIds: [] as string[], requireVerifiedTranscript: true };
+    expect(extractUsability(hotel, { ...input, shownVideoIds: ["hotel"] })).toBe("already_shown");
+    expect(extractUsability({ ...hotel, nature: "transformed" }, input)).toBe("not_extract");
+    expect(extractUsability({ ...hotel, characters: ["emma"] }, input)).toBe("other_character");
+    expect(extractUsability({ ...hotel, dialogue: "spoken", transcription: "texte" }, input)).toBe("transcript_unreliable");
+    expect(selectExtractCandidates([hotel], { ...base, shownVideoIds: ["hotel"], memoryRefs: refs }).ok).toBe(false);
+  });
+  it("journals the references in play and whether the extract was linked", () => {
+    const fields = extractMemoryJournal({ mode: "preference", refsInPlay: ["max:J-2.08"], videoId: "hotel",
+      linked: [{ id: "hotel", refs: ["max:J-2.08"] }, { id: "x", refs: [] }] });
+    expect(fields).toEqual({ memoryLink: "preference", memoryRefs: ["max:J-2.08"], memoryLinkedIds: ["hotel"], memoryLinked: true, memorySharedRefs: ["max:J-2.08"] });
+    expect(memoryJournalLine(fields)).toBe("Souvenirs en jeu : max:J-2.08 · 1 extrait relié · extrait choisi relié (max:J-2.08)");
+    expect(memoryJournalLine(extractMemoryJournal({ mode: "preference", refsInPlay: [], linked: [] }))).toBe("Souvenirs en jeu : aucun");
+    expect(memoryJournalLine({})).toBeNull();
+    expect(reasonLabel("extract_no_linked_candidate")).toBe("aucun extrait relié à un souvenir en jeu");
   });
 });

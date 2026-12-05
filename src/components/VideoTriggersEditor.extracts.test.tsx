@@ -75,6 +75,16 @@ describe("VideoTriggersEditor sections", () => {
     expect(screen.queryByText("Historique des décisions")).toBeNull();
   });
 
+  it("offers the link with memories in the extract rules, « Préférence » by default", async () => {
+    render(<VideoTriggersEditor scope="extracts" />);
+    await screen.findByTestId("extract-rules");
+    const preference = screen.getByRole("radio", { name: "Préférence" });
+    expect(preference.getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText(/Un souvenir seul ne déclenche jamais une vidéo/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "Condition" }));
+    expect(screen.getByText(/Seuls les extraits reliés à un souvenir de la réplique/)).toBeTruthy();
+  });
+
   it("keeps extracts out of the cinematics section", async () => {
     render(<VideoTriggersEditor />);
     await waitFor(() => expect(screen.getByText("Rêve lumineux")).toBeTruthy());

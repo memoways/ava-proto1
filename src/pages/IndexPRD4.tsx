@@ -182,14 +182,16 @@ import {
   EXTRACT_SELECTOR_MAX_TOKENS,
   extractDecisionBlockedReason,
   extractPresentation,
+  extractMemoryRefsInPlay,
   extractSelectionTimeoutMs,
+  extractSharedMemoryRefs,
   extractUsability,
   orderExtractCandidates,
   selectExtract,
   selectExtractCandidates,
   type ExtractVideo,
 } from "@/services/extractSelection";
-import { videoDecisionJournal } from "@/services/videoDecisionLog";
+import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
 import { experiencePathFromFilmAnswer } from "@/services/experienceFrame";
 import {
@@ -2452,6 +2454,13 @@ const IndexPRD4 = () => {
             return { inFlight, remainingSpeechMs: estimatedRemainingSpeechMs(result.maxResponse, firstPlaybackAt, performance.now()) };
           };
           const videos = await withTimeout('extract_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
+          // Memories lot 2: only the souvenirs sent to the called character for this very reply.
+          const memoryMode = extractSettingsRef.current.MEMORY_LINK;
+          const memoryRefs = extractMemoryRefsInPlay(result.promptSections?.souvenirRefs, turnCharacter, memoryMode);
+          const memoryFields = (offered: readonly ExtractVideo[], videoId?: string | null) => extractMemoryJournal({
+            mode: memoryMode, refsInPlay: memoryRefs, videoId,
+            linked: offered.map((video) => ({ id: video.id, refs: extractSharedMemoryRefs(video, memoryRefs) })),
+          });
           const gate = selectExtractCandidates(videos as ExtractVideo[], {
             path: experiencePathFromFilmAnswer(hasSeenFilmRef.current),
             character: turnCharacter,
@@ -2459,6 +2468,7 @@ const IndexPRD4 = () => {
             settings: extractSettingsRef.current,
             userTurn: turnIndex,
             lastExtractTurn: Number.isFinite(lastExtractTurnRef.current) ? lastExtractTurnRef.current : null,
+            memoryRefs,
           });
           const extractExcluded = (videos as ExtractVideo[]).flatMap((video) => {
             const usability = extractUsability(video, {
@@ -2466,18 +2476,20 @@ const IndexPRD4 = () => {
               shownVideoIds: triggeredVideoIdsRef.current,
               requireVerifiedTranscript: extractSettingsRef.current.REQUIRE_VERIFIED_TRANSCRIPT,
             });
-            if (usability === "usable" || usability === "not_extract") return [];
-            return [{ id: video.id, reason: usability }];
+            if (usability === "not_extract") return [];
+            if (usability !== "usable") return [{ id: video.id, reason: usability }];
+            return memoryMode === "required" && !extractSharedMemoryRefs(video, memoryRefs).length ? [{ id: video.id, reason: "no_memory_link" }] : [];
           });
           if ("reason" in gate) {
             // Silent for paths and settings that simply do not apply; visible when usable extracts exist but are held back.
             if (gate.reason !== "extract_film_seen_path" && gate.reason !== "extracts_disabled") {
-              logExtractSkip(gate.reason, { skipped: gate.skippedByReason, ...journalFor("extract", [], extractExcluded) });
+              logExtractSkip(gate.reason, { skipped: gate.skippedByReason, ...journalFor("extract", [], extractExcluded), ...memoryFields([]) });
             }
             return;
           }
-          const orderedExtracts = orderExtractCandidates(gate.candidates);
-          const extractJournal = (linkDetail?: string | null) => journalFor("extract", orderedExtracts, extractExcluded, linkDetail);
+          const orderedExtracts = orderExtractCandidates(gate.candidates, memoryRefs);
+          const extractJournal = (linkDetail?: string | null, videoId?: string | null) => ({
+            ...journalFor("extract", orderedExtracts, extractExcluded, linkDetail), ...memoryFields(orderedExtracts, videoId) });
           if (cinematicRef.current.phase !== "idle") { logExtractSkip("extract_video_overlap", extractJournal()); return; }
           const before = replyAhead();
           if (!before.inFlight) { logExtractSkip("extract_reply_over", { remainingSpeechMs: before.remainingSpeechMs, ...extractJournal() }); return; }
@@ -2492,6 +2504,7 @@ const IndexPRD4 = () => {
             characterName: characterDisplayName(turnCharacter),
             candidates: gate.candidates,
             shown: shownExtracts,
+            memoryRefs,
             recentExchanges: recentOverlayExchanges(conversationRef.current, { userMessage: userText, replyText: result.maxResponse }),
             signal: outputController.signal,
             timeoutMs,
@@ -2523,7 +2536,7 @@ const IndexPRD4 = () => {
             presentation: selection.presentation,
           });
           if (!video || blocked) {
-            logExtractSkip(blocked ?? "extract_unknown_video", { videoId: selection.videoId, selectionMs: selection.latencyMs, remainingSpeechMs: after.remainingSpeechMs, ...extractJournal() });
+            logExtractSkip(blocked ?? "extract_unknown_video", { videoId: selection.videoId, selectionMs: selection.latencyMs, remainingSpeechMs: after.remainingSpeechMs, ...extractJournal(null, selection.videoId) });
             return;
           }
           // Reserved at decision time: never offered twice, counted for the extracts' own spacing.
@@ -2545,7 +2558,7 @@ const IndexPRD4 = () => {
             payload: { videoId: video.id, reason: selection.reason, confidence: selection.confidence, presentation: selection.presentation,
               source: "extract_selector", dialogue: video.dialogue ?? null, selectionMs: selection.latencyMs,
               replyCue: selection.replyCue, videoCue: selection.videoCue, complement: selection.complement, timeoutMs, model: selectorModel,
-              ...extractJournal() },
+              ...extractJournal(null, video.id) },
           });
           dispatchCinematicRef.current({
             type: "decided",
