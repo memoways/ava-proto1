@@ -1,7 +1,7 @@
 # Bon souvenir et bon extrait au tour de la question (souvenirs et extraits, lot 7), constat
 
-Date : 5 décembre 2026. Code et mesure. Aucune écriture Notion, une seule écriture en base (§ 4), aucune
-migration ni Edge Function, aucune publication, aucune production. **Rien écouté ; la recette humaine avec des
+Date : 5 décembre 2026. Code et mesure. Aucune écriture Notion, deux réglages écrits en base (§ 2 et § 4), aucune
+migration ni Edge Function, aucune production ; publication après la fusion (§ 2). **Rien écouté ; la recette humaine avec des
 personnes n'ayant pas vu le film n'est toujours pas faite** (aucun testeur annoncé).
 
 ## 1. Texte cherché : mesure
@@ -38,7 +38,10 @@ Première phrase d'un appel et relances (« et puis après », acceptation d'un 
 avant. Une des deux en échec ou trop lente : l'autre sert seule. Trace du tour : `rag.fusion` (identifiants de
 chaque liste, erreurs, durée). Aucune Edge Function modifiée.
 
-**Pas encore activée.** Accord : `sandbox-ulrich` seulement, après fusion **et** publication.
+**Publication et activation (5 décembre, après la fusion)** : deux lancements par le connecteur Lovable restés sans
+effet pendant plus de 30 minutes (cause inconnue) ; après le clic « Publish » d'Ulrich dans Lovable, le site servait
+`dbc59587` (lu à 16:23 UTC). Puis `RAG_QUERY_FUSION` activé sur `sandbox-ulrich` seul (accord d'Ulrich ; seule cette
+clé écrite, relue ; autres environnements sans la clé, donc désactivée). Retour : décocher le réglage dans Admin.
 
 ## 3. Extraits silencieux qui ne démarrent pas
 
