@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 6 : vivier à 30 et appel d'écoute] — 2026-12-05
+
+### Changed
+- Réglage `RAG_RETRIEVE_K` 11 → 30 sur `sandbox-ulrich` seulement (accord d'Ulrich, relu en base). Aucun code.
+
+### Verification
+- Un appel d'Ulrich avec Max (10 répliques) relu dans les journaux : 3 extraits silencieux et 3 vidéos transformées
+  montrés, aucun extrait parlé (transcriptions non vérifiées), un extrait choisi mais pas démarré à temps.
+- Recherche vue du navigateur : médiane 958 ms (10 répliques à 30) contre 781 ms (26 à 11), non concluant.
+- Non fait : recette humaine « film pas vu », extrait parlé, écoute d'Emma. Corpus inchangé.
+- Aucune migration ni Edge Function ; lot documentaire, pas de CI complète.
+- [Constat](docs/constat_recette_souvenirs_extraits_lot_6.md) · [prompt du lot 7](docs/prompt_reprise_souvenirs_extraits_video_lot_7.md).
+
 ## [Souvenirs et extraits vidéo, lot 5 : mesure de la recherche] — 2026-12-05
 
 ### Added

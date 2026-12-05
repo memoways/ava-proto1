@@ -283,6 +283,12 @@ Vivier 11 contre 30 mesuré sur 93 vraies questions ; 30 proposé sur sandbox-ul
 non faite, extrait parlé non essayé. [Constat](constat_recherche_souvenirs_lot_5.md) ·
 [reprise lot 6](prompt_reprise_souvenirs_extraits_video_lot_6.md).
 
+### Lot 6 : vivier à 30 et appel d'écoute (5 décembre)
+
+Vivier à 30 sur sandbox-ulrich seulement. Un appel d'Ulrich : silencieux satisfaisants, aucun parlé faute de
+transcription vérifiée, scène de l'abri en retard, souvenirs du sujet souvent au tour suivant. Recette humaine non
+faite. [Constat](constat_recette_souvenirs_extraits_lot_6.md) · [reprise lot 7](prompt_reprise_souvenirs_extraits_video_lot_7.md).
+
 ## 7. Validé par Ulrich (4 décembre 2026)
 
 1. **Schéma** : une colonne `video_triggers.memory_refs` au format `max:J-1.11`.
