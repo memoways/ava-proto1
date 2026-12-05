@@ -636,7 +636,7 @@ export function groupBySession(
       mechanism: bucket.mechanism,
       outcome,
       reason,
-      reasonLabel: outcome === "played" ? "jouée" : decisionReasonLabel(reason, linkDetail, richest, bucket.turnIndex),
+      reasonLabel: outcome === "played" ? "jouée" : decisionReasonLabel(reason, linkDetail, richest, bucket.turnIndex) + startMissingSuffix(bucket.payloads),
       videoId: bucket.videoId,
       videoTitle: bucket.videoId ? (titles.get(bucket.videoId) ?? bucket.videoId) : null,
       memoryLine: memoryJournalLine(richest),
@@ -672,6 +672,15 @@ export function groupBySession(
       };
     })
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+}
+
+/** Overlay dropped while waiting (memories lot 7): says whether the video or the voice was not ready. */
+function startMissingSuffix(payloads: readonly Record<string, unknown>[]): string {
+  const dropped = payloads.find((payload) => asString(payload.reason) === "overlay_start_deadline" && asString(payload.startMissing));
+  if (!dropped) return "";
+  const missing = { media: "vidéo pas prête", voice: "voix pas prête", media_and_voice: "ni vidéo ni voix prêtes" }[asString(dropped.startMissing) ?? ""];
+  const seconds = asNumber(dropped.deadlineMs);
+  return missing ? ` : ${missing}${seconds ? ` après ${(seconds / 1000).toLocaleString("fr-FR")} s` : ""}` : "";
 }
 
 export function playCounts(events: readonly DecisionEventRow[], catalog: readonly VideoCatalogEntry[]): PlayCount[] {

@@ -23,4 +23,9 @@ describe("RAGConfigTab — test settings apart from durable ones", () => {
     expect(profiles).not.toHaveTextContent("Voyage 4 · temps réel");
     expect(document.body.textContent).not.toMatch(/Lot \d|canary|Live actuel/i);
   });
+
+  it("offers the fused search, off unless someone turns it on", () => {
+    render(<RAGConfigPreview />);
+    expect(screen.getByRole("checkbox", { name: "Recherche fusionnée" })).not.toBeChecked();
+  });
 });

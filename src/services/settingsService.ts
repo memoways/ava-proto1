@@ -771,6 +771,8 @@ export interface GameplaySettings {
   RAG_RERANK_MODEL: "rerank-3" | "rerank-3-lite" | "rerank-2.5" | "rerank-2.5-lite";
   /** Autorise Voyage à tronquer les documents trop longs envoyés au reranker. */
   RAG_RERANK_TRUNCATION: boolean;
+  /** Fused search: the question alone and with its recent context, results alternated. Off by default. */
+  RAG_QUERY_FUSION: boolean;
   RAG_SUMMARY_EVERY_N_TURNS: number;
   VIDEO_PLACEHOLDER_DURATION: number;
   /** Conversation mains libres : fin de parole automatique et interruption du personnage. */
@@ -837,6 +839,7 @@ const gameplayDefaults: GameplaySettings = {
   RAG_MATCH_THRESHOLD: defaultSettings.RAG_MATCH_THRESHOLD ?? 0.3,
   RAG_RERANK_MODEL: (["rerank-3", "rerank-3-lite", "rerank-2.5"] as const).find((m) => m === defaultSettings.RAG_RERANK_MODEL) ?? "rerank-2.5-lite",
   RAG_RERANK_TRUNCATION: defaultSettings.RAG_RERANK_TRUNCATION ?? true,
+  RAG_QUERY_FUSION: false,
   RAG_SUMMARY_EVERY_N_TURNS: defaultSettings.RAG_SUMMARY_EVERY_N_TURNS ?? 4,
   VIDEO_PLACEHOLDER_DURATION: defaultSettings.VIDEO_PLACEHOLDER_DURATION,
   VOICE_HANDS_FREE: { ...HANDS_FREE_DEFAULTS },
@@ -859,6 +862,7 @@ export function getGameplaySettings(): GameplaySettings {
         VOICE_HANDS_FREE: normalizeHandsFreeSettings(parsed.VOICE_HANDS_FREE),
         VOICE_INCREMENTAL_OUTPUT: parsed.VOICE_INCREMENTAL_OUTPUT === true,
         VOICE_STREAMED_LLM: parsed.VOICE_STREAMED_LLM === true,
+        RAG_QUERY_FUSION: parsed.RAG_QUERY_FUSION === true,
         CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(parsed.CALL_SHORTCUT_AFTER_EXCHANGES),
         CALL_FAREWELL_PHRASES: normalizeCallFarewellPhrases(parsed.CALL_FAREWELL_PHRASES),
         SPEECH_PACE: normalizeSpeechPace(parsed.SPEECH_PACE),
@@ -877,6 +881,7 @@ export async function loadGameplaySettingsFromDB(): Promise<GameplaySettings> {
     VOICE_HANDS_FREE: normalizeHandsFreeSettings(loaded.VOICE_HANDS_FREE),
     VOICE_INCREMENTAL_OUTPUT: loaded.VOICE_INCREMENTAL_OUTPUT === true,
     VOICE_STREAMED_LLM: loaded.VOICE_STREAMED_LLM === true,
+    RAG_QUERY_FUSION: loaded.RAG_QUERY_FUSION === true,
     CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(loaded.CALL_SHORTCUT_AFTER_EXCHANGES),
     CALL_FAREWELL_PHRASES: normalizeCallFarewellPhrases(loaded.CALL_FAREWELL_PHRASES),
     SPEECH_PACE: normalizeSpeechPace(loaded.SPEECH_PACE),

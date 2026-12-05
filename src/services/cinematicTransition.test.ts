@@ -5,7 +5,10 @@ import {
   CINEMATIC_FADE_OUT_MS,
   CINEMATIC_IDLE,
   CINEMATIC_OVERLAY_CLOSE_MS,
+  CINEMATIC_EXTRACT_OVERLAY_START_DEADLINE_MS,
   CINEMATIC_OVERLAY_START_DEADLINE_MS,
+  cinematicOverlayStartDeadlineMs,
+  overlayStartReport,
   CINEMATIC_REVEAL_MS,
   DEFAULT_OVERLAY_VIDEO_GAIN_DB,
   OVERLAY_MIN_REMAINING_SPEECH_MS,
@@ -223,6 +226,17 @@ describe("cinematic overlay presentation", () => {
       expect(next).toEqual(CINEMATIC_IDLE);
       expect(cinematicDroppedBeforePlayback(waiting, next)).toBe(true);
     }
+  });
+
+  it("gives a silent film extract longer to start, and says what was missing", () => {
+    expect(cinematicOverlayStartDeadlineMs(false)).toBe(CINEMATIC_OVERLAY_START_DEADLINE_MS);
+    expect(cinematicOverlayStartDeadlineMs(true)).toBe(CINEMATIC_EXTRACT_OVERLAY_START_DEADLINE_MS);
+    expect(CINEMATIC_EXTRACT_OVERLAY_START_DEADLINE_MS).toBe(4_000);
+    const noMedia = run([overlay()]);
+    expect(overlayStartReport(noMedia, 5_000, 4_000)).toEqual({ startMissing: "media", mediaReady: false, replySpeaking: true, waitedMs: 4_000, deadlineMs: 4_000 });
+    expect(overlayStartReport(run([overlay(false), { type: "media_started", at: 1_200 }]), 5_000, 4_000)?.startMissing).toBe("voice");
+    expect(overlayStartReport(run([overlay(false)]), 5_000, 4_000)?.startMissing).toBe("media_and_voice");
+    expect(overlayStartReport(showing(), 5_000, 4_000)).toBeNull();
   });
 
   it("closes back to the character when the reply ends, the player interrupts or the media ends", () => {

@@ -468,6 +468,16 @@ export default function RAGConfigTab({ initialDashboard, initialGameplay, previe
           <Tradeoff low="rappel élevé ; le reranker reçoit davantage de bruit." high="précision initiale élevée ; davantage de questions risquent de ne rien retourner." />
         </div>
 
+        <label className="flex min-h-16 items-center justify-between gap-4 rounded-md border px-3 py-3">
+          <span>
+            <span className="block text-sm font-medium">Recherche fusionnée (question seule + contexte)</span>
+            <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+              Deux recherches en parallèle : la question seule, et la question avec les deux derniers messages. Les résultats sont alternés, la question seule en premier. Les relances (« et puis après ») gardent la recherche habituelle. Coûte un second appel d’embedding et de reranking par réplique.
+            </span>
+          </span>
+          <input type="checkbox" aria-label="Recherche fusionnée" className="h-5 w-5 accent-primary" checked={gameplay.RAG_QUERY_FUSION === true} onChange={(event) => update({ RAG_QUERY_FUSION: event.target.checked })} />
+        </label>
+
         <div>
           <div className="mb-1 flex justify-between"><label className="text-sm font-medium text-muted-foreground">Vivier de candidats (retrieve_k)</label><span className="font-mono text-sm">{gameplay.RAG_RETRIEVE_K}</span></div>
           <Slider value={[gameplay.RAG_RETRIEVE_K]} onValueChange={([value]) => update({ RAG_RETRIEVE_K: value })} min={Math.max(1, gameplay.RAG_TOP_K)} max={60} step={1} />
@@ -513,6 +523,7 @@ export default function RAGConfigTab({ initialDashboard, initialGameplay, previe
           query_model: dashboard?.state?.query_model || activeProfile.queryModel,
           reranker: gameplay.RAG_RERANK_ENABLED ? gameplay.RAG_RERANK_MODEL : null,
           cosine_threshold: gameplay.RAG_MATCH_THRESHOLD,
+          query_fusion: gameplay.RAG_QUERY_FUSION === true,
           retrieve_k: gameplay.RAG_RETRIEVE_K,
           top_k: gameplay.RAG_TOP_K,
           max_memories_injected: Math.min(gameplay.RAG_TOP_K, effectiveMaxItems),

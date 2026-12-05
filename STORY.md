@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-05 (« Un tour de retard »)  
+> **Last Updated**: 2026-12-05 (« Deux oreilles pour la même question »)  
 
 ---
+
+## 5 décembre 2026 — Deux oreilles pour la même question
+
+La mesure a confirmé l'impression : la recherche écoutait trop la phrase d'avant. Mais n'écouter que la question
+laisse Max sans souvenir une fois sur quatre. Ulrich a retenu les deux écoutes à la fois, à essayer d'abord chez
+lui ; les relances gardent l'ancienne. Les scènes muettes reçoivent une seconde et demie de plus pour arriver, et
+le journal dira désormais ce qui manquait. Il a coché toutes les transcriptions parlées et les a fait entrer
+dans le jeu : reste à les entendre. [Constat](docs/constat_requete_et_demarrage_lot_7.md).
 
 ## 5 décembre 2026 — Un tour de retard
 

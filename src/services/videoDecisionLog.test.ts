@@ -181,6 +181,18 @@ describe("groupBySession", () => {
     expect(sessions[0].turns[0].reason).toBe("transition_cancelled");
     expect(sessions[0].turns[0].quote).toContain("la neige");
   });
+
+  it("says what was missing when an overlay missed its start", () => {
+    const sessions = groupBySession([
+      event({ event_type: "cinematic_recommended", payload: { videoId: "v-extrait", mechanism: "extract" } }),
+      event({
+        created_at: "2026-11-20T10:00:05.000Z",
+        event_type: "cinematic_blocked",
+        payload: { blockedReason: "transition_cancelled", videoId: "v-extrait", reason: "overlay_start_deadline", startMissing: "media", deadlineMs: 4000 },
+      }),
+    ], catalog, new Map());
+    expect(sessions[0].turns[0].reasonLabel).toBe("annulée avant la lecture : vidéo pas prête après 4 s");
+  });
 });
 
 describe("playCounts", () => {

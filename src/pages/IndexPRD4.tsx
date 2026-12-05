@@ -69,7 +69,8 @@ import { withTimeout } from "@/services/asyncUtils";
 import {
   CINEMATIC_IDLE,
   CINEMATIC_OVERLAY_REVEAL_MS,
-  CINEMATIC_OVERLAY_START_DEADLINE_MS,
+  cinematicOverlayStartDeadlineMs,
+  overlayStartReport,
   OVERLAY_MIN_REMAINING_SPEECH_MS,
   cinematicDroppedBeforePlayback,
   cinematicHoldsInput,
@@ -176,7 +177,7 @@ import {
   syncPRD4QuestionnaireToNotion,
 } from "@/services/prd4Questionnaire";
 import { getVideoTriggersCached, type VideoTriggerRow } from "@/services/videoTriggerService";
-import { countPlayedExtracts, selectEligibleVideos } from "@/services/videoEligibility";
+import { videoNature, countPlayedExtracts, selectEligibleVideos } from "@/services/videoEligibility";
 import {
   buildExtractPostVideoContext,
   EXTRACT_SELECTOR_MAX_TOKENS,
@@ -1654,7 +1655,9 @@ const IndexPRD4 = () => {
     if (cinematicDroppedBeforePlayback(previous, next)) {
       const skipped = event.type === "skip";
       const stage = previous.phase;
+      const startReport = overlayStartReport(previous, performance.now(), cinematicOverlayStartDeadlineMs(videoNature(video) === "extract"));
       trackEvent("prd4_video_cancelled", { session_id: sid, video_id: video.id, stage, reason: skipped ? "skipped" : reason ?? event.type,
+        ...(startReport ?? {}),
         presentation: previous.phase !== "idle" ? previous.presentation : null });
       if (!skipped) {
         // Never shown: the director may offer it again later.
@@ -1672,7 +1675,7 @@ const IndexPRD4 = () => {
         orchestrationVersionId: meta.orchestrationVersionId,
         payload: skipped
           ? { videoId: video.id, skipped: true, stage }
-          : { blockedReason: "transition_cancelled", videoId: video.id, stage, reason: reason ?? event.type },
+          : { blockedReason: "transition_cancelled", videoId: video.id, stage, reason: reason ?? event.type, ...(startReport ?? {}) },
       });
     }
     if (next.phase === "idle") cinematicMetaRef.current = null;
@@ -1693,12 +1696,13 @@ const IndexPRD4 = () => {
 
   // Overlay: media and voice must both be ready soon after the decision, else the reply goes on alone.
   const overlayWaitingSince = cinematic.phase === "overlay_waiting" ? cinematic.decidedAt : null;
+  const overlayDeadlineMs = cinematicOverlayStartDeadlineMs(cinematic.phase !== "idle" && videoNature(cinematic.video) === "extract");
   useEffect(() => {
     if (overlayWaitingSince == null) return;
-    const remaining = Math.max(0, CINEMATIC_OVERLAY_START_DEADLINE_MS - (performance.now() - overlayWaitingSince));
+    const remaining = Math.max(0, overlayDeadlineMs - (performance.now() - overlayWaitingSince));
     const id = window.setTimeout(() => dispatchCinematicRef.current({ type: "start_deadline" }, "overlay_start_deadline"), remaining);
     return () => window.clearTimeout(id);
-  }, [overlayWaitingSince]);
+  }, [overlayWaitingSince, overlayDeadlineMs]);
 
   // Overlay: follows the reply it illustrates. Audible → may show; anything else (end,
   // interruption by the player, failure) → back to the character.

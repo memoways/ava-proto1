@@ -16,22 +16,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fail, log, openEvalSession, readArgs } from "./session";
+import { loadReplayQuestions } from "./replayQuestions";
 import type { PoolRun } from "@/services/ragPoolComparison";
 import type { ServerObservation } from "@/services/voiceTurnTelemetryV2";
-import type { ConversationMessage } from "@/types";
 
 const MIN_QUESTION_CHARS = 8;
 const PAUSE_MS = 700;
-
-function uuidRange(prefix: string): [string, string] {
-  const hex = prefix.toLowerCase().replace(/[^0-9a-f]/g, "");
-  if (!hex || hex.length > 32) fail(`Identifiant de session illisible : ${prefix}`);
-  const pad = (fill: string) => {
-    const full = hex.padEnd(32, fill);
-    return `${full.slice(0, 8)}-${full.slice(8, 12)}-${full.slice(12, 16)}-${full.slice(16, 20)}-${full.slice(20)}`;
-  };
-  return [pad("0"), pad("f")];
-}
 
 function rerankDuration(observation: ServerObservation | undefined): number | null {
   const span = observation?.spans.find((item) => item.name === "rerank");
@@ -52,47 +42,19 @@ async function main(): Promise<void> {
     { queryRAGDetailed },
     { getGameplaySettings },
     { characterRagTopKForVariant },
-    { selectRecentConversation },
-    { projectDeliveredConversation },
     comparison,
   ] = await Promise.all([
     import("@/services/evalJudgePipeline"),
     import("@/services/ragService"),
     import("@/services/settingsService"),
     import("@/services/characterRagTopK"),
-    import("@/services/conversationMemory"),
-    import("@/services/responseDelivery"),
     import("@/services/ragPoolComparison"),
   ]);
   const gameplay = getGameplaySettings();
   const topK = characterRagTopKForVariant("optimized_v3", gameplay.RAG_TOP_K);
 
-  const questions: Array<{ session: string; turn: number; character: "Max" | "Emma"; question: string; recent: string }> = [];
-  for (const prefix of sessions) {
-    const range = uuidRange(prefix);
-    const { data: rows, error } = await evalSession.supabase.from("sessions")
-      .select("id, environment_id, conversation_log").gte("id", range[0]).lte("id", range[1]).limit(2);
-    if (error) fail(`Lecture de la session refusée : ${error.message}`);
-    if (rows?.length !== 1) fail(`Session ${prefix} introuvable ou préfixe ambigu dans ${evalSession.environment}.`);
-    const row = rows[0];
-    if (row.environment_id && row.environment_id !== evalSession.environment) fail(`La session ${prefix} appartient à ${row.environment_id}.`);
-    const history = projectDeliveredConversation((Array.isArray(row.conversation_log) ? row.conversation_log : []) as unknown as ConversationMessage[]);
-    let turn = 0;
-    history.forEach((message, index) => {
-      if (message.role !== "user") return;
-      turn += 1;
-      if (message.content.trim().length < MIN_QUESTION_CHARS) return;
-      const answer = history.slice(index + 1).find((next) => next.role !== "user");
-      const key = message.spokenWith ?? (answer?.role === "emma" ? "emma" : "max");
-      questions.push({
-        session: row.id.slice(0, 8),
-        turn,
-        character: key === "emma" ? "Emma" : "Max",
-        question: message.content,
-        recent: selectRecentConversation(history.slice(0, index)).slice(-2).map((item) => item.content).join(" "),
-      });
-    });
-  }
+  const questions = (await loadReplayQuestions(evalSession, sessions, MIN_QUESTION_CHARS))
+    .map(({ history: _history, recent, ...item }) => ({ ...item, recent: recent.map((message) => message.content).join(" ") }));
 
   log(`${questions.length} questions · ${questions.length * 2} recherches · pool ${pools.join(" / ")} · ${topK} souvenirs · seuil ${gameplay.RAG_MATCH_THRESHOLD} · ${gameplay.RAG_RERANK_MODEL}`);
   if (args.has("dry-run")) {
