@@ -191,6 +191,7 @@ import {
   selectExtractCandidates,
   type ExtractVideo,
 } from "@/services/extractSelection";
+import { createExtractTurnClaim } from "@/services/videoTurnPriority";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
 import { experiencePathFromFilmAnswer } from "@/services/experienceFrame";
@@ -2244,6 +2245,8 @@ const IndexPRD4 = () => {
         };
 
         const presentation = cinematicPresentationFrom(videoTriggerSettingsRef.current.PRESENTATION);
+        // « Film pas vu » : the extract chosen for this reply goes before any transformed video.
+        const extractClaim = createExtractTurnClaim(extractSettingsRef.current.ENABLED && Boolean(result.maxResponse.trim()));
         // Reserved at decision time: a waiting video is never offered twice and counts for spacing
         // (the same counters for both presentations).
         const reserveCinematic = (video: VideoTriggerRow, decision: { reason: string | null; confidence: number | null;
@@ -2273,6 +2276,7 @@ const IndexPRD4 = () => {
           // heard). The video waits in the transition machine and player input is held meanwhile.
           void result.postTurnPromise.then(async (ev) => {
             if (!isCurrentTurn() || ev.execution_status !== "executed" || ev.action?.type !== "cinematic") return;
+            if (await extractClaim.claimed) return;
             const videos = await withTimeout('director_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
             if (!isCurrentTurn()) return;
             const guarded = guardDirector({
@@ -2406,6 +2410,11 @@ const IndexPRD4 = () => {
               return;
             }
             const video = candidates.find((candidate) => candidate.id === selection.videoId) ?? null;
+            // Bounded by the extract selection's own timeout.
+            if (await extractClaim.claimed) {
+              logOverlaySkip("overlay_extract_priority", { videoId: selection.videoId, selectionMs: selection.latencyMs, ...overlayJournal() });
+              return;
+            }
             const after = replyStillAhead();
             if (!video || !after.inFlight || !after.enough || cinematicRef.current.phase !== "idle" || !allowed(video)) {
               logOverlaySkip(!after.inFlight ? "overlay_reply_over" : "overlay_reply_too_short",
@@ -2428,9 +2437,9 @@ const IndexPRD4 = () => {
         }
 
         // Film extracts (« film pas vu »): their own selection, settings and playback, in parallel with
-        // the cinematics. Decided while the reply is still ahead; a late decision, another turn,
-        // character or video in progress drops it (no waiting). Spoken → after the reply with its own
-        // sound; silent → laid over the voice.
+        // the cinematics, which wait for this decision (extractClaim). Decided while the reply is still
+        // ahead; a late decision, another turn, character or video in progress drops it (the extract
+        // itself never waits). Spoken → after the reply with its own sound; silent → laid over the voice.
         if (extractSettingsRef.current.ENABLED && result.maxResponse.trim()) void (async () => {
           const sid = sessionIdRef.current;
           const director = result.director ?? { versionId: null, config: null };
@@ -2569,7 +2578,9 @@ const IndexPRD4 = () => {
             conversationBusy: true,
             playerSpeaking: false,
           });
-        })().catch((extractError) => console.warn("[PRD4] extract selection ignored:", extractError));
+          extractClaim.settle(true);
+        })().catch((extractError) => console.warn("[PRD4] extract selection ignored:", extractError))
+          .finally(() => extractClaim.settle(false));
 
         const outputResult = await (streamedVoice ? streamedVoice.finish() : avatarStream?.render ?? renderResponseText(result.maxResponse, {
           turnId,

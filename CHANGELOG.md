@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 3 : recette sandbox] — 2026-12-05
+
+### Changed
+- Extraits activés (« film pas vu ») : la vidéo transformée attend la réponse de l'extrait de la même réplique et
+  ne passe que s'il n'y en a pas (décision d'Ulrich). Motif au journal : « un extrait du film passe devant ».
+
+### Fixed
+- Contrôle du lien vidéo : les titres enregistrés en Unicode décomposé ne coupent plus les mots accentués.
+- Rejeu des extraits : titres comparés composés ; corpus recentré sur les extraits en ligne (16 cas).
+
+### Verification
+- Rejeu payant : 42 appels, environ 0,13 $ estimés ; extraits attendus 16/16, réponses « aucun » 12/16.
+- 5 appels courts sandbox-ulrich au micro simulé ; Condition essayée puis Préférence remise.
+- Non fait : écoute à l'oreille, extrait parlé, recette humaine, publication. Aucune migration ni Edge Function.
+- [Constat](docs/constat_recette_souvenirs_extraits_lot_3.md) · [prompt du lot 4](docs/prompt_reprise_souvenirs_extraits_video_lot_4.md).
+
 ## [Souvenirs et extraits vidéo, lot 2 : règle de choix] — 2026-12-05
 
 ### Added

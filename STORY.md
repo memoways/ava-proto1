@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-05 (« Le souvenir passe devant, sans commander »)  
+> **Last Updated**: 2026-12-05 (« Le film d'abord »)  
 
 ---
+
+## 5 décembre 2026 — Le film d'abord
+
+La première recette en conditions de jeu a montré une course : une image d'ambiance, plus rapide de trois
+dixièmes de seconde, prenait la place de la bonne scène du film. Ulrich a tranché : la scène passe d'abord,
+quitte à faire attendre l'ambiance. Les essais ont aussi montré ce qui reste fragile : des images hors sujet
+sur des questions vagues, et un souvenir attendu qui ne remonte pas. Personne n'a encore écouté.
+[Constat](docs/constat_recette_souvenirs_extraits_lot_3.md).
 
 ## 5 décembre 2026 — Le souvenir passe devant, sans commander
 

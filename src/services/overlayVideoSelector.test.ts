@@ -163,3 +163,18 @@ describe("overlay video selector", () => {
     expect(llm).not.toHaveBeenCalled();
   });
 });
+
+describe("link check with decomposed accents", () => {
+  // Some Notion titles are stored in NFD: « découvre » must stay one word.
+  const decomposed = video("nfd", 1, { title: "Max découvre l'abri effondré".normalize("NFD"), context: null, ai_description: "Un homme près d'une forêt" });
+  const heard = "Je découvre quelqu'un, là, effondré.";
+
+  it("matches a composed cue against a decomposed title", () => {
+    expect(checkOverlayLink({ replyCue: "effondré", videoCue: "découvre", confidence: 0.75 }, heard, decomposed)).toEqual({ ok: true });
+  });
+
+  it("never matches the fragments left by a cut accent", () => {
+    expect(checkOverlayLink({ replyCue: "couvre le feu", videoCue: "couvre", confidence: 0.75 }, "Il couvre le feu.", decomposed))
+      .toEqual({ ok: false, detail: "cue_not_in_video" });
+  });
+});

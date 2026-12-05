@@ -46,4 +46,6 @@ Chaîne d'édition voulue par Ulrich (21 novembre) : **ajouter la vidéo dans No
 | Reprise | `buildExtractPostVideoContext` : question initiale, ce qui était montré, ce qui était dit (jamais si interrompu) ; `watchedVideos` garde un extrait de la parole entendue. Erreur de média → rien n'est mémorisé ni annoncé. |
 | Journal | `cinematic_recommended` / `cinematic_blocked` avec `mechanism: "extract"`, motifs `extract_*`. |
 
+**Depuis le 5 décembre** (décision d'Ulrich) : extraits actifs, la vidéo transformée attend la réponse de l'extrait de la même réplique et ne passe que s'il n'y en a pas ([constat](constat_recette_souvenirs_extraits_lot_3.md)).
+
 **Limites connues** : un extrait parlé décidé pendant la réplique bloque l'entrée du joueur (pas d'interruption) jusqu'à son retour, comme une cinématique annoncée. Aucun extrait n'est utilisable aujourd'hui en base : les 3 extraits (« mort Peter », « couteau », « mauvaise conscience ») n'ont ni Dialogue ni transcription (Romed). Pas de recette humaine faite.

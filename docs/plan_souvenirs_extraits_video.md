@@ -241,7 +241,7 @@ des cinématiques. La pertinence à l'écoute reste une recette humaine.
 |---|---|---|
 | 1 — Synchro | Lecture de « Timeline », migration additive, `sync-notion`, types, tests. Après fusion, avec accord : SQL collé dans le chat Lovable (la synchro n'applique pas les migrations), redéploiement de `sync-notion`, resynchro des vidéos sur sandbox-ulrich. | Relu en base : 33 extraits, 70 références, aucune absente des souvenirs synchronisés. Aucun changement pour le joueur. |
 | 2 — Choix | Références des souvenirs envoyés remontées par le tour, ordre avant coupe, mention au sélecteur, réglage, journal (références en jeu, extrait relié ou non), rejeu. | Qualité et CI vertes ; extraits toujours désactivés par défaut. **Livré le 5 décembre** ([détail](#lot-2--livré-5-décembre-2026)) ; rejeu payant non lancé. |
-| 3 — Recette sandbox | Commune avec le [lot 4 des extraits](prompt_reprise_extraits_film_lot_4.md) : activer sur sandbox-ulrich, écouter, mesurer. | Constat écrit, non fait signalé. |
+| 3 — Recette sandbox | Commune avec le [lot 4 des extraits](prompt_reprise_extraits_film_lot_4.md) : activer sur sandbox-ulrich, écouter, mesurer. | Constat écrit, non fait signalé. **Fait le 5 décembre au micro simulé** ([constat](constat_recette_souvenirs_extraits_lot_3.md)) ; écoute à l'oreille et recette humaine non faites. |
 
 En parallèle (Romed, [tâche 3.2](https://app.notion.com/p/03362322e595831f95840164fde28873)) :
 `J-2.03`/`J-2.04`, confirmation des deux remarques, vérification des transcriptions
@@ -263,6 +263,12 @@ seuls les extraits silencieux sont montrables.
   préférence ne fait rien et « Condition » ne propose aucun extrait.
 - Rejeu : 5 cas avec souvenirs ajoutés au corpus, `--memory off|preference|required`. Non lancé (payant).
   Les 12 anciens cas visent les 3 extraits archivés : à remplacer avant de lire un taux global.
+
+### Lot 3 : recette sandbox (5 décembre)
+
+Rejeu et 5 appels courts au micro simulé. Décision d'Ulrich : extraits activés, la vidéo transformée attend
+l'extrait. L'exemple de la section 4 ne retrouve pas `max:J-2.08` : l'extrait est choisi sans la préférence.
+[Constat](constat_recette_souvenirs_extraits_lot_3.md) · [reprise lot 4](prompt_reprise_souvenirs_extraits_video_lot_4.md).
 
 ## 7. Validé par Ulrich (4 décembre 2026)
 
