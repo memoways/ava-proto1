@@ -10,5 +10,10 @@
   {"id":"none-3","character":"Max","user":"Salut, ça va ?","reply":"Ça va. Et toi, tu viens d'où ?","expect":[]},
   {"id":"none-4","character":"Emma","user":"Tu peux m'expliquer comment marche cette application ?","reply":"Je ne suis pas là pour ça. Parle-moi plutôt de ce que tu veux savoir sur nous.","expect":[]},
   {"id":"vague-1","character":"Max","user":"Et sinon, c'est quoi ton plus grand regret ?","reply":"Ne pas avoir été là à temps. Il y a des choses qu'on ne rattrape pas.","expect":["mort Peter","mauvaise conscience"]},
-  {"id":"vague-2","character":"Emma","user":"Vous vous disputez souvent avec Max ?","reply":"Quand on est fatigués. Mais on tient ensemble, on n'a pas trop le choix.","expect":[]}
+  {"id":"vague-2","character":"Emma","user":"Vous vous disputez souvent avec Max ?","reply":"Quand on est fatigués. Mais on tient ensemble, on n'a pas trop le choix.","expect":[]},
+  {"id":"souvenir-hotel","character":"Max","user":"Qu'est-ce qui s'est passé dans la cuisine de l'hôtel ?","reply":"Elle a pris la poêle, et moi j'ai tiré. Deux fois. Dans la cuisine.","expect":["Max tue un protogyne à l'hôtel"],"memoryRefs":["max:J-2.08"]},
+  {"id":"souvenir-abri","character":"Max","user":"Vous l'avez trouvé où, cet homme ?","reply":"Sous l'abri effondré. Je ne m'attendais pas à trouver quelqu'un là-dessous.","expect":["Max découvre l'homme inconnu sous l'abri effondré"],"memoryRefs":["max:J-3.16"]},
+  {"id":"souvenir-cauchemar","character":"Emma","user":"Et Ava, elle dort, la nuit ?","reply":"Pas vraiment. Elle a fait un cauchemar, elle s'est réveillée en criant.","expect":["cauchemar Ava"],"memoryRefs":["emma:J-3.25"]},
+  {"id":"souvenir-tu","character":"Max","user":"Tu aimes quel genre de musique ?","reply":"Franchement, plutôt le silence ces temps-ci. Ça repose.","expect":[],"memoryRefs":["max:J-2.08"]},
+  {"id":"souvenir-derobade","character":"Emma","user":"Salut, ça va ?","reply":"Ça va. Et toi, tu viens d'où ?","expect":[],"memoryRefs":["emma:J-5.13"]}
 ]

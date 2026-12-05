@@ -4,6 +4,7 @@ import { buildOptimizedPromptAssembly } from "@/agents/maxOptimizedPromptCompile
 import { buildCharacterRulesInvariant, previewCharacterIdentity } from "@/agents/characterRulesInvariant";
 import type { CharacterPrompt } from "@/services/characterPromptService";
 import { buildLongTurnSimulation, LONG_TURN_HISTORY_CHARS } from "./characterReceivedSimulation";
+import { orderedMemoryRefs, souvenirHeadingRefs } from "./memoryReferences";
 import { buildPromptSectionsDigest, describePromptSections } from "./promptSectionsDigest";
 
 const max = (fixture.characters as unknown as Record<string, CharacterPrompt>).max;
@@ -63,5 +64,23 @@ describe("trace légère des sections envoyées (lot souvenirs 1)", () => {
     expect(text.dropped).toBe("Retiré : souvenirs (manque de place), mémoire (manque de place)");
     expect(text.warnings).toBe("⚠ souvenirs retirés, mémoire retirée");
     expect(describePromptSections(undefined)).toBeNull();
+  });
+});
+
+describe("références des souvenirs envoyés (souvenirs et extraits, lot 2)", () => {
+  it("lit la référence dans le titre de chaque souvenir envoyé, dans l'ordre de la recherche", () => {
+    const trace = longTrace();
+    const sent = trace.budget!.sentRagIds!;
+    const expected = sent.flatMap((id) => souvenirHeadingRefs(turn.candidates.find((candidate) => candidate.id === id)!.content));
+    expect(expected).toHaveLength(sent.length);
+    expect(expected.every((ref) => /^max:/.test(ref))).toBe(true);
+    expect(buildPromptSectionsDigest(trace)!.souvenirRefs).toEqual(expected);
+  });
+
+  it("partage la lecture de « Timeline » et ignore tout ce qui n'est pas un titre de souvenir", () => {
+    expect(souvenirHeadingRefs("## Hier\n\n### SOUVENIR MAX J-1.11 / chalet / nuit — Titre\nTu repenses à MAX J-9.99.")).toEqual(["max:J-1.11"]);
+    expect(souvenirHeadingRefs("### SOUVENIR EMMA aujourd’hui.01 — Appel")).toEqual(["emma:aujourd'hui.01"]);
+    expect(souvenirHeadingRefs("Un texte sans titre, MAX J-1.11")).toEqual([]);
+    expect(orderedMemoryRefs(["### SOUVENIR MAX J-2.08 — A", "### SOUVENIR MAX J-1.11 — B", "### SOUVENIR MAX J-2.08 — A"])).toEqual(["max:J-2.08", "max:J-1.11"]);
   });
 });

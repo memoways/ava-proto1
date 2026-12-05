@@ -1009,6 +1009,12 @@ export async function saveNewsletterSettingsToDB(settings: NewsletterSettings): 
 
 // ===== Film extract settings (extracts lot 1: stored and editable, read by the selection in lot 2) =====
 
+/**
+ * Link between extracts and memories (memories lot 2): « off » ignores them, « preference » puts the
+ * linked extracts first, « required » offers only linked extracts.
+ */
+export type ExtractMemoryLink = "off" | "preference" | "required";
+
 export interface ExtractSettings {
   /** Si false, aucun extrait n'est proposé en réponse (défaut : inactif tant que la sélection n'est pas livrée et recettée). */
   ENABLED: boolean;
@@ -1020,6 +1026,8 @@ export interface ExtractSettings {
   MAX_PER_SESSION: number;
   /** Extrait parlé : exige une transcription vérifiée par un humain (recommandé : oui). */
   REQUIRE_VERIFIED_TRANSCRIPT: boolean;
+  /** Lien avec les souvenirs envoyés au personnage pour la réplique en cours (défaut : préférence). */
+  MEMORY_LINK: ExtractMemoryLink;
 }
 
 const EXTRACT_STORAGE_KEY = "ava_extract_settings";
@@ -1030,10 +1038,17 @@ export const extractDefaults: ExtractSettings = {
   MIN_TURNS_BETWEEN: 2,
   MAX_PER_SESSION: 0,
   REQUIRE_VERIFIED_TRANSCRIPT: true,
+  MEMORY_LINK: "preference",
 };
 
+/** An unknown stored value falls back to the default. */
+export function extractMemoryLinkFrom(value: unknown): ExtractMemoryLink {
+  return value === "off" || value === "required" ? value : "preference";
+}
+
 export async function loadExtractSettingsFromDB(): Promise<ExtractSettings> {
-  return loadFromDB(EXTRACT_STORAGE_KEY, extractDefaults);
+  const settings = await loadFromDB(EXTRACT_STORAGE_KEY, extractDefaults);
+  return { ...settings, MEMORY_LINK: extractMemoryLinkFrom(settings.MEMORY_LINK) };
 }
 
 export async function saveExtractSettingsToDB(settings: ExtractSettings): Promise<void> {

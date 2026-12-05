@@ -4,6 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 2 : règle de choix] — 2026-12-05
+
+### Added
+- Les références des souvenirs envoyés au personnage (`max:J-1.11`) sont lues dans leurs titres « ### SOUVENIR »
+  et suivent le tour. Un extrait relié passe devant (rang de recherche, puis priorité, puis position) avant la
+  coupe à 12, avec la mention « souvenir évoqué » au sélecteur, sans identifiant ni texte de souvenir.
+- Admin › Expérience › Extraits : « Lien avec les souvenirs » (Sans / Préférence par défaut / Condition).
+- Journal : références en jeu, extraits reliés, extrait choisi relié ou non ; ligne dans « Décisions vidéo ».
+- 5 cas avec souvenirs au corpus du rejeu et option `--memory`.
+
+### Verification
+- Lint (0 erreur), typecheck, régression (113), unitaires (2722), intégration (53), build, livraison (36). Le test
+  du réglage Admin est inclus. Écran « Extraits » vu en local (sandbox-ulrich), sans enregistrement.
+- Non fait : rejeu payant `eval:extracts`, appel réel, écoute (lot 3), publication. Aucun nouveau déclencheur ni
+  appel de modèle, aucune migration ni Edge Function ; extraits inactifs par défaut.
+- Limite : sans la variante de prompt `optimized_v3` (défaut du code : `legacy`), aucun lien n'est établi.
+- [Prompt du lot 3](docs/prompt_reprise_souvenirs_extraits_video_lot_3.md).
+
 ## [Souvenirs et extraits vidéo, lot 1 : vérifié en base] — 2026-12-04
 
 ### Verification

@@ -240,13 +240,29 @@ des cinématiques. La pertinence à l'écoute reste une recette humaine.
 | Lot | Contenu | Fin du lot |
 |---|---|---|
 | 1 — Synchro | Lecture de « Timeline », migration additive, `sync-notion`, types, tests. Après fusion, avec accord : SQL collé dans le chat Lovable (la synchro n'applique pas les migrations), redéploiement de `sync-notion`, resynchro des vidéos sur sandbox-ulrich. | Relu en base : 33 extraits, 70 références, aucune absente des souvenirs synchronisés. Aucun changement pour le joueur. |
-| 2 — Choix | Références des souvenirs envoyés remontées par le tour, ordre avant coupe, mention au sélecteur, réglage, journal (références en jeu, extrait relié ou non), rejeu. | Qualité et CI vertes ; extraits toujours désactivés par défaut. |
+| 2 — Choix | Références des souvenirs envoyés remontées par le tour, ordre avant coupe, mention au sélecteur, réglage, journal (références en jeu, extrait relié ou non), rejeu. | Qualité et CI vertes ; extraits toujours désactivés par défaut. **Livré le 5 décembre** ([détail](#lot-2--livré-5-décembre-2026)) ; rejeu payant non lancé. |
 | 3 — Recette sandbox | Commune avec le [lot 4 des extraits](prompt_reprise_extraits_film_lot_4.md) : activer sur sandbox-ulrich, écouter, mesurer. | Constat écrit, non fait signalé. |
 
 En parallèle (Romed, [tâche 3.2](https://app.notion.com/p/03362322e595831f95840164fde28873)) :
 `J-2.03`/`J-2.04`, confirmation des deux remarques, vérification des transcriptions
 ([qualification](https://app.notion.com/p/47762322e59583d18d1c815672d90bbf)). Sans cette dernière,
 seuls les extraits silencieux sont montrables.
+
+### Lot 2 : livré (5 décembre 2026)
+
+- Chaque souvenir envoyé donne sa référence, lue dans son titre « ### SOUVENIR » avec le lecteur de « Timeline »
+  (`src/services/memoryReferences.ts`). La trace légère du tour la porte (`souvenirRefs`).
+- Seules les références du personnage appelé comptent ; ordre reliés (rang de recherche), priorité, position,
+  puis coupe à 12. Le sélecteur ne reçoit que « souvenir évoqué » et sa règle, ajoutée uniquement quand un
+  candidat est relié : sans souvenir, son message est inchangé.
+- Admin › Expérience › Extraits : « Lien avec les souvenirs » Sans / Préférence (défaut) / Condition.
+- Journal des décisions : références en jeu, extraits reliés, extrait choisi relié ou non ; une ligne dans
+  Admin › Décisions vidéo. Motif « aucun extrait relié à un souvenir en jeu » en Condition.
+- **Limite** : seule la variante de prompt `optimized_v3` sait quels souvenirs sont envoyés. C'est celle de
+  `sandbox-ulrich` (relevé du 30 novembre) ; le défaut du code reste `legacy`. Avec une autre variante, la
+  préférence ne fait rien et « Condition » ne propose aucun extrait.
+- Rejeu : 5 cas avec souvenirs ajoutés au corpus, `--memory off|preference|required`. Non lancé (payant).
+  Les 12 anciens cas visent les 3 extraits archivés : à remplacer avant de lire un taux global.
 
 ## 7. Validé par Ulrich (4 décembre 2026)
 

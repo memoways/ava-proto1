@@ -38,6 +38,7 @@ import {
   type SheetCompressionLevel,
 } from "@/agents/sheetCompression";
 import { PROXY_LLM_MAX_MESSAGE_CHARS } from "../../supabase/functions/_shared/proxyLlmLimits";
+import { orderedMemoryRefs } from "@/services/memoryReferences";
 
 /** Instruction plus at most 700 characters of sentences (`ALREADY_SAID_DEFAULTS`). */
 const ALREADY_SAID_MAX_SECTION_CHARS = 900;
@@ -145,6 +146,8 @@ interface CandidateUnit {
   order?: number;
   /** Compression de la fiche lot 1: a field sent whole, rendered in the core whatever its group. */
   whole?: boolean;
+  /** Memories lot 2: references named by the souvenir heading, read before any trimming. */
+  memoryRefs?: string[];
 }
 
 interface SelectedUnit extends CandidateUnit {
@@ -821,7 +824,7 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
         continue;
       }
       const removedChars = Math.max(0, clean.length - afterRag.text.length);
-      const selected = { ...unit, text: afterRag.text };
+      const selected = { ...unit, text: afterRag.text, memoryRefs: orderedMemoryRefs([candidate.content]) };
       ragSelected.push(selected);
       blocks.push(`Souvenir ${ragSelected.length}\n${afterRag.text}`);
       ragUsed += afterRag.text.length;
@@ -966,9 +969,9 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   append("watched_videos", WATCHED_VIDEOS_SECTION_TITLE, input.watchedVideos, OPTIMIZED_V3_LIMITS.watchedVideosChars, "runtime");
   const ragSent = append("rag_context", sectionTitles.rag_context, rag.text, OPTIMIZED_V3_LIMITS.ragChars, "rag");
   // A souvenir is sent when its block made it into the final section, whole.
-  const sentRagIds = rag.selected
-    .filter((_, index) => ragSent.includes(`Souvenir ${index + 1}\n`))
-    .map((unit) => unit.id);
+  const sentUnits = rag.selected.filter((_, index) => ragSent.includes(`Souvenir ${index + 1}\n`));
+  const sentRagIds = sentUnits.map((unit) => unit.id);
+  const sentMemoryRefs = [...new Set(sentUnits.flatMap((unit) => unit.memoryRefs ?? []))];
 
   // Souvenirs lot 1: every removal of a turn section is announced, never silent.
   const turnWarnings: PromptBudgetWarning[] = [];
@@ -1065,6 +1068,7 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
       })),
       memoryLastTurn: memory.lastTurn,
       sentRagIds,
+      sentMemoryRefs,
       reservedSections: OPTIMIZED_V3_SECTION_RESERVATIONS.enabled ? { ...OPTIMIZED_V3_SECTION_RESERVATIONS.sections } : {},
       ...(replyBlock ? { replyBlock: {
         field: replyBlock.field,

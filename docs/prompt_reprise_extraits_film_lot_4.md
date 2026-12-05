@@ -2,6 +2,9 @@
 
 À copier dans un nouveau chat Ava. Contexte : [plan](plan_extraits_film_pas_vu.md), [CHANGELOG](../CHANGELOG.md) (lot 3), [état courant](etat_courant.md).
 
+Depuis le 5 décembre, cette recette se joue avec celle des souvenirs :
+[prompt commun](prompt_reprise_souvenirs_extraits_video_lot_3.md). Les 3 extraits cités ci-dessous ont depuis été archivés.
+
 ---
 
 Objectif : valider les extraits à l'écoute et en recette humaine avant toute activation en production. Décisions d'Ulrich acquises : mécanique séparée des cinématiques ; parlé/silencieux par « Dialogue » ; extrait parlé seulement avec « Transcription vérifiée » ; une seule bascule « Activer les extraits » (inactive par défaut).
