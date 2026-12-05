@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-05 (« Chercher plus large »)  
+> **Last Updated**: 2026-12-05 (« Un tour de retard »)  
 
 ---
+
+## 5 décembre 2026 — Un tour de retard
+
+Ulrich a appelé Max avec la recherche élargie. Les scènes muettes ont convaincu ; les scènes parlées, aucune :
+personne n'a encore relu leurs transcriptions, et il préfère attendre cette relecture plutôt que lever l'exigence.
+La scène de l'abri est venue après la question sur Peter, un tour trop tard : une fois retenue par l'espacement, une
+fois parce qu'elle n'a pas démarré à temps. Et le souvenir demandé arrive souvent à la réplique suivante, comme si
+la recherche écoutait encore la phrase d'avant. [Constat](docs/constat_recette_souvenirs_extraits_lot_6.md).
 
 ## 5 décembre 2026 — Chercher plus large
 

@@ -6,6 +6,9 @@ test externe). Testeurs et date à choisir.
 Le 5 décembre (lot 5) : site en ligne à `c0efb28c`, extraits activés et « Préférence » sur `sandbox-ulrich` ; pas de
 testeurs ce jour-là, à relire avant la recette.
 
+Lot 6 (5 décembre) : toujours pas de testeurs. Un appel d'écoute d'Ulrich ([constat](constat_recette_souvenirs_extraits_lot_6.md))
+ne remplace pas cette recette. `sandbox-ulrich` est passé à un vivier de 30.
+
 ## Avant
 
 - Publier la version voulue (accord d'Ulrich) et relire `data-commit-sha` sur la page publiée ; vérifier
