@@ -251,7 +251,7 @@ function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLa
         {turn.excluded.length > 0 && (
           <ul>
             {turn.excluded.map((entry) => (
-              <li key={entry.reason}>Écartées · {entry.label} : {entry.videoIds.join(", ")}</li>
+              <li key={entry.reason}>Écartées · {entry.label} : {entry.titles.join(", ")}</li>
             ))}
           </ul>
         )}

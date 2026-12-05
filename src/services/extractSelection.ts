@@ -10,6 +10,9 @@
  * - Memories: an extract sharing a reference with a souvenir sent to the called character for this
  *   reply comes first and is marked for the selector. A preference only (or, by setting, a condition):
  *   it never triggers a video by itself.
+ * - Link: the question or the reply always shares a concrete word with the extract; high confidence
+ *   alone is not enough and vague words (time, thing, day…) never count (5 Dec replay: 3 false
+ *   positives; requiring the word inside the quoted cue lost 4 expected extracts out of 16).
  * - Selection: one bounded call as soon as the reply text exists (like the overlay
  *   selector). The question, the recent exchanges and the extracts already shown
  *   are given; what the extract SHOWS (description) and what it SAYS (transcription)
@@ -283,7 +286,7 @@ export function parseExtractSelection(
   const heard = `${context.userMessage} ${context.replyText}`;
   const videoTexts = { title: video.title, context: video.context, description: video.description, ai_description: video.ai_description,
     themes: video.themes, transcription: video.dialogue === "spoken" ? video.transcription : null };
-  const link = checkOverlayLink({ replyCue, videoCue, confidence }, heard, videoTexts, extraNames);
+  const link = checkOverlayLink({ replyCue, videoCue, confidence }, heard, videoTexts, extraNames, { requireSharedWord: true });
   if ("detail" in link) return { status: "weak_link", detail: link.detail };
   if (complement.length < EXTRACT_MIN_COMPLEMENT_CHARS) return { status: "no_complement", detail: "empty_complement" };
   return { status: "selected", videoId: video.id, confidence, reason: `« ${replyCue} » ↔ ${videoCue}`, replyCue, videoCue, complement };

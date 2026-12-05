@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-05 (« Le film d'abord »)  
+> **Last Updated**: 2026-12-05 (« Un mot en commun »)  
 
 ---
+
+## 5 décembre 2026 — Un mot en commun
+
+« Pas là à temps » avait suffi à montrer un homme sous un « temps couvert », et le brouillard appelait une scène de
+neige parce que le sélecteur se disait très sûr de lui. Les extraits demandent désormais un vrai mot en commun. La
+première version, trop stricte, perdait un bon extrait sur quatre : le mot était dit, mais pas dans la phrase citée.
+Côté mémoire, le souvenir de l'hôtel n'était pas introuvable : la conversation précédente le repoussait avant même
+qu'on le relise. [Constat](docs/constat_justesse_extraits_lot_4.md).
 
 ## 5 décembre 2026 — Le film d'abord
 
