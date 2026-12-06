@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 8 : appel d'écoute] — 2026-12-06
+
+### Added
+- Constat de l'appel `176f605c` (extraits hors sujet aux tours 2 et 4) et trois cas de cet appel dans
+  `docs/eval/extraits_selection_corpus.json`.
+
+### Notes
+- Deux corrections de sélection essayées au rejeu payant puis abandonnées ; aucun code modifié, rien publié.
+
 ## [Souvenirs et extraits vidéo, lot 7 : souvenir et extrait au tour de la question] — 2026-12-05
 
 ### Added
