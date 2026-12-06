@@ -2444,7 +2444,7 @@ const IndexPRD4 = () => {
             reserveCinematic(video, { reason: selection.reason || null, confidence: selection.confidence,
               orchestrationVersionId: director.versionId, source: "overlay_selector", latencyMs: selection.latencyMs,
               extra: { replyCue: selection.replyCue, videoCue: selection.videoCue, timeoutMs, model: selectorModel, ...overlayJournal() } });
-            dispatchCinematicRef.current({
+            const startOverlay = () => dispatchCinematicRef.current({
               type: "decided",
               video,
               at: performance.now(),
@@ -2453,6 +2453,28 @@ const IndexPRD4 = () => {
               conversationBusy: true,
               playerSpeaking: false,
             });
+            // Lot 12, « Cinématique à la phrase repère » (off by default): the decision is dispatched shortly before the
+            // cue sentence is spoken (estimate from the text). Taken now, held by the reservation above, checked again then.
+            const waitMs = videoTriggerSettingsRef.current.OVERLAY_CUE_ALIGNED === true
+              ? cueStartDelayMs({ replyText: result.maxResponse, replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)],
+                speechStartedAt: firstPlaybackAt, now: performance.now() })
+              : 0;
+            if (waitMs <= 0) { startOverlay(); return; }
+            window.setTimeout(() => {
+              const late = replyStillAhead();
+              if (isCurrentTurn() && late.inFlight && late.enough && cinematicRef.current.phase === "idle" && activeCharacterRef.current === turnCharacter) {
+                startOverlay();
+                return;
+              }
+              // Never shown: the video may be offered again, its spacing is given back.
+              triggeredVideoIdsRef.current = triggeredVideoIdsRef.current.filter((id) => id !== video.id);
+              if (cinematicMetaRef.current?.turnId === turnId) {
+                lastVideoTurnRef.current = cinematicMetaRef.current.previousLastVideoTurn;
+                cinematicMetaRef.current = null;
+              }
+              logOverlaySkip(!late.inFlight ? "overlay_reply_over" : late.enough ? "overlay_cue_wait_lost" : "overlay_reply_too_short",
+                { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...overlayJournal() });
+            }, waitMs);
           })().catch((cinematicError) => console.warn("[PRD4] overlay cinematic ignored:", cinematicError));
         }
 

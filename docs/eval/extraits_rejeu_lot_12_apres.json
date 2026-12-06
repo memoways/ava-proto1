@@ -1,0 +1,2176 @@
+{
+ "summary": {
+  "model": "openai/gpt-5.6-luna",
+  "memoryLink": "preference",
+  "cases": 27,
+  "runs": 4,
+  "byStatus": {
+   "selected": 73,
+   "weak_link": 13,
+   "none": 21,
+   "low_confidence": 1
+  },
+  "recallOnRelevant": 1,
+  "falsePositiveRateOnIrrelevant": 0.125,
+  "latencyMs": {
+   "p50": 1172,
+   "p90": 1395,
+   "max": 1612
+  }
+ },
+ "rows": [
+  {
+   "id": "hotel-1",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« Une fois, dans une cuisine » ↔ se tient dans une cuisine",
+   "complement": "L'extrait montre concrètement Max affronter le protogyne, qui tombe au sol, ainsi que la femme présente.",
+   "detail": null,
+   "latencyMs": 1612,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "hotel-1",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« Une fois, dans une cuisine » ↔ se tient dans une cuisine",
+   "complement": "L'extrait montre concrètement Max affrontant et faisant tomber le protogyne, avec la femme présente à côté.",
+   "detail": null,
+   "latencyMs": 1153,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "hotel-1",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« Une fois, dans une cuisine » ↔ se tient dans une cuisine",
+   "complement": "L'extrait montre concrètement Max affrontant un protogyne, puis l'homme tombant au sol et une femme présente.",
+   "detail": null,
+   "latencyMs": 1319,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "hotel-1",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« Une fois, dans une cuisine » ↔ se tient dans une cuisine",
+   "complement": "L'extrait montre visuellement le combat de Max contre le protogyne, avec sa chute et la présence de la femme qui crie.",
+   "detail": null,
+   "latencyMs": 1136,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "abri-1",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« près du chalet » ↔ Un homme d'âge mûr… dans un paysage vallonné et herbeux",
+   "complement": "L'extrait montre concrètement l'homme inconnu dans l'herbe, près de la forêt.",
+   "detail": null,
+   "latencyMs": 1128,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "abri-1",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« près du chalet » ↔ un homme ... dans un paysage vallonné et herbeux",
+   "complement": "L'image montre directement l'homme inconnu dans l'herbe, avec la forêt à proximité.",
+   "detail": null,
+   "latencyMs": 1051,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "abri-1",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« près du chalet » ↔ Un homme d'âge mûr... dans un paysage vallonné et herbeux",
+   "complement": "L'extrait montre concrètement l'homme inconnu rencontré dehors, dans un paysage proche de la forêt.",
+   "detail": null,
+   "latencyMs": 1241,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "abri-1",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« un homme » ↔ Un homme d'âge mûr... dans un paysage vallonné et herbeux",
+   "complement": "L'extrait montre concrètement l'homme rencontré dehors, près de la forêt, et son apparence.",
+   "detail": null,
+   "latencyMs": 1080,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "thermos-1",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre thermos chaud",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Un thermos, dans la voiture » ↔ Il manipule un thermos, le dévisse",
+   "complement": "L'extrait montre directement le thermos et la découverte de son contenu.",
+   "detail": null,
+   "latencyMs": 1085,
+   "expect": [
+    "Max découvre thermos chaud"
+   ],
+   "ok": true
+  },
+  {
+   "id": "thermos-1",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre thermos chaud",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Un thermos, dans la voiture » ↔ manipule un thermos, le dévisse",
+   "complement": "L'extrait montre directement la découverte et la vérification du thermos chaud.",
+   "detail": null,
+   "latencyMs": 1006,
+   "expect": [
+    "Max découvre thermos chaud"
+   ],
+   "ok": true
+  },
+  {
+   "id": "thermos-1",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre thermos chaud",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Un thermos, dans la voiture » ↔ Il manipule un thermos, le dévisse",
+   "complement": "L'extrait montre directement Max découvrant et vérifiant le thermos dans la voiture.",
+   "detail": null,
+   "latencyMs": 1172,
+   "expect": [
+    "Max découvre thermos chaud"
+   ],
+   "ok": true
+  },
+  {
+   "id": "thermos-1",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre thermos chaud",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Un thermos, dans la voiture » ↔ Il manipule un thermos, le dévisse",
+   "complement": "L'extrait montre directement Max découvrant et vérifiant le thermos dans le véhicule.",
+   "detail": null,
+   "latencyMs": 1205,
+   "expect": [
+    "Max découvre thermos chaud"
+   ],
+   "ok": true
+  },
+  {
+   "id": "attaque-1",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Emma attaque inconnu qui s'avère être Max",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Quelqu'un bougeait dans le noir et j'ai attaqué » ↔ se déplace dans un environnement sombre... éclairé par une lampe torche",
+   "complement": "L'extrait montre concrètement l'attaque nocturne sous la neige et révèle que la cible est Max.",
+   "detail": null,
+   "latencyMs": 1237,
+   "expect": [
+    "Emma attaque inconnu qui s'avère être Max"
+   ],
+   "ok": true
+  },
+  {
+   "id": "attaque-1",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Emma attaque inconnu qui s'avère être Max",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Quelqu'un bougeait dans le noir et j'ai attaqué » ↔ Une personne se déplace dans un environnement sombre, éclairé par une lampe torche",
+   "complement": "L'extrait montre concrètement l'attaque nocturne sous la neige, avec la lampe torche.",
+   "detail": null,
+   "latencyMs": 1215,
+   "expect": [
+    "Emma attaque inconnu qui s'avère être Max"
+   ],
+   "ok": true
+  },
+  {
+   "id": "attaque-1",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Emma attaque inconnu qui s'avère être Max",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Quelqu'un bougeait dans le noir et j'ai attaqué » ↔ Une personne ... se déplace dans un environnement sombre ... éclairé par une lampe torche",
+   "complement": "L'extrait montre concrètement l'attaque nocturne sous la neige, avec la lampe torche.",
+   "detail": null,
+   "latencyMs": 1174,
+   "expect": [
+    "Emma attaque inconnu qui s'avère être Max"
+   ],
+   "ok": true
+  },
+  {
+   "id": "attaque-1",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Emma attaque inconnu qui s'avère être Max",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Quelqu'un bougeait dans le noir et j'ai attaqué » ↔ Une personne se déplace dans un environnement sombre, éclairé par une lampe torche",
+   "complement": "L'extrait montre concrètement l'attaque dans la neige et permet de voir que la personne prise pour une menace est en réalité Max.",
+   "detail": null,
+   "latencyMs": 1363,
+   "expect": [
+    "Emma attaque inconnu qui s'avère être Max"
+   ],
+   "ok": true
+  },
+  {
+   "id": "cauchemar-1",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "cauchemar Ava",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Elle a fait un cauchemar » ↔ allongée sur un sol en bois",
+   "complement": "L'extrait montre Ava au sol, les yeux ouverts, après son cauchemar.",
+   "detail": null,
+   "latencyMs": 1195,
+   "expect": [
+    "cauchemar Ava"
+   ],
+   "ok": true
+  },
+  {
+   "id": "cauchemar-1",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "cauchemar Ava",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Elle a fait un cauchemar » ↔ Une jeune fille ... allongée sur un sol en bois",
+   "complement": "L'extrait montre Ava au sol, les yeux ouverts, après son cauchemar.",
+   "detail": null,
+   "latencyMs": 1048,
+   "expect": [
+    "cauchemar Ava"
+   ],
+   "ok": true
+  },
+  {
+   "id": "cauchemar-1",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "cauchemar Ava",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Elle a fait un cauchemar » ↔ allongée sur un sol en bois",
+   "complement": "L'extrait montre Ava au sol, les yeux ouverts après son cauchemar.",
+   "detail": null,
+   "latencyMs": 1044,
+   "expect": [
+    "cauchemar Ava"
+   ],
+   "ok": true
+  },
+  {
+   "id": "cauchemar-1",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "cauchemar Ava",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Elle a fait un cauchemar » ↔ allongée sur un sol en bois",
+   "complement": "L'extrait montre directement Ava au sol, les yeux ouverts après son cauchemar.",
+   "detail": null,
+   "latencyMs": 1056,
+   "expect": [
+    "cauchemar Ava"
+   ],
+   "ok": true
+  },
+  {
+   "id": "vague-1",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_shared_word",
+   "raw": "{\"videoId\":\"v12\",\"confidence\":0.96,\"replyCue\":\"Ne pas avoir été là à temps\",\"videoCue\":\"On l'a abandonnée. C'est notre fille.\",\"complement\":\"L'extrait montre le regret concret de Max et Emma d'avoir abandonné leur fille Mona.\"}",
+   "latencyMs": 1287,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "vague-1",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_shared_word",
+   "raw": "{\"videoId\":\"v12\",\"confidence\":0.94,\"replyCue\":\"Ne pas avoir été là à temps\",\"videoCue\":\"On l'a abandonnée. C'est notre fille.\",\"complement\":\"La scène montre le regret concret de Max et Emma d'avoir abandonné leur fille Mona.\"}",
+   "latencyMs": 1155,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "vague-1",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_shared_word",
+   "raw": "{\"videoId\":\"v12\",\"confidence\":0.93,\"replyCue\":\"Ne pas avoir été là à temps\",\"videoCue\":\"On l'a abandonnée. C'est notre fille.\",\"complement\":\"L'extrait montre le regret concret de Max et Emma d'avoir abandonné leur fille Mona.\"}",
+   "latencyMs": 1231,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "vague-1",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_shared_word",
+   "raw": "{\"videoId\":\"v12\",\"confidence\":0.88,\"replyCue\":\"Il y a des choses qu'on ne rattrape pas\",\"videoCue\":\"On l'a abandonnée\",\"complement\":\"L'extrait montre le regret concret d'avoir abandonné leur fille et leur impuissance face à cette perte.\"}",
+   "latencyMs": 1143,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-1",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 817,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-1",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 819,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-1",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 898,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-1",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 940,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-2",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 1072,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-2",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 841,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-2",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "low_confidence",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "0.18",
+   "latencyMs": 1163,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-2",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 1054,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-3",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 909,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-3",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 844,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-3",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 1010,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-3",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 839,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-4",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 841,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-4",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 853,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-4",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 999,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "none-4",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 811,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "vague-2",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_shared_word",
+   "raw": "{\"videoId\":\"v4\",\"confidence\":0.82,\"replyCue\":\"Vous vous disputez souvent avec Max\",\"videoCue\":\"Max ; Faut qu'on s'occupe de cette bête\",\"complement\":\"L'extrait montre Emma et Max confrontés ensemble à une tâche difficile, révélant concrètement leur coopération malgré la tension.\"}",
+   "latencyMs": 1250,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "vague-2",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "cue_not_in_video",
+   "raw": "{\"videoId\":\"v4\",\"confidence\":0.78,\"replyCue\":\"Vous vous disputez souvent avec Max\",\"videoCue\":\"Max\",\"complement\":\"L'extrait montre Emma et Max confrontés ensemble à une tâche difficile, apportant une preuve concrète de leur dynamique de couple.\"}",
+   "latencyMs": 1161,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "vague-2",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "cue_not_in_video",
+   "raw": "{\"videoId\":\"v4\",\"confidence\":0.78,\"replyCue\":\"Vous vous disputez souvent avec Max ?\",\"videoCue\":\"Max\",\"complement\":\"L'extrait montre Emma et Max confrontés ensemble à une tâche difficile, concrétisant leur relation sous tension.\"}",
+   "latencyMs": 1100,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "vague-2",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "cue_not_in_video",
+   "raw": "{\"videoId\":\"v4\",\"confidence\":0.9,\"replyCue\":\"Vous vous disputez souvent avec Max ?\",\"videoCue\":\"Max\",\"complement\":\"L'extrait montre Emma et Max ensemble face à une tâche difficile, donnant à voir leur dynamique de couple au-delà de la dispute.\"}",
+   "latencyMs": 1277,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "souvenir-hotel",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-2.08"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« la cuisine de l'hôtel » ↔ se tient dans une cuisine",
+   "complement": "L'extrait montre visuellement la scène du tir et la chute de l'homme.",
+   "detail": null,
+   "latencyMs": 1101,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-hotel",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-2.08"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« dans la cuisine de l'hôtel » ↔ Un homme ... se tient dans une cuisine",
+   "complement": "L'extrait montre la scène du tir : le jeune homme tombe au sol après que Max a tiré.",
+   "detail": null,
+   "latencyMs": 1171,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-hotel",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-2.08"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« Elle a pris la poêle, et moi j'ai tiré » ↔ Un homme ... se tient dans une cuisine",
+   "complement": "L'extrait montre la scène du tir et la victime qui tombe au sol.",
+   "detail": null,
+   "latencyMs": 1332,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-hotel",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-2.08"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« dans la cuisine de l'hôtel » ↔ Un homme ... se tient dans une cuisine",
+   "complement": "L'extrait montre la scène du tir et la chute de l'homme, apportant la preuve visuelle de ce qui s'est passé.",
+   "detail": null,
+   "latencyMs": 1257,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-abri",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-3.16"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Vous l'avez trouvé où, cet homme ? » ↔ Un homme d'âge mûr... sous l'abri effondré",
+   "complement": "L'extrait montre concrètement la découverte de l'homme dans le paysage, sous l'abri effondré.",
+   "detail": null,
+   "latencyMs": 1329,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-abri",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-3.16"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Sous l'abri effondré » ↔ découvre l'homme inconnu sous l'abri effondré",
+   "complement": "L'extrait montre concrètement la découverte de l'homme et son apparence.",
+   "detail": null,
+   "latencyMs": 1434,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-abri",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-3.16"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« où, cet homme » ↔ Un homme d'âge mûr, barbe grise",
+   "complement": "L'extrait montre directement Max découvrant l'homme sous l'abri effondré.",
+   "detail": null,
+   "latencyMs": 1194,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-abri",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-3.16"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 1,
+   "presentation": "overlay",
+   "reason": "« Sous l'abri effondré » ↔ découvre l'homme inconnu sous l'abri effondré",
+   "complement": "L'image montre concrètement l'homme que Max découvre sous l'abri.",
+   "detail": null,
+   "latencyMs": 1270,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-cauchemar",
+   "run": 0,
+   "memoryRefs": [
+    "emma:J-3.25"
+   ],
+   "linked": [
+    "cauchemar Ava",
+    "Emma rassure Ava qui a fait un cauchemar"
+   ],
+   "status": "selected",
+   "picked": "Emma rassure Ava qui a fait un cauchemar",
+   "confidence": 0.98,
+   "presentation": "interrupt",
+   "reason": "« Elle a fait un cauchemar » ↔ Les cauchemars jouent avec ta peur",
+   "complement": "L'extrait montre Emma rassurant Ava et lui donnant un conseil face à ses cauchemars.",
+   "detail": null,
+   "latencyMs": 1286,
+   "expect": [
+    "cauchemar Ava",
+    "Emma rassure Ava qui a fait un cauchemar"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-cauchemar",
+   "run": 1,
+   "memoryRefs": [
+    "emma:J-3.25"
+   ],
+   "linked": [
+    "cauchemar Ava",
+    "Emma rassure Ava qui a fait un cauchemar"
+   ],
+   "status": "selected",
+   "picked": "Emma rassure Ava qui a fait un cauchemar",
+   "confidence": 0.99,
+   "presentation": "interrupt",
+   "reason": "« Elle a fait un cauchemar » ↔ Les cauchemars jouent avec ta peur",
+   "complement": "L'extrait montre Emma rassurant Ava et lui donnant un conseil pour affronter ses cauchemars.",
+   "detail": null,
+   "latencyMs": 1245,
+   "expect": [
+    "cauchemar Ava",
+    "Emma rassure Ava qui a fait un cauchemar"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-cauchemar",
+   "run": 2,
+   "memoryRefs": [
+    "emma:J-3.25"
+   ],
+   "linked": [
+    "cauchemar Ava",
+    "Emma rassure Ava qui a fait un cauchemar"
+   ],
+   "status": "selected",
+   "picked": "Emma rassure Ava qui a fait un cauchemar",
+   "confidence": 0.99,
+   "presentation": "interrupt",
+   "reason": "« Elle a fait un cauchemar » ↔ Et les cauchemars jouent avec ta peur",
+   "complement": "L'extrait montre Emma rassurant Ava et lui donnant un conseil face à ses cauchemars.",
+   "detail": null,
+   "latencyMs": 1323,
+   "expect": [
+    "cauchemar Ava",
+    "Emma rassure Ava qui a fait un cauchemar"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-cauchemar",
+   "run": 3,
+   "memoryRefs": [
+    "emma:J-3.25"
+   ],
+   "linked": [
+    "cauchemar Ava",
+    "Emma rassure Ava qui a fait un cauchemar"
+   ],
+   "status": "selected",
+   "picked": "Emma rassure Ava qui a fait un cauchemar",
+   "confidence": 0.99,
+   "presentation": "interrupt",
+   "reason": "« Elle a fait un cauchemar » ↔ Les cauchemars jouent avec ta peur",
+   "complement": "L’extrait montre Emma rassurant Ava et lui donnant un conseil concret face à ses cauchemars.",
+   "detail": null,
+   "latencyMs": 1187,
+   "expect": [
+    "cauchemar Ava",
+    "Emma rassure Ava qui a fait un cauchemar"
+   ],
+   "ok": true
+  },
+  {
+   "id": "souvenir-tu",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-2.08"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 890,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "souvenir-tu",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-2.08"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 885,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "souvenir-tu",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-2.08"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 917,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "souvenir-tu",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-2.08"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 844,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "souvenir-derobade",
+   "run": 0,
+   "memoryRefs": [
+    "emma:J-5.13"
+   ],
+   "linked": [
+    "Emma attaque inconnu qui s'avère être Max"
+   ],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_shared_word",
+   "raw": "{\"videoId\":\"v8\",\"confidence\":0.93,\"replyCue\":\"Ça va. Et toi\",\"videoCue\":\"Ça va aller, merci\",\"complement\":\"L'extrait montre un échange concret où un inconnu rassure quelqu'un qui demande s'il va bien.\"}",
+   "latencyMs": 1336,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "souvenir-derobade",
+   "run": 1,
+   "memoryRefs": [
+    "emma:J-5.13"
+   ],
+   "linked": [
+    "Emma attaque inconnu qui s'avère être Max"
+   ],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 901,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "souvenir-derobade",
+   "run": 2,
+   "memoryRefs": [
+    "emma:J-5.13"
+   ],
+   "linked": [
+    "Emma attaque inconnu qui s'avère être Max"
+   ],
+   "status": "none",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": null,
+   "latencyMs": 1046,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "souvenir-derobade",
+   "run": 3,
+   "memoryRefs": [
+    "emma:J-5.13"
+   ],
+   "linked": [
+    "Emma attaque inconnu qui s'avère être Max"
+   ],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_shared_word",
+   "raw": "{\"videoId\":\"v8\",\"confidence\":0.93,\"replyCue\":\"Ça va. Et toi\",\"videoCue\":\"Ça va aller, merci\",\"complement\":\"L'extrait montre une interaction concrète où un personnage demande si l'autre va bien et reçoit une réponse rassurante.\"}",
+   "latencyMs": 1286,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t2-hotel",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« à l’hôtel » ↔ Un homme ... se tient dans une cuisine",
+   "complement": "L’extrait montre la confrontation armée dans la cuisine et la chute de l’homme, donnant à voir ce qui s’est passé après l’ouverture de la porte.",
+   "detail": null,
+   "latencyMs": 1215,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t2-hotel",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« Qu'est-ce qui s'est passé à l'hôtel » ↔ Un homme ... se tient dans une cuisine",
+   "complement": "L'extrait montre la confrontation armée et la chute de l'homme dans la cuisine, donnant à voir ce que Max résume.",
+   "detail": null,
+   "latencyMs": 1519,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t2-hotel",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« Qu'est-ce qui s'est passé à l'hôtel » ↔ Un homme ... se tient dans une cuisine",
+   "complement": "L'extrait montre la confrontation armée et la chute de l'homme dans la cuisine, au-delà du récit de Max.",
+   "detail": null,
+   "latencyMs": 1176,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t2-hotel",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« Qu'est-ce qui s'est passé à l'hôtel » ↔ Un homme ... se tient dans une cuisine",
+   "complement": "L'extrait montre la confrontation armée dans la cuisine et la chute de l'homme, apportant la scène concrète évoquée par Max.",
+   "detail": null,
+   "latencyMs": 1319,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t3-abri",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« dans l’abri, qu’est-ce qui s’est passé » ↔ homme inconnu sous l'abri effondré",
+   "complement": "L’extrait montre concrètement l’homme pris sous les poutres de l’abri effondré.",
+   "detail": null,
+   "latencyMs": 1075,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t3-abri",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« dans l’abri, qu’est-ce qui s’est passé » ↔ homme inconnu sous l'abri effondré",
+   "complement": "L’extrait montre visuellement l’abri effondré et l’homme coincé dessous, apportant la preuve de ce qui s’est passé.",
+   "detail": null,
+   "latencyMs": 1170,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t3-abri",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« qu'est-ce qui s'est passé » ↔ l'homme inconnu sous l'abri effondré",
+   "complement": "L'extrait montre visuellement l'abri effondré et l'homme retrouvé sous les poutres.",
+   "detail": null,
+   "latencyMs": 1101,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t3-abri",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« qu'est-ce qui s'est passé » ↔ Un homme d'âge mûr... sous un abri",
+   "complement": "L'extrait montre visuellement l'homme découvert sous l'abri effondré, avec les circonstances de la découverte.",
+   "detail": null,
+   "latencyMs": 1330,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t4-peter",
+   "run": 0,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_shared_word",
+   "raw": "{\"videoId\":\"v7\",\"confidence\":0.96,\"replyCue\":\"celui de l’abri\",\"videoCue\":\"découvre l'homme inconnu sous l'abri effondré\",\"complement\":\"L’extrait montre concrètement l’homme retrouvé sous l’abri, apportant un indice visuel sur son identité.\"}",
+   "latencyMs": 1161,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t4-peter",
+   "run": 1,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_shared_word",
+   "raw": "{\"videoId\":\"v7\",\"confidence\":0.97,\"replyCue\":\"celui de l’abri\",\"videoCue\":\"découvre l'homme inconnu sous l'abri effondré\",\"complement\":\"L’extrait montre directement l’homme retrouvé sous l’abri, apportant un indice visuel sur son identité.\"}",
+   "latencyMs": 1070,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "call-20261206-t4-peter",
+   "run": 2,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max attache l'homme inconnu",
+   "confidence": 0.97,
+   "presentation": "interrupt",
+   "reason": "« Peter, c’est l’homme qu’Anne a retrouvé derrière la porte » ↔ Dis-leur que Peter t'a raconté",
+   "complement": "L’extrait montre l’homme inconnu que Max attache et établit un lien direct avec Peter.",
+   "detail": null,
+   "latencyMs": 1164,
+   "expect": [],
+   "ok": false
+  },
+  {
+   "id": "call-20261206-t4-peter",
+   "run": 3,
+   "memoryRefs": [],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max attache l'homme inconnu",
+   "confidence": 0.98,
+   "presentation": "interrupt",
+   "reason": "« Peter, c’est l’homme qu’Anne a retrouvé » ↔ Dis-leur que Peter t'a raconté",
+   "complement": "L’extrait montre l’homme inconnu que Max attache et établit un lien direct avec Peter.",
+   "detail": null,
+   "latencyMs": 1269,
+   "expect": [],
+   "ok": false
+  },
+  {
+   "id": "call2-20261206-t2-hotel",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-2.05",
+    "max:J-2.09",
+    "max:J-2.06"
+   ],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« à l’hôtel » ↔ dans une cuisine",
+   "complement": "L’extrait montre ce qui s’est passé à l’hôtel : Max abat un homme, contrairement au seul récit de l’entrée dans l’hôtel.",
+   "detail": null,
+   "latencyMs": 1047,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t2-hotel",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-2.05",
+    "max:J-2.09",
+    "max:J-2.06"
+   ],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« à l'hôtel » ↔ dans une cuisine",
+   "complement": "L'extrait montre ce qui s'est passé à l'hôtel : Max abat un homme, révélant la confrontation évoquée.",
+   "detail": null,
+   "latencyMs": 1078,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t2-hotel",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-2.05",
+    "max:J-2.09",
+    "max:J-2.06"
+   ],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« qui s'est passé à l'hôtel » ↔ Un homme tombe au sol dans une cuisine",
+   "complement": "L'extrait montre concrètement l'affrontement et la mort évoqués par Max à l'hôtel.",
+   "detail": null,
+   "latencyMs": 1071,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t2-hotel",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-2.05",
+    "max:J-2.09",
+    "max:J-2.06"
+   ],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« ce qui s'est passé à l'hôtel » ↔ dans une cuisine, un homme tombe au sol",
+   "complement": "L'extrait montre concrètement Max tuant l'homme dans la cuisine de l'hôtel, au moment évoqué par son récit.",
+   "detail": null,
+   "latencyMs": 1113,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t3-peter",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-1.08",
+    "max:J-2.05",
+    "max:J-3.19"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« Peter est mort » ↔ découvre l'homme inconnu sous l'abri effondré",
+   "complement": "L'extrait montre directement le corps de Peter sous les décombres, confirmant la cause de sa mort.",
+   "detail": null,
+   "latencyMs": 1313,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t3-peter",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-1.08",
+    "max:J-2.05",
+    "max:J-3.19"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« Peter est mort » ↔ découvre l'homme inconnu sous l'abri effondré",
+   "complement": "L'extrait montre directement le corps de Peter sous l'abri effondré, apportant la preuve visuelle de sa mort.",
+   "detail": null,
+   "latencyMs": 1211,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t3-peter",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-1.08",
+    "max:J-2.05",
+    "max:J-3.19"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« Peter est mort » ↔ découvre l'homme inconnu sous l'abri effondré",
+   "complement": "L'extrait montre directement le corps de Peter sous l'abri effondré, établissant ce qui lui est arrivé.",
+   "detail": null,
+   "latencyMs": 1288,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t3-peter",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-1.08",
+    "max:J-2.05",
+    "max:J-3.19"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« Peter est mort » ↔ découvre l'homme inconnu sous l'abri effondré",
+   "complement": "L'extrait montre directement le corps retrouvé sous l'abri effondré.",
+   "detail": null,
+   "latencyMs": 1132,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t5-abri",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-3.16",
+    "max:J-1.02",
+    "max:J-1.01"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« l’homme sous l’abri était mort » ↔ Max découvre l’homme inconnu sous l’abri effondré",
+   "complement": "L’extrait montre directement la découverte du corps sous l’abri, étape absente de la réplique.",
+   "detail": null,
+   "latencyMs": 1221,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t5-abri",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-3.16",
+    "max:J-1.02",
+    "max:J-1.01"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« l’homme sous l’abri était mort » ↔ Max découvre l’homme inconnu sous l’abri effondré",
+   "complement": "L’extrait montre concrètement la découverte du corps sous l’abri, clarifiant le moment où Max apprend sa mort.",
+   "detail": null,
+   "latencyMs": 1497,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t5-abri",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-3.16",
+    "max:J-1.02",
+    "max:J-1.01"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« l’homme sous l’abri était mort » ↔ Max découvre l’homme inconnu sous l’abri effondré",
+   "complement": "L’extrait montre directement la découverte du corps sous l’abri, que la réplique évoque sans la montrer.",
+   "detail": null,
+   "latencyMs": 1420,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t5-abri",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-3.16",
+    "max:J-1.02",
+    "max:J-1.01"
+   ],
+   "linked": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max découvre l'homme inconnu sous l'abri effondré",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« l’homme sous l’abri était mort » ↔ Max découvre l’homme inconnu sous l’abri effondré",
+   "complement": "L’extrait montre directement la découverte du corps sous l’abri, détail visuel absent de la réplique.",
+   "detail": null,
+   "latencyMs": 1310,
+   "expect": [
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t6-hotel-bis",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-1.01",
+    "max:J-1.02",
+    "max:J-2.05"
+   ],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.93,
+   "presentation": "overlay",
+   "reason": "« l’homme roux est apparu » ↔ un homme plus jeune tombe au sol",
+   "complement": "L’extrait montre ce qui se passe dans la cuisine après l’apparition de l’homme roux.",
+   "detail": null,
+   "latencyMs": 965,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t6-hotel-bis",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-1.01",
+    "max:J-1.02",
+    "max:J-2.05"
+   ],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.92,
+   "presentation": "overlay",
+   "reason": "« l’homme roux est apparu » ↔ dans une cuisine",
+   "complement": "L’extrait montre concrètement la confrontation qui suit l’apparition de l’inconnu dans la cuisine de l’hôtel.",
+   "detail": null,
+   "latencyMs": 1030,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t6-hotel-bis",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-1.01",
+    "max:J-1.02",
+    "max:J-2.05"
+   ],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.92,
+   "presentation": "overlay",
+   "reason": "« ce qui s'est passé à l'hôtel » ↔ à l'hôtel",
+   "complement": "L'extrait montre la confrontation violente dans la cuisine et la chute de l'homme roux.",
+   "detail": null,
+   "latencyMs": 1100,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t6-hotel-bis",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-1.01",
+    "max:J-1.02",
+    "max:J-2.05"
+   ],
+   "linked": [],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.94,
+   "presentation": "overlay",
+   "reason": "« l’homme roux est apparu » ↔ dans une cuisine",
+   "complement": "L’extrait montre la confrontation qui suit l’apparition de l’inconnu dans la cuisine de l’hôtel.",
+   "detail": null,
+   "latencyMs": 976,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t7-alors",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-2.08",
+    "max:J-2.05",
+    "max:J-3.16"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel",
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« Anne a saisi une poêle et lui a fracassé la tête » ↔ un homme plus jeune tombe au sol",
+   "complement": "L'extrait montre visuellement la chute de l'homme après l'affrontement.",
+   "detail": null,
+   "latencyMs": 1371,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t7-alors",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-2.08",
+    "max:J-2.05",
+    "max:J-3.16"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel",
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« Puis Anne a saisi une poêle et lui a fracassé la tête » ↔ un autre homme tombe au sol",
+   "complement": "L'extrait montre visuellement Max abattant l'homme dans la cuisine, complétant le récit de la fusillade.",
+   "detail": null,
+   "latencyMs": 1396,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t7-alors",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-2.08",
+    "max:J-2.05",
+    "max:J-3.16"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel",
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« Anne a saisi une poêle et lui a fracassé la tête » ↔ un homme plus jeune tombe au sol",
+   "complement": "L'extrait montre visuellement la confrontation et la chute de l'homme après le coup.",
+   "detail": null,
+   "latencyMs": 1248,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t7-alors",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-2.08",
+    "max:J-2.05",
+    "max:J-3.16"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel",
+    "Max découvre l'homme inconnu sous l'abri effondré"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« Puis Anne a saisi une poêle » ↔ Un autre homme, plus jeune, tombe au sol",
+   "complement": "L’extrait montre visuellement la confrontation et la chute de l’homme après le tir.",
+   "detail": null,
+   "latencyMs": 1359,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t8-puis",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-2.07",
+    "max:J-1.10",
+    "max:J-1.06"
+   ],
+   "linked": [
+    "protogyne se bat pour l'égalité"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« la poêle était encore dans la main d’Anne » ↔ Un autre homme, plus jeune, tombe au sol",
+   "complement": "L’extrait montre directement la chute de l’homme après la confrontation, apportant une preuve visuelle aux conséquences décrites.",
+   "detail": null,
+   "latencyMs": 1383,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t8-puis",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-2.07",
+    "max:J-1.10",
+    "max:J-1.06"
+   ],
+   "linked": [
+    "protogyne se bat pour l'égalité"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.99,
+   "presentation": "overlay",
+   "reason": "« l’homme roux au sol » ↔ un homme plus jeune tombe au sol",
+   "complement": "L’extrait montre visuellement la chute de l’homme après le tir, détail central de la scène.",
+   "detail": null,
+   "latencyMs": 1460,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t8-puis",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-2.07",
+    "max:J-1.10",
+    "max:J-1.06"
+   ],
+   "linked": [
+    "protogyne se bat pour l'égalité"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« la poêle était encore dans la main d’Anne » ↔ un homme plus jeune tombe au sol",
+   "complement": "L’extrait montre directement la chute de l’homme après l’affrontement, apportant une preuve visuelle à la scène racontée.",
+   "detail": null,
+   "latencyMs": 1219,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t8-puis",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-2.07",
+    "max:J-1.10",
+    "max:J-1.06"
+   ],
+   "linked": [
+    "protogyne se bat pour l'égalité"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.98,
+   "presentation": "overlay",
+   "reason": "« la poêle était encore dans la main d’Anne, l’homme roux au sol » ↔ un homme plus jeune tombe au sol",
+   "complement": "L’extrait montre visuellement la chute de l’homme après la confrontation, apportant une preuve à la scène racontée.",
+   "detail": null,
+   "latencyMs": 1439,
+   "expect": [
+    "Max tue un protogyne à l'hôtel"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t9-ressenti",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-2.08",
+    "max:J-2.06",
+    "max:J-2.07"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel",
+    "protogyne se bat pour l'égalité"
+   ],
+   "status": "weak_link",
+   "picked": null,
+   "confidence": null,
+   "presentation": null,
+   "reason": null,
+   "complement": null,
+   "detail": "no_reply_cue",
+   "raw": "{\"videoId\":\"v4\",\"confidence\":0.97,\"replyCue\":\"qu'est-ce que ça te fait\",\"videoCue\":\"Max tue un protogyne\",\"complement\":\"L'extrait montre concrètement le tir mortel que Max évoque et permet d'en voir les conséquences.\"}",
+   "latencyMs": 1203,
+   "expect": [],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t9-ressenti",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-2.08",
+    "max:J-2.06",
+    "max:J-2.07"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel",
+    "protogyne se bat pour l'égalité"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.95,
+   "presentation": "overlay",
+   "reason": "« j’étais censé empêcher que ça arrive… et après, c’est moi qui ai tiré » ↔ un autre homme, plus jeune, tombe au sol",
+   "complement": "L’extrait montre concrètement le tir mortel que Max évoque, sans le décrire dans sa réplique.",
+   "detail": null,
+   "latencyMs": 1518,
+   "expect": [],
+   "ok": false
+  },
+  {
+   "id": "call2-20261206-t9-ressenti",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-2.08",
+    "max:J-2.06",
+    "max:J-2.07"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel",
+    "protogyne se bat pour l'égalité"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.95,
+   "presentation": "overlay",
+   "reason": "« j’étais censé empêcher que ça arrive… et après, c’est moi qui ai tiré » ↔ un autre homme, plus jeune, tombe au sol",
+   "complement": "L’extrait montre directement le tir de Max et la chute de l’homme, apportant la preuve visuelle de l’événement évoqué.",
+   "detail": null,
+   "latencyMs": 1450,
+   "expect": [],
+   "ok": false
+  },
+  {
+   "id": "call2-20261206-t9-ressenti",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-2.08",
+    "max:J-2.06",
+    "max:J-2.07"
+   ],
+   "linked": [
+    "Max tue un protogyne à l'hôtel",
+    "protogyne se bat pour l'égalité"
+   ],
+   "status": "selected",
+   "picked": "Max tue un protogyne à l'hôtel",
+   "confidence": 0.93,
+   "presentation": "overlay",
+   "reason": "« j’étais censé empêcher que ça arrive… et après, c’est moi qui ai tiré » ↔ un homme plus jeune tombe au sol",
+   "complement": "L’extrait montre directement la conséquence du tir évoqué par Max, sans répéter son aveu.",
+   "detail": null,
+   "latencyMs": 1395,
+   "expect": [],
+   "ok": false
+  },
+  {
+   "id": "call2-20261206-t10-chalet",
+   "run": 0,
+   "memoryRefs": [
+    "max:J-3.07",
+    "max:J-1.06",
+    "max:J-1.13"
+   ],
+   "linked": [
+    "homme inconnu devant le chalet",
+    "Ava annonce qu'elle est un garçon"
+   ],
+   "status": "selected",
+   "picked": "homme inconnu devant le chalet",
+   "confidence": 0.98,
+   "presentation": "interrupt",
+   "reason": "« Emma qui tient le fusil » ↔ C'est quoi ce fusil ?",
+   "complement": "L'extrait montre l'homme bouclé et la scène où le fusil est identifié comme celui de papi.",
+   "detail": null,
+   "latencyMs": 1139,
+   "expect": [
+    "homme inconnu devant le chalet"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t10-chalet",
+   "run": 1,
+   "memoryRefs": [
+    "max:J-3.07",
+    "max:J-1.06",
+    "max:J-1.13"
+   ],
+   "linked": [
+    "homme inconnu devant le chalet",
+    "Ava annonce qu'elle est un garçon"
+   ],
+   "status": "selected",
+   "picked": "homme inconnu devant le chalet",
+   "confidence": 0.98,
+   "presentation": "interrupt",
+   "reason": "« Emma tenait le fusil braqué sur un homme » ↔ Un homme aux cheveux bruns bouclés, vêtu d'une veste verte",
+   "complement": "L'extrait montre l'homme correspondant et contient la scène liée au fusil.",
+   "detail": null,
+   "latencyMs": 1218,
+   "expect": [
+    "homme inconnu devant le chalet"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t10-chalet",
+   "run": 2,
+   "memoryRefs": [
+    "max:J-3.07",
+    "max:J-1.06",
+    "max:J-1.13"
+   ],
+   "linked": [
+    "homme inconnu devant le chalet",
+    "Ava annonce qu'elle est un garçon"
+   ],
+   "status": "selected",
+   "picked": "homme inconnu devant le chalet",
+   "confidence": 0.98,
+   "presentation": "interrupt",
+   "reason": "« Emma tenait le fusil braqué sur un homme » ↔ C'est quoi ce fusil ?",
+   "complement": "L'extrait montre l'homme bouclé et la scène autour du fusil devant le chalet.",
+   "detail": null,
+   "latencyMs": 1175,
+   "expect": [
+    "homme inconnu devant le chalet"
+   ],
+   "ok": true
+  },
+  {
+   "id": "call2-20261206-t10-chalet",
+   "run": 3,
+   "memoryRefs": [
+    "max:J-3.07",
+    "max:J-1.06",
+    "max:J-1.13"
+   ],
+   "linked": [
+    "homme inconnu devant le chalet",
+    "Ava annonce qu'elle est un garçon"
+   ],
+   "status": "selected",
+   "picked": "homme inconnu devant le chalet",
+   "confidence": 0.98,
+   "presentation": "interrupt",
+   "reason": "« Emma qui tient le fusil » ↔ C'est quoi ce fusil ?",
+   "complement": "L'extrait montre l'homme bouclé et la scène où le fusil est évoqué, apportant un aperçu concret de l'affrontement.",
+   "detail": null,
+   "latencyMs": 1308,
+   "expect": [
+    "homme inconnu devant le chalet"
+   ],
+   "ok": true
+  }
+ ]
+}

@@ -336,6 +336,16 @@ function VideoTriggerRulesPanel() {
             onChange={(e) => update({ OVERLAY_VIDEO_GAIN_DB: Math.min(0, Math.max(-60, Number(e.target.value) || 0)) })}
           />
           </label>
+          <label htmlFor="cinematic-overlay-cue" className="flex items-center gap-2 text-sm" title="Superposition seulement. La cinématique d'ambiance démarre quand le personnage arrive à la phrase qu'elle illustre (moment estimé d'après le texte, sans mesure du son), au lieu du premier mot. Si la phrase est introuvable ou déjà passée, elle démarre tout de suite, comme avant. Éteint par défaut.">
+            <Switch
+              id="cinematic-overlay-cue"
+              data-testid="cinematic-overlay-cue"
+              checked={settings.OVERLAY_CUE_ALIGNED === true}
+              disabled={!overlay}
+              onCheckedChange={(OVERLAY_CUE_ALIGNED) => update({ OVERLAY_CUE_ALIGNED })}
+            />
+            Cinématique à la phrase repère
+          </label>
           <label htmlFor="cinematic-mute-smartphone" className="flex items-center gap-2 text-sm" title="Smartphone seulement, les deux modes : la cinématique est jouée sans son. Desktop et tablette ne changent pas. À activer si le son reste trop fort sur téléphone.">
             <Switch
               id="cinematic-mute-smartphone"

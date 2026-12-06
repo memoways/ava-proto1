@@ -58,6 +58,16 @@ describe("settingsService recent additions", () => {
     expect(getVideoTriggerSettings()).toMatchObject({ PRESENTATION: "interrupt", OVERLAY_VIDEO_GAIN_DB: -24, MIN_TURNS_BETWEEN: 4 });
   });
 
+  it("keeps the overlay cinematic cue alignment off unless it was saved on", () => {
+    localStorage.setItem("ava_video_trigger_settings", JSON.stringify({ PRESENTATION: "overlay" }));
+    expect(getVideoTriggerSettings().OVERLAY_CUE_ALIGNED).toBe(false);
+  });
+
+  it("restores a saved overlay cinematic cue alignment", () => {
+    localStorage.setItem("ava_video_trigger_settings", JSON.stringify({ PRESENTATION: "overlay", OVERLAY_CUE_ALIGNED: true }));
+    expect(getVideoTriggerSettings().OVERLAY_CUE_ALIGNED).toBe(true);
+  });
+
   it("restores a saved overlay cinematic presentation", () => {
     localStorage.setItem("ava_video_trigger_settings", JSON.stringify({ MIN_TURNS_BETWEEN: 4, PRESENTATION: "overlay", OVERLAY_VIDEO_GAIN_DB: -12 }));
     expect(getVideoTriggerSettings()).toMatchObject({ PRESENTATION: "overlay", OVERLAY_VIDEO_GAIN_DB: -12, MIN_TURNS_BETWEEN: 4 });
