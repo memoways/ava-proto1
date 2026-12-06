@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 9 : extrait au sujet de la question] — 2026-12-06
+
+### Changed
+- Sélection des extraits (`extractSelection.ts`) : le lien se prend dans la question ou les deux premières phrases de la
+  réplique, avec des mots portés par peu d'extraits (« homme », « porte », « moi » ne lient plus) ; candidats classés
+  par la question avant le sélecteur (sans appel supplémentaire). Mots vagues de `overlayVideoSelector` complétés (utilisés
+  seulement quand un mot commun est exigé, donc extraits uniquement).
+- `npm run eval:extracts` : options `--only` (déjà) et `--pause <ms>` (limite de débit du proxy).
+
+### Verification
+- Rejeu payant 19 cas × 4 passages, avant/après (accord d'Ulrich, environ 0,12 $ estimés) : rappel 0,6 → 1,0, hôtel corrigé,
+  abri gardé, Peter encore faux 3 passages sur 4. [Constat](docs/constat_selection_extraits_lot_9.md).
+
+### Notes
+- Rien publié, aucun réglage changé, aucune migration ni Edge Function. Rien écouté.
+
 ## [Souvenirs et extraits vidéo, lot 8 : appel d'écoute] — 2026-12-06
 
 ### Added

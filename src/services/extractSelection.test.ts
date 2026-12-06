@@ -7,8 +7,11 @@ import {
   EXTRACT_MAX_CANDIDATES,
   EXTRACT_MEMORY_LINK_RULE,
   EXTRACT_SELECTOR_SYSTEM_PROMPT,
+  extractAnchorText,
   extractMemoryRefsInPlay,
   extractPresentation,
+  extractRelevance,
+  extractSpecificWordTest,
   extractUsability,
   formatExtractCandidateLine,
   orderExtractCandidates,
@@ -291,5 +294,54 @@ describe("memories in play (memories lot 2)", () => {
     expect(memoryJournalLine(extractMemoryJournal({ mode: "preference", refsInPlay: [], linked: [] }))).toBe("Souvenirs en jeu : aucun");
     expect(memoryJournalLine({})).toBeNull();
     expect(reasonLabel("extract_no_linked_candidate")).toBe("aucun extrait relié à un souvenir en jeu");
+  });
+});
+
+// Lot 9: the link comes from the question or the start of the reply, with words that tell extracts apart.
+describe("extract anchored on the question (lot 9)", () => {
+  const filler = (n: number) => extract({ id: `f${n}`, title: `Scène ${n}`, description: `Un homme parle à une femme, scène ${n}, dans une pièce.` });
+  const hotel = extract({ id: "hotel", title: "Max tue un protogyne à l'hôtel", description: "Dans la cuisine de l'hôtel, un homme tombe au sol." });
+  const abri = extract({ id: "abri", title: "Max découvre l'homme inconnu sous l'abri effondré", description: "Un homme sous l'abri effondré, près de la forêt." });
+  const attache = extract({ id: "attache", title: "Max attache l'homme inconnu", description: "Un homme attaché sur une chaise, un homme près de lui." });
+  const catalogue = [filler(1), filler(2), filler(3), filler(4), hotel, abri, attache];
+  const hotelReply = "À l'hôtel, il y a deux jours, Anne et moi, on cherchait Peter. Le parking était vide. Il ressemblait à celui que j'avais laissé sous l'abri…";
+  const peterReply = "Peter, c'est l'homme qu'Anne a retrouvé derrière la porte de l'hôtel. Alors je ne sais plus qui était celui de l'abri.";
+  const json = (videoId: string, replyCue: string, videoCue: string) =>
+    JSON.stringify({ videoId, confidence: 0.9, replyCue, videoCue, complement: "on voit la scène elle-même" });
+
+  it("anchors on the question and the first two sentences only", () => {
+    expect(extractAnchorText({ userMessage: "Et l'abri ?", replyText: "Un. Deux. Trois." })).toBe("Et l'abri ?. Un. Deux");
+  });
+  it("a word carried by most extracts is not specific", () => {
+    const specific = extractSpecificWordTest(catalogue);
+    expect(specific("homme")).toBe(false);
+    expect(specific("hotel")).toBe(true);
+  });
+  it("ranks the extract of the question first, whatever the reply quotes later", () => {
+    const relevance = extractRelevance(catalogue, { userMessage: "Qu'est-ce qui s'est passé à l'hôtel", replyText: hotelReply }, ["Max"]);
+    expect(relevance.get("hotel")!).toBeGreaterThan(relevance.get("abri")!);
+    expect(orderExtractCandidates(catalogue, [], relevance)[0].id).toBe("hotel");
+    expect(buildExtractSelectorMessages({ replyText: hotelReply, userMessage: "À l'hôtel ?", characterName: "Max", candidates: catalogue })[1].content)
+      .toMatch(/EXTRAITS CANDIDATS :\n- id=v1 \| titre="Max tue un protogyne à l'hôtel"/);
+  });
+  it("refuses the extract of a place quoted at the end of the reply (5 Dec call, hotel question)", () => {
+    const ctx = { userMessage: "Qu'est-ce qui s'est passé à l'hôtel", replyText: hotelReply };
+    const parsed = parseExtractSelection(json("abri", "laissé sous l'abri", "sous l'abri effondré"), [abri], ctx, ["Max"], extractSpecificWordTest(catalogue));
+    expect(parsed).toMatchObject({ status: "weak_link", detail: "cue_not_in_reply" });
+    expect(parseExtractSelection(json("hotel", "À l'hôtel", "cuisine de l'hôtel"), [hotel], ctx, ["Max"], extractSpecificWordTest(catalogue)).status).toBe("selected");
+  });
+  it("a generic shared word (« homme ») never links", () => {
+    const ctx = { userMessage: "C'est qui Peter", replyText: "Peter, c'est l'homme qu'Anne a retrouvé. Je ne sais plus." };
+    const parsed = parseExtractSelection(json("attache", "l'homme", "un homme attaché"), [attache], ctx, ["Max"], extractSpecificWordTest(catalogue));
+    expect(parsed.status).toBe("weak_link");
+  });
+  it("keeps a specific word of the question", () => {
+    const ctx = { userMessage: "Et à l'abri, qu'est-ce qui s'est passé", replyText: "Je l'avais attaché là. Le toit était par terre." };
+    expect(parseExtractSelection(json("abri", "à l'abri", "sous l'abri effondré"), [abri], ctx, ["Max"], extractSpecificWordTest(catalogue)).status).toBe("selected");
+  });
+  it("selectExtract applies the same order and gate end to end", async () => {
+    const llm = async () => json("v1", "À l'hôtel", "cuisine de l'hôtel");
+    const result = await selectExtract({ replyText: hotelReply, userMessage: "Qu'est-ce qui s'est passé à l'hôtel", characterName: "Max", candidates: catalogue }, llm);
+    expect(result).toMatchObject({ status: "selected", videoId: "hotel" });
   });
 });

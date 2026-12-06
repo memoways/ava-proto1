@@ -188,6 +188,7 @@ import {
   extractSharedMemoryRefs,
   extractUsability,
   orderExtractCandidates,
+  extractRelevance,
   selectExtract,
   selectExtractCandidates,
   type ExtractVideo,
@@ -2500,7 +2501,8 @@ const IndexPRD4 = () => {
             }
             return;
           }
-          const orderedExtracts = orderExtractCandidates(gate.candidates, memoryRefs);
+          const orderedExtracts = orderExtractCandidates(gate.candidates, memoryRefs,
+            extractRelevance(gate.candidates, { userMessage: userText, replyText: result.maxResponse }, [characterDisplayName(turnCharacter)]));
           const extractJournal = (linkDetail?: string | null, videoId?: string | null) => ({
             ...journalFor("extract", orderedExtracts, extractExcluded, linkDetail), ...memoryFields(orderedExtracts, videoId) });
           if (cinematicRef.current.phase !== "idle") { logExtractSkip("extract_video_overlap", extractJournal()); return; }

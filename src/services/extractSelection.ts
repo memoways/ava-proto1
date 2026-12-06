@@ -27,7 +27,7 @@
 import { extractTranscriptStatus } from "../../supabase/functions/_shared/videoMetadata";
 import type { CinematicPresentation } from "@/services/cinematicTransition";
 import type { ExperiencePath } from "@/services/experienceFrame";
-import { checkOverlayLink, OVERLAY_MIN_CONFIDENCE, overlayShortId, type Message } from "@/services/overlayVideoSelector";
+import { checkOverlayLink, cueWords, OVERLAY_MIN_CONFIDENCE, overlayShortId, VAGUE_LINK_WORDS, wordIn, wordIndex, type Message } from "@/services/overlayVideoSelector";
 import type { ExtractMemoryLink, ExtractSettings } from "@/services/settingsService";
 import { capVideoText } from "@/services/videoCandidateLine";
 import { videoAvailableForCharacter, videoNature } from "@/services/videoEligibility";
@@ -171,6 +171,7 @@ export const EXTRACT_SELECTOR_SYSTEM_PROMPT = `Tu choisis un EXTRAIT DU FILM à 
 Règles :
 - Choisis uniquement parmi les EXTRAITS CANDIDATS.
 - Pour chaque extrait, « montre » = ce que l'image montre ; « dit » = ce qui est prononcé dans l'extrait (transcription). Ne confonds pas les deux.
+- Les extraits sont classés du plus proche au moins proche de la question du joueur. Réponds d'abord à la QUESTION : le lien doit venir de la question ou du début de la réplique (ses deux premières phrases), jamais d'un lieu ou d'un souvenir cité en passant plus loin.
 - Il faut un lien CONCRET entre la question du joueur / la réplique du personnage et l'extrait : même lieu, même action, même objet, même événement, même parole. Un prénom seul, un thème commun ou une ambiance ne suffisent pas.
 - L'extrait doit APPORTER quelque chose que la réplique ne dit pas déjà (une preuve, un détail, une scène à voir). S'il ne ferait que répéter la réplique, retourne null.
 - Ne reprends pas un extrait déjà montré, ni un qui apporte la même chose qu'un extrait déjà montré.
@@ -184,18 +185,97 @@ export const EXTRACT_MEMORY_LINK_RULE = `- « souvenir évoqué » signale un ex
 const MEMORY_LINK_MENTION = "souvenir évoqué";
 const ANSWER_INSTRUCTION = "Réponds uniquement en JSON";
 
+// ── What the question is about (lot 9) ───────────────────────────────────────
+
+/** A word tells extracts apart when few candidates carry it (« homme », « porte » are in most of them). */
+export const EXTRACT_SPECIFIC_WORD_MAX_SHARE = 0.25;
+export const EXTRACT_SPECIFIC_WORD_MIN_DOCS = 3;
+/** Sentences of the reply that may anchor the link (the rest is often a memory quoted in passing). */
+export const EXTRACT_ANCHOR_REPLY_SENTENCES = 2;
+const QUESTION_WORD_WEIGHT = 3;
+const REPLY_START_WORD_WEIGHT = 2;
+
+function extractOwnText(video: ExtractVideo): string {
+  return [video.title, video.context, video.description, video.ai_description, video.dialogue === "spoken" ? video.transcription : null]
+    .filter(Boolean).join(" ");
+}
+
+function sentencesOf(text: string): string[] {
+  return text.split(/[.!?…\n]+/).map((part) => part.trim()).filter(Boolean);
+}
+
+/** What the heard text may anchor a link on: the question, and the first sentences of the reply. */
+export function extractAnchorText(context: { userMessage: string; replyText: string }): string {
+  return [context.userMessage, ...sentencesOf(context.replyText).slice(0, EXTRACT_ANCHOR_REPLY_SENTENCES)].join(". ");
+}
+
+/** How many of these candidates carry the word (own texts, light inflection allowed). */
+export function extractWordFrequency(candidates: readonly ExtractVideo[]): (word: string) => number {
+  const indexes = candidates.map((video) => wordIndex(extractOwnText(video)));
+  const cache = new Map<string, number>();
+  return (word) => {
+    let count = cache.get(word);
+    if (count === undefined) {
+      count = indexes.filter((index) => wordIn(word, index.words, index.stems)).length;
+      cache.set(word, count);
+    }
+    return count;
+  };
+}
+
 /**
- * Candidate order, before the cut: extracts linked to a memory in play (best search rank first), then
- * priority, then the catalogue order.
+ * Words (normalized) carried by few of these candidates: the only ones that may link a reply to an extract.
+ * A word in more than a quarter of the candidates (at least three) is as good as no word.
  */
-export function orderExtractCandidates(videos: readonly ExtractVideo[], memoryRefs: readonly string[] = []): ExtractVideo[] {
+export function extractSpecificWordTest(candidates: readonly ExtractVideo[]): (word: string) => boolean {
+  const limit = Math.max(EXTRACT_SPECIFIC_WORD_MIN_DOCS, Math.floor(candidates.length * EXTRACT_SPECIFIC_WORD_MAX_SHARE));
+  const frequency = extractWordFrequency(candidates);
+  return (word) => frequency(word) <= limit;
+}
+
+/**
+ * How close each candidate is to the question, by id: specific words shared with the question (weight 3)
+ * or with the first sentences of the reply (2), each divided by how many candidates carry it (a word of one
+ * extract says more than a word of five). Zero = no concrete tie. Pure and deterministic: the prompt
+ * order, the parse order and the journal all recompute the same ranking.
+ */
+export function extractRelevance(
+  candidates: readonly ExtractVideo[],
+  context: { userMessage: string; replyText: string },
+  extraNames: readonly string[] = [],
+): Map<string, number> {
+  const specific = extractSpecificWordTest(candidates);
+  const frequency = extractWordFrequency(candidates);
+  const fromQuestion = new Set(cueWords(context.userMessage, extraNames).content);
+  const fromReply = new Set(sentencesOf(context.replyText).slice(0, EXTRACT_ANCHOR_REPLY_SENTENCES)
+    .flatMap((sentence) => cueWords(sentence, extraNames).content));
+  const usable = (word: string) => !VAGUE_LINK_WORDS.has(word) && specific(word);
+  const scores = new Map<string, number>();
+  for (const video of candidates) {
+    const index = wordIndex(extractOwnText(video));
+    let score = 0;
+    for (const word of new Set([...fromQuestion, ...fromReply])) {
+      if (!usable(word) || !wordIn(word, index.words, index.stems)) continue;
+      score += (fromQuestion.has(word) ? QUESTION_WORD_WEIGHT : REPLY_START_WORD_WEIGHT) / Math.max(1, frequency(word));
+    }
+    scores.set(video.id, Math.round(score * 100) / 100);
+  }
+  return scores;
+}
+
+/**
+ * Candidate order, before the cut: closest to the question first (`relevance`), then extracts linked to a
+ * memory in play (best search rank first), then priority, then the catalogue order.
+ */
+export function orderExtractCandidates(videos: readonly ExtractVideo[], memoryRefs: readonly string[] = [],
+  relevance?: ReadonlyMap<string, number>): ExtractVideo[] {
   const rank = (video: ExtractVideo) => {
     const best = extractSharedMemoryRefs(video, memoryRefs)[0];
     return best == null ? memoryRefs.length : memoryRefs.indexOf(best);
   };
   return videos
     .map((video, position) => ({ video, position, rank: rank(video) }))
-    .sort((a, b) => a.rank - b.rank
+    .sort((a, b) => (relevance?.get(b.video.id) ?? 0) - (relevance?.get(a.video.id) ?? 0) || a.rank - b.rank
       || (a.video.priority ?? Number.MAX_SAFE_INTEGER) - (b.video.priority ?? Number.MAX_SAFE_INTEGER) || a.position - b.position)
     .slice(0, EXTRACT_MAX_CANDIDATES)
     .map((entry) => entry.video);
@@ -222,7 +302,8 @@ function cap(text: string, max: number): string {
 export function buildExtractSelectorMessages(input: Pick<ExtractSelectionInput,
   "replyText" | "userMessage" | "characterName" | "candidates" | "shown" | "recentExchanges" | "memoryRefs">): Message[] {
   const refs = input.memoryRefs ?? [];
-  const ordered = orderExtractCandidates(input.candidates, refs).map((video) => ({ video, linked: extractSharedMemoryRefs(video, refs).length > 0 }));
+  const relevance = extractRelevance(input.candidates, { userMessage: input.userMessage, replyText: input.replyText }, [input.characterName]);
+  const ordered = orderExtractCandidates(input.candidates, refs, relevance).map((video) => ({ video, linked: extractSharedMemoryRefs(video, refs).length > 0 }));
   const lines = ordered.map(({ video, linked }, index) => formatExtractCandidateLine(video, overlayShortId(index), linked)).join("\n");
   // No identifier and no memory text reaches the selector: only the mention and how to read it.
   const system = ordered.some((entry) => entry.linked)
@@ -265,6 +346,8 @@ export function parseExtractSelection(
   candidates: readonly ExtractVideo[],
   context: { replyText: string; userMessage: string },
   extraNames: readonly string[] = [],
+  /** `extractSpecificWordTest` of ALL the candidates offered (before the cut). Absent: any concrete word counts. */
+  isSpecificWord?: (word: string) => boolean,
 ): { status: "selected"; videoId: string; confidence: number; reason: string; replyCue: string; videoCue: string; complement: string }
   | { status: "none" | "low_confidence" | "weak_link" | "no_complement" | "invalid"; detail?: string } {
   const match = raw.match(/\{[\s\S]*\}/);
@@ -282,11 +365,12 @@ export function parseExtractSelection(
   const replyCue = typeof value.replyCue === "string" ? capVideoText(value.replyCue, CUE_MAX_CHARS) : "";
   const videoCue = typeof value.videoCue === "string" ? capVideoText(value.videoCue, CUE_MAX_CHARS) : "";
   const complement = typeof value.complement === "string" ? capVideoText(value.complement, 200) : "";
-  // The cue may come from the player's question or from the reply.
-  const heard = `${context.userMessage} ${context.replyText}`;
+  // The cue and the shared word come from the player's question or the first sentences of the reply (lot 9:
+  // a place or an action quoted at the end of a reply is often a memory in passing, not the answer).
+  const heard = extractAnchorText(context);
   const videoTexts = { title: video.title, context: video.context, description: video.description, ai_description: video.ai_description,
     themes: video.themes, transcription: video.dialogue === "spoken" ? video.transcription : null };
-  const link = checkOverlayLink({ replyCue, videoCue, confidence }, heard, videoTexts, extraNames, { requireSharedWord: true });
+  const link = checkOverlayLink({ replyCue, videoCue, confidence }, heard, videoTexts, extraNames, { requireSharedWord: true, isSpecificWord });
   if ("detail" in link) return { status: "weak_link", detail: link.detail };
   if (complement.length < EXTRACT_MIN_COMPLEMENT_CHARS) return { status: "no_complement", detail: "empty_complement" };
   return { status: "selected", videoId: video.id, confidence, reason: `« ${replyCue} » ↔ ${videoCue}`, replyCue, videoCue, complement };
@@ -308,8 +392,10 @@ export async function selectExtract(input: ExtractSelectionInput, llm: ExtractSe
   try {
     const answer = await Promise.race([llm(buildExtractSelectorMessages(input), { signal: controller.signal, timeoutMs }), deadline]);
     if (answer === "timeout") return { status: "timeout", latencyMs: elapsed() };
-    const ordered = orderExtractCandidates(input.candidates, input.memoryRefs);
-    const parsed = parseExtractSelection(answer, ordered, { replyText: input.replyText, userMessage: input.userMessage }, [input.characterName]);
+    const heardContext = { replyText: input.replyText, userMessage: input.userMessage };
+    const relevance = extractRelevance(input.candidates, heardContext, [input.characterName]);
+    const ordered = orderExtractCandidates(input.candidates, input.memoryRefs, relevance);
+    const parsed = parseExtractSelection(answer, ordered, heardContext, [input.characterName], extractSpecificWordTest(input.candidates));
     if (parsed.status !== "selected") return { ...parsed, latencyMs: elapsed() };
     const chosen = ordered.find((video) => video.id === parsed.videoId);
     return { ...parsed, presentation: chosen ? extractPresentation(chosen) : "overlay", latencyMs: elapsed() };
