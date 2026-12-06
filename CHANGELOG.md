@@ -12,6 +12,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - Chronologie des extraits : un extrait d'un autre jour que les souvenirs en jeu est écarté, sauf si la question le
   nomme (`out_of_chronology`, `extract_no_candidate_in_order`). Aucune écriture dans Vidéos AVA.
 - Réglage `PLACEMENT` des extraits silencieux (« Pendant la parole » défaut / « Après la réplique »), éditeur de déclencheurs.
+- Test e2e « récit au passé » ; le test « aucune vidéo pertinente » passe en réponse au présent (sa réplique au passé déclenche désormais la retenue).
 - 8 cas de l'appel `6e7526f7` dans le corpus de rejeu ; `docs/eval/extraits_rejeu_lot_10_apres.json`.
 
 ### Changed
