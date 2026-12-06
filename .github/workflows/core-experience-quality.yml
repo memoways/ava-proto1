@@ -74,8 +74,6 @@ jobs:
       - name: Install Playwright system dependencies
         id: deps
         timeout-minutes: 18
-        env:
-          PW_ATTEMPT_TIMEOUT: '5'
         run: bash .github/scripts/install-playwright.sh deps
       - name: Install Playwright browsers
         id: browsers
