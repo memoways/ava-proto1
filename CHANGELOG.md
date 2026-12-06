@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 12 : validations, rejeu et cinématiques calées] — 2026-12-06
+
+### Added
+- Réglage « Cinématique à la phrase repère » (`OVERLAY_CUE_ALIGNED`, **éteint**, Admin › Cinématiques, mode « Superposer à la réponse ») :
+  la cinématique d'ambiance démarre 1,5 s avant la phrase qui contient son repère (`cueAlignedStart.ts` réutilisé), revérifiée à
+  l'échéance (`overlay_cue_wait_lost`, `overlay_reply_over`, `overlay_reply_too_short`) ; sinon démarrage immédiat comme avant.
+- Constat [validations, rejeu et calage](docs/constat_validations_rejeu_calage_lot_12.md) ; brut `docs/eval/extraits_rejeu_lot_12_apres.json`.
+
+### Verification
+- Validations d'Ulrich : « récit au passé » gardé, attente du cauchemar confirmée, « après la réplique » éteint, repère tardif validé.
+- Rejeu payant 27 cas × 4 (accord d'Ulrich, ≈ 0,17 $) : rappel 0,882 → 1,0 (hôtel et cauchemar 4/4), faux positifs 0,05 → 0,125
+  (**nouveau : `t9-ressenti` 1/4**, repère dans l'ancrage donc hors règle du lot 11, non prouvé) ; Peter 2/4 inchangé.
+
+### Notes
+- Rien publié, rien écouté, aucun appel d'écoute, aucune migration ni Edge Function. Pas de test de bout en bout du calage des cinématiques.
+
 ## [Souvenirs et extraits vidéo, lot 11 : repère tardif et calage] — 2026-12-06
 
 ### Added

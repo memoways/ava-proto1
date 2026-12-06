@@ -3,7 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-06 (extraits : repère tardif et calage)  
+> **Last Updated**: 2026-12-06 (extraits : validations, rejeu, cinématiques calées)  
+
+---
+
+## 6 décembre 2026 (soir) — Valider, mesurer, caler les cinématiques
+
+Ulrich a validé les quatre points en suspens (récit au passé gardé, attente du cauchemar confirmée, « après la réplique » éteint,
+repère tardif validé). Le rejeu payant donne un rappel de 1,0 (l'hôtel est enfin montré) mais un faux positif de plus sur une
+réplique de ressenti ; Peter reste faux. Les cinématiques d'ambiance peuvent maintenant, derrière un réglage éteint, attendre la
+phrase qu'elles illustrent. Rien n'est publié ni écouté : c'est la prochaine étape.
 
 ---
 

@@ -929,6 +929,12 @@ export interface VideoTriggerSettings {
   PRESENTATION: CinematicPresentation;
   /** Mode superposition : atténuation du son de la vidéo sous la voix, en dB (≤ 0). */
   OVERLAY_VIDEO_GAIN_DB: number;
+  /**
+   * Mode superposition seulement (lot 12, éteint par défaut) : la cinématique d'ambiance démarre quand le personnage arrive
+   * à la phrase qu'elle illustre (repère de réponse, moment estimé d'après le texte), pas dès le premier mot de la réplique.
+   * Repère introuvable, phrase déjà passée ou attente trop courte : démarrage immédiat, comme avant.
+   */
+  OVERLAY_CUE_ALIGNED: boolean;
   /** Smartphone seulement : cinématiques sans aucun son (les deux modes). Desktop/tablette inchangés. */
   MUTE_CINEMATICS_ON_SMARTPHONE: boolean;
   /**
@@ -952,6 +958,7 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   MIN_EXTRACTS_BEFORE_CINEMATIC: DEFAULT_MIN_EXTRACTS_BEFORE_CINEMATIC,
   PRESENTATION: DEFAULT_CINEMATIC_PRESENTATION,
   OVERLAY_VIDEO_GAIN_DB: DEFAULT_OVERLAY_VIDEO_GAIN_DB,
+  OVERLAY_CUE_ALIGNED: false,
   MUTE_CINEMATICS_ON_SMARTPHONE: false,
   SMARTPHONE_VIDEO_MODE: DEFAULT_SMARTPHONE_VIDEO_MODE,
   SMARTPHONE_PAN_START: DEFAULT_SMARTPHONE_PAN_START,
