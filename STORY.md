@@ -3,7 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-06 (extraits : validations, rejeu, cinématiques calées)  
+> **Last Updated**: 2026-12-06 (extraits : questions sans extrait)  
+
+---
+
+## 6 décembre 2026 (fin de soirée) — Certaines questions n'appellent pas d'image
+
+Quand on demande à Max ce que ça lui fait, la scène du tir ne doit pas s'afficher ; quand on demande seulement qui est Peter,
+un autre homme ne doit pas apparaître. Ulrich a choisi deux règles écrites, simples et visibles au journal, plutôt qu'une
+consigne de plus au modèle. Au rejeu : toutes les scènes attendues, aucune à tort. Les scènes et les cinématiques calées sur
+leur phrase sont allumées sur la sandbox d'Ulrich. Rien n'a encore été écouté.
 
 ---
 

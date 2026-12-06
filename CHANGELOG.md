@@ -4,6 +4,28 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 13 : questions sans extrait et test du calage] — 2026-12-06
+
+### Changed
+- Aucun extrait du film quand la question porte sur le ressenti du personnage, ou quand toute la question demande qui est un
+  prénom (`extractQuestionBlock`, avant tout appel au modèle ; journal `extract_feeling_question`, `extract_identity_question`).
+
+### Added
+- Tests de bout en bout du calage des cinématiques superposées (démarrage à la phrase, réplique finie avant, appel raccroché).
+- Constat [questions sans extrait](docs/constat_questions_sans_extrait_lot_13.md) ; brut `docs/eval/extraits_rejeu_lot_13_apres.json`.
+
+### Fixed
+- Script de rejeu : un tour écarté avant le modèle n'est plus compté comme une erreur.
+- Chiffre du lot 12 : la vidéo à tort sur le ressenti sortait 3 fois sur 4 (1/4 comptait les réussites).
+
+### Verification
+- Rejeu payant 27 cas × 4 (accord d'Ulrich, ≈ 0,17 $) : rappel 1,0, faux positifs 0,125 → 0,0.
+- Lint, typecheck, `test:regression`, `test:quality`, `test:delivery` ; e2e « superposition » en local.
+
+### Notes
+- « À la phrase repère » et « Cinématique à la phrase repère » allumés sur sandbox-ulrich seul. Rien écouté ; ces règles ne sont
+  pas publiées ; aucune migration ni Edge Function.
+
 ## [Fiabilité de la CI, lot 1] — 2026-12-06
 
 ### Fixed
