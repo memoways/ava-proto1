@@ -1,3 +1,5 @@
+> **Fait au lot 11** (cause de l'extrait refusé établie, repère tardif traité, calage livré éteint) ; reste l'écoute et les validations d'Ulrich, voir le [lot 12](prompt_reprise_souvenirs_extraits_video_lot_12.md).
+
 # Prompt de reprise — Souvenirs et extraits vidéo, lot 11 (écoute de contrôle, cause de la vidéo non jouée)
 
 À copier dans un nouveau chat Ava.

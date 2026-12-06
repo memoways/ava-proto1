@@ -1023,9 +1023,10 @@ export type ExtractMemoryLink = "off" | "preference" | "required";
 /**
  * When a silent extract plays (lot 10): « during » lays it over the voice as soon as it is chosen (the video can
  * end before the sentence it illustrates is spoken); « after » plays it once the character has finished, to show
- * what was just told. A spoken extract always plays after the reply.
+ * what was just told; « cue » (lot 11) lays it over the voice when the character reaches the sentence it illustrates
+ * (estimated from the text). A spoken extract always plays after the reply.
  */
-export type ExtractPlacement = "during" | "after";
+export type ExtractPlacement = "during" | "after" | "cue";
 
 export interface ExtractSettings {
   /** Si false, aucun extrait n'est proposé en réponse (défaut : inactif tant que la sélection n'est pas livrée et recettée). */
@@ -1057,7 +1058,7 @@ export const extractDefaults: ExtractSettings = {
 };
 
 export function extractPlacementFrom(value: unknown): ExtractPlacement {
-  return value === "after" ? "after" : "during";
+  return value === "after" || value === "cue" ? value : "during";
 }
 
 /** An unknown stored value falls back to the default. */

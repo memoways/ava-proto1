@@ -3,9 +3,19 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-06 (extraits : chronologie et récit au passé)  
+> **Last Updated**: 2026-12-06 (extraits : repère tardif et calage)  
 
 ---
+
+## 6 décembre 2026 (nuit) — La scène demandée, au bon moment
+
+En relisant le journal du premier appel : au tour 2, Ulrich demandait ce qui s'est passé à l'hôtel. La scène de l'hôtel a été
+refusée parce que Max la racontait sur plusieurs paragraphes et que la phrase qui la montre venait après le début ; à sa place
+une scène d'arme partait dès le premier mot, alors qu'elle correspondait à la 4e phrase. Aucune erreur de lecture : la
+« vidéo non jouée » était cette scène refusée. Règle nouvelle : si la question nomme ce que la scène montre (« l'hôtel »), la
+phrase qui l'illustre peut venir de tout le récit. Relue sans appel au modèle, l'hôtel passe 3 fois sur 4 au lieu de 0, et la
+réplique de ressenti reste sans scène. Un réglage « À la phrase repère » est prêt mais éteint : la scène démarre quand Max arrive
+à la phrase qu'elle illustre, estimée sur le texte. Rien n'est publié ni écouté. [Constat](docs/constat_cause_extrait_refuse_lot_11.md).
 
 ## 6 décembre 2026 (soir) — Raconter, puis ressentir
 

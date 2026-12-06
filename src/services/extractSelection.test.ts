@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractDefaults, type ExtractSettings } from "@/services/settingsService";
+import { extractDefaults, extractPlacementFrom, type ExtractSettings } from "@/services/settingsService";
 import {
   buildExtractPostVideoContext,
   buildExtractSelectorMessages,
@@ -333,6 +333,29 @@ describe("extract anchored on the question (lot 9)", () => {
     expect(parsed).toMatchObject({ status: "weak_link", detail: "cue_not_in_reply" });
     expect(parseExtractSelection(json("hotel", "À l'hôtel", "cuisine de l'hôtel"), [hotel], ctx, ["Max"], extractSpecificWordTest(catalogue)).status).toBe("selected");
   });
+  it("lot 11: a story told over several paragraphs may be cued late when the QUESTION names the extract's subject (call 6e7526f7, turns 2 and 6)", () => {
+    const longReply = "On est arrivés devant l'hôtel avec Anne, il y a deux jours. Le parking était vide. Anne avait déjà sorti son pistolet.\n\nLa porte était ouverte. On a avancé jusqu'à la cuisine.\n\nEt puis l'homme roux est apparu.";
+    const asked = { userMessage: "Mais raconte-moi ce qui s'est passé à l'hôtel en fait.", replyText: longReply };
+    const cued = json("hotel", "l'homme roux est apparu", "un homme tombe au sol");
+    const specific = extractSpecificWordTest(catalogue);
+    expect(parseExtractSelection(cued, [hotel], asked, ["Max"], specific)).toMatchObject({ status: "selected", videoId: "hotel" });
+    // The question must name it: « Et puis » carries no word, the late cue stays refused.
+    expect(parseExtractSelection(cued, [hotel], { ...asked, userMessage: "Et puis" }, ["Max"], specific)).toMatchObject({ status: "weak_link", detail: "cue_not_in_reply" });
+    // A cue the reply never says is still refused.
+    expect(parseExtractSelection(json("hotel", "la neige tombait", "un homme tombe au sol"), [hotel], asked, ["Max"], specific))
+      .toMatchObject({ status: "weak_link", detail: "cue_not_in_reply" });
+    // A shared word of the reply only (not the question) does not open the wide reading.
+    expect(parseExtractSelection(cued, [hotel], { ...asked, userMessage: "Mais raconte-moi ce qui s'est passé en fait." }, ["Max"], specific))
+      .toMatchObject({ status: "weak_link", detail: "cue_not_in_reply" });
+  });
+  it("lot 11: the wide reading never links through a word of the extract's dialogue (« je comprends » of the question)", () => {
+    const dialogue = extract({ id: "dire", title: "Il faut le dire à Anne", description: "Deux personnes discutent dans une pièce sombre.", dialogue: "spoken",
+      transcription: "Voix 2 : Je comprends. Voix 1 : Faut que je lui en parle.", transcription_verified: true });
+    const asked = { userMessage: "Sous l'abri, je comprends pas. Mais raconte-moi ce qui s'est passé à l'hôtel.",
+      replyText: "On est arrivés devant l'hôtel. Le parking était vide.\n\nMoi, je savais que je devais lui dire que Peter était mort, mais les mots restaient coincés." };
+    const raw = json("dire", "je devais lui dire que Peter était mort", "Faut que je lui en parle");
+    expect(parseExtractSelection(raw, [dialogue], asked, ["Max"], () => true)).toMatchObject({ status: "weak_link", detail: "cue_not_in_reply" });
+  });
   it("a generic shared word (« homme ») never links", () => {
     const ctx = { userMessage: "C'est qui Peter", replyText: "Peter, c'est l'homme qu'Anne a retrouvé. Je ne sais plus." };
     const parsed = parseExtractSelection(json("attache", "l'homme", "un homme attaché"), [attache], ctx, ["Max"], extractSpecificWordTest(catalogue));
@@ -419,5 +442,14 @@ describe("chronology and memory link (lot 10, call 6e7526f7)", () => {
     expect(extractPresentation(extract({ id: "s" }), "after")).toBe("interrupt");
     expect(extractPresentation(extract({ id: "s" }), "during")).toBe("overlay");
     expect(extractPresentation(extract({ id: "s" }))).toBe("overlay");
+  });
+
+  it("lot 11: « cue » placement lays a silent extract over the voice and keeps a spoken one after the reply", () => {
+    expect(extractPresentation(extract({ id: "s" }), "cue")).toBe("overlay");
+    expect(extractPresentation(spokenVerified, "cue")).toBe("interrupt");
+    expect(extractPlacementFrom("cue")).toBe("cue");
+    expect(extractPlacementFrom("after")).toBe("after");
+    expect(extractPlacementFrom("nonsense")).toBe("during");
+    expect(extractDefaults.PLACEMENT).toBe("during");
   });
 });

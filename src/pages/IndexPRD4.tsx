@@ -194,6 +194,7 @@ import {
   type ExtractVideo,
 } from "@/services/extractSelection";
 import { createExtractTurnClaim } from "@/services/videoTurnPriority";
+import { cueStartDelayMs } from "@/services/cueAlignedStart";
 import { pastRecountJournal, readPastRecount } from "@/services/pastRecount";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
@@ -2593,7 +2594,7 @@ const IndexPRD4 = () => {
               replyCue: selection.replyCue, videoCue: selection.videoCue, complement: selection.complement, timeoutMs, model: selectorModel,
               ...extractJournal(null, video.id) },
           });
-          dispatchCinematicRef.current({
+          const startExtract = () => dispatchCinematicRef.current({
             type: "decided",
             video: video as unknown as VideoTriggerRow,
             at: performance.now(),
@@ -2602,7 +2603,38 @@ const IndexPRD4 = () => {
             conversationBusy: true,
             playerSpeaking: false,
           });
+          // Lot 11, « À la phrase repère »: the decision is dispatched shortly before the cue sentence is spoken
+          // (estimate from the text). Taken now, held by the reservation above, checked again when the time comes.
+          const waitMs = extractSettingsRef.current.PLACEMENT === "cue" && selection.presentation === "overlay"
+            ? cueStartDelayMs({ replyText: result.maxResponse, replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)],
+              speechStartedAt: firstPlaybackAt, now: performance.now() })
+            : 0;
+          if (waitMs <= 0) {
+            startExtract();
+            extractClaim.settle(true);
+            return;
+          }
           extractClaim.settle(true);
+          window.setTimeout(() => {
+            const late = replyAhead();
+            const lateBlocked = extractDecisionBlockedReason({
+              turnIsCurrent: isCurrentTurn(),
+              replyInFlight: late.inFlight,
+              sameCharacter: activeCharacterRef.current === turnCharacter,
+              transitionIdle: cinematicRef.current.phase === "idle",
+              alreadyShown: false,
+              enoughSpeechForOverlay: overlayHasTimeToShow(late.remainingSpeechMs),
+              presentation: "overlay",
+            });
+            if (!lateBlocked) { startExtract(); return; }
+            // Never shown: the extract may be offered again, its spacing is given back.
+            triggeredVideoIdsRef.current = triggeredVideoIdsRef.current.filter((id) => id !== video.id);
+            if (extractMetaRef.current?.videoId === video.id) {
+              lastExtractTurnRef.current = extractMetaRef.current.previousLastExtractTurn;
+              extractMetaRef.current = null;
+            }
+            logExtractSkip(lateBlocked, { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...extractJournal(null, video.id) });
+          }, waitMs);
         })().catch((extractError) => console.warn("[PRD4] extract selection ignored:", extractError))
           .finally(() => extractClaim.settle(false));
 
