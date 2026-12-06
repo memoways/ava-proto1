@@ -851,6 +851,16 @@ async function startCharacterConversation(page: Page, character: "Max" | "Emma",
   await expect(page.getByRole("button", { name: /^Appeler / })).toHaveCount(0);
 }
 
+/**
+ * The record button is enabled before the call opening has run: the greeting is only
+ * spoken once the character sheet and the call state are read. A test that talks or
+ * counts syntheses must wait for the greeting itself (HTMLAudioElement playback).
+ */
+async function waitForOpeningPlayed(page: Page) {
+  await expect.poll(() => page.evaluate(() =>
+    (window as Window & { __e2eAudioState?: { ended: number } }).__e2eAudioState?.ended ?? 0)).toBeGreaterThan(0);
+}
+
 async function sendHandoffTurn(page: Page, text: string, incrementalOutput = false) {
   await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled();
   const before = await page.evaluate(() =>
@@ -882,7 +892,7 @@ for (const character of ['Max', 'Emma'] as const) {
     // Two syntheses: the rescue line prepared in advance, then the single greeting.
     const greeting = choices.at(-1)!.normalize('NFKC').replace(/\s+([?!])/g, '$1');
     const rescue = character === 'Max' ? 'Reprenez, je vous écoute.' : 'Je vous écoute. On reprend doucement?';
-    expect(fakes.getTtsText()).toBe(`${rescue} ${greeting}`);
+    await expect.poll(fakes.getTtsText).toBe(`${rescue} ${greeting}`);
     expect(fakes.getTtsCallCount()).toBe(2);
     expect(fakes.getMaxTurnCount()).toBe(0);
     expect(fakes.getGmPostTurnCount()).toBe(0);
@@ -909,6 +919,7 @@ test('réglages par appareil lot 1 : un navigateur vierge joue le LLM et ElevenL
   });
   await startCharacterConversation(page, 'Max');
   expect(await page.evaluate(() => (window as Window & { __e2eInitialSettings?: string[] }).__e2eInitialSettings)).toEqual([]);
+  await waitForOpeningPlayed(page);
   await sendHandoffTurn(page, HANDOFF_TURNS[0]);
   await expect.poll(() => fakes.getCharacterModels().length).toBeGreaterThan(0);
   expect(new Set(fakes.getCharacterModels())).toEqual(new Set(["openai/gpt-5.6-luna"]));
@@ -945,6 +956,7 @@ for (const [label, extraSettings, expectedVoice] of [
       extraSettings,
     });
     await startCharacterConversation(page, 'Max');
+    await waitForOpeningPlayed(page);
     await sendHandoffTurn(page, HANDOFF_TURNS[0]);
     await expect.poll(() => fakes.getTtsVoices().length).toBeGreaterThan(0);
     expect(new Set(fakes.getTtsVoices())).toEqual(new Set([expectedVoice]));
@@ -1979,6 +1991,8 @@ for (const character of ['Max','Emma'] as const) {
   test(`P1 ${character}: one private generation and one Gradium context, persisted delivery`, async ({page}) => {
     const fakes=await installNetworkFakes(page,['Bonjour, je suis ici pour écouter.'],{incrementalOutput:true,maxResponse:'Bonjour. Je vous écoute.',ttsSuccess:true});
     await startCharacterConversation(page,character);
+    // The greeting has its own Gradium context: it must be closed before the counters are reset.
+    await expect.poll(()=>page.evaluate(()=>(window as Window & {__e2eGradiumEos?:number}).__e2eGradiumEos??0)).toBe(1);
     await expect(page.getByRole('button',{name:"Démarrer l'enregistrement"})).toBeEnabled();
     await page.evaluate(()=>{const w=window as Window & {__e2eGradiumTexts?:string[];__e2eGradiumSetups?:number;__e2eGradiumEos?:number};w.__e2eGradiumTexts=[];w.__e2eGradiumSetups=0;w.__e2eGradiumEos=0;});
     await page.getByRole('button',{name:"Démarrer l'enregistrement"}).click();
