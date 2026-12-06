@@ -3,7 +3,7 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-05 (« Deux oreilles pour la même question »)  
+> **Last Updated**: 2026-12-06 (appel d'écoute : extraits hors sujet, corrections abandonnées)  
 
 ---
 
