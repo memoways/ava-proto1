@@ -141,6 +141,7 @@ const EXTRACT_MEMORY_LINK_OPTIONS: ReadonlyArray<{ value: ExtractSettings["MEMOR
 const EXTRACT_PLACEMENT_OPTIONS: ReadonlyArray<{ value: ExtractSettings["PLACEMENT"]; label: string; hint: string }> = [
   { value: "during", label: "Pendant la parole", hint: "L'extrait silencieux se superpose à la voix dès qu'il est choisi : il peut finir avant la phrase qu'il illustre." },
   { value: "after", label: "Après la réplique", hint: "L'extrait silencieux joue quand le personnage a fini de parler, pour montrer ce qu'il vient de raconter. La conversation attend la fin de l'extrait." },
+  { value: "cue", label: "À la phrase repère", hint: "L'extrait silencieux se superpose à la voix quand le personnage arrive à la phrase qu'il illustre (moment estimé d'après le texte, sans mesure du son). Si la phrase est introuvable ou déjà passée, il démarre tout de suite, comme « Pendant la parole »." },
 ];
 
 function ExtractRulesPanel() {

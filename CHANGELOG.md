@@ -4,6 +4,25 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 11 : repère tardif et calage] — 2026-12-06
+
+### Added
+- Réglage « À la phrase repère » (`PLACEMENT = "cue"`, éteint) : un extrait silencieux démarre 1,5 s avant la phrase qui contient
+  son repère (`cueAlignedStart.ts`, estimation sur le texte), revérifié à l'échéance ; sinon démarrage immédiat comme avant.
+- Constat [pourquoi la première vidéo ne s'est pas jouée](docs/constat_cause_extrait_refuse_lot_11.md) : le tour 2 de l'appel
+  a refusé l'extrait attendu (`cue_not_in_reply`) et lancé une cinématique dont le repère est à la 4e phrase.
+
+### Changed
+- Repère tardif : un repère absent de l'ancrage peut venir de toute la réplique si un mot spécifique de la **question** est porté
+  par ce que l'extrait montre (jamais par son dialogue, sans exemption par souvenir). `checkOverlayLink` : option `linkSource`.
+
+### Verification
+- Relecture gratuite des réponses brutes du lot 10 (aucun appel au modèle) : `t6-hotel-bis` 0/4 → 3/4, `t9-ressenti` toujours refusé.
+  Pas de rejeu payant. Lint, typecheck, `test:regression`, `test:quality`, `test:delivery`.
+
+### Notes
+- Rien publié, rien écouté, réglage de calage éteint, aucune migration ni Edge Function. Reproduction en direct non faite.
+
 ## [Souvenirs et extraits vidéo, lot 10 : chronologie et récit au passé] — 2026-12-06
 
 ### Added

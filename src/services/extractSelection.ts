@@ -420,8 +420,18 @@ export function parseExtractSelection(
   const heard = extractAnchorText(context);
   const videoTexts = { title: video.title, context: video.context, description: video.description, ai_description: video.ai_description,
     themes: video.themes, transcription: video.dialogue === "spoken" ? video.transcription : null };
-  const link = checkOverlayLink({ replyCue, videoCue, confidence }, heard, videoTexts, extraNames,
+  let link = checkOverlayLink({ replyCue, videoCue, confidence }, heard, videoTexts, extraNames,
     { requireSharedWord: true, isSpecificWord, linkedByMemory: memoryLinkedIds.has(video.id) });
+  // Lot 11: « raconte-moi ce qui s'est passé à l'hôtel » is answered over several paragraphs; the moment that shows the
+  // extract (« l'homme roux est apparu ») comes after the first two sentences. The cue may then come from the whole reply,
+  // but only when a specific word of the player's QUESTION is carried by what the extract shows: the question names the
+  // subject, not a place or an action quoted in passing. No souvenir exemption here.
+  if ("detail" in link && link.detail === "cue_not_in_reply") {
+    // What the extract shows only, not what it says: « je comprends » of the question must not link a dialogue.
+    const wide = checkOverlayLink({ replyCue, videoCue, confidence }, `${context.userMessage}. ${context.replyText}`, { ...videoTexts, transcription: null }, extraNames,
+      { requireSharedWord: true, isSpecificWord, linkSource: context.userMessage });
+    if (wide.ok) link = wide;
+  }
   if ("detail" in link) return { status: "weak_link", detail: link.detail };
   if (complement.length < EXTRACT_MIN_COMPLEMENT_CHARS) return { status: "no_complement", detail: "empty_complement" };
   return { status: "selected", videoId: video.id, confidence, reason: `« ${replyCue} » ↔ ${videoCue}`, replyCue, videoCue, complement };
