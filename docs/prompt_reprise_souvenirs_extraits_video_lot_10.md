@@ -1,3 +1,5 @@
+> **Fait au lot 10** (autre périmètre : appel `6e7526f7`, chronologie et récit au passé) ; Peter reste ouvert, voir le [lot 11](prompt_reprise_souvenirs_extraits_video_lot_11.md).
+
 # Prompt de reprise — Souvenirs et extraits vidéo, lot 10 (écoute de contrôle, Peter)
 
 À copier dans un nouveau chat Ava.

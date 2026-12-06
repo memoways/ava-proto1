@@ -37,7 +37,8 @@ for (const item of corpus) {
   if (only && !only.includes(item.id)) continue;
   for (let run = 0; run < runs; run += 1) {
     const memoryRefs = ex.extractMemoryRefsInPlay(item.memoryRefs, item.character, settings.MEMORY_LINK);
-    const gate = ex.selectExtractCandidates(videos, { path: "unseen", character: item.character, shownVideoIds: [], settings, userTurn: 6, lastExtractTurn: null, memoryRefs });
+    const gate = ex.selectExtractCandidates(videos, { path: "unseen", character: item.character, shownVideoIds: [], settings, userTurn: 6, lastExtractTurn: null, memoryRefs,
+      userMessage: item.user, extraNames: [item.character] });
     if (!gate.ok) { rows.push({ id: item.id, run, status: gate.reason, expect: item.expect }); continue; }
     if (pauseMs) await new Promise((resolve) => setTimeout(resolve, pauseMs));
     const selection = await ex.selectExtract({
