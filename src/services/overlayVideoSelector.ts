@@ -174,7 +174,7 @@ function wordTokens(text: string): string[] {
 }
 
 /** Content words of a cue; proper names (story names, capitalized words after the first) are counted apart. */
-function cueWords(cue: string, extraNames: readonly string[]): { content: string[]; names: string[] } {
+export function cueWords(cue: string, extraNames: readonly string[]): { content: string[]; names: string[] } {
   const known = new Set([...STORY_NAMES, ...extraNames.map(normalizeWord)].map(normalizeWord));
   const tokens = wordTokens(cue);
   const content: string[] = [];
@@ -190,11 +190,11 @@ function cueWords(cue: string, extraNames: readonly string[]): { content: string
 }
 
 /** Same word, allowing light inflection (fusil/fusils, ligoté/ligoter): shared stem of 5 letters, or exact short word. */
-function wordIn(word: string, haystackWords: ReadonlySet<string>, haystackStems: ReadonlySet<string>): boolean {
+export function wordIn(word: string, haystackWords: ReadonlySet<string>, haystackStems: ReadonlySet<string>): boolean {
   return haystackWords.has(word) || (word.length >= 5 && haystackStems.has(word.slice(0, 5)));
 }
 
-function wordIndex(text: string): { words: Set<string>; stems: Set<string> } {
+export function wordIndex(text: string): { words: Set<string>; stems: Set<string> } {
   const words = new Set(wordTokens(text).map(normalizeWord));
   return { words, stems: new Set([...words].filter((word) => word.length >= 5).map((word) => word.slice(0, 5))) };
 }
@@ -203,7 +203,8 @@ function wordIndex(text: string): { words: Set<string>; stems: Set<string> } {
 export const OVERLAY_PARAPHRASE_MIN_CONFIDENCE = 0.85;
 
 /** Words too vague to be a link when a concrete shared word is required (« temps » of « à temps » is not « temps couvert »). */
-const VAGUE_LINK_WORDS = new Set(("temps chose choses moment moments fois jour jours vie vies gens monde").split(" "));
+export const VAGUE_LINK_WORDS = new Set(("temps chose choses moment moments fois jour jours vie vies gens monde "
+  + "moi toi eux deux trois comment pourquoi celui celle ceux quelqu quelque autre autres chaque plutot passe passes arrive trouve").split(" "));
 
 /**
  * The quoted reply cue must come from the reply and hold a concrete word that is
@@ -217,7 +218,7 @@ export function checkOverlayLink(
   replyText: string,
   video: Pick<VideoTriggerRow, "title" | "context" | "description" | "ai_description" | "themes"> & { transcription?: string | null },
   extraNames: readonly string[] = [],
-  options: { requireSharedWord?: boolean } = {},
+  options: { requireSharedWord?: boolean; /** Extracts: only words that tell the catalogue's videos apart can link. */ isSpecificWord?: (word: string) => boolean } = {},
 ): { ok: true } | { ok: false; detail: string } {
   const reply = cueWords(link.replyCue, extraNames);
   if (!reply.content.length) return { ok: false, detail: reply.names.length ? "name_only" : "no_reply_cue" };
@@ -232,7 +233,7 @@ export function checkOverlayLink(
   if (!fromVideo.some((word) => wordIn(word, videoIndex.words, videoIndex.stems))) return { ok: false, detail: "cue_not_in_video" };
   // Sentence by sentence, so that a capital opening a sentence is not read as a proper name.
   const linkWords = options.requireSharedWord
-    ? replyText.split(/[.!?…\n]+/).flatMap((sentence) => cueWords(sentence, extraNames).content).filter((word) => !VAGUE_LINK_WORDS.has(word))
+    ? replyText.split(/[.!?…\n]+/).flatMap((sentence) => cueWords(sentence, extraNames).content).filter((word) => !VAGUE_LINK_WORDS.has(word) && (options.isSpecificWord?.(word) ?? true))
     : inReply;
   const shared = linkWords.some((word) => wordIn(word, videoIndex.words, videoIndex.stems));
   const paraphraseAccepted = !options.requireSharedWord && link.confidence >= OVERLAY_PARAPHRASE_MIN_CONFIDENCE;

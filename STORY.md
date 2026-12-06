@@ -3,9 +3,18 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-06 (appel d'écoute : extraits hors sujet, corrections abandonnées)  
+> **Last Updated**: 2026-12-06 (extraits : le lien se prend dans la question)  
 
 ---
+
+## 6 décembre 2026 — Répondre à la question posée
+
+Ulrich avait entendu juste : une scène sur deux n'allait pas. Max parlait de l'hôtel, puis évoquait en passant « celui
+que j'avais laissé sous l'abri », et la scène de l'abri partait. Le sélecteur croyait à un lien parce qu'un mot, « homme »
+ou « porte », se retrouvait partout. Désormais le lien se prend dans la question ou dans le début de la réplique, avec des
+mots que peu de scènes portent, et les scènes sont rangées selon la question avant d'être proposées. Au rejeu, l'hôtel
+amène la scène de l'hôtel et aucune bonne scène n'est perdue. Reste Peter : « celui que j'avais attaché » fait encore
+partir la scène de l'homme attaché. Rien n'est publié ni écouté. [Constat](docs/constat_selection_extraits_lot_9.md).
 
 ## 5 décembre 2026 — Deux oreilles pour la même question
 

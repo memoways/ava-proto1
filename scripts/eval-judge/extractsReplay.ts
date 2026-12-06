@@ -4,6 +4,7 @@
  * refused). Reports selection rate, refusal reasons, latency and agreement with the expected extracts.
  * A case may name the souvenirs sent for the reply (`memoryRefs`); `--memory off|preference|required` sets the link.
  * Usage: npm run eval:extracts -- [--corpus docs/eval/extraits_selection_corpus.json] [--runs 2] [--out report.json] [--env sandbox-ulrich]
+ *   [--only id1,id2] [--pause 2000]  (pause = ms between model calls: the proxy answered 429 to 76 calls in a row, 6 Dec 2026)
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fail, log, openEvalSession, readArgs } from "./session";
@@ -11,6 +12,7 @@ import { fail, log, openEvalSession, readArgs } from "./session";
 const args = readArgs(process.argv.slice(2));
 const corpusFile = args.get("corpus") ?? "docs/eval/extraits_selection_corpus.json";
 const runs = Math.max(1, Number(args.get("runs") ?? 2));
+const pauseMs = Math.max(0, Number(args.get("pause") ?? 0));
 const outFile = args.get("out");
 type Case = { id: string; character: string; user: string; reply: string; expect: string[]; memoryRefs?: string[] };
 const corpus = JSON.parse(readFileSync(corpusFile, "utf8")) as Case[];
@@ -37,6 +39,7 @@ for (const item of corpus) {
     const memoryRefs = ex.extractMemoryRefsInPlay(item.memoryRefs, item.character, settings.MEMORY_LINK);
     const gate = ex.selectExtractCandidates(videos, { path: "unseen", character: item.character, shownVideoIds: [], settings, userTurn: 6, lastExtractTurn: null, memoryRefs });
     if (!gate.ok) { rows.push({ id: item.id, run, status: gate.reason, expect: item.expect }); continue; }
+    if (pauseMs) await new Promise((resolve) => setTimeout(resolve, pauseMs));
     const selection = await ex.selectExtract({
       replyText: item.reply, userMessage: item.user, characterName: item.character, candidates: gate.candidates, shown: [], recentExchanges: [], memoryRefs,
       timeoutMs: ex.EXTRACT_SELECTION_TIMEOUT_MS,
