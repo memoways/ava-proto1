@@ -73,3 +73,11 @@ garde. Écart assumé à la règle « une seule installation par passage » : d�
 public, minutes gratuites, priorité au délai. La garde donne désormais la
 commande exacte quand la branche est en retard sur main. Les agents livrent de
 bout en bout sans demander (AGENTS, section Livraison).
+
+## Amendement du 6 décembre 2026 — cache des navigateurs écrit depuis main
+
+Un cache créé par un run de PR n'est visible que de cette PR. Un workflow distinct,
+`playwright-browser-cache.yml`, tourne sur push main quand `package-lock.json` (ou
+lui-même) change, et télécharge seulement les navigateurs. Il ne lance aucun test
+et n'est pas lu par la garde : la campagne complète reste unique, sur la PR.
+[Constat](constat_fiabilite_ci_ava_lot_1.md).
