@@ -218,7 +218,9 @@ export function checkOverlayLink(
   replyText: string,
   video: Pick<VideoTriggerRow, "title" | "context" | "description" | "ai_description" | "themes"> & { transcription?: string | null },
   extraNames: readonly string[] = [],
-  options: { requireSharedWord?: boolean; /** Extracts: only words that tell the catalogue's videos apart can link. */ isSpecificWord?: (word: string) => boolean } = {},
+  options: { requireSharedWord?: boolean; /** Extracts: only words that tell the catalogue's videos apart can link. */ isSpecificWord?: (word: string) => boolean;
+    /** Extracts: the video shares a souvenir sent for this reply (Notion « Timeline »): no shared word asked, the cues still are. */
+    linkedByMemory?: boolean } = {},
 ): { ok: true } | { ok: false; detail: string } {
   const reply = cueWords(link.replyCue, extraNames);
   if (!reply.content.length) return { ok: false, detail: reply.names.length ? "name_only" : "no_reply_cue" };
@@ -232,6 +234,7 @@ export function checkOverlayLink(
   const fromVideo = cueWords(link.videoCue, extraNames).content;
   if (!fromVideo.some((word) => wordIn(word, videoIndex.words, videoIndex.stems))) return { ok: false, detail: "cue_not_in_video" };
   // Sentence by sentence, so that a capital opening a sentence is not read as a proper name.
+  if (options.linkedByMemory) return { ok: true };
   const linkWords = options.requireSharedWord
     ? replyText.split(/[.!?…\n]+/).flatMap((sentence) => cueWords(sentence, extraNames).content).filter((word) => !VAGUE_LINK_WORDS.has(word) && (options.isSpecificWord?.(word) ?? true))
     : inReply;

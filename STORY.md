@@ -3,9 +3,19 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-06 (extraits : le lien se prend dans la question)  
+> **Last Updated**: 2026-12-06 (extraits : chronologie et récit au passé)  
 
 ---
+
+## 6 décembre 2026 (soir) — Raconter, puis ressentir
+
+Au second appel, Ulrich a entendu les images arriver en désordre : une vidéo d'ambiance pendant que Max déroulait les faits,
+la scène de l'hôtel en retard, le chalet plaqué sur une réplique d'hôtel. Trois règles nouvelles. Quand le personnage raconte
+ce qui s'est passé, les vidéos d'ambiance attendent ; elles reviennent quand il dit comment il se sent. Une scène d'un autre
+jour que ses souvenirs du moment est écartée, sauf si la question la nomme. Une scène reliée à un souvenir n'a plus besoin
+d'un mot en commun. Une scène « après la réplique » est prête mais éteinte : c'est à Ulrich de dire s'il la veut. Au rejeu,
+l'hôtel, l'abri et le chalet tombent juste ; deux cas restent faux, et pourquoi la première vidéo ne s'est pas jouée n'est
+pas établi. Rien n'est publié ni écouté. [Constat](docs/constat_ecoute_chronologie_extraits_lot_10.md).
 
 ## 6 décembre 2026 — Répondre à la question posée
 

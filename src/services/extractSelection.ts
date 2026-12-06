@@ -28,7 +28,7 @@ import { extractTranscriptStatus } from "../../supabase/functions/_shared/videoM
 import type { CinematicPresentation } from "@/services/cinematicTransition";
 import type { ExperiencePath } from "@/services/experienceFrame";
 import { checkOverlayLink, cueWords, OVERLAY_MIN_CONFIDENCE, overlayShortId, VAGUE_LINK_WORDS, wordIn, wordIndex, type Message } from "@/services/overlayVideoSelector";
-import type { ExtractMemoryLink, ExtractSettings } from "@/services/settingsService";
+import type { ExtractMemoryLink, ExtractPlacement, ExtractSettings } from "@/services/settingsService";
 import { capVideoText } from "@/services/videoCandidateLine";
 import { videoAvailableForCharacter, videoNature } from "@/services/videoEligibility";
 import type { VideoTriggerRow } from "@/services/videoTriggerService";
@@ -68,8 +68,8 @@ export function extractUsability(
   return "transcript_unreliable";
 }
 
-export function extractPresentation(video: Pick<ExtractVideo, "dialogue">): CinematicPresentation {
-  return video.dialogue === "spoken" ? "interrupt" : "overlay";
+export function extractPresentation(video: Pick<ExtractVideo, "dialogue">, placement: ExtractPlacement = "during"): CinematicPresentation {
+  return video.dialogue === "spoken" || placement === "after" ? "interrupt" : "overlay";
 }
 
 export type ExtractFrequencyBlock = "extracts_disabled" | "extract_first_turn" | "extract_spacing" | "extract_session_maximum";
@@ -104,6 +104,41 @@ export function extractSharedMemoryRefs(video: Pick<ExtractVideo, "memory_refs">
   return refsInPlay.filter((ref) => own.has(ref));
 }
 
+// ── Chronology (lot 10) ──────────────────────────────────────────────────────
+
+/**
+ * « max:J-2.08 » = Max, two days ago, eighth souvenir of that day: the souvenirs (and so the extracts linked to
+ * them by Notion « Timeline ») carry the order of the events. Only the day is read: the other prefixes
+ * (« M-3 », « permanent », « aujourd'hui ») do not date an event.
+ */
+const REF_DAY = /^[^:]+:(J-\d+)\.\d+$/i;
+
+export function memoryRefDay(ref: string): string | null {
+  const match = REF_DAY.exec(ref.trim());
+  return match ? match[1].toUpperCase() : null;
+}
+
+export function memoryRefsDays(refs: readonly string[] | undefined): Set<string> {
+  return new Set((refs ?? []).map(memoryRefDay).filter((day): day is string => day !== null));
+}
+
+/**
+ * The extract belongs to another day than every souvenir sent for this reply: it shows an event before or after
+ * what the character is telling (call 6e7526f7: the chalet of day -3 shown on a reply about the hotel of day -2).
+ * Nothing is judged without a dated souvenir in play or without a dated reference on the extract. `unlessAsked`:
+ * the player named the extract's subject in the question itself, which overrides the order.
+ */
+export function extractOutOfChronology(video: Pick<ExtractVideo, "memory_refs">, refsInPlay: readonly string[], unlessAsked = false): boolean {
+  if (unlessAsked) return false;
+  const inPlay = memoryRefsDays(refsInPlay);
+  const own = memoryRefsDays(video.memory_refs);
+  if (!inPlay.size || !own.size) return false;
+  return ![...own].some((day) => inPlay.has(day));
+}
+
+/** The question names the extract when a word of it is carried by at most three extracts (3 ÷ 3 = 1; a word of seven scores 0.43). */
+export const EXTRACT_ASKED_MIN_RELEVANCE = 1;
+
 export interface ExtractCandidateInput {
   /** Only the « film pas vu » path (`unseen`) shows extracts. */
   path: ExperiencePath | null | undefined;
@@ -112,13 +147,16 @@ export interface ExtractCandidateInput {
   settings: ExtractSettings;
   userTurn: number;
   lastExtractTurn: number | null;
-  /** `extractMemoryRefsInPlay` of this reply; only read when the setting makes the link a condition. */
+  /** `extractMemoryRefsInPlay` of this reply: read by the « required » condition and by the chronology. */
   memoryRefs?: readonly string[];
+  /** The player's sentence and the called character's names: a subject named in the question overrides the chronology. */
+  userMessage?: string;
+  extraNames?: readonly string[];
 }
 
 export type ExtractCandidates =
-  | { ok: true; candidates: ExtractVideo[]; skippedByReason: Record<string, number> }
-  | { ok: false; reason: string; skippedByReason: Record<string, number> };
+  | { ok: true; candidates: ExtractVideo[]; skippedByReason: Record<string, number>; outOfChronologyIds?: string[] }
+  | { ok: false; reason: string; skippedByReason: Record<string, number>; outOfChronologyIds?: string[] };
 
 export function selectExtractCandidates(videos: readonly ExtractVideo[], input: ExtractCandidateInput): ExtractCandidates {
   const skippedByReason: Record<string, number> = {};
@@ -135,11 +173,19 @@ export function selectExtractCandidates(videos: readonly ExtractVideo[], input: 
     else skippedByReason[usability] = (skippedByReason[usability] ?? 0) + 1;
   }
   if (!candidates.length) return { ok: false, reason: "extract_no_usable_candidate", skippedByReason };
-  if (input.settings.MEMORY_LINK !== "required") return { ok: true, candidates, skippedByReason };
-  const linked = candidates.filter((video) => extractSharedMemoryRefs(video, input.memoryRefs ?? []).length > 0);
-  if (linked.length < candidates.length) skippedByReason.no_memory_link = candidates.length - linked.length;
+  // Chronology: an extract of another day than the souvenirs in play is not offered, unless the question names it.
+  const asked = input.userMessage
+    ? extractRelevance(candidates, { userMessage: input.userMessage, replyText: "" }, input.extraNames ?? [])
+    : new Map<string, number>();
+  const inOrder = candidates.filter((video) => !extractOutOfChronology(video, input.memoryRefs ?? [], (asked.get(video.id) ?? 0) >= EXTRACT_ASKED_MIN_RELEVANCE));
+  if (inOrder.length < candidates.length) skippedByReason.out_of_chronology = candidates.length - inOrder.length;
+  const outOfChronologyIds = candidates.filter((video) => !inOrder.includes(video)).map((video) => video.id);
+  if (!inOrder.length) return { ok: false, reason: "extract_no_candidate_in_order", skippedByReason, outOfChronologyIds };
+  if (input.settings.MEMORY_LINK !== "required") return { ok: true, candidates: inOrder, skippedByReason, outOfChronologyIds };
+  const linked = inOrder.filter((video) => extractSharedMemoryRefs(video, input.memoryRefs ?? []).length > 0);
+  if (linked.length < inOrder.length) skippedByReason.no_memory_link = inOrder.length - linked.length;
   if (!linked.length) return { ok: false, reason: "extract_no_linked_candidate", skippedByReason };
-  return { ok: true, candidates: linked, skippedByReason };
+  return { ok: true, candidates: linked, skippedByReason, outOfChronologyIds };
 }
 
 // ── Selection call ───────────────────────────────────────────────────────────
@@ -156,6 +202,8 @@ export interface ExtractSelectionInput {
   recentExchanges?: ExtractExchangeLine[];
   /** Memories in play (`extractMemoryRefsInPlay`): linked extracts come first and are marked. */
   memoryRefs?: readonly string[];
+  /** When a silent extract plays (settings); default during the voice. */
+  placement?: ExtractPlacement;
   signal?: AbortSignal;
   timeoutMs?: number;
 }
@@ -348,6 +396,8 @@ export function parseExtractSelection(
   extraNames: readonly string[] = [],
   /** `extractSpecificWordTest` of ALL the candidates offered (before the cut). Absent: any concrete word counts. */
   isSpecificWord?: (word: string) => boolean,
+  /** Candidates sharing a souvenir sent for this reply: that souvenir is their link, the shared word is not asked of them. */
+  memoryLinkedIds: ReadonlySet<string> = new Set(),
 ): { status: "selected"; videoId: string; confidence: number; reason: string; replyCue: string; videoCue: string; complement: string }
   | { status: "none" | "low_confidence" | "weak_link" | "no_complement" | "invalid"; detail?: string } {
   const match = raw.match(/\{[\s\S]*\}/);
@@ -370,7 +420,8 @@ export function parseExtractSelection(
   const heard = extractAnchorText(context);
   const videoTexts = { title: video.title, context: video.context, description: video.description, ai_description: video.ai_description,
     themes: video.themes, transcription: video.dialogue === "spoken" ? video.transcription : null };
-  const link = checkOverlayLink({ replyCue, videoCue, confidence }, heard, videoTexts, extraNames, { requireSharedWord: true, isSpecificWord });
+  const link = checkOverlayLink({ replyCue, videoCue, confidence }, heard, videoTexts, extraNames,
+    { requireSharedWord: true, isSpecificWord, linkedByMemory: memoryLinkedIds.has(video.id) });
   if ("detail" in link) return { status: "weak_link", detail: link.detail };
   if (complement.length < EXTRACT_MIN_COMPLEMENT_CHARS) return { status: "no_complement", detail: "empty_complement" };
   return { status: "selected", videoId: video.id, confidence, reason: `« ${replyCue} » ↔ ${videoCue}`, replyCue, videoCue, complement };
@@ -395,10 +446,11 @@ export async function selectExtract(input: ExtractSelectionInput, llm: ExtractSe
     const heardContext = { replyText: input.replyText, userMessage: input.userMessage };
     const relevance = extractRelevance(input.candidates, heardContext, [input.characterName]);
     const ordered = orderExtractCandidates(input.candidates, input.memoryRefs, relevance);
-    const parsed = parseExtractSelection(answer, ordered, heardContext, [input.characterName], extractSpecificWordTest(input.candidates));
+    const linkedIds = new Set(ordered.filter((video) => extractSharedMemoryRefs(video, input.memoryRefs ?? []).length > 0).map((video) => video.id));
+    const parsed = parseExtractSelection(answer, ordered, heardContext, [input.characterName], extractSpecificWordTest(input.candidates), linkedIds);
     if (parsed.status !== "selected") return { ...parsed, latencyMs: elapsed() };
     const chosen = ordered.find((video) => video.id === parsed.videoId);
-    return { ...parsed, presentation: chosen ? extractPresentation(chosen) : "overlay", latencyMs: elapsed() };
+    return { ...parsed, presentation: chosen ? extractPresentation(chosen, input.placement) : "overlay", latencyMs: elapsed() };
   } catch (error) {
     if (controller.signal.reason === "extract-selection-timeout") return { status: "timeout", latencyMs: elapsed() };
     return { status: "error", latencyMs: elapsed(), detail: error instanceof Error ? error.message.slice(0, 120) : "error" };

@@ -9,6 +9,9 @@ import {
   EXTRACT_SELECTOR_SYSTEM_PROMPT,
   extractAnchorText,
   extractMemoryRefsInPlay,
+  extractOutOfChronology,
+  memoryRefDay,
+  memoryRefsDays,
   extractPresentation,
   extractRelevance,
   extractSpecificWordTest,
@@ -343,5 +346,78 @@ describe("extract anchored on the question (lot 9)", () => {
     const llm = async () => json("v1", "À l'hôtel", "cuisine de l'hôtel");
     const result = await selectExtract({ replyText: hotelReply, userMessage: "Qu'est-ce qui s'est passé à l'hôtel", characterName: "Max", candidates: catalogue }, llm);
     expect(result).toMatchObject({ status: "selected", videoId: "hotel" });
+  });
+});
+
+describe("chronology and memory link (lot 10, call 6e7526f7)", () => {
+  const chalet = extract({ id: "chalet", title: "homme inconnu devant le chalet", description: "Un homme court sur la pelouse devant le chalet.", memory_refs: ["max:J-3.07", "max:J-3.08"] });
+  const hotel = extract({ id: "hotel", title: "Max tue un protogyne à l'hôtel", description: "Dans la cuisine de l'hôtel, un homme tombe au sol.", memory_refs: ["max:J-2.08"] });
+  const abri = extract({ id: "abri", title: "Max découvre l'homme inconnu sous l'abri effondré", description: "Un homme sous l'abri effondré.", memory_refs: ["max:J-3.16", "max:J-3.19"] });
+  const undated = extract({ id: "undated", title: "Gouttes sur assiette", description: "Des gouttes tombent sur une assiette.", memory_refs: [] });
+
+  it("reads the day of a souvenir reference and nothing else", () => {
+    expect(memoryRefDay("max:J-2.08")).toBe("J-2");
+    expect(memoryRefDay("emma:j-3.20")).toBe("J-3");
+    for (const ref of ["max:M-3.01", "max:permanent.01", "max:aujourd'hui.01", "J-2.08", ""]) expect(memoryRefDay(ref)).toBeNull();
+    expect([...memoryRefsDays(["max:J-2.05", "max:J-2.09", "max:M-3.01"])]).toEqual(["J-2"]);
+  });
+
+  it("an extract of another day than the souvenirs in play is out of order", () => {
+    const hotelDay = ["max:J-2.08", "max:J-2.06", "max:J-2.07"];
+    expect(extractOutOfChronology(chalet, hotelDay)).toBe(true);
+    expect(extractOutOfChronology(hotel, hotelDay)).toBe(false);
+    // The reply spans several days: each of them is in order.
+    expect(extractOutOfChronology(abri, ["max:J-1.08", "max:J-2.05", "max:J-3.19"])).toBe(false);
+    // Nothing judged without a dated souvenir or a dated extract.
+    expect(extractOutOfChronology(chalet, ["max:M-3.01", "max:permanent.01"])).toBe(false);
+    expect(extractOutOfChronology(chalet, [])).toBe(false);
+    expect(extractOutOfChronology(undated, hotelDay)).toBe(false);
+    // The player named it: his question wins.
+    expect(extractOutOfChronology(chalet, hotelDay, true)).toBe(false);
+  });
+
+  it("does not offer the chalet extract on a reply about the hotel, nor the shelter on the hotel question", () => {
+    const gate = selectExtractCandidates([chalet, hotel, abri, undated], { ...base, userTurn: 9,
+      memoryRefs: ["max:J-2.08", "max:J-2.06", "max:J-2.07"], userMessage: "Ouais, puis qu'est-ce que ça te fait", extraNames: ["Max"] });
+    expect(gate).toMatchObject({ ok: true, skippedByReason: { out_of_chronology: 2 }, outOfChronologyIds: ["chalet", "abri"] });
+    expect(gate.ok && gate.candidates.map((video) => video.id)).toEqual(["hotel", "undated"]);
+  });
+
+  it("keeps an out-of-day extract the question itself names", () => {
+    const gate = selectExtractCandidates([chalet, hotel], { ...base, userTurn: 9,
+      memoryRefs: ["max:J-2.08"], userMessage: "C'est quoi cette histoire devant le chalet", extraNames: ["Max"] });
+    expect(gate.ok && gate.candidates.map((video) => video.id)).toEqual(["chalet", "hotel"]);
+  });
+
+  it("fails visibly when every extract is out of order", () => {
+    expect(selectExtractCandidates([chalet], { ...base, userTurn: 9, memoryRefs: ["max:J-2.08"], userMessage: "Et puis", extraNames: [] }))
+      .toMatchObject({ ok: false, reason: "extract_no_candidate_in_order", outOfChronologyIds: ["chalet"] });
+    expect(reasonLabel("extract_no_candidate_in_order")).toBe("aucun extrait du bon jour");
+    expect(reasonLabel("out_of_chronology")).toMatch(/hors chronologie/);
+    expect(reasonLabel("overlay_past_recount")).toMatch(/faits passés/);
+  });
+
+  it("an extract linked to a souvenir sent for the reply needs no shared word (turn 7, « Et alors, il s'est passé quoi »)", () => {
+    const ctx = { userMessage: "Et alors, il s'est passé quoi", replyText: "L'homme roux s'est mis à parler. Puis Anne a saisi une poêle et lui a fracassé la tête. Il est tombé." };
+    const raw = JSON.stringify({ videoId: "hotel", confidence: 0.9, replyCue: "Anne a saisi une poêle", videoCue: "un homme tombe au sol", complement: "on voit la chute dans la cuisine" });
+    const specific = (word: string) => word !== "homme";
+    expect(parseExtractSelection(raw, [hotel], ctx, ["Max"], specific)).toMatchObject({ status: "weak_link", detail: "no_shared_word" });
+    expect(parseExtractSelection(raw, [hotel], ctx, ["Max"], specific, new Set(["hotel"]))).toMatchObject({ status: "selected", videoId: "hotel" });
+    // The cues are still checked for a linked extract.
+    const wrongCue = JSON.stringify({ videoId: "hotel", confidence: 0.9, replyCue: "la neige tombait", videoCue: "un homme tombe au sol", complement: "on voit la chute dans la cuisine" });
+    expect(parseExtractSelection(wrongCue, [hotel], ctx, ["Max"], () => true, new Set(["hotel"]))).toMatchObject({ status: "weak_link", detail: "cue_not_in_reply" });
+  });
+
+  it("selectExtract passes the souvenirs in play to the link check", async () => {
+    const ctx = { replyText: "L'homme roux s'est mis à parler. Puis Anne a saisi une poêle et lui a fracassé la tête. Il est tombé.", userMessage: "Et alors, il s'est passé quoi",
+      characterName: "Max", candidates: [hotel, abri, chalet] };
+    const llm = async () => JSON.stringify({ videoId: "v1", confidence: 0.9, replyCue: "Anne a saisi une poêle", videoCue: "un homme tombe au sol", complement: "on voit la chute dans la cuisine" });
+    expect(await selectExtract({ ...ctx, memoryRefs: ["max:J-2.08"] }, llm)).toMatchObject({ status: "selected", videoId: "hotel" });
+  });
+
+  it("a silent extract plays after the reply when the setting says so", () => {
+    expect(extractPresentation(extract({ id: "s" }), "after")).toBe("interrupt");
+    expect(extractPresentation(extract({ id: "s" }), "during")).toBe("overlay");
+    expect(extractPresentation(extract({ id: "s" }))).toBe("overlay");
   });
 });

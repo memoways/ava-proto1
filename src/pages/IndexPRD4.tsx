@@ -194,6 +194,7 @@ import {
   type ExtractVideo,
 } from "@/services/extractSelection";
 import { createExtractTurnClaim } from "@/services/videoTurnPriority";
+import { pastRecountJournal, readPastRecount } from "@/services/pastRecount";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
 import { experiencePathFromFilmAnswer } from "@/services/experienceFrame";
@@ -2311,6 +2312,16 @@ const IndexPRD4 = () => {
             const journal = journalFor("game_master", eligible, excluded);
             logDirectorBlocked(guarded, ev, journal);
             if (guarded.action.type !== "cinematic" || cinematicRef.current.phase !== "idle") return;
+            const recount = readPastRecount({ userText, replyText: result.maxResponse });
+            if (recount.holds) {
+              trackEvent("prd4_cinematic_blocked", { session_id: sessionIdRef.current, turn_id: turnId, reason: "overlay_past_recount", presentation });
+              if (sessionIdRef.current) void appendExperienceEvent({
+                sessionId: sessionIdRef.current, eventKey: `recount-hold:${turnId}`, eventType: "cinematic_blocked", turnId, turnIndex,
+                character: activeCharacterRef.current, orchestrationVersionId: ev.orchestration_version_id,
+                payload: { blockedReason: "overlay_past_recount", mechanism: "game_master", presentation, ...pastRecountJournal(recount), ...journal },
+              });
+              return;
+            }
             const cinematic = guarded.action;
             const video = videos.find((candidate) => candidate.id === cinematic.videoId && candidate.video_url) ?? null;
             if (!video) return;
@@ -2354,6 +2365,9 @@ const IndexPRD4 = () => {
               return { inFlight, remainingSpeechMs, enough: overlayHasTimeToShow(remainingSpeechMs) };
             };
             if (cinematicRef.current.phase !== "idle" || !result.maxResponse.trim()) return;
+            // Ulrich, 6 Dec 2026: no cinematic while the character recounts past facts; they come back with how they feel now.
+            const recount = readPastRecount({ userText, replyText: result.maxResponse });
+            if (recount.holds) { logOverlaySkip("overlay_past_recount", { mechanism: "overlay", ...pastRecountJournal(recount) }); return; }
             const videos = await withTimeout('overlay_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
             const noLabels = { themes: [], topics: [], intentions: [] };
             const guardVideo = (video: VideoTriggerRow) => guardDirector({ labels: noLabels, nextTurnGuidance: null, memoryDelta: null,
@@ -2483,6 +2497,8 @@ const IndexPRD4 = () => {
             userTurn: turnIndex,
             lastExtractTurn: Number.isFinite(lastExtractTurnRef.current) ? lastExtractTurnRef.current : null,
             memoryRefs,
+            userMessage: userText,
+            extraNames: [characterDisplayName(turnCharacter)],
           });
           const extractExcluded = (videos as ExtractVideo[]).flatMap((video) => {
             const usability = extractUsability(video, {
@@ -2492,6 +2508,7 @@ const IndexPRD4 = () => {
             });
             if (usability === "not_extract") return [];
             if (usability !== "usable") return [{ id: video.id, reason: usability }];
+            if (gate.outOfChronologyIds?.includes(video.id)) return [{ id: video.id, reason: "out_of_chronology" }];
             return memoryMode === "required" && !extractSharedMemoryRefs(video, memoryRefs).length ? [{ id: video.id, reason: "no_memory_link" }] : [];
           });
           if ("reason" in gate) {
@@ -2520,6 +2537,7 @@ const IndexPRD4 = () => {
             candidates: gate.candidates,
             shown: shownExtracts,
             memoryRefs,
+            placement: extractSettingsRef.current.PLACEMENT,
             recentExchanges: recentOverlayExchanges(conversationRef.current, { userMessage: userText, replyText: result.maxResponse }),
             signal: outputController.signal,
             timeoutMs,
@@ -2579,7 +2597,7 @@ const IndexPRD4 = () => {
             type: "decided",
             video: video as unknown as VideoTriggerRow,
             at: performance.now(),
-            presentation: extractPresentation(video),
+            presentation: extractPresentation(video, extractSettingsRef.current.PLACEMENT),
             replySpeaking: audioStateRef.current === "max_speaking",
             conversationBusy: true,
             playerSpeaking: false,

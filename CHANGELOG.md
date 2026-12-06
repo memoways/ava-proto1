@@ -4,6 +4,27 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 10 : chronologie et récit au passé] — 2026-12-06
+
+### Added
+- `pastRecount.ts` : une cinématique (hors extrait) attend pendant que le personnage raconte des faits passés, et revient
+  quand il dit son ressenti ; journal `overlay_past_recount`, deux voies (superposée, Game Master).
+- Chronologie des extraits : un extrait d'un autre jour que les souvenirs en jeu est écarté, sauf si la question le
+  nomme (`out_of_chronology`, `extract_no_candidate_in_order`). Aucune écriture dans Vidéos AVA.
+- Réglage `PLACEMENT` des extraits silencieux (« Pendant la parole » défaut / « Après la réplique »), éditeur de déclencheurs.
+- Test e2e « récit au passé » ; le test « aucune vidéo pertinente » passe en réponse au présent (sa réplique au passé déclenche désormais la retenue).
+- 8 cas de l'appel `6e7526f7` dans le corpus de rejeu ; `docs/eval/extraits_rejeu_lot_10_apres.json`.
+
+### Changed
+- Un extrait relié à un souvenir en jeu n'exige plus de mot commun (il garde les contrôles de repère).
+
+### Verification
+- Rejeu payant 27 cas × 4 (accord d'Ulrich, ≈ 0,17 $) : rappel 0,882, 0,941 avec l'attente élargie de `souvenir-cauchemar`.
+  `t6-hotel-bis` 0/4 et Peter 2/4 restent faux. [Constat](docs/constat_ecoute_chronologie_extraits_lot_10.md).
+
+### Notes
+- Rien publié, réglage de placement éteint, aucune migration ni Edge Function. Cause de la vidéo non jouée non établie.
+
 ## [Souvenirs et extraits vidéo, lot 9 : extrait au sujet de la question] — 2026-12-06
 
 ### Changed

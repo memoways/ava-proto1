@@ -1020,6 +1020,13 @@ export async function saveNewsletterSettingsToDB(settings: NewsletterSettings): 
  */
 export type ExtractMemoryLink = "off" | "preference" | "required";
 
+/**
+ * When a silent extract plays (lot 10): « during » lays it over the voice as soon as it is chosen (the video can
+ * end before the sentence it illustrates is spoken); « after » plays it once the character has finished, to show
+ * what was just told. A spoken extract always plays after the reply.
+ */
+export type ExtractPlacement = "during" | "after";
+
 export interface ExtractSettings {
   /** Si false, aucun extrait n'est proposé en réponse (défaut : inactif tant que la sélection n'est pas livrée et recettée). */
   ENABLED: boolean;
@@ -1033,6 +1040,8 @@ export interface ExtractSettings {
   REQUIRE_VERIFIED_TRANSCRIPT: boolean;
   /** Lien avec les souvenirs envoyés au personnage pour la réplique en cours (défaut : préférence). */
   MEMORY_LINK: ExtractMemoryLink;
+  /** Moment d'un extrait silencieux : pendant la parole (défaut, comportement d'avant) ou après la réplique. */
+  PLACEMENT: ExtractPlacement;
 }
 
 const EXTRACT_STORAGE_KEY = "ava_extract_settings";
@@ -1044,7 +1053,12 @@ export const extractDefaults: ExtractSettings = {
   MAX_PER_SESSION: 0,
   REQUIRE_VERIFIED_TRANSCRIPT: true,
   MEMORY_LINK: "preference",
+  PLACEMENT: "during",
 };
+
+export function extractPlacementFrom(value: unknown): ExtractPlacement {
+  return value === "after" ? "after" : "during";
+}
 
 /** An unknown stored value falls back to the default. */
 export function extractMemoryLinkFrom(value: unknown): ExtractMemoryLink {
@@ -1053,7 +1067,7 @@ export function extractMemoryLinkFrom(value: unknown): ExtractMemoryLink {
 
 export async function loadExtractSettingsFromDB(): Promise<ExtractSettings> {
   const settings = await loadFromDB(EXTRACT_STORAGE_KEY, extractDefaults);
-  return { ...settings, MEMORY_LINK: extractMemoryLinkFrom(settings.MEMORY_LINK) };
+  return { ...settings, MEMORY_LINK: extractMemoryLinkFrom(settings.MEMORY_LINK), PLACEMENT: extractPlacementFrom(settings.PLACEMENT) };
 }
 
 export async function saveExtractSettingsToDB(settings: ExtractSettings): Promise<void> {
