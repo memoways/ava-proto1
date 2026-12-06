@@ -39,7 +39,7 @@ for (const item of corpus) {
     const memoryRefs = ex.extractMemoryRefsInPlay(item.memoryRefs, item.character, settings.MEMORY_LINK);
     const gate = ex.selectExtractCandidates(videos, { path: "unseen", character: item.character, shownVideoIds: [], settings, userTurn: 6, lastExtractTurn: null, memoryRefs,
       userMessage: item.user, extraNames: [item.character] });
-    if (!gate.ok) { rows.push({ id: item.id, run, status: gate.reason, expect: item.expect }); continue; }
+    if (!gate.ok) { rows.push({ id: item.id, run, status: gate.reason, picked: null, expect: item.expect, ok: item.expect.length === 0 }); continue; }
     if (pauseMs) await new Promise((resolve) => setTimeout(resolve, pauseMs));
     const selection = await ex.selectExtract({
       replyText: item.reply, userMessage: item.user, characterName: item.character, candidates: gate.candidates, shown: [], recentExchanges: [], memoryRefs,

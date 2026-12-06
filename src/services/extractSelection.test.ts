@@ -401,7 +401,7 @@ describe("chronology and memory link (lot 10, call 6e7526f7)", () => {
 
   it("does not offer the chalet extract on a reply about the hotel, nor the shelter on the hotel question", () => {
     const gate = selectExtractCandidates([chalet, hotel, abri, undated], { ...base, userTurn: 9,
-      memoryRefs: ["max:J-2.08", "max:J-2.06", "max:J-2.07"], userMessage: "Ouais, puis qu'est-ce que ça te fait", extraNames: ["Max"] });
+      memoryRefs: ["max:J-2.08", "max:J-2.06", "max:J-2.07"], userMessage: "Ouais, et puis après", extraNames: ["Max"] });
     expect(gate).toMatchObject({ ok: true, skippedByReason: { out_of_chronology: 2 }, outOfChronologyIds: ["chalet", "abri"] });
     expect(gate.ok && gate.candidates.map((video) => video.id)).toEqual(["hotel", "undated"]);
   });
