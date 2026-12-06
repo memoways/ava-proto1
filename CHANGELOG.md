@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fiabilité de la CI, lot 1] — 2026-12-06
+
+### Fixed
+- Installation Playwright : dépendances système et navigateurs séparés et relancés ; l'`apt-get` bloqué est arrêté avant un
+  nouvel essai (runs 46904113790, 46906004240). Annotation « INFRA » à l'échec final ; `regression-gates` inchangé.
+- Tests instables : A4, P1 Gradium et réglages par appareil attendent l'accueil ; le test des réglages personnages attend la
+  fin de l'enregistrement.
+
+### Added
+- Cache des navigateurs indexé sur la version de Playwright, écrit depuis main (`playwright-browser-cache.yml`, aucun test).
+- Constat [fiabilité de la CI](docs/constat_fiabilite_ci_ava_lot_1.md) et prompt d'audit du 2 décembre versionné.
+
 ## [Souvenirs et extraits vidéo, lot 12 : validations, rejeu et cinématiques calées] — 2026-12-06
 
 ### Added

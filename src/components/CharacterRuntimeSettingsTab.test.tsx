@@ -34,6 +34,9 @@ import CharacterRuntimeSettingsTab from './CharacterRuntimeSettingsTab';
 const LOAD = { timeout: 5000 };
 // The test itself must outlive that wait: Vitest's own 5 s limit cut it first (run 47064537135).
 const TEST_TIMEOUT = 15_000;
+// The save keeps running after the write: leaving the test then set state once the
+// DOM was gone ("window is not defined", run 46045843488).
+const saveSettled = () => waitFor(() => expect(screen.queryByRole('button', { name: /Enregistrement…/ })).toBeNull(), LOAD);
 
 describe('AP4-bis — character settings read voice IDs from TTS configuration', { timeout: TEST_TIMEOUT }, () => {
  beforeEach(() => vi.clearAllMocks());
@@ -52,6 +55,7 @@ describe('AP4-bis — character settings read voice IDs from TTS configuration',
   const saveButtons = screen.getAllByRole('button', { name: /Enregistrer/ });
   fireEvent.click(saveButtons[1]);
   await waitFor(() => expect(updateCharacterRuntimeProfile).toHaveBeenCalledWith('p-emma', expect.objectContaining({ tts_provider: 'gradium', tts_voice_id: 'emma-new' })), LOAD);
+  await saveSettled();
  });
  it('folds Audio and Vidéo by default, with a one-line summary each', async () => {
   render(<CharacterRuntimeSettingsTab />);
@@ -71,6 +75,7 @@ describe('AP4-bis — character settings read voice IDs from TTS configuration',
   await waitFor(() => expect(screen.getByTestId('sheet-compression-emma-summary')).toHaveTextContent('Consignes entières'), LOAD);
   fireEvent.click(screen.getAllByRole('button', { name: /Enregistrer/ })[0]);
   await waitFor(() => expect(updateCharacterRuntimeProfile).toHaveBeenCalledWith('p-max', expect.anything()), LOAD);
+  await saveSettled();
   expect(saveSheetCompressionLevel).not.toHaveBeenCalled();
  });
 });

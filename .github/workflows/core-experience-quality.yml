@@ -58,19 +58,41 @@ jobs:
           path: ~/.npm
           key: npm-${{ runner.os }}-node22-v1
       - run: npm ci
-      - name: Install all Playwright browsers and dependencies
+      # Browser binaries depend on the Playwright version and the runner OS, not on
+      # the lockfile. System packages come from apt and are installed separately.
+      - name: Playwright browser cache key
+        id: playwright
         run: |
-          # Same signed Ubuntu packages; avoid the stalled Azure mirror.
-          if [ -f /etc/apt/apt-mirrors.txt ]; then
-            sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|http://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
-          fi
-          # Ubuntu mirrors sometimes drop runner connections (run 46245459624): retry, bounded.
-          for attempt in 1 2 3; do
-            timeout 300 npx playwright install --with-deps chromium firefox webkit && exit 0
-            echo "Playwright install failed (attempt $attempt/3)"
-            [ "$attempt" -lt 3 ] && sleep $((attempt * 30))
-          done
-          exit 1
+          version=$(node -p "require('@playwright/test/package.json').version")
+          echo "key=playwright-${ImageOS}-${RUNNER_ARCH}-${version}-chromium-firefox-webkit" >> "$GITHUB_OUTPUT"
+      - name: Restore Playwright browsers
+        id: browser-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright.outputs.key }}
+      - name: Install Playwright system dependencies
+        id: deps
+        timeout-minutes: 18
+        run: bash .github/scripts/install-playwright.sh deps
+      - name: Install Playwright browsers
+        id: browsers
+        timeout-minutes: 10
+        run: bash .github/scripts/install-playwright.sh browsers
+      # Names the failure for whoever reads the run; the job still fails, so
+      # `regression-gates` stays red as long as the tests have not run and passed.
+      - name: Report an infrastructure failure
+        if: failure() && (steps.deps.outcome == 'failure' || steps.browsers.outcome == 'failure')
+        run: |
+          message="Playwright installation failed on shard ${{ matrix.shard }}: no E2E test ran. Runner or mirror failure, not a code regression."
+          echo "::error title=INFRA: Playwright install failed::$message"
+          echo "### INFRA failure"$'\n'"$message" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save Playwright browsers
+        if: steps.browser-cache.outputs.cache-hit != 'true' && matrix.shard == 1
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright.outputs.key }}
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
       - name: Upload Playwright failure artifacts
         if: failure()
