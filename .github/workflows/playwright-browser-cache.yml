@@ -1,0 +1,54 @@
+name: Seed Playwright browser cache
+
+# A cache written by a pull request run is only visible to that pull request.
+# This job writes it from main, so every pull request restores it. It runs no
+# test: the single complete campaign stays on pull requests (docs/adr_ci_complete_sur_pr.md).
+on:
+  push:
+    branches: [main]
+    paths: ['package-lock.json', '.github/workflows/playwright-browser-cache.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-node22-v1
+      - run: npm ci
+      # Same key as core-experience-quality.yml (checked by install-playwright.test.mjs).
+      - name: Playwright browser cache key
+        id: playwright
+        run: |
+          version=$(node -p "require('@playwright/test/package.json').version")
+          echo "key=playwright-${ImageOS}-${RUNNER_ARCH}-${version}-chromium-firefox-webkit" >> "$GITHUB_OUTPUT"
+      - name: Restore Playwright browsers
+        id: browser-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright.outputs.key }}
+      - name: Install Playwright browsers
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 10
+        run: bash .github/scripts/install-playwright.sh browsers
+      - name: Save Playwright browsers
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright.outputs.key }}
