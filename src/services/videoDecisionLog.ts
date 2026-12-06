@@ -51,6 +51,8 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   overlay_past_recount: "le personnage raconte des faits passés : pas de cinématique",
   out_of_chronology: "hors chronologie (autre jour que les souvenirs en jeu)",
   extract_no_candidate_in_order: "aucun extrait du bon jour",
+  extract_feeling_question: "question sur le ressenti",
+  extract_identity_question: "question « qui est ce prénom »",
   overlay_selection_none: "aucune vidéo ne convient",
   overlay_selection_low_confidence: "confiance trop faible",
   overlay_selection_weak_link: "lien trop faible",

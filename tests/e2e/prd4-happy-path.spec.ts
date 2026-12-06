@@ -1570,6 +1570,61 @@ test("superposition : aucune vidéo pertinente selon la sélection — la répon
   expect(fakes.getExperienceEvents().some((event) => event.event_type === "cinematic_played")).toBe(false);
 });
 
+// Lot 13 — « Cinématique à la phrase repère » : the cue sentence (the fake selector quotes it) comes third.
+const CUE_ALIGNED_SETTINGS = { ava_video_trigger_settings: { ...OVERLAY_SETTINGS.ava_video_trigger_settings, OVERLAY_CUE_ALIGNED: true } };
+const CUE_TRANSCRIPTS = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Que fais-tu dans l'atelier ?"];
+// Under the turn's speech limit (3 sentences, 40 words), otherwise the cue sentence is cut off.
+const CUE_LATE_REPLY = "Ce matin je range l'atelier avec soin et je trie toutes les vis. J'attends le facteur qui ne vient toujours pas. "
+  + "Je me souviens de ce dimanche au bord du lac, le vent souffle fort sur l'eau.";
+
+async function startCueAlignedReply(page: Page, replyMs: number) {
+  const fakes = await installNetworkFakes(page, CUE_TRANSCRIPTS, { triggerVideoAtLabel: 3, ttsSuccess: true,
+    characterReplies: [undefined, undefined, CUE_LATE_REPLY] as unknown as string[], extraSettings: CUE_ALIGNED_SETTINGS });
+  await speakThreeTurns(page, CUE_TRANSCRIPTS, replyMs);
+  await expect.poll(() => fakes.getExperienceEvents().some((event) => event.event_type === "cinematic_recommended"), { timeout: 10_000 }).toBe(true);
+  return fakes;
+}
+
+test("superposition calée : la vidéo attend la phrase repère puis démarre pendant la réponse", async ({ page }) => {
+  test.setTimeout(60_000);
+  const fakes = await startCueAlignedReply(page, 14_000);
+  const decidedAt = Date.now();
+  // Chosen, but held: nothing on screen while the first sentences are spoken.
+  await page.waitForTimeout(2_000);
+  await expect(overlayRoot(page)).toHaveCount(0);
+  expect(await nativeVideoPlaying(page)).toBe(false);
+
+  await expect(overlayRoot(page)).toBeVisible({ timeout: 10_000 });
+  expect(Date.now() - decidedAt).toBeGreaterThan(3_000);
+  expect((await audioState(page)).paused).toBe(0);
+  await expect.poll(() => fakes.getExperienceEvents().some((event) => event.event_type === "cinematic_played"), { timeout: 10_000 }).toBe(true);
+  await expect(overlayRoot(page)).toHaveCount(0, { timeout: 20_000 });
+});
+
+test("superposition calée : réponse finie avant la phrase repère — vidéo jamais montrée, rendue et journalisée", async ({ page }) => {
+  test.setTimeout(60_000);
+  const fakes = await startCueAlignedReply(page, 3_000);
+  await expect.poll(() => fakes.getExperienceEvents().find((event) => event.event_type === "cinematic_blocked"
+    && event.payload.blockedReason === "overlay_reply_over")?.payload, { timeout: 15_000 })
+    .toMatchObject({ videoId: CINEMATIC_E2E_VIDEO_ID, waitedForCueMs: expect.any(Number) });
+  await expect(overlayRoot(page)).toHaveCount(0);
+  expect(await nativeVideoPlaying(page)).toBe(false);
+  expect(fakes.getExperienceEvents().some((event) => event.event_type === "cinematic_played")).toBe(false);
+  await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled();
+});
+
+test("superposition calée : appel raccroché pendant l'attente — aucune vidéo ensuite", async ({ page }) => {
+  test.setTimeout(60_000);
+  const fakes = await startCueAlignedReply(page, 14_000);
+  await expect(overlayRoot(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Terminer l'appel" }).click();
+  // Past the cue wait: the held decision must not play on the grid.
+  await page.waitForTimeout(9_000);
+  await expect(overlayRoot(page)).toHaveCount(0);
+  expect(await nativeVideoPlaying(page)).toBe(false);
+  expect(fakes.getExperienceEvents().some((event) => event.event_type === "cinematic_played")).toBe(false);
+});
+
 test("parcours PRD4 heureux avec trois tours de conversation", async ({ page }) => {
   const fakes = await installNetworkFakes(page);
 

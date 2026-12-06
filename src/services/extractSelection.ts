@@ -7,6 +7,7 @@
  *
  * - Candidates: extracts with a media, playable for the character, not shown yet,
  *   with a reliable transcript status (silent, or spoken + verified transcription).
+ * - Question: none on a question about the character's feeling, or only about who a first name is (lot 13).
  * - Memories: an extract sharing a reference with a souvenir sent to the called character for this
  *   reply comes first and is marked for the selector. A preference only (or, by setting, a condition):
  *   it never triggers a video by itself.
@@ -25,6 +26,7 @@
  *   another video is on, is dropped (`extractDecisionBlockedReason`).
  */
 import { extractTranscriptStatus } from "../../supabase/functions/_shared/videoMetadata";
+import { asksForAccount } from "@/services/accountRequest";
 import type { CinematicPresentation } from "@/services/cinematicTransition";
 import type { ExperiencePath } from "@/services/experienceFrame";
 import { checkOverlayLink, cueWords, OVERLAY_MIN_CONFIDENCE, overlayShortId, VAGUE_LINK_WORDS, wordIn, wordIndex, type Message } from "@/services/overlayVideoSelector";
@@ -139,6 +141,28 @@ export function extractOutOfChronology(video: Pick<ExtractVideo, "memory_refs">,
 /** The question names the extract when a word of it is carried by at most three extracts (3 ÷ 3 = 1; a word of seven scores 0.43). */
 export const EXTRACT_ASKED_MIN_RELEVANCE = 1;
 
+// ── Questions that call for no extract (lot 13) ──────────────────────────────
+
+/** « Qu'est-ce que ça te fait », « tu te sens comment » : the player asks about the character now, not about a scene. */
+const ASKS_FEELING = /(?<![\p{L}])(?:(?:ça|cela)\s+(?:te|vous)\s+(?:fait|rend)(?!\s+(?:penser|dire|rire))|(?:tu\s+te|vous\s+vous)\s+(?:sens|sentez)|(?:te\s+sens-tu|vous\s+sentez-vous|ressens-tu|ressentez-vous)|(?:tu|vous)\s+(?:ressens|ressentez)|(?:ton|votre)\s+ressenti|how do you feel)(?![\p{L}])/iu;
+
+/**
+ * The whole question only asks who a first name is (« C'est qui Peter ? »): the reply introduces a person, and the
+ * name alone linked an extract of another man (6 Dec replay). Case-sensitive on the name; anything said before or
+ * after (« Comment ça Peter est mort, c'est qui Peter ») leaves the extracts offered.
+ */
+const ASKS_ONLY_WHO = /^(?:(?:[Ee]t|[Mm]ais|[Ee]uh|[Aa]lors|[Oo]k|[Dd]['’]accord|[Oo]uais|[Oo]ui)[\s,.…]+)*(?:(?:[Cc]['’]est qui|[Qq]ui est|[Qq]ui c['’]est)\s+\p{Lu}[\p{L}-]+(?:\s*,?\s*[Dd]éjà)?|\p{Lu}[\p{L}-]+\s*,?\s*c['’]est qui)[\s?.!…]*$/u;
+
+export type ExtractQuestionBlock = "extract_feeling_question" | "extract_identity_question";
+
+/** Deterministic, before any model call. A question that also asks to be told keeps the extracts. */
+export function extractQuestionBlock(userMessage: string): ExtractQuestionBlock | null {
+  const text = userMessage.trim();
+  if (ASKS_ONLY_WHO.test(text)) return "extract_identity_question";
+  if (ASKS_FEELING.test(text) && !asksForAccount(text)) return "extract_feeling_question";
+  return null;
+}
+
 export interface ExtractCandidateInput {
   /** Only the « film pas vu » path (`unseen`) shows extracts. */
   path: ExperiencePath | null | undefined;
@@ -165,6 +189,8 @@ export function selectExtractCandidates(videos: readonly ExtractVideo[], input: 
   const extractsShown = extracts.filter((video) => input.shownVideoIds.includes(video.id)).length;
   const block = extractFrequencyBlock(input.settings, { userTurn: input.userTurn, lastExtractTurn: input.lastExtractTurn, extractsShown });
   if (block) return { ok: false, reason: block, skippedByReason };
+  const questionBlock = input.userMessage ? extractQuestionBlock(input.userMessage) : null;
+  if (questionBlock) return { ok: false, reason: questionBlock, skippedByReason };
   const candidates: ExtractVideo[] = [];
   for (const video of extracts) {
     const usability = extractUsability(video, { character: input.character, shownVideoIds: input.shownVideoIds,
