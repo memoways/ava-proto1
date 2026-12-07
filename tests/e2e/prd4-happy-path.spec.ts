@@ -938,6 +938,44 @@ test('réglages par appareil lot 1 : un navigateur vierge joue le LLM et ElevenL
   });
 });
 
+for (const mode of ['clic', 'mains libres'] as const) {
+  test(`micro en attente tant que l'accueil du premier appel n'est pas enregistré (${mode})`, async ({ page }) => {
+    const handsFree = mode === 'mains libres';
+    const fakes = await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, handsFree });
+    // Hold the call-state read that precedes the greeting save.
+    let hold = false;
+    let release!: () => void;
+    let requested!: () => void;
+    const waiting = new Promise<void>(resolve => { requested = resolve; });
+    const blocked = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/rest/v1/sessions*', async route => {
+      const request = route.request();
+      if (hold && request.method() === 'GET' && request.url().includes('pending_handoff')) {
+        hold = false;
+        requested();
+        await blocked;
+      }
+      await route.fallback();
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Commencer' }).click();
+    await page.getByRole('button', { name: /Passer/ }).click();
+    await answerFilmQuestion(page);
+    hold = true;
+    await page.getByRole('button', { name: 'Appeler Max', exact: true }).click();
+    await waiting;
+    const mic = page.getByRole('button', { name: handsFree ? 'Activer le micro' : "Démarrer l'enregistrement" });
+    await expect(mic).toBeDisabled();
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('button', { name: handsFree ? 'Couper le micro' : "Arrêter l'enregistrement" })).toHaveCount(0);
+    release();
+    await expect(mic).toBeEnabled();
+    await expect.poll(() => (fakes.getSessionRow().conversation_log as unknown[] | undefined)?.length ?? 0).toBeGreaterThan(0);
+    await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true })).toBeVisible();
+  });
+}
+
 for (const [label, extraSettings, expectedVoice] of [
   ["ancien format lu sans perte", {
     ava_device_services: { desktop: { output: "voice", avatarProvider: null, ttsProvider: "elevenlabs", voiceIds: { max: "legacy-max-voice", emma: "" } } },

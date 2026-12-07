@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fiabilité de la CI, lot 3 : micro en attente de l'accueil] — 2026-12-07
+
+### Fixed
+- Premier appel : le micro (clic, barre d'espace, mains libres) attend que l'accueil soit enregistré, avec « Un instant… ».
+  Parler avant abandonnait l'ouverture : pas d'accueil, session notée abandonnée, bouton du questionnaire perdu.
+
+### Verification
+- Deux tests e2e retiennent la lecture de l'état d'appel : rouges avant, verts après.
+- « questionnaire conversationnel au clavier » : 20/20 verts sur 10 répétitions des deux variantes, test inchangé.
+- [Cause et preuves](docs/plan_micro_avant_accueil.md). Non publié, non essayé en usage réel.
+
 ## [Fiabilité de la CI, lot 2 : les e2e avant push] — 2026-12-07
 
 ### Added
