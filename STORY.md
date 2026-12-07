@@ -3,7 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-06 (extraits : questions sans extrait)  
+> **Last Updated**: 2026-12-07 (extraits : la vidéo après la phrase)  
+
+---
+
+## 7 décembre 2026 — Plutôt après que trop tôt
+
+Ulrich a écouté : ça marche mieux, l'abri tombe juste, mais la scène de l'hôtel s'affichait avant que Max la raconte. Le
+repère était la première phrase, et la vidéo partait avant même la voix. Sa règle : mieux vaut une image un peu en retard
+qu'une image qui devance le récit. La vidéo attend désormais que la phrase qu'elle illustre soit dite, et jamais avant que
+Max parle. À réécouter.
 
 ---
 

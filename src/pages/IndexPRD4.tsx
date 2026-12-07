@@ -194,7 +194,7 @@ import {
   type ExtractVideo,
 } from "@/services/extractSelection";
 import { createExtractTurnClaim } from "@/services/videoTurnPriority";
-import { cueStartDelayMs } from "@/services/cueAlignedStart";
+import { cueStartDelayMs, cueStartsNow, scheduleCueStart } from "@/services/cueAlignedStart";
 import { pastRecountJournal, readPastRecount } from "@/services/pastRecount";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
@@ -2453,14 +2453,13 @@ const IndexPRD4 = () => {
               conversationBusy: true,
               playerSpeaking: false,
             });
-            // Lot 12, « Cinématique à la phrase repère » (off by default): the decision is dispatched shortly before the
-            // cue sentence is spoken (estimate from the text). Taken now, held by the reservation above, checked again then.
-            const waitMs = videoTriggerSettingsRef.current.OVERLAY_CUE_ALIGNED === true
-              ? cueStartDelayMs({ replyText: result.maxResponse, replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)],
-                speechStartedAt: firstPlaybackAt, now: performance.now() })
-              : 0;
-            if (waitMs <= 0) { startOverlay(); return; }
-            window.setTimeout(() => {
+            // Lot 12, « Cinématique à la phrase repère » (off by default): taken now, held by the reservation above,
+            // dispatched once the cue sentence is said (lot 14: end of the sentence, never before the voice), checked again then.
+            const cueAligned = videoTriggerSettingsRef.current.OVERLAY_CUE_ALIGNED === true;
+            const cueDelay = (speechStartedAt: number | null, now: number) => cueStartDelayMs({ replyText: result.maxResponse,
+              replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)], speechStartedAt, now });
+            if (!cueAligned || cueStartsNow(cueDelay(firstPlaybackAt, performance.now()), firstPlaybackAt)) { startOverlay(); return; }
+            scheduleCueStart({ delayMs: cueDelay, speechStartedAt: () => firstPlaybackAt, now: () => performance.now(), fire: (waitMs) => {
               const late = replyStillAhead();
               if (isCurrentTurn() && late.inFlight && late.enough && cinematicRef.current.phase === "idle" && activeCharacterRef.current === turnCharacter) {
                 startOverlay();
@@ -2474,7 +2473,7 @@ const IndexPRD4 = () => {
               }
               logOverlaySkip(!late.inFlight ? "overlay_reply_over" : late.enough ? "overlay_cue_wait_lost" : "overlay_reply_too_short",
                 { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...overlayJournal() });
-            }, waitMs);
+            } });
           })().catch((cinematicError) => console.warn("[PRD4] overlay cinematic ignored:", cinematicError));
         }
 
@@ -2625,19 +2624,18 @@ const IndexPRD4 = () => {
             conversationBusy: true,
             playerSpeaking: false,
           });
-          // Lot 11, « À la phrase repère »: the decision is dispatched shortly before the cue sentence is spoken
-          // (estimate from the text). Taken now, held by the reservation above, checked again when the time comes.
-          const waitMs = extractSettingsRef.current.PLACEMENT === "cue" && selection.presentation === "overlay"
-            ? cueStartDelayMs({ replyText: result.maxResponse, replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)],
-              speechStartedAt: firstPlaybackAt, now: performance.now() })
-            : 0;
-          if (waitMs <= 0) {
+          // Lot 11, « À la phrase repère »: taken now, held by the reservation above, dispatched once the cue sentence is
+          // said (lot 14: end of the sentence, never before the voice), checked again when the time comes.
+          const cueAligned = extractSettingsRef.current.PLACEMENT === "cue" && selection.presentation === "overlay";
+          const cueDelay = (speechStartedAt: number | null, now: number) => cueStartDelayMs({ replyText: result.maxResponse,
+            replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)], speechStartedAt, now });
+          if (!cueAligned || cueStartsNow(cueDelay(firstPlaybackAt, performance.now()), firstPlaybackAt)) {
             startExtract();
             extractClaim.settle(true);
             return;
           }
           extractClaim.settle(true);
-          window.setTimeout(() => {
+          scheduleCueStart({ delayMs: cueDelay, speechStartedAt: () => firstPlaybackAt, now: () => performance.now(), fire: (waitMs) => {
             const late = replyAhead();
             const lateBlocked = extractDecisionBlockedReason({
               turnIsCurrent: isCurrentTurn(),
@@ -2656,7 +2654,7 @@ const IndexPRD4 = () => {
               extractMetaRef.current = null;
             }
             logExtractSkip(lateBlocked, { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...extractJournal(null, video.id) });
-          }, waitMs);
+          } });
         })().catch((extractError) => console.warn("[PRD4] extract selection ignored:", extractError))
           .finally(() => extractClaim.settle(false));
 
