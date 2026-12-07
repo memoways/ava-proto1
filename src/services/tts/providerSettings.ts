@@ -348,6 +348,8 @@ import type { TTSProviderId } from "@/services/tts/types";
 
 const ACTIVE_KEY = "ava_tts_active_provider";
 const DEFAULT_PROVIDER: TTSProviderId = "elevenlabs";
+/** Voice engine used when no environment chose one (read by the environment comparison). */
+export const DEFAULT_ACTIVE_TTS_PROVIDER: TTSProviderId = DEFAULT_PROVIDER;
 
 const VALID_PROVIDERS: TTSProviderId[] = ["elevenlabs", "inworld", "fish", "gradium", "cartesia"];
 

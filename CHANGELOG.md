@@ -4,6 +4,30 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Comparer les environnements, S2 lot 1] — 2026-12-07
+
+### Added
+- Admin › Expérience › « Comparer les environnements » (`EnvironmentComparisonTab`), en lecture seule : pour la
+  production et les quatre sandbox, valeur effective et provenance de 53 réglages vus ou entendus par le joueur
+  (sortie, cadre et Game Master, réplique, souvenirs, extraits, cinématiques, parole, appel, questionnaire, appareils,
+  langues, base d'évaluation), classés « Différent », « Identique partout » ou « Propre par nature », écarts en tête.
+- `src/services/environmentComparison.ts` (pur, 14 tests) : même règle que `resolveSettingRows` pour `admin_settings`,
+  version publiée de chaque environnement pour l'orchestration, normalisation par champ, signalement (⚠) d'un champ
+  absent de la ligne sandbox que la copie locale de l'appel lirait au défaut du code ; alerte quand un environnement
+  ne rend aucune ligne (RLS : zéro ligne sans erreur).
+- `src/services/environmentComparisonReader.ts` : deux SELECT, aucune écriture.
+- `getDefaultLLMSettings`, `getDefaultGameplaySettings` (settingsService) et `DEFAULT_ACTIVE_TTS_PROVIDER` exportés
+  pour lire les défauts du code sans les recopier.
+
+### Documentation
+- `docs/plan_configuration_commune.md` (inventaire des réglages, lot 1, lot 2 à décider),
+  `docs/rapport_environnements_20261207.md` (état des cinq environnements pour la discussion Ulrich / Benoît / Romed),
+  `docs/prompt_reprise_etat_appel_lot_1.md` (S4 lot 1) ; carte des chantiers et état courant à jour.
+
+### Notes
+- Aucun réglage modifié, aucune migration, aucune Edge Function, rien publié. Banc S1 sans objet (aucun changement
+  de parole).
+
 ## [Banc de conversation S1, lot 2 : scénarios fixes, mesures, juge] — 2026-12-07
 
 ### Added
