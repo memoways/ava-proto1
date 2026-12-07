@@ -7,6 +7,12 @@
 
 ---
 
+## 7 décembre 2026 — Une image qu'aucune phrase ne protège
+
+La scène où un homme tombe à l'hôtel arrivait encore trop tôt. Le réglage n'était pas celui qu'on croyait, et surtout Max ne
+raconte pas toujours cette mort quand l'image la montre. Ulrich garde le calage sur la phrase pour les autres scènes et
+demande une exception, vidéo par vidéo : celles-là attendront que Max ait fini de parler.
+
 ## 7 décembre 2026 — Attendre que Max décroche vraiment
 
 Un test échouait de temps en temps : le bouton du questionnaire disparaissait. Le test n'y était pour rien. Au premier
