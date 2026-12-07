@@ -39,7 +39,13 @@ export function alreadySaidSentences(character: RuntimeCharacter, history: Conve
   options: AlreadySaidOptions = ALREADY_SAID_DEFAULTS): string[] {
   const own = sliceConversationForCharacter(history, character)
     .filter((message) => message.role === character)
-    .flatMap((message) => sentences(message.content));
+    .map((message) => message.content);
+  return pickAlreadySaid(own, options);
+}
+
+/** Same selection from the character's own heard replies, in order (shared with the call state, S4). */
+export function pickAlreadySaid(replies: readonly string[], options: AlreadySaidOptions = ALREADY_SAID_DEFAULTS): string[] {
+  const own = replies.flatMap((reply) => sentences(reply));
   const kept: string[] = [];
   const seen = new Set<string>();
   let chars = 0;

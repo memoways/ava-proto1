@@ -116,7 +116,12 @@ npm run eval:bench                                                     # simulat
 npm run eval:bench -- --repeats 3 --confirm-cost --max-cost-usd 2.50   # passage payant, avec le juge
 npm run eval:bench -- --repeats 3 --confirm-cost --max-cost-usd 2.50 --baseline output/eval-judge/bench-….json
 npm run eval:bench -- --extract-spec FICHIER.json --env sandbox-ulrich # figer de nouveaux tours (lecture seule)
+npm run eval:bench -- --inputs-only                                    # entrées du prompt seulement, gratuit (S4)
 ```
+
+`--inputs-only` (aussi sur `eval:replay:call`, depuis S4 lot 1) arrête chaque tour une fois le prompt construit, avant
+le modèle, et écrit `output/eval-judge/prompt-inputs-*.json` : comparer deux relevés prouve qu'une refonte ne change
+pas ce que reçoit le personnage. [État d'appel](plan_etat_appel.md#preuves).
 
 Options : `--only id,id`, `--no-judge`, `--judge-model`, `--label`, `--env` (défaut sandbox-ulrich ; production
 refusée), `--report`. Le coût estimé est affiché avant tout appel ; sans `--confirm-cost` et un plafond

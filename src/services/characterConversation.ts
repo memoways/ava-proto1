@@ -88,7 +88,7 @@ export function continueCancelledPlayerTurn(
 }
 
 /** The player spoke over this reply before any of it was heard (an unknown duration is not "unheard"). */
-function cutBeforeHeard(message: ConversationMessage): boolean {
+export function cutBeforeHeard(message: ConversationMessage): boolean {
   const receipt = message.delivery;
   if (!receipt?.cutByPlayer || message.callStart || receipt.delivered.trim()) return false;
   const audible = audibleReplyMs(receipt);
