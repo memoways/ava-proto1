@@ -4,6 +4,30 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [État d'appel unique, S4 lot 3] — 2026-12-07
+
+### Added
+- `src/services/gmCarryOver.ts` : réducteur pur du report du Game Master (conseil, état de parole, émotion, états des
+  personnages, sujets couverts), six événements et cinq sélecteurs ; `gmCarryOver.test.ts` (17 tests, dont l'égalité
+  avec une copie du code des six sites sur 12 288 comparaisons).
+- `npm run eval:measure:delivery-copy` (`scripts/eval-judge/deliveryCopyMeasure.ts`) : compare, en lecture seule, le
+  bloc « CONTINUITÉ PRIVÉE » de la copie `deliveryByCharacter` et celui des reçus du journal.
+
+### Changed
+- `IndexPRD4.tsx` : `pendingGmGuidanceRef`, `pendingSpeechStateRef`, `pendingEmotionalStateRef`,
+  `gmTopicsCoveredRef` et `characterStateRef` remplacés par une seule ref `gmCarryOverRef`, changée par les
+  événements du réducteur et lue par ses sélecteurs.
+
+### Documentation
+- `docs/plan_etat_appel.md` (lot 3 : sites, asymétries gardées, mesure et décision sur la seconde copie des reçus),
+  `docs/prompt_reprise_memoire_appels_longs_lot_1.md`.
+
+### Notes
+- Aucun changement de comportement : entrées du prompt identiques (appel `176f605c` 8/8, banc 22/22). Trois
+  asymétries gardées pour décision d'Ulrich. Seconde copie des reçus gardée (606/608 blocs identiques sur 77 sessions
+  sandbox-ulrich ; deux ouvertures d'appel ratées n'existent qu'au journal). Aucun réglage, migration ni Edge Function ;
+  non publié.
+
 ## [État d'appel unique, S4 lot 2] — 2026-12-07
 
 ### Changed

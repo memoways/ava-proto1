@@ -3,9 +3,20 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-07 (état d'appel, seule source)  
+> **Last Updated**: 2026-12-07 (report du Game Master)  
 
 ---
+
+## 7 décembre 2026 — Le report du Game Master a sa propre boîte
+
+Après chaque réplique, le Game Master laisse quelques consignes pour la suivante : un conseil, l'état de parole à
+jouer, l'émotion de la voix, l'humeur de chaque personnage, les sujets déjà couverts. Elles étaient rangées dans cinq
+tiroirs de la page d'appel, que six endroits du code vidaient chacun à sa façon. Elles tiennent maintenant dans une
+seule boîte, changée seulement par six événements nommés, et testée contre une copie de l'ancien code. Rien ne change
+pour le joueur ; trois différences entre ces six endroits sont gardées telles quelles en attendant la décision
+d'Ulrich (par exemple, une nouvelle session ne vide pas l'état de parole proposé). La seconde copie des reçus de
+livraison reste : sur 77 appels, deux ouvertures ratées n'existent que dans le journal. L'état d'appel unique (S4) est
+terminé. [Plan](docs/plan_etat_appel.md).
 
 ## 7 décembre 2026 — L'état de l'appel devient la seule source
 
