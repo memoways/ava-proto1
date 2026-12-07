@@ -41,6 +41,7 @@
     "check:openrouter-models": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/checkOpenrouterModels.ts",
     "eval:llm-recall": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/llmRecall.ts --",
     "test:e2e": "playwright test",
+    "test:e2e:prepush": "CI=1 playwright test --project=chromium --project=iphone --project=ipad --workers=4 --reporter=list",
     "test:e2e:preview": "playwright test",
     "test:e2e:install": "playwright install chromium firefox webkit"
   },
