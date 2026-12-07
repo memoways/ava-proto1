@@ -1,0 +1,86 @@
+/**
+ * One frozen character turn through the live chain (`processPRD4Turn`, current
+ * code and sheet), shared by the call replay (S1 lot 1) and the conversation
+ * bench (S1 lot 2). No session, so the evaluation overrides apply: souvenirs
+ * frozen (no new search), memory, published configuration, speech snapshot and
+ * summary as recorded, and the GM is never called after the reply.
+ *
+ * Import after `./session` (the bootstrap must run before any app module).
+ */
+import type { ConversationMessage, ExperienceDirectorConfig, GmInjectedToCharacter } from "@/types";
+import type { ConversationMemoryV1 } from "@/types/conversationMemory";
+import type { RAGMatch } from "@/services/ragService";
+import { log } from "./session";
+
+export interface FrozenCharacterTurn {
+  character: "max" | "emma";
+  turn: number;
+  history: ConversationMessage[];
+  userMessage: string;
+  hasSeenFilm: string | null;
+  userPostureRaw: string | null;
+  timeElapsedSeconds: number;
+  injected: GmInjectedToCharacter;
+  characterStateUsed: Record<string, number> | null;
+  memory: ConversationMemoryV1;
+  matches: RAGMatch[];
+  director: { versionId: string | null; config: ExperienceDirectorConfig | null } | null;
+  snapshot: { rugosite?: number; settings_version?: string; environment_id?: string; state_profile?: unknown } | null | undefined;
+  recentSpeechStates: Array<string | null>;
+  summary: { summary: string; lastTurn: number } | null;
+  env: string;
+}
+
+export interface ReplayedCharacterReply {
+  text: string;
+  error: string | null;
+  /** True when the GM text handed to the character is the recorded one (null when not reported). */
+  injectedMatches: boolean | null;
+}
+
+export async function replayCharacterTurn(turn: FrozenCharacterTurn, characterContext: unknown): Promise<ReplayedCharacterReply> {
+  const [{ processPRD4Turn }, pipeline, { normalizeStateProfile }, { getSheetCompressionSettings, sheetCompressionFor }] = await Promise.all([
+    import("@/services/prd4Orchestrator"),
+    import("@/services/evalJudgePipeline"),
+    import("@/services/characterState"),
+    import("@/services/characterSheetCompression"),
+  ]);
+  const { snapshot } = turn;
+  let text = "";
+  let failure: string | null = null;
+  let injectedMatches: boolean | null = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const result = await processPRD4Turn({
+        sessionId: null, conversationHistory: turn.history, userMessage: turn.userMessage, userRole: null,
+        hasSeenFilm: turn.hasSeenFilm, userPostureRaw: turn.userPostureRaw,
+        timeElapsedSeconds: turn.timeElapsedSeconds, characterContext: characterContext as never, turnIndex: turn.turn,
+        gmGuidanceParts: turn.injected.text ? [{ kind: "gm_advice", text: turn.injected.text }] : [],
+        gmTopicsCovered: turn.injected.topicsCovered, gmSpeechState: turn.injected.speechState,
+        characterStateLogged: turn.characterStateUsed as never,
+        sheetCompression: sheetCompressionFor(getSheetCompressionSettings(), turn.character),
+        evaluationOverrides: {
+          featureKey: pipeline.EVAL_FEATURE_KEY,
+          conversationMemory: turn.memory,
+          frozenRagMatches: turn.matches,
+          ...(turn.director ? { directorRuntime: turn.director } : {}),
+          ...(snapshot ? { speechRuntime: { rugosite: snapshot.rugosite ?? 0, settingsVersion: snapshot.settings_version ?? "", environmentId: snapshot.environment_id ?? turn.env, recentStates: turn.recentSpeechStates } } : {}),
+          ...(snapshot && "state_profile" in snapshot ? { stateProfile: normalizeStateProfile(snapshot.state_profile) } : {}),
+          sessionSummary: turn.summary,
+          skipPostTurn: true,
+        },
+      });
+      result.labelPromise.catch(() => {});
+      const post = await result.postTurnPromise.catch(() => null);
+      if (post?.injected) injectedMatches = JSON.stringify(post.injected) === JSON.stringify(turn.injected);
+      if (result.characterError && /429|rate/i.test(result.characterError) && attempt < 3) { log("  ⏳ 429 : attente 20 s"); await new Promise((resolve) => setTimeout(resolve, 20_000)); continue; }
+      text = result.maxResponse;
+      failure = result.characterError ?? null;
+      break;
+    } catch (caught) {
+      failure = caught instanceof Error ? caught.message : String(caught);
+      if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, 5_000));
+    }
+  }
+  return { text, error: failure, injectedMatches };
+}

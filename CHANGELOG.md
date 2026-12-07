@@ -4,6 +4,26 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Banc de conversation S1, lot 2 : scénarios fixes, mesures, juge] — 2026-12-07
+
+### Added
+- `npm run eval:bench` : 22 scénarios figés (`scripts/eval-judge/benchScenarios.json`, 9 catégories, Max et Emma,
+  trois sandbox) rejoués dans la chaîne actuelle, 3 passages par défaut, avec mesures automatiques (mots, tics,
+  phrases déjà dites, souvenirs redonnés, chronologie, langue), juge sur 6 (répond, personnage, fidèle),
+  avant / après avec bruit, coût annoncé puis coût réel lu dans `llm_usage`. Options `--extract-spec`,
+  `--baseline`, `--rejudge-missing`, `--max-cost-usd` ; production refusée.
+- Module pur `src/services/conversationBench.ts` et ses tests ; `scripts/eval-judge/replayCharacterTurn.ts`
+  partagé avec le rejeu d'appel du lot 1.
+
+### Documentation
+- `docs/plan_banc_conversation.md` (lot 2 : usage, grille du juge non calibrée, bruit, premier passage et sa
+  lecture) ; rapport `docs/eval/banc_conversation_20261207_origin-main-55b6c737.md` (1,68 $).
+- `docs/prompt_reprise_configuration_commune_lot_1.md` (S2 lot 1 : comparer les environnements, lecture seule).
+
+### Notes
+- Aucun changement du jeu, aucun réglage, aucune télémétrie ajoutée (décision d'Ulrich ; à reproposer après le
+  17 décembre). Plafond du juge porté de 400 à 1 200 jetons : le JSON était coupé une fois sur trois.
+
 ## [Campagne de tests de décembre, lot 1 : invitations et configuration] — 2026-12-07
 
 ### Fixed

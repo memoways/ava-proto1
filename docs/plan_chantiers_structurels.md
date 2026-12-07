@@ -85,7 +85,12 @@ pour Soleure (M4 personnages après S3, puisque les textes vivront dans Notion),
 
 - S1 lot 1 (4 décembre) : rejeu fidèle d'un appel enregistré, `npm run eval:replay:call`. Inventaire des entrées,
   télémétrie proposée et essai sur `973aea25` dans [plan_banc_conversation.md](plan_banc_conversation.md).
+- S1 lot 2 (7 décembre) : banc de 22 scénarios figés, `npm run eval:bench` : mesures sans modèle, juge à trois
+  critères (non calibré), avant / après avec le bruit des passages. Télémétrie du lot 1 reportée après le 17 décembre
+  (campagne de tests). **S1 terminé.** [Banc](plan_banc_conversation.md#lot-2--scénarios-fixes-mesures-juge-7-décembre-2026).
 
 ## Prochain lot
 
-S1 lot 2 : [prompt de reprise](prompt_reprise_banc_conversation_lot_2.md) (scénarios fixes, mesures, juge).
+S2 lot 1 : [prompt de reprise](prompt_reprise_configuration_commune_lot_1.md) (écran Admin « Comparer les
+environnements », lecture seule). Aucun réglage aligné avant la décision Ulrich / Benoît / Romed et la fin de la
+campagne de tests (26 décembre).

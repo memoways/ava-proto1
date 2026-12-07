@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-07 (extraits : souvenirs lisibles sous chaque vidéo)  
+> **Last Updated**: 2026-12-07 (banc de conversation : 22 scénarios, mesures et juge)  
 
 ---
+
+## 7 décembre 2026 — Un banc pour entendre la différence
+
+Avant ce lot, savoir si un changement faisait mieux parler Max demandait un appel et une oreille. Le banc rejoue 22
+moments vrais d'appels (début, récit, question directe, morts d'hier, transcription ratée, adieu…) dans le code
+actuel, trois fois chacun, compte ce qui se compte et fait noter le reste par un juge. Premier passage : le code de
+main parle comme à l'appel. Le juge confond encore un fait de la fiche avec une invention : il faudra le calibrer.
+Rien n'a changé pour les testeurs de la campagne.
 
 ## 7 décembre 2026 — Voir ce que l'image raconte
 

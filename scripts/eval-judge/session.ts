@@ -82,3 +82,23 @@ export async function openEvalSession(requested: string) {
     close: () => supabase.auth.signOut({ scope: "local" }),
   };
 }
+
+/** Inclusive id range of a session prefix (« 973aea25 »). */
+export function uuidRange(prefix: string): [string, string] | null {
+  const hex = prefix.toLowerCase().replace(/[^0-9a-f]/g, "");
+  if (!hex || hex.length > 32) return null;
+  const pad = (value: string, fill: string) => {
+    const full = value.padEnd(32, fill);
+    return `${full.slice(0, 8)}-${full.slice(8, 12)}-${full.slice(12, 16)}-${full.slice(16, 20)}-${full.slice(20)}`;
+  };
+  return [pad(hex, "0"), pad(hex, "f")];
+}
+
+/** Short SHA of the checkout, « +local » when `src/` has uncommitted changes. */
+export function codeSha(): string | null {
+  try {
+    const sha = execFileSync("git", ["rev-parse", "--short=8", "HEAD"], { encoding: "utf8" }).trim();
+    const dirty = execFileSync("git", ["status", "--porcelain", "--", "src"], { encoding: "utf8" }).trim();
+    return dirty ? `${sha}+local` : sha;
+  } catch { return null; }
+}
