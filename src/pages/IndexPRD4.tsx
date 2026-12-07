@@ -1,5 +1,8 @@
-import { joinGuidanceParts, type GmGuidancePart } from '@/services/gmSpeechGuidance';
-import { rebuildCharacterStates, type StateLevels } from '@/services/characterState';
+import { joinGuidanceParts } from '@/services/gmSpeechGuidance';
+import {
+  EMPTY_GM_CARRY_OVER, gmCarryOverReducer, selectCharacterState, selectEmotionalState, selectGmGuidanceParts,
+  selectGmSpeechState, selectTopicsCovered, type GmCarryOver,
+} from '@/services/gmCarryOver';
 import { HandoffCoordinator, completedCallExchanges, HANDOFF_DEPENDENCY_TIMEOUT_MS } from '@/services/handoffCoordinator';
 import { callShortcutTargets, CALLABLE_CHARACTERS } from '@/services/callShortcut';
 import { createVoiceTurnV2, handleVoiceInputError, type AvatarCueObservation, type ServiceObservation, type VoiceObserver } from "@/services/voiceTurnTelemetryV2";
@@ -466,14 +469,9 @@ const IndexPRD4 = () => {
   const pendingPostVideoContextRef = useRef<string | null>(null);
   // Lot 5 : vidéos vues pendant la page de jeu, dans l'ordre (ni GM ni personnage ne les oublient).
   const watchedVideosRef = useRef<WatchedVideo[]>([]);
-  // Boucle GM→Max : guidance produite par le post-tour N, consommée au tour N+1.
-  // Origin is kept so the GM speech guidance switch withholds only the GM advice.
-  const pendingGmGuidanceRef = useRef<GmGuidancePart | null>(null);
-  const pendingSpeechStateRef = useRef<string | null>(null);
-  const pendingEmotionalStateRef = useRef<string | null>(null);
-  /** Lot D: evolved state radar per character, validated at each post-turn (never read from a late result). */
-  const characterStateRef = useRef<Record<string, StateLevels>>({});
-  const gmTopicsCoveredRef = useRef<string[]>([]);
+  // Boucle GM→Max (S4 lot 3) : guidance et état de parole du post-tour N consommés au tour N+1, émotion, état du
+  // personnage et sujets couverts ; un seul état, changé seulement par les événements de `gmCarryOver.ts`.
+  const gmCarryOverRef = useRef<GmCarryOver>(EMPTY_GM_CARRY_OVER);
   const activeCharacterRef = useRef<RuntimeCharacter>("max");
   const activeCharacterContextRef = useRef<CharacterExecutionContext | null>(null);
   const startingCharacterRef = useRef<RuntimeCharacter>("max");
@@ -858,7 +856,7 @@ const IndexPRD4 = () => {
     const intent = derivePerformanceIntent({
       text,
       characterKey,
-      previousEmotionalState: pendingEmotionalStateRef.current,
+      previousEmotionalState: selectEmotionalState(gmCarryOverRef.current),
       userMessage: context.userMessage,
       speechState: context.speechPerformanceContext?.state,
       rugosite: context.speechPerformanceContext?.rugosite,
@@ -1293,17 +1291,11 @@ const IndexPRD4 = () => {
     setSelectedCharacter(session.active_character);
     const handoffSnapshot = resumedSnapshot;
     handoffSnapshotRef.current = handoffSnapshot;
-    // Second gate at the source: advice from a GM whose pinned version turned
+    // Second gate at the source (in the reducer): advice from a GM whose pinned version turned
     // speech guidance off is never queued, even if a later lookup times out.
-    const resumedGuidanceAllowed = latestGm?.execution_status === "executed" && latestGm.speech_guidance !== "off";
-    const resumedAdvice = resumedGuidanceAllowed ? latestGm?.next_turn_guidance?.trim() : "";
-    pendingGmGuidanceRef.current = resumedAdvice ? { kind: "gm_advice", text: resumedAdvice } : null;
-    pendingSpeechStateRef.current = resumedGuidanceAllowed
-      ? latestGm?.next_speech_state ?? null
-      : null;
-    pendingEmotionalStateRef.current = null;
-    characterStateRef.current = rebuildCharacterStates(session.gm_post_turn_log);
-    gmTopicsCoveredRef.current = latestGm?.topics_covered ?? [];
+    gmCarryOverRef.current = gmCarryOverReducer(gmCarryOverRef.current, {
+      type: "session_resumed", latestGm, postTurnLog: session.gm_post_turn_log,
+    });
     endedRef.current = false;
     isProcessingRef.current = false;
     dispatchCinematicRef.current({ type: "cancel" }, "reset");
@@ -1440,10 +1432,7 @@ const IndexPRD4 = () => {
     activeTTSProviderIdRef.current = asTTSProviderId(profile?.ttsProvider);
     setActivePortraitUrl(profile?.portraitUrl ?? null);
     handoffSnapshotRef.current = null;
-    pendingGmGuidanceRef.current = null;
-    pendingEmotionalStateRef.current = null;
-    characterStateRef.current = {};
-    gmTopicsCoveredRef.current = [];
+    gmCarryOverRef.current = gmCarryOverReducer(gmCarryOverRef.current, { type: "session_started" });
     setSelectedCharacter(startingCharacter);
     dispatchCinematicRef.current({ type: "cancel" }, "reset");
     setActiveVideo(null);
@@ -1944,14 +1933,11 @@ const IndexPRD4 = () => {
         const postVideoContext = pendingPostVideoContextRef.current ?? undefined;
         pendingPostVideoContextRef.current = null;
         // Consommation one-shot : une guidance périmée ne doit pas survivre à son tour.
-        const gmGuidanceParts: GmGuidancePart[] = [
-          ...(pendingGmGuidanceRef.current ? [pendingGmGuidanceRef.current] : []),
-        ];
+        const gmGuidanceParts = selectGmGuidanceParts(gmCarryOverRef.current);
         const gmGuidance = joinGuidanceParts(gmGuidanceParts);
-        pendingGmGuidanceRef.current = null;
         // Consommation one-shot : un état de parole périmé ne survit pas à son tour.
-        const gmSpeechState = pendingSpeechStateRef.current;
-        pendingSpeechStateRef.current = null;
+        const gmSpeechState = selectGmSpeechState(gmCarryOverRef.current);
+        gmCarryOverRef.current = gmCarryOverReducer(gmCarryOverRef.current, { type: "turn_started" });
         const playedSpeechStateRef = { current: null as string | null };
 
         const priorConversation = sliceConversationForCharacter(
@@ -1968,13 +1954,13 @@ const IndexPRD4 = () => {
           lastCharacterTextRef.current = '';
           const voiceId = activeVoiceIdRef.current ?? undefined;
           const performanceIntent = derivePerformanceIntent({ text: '', characterKey: turnCharacter,
-            previousEmotionalState: pendingEmotionalStateRef.current, userMessage: userText,
+            previousEmotionalState: selectEmotionalState(gmCarryOverRef.current), userMessage: userText,
             pacing: pacingFor(turnCharacter, turnId) });
           streamedVoice = prepareStreamedVoiceTurn({ characterKey: turnCharacter, voiceId,
             resolveSpeechPerformance: (state, text) => {
               const intent = derivePerformanceIntent({ text, characterKey: turnCharacter,
                 speechState: state, rugosite: speechRuntimeForVoice.rugosite, validSpeechStates: speechRuntimeForVoice.states,
-                speechSettings: speechSettingsForVoice, previousEmotionalState: pendingEmotionalStateRef.current,
+                speechSettings: speechSettingsForVoice, previousEmotionalState: selectEmotionalState(gmCarryOverRef.current),
                 pacing: pacingFor(turnCharacter, turnId) });
               rememberReplyPacing(turnCharacter, turnId, intent);
               logPerformanceIntent(intent, { turnId, characterKey: turnCharacter, mappingVersion: intent.mappingVersion });
@@ -2052,9 +2038,9 @@ const IndexPRD4 = () => {
           watchedVideos: formatWatchedVideos(watchedVideosRef.current) || undefined,
           gmGuidance,
           gmGuidanceParts,
-          gmTopicsCovered: gmTopicsCoveredRef.current,
+          gmTopicsCovered: selectTopicsCovered(gmCarryOverRef.current),
           gmSpeechState,
-          characterStateLogged: characterStateRef.current[activeCharacterRef.current] ?? null,
+          characterStateLogged: selectCharacterState(gmCarryOverRef.current, activeCharacterRef.current),
           sheetCompression: sheetCompressionFor(sheetCompressionRef.current, turnCharacterContext.characterKey),
           playedSpeechStateRef,
           onLatencySegment: handleLatencySegment,
@@ -2840,32 +2826,12 @@ const IndexPRD4 = () => {
         // ---- Directeur d'expérience unique : labels, mémoire, guidance et une
         // action recommandée, toujours après le texte et la voix du personnage.
         void result.postTurnPromise.then(async (ev) => {
-          if (!isCurrentTurn()) return;
+          // A late result (a more recent turn has started) changes nothing; the character state delta
+          // was already checked against character and source turn.
+          const current = isCurrentTurn();
+          gmCarryOverRef.current = gmCarryOverReducer(gmCarryOverRef.current, { type: "gm_post_turn", result: ev, current });
+          if (!current) return;
           const gmExecuted = ev.execution_status === "executed";
-          // Second gate at the source (see resume): an "off" version never queues advice.
-          const speechGuidanceAllowed = gmExecuted && ev.speech_guidance !== "off";
-          const nextAdvice = speechGuidanceAllowed ? ev.next_turn_guidance?.trim() : "";
-          pendingGmGuidanceRef.current = nextAdvice ? { kind: "gm_advice", text: nextAdvice } : null;
-          pendingSpeechStateRef.current = speechGuidanceAllowed ? ev.next_speech_state ?? null : null;
-          // Lot D: state applied from the next turn. isCurrentTurn() above drops a late result;
-          // the delta itself was already checked against character and source turn.
-          if (ev.character_key && ev.character_state_after) {
-            characterStateRef.current = { ...characterStateRef.current, [ev.character_key]: ev.character_state_after };
-          }
-          if (gmExecuted) {
-            pendingEmotionalStateRef.current = ev.memory_after?.relationship.emotionalState
-              ?? pendingEmotionalStateRef.current;
-          }
-          if (gmExecuted && ev.topics_covered?.length) {
-            const known = new Set(gmTopicsCoveredRef.current.map((t) => t.toLowerCase()));
-            for (const topic of ev.topics_covered) {
-              const clean = topic?.trim();
-              if (clean && !known.has(clean.toLowerCase())) {
-                known.add(clean.toLowerCase());
-                gmTopicsCoveredRef.current = [...gmTopicsCoveredRef.current, clean].slice(-24);
-              }
-            }
-          }
           trackEvent("prd4_gm_post_turn", {
             session_id: sessionIdRef.current,
             turn_id: turnId,
@@ -3692,9 +3658,7 @@ const IndexPRD4 = () => {
       activeCharacterRef.current = target; activeCharacterContextRef.current = context;
       activeVoiceIdRef.current = profile.ttsVoiceId; activeTTSProviderIdRef.current = asTTSProviderId(profile.ttsProvider);
       setActivePortraitUrl(profile.portraitUrl); setSelectedCharacter(target);
-      pendingGmGuidanceRef.current = null; pendingSpeechStateRef.current = null;
-      pendingEmotionalStateRef.current = null; pendingPostVideoContextRef.current = null;
-      gmTopicsCoveredRef.current = [];
+      gmCarryOverRef.current = gmCarryOverReducer(gmCarryOverRef.current, { type: 'call_opened' }); pendingPostVideoContextRef.current = null;
       addMessage(opening); setUserSubtitle(''); setMaxSubtitle(text);
       setPhase('conversation_max'); setAudioState('max_speaking');
       timerRef.current.reset(time.remainingSeconds); timerRef.current.start();
@@ -3915,8 +3879,7 @@ const IndexPRD4 = () => {
     lastExtractTurnRef.current = -Infinity;
     extractMetaRef.current = null;
     pendingPostVideoContextRef.current = null;
-    pendingGmGuidanceRef.current = null;
-    pendingEmotionalStateRef.current = null;
+    gmCarryOverRef.current = gmCarryOverReducer(gmCarryOverRef.current, { type: "session_reset" });
     activeCharacterRef.current = "max";
     activeCharacterContextRef.current = null;
     activeVoiceIdRef.current = null;

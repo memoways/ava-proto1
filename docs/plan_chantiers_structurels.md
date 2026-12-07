@@ -102,8 +102,12 @@ pour Soleure (M4 personnages après S3, puisque les textes vivront dans Notion),
   boucles retirées (figées pour les tests) ; entrées identiques (8/8, 22/22). Report du Game Master proposé pour un
   lot 3. [Plan](plan_etat_appel.md).
 
+- S4 lot 3 (7 décembre) : report du Game Master dans un réducteur pur (`gmCarryOver.ts`), une seule ref dans
+  `IndexPRD4.tsx` ; entrées identiques (8/8, 22/22) ; trois asymétries gardées pour décision d'Ulrich ; seconde copie
+  des reçus gardée (deux ouvertures ratées n'existent qu'au journal). **S4 terminé.** [Plan](plan_etat_appel.md).
+
 ## Prochain lot
 
-S4 lot 3 : [prompt de reprise](prompt_reprise_etat_appel_lot_3.md) (report du Game Master dans un réducteur pur, mesure
-de la seconde copie des reçus, aucun changement de comportement). S2 lot 2 passe devant dès que la décision commune est
-prise ; S3 lot 1 attend la décision « où vivent les principes » (Ulrich + Romed).
+S3 lot 1 dès que la décision « où vivent les principes » (Ulrich + Romed) est prise. D'ici là : S5 lot 1,
+[prompt de reprise](prompt_reprise_memoire_appels_longs_lot_1.md) (mémoire des appels longs, mesure d'abord). S2 lot 2
+passe devant dès que la décision commune est prise.

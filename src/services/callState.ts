@@ -26,8 +26,8 @@ import { combineTranscriptParts } from './stt/finalization';
  * - already said and call markers read the projected conversation (`projectDeliveredConversation`): a reply counts
  *   with its delivered words only, and a reply with none is absent.
  *
- * Not here: the Game Master's report kept in the refs of `IndexPRD4.tsx`, and the second copy of the receipts in
- * `conversation_memory.deliveryByCharacter` (see the plan, lot 2 decision).
+ * Not here: the Game Master's report (its own pure reducer, `gmCarryOver.ts`, since lot 3), and the second copy of the
+ * receipts in `conversation_memory.deliveryByCharacter`, kept after the lot 3 measure (see the plan).
  */
 
 export type CallEvent =

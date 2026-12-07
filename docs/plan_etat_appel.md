@@ -159,8 +159,70 @@ dans ce lot.** Proposé : mesurer d'abord, sur les sessions rejouables et le ban
 l'état d'appel donnent exactement le même bloc ; si oui sur tout, lire l'état et cesser d'écrire la copie (aucune
 migration : le champ est ignoré) ; sinon, documenter l'écart et la garder.
 
-## Lot 3 — report du Game Master (à faire)
+## Lot 3 — report du Game Master (7 décembre 2026)
 
-Réducteur pur du report, tests par site d'écriture, branchement d'`IndexPRD4.tsx` sur lui sans changer le
-comportement, et mesure de la seconde copie des reçus (décision ci-dessus). Prompt :
-[prompt_reprise_etat_appel_lot_3.md](prompt_reprise_etat_appel_lot_3.md).
+### Sites relevés dans `IndexPRD4.tsx` (main `d7a7ab6d`)
+
+| Site | Ligne (avant) | Écrit | Événement |
+|---|---|---|---|
+| Reprise de session | ~1300 | conseil et état de parole (si post-tour exécuté et version « guidance » active), émotion vidée, état des personnages (`rebuildCharacterStates`), sujets du dernier post-tour du personnage | `session_resumed` |
+| Nouvelle session | ~1443 | conseil, émotion, états des personnages, sujets vidés | `session_started` |
+| Début de tour | ~1948 | conseil et état de parole lus puis vidés (consommation unique) | `turn_started` |
+| Post-tour | ~2848 | si tour courant : conseil et état de parole (vidés si non exécuté ou « off »), état du personnage (même non exécuté), émotion (si exécuté, sinon gardée), sujets (si exécuté : cumul, casse ignorée, 24 derniers) | `gm_post_turn` (`current`) |
+| Appel ouvert depuis la grille | ~3695 | conseil, état de parole, émotion, sujets vidés | `call_opened` |
+| Remise à zéro de fin | ~3918 | conseil et émotion vidés | `session_reset` |
+
+Lectures : émotion par la voix (trois endroits), conseil et état de parole au début du tour, sujets et état du
+personnage actif passés à `processPRD4Turn`. Le transfert d'appel (`pending_handoff`) n'écrit aucune de ces valeurs :
+pas d'événement. La vidéo (`pendingPostVideoContextRef`, `watchedVideosRef`) reste hors de l'état, comme décidé.
+
+### Module et branchement
+
+`src/services/gmCarryOver.ts` : état (`guidance`, `speechState`, `emotionalState`, `characterStates`,
+`topicsCovered`), six événements, cinq sélecteurs, réducteur pur. `IndexPRD4.tsx` garde une seule ref
+(`gmCarryOverRef`) et ne la change que par ces événements ; les cinq refs et le code des sites sont retirés, aucune
+autre retouche du composant. La garde « tour courant » du post-tour passe dans l'événement (`current`), le retour
+anticipé du composant reste.
+
+### Asymétries gardées, à décider par Ulrich
+
+Reproduites telles quelles, nommées dans `gmCarryOver.test.ts` :
+
+1. **Nouvelle session** : l'état de parole proposé n'est pas vidé (le conseil l'est).
+2. **Remise à zéro de fin** : ni l'état de parole, ni les sujets, ni les états des personnages ne sont vidés.
+3. **Appel ouvert depuis la grille** : les états des personnages ne sont pas vidés (les sujets, si).
+
+Effet pour le joueur non mesuré. Correction possible dans un lot à part, sur décision.
+
+### Preuves
+
+- 17 tests du réducteur : un par site et par cas (garde « tour courant », version « guidance off », post-tour non
+  exécuté, conseil vide, émotion absente, état par personnage, cumul et coupe à 24, reprise depuis
+  `gm_post_turn_log`), plus une égalité avec une copie du code des six sites (`legacyRefs` dans le test) sur toutes
+  les suites de trois événements d'un ensemble de 16 (12 288 comparaisons).
+- Contre-épreuve : en vidant l'état de parole à la nouvelle session (asymétrie « corrigée »), deux tests échouent.
+- Entrées du prompt avant / après (`--inputs-only`, gratuit) : appel `176f605c` **8/8 identiques**, banc **22/22
+  identiques** (`maxInput` et limite de réplique). Le rejeu reçoit le report en entrée : il prouve le prompt, pas le
+  cycle de vie, prouvé par les tests ci-dessus. Banc payant non lancé : le prompt ne peut pas changer.
+- `test:quality`, `test:delivery`, `test:e2e:prepush` verts en local.
+
+### Seconde copie des reçus — mesure et décision
+
+Outil : `npm run eval:measure:delivery-copy -- --env sandbox-ulrich [--limit N] [--session ID]` (lecture seule). Pour
+chaque personnage et chaque n° de tour où il a un reçu, le bloc « CONTINUITÉ PRIVÉE » d'aujourd'hui (copie
+`conversation_memory.deliveryByCharacter`) est comparé à celui que donneraient les reçus du journal (même
+normalisation, 16 derniers).
+
+| Source | Blocs comparés | Identiques | Écart |
+|---|---|---|---|
+| Appel `176f605c` | 9 | 9 | — |
+| 80 dernières sessions sandbox-ulrich (77 avec reçus) | 608 | 606 | 2 : sessions `16afa049` (tour 11) et `97c82a12` (tour 13), un reçu d'**ouverture d'appel** en échec (`…:opening`, `failed`) au journal, jamais écrit dans la copie |
+| Banc (22 scénarios) | 111 | 88 | 23 : copie figée vide dans les scénarios, reçus interrompus au journal |
+
+**Décision : la copie est gardée, rien n'est branché.** Lire le journal ajouterait un bloc « Tour n : livraison
+failed » après une ouverture ratée, absent aujourd'hui : c'est un changement de comportement (peut-être souhaitable,
+à décider). Le banc diffère aussi, mais par construction (scénarios figés sans copie) ; s'il fallait brancher un jour,
+il faudrait d'abord y figer la copie réelle.
+
+S4 est terminé. Suite : S3 lot 1 dès la décision « où vivent les principes », sinon S5 lot 1
+([prompt](prompt_reprise_memoire_appels_longs_lot_1.md)) ; S2 lot 2 après la décision commune.
