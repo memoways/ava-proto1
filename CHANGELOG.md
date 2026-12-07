@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 15 : l'hôtel encore trop tôt] — 2026-12-07
+
+### Documentation
+- Cause : le réglage des extraits était sur « Pendant la parole » en sandbox-ulrich ; passé par Ulrich sur « À la phrase repère ».
+- Décision : case par vidéo « Après la réplique » (lot 16, non codée).
+- [Constat](docs/constat_hotel_trop_tot_et_case_apres_replique_lot_15.md). Aucun code.
+
 ## [Fiabilité de la CI, lot 3 : micro en attente de l'accueil] — 2026-12-07
 
 ### Fixed
