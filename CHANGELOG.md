@@ -4,6 +4,26 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Campagne de tests de décembre, lot 1 : invitations et configuration] — 2026-12-07
+
+### Fixed
+- Invitations de test : le bon mot de passe d'une nouvelle invitation était refusé quand le navigateur gardait
+  l'accès d'une autre invitation, même révoquée (test de Quentin, 4 décembre). Migration
+  `20261207120000_external_test_invitation_switch_and_code_copy.sql` : le nouvel accès remplace l'ancien ; ajoute
+  aussi la colonne `code_ciphertext` jamais appliquée (mot de passe réaffichable dans la console).
+- Écran du mot de passe : la limite de 5 essais par 10 minutes est dite (« Trop d'essais… Patientez N minutes »)
+  au lieu de « Réessayez dans quelques instants ».
+
+### Documentation
+- [Constat](docs/constat_invitation_refusee_20261204.md) avec la chronologie du 4 décembre et la consigne à Benoît.
+- [Configuration de la campagne](docs/configuration_campagne_tests_decembre.md) : écarts sandbox-benoit /
+  sandbox-ulrich (cadre bénévole désactivé chez Benoît, avatar vidéo, extraits non calés, recherche simple…),
+  proposition à valider, options pour le rôle du joueur. Aucun réglage modifié.
+
+### Notes
+- Migration **non appliquée** : accord d'Ulrich puis chat Lovable. Aucune Edge Function à redéployer. Non publié.
+- [Reprise lot 2](docs/prompt_reprise_campagne_tests_decembre_lot_2.md).
+
 ## [Souvenirs et extraits vidéo, lot 17 : souvenirs dans l'onglet Extraits] — 2026-12-07
 
 ### Added

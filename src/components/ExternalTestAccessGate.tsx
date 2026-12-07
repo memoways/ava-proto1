@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { configureExternalTestRuntime } from "@/services/environmentContext";
 import {
+  externalTestAccessErrorMessage,
   getExternalTestAccessStatus,
   redeemExternalTestInvitation,
 } from "@/services/externalTestInvitations";
@@ -64,8 +65,8 @@ export default function ExternalTestAccessGate({ invitationId, children }: Props
       configureExternalTestRuntime(access);
       setCode("");
       setUnlocked(true);
-    } catch {
-      setError("Impossible de vérifier l’invitation. Réessayez dans quelques instants.");
+    } catch (cause) {
+      setError(externalTestAccessErrorMessage(cause));
     } finally {
       setChecking(false);
     }
