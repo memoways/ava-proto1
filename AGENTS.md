@@ -234,6 +234,8 @@ fusionné décrits ci-dessus, sans seconde campagne complète sur main.
 - Questionnaire v2 scores: the model's inferred score (`conversationalScoreInference.ts`, `{score, confidence}`, proposed only at confidence ≥ 0.6) is always validated by the participant (✓, − / +, « je préfère ne pas noter » = null) and stored apart as `ai_score` (« … note IA »); a score said aloud takes precedence and is never re-inferred; quick choices carry the exact Notion option names (`normalizeQuickChoices`) — why: the proposal is right to one point only ~95 % of the time (bench 29 Nov), and corrections must stay measurable.
 - The GM post-turn belongs to the call, the passage lease to the request (`HandoffCoordinator`: `postTurnSignal` vs `signal`): a later turn never cancels a heard turn's post-turn, and its late result applies nothing to the newer turn — why: sharing the lease signal silently dropped memory and GM log whenever the player spoke again quickly.
 
+- A correct password for a valid test invitation replaces the browser's previous access grant (`redeem_external_test_invitation`, one grant per anonymous browser); single-use binding, validity period and revocation still refuse — why: on 4 Dec 2026 a grant kept from a revoked link refused every new link's correct password.
+
 <!-- LOVABLE:BEGIN -->
 - Admin Markdown exports use a pure report formatter and a separate authorized paginated reader/download helper, with explicit missing-diagnostic warnings and no full prompt traces — why: exports remain testable and private without changing the conversation pipeline or conflating latency sources.
 <!-- LOVABLE:END -->

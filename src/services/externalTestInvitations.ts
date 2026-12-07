@@ -122,3 +122,18 @@ export function getExternalTestAccessStatus(invitationId: string) {
 export function redeemExternalTestInvitation(invitationId: string, code: string) {
   return invokeExternalAccess({ action: "redeem", invitationId, code });
 }
+
+/**
+ * Message shown when the password check could not run. The server allows five
+ * attempts per browser every ten minutes (`redeem-test-invitation`, 429): saying
+ * « dans quelques instants » sent testers into more refused attempts (4 Dec 2026).
+ */
+export function externalTestAccessErrorMessage(error: unknown): string {
+  const response = (error as { context?: unknown } | null)?.context;
+  if (response instanceof Response && response.status === 429) {
+    const seconds = Number(response.headers.get("Retry-After"));
+    const minutes = Number.isFinite(seconds) && seconds > 0 ? Math.max(1, Math.ceil(seconds / 60)) : 10;
+    return `Trop d’essais depuis ce navigateur. Patientez ${minutes} minute${minutes > 1 ? "s" : ""}, puis entrez le mot de passe une seule fois.`;
+  }
+  return "Impossible de vérifier l’invitation. Réessayez dans quelques instants.";
+}
