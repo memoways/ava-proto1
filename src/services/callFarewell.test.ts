@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
 import {
-  ABRUPT_LEAVE_CONTEXT, DEFAULT_CALL_FAREWELL_PHRASES, containsFarewell, isAbruptCallLeave, lastCallWithCharacterEndedAbruptly,
-  directorMayEndAfter, lastPlayerSentenceOfCall, normalizeCallFarewellPhrases, previousCallLeftAbruptly,
-  RECALL_CONTEXT, isRecallOfCharacter, earlierSelfIntroductions, EARLIER_INTRODUCTION_MAX_CHARS,
+  ABRUPT_LEAVE_CONTEXT, DEFAULT_CALL_FAREWELL_PHRASES, containsFarewell, lastCallWithCharacterEndedAbruptly,
+  directorMayEndAfter, normalizeCallFarewellPhrases, RECALL_CONTEXT, EARLIER_INTRODUCTION_MAX_CHARS,
 } from './callFarewell';
+import {
+  callStateFromHistory, selectEarlierSelfIntroductions, selectIsAbruptCallLeave, selectIsRecall, selectPreviousCallLeftAbruptly,
+} from './callState';
 import { OPENING_PHASE_CONTEXT } from './volunteerBriefing';
 import { OPTIMIZED_V3_LIMITS } from '@/agents/maxOptimizedPromptCompiler';
 import { EXPERIENCE_DIRECTOR_SYSTEM_PROMPT } from '@/agents/gameMasterPRD4';
@@ -15,6 +17,16 @@ import { sliceConversationForCharacter } from './characterConversation';
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
 
 const phrases = DEFAULT_CALL_FAREWELL_PHRASES;
+// Read from the call state (S4 lot 2), as the turn and the hang-up read them.
+const isAbruptCallLeave = (history: ConversationMessage[], given: readonly string[]) =>
+  selectIsAbruptCallLeave(callStateFromHistory(history), given);
+const lastPlayerSentenceOfCall = (history: ConversationMessage[]) => callStateFromHistory(history).lastPlayerSentenceOfCall;
+const previousCallLeftAbruptly = (history: ConversationMessage[], character: RuntimeCharacter) =>
+  selectPreviousCallLeftAbruptly(callStateFromHistory(history), character);
+const isRecallOfCharacter = (history: ConversationMessage[], character: RuntimeCharacter) =>
+  selectIsRecall(callStateFromHistory(history), character);
+const earlierSelfIntroductions = (history: ConversationMessage[], character: RuntimeCharacter) =>
+  selectEarlierSelfIntroductions(callStateFromHistory(history), character);
 let clock = 1000;
 const greeting = (character: RuntimeCharacter, content = 'Allô.'): ConversationMessage =>
   ({ role: character, spokenWith: character, content, timestamp: clock += 10, callStart: newCall(900, 600, clock) });

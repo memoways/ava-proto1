@@ -94,21 +94,3 @@ export function cutBeforeHeard(message: ConversationMessage): boolean {
   const audible = audibleReplyMs(receipt);
   return audible != null && audible < HEARD_REPLY_MIN_AUDIBLE_MS;
 }
-
-/**
- * Same rule once the reply was ready: the player cut it before hearing it, so the sentence goes on. Only what the
- * turn reads is joined (character, GM, search); the saved log and the screen keep both sentences and the cut reply.
- * `history` is the active character's conversation with its receipts, without the current sentence.
- */
-export function joinUnheardPlayerTurn(
-  history: ConversationMessage[],
-  nextText: string,
-): { history: ConversationMessage[]; text: string } {
-  let end = history.length;
-  let text = nextText;
-  while (end >= 2 && history[end - 1].role !== "user" && cutBeforeHeard(history[end - 1]) && history[end - 2].role === "user") {
-    text = combineTranscriptParts(history[end - 2].content, text);
-    end -= 2;
-  }
-  return end === history.length ? { history, text } : { history: history.slice(0, end), text };
-}

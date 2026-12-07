@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SPEECH_PACE, capSentences, countWords, crescendoExchange, normalizeSpeechPace, replyLimitForTurn } from './speechPace';
+import { DEFAULT_SPEECH_PACE, capSentences, countWords, normalizeSpeechPace, replyLimitForTurn } from './speechPace';
+import { callStateFromHistory, selectCrescendoExchange } from './callState';
 import { normalizeDeliveries, type ResponseDeliveryReceipt } from './responseDelivery';
 import { ResponseIntentParser, SPEECH_BOUNDARY, buildResponseStreamContract, validateRecoverySpeech } from './responseIntentStream';
 import type { ConversationMessage, RelationshipEvidence, RelationshipTier } from '@/types';
@@ -45,6 +46,8 @@ describe('speech crescendo stages', () => {
 });
 
 describe('heard exchanges only advance the crescendo', () => {
+  // Read from the call state (S4 lot 2), as the turn reads it.
+  const crescendoExchange = (history: ConversationMessage[]) => selectCrescendoExchange(callStateFromHistory(history), 'max');
   const receipt = (over: Partial<ResponseDeliveryReceipt>): ResponseDeliveryReceipt => ({
     turnId: 't', turnIndex: 1, character: 'max', intent: null, generated: 'Oui. Je suis là.', delivered: '', uncertain: 'Oui. Je suis là.',
     privateContinuation: '', status: 'cancelled', scheduledSamples: null, playedSamples: null, sampleRate: null, ...over });

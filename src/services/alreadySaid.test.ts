@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { ConversationMessage } from '@/types';
-import { ALREADY_SAID_INSTRUCTION, ALREADY_SAID_TITLE, alreadySaidSentences, buildAlreadySaidBlock } from './alreadySaid';
+import { ALREADY_SAID_INSTRUCTION, ALREADY_SAID_TITLE } from './alreadySaid';
+import { callStateFromHistory, selectAlreadySaidBlock, selectAlreadySaidSentences } from './callState';
 import { buildOptimizedPromptAssembly } from '@/agents/maxOptimizedPromptCompiler';
 import { makeCanonicalPresentFixture } from '@/agents/__fixtures__/canonicalPresentFixture';
+
+// Read from the call state (S4 lot 2), as the turn reads them.
+const alreadySaidSentences = (character: 'max' | 'emma', history: ConversationMessage[]) =>
+  selectAlreadySaidSentences(callStateFromHistory(history), character);
+const buildAlreadySaidBlock = (character: 'max' | 'emma', history: ConversationMessage[]) =>
+  selectAlreadySaidBlock(callStateFromHistory(history), character);
 
 const at = (role: ConversationMessage['role'], content: string, extra: Partial<ConversationMessage> = {}): ConversationMessage =>
   ({ role, content, timestamp: 0, spokenWith: 'max', ...extra });

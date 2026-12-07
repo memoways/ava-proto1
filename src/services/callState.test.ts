@@ -1,24 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
 import bench from '../../scripts/eval-judge/benchScenarios.json';
-import { buildAlreadySaidBlock } from './alreadySaid';
-import {
-  DEFAULT_CALL_FAREWELL_PHRASES, earlierSelfIntroductions, isAbruptCallLeave, isRecallOfCharacter, previousCallLeftAbruptly,
-} from './callFarewell';
+import { DEFAULT_CALL_FAREWELL_PHRASES } from './callFarewell';
 import {
   EMPTY_CALL_STATE, callStateFromHistory, joinUnheardTurn, reduceCallState, selectAccountState, selectAlreadySaidBlock,
   selectCrescendoExchange, selectEarlierSelfIntroductions, selectIsAbruptCallLeave, selectIsAccountFollowUp, selectIsRecall,
   selectPreviousCallLeftAbruptly, selectSouvenirsToSetAside, type CallState,
 } from './callState';
-import { joinUnheardPlayerTurn, sliceConversationForCharacter } from './characterConversation';
+import {
+  accountState, buildAlreadySaidBlock, crescendoExchange, earlierSelfIntroductions, isAbruptCallLeave, isAccountFollowUp,
+  isRecallOfCharacter, joinUnheardPlayerTurn, previousCallLeftAbruptly, souvenirsToSetAside,
+} from './callState.legacyOracle';
+import { sliceConversationForCharacter } from './characterConversation';
 import { projectDeliveredConversation, type ResponseDeliveryReceipt } from './responseDelivery';
-import { accountState, crescendoExchange, isAccountFollowUp, souvenirsToSetAside } from './speechPace';
 
 const CHARACTERS: RuntimeCharacter[] = ['max', 'emma'];
 const FOLLOW_UPS = ['Et après ?', 'Pourquoi pas', 'Raconte-moi ce qui s’est passé ce soir-là', 'Oui', "C'est Paul, au revoir"];
 const scenarios = (bench as unknown as { scenarios: Array<{ id: string; userMessage: string; history: ConversationMessage[] }> }).scenarios;
 
-/** What the orchestrator and the hang-up read today, through the old functions. */
+/** What the orchestrator and the hang-up read before S4 lot 2, through the old loops (frozen in the oracle). */
 function oldReaders(history: ConversationMessage[], text: string, character: RuntimeCharacter) {
   const joined = joinUnheardPlayerTurn(history, text);
   const characterHistory = sliceConversationForCharacter(joined.history, character);

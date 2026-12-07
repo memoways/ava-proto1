@@ -249,7 +249,8 @@ import { appendExperienceEvent, validateDirectorDecision, type GuardedDirectorDe
 import type { ExperienceDirectorDecisionV1, PRD4PostTurnEvaluation, RuntimeCharacter } from "@/types";
 import { createAcousticInterruptionController, recognizedWordsChanged, withoutRejectedPrefix, endOfSpeechDelayMs, normalizeHandsFreeSettings, shouldBargeIn, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
 import { createMicRecoveryPolicy, isMicSilentlyDead, MIC_WATCHDOG_STRIKES } from "@/services/handsFreeRecovery";
-import { DEFAULT_CALL_FAREWELL_PHRASES, directorMayEndAfter, isAbruptCallLeave, normalizeCallFarewellPhrases } from '@/services/callFarewell';
+import { DEFAULT_CALL_FAREWELL_PHRASES, directorMayEndAfter, normalizeCallFarewellPhrases } from '@/services/callFarewell';
+import { callStateFromHistory, selectIsAbruptCallLeave } from '@/services/callState';
 import { characterRecallGreeting, characterRecoveryLine, createInitialGreetingSelector, greetingDelivery } from '@/services/characterConversationContinuity';
 import {
   characterDisplayName,
@@ -3554,7 +3555,7 @@ const IndexPRD4 = () => {
     const call = currentCall(conversationRef.current);
     // Read before cleanup: only the player's committed sentences count, never a late reply.
     const abrupt = phaseRef.current === 'conversation_max'
-      && isAbruptCallLeave(conversationRef.current, farewellPhrasesRef.current);
+      && selectIsAbruptCallLeave(callStateFromHistory(conversationRef.current), farewellPhrasesRef.current);
     cleanupAudio();
     setActiveVideo(null);
     setUserSubtitle(''); setMaxSubtitle(''); setAudioState('idle');

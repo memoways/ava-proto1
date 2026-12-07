@@ -8,14 +8,14 @@ import { addressesInterlocutor, replyWasHeard } from './speechPace';
 import { combineTranscriptParts } from './stt/finalization';
 
 /**
- * S4 lot 1 — one call state (plan: docs/plan_etat_appel.md).
+ * S4 — one call state (plan: docs/plan_etat_appel.md).
  *
- * Several readers walked the whole conversation log on every turn, each with its own loop: heard exchanges
- * (`crescendoExchange`), the account in progress (`accountState`), souvenirs already received
- * (`souvenirsToSetAside`), the character's own heard sentences (`buildAlreadySaidBlock`), the player's sentence
- * joined over an unheard reply (`joinUnheardPlayerTurn`), recall and abrupt leave (`callFarewell.ts`). This pure
- * reducer folds the log once, event by event, into one object; the selectors return exactly what those functions
- * return (proved on the bench's real histories, `callState.test.ts`). No behaviour change.
+ * Several readers walked the whole conversation log on every turn, each with its own loop: heard exchanges, the
+ * account in progress, souvenirs already received, the character's own heard sentences, the player's sentence joined
+ * over an unheard reply, recall and abrupt leave. This pure reducer folds the log once, event by event, into one
+ * object; since lot 2 its selectors are the only source of these values for the turn (`processPRD4Turn`) and the
+ * hang-up (`IndexPRD4.tsx`). The loops they replaced are frozen in `callState.legacyOracle.ts`, for the equality
+ * tests only (`callState.test.ts`, every prefix of the bench's real histories). No behaviour change.
  *
  * The log with its delivery receipts is the only copy of the receipts here; every value read from it follows the
  * same rules as the old readers:
@@ -26,8 +26,8 @@ import { combineTranscriptParts } from './stt/finalization';
  * - already said and call markers read the projected conversation (`projectDeliveredConversation`): a reply counts
  *   with its delivered words only, and a reply with none is absent.
  *
- * Not yet here (lot 2): the Game Master's report kept in the refs of `IndexPRD4.tsx`, and the readers' own loops,
- * which stay the live path except for the heard exchanges.
+ * Not here: the Game Master's report kept in the refs of `IndexPRD4.tsx`, and the second copy of the receipts in
+ * `conversation_memory.deliveryByCharacter` (see the plan, lot 2 decision).
  */
 
 export type CallEvent =
@@ -206,8 +206,9 @@ export function callStateFromHistory(history: readonly ConversationMessage[]): C
 }
 
 /**
- * `joinUnheardPlayerTurn`: the player cut replies before hearing any of them, so their sentence goes on. The state
- * without those exchanges, and the joined sentence. The saved log keeps them; only the turn's readers join.
+ * The player cut replies before hearing any of them (`cutBeforeHeard`), so their sentence goes on. The state without
+ * those exchanges, and the joined sentence. Only what the turn reads is joined (character, GM, search); the saved log
+ * and the screen keep both sentences and the cut replies.
  */
 export function joinUnheardTurn(state: CallState, nextText: string): { state: CallState; text: string } {
   let current = state;
@@ -232,35 +233,45 @@ function ledgerOf(state: CallState, character: RuntimeCharacter): CharacterLedge
   return ledger;
 }
 
-/** `crescendoExchange`: rank of the player's current sentence with this character. */
+/**
+ * Rank of the player's current sentence with one character: one more than the earlier exchanges whose reply was
+ * heard. A cancelled reply, or a fragment left without one, does not advance the crescendo.
+ */
 export function selectCrescendoExchange(state: CallState, character: RuntimeCharacter): number {
   return ledgerOf(state, character).heardExchanges + 1;
 }
 
-/** `accountState`: accounts heard in the current call, whether an acceptance still continues one, questions asked. */
+/**
+ * Accounts of the current call with one character: how many were heard, whether an acceptance (« pourquoi pas »)
+ * still continues one, and the questions the character already asked the other person in the session.
+ */
 export function selectAccountState(state: CallState, character: RuntimeCharacter): { heard: number; open: boolean; asked: string[] } {
   const ledger = ledgerOf(state, character);
   return { heard: ledger.accountsHeard, open: ledger.sinceRequest < ACCEPTANCE_WINDOW, asked: ledger.askedQuestions.slice(-ASKED_BEFORE_MAX) };
 }
 
-/** `isAccountFollowUp`. */
+/** The player asks for the rest of an account, or accepts to be told it. */
 export function selectIsAccountFollowUp(state: CallState, character: RuntimeCharacter, playerText: string): boolean {
   return continuesAccount(playerText) || acceptsAccount(playerText) && selectAccountState(state, character).open;
 }
 
-/** `souvenirsToSetAside`: on a follow-up of an account, the souvenirs already received in this call. */
+/**
+ * On a follow-up of an account (« et après », « pourquoi pas »): the souvenirs this character already received in
+ * replies heard during the current call, so the search brings something else (call 973aea25: the same one three turns
+ * in a row). Empty on any other sentence.
+ */
 export function selectSouvenirsToSetAside(state: CallState, character: RuntimeCharacter, playerText: string): ReadonlySet<string> {
   if (!selectIsAccountFollowUp(state, character, playerText)) return new Set();
   return new Set(ledgerOf(state, character).souvenirsThisCall);
 }
 
-/** `alreadySaidSentences`. */
+/** The character's own heard sentences of the session (most recent kept first), chronological, bounded. */
 export function selectAlreadySaidSentences(state: CallState, character: RuntimeCharacter,
   options: AlreadySaidOptions = ALREADY_SAID_DEFAULTS): string[] {
   return pickAlreadySaid(state.characters[character].heardReplies, options);
 }
 
-/** `buildAlreadySaidBlock`. */
+/** « Déjà dit » prompt block, or undefined when nothing long enough was said yet. */
 export function selectAlreadySaidBlock(state: CallState, character: RuntimeCharacter,
   options: AlreadySaidOptions = ALREADY_SAID_DEFAULTS): string | undefined {
   const lines = selectAlreadySaidSentences(state, character, options);
@@ -271,18 +282,31 @@ function currentCallIs(state: CallState, character: RuntimeCharacter): boolean {
   return state.calls.at(-1)?.role === character;
 }
 
-/** `isRecallOfCharacter`. */
+/**
+ * Same-session recall (3 Dec 2026, Ulrich's call test: Max recalled after a cut answered as if nothing had happened,
+ * nearly word for word). True on every turn of a call with this character when it already had an earlier call in
+ * this session. The session is the identity: same session, same person, whatever name the player gives.
+ */
 export function selectIsRecall(state: CallState, character: RuntimeCharacter): boolean {
   return currentCallIs(state, character) && state.calls.slice(0, -1).some((call) => call.role === character);
 }
 
-/** `previousCallLeftAbruptly`. */
+/**
+ * Decision 6: the character recalled in the same session learns once that the player left its previous call without
+ * a word. Only for its own previous call (another character's close never counts), only on the first player turn of
+ * the new call, only from this session's log (a new session starts with an empty log).
+ */
 export function selectPreviousCallLeftAbruptly(state: CallState, character: RuntimeCharacter): boolean {
   if (!currentCallIs(state, character) || state.playerSpokeInCall) return false;
   return state.calls.slice(0, -1).filter((call) => call.role === character).at(-1)?.abrupt === true;
 }
 
-/** `earlierSelfIntroductions`. */
+/**
+ * 3 Dec 2026 (Ulrich: « Tagada », then « Ulrich » on the recall, no reaction). The words the player used to name
+ * themself in this character's earlier calls of the session, quoted so the character can notice another name even
+ * once that call has left its history window. No name is extracted: the model reads the quote. Max two, latest kept.
+ * Another character's calls never count.
+ */
 export function selectEarlierSelfIntroductions(state: CallState, character: RuntimeCharacter): string | undefined {
   if (!currentCallIs(state, character)) return undefined;
   const current = state.calls.length - 1;
@@ -293,7 +317,11 @@ export function selectEarlierSelfIntroductions(state: CallState, character: Runt
   return quotes.length ? `Tout à l'heure, cette personne t'a dit : ${quotes.slice(-2).map((quote) => `« ${quote} »`).join(' puis ')}.` : undefined;
 }
 
-/** `isAbruptCallLeave` (unprojected log). */
+/**
+ * Leaving the current call with « Terminer l'appel » or the call shortcut: abrupt when the player's last sentence of
+ * the call (unprojected log) holds no farewell, including a call where the player said nothing. Only these two exits
+ * ask; the timer, a reload or a network cut never do.
+ */
 export function selectIsAbruptCallLeave(state: CallState, phrases: readonly string[]): boolean {
   const last = state.lastPlayerSentenceOfCall;
   return !last || !containsFarewell(last, phrases);
