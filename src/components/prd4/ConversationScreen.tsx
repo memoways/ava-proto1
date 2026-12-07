@@ -33,6 +33,8 @@ interface Props {
   /** Mode mains libres : un seul bouton pour ouvrir/couper le micro. */
   handsFree?: boolean;
   handsFreeListening?: boolean;
+  /** First call, greeting not saved yet: the microphone waits. */
+  openingPending?: boolean;
   onToggleHandsFree?: () => void;
   onHangUp: () => void;
   streamingAvatarActive?: boolean;
@@ -77,6 +79,7 @@ const ConversationScreen = ({
   onPTTRelease,
   handsFree = false,
   handsFreeListening = false,
+  openingPending = false,
   onToggleHandsFree,
   onHangUp,
   streamingAvatarActive: streamingAvatarRequested = false,
@@ -99,17 +102,18 @@ const ConversationScreen = ({
   const touchTargets = callLayout || touchFirst;
   // The call screen never shows the avatar stream, whatever the caller requests.
   const streamingAvatarActive = streamingAvatarRequested && activeCharacter === avatarCharacter && !callLayout;
-  const disabled = inputHeld || audioState === "mic_starting" || audioState === "user_finalizing" || audioState === "max_thinking" || audioState === "max_speaking";
+  const disabled = openingPending || inputHeld || audioState === "mic_starting" || audioState === "user_finalizing" || audioState === "max_thinking" || audioState === "max_speaking";
   const recording = audioState === "user_speaking";
 
   const handleToggleTalk = useCallback(() => {
+    if (openingPending) return;
     if (handsFree) {
       if (audioState !== "mic_starting") onToggleHandsFree?.();
       return;
     }
     if (audioState === "idle" && !inputHeld) onPTTPress();
     else if (audioState === "user_speaking") onPTTRelease();
-  }, [audioState, handsFree, handsFreeListening, inputHeld, onPTTPress, onPTTRelease, onToggleHandsFree]);
+  }, [audioState, handsFree, handsFreeListening, inputHeld, openingPending, onPTTPress, onPTTRelease, onToggleHandsFree]);
 
   useEffect(() => {
     const isInteractiveTarget = (target: EventTarget | null) => {
@@ -264,7 +268,7 @@ const ConversationScreen = ({
     <>
     {/* Status helper line */}
     <p role="status" aria-live="polite" hidden={handsFree} className="min-h-[1.25rem] text-xs uppercase tracking-[0.18em] text-muted-foreground/80">
-      {audioState === "idle" && (touchTargets ? "Touche pour parler" : "Clique pour parler")}
+      {audioState === "idle" && (openingPending ? "Un instant…" : touchTargets ? "Touche pour parler" : "Clique pour parler")}
       {audioState === "mic_starting" && "Micro en cours d'ouverture…"}
       {audioState === "user_speaking" && (touchTargets ? "Enregistrement — touche pour envoyer" : "Enregistrement — clique pour envoyer")}
       {audioState === "user_finalizing" && "Finalisation de tout ce qui a été dit…"}
@@ -275,7 +279,7 @@ const ConversationScreen = ({
     {handsFree ? (
       <>
         <p role="status" aria-live="polite" className="min-h-[1.25rem] text-xs uppercase tracking-[0.18em] text-muted-foreground/80">
-          {!handsFreeListening && audioState !== "mic_starting" && "Active le micro, puis parle librement"}
+          {!handsFreeListening && audioState !== "mic_starting" && (openingPending ? "Un instant…" : "Active le micro, puis parle librement")}
           {audioState === "mic_starting" && "Micro en cours d'ouverture…"}
           {handsFreeListening && audioState === "idle" && "À l'écoute…"}
           {handsFreeListening && audioState === "user_speaking" && "Je t'écoute…"}
@@ -285,7 +289,7 @@ const ConversationScreen = ({
         </p>
         <button
           onClick={handleToggleTalk}
-          disabled={audioState === "mic_starting"}
+          disabled={openingPending || audioState === "mic_starting"}
           className={cn(
             "mt-1 flex min-h-12 items-center gap-3 rounded-full border-2 px-6 py-3 text-sm font-semibold uppercase tracking-wider backdrop-blur-md transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 tablet:min-h-14 tablet:px-8 tablet:text-base",
             handsFreeListening

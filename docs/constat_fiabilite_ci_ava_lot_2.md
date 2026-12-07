@@ -51,6 +51,7 @@ remplace l'unique worker de la CI. Aucun changement de `playwright.config.ts` ni
 
 - **Test instable non corrigé** : « questionnaire conversationnel au clavier » (les deux variantes). Après
   « Terminer l'appel », la grille s'affiche parfois sans « Terminer et répondre au questionnaire ». 1 échec
-  sur 8 en le rejouant seul ; observé aussi avant ce lot. Cause non établie : test ou application.
+  sur 8 en le rejouant seul ; observé aussi avant ce lot. Cause établie au lot 3 : défaut de l'application
+  ([micro actif avant l'accueil](plan_micro_avant_accueil.md)).
 - D'autres tests Chromium passent parfois à la reprise sous forte charge (1 ou 2 par passage).
 - Mesures non refaites sur une machine au repos.

@@ -338,6 +338,14 @@ const IndexPRD4 = () => {
   const [handsFreeEnabled, setHandsFreeEnabled] = useState(handsFreeSettingsRef.current.enabled);
   const [handsFreeListening, setHandsFreeListening] = useState(false);
   const handsFreeListeningRef = useRef(false);
+  // First call: no microphone until the greeting is saved. Speaking earlier superseded the
+  // opening, so the session closed as abandoned and lost the questionnaire button.
+  const openingPendingRef = useRef(false);
+  const [openingPending, setOpeningPendingState] = useState(false);
+  const setOpeningPending = useCallback((pending: boolean) => {
+    openingPendingRef.current = pending;
+    setOpeningPendingState(pending);
+  }, []);
   const handsFreeTimerRef = useRef<number | null>(null);
   const handsFreeFinalizingRef = useRef(false);
   /** User message whose turn was cancelled by the player speaking on, before any reply was heard. */
@@ -638,6 +646,7 @@ const IndexPRD4 = () => {
     setShortcutTargets([]); shortcutCallIdRef.current = null;
     initialGreetingRef.current?.abort('experience-cleanup');
     initialGreetingRef.current = null;
+    setOpeningPending(false);
     detectorRef.current?.stop(); detectorRef.current = null;
     acousticRef.current?.reset(); acousticVoiceRef.current = false;
     streamedVoiceRef.current = null; rescueLifetimeRef.current.abort(); rescueRef.current.clear(); handsFreeNeedsRearmRef.current = false;
@@ -1397,6 +1406,7 @@ const IndexPRD4 = () => {
     }
     if (!isCurrent()) return;
 
+    setOpeningPending(true);
     setPhase("conversation_max");
     endedRef.current = false;
     conversationRef.current = [];
@@ -1485,6 +1495,7 @@ const IndexPRD4 = () => {
     timer.reset(configuredDuration); timer.start();
     openingCommitRef.current = null;
     conversationRef.current = [openingMsg];
+    setOpeningPending(false);
     gridSelectionLockRef.current = false;
     addMessage(openingMsg);
     setAudioState(
@@ -3093,7 +3104,7 @@ const IndexPRD4 = () => {
   }, [endLatencySegment, finishInputTelemetry, incrementPttError, processTurn, setAudioState, teardownSTT]);
 
   const handlePTTPress = useCallback(async () => {
-    if (endedRef.current || cinematicHoldsInput(cinematicRef.current)) return;
+    if (endedRef.current || openingPendingRef.current || cinematicHoldsInput(cinematicRef.current)) return;
     // Filet anti-blocage : si le verrou est resté coincé mais que l'état audio est
     // au repos (signe que le tour précédent a bien fini), on libère le verrou.
     if (isProcessingRef.current && state.audioState === "idle") {
@@ -3344,7 +3355,7 @@ const IndexPRD4 = () => {
   };
 
   const handleToggleHandsFree = useCallback(async () => {
-    if (endedRef.current) return;
+    if (endedRef.current || openingPendingRef.current) return;
     if (handsFreeListeningRef.current) {
       handsFreeNeedsRearmRef.current = false;
       if (micRecoveryTimerRef.current) window.clearTimeout(micRecoveryTimerRef.current);
@@ -4053,6 +4064,7 @@ const IndexPRD4 = () => {
               touchFirst={touchFirst}
               handsFree={handsFreeEnabled}
               handsFreeListening={handsFreeListening}
+              openingPending={openingPending}
               onToggleHandsFree={() => { micRecoveryRef.current.reset(); micGaveUpRef.current = false; void handleToggleHandsFree(); }}
               onHangUp={handleHangUp}
               streamingAvatarActive={streamingAvatarActive}

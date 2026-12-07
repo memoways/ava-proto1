@@ -7,6 +7,12 @@
 
 ---
 
+## 7 décembre 2026 — Attendre que Max décroche vraiment
+
+Un test échouait de temps en temps : le bouton du questionnaire disparaissait. Le test n'y était pour rien. Au premier
+appel, on pouvait parler avant que l'accueil soit enregistré, et l'appel se défaisait en silence. Ulrich a approuvé la
+correction : le micro attend quelques instants.
+
 ## 7 décembre 2026 — Plutôt après que trop tôt
 
 Ulrich a écouté : ça marche mieux, l'abri tombe juste, mais la scène de l'hôtel s'affichait avant que Max la raconte. Le
