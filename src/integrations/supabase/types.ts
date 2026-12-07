@@ -1631,6 +1631,7 @@ export type Database = {
       }
       video_triggers: {
         Row: {
+          after_reply: boolean
           ai_description: string | null
           characters: string[] | null
           context: string | null
@@ -1660,6 +1661,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          after_reply?: boolean
           ai_description?: string | null
           characters?: string[] | null
           context?: string | null
@@ -1688,6 +1690,7 @@ export type Database = {
           video_url?: string | null
         }
         Update: {
+          after_reply?: boolean
           ai_description?: string | null
           characters?: string[] | null
           context?: string | null

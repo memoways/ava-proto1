@@ -21,7 +21,8 @@
  *   the reply does not already say (`complement`), and the reply cue must be a
  *   concrete link.
  * - Presentation: spoken → after the reply, with its own sound (no double speech);
- *   silent → laid over the voice (overlay).
+ *   silent → laid over the voice (overlay), unless the general setting or the video's own box
+ *   « Après la réplique » (lot 16) makes it wait for the end of the reply.
  * - A decision that arrives late, for another turn, character or call, or while
  *   another video is on, is dropped (`extractDecisionBlockedReason`).
  */
@@ -50,7 +51,7 @@ const CUE_MAX_CHARS = 120;
 const SHOWN_LINE_MAX_CHARS = 140;
 
 export type ExtractVideo = Pick<VideoTriggerRow, "id" | "title" | "nature" | "characters" | "video_url" | "context" | "description"
-  | "ai_description" | "themes" | "priority" | "transcription" | "dialogue" | "transcription_verified" | "memory_refs">;
+  | "ai_description" | "themes" | "priority" | "transcription" | "dialogue" | "transcription_verified" | "memory_refs" | "after_reply">;
 
 export type ExtractUsability = "usable" | "not_extract" | "no_media" | "other_character" | "already_shown" | "transcript_unreliable";
 
@@ -70,8 +71,9 @@ export function extractUsability(
   return "transcript_unreliable";
 }
 
-export function extractPresentation(video: Pick<ExtractVideo, "dialogue">, placement: ExtractPlacement = "during"): CinematicPresentation {
-  return video.dialogue === "spoken" || placement === "after" ? "interrupt" : "overlay";
+export function extractPresentation(video: Pick<ExtractVideo, "dialogue" | "after_reply">, placement: ExtractPlacement = "during"): CinematicPresentation {
+  // The video's own box wins over the general setting (lot 16).
+  return video.after_reply || video.dialogue === "spoken" || placement === "after" ? "interrupt" : "overlay";
 }
 
 export type ExtractFrequencyBlock = "extracts_disabled" | "extract_first_turn" | "extract_spacing" | "extract_session_maximum";

@@ -25,6 +25,8 @@ import {
   mapVideoDialogue,
   mapVideoTranscription,
   isMissingMemoryRefColumnError,
+  AFTER_REPLY_PROPERTY,
+  isMissingAfterReplyColumnError,
   parseVideoMemoryRefs,
 } from "../_shared/videoMetadata.ts";
 import {
@@ -90,6 +92,7 @@ interface VideoSyncResult {
   stakes?: string[];
   on_screen?: string[];
   memory_refs?: string[];
+  after_reply?: boolean;
 }
 
 interface MemoryRefWarning {
@@ -402,6 +405,8 @@ serve(async (req) => {
     let labelColumnsAvailable = true;
     let memoryRefColumnAvailable = true;
     const memoryRefWarnings: MemoryRefWarning[] = [];
+    let afterReplyColumnAvailable = true;
+    let afterReplyPropertyFound = false;
     let vocabularySynced = false;
     let vocabulary: VideoLabelLists = { themes: [], emotions: [], stakes: [], on_screen: [] };
     const vocabularyPages = {
@@ -484,6 +489,11 @@ serve(async (req) => {
         if (!hasTimeline) memoryRefWarnings.push({ title, reason: 'property_missing' });
         for (const line of memory.unreadable) memoryRefWarnings.push({ title, reason: 'unreadable_line', line });
 
+        // An absent property is not an unchecked box: nothing is written then.
+        const hasAfterReply = typeof props[AFTER_REPLY_PROPERTY]?.checkbox === 'boolean';
+        const afterReply = extractCheckbox(props[AFTER_REPLY_PROPERTY]);
+        if (hasAfterReply) afterReplyPropertyFound = true;
+
         const record = {
           notion_id: page.id,
           title,
@@ -511,6 +521,8 @@ serve(async (req) => {
           // Outside the preservation rule on purpose: an emptied « Timeline » removes
           // the links, which are only edited in Notion.
           ...(memoryRefColumnAvailable && hasTimeline ? { memory_refs: memory.refs } : {}),
+          // Same reason: an unchecked box must reach the database.
+          ...(afterReplyColumnAvailable && hasAfterReply ? { after_reply: afterReply } : {}),
         });
         const writeVideo = async () =>
           (await supabase.from('video_triggers').upsert(videoPayload(), { onConflict: 'notion_id' })).error;
@@ -518,7 +530,9 @@ serve(async (req) => {
         // Additive migrations not applied yet: drop the missing group and retry. The
         // database names one missing column at a time, in no guaranteed order.
         while (vErr) {
-          if (memoryRefColumnAvailable && isMissingMemoryRefColumnError(vErr)) {
+          if (afterReplyColumnAvailable && isMissingAfterReplyColumnError(vErr)) {
+            afterReplyColumnAvailable = false;
+          } else if (memoryRefColumnAvailable && isMissingMemoryRefColumnError(vErr)) {
             memoryRefColumnAvailable = false;
           } else if (labelColumnsAvailable && isMissingVideoLabelColumnError(vErr)) {
             labelColumnsAvailable = false;
@@ -542,6 +556,7 @@ serve(async (req) => {
           title, themes, priority, type, nature, characters, has_url: !!videoUrl, ...extractFields,
           emotions, stakes, on_screen: onScreen,
           ...(hasTimeline ? { memory_refs: memory.refs } : {}),
+          ...(hasAfterReply ? { after_reply: afterReply } : {}),
         });
       }
 
@@ -904,6 +919,7 @@ serve(async (req) => {
       video_label_columns_synced: Boolean(videosDbId) && videoMetadataColumnsAvailable && labelColumnsAvailable,
       video_memory_refs_synced: Boolean(videosDbId) && memoryRefColumnAvailable,
       video_memory_ref_warnings: memoryRefWarnings,
+      video_after_reply_synced: Boolean(videosDbId) && afterReplyColumnAvailable && afterReplyPropertyFound,
       video_vocabulary_synced: vocabularySynced,
       video_vocabulary: vocabulary,
       wiped_all: wipedAll,

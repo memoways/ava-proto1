@@ -17,8 +17,11 @@ import {
 
 /** The hidden player needs about this long to load and reveal: the decision is dispatched this much before the target. */
 export const CUE_START_LEAD_MS = 1_500;
-/** Never wait longer than this for the cue (an estimate drifts over a long reply). */
-export const CUE_START_MAX_DELAY_MS = 20_000;
+/**
+ * Never wait longer than this for the cue (an estimate drifts over a long reply). Raised from 20 s in lot 16:
+ * a sentence ending around 33 s had its video shown around 21 s (call of 7 December 2026).
+ */
+export const CUE_START_MAX_DELAY_MS = 45_000;
 /** While the voice is not audible yet, check again this often. */
 export const CUE_SPEECH_POLL_MS = 200;
 /** Stop waiting for the voice after this long (the late checks then decide). */
@@ -101,13 +104,15 @@ export function cueStartsNow(delayMs: number, speechStartedAt: number | null): b
 
 /**
  * Waits for the voice to be audible (polling, bounded), then for the cue delay computed from the real speech
- * start, then calls `fire` with the total wait. The caller re-checks everything in `fire`.
+ * start, then calls `fire` with the total wait. If no voice becomes audible, it calls `onVoiceTimeout` instead.
  */
 export function scheduleCueStart(input: {
   delayMs: (speechStartedAt: number, now: number) => number;
   speechStartedAt: () => number | null;
   now: () => number;
   fire: (waitedMs: number) => void;
+  /** The voice never became audible: release the caller's reservation without showing the video. */
+  onVoiceTimeout?: (waitedMs: number) => void;
   setTimer?: (callback: () => void, ms: number) => unknown;
 }): void {
   const setTimer = input.setTimer ?? ((callback: () => void, ms: number) => window.setTimeout(callback, ms));
@@ -117,7 +122,7 @@ export function scheduleCueStart(input: {
     const started = input.speechStartedAt();
     if (started == null) {
       if (input.now() - begin < CUE_SPEECH_WAIT_MAX_MS) { setTimer(step, CUE_SPEECH_POLL_MS); return; }
-      fire();
+      input.onVoiceTimeout?.(Math.round(input.now() - begin));
       return;
     }
     const wait = input.delayMs(started, input.now());

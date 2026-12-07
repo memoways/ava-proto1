@@ -35,6 +35,8 @@ export interface VideoTriggerRow {
   on_screen?: string[] | null;
   /** Memories shown, « character:identifier ». Absent until the additive migration is applied. */
   memory_refs?: string[] | null;
+  /** « Après la réplique »: the extract waits for the end of the reply. Absent until the additive migration is applied. */
+  after_reply?: boolean | null;
 }
 
 // "*" keeps the read working before and after the additive metadata migration:

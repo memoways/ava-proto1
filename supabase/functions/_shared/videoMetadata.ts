@@ -163,3 +163,14 @@ export function isMissingMemoryRefColumnError(
   if (!error || (error.code !== "PGRST204" && error.code !== "42703")) return false;
   return (error.message ?? "").includes(MEMORY_REF_COLUMN);
 }
+
+export const AFTER_REPLY_PROPERTY = "Après la réplique";
+export const AFTER_REPLY_COLUMN = "after_reply";
+
+/** True when a write failed only because the « Après la réplique » migration is not applied yet. */
+export function isMissingAfterReplyColumnError(
+  error: { code?: string; message?: string } | null | undefined,
+): boolean {
+  if (!error || (error.code !== "PGRST204" && error.code !== "42703")) return false;
+  return (error.message ?? "").includes(AFTER_REPLY_COLUMN);
+}

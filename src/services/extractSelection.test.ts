@@ -447,6 +447,13 @@ describe("chronology and memory link (lot 10, call 6e7526f7)", () => {
   it("lot 11: « cue » placement lays a silent extract over the voice and keeps a spoken one after the reply", () => {
     expect(extractPresentation(extract({ id: "s" }), "cue")).toBe("overlay");
     expect(extractPresentation(spokenVerified, "cue")).toBe("interrupt");
+  });
+
+  it("« Après la réplique » : the video's own box wins over every general setting", () => {
+    for (const placement of ["during", "cue", "after"] as const) {
+      expect(extractPresentation(extract({ id: "box", after_reply: true }), placement)).toBe("interrupt");
+    }
+    expect(extractPresentation(extract({ id: "nobox", after_reply: false }), "cue")).toBe("overlay");
     expect(extractPlacementFrom("cue")).toBe("cue");
     expect(extractPlacementFrom("after")).toBe("after");
     expect(extractPlacementFrom("nonsense")).toBe("during");

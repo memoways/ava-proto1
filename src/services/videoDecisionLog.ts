@@ -188,6 +188,14 @@ export function extractMemoryJournal(input: {
   };
 }
 
+/** Lot 16: the extract was held to the end of the reply by its own Notion box, not by the general setting. */
+export function afterReplyJournalLine(payload: Record<string, unknown>, played: boolean): string | null {
+  if (payload.afterReplyBox !== true) return null;
+  return played
+    ? "Jouée après la réplique : case « Après la réplique » de la vidéo"
+    : "Case « Après la réplique » cochée : prévue après la réplique";
+}
+
 /** One French line for the admin tab, or null for events written without these fields. */
 export function memoryJournalLine(payload: Record<string, unknown>): string | null {
   const mode = payload.memoryLink;
@@ -261,6 +269,8 @@ export interface DecisionTurn {
   linkDetail: string | null;
   /** Memory fields of an extract decision, in one line; absent on other and older events. */
   memoryLine?: string | null;
+  /** Set when the video's own « Après la réplique » box decided its timing. */
+  afterReplyLine?: string | null;
   themes: string[];
   topics: string[];
   emotions: string[];
@@ -645,6 +655,7 @@ export function groupBySession(
       videoId: bucket.videoId,
       videoTitle: bucket.videoId ? (titles.get(bucket.videoId) ?? bucket.videoId) : null,
       memoryLine: memoryJournalLine(richest),
+      afterReplyLine: afterReplyJournalLine(richest, bucket.played),
       quote: quoteFrom(richest),
       confidence,
       candidates: parsed.candidates.map((candidate) => ({ ...candidate, title: titles.get(candidate.id) ?? candidate.title })),
