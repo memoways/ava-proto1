@@ -671,7 +671,7 @@ const IndexPRD4 = () => {
     setStreamingAvatarActive(false);
     setStreamingAvatarState("inactive");
     setAvatarVideoFit("cover");
-  }, []);
+  }, [setOpeningPending]);
 
   const finalizeAndEnd = useCallback(
     async (reason: string) => {
@@ -1557,6 +1557,7 @@ const IndexPRD4 = () => {
     prepareCall,
     renderResponseText,
     setAudioState,
+    setOpeningPending,
     setPhase,
     setSelectedCharacter,
     timer,
