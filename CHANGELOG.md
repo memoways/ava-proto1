@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 14 : la vidéo après la phrase repère] — 2026-12-07
+
+### Changed
+- Calage « À la phrase repère » (extraits) et « Cinématique à la phrase repère » : la vidéo vise la **fin** de la phrase repère,
+  jamais avant que la voix soit audible ; repère introuvable → fin de la première vraie phrase (`cueAlignedStart.ts`). Avancée
+  seulement pour garder le temps d'écran minimal, jamais avant le début de la phrase. Décision d'Ulrich après écoute : « plutôt
+  après que trop tôt ».
+
+### Verification
+- Appel d'écoute d'Ulrich (07.12 09:51, sandbox-ulrich) : hôtel joué trop tôt (repère = première phrase), abri juste,
+  `extract_identity_question` et `extract_feeling_question` vus au journal, aucun `overlay_*` d'abandon ; premier extrait joué.
+- Site relu à `13c4ac35` avant le lot. Tests unitaires du calcul, lint, typecheck, `test:regression`, `test:quality`,
+  `test:delivery`, e2e « superposition calée ». Constat [écoute et calage](docs/constat_ecoute_calage_apres_repere_lot_14.md).
+
+### Notes
+- Non écouté après correction, non publié ; aucune migration ni Edge Function.
+
 ## [Souvenirs et extraits vidéo, lot 13 : questions sans extrait et test du calage] — 2026-12-06
 
 ### Changed
