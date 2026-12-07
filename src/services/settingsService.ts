@@ -272,6 +272,11 @@ const llmDefaults: LLMSettings = {
   LLM_CHARACTER_PROVIDER: null,
 };
 
+/** Code defaults of the LLM settings (read-only copy, used by the environment comparison). */
+export function getDefaultLLMSettings(): LLMSettings {
+  return { ...llmDefaults, LLM_REASONING: {} };
+}
+
 const DEPRECATED_OPENROUTER_MODELS: Record<string, string> = {
   // Retired from OpenRouter (404, 2 December 2026): stored settings migrate on read.
   "google/gemini-2.5-flash": DEFAULT_TEXT_MODEL,
@@ -849,6 +854,11 @@ const gameplayDefaults: GameplaySettings = {
   CALL_FAREWELL_PHRASES: [...DEFAULT_CALL_FAREWELL_PHRASES],
   SPEECH_PACE: { ...DEFAULT_SPEECH_PACE },
 };
+
+/** Code defaults of the gameplay settings (read-only copy, used by the environment comparison). */
+export function getDefaultGameplaySettings(): GameplaySettings {
+  return { ...gameplayDefaults };
+}
 
 export function getGameplaySettings(): GameplaySettings {
   try {

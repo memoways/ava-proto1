@@ -3,9 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-07 (banc de conversation : 22 scénarios, mesures et juge)  
+> **Last Updated**: 2026-12-07 (comparer les environnements)  
 
 ---
+
+## 7 décembre 2026 — Cinq expériences sous un même nom
+
+On croyait comparer les avis de Benoît, de Romed et d'Ulrich sur la même expérience. L'écran « Comparer les
+environnements » montre le contraire : 21 réglages diffèrent, et presque tout ce qui a été écouté et réglé ces deux
+dernières semaines n'existe que dans la sandbox d'Ulrich. Les testeurs de Benoît parleront à un Max qui ne sait pas
+qu'ils sont bénévoles. L'écran ne change rien : il pose la question à trancher à trois.
 
 ## 7 décembre 2026 — Un banc pour entendre la différence
 

@@ -39,6 +39,7 @@ describe("Admin navigation invariants", () => {
       "character-runtime",
       "devices",
       "locales",
+      "compare-environments",
       "video-triggers",
       "extracts",
       "video-decisions",

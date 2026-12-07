@@ -45,6 +45,7 @@ import TestInvitationsTab from "@/components/admin/TestInvitationsTab";
 import ExperienceArchitectureTab from "@/components/ExperienceArchitectureTab";
 import DevicesTab from "@/components/admin/DevicesTab";
 import LocalesTab from "@/components/admin/LocalesTab";
+import EnvironmentComparisonTab from "@/components/admin/EnvironmentComparisonTab";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -658,6 +659,10 @@ export default function Admin() {
 
           <TabsContent value="locales">
             {activeTab === "locales" && <LocalesTab />}
+          </TabsContent>
+
+          <TabsContent value="compare-environments">
+            {activeTab === "compare-environments" && <EnvironmentComparisonTab />}
           </TabsContent>
 
           <TabsContent value="video-triggers">
