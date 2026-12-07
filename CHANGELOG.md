@@ -4,6 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 16 : case « Après la réplique » par vidéo] — 2026-12-07
+
+### Added
+- Case « Après la réplique » (Notion « Vidéos AVA », créée avec l'accord d'Ulrich, aucune vidéo cochée par l'agent). Cochée,
+  l'extrait joue après la voix, micro retenu jusqu'au retour, quel que soit le réglage général. Non cochée : rien ne change.
+- Colonne additive `video_triggers.after_reply` (faux par défaut), lue par `sync-notion` (tolère colonne ou propriété absente).
+- Onglet Extraits : état de la case. Journal « Décisions vidéo » : dit que la case a retenu la vidéo.
+
+### Changed
+- « À la phrase repère » : attente maximale 20 s → 45 s.
+
+### Fixed
+- Vidéo calée : jamais montrée si aucune voix n'est audible après 10 s (correctif repris de la PR #418).
+
+### Notes
+- Migration, redéploiement de `sync-notion` et publication non faits à la fusion. Non écouté.
+- [Constat](docs/constat_case_apres_replique_lot_16.md).
+
 ## [Souvenirs et extraits vidéo, lot 15 : l'hôtel encore trop tôt] — 2026-12-07
 
 ### Documentation

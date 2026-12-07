@@ -3,9 +3,15 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-07 (extraits : la vidéo après la phrase)  
+> **Last Updated**: 2026-12-07 (extraits : une case « Après la réplique » par vidéo)  
 
 ---
+
+## 7 décembre 2026 — La case que l'auteur coche
+
+Chaque vidéo a maintenant sa case « Après la réplique ». Cochée, elle attend que Max se taise, et le joueur ne reprend la
+parole qu'après l'image. Ulrich a aussi laissé plus de temps au calage des longues répliques et fermé la porte à une vidéo
+partie sans voix. Rien n'est encore publié ni écouté.
 
 ## 7 décembre 2026 — Une image qu'aucune phrase ne protège
 

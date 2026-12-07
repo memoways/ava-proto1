@@ -5,6 +5,7 @@ import {
   isExtractTranscriptReliable,
   isMissingExtractColumnError,
   isMissingMemoryRefColumnError,
+  isMissingAfterReplyColumnError,
   parseVideoMemoryRefs,
   mapVideoDialogue,
   mapVideoTranscription,
@@ -155,5 +156,14 @@ describe("video « Timeline » memory references", () => {
     expect(isMissingMemoryRefColumnError({ code: "42703", message: 'column "memory_refs" does not exist' })).toBe(true);
     expect(isMissingMemoryRefColumnError({ code: "23505", message: "memory_refs" })).toBe(false);
     expect(isMissingExtractColumnError({ code: "PGRST204", message: "Could not find the 'memory_refs' column" })).toBe(false);
+  });
+});
+
+describe("« Après la réplique » column", () => {
+  it("detects the missing column only", () => {
+    expect(isMissingAfterReplyColumnError({ code: "PGRST204", message: "Could not find the 'after_reply' column of 'video_triggers' in the schema cache" })).toBe(true);
+    expect(isMissingAfterReplyColumnError({ code: "42703", message: 'column "after_reply" does not exist' })).toBe(true);
+    expect(isMissingAfterReplyColumnError({ code: "23505", message: "after_reply" })).toBe(false);
+    expect(isMissingMemoryRefColumnError({ code: "PGRST204", message: "Could not find the 'after_reply' column" })).toBe(false);
   });
 });

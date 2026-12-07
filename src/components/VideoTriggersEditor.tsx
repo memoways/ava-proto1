@@ -227,6 +227,7 @@ function ExtractRulesPanel() {
       </div>
       <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
         {EXTRACT_PLACEMENT_OPTIONS.find((option) => option.value === settings.PLACEMENT)?.hint}
+        {" "}Une vidéo cochée « Après la réplique » dans Notion attend toujours la fin de la réplique.
       </p>
       <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
         <CompactNumber label="Tours avant le 1er" hint="Tours avant le premier extrait." value={settings.MIN_TURNS_BEFORE_FIRST}
@@ -1035,7 +1036,12 @@ export default function VideoTriggersEditor({ scope = "cinematics" }: { scope?: 
               {/* Editorial texts read by the Game Master. */}
               {isExtracts && (
                 <div className="space-y-2 border-t pt-3 text-xs">
-                  <TranscriptStatusBadge video={t} />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <TranscriptStatusBadge video={t} />
+                    <Badge variant={t.after_reply ? "default" : "outline"} data-testid="extract-after-reply">
+                      {t.after_reply ? "Après la réplique : cochée" : "Après la réplique : non cochée"}
+                    </Badge>
+                  </div>
                   {t.transcription && <TextField label="Transcription" clamp="line-clamp-4 whitespace-pre-line">{t.transcription}</TextField>}
                   <div className="flex flex-wrap items-center gap-2">
                     {(() => {

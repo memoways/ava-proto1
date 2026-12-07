@@ -11,7 +11,7 @@ const row = (over: Partial<VideoTriggerRow>): VideoTriggerRow => ({
 const rows = [
   row({ id: "c1", title: "Rêve lumineux", nature: "transformed" }),
   row({ id: "e1", video_url: "https://gumlet.tv/watch/6a3177ccb02ffb1d837801ec", title: "Procès-verbal", nature: "extract", dialogue: "spoken", transcription: "MAX : Signez ici.", transcription_verified: false }),
-  row({ id: "e2", video_url: "https://gumlet.tv/watch/6a3177ccb02ffb1d837801ec", title: "Couloir muet", nature: "extract", dialogue: "silent" }),
+  row({ id: "e2", video_url: "https://gumlet.tv/watch/6a3177ccb02ffb1d837801ec", title: "Couloir muet", nature: "extract", dialogue: "silent", after_reply: true }),
   row({ id: "e3", video_url: "https://gumlet.tv/watch/6a3177ccb02ffb1d837801ec", title: "Dialogue inconnu", nature: "extract" }),
   row({ id: "e4", notion_id: "n4", video_url: "https://gumlet.tv/watch/6a3177ccbf17ac22ca44a8bc", title: "Cuisine parlée", nature: "extract", dialogue: "spoken" }),
 ];
@@ -83,6 +83,13 @@ describe("VideoTriggersEditor sections", () => {
     expect(screen.getByText(/Un souvenir seul ne déclenche jamais une vidéo/)).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: "Condition" }));
     expect(screen.getByText(/Seuls les extraits reliés à un souvenir de la réplique/)).toBeTruthy();
+  });
+
+  it("shows the state of the « Après la réplique » box on each extract", async () => {
+    render(<VideoTriggersEditor scope="extracts" />);
+    const badges = (await screen.findAllByTestId("extract-after-reply")).map((el) => el.textContent);
+    expect(badges.filter((text) => text === "Après la réplique : cochée")).toHaveLength(1);
+    expect(badges.length).toBeGreaterThan(1);
   });
 
   it("keeps extracts out of the cinematics section", async () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  afterReplyJournalLine,
   criteriaSummary,
   filterSessions,
   decisionSessionTitle,
@@ -67,6 +68,14 @@ describe("videoDecisionJournal", () => {
     expect(String(fields.replyExcerpt).length).toBeLessThanOrEqual(300);
     expect(String(fields.userExcerpt).length).toBeLessThanOrEqual(200);
     expect(fields.linkDetail).toBe("name_only");
+  });
+});
+
+describe("afterReplyJournalLine", () => {
+  it("says the box held the video, and stays silent otherwise", () => {
+    expect(afterReplyJournalLine({ afterReplyBox: true }, true)).toContain("Jouée après la réplique");
+    expect(afterReplyJournalLine({ afterReplyBox: true }, false)).toContain("prévue après la réplique");
+    expect(afterReplyJournalLine({}, true)).toBeNull();
   });
 });
 

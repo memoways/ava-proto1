@@ -244,6 +244,7 @@ function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLa
         {turn.replyExcerpt && <p>Réplique : « {turn.replyExcerpt} »</p>}
         {turn.userExcerpt && <p>Joueur : « {turn.userExcerpt} »</p>}
         {turn.memoryLine && <p data-testid="video-decision-memory">{turn.memoryLine}</p>}
+        {turn.afterReplyLine && <p data-testid="video-decision-after-reply">{turn.afterReplyLine}</p>}
         <p>
           Candidates{turn.candidateCount != null ? ` (${turn.candidateCount})` : ""} :{" "}
           {turn.candidates.length ? turn.candidates.map((candidate) => candidate.title).join(", ") : "non enregistrées"}

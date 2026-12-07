@@ -65,6 +65,8 @@ interface NetworkFakeOptions {
   extraSettings?: Record<string, unknown>;
   /** Overlay cinematic selector answer (default: the E2E video, confidence 0.9). */
   overlaySelection?: { videoId: string | null; delayMs?: number };
+  /** Fields laid over the fake video row (e.g. a film extract). */
+  videoFields?: Record<string, unknown>;
 }
 
 function json(route: Route, body: unknown, status = 200) {
@@ -482,6 +484,7 @@ async function installNetworkFakes(
         transition_style: "fade_black",
         post_video_context: "Le souvenir familial vient d'être montré.",
         updated_at: new Date().toISOString(),
+        ...options.videoFields,
       }] : []);
     }
     if (table === "admin_users") {
@@ -673,6 +676,15 @@ async function installNetworkFakes(
           choices: [{ message: { content: JSON.stringify({ videoId: selection.videoId, confidence: 0.9,
             // Lot 2: a concrete link quoted from the reply and echoed by the video texts.
             replyCue: "Je me souviens de ce dimanche", videoCue: "un souvenir familial" }) }, finish_reason: "stop" }],
+          usage: { prompt_tokens: 10, completion_tokens: 8, total_tokens: 18 },
+        });
+      }
+      if (system.includes("Tu choisis un EXTRAIT DU FILM")) {
+        return json(route, {
+          id: "extract-selection", model: "e2e-model",
+          choices: [{ message: { content: JSON.stringify({ videoId: "44444444-4444-4444-8444-444444444444", confidence: 0.9,
+            replyCue: "Je me souviens de ce dimanche au bord du lac", videoCue: "un dimanche au bord du lac",
+            complement: "montre les bateaux qui rentrent au port" }) }, finish_reason: "stop" }],
           usage: { prompt_tokens: 10, completion_tokens: 8, total_tokens: 18 },
         });
       }
@@ -1606,6 +1618,38 @@ test("superposition : aucune vidéo pertinente selon la sélection — la répon
   // The post-reply GM recommended this video, but overlay mode never plays it after the reply.
   expect(fakes.getGmPostTurnCount()).toBeGreaterThanOrEqual(3);
   expect(fakes.getExperienceEvents().some((event) => event.event_type === "cinematic_played")).toBe(false);
+});
+
+// Memories lot 16 — the video's own box « Après la réplique » wins over « À la phrase repère ».
+test("extrait coché « Après la réplique » : joué après la voix, micro retenu jusqu'au retour", async ({ page }) => {
+  test.setTimeout(60_000);
+  const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Que s'est-il passé au bord du lac ?"];
+  const reply = "Je me souviens de ce dimanche au bord du lac, le vent soufflait fort, les bateaux rentraient au port.";
+  const fakes = await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true,
+    characterReplies: [undefined, undefined, reply] as unknown as string[],
+    extraSettings: { ava_extract_settings: { ENABLED: true, MIN_TURNS_BEFORE_FIRST: 2, MIN_TURNS_BETWEEN: 2, PLACEMENT: "cue" } },
+    videoFields: { title: "Dimanche au lac", nature: "extract", dialogue: "silent", after_reply: true,
+      description: "Un dimanche au bord du lac, des bateaux rentrent au port." } });
+  await speakThreeTurns(page, transcripts, 7_000);
+  const events = () => fakes.getExperienceEvents();
+  await expect.poll(() => events().find((event) => event.event_type === "cinematic_recommended")?.payload, { timeout: 10_000 })
+    .toMatchObject({ source: "extract_selector", presentation: "interrupt", afterReplyBox: true });
+  const endedAtDecision = (await audioState(page)).ended;
+  // The character is still speaking: nothing over it, and the microphone is already held.
+  await expect(overlayRoot(page)).toHaveCount(0);
+  expect(await nativeVideoPlaying(page)).toBe(false);
+  await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeDisabled();
+
+  const skipVideo = page.getByRole("button", { name: /Passer/ });
+  await expect.poll(() => nativeVideoPlaying(page), { timeout: 15_000 }).toBe(true);
+  expect((await audioState(page)).ended).toBeGreaterThan(endedAtDecision);
+  expect((await audioState(page)).paused).toBe(0);
+  // While the video plays, the call screen (and its microphone button) is not reachable.
+  await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toHaveCount(0);
+  await page.evaluate(() => { (window as Window & { __e2eLongAudioMs?: number }).__e2eLongAudioMs = 10; });
+  await skipVideo.click();
+  await expect.poll(() => veilPhase(page), { timeout: 5_000 }).toBe("idle");
+  await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled();
 });
 
 // Lot 13 — « Cinématique à la phrase repère » : the cue sentence (the fake selector quotes it) comes third.
