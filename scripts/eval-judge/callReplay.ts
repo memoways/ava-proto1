@@ -18,10 +18,10 @@
  * `--confirm-cost` with a `--max-cost-usd` cap. Raw output in output/eval-judge/
  * (ignored by git); Markdown report in docs/eval/replay_call_<date>_<session>.md.
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fail, log, openEvalSession, readArgs } from "./session";
+import { codeSha, fail, log, openEvalSession, readArgs, uuidRange } from "./session";
+import { replayCharacterTurn } from "./replayCharacterTurn";
 import {
   CALL_REPLAY_VERSION,
   buildReplayTurns,
@@ -48,24 +48,6 @@ const USAGE = `npm run eval:replay:call -- --session ID [options]
 /** Cost of one reply with the full sheet (bench of 28 November, proxy-llm, gpt-5.6-luna) + 15 %. */
 const COST_PER_REPLY_USD = 0.0042 * 1.15;
 const SOUVENIR_CODE = /\b[JS]-\d+\.\d+\b/;
-
-function uuidRange(prefix: string): [string, string] | null {
-  const hex = prefix.toLowerCase().replace(/[^0-9a-f]/g, "");
-  if (!hex || hex.length > 32) return null;
-  const pad = (value: string, fill: string) => {
-    const full = value.padEnd(32, fill);
-    return `${full.slice(0, 8)}-${full.slice(8, 12)}-${full.slice(12, 16)}-${full.slice(16, 20)}-${full.slice(20)}`;
-  };
-  return [pad(hex, "0"), pad(hex, "f")];
-}
-
-function codeSha(): string | null {
-  try {
-    const sha = execFileSync("git", ["rev-parse", "--short=8", "HEAD"], { encoding: "utf8" }).trim();
-    const dirty = execFileSync("git", ["status", "--porcelain", "--", "src"], { encoding: "utf8" }).trim();
-    return dirty ? `${sha}+local` : sha;
-  } catch { return null; }
-}
 
 async function main(): Promise<void> {
   const args = readArgs(process.argv.slice(2));
@@ -95,19 +77,15 @@ async function main(): Promise<void> {
   if (call.environment_id !== evalSession.environment) fail(`La session appartient à ${call.environment_id} : relancer avec --env ${call.environment_id}.`);
   log(`✓ Session ${call.id} · ${call.started_at}`);
 
-  const [{ getGameplaySettings, getLLMSettings }, pipeline, { processPRD4Turn }, { loadCharacterPrompt }, relationship,
-    { filterConversationMemoryForCharacter }, { normalizeStateProfile }, { normalizeDirectorConfig }, { EVAL_COST_FEATURE_KEYS, sumUsageCost },
-    { getSheetCompressionSettings, sheetCompressionFor }] = await Promise.all([
+  const [{ getGameplaySettings, getLLMSettings }, pipeline, { loadCharacterPrompt }, relationship,
+    { filterConversationMemoryForCharacter }, { normalizeDirectorConfig }, { EVAL_COST_FEATURE_KEYS, sumUsageCost }] = await Promise.all([
     import("@/services/settingsService"),
     import("@/services/evalJudgePipeline"),
-    import("@/services/prd4Orchestrator"),
     import("@/services/characterPromptService"),
     import("@/services/relationshipEngine"),
     import("@/services/conversationMemoryV1"),
-    import("@/services/characterState"),
     import("@/services/experienceOrchestration"),
     import("@/services/evalJudgeHeadless"),
-    import("@/services/characterSheetCompression"),
   ]);
 
   const { data: summaries } = await supabase.from("session_summaries")
@@ -206,42 +184,12 @@ async function main(): Promise<void> {
     for (let pass = 1; pass <= repeats && !dryRun && !stop; pass += 1) {
       if (spent + COST_PER_REPLY_USD > cap!) { stop = true; log(`✖ Plafond estimé atteint (${spent.toFixed(3)} $) : arrêt.`); break; }
       const { characterContext } = contexts.get(turn.character)!;
-      let text = "";
-      let failure: string | null = null;
-      let injectedMatches: boolean | null = null;
-      for (let attempt = 1; attempt <= 3; attempt += 1) {
-        try {
-          const result = await processPRD4Turn({
-            sessionId: null, conversationHistory: turn.history, userMessage: turn.userMessage, userRole: null,
-            hasSeenFilm: call.has_seen_film ?? null, userPostureRaw: call.user_posture_raw ?? null,
-            timeElapsedSeconds: turn.timeElapsedSeconds, characterContext, turnIndex: turn.turn,
-            gmGuidanceParts: turn.injected.text ? [{ kind: "gm_advice", text: turn.injected.text }] : [],
-            gmTopicsCovered: turn.injected.topicsCovered, gmSpeechState: turn.injected.speechState,
-            characterStateLogged: turn.characterStateUsed as never,
-            sheetCompression: sheetCompressionFor(getSheetCompressionSettings(), turn.character),
-            evaluationOverrides: {
-              featureKey: pipeline.EVAL_FEATURE_KEY,
-              conversationMemory: turn.memory,
-              frozenRagMatches: matches,
-              ...(director ? { directorRuntime: director } : {}),
-              ...(snapshot ? { speechRuntime: { rugosite: snapshot.rugosite ?? 0, settingsVersion: snapshot.settings_version ?? "", environmentId: snapshot.environment_id ?? env, recentStates: turn.recentSpeechStates } } : {}),
-              ...(snapshot && "state_profile" in snapshot ? { stateProfile: normalizeStateProfile(snapshot.state_profile) } : {}),
-              sessionSummary: turn.summary,
-              skipPostTurn: true,
-            },
-          });
-          result.labelPromise.catch(() => {});
-          const post = await result.postTurnPromise.catch(() => null);
-          if (post?.injected) injectedMatches = JSON.stringify(post.injected) === JSON.stringify(turn.injected);
-          if (result.characterError && /429|rate/i.test(result.characterError) && attempt < 3) { log("  ⏳ 429 : attente 20 s"); await new Promise((resolve) => setTimeout(resolve, 20_000)); continue; }
-          text = result.maxResponse;
-          failure = result.characterError ?? null;
-          break;
-        } catch (caught) {
-          failure = caught instanceof Error ? caught.message : String(caught);
-          if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, 5_000));
-        }
-      }
+      const { text, error: failure, injectedMatches } = await replayCharacterTurn({
+        character: turn.character, turn: turn.turn, history: turn.history, userMessage: turn.userMessage,
+        hasSeenFilm: call.has_seen_film ?? null, userPostureRaw: call.user_posture_raw ?? null,
+        timeElapsedSeconds: turn.timeElapsedSeconds, injected: turn.injected, characterStateUsed: turn.characterStateUsed,
+        memory: turn.memory, matches, director, snapshot, recentSpeechStates: turn.recentSpeechStates, summary: turn.summary, env,
+      }, characterContext);
       spent += COST_PER_REPLY_USD;
       entry.replays.push({ text, error: failure, injectedMatches, souvenirs: turn.souvenirIds, measure: measureReply(text, turn.userMessage, previous) });
       log(`    p${pass} · ${entry.replays.at(-1)!.measure.words} mots${failure ? ` · ✖ ${failure}` : ""}`);
