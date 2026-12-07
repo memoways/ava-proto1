@@ -107,6 +107,14 @@ l'obligation précédente de rejouer les E2E sur main après chaque fusion.
 1. Reproduction ciblée et validations locales adaptées ; pour un lot de code,
    `npm run test:quality` et `npm run test:delivery` verts avant push. Tout le lot
    (code, tests, plan, prompts, CHANGELOG) est commité avant le premier push.
+   **E2E avant push (Ulrich, 7 décembre 2026).** Si le lot touche `src/`,
+   `tests/e2e/`, les dépendances ou la configuration de test ou de build :
+   `npm run test:e2e:prepush` vert une fois, sur le commit à pousser (environ
+   4 min : Chromium, iPhone, iPad ; Firefox et WebKit de bureau restent à la CI).
+   Un test « flaky » (vert à la reprise) n'empêche pas de pousser ; le signaler.
+   Si le port 4173 est occupé, la commande s'arrête : attendre la fin de l'autre
+   campagne, ne pas tester le serveur d'une autre session. Lot documentaire : rien.
+   [Mesures](docs/constat_fiabilite_ci_ava_lot_2.md).
 2. La CI `Core experience quality` teste le HEAD exact de la PR, contenant main
    à jour, en jobs parallèles (qualité + E2E en 4 shards, ~8 min ; 25 min avant le
    3 novembre). Attendre run **et** job `regression-gates` verts, jamais queued,

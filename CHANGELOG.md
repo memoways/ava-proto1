@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fiabilité de la CI, lot 2 : les e2e avant push] — 2026-12-07
+
+### Added
+- `npm run test:e2e:prepush` : Chromium, iPhone et iPad, 4 workers, une reprise, refus d'un serveur déjà ouvert.
+- Règle dans AGENTS.md (approuvée par Ulrich) et [constat des mesures](docs/constat_fiabilite_ci_ava_lot_2.md).
+
+### Verification
+- Les 8 runs rouges du constat du lot 1 échouent aussi en local ; la sélection retenue les couvre tous.
+- Environ 4 min ; test « questionnaire conversationnel au clavier » encore instable, non corrigé.
+
 ## [Souvenirs et extraits vidéo, lot 14 : la vidéo après la phrase repère] — 2026-12-07
 
 ### Changed
