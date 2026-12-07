@@ -10,7 +10,9 @@
 import type { ConversationMessage, ExperienceDirectorConfig, GmInjectedToCharacter } from "@/types";
 import type { ConversationMemoryV1 } from "@/types/conversationMemory";
 import type { RAGMatch } from "@/services/ragService";
-import { log } from "./session";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { codeSha, log } from "./session";
 
 export interface FrozenCharacterTurn {
   character: "max" | "emma";
@@ -38,38 +40,67 @@ export interface ReplayedCharacterReply {
   injectedMatches: boolean | null;
 }
 
-export async function replayCharacterTurn(turn: FrozenCharacterTurn, characterContext: unknown): Promise<ReplayedCharacterReply> {
-  const [{ processPRD4Turn }, pipeline, { normalizeStateProfile }, { getSheetCompressionSettings, sheetCompressionFor }] = await Promise.all([
-    import("@/services/prd4Orchestrator"),
+type TurnInput = import("@/services/prd4Orchestrator").PRD4TurnInput;
+
+async function turnInput(turn: FrozenCharacterTurn, characterContext: unknown,
+  onCharacterInput?: NonNullable<TurnInput["evaluationOverrides"]>["onCharacterInput"]): Promise<TurnInput> {
+  const [pipeline, { normalizeStateProfile }, { getSheetCompressionSettings, sheetCompressionFor }] = await Promise.all([
     import("@/services/evalJudgePipeline"),
     import("@/services/characterState"),
     import("@/services/characterSheetCompression"),
   ]);
   const { snapshot } = turn;
+  return {
+    sessionId: null, conversationHistory: turn.history, userMessage: turn.userMessage, userRole: null,
+    hasSeenFilm: turn.hasSeenFilm, userPostureRaw: turn.userPostureRaw,
+    timeElapsedSeconds: turn.timeElapsedSeconds, characterContext: characterContext as never, turnIndex: turn.turn,
+    gmGuidanceParts: turn.injected.text ? [{ kind: "gm_advice", text: turn.injected.text }] : [],
+    gmTopicsCovered: turn.injected.topicsCovered, gmSpeechState: turn.injected.speechState,
+    characterStateLogged: turn.characterStateUsed as never,
+    sheetCompression: sheetCompressionFor(getSheetCompressionSettings(), turn.character),
+    evaluationOverrides: {
+      featureKey: pipeline.EVAL_FEATURE_KEY,
+      conversationMemory: turn.memory,
+      frozenRagMatches: turn.matches,
+      ...(turn.director ? { directorRuntime: turn.director } : {}),
+      ...(snapshot ? { speechRuntime: { rugosite: snapshot.rugosite ?? 0, settingsVersion: snapshot.settings_version ?? "", environmentId: snapshot.environment_id ?? turn.env, recentStates: turn.recentSpeechStates } } : {}),
+      ...(snapshot && "state_profile" in snapshot ? { stateProfile: normalizeStateProfile(snapshot.state_profile) } : {}),
+      sessionSummary: turn.summary,
+      skipPostTurn: true,
+      ...(onCharacterInput ? { onCharacterInput } : {}),
+    },
+  };
+}
+
+class InputsCaptured extends Error {}
+
+/**
+ * What the character's prompt of this turn is built from (S4 proof of identity), without calling the model:
+ * the turn stops once its inputs are built. Free. JSON-safe (functions and undefined dropped).
+ */
+export async function captureCharacterInputs(turn: FrozenCharacterTurn, characterContext: unknown): Promise<{ inputs: unknown; error: string | null }> {
+  const { processPRD4Turn } = await import("@/services/prd4Orchestrator");
+  let captured: unknown = null;
+  try {
+    await processPRD4Turn(await turnInput(turn, characterContext, (inputs) => {
+      captured = JSON.parse(JSON.stringify(inputs));
+      throw new InputsCaptured();
+    }));
+    return { inputs: null, error: "le tour n'a pas atteint la construction du prompt" };
+  } catch (caught) {
+    if (caught instanceof InputsCaptured) return { inputs: captured, error: null };
+    return { inputs: null, error: caught instanceof Error ? caught.message : String(caught) };
+  }
+}
+
+export async function replayCharacterTurn(turn: FrozenCharacterTurn, characterContext: unknown): Promise<ReplayedCharacterReply> {
+  const { processPRD4Turn } = await import("@/services/prd4Orchestrator");
   let text = "";
   let failure: string | null = null;
   let injectedMatches: boolean | null = null;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const result = await processPRD4Turn({
-        sessionId: null, conversationHistory: turn.history, userMessage: turn.userMessage, userRole: null,
-        hasSeenFilm: turn.hasSeenFilm, userPostureRaw: turn.userPostureRaw,
-        timeElapsedSeconds: turn.timeElapsedSeconds, characterContext: characterContext as never, turnIndex: turn.turn,
-        gmGuidanceParts: turn.injected.text ? [{ kind: "gm_advice", text: turn.injected.text }] : [],
-        gmTopicsCovered: turn.injected.topicsCovered, gmSpeechState: turn.injected.speechState,
-        characterStateLogged: turn.characterStateUsed as never,
-        sheetCompression: sheetCompressionFor(getSheetCompressionSettings(), turn.character),
-        evaluationOverrides: {
-          featureKey: pipeline.EVAL_FEATURE_KEY,
-          conversationMemory: turn.memory,
-          frozenRagMatches: turn.matches,
-          ...(turn.director ? { directorRuntime: turn.director } : {}),
-          ...(snapshot ? { speechRuntime: { rugosite: snapshot.rugosite ?? 0, settingsVersion: snapshot.settings_version ?? "", environmentId: snapshot.environment_id ?? turn.env, recentStates: turn.recentSpeechStates } } : {}),
-          ...(snapshot && "state_profile" in snapshot ? { stateProfile: normalizeStateProfile(snapshot.state_profile) } : {}),
-          sessionSummary: turn.summary,
-          skipPostTurn: true,
-        },
-      });
+      const result = await processPRD4Turn(await turnInput(turn, characterContext));
       result.labelPromise.catch(() => {});
       const post = await result.postTurnPromise.catch(() => null);
       if (post?.injected) injectedMatches = JSON.stringify(post.injected) === JSON.stringify(turn.injected);
@@ -83,4 +114,14 @@ export async function replayCharacterTurn(turn: FrozenCharacterTurn, characterCo
     }
   }
   return { text, error: failure, injectedMatches };
+}
+
+export interface CapturedInputs { key: string; inputs: unknown; error: string | null }
+
+/** Writes the captured inputs of a run (`--inputs-only`) and returns the file, to compare before / after. */
+export function writeCapturedInputs(outDir: string, name: string, captured: CapturedInputs[]): string {
+  mkdirSync(outDir, { recursive: true });
+  const file = path.join(outDir, `prompt-inputs-${name}-${codeSha()?.slice(0, 8) ?? "nosha"}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
+  writeFileSync(file, `${JSON.stringify({ codeSha: codeSha(), captured }, null, 2)}\n`, "utf8");
+  return file;
 }

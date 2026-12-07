@@ -128,7 +128,7 @@ export const RECALL_CONTEXT = 'RAPPEL DANS LA MÊME SESSION : tu as déjà parl�
 export const ABRUPT_LEAVE_CONTEXT = 'CONTINUITÉ DE L\'APPEL : la dernière fois, cette même personne a quitté ton appel d\'un coup, sans rien dire, sans au revoir. Dans cette première réponse, relève-le d\'abord avec tes propres mots et selon ton caractère (surprise, inquiétude, agacement léger…) et demande-lui ce qui s\'est passé. Ta réplique s\'arrête sur cette question : laisse-la répondre avant de parler d\'autre chose. N\'en fais ni un reproche répété ni le seul sujet.';
 
 /** A player sentence that may carry a name (« c'est Tagada », « je m'appelle Paul »): a capitalised word follows. */
-const SELF_INTRODUCTION = /(?:^|[^\p{L}])(?:[Cc]['’]est|[Jj]e m['’]appelle|[Jj]e suis|[Ii]ci)\s+(?!(?:Max|Emma|Ava|Léo|Mona)(?![\p{L}]))\p{Lu}\p{Ll}+/u;
+export const SELF_INTRODUCTION = /(?:^|[^\p{L}])(?:[Cc]['’]est|[Jj]e m['’]appelle|[Jj]e suis|[Ii]ci)\s+(?!(?:Max|Emma|Ava|Léo|Mona)(?![\p{L}]))\p{Lu}\p{Ll}+/u;
 export const EARLIER_INTRODUCTION_MAX_CHARS = 120;
 
 /**

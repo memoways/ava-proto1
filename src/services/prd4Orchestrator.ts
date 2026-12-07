@@ -61,7 +61,8 @@ import {
 } from "@/config/experienceRuntime";
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
 import { isRecallOfCharacter, earlierSelfIntroductions, previousCallLeftAbruptly } from "@/services/callFarewell";
-import { crescendoExchange, replyLimitForTurn, isAccountFollowUp, souvenirsToSetAside, type ReplyLimit } from "@/services/speechPace";
+import { replyLimitForTurn, isAccountFollowUp, souvenirsToSetAside, type ReplyLimit } from "@/services/speechPace";
+import { callStateFromHistory, selectCrescendoExchange } from "@/services/callState";
 import { searchSouvenirs, type FusedRAGQueryDetailed } from "@/services/ragQueryFusion";
 import { sliceConversationForCharacter, joinUnheardPlayerTurn } from "@/services/characterConversation";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
@@ -185,6 +186,11 @@ export interface PRD4TurnInput {
     stateProfile?: import("@/services/characterState").CharacterStateProfile | null;
     sessionSummary?: { summary: string; lastTurn: number } | null;
     skipPostTurn?: boolean;
+    /**
+     * Inputs replay (S4): receives what the character's prompt is built from, once built, before the model is
+     * called. Throwing from it stops the turn there (no model call). Sessionless only, never persisted.
+     */
+    onCharacterInput?: (inputs: { maxInput: MaxAgentInput; replyLimit: ReplyLimit }) => void;
     ragTopK?: number;
     ragThreshold?: number;
     ragRetrieveK?: number;
@@ -471,8 +477,9 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   const characterStateForGm = stateProfile && characterStateLevels ? { profile: stateProfile, levels: characterStateLevels } : null;
   const characterTimeCues = isCharacterTimeCuesEnabled(frameRuntime.config);
   const temporalValues = { timeElapsedSeconds: input.timeElapsedSeconds, sessionDurationSeconds, turnIndex };
-  // Speech crescendo: heard exchanges with this character in the session, and the tier the GM left.
-  const characterExchange = crescendoExchange(characterHistory);
+  // Speech crescendo: heard exchanges with this character in the session, and the tier the GM left. Read from the
+  // call state (S4 lot 1), folded from the same receipted history; the other readers keep their own loops for now.
+  const characterExchange = selectCrescendoExchange(callStateFromHistory(receiptedHistory), activeCharacter);
   const replyLimit = replyLimitForTurn({ exchange: characterExchange, relationship: relationshipState, settings: gameplay?.SPEECH_PACE, playerText: input.userMessage, history: characterHistory });
   input.streamControl?.onReplyLimit(replyLimit);
   const experienceFrame = buildExperienceFrame({
@@ -521,6 +528,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     // Tics lot 1: its own words of the whole call, beyond the few recent messages it sees.
     alreadySaid: buildAlreadySaidBlock(activeCharacter, input.conversationHistory),
   };
+  if (!input.sessionId) evaluationOverrides?.onCharacterInput?.({ maxInput, replyLimit });
   observeVoice(input.onVoiceObservation, "context_ready");
   span("character_context_reads", maxStart);
   try { input.onVersionsObserved?.(input.characterContext.promptUpdatedAt, "versionId" in frameRuntime ? frameRuntime.versionId : null); } catch { /* diagnostic only */ }

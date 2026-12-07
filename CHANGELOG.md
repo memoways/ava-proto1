@@ -4,6 +4,31 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [État d'appel unique, S4 lot 1] — 2026-12-07
+
+### Added
+- `src/services/callState.ts` (pur) : réducteur de l'état d'appel (événements `player_turn`, `reply`, `revise`),
+  jointure `joinUnheardTurn` et sélecteurs égaux aux anciennes fonctions : `crescendoExchange`, `accountState`,
+  `isAccountFollowUp`, `souvenirsToSetAside`, `buildAlreadySaidBlock`, `isRecallOfCharacter`,
+  `previousCallLeftAbruptly`, `earlierSelfIntroductions`, `isAbruptCallLeave`. 29 tests, dont l'égalité sur chaque
+  préfixe des 22 historiques du banc.
+- Mode gratuit `--inputs-only` d'`eval:replay:call` et d'`eval:bench` : entrées du prompt relevées sans appeler le
+  modèle (`evaluationOverrides.onCharacterInput`, sans session seulement), pour comparer avant / après.
+
+### Changed
+- `processPRD4Turn` lit le rang de l'échange dans l'état d'appel ; valeurs identiques (preuve dans le plan).
+- Exports sans changement de comportement : `replyWasHeard`, `cutBeforeHeard`, `SELF_INTRODUCTION`,
+  `pickAlreadySaid` (sélection du déjà-dit partagée).
+
+### Documentation
+- `docs/plan_etat_appel.md` (inventaire des parcours de l'historique, lot 1, lot 2),
+  `docs/eval/banc_conversation_20261207_s4-lot1-0bc10e4f.md`, `docs/prompt_reprise_etat_appel_lot_2.md` ; carte des
+  chantiers, plan du banc et état courant à jour.
+
+### Notes
+- Aucun changement de comportement : entrées du prompt identiques sur l'appel `176f605c` (8/8) et le banc (22/22).
+  Aucun réglage, migration ni Edge Function ; non publié.
+
 ## [Comparer les environnements, S2 lot 1] — 2026-12-07
 
 ### Added

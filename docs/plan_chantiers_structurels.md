@@ -94,7 +94,11 @@ pour Soleure (M4 personnages après S3, puisque les textes vivront dans Notion),
   [rapport](rapport_environnements_20261207.md). S2 lot 2 (aligner) attend la décision Ulrich / Benoît / Romed et la
   fin de la campagne (26 décembre).
 
+- S4 lot 1 (7 décembre) : réducteur `callState.ts` et ses sélecteurs, égaux aux anciennes fonctions sur les 22
+  historiques du banc ; le rang de l'échange y est lu ; entrées du prompt identiques avant / après (appel `176f605c`
+  8/8, banc 22/22, mode gratuit `--inputs-only`). [Plan et inventaire](plan_etat_appel.md).
+
 ## Prochain lot
 
-S4 lot 1 : [prompt de reprise](prompt_reprise_etat_appel_lot_1.md) (état d'appel unique, aucun changement de
-comportement). S2 lot 2 passe devant dès que la décision commune est prise.
+S4 lot 2 : [prompt de reprise](prompt_reprise_etat_appel_lot_2.md) (l'état devient la seule source, aucun changement
+de comportement). S2 lot 2 passe devant dès que la décision commune est prise.

@@ -182,7 +182,7 @@ function accountGuidance(ending: AccountEnding, asked: string[]): string {
 }
 
 /** Delivered text, or enough voice before the cut. No receipt (old sessions): the reply counts. */
-function replyWasHeard(reply: ConversationMessage): boolean {
+export function replyWasHeard(reply: ConversationMessage): boolean {
   const receipt = reply.delivery;
   if (!receipt || receipt.delivered?.trim()) return true;
   return (audibleReplyMs(receipt) ?? 0) >= HEARD_REPLY_MIN_AUDIBLE_MS;

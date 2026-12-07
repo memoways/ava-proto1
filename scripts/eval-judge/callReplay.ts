@@ -4,6 +4,7 @@
  *   npm run eval:replay:call -- --env sandbox-ulrich --session 973aea25                 (simulation, free)
  *   npm run eval:replay:call -- --env sandbox-ulrich --session 973aea25 --turns 2,3 --repeats 2
  *   npm run eval:replay:call -- … --confirm-cost --max-cost-usd 0.10                    (paid replay)
+ *   npm run eval:replay:call -- … --inputs-only                                          (prompt inputs, free)
  *
  * Every player turn of the call is replayed through the live chain
  * (`processPRD4Turn`, current code, current sheet), with the inputs the call
@@ -21,7 +22,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { codeSha, fail, log, openEvalSession, readArgs, uuidRange } from "./session";
-import { replayCharacterTurn } from "./replayCharacterTurn";
+import { captureCharacterInputs, replayCharacterTurn, writeCapturedInputs, type CapturedInputs } from "./replayCharacterTurn";
 import {
   CALL_REPLAY_VERSION,
   buildReplayTurns,
@@ -42,6 +43,8 @@ const USAGE = `npm run eval:replay:call -- --session ID [options]
   --repeats N               passages par tour (défaut 1)
   --confirm-cost            appels réels (avec --max-cost-usd) ; sinon simulation gratuite
   --max-cost-usd X          plafond obligatoire des appels réels
+  --inputs-only             relève seulement les entrées du prompt de chaque tour, sans appeler le modèle
+                            (gratuit ; preuve d'identité avant / après, chantier S4)
   --out DOSSIER             sortie brute (défaut output/eval-judge)
   --report FICHIER|none     rapport Markdown (défaut docs/eval/replay_call_<date>_<session>.md)`;
 
@@ -62,6 +65,9 @@ async function main(): Promise<void> {
   const capArg = args.get("max-cost-usd");
   const cap = capArg === undefined ? null : Number(capArg.replace(",", "."));
   if (confirm && (cap === null || !Number.isFinite(cap) || cap <= 0)) fail("--confirm-cost exige --max-cost-usd (plafond obligatoire).");
+  const inputsOnly = args.has("inputs-only");
+  if (inputsOnly && confirm) fail("--inputs-only n'appelle aucun modèle : retirer --confirm-cost.");
+  const captured: CapturedInputs[] = [];
 
   const evalSession = await openEvalSession(env);
   const { supabase } = evalSession;
@@ -147,7 +153,8 @@ async function main(): Promise<void> {
   };
 
   const estimate = Number((turns.length * repeats * COST_PER_REPLY_USD).toFixed(4));
-  log(`• ${turns.length} tour(s) × ${repeats} passage(s) · coût annoncé ≈ ${estimate.toFixed(3)} $${cap !== null ? ` · plafond ${cap.toFixed(2)} $` : ""}`);
+  log(inputsOnly ? `• ${turns.length} tour(s) · entrées du prompt seulement, aucun appel au modèle (gratuit)`
+    : `• ${turns.length} tour(s) × ${repeats} passage(s) · coût annoncé ≈ ${estimate.toFixed(3)} $${cap !== null ? ` · plafond ${cap.toFixed(2)} $` : ""}`);
   const dryRun = !confirm;
   if (!dryRun && estimate > cap!) fail(`Estimation ${estimate.toFixed(3)} $ au-dessus du plafond ${cap!.toFixed(2)} $.`, 2);
 
@@ -181,20 +188,34 @@ async function main(): Promise<void> {
       entry.notes.push({ key: "souvenirs_text", status: "missing", detail: `${turn.souvenirIds.length - matches.length} souvenir(s) introuvable(s) dans l'index actuel (réindexé ?)` });
     }
     log(`  tour ${turn.turn} · ${turn.character} · ${matches.length} souvenir(s) · palier ${entry.rebuiltTier ?? "?"} (enregistré ${turn.loggedTier ?? "—"})`);
+    const frozen = {
+      character: turn.character, turn: turn.turn, history: turn.history, userMessage: turn.userMessage,
+      hasSeenFilm: call.has_seen_film ?? null, userPostureRaw: call.user_posture_raw ?? null,
+      timeElapsedSeconds: turn.timeElapsedSeconds, injected: turn.injected, characterStateUsed: turn.characterStateUsed,
+      memory: turn.memory, matches, director, snapshot, recentSpeechStates: turn.recentSpeechStates, summary: turn.summary, env,
+    };
+    if (inputsOnly) {
+      const result = await captureCharacterInputs(frozen, contexts.get(turn.character)!.characterContext);
+      captured.push({ key: `tour ${turn.turn} · ${turn.character}`, ...result });
+      log(`    entrées ${result.error ? `✖ ${result.error}` : "relevées"}`);
+      continue;
+    }
     for (let pass = 1; pass <= repeats && !dryRun && !stop; pass += 1) {
       if (spent + COST_PER_REPLY_USD > cap!) { stop = true; log(`✖ Plafond estimé atteint (${spent.toFixed(3)} $) : arrêt.`); break; }
       const { characterContext } = contexts.get(turn.character)!;
-      const { text, error: failure, injectedMatches } = await replayCharacterTurn({
-        character: turn.character, turn: turn.turn, history: turn.history, userMessage: turn.userMessage,
-        hasSeenFilm: call.has_seen_film ?? null, userPostureRaw: call.user_posture_raw ?? null,
-        timeElapsedSeconds: turn.timeElapsedSeconds, injected: turn.injected, characterStateUsed: turn.characterStateUsed,
-        memory: turn.memory, matches, director, snapshot, recentSpeechStates: turn.recentSpeechStates, summary: turn.summary, env,
-      }, characterContext);
+      const { text, error: failure, injectedMatches } = await replayCharacterTurn(frozen, characterContext);
       spent += COST_PER_REPLY_USD;
       entry.replays.push({ text, error: failure, injectedMatches, souvenirs: turn.souvenirIds, measure: measureReply(text, turn.userMessage, previous) });
       log(`    p${pass} · ${entry.replays.at(-1)!.measure.words} mots${failure ? ` · ✖ ${failure}` : ""}`);
     }
     replayed.push(entry);
+  }
+
+  if (inputsOnly) {
+    await evalSession.close();
+    const file = writeCapturedInputs(path.resolve(process.cwd(), args.get("out") ?? "output/eval-judge"), `call-${call.id.slice(0, 8)}`, captured);
+    log(`✓ Entrées du prompt (${captured.filter((item) => !item.error).length}/${captured.length} tours) : ${path.relative(process.cwd(), file)}`);
+    return;
   }
 
   let costUsd: number | null = null;

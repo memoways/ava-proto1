@@ -21,7 +21,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { codeSha, fail, log, openEvalSession, readArgs, uuidRange } from "./session";
-import { replayCharacterTurn } from "./replayCharacterTurn";
+import { captureCharacterInputs, replayCharacterTurn, writeCapturedInputs, type CapturedInputs } from "./replayCharacterTurn";
 import {
   BENCH_KINDS,
   CONVERSATION_BENCH_VERSION,
@@ -52,6 +52,8 @@ const USAGE = `npm run eval:bench -- [options]
   --judge-model MODÈLE      modèle du juge (défaut celui du juge LLM d'Ava)
   --baseline FICHIER.json   passage précédent à comparer (avant / après)
   --label TEXTE             nom du passage (défaut SHA du code)
+  --inputs-only             relève seulement les entrées du prompt de chaque scénario, sans appeler le modèle
+                            (gratuit ; preuve d'identité avant / après, chantier S4)
   --confirm-cost            appels réels (avec --max-cost-usd) ; sinon simulation gratuite
   --max-cost-usd X          plafond obligatoire des appels réels
   --rejudge-missing F.json  rejuge seulement les répliques sans note d'un passage (répliques inchangées), réécrit
@@ -180,6 +182,9 @@ async function main(): Promise<void> {
   if (confirm && (cap === null || !Number.isFinite(cap) || cap <= 0)) fail("--confirm-cost exige --max-cost-usd (plafond obligatoire).");
   const baseline = args.get("baseline") ? JSON.parse(readFileSync(path.resolve(process.cwd(), args.get("baseline")!), "utf8")) as BenchRun : null;
   const dryRun = !confirm;
+  const inputsOnly = args.has("inputs-only");
+  if (inputsOnly && confirm) fail("--inputs-only n'appelle aucun modèle : retirer --confirm-cost.");
+  const captured: CapturedInputs[] = [];
   const rejudgeFile = args.get("rejudge-missing") ? path.resolve(process.cwd(), args.get("rejudge-missing")!) : null;
   const rejudge = rejudgeFile ? JSON.parse(readFileSync(rejudgeFile, "utf8")) as BenchRun : null;
   if (rejudge && !confirm) fail("--rejudge-missing exige --confirm-cost et --max-cost-usd.");
@@ -286,22 +291,36 @@ async function main(): Promise<void> {
     }) as RAGMatch);
     const config = scenario.directorVersionId ? bench.configs[scenario.directorVersionId] ?? null : null;
     log(`  ${scenario.id} · ${scenario.character} · ${matches.length} souvenir(s)`);
+    const frozen = {
+      character: scenario.character, turn: scenario.source.turn, history: scenario.history, userMessage: scenario.userMessage,
+      hasSeenFilm: scenario.session.hasSeenFilm, userPostureRaw: scenario.session.userPostureRaw,
+      timeElapsedSeconds: scenario.timeElapsedSeconds, injected: scenario.injected, characterStateUsed: scenario.characterStateUsed,
+      memory: scenario.memory, matches, director: config ? { versionId: scenario.directorVersionId, config } : null,
+      snapshot: scenario.session.speechRuntime, recentSpeechStates: scenario.recentSpeechStates, summary: scenario.summary, env,
+    };
+    if (inputsOnly) {
+      const captureResult = await captureCharacterInputs(frozen, contexts.get(scenario.character)!.characterContext);
+      captured.push({ key: scenario.id, ...captureResult });
+      log(`    entrées ${captureResult.error ? `✖ ${captureResult.error}` : "relevées"}`);
+      continue;
+    }
     for (let pass = 1; pass <= repeats && !dryRun && !stop; pass += 1) {
       const step = COST_PER_REPLY_USD + (judgeModel ? COST_PER_JUDGE_USD : 0);
       if (spent + step > cap!) { stop = true; log(`✖ Plafond estimé atteint (${spent.toFixed(3)} $) : arrêt.`); break; }
-      const reply = await replayCharacterTurn({
-        character: scenario.character, turn: scenario.source.turn, history: scenario.history, userMessage: scenario.userMessage,
-        hasSeenFilm: scenario.session.hasSeenFilm, userPostureRaw: scenario.session.userPostureRaw,
-        timeElapsedSeconds: scenario.timeElapsedSeconds, injected: scenario.injected, characterStateUsed: scenario.characterStateUsed,
-        memory: scenario.memory, matches, director: config ? { versionId: scenario.directorVersionId, config } : null,
-        snapshot: scenario.session.speechRuntime, recentSpeechStates: scenario.recentSpeechStates, summary: scenario.summary, env,
-      }, contexts.get(scenario.character)!.characterContext);
+      const reply = await replayCharacterTurn(frozen, contexts.get(scenario.character)!.characterContext);
       const verdict = reply.error ? null : await judge(scenario, reply.text);
       spent += step;
       result.runs.push({ text: reply.text, error: reply.error, measure: measureBenchReply(reply.text, scenario), judge: verdict });
       log(`    p${pass} · ${result.runs.at(-1)!.measure.words} mots${verdict ? ` · juge ${verdict.answers + verdict.inCharacter + verdict.faithful}/6` : ""}${reply.error ? ` · ✖ ${reply.error}` : ""}`);
     }
     results.push(result);
+  }
+
+  if (inputsOnly) {
+    await evalSession.close();
+    const inputsFile = writeCapturedInputs(path.resolve(process.cwd(), args.get("out") ?? "output/eval-judge"), "bench", captured);
+    log(`✓ Entrées du prompt (${captured.filter((item) => !item.error).length}/${captured.length} scénarios) : ${path.relative(process.cwd(), inputsFile)}`);
+    return;
   }
 
   let costUsd: number | null = null;

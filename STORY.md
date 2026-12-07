@@ -3,9 +3,18 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-07 (comparer les environnements)  
+> **Last Updated**: 2026-12-07 (état d'appel unique)  
 
 ---
+
+## 7 décembre 2026 — Un seul état pour l'appel
+
+Six bouts de code relisaient chacun tout l'appel pour savoir où on en était : combien d'échanges Max avait eus, s'il
+était en train de raconter, quels souvenirs il avait déjà reçus, ce qu'il avait déjà dit, si on le rappelait. Ils
+sont désormais pliés en un seul état, mis à jour à chaque réplique. Rien ne devait changer pour le joueur, et la
+preuve est faite avant toute écoute : sur un vrai appel et les 22 scénarios du banc, ce que reçoit le personnage est
+identique au caractère près. Un seul lecteur passe déjà par cet état ; les autres suivront au lot suivant.
+[Plan](docs/plan_etat_appel.md).
 
 ## 7 décembre 2026 — Cinq expériences sous un même nom
 
