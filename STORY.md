@@ -3,15 +3,21 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-07 (extraits : une case « Après la réplique » par vidéo)  
+> **Last Updated**: 2026-12-07 (extraits : souvenirs lisibles sous chaque vidéo)  
 
 ---
+
+## 7 décembre 2026 — Voir ce que l'image raconte
+
+Pour relire un extrait, il fallait retenir « J-3.16 » et aller chercher le souvenir dans la page du personnage. L'onglet
+Extraits montre maintenant, sous chaque vidéo, les souvenirs qu'elle illustre et leur texte. L'aide du calage dit enfin ce
+que le calage fait.
 
 ## 7 décembre 2026 — La case que l'auteur coche
 
 Chaque vidéo a maintenant sa case « Après la réplique ». Cochée, elle attend que Max se taise, et le joueur ne reprend la
 parole qu'après l'image. Ulrich a aussi laissé plus de temps au calage des longues répliques et fermé la porte à une vidéo
-partie sans voix. Rien n'est encore publié ni écouté.
+partie sans voix. Publié le jour même : à l'écoute, la scène de l'hôtel est arrivée après les mots de Max.
 
 ## 7 décembre 2026 — Une image qu'aucune phrase ne protège
 

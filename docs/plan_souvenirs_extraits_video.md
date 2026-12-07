@@ -296,6 +296,11 @@ Recherche fusionnée livrée en réglage désactivé par défaut, publiée puis 
 essayé, recette humaine non faite. [Constat](constat_requete_et_demarrage_lot_7.md) ·
 [reprise lot 8](prompt_reprise_souvenirs_extraits_video_lot_8.md).
 
+### Lot 17 : souvenirs dans l'onglet Extraits (7 décembre)
+
+Texte de chaque souvenir « Timeline » dépliable sous la vidéo, aide « phrase repère » corrigée. Aucun lot suivant
+identifié. [Constat](constat_souvenirs_dans_onglet_extraits_lot_17.md).
+
 ## 7. Validé par Ulrich (4 décembre 2026)
 
 1. **Schéma** : une colonne `video_triggers.memory_refs` au format `max:J-1.11`.

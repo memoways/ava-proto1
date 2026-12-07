@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs et extraits vidéo, lot 17 : souvenirs dans l'onglet Extraits] — 2026-12-07
+
+### Added
+- Admin › Expérience › Extraits : sous chaque vidéo, ses souvenirs (« Timeline ») et un volet avec le texte lu dans l'index.
+  Plusieurs fragments, référence sans texte indexé et lecture vide ou refusée sont dits à l'écran.
+
+### Fixed
+- Aide « phrase repère » (extraits et cinématiques) : elle annonçait un démarrage immédiat quand la phrase est introuvable.
+
+### Notes
+- Ni migration ni Edge Function. Non publié.
+- [Constat](docs/constat_souvenirs_dans_onglet_extraits_lot_17.md).
+
 ## [Souvenirs et extraits vidéo, lot 16 : case « Après la réplique » par vidéo] — 2026-12-07
 
 ### Added
@@ -19,7 +32,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - Vidéo calée : jamais montrée si aucune voix n'est audible après 10 s (correctif repris de la PR #418).
 
 ### Notes
-- Migration, redéploiement de `sync-notion` et publication non faits à la fusion. Non écouté.
+- Non faits à la fusion, puis faits le 7 décembre : migration, redéploiement de `sync-notion`, publication `8689c068`, écoute
+  d'Ulrich réussie (hôtel après la parole). Non réécouté : un extrait non coché à la phrase repère.
 - [Constat](docs/constat_case_apres_replique_lot_16.md).
 
 ## [Souvenirs et extraits vidéo, lot 15 : l'hôtel encore trop tôt] — 2026-12-07
