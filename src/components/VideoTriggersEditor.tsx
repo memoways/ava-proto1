@@ -52,6 +52,8 @@ import {
   selectExtractsToTranscribe,
   transcribeBlockedReason,
 } from "../../supabase/functions/_shared/videoTranscription";
+import { loadMemoryTexts, MEMORY_TEXTS_LOADING, type MemoryTexts } from "@/services/memoryTexts";
+import { VideoMemories } from "@/components/admin/VideoMemories";
 import { extractTranscriptStatus, type ExtractTranscriptStatus } from "../../supabase/functions/_shared/videoMetadata";
 import CinematicPreview from "@/components/CinematicPreview";
 import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
@@ -138,10 +140,12 @@ const EXTRACT_MEMORY_LINK_OPTIONS: ReadonlyArray<{ value: ExtractSettings["MEMOR
   { value: "required", label: "Condition", hint: "Seuls les extraits reliés à un souvenir de la réplique sont proposés. Les extraits sans référence « Timeline », et tout extrait pour un personnage sans souvenirs (Ava, Léo), ne sont plus montrés." },
 ];
 
+const CUE_ALIGNED_HINT = "La vidéo apparaît quand le personnage vient de dire la phrase qu'elle illustre (moment estimé d'après le texte). Phrase introuvable : après la première vraie phrase. Moment déjà passé : tout de suite. Jamais avant la voix ; sans voix audible après 10 s, pas de vidéo.";
+
 const EXTRACT_PLACEMENT_OPTIONS: ReadonlyArray<{ value: ExtractSettings["PLACEMENT"]; label: string; hint: string }> = [
   { value: "during", label: "Pendant la parole", hint: "L'extrait silencieux se superpose à la voix dès qu'il est choisi : il peut finir avant la phrase qu'il illustre." },
   { value: "after", label: "Après la réplique", hint: "L'extrait silencieux joue quand le personnage a fini de parler, pour montrer ce qu'il vient de raconter. La conversation attend la fin de l'extrait." },
-  { value: "cue", label: "À la phrase repère", hint: "L'extrait silencieux se superpose à la voix quand le personnage arrive à la phrase qu'il illustre (moment estimé d'après le texte, sans mesure du son). Si la phrase est introuvable ou déjà passée, il démarre tout de suite, comme « Pendant la parole »." },
+  { value: "cue", label: "À la phrase repère", hint: CUE_ALIGNED_HINT },
 ];
 
 function ExtractRulesPanel() {
@@ -337,7 +341,7 @@ function VideoTriggerRulesPanel() {
             onChange={(e) => update({ OVERLAY_VIDEO_GAIN_DB: Math.min(0, Math.max(-60, Number(e.target.value) || 0)) })}
           />
           </label>
-          <label htmlFor="cinematic-overlay-cue" className="flex items-center gap-2 text-sm" title="Superposition seulement. La cinématique d'ambiance démarre quand le personnage arrive à la phrase qu'elle illustre (moment estimé d'après le texte, sans mesure du son), au lieu du premier mot. Si la phrase est introuvable ou déjà passée, elle démarre tout de suite, comme avant. Éteint par défaut.">
+          <label htmlFor="cinematic-overlay-cue" className="flex items-center gap-2 text-sm" title={`Superposition seulement, à la place d'un démarrage au premier mot. ${CUE_ALIGNED_HINT} Éteint par défaut.`}>
             <Switch
               id="cinematic-overlay-cue"
               data-testid="cinematic-overlay-cue"
@@ -584,9 +588,12 @@ export default function VideoTriggersEditor({ scope = "cinematics" }: { scope?: 
   const [transcribeProgress, setTranscribeProgress] = useState<{ done: number; total: number } | null>(null);
   const [retranscribe, setRetranscribe] = useState(false);
   const [transcribeErrors, setTranscribeErrors] = useState<Record<string, string>>({});
+  const [memoryTexts, setMemoryTexts] = useState<MemoryTexts>(MEMORY_TEXTS_LOADING);
 
   const fetchTriggers = useCallback(async () => {
     setLoading(true);
+    // Souvenir texts are read beside the catalogue (list, « Refresh », sync) and never hold it back.
+    if (isExtracts) void loadMemoryTexts().then(setMemoryTexts);
     try {
       const rows = await listVideoTriggers();
       setTriggers(rows);
@@ -595,7 +602,7 @@ export default function VideoTriggersEditor({ scope = "cinematics" }: { scope?: 
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isExtracts]);
 
   useEffect(() => { fetchTriggers(); }, [fetchTriggers]);
   useEffect(() => {
@@ -1059,6 +1066,8 @@ export default function VideoTriggersEditor({ scope = "cinematics" }: { scope?: 
                   </div>
                 </div>
               )}
+
+              {isExtracts && <VideoMemories refs={t.memory_refs ?? []} texts={memoryTexts} />}
 
               {(t.context || t.description || t.ai_description) && (
                 <dl className="space-y-2 border-t pt-3 text-xs">

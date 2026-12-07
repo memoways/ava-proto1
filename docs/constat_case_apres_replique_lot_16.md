@@ -35,7 +35,9 @@ lint (0 erreur), typecheck, `test:regression`, `test:delivery` verts. `test:qual
 dépassements de 5 s sur une machine très chargée (charge ≈ 190), les 5 fichiers relancés avec 30 s : 48/48. Nouveau test de
 bout en bout : extrait coché, réglage « À la phrase repère », joué après la voix, « Passer », micro rendu. La CI de la PR fait foi.
 
-## 5. Reste à faire, avec l'accord d'Ulrich
+## 5. Mise en service (7 décembre, faite)
 
-Migration via le chat Lovable, redéploiement de `sync-notion` prouvé par un appel, publication, `data-commit-sha`, cases
-cochées puis synchronisation, appel d'écoute (hôtel : après la réplique ; abri : à la phrase repère) et lecture du journal.
+Avec l'accord d'Ulrich : migration `after_reply` appliquée, `sync-notion` redéployée et prouvée par la synchronisation,
+site publié sur `8689c068`, écoute d'Ulrich réussie (vidéo de l'hôtel après la parole), journal conforme.
+
+Non réécouté : un extrait silencieux **non coché** à la phrase repère.

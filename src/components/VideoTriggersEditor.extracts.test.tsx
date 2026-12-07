@@ -11,7 +11,7 @@ const row = (over: Partial<VideoTriggerRow>): VideoTriggerRow => ({
 const rows = [
   row({ id: "c1", title: "Rêve lumineux", nature: "transformed" }),
   row({ id: "e1", video_url: "https://gumlet.tv/watch/6a3177ccb02ffb1d837801ec", title: "Procès-verbal", nature: "extract", dialogue: "spoken", transcription: "MAX : Signez ici.", transcription_verified: false }),
-  row({ id: "e2", video_url: "https://gumlet.tv/watch/6a3177ccb02ffb1d837801ec", title: "Couloir muet", nature: "extract", dialogue: "silent", after_reply: true }),
+  row({ id: "e2", video_url: "https://gumlet.tv/watch/6a3177ccb02ffb1d837801ec", title: "Couloir muet", nature: "extract", dialogue: "silent", after_reply: true, memory_refs: ["max:J-1.11", "max:J-9.99"] }),
   row({ id: "e3", video_url: "https://gumlet.tv/watch/6a3177ccb02ffb1d837801ec", title: "Dialogue inconnu", nature: "extract" }),
   row({ id: "e4", notion_id: "n4", video_url: "https://gumlet.tv/watch/6a3177ccbf17ac22ca44a8bc", title: "Cuisine parlée", nature: "extract", dialogue: "spoken" }),
 ];
@@ -48,6 +48,13 @@ vi.mock("@/services/videoDecisionLog", async (importOriginal) => {
     })),
   };
 });
+vi.mock("@/services/memoryTexts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/memoryTexts")>()),
+  loadMemoryTexts: vi.fn(async () => ({
+    status: "ready",
+    byRef: new Map([["max:J-1.11", [{ title: "SOUVENIR MAX J-1.11 — L'hôtel", period: "Hier", body: "Tu entres dans l'hôtel." }]]]),
+  })),
+}));
 vi.mock("@/components/CinematicPreview", () => ({ default: () => null }));
 
 import VideoTriggersEditor from "@/components/VideoTriggersEditor";
@@ -92,11 +99,38 @@ describe("VideoTriggersEditor sections", () => {
     expect(badges.length).toBeGreaterThan(1);
   });
 
+  it("lists the souvenirs of each extract with their text, and says which has none", async () => {
+    render(<VideoTriggersEditor scope="extracts" />);
+    expect(await screen.findByText("Max J-1.11")).toBeTruthy();
+    const text = await screen.findByTestId("video-memory-text");
+    expect(text).toHaveTextContent("Tu entres dans l'hôtel.");
+    expect(text.closest("details")).not.toHaveAttribute("open");
+    expect(screen.getByTestId("video-memory-missing")).toHaveTextContent("aucun texte indexé");
+    expect(screen.getAllByText(/Aucun souvenir relié/)).toHaveLength(3);
+  });
+
+  it("says when the souvenir texts cannot be read, and keeps the references", async () => {
+    const { loadMemoryTexts } = await import("@/services/memoryTexts");
+    vi.mocked(loadMemoryTexts).mockResolvedValueOnce({ status: "empty" });
+    render(<VideoTriggersEditor scope="extracts" />);
+    expect(await screen.findByTestId("video-memories-unreadable")).toHaveTextContent("droits d'accès insuffisants ou index vide");
+    expect(screen.getByText("Max J-9.99")).toBeTruthy();
+    expect(screen.queryByTestId("video-memory-missing")).toBeNull();
+  });
+
+  it("states the cue timing the code applies", async () => {
+    render(<VideoTriggersEditor scope="extracts" />);
+    await screen.findByTestId("extract-rules");
+    fireEvent.click(screen.getByRole("radio", { name: "À la phrase repère" }));
+    expect(screen.getByText(/Phrase introuvable : après la première vraie phrase/)).toBeTruthy();
+  });
+
   it("keeps extracts out of the cinematics section", async () => {
     render(<VideoTriggersEditor />);
     await waitFor(() => expect(screen.getByText("Rêve lumineux")).toBeTruthy());
     expect(screen.queryByText("Procès-verbal")).toBeNull();
     expect(screen.queryByTestId("extract-rules")).toBeNull();
+    expect(screen.queryByTestId("video-memories")).toBeNull();
   });
 
   it("folds the smartphone presentation trial, apart from the durable cinematic rules", async () => {
