@@ -2459,11 +2459,10 @@ const IndexPRD4 = () => {
             const cueDelay = (speechStartedAt: number | null, now: number) => cueStartDelayMs({ replyText: result.maxResponse,
               replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)], speechStartedAt, now });
             if (!cueAligned || cueStartsNow(cueDelay(firstPlaybackAt, performance.now()), firstPlaybackAt)) { startOverlay(); return; }
-            scheduleCueStart({ delayMs: cueDelay, speechStartedAt: () => firstPlaybackAt, now: () => performance.now(), fire: (waitMs) => {
+            const skipCueOverlay = (waitMs: number, reason = "overlay_cue_wait_lost") => {
               const late = replyStillAhead();
               if (isCurrentTurn() && late.inFlight && late.enough && cinematicRef.current.phase === "idle" && activeCharacterRef.current === turnCharacter) {
-                startOverlay();
-                return;
+                if (firstPlaybackAt != null) { startOverlay(); return; }
               }
               // Never shown: the video may be offered again, its spacing is given back.
               triggeredVideoIdsRef.current = triggeredVideoIdsRef.current.filter((id) => id !== video.id);
@@ -2471,9 +2470,11 @@ const IndexPRD4 = () => {
                 lastVideoTurnRef.current = cinematicMetaRef.current.previousLastVideoTurn;
                 cinematicMetaRef.current = null;
               }
-              logOverlaySkip(!late.inFlight ? "overlay_reply_over" : late.enough ? "overlay_cue_wait_lost" : "overlay_reply_too_short",
+              logOverlaySkip(!late.inFlight ? "overlay_reply_over" : late.enough ? reason : "overlay_reply_too_short",
                 { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...overlayJournal() });
-            } });
+            };
+            scheduleCueStart({ delayMs: cueDelay, speechStartedAt: () => firstPlaybackAt, now: () => performance.now(),
+              fire: (waitMs) => skipCueOverlay(waitMs), onVoiceTimeout: (waitMs) => skipCueOverlay(waitMs, "overlay_voice_not_audible") });
           })().catch((cinematicError) => console.warn("[PRD4] overlay cinematic ignored:", cinematicError));
         }
 
@@ -2635,7 +2636,7 @@ const IndexPRD4 = () => {
             return;
           }
           extractClaim.settle(true);
-          scheduleCueStart({ delayMs: cueDelay, speechStartedAt: () => firstPlaybackAt, now: () => performance.now(), fire: (waitMs) => {
+          const skipCueExtract = (waitMs: number, voiceTimedOut = false) => {
             const late = replyAhead();
             const lateBlocked = extractDecisionBlockedReason({
               turnIsCurrent: isCurrentTurn(),
@@ -2646,15 +2647,18 @@ const IndexPRD4 = () => {
               enoughSpeechForOverlay: overlayHasTimeToShow(late.remainingSpeechMs),
               presentation: "overlay",
             });
-            if (!lateBlocked) { startExtract(); return; }
+            if (!lateBlocked && firstPlaybackAt != null) { startExtract(); return; }
             // Never shown: the extract may be offered again, its spacing is given back.
             triggeredVideoIdsRef.current = triggeredVideoIdsRef.current.filter((id) => id !== video.id);
             if (extractMetaRef.current?.videoId === video.id) {
               lastExtractTurnRef.current = extractMetaRef.current.previousLastExtractTurn;
               extractMetaRef.current = null;
             }
-            logExtractSkip(lateBlocked, { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...extractJournal(null, video.id) });
-          } });
+            const skipReason = voiceTimedOut && !lateBlocked ? "extract_voice_not_audible" : lateBlocked ?? "extract_cue_wait_lost";
+            logExtractSkip(skipReason, { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...extractJournal(null, video.id) });
+          };
+          scheduleCueStart({ delayMs: cueDelay, speechStartedAt: () => firstPlaybackAt, now: () => performance.now(),
+            fire: (waitMs) => skipCueExtract(waitMs), onVoiceTimeout: (waitMs) => skipCueExtract(waitMs, true) });
         })().catch((extractError) => console.warn("[PRD4] extract selection ignored:", extractError))
           .finally(() => extractClaim.settle(false));
 

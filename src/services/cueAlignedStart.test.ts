@@ -116,12 +116,15 @@ describe("scheduleCueStart", () => {
     expect(fired).toEqual([0]);
   });
 
-  it("gives up waiting for the voice after a bound and lets the caller decide", () => {
+  it("gives up waiting for the voice after a bound without firing the video", () => {
     const c = clock();
     const fired: number[] = [];
-    scheduleCueStart({ delayMs: () => 0, speechStartedAt: () => null, now: c.now, fire: (waited) => fired.push(waited), setTimer: c.setTimer });
+    const timedOut: number[] = [];
+    scheduleCueStart({ delayMs: () => 0, speechStartedAt: () => null, now: c.now, fire: (waited) => fired.push(waited),
+      onVoiceTimeout: (waited) => timedOut.push(waited), setTimer: c.setTimer });
     c.advance(CUE_SPEECH_WAIT_MAX_MS + CUE_SPEECH_POLL_MS);
-    expect(fired).toHaveLength(1);
-    expect(fired[0]).toBeGreaterThanOrEqual(CUE_SPEECH_WAIT_MAX_MS);
+    expect(fired).toEqual([]);
+    expect(timedOut).toHaveLength(1);
+    expect(timedOut[0]).toBeGreaterThanOrEqual(CUE_SPEECH_WAIT_MAX_MS);
   });
 });

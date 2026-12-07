@@ -101,13 +101,15 @@ export function cueStartsNow(delayMs: number, speechStartedAt: number | null): b
 
 /**
  * Waits for the voice to be audible (polling, bounded), then for the cue delay computed from the real speech
- * start, then calls `fire` with the total wait. The caller re-checks everything in `fire`.
+ * start, then calls `fire` with the total wait. If no voice becomes audible, it calls `onVoiceTimeout` instead.
  */
 export function scheduleCueStart(input: {
   delayMs: (speechStartedAt: number, now: number) => number;
   speechStartedAt: () => number | null;
   now: () => number;
   fire: (waitedMs: number) => void;
+  /** The voice never became audible: release the caller's reservation without showing the video. */
+  onVoiceTimeout?: (waitedMs: number) => void;
   setTimer?: (callback: () => void, ms: number) => unknown;
 }): void {
   const setTimer = input.setTimer ?? ((callback: () => void, ms: number) => window.setTimeout(callback, ms));
@@ -117,7 +119,7 @@ export function scheduleCueStart(input: {
     const started = input.speechStartedAt();
     if (started == null) {
       if (input.now() - begin < CUE_SPEECH_WAIT_MAX_MS) { setTimer(step, CUE_SPEECH_POLL_MS); return; }
-      fire();
+      input.onVoiceTimeout?.(Math.round(input.now() - begin));
       return;
     }
     const wait = input.delayMs(started, input.now());

@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Scan de bugs : attente de voix des vidéos calées] — 2026-12-07
+
+### Fixed
+- Une vidéo calée sur une phrase repère n'est plus lancée après l'attente bornée de 10 s si aucun premier son n'a été observé : sa réservation est libérée et le journal signale l'absence de voix. Cela conserve la règle du lot 14 : jamais de vidéo avant la voix audible.
+
+### Verification
+- Test unitaire ciblé de `scheduleCueStart` (le délai sans voix appelle l'abandon, jamais le déclenchement), typecheck et lint ciblé verts ; les trois avertissements React Hooks préexistants dans `IndexPRD4.tsx` restent inchangés.
+
 ## [Souvenirs et extraits vidéo, lot 14 : la vidéo après la phrase repère] — 2026-12-07
 
 ### Changed
