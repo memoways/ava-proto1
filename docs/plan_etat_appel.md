@@ -124,7 +124,10 @@ les sept fichiers concernés, comme sur main. Restent hors de l'état, comme pr�
   identiques**, banc **22 scénarios sur 22 identiques** (`maxInput` et limite de réplique, clé par clé).
 - Contre-épreuve : avec deux sélecteurs volontairement faussés (rang de l'échange + 1, rappel inversé), le banc donne
   0 scénario sur 22 identique ; code rétabli ensuite. La mesure voit donc un écart.
-- Banc payant : voir le compte rendu de la PR du lot.
+- Banc payant, un passage (0,41 $) face au passage du lot 1 :
+  [rapport](eval/banc_conversation_20261207_s4-lot2-b687a26e.md). Mots, souvenirs redonnés, chronologie « pareils » ;
+  tics 1,59 → 1,77 et note 5,14 → 5,09 lus « moins bien », mais les entrées sont identiques : tirage du modèle (un
+  passage contre un, bruit non mesurable ; 1,77 est la valeur du passage S1 de `55b6c737`).
 
 ### Décision — report du Game Master et seconde copie des reçus
 

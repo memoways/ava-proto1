@@ -52,7 +52,7 @@ Sources : base Notion « Tâches Storygami » (Gamilab, lue le 4 décembre), `do
 |---|---|---|---|---|
 | S1 | Rejeu d'appel et banc de conversation | Rejouer un appel réel tour par tour avec ce qui a été enregistré (sortie du Game Master, souvenirs trouvés, reçus) ; ~20 scénarios fixes ; mesures automatiques (longueur, tics, redites, souvenirs en double, chronologie) et juge ; rapport avant / après | Agent | 2 lots |
 | S2 | Configuration de référence commune | Un profil d'expérience unique pour toutes les sandbox (restent propres : sortie voix / avatar, appareil, langues, base d'évaluation) ; écran Admin « Comparer les environnements » en lecture seule | Discussion Ulrich / Benoît / Romed, puis agent | 1 lot |
-| S4 | État d'appel unique | Un module pur (réducteur) : répliques dites et entendues, récit en cours, souvenirs donnés, échanges, rappel, adieu, report du Game Master ; seule entrée du prompt, du Game Master et du journal ; **aucun changement de comportement** (rejeu S1 identique) | Agent | 2 lots |
+| S4 | État d'appel unique | Un module pur (réducteur) : répliques dites et entendues, récit en cours, souvenirs donnés, échanges, rappel, adieu, report du Game Master ; seule entrée du prompt, du Game Master et du journal ; **aucun changement de comportement** (rejeu S1 identique) | Agent | 3 lots (le 3e : report du Game Master) |
 | S3 | Contrat de parole, source unique | Notion décide quoi dire et comment (principes de la Bible, manière de parler, récit, questions) ; le code ne garde que des contraintes mécaniques (budget de longueur, plafond technique, faits d'état de S4) et une hiérarchie écrite une fois. Inventaire des ~15 sources et ~9 filtres : déplacer, fusionner ou supprimer, chaque retrait mesuré par S1 | Ulrich + Romed (Bible 2a, décision « où vivent les principes »), puis agent | 2 à 3 lots |
 | S5 | Mémoire des appels longs | Protocole C rejoué par S1, puis faits établis gardés à part dans l'état de S4 | Agent + Ulrich | 1 à 2 lots |
 
@@ -98,7 +98,12 @@ pour Soleure (M4 personnages après S3, puisque les textes vivront dans Notion),
   historiques du banc ; le rang de l'échange y est lu ; entrées du prompt identiques avant / après (appel `176f605c`
   8/8, banc 22/22, mode gratuit `--inputs-only`). [Plan et inventaire](plan_etat_appel.md).
 
+- S4 lot 2 (7 décembre) : l'état d'appel est la seule source des lecteurs du tour et du raccrochage ; anciennes
+  boucles retirées (figées pour les tests) ; entrées identiques (8/8, 22/22). Report du Game Master proposé pour un
+  lot 3. [Plan](plan_etat_appel.md).
+
 ## Prochain lot
 
-S4 lot 2 : [prompt de reprise](prompt_reprise_etat_appel_lot_2.md) (l'état devient la seule source, aucun changement
-de comportement). S2 lot 2 passe devant dès que la décision commune est prise.
+S4 lot 3 : [prompt de reprise](prompt_reprise_etat_appel_lot_3.md) (report du Game Master dans un réducteur pur, mesure
+de la seconde copie des reçus, aucun changement de comportement). S2 lot 2 passe devant dès que la décision commune est
+prise ; S3 lot 1 attend la décision « où vivent les principes » (Ulrich + Romed).
