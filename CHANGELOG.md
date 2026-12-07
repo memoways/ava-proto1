@@ -4,6 +4,29 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [État d'appel unique, S4 lot 2] — 2026-12-07
+
+### Changed
+- `processPRD4Turn` : jointure, rang de l'échange, récit en cours, suite de récit, souvenirs écartés, déjà dit,
+  rappel, départ brusque et présentations lus dans l'état d'appel (`callState.ts`) ; `replyLimitForTurn` reçoit
+  `account` (sélecteur) au lieu de l'historique du personnage.
+- `IndexPRD4.tsx` : le départ sans au revoir se lit par `selectIsAbruptCallLeave` ; `queryReplay.ts` lit les souvenirs
+  écartés par le sélecteur.
+
+### Removed
+- Anciennes boucles : `crescendoExchange`, `accountState`, `isAccountFollowUp`, `souvenirsToSetAside`,
+  `alreadySaidSentences`, `buildAlreadySaidBlock`, `joinUnheardPlayerTurn`, `lastPlayerSentenceOfCall`,
+  `isAbruptCallLeave`, `previousCallLeftAbruptly`, `isRecallOfCharacter`, `earlierSelfIntroductions`. Figées pour les
+  tests d'égalité seulement dans `src/services/callState.legacyOracle.ts`.
+
+### Documentation
+- `docs/plan_etat_appel.md` (lot 2, décision sur le report du Game Master et la seconde copie des reçus),
+  `docs/eval/banc_conversation_20261207_s4-lot2-b687a26e.md`, `docs/prompt_reprise_etat_appel_lot_3.md`.
+
+### Notes
+- Aucun changement de comportement : entrées du prompt identiques (appel `176f605c` 8/8, banc 22/22) ; tests migrés
+  sans perte de cas. Aucun réglage, migration ni Edge Function ; non publié.
+
 ## [État d'appel unique, S4 lot 1] — 2026-12-07
 
 ### Added

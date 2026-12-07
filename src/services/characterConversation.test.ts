@@ -4,10 +4,10 @@ import {
   CHARACTER_NO_TRANSFER_INSTRUCTIONS,
   continueCancelledPlayerTurn,
   hasSpokenWithCharacter,
-  joinUnheardPlayerTurn,
   sliceConversationForCharacter,
   tagSpokenWith,
 } from "./characterConversation";
+import { callStateFromHistory, joinUnheardTurn } from "./callState";
 
 const log: ConversationMessage[] = [
   tagSpokenWith({ role: "max", content: "Allô ?", timestamp: 1 }, "max"),
@@ -86,7 +86,13 @@ describe("continueCancelledPlayerTurn", () => {
   });
 });
 
-describe("joinUnheardPlayerTurn", () => {
+// The join is read from the call state (S4 lot 2).
+function joinUnheardPlayerTurn(history: ConversationMessage[], nextText: string) {
+  const joined = joinUnheardTurn(callStateFromHistory(history), nextText);
+  return { history: [...joined.state.messages], text: joined.text };
+}
+
+describe("joinUnheardTurn", () => {
   const user = (content: string, timestamp: number): ConversationMessage => ({ role: "user", content, timestamp });
   const cut = (extra: Record<string, unknown>, timestamp: number): ConversationMessage => ({
     role: "max", content: "Oui, c'est moi.", timestamp,

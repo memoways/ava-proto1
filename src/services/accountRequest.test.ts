@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { asksForAccount, continuesAccount } from './accountRequest';
-import { addressesInterlocutor, replyLimitForTurn, souvenirsToSetAside } from './speechPace';
+import { addressesInterlocutor, replyLimitForTurn } from './speechPace';
+import { callStateFromHistory, selectAccountState, selectSouvenirsToSetAside } from './callState';
 import { buildResponseStreamContract, validateRecoverySpeech } from './responseIntentStream';
 import type { ConversationMessage } from '@/types';
 
@@ -76,7 +77,8 @@ describe('the accounts of a call do not end the same way', () => {
   const user = (content: string): ConversationMessage => ({ role: 'user', content, spokenWith: 'max', timestamp: 0 });
   const max = (content: string): ConversationMessage => ({ role: 'max', content, spokenWith: 'max', timestamp: 0 });
   const turn = (playerText: string, history: ConversationMessage[] = []) =>
-    replyLimitForTurn({ exchange: 1, relationship: { tier: 'contact', evidence: [] }, playerText, history });
+    replyLimitForTurn({ exchange: 1, relationship: { tier: 'contact', evidence: [] }, playerText,
+      account: selectAccountState(callStateFromHistory(history), 'max') });
   const told = (count: number, reply = 'Je peux pas.') =>
     Array.from({ length: count }, () => [user('Raconte-moi.'), max(reply)]).flat();
 
@@ -138,6 +140,9 @@ describe('a follow-up of an account brings something else', () => {
   const max = (...souvenirs: string[]): ConversationMessage => ({ role: 'max', content: 'Je revois la porte.', spokenWith: 'max', timestamp: 0,
     pipeline: { prompt: { variant: 'optimized_v3', systemChars: 0, limitChars: 0, sections: [], souvenirs } } });
   const history = [user('Raconte-moi.'), max('a', 'b'), user('Et après.'), max('b', 'c')];
+  // Read from the call state (S4 lot 2), as the search reads it.
+  const souvenirsToSetAside = (log: ConversationMessage[], playerText: string) =>
+    selectSouvenirsToSetAside(callStateFromHistory(log), 'max', playerText);
 
   it.each(['chalet. Et puis après,', 'Et après.', 'D’accord. Puis, après', 'Continue.', 'Dis-m’en plus.', 'And then?'])(
     'reads « %s » as asking for the rest', (text) => expect(continuesAccount(text)).toBe(true));

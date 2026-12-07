@@ -3,9 +3,18 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-07 (état d'appel unique)  
+> **Last Updated**: 2026-12-07 (état d'appel, seule source)  
 
 ---
+
+## 7 décembre 2026 — L'état de l'appel devient la seule source
+
+Les six bouts de code qui relisaient l'appel chacun de leur côté n'existent plus dans le jeu : le tour de Max et le
+bouton « Terminer l'appel » lisent tous l'état unique. Leur ancienne forme est gardée dans un fichier de test, pour
+vérifier à chaque changement que l'état rend toujours les mêmes valeurs. Rien ne change pour le joueur : ce que reçoit
+le personnage est encore identique au caractère près, sur un vrai appel et les 22 scénarios du banc. Reste à décider
+du « report » du Game Master (ses conseils gardés d'un tour à l'autre dans la page d'appel) : proposé pour le lot
+suivant. [Plan](docs/plan_etat_appel.md).
 
 ## 7 décembre 2026 — Un seul état pour l'appel
 

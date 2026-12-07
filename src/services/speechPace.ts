@@ -6,7 +6,7 @@
  */
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import type { ConversationMessage, RelationshipEvidence, RelationshipState } from '@/types';
-import { acceptsAccount, asksForAccount, continuesAccount } from './accountRequest';
+import { acceptsAccount, asksForAccount } from './accountRequest';
 import { audibleReplyMs, HEARD_REPLY_MIN_AUDIBLE_MS } from "./responseDelivery";
 
 export { HEARD_REPLY_MIN_AUDIBLE_MS };
@@ -14,7 +14,7 @@ export { HEARD_REPLY_MIN_AUDIBLE_MS };
 export interface SpeechPaceSettings {
   openingMaxSentences: number;
   openingWords: number;
-  /** First exchange with a character (counted per character in the session, `crescendoExchange`) that opens up. */
+  /** First exchange with a character (counted per character in the session, `selectCrescendoExchange`) that opens up. */
   openFromExchange: number;
   openMaxSentences: number;
   openWords: number;
@@ -118,62 +118,18 @@ const ENDING_GUIDANCE: Record<AccountEnding, string> = {
 
 /** A sentence spoken to the other person, as opposed to a question the character asks itself. */
 const ADDRESSED = /(?<![\p{L}])(?:(?:tu|toi|te|ton|ta|tes|vous|votre|vos)(?![\p{L}])|t['’])/iu;
-const ASKED_BEFORE_MAX = 4;
-
-/** A request to be told stays open for an acceptance over this many further player sentences. */
-const ACCEPTANCE_WINDOW = 2;
-
 export function addressesInterlocutor(sentence: string): boolean {
   return ADDRESSED.test(sentence);
 }
 
 /**
  * Accounts of the current call with one character: how many were heard, whether an acceptance (« pourquoi pas »)
- * still continues one, and the questions the character already asked the other person in the session.
+ * still continues one, and the questions the character already asked the other person in the session. Read from the
+ * call state (`selectAccountState`, S4).
  */
-export function accountState(history: ConversationMessage[]): { heard: number; open: boolean; asked: string[] } {
-  let heard = 0;
-  let since = Infinity;
-  let waiting = false;
-  const asked: string[] = [];
-  for (const message of history) {
-    if (message.role === 'user') {
-      const told = asksForAccount(message.content) || since < ACCEPTANCE_WINDOW && acceptsAccount(message.content);
-      since = told ? 0 : since + 1;
-      waiting ||= told;
-      continue;
-    }
-    if (message.callStart) { heard = 0; since = Infinity; waiting = false; }
-    if (!replyWasHeard(message)) continue;
-    if (waiting && !message.callStart) { heard += 1; waiting = false; }
-    for (const sentence of message.content.match(/[^.!?…]+\?/gu) ?? []) {
-      if (addressesInterlocutor(sentence)) asked.push(sentence.trim());
-    }
-  }
-  return { heard, open: since < ACCEPTANCE_WINDOW, asked: [...new Set(asked)].slice(-ASKED_BEFORE_MAX) };
-}
+export interface AccountState { heard: number; open: boolean; asked: string[] }
 
-/** The player asks for the rest of an account, or accepts to be told it. `history` as in `accountState`. */
-export function isAccountFollowUp(history: ConversationMessage[], playerText: string): boolean {
-  return continuesAccount(playerText) || acceptsAccount(playerText) && accountState(history).open;
-}
-
-/**
- * On a follow-up of an account (« et après », « pourquoi pas »): the souvenirs this character already received
- * in replies heard during the current call, so the search brings something else (call 973aea25: the same one
- * three turns in a row). Empty on any other sentence. `history` as in `accountState`.
- */
-export function souvenirsToSetAside(history: ConversationMessage[], playerText: string): ReadonlySet<string> {
-  const sent = new Set<string>();
-  if (!isAccountFollowUp(history, playerText)) return sent;
-  for (const message of history) {
-    if (message.role === 'user') continue;
-    if (message.callStart) sent.clear();
-    if (!replyWasHeard(message)) continue;
-    for (const id of message.pipeline?.prompt?.souvenirs ?? []) sent.add(id);
-  }
-  return sent;
-}
+const NO_ACCOUNT: AccountState = { heard: 0, open: false, asked: [] };
 
 function accountGuidance(ending: AccountEnding, asked: string[]): string {
   const before = ending === 'question' && asked.length
@@ -189,27 +145,9 @@ export function replyWasHeard(reply: ConversationMessage): boolean {
 }
 
 /**
- * Rank of the player's current sentence with one character: one more than the earlier exchanges whose reply
- * was heard. A cancelled reply, or a fragment left without one, does not advance the crescendo. `history` is
- * this character's conversation with its delivery receipts (not projected), without the current sentence.
- */
-export function crescendoExchange(history: ConversationMessage[]): number {
-  let heard = 0;
-  let waiting = false;
-  for (const message of history) {
-    if (message.role === 'user') waiting = true;
-    else if (waiting && !message.callStart && replyWasHeard(message)) {
-      heard += 1;
-      waiting = false;
-    }
-  }
-  return heard + 1;
-}
-
-/**
  * Limit of one turn. A request to be told (`playerText`) opens a developed account at every stage, unless the
  * Game Master saw hostility. `exchange` is the rank of the player's current sentence with this character in the
- * session (1 for the first, see `crescendoExchange`). The relationship state is the one the Game Master left after the previous turn:
+ * session (1 for the first, `selectCrescendoExchange`). The relationship state is the one the Game Master left after the previous turn:
  * closing evidence there holds the character back, whatever the count.
  */
 export function replyLimitForTurn(input: {
@@ -217,13 +155,13 @@ export function replyLimitForTurn(input: {
   relationship: Pick<RelationshipState, 'tier' | 'evidence'>;
   settings?: SpeechPaceSettings;
   playerText?: string;
-  /** This character's conversation with its delivery receipts, without the current sentence. */
-  history?: ConversationMessage[];
+  /** This character's accounts in the session, without the current sentence (`selectAccountState`). */
+  account?: AccountState;
 }): ReplyLimit {
   const settings = normalizeSpeechPace(input.settings);
   const exchange = Math.max(1, Math.floor(input.exchange) || 1);
   const rushed = (input.relationship.evidence ?? []).some((item) => HOLDING_EVIDENCE.includes(item));
-  const account = accountState(input.history ?? []);
+  const account = input.account ?? NO_ACCOUNT;
   const playerText = input.playerText ?? '';
   const asked = (asksForAccount(playerText) || account.open && acceptsAccount(playerText))
     && !(input.relationship.evidence ?? []).includes('hostility');

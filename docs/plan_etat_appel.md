@@ -93,10 +93,74 @@ npm run eval:bench -- --env sandbox-ulrich --inputs-only
 
 Puis comparer les deux fichiers `output/eval-judge/prompt-inputs-*.json` clé par clé (`captured[].inputs`).
 
-## Lot 2 — à faire
+## Lot 2 — l'état devient la seule source (7 décembre 2026)
 
-Faire de l'état la seule source : brancher 5 à 8 et 10 sur les sélecteurs (même preuve `--inputs-only`), retirer
-les anciennes boucles (`crescendoExchange`, `accountState`, `souvenirsToSetAside`, `alreadySaidSentences`,
-`joinUnheardPlayerTurn`, les trois lecteurs de `callFarewell.ts`) ou en faire de minces enveloppes du sélecteur, et
-décider pour le report du Game Master (refs de `IndexPRD4.tsx`) et la seconde copie des reçus. Prompt :
-[prompt_reprise_etat_appel_lot_2.md](prompt_reprise_etat_appel_lot_2.md).
+### Branchements
+
+- `processPRD4Turn` part de `joinUnheardTurn(callStateFromHistory(historique), phrase)` : la phrase jointe et l'état
+  sans les échanges coupés avant d'être entendus ; l'historique projeté (prompt, Game Master) se calcule ensuite sur
+  `état.messages`, dans le même ordre qu'avant (jointure, puis projection).
+- Lus dans cet état : rang de l'échange, récit en cours (`selectAccountState`, passé à `replyLimitForTurn` par le
+  nouveau champ `account` au lieu de l'historique du personnage), suite de récit et souvenirs écartés (recherche),
+  déjà dit, rappel, départ brusque et présentations (cadre d'expérience).
+- `IndexPRD4.tsx` au raccrochage : `selectIsAbruptCallLeave(callStateFromHistory(conversationRef.current), …)`. Aucune
+  autre retouche du composant.
+- `scripts/eval-judge/queryReplay.ts` lit les souvenirs écartés par le sélecteur.
+
+### Anciennes boucles retirées
+
+`crescendoExchange`, `accountState`, `isAccountFollowUp`, `souvenirsToSetAside` (speechPace), `alreadySaidSentences`,
+`buildAlreadySaidBlock` (alreadySaid), `joinUnheardPlayerTurn` (characterConversation), `lastPlayerSentenceOfCall`,
+`isAbruptCallLeave`, `previousCallLeftAbruptly`, `isRecallOfCharacter`, `earlierSelfIntroductions` (callFarewell) :
+plus aucune copie dans le code de l'application. Elles sont figées telles qu'elles étaient sur `4bb09047` dans
+`src/services/callState.legacyOracle.ts`, **pour les seuls tests d'égalité** (`callState.test.ts`) : une future
+retouche du réducteur qui change une valeur échoue là. Les tests de ces fonctions (speechPace, alreadySaid,
+callFarewell, characterConversation, accountRequest) lisent désormais les sélecteurs, cas inchangés : 208 tests sur
+les sept fichiers concernés, comme sur main. Restent hors de l'état, comme prévu : n° 9, 11 et 12 de l'inventaire.
+
+### Preuves
+
+- Entrées du prompt (`--inputs-only`, gratuit) avant (`4bb09047`) / après : appel `176f605c` **8 tours sur 8
+  identiques**, banc **22 scénarios sur 22 identiques** (`maxInput` et limite de réplique, clé par clé).
+- Contre-épreuve : avec deux sélecteurs volontairement faussés (rang de l'échange + 1, rappel inversé), le banc donne
+  0 scénario sur 22 identique ; code rétabli ensuite. La mesure voit donc un écart.
+- Banc payant, un passage (0,41 $) face au passage du lot 1 :
+  [rapport](eval/banc_conversation_20261207_s4-lot2-b687a26e.md). Mots, souvenirs redonnés, chronologie « pareils » ;
+  tics 1,59 → 1,77 et note 5,14 → 5,09 lus « moins bien », mais les entrées sont identiques : tirage du modèle (un
+  passage contre un, bruit non mesurable ; 1,77 est la valeur du passage S1 de `55b6c737`).
+
+### Décision — report du Game Master et seconde copie des reçus
+
+**Report du Game Master** (refs d'`IndexPRD4.tsx`). Ce n'est pas un parcours de l'historique : ces valeurs viennent du
+post-tour du Game Master (asynchrone, ignoré s'il arrive après un tour plus récent), de la reprise de session
+(`gm_post_turn_log`) et de la lecture des vidéos. Elles ne se déduisent pas du journal ; le rejeu `--inputs-only`
+les reçoit en entrée et ne peut donc pas prouver leur cycle de vie. **Non implémenté dans ce lot.** Proposé :
+
+| Ref | Source | Lu par | Proposition |
+|---|---|---|---|
+| `pendingGmGuidanceRef`, `pendingSpeechStateRef` | post-tour N (si version « guidance » active), reprise | tour N + 1, puis vidé | dans un réducteur pur du report (`gmCarryOver`), événement `gm_post_turn` / `turn_started` (consommé) |
+| `pendingEmotionalStateRef` | post-tour exécuté | voix (réglages d'émotion) du tour suivant | même réducteur |
+| `gmTopicsCoveredRef` | post-tour (cumul, 24 derniers), reprise | tour suivant | même réducteur |
+| `characterStateRef` | post-tour (par personnage), reprise (`rebuildCharacterStates`) | tour suivant | même réducteur, par personnage |
+| `pendingPostVideoContextRef`, `watchedVideosRef` | lecture d'un extrait / d'une cinématique | tour suivant ; fin de session | restent hors de l'état d'appel (faits de lecture vidéo, pas du Game Master) ; à revoir avec S5 |
+
+Le réducteur du report vit à côté de `callState.ts` (même forme : événements, état, sélecteurs), pas dans le pli du
+journal, puisque sa source n'est pas le journal. Preuve possible sans changer le comportement : un test par site
+d'écriture actuel (sept sites : post-tour, reprise, nouvelle session, changement de personnage, transfert, fin de
+session, vidéo), puis le composant passe par lui. Asymétries relevées dans le code actuel, **à garder telles quelles**
+jusqu'à décision d'Ulrich : la nouvelle session (`IndexPRD4.tsx` ~1443) ne vide pas l'état de parole proposé ; la
+remise à zéro de fin (~3917) ne vide ni l'état de parole, ni les sujets, ni l'état du personnage.
+
+**Seconde copie des reçus** (`conversation_memory.deliveryByCharacter`, 16 derniers par personnage, superposés en local
+par `sessionConversationMemory.ts`). Lue par `maxAgent.ts` pour le bloc « CONTINUITÉ PRIVÉE »
+(`formatPrivateDeliveryContext`, deux derniers reçus). Le journal porte les mêmes reçus (`message.delivery`), mais
+la copie en mémoire peut contenir un reçu sans message au journal (tour annulé) et se trie par n° de tour. **Gardée
+dans ce lot.** Proposé : mesurer d'abord, sur les sessions rejouables et le banc, si les deux derniers reçus lus dans
+l'état d'appel donnent exactement le même bloc ; si oui sur tout, lire l'état et cesser d'écrire la copie (aucune
+migration : le champ est ignoré) ; sinon, documenter l'écart et la garder.
+
+## Lot 3 — report du Game Master (à faire)
+
+Réducteur pur du report, tests par site d'écriture, branchement d'`IndexPRD4.tsx` sur lui sans changer le
+comportement, et mesure de la seconde copie des reçus (décision ci-dessus). Prompt :
+[prompt_reprise_etat_appel_lot_3.md](prompt_reprise_etat_appel_lot_3.md).

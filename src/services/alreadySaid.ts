@@ -1,5 +1,3 @@
-import type { ConversationMessage, RuntimeCharacter } from '@/types';
-import { sliceConversationForCharacter } from './characterConversation';
 
 /**
  * Tics lot 1, correctif 2: what the character already said in this call.
@@ -34,16 +32,10 @@ function sentences(text: string): string[] {
   return text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+|(?<=…)\s+(?=\p{Lu})/u).map((part) => part.trim()).filter(Boolean);
 }
 
-/** The character's own heard sentences of the session (most recent kept first), chronological, bounded. */
-export function alreadySaidSentences(character: RuntimeCharacter, history: ConversationMessage[],
-  options: AlreadySaidOptions = ALREADY_SAID_DEFAULTS): string[] {
-  const own = sliceConversationForCharacter(history, character)
-    .filter((message) => message.role === character)
-    .map((message) => message.content);
-  return pickAlreadySaid(own, options);
-}
-
-/** Same selection from the character's own heard replies, in order (shared with the call state, S4). */
+/**
+ * The selection from the character's own heard replies, in order. The replies come from the call state
+ * (`selectAlreadySaidBlock`, S4): the character's conversation as heard, in the whole session.
+ */
 export function pickAlreadySaid(replies: readonly string[], options: AlreadySaidOptions = ALREADY_SAID_DEFAULTS): string[] {
   const own = replies.flatMap((reply) => sentences(reply));
   const kept: string[] = [];
@@ -59,11 +51,4 @@ export function pickAlreadySaid(replies: readonly string[], options: AlreadySaid
     chars += sentence.length;
   }
   return kept.reverse();
-}
-
-/** Prompt block, or undefined when nothing long enough was said yet. */
-export function buildAlreadySaidBlock(character: RuntimeCharacter, history: ConversationMessage[],
-  options: AlreadySaidOptions = ALREADY_SAID_DEFAULTS): string | undefined {
-  const lines = alreadySaidSentences(character, history, options);
-  return lines.length ? [ALREADY_SAID_INSTRUCTION, ...lines.map((line) => `- ${line}`)].join('\n') : undefined;
 }

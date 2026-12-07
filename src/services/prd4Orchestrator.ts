@@ -60,11 +60,13 @@ import {
   normalizeSessionDurationSeconds,
 } from "@/config/experienceRuntime";
 import { buildExperienceFrame, experiencePathFromFilmAnswer } from "@/services/experienceFrame";
-import { isRecallOfCharacter, earlierSelfIntroductions, previousCallLeftAbruptly } from "@/services/callFarewell";
-import { replyLimitForTurn, isAccountFollowUp, souvenirsToSetAside, type ReplyLimit } from "@/services/speechPace";
-import { callStateFromHistory, selectCrescendoExchange } from "@/services/callState";
+import { replyLimitForTurn, type ReplyLimit } from "@/services/speechPace";
+import {
+  callStateFromHistory, joinUnheardTurn, selectAccountState, selectAlreadySaidBlock, selectCrescendoExchange,
+  selectEarlierSelfIntroductions, selectIsAccountFollowUp, selectIsRecall, selectPreviousCallLeftAbruptly,
+  selectSouvenirsToSetAside,
+} from "@/services/callState";
 import { searchSouvenirs, type FusedRAGQueryDetailed } from "@/services/ragQueryFusion";
-import { sliceConversationForCharacter, joinUnheardPlayerTurn } from "@/services/characterConversation";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
 import { buildGmOffEvaluation, resolveCharacterGuidance, resolveGmMode, type GmGuidancePart } from './gmSpeechGuidance';
@@ -73,7 +75,6 @@ import type { ConversationMessage, ConversationTurnTraceV1, ExperienceDirectorCo
 import type { ConversationMemoryV1 } from "@/types/conversationMemory";
 import type { PromptSectionsDigest } from "@/types";
 import { buildPromptSectionsDigest } from "@/services/promptSectionsDigest";
-import { buildAlreadySaidBlock } from "@/services/alreadySaid";
 
 export interface PRD4TurnInput {
   /** Internal shared execution seam; batch callers omit it. */
@@ -256,11 +257,12 @@ export function characterRetrySpanName(error: unknown): string {
 export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnResult> {
   assertCharacterExecutionContext(input.characterContext);
   input.signal?.throwIfAborted();
-  // A reply the player cut before hearing it: their sentence goes on, for this turn's readers.
-  const joined = joinUnheardPlayerTurn(input.conversationHistory, input.userMessage);
-  // The crescendo reads the receipts the projection drops (a cut reply can still have been heard).
-  const receiptedHistory = joined.history;
-  input = { ...input, userMessage: joined.text, conversationHistory: projectDeliveredConversation(joined.history) };
+  // The call state (S4) is the only source of what the turn reads from the log. A reply the player cut before
+  // hearing it: their sentence goes on, for this turn's readers; the state keeps the receipts the projection drops
+  // (a cut reply can still have been heard).
+  const joined = joinUnheardTurn(callStateFromHistory(input.conversationHistory), input.userMessage);
+  const callState = joined.state;
+  input = { ...input, userMessage: joined.text, conversationHistory: projectDeliveredConversation([...callState.messages]) };
   const t0 = performance.now();
   // G1: client spans for the character path (context, attempts, recovery reason,
   // handoff wait), relative to t0. Diagnostic only, emitted once per turn.
@@ -344,7 +346,6 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     400,
   )).catch(() => ({ versionId: null, versionNumber: null, prompt: null, config: null }));
 
-  const characterHistory = sliceConversationForCharacter(receiptedHistory, activeCharacter);
   // --- RAG (best-effort, non-bloquant en cas d'erreur) -----------------------
   const ragStart = performance.now();
   input.onLatencySegment?.({ type: "start", segment: "RAG", service: "RAG" });
@@ -363,9 +364,9 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   } else try {
     const recent = recentConversation.slice(-2).map((m) => m.content).join(" ");
     // A follow-up of an account asks for more results, then leaves out the souvenirs already received.
-    const setAside = souvenirsToSetAside(characterHistory, input.userMessage);
+    const setAside = selectSouvenirsToSetAside(callState, activeCharacter, input.userMessage);
     // Follow-ups keep the contextualised search alone, even when nothing is to be set aside.
-    const fusion = gameplay?.RAG_QUERY_FUSION === true && !isAccountFollowUp(characterHistory, input.userMessage);
+    const fusion = gameplay?.RAG_QUERY_FUSION === true && !selectIsAccountFollowUp(callState, activeCharacter, input.userMessage);
     const topK = evaluationOverrides?.ragTopK ?? characterRagTopKForVariant(promptVariant, gameplay?.RAG_TOP_K);
     const retrieveK = evaluationOverrides?.ragRetrieveK ?? gameplay?.RAG_RETRIEVE_K ?? RAG_DEFAULT_RETRIEVE_K;
     ragDetailed = await withTimeout(
@@ -477,18 +478,18 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   const characterStateForGm = stateProfile && characterStateLevels ? { profile: stateProfile, levels: characterStateLevels } : null;
   const characterTimeCues = isCharacterTimeCuesEnabled(frameRuntime.config);
   const temporalValues = { timeElapsedSeconds: input.timeElapsedSeconds, sessionDurationSeconds, turnIndex };
-  // Speech crescendo: heard exchanges with this character in the session, and the tier the GM left. Read from the
-  // call state (S4 lot 1), folded from the same receipted history; the other readers keep their own loops for now.
-  const characterExchange = selectCrescendoExchange(callStateFromHistory(receiptedHistory), activeCharacter);
-  const replyLimit = replyLimitForTurn({ exchange: characterExchange, relationship: relationshipState, settings: gameplay?.SPEECH_PACE, playerText: input.userMessage, history: characterHistory });
+  // Speech crescendo: heard exchanges and accounts with this character in the session (call state), and the tier the
+  // GM left.
+  const characterExchange = selectCrescendoExchange(callState, activeCharacter);
+  const replyLimit = replyLimitForTurn({ exchange: characterExchange, relationship: relationshipState, settings: gameplay?.SPEECH_PACE, playerText: input.userMessage, account: selectAccountState(callState, activeCharacter) });
   input.streamControl?.onReplyLimit(replyLimit);
   const experienceFrame = buildExperienceFrame({
     config: frameRuntime.config?.frame,
     filmAnswer: input.hasSeenFilm,
     callTransfer: latestCallTransfer(activeCharacter, input.conversationHistory),
-    abruptLeave: previousCallLeftAbruptly(input.conversationHistory, activeCharacter),
-    recall: isRecallOfCharacter(input.conversationHistory, activeCharacter),
-    earlierIntroductions: earlierSelfIntroductions(input.conversationHistory, activeCharacter),
+    abruptLeave: selectPreviousCallLeftAbruptly(callState, activeCharacter),
+    recall: selectIsRecall(callState, activeCharacter),
+    earlierIntroductions: selectEarlierSelfIntroductions(callState, activeCharacter),
     openingPhase: replyLimit.stage === "opening",
     callPresent: evaluationOverrides?.establishedFacts,
     knownAboutPlayer: [
@@ -526,7 +527,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     speechStateHistory: recentSpeechStates,
     sheetCompression: input.sheetCompression ?? sheetCompressionFor(getSheetCompressionSettings(), activeCharacter),
     // Tics lot 1: its own words of the whole call, beyond the few recent messages it sees.
-    alreadySaid: buildAlreadySaidBlock(activeCharacter, input.conversationHistory),
+    alreadySaid: selectAlreadySaidBlock(callState, activeCharacter),
   };
   if (!input.sessionId) evaluationOverrides?.onCharacterInput?.({ maxInput, replyLimit });
   observeVoice(input.onVoiceObservation, "context_ready");

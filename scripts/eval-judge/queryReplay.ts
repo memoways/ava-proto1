@@ -42,9 +42,8 @@ async function main(): Promise<void> {
     { queryRAGDetailed },
     { getGameplaySettings },
     { characterRagTopKForVariant },
-    { souvenirsToSetAside },
+    { callStateFromHistory, selectSouvenirsToSetAside },
     { continuesAccount },
-    { sliceConversationForCharacter },
     comparison,
     fusionSearch,
   ] = await Promise.all([
@@ -52,16 +51,15 @@ async function main(): Promise<void> {
     import("@/services/ragService"),
     import("@/services/settingsService"),
     import("@/services/characterRagTopK"),
-    import("@/services/speechPace"),
+    import("@/services/callState"),
     import("@/services/accountRequest"),
-    import("@/services/characterConversation"),
     import("@/services/ragPoolComparison"),
     import("@/services/ragQueryFusion"),
   ]);
   const gameplay = getGameplaySettings();
   const topK = characterRagTopKForVariant("optimized_v3", gameplay.RAG_TOP_K);
   const questions = await loadReplayQuestions(evalSession, sessions, MIN_QUESTION_CHARS);
-  const aside = (item: ReplayQuestion) => souvenirsToSetAside(sliceConversationForCharacter(item.history, item.character === "Emma" ? "emma" : "max"), item.question);
+  const aside = (item: ReplayQuestion) => selectSouvenirsToSetAside(callStateFromHistory(item.history), item.character === "Emma" ? "emma" : "max", item.question);
   const isFollowUp = (item: ReplayQuestion) => continuesAccount(item.question) || aside(item).size > 0;
 
   log(`${questions.length} questions · ${questions.length * comparison.QUERY_VARIANTS.length} recherches · pool ${retrieveK} · ${topK} souvenirs · seuil ${gameplay.RAG_MATCH_THRESHOLD} · ${gameplay.RAG_RERANK_MODEL}`);
