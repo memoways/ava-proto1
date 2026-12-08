@@ -41,7 +41,7 @@ describe("UiTextProvider (lot M3b)", () => {
     await act(async () => { resolve(new Map([["welcome.start", "Start"]])); });
     expect(screen.getByTestId("probe").textContent).toBe("Start | Reprendre l’appel");
     expect(screen.getByTestId("probe").getAttribute("lang")).toBe("en");
-    expect(translations.load).toHaveBeenCalledWith("en", "sandbox-benoit");
+    expect(translations.load).toHaveBeenCalledWith("en");
     expect(onMissing).toHaveBeenCalledWith(expect.objectContaining({ key: "welcome.resume", locale: "en", environmentId: "sandbox-benoit" }));
     rerender(view("fr"));
     expect(screen.getByTestId("probe").textContent).toBe("Commencer | Reprendre l’appel");

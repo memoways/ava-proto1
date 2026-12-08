@@ -1,19 +1,16 @@
 /**
- * Translations of the player interface (multilingual plan, section 3.2, lot
- * M3a): the `translations` table holds every language except French, which
- * stays in `catalog.ts`.
+ * Translations of the player interface (multilingual plan, section 3.2): the
+ * `translations_global` table holds every language except French, which stays
+ * in `catalog.ts`. One row per text, the same for every sandbox and for
+ * production (lot M3c); only the opening of a language is per environment.
  *
- * Runtime: one read per language and environment, cached; the environment's
- * rows override production's (same inheritance as the settings). What a
- * player may read is decided by the database (RLS): validated production
- * rows, plus reviewed rows of a sandbox for its invited testers.
+ * Runtime: one read per language, cached. What a player may read is decided by
+ * the database (RLS): validated rows, plus reviewed rows for invited testers.
  *
  * A missing text shows French. In a sandbox this is reported as an alert (the
  * team is checking a language in progress). In production a language reaches
  * players only once all its texts are validated (publication gate, lot M3b),
  * so a missing text there is an error, reported as such.
- *
- * Lot M3a: no player screen reads these texts yet (lot M3b).
  */
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "./locales";
@@ -40,10 +37,10 @@ export function isTranslatableLocale(value: unknown): value is TranslatableLocal
 }
 
 const PRODUCTION = "prod";
+const TABLE = "translations_global";
 
 export interface TranslationRow {
   id?: string;
-  environment_id: string;
   locale: TranslatableLocale;
   scope: "ui";
   entity_id: string;
@@ -61,20 +58,12 @@ export interface TranslationRow {
   updated_at?: string | null;
 }
 
-const ROW_COLUMNS = "id,environment_id,locale,scope,entity_id,field,value,source_text,source_hash,status,stale,origin,reviewed_by,reviewed_at,validated_by,validated_at,updated_at";
+const ROW_COLUMNS = "id,locale,scope,entity_id,field,value,source_text,source_hash,status,stale,origin,reviewed_by,reviewed_at,validated_by,validated_at,updated_at";
 
 /** A translation is stale when its French source is no longer the catalogue's (or was marked so). */
 export function isTranslationStale(row: Pick<TranslationRow, "field" | "source_hash" | "stale">): boolean {
   if (row.stale) return true;
   return isUiTextKey(row.field) && row.source_hash !== sourceHash(frenchUiText(row.field));
-}
-
-/** Rows of production, overridden by those of the environment (one per key). */
-export function mergeEnvironmentRows<T extends Pick<TranslationRow, "environment_id" | "field">>(rows: readonly T[], environmentId: string): Map<string, T> {
-  const merged = new Map<string, T>();
-  for (const row of rows) if (row.environment_id === PRODUCTION) merged.set(row.field, row);
-  if (environmentId !== PRODUCTION) for (const row of rows) if (row.environment_id === environmentId) merged.set(row.field, row);
-  return merged;
 }
 
 export interface MissingUiText {
@@ -128,32 +117,29 @@ export function reportMissingUiText(missing: MissingUiText): void {
   else console.warn(message);
 }
 
-const cache = new Map<string, Promise<Map<string, string>>>();
+const cache = new Map<TranslatableLocale, Promise<Map<string, string>>>();
 
 /**
- * Player-side read: one call per language and environment, then the cache.
- * French needs no call. A failed read is not cached (next screen retries)
- * and yields no translation, so French shows, reported as missing.
+ * Player-side read: one call per language, then the cache. French needs no
+ * call. A failed read is not cached (next screen retries) and yields no
+ * translation, so French shows, reported as missing.
  */
-export function loadUiTranslations(locale: Locale, environmentId: string): Promise<Map<string, string>> {
+export function loadUiTranslations(locale: Locale): Promise<Map<string, string>> {
   if (!isTranslatableLocale(locale)) return Promise.resolve(new Map());
-  const cacheKey = `${environmentId}:${locale}`;
-  const cached = cache.get(cacheKey);
+  const cached = cache.get(locale);
   if (cached) return cached;
-  const environments = environmentId === PRODUCTION ? [PRODUCTION] : [PRODUCTION, environmentId];
   const request = (async () => {
     const { data, error } = await supabase
-      .from("translations" as never)
-      .select("environment_id,field,value")
+      .from(TABLE as never)
+      .select("field,value")
       .eq("scope", "ui")
-      .eq("locale", locale)
-      .in("environment_id", environments);
+      .eq("locale", locale);
     if (error) throw error;
-    const merged = mergeEnvironmentRows((data ?? []) as unknown as Pick<TranslationRow, "environment_id" | "field" | "value">[], environmentId);
-    return new Map([...merged].filter(([key]) => isUiTextKey(key)).map(([key, row]) => [key, row.value]));
+    const rows = (data ?? []) as unknown as Pick<TranslationRow, "field" | "value">[];
+    return new Map(rows.filter((row) => isUiTextKey(row.field)).map((row) => [row.field, row.value]));
   })();
-  cache.set(cacheKey, request);
-  request.catch(() => cache.delete(cacheKey));
+  cache.set(locale, request);
+  request.catch(() => cache.delete(locale));
   return request;
 }
 
@@ -164,31 +150,28 @@ export function resetUiTranslationsCacheForTests(): void {
 
 // ── Back-office (Expérience › Langues › Traductions) ────────────────────────
 
-/** One line of the editor: a catalogue key, its French, and the translation shown for the environment. */
+/** One line of the editor: a catalogue key, its French, and its translation. */
 export interface TranslationEditorLine {
   key: UiTextKey;
   french: string;
   screen: string;
   note?: string;
   row: TranslationRow | null;
-  /** The row shown comes from production (the environment has none of its own). */
-  inherited: boolean;
   stale: boolean;
   state: "missing" | TranslationStatus;
 }
 
-export function translationEditorLines(rows: readonly TranslationRow[], locale: TranslatableLocale, environmentId: string): TranslationEditorLine[] {
-  const merged = mergeEnvironmentRows(rows.filter((row) => row.locale === locale && row.scope === "ui"), environmentId);
+export function translationEditorLines(rows: readonly TranslationRow[], locale: TranslatableLocale): TranslationEditorLine[] {
+  const byField = new Map(rows.filter((row) => row.locale === locale && row.scope === "ui").map((row) => [row.field, row]));
   return UI_TEXT_KEYS.map((key) => {
     const entry: { fr: string; screen: string; note?: string } = UI_CATALOG[key];
-    const row = merged.get(key) ?? null;
+    const row = byField.get(key) ?? null;
     return {
       key,
       french: entry.fr,
       screen: entry.screen,
       note: entry.note,
       row,
-      inherited: row !== null && row.environment_id !== environmentId,
       stale: row !== null && isTranslationStale(row),
       state: row ? row.status : "missing",
     };
@@ -217,13 +200,11 @@ export function translationCounts(lines: readonly TranslationEditorLine[]): Tran
 export function draftRow(input: {
   key: UiTextKey;
   locale: TranslatableLocale;
-  environmentId: string;
   value: string;
   origin: TranslationOrigin;
 }): TranslationRow {
   const french = frenchUiText(input.key);
   return {
-    environment_id: input.environmentId,
     locale: input.locale,
     scope: "ui",
     entity_id: "",
@@ -250,81 +231,138 @@ export function translationValueProblem(key: UiTextKey, value: string): string |
   return null;
 }
 
-export async function loadTranslationRowsForAdmin(environmentId: string): Promise<TranslationRow[]> {
-  const environments = environmentId === PRODUCTION ? [PRODUCTION] : [PRODUCTION, environmentId];
+export async function loadTranslationRowsForAdmin(): Promise<TranslationRow[]> {
   const { data, error } = await supabase
-    .from("translations" as never)
+    .from(TABLE as never)
     .select(ROW_COLUMNS)
-    .eq("scope", "ui")
-    .in("environment_id", environments);
+    .eq("scope", "ui");
   if (error) throw error;
   return (data ?? []) as unknown as TranslationRow[];
 }
 
-const CONFLICT = "environment_id,locale,scope,entity_id,field";
+const CONFLICT = "locale,scope,entity_id,field";
+/** Keys per request, to keep the query URL short. */
+const CHUNK = 60;
 
-async function rereadRow(row: Pick<TranslationRow, "environment_id" | "locale" | "field">): Promise<TranslationRow> {
-  const { data, error } = await supabase
-    .from("translations" as never)
-    .select(ROW_COLUMNS)
-    .eq("environment_id", row.environment_id)
-    .eq("locale", row.locale)
-    .eq("scope", "ui")
-    .eq("entity_id", "")
-    .eq("field", row.field)
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) throw new Error("Relecture vide : traduction non confirmée. Rechargez la page.");
-  return data as unknown as TranslationRow;
+type TextRef = Pick<TranslationRow, "locale" | "field">;
+
+function chunks<T>(items: readonly T[]): T[][] {
+  const result: T[][] = [];
+  for (let index = 0; index < items.length; index += CHUNK) result.push(items.slice(index, index + CHUNK));
+  return result;
 }
 
-/** Saves the texts (draft), then rereads each; a different readback is reported, never assumed saved. */
+/** One group of same-language texts per request. */
+function byLocale<T extends TextRef>(rows: readonly T[]): [TranslatableLocale, T[]][] {
+  const locales = [...new Set(rows.map((row) => row.locale))];
+  return locales.flatMap((locale) => chunks(rows.filter((row) => row.locale === locale)).map((group): [TranslatableLocale, T[]] => [locale, group]));
+}
+
+/** What the database holds now for these texts, keyed by language and key. */
+async function rereadRows(rows: readonly TextRef[]): Promise<Map<string, TranslationRow>> {
+  const found = new Map<string, TranslationRow>();
+  for (const [locale, group] of byLocale(rows)) {
+    const { data, error } = await supabase
+      .from(TABLE as never)
+      .select(ROW_COLUMNS)
+      .eq("locale", locale)
+      .eq("scope", "ui")
+      .eq("entity_id", "")
+      .in("field", group.map((row) => row.field));
+    if (error) throw error;
+    for (const row of (data ?? []) as unknown as TranslationRow[]) found.set(`${row.locale}:${row.field}`, row);
+  }
+  return found;
+}
+
+const refOf = (row: TextRef) => `${row.locale}:${row.field}`;
+
+/** Saves the texts (draft), then rereads them; a different readback is reported, never assumed saved. */
 export async function saveTranslationDrafts(rows: readonly TranslationRow[]): Promise<TranslationRow[]> {
   if (rows.length === 0) return [];
-  const { error } = await supabase.from("translations" as never).upsert(rows as never, { onConflict: CONFLICT });
+  const { error } = await supabase.from(TABLE as never).upsert(rows as never, { onConflict: CONFLICT });
   if (error) throw error;
-  const confirmed = await Promise.all(rows.map(rereadRow));
-  confirmed.forEach((row, index) => {
-    if (row.value !== rows[index].value || row.status !== "draft") {
+  const found = await rereadRows(rows);
+  return rows.map((row) => {
+    const confirmed = found.get(refOf(row));
+    if (!confirmed || confirmed.value !== row.value || confirmed.status !== "draft") {
       throw new Error(`Relecture différente pour « ${row.field} » : traduction non confirmée. Rechargez la page.`);
     }
+    return confirmed;
   });
-  return confirmed;
 }
 
-/** Moves one text of the environment to reviewed or validated, with who and when. */
-export async function setTranslationStatus(row: TranslationRow, status: Exclude<TranslationStatus, "draft">, userId: string | null): Promise<TranslationRow> {
-  if (isTranslationStale(row)) throw new Error("Traduction périmée : la mettre à jour avant de la relire ou la valider.");
+export interface StatusChangeResult {
+  /** Rows reread with the requested status. */
+  confirmed: TranslationRow[];
+  /** Keys that do not have it, to be shown to the admin. */
+  failed: { key: string; reason: string }[];
+}
+
+/**
+ * Moves texts to reviewed or validated, with who and when. A text that is
+ * stale, or whose value changed since it was shown, is left as it is. Every
+ * status is reread from the database; nothing is assumed saved.
+ */
+export async function setTranslationStatuses(
+  rows: readonly TranslationRow[],
+  status: Exclude<TranslationStatus, "draft">,
+  userId: string | null,
+): Promise<StatusChangeResult> {
+  const result: StatusChangeResult = { confirmed: [], failed: [] };
+  const before = await rereadRows(rows);
+  const targets: TranslationRow[] = [];
+  for (const row of rows) {
+    const current = before.get(refOf(row));
+    if (isTranslationStale(row)) result.failed.push({ key: row.field, reason: "traduction périmée : la mettre à jour d'abord" });
+    else if (!current || current.value !== row.value) result.failed.push({ key: row.field, reason: "texte modifié entre-temps : le relire" });
+    else targets.push(current);
+  }
+
   const now = new Date().toISOString();
-  const patch = status === "reviewed"
-    ? { status, reviewed_by: userId, reviewed_at: now }
-    : { status, validated_by: userId, validated_at: now, ...(row.reviewed_at ? {} : { reviewed_by: userId, reviewed_at: now }) };
-  const { error } = await supabase
-    .from("translations" as never)
-    .update(patch as never)
-    .eq("environment_id", row.environment_id)
-    .eq("locale", row.locale)
-    .eq("scope", "ui")
-    .eq("entity_id", "")
-    .eq("field", row.field);
-  if (error) throw error;
-  const confirmed = await rereadRow(row);
-  if (confirmed.status !== status) throw new Error(`Relecture différente pour « ${row.field} » : statut non confirmé. Rechargez la page.`);
-  return confirmed;
+  const reviewed = { reviewed_by: userId, reviewed_at: now };
+  const patches = status === "reviewed"
+    ? [{ rows: targets, patch: { status, ...reviewed } }]
+    : [
+        { rows: targets.filter((row) => row.reviewed_at), patch: { status, validated_by: userId, validated_at: now } },
+        { rows: targets.filter((row) => !row.reviewed_at), patch: { status, validated_by: userId, validated_at: now, ...reviewed } },
+      ];
+  let writeError: unknown = null;
+  for (const { rows: group, patch } of patches) {
+    for (const [locale, part] of byLocale(group)) {
+      const { error } = await supabase
+        .from(TABLE as never)
+        .update(patch as never)
+        .eq("locale", locale)
+        .eq("scope", "ui")
+        .eq("entity_id", "")
+        .in("field", part.map((row) => row.field));
+      if (error) writeError = error;
+    }
+  }
+
+  const after = await rereadRows(targets);
+  for (const row of targets) {
+    const confirmed = after.get(refOf(row));
+    if (confirmed?.status === status && confirmed.value === row.value) result.confirmed.push(confirmed);
+    else result.failed.push({ key: row.field, reason: "statut non enregistré" });
+  }
+  // A refused write with nothing confirmed keeps the database's own message.
+  if (writeError && result.confirmed.length === 0) throw writeError;
+  return result;
 }
 
 /** Records as stale the rows whose French changed (the game keeps showing them until updated). */
 export async function markStaleTranslations(rows: readonly TranslationRow[]): Promise<number> {
   const targets = rows.filter((row) => !row.stale && isTranslationStale(row));
-  for (const row of targets) {
+  for (const [locale, group] of byLocale(targets)) {
     const { error } = await supabase
-      .from("translations" as never)
+      .from(TABLE as never)
       .update({ stale: true } as never)
-      .eq("environment_id", row.environment_id)
-      .eq("locale", row.locale)
+      .eq("locale", locale)
       .eq("scope", "ui")
       .eq("entity_id", "")
-      .eq("field", row.field);
+      .in("field", group.map((row) => row.field));
     if (error) throw error;
   }
   return targets.length;

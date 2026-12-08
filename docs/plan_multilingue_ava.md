@@ -69,11 +69,13 @@ prolonge d'une dimension.
 
 ### 3.2 Traductions en base, français de référence
 
-Une seule table `translations` :
+Une seule table, `translations_global` depuis le lot M3c (décision d'Ulrich du 8 décembre 2026 : **une seule
+traduction par texte** pour toutes les sandboxes et la production ; seule l'ouverture d'une langue reste propre
+à chaque environnement) :
 
 | Colonne | Rôle |
 | --- | --- |
-| `environment_id`, `locale` | Portée ; même héritage prod → sandbox que les réglages |
+| `locale` | Langue ; aucune colonne d'environnement |
 | `scope`, `entity_id`, `field` | `ui`, `experience`, `character`, `scripted`, `video`, `questionnaire`, `pronunciation` |
 | `value` | Texte dans la langue |
 | `source_text`, `source_hash` | Français traduit, pour détecter un texte **périmé** quand la source change |
@@ -84,7 +86,7 @@ Une seule table `translations` :
   stables, testées), contenus éditoriaux dans Notion. La base ne porte **que** EN, DE et les
   langues suivantes — pas de double source en français.
 - Lecture : un seul appel au démarrage par langue, mis en cache ; RLS en lecture anonyme sur
-  les seules lignes `validé` (et `relu` en sandbox). Texte manquant : français en sandbox avec
+  les seules lignes `validé` (et `relu` pour les testeurs invités). Texte manquant : français en sandbox avec
   alerte, jamais en production (la porte de publication l'empêche).
 - Quand une synchro Notion change un champ français, les traductions liées passent à `périmé` :
   le jeu garde la dernière version validée, l'admin affiche la liste à revoir. Rien n'est écrit
@@ -148,10 +150,10 @@ du GM tranche, comme aujourd'hui.
 
 Nouvelle entrée **🧭 Expérience → Langues** (l'admin reste en français) :
 
-1. **Langues** : statut par environnement, porte de publication, compteur validé / périmé.
+1. **Langues** : statut par environnement, porte de publication (sur les traductions communes), compteur validé / périmé.
 2. **Services par langue** : STT, TTS, voix par personnage, avatar, repli ; ligne « Joué : … ».
 3. **Traductions** : filtre par portée, statut et langue ; français à gauche, langue à droite ;
-   « Générer un brouillon », « Marquer relu », « Valider » ; liste des textes périmés ; export
+   « Générer un brouillon », « Marquer relu », « Valider » (par ligne ou sur la sélection filtrée) ; liste des textes périmés ; export
    et import pour un relecteur externe.
 4. **Recette** : liste de contrôle par langue, dernier passage du juge, sessions de recette.
 
@@ -398,6 +400,24 @@ M3b (fait) → **M4** personnages (Max et Emma répondent dans la langue, contra
 scriptées traduites, juge `native_language`) → **M5** règles du moteur → **M8** analyse → **M6** vidéos →
 **M7** avatars → **M10** ouverture anglaise (recette native, passage « Publique »). **M9** (allemand)
 quand un relecteur natif existe. [Prompt M4](prompt_reprise_multilingue_lot_m4.md).
+
+### Exécution lot M3c (8 décembre 2026)
+
+**Décisions d'Ulrich** : pas de traductions différentes entre sandboxes et production ; puis, en cours de lot,
+les traductions anglaises sont à considérer comme validées et à mettre en ligne, anglais **« Publique » en
+production maintenant**, en sachant que Max et Emma répondent encore en français jusqu'à M4. Cela remplace la
+limite initiale « ne pas ouvrir l'anglais en production » et avance l'ouverture prévue en M10 (la recette
+native de M10 reste à faire).
+
+- Table neuve `translations_global` plutôt qu'une modification de `translations` : le site publié continue de
+  lire l'ancienne jusqu'à sa mise à jour ; retour arrière sans perte. L'ancienne table sera supprimée plus tard.
+- Conséquence à connaître : modifier ou réimporter un texte validé le repasse en brouillon **partout**,
+  production comprise (français affiché) jusqu'à sa nouvelle validation.
+- 166 textes vérifiés avant validation : source à jour avec le catalogue, repères `{…}` conservés, aucun vide.
+  Leur qualité anglaise n'a été relue par personne en base ; `film.question` garde « Où est Ava ? » avec
+  l'espace française avant « ? ».
+- Ordre de mise en ligne : fusion → migrations (Ulrich, chat Lovable) → publication du site → anglais
+  « Publique » en production, chacune vérifiée.
 
 ## 5. Chantiers à venir déjà pris en compte
 

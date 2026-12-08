@@ -28,7 +28,6 @@ const UiTextContext = createContext<UiTextState>({ uiText: FRENCH_LOOKUP, shownL
 
 interface Loaded {
   locale: Locale;
-  environmentId: string;
   translations: ReadonlyMap<string, string>;
 }
 
@@ -51,13 +50,13 @@ export function UiTextProvider({
     if (locale === DEFAULT_LOCALE) return;
     let active = true;
     const settle = (translations: ReadonlyMap<string, string>) => {
-      if (active) setLoaded({ locale, environmentId, translations });
+      if (active) setLoaded({ locale, translations });
     };
-    loadUiTranslations(locale, environmentId).then(settle, () => settle(new Map()));
+    loadUiTranslations(locale).then(settle, () => settle(new Map()));
     return () => { active = false; };
-  }, [locale, environmentId]);
+  }, [locale]);
 
-  const ready = locale === DEFAULT_LOCALE || (loaded?.locale === locale && loaded.environmentId === environmentId);
+  const ready = locale === DEFAULT_LOCALE || loaded?.locale === locale;
   const current = useMemo<UiTextState | null>(() => {
     if (locale === DEFAULT_LOCALE) return { uiText: FRENCH_LOOKUP, shownLocale: DEFAULT_LOCALE };
     if (!ready || !loaded) return null;

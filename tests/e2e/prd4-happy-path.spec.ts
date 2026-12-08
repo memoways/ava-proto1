@@ -1172,9 +1172,9 @@ test("langue M2 : une session fr envoie les mêmes requêtes qu'avant", async ({
 /** Serves interface translations (lot M3b) as the player read returns them. */
 async function serveTranslations(page: Page, values: Record<string, string>) {
   const reads: string[] = [];
-  await page.route(`${SUPABASE_ORIGIN}/rest/v1/translations**`, route => {
+  await page.route(`${SUPABASE_ORIGIN}/rest/v1/translations_global**`, route => {
     reads.push(route.request().url());
-    return json(route, Object.entries(values).map(([field, value]) => ({ environment_id: "prod", field, value })));
+    return json(route, Object.entries(values).map(([field, value]) => ({ field, value })));
   });
   return reads;
 }

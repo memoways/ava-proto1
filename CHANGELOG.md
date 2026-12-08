@@ -4,6 +4,27 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, lot M3c : une seule traduction pour tous les environnements] — 2026-12-08
+
+### Changed
+- Une ligne par (langue, portée, entité, champ), sans environnement : nouvelle table `translations_global`,
+  la même pour toutes les sandboxes et la production. Seule l'ouverture d'une langue
+  (`ava_locale_settings`) reste propre à chaque environnement. « Héritée de production » supprimée.
+  Joueurs : textes validés ; testeurs invités : relus et validés ; équipe : tout.
+- Migrations à faire appliquer par Lovable : reprise des 166 lignes (valeur, statut, origine, source, dates ;
+  arrêt si un texte existe dans deux environnements), puis validation des textes anglais sur instruction
+  d'Ulrich. Additif : l'ancienne table `translations` reste intacte.
+  [À coller](docs/prompt_lovable_translations_m3c.md).
+
+### Added
+- Éditeur : « Marquer relu la sélection » et « Valider la sélection » sur les lignes filtrées, avec
+  confirmation du nombre ; chaque statut relu en base, échec affiché.
+
+### Fixed
+- Aucun statut n'avait été enregistré le 8 décembre : aucune écriture de statut n'apparaît dans les
+  statistiques de la base ; seul un bouton par ligne existait (166 clics).
+- La porte de publication suit les statuts modifiés sans recharger la page.
+
 ## [Configuration commune, S2 lot 2 : environnements alignés sur sandbox-ulrich] — 2026-12-08
 
 ### Changed

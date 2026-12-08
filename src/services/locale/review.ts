@@ -2,8 +2,8 @@
  * Reviewer tools of Expérience › Langues (multilingual plan, lot M3b).
  *
  * - Publication gate: a language becomes « Publique » in an environment only
- *   when every catalogue text has a validated, up-to-date translation there
- *   (its own row or the one it inherits from production).
+ *   when every catalogue text has a validated, up-to-date translation (the
+ *   translations are the same for every environment).
  * - Export / import for an outside reviewer, in CSV or JSON, columns
  *   clé, écran, français, traduction, statut. An import only ever writes
  *   drafts (`origin: "import"`): a file never validates a text.
@@ -32,8 +32,8 @@ export interface PublicationCheck {
   reason: string;
 }
 
-export function publicationCheck(rows: readonly TranslationRow[], locale: TranslatableLocale, environmentId: string): PublicationCheck {
-  const lines = translationEditorLines(rows, locale, environmentId);
+export function publicationCheck(rows: readonly TranslationRow[], locale: TranslatableLocale): PublicationCheck {
+  const lines = translationEditorLines(rows, locale);
   const notValidated = lines.filter((line) => line.state !== "validated").map((line) => line.key);
   const stale = lines.filter((line) => line.stale).map((line) => line.key);
   const ok = notValidated.length === 0 && stale.length === 0;
@@ -152,13 +152,12 @@ export interface ReviewImportResult {
 
 /**
  * Reads a reviewer file (CSV or JSON, told apart by its first character) into
- * drafts of the language and environment. The « statut » column is ignored:
+ * drafts of the language. The « statut » column is ignored:
  * an imported text is a draft, to be reviewed and validated in the editor.
  */
 export function parseReviewImport(input: {
   text: string;
   locale: TranslatableLocale;
-  environmentId: string;
   rows: readonly TranslationRow[];
 }): ReviewImportResult {
   const trimmed = input.text.replace(/^\uFEFF/, "").trimStart();
@@ -166,7 +165,7 @@ export function parseReviewImport(input: {
   if (records.length > 0 && !("clé" in records[0] && "traduction" in records[0])) {
     throw new Error("Colonnes attendues : clé, écran, français, traduction, statut.");
   }
-  const current = new Map(translationEditorLines(input.rows, input.locale, input.environmentId).map((line) => [line.key, line]));
+  const current = new Map(translationEditorLines(input.rows, input.locale).map((line) => [line.key, line]));
   const result: ReviewImportResult = { rows: [], skipped: [], unchanged: 0 };
   const seen = new Set<string>();
   for (const record of records) {
@@ -184,7 +183,7 @@ export function parseReviewImport(input: {
     const problem = translationValueProblem(key, value);
     if (problem) { result.skipped.push({ key, reason: problem }); continue; }
     if (value === (current.get(key)?.row?.value ?? "")) { result.unchanged += 1; continue; }
-    result.rows.push(draftRow({ key, locale: input.locale, environmentId: input.environmentId, value, origin: "import" }));
+    result.rows.push(draftRow({ key, locale: input.locale, value, origin: "import" }));
   }
   return result;
 }
