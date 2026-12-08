@@ -246,6 +246,13 @@
       "when": 1796741591831,
       "tag": "0034_translations_global_validate_en",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796743167771,
+      "tag": "0035_translations_global_anon_read",
+      "breakpoints": true
     }
   ]
 }
