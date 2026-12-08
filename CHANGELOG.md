@@ -23,6 +23,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Fixed
 - Aucun statut n'avait été enregistré le 8 décembre : aucune écriture de statut n'apparaît dans les
   statistiques de la base ; seul un bouton par ligne existait (166 clics).
+- CI : deux tests d'écran lisaient les réglages réels de production, modifiés le 8 décembre ; ils sont
+  désormais autonomes (run 48080443430).
 - La porte de publication suit les statuts modifiés sans recharger la page.
 
 ## [Configuration commune, S2 lot 2 : environnements alignés sur sandbox-ulrich] — 2026-12-08

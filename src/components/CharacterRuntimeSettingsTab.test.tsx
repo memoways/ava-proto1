@@ -25,6 +25,11 @@ vi.mock('@/services/characterSheetCompression', async original => ({
  loadSheetCompressionSettings: vi.fn(async () => ({ byCharacter: { emma: 'guidelines' } })),
  saveSheetCompressionLevel: vi.fn(async () => ({ byCharacter: {} })),
 }));
+// Without this the tab read the live production video settings (run 48080443430).
+vi.mock('@/services/streamingAvatar/settings', async original => {
+ const actual = await original<typeof import('@/services/streamingAvatar/settings')>();
+ return { ...actual, loadStreamingAvatarSettingsFromDB: vi.fn(async () => actual.getStreamingAvatarSettings()) };
+});
 import { updateCharacterRuntimeProfile } from '@/services/experienceOrchestration';
 import { saveSheetCompressionLevel } from '@/services/characterSheetCompression';
 import CharacterRuntimeSettingsTab from './CharacterRuntimeSettingsTab';
