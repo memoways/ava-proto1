@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin : « Comparer les environnements » dans Mon compte] — 2026-12-08
+
+### Changed
+- La page passe d'Expérience à **Mon compte**, juste avant « Comment ça marche »
+  (`/admin/mon-compte/comparer-environnements`) ; l'ancienne adresse y renvoie. Contenu inchangé,
+  toujours en lecture seule.
+
 ## [Multilingue, lot M3b : écrans joueur dans la langue de la session] — 2026-12-08
 
 ### Added
