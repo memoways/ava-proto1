@@ -2,7 +2,7 @@
  * PRD4 §14.2 — Nouveau questionnaire (10 questions + email/opt-ins).
  */
 import { useState } from "react";
-import { GAMIWAYS_NEWS_CONSENT_FR } from "@/services/newsletterSubscribe";
+import { useUiText } from "@/services/locale/uiText";
 import type { QuestionnairePRD4Answers } from "@/types";
 
 interface Props {
@@ -84,6 +84,7 @@ const QuestionnaireScreenPRD4 = ({ teaserSeen, onSubmit, onSkip, submitting }: P
     ...defaultAnswers,
     q2_teaser_helpful: teaserSeen ? 3 : null,
   });
+  const uiText = useUiText();
   const update = <K extends keyof QuestionnairePRD4Answers>(key: K, value: QuestionnairePRD4Answers[K]) =>
     setA((prev) => ({ ...prev, [key]: value }));
 
@@ -92,17 +93,17 @@ const QuestionnaireScreenPRD4 = ({ teaserSeen, onSubmit, onSkip, submitting }: P
       <div className="mx-auto max-w-xl space-y-8 tablet:max-w-2xl">
 
         <header className="space-y-2 text-center">
-          <p className="text-xs font-mono uppercase tracking-[0.3em] text-primary">Feedback</p>
-          <h2 className="font-serif text-3xl text-foreground">Ton retour sur l'expérience</h2>
-          <p className="text-sm text-muted-foreground">10 questions courtes — 2 min.</p>
+          <p className="text-xs font-mono uppercase tracking-[0.3em] text-primary">{uiText("questionnaire.eyebrow")}</p>
+          <h2 className="font-serif text-3xl text-foreground">{uiText("questionnaire.title")}</h2>
+          <p className="text-sm text-muted-foreground">{uiText("questionnaire.length")}</p>
         </header>
 
         <section className="space-y-6 rounded-lg border border-border bg-secondary/30 p-6">
           <Radio
-            label="1. Avais-tu vu le film avant l'expérience ?"
+            label={uiText("questionnaire.q1")}
             options={[
-              { value: "oui", label: "Oui" },
-              { value: "non", label: "Non" },
+              { value: "oui", label: uiText("questionnaire.yes") },
+              { value: "non", label: uiText("questionnaire.no") },
             ]}
             value={a.q1_film_seen}
             onChange={(v) => update("q1_film_seen", v)}
@@ -110,60 +111,60 @@ const QuestionnaireScreenPRD4 = ({ teaserSeen, onSubmit, onSkip, submitting }: P
 
           {teaserSeen && (
             <Slider
-              label="2. Le rappel / teaser t'a-t-il aidé à entrer dans l'histoire ?"
+              label={uiText("questionnaire.q2")}
               value={a.q2_teaser_helpful ?? 3}
               onChange={(v) => update("q2_teaser_helpful", v)}
             />
           )}
 
           <Slider
-            label="3. As-tu compris quel rôle tu devais inventer ?"
+            label={uiText("questionnaire.q3")}
             value={a.q3_role_clarity}
             onChange={(v) => update("q3_role_clarity", v)}
           />
           <Slider
-            label="4. Le résumé de ton personnage était-il juste ?"
+            label={uiText("questionnaire.q4")}
             value={a.q4_role_summary_accuracy}
             onChange={(v) => update("q4_role_summary_accuracy", v)}
           />
           <Slider
-            label="5. Le push-to-talk était-il clair à utiliser ?"
+            label={uiText("questionnaire.q5")}
             value={a.q5_ptt_clarity}
             onChange={(v) => update("q5_ptt_clarity", v)}
           />
           <Slider
-            label="6. As-tu eu l'impression que Max tenait compte de ton rôle ?"
+            label={uiText("questionnaire.q6")}
             value={a.q6_max_used_role}
             onChange={(v) => update("q6_max_used_role", v)}
           />
           <Slider
-            label="7. Max t'a-t-il semblé crédible comme personnage ?"
+            label={uiText("questionnaire.q7")}
             value={a.q7_max_credible}
             onChange={(v) => update("q7_max_credible", v)}
           />
           <Slider
-            label="8. As-tu eu envie d'appeler Emma, Ava ou Léo ?"
+            label={uiText("questionnaire.q8")}
             value={a.q8_want_other_characters}
             onChange={(v) => update("q8_want_other_characters", v)}
           />
           <Radio
-            label="Qui aurais-tu voulu appeler ensuite ?"
+            label={uiText("questionnaire.q8b")}
             options={[
               { value: "emma", label: "Emma" },
               { value: "ava", label: "Ava" },
               { value: "leo", label: "Léo" },
-              { value: "max", label: "Max encore" },
-              { value: "aucun", label: "Aucun" },
+              { value: "max", label: uiText("questionnaire.maxAgain") },
+              { value: "aucun", label: uiText("questionnaire.nobody") },
             ]}
             value={a.q8b_next_character_wanted}
             onChange={(v) => update("q8b_next_character_wanted", v)}
           />
           <Radio
-            label="9. Comment as-tu ressenti la durée de l'expérience ?"
+            label={uiText("questionnaire.q9")}
             options={[
-              { value: "trop_court", label: "Trop court" },
-              { value: "juste", label: "Juste" },
-              { value: "trop_long", label: "Trop long" },
+              { value: "trop_court", label: uiText("questionnaire.tooShort") },
+              { value: "juste", label: uiText("questionnaire.justRight") },
+              { value: "trop_long", label: uiText("questionnaire.tooLong") },
             ]}
             value={a.q9_duration_feeling}
             onChange={(v) => update("q9_duration_feeling", v)}
@@ -171,11 +172,11 @@ const QuestionnaireScreenPRD4 = ({ teaserSeen, onSubmit, onSkip, submitting }: P
 
           <div className="space-y-1">
             <label className="text-sm text-foreground">
-              10. Qu'est-ce qui t'a le plus marqué ou sorti de l'expérience ?
+              {uiText("questionnaire.q10")}
             </label>
             <textarea
               className="min-h-[100px] w-full rounded-md border border-border bg-secondary px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-              placeholder="Quelques mots libres…"
+              placeholder={uiText("questionnaire.freePlaceholder")}
               value={a.q10_open_feedback}
               onChange={(e) => update("q10_open_feedback", e.target.value)}
             />
@@ -183,15 +184,14 @@ const QuestionnaireScreenPRD4 = ({ teaserSeen, onSubmit, onSkip, submitting }: P
         </section>
 
         <section className="space-y-4 rounded-lg border border-border bg-secondary/30 p-6">
-          <p className="text-sm text-foreground">Souhaites-tu laisser ton email ?</p>
+          <p className="text-sm text-foreground">{uiText("questionnaire.emailQuestion")}</p>
           <p className="text-xs text-muted-foreground">
-            Laisse ton email si tu veux être tenu·e au courant du projet ou si tu acceptes d'être contacté·e
-            pour un feedback plus détaillé.
+            {uiText("questionnaire.emailHint")}
           </p>
           <input
             type="email"
             className="w-full rounded-md border border-border bg-secondary px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-            placeholder="ton@email.com"
+            placeholder={uiText("questionnaire.emailPlaceholder")}
             value={a.contact_email}
             onChange={(e) => update("contact_email", e.target.value)}
           />
@@ -202,7 +202,7 @@ const QuestionnaireScreenPRD4 = ({ teaserSeen, onSubmit, onSkip, submitting }: P
               onChange={(e) => update("opt_in_updates", e.target.checked)}
               className="mt-0.5 accent-primary"
             />
-            {GAMIWAYS_NEWS_CONSENT_FR}
+            {uiText("newsletter.consent")}
           </label>
           <label className="flex items-start gap-2 text-xs text-muted-foreground">
             <input
@@ -211,7 +211,7 @@ const QuestionnaireScreenPRD4 = ({ teaserSeen, onSubmit, onSkip, submitting }: P
               onChange={(e) => update("opt_in_feedback", e.target.checked)}
               className="mt-0.5 accent-primary"
             />
-            J'accepte d'être contacté·e pour un feedback plus détaillé.
+            {uiText("questionnaire.contactConsent")}
           </label>
         </section>
 
@@ -222,7 +222,7 @@ const QuestionnaireScreenPRD4 = ({ teaserSeen, onSubmit, onSkip, submitting }: P
             disabled={submitting}
             className="w-full rounded-md bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {submitting ? "Envoi…" : "Envoyer mon feedback"}
+            {submitting ? uiText("questionnaire.sending") : uiText("questionnaire.send")}
           </button>
           {onSkip && (
             <button
@@ -231,7 +231,7 @@ const QuestionnaireScreenPRD4 = ({ teaserSeen, onSubmit, onSkip, submitting }: P
               disabled={submitting}
               className="w-full rounded-md border border-border bg-transparent px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50 sm:w-auto sm:px-6"
             >
-              Passer
+              {uiText("questionnaire.skip")}
             </button>
           )}
         </div>

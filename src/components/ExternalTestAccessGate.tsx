@@ -5,8 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { configureExternalTestRuntime } from "@/services/environmentContext";
+import { useUiText } from "@/services/locale/uiText";
+import type { UiTextKey } from "@/services/locale/catalog";
 import {
-  externalTestAccessErrorMessage,
+  externalTestAccessError,
   getExternalTestAccessStatus,
   redeemExternalTestInvitation,
 } from "@/services/externalTestInvitations";
@@ -22,7 +24,8 @@ export default function ExternalTestAccessGate({ invitationId, children }: Props
   const [permanentAccount, setPermanentAccount] = useState(false);
   const [code, setCode] = useState("");
   const [checking, setChecking] = useState(false);
-  const [error, setError] = useState("");
+  const uiText = useUiText();
+  const [error, setError] = useState<{ key: UiTextKey; values?: Record<string, string> } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -43,7 +46,7 @@ export default function ExternalTestAccessGate({ invitationId, children }: Props
           setUnlocked(true);
         }
       } catch {
-        if (active) setError("L’accès de test est momentanément indisponible.");
+        if (active) setError({ key: "invite.unavailable" });
       } finally {
         if (active) setReady(true);
       }
@@ -55,24 +58,24 @@ export default function ExternalTestAccessGate({ invitationId, children }: Props
     event.preventDefault();
     if (!code || checking) return;
     setChecking(true);
-    setError("");
+    setError(null);
     try {
       const access = await redeemExternalTestInvitation(invitationId, code);
       if (!access) {
-        setError("Mot de passe incorrect ou invitation indisponible.");
+        setError({ key: "invite.wrongCode" });
         return;
       }
       configureExternalTestRuntime(access);
       setCode("");
       setUnlocked(true);
     } catch (cause) {
-      setError(externalTestAccessErrorMessage(cause));
+      setError(externalTestAccessError(cause));
     } finally {
       setChecking(false);
     }
   }
 
-  if (!ready) return <div className="min-h-screen bg-[#06070a]" aria-label="Chargement" />;
+  if (!ready) return <div className="min-h-screen bg-[#06070a]" aria-label={uiText("invite.loading")} />;
   if (unlocked) return <>{children}</>;
 
   if (permanentAccount) {
@@ -80,13 +83,11 @@ export default function ExternalTestAccessGate({ invitationId, children }: Props
       <main className="flex min-h-screen items-center justify-center bg-[#06070a] px-5 text-white">
         <div className="w-full max-w-md space-y-5 rounded-2xl border border-white/10 bg-black/55 p-7 text-center">
           <FlaskConical className="mx-auto h-8 w-8 text-fuchsia-200" />
-          <h1 className="font-serif text-3xl">Invitation pour un testeur externe</h1>
+          <h1 className="font-serif text-3xl">{uiText("invite.adminTitle")}</h1>
           <p className="text-sm leading-relaxed text-white/65">
-            Vous êtes connecté avec un compte administrateur. Utilisez « Tester moi-même » dans le
-            back-office, ou ouvrez cette invitation dans une fenêtre privée pour ne pas consommer
-            le mot de passe à la place du testeur.
+            {uiText("invite.adminNotice")}
           </p>
-          <Button asChild variant="secondary"><Link to="/admin">Ouvrir le back-office</Link></Button>
+          <Button asChild variant="secondary"><Link to="/admin">{uiText("invite.adminLink")}</Link></Button>
         </div>
       </main>
     );
@@ -100,14 +101,14 @@ export default function ExternalTestAccessGate({ invitationId, children }: Props
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-fuchsia-100/20 bg-fuchsia-100/10">
             <KeyRound className="h-5 w-5 text-fuchsia-100" />
           </div>
-          <p className="text-xs uppercase tracking-[0.32em] text-fuchsia-100/70">Session de test privée</p>
-          <h1 className="font-serif text-3xl">Où est Ava ?</h1>
+          <p className="text-xs uppercase tracking-[0.32em] text-fuchsia-100/70">{uiText("invite.eyebrow")}</p>
+          <h1 className="font-serif text-3xl">{uiText("invite.title")}</h1>
           <p className="text-sm leading-relaxed text-white/60">
-            Entrez le mot de passe unique transmis avec cette invitation.
+            {uiText("invite.instructions")}
           </p>
         </div>
         <div className="space-y-2">
-          <label className="sr-only" htmlFor="invitation-code">Mot de passe unique</label>
+          <label className="sr-only" htmlFor="invitation-code">{uiText("invite.codeLabel")}</label>
           <Input
             id="invitation-code"
             type="text"
@@ -120,10 +121,10 @@ export default function ExternalTestAccessGate({ invitationId, children }: Props
             autoFocus
             required
           />
-          {error ? <p className="text-sm text-red-300" role="alert">{error}</p> : null}
+          {error ? <p className="text-sm text-red-300" role="alert">{uiText(error.key, error.values)}</p> : null}
         </div>
         <Button type="submit" className="h-12 w-full" disabled={checking || !code}>
-          {checking ? "Vérification…" : "Entrer dans l’expérience"}
+          {checking ? uiText("invite.checking") : uiText("invite.submit")}
         </Button>
       </form>
     </main>

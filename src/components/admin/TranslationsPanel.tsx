@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { BookText, Loader2, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { BookText, Download, Loader2, Sparkles, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -29,7 +29,10 @@ import {
   TRANSLATION_STATUS_LABELS,
   UI_CATALOG,
   draftRow,
+  exportReviewCsv,
+  exportReviewJson,
   loadTranslationRowsForAdmin,
+  parseReviewImport,
   markStaleTranslations,
   saveTranslationDrafts,
   setTranslationStatus,
@@ -62,6 +65,24 @@ function isMissingTable(error: unknown): boolean {
   return record.code === "42P01" || record.code === "PGRST205" || /translations.*(does not exist|schema cache)/i.test(record.message ?? "");
 }
 
+function download(name: string, type: string, content: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function readText(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(reader.error ?? new Error("Lecture du fichier impossible."));
+    reader.readAsText(file, "utf-8");
+  });
+}
+
 function stateBadge(line: TranslationEditorLine) {
   if (line.state === "missing") return <Badge variant="outline">Manquant</Badge>;
   const variant = line.state === "validated" ? "default" : "secondary";
@@ -72,8 +93,8 @@ function stateBadge(line: TranslationEditorLine) {
  * Admin Expérience › Langues, part 3 (multilingual plan, section 3.7, lot M3a):
  * interface texts per language in the active environment. French on the left
  * (catalogue, read-only), the language on the right; draft → reviewed →
- * validated; stale when the French changed. Nothing here is shown to players
- * before lot M3b.
+ * validated; stale when the French changed. Since lot M3b players read these
+ * texts; reviewer files go out (CSV/JSON) and come back as drafts only.
  */
 export default function TranslationsPanel() {
   const environmentId = getActiveEnvironment();
@@ -88,6 +109,7 @@ export default function TranslationsPanel() {
   const [tableMissing, setTableMissing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmDrafts, setConfirmDrafts] = useState(false);
+  const importInput = useRef<HTMLInputElement>(null);
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -184,6 +206,33 @@ export default function TranslationsPanel() {
     }
   };
 
+  // Lot M3b: a reviewer file in, drafts only (origin « import »), never validated.
+  const exportFile = (format: "csv" | "json") => {
+    const name = `ava-traductions-${locale}-${environmentId}.${format}`;
+    if (format === "csv") download(name, "text/csv;charset=utf-8", `\uFEFF${exportReviewCsv(lines)}`);
+    else download(name, "application/json", exportReviewJson(lines));
+  };
+
+  const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setBusy("import");
+    try {
+      const result = parseReviewImport({ text: await readText(file), locale, environmentId, rows });
+      if (result.rows.length > 0) await saveTranslationDrafts(result.rows);
+      const skipped = result.skipped.length > 0
+        ? ` ; ${result.skipped.length} ligne(s) ignorée(s), dont « ${result.skipped[0].key} » : ${result.skipped[0].reason}`
+        : "";
+      toast.success(`${result.rows.length} brouillon(s) importé(s), ${result.unchanged} inchangé(s)${skipped}`);
+      await reload();
+    } catch (error) {
+      toastSaveError(error);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const recordStale = async () => {
     setBusy("stale");
     try {
@@ -205,8 +254,9 @@ export default function TranslationsPanel() {
           Textes de l'interface joueur dans l'environnement <strong>{environment?.label ?? environmentId}</strong>. Le français
           (à gauche) vient du code et ne se modifie pas ici. Chaque traduction passe par « Brouillon » → « Relu » → « Validé » ;
           elle devient « Périmée » si le français change. Une ligne « héritée de production » se modifie en créant la version
-          de cet environnement. Les joueurs ne lisent que les textes validés (et relus en sandbox, pour les testeurs) ; les
-          écrans n'affichent ces traductions qu'à partir du lot M3b.
+          de cet environnement. Les joueurs ne lisent que les textes validés (et relus en sandbox, pour les testeurs) ; un texte
+          manquant s'affiche en français. Export CSV/JSON pour un relecteur (clé, écran, français, traduction, statut) ; l'import
+          n'écrit que des brouillons, à relire et valider ici.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -266,6 +316,24 @@ export default function TranslationsPanel() {
             {busy === "llm" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
             Brouillons LLM ({missingKeys.length} manquants, coût estimé {formatUsd(estimate.costUsd)})
           </Button>
+          <Button variant="outline" size="sm" disabled={loading || busy !== null} onClick={() => exportFile("csv")}>
+            <Download className="mr-2 h-4 w-4" /> Exporter CSV
+          </Button>
+          <Button variant="outline" size="sm" disabled={loading || busy !== null} onClick={() => exportFile("json")}>
+            <Download className="mr-2 h-4 w-4" /> Exporter JSON
+          </Button>
+          <Button variant="outline" size="sm" disabled={loading || tableMissing || busy !== null} onClick={() => importInput.current?.click()}>
+            {busy === "import" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+            Importer (brouillons)
+          </Button>
+          <input
+            ref={importInput}
+            type="file"
+            accept=".csv,.json,text/csv,application/json"
+            className="hidden"
+            aria-label="Fichier de traductions à importer"
+            onChange={(event) => void importFile(event)}
+          />
           {staleToRecord.length > 0 ? (
             <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void recordStale()}>
               Enregistrer les périmés ({staleToRecord.length})

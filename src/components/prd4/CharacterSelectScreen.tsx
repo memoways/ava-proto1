@@ -10,6 +10,8 @@ import avaImg from "@/assets/characters/ava.jpg";
 import leoImg from "@/assets/characters/leo.jpg";
 import { getCharacterRuntimeReadiness, type CharacterRuntimeReadiness } from "@/services/experienceOrchestration";
 import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
+import { useUiText } from "@/services/locale/uiText";
+import type { UiTextLookup } from "@/services/locale/translations";
 
 type CharId = "max" | "emma" | "ava" | "leo";
 
@@ -30,11 +32,12 @@ const CHARACTERS = AVA_CHARACTER_REGISTRY.entries.map((entry) => ({
   img: CHARACTER_IMAGES[entry.key as CharId],
 }));
 
-function portraitAlt(name: string): string {
-  return name === "Emma" || name === "Ava" ? `Portrait d’${name}` : `Portrait de ${name}`;
+function portraitAlt(uiText: UiTextLookup, name: string): string {
+  return uiText(name === "Emma" || name === "Ava" ? "characters.portraitOfVowel" : "characters.portraitOf", { name });
 }
 
 const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, onEndExperience, touchFirst = false }: Props) => {
+  const uiText = useUiText();
   const [lockedDialog, setLockedDialog] = useState(false);
   const [emmaOn, setEmmaOn] = useState(true);
   const [runtimePortraits, setRuntimePortraits] = useState<Partial<Record<"max" | "emma", string>>>({});
@@ -73,10 +76,10 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
       <div className="mx-auto w-full max-w-3xl space-y-8 text-center max-sm:space-y-4">
         <div className="space-y-4 max-sm:space-y-2">
           <p className="text-base leading-relaxed text-foreground md:text-lg">
-            Ils ont besoin de ton soutien. Approche-les avec douceur.
+            {uiText("characters.prompt")}
           </p>
           <h2 className="font-serif text-3xl font-light text-foreground md:text-4xl">
-            A qui veux-tu parler&nbsp;?
+            {uiText("characters.question")}
           </h2>
         </div>
 
@@ -93,10 +96,10 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
                   key={c.id}
                   onClick={() => onSelect(c.id as "max" | "emma", runtimeProfiles[c.id as "max" | "emma"] ?? null)}
                   className={`${cardBase} h-auto whitespace-normal border-primary/50 hover:-translate-y-1 hover:border-primary hover:bg-card hover:shadow-lg hover:shadow-primary/10`}
-                  aria-label={`Appeler ${c.name}`}
+                  aria-label={uiText("characters.call", { name: c.name })}
                 >
                   <div className="relative">
-                    <img src={portrait} alt={portraitAlt(c.name)} className="h-28 w-28 rounded-md object-cover max-sm:h-[min(7rem,13svh)] max-sm:w-[min(7rem,13svh)]" />
+                    <img src={portrait} alt={portraitAlt(uiText, c.name)} className="h-28 w-28 rounded-md object-cover max-sm:h-[min(7rem,13svh)] max-sm:w-[min(7rem,13svh)]" />
                     <span className="absolute -right-1 -top-1 flex h-3 w-3">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/60" />
                       <span className="relative inline-flex h-3 w-3 rounded-full bg-primary" />
@@ -104,7 +107,7 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
                   </div>
                   <div>
                     <p className="font-medium text-foreground">{c.name}</p>
-                    <p className="text-xs text-primary">Disponible</p>
+                    <p className="text-xs text-primary">{uiText("characters.available")}</p>
                   </div>
                 </Button>
               );
@@ -115,10 +118,10 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
                 key={c.id}
                 onClick={() => handleLocked(c.id as Exclude<CharId, "max">)}
                 className={`${cardBase} h-auto whitespace-normal cursor-not-allowed border-border opacity-50 grayscale hover:opacity-70`}
-                aria-label={`${c.name} indisponible`}
+                aria-label={uiText("characters.unavailableName", { name: c.name })}
               >
                 <div className="relative">
-                  <img src={portrait} alt={portraitAlt(c.name)} className="h-28 w-28 rounded-md object-cover max-sm:h-[min(7rem,13svh)] max-sm:w-[min(7rem,13svh)]" />
+                  <img src={portrait} alt={portraitAlt(uiText, c.name)} className="h-28 w-28 rounded-md object-cover max-sm:h-[min(7rem,13svh)] max-sm:w-[min(7rem,13svh)]" />
                   <div className="absolute inset-0 flex items-center justify-center rounded-md bg-background/50 backdrop-blur-[1px]">
                     <Lock className="h-6 w-6 text-muted-foreground" />
                   </div>
@@ -126,7 +129,7 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
                 <div>
                   <p className="font-medium text-muted-foreground">{c.name}</p>
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70">
-                    Bientôt
+                    {uiText("characters.soon")}
                   </p>
                 </div>
               </Button>
@@ -144,7 +147,7 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
                 onClick={onEndExperience}
                 className="h-auto min-h-14 whitespace-normal rounded-full px-8 py-3 text-base font-semibold shadow-lg shadow-primary/30 max-sm:w-full max-sm:px-4"
               >
-                Terminer et répondre au questionnaire
+                {uiText("characters.endExperience")}
                 <ArrowRight aria-hidden="true" />
               </Button>
             ) : null}
@@ -155,7 +158,7 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
                 onClick={onReviewIntroduction}
                 className={cn("h-auto whitespace-normal text-sm text-muted-foreground hover:text-foreground max-sm:min-h-11", touchFirst && "min-h-11")}
               >
-                Revoir la vidéo d’introduction
+                {uiText("characters.reviewIntro")}
               </Button>
             ) : null}
           </div>
@@ -166,13 +169,12 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
       <Dialog open={lockedDialog} onOpenChange={setLockedDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Personnage indisponible</DialogTitle>
+            <DialogTitle>{uiText("characters.unavailableTitle")}</DialogTitle>
             <DialogDescription className="pt-2 text-foreground/80">
-              Ce personnage n'est pas encore disponible dans cette version du
-              prototype.
+              {uiText("characters.unavailableText")}
               <br />
               <br />
-              Pour l'instant, tu peux appeler Max{emmaOn ? " ou Emma" : ""}.
+              {uiText(emmaOn ? "characters.unavailableMaxEmma" : "characters.unavailableMax")}
             </DialogDescription>
           </DialogHeader>
         </DialogContent>

@@ -13,11 +13,16 @@ import {
   LOCALE_STATUSES,
   LOCALE_STATUS_LABELS,
   getLocaleSettings,
+  isTranslatableLocale,
   loadLocaleSettingsFromDB,
+  loadTranslationRowsForAdmin,
+  publicationCheck,
   saveLocaleSettingsToDB,
   type Locale,
   type LocaleSettings,
   type LocaleStatus,
+  type PublicationCheck,
+  type TranslationRow,
 } from "@/services/locale";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
@@ -35,7 +40,10 @@ export default function LocalesTab() {
   const [saved, setSaved] = useState<LocaleSettings>(() => getLocaleSettings());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const environment = ENVIRONMENTS.find((candidate) => candidate.id === getActiveEnvironment());
+  const environmentId = getActiveEnvironment();
+  const environment = ENVIRONMENTS.find((candidate) => candidate.id === environmentId);
+  // Lot M3b: « Publique » needs every catalogue text validated and up to date here.
+  const [translationRows, setTranslationRows] = useState<TranslationRow[] | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -43,12 +51,33 @@ export default function LocalesTab() {
       .then((loaded) => { if (active) { setValue(loaded); setSaved(loaded); } })
       .catch((error) => { if (active) toastSaveError(error); })
       .finally(() => { if (active) setLoading(false); });
+    void loadTranslationRowsForAdmin(environmentId)
+      .then((rows) => { if (active) setTranslationRows(rows); })
+      .catch(() => { if (active) setTranslationRows([]); });
     return () => { active = false; };
-  }, []);
+  }, [environmentId]);
+
+  const publication = useMemo(() => {
+    const checks: Partial<Record<Locale, PublicationCheck>> = {};
+    for (const locale of LOCALES) {
+      if (isTranslatableLocale(locale)) checks[locale] = publicationCheck(translationRows ?? [], locale, environmentId);
+    }
+    return checks;
+  }, [environmentId, translationRows]);
+
+  /** Languages set to « Publique » by this edit that may not be. */
+  const refusedPublic = (settings: LocaleSettings): PublicationCheck[] => LOCALES
+    .filter((locale) => settings[locale] === "public" && saved[locale] !== "public" && publication[locale] && !publication[locale]!.ok)
+    .map((locale) => publication[locale]!);
 
   const dirty = useMemo(() => JSON.stringify(value) !== JSON.stringify(saved), [saved, value]);
 
   const save = async () => {
+    const refused = refusedPublic(value);
+    if (refused.length > 0) {
+      toast.error(refused[0].reason);
+      return false;
+    }
     setSaving(true);
     try {
       const confirmed = await saveLocaleSettingsToDB(value);
@@ -77,7 +106,8 @@ export default function LocalesTab() {
             « Publique » : tout le monde. Le français reste toujours public. Le sélecteur de langue n'apparaît à l'accueil
             que si au moins deux langues sont ouvertes ; un lien <code>?lang=en</code> sur une langue fermée joue le
             français. La langue est enregistrée sur la session ; l'écoute et la voix suivent la langue (services
-            ci-dessous) ; les textes se traduisent ci-dessous (volet « Traductions ») mais les écrans joueur restent en français jusqu'au lot M3b ; personnages au lot M4.
+            ci-dessous) ; les écrans joueur s'affichent dans la langue de la session avec les textes du volet « Traductions » (français en secours) ;
+            « Publique » n'est possible que si tous les textes sont validés et à jour dans cet environnement ; personnages au lot M4.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -95,9 +125,23 @@ export default function LocalesTab() {
                 >
                   <SelectTrigger id={`locale-status-${locale}`} aria-label={`Statut : ${LOCALE_ADMIN_NAMES[locale]}`}><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {LOCALE_STATUSES.map((status) => <SelectItem key={status} value={status}>{LOCALE_STATUS_LABELS[status]}</SelectItem>)}
+                    {LOCALE_STATUSES.map((status) => (
+                      <SelectItem
+                        key={status}
+                        value={status}
+                        disabled={status === "public" && saved[locale] !== "public" && (translationRows === null || publication[locale]?.ok === false)}
+                      >
+                        {LOCALE_STATUS_LABELS[status]}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
+                {publication[locale] && !publication[locale]!.ok ? (
+                  <p className="text-xs text-muted-foreground" data-testid={`locale-publication-${locale}`}>
+                    « Publique » refusée : {publication[locale]!.notValidated.length} texte(s) non validé(s)
+                    {publication[locale]!.stale.length > 0 ? `, ${publication[locale]!.stale.length} périmé(s)` : ""} (volet Traductions).
+                  </p>
+                ) : null}
               </div>
             ))}
           </div>

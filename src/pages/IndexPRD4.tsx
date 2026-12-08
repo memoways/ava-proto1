@@ -147,6 +147,7 @@ import {
   resolveLocaleVoice,
   resolveSessionLocale,
   setSessionLocale,
+  UiTextProvider,
   type Locale,
 } from "@/services/locale";
 import FilmQuestionScreen from "@/components/prd4/FilmQuestionScreen";
@@ -4129,7 +4130,10 @@ const IndexPRD4 = () => {
         videoMode={effectiveSmartphoneVideoMode(getDeviceClass(), videoTriggerSettingsRef.current.SMARTPHONE_VIDEO_MODE)}
         panStart={smartphonePanStartFrom(videoTriggerSettingsRef.current.SMARTPHONE_PAN_START)}
       />
-      {screen}
+      {/* Lot M3b: every player screen reads its texts in the session language. */}
+      <UiTextProvider locale={selectedLocale} environmentId={getRuntimeContext().environmentId}>
+        {screen}
+      </UiTextProvider>
       {/* Lot 3b: black veil for the fades between the character and the video. */}
       {state.phase === "conversation_max" ? (
         <div

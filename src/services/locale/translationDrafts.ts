@@ -5,8 +5,12 @@
  * validated.
  *
  * Spending rule: the estimate is shown before any call, and a request above
- * `MAX_DRAFT_COST_USD` or `MAX_DRAFT_TEXTS` is refused (larger batches need
+ * `MAX_DRAFT_COST_USD` or `MAX_DRAFT_TEXTS` is refused (larger requests need
  * Ulrich's agreement with the amount, plan section 7).
+ *
+ * Lot M3b: the catalogue grew to every player text (about 170). A request is
+ * sent in calls of at most `DRAFT_BATCH_SIZE` texts, one after the other; the
+ * estimate and the limit cover the whole request.
  */
 import { callLLM } from "../openRouterLLM";
 import { LOCALE_ADMIN_NAMES } from "./locales";
@@ -16,8 +20,17 @@ import { samePlaceholders, type TranslatableLocale } from "./translations";
 export const TRANSLATION_DRAFT_MODEL = "openai/gpt-5.6-luna";
 /** USD per million tokens, OpenRouter catalogue read on 26 November 2026 (llmLatencyBench). */
 export const TRANSLATION_DRAFT_PRICE = { input: 0.2, output: 1.2 } as const;
-export const MAX_DRAFT_TEXTS = 60;
+/** Texts per model call (one strict JSON answer stays short). */
+export const DRAFT_BATCH_SIZE = 60;
+/** Texts per request, all calls together. */
+export const MAX_DRAFT_TEXTS = 240;
 export const MAX_DRAFT_COST_USD = 0.05;
+
+export function draftBatches<T>(keys: readonly T[], size = DRAFT_BATCH_SIZE): T[][] {
+  const batches: T[][] = [];
+  for (let start = 0; start < keys.length; start += size) batches.push(keys.slice(start, start + size));
+  return batches;
+}
 
 const PROMPT_OVERHEAD_CHARS = 1200;
 const CHARS_PER_TOKEN = 3.5;
@@ -26,6 +39,8 @@ const OUTPUT_RATIO = 1.5;
 
 export interface DraftEstimate {
   texts: number;
+  /** Model calls the request needs. */
+  calls: number;
   inputTokens: number;
   outputTokens: number;
   costUsd: number;
@@ -35,7 +50,8 @@ export interface DraftEstimate {
 
 export function estimateTranslationDrafts(keys: readonly UiTextKey[]): DraftEstimate {
   const frenchChars = keys.reduce((sum, key) => sum + frenchUiText(key).length + key.length + 8, 0);
-  const inputTokens = Math.ceil((PROMPT_OVERHEAD_CHARS + frenchChars) / CHARS_PER_TOKEN);
+  const calls = draftBatches(keys).length;
+  const inputTokens = Math.ceil((PROMPT_OVERHEAD_CHARS * Math.max(1, calls) + frenchChars) / CHARS_PER_TOKEN);
   const outputTokens = Math.ceil((frenchChars * OUTPUT_RATIO) / CHARS_PER_TOKEN);
   // Doubled: a failed first call may be retried once by hand.
   const costUsd = 2 * ((inputTokens * TRANSLATION_DRAFT_PRICE.input + outputTokens * TRANSLATION_DRAFT_PRICE.output) / 1e6);
@@ -46,7 +62,7 @@ export function estimateTranslationDrafts(keys: readonly UiTextKey[]): DraftEsti
       : costUsd > MAX_DRAFT_COST_USD
         ? `Coût estimé au-delà de ${MAX_DRAFT_COST_USD} $ : accord d'Ulrich avec le montant nécessaire.`
         : null;
-  return { texts: keys.length, inputTokens, outputTokens, costUsd, allowed: reason === null, reason };
+  return { texts: keys.length, calls, inputTokens, outputTokens, costUsd, allowed: reason === null, reason };
 }
 
 export function formatUsd(value: number): string {
@@ -63,6 +79,7 @@ export function buildDraftMessages(keys: readonly UiTextKey[], locale: Translata
   const system = [
     `You translate the French player interface of "Où est Ava ?", an interactive film experience in which players phone the film's characters, into ${LANGUAGE_NAMES_EN[locale]}.`,
     "Keep the tone: short, warm, informal (French « tu » becomes the informal register of the target language when it has one).",
+    "Translate faithfully, sentence by sentence: never rewrite, shorten, explain or add anything (the player's role and the briefing are fixed texts).",
     "Keep the film title « Où est Ava ? » untranslated. Keep every {marker} exactly as written. Keep typographic ellipses (…).",
     "Return only JSON: an object mapping each key to its translation, with exactly the keys given.",
   ].join("\n");
@@ -120,16 +137,23 @@ export async function generateTranslationDrafts(
 ): Promise<DraftResult> {
   const estimate = estimateTranslationDrafts(keys);
   if (!estimate.allowed) throw new Error(estimate.reason ?? "Brouillons refusés.");
-  const raw = await llm(buildDraftMessages(keys, locale), {
-    model: TRANSLATION_DRAFT_MODEL,
-    temperature: 0.2,
-    max_tokens: Math.max(400, estimate.outputTokens * 2),
-    timeoutMs: 60_000,
-    reasoning: false,
-    response_format: draftResponseFormat(keys),
-    feature_key: "translation_draft",
-  });
-  return parseDraftAnswer(raw, keys);
+  const result: DraftResult = { drafts: {}, rejected: [] };
+  for (const batch of draftBatches(keys)) {
+    const batchEstimate = estimateTranslationDrafts(batch);
+    const raw = await llm(buildDraftMessages(batch, locale), {
+      model: TRANSLATION_DRAFT_MODEL,
+      temperature: 0.2,
+      max_tokens: Math.max(400, batchEstimate.outputTokens * 2),
+      timeoutMs: 60_000,
+      reasoning: false,
+      response_format: draftResponseFormat(batch),
+      feature_key: "translation_draft",
+    });
+    const answer = parseDraftAnswer(raw, batch);
+    Object.assign(result.drafts, answer.drafts);
+    result.rejected.push(...answer.rejected);
+  }
+  return result;
 }
 
 /** Back-office label for the language, used in the confirmation. */
