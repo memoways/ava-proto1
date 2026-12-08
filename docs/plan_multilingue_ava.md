@@ -419,6 +419,52 @@ native de M10 reste à faire).
 - Ordre de mise en ligne : fusion → migrations (Ulrich, chat Lovable) → publication du site → anglais
   « Publique » en production, chacune vérifiée.
 
+### Exécution lot M4 (8 décembre 2026)
+
+**Contrat de langue** (`src/agents/languageContract.ts`), appliqué une fois après l'assemblage de n'importe quelle
+variante, donc hors de tous les budgets de coupe. En français, rien n'est touché (quatre variantes comparées octet
+pour octet entre main et la branche). Hors français : la règle « à la première personne, en français » nomme la
+langue de session, et ce bloc est ajouté en fin de prompt (ici en anglais) :
+
+> # LANGUE DE LA CONVERSATION — INVARIANT PRIORITAIRE NON TRONQUABLE
+> - Cette conversation se déroule en anglais. Tu réponds uniquement en anglais oral, comme une personne dont c'est la
+>   langue au téléphone : aucun calque du français, aucun mot français.
+> - Ta fiche, ta mémoire, tes souvenirs et les consignes sont écrits en français : ce sont tes faits. Tu les dis en
+>   anglais, sans les citer en français ni parler de traduction.
+> - Le tutoiement ou le vouvoiement décrit par ta fiche se rend par l'équivalent naturel en anglais.
+> - Les noms propres (personnes, lieux, titres) restent tels quels.
+> - Les répliques d'exemple écrites en français donnent le ton, pas les mots.
+
+Pourquoi, sans redondance : ni les fiches Notion ni les invariants ne parlent d'une autre langue que le français ;
+la seule consigne existante est la règle de langue, remplacée et non doublée. Aucun trait de personnage, aucun fait.
+
+**Répliques scriptées** : portée `character` de `translations_global` (`entity_id` = personnage, `field` =
+empreinte de la phrase française ; une phrase française réécrite redevient sans traduction). Inventaire : décrochage
+(profil, répertoire approuvé de sandbox-ulrich, repli), rappel (neutre et de retour), secours. **Il n'existe plus de
+phrase de transfert ni de phrase de pause dite.** Hors français, seul le jeu « vous » est traduit. Ces textes ne
+comptent pas dans la porte de publication des écrans. Un texte validé est dit en production aussitôt ; un membre de
+l'équipe connecté entend aussi les brouillons (règles de lecture inchangées, comme pour les écrans). L'agent n'a
+généré ni écrit aucune traduction.
+
+**Game Master** : note « Langue de la session » dans le message de données seulement ; prompt publié et
+`GM_CODE_VERSION` inchangés.
+
+**Écart avec la spécification (RAG)** : en direct, aucun appel ne reformule la question avant la recherche
+(`rewrite-query` ne sert qu'au labo RAG). Ajouter un appel était exclu : la recherche reste directe, dans la langue
+du joueur (variante prévue en 3.3, Voyage multilingue). Qualité des souvenirs trouvés en anglais non mesurée ;
+décision d'Ulrich : garder, ou ajouter un appel de traduction (latence à mesurer).
+
+**Juge** : critère `native_language` séparé des critères pondérés français (`src/services/nativeLanguageJudge.ts`),
+corpus `scripts/eval-judge/languageCorpus.en.json`, `npm run eval:language` (simulation gratuite ; payant avec
+plafond). Passage du 8 décembre sur sandbox-ulrich : 20 répliques en anglais, aucun mot français, Max 9 natives et
+1 calque, Emma 7 et 3 ([rapport](eval/langue_en_20261208.md)). Note d'un modèle, pas d'un natif. Corpus allemand :
+avec M9.
+
+**Restent en français ou non vérifiés** : lexiques du moteur (gravité, relation, demande de compte, au revoir,
+registre, identité) → M5 ; extraits vidéo probablement jamais choisis en anglais (le lien demande un mot commun avec
+les textes français, non vérifié) → M5/M6 ; aucun appel réel, aucune voix écoutée, comparaison des variantes de
+gabarit non faite.
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).

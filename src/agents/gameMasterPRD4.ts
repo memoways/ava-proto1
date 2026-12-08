@@ -1,3 +1,6 @@
+import { promptLanguageName } from "@/agents/languageContract";
+import { DEFAULT_LOCALE, type Locale } from "@/services/locale/locales";
+import { getSessionLocale } from "@/services/locale/runtime";
 import { withTimeout } from '@/services/asyncUtils';
 import { HANDOFF_DEPENDENCY_TIMEOUT_MS } from '@/services/handoffCoordinator';
 import { buildExperienceDirectorPrompt } from '@/services/gameMasterPromptBuilder';
@@ -45,6 +48,8 @@ import {
 export const GM_CODE_VERSION = "gm-2026-12-02-call-buttons";
 
 export interface PRD4PostTurnInput {
+  /** Language of the exchange; the session language when absent. */
+  locale?: Locale;
   onGmObserved?: (service: ServiceObservation, spans: ServerObservation) => void;
   sessionId: string | null;
   conversationHistory: ConversationMessage[];
@@ -262,6 +267,19 @@ export function formatMemoryItems(items: ReadonlyArray<{ id: string; text: strin
   return (items ?? []).map((item) => `${item.id} — ${item.text}`);
 }
 
+/**
+ * Note of a non-French session (multilingual lot M4), in the data message: the
+ * published system prompt is untouched and a French session gets nothing.
+ */
+function sessionLanguageNote(locale: Locale): string {
+  if (locale === DEFAULT_LOCALE) return "";
+  const language = promptLanguageName(locale);
+  return `## LANGUE DE LA SESSION
+Le joueur et le personnage parlent en ${language}. Juge le sens, pas la langue. Cite les mots du joueur tels quels, en ${language}, sans les traduire. Rédige en français tes consignes, tes notes et les entrées de mémoire ; les labels restent ceux du vocabulaire français.
+
+`;
+}
+
 function buildUserPrompt(input: PRD4PostTurnInput, videos: VideoTriggerRow[]): string {
   const recent = input.conversationHistory.slice(-6).map((m) =>
     `${m.role === "user" ? "UTILISATEUR" : (m.role === "emma" ? "EMMA" : "MAX")}: ${m.content}`
@@ -374,7 +392,7 @@ ${input.watchedVideos?.trim() || "(aucune)"}
 ## HISTORIQUE RÉCENT
 ${recent || "(aucun)"}
 
-## DERNIER ÉCHANGE (à évaluer)
+${sessionLanguageNote(input.locale ?? getSessionLocale())}## DERNIER ÉCHANGE (à évaluer)
 UTILISATEUR (à labéliser) : ${input.userMessage}
 ${characterAttribution} : ${input.maxResponse}
 

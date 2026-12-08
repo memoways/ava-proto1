@@ -6,4 +6,5 @@ export * from "./services";
 export * from "./catalog";
 export * from "./translations";
 export * from "./uiText";
+export * from "./characterLines";
 export * from "./review";

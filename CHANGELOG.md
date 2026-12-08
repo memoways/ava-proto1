@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M4 : personnages dans la langue de la session] — 2026-12-08
+
+### Added
+- Contrat de langue non tronquable pour Max et Emma en session non française ; les faits restent en français.
+- Répliques scriptées (décrochage, rappel, secours) traduisibles : portée `character` de `translations_global`,
+  éditeur Expérience › Langues › Répliques scriptées, brouillons LLM à coût affiché. Sans traduction, la phrase
+  française est dite et signalée.
+- Game Master : note de langue dans le message de données d'une session non française.
+- Critère `native_language`, corpus anglais et `npm run eval:language`.
+
+### Changed
+- Français inchangé : prompt des quatre variantes identique octet pour octet.
+  [Détail](docs/plan_multilingue_ava.md#exécution-lot-m4-8-décembre-2026).
+
 ## [Configuration commune, S2 lot 3 : tout comparer à la référence figée] — 2026-12-08
 
 ### Added

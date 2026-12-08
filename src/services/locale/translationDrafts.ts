@@ -203,6 +203,72 @@ export async function generateTranslationDrafts(
   return result;
 }
 
+// ── Scripted lines of a character (lot M4) ─────────────────────────────────
+
+export function estimateLineDrafts(lines: readonly string[]): DraftEstimate {
+  const chars = lines.reduce((sum, line) => sum + line.length + 8, 0);
+  const inputTokens = Math.ceil((PROMPT_OVERHEAD_CHARS + chars) / CHARS_PER_TOKEN);
+  const outputTokens = outputTokensFor(chars);
+  const costUsd = 2 * ((inputTokens * TRANSLATION_DRAFT_PRICE.input + outputTokens * TRANSLATION_DRAFT_PRICE.output) / 1e6);
+  const reason = lines.length === 0
+    ? "Aucun texte à traduire."
+    : lines.length > DRAFT_BATCH_SIZE
+      ? `Plus de ${DRAFT_BATCH_SIZE} répliques : réduire la sélection.`
+      : costUsd > MAX_DRAFT_COST_USD ? `Coût estimé au-delà de ${MAX_DRAFT_COST_USD} $ : accord d'Ulrich avec le montant nécessaire.` : null;
+  return { texts: lines.length, calls: lines.length ? 1 : 0, inputTokens, outputTokens, costUsd, allowed: reason === null, reason };
+}
+
+export function buildLineDraftMessages(lines: readonly string[], character: string, locale: TranslatableLocale) {
+  const system = [
+    `You translate into ${LANGUAGE_NAMES_EN[locale]} short lines that ${character}, a character of the film "Où est Ava ?", says aloud on the phone.`,
+    "Each line must sound like a native speaker on a call: natural, short, same hesitation and same level of politeness as the French. No calque, no added information.",
+    "Keep proper names unchanged and keep typographic ellipses (…).",
+    "Return only JSON: an object mapping each number to its translation.",
+  ].join("\n");
+  return [
+    { role: "system" as const, content: system },
+    { role: "user" as const, content: JSON.stringify(Object.fromEntries(lines.map((line, index) => [String(index + 1), line]))) },
+  ];
+}
+
+/** Drafts keyed by French line; an unusable answer leaves the line untranslated. */
+export async function generateLineDrafts(
+  lines: readonly string[],
+  character: string,
+  locale: TranslatableLocale,
+  llm: typeof callLLM = callLLM,
+): Promise<Map<string, string>> {
+  const estimate = estimateLineDrafts(lines);
+  if (!estimate.allowed) throw new Error(estimate.reason ?? "Brouillons refusés.");
+  const keys = lines.map((_, index) => String(index + 1));
+  const raw = await llm(buildLineDraftMessages(lines, character, locale), {
+    model: TRANSLATION_DRAFT_MODEL,
+    temperature: 0.2,
+    max_tokens: Math.min(MAX_DRAFT_CALL_TOKENS, Math.max(400, estimate.outputTokens * 2)),
+    timeoutMs: 60_000,
+    reasoning: false,
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        name: "character_lines",
+        strict: true,
+        schema: { type: "object", properties: Object.fromEntries(keys.map((key) => [key, { type: "string" }])), required: keys, additionalProperties: false },
+      },
+    },
+    feature_key: "translation_draft",
+  });
+  let answer: Record<string, unknown> = {};
+  try {
+    answer = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/, ""));
+  } catch {
+    // Every line stays untranslated.
+  }
+  return new Map(lines.flatMap((line, index) => {
+    const value = answer?.[String(index + 1)];
+    return typeof value === "string" && value.trim() ? [[line, value.trim()] as const] : [];
+  }));
+}
+
 /** Back-office label for the language, used in the confirmation. */
 export function draftLanguageLabel(locale: TranslatableLocale): string {
   return LOCALE_ADMIN_NAMES[locale].toLowerCase();

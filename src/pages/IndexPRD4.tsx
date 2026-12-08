@@ -140,7 +140,9 @@ import WelcomeScreen from "@/components/prd4/WelcomeScreen";
 import {
   getLocaleServices,
   getLocaleSettings,
+  DEFAULT_LOCALE,
   getSessionLocale,
+  loadCharacterLines,
   openLocales,
   readRememberedLocale,
   rememberLocaleChoice,
@@ -1233,6 +1235,7 @@ const IndexPRD4 = () => {
       localePickedRef.current = true;
       setSessionLocale(locale);
       setSelectedLocale(locale);
+      void loadCharacterLines(locale);
     });
     incrementalOutputEnabledRef.current = session.conversation_memory.incrementalOutputEnabled === true;
     const preset = session.conversation_memory.voicePreset;
@@ -1450,7 +1453,11 @@ const IndexPRD4 = () => {
     timer.start();
     trackEvent("prd4_session_duration_loaded", { duration_seconds: configuredDuration });
 
-    // Réplique d'ouverture du personnage actif (scriptée pour amorcer)
+    // Réplique d'ouverture du personnage actif (scriptée pour amorcer), dans la langue de la session.
+    if (getSessionLocale() !== DEFAULT_LOCALE) {
+      await loadCharacterLines();
+      if (!isCurrent()) return;
+    }
     const rawOpening = selectInitialGreetingRef.current(sessionIdRef.current ?? 'local',
       getRuntimeContext().environmentId, startingCharacter, profile.openingLine);
     const opening = guardCharacterResponse(rawOpening, characterContext).response;
@@ -3641,6 +3648,8 @@ const IndexPRD4 = () => {
       await activateTTSFallback('grid_call');
       if (!current()) return;
       const call = newCall(time.configuredDurationSeconds, time.remainingSeconds);
+      if (getSessionLocale() !== DEFAULT_LOCALE) await loadCharacterLines();
+      if (!current()) return;
       const text = guardCharacterResponse(characterRecallGreeting(target, snapshot.conversation_log, profile.openingLine), context).response;
       const turnIndex = snapshot.conversation_log.filter(m => m.role === 'user').length;
       const turnId = `${call.id}:opening`;
