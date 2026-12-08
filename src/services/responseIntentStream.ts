@@ -1,6 +1,7 @@
 import { guardCharacterResponse, type CharacterExecutionContext } from './characterIdentityGuard';
 import { AVA_CHARACTER_REGISTRY } from './characterRegistry';
 import { CHARACTER_NAME_RULE, normalizeCharacterNames } from './characterNames';
+import { getLexicon } from '@/services/lexicon';
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import { enforceGravity } from '@/agents/gravity';
 import { addressesInterlocutor, capSentences, describeReplyLimit, type ReplyLimit, type SpokenAmount } from './speechPace';
@@ -68,6 +69,7 @@ export function normalizeResponseIntent(value: unknown): ResponseIntent | null {
 export function safeSentenceEnd(text: string, eof = false): number {
   const quotes: string[] = [];
   let end = 0;
+  const { abbreviation } = getLexicon().speech;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (c === '«' || c === '“') quotes.push(c === '«' ? '»' : '”');
@@ -75,7 +77,7 @@ export function safeSentenceEnd(text: string, eof = false): number {
     else if (quotes.at(-1) === c) quotes.pop();
     if (!/[.!?…]/.test(c)) continue;
     if (c === '.' && (/\d/.test(text[i - 1] ?? '') && /\d/.test(text[i + 1] ?? '')
-      || /(?:\b(?:M|Mme|Mlle|Dr|Pr|etc|p|ex)|\b[A-Z])$/u.test(text.slice(0, i)))) continue;
+      || abbreviation.test(text.slice(0, i)))) continue;
     let j = i + 1;
     while (/[.!?…»”"]/.test(text[j] ?? '') && j < text.length) {
       if (quotes.at(-1) === text[j]) quotes.pop();
@@ -141,20 +143,17 @@ export function stopAfterQuestion(text: string, asked: boolean, opening: boolean
 }
 
 /**
- * 4 Dec 2026 (Ulrich, call 2a281016): « C'est ça que tu veux savoir ? » after something monstrous makes it sound
- * trivial. These satisfaction checks are never spoken.
- */
-const SATISFACTION_CHECK = /c['’]est (?:bien )?(?:[çc]a|cela|ce(?: moment(?:-là)?| passage| que)?)[^?]*(?<![\p{L}])(?:tu|vous) (?:veux|voulez|voulais|vouliez) (?:savoir|entendre|que je)|(?<![\p{L}])(?:tu as|t['’]as|vous avez|as-tu|avez-vous) (?:une |des |d['’]autres )(?:autres? )?questions?(?![\p{L}])|(?<![\p{L}])(?:tu veux|veux-tu|vous voulez|voulez-vous) que je (?:te |vous )?(?:raconte|continue|reprenne)/iu;
-
-/**
  * Removes the questions the turn does not allow: satisfaction checks everywhere, and any question to the other
  * person when the account of this turn ends without one. A reply made of nothing else is left whole.
+ * Satisfaction checks (4 Dec 2026, call 2a281016: « C'est ça que tu veux savoir ? » after something monstrous
+ * makes it sound trivial) are listed per language in `lexicon/`.
  */
 function dropUnwantedQuestions(text: string, limit: ReplyLimit | null, alreadySpeaking: boolean): { text: string; removed: boolean } {
   const sentences = spokenSentences(text);
   const closedEnding = limit?.stage === 'account' && limit.ending !== 'question';
+  const { satisfactionCheck } = getLexicon().speech;
   const kept = sentences.filter((sentence) => !isQuestion(sentence)
-    || !(SATISFACTION_CHECK.test(sentence) || closedEnding && addressesInterlocutor(sentence)));
+    || !(satisfactionCheck.test(sentence) || closedEnding && addressesInterlocutor(sentence)));
   if (kept.length === sentences.length || !kept.length && !alreadySpeaking) return { text, removed: false };
   return { text: kept.join(' '), removed: true };
 }
@@ -237,7 +236,7 @@ export class ResponseIntentParser {
     // Do not make an interrupted self-identification pronounceable simply by
     // adding a suspension. Full foreign claims still use the shared guard.
     const identityText = prefix.replace(/«[^»]*»|“[^”]*”|"[^"]*"/g, ' ');
-    const interruptedClaims = [...identityText.matchAll(/\b(?:je\s+suis|(?:je|on)\s+m['’]appelle|mon\s+nom\s+est|ici|moi\s*,?\s*c['’]est|appelle[z]?[- ]moi)\s+([\p{L}-]+)\s*(?:…|\.{2,}|[—–])/giu)];
+    const interruptedClaims = [...identityText.matchAll(getLexicon().identity.interruptedClaim)];
     if (interruptedClaims.some(claim => AVA_CHARACTER_REGISTRY.entries.some(entry =>
       entry.availability === 'active' && entry.key !== this.context.characterKey
       && entry.displayName.toLocaleLowerCase('fr').startsWith(claim[1].toLocaleLowerCase('fr'))))) {

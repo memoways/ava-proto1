@@ -28,6 +28,7 @@
  */
 import { extractTranscriptStatus } from "../../supabase/functions/_shared/videoMetadata";
 import { asksForAccount } from "@/services/accountRequest";
+import { getLexicon } from "@/services/lexicon";
 import type { CinematicPresentation } from "@/services/cinematicTransition";
 import type { ExperiencePath } from "@/services/experienceFrame";
 import { checkOverlayLink, cueWords, OVERLAY_MIN_CONFIDENCE, overlayShortId, VAGUE_LINK_WORDS, wordIn, wordIndex, type Message } from "@/services/overlayVideoSelector";
@@ -145,23 +146,18 @@ export const EXTRACT_ASKED_MIN_RELEVANCE = 1;
 
 // ── Questions that call for no extract (lot 13) ──────────────────────────────
 
-/** « Qu'est-ce que ça te fait », « tu te sens comment » : the player asks about the character now, not about a scene. */
-const ASKS_FEELING = /(?<![\p{L}])(?:(?:ça|cela)\s+(?:te|vous)\s+(?:fait|rend)(?!\s+(?:penser|dire|rire))|(?:tu\s+te|vous\s+vous)\s+(?:sens|sentez)|(?:te\s+sens-tu|vous\s+sentez-vous|ressens-tu|ressentez-vous)|(?:tu|vous)\s+(?:ressens|ressentez)|(?:ton|votre)\s+ressenti|how do you feel)(?![\p{L}])/iu;
-
-/**
- * The whole question only asks who a first name is (« C'est qui Peter ? »): the reply introduces a person, and the
- * name alone linked an extract of another man (6 Dec replay). Case-sensitive on the name; anything said before or
- * after (« Comment ça Peter est mort, c'est qui Peter ») leaves the extracts offered.
- */
-const ASKS_ONLY_WHO = /^(?:(?:[Ee]t|[Mm]ais|[Ee]uh|[Aa]lors|[Oo]k|[Dd]['’]accord|[Oo]uais|[Oo]ui)[\s,.…]+)*(?:(?:[Cc]['’]est qui|[Qq]ui est|[Qq]ui c['’]est)\s+\p{Lu}[\p{L}-]+(?:\s*,?\s*[Dd]éjà)?|\p{Lu}[\p{L}-]+\s*,?\s*c['’]est qui)[\s?.!…]*$/u;
-
 export type ExtractQuestionBlock = "extract_feeling_question" | "extract_identity_question";
 
-/** Deterministic, before any model call. A question that also asks to be told keeps the extracts. */
+/**
+ * Deterministic, before any model call. A question that also asks to be told keeps the extracts. Two questions
+ * call for none: how the character feels now, and who a first name is when that is the whole question (case-
+ * sensitive on the name; 6 Dec replay: the name alone linked an extract of another man). Words in `lexicon/`.
+ */
 export function extractQuestionBlock(userMessage: string): ExtractQuestionBlock | null {
   const text = userMessage.trim();
-  if (ASKS_ONLY_WHO.test(text)) return "extract_identity_question";
-  if (ASKS_FEELING.test(text) && !asksForAccount(text)) return "extract_feeling_question";
+  const { asksOnlyWho, asksFeeling } = getLexicon().video;
+  if (asksOnlyWho.test(text)) return "extract_identity_question";
+  if (asksFeeling.test(text) && !asksForAccount(text)) return "extract_feeling_question";
   return null;
 }
 

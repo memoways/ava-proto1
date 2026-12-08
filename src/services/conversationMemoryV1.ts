@@ -14,6 +14,7 @@ import {
   normalizeRelationshipState,
 } from "@/services/relationshipEngine";
 import { CANONICAL_CHARACTER_NAMES } from "./characterNames";
+import { getLexicon } from "./lexicon";
 
 const LIMITS = {
   traits: 8,
@@ -320,8 +321,6 @@ export function isStoryCharacterName(name: string | null | undefined): boolean {
   return Boolean(first && STORY_NAME_KEYS.has(first));
 }
 
-const SELF_NAMING = /(?:je\s+m['’]\s*appelle|je\s+me\s+(?:nomme|pr[ée]nomme)|mon\s+(?:pr[ée])?nom\s*,?\s*(?:c['’]\s*)?est|appel(?:le|lez|les)[\s-]+moi|on\s+m['’]\s*appelle|moi\s*,?\s*c['’]\s*est|c['’]\s*est\s+moi\s*,?|je\s+suis)\s+([\p{L}][\p{L}'’-]*)/giu;
-
 /**
  * An explicit correction by the player: in the sentence of this turn, the player names
  * himself with `name` (« je m'appelle Romed », « appelle-moi Romed », « moi c'est Romed »).
@@ -330,7 +329,7 @@ const SELF_NAMING = /(?:je\s+m['’]\s*appelle|je\s+me\s+(?:nomme|pr[ée]nomme)|
 export function playerNamesHimself(playerMessage: string | null | undefined, name: string): boolean {
   const wanted = nameTokens(name)[0];
   if (!playerMessage || !wanted) return false;
-  for (const match of playerMessage.matchAll(SELF_NAMING)) {
+  for (const match of playerMessage.matchAll(getLexicon().player.selfNaming)) {
     if (nameTokens(match[1])[0] === wanted) return true;
   }
   return false;

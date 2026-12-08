@@ -24,6 +24,16 @@ interface UiTextState {
   shownLocale: Locale;
 }
 
+let sessionLookup: UiTextLookup = FRENCH_LOOKUP;
+
+/**
+ * Same texts, for code outside the provider (lot M5): the page's own notices and the video player. French
+ * until a provider has loaded another language.
+ */
+export function sessionUiText(...args: Parameters<UiTextLookup>): string {
+  return sessionLookup(...args);
+}
+
 const UiTextContext = createContext<UiTextState>({ uiText: FRENCH_LOOKUP, shownLocale: DEFAULT_LOCALE });
 
 interface Loaded {
@@ -74,8 +84,13 @@ export function UiTextProvider({
   // While another language loads, keep what the screen shows: no flash of French.
   const shown = useRef<UiTextState>({ uiText: FRENCH_LOOKUP, shownLocale: DEFAULT_LOCALE });
   if (current) shown.current = current;
+  const value = shown.current;
+  useEffect(() => {
+    sessionLookup = value.uiText;
+    return () => { sessionLookup = FRENCH_LOOKUP; };
+  }, [value]);
 
-  return <UiTextContext.Provider value={shown.current}>{children}</UiTextContext.Provider>;
+  return <UiTextContext.Provider value={value}>{children}</UiTextContext.Provider>;
 }
 
 /** Text lookup of the session language (French without a provider). */

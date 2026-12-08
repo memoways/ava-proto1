@@ -7,6 +7,7 @@
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import type { ConversationMessage, RelationshipEvidence, RelationshipState } from '@/types';
 import { acceptsAccount, asksForAccount } from './accountRequest';
+import { getLexicon } from '@/services/lexicon';
 import { audibleReplyMs, HEARD_REPLY_MIN_AUDIBLE_MS } from "./responseDelivery";
 
 export { HEARD_REPLY_MIN_AUDIBLE_MS };
@@ -117,9 +118,8 @@ const ENDING_GUIDANCE: Record<AccountEnding, string> = {
 };
 
 /** A sentence spoken to the other person, as opposed to a question the character asks itself. */
-const ADDRESSED = /(?<![\p{L}])(?:(?:tu|toi|te|ton|ta|tes|vous|votre|vos)(?![\p{L}])|t['’])/iu;
 export function addressesInterlocutor(sentence: string): boolean {
-  return ADDRESSED.test(sentence);
+  return getLexicon().speech.addressed.test(sentence);
 }
 
 /**

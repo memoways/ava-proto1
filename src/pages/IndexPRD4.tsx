@@ -150,6 +150,8 @@ import {
   resolveSessionLocale,
   setSessionLocale,
   UiTextProvider,
+  sessionUiText,
+  playerErrorText,
   type Locale,
 } from "@/services/locale";
 import FilmQuestionScreen from "@/components/prd4/FilmQuestionScreen";
@@ -742,8 +744,8 @@ const IndexPRD4 = () => {
         flushSync(() => setPhase("welcome"));
         console.error("[Auth] Anonymous game session unavailable:", error);
         toast({
-          title: "Connexion temporairement indisponible",
-          description: "Réessaie la vérification avant de commencer l'expérience.",
+          title: sessionUiText("notice.connectionTitle"),
+          description: sessionUiText("notice.connectionText"),
           variant: "destructive",
         });
         return false;
@@ -931,8 +933,8 @@ const IndexPRD4 = () => {
       if (output.mode === "tts") {
         const ttsError = error instanceof Error ? error : new Error(String(error));
         toast({
-          title: "Voix temporairement indisponible",
-          description: "La réponse du personnage reste affichée. Tu peux continuer la conversation.",
+          title: sessionUiText("notice.voiceUnavailableTitle"),
+          description: sessionUiText("notice.voiceUnavailableText"),
           variant: "destructive",
         });
         return {
@@ -1209,24 +1211,24 @@ const IndexPRD4 = () => {
     if (!resumableSession) return;
     const freshHandoff = await readHandoffSnapshot(resumableSession.id).catch(() => null);
     if (!freshHandoff) {
-      toast({ title: 'Reprise indisponible', description: 'Recharge l’appel pour vérifier son état.', variant: 'destructive' });
+      toast({ title: sessionUiText("notice.resumeUnavailableTitle"), description: sessionUiText("notice.resumeCheckText"), variant: 'destructive' });
       return;
     }
     if (Date.parse(resumableSession.resume_expires_at) <= Date.now()) {
-      setResumableSession(null); toast({ title: 'Le délai de reprise est expiré' }); return;
+      setResumableSession(null); toast({ title: sessionUiText("notice.resumeExpiredTitle") }); return;
     }
     let resumedSnapshot = freshHandoff;
     const pendingClose = readPendingCallClose(resumableSession.id);
     if (pendingClose && !currentCall(freshHandoff.conversation_log)?.callClose) {
       if (!canApplyPendingClose(freshHandoff, pendingClose)) {
-        toast({ title: 'La session a changé', description: 'Recharge la page pour vérifier son état.', variant: 'destructive' }); return;
+        toast({ title: sessionUiText("notice.sessionChangedTitle"), description: sessionUiText("notice.reloadPageText"), variant: 'destructive' }); return;
       }
       try {
         resumedSnapshot = await writeHandoffSnapshot(freshHandoff,
           freshCallState(freshHandoff, freshHandoff.active_character, pendingClose.callId), undefined,
           closedCallHistory(freshHandoff.conversation_log, pendingClose));
         clearPendingCallClose(resumableSession.id);
-      } catch { toast({ title: 'Fermeture non sauvegardée', description: 'Réessaie la reprise quand le réseau revient.', variant: 'destructive' }); return; }
+      } catch { toast({ title: sessionUiText("notice.closeNotSavedTitle"), description: sessionUiText("notice.retryResumeText"), variant: 'destructive' }); return; }
     }
     const session = { ...resumableSession, ...resumedSnapshot };
     // A resumed call keeps the language it started with.
@@ -1245,7 +1247,7 @@ const IndexPRD4 = () => {
     const now = Date.now();
     const cycleTime = callTime(session.conversation_log, now);
     if (currentCall(session.conversation_log) && !cycleTime) {
-      toast({ title: 'Reprise indisponible', description: 'Le temps de cet appel ne peut pas être vérifié.', variant: 'destructive' }); return;
+      toast({ title: sessionUiText("notice.resumeUnavailableTitle"), description: sessionUiText("notice.callTimeUnknownText"), variant: 'destructive' }); return;
     }
     const timerWindow = cycleTime ?? resolveResumeTimerWindow(session.started_at, session.resume_expires_at, now);
     if (!timerWindow) {
@@ -1259,8 +1261,8 @@ const IndexPRD4 = () => {
     const characterContext = toCharacterExecutionContext(profile);
     if (!profile?.ready || !characterContext) {
       toast({
-        title: "Personnage indisponible",
-        description: "Sa fiche ou son attribution n’est pas complète. La reprise a été arrêtée pour protéger son identité.",
+        title: sessionUiText("notice.characterUnavailableTitle"),
+        description: sessionUiText("notice.resumeSheetText"),
         variant: "destructive",
       });
       return;
@@ -1391,8 +1393,8 @@ const IndexPRD4 = () => {
       console.warn("[PRD4] call preparation unavailable:", error);
       if (!sessionIdRef.current) {
         toast({
-          title: "Appel temporairement indisponible",
-          description: "La session n’a pas pu être ouverte. Réessaie dans un instant.",
+          title: sessionUiText("notice.callBusyTitle"),
+          description: sessionUiText("notice.sessionNotOpenedText"),
           variant: "destructive",
         });
         setPhase("calling_max");
@@ -1421,8 +1423,8 @@ const IndexPRD4 = () => {
     const characterContext = toCharacterExecutionContext(profile);
     if (!profile?.ready || !characterContext) {
       toast({
-        title: "Personnage indisponible",
-        description: "Sa fiche ou son attribution n’est pas complète. Aucun dialogue ne sera généré.",
+        title: sessionUiText("notice.characterUnavailableTitle"),
+        description: sessionUiText("notice.noDialogueText"),
         variant: "destructive",
       });
       setPhase("calling_max");
@@ -1486,7 +1488,7 @@ const IndexPRD4 = () => {
       sessionIdRef.current = null; handoffSnapshotRef.current = null; openingCommitRef.current = null;
       setTechnicalExpiresAt(null);
       setPhase('character_select');
-      toast({ title: 'Appel non ouvert', description: 'La sauvegarde est indisponible. Réessaie quand le réseau revient.', variant: 'destructive' });
+      toast({ title: sessionUiText("notice.callNotOpenedTitle"), description: sessionUiText("notice.saveUnavailableText"), variant: 'destructive' });
       return;
     }
     if (!isCurrent()) return;
@@ -1778,7 +1780,7 @@ const IndexPRD4 = () => {
         turnController.abort("turn-recovery-deadline");
         isProcessingRef.current = false;
         setAudioState("idle");
-        toast({ title: "Le tour a pris trop de temps", description: "Tu peux reparler.", variant: "destructive" });
+        toast({ title: sessionUiText("notice.turnTooLongTitle"), description: sessionUiText("notice.speakAgainText"), variant: "destructive" });
         trackEvent("prd4_turn_recovered", {
           session_id: sessionIdRef.current,
           turn_sequence: turnSequence,
@@ -2170,8 +2172,8 @@ const IndexPRD4 = () => {
           try { responseOutputRef.current?.interrupt(); } catch { /* ignore */ }
           setAudioState("idle");
           toast({
-            title: "La voix prend trop de temps",
-            description: "La réponse du personnage reste affichée. Tu peux continuer.",
+            title: sessionUiText("notice.voiceTooLongTitle"),
+            description: sessionUiText("notice.replyStaysText"),
             variant: "destructive",
           });
           trackEvent("prd4_tts_first_audio_timeout", {
@@ -2934,8 +2936,8 @@ const IndexPRD4 = () => {
           });
         }
         toast({
-          title: diagnosticFailure ? "Trace diagnostique non enregistrée" : "Erreur dans la conversation",
-          description: diagnosticFailure ? "La réponse du personnage n’a pas été diffusée. Tu peux rejouer le tour après avoir vérifié la base." : "Réessaie.",
+          title: diagnosticFailure ? sessionUiText("notice.traceNotSavedTitle") : sessionUiText("notice.conversationErrorTitle"),
+          description: diagnosticFailure ? sessionUiText("notice.replyNotSentText") : sessionUiText("notice.retry"),
           variant: "destructive",
         });
       } finally {
@@ -3020,7 +3022,7 @@ const IndexPRD4 = () => {
           }
           incrementPttError();
           trackEvent("prd4_ptt_error", { phase: "conversation", message: err.message, hands_free: wasHandsFree });
-          setUserSubtitle("Micro indisponible — réessaie.");
+          setUserSubtitle(sessionUiText("notice.micRetrySubtitle"));
           // Force reset: drop the dead STT so the next click recreates a fresh one
           teardownSTT();
           if (sttLatencySegmentRef.current) {
@@ -3143,7 +3145,7 @@ const IndexPRD4 = () => {
       incrementPttError();
       setAudioState("idle");
       resumeConversationTraceSync(true);
-      toast({ title: micError.title, description: micError.description, variant: "destructive" });
+      toast({ title: sessionUiText(micError.titleKey), description: sessionUiText(micError.descriptionKey), variant: "destructive" });
     }
   }, [
     beginInputTelemetry,
@@ -3418,7 +3420,7 @@ const IndexPRD4 = () => {
       // Une réouverture automatique qui échoue est retentée avant d'alerter le joueur.
       // A refused permission or a browser without capture will not recover by itself.
       if (micRecoveryRef.current.attempts === 0 || micError.kind === "permission" || micError.kind === "unsupported") {
-        toast({ title: micError.title, description: micError.description, variant: "destructive" });
+        toast({ title: sessionUiText(micError.titleKey), description: sessionUiText(micError.descriptionKey), variant: "destructive" });
       } else scheduleMicRecoveryRef.current("rearm_failed");
     } finally {
       handsFreeStartingRef.current = false;
@@ -3435,12 +3437,12 @@ const IndexPRD4 = () => {
       if (!micGaveUpRef.current) {
         micGaveUpRef.current = true;
         trackEvent("prd4_mic_recovery_failed", { session_id: sessionIdRef.current, reason });
-        toast({ title: "Micro à réactiver", description: "La reconnaissance a coupé. Réactive le micro pour reprendre.", variant: "destructive" });
+        toast({ title: sessionUiText("notice.micReactivateTitle"), description: sessionUiText("notice.micCutText"), variant: "destructive" });
       }
       return false;
     }
     trackEvent("prd4_mic_recovery", { session_id: sessionIdRef.current, reason, attempt: micRecoveryRef.current.attempts, delay_ms: delay });
-    setUserSubtitle("Reconnexion du micro…");
+    setUserSubtitle(sessionUiText("notice.micReconnecting"));
     micRecoveryTimerRef.current = window.setTimeout(() => {
       micRecoveryTimerRef.current = null;
       if (endedRef.current || handsFreeListeningRef.current || handsFreeNeedsRearmRef.current) return;
@@ -3512,8 +3514,8 @@ const IndexPRD4 = () => {
   const retryClosedCall = useCallback(() => {
     if (closeWriteRef.current) return;
     const write = persistClosedCall().catch(error => {
-      updateCallSaveIssue(error instanceof HandoffConflictError ? 'La session a changé. Recharge la page pour vérifier son état.'
-        : 'La fermeture n’est pas sauvegardée. Réessaie quand le réseau revient.');
+      updateCallSaveIssue(error instanceof HandoffConflictError ? sessionUiText("notice.sessionChangedReload")
+        : sessionUiText("notice.closeNotSavedRetry"));
     }).finally(() => { if (closeWriteRef.current === write) closeWriteRef.current = null; });
     closeWriteRef.current = write;
   }, [persistClosedCall, updateCallSaveIssue]);
@@ -3550,8 +3552,8 @@ const IndexPRD4 = () => {
     let close = { callId: call?.callStart?.id ?? '', at: Date.now(), remainingSeconds: remaining,
       reason: 'user_hangup', abrupt, revision: parseHandoffState(snapshot?.pending_handoff)?.revision ?? null };
     try { if (!openingCommit) savePendingCallClose(sid, close); }
-    catch { closeOkRef.current = false; updateCallSaveIssue('La sauvegarde locale est indisponible. Garde cette page ouverte et réessaie.'); return; }
-    updateCallSaveIssue('Sauvegarde de la fermeture…');
+    catch { closeOkRef.current = false; updateCallSaveIssue(sessionUiText("notice.localSaveUnavailable")); return; }
+    updateCallSaveIssue(sessionUiText("notice.savingClose"));
     // A voice-turn CAS already sent may finish after cleanup. Settle it before
     // closing; never let its old owner republish UI or a snapshot afterwards.
     const write = (async () => {
@@ -3574,8 +3576,8 @@ const IndexPRD4 = () => {
     })().catch(error => {
       closeOkRef.current = false;
       if (generation !== callGenerationRef.current || sid !== sessionIdRef.current) return;
-      updateCallSaveIssue(error instanceof HandoffConflictError ? 'La session a changé. Recharge la page pour vérifier son état.'
-        : 'La fermeture n’est pas sauvegardée. Réessaie quand le réseau revient.');
+      updateCallSaveIssue(error instanceof HandoffConflictError ? sessionUiText("notice.sessionChangedReload")
+        : sessionUiText("notice.closeNotSavedRetry"));
     }).finally(() => { if (closeWriteRef.current === write) closeWriteRef.current = null; });
     closeWriteRef.current = write;
   }, [cleanupAudio, persistClosedCall, setAudioState, setPhase, updateCallSaveIssue]);
@@ -3642,7 +3644,7 @@ const IndexPRD4 = () => {
       const time = callTime(snapshot.conversation_log);
       const context = toCharacterExecutionContext(profile);
       if (!profile?.enabled || !profile.ready || !context || !runtime.config?.activeCharacters.includes(target)
-        || runtime.versionId !== snapshot.orchestration_version_id) throw new Error('Ce personnage est indisponible pour cette expérience.');
+        || runtime.versionId !== snapshot.orchestration_version_id) throw new Error(sessionUiText("notice.characterNotInExperience"));
       if (!time?.paused || readPendingCallClose(sid)) throw new HandoffConflictError();
       if (time.remainingSeconds <= 0) { void finalizeAndEnd('timeout_configured_duration'); return; }
       await activateTTSFallback('grid_call');
@@ -3685,16 +3687,16 @@ const IndexPRD4 = () => {
       handoffSnapshotRef.current = await writeHandoffSnapshot(saved, next, undefined, history, controller.signal);
       if (!current()) return;
       setAudioState('idle');
-      if (output.status !== 'played') toast({ title: 'Voix indisponible', description: 'L’appel est ouvert. Tu peux réactiver le micro.', variant: 'destructive' });
+      if (output.status !== 'played') toast({ title: sessionUiText("notice.voiceTitle"), description: sessionUiText("notice.callOpenText"), variant: 'destructive' });
     } catch (error) {
       if (!current()) return;
       if (committed) {
         setAudioState('idle');
-        toast({ title: 'Appel ouvert, sauvegarde à vérifier', description: 'Recharge la page avant de poursuivre.', variant: 'destructive' });
+        toast({ title: sessionUiText("notice.openSaveCheckTitle"), description: sessionUiText("notice.reloadBeforeText"), variant: 'destructive' });
       } else {
         openingCommitRef.current = null;
         cleanupAudio(); endedRef.current = true; timerRef.current.pause(); setPhase('character_select');
-        toast({ title: 'Appel indisponible', description: error instanceof Error ? error.message : 'Réessaie dans un instant.', variant: 'destructive' });
+        toast({ title: sessionUiText("notice.callUnavailableTitle"), description: playerErrorText(error, sessionUiText), variant: 'destructive' });
       }
     } finally {
       if (initialGreetingRef.current === controller) initialGreetingRef.current = null;
@@ -4013,7 +4015,7 @@ const IndexPRD4 = () => {
         <>
         {callSaveIssue ? <div role="status" className="fixed top-4 left-4 right-4 z-50 rounded bg-background p-4 text-center">
           <p>{callSaveIssue}</p>
-          <button className="underline" onClick={retryClosedCall}>Réessayer la fermeture</button>
+          <button className="underline" onClick={retryClosedCall}>{sessionUiText("notice.retryClose")}</button>
         </div> : null}
         <CharacterSelectScreen
           onSelect={handleSelectCharacter}

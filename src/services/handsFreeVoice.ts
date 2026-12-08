@@ -3,6 +3,7 @@
  * (barge-in). Logique pure, indépendante du fournisseur de reconnaissance
  * vocale : elle ne regarde que le texte reconnu et le temps écoulé.
  */
+import { getLexicon } from "@/services/lexicon";
 
 export interface HandsFreeVoiceSettings {
   /** Micro ouvert en continu : aucun bouton à presser pour parler ou finir. */
@@ -60,13 +61,6 @@ export function normalizeHandsFreeSettings(raw: Partial<HandsFreeVoiceSettings> 
   };
 }
 
-const HESITANT_LAST_WORDS = new Set([
-  "euh", "heu", "hum", "hmm", "mmh", "ben", "bah", "bon", "enfin", "genre",
-  "et", "mais", "ou", "donc", "alors", "puis", "parce", "que", "qui", "car", "si", "comme", "quand",
-  "le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "à", "au", "aux", "en", "pour", "avec", "sur", "dans",
-  "je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "mon", "ma", "mes", "ton", "ta", "son", "sa",
-]);
-
 function words(text: string): string[] {
   return text
     .toLowerCase()
@@ -85,8 +79,9 @@ export function isHesitantEnding(text: string): boolean {
   const list = words(trimmed);
   const last = list[list.length - 1];
   if (!last) return false;
+  const { hesitantLastWords } = getLexicon().speech;
   const lastAccentless = last.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  return HESITANT_LAST_WORDS.has(last) || HESITANT_LAST_WORDS.has(lastAccentless) || last === "a";
+  return hesitantLastWords.has(last) || hesitantLastWords.has(lastAccentless) || last === "a";
 }
 
 /** Délai de silence à attendre avant de considérer que le joueur a fini de parler. */

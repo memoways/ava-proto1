@@ -1,0 +1,62 @@
+/**
+ * Linguistic rules of the engine for one language (multilingual plan, section 3.5, lot M5). Deterministic
+ * readings of what the player or a character says; no model call, no setting. Each module keeps its decision
+ * and reads only the words of the language here.
+ *
+ * Regular expressions carrying the `g` flag are used with `replace`, `match` or `matchAll` only, never `test`.
+ */
+export interface Lexicon {
+  /** `accountRequest.ts`: the player asks to be told, asks for the rest, says yes to more. */
+  account: {
+    /** Removed from the sentence before anything else is read (`g`). */
+    refusals: RegExp;
+    requests: readonly RegExp[];
+    continuations: readonly RegExp[];
+    /** What the recogniser left of an earlier sentence before a continuation. */
+    leftover: RegExp;
+    acceptance: RegExp;
+  };
+  /** `agents/gravity.ts`: lightness and domestic or sensory trivia a character never says. */
+  gravity: {
+    /** Read on the folded sentence (no accents, lower case). */
+    levity: RegExp;
+    /** Folded words, plural « s » accepted. */
+    trivialTerms: readonly string[];
+  };
+  /** `characterIdentityGuard.ts` and `responseIntentStream.ts`. Names arrive already escaped. */
+  identity: {
+    claims: (otherName: string, activeName: string) => readonly RegExp[];
+    /** A self-identification left hanging on a suspension; group 1 is the start of the name (`g`). */
+    interruptedClaim: RegExp;
+  };
+  /** Names and farewells of the player. */
+  player: {
+    /** The player names themself; group 1 is the name (`g`). */
+    selfNaming: RegExp;
+    /** A sentence that may carry a name: a capitalised word follows. Case-sensitive. */
+    selfIntroduction: RegExp;
+    /** Added to the editable list of Expérience › « Formules d'au revoir ». Empty in French: that list is the French one. */
+    farewellPhrases: readonly string[];
+  };
+  speech: {
+    /** A sentence spoken to the other person, as opposed to a question the character asks itself. */
+    addressed: RegExp;
+    /** « Is that what you wanted to know? »: never spoken. */
+    satisfactionCheck: RegExp;
+    /** The text before a full stop ends on an abbreviation: no sentence end there. */
+    abbreviation: RegExp;
+    /** Last words showing that the player has not finished (no accents, lower case). */
+    hesitantLastWords: ReadonlySet<string>;
+  };
+  /** Film extracts and cinematics. */
+  video: {
+    asksFeeling: RegExp;
+    /** The whole question only asks who a name is. Case-sensitive. */
+    asksOnlyWho: RegExp;
+    asksFeelingNow: RegExp;
+    /** A reply sentence telling past facts. */
+    past: RegExp;
+    /** A reply sentence saying what the character lives or feels now, whatever its tense. */
+    feelingNow: RegExp;
+  };
+}
