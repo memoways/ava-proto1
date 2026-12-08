@@ -2,7 +2,7 @@
 
 À coller dans un nouveau chat. Ce prompt ne lance rien tant qu'Ulrich ne le demande pas.
 
-**Avant de le lancer** : les migrations M3c appliquées (`docs/prompt_lovable_translations_m3c.md`), le site
+**Avant de le lancer** : les migrations M3c et leur correctif appliqués (`docs/prompt_lovable_translations_m3c.md`), le site
 publié et l'anglais ouvert. Si `translations_global` n'existe pas en base, le dire et s'arrêter.
 
 ---

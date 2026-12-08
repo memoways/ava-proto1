@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M3c correctif : textes validés lisibles sans session] — 2026-12-08
+
+### Fixed
+- Un visiteur sans session recevait « permission denied » sur `translations_global` : les règles équipe et
+  testeurs s'appliquaient à tous les rôles. Migration `20261208180000_translations_global_anon_read.sql`
+  (règles limitées à `authenticated`), à faire appliquer par Lovable. Le test local accordait à `anon` des
+  droits absents en production ; il reprend maintenant les mêmes. Anglais ouvert seulement après.
+
 ## [Multilingue, lot M3c : une seule traduction pour tous les environnements] — 2026-12-08
 
 ### Changed

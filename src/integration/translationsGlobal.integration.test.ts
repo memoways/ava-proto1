@@ -10,6 +10,7 @@ const sql = (name: string) => readFile(new URL(`../../supabase/migrations/${name
 const original = await sql("20261208120000_translations.sql");
 const migration = await sql("20261208170000_translations_global.sql");
 const validation = await sql("20261208170100_translations_global_validate_en.sql");
+const anonRead = await sql("20261208180000_translations_global_anon_read.sql");
 
 async function database(): Promise<PGlite> {
   const db = new PGlite();
@@ -20,14 +21,16 @@ async function database(): Promise<PGlite> {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     create function auth.jwt() returns jsonb language sql stable as
       $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
-    grant usage on schema auth, private to anon, authenticated, service_role;
+    grant usage on schema auth to anon, authenticated, service_role;
+    grant usage on schema private to authenticated, service_role;
     grant execute on function auth.uid(), auth.jwt() to anon, authenticated, service_role;
     create table public.admin_users (user_id uuid primary key);
     insert into public.admin_users values ('${ADMIN}');
     create function private.is_admin_member(candidate uuid) returns boolean
       language sql stable security definer set search_path = pg_catalog, public, private
       as $$ select candidate is not null and exists (select 1 from public.admin_users where user_id = candidate) $$;
-    grant execute on function private.is_admin_member(uuid) to anon, authenticated, service_role;
+    revoke all on function private.is_admin_member(uuid) from public;
+    grant execute on function private.is_admin_member(uuid) to authenticated, service_role;
     create table public.test_grants (user_id uuid primary key, environment_id text not null);
     insert into public.test_grants values ('${TESTER}', 'sandbox-romed');
     create function private.current_external_test_access()
@@ -36,7 +39,8 @@ async function database(): Promise<PGlite> {
       language sql stable security definer set search_path = pg_catalog, public, private
       as $$ select gen_random_uuid(), g.environment_id, null::uuid, 'testeur', 'Ulrich', now() + interval '1 day'
             from public.test_grants g where g.user_id = auth.uid() $$;
-    grant execute on function private.current_external_test_access() to anon, authenticated, service_role;
+    revoke all on function private.current_external_test_access() from public;
+    grant execute on function private.current_external_test_access() to authenticated, service_role;
     create table public.environments (id text primary key);
     insert into public.environments values ('prod'), ('sandbox-ulrich'), ('sandbox-benoit');
   `);
@@ -70,6 +74,7 @@ describe("global translations (multilingual lot M3c)", () => {
   beforeAll(async () => {
     db = await database();
     await db.exec(migration);
+    await db.exec(anonRead);
   }, 30_000);
 
   afterAll(async () => {
@@ -88,6 +93,8 @@ describe("global translations (multilingual lot M3c)", () => {
   it("never rewrites a copied text when run again", async () => {
     await db.exec("update public.translations_global set value = 'Edited since' where locale = 'de'");
     await db.exec(migration);
+    // The first script recreates its policies: the later fix has to follow it again.
+    await db.exec(anonRead);
     expect(await rows(db)).toContain("de|welcome.start|Edited since|draft|llm|Commencer|h2");
     expect(await rows(db)).toHaveLength(3);
   });
