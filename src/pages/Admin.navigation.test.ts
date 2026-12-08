@@ -13,7 +13,7 @@ describe("Admin navigation invariants", () => {
     const account = TAB_GROUPS[0];
     expect(account?.id).toBe("account");
     expect(account?.path).toBe("mon-compte");
-    expect(account?.tabs.map((tab) => tab.id)).toEqual(["sandbox-guide", "test-invitations", "architecture"]);
+    expect(account?.tabs.map((tab) => tab.id)).toEqual(["sandbox-guide", "test-invitations", "compare-environments", "architecture"]);
   });
 
   it("keeps every protected Technique avancée page visible", () => {
@@ -39,7 +39,6 @@ describe("Admin navigation invariants", () => {
       "character-runtime",
       "devices",
       "locales",
-      "compare-environments",
       "video-triggers",
       "extracts",
       "video-decisions",
@@ -78,6 +77,8 @@ describe("Admin navigation invariants", () => {
   it("keeps the old address of a moved page working", () => {
     expect(movedAdminPath("/admin/experience/fonctionnement")).toBe(adminTabPath("architecture"));
     expect(movedAdminPath("/admin/experience/fonctionnement/")).toBe("/admin/mon-compte/fonctionnement");
+    expect(movedAdminPath("/admin/experience/comparer-environnements")).toBe(adminTabPath("compare-environments"));
+    expect(adminTabPath("compare-environments")).toBe("/admin/mon-compte/comparer-environnements");
     expect(movedAdminPath("/admin/experience/extraits")).toBeNull();
     expect(adminTabPath("video-import")).toBe("/admin/experience/importation-video");
   });

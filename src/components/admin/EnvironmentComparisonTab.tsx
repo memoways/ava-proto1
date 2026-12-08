@@ -36,7 +36,7 @@ function formatDate(value: string | null): string {
 }
 
 /**
- * Admin › Expérience › Comparer les environnements (S2 lot 1). Read-only: no write button, no save,
+ * Admin › Mon compte › Comparer les environnements (S2 lot 1). Read-only: no write button, no save,
  * nothing changes a setting. Differences between environments are listed first.
  */
 export default function EnvironmentComparisonTab() {
