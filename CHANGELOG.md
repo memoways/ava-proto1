@@ -4,6 +4,32 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Mémoire des appels longs, S5 lot 2 : faits établis jamais coupés] — 2026-12-08
+
+### Changed
+- `mergeConversationMemory` : le prénom de l'interlocuteur n'est jamais celui d'un personnage de la famille (Ava,
+  Max, Emma, Léo, Mona) ; un prénom posé ne change que s'il est complété ou si le joueur se nomme lui-même dans la
+  phrase du tour (`resolveInterlocutorName`, `playerNamesHimself`). Phrase transmise par le Game Master
+  (`persistPostTurnMemory`), le rejeu (`rebuildMemoryAtTurn`) et le banc des séquences.
+- Prompt `optimized_v3` : bloc « Faits établis de l'appel » (prénom et statut, promesses, faits confiés) en tête de la
+  mémoire, 600 caractères hors des 1 200 (`formatConversationMemoryForPrompt`) ; promesses avant les fils ouverts.
+- Prompt `optimized_v3` : **résumé de session envoyé** (décision d'Ulrich), section « MÉMOIRE DE SESSION — TOURS
+  ANCIENS » après la mémoire, 800 caractères coupés à une phrase. Limite de contexte + 1 400 caractères.
+- Mémoire : un texte qui n'est qu'un identifiant (« max_thread_ycrgkl ») est écarté, un identifiant collé devant une
+  phrase est retiré, y compris dans les mémoires déjà enregistrées (`stripIdentifierText`).
+- `eval:measure:long-calls` mesure la mémoire et le résumé tels que le prompt les envoie.
+
+### Tests
+- `src/services/conversationMemoryLongCall.test.ts` (34 tests : prénom, bloc borné, résumé, identifiants).
+
+### Notes
+- Fin d'appel sur les trois appels du lot 1 : 7 faits présents sur 15, 0 déformé, 8 perdus (avant : 5, 1, 9) ;
+  promesses envoyées à tous les tours (avant : 0 sur 3 et 4 sur 12) ; plus aucun identifiant. Rejeu payant ≈ 0,01 $ ;
+  banc S1 (0,84 $) : longueur, tics et note du juge inchangés dans le bruit.
+- Aucun résumé du 1er au 3 décembre dans les sandbox : `summarize-session` appelait le modèle retiré
+  `google/gemini-2.5-flash` (cause établie, lecture seule) ; `bbfbf228` sans mémoire : Game Master en 404 sur 26 tours.
+- Aucun réglage, aucune migration, aucune Edge Function ; rien publié. Protocole C à faire par Ulrich.
+
 ## [Mémoire des appels longs, S5 lot 1] — 2026-12-08
 
 ### Added

@@ -152,3 +152,98 @@ points 1 à 3 reste mauvaise.
 `scripts/eval-judge/longCallMemory.ts` (`npm run eval:measure:long-calls`) : `--list [--min 25]` (appels les plus
 longs, résumé gardé, mémoire écrite) ; `--env --session --facts` (sortie brute `output/eval-judge/long-call-*.json`,
 non versionnée). Lecture seule, production refusée, aucun appel au modèle.
+
+## Lot 2 — faits établis jamais coupés (8 décembre 2026, code client)
+
+Décision d'Ulrich (8 décembre) : **le résumé de session est envoyé** en `optimized_v3`.
+
+### Point 5 d'abord — pourquoi deux appels n'ont aucun résumé (lecture seule, cause établie)
+
+`sessions`, `session_summaries` et `llm_usage` de sandbox-romed, sandbox-ulrich et sandbox-benoit, du 30 novembre au
+7 décembre :
+
+- **Aucun résumé dans aucune sandbox entre le 1er décembre 15 h 32 et le 3 décembre vers 19 h (UTC)** : 6 appels de
+  sandbox-romed (dont `bbfbf228` et `e019831f`), 5 de sandbox-ulrich ; ils reprennent ensuite (`a123050a`, 3 décembre
+  19 h 06 ; `0ab0e185`, 20 h 19).
+- Cause : `summarize-session` appelait `google/gemini-2.5-flash`, retiré d'OpenRouter (404) depuis le 1er décembre
+  (#368, 2 décembre) ; la fonction a dû être redéployée le 3 décembre en fin de journée (le moment exact du
+  redéploiement n'est pas journalisé, la reprise l'est dans les données).
+- `bbfbf228` (1er décembre 15 h 32) : le Game Master utilisait encore le même modèle, **26 échecs
+  `prd4_gm_post_turn` sur 26** (et 22 `prd4_overlay_video_selection`) : aucun delta, donc aucune mémoire structurée.
+- `e019831f` (2 décembre 15 h 53) : le client avait déjà le nouveau modèle du Game Master (`openai/gpt-5.6-luna`,
+  23 tours réussis, migration du réglage à la lecture, #368 fusionnée à 15 h 02) ; seule la fonction Edge du résumé
+  restait sur l'ancien modèle.
+- Pourquoi rien ne l'a signalé : `summarize-session` n'écrit aucune ligne `llm_usage` ; l'alerte
+  `summarize_session_failed` (`voice_error_events`) n'existe que depuis #368 et la table manquait alors en sandbox
+  (CHANGELOG du 2 décembre). Reste silencieux aujourd'hui : un délai dépassé (5 s côté client) ou une coupure réseau
+  passe par le `catch` de `summarizeSessionAsync`, qui ne journalise que dans la console (constat, non corrigé ici).
+
+### Ce qui change
+
+1. **Prénom protégé** (`mergeConversationMemory`, `resolveInterlocutorName`) : un prénom égal au nom d'un personnage
+   de la famille (Ava, Max, Emma, Léo, Mona, accents et casse ignorés) n'est jamais pris. Les autres noms de
+   l'histoire (Karine, Peter, Lise, Anne, Philippe, Éric…) restent possibles, ce sont des prénoms qu'un joueur peut
+   porter. Un prénom posé ne change que s'il est seulement complété (« Romed » → « Romed Dupont ») ou si le joueur se
+   nomme lui-même dans la phrase du tour : « je m'appelle », « je me nomme », « mon prénom c'est », « appelle-moi »,
+   « on m'appelle », « moi c'est », « c'est moi », « je suis » suivi du nouveau prénom (`playerNamesHimself`). La
+   phrase du joueur est transmise par le Game Master (`persistPostTurnMemory`) et par le rejeu (`rebuildMemoryAtTurn`).
+2. **Faits établis en tête, hors des 1 200 caractères** (`formatEstablishedConversationFacts`,
+   `formatConversationMemoryForPrompt`) : bloc « Faits établis de l'appel » avec l'interlocuteur (prénom et statut),
+   les décisions ou promesses, puis les faits confiés, du plus ancien au plus récent, borné à **600 caractères**
+   (`ESTABLISHED_MEMORY_MAX_CHARS`) ; ce qui n'y tient pas reste dans la mémoire habituelle, sans redite. Dans le reste
+   de la mémoire, les promesses passent avant les fils ouverts. Section `conversation_memory` : 1 200 + 600 réservés.
+   **Pas dans l'état d'appel S4** : `callState.ts` replie le journal des répliques, alors que ces faits viennent des
+   deltas du Game Master déjà fusionnés dans `conversation_memory` ; les lire ailleurs ferait une seconde copie.
+3. **Résumé envoyé** (`maxAgent.ts` → `buildOptimizedPromptAssembly`, `sessionSummary`) : section « MÉMOIRE DE
+   SESSION — TOURS ANCIENS » juste après la mémoire, coupée à une fin de phrase dans **800 caractères**
+   (`formatSessionSummaryForPrompt`), réservée comme la mémoire. Limite de contexte : + 1 400 caractères (600 + 800),
+   pour que rien d'autre ne recule. Le calcul (tous les 4 tours, un appel au modèle) ne change pas.
+4. **Identifiants écartés** (`stripIdentifierText`) : un texte qui n'est qu'un identifiant (« max_thread_ycrgkl »,
+   « maxDisclosures.emma_transformation_fear ») n'entre plus en mémoire ; un identifiant collé devant une phrase
+   (« max_disclosure_611831 — Je ne suis pas monté… ») est retiré. Vaut aussi pour les mémoires déjà enregistrées, à
+   la lecture.
+
+Outil : `eval:measure:long-calls` mesure désormais la mémoire telle que le prompt l'envoie (bloc compris) et le
+résumé tel qu'il est envoyé (`inSentSummary`).
+
+### Avant / après (gratuit, mêmes fichiers de faits)
+
+| Appel | Rang | Avant | Après |
+|---|---|---|---|
+| `e019831f` (Max) | 10 | 4 présents, 1 déformé (« Interlocuteur : Max ») | **5 présents** (« Romed — bénévole ») |
+| | 20 et 25 | 1 présent, 1 déformé, 3 perdus | **2 présents**, 3 perdus |
+| `5215c870` (Max) | 10 | 4 présents, 1 perdu | 4 présents, 1 perdu |
+| | 20 | 3 présents, 2 perdus | 3 présents, 2 perdus |
+| | 23 (t54) | 3 présents, 2 perdus | **4 présents** (« ne te fais pas de reproches » par le résumé), 1 perdu |
+| `0f3aef0c` (Emma) | 10 à 31 | 2 puis 1 présent | inchangé (le résumé n'a que le prénom) |
+| **Ensemble, fin d'appel** | | **5 présents, 1 déformé, 9 perdus** | **7 présents, 0 déformé, 8 perdus** |
+| Ensemble, rang 10 | | 10 présents, 1 déformé, 4 perdus | 11 présents, 0 déformé, 4 perdus |
+
+- Promesses envoyées : `e019831f` 0 tour sur 3 → **3 sur 3** ; `5215c870` 4 sur 12 → **12 sur 12**.
+- Identifiants dans le prompt : 6 tours (`e019831f`) et 3 tours (`5215c870`) → **0**.
+- Mémoire envoyée : environ 1 200 → 1 300 à 1 420 caractères.
+- `eval:replay:call --inputs-only` (t10, 20, 25 ; t20, 44, 54 ; t10, 20, 31) : 9/9 entrées relevées ; prénom Romed aux
+  trois tours de `e019831f`, aucun identifiant, résumé transmis là où il est connu (t54 : 1 296 caractères ; t31 Emma :
+  1 385).
+- Rejeu payant (≈ 0,01 $) : `e019831f` t25, Max répond « À tout à l'heure, Romed. Je serai là. » (l'original ne
+  nommait personne) ; `5215c870` t54 : Max ne passe plus le téléphone (cadre des boutons d'appel depuis le 2 décembre,
+  hors mémoire). Rapports `docs/eval/replay_call_20261208_*.md`.
+
+- Banc S1 (`npm run eval:bench`, 22 scénarios × 3 passages, 0,84 $ ; 6 scénarios reçoivent désormais un résumé,
+  18 une mémoire) : mots par réplique 34,41 (34,77 au banc S4 lot 2), tics 1,67 (1,77), phrases déjà dites 0,02
+  (0,09), note du juge 5,26 sur 6 (5,09) ; contre l'origine, tout est « pareil » dans le bruit sauf les phrases déjà
+  dites (mieux) et les souvenirs redonnés (+0,03, moins bien). [Rapport](eval/banc_conversation_20261208_s5-lot2.md).
+
+**Limite de la mesure** : seul le dernier résumé de chaque personnage est gardé en base ; le rejeu ne le connaît
+qu'après son dernier tour (t54 de `5215c870`, t31 de `0f3aef0c`). En jeu, un résumé existe dès le 4e tour : l'effet
+réel du résumé est plus large que ce tableau. `e019831f` n'en a aucun (panne du point 5) : ses trois révélations
+perdues (« cinq jours », « trois semaines », chalet d'Éric) sont sorties du stockage (16 révélations au plus), que
+seul le résumé aurait gardées.
+
+### Reste
+
+- **Protocole C par Ulrich**, sur une sandbox où ce lot est publié : seule mesure d'un appel de plus de 25 échanges
+  avec des faits placés exprès et redemandés.
+- Plafonds du stockage (16 révélations) et longueur de la fenêtre : à revoir seulement si le protocole C reste mauvais.
+- Échec silencieux du résumé sur délai ou coupure réseau (`catch` de `summarizeSessionAsync`) ; aucune ligne
+  `llm_usage` pour `summarize-session` (fonction Edge, hors de ce lot).

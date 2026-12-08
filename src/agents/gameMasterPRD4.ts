@@ -753,7 +753,9 @@ export async function evaluatePostTurnPRD4(
         enriched.memory_delta ?? null,
         input.turnIndex,
         input.currentCharacter,
-        ...(input.signal ? [input.signal] as const : []),
+        input.signal,
+        // S5 lot 2: a name already set changes only on the player's explicit correction.
+        { playerMessage: input.userMessage },
       ));
       if (input.signal?.aborted) throw new DOMException('Obsolete GM evaluation', 'AbortError');
       enriched = { ...enriched, memory_after: memoryAfter };

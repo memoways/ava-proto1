@@ -843,6 +843,7 @@ export async function buildMaxSystemPrompt(
       instructionHierarchy: evaluation?.instructionHierarchy,
       sheetCompression: input.sheetCompression,
       alreadySaid: input.alreadySaid,
+      sessionSummary: input.sessionSummary,
     });
   }
 

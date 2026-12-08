@@ -12,6 +12,7 @@ import {
   createEmptyConversationMemory,
   mergeConversationMemory,
   normalizeConversationMemory,
+  type MergeConversationMemoryOptions,
 } from "@/services/conversationMemoryV1";
 import { asRuntimeCharacter } from "@/services/characterConversation";
 import { ensureGameAuth } from "@/services/gameAuth";
@@ -136,6 +137,7 @@ export async function persistPostTurnMemory(
   turnIndex: number,
   activeCharacter: RuntimeCharacter,
   signal?: AbortSignal,
+  options: MergeConversationMemoryOptions = {},
 ): Promise<ConversationMemoryV1> {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     signal?.throwIfAborted();
@@ -150,7 +152,7 @@ export async function persistPostTurnMemory(
     const currentLastTurn = data.memory_last_turn ?? 0;
     const currentMemory = overlayDeliveries(sessionId, normalizeConversationMemory(data.conversation_memory));
     const nextMemory = delta && turnIndex > currentLastTurn
-      ? mergeConversationMemory(currentMemory, delta, turnIndex, activeCharacter)
+      ? mergeConversationMemory(currentMemory, delta, turnIndex, activeCharacter, options)
       : currentMemory;
     const nextLastTurn = delta && turnIndex > currentLastTurn ? turnIndex : currentLastTurn;
     const nextLog = appendPostTurnEntry(data.gm_post_turn_log, entry);
