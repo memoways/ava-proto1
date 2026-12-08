@@ -12,6 +12,11 @@ vi.mock('@/services/tts/providerSettings', async original => {
 vi.mock('@/services/tts/speechWorkshopStore', async original => ({ ...await original<typeof import('@/services/tts/speechWorkshopStore')>(), readWorkshop: vi.fn(async () => null), saveIntentTrial: vi.fn() }));
 vi.mock('./SpeechAuditionBench', () => ({ default: () => <p>Banc A/B AP2 monté</p> }));
 vi.mock('@/services/tts/characterVoices', async original => ({ ...await original<typeof import('@/services/tts/characterVoices')>(), loadCharacterVoicesFromDB: vi.fn(async () => ({})) }));
+// Without this the workshop read the live language voices over the local ones (run 48080443430).
+vi.mock('@/services/locale', async original => {
+ const actual = await original<typeof import('@/services/locale')>();
+ return { ...actual, loadLocaleServicesFromDB: vi.fn(async () => actual.getLocaleServices()) };
+});
 import { setActiveEnvironment, writeEnvironmentStorage } from '@/services/environmentContext';
 import { SpeechAuditionRunner } from '@/services/tts/speechAudition';
 import { INTENT_PASSAGES, performedText, workshopIntent } from '@/services/tts/speechIntentWorkshop';

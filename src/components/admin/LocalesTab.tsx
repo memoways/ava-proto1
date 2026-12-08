@@ -42,7 +42,7 @@ export default function LocalesTab() {
   const [saving, setSaving] = useState(false);
   const environmentId = getActiveEnvironment();
   const environment = ENVIRONMENTS.find((candidate) => candidate.id === environmentId);
-  // Lot M3b: « Publique » needs every catalogue text validated and up to date here.
+  // Lot M3b: « Publique » needs every catalogue text validated and up to date.
   const [translationRows, setTranslationRows] = useState<TranslationRow[] | null>(null);
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export default function LocalesTab() {
       .then((loaded) => { if (active) { setValue(loaded); setSaved(loaded); } })
       .catch((error) => { if (active) toastSaveError(error); })
       .finally(() => { if (active) setLoading(false); });
-    void loadTranslationRowsForAdmin(environmentId)
+    void loadTranslationRowsForAdmin()
       .then((rows) => { if (active) setTranslationRows(rows); })
       .catch(() => { if (active) setTranslationRows([]); });
     return () => { active = false; };
@@ -60,10 +60,10 @@ export default function LocalesTab() {
   const publication = useMemo(() => {
     const checks: Partial<Record<Locale, PublicationCheck>> = {};
     for (const locale of LOCALES) {
-      if (isTranslatableLocale(locale)) checks[locale] = publicationCheck(translationRows ?? [], locale, environmentId);
+      if (isTranslatableLocale(locale)) checks[locale] = publicationCheck(translationRows ?? [], locale);
     }
     return checks;
-  }, [environmentId, translationRows]);
+  }, [translationRows]);
 
   /** Languages set to « Publique » by this edit that may not be. */
   const refusedPublic = (settings: LocaleSettings): PublicationCheck[] => LOCALES
@@ -107,7 +107,7 @@ export default function LocalesTab() {
             que si au moins deux langues sont ouvertes ; un lien <code>?lang=en</code> sur une langue fermée joue le
             français. La langue est enregistrée sur la session ; l'écoute et la voix suivent la langue (services
             ci-dessous) ; les écrans joueur s'affichent dans la langue de la session avec les textes du volet « Traductions » (français en secours) ;
-            « Publique » n'est possible que si tous les textes sont validés et à jour dans cet environnement ; personnages au lot M4.
+            « Publique » n'est possible que si tous les textes sont validés et à jour (traductions communes à tous les environnements, l'ouverture reste propre à chacun) ; personnages au lot M4.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -151,7 +151,7 @@ export default function LocalesTab() {
         </CardContent>
       </Card>
       <LocaleServicesPanel />
-      <TranslationsPanel />
+      <TranslationsPanel onRowsChange={setTranslationRows} />
     </div>
   );
 }

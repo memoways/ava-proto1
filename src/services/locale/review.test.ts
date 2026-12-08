@@ -5,17 +5,17 @@ import { exportReviewCsv, exportReviewJson, parseCsv, parseReviewImport, publica
 import { draftRow, translationEditorLines, type TranslationRow } from "./translations";
 
 /** A validated English row that keeps the French markers, so it passes the placeholder check. */
-function validated(key: (typeof UI_TEXT_KEYS)[number], environmentId = "prod"): TranslationRow {
+function validated(key: (typeof UI_TEXT_KEYS)[number]): TranslationRow {
   const markers = frenchUiText(key).match(/\{[a-zA-Z]+\}/g) ?? [];
   const value = ["EN", ...markers].join(" ");
-  return { ...draftRow({ key, locale: "en", environmentId, value, origin: "human" }), status: "validated" };
+  return { ...draftRow({ key, locale: "en", value, origin: "human" }), status: "validated" };
 }
 
-const allValidated = (environmentId = "prod") => UI_TEXT_KEYS.map((key) => validated(key, environmentId));
+const allValidated = () => UI_TEXT_KEYS.map(validated);
 
 describe("publication gate (lot M3b)", () => {
   it("accepts a language only when every text is validated and current", () => {
-    expect(publicationCheck(allValidated(), "en", "prod")).toMatchObject({ ok: true, reason: "" });
+    expect(publicationCheck(allValidated(), "en")).toMatchObject({ ok: true, reason: "" });
   });
 
   it("refuses missing, draft, reviewed and stale texts, and says how many", () => {
@@ -23,30 +23,28 @@ describe("publication gate (lot M3b)", () => {
     rows[0] = { ...rows[0], status: "draft" };
     rows[1] = { ...rows[1], status: "reviewed" };
     rows[2] = { ...rows[2], source_hash: "old" };
-    const check = publicationCheck(rows.slice(0, -1), "en", "prod");
+    const check = publicationCheck(rows.slice(0, -1), "en");
     expect(check.ok).toBe(false);
     expect(check.notValidated).toEqual([UI_TEXT_KEYS[0], UI_TEXT_KEYS[1], UI_TEXT_KEYS.at(-1)]);
     expect(check.stale).toEqual([UI_TEXT_KEYS[2]]);
     expect(check.reason).toBe(`Anglais ne peut pas être publique : 3 texte(s) non validé(s) et 1 périmé(s) sur ${UI_TEXT_KEYS.length} dans le volet Traductions.`);
   });
 
-  it("judges the environment: a sandbox inherits production, its own draft blocks it", () => {
-    expect(publicationCheck(allValidated("prod"), "en", "sandbox-benoit").ok).toBe(true);
-    const own = { ...draftRow({ key: "welcome.start", locale: "en", environmentId: "sandbox-benoit", value: "Go", origin: "human" }) };
-    expect(publicationCheck([...allValidated("prod"), own], "en", "sandbox-benoit").notValidated).toEqual(["welcome.start"]);
-    expect(publicationCheck([...allValidated("prod"), own], "en", "prod").ok).toBe(true);
+  it("one draft text blocks the language, for every environment alike", () => {
+    const rows = allValidated().map((row) => row.field === "welcome.start" ? { ...row, status: "draft" as const } : row);
+    expect(publicationCheck(rows, "en").notValidated).toEqual(["welcome.start"]);
   });
 
   it("an empty language is refused", () => {
-    expect(publicationCheck([], "de", "prod").notValidated).toHaveLength(UI_TEXT_KEYS.length);
+    expect(publicationCheck([], "de").notValidated).toHaveLength(UI_TEXT_KEYS.length);
   });
 });
 
 describe("reviewer export and import (lot M3b)", () => {
   const rows = [
-    { ...draftRow({ key: "welcome.start", locale: "en", environmentId: "prod", value: "Start", origin: "human" }), status: "validated" as const },
+    { ...draftRow({ key: "welcome.start", locale: "en", value: "Start", origin: "human" }), status: "validated" as const },
   ];
-  const lines = translationEditorLines(rows, "en", "prod");
+  const lines = translationEditorLines(rows, "en");
 
   it("exports every key with screen, French, translation and status", () => {
     const csv = parseCsv(exportReviewCsv(lines));
@@ -72,9 +70,9 @@ describe("reviewer export and import (lot M3b)", () => {
       "welcome.resume,Accueil,Reprendre la partie,Resume,",
       "film.seen,Film,,,",
     ].join("\n");
-    const result = parseReviewImport({ text: file, locale: "en", environmentId: "sandbox-benoit", rows });
+    const result = parseReviewImport({ text: file, locale: "en", rows });
     expect(result.rows).toEqual([
-      expect.objectContaining({ field: "welcome.title", value: "Where is Ava?", status: "draft", origin: "import", environment_id: "sandbox-benoit", locale: "en", source_text: frenchUiText("welcome.title") }),
+      expect.objectContaining({ field: "welcome.title", value: "Where is Ava?", status: "draft", origin: "import", locale: "en", source_text: frenchUiText("welcome.title") }),
     ]);
     expect(result.unchanged).toBe(1);
     expect(result.skipped.map((line) => line.key)).toEqual(["briefing.step", "welcome.unknown", "welcome.resume"]);
@@ -84,8 +82,8 @@ describe("reviewer export and import (lot M3b)", () => {
     const edited = JSON.parse(exportReviewJson(lines)).map((line: Record<string, string>) => (
       line["clé"] === "thanks.title" ? { ...line, traduction: "Thank you", statut: "Validé" } : line
     ));
-    const result = parseReviewImport({ text: JSON.stringify(edited), locale: "en", environmentId: "prod", rows });
+    const result = parseReviewImport({ text: JSON.stringify(edited), locale: "en", rows });
     expect(result.rows.map((row) => [row.field, row.status, row.origin])).toEqual([["thanks.title", "draft", "import"]]);
-    expect(() => parseReviewImport({ text: "key,value\nwelcome.start,Go", locale: "en", environmentId: "prod", rows })).toThrow("Colonnes attendues");
+    expect(() => parseReviewImport({ text: "key,value\nwelcome.start,Go", locale: "en", rows })).toThrow("Colonnes attendues");
   });
 });

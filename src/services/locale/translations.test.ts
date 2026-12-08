@@ -16,7 +16,8 @@ import {
   createUiTextLookup,
   draftRow,
   loadUiTranslations,
-  mergeEnvironmentRows,
+  saveTranslationDrafts,
+  setTranslationStatuses,
   resetUiTranslationsCacheForTests,
   translationCounts,
   translationEditorLines,
@@ -24,8 +25,8 @@ import {
   type TranslationRow,
 } from "./translations";
 
-function row(field: string, environment_id: string, value: string, extra: Partial<TranslationRow> = {}): TranslationRow {
-  return { ...draftRow({ key: "welcome.start", locale: "en", environmentId: environment_id, value, origin: "human" }), field, ...extra };
+function row(field: string, value: string, extra: Partial<TranslationRow> = {}): TranslationRow {
+  return { ...draftRow({ key: "welcome.start", locale: "en", value, origin: "human" }), field, ...extra };
 }
 
 describe("translations, player side", () => {
@@ -36,35 +37,34 @@ describe("translations, player side", () => {
   });
 
   it("reads French from the catalogue without any call", async () => {
-    expect(await loadUiTranslations("fr", "prod")).toEqual(new Map());
+    expect(await loadUiTranslations("fr")).toEqual(new Map());
     expect(query.calls).toBe(0);
     const text = createUiTextLookup({ locale: "fr", environmentId: "prod", translations: new Map() });
     expect(text("welcome.start")).toBe("Commencer");
     expect(text("calling.pickingUp", { name: "Emma" })).toBe("Emma décroche…");
   });
 
-  it("makes one call per language and environment, the sandbox overriding production", async () => {
+  it("makes one call per language, whatever the environment", async () => {
     query.result = {
       data: [
-        { environment_id: "prod", field: "welcome.start", value: "Start" },
-        { environment_id: "prod", field: "welcome.resume", value: "Resume the call" },
-        { environment_id: "sandbox-ulrich", field: "welcome.start", value: "Begin" },
-        { environment_id: "prod", field: "not.a.key", value: "x" },
+        { field: "welcome.start", value: "Start" },
+        { field: "welcome.resume", value: "Resume the call" },
+        { field: "not.a.key", value: "x" },
       ],
       error: null,
     };
-    const first = await loadUiTranslations("en", "sandbox-ulrich");
-    const again = await loadUiTranslations("en", "sandbox-ulrich");
+    const first = await loadUiTranslations("en");
+    const again = await loadUiTranslations("en");
     expect(query.calls).toBe(1);
     expect(again).toBe(first);
-    expect(Object.fromEntries(first)).toEqual({ "welcome.start": "Begin", "welcome.resume": "Resume the call" });
+    expect(Object.fromEntries(first)).toEqual({ "welcome.start": "Start", "welcome.resume": "Resume the call" });
   });
 
   it("does not keep a failed read, so the next screen retries", async () => {
     query.result = { data: [], error: new Error("offline") };
-    await expect(loadUiTranslations("de", "prod")).rejects.toThrow("offline");
+    await expect(loadUiTranslations("de")).rejects.toThrow("offline");
     query.result = { data: [], error: null };
-    await expect(loadUiTranslations("de", "prod")).resolves.toEqual(new Map());
+    await expect(loadUiTranslations("de")).resolves.toEqual(new Map());
     expect(query.calls).toBe(2);
   });
 
@@ -91,35 +91,33 @@ describe("translations, player side", () => {
 });
 
 describe("translations, back-office", () => {
-  it("lists every key, inherited from production unless the environment has its own", () => {
+  it("lists every key with its one translation, per language", () => {
     const rows = [
-      row("welcome.start", "prod", "Start", { status: "validated" }),
-      row("welcome.resume", "prod", "Resume"),
-      row("welcome.resume", "sandbox-ulrich", "Resume the call", { status: "reviewed" }),
+      row("welcome.start", "Start", { status: "validated" }),
+      row("welcome.resume", "Resume the call", { status: "reviewed" }),
+      row("welcome.title", "Wo ist Ava?", { locale: "de" }),
     ];
-    const lines = translationEditorLines(rows, "en", "sandbox-ulrich");
-    const start = lines.find((line) => line.key === "welcome.start")!;
+    const lines = translationEditorLines(rows, "en");
+    expect(lines.find((line) => line.key === "welcome.start")).toMatchObject({ state: "validated", stale: false });
     const resume = lines.find((line) => line.key === "welcome.resume")!;
-    expect(start).toMatchObject({ inherited: true, state: "validated", stale: false });
     expect(resume.stale).toBe(true);
-    expect(resume).toMatchObject({ inherited: false, state: "reviewed" });
+    expect(resume.state).toBe("reviewed");
     expect(lines.find((line) => line.key === "welcome.title")!.state).toBe("missing");
     expect(translationCounts(lines)).toMatchObject({ validated: 1, reviewed: 1, missing: lines.length - 2 });
-    expect(mergeEnvironmentRows(rows, "prod").get("welcome.resume")!.value).toBe("Resume");
   });
 
   it("marks a translation stale when its French source changed", () => {
-    const fresh = draftRow({ key: "welcome.start", locale: "en", environmentId: "prod", value: "Start", origin: "human" });
+    const fresh = draftRow({ key: "welcome.start", locale: "en", value: "Start", origin: "human" });
     expect(fresh.source_hash).toBe(sourceHash("Commencer"));
-    const [line] = translationEditorLines([fresh], "en", "prod").filter((candidate) => candidate.key === "welcome.start");
+    const [line] = translationEditorLines([fresh], "en").filter((candidate) => candidate.key === "welcome.start");
     expect(line.stale).toBe(false);
     const changed = { ...fresh, source_text: "Démarrer", source_hash: sourceHash("Démarrer") };
-    expect(translationEditorLines([changed], "en", "prod").find((candidate) => candidate.key === "welcome.start")!.stale).toBe(true);
-    expect(translationEditorLines([{ ...fresh, stale: true }], "en", "prod").find((candidate) => candidate.key === "welcome.start")!.stale).toBe(true);
+    expect(translationEditorLines([changed], "en").find((candidate) => candidate.key === "welcome.start")!.stale).toBe(true);
+    expect(translationEditorLines([{ ...fresh, stale: true }], "en").find((candidate) => candidate.key === "welcome.start")!.stale).toBe(true);
   });
 
   it("saves a text as a draft with its current French source", () => {
-    const saved = draftRow({ key: "welcome.title", locale: "de", environmentId: "sandbox-ulrich", value: "  Wo ist Ava? ", origin: "llm" });
+    const saved = draftRow({ key: "welcome.title", locale: "de", value: "  Wo ist Ava? ", origin: "llm" });
     expect(saved).toMatchObject({ value: "Wo ist Ava?", status: "draft", source_text: "Où est Ava ?", origin: "llm", stale: false, entity_id: "", scope: "ui" });
     expect(translationValueProblem("welcome.title", " ")).toBe("Traduction vide.");
     expect(translationValueProblem("calling.pickingUp", "picks up")).toMatch(/\{name\}/);

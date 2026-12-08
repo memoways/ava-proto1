@@ -21,7 +21,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import { supabase } from "@/integrations/supabase/client";
-import { ENVIRONMENTS, getActiveEnvironment } from "@/services/environmentContext";
 import {
   DEFAULT_LOCALE,
   LOCALE_ADMIN_NAMES,
@@ -35,7 +34,7 @@ import {
   parseReviewImport,
   markStaleTranslations,
   saveTranslationDrafts,
-  setTranslationStatus,
+  setTranslationStatuses,
   translationCounts,
   translationEditorLines,
   translationValueProblem,
@@ -89,16 +88,20 @@ function stateBadge(line: TranslationEditorLine) {
   return <Badge variant={variant}>{TRANSLATION_STATUS_LABELS[line.state]}</Badge>;
 }
 
+/** Lines a bulk action or a line button may move to this status. */
+function canMoveTo(line: TranslationEditorLine, status: "reviewed" | "validated", edited: boolean): boolean {
+  if (!line.row || line.stale || edited) return false;
+  return line.state === "draft" || (status === "validated" && line.state === "reviewed");
+}
+
 /**
- * Admin Expérience › Langues, part 3 (multilingual plan, section 3.7, lot M3a):
- * interface texts per language in the active environment. French on the left
- * (catalogue, read-only), the language on the right; draft → reviewed →
- * validated; stale when the French changed. Since lot M3b players read these
- * texts; reviewer files go out (CSV/JSON) and come back as drafts only.
+ * Admin Expérience › Langues, part 3 (multilingual plan, section 3.7): interface
+ * texts per language, the same for every sandbox and for production (lot M3c).
+ * French on the left (catalogue, read-only), the language on the right; draft →
+ * reviewed → validated, one line or the filtered selection at once; stale when
+ * the French changed. Reviewer files go out (CSV/JSON) and come back as drafts.
  */
-export default function TranslationsPanel() {
-  const environmentId = getActiveEnvironment();
-  const environment = ENVIRONMENTS.find((candidate) => candidate.id === environmentId);
+export default function TranslationsPanel({ onRowsChange }: { onRowsChange?: (rows: TranslationRow[]) => void } = {}) {
   const [locale, setLocale] = useState<TranslatableLocale>("en");
   const [stateFilter, setStateFilter] = useState<StateFilter>("all");
   const [screen, setScreen] = useState<string>(ALL_SCREENS);
@@ -109,12 +112,18 @@ export default function TranslationsPanel() {
   const [tableMissing, setTableMissing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirmDrafts, setConfirmDrafts] = useState(false);
+  const [confirmBulk, setConfirmBulk] = useState<{ status: "reviewed" | "validated"; rows: TranslationRow[] } | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const onRowsChangeRef = useRef(onRowsChange);
+  onRowsChangeRef.current = onRowsChange;
   const importInput = useRef<HTMLInputElement>(null);
 
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      setRows(await loadTranslationRowsForAdmin(environmentId));
+      const loaded = await loadTranslationRowsForAdmin();
+      setRows(loaded);
+      onRowsChangeRef.current?.(loaded);
       setTableMissing(false);
     } catch (error) {
       if (isMissingTable(error)) setTableMissing(true);
@@ -122,12 +131,12 @@ export default function TranslationsPanel() {
     } finally {
       setLoading(false);
     }
-  }, [environmentId]);
+  }, []);
 
   useEffect(() => { void reload(); }, [reload]);
   useEffect(() => { setEdits({}); }, [locale]);
 
-  const lines = useMemo(() => translationEditorLines(rows, locale, environmentId), [environmentId, locale, rows]);
+  const lines = useMemo(() => translationEditorLines(rows, locale), [locale, rows]);
   const counts = useMemo(() => translationCounts(lines), [lines]);
   const visible = useMemo(() => {
     const needle = search.trim().toLowerCase();
@@ -149,23 +158,30 @@ export default function TranslationsPanel() {
   const missingKeys = useMemo(() => lines.filter((line) => line.state === "missing").map((line) => line.key), [lines]);
   const estimate = useMemo(() => estimateTranslationDrafts(missingKeys), [missingKeys]);
   const staleToRecord = useMemo(
-    () => lines.filter((line) => line.stale && line.row && !line.inherited && !line.row.stale).map((line) => line.row!),
+    () => lines.filter((line) => line.stale && line.row && !line.row.stale).map((line) => line.row!),
     [lines],
   );
+  const selection = useMemo(() => {
+    const edited = new Set(pending.map(([key]) => key));
+    const rowsFor = (status: "reviewed" | "validated") => visible
+      .filter((line) => canMoveTo(line, status, edited.has(line.key)))
+      .map((line) => line.row!);
+    return { reviewed: rowsFor("reviewed"), validated: rowsFor("validated") };
+  }, [pending, visible]);
 
   const saveEdits = useCallback(async () => {
     const problems = pending.map(([key, value]) => [key, translationValueProblem(key, value)] as const).filter(([, problem]) => problem);
     if (problems.length > 0) throw new Error(`« ${problems[0][0]} » : ${problems[0][1]}`);
     setBusy("save");
     try {
-      await saveTranslationDrafts(pending.map(([key, value]) => draftRow({ key, locale, environmentId, value, origin: "human" })));
+      await saveTranslationDrafts(pending.map(([key, value]) => draftRow({ key, locale, value, origin: "human" })));
       setEdits({});
       toast.success(`${pending.length} traduction(s) enregistrée(s) en brouillon`);
       await reload();
     } finally {
       setBusy(null);
     }
-  }, [environmentId, locale, pending, reload]);
+  }, [locale, pending, reload]);
 
   useUnsavedChanges({
     dirty: pending.length > 0,
@@ -174,17 +190,28 @@ export default function TranslationsPanel() {
     save: async () => { try { await saveEdits(); return true; } catch (error) { return toastSaveError(error); } },
   });
 
-  const changeStatus = async (line: TranslationEditorLine, status: "reviewed" | "validated") => {
-    if (!line.row) return;
-    setBusy(`${line.key}:${status}`);
+  const changeStatus = async (targets: TranslationRow[], status: "reviewed" | "validated") => {
+    if (targets.length === 0) return;
+    setBusy(`status:${status}`);
+    setStatusError(null);
+    const label = TRANSLATION_STATUS_LABELS[status].toLowerCase();
     try {
       const { data } = await supabase.auth.getUser();
-      await setTranslationStatus(line.row, status, data.user?.id ?? null);
-      toast.success(`${line.key} : ${TRANSLATION_STATUS_LABELS[status].toLowerCase()}`);
-      await reload();
+      const result = await setTranslationStatuses(targets, status, data.user?.id ?? null);
+      if (result.failed.length > 0) {
+        const [first] = result.failed;
+        const message = `${result.confirmed.length} sur ${targets.length} enregistré(s) « ${label} » ; ${result.failed.length} en échec, dont « ${first.key} » : ${first.reason}.`;
+        setStatusError(message);
+        toast.error(message);
+      } else {
+        toast.success(targets.length === 1 ? `${targets[0].field} : ${label}` : `${result.confirmed.length} texte(s) enregistré(s) « ${label} », relus en base`);
+      }
     } catch (error) {
+      setStatusError(`Statut non enregistré : ${error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error)}`);
       toastSaveError(error);
     } finally {
+      // The list always shows what the database holds, after a failure too.
+      await reload();
       setBusy(null);
     }
   };
@@ -195,7 +222,7 @@ export default function TranslationsPanel() {
     try {
       const result = await generateTranslationDrafts(missingKeys, locale);
       const drafted = (Object.entries(result.drafts) as [UiTextKey, string][])
-        .map(([key, value]) => draftRow({ key, locale, environmentId, value, origin: "llm" }));
+        .map(([key, value]) => draftRow({ key, locale, value, origin: "llm" }));
       await saveTranslationDrafts(drafted);
       toast.success(`${drafted.length} brouillon(s) LLM enregistré(s)${result.rejected.length ? `, ${result.rejected.length} refusé(s)` : ""}`);
       await reload();
@@ -208,7 +235,7 @@ export default function TranslationsPanel() {
 
   // Lot M3b: a reviewer file in, drafts only (origin « import »), never validated.
   const exportFile = (format: "csv" | "json") => {
-    const name = `ava-traductions-${locale}-${environmentId}.${format}`;
+    const name = `ava-traductions-${locale}.${format}`;
     if (format === "csv") download(name, "text/csv;charset=utf-8", `\uFEFF${exportReviewCsv(lines)}`);
     else download(name, "application/json", exportReviewJson(lines));
   };
@@ -219,7 +246,7 @@ export default function TranslationsPanel() {
     if (!file) return;
     setBusy("import");
     try {
-      const result = parseReviewImport({ text: await readText(file), locale, environmentId, rows });
+      const result = parseReviewImport({ text: await readText(file), locale, rows });
       if (result.rows.length > 0) await saveTranslationDrafts(result.rows);
       const skipped = result.skipped.length > 0
         ? ` ; ${result.skipped.length} ligne(s) ignorée(s), dont « ${result.skipped[0].key} » : ${result.skipped[0].reason}`
@@ -251,19 +278,19 @@ export default function TranslationsPanel() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><BookText className="h-5 w-5" /> Traductions</CardTitle>
         <CardDescription>
-          Textes de l'interface joueur dans l'environnement <strong>{environment?.label ?? environmentId}</strong>. Le français
-          (à gauche) vient du code et ne se modifie pas ici. Chaque traduction passe par « Brouillon » → « Relu » → « Validé » ;
-          elle devient « Périmée » si le français change. Une ligne « héritée de production » se modifie en créant la version
-          de cet environnement. Les joueurs ne lisent que les textes validés (et relus en sandbox, pour les testeurs) ; un texte
-          manquant s'affiche en français. Export CSV/JSON pour un relecteur (clé, écran, français, traduction, statut) ; l'import
-          n'écrit que des brouillons, à relire et valider ici.
+          Textes de l'interface joueur. <strong>Une traduction vaut pour toutes les sandboxes et la production</strong> : elle
+          se modifie depuis n'importe laquelle. Le français (à gauche) vient du code et ne se modifie pas ici. Chaque
+          traduction passe par « Brouillon » → « Relu » → « Validé » ; elle devient « Périmée » si le français change. Les
+          joueurs ne lisent que les textes validés (et relus, pour les testeurs invités) ; sinon le français s'affiche.
+          Modifier un texte validé le repasse en brouillon, partout, jusqu'à sa nouvelle validation. Export CSV/JSON pour un
+          relecteur (clé, écran, français, traduction, statut) ; l'import n'écrit que des brouillons.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {tableMissing ? (
           <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm" role="status">
-            La table des traductions n'existe pas encore dans cette base : migration du lot M3a à faire appliquer par le chat
-            Lovable (<code>docs/prompt_lovable_translations_m3a.md</code>).
+            La table des traductions communes n'existe pas encore dans cette base : migration du lot M3c à faire appliquer par le
+            chat Lovable (<code>docs/prompt_lovable_translations_m3c.md</code>).
           </p>
         ) : null}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -351,6 +378,29 @@ export default function TranslationsPanel() {
           {!estimate.allowed && missingKeys.length > 0 ? <p className="w-full text-xs text-muted-foreground">{estimate.reason}</p> : null}
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy !== null || selection.reviewed.length === 0}
+            onClick={() => setConfirmBulk({ status: "reviewed", rows: selection.reviewed })}
+          >
+            {busy === "status:reviewed" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Marquer relu la sélection ({selection.reviewed.length})
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy !== null || selection.validated.length === 0}
+            onClick={() => setConfirmBulk({ status: "validated", rows: selection.validated })}
+          >
+            {busy === "status:validated" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Valider la sélection ({selection.validated.length})
+          </Button>
+          <p className="text-xs text-muted-foreground">La sélection = les lignes affichées par les filtres ci-dessus.</p>
+        </div>
+        {statusError ? <p className="rounded-md border border-destructive/50 p-3 text-sm text-destructive" role="alert">{statusError}</p> : null}
+
         {loading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Chargement…</p> : null}
 
         <div className="divide-y rounded-lg border" role="table" aria-label="Traductions de l'interface">
@@ -358,9 +408,8 @@ export default function TranslationsPanel() {
             const edited = edits[line.key];
             const value = edited ?? line.row?.value ?? "";
             const isEdited = edited !== undefined && edited.trim() !== (line.row?.value ?? "");
-            const ownRow = line.row !== null && !line.inherited;
-            const canReview = ownRow && !isEdited && !line.stale && line.state === "draft";
-            const canValidate = ownRow && !isEdited && !line.stale && (line.state === "draft" || line.state === "reviewed");
+            const canReview = canMoveTo(line, "reviewed", isEdited);
+            const canValidate = canMoveTo(line, "validated", isEdited);
             return (
               <div key={line.key} role="row" className="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]" data-testid={`translation-${line.key}`}>
                 <div role="cell" className="space-y-1 text-sm">
@@ -388,14 +437,13 @@ export default function TranslationsPanel() {
                   <div className="flex flex-wrap gap-1">
                     {stateBadge(line)}
                     {line.stale ? <Badge variant="destructive">Périmé</Badge> : null}
-                    {line.inherited ? <Badge variant="outline">Production</Badge> : null}
                     {line.row?.origin === "llm" && line.state === "draft" ? <Badge variant="outline">LLM</Badge> : null}
                   </div>
                   <div className="flex gap-1">
-                    <Button size="sm" variant="ghost" disabled={!canReview || busy !== null} onClick={() => void changeStatus(line, "reviewed")}>
+                    <Button size="sm" variant="ghost" disabled={!canReview || busy !== null} onClick={() => void changeStatus([line.row!], "reviewed")}>
                       Marquer relu
                     </Button>
-                    <Button size="sm" variant="ghost" disabled={!canValidate || busy !== null} onClick={() => void changeStatus(line, "validated")}>
+                    <Button size="sm" variant="ghost" disabled={!canValidate || busy !== null} onClick={() => void changeStatus([line.row!], "validated")}>
                       Valider
                     </Button>
                   </div>
@@ -406,6 +454,27 @@ export default function TranslationsPanel() {
           {!loading && visible.length === 0 ? <p className="p-3 text-sm text-muted-foreground">Aucun texte pour ces filtres.</p> : null}
         </div>
       </CardContent>
+
+      <AlertDialog open={confirmBulk !== null} onOpenChange={(open) => { if (!open) setConfirmBulk(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmBulk?.status === "validated" ? "Valider" : "Marquer relu"} {confirmBulk?.rows.length} texte(s) en {LOCALE_ADMIN_NAMES[locale].toLowerCase()} ?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmBulk?.status === "validated"
+                ? "Ces textes seront montrés aux joueurs dans toutes les sandboxes et en production, là où la langue est ouverte."
+                : "Ces textes seront montrés aux testeurs invités, dans tous les environnements où la langue est ouverte."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { const bulk = confirmBulk; setConfirmBulk(null); if (bulk) void changeStatus(bulk.rows, bulk.status); }}>
+              Confirmer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={confirmDrafts} onOpenChange={setConfirmDrafts}>
         <AlertDialogContent>
