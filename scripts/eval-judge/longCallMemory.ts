@@ -11,7 +11,9 @@
  * the prompt keeps (legacy: last 10 messages; optimized_v3: at most 8 messages
  * and 1 200 characters), the structured memory rebuilt from the Game Master
  * deltas, the session summary when it can be known (only the last summary is
- * kept in `session_summaries`), and the GM guidance. Each fact of FILE.json
+ * kept in `session_summaries`), and the GM guidance. Since S5 lot 2 the memory is
+ * measured as the prompt sends it (established facts block first) and the summary
+ * as sent (`inSentSummary`, 800 characters). Each fact of FILE.json
  * (`[{ "id", "label", "turn", "character", "patterns": ["regex", …] }]`) is then
  * looked up, turn by turn, in each channel. A fact found nowhere is « absent »
  * from what the character received; a distortion is never decided by the
@@ -25,7 +27,8 @@ import { fail, log, openEvalSession, readArgs, uuidRange } from "./session";
 import { buildReplayTurns, type RecordedCall, type RecordedSummary } from "@/services/callReplay";
 import { selectRecentConversation, selectOptimizedConversation } from "@/services/conversationMemory";
 import { projectDeliveredConversation } from "@/services/responseDelivery";
-import { formatConversationMemory } from "@/services/conversationMemoryV1";
+import { formatConversationMemoryForPrompt } from "@/services/conversationMemoryV1";
+import { formatSessionSummaryForPrompt } from "@/agents/maxOptimizedPromptCompiler";
 import type { ConversationMessage } from "@/types";
 
 const SANDBOXES = ["sandbox-ulrich", "sandbox-romed", "sandbox-benoit", "sandbox-julien"] as const;
@@ -146,8 +149,10 @@ async function measure(env: string, sessionArg: string, factsFile: string | unde
     finalSummaries: (summaries ?? []).map((item) => ({ character: item.character_key, lastTurn: item.last_turn, updatedAt: item.updated_at, chars: item.summary.length, summary: item.summary })),
     turns: turns.map((turn) => {
       const memoryText = JSON.stringify(turn.memory ?? {});
-      // As the optimized_v3 prompt receives it: formatted and cut at 1 200 characters.
-      const memoryPrompt = formatConversationMemory(turn.memory, 1_200, turn.character === "max" ? "Max" : "Emma");
+      // As the optimized_v3 prompt receives it (S5 lot 2): established facts block, then the
+      // rest cut at 1 200 characters; the summary known at this turn, capped as sent.
+      const memoryPrompt = formatConversationMemoryForPrompt(turn.memory, turn.character === "max" ? "Max" : "Emma");
+      const summarySent = formatSessionSummaryForPrompt(turn.summary?.summary);
       const memoryLastTurn = (turn.memory as { lastTurn?: number } | null)?.lastTurn ?? 0;
       const windows = {
         legacy: windowFor(turn.history, "legacy", memoryLastTurn, turn.character),
@@ -165,7 +170,7 @@ async function measure(env: string, sessionArg: string, factsFile: string | unde
         historyMessages: turn.history.length,
         windowLegacy: { messages: windows.legacy.length, chars: windows.legacy.reduce((sum, m) => sum + m.content.length, 0) },
         windowOptimized: { messages: windows.optimized_v3.length, chars: windows.optimized_v3.reduce((sum, m) => sum + m.content.length, 0) },
-        summary: { status: summaryNote?.status ?? null, detail: summaryNote?.detail ?? null, chars: turn.summary?.summary.length ?? 0 },
+        summary: { status: summaryNote?.status ?? null, detail: summaryNote?.detail ?? null, chars: turn.summary?.summary.length ?? 0, sentChars: summarySent.length },
         memoryChars: memoryText.length,
         memoryPromptChars: memoryPrompt.length,
         memoryPrompt,
@@ -178,6 +183,7 @@ async function measure(env: string, sessionArg: string, factsFile: string | unde
           inMemory: matches(memoryText, fact),
           inMemoryPrompt: matches(memoryPrompt, fact),
           inGuidance: matches(turn.injected.text, fact),
+          inSentSummary: matches(summarySent, fact),
           inFinalSummary: (summaries ?? []).some((item) => item.character_key === turn.character && item.last_turn < turn.turn && matches(item.summary, fact)),
           inReply: matches(turn.original.heard || turn.original.generated, fact),
           inQuestion: matches(turn.userMessage, fact),

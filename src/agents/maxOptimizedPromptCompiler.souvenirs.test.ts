@@ -107,7 +107,8 @@ describe("optimized_v3 — place réservée aux souvenirs (fiches réelles, lot 
     expect(section(trace, "character_canon")?.included).toBe(true);
     expect(sentSouvenirs(trace).length).toBeGreaterThanOrEqual(2);
     // Same sheet, once the history eats the slack: a reserved section that drops is announced.
-    const squeezed = buildOptimizedPromptAssembly({ ...longTurn(turn, longer), historyChars: 8_500 });
+    // 8 500 before S5 lot 2, + 1 400 of limit added with the established facts block and the summary.
+    const squeezed = buildOptimizedPromptAssembly({ ...longTurn(turn, longer), historyChars: 9_900 });
     const dropped = ["conversation_memory", "character_canon", "rag_context"].filter((key) => !section(squeezed, key)?.included);
     const codes = squeezed.budget?.warnings?.map((warning) => warning.code) ?? [];
     if (dropped.includes("rag_context") || sentSouvenirs(squeezed).length < 3) expect(codes).toContain("souvenirs_evinces");

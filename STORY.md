@@ -3,9 +3,20 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-08 (mémoire des appels longs, mesure)  
+> **Last Updated**: 2026-12-08 (mémoire des appels longs, faits établis)  
 
 ---
+
+## 8 décembre 2026 — Le prénom du joueur tient jusqu'au bout
+
+Suite de la mesure du matin. Le personnage ne peut plus prendre son propre nom, ni celui d'un membre de la famille,
+pour le prénom de son interlocuteur, et un prénom donné ne change que si le joueur le corrige lui-même. Ce que le
+joueur a établi (son prénom, son rôle, ses promesses, ce qu'il a confié) passe désormais en tête de la mémoire, à
+part, sans être coupé ; le résumé de session, calculé mais oublié depuis la consigne optimisée, est de nouveau envoyé,
+sur décision d'Ulrich. À la fin des trois appels mesurés, sept faits du début sur quinze sont encore là, au lieu de
+cinq, et plus aucun n'est faux. On a aussi compris pourquoi deux appels n'avaient aucun résumé : du 1er au 3 décembre,
+la fonction du résumé appelait un modèle qui n'existait plus. Les appels longs du protocole C, faits par Ulrich,
+diront le reste. [Plan](docs/plan_memoire_appels_longs.md).
 
 ## 8 décembre 2026 — Ce que Max et Emma oublient en route
 

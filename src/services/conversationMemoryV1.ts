@@ -13,6 +13,7 @@ import {
   createInitialRelationshipState,
   normalizeRelationshipState,
 } from "@/services/relationshipEngine";
+import { CANONICAL_CHARACTER_NAMES } from "./characterNames";
 
 const LIMITS = {
   traits: 8,
@@ -80,7 +81,7 @@ function sanitizeCharacterItems(raw: unknown, fallbackTurn: number): CharacterMe
   for (const entry of raw) {
     if (!entry || typeof entry !== "object") continue;
     const candidate = entry as Partial<CharacterMemoryItemV2>;
-    const text = normalizeMemoryText(candidate.text);
+    const text = memoryItemText(candidate.text);
     if (!text) continue;
     if (candidate.sourceCharacter !== "max" && candidate.sourceCharacter !== "emma") continue;
     const sourceCharacter: RuntimeCharacter = candidate.sourceCharacter;
@@ -131,10 +132,32 @@ function stableId(kind: string, text: string): string {
   return `${kind}_${(hash >>> 0).toString(36)}`;
 }
 
+/**
+ * S5 lot 2: a memory text that is only an identifier (« max_thread_ycrgkl »,
+ * « maxDisclosures.emma_transformation_fear ») says nothing to the character and
+ * takes room in the prompt. Such a text is dropped; an identifier glued before a
+ * real sentence (« max_disclosure_611831 — Je ne suis pas monté… ») is removed.
+ */
+const IDENTIFIER = String.raw`[A-Za-z][A-Za-z0-9]*(?:[._][A-Za-z0-9]+)+`;
+const IDENTIFIER_ONLY = new RegExp(`^${IDENTIFIER}[.;,]?$`);
+const IDENTIFIER_PREFIX = new RegExp(`^${IDENTIFIER}\\s*(?:[—–:-]|\\s)\\s*`);
+
+export function stripIdentifierText(text: string): string {
+  const clean = text.trim();
+  if (!clean || IDENTIFIER_ONLY.test(clean)) return "";
+  const rest = clean.replace(IDENTIFIER_PREFIX, "").trim();
+  // Never strip a sentence down to nothing but punctuation.
+  return /[\p{L}\p{N}]/u.test(rest) ? rest : "";
+}
+
+function memoryItemText(value: unknown): string {
+  return normalizeMemoryText(stripIdentifierText(typeof value === "string" ? value : ""));
+}
+
 function sanitizeItem(raw: unknown, kind: string, fallbackTurn: number): ConversationMemoryItem | null {
   if (!raw || typeof raw !== "object") return null;
   const candidate = raw as Partial<ConversationMemoryItem>;
-  const text = normalizeMemoryText(candidate.text);
+  const text = memoryItemText(candidate.text);
   if (!text) return null;
   const sourceTurn = Number.isFinite(Number(candidate.sourceTurn))
     ? Math.max(0, Math.floor(Number(candidate.sourceTurn)))
@@ -266,7 +289,7 @@ function appendStrings(
 ): ConversationMemoryItem[] {
   const byKey = new Map(current.map((item) => [comparisonKey(item.text), item]));
   for (const value of raw ?? []) {
-    const text = normalizeMemoryText(value);
+    const text = memoryItemText(value);
     if (!text) continue;
     const key = comparisonKey(text);
     const previous = byKey.get(key);
@@ -277,16 +300,82 @@ function appendStrings(
   return [...byKey.values()].sort((a, b) => a.sourceTurn - b.sourceTurn).slice(-limit);
 }
 
+/**
+ * S5 lot 2 — names of the story's characters. The Game Master once wrote the
+ * character's own name as the player's (`e019831f`, « Max » at turn 6) and the
+ * rest of the call told Max he was talking to Max. Only the family's names: the
+ * other people of the story (Karine, Peter, Lise, Anne, Philippe, Éric…) carry
+ * first names a real player may have.
+ */
+export const STORY_CHARACTER_NAMES = [...CANONICAL_CHARACTER_NAMES, "Mona"] as const;
+const STORY_NAME_KEYS = new Set(STORY_CHARACTER_NAMES.map((name) => comparisonKey(name)));
+
+function nameTokens(name: string): string[] {
+  return comparisonKey(name).split(" ").filter(Boolean);
+}
+
+/** True when the name is, or starts with, the name of a character of the story (« Max », « Léo Lorenzo »). */
+export function isStoryCharacterName(name: string | null | undefined): boolean {
+  const first = nameTokens(name ?? "")[0];
+  return Boolean(first && STORY_NAME_KEYS.has(first));
+}
+
+const SELF_NAMING = /(?:je\s+m['’]\s*appelle|je\s+me\s+(?:nomme|pr[ée]nomme)|mon\s+(?:pr[ée])?nom\s*,?\s*(?:c['’]\s*)?est|appel(?:le|lez|les)[\s-]+moi|on\s+m['’]\s*appelle|moi\s*,?\s*c['’]\s*est|c['’]\s*est\s+moi\s*,?|je\s+suis)\s+([\p{L}][\p{L}'’-]*)/giu;
+
+/**
+ * An explicit correction by the player: in the sentence of this turn, the player names
+ * himself with `name` (« je m'appelle Romed », « appelle-moi Romed », « moi c'est Romed »).
+ * A name the Game Master inferred alone never replaces one already set.
+ */
+export function playerNamesHimself(playerMessage: string | null | undefined, name: string): boolean {
+  const wanted = nameTokens(name)[0];
+  if (!playerMessage || !wanted) return false;
+  for (const match of playerMessage.matchAll(SELF_NAMING)) {
+    if (nameTokens(match[1])[0] === wanted) return true;
+  }
+  return false;
+}
+
+/**
+ * The interlocutor's name after a Game Master delta: a story character's name is never
+ * taken; a name already set stays unless the new one only completes it (« Romed » →
+ * « Romed Dupont ») or the player corrects it explicitly in this turn's sentence.
+ */
+export function resolveInterlocutorName(
+  previous: string | null,
+  candidate: string,
+  playerMessage?: string | null,
+): string | null {
+  if (!candidate || isStoryCharacterName(candidate)) return previous;
+  if (!previous) return candidate;
+  const before = nameTokens(previous);
+  const after = nameTokens(candidate);
+  if (before.join(" ") === after.join(" ")) return previous;
+  if (before.every((token) => after.includes(token))) return candidate;
+  if (after.every((token) => before.includes(token))) return previous;
+  return playerNamesHimself(playerMessage, candidate) ? candidate : previous;
+}
+
+export interface MergeConversationMemoryOptions {
+  /** The player's sentence of this turn: the only way to change a name already set. */
+  playerMessage?: string | null;
+}
+
 export function mergeConversationMemory(
   previousRaw: unknown,
   delta: ConversationMemoryDelta | null | undefined,
   turnIndex: number,
   activeCharacter: RuntimeCharacter,
+  options: MergeConversationMemoryOptions = {},
 ): ConversationMemoryV1 {
   const previous = normalizeConversationMemory(previousRaw);
   if (!delta || turnIndex <= previous.lastTurn) return previous;
   const resolved = new Set((delta.resolvedThreadIds ?? []).map((value) => normalizeMemoryText(value, 80)).filter(Boolean));
-  const interlocutorName = normalizeMemoryText(delta.interlocutor?.name, 80);
+  const interlocutorName = resolveInterlocutorName(
+    previous.interlocutor.name,
+    normalizeMemoryText(delta.interlocutor?.name, 80),
+    options.playerMessage,
+  );
   const interlocutorRole = normalizeMemoryText(delta.interlocutor?.role, 160);
   const emotionalState = normalizeMemoryText(delta.relationship?.emotionalState, 160);
   const previousRelationship = previous.characterStates?.[activeCharacter]?.relationship
@@ -418,7 +507,7 @@ export function mergeConversationMemory(
     ...previous,
     lastTurn: turnIndex,
     interlocutor: {
-      name: interlocutorName || previous.interlocutor.name,
+      name: interlocutorName,
       role: interlocutorRole || previous.interlocutor.role,
       traits: appendStrings(previous.interlocutor.traits, delta.interlocutor?.traits, "trait", turnIndex, LIMITS.traits),
     },
@@ -486,9 +575,22 @@ export function filterConversationMemoryForCharacter(
   };
 }
 
-export function formatConversationMemory(memoryRaw: unknown, maxChars = 1_200, characterName = "le personnage"): string {
+export interface FormatConversationMemoryOptions {
+  /** Items already sent elsewhere (the established facts block): not repeated. */
+  excludeIds?: ReadonlySet<string>;
+  /** The interlocutor line is already sent elsewhere. */
+  withoutIdentity?: boolean;
+}
+
+export function formatConversationMemory(
+  memoryRaw: unknown,
+  maxChars = 1_200,
+  characterName = "le personnage",
+  options: FormatConversationMemoryOptions = {},
+): string {
   const memory = normalizeConversationMemory(memoryRaw);
   if (memory.lastTurn === 0 && !memory.interlocutor.name && !memory.interlocutor.role) return "";
+  const keep = (items: ConversationMemoryItem[]) => options.excludeIds ? items.filter((item) => !options.excludeIds!.has(item.id)) : items;
   const lines: string[] = [];
   const tryLine = (line: string) => {
     const candidate = lines.length ? `${lines.join("\n")}\n${line}` : line;
@@ -510,19 +612,80 @@ export function formatConversationMemory(memoryRaw: unknown, maxChars = 1_200, c
     if (count) lines.push(`${line}.`);
   };
   const identity = [memory.interlocutor.name, memory.interlocutor.role].filter(Boolean).join(" — ");
-  if (identity) tryLine(`Interlocuteur : ${identity}.`);
+  if (identity && !options.withoutIdentity) tryLine(`Interlocuteur : ${identity}.`);
   const relation = [`profondeur ${memory.relationship.depth}`, `confiance ${memory.relationship.trust}`, memory.relationship.emotionalState]
     .filter(Boolean)
     .join(", ");
   tryLine(`Relation : ${relation}.`);
   if (memory.lastExchange) tryLine(`Dernier échange : ${memory.lastExchange}`);
+  // S5 lot 2: promises before the open threads (they came almost last and never fitted).
+  tryItems("Décisions ou promesses", keep(memory.commitments));
   tryItems("Fils ouverts", memory.openThreads);
   tryItems("Ce qu'il a montré", memory.interlocutor.traits);
-  tryItems("Faits confiés", memory.userFacts);
+  tryItems("Faits confiés", keep(memory.userFacts));
   tryItems(`Déjà révélé par ${characterName}`, memory.maxDisclosures);
-  tryItems("Décisions ou promesses", memory.commitments);
   tryItems("Déjà abordé", memory.topics, ", ");
   return lines.join("\n");
+}
+
+/** S5 lot 2: room of the established facts block, on top of the 1 200 characters of the memory. */
+export const ESTABLISHED_MEMORY_MAX_CHARS = 600;
+export const ESTABLISHED_MEMORY_TITLE = "Faits établis de l'appel (vrais jusqu'à la fin, ne pas les redemander) :";
+
+/**
+ * S5 lot 2 — what the player established, never cut by the memory limit: name and
+ * status, promises, facts confided. Oldest first (the recent ones are still in the
+ * window); an item that does not fit stays in the rest of the memory.
+ */
+export function formatEstablishedConversationFacts(
+  memoryRaw: unknown,
+  maxChars = ESTABLISHED_MEMORY_MAX_CHARS,
+): { text: string; itemIds: Set<string>; identity: boolean } {
+  const memory = normalizeConversationMemory(memoryRaw);
+  const itemIds = new Set<string>();
+  const lines: string[] = [];
+  const length = (extra: string) => [ESTABLISHED_MEMORY_TITLE, ...lines, extra].join("\n").length;
+  const identity = [memory.interlocutor.name, memory.interlocutor.role].filter(Boolean).join(" — ");
+  let identitySent = false;
+  if (identity) {
+    const line = `- Interlocuteur : ${identity}.`;
+    if (length(line) <= maxChars) { lines.push(line); identitySent = true; }
+  }
+  const addItems = (label: string, items: ConversationMemoryItem[]) => {
+    const taken: ConversationMemoryItem[] = [];
+    for (const item of items) {
+      const line = `- ${label} : ${[...taken, item].map((entry) => entry.text).join(" ; ")}.`;
+      if (length(line) > maxChars) break;
+      taken.push(item);
+    }
+    if (!taken.length) return;
+    lines.push(`- ${label} : ${taken.map((entry) => entry.text).join(" ; ")}.`);
+    for (const item of taken) itemIds.add(item.id);
+  };
+  addItems("Décisions ou promesses", memory.commitments);
+  addItems("Faits confiés", memory.userFacts);
+  if (!lines.length) return { text: "", itemIds, identity: false };
+  return { text: [ESTABLISHED_MEMORY_TITLE, ...lines].join("\n"), itemIds, identity: identitySent };
+}
+
+/**
+ * The memory as the `optimized_v3` prompt receives it: the established facts block
+ * first (its own room), then the rest of the memory within `maxChars`, without
+ * repeating what the block already holds.
+ */
+export function formatConversationMemoryForPrompt(
+  memoryRaw: unknown,
+  characterName = "le personnage",
+  maxChars = 1_200,
+  establishedChars = ESTABLISHED_MEMORY_MAX_CHARS,
+): string {
+  const memory = normalizeConversationMemory(memoryRaw);
+  const established = formatEstablishedConversationFacts(memory, establishedChars);
+  const rest = formatConversationMemory(memory, maxChars, characterName, {
+    excludeIds: established.itemIds,
+    withoutIdentity: established.identity,
+  });
+  return [established.text, rest].filter(Boolean).join("\n");
 }
 
 export function memorySearchTerms(memoryRaw: unknown): string[] {

@@ -247,7 +247,7 @@ export function advanceSequenceState(
     }
   }
   const memory = input.gm.memory_delta
-    ? mergeConversationMemory(state.memory ?? createEmptyConversationMemory(), input.gm.memory_delta, input.turnIndex, input.characterKey)
+    ? mergeConversationMemory(state.memory ?? createEmptyConversationMemory(), input.gm.memory_delta, input.turnIndex, input.characterKey, { playerMessage: input.userMessage })
     : state.memory;
   return {
     history,

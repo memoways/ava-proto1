@@ -208,7 +208,9 @@ Pas de code au départ. État : le seul compactage est le résumé `summarize-se
 
 Mesure faite le 8 décembre sur les appels existants (S5 lot 1, [plan](plan_memoire_appels_longs.md)) : aucun appel
 de 25 échanges avec Max ; le lot de code est proposé ([reprise S5 lot 2](prompt_reprise_memoire_appels_longs_lot_2.md)).
-Les appels du protocole C restent à faire par Ulrich.
+Lot 2 livré le 8 décembre (prénom protégé, faits établis jamais coupés, résumé envoyé ; [plan](plan_memoire_appels_longs.md)).
+Les appels du protocole C restent à faire par Ulrich, sur une sandbox où le lot 2 est publié
+([reprise S5 lot 3](prompt_reprise_memoire_appels_longs_lot_3.md)).
 
 ## Cadrage D3 — champs souvenir des extraits
 

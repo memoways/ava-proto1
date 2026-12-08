@@ -1,6 +1,7 @@
 import type { CharacterPrompt } from "@/services/characterPromptService";
 import {
-  formatConversationMemory,
+  ESTABLISHED_MEMORY_MAX_CHARS,
+  formatConversationMemoryForPrompt,
   memorySearchTerms,
   normalizeConversationMemory,
 } from "@/services/conversationMemoryV1";
@@ -64,10 +65,11 @@ export const OPTIMIZED_V3_SECTION_RESERVATIONS = {
    * `npm run eval:replay:souvenirs` on the real Max and Emma sheets (sandbox-romed,
    * 23 November sessions): see docs/eval/souvenirs_lot1_mesures_20261124.md.
    */
-  extraContextChars: 8_600,
+  extraContextChars: 8_600 + ESTABLISHED_MEMORY_MAX_CHARS + 800, // S5 lot 2: established facts block and session summary
   sections: {
     character_state: 900,
-    conversation_memory: 1_200,
+    conversation_memory: 1_200 + ESTABLISHED_MEMORY_MAX_CHARS,
+    session_summary: 800,
     character_canon: 650,
     rag_context: MAX_MAX_RAG_CONTEXT_CHARS,
   } as Record<string, number>,
@@ -87,6 +89,14 @@ export const OPTIMIZED_V3_LIMITS = {
   establishedFactsExtraChars: 900,
   runtimeChars: 800,
   memoryChars: 1_200,
+  /** S5 lot 2: the established facts block, at the head of the memory, outside its 1 200 characters. */
+  establishedMemoryChars: ESTABLISHED_MEMORY_MAX_CHARS,
+  /**
+   * S5 lot 2 (decision of Ulrich, 8 December): the session summary is sent, after the memory.
+   * It is the only channel that keeps the details of the first turns once they leave the
+   * window and the memory caps (16 disclosures).
+   */
+  sessionSummaryChars: 800,
   ragChars: MAX_MAX_RAG_CONTEXT_CHARS,
   ragItemChars: MAX_MAX_RAG_ITEM_CHARS,
   ragItems: MAX_MAX_RAG_ITEMS,
@@ -199,6 +209,16 @@ export interface OptimizedPromptInput {
   sheetCompression?: SheetCompressionLevel;
   /** Tics lot 1: the character's own sentences already heard in this call (`alreadySaid.ts`). */
   alreadySaid?: string;
+  /** S5 lot 2: the session summary (`summarize-session`), sent after the memory. */
+  sessionSummary?: string;
+}
+
+export const SESSION_SUMMARY_TITLE = "MÉMOIRE DE SESSION — TOURS ANCIENS";
+
+/** The session summary as the `optimized_v3` prompt receives it (measured by `eval:measure:long-calls`). */
+export function formatSessionSummaryForPrompt(summary: string | null | undefined): string {
+  const clean = summary?.trim() ?? "";
+  return clean ? capAtBoundary(clean, OPTIMIZED_V3_LIMITS.sessionSummaryChars) : "";
 }
 
 /** The generated present is a dense list of facts: it anchors coherence but
@@ -842,17 +862,20 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
     return { decisions, selected: ragSelected, text: blocks.length ? [RAG_USAGE_LINE, ...blocks].join("\n\n") : "" };
   };
 
-  const memoryText = formatConversationMemory(memory, OPTIMIZED_V3_LIMITS.memoryChars, canonicalName);
+  const memoryText = formatConversationMemoryForPrompt(memory, canonicalName, OPTIMIZED_V3_LIMITS.memoryChars, OPTIMIZED_V3_LIMITS.establishedMemoryChars);
+  const summaryText = formatSessionSummaryForPrompt(input.sessionSummary);
   const reservation = OPTIMIZED_V3_SECTION_RESERVATIONS;
   const sectionTitles: Record<string, string> = {
     character_state: "ÉTAT DU PERSONNAGE À CE TOUR",
     conversation_memory: "HISTORIQUE DE LA CONVERSATION",
+    session_summary: SESSION_SUMMARY_TITLE,
     character_canon: "CANON PERTINENT",
     rag_context: "SOUVENIRS COMPLÉMENTAIRES",
   };
   const reservedText: Record<string, string> = {
     character_state: input.characterState?.trim() ?? "",
     conversation_memory: memoryText.trim(),
+    session_summary: summaryText,
     character_canon: canon.trim(),
     rag_context: selectRag([]).text,
   };
@@ -958,7 +981,8 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
     .filter(Boolean).join("\n");
   append("runtime_context", "ÉTAT DU TOUR", runtime, OPTIMIZED_V3_LIMITS.runtimeChars, "runtime");
   append("already_said", ALREADY_SAID_TITLE, input.alreadySaid, ALREADY_SAID_MAX_SECTION_CHARS, "runtime");
-  const memorySent = append("conversation_memory", sectionTitles.conversation_memory, memoryText, OPTIMIZED_V3_LIMITS.memoryChars, "memory");
+  const memorySent = append("conversation_memory", sectionTitles.conversation_memory, memoryText, OPTIMIZED_V3_LIMITS.memoryChars + OPTIMIZED_V3_LIMITS.establishedMemoryChars, "memory");
+  append("session_summary", sectionTitles.session_summary, summaryText, OPTIMIZED_V3_LIMITS.sessionSummaryChars, "memory");
   const canonSent = append("character_canon", sectionTitles.character_canon, canon, staticSelection.limit, "static");
 
   const rag = selectRag(selectedForDedup.filter((selected) => selected.source === "memory"));

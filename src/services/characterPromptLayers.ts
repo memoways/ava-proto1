@@ -26,6 +26,7 @@ export const CHARACTER_LAYER_PROVENANCE: Record<string, LayerProvenance> = {
   already_said: { label: "Déjà dit à cette personne (phrases entendues du personnage)", source: "Code (alreadySaid), depuis le début de la session", rank: 3 },
   speech_state: { label: "Parole du tour (état de parole, rugosité)", source: "États de parole de la fiche, choisis par le GM ; rugosité : réglage personnage", rank: 4 },
   conversation_memory: { label: "Historique de la conversation", source: "Mémoire de session (GM)", rank: 5 },
+  session_summary: { label: "Mémoire de session (résumé des tours anciens)", source: "Résumé summarize-session, tous les N tours (réglage RAG)", rank: 5 },
   post_video: { label: "Contexte post-vidéo", source: "Session (vidéo qui vient de passer)", rank: 5 },
   watched_videos: { label: "Vidéos déjà vues", source: "Session", rank: 5 },
   rag_context: { label: "Souvenirs complémentaires", source: "RAG du personnage (corpus Notion indexé)", rank: 5 },

@@ -51,7 +51,7 @@ describe("Game Master PRD4 — memory_delta", () => {
     expect(result.action).toEqual({ type: "none" });
     expect(result.trigger_video_id).toBeNull();
     expect(result.end_recommended).toBe(false);
-    expect(persistPostTurnMemory).toHaveBeenCalledWith("p1-session", expect.objectContaining({ execution_status: "failed" }), null, 4, "max", parent.signal);
+    expect(persistPostTurnMemory).toHaveBeenCalledWith("p1-session", expect.objectContaining({ execution_status: "failed" }), null, 4, "max", parent.signal, { playerMessage: expect.any(String) });
     expect(callLLMWithUsage).toHaveBeenCalledOnce();
     expect(vi.mocked(callLLMWithUsage).mock.calls[0][1]).toMatchObject({ timeoutMs: 12000, signal: parent.signal });
   });
@@ -136,6 +136,8 @@ describe("Game Master PRD4 — memory_delta", () => {
       expect.objectContaining({ topics: ["contrôle"] }),
       1,
       "max",
+      undefined,
+      { playerMessage: expect.any(String) },
     );
   });
 
@@ -252,14 +254,14 @@ describe("Game Master PRD4 — memory_delta", () => {
       lastExchange: "Max avoue à Alice.",
     });
     expect(result.memory_delta).not.toHaveProperty("relationship");
-    expect(persistPostTurnMemory).toHaveBeenCalledWith("session-invalid-relationship", expect.anything(), result.memory_delta, 4, "max");
+    expect(persistPostTurnMemory).toHaveBeenCalledWith("session-invalid-relationship", expect.anything(), result.memory_delta, 4, "max", undefined, { playerMessage: expect.any(String) });
   });
 
   it.each(["emma", " Emma "])("jette tout le delta si la relation nomme l'autre personnage (%j)", async characterKey => {
     const result = await refusedTurn({ ...proposal, characterKey });
     expect(result.execution_reason).toBe("relationship_invalid");
     expect(result.memory_delta).toBeNull();
-    expect(persistPostTurnMemory).toHaveBeenCalledWith("session-invalid-relationship", expect.anything(), null, 4, "max");
+    expect(persistPostTurnMemory).toHaveBeenCalledWith("session-invalid-relationship", expect.anything(), null, 4, "max", undefined, { playerMessage: expect.any(String) });
   });
 
 });

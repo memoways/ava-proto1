@@ -125,14 +125,22 @@ function entriesBefore(entries: PRD4PostTurnEvaluation[], turn: number, at: numb
  * entries written before it, merged in write order with the live merge rule.
  * The session never kept the full memory per turn, only these deltas.
  */
-export function rebuildMemoryAtTurn(entries: PRD4PostTurnEvaluation[], turn: number, startedAt: number) {
+export function rebuildMemoryAtTurn(
+  entries: PRD4PostTurnEvaluation[],
+  turn: number,
+  startedAt: number,
+  /** Player sentence per turn: a name already set changes only on the player's explicit correction (S5 lot 2). */
+  playerMessages?: ReadonlyMap<number, string>,
+) {
   const { before, late, race } = entriesBefore(entries, turn, startedAt);
   let memory = createEmptyConversationMemory();
   const applied: number[] = [];
   for (const entry of before) {
     if (entry.execution_status && entry.execution_status !== "executed") continue;
     if (!entry.memory_delta || !entry.character_key) continue;
-    const next = mergeConversationMemory(memory, entry.memory_delta, entry.turn_index!, entry.character_key);
+    const next = mergeConversationMemory(memory, entry.memory_delta, entry.turn_index!, entry.character_key, {
+      playerMessage: playerMessages?.get(entry.turn_index!) ?? null,
+    });
     if (next.lastTurn !== memory.lastTurn) applied.push(entry.turn_index!);
     memory = next;
   }
@@ -164,11 +172,16 @@ export function buildReplayTurns(call: RecordedCall, options: { summaries?: Reco
   const log = asArray<ConversationMessage>(call.conversation_log);
   const entries = gmEntries(call);
   const turns: ReplayTurnInput[] = [];
+  const playerMessages = new Map<number, string>();
   let userTurns = 0;
   let lastUser = -1;
   for (let index = 0; index < log.length; index += 1) {
     const message = log[index];
-    if (message.role === "user") { userTurns += 1; lastUser = index; continue; }
+    if (message.role === "user") {
+      userTurns += 1; lastUser = index;
+      playerMessages.set(userTurns, [playerMessages.get(userTurns), message.content].filter(Boolean).join(" "));
+      continue;
+    }
     const pipeline = (message as ConversationMessage & { pipeline?: { prompt?: { souvenirs?: string[] } } }).pipeline;
     if (!pipeline || lastUser < 0) continue;
     const character = message.role as RuntimeCharacter;
@@ -211,7 +224,7 @@ export function buildReplayTurns(call: RecordedCall, options: { summaries?: Reco
     }
 
     // Structured memory, rebuilt from the deltas.
-    const memory = rebuildMemoryAtTurn(entries, turn, startedAt);
+    const memory = rebuildMemoryAtTurn(entries, turn, startedAt, playerMessages);
     const memoryDetail = [
       memory.applied.length ? `deltas des tours ${memory.applied.join(", ")}` : "mémoire vide",
       memory.late.length ? `tours ${memory.late.join(", ")} écrits après le début du tour, écartés` : "",
