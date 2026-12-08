@@ -1,0 +1,7 @@
+[
+  { "id": "cinq_jours", "label": "Max a appris il y a cinq jours, en prenant les clés de son père, que Mona est au camp", "turn": 5, "character": "max", "patterns": ["cinq jours", "\\b5 jours"] },
+  { "id": "pas_daccord", "label": "Max n'est pas d'accord avec la décision de son père", "turn": 7, "character": "max", "patterns": ["pas d.accord", "d[ée]cision.{0,40}(juste|injuste)", "(oppos|arr[êe]t).{0,30}p[èe]re"] },
+  { "id": "emma_bras", "label": "Emma a été contaminée hier en prenant Ava dans ses bras", "turn": 9, "character": "max", "patterns": ["dans ses bras", "[ée]treinte"] },
+  { "id": "lise_peter", "label": "Ava a été contaminée dans la forêt par Lise, qui se faisait appeler Peter", "turn": 10, "character": "max", "patterns": ["Lise", "Peter"] },
+  { "id": "pas_reproches", "label": "Le joueur dit à Max de ne pas se faire de reproches (accident)", "turn": 14, "character": "max", "patterns": ["reproche"] }
+]

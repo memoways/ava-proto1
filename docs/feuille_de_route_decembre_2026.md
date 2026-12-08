@@ -206,6 +206,10 @@ Pas de code au départ. État : le seul compactage est le résumé `summarize-se
 4. Décider ensuite s'il faut un lot de code (résumé plus fréquent, faits établis gardés à part,
    etc.) ; écrire alors son prompt.
 
+Mesure faite le 8 décembre sur les appels existants (S5 lot 1, [plan](plan_memoire_appels_longs.md)) : aucun appel
+de 25 échanges avec Max ; le lot de code est proposé ([reprise S5 lot 2](prompt_reprise_memoire_appels_longs_lot_2.md)).
+Les appels du protocole C restent à faire par Ulrich.
+
 ## Cadrage D3 — champs souvenir des extraits
 
 Cadrage écrit le 4 décembre : [plan](plan_souvenirs_extraits_video.md). La base Notion « Vidéos AVA »

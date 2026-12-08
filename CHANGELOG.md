@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Mémoire des appels longs, S5 lot 1] — 2026-12-08
+
+### Added
+- `npm run eval:measure:long-calls` (`scripts/eval-judge/longCallMemory.ts`), lecture seule : `--list` classe les
+  appels sandbox par échanges entendus (résumé gardé, mémoire du Game Master écrite) ; `--session --facts` relève, à
+  chaque réplique, fenêtre, mémoire formatée pour le prompt, consigne, résumé et relevé des sections du journal, et y
+  cherche des faits donnés. Faits suivis : `docs/eval/long_calls/facts_*.json`.
+
+### Documentation
+- `docs/plan_memoire_appels_longs.md` : constat (5 faits présents sur 15 à la fin des trois appels les plus longs,
+  1 déformé, 9 perdus), causes et proposition du lot 2 ; `docs/prompt_reprise_memoire_appels_longs_lot_2.md`.
+
+### Notes
+- Aucun appel de 25 échanges avec Max dans les sandbox (24 au plus), un seul avec Emma (septembre) : protocole C à
+  faire par Ulrich. Résumé de session absent du prompt `optimized_v3` ; mémoire coupée à 1 200 caractères ; prénom du
+  joueur remplacé par « Max » dans `e019831f`. Aucun changement du jeu, aucun appel au modèle, aucun réglage.
+
 ## [État d'appel unique, S4 lot 3] — 2026-12-07
 
 ### Added
