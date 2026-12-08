@@ -51,3 +51,14 @@ export function sessionLocaleAdminLabel(session: { locale?: unknown }): string {
   const key = sessionLocaleKey(session);
   return key === UNKNOWN_LOCALE ? "Inconnue" : LOCALE_ADMIN_NAMES[key];
 }
+
+/**
+ * Languages of the Gamiways newsletter (run by Memoways, lot M3a). A session in
+ * another language subscribes in French, the newsletter's default.
+ */
+export const NEWSLETTER_LOCALES = ["fr", "en"] as const;
+export type NewsletterLocale = (typeof NEWSLETTER_LOCALES)[number];
+
+export function newsletterLocale(locale: Locale): NewsletterLocale {
+  return (NEWSLETTER_LOCALES as readonly string[]).includes(locale) ? locale as NewsletterLocale : "fr";
+}

@@ -22,8 +22,6 @@ const IGNORED = [/\.test\.tsx?$/, /__fixtures__\//, /^src\/integrations\/supabas
 
 /** File → lot that moves its language code into `src/services/locale/`. */
 const REMAINING_EXCEPTIONS: Record<string, string> = {
-  // M3 — texts: newsletter sign-up language.
-  "src/services/newsletterSubscribe.ts": "M3",
   // M7 — avatars per language.
   "src/services/streamingAvatar/settings.ts": "M7",
   "supabase/functions/_shared/streamingAvatarRequest.ts": "M7",

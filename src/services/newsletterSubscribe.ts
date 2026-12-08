@@ -7,6 +7,8 @@
  * stockée ici ; un échec ne bloque jamais le questionnaire.
  */
 import { loadNewsletterSettingsFromDB, newsletterDefaults, type NewsletterSettings } from "./settingsService";
+import { getSessionLocale } from "./locale/runtime";
+import { newsletterLocale, type NewsletterLocale } from "./locale/locales";
 
 export const GAMIWAYS_NEWS_CONSENT_FR =
   "Je souhaite recevoir les Nouvelles de Gamiways (dont AVA) par email. Un email de confirmation me sera envoyé ; je peux me désinscrire à tout moment.";
@@ -18,7 +20,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function requestGamiwaysNews(input: {
   email: string | undefined;
   optIn: boolean;
-  locale?: "fr" | "en";
+  /** Newsletter language; by default the session language (French when the newsletter has no such language). */
+  locale?: NewsletterLocale;
   source?: "ava-questionnaire" | "ava-landing";
   settings?: NewsletterSettings;
   fetchImpl?: typeof fetch;
@@ -50,7 +53,7 @@ export async function requestGamiwaysNews(input: {
         firstName: "",
         lastName: "",
         consent: true,
-        locale: input.locale ?? "fr",
+        locale: input.locale ?? newsletterLocale(getSessionLocale()),
         source: input.source ?? "ava-questionnaire",
         website: "",
       }),

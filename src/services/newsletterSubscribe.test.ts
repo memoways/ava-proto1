@@ -7,6 +7,7 @@ vi.mock("./settingsService", async (importOriginal) => ({
 }));
 import { requestGamiwaysNews } from "./newsletterSubscribe";
 import { normalizeNewsletterSettings } from "./settingsService";
+import { resetSessionLocaleForTests, setSessionLocale } from "./locale/runtime";
 
 const enabled = { ENABLED: true, SUBSCRIBE_URL: "https://memoways.com/api/newsletter/subscribe" };
 
@@ -28,6 +29,24 @@ describe("requestGamiwaysNews", () => {
       source: "ava-questionnaire",
       website: "",
     });
+  });
+
+  it("subscribes in the session language when the newsletter has it, else in French", async () => {
+    const languageSent = async () => {
+      const fetchImpl = vi.fn(async () => new Response(null, { status: 202 }));
+      await requestGamiwaysNews({ email: "tester@example.test", optIn: true, settings: enabled, fetchImpl });
+      const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+      return JSON.parse(String(init.body)).locale;
+    };
+    try {
+      setSessionLocale("en");
+      expect(await languageSent()).toBe("en");
+      setSessionLocale("de");
+      expect(await languageSent()).toBe("fr");
+    } finally {
+      resetSessionLocaleForTests();
+    }
+    expect(await languageSent()).toBe("fr");
   });
 
   it("never sends without the box, a valid email or the admin switch", async () => {

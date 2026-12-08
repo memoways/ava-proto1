@@ -169,7 +169,7 @@ relecteur natif est disponible.
 | --- | --- | --- | --- |
 | **M1 — Socle** | `sessions.locale`, module `locale`, résolution (lien, navigateur, sélecteur masqué par défaut), statut par langue, onglet Langues (volet 1), télémétrie et filtre Sessions, test anti-`"fr"` en dur | — | Session `?lang=en` en sandbox : langue enregistrée, rien d'autre ne change |
 | **M2 — Voix** | `ava_locale_services`, STT et TTS par langue, voix par personnage × moteur × langue, dictionnaire et prononciations par langue, Edge Functions, Atelier de parole par langue | M1 | **Écoute d'Ulrich** : voix clonée multilingue contre voix native, EN et DE ; relevé STT sur noms propres |
-| **M3 — Textes** | Table `translations`, catalogue français typé, interface joueur externalisée (accueil, briefing, film, appel, fin, confidentialité, portes d'accès), éditeur Traductions, brouillons LLM, périmé, porte de publication | M1 | Parcours complet sans voix en EN et DE ; relecteur natif sur l'export |
+| **M3 — Textes** (M3a : table, catalogue, éditeur ; M3b : écrans, porte, export) | Table `translations`, catalogue français typé, interface joueur externalisée (accueil, briefing, film, appel, fin, confidentialité, portes d'accès), éditeur Traductions, brouillons LLM, périmé, porte de publication | M1 | Parcours complet sans voix en EN et DE ; relecteur natif sur l'export |
 | **M4 — Personnages** | Contrat de langue dans les trois compilateurs, champs de voix et phrases d'accueil traduits, phrases scriptées, reformulation RAG vers le français, langue transmise au GM, critère `native_language` et corpus EN/DE du juge, comparaison des variantes | M2, M3 | Dix échanges avec Max puis Emma par langue ; rapport du juge |
 | **M5 — Règles du moteur** | Lexiques `fr` / `en` / `de`, passage Max→Emma, gravité, identité, découpe de phrases, parcours du questionnaire à la voix | M4 | Demander Emma, refuser, revenir, dans chaque langue |
 | **M6 — Vidéos** | Pistes de sous-titres, introduction et teaser par langue, champs admin préservés par la synchro, titres et capsules | M3 | Extrait sous-titré, introduction dans la bonne langue, cinématique inchangée |
@@ -297,6 +297,62 @@ Décision d'Ulrich : le chantier s'arrête après M2 et reprendra plus tard par 
   langue choisie ; aujourd'hui ces textes restent en français. Détail dans le prompt M3.
 - Reprise : [prompt du lot M3](prompt_reprise_multilingue_lot_m3.md), à revérifier sur origin/main
   (main a pu avancer entre-temps).
+
+### Exécution lot M3a (8 décembre 2026)
+
+M3 est coupé en deux (demande d'Ulrich, 8 décembre) : **M3a** pose la table, le catalogue et l'éditeur
+sans changer aucun écran joueur (campagne de tests du 11 au 26 décembre sur sandbox-benoit) ;
+**M3b** branche les écrans joueur, une fois le texte d'accueil et le rôle du joueur fixés. Main de
+départ `c036ea7d`.
+
+- **Vérifié en lecture seule (MCP Lovable, 8 décembre)** : `sessions.locale` existe (`text`, défaut
+  `fr`, non nulle) ; 278 sessions `fr`, une `de` (1er décembre). Statut des langues : anglais et
+  allemand « Sandbox » sur sandbox-ulrich, sandbox-romed et **sandbox-benoit** (le sélecteur de langue
+  s'y affiche déjà à l'accueil ; ce lot n'y change rien). Edge Functions M2 : le code synchronisé dans
+  Lovable contient `edgeLanguageCode` ; le redéploiement des quatre fonctions est consigné dans la tâche
+  Notion M (30 novembre, depuis main `0ea5d546`), absent du dépôt ; effet en session `en` non encore
+  observé (appel réel payant, à faire lors de M3b ou de la recette M2).
+  **Écoute EN/DE d'Ulrich non consignée** : aucun essai `en`/`de` enregistré dans l'Atelier de parole,
+  aucune voix choisie dans `ava_locale_services`.
+- **Base** : `supabase/migrations/20261208120000_translations.sql`, additive. Colonnes de la section
+  3.2 ; `locale` limitée à `en | de | es` (le français n'est jamais en base) ; statut `draft → reviewed
+  → validated` et **`stale` booléen à part** : une traduction périmée garde son statut, le jeu garde la
+  dernière version validée (section 3.2) ; `validated_by` / `validated_at` en plus du relecteur ; une
+  ligne par (environnement, langue, portée, entité, champ). RLS : membres admin tout ; tout joueur (y
+  compris anonyme) lit les seules lignes `validated` de production ; un testeur invité lit en plus les
+  lignes `reviewed` et `validated` de **sa** sandbox. Test PGlite `translationsRls.integration.test.ts`.
+  Prompt Lovable : [prompt_lovable_translations_m3a.md](prompt_lovable_translations_m3a.md). **Appliquée par Lovable
+  le 8 décembre** (`drizzle/migrations/0032_translations_table.sql`, commit `208b8b8c`) ; relu par le MCP : 18
+  colonnes, RLS active, 6 règles, déclencheur, 0 ligne. Éditeur vu en local sur sandbox-ulrich (34 manquants, coût
+  LLM < 0,01 $, aucune erreur).
+- **Catalogue** `src/services/locale/catalog.ts` : 34 clés stables (porte d'accès, accueil, question
+  du film, boutons du briefing, appel, consentement newsletter). Chaque entrée nomme son fichier
+  source ; `catalog.test.ts` vérifie que le texte y figure mot pour mot, pour que le catalogue ne
+  dérive pas des écrans avant M3b. Pas encore listés : cartes du briefing, conversation, fin,
+  questionnaire (M3b). Repères `{name}` conservés obligatoirement ; empreinte `sourceHash` (cyrb53).
+- **Chargement** `src/services/locale/translations.ts` : `loadUiTranslations(langue, environnement)`
+  — un appel par langue et environnement, en cache (un échec n'est pas gardé), la sandbox remplace la
+  production ; le français ne fait aucun appel. `createUiTextLookup` : texte manquant ou repère perdu →
+  français, signalé une fois par clé, **alerte en sandbox, erreur en production** (où la porte de
+  publication de M3b l'empêche). Aucun écran ne l'appelle encore.
+- **Newsletter** : `requestGamiwaysNews` prend par défaut la langue de la session via
+  `newsletterLocale` (`fr | en` ; une autre langue s'inscrit en français, comme avant). Exception M3
+  retirée de `noHardcodedLocale.test.ts` ; restent les deux fichiers avatars (M7).
+- **Éditeur** `TranslationsPanel.tsx`, volet 3 d'Expérience › Langues : filtres langue, statut
+  (manquants, brouillons, relus, validés, périmés), écran, recherche ; français à gauche (lecture
+  seule), langue à droite ; « Enregistrer » (brouillon, source française du moment), « Marquer
+  relu », « Valider » (interdits sur une ligne périmée, modifiée ou héritée de production) ; compteurs ;
+  « Enregistrer les périmés ». Une ligne héritée de production se modifie en créant celle de
+  l'environnement. Sans la table : message « migration à appliquer », pas d'erreur.
+- **Brouillons LLM** (`translationDrafts.ts`) : un appel `proxy-llm`, `openai/gpt-5.6-luna`, schéma JSON
+  strict, réponses sans repère refusées. **Coût affiché avant l'appel** et confirmation ; refus au-delà
+  de 60 textes ou 0,05 $. Catalogue entier : moins de 0,01 $ par langue. Aucun brouillon généré par
+  l'agent dans ce lot.
+- **Non-régression** : aucun écran joueur modifié ; aucune attente de test existante modifiée.
+- **Reste pour M3b** : écrans joueur sur `uiText()` (accueil avec langue en premier et bascule au clic,
+  briefing, film, appel, fin, confidentialité, portes d'accès), cartes du briefing et textes restants
+  au catalogue, porte de publication (une langue « Publique » seulement si tout est validé), export et
+  import pour le relecteur externe, E2E par langue. [Prompt M3b](prompt_reprise_multilingue_lot_m3b.md).
 
 ## 5. Chantiers à venir déjà pris en compte
 
