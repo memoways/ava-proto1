@@ -1477,6 +1477,78 @@ export type Database = {
         }
         Relationships: []
       }
+      translations: {
+        Row: {
+          created_at: string
+          entity_id: string
+          environment_id: string
+          field: string
+          id: string
+          locale: string
+          origin: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          scope: string
+          source_hash: string
+          source_text: string
+          stale: boolean
+          status: string
+          updated_at: string
+          validated_at: string | null
+          validated_by: string | null
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entity_id?: string
+          environment_id: string
+          field: string
+          id?: string
+          locale: string
+          origin?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          scope: string
+          source_hash: string
+          source_text: string
+          stale?: boolean
+          status?: string
+          updated_at?: string
+          validated_at?: string | null
+          validated_by?: string | null
+          value: string
+        }
+        Update: {
+          created_at?: string
+          entity_id?: string
+          environment_id?: string
+          field?: string
+          id?: string
+          locale?: string
+          origin?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          scope?: string
+          source_hash?: string
+          source_text?: string
+          stale?: boolean
+          status?: string
+          updated_at?: string
+          validated_at?: string | null
+          validated_by?: string | null
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "translations_environment_id_fkey"
+            columns: ["environment_id"]
+            isOneToOne: false
+            referencedRelation: "environments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       turn_latencies: {
         Row: {
           character: string | null

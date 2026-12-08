@@ -225,6 +225,13 @@
       "when": 1796653732638,
       "tag": "0031_video_triggers_after_reply",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796721962404,
+      "tag": "0032_translations_table",
+      "breakpoints": true
     }
   ]
 }
