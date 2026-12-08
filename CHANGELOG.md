@@ -4,6 +4,41 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, lot M3a : table des traductions, catalogue français, éditeur] — 2026-12-08
+
+### Added
+- Migration additive `supabase/migrations/20261208120000_translations.sql` : table `translations` (environnement,
+  langue `en | de | es`, portée, entité, champ, texte, source française et empreinte, statut `draft → reviewed →
+  validated`, `stale`, origine, relecteur et validateur). RLS : équipe admin tout ; joueurs, anonymes compris, les
+  seules lignes validées de production ; testeur invité aussi les lignes relues ou validées de sa sandbox.
+  Prompt Lovable : `docs/prompt_lovable_translations_m3a.md` ; appliquée par Lovable le 8 décembre
+  (`drizzle/migrations/0032_translations_table.sql`), relue vide avec RLS et 6 règles.
+- `src/services/locale/catalog.ts` : catalogue français typé de l'interface joueur (34 clés stables : porte d'accès,
+  accueil, question du film, boutons du briefing, appel, consentement newsletter), repères `{name}`, empreinte de
+  source.
+- `src/services/locale/translations.ts` : lecture par langue et environnement en un appel, en cache (la sandbox
+  remplace la production) ; texte manquant → français, alerte en sandbox, erreur en production ; fonctions de
+  l'éditeur (brouillon, relu, validé, périmés) avec relecture après écriture.
+- `src/services/locale/translationDrafts.ts` : brouillons LLM par `proxy-llm` (`openai/gpt-5.6-luna`, JSON strict,
+  repères vérifiés), coût estimé affiché avant l'appel, refus au-delà de 60 textes ou 0,05 $.
+- Admin › Expérience › Langues, volet 3 « Traductions » (`TranslationsPanel.tsx`) : filtres langue, statut, écran,
+  recherche ; français à gauche, langue à droite ; enregistrer, marquer relu, valider ; périmés ; brouillons LLM.
+
+### Changed
+- `requestGamiwaysNews` : langue d'inscription = langue de la session si la newsletter l'a (`fr`, `en`), sinon
+  français comme avant ; exception M3 retirée de `noHardcodedLocale.test.ts`.
+
+### Tests
+- `catalog.test.ts` (chaque texte du catalogue figure mot pour mot dans l'écran qui l'affiche),
+  `translations.test.ts`, `translationDrafts.test.ts`, `TranslationsPanel.test.tsx`,
+  `src/integration/translationsRls.integration.test.ts` (PGlite), cas newsletter.
+
+### Notes
+- Aucun écran joueur modifié (campagne de tests du 11 au 26 décembre sur sandbox-benoit) : les écrans liront le
+  catalogue au lot M3b. Aucun réglage, aucune Edge Function, rien en production ; aucun brouillon LLM généré.
+- Lu par le MCP Lovable : `sessions.locale` présente ; redéploiement des Edge Functions M2 sans trace ; écoute EN/DE
+  d'Ulrich non consignée.
+
 ## [Mémoire des appels longs, S5 lot 2 : faits établis jamais coupés] — 2026-12-08
 
 ### Changed

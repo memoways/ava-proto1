@@ -23,11 +23,12 @@ import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import LocaleServicesPanel from "@/components/admin/LocaleServicesPanel";
+import TranslationsPanel from "@/components/admin/TranslationsPanel";
 
 /**
  * Admin Expérience › Langues: part 1 (multilingual plan, lot M1), status of each
- * language in the active environment; part 2 (lot M2), services per language.
- * Translations (M3) and acceptance (M9) come later in this same tab.
+ * language in the active environment; part 2 (lot M2), services per language;
+ * part 3 (lot M3a), interface translations. Acceptance (M9) comes later.
  */
 export default function LocalesTab() {
   const [value, setValue] = useState<LocaleSettings>(() => getLocaleSettings());
@@ -76,7 +77,7 @@ export default function LocalesTab() {
             « Publique » : tout le monde. Le français reste toujours public. Le sélecteur de langue n'apparaît à l'accueil
             que si au moins deux langues sont ouvertes ; un lien <code>?lang=en</code> sur une langue fermée joue le
             français. La langue est enregistrée sur la session ; l'écoute et la voix suivent la langue (services
-            ci-dessous) ; textes et personnages restent en français (lots M3 et M4).
+            ci-dessous) ; les textes se traduisent ci-dessous (volet « Traductions ») mais les écrans joueur restent en français jusqu'au lot M3b ; personnages au lot M4.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -106,6 +107,7 @@ export default function LocalesTab() {
         </CardContent>
       </Card>
       <LocaleServicesPanel />
+      <TranslationsPanel />
     </div>
   );
 }
