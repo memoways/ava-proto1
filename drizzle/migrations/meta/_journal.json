@@ -232,6 +232,20 @@
       "when": 1796721962404,
       "tag": "0032_translations_table",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796741571605,
+      "tag": "0033_translations_global",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796741591831,
+      "tag": "0034_translations_global_validate_en",
+      "breakpoints": true
     }
   ]
 }
