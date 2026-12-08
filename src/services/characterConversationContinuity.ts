@@ -2,6 +2,8 @@ import type { ConversationMessage, RuntimeCharacter } from '@/types';
 import { hasSpokenWithCharacter, sliceConversationForCharacter } from './characterConversation';
 import type { ResponseDeliveryReceipt } from './responseDelivery';
 import { lastCallWithCharacterEndedAbruptly } from './callFarewell';
+import { identityCorrectionLine } from './characterIdentityGuard';
+import { displayNameForCharacter } from './characterRegistry';
 import type { ResponseOutputResult } from './streamingAvatar/types';
 import { sayCharacterLine } from './locale/characterLines';
 import { getSessionLocale } from './locale/runtime';
@@ -180,5 +182,6 @@ export function scriptedCharacterSources(character: RuntimeCharacter, openingLin
     ...initialGreetingLines(character, openingLine, 'prod'),
     ...initialGreetingLines(character, openingLine, 'sandbox-ulrich'),
   ];
-  return [...new Set([...opening, ...neutralRecallGreetings[character], ...recallLines[character], ...recoveryLines[character]])];
+  return [...new Set([...opening, ...neutralRecallGreetings[character], ...recallLines[character], ...recoveryLines[character],
+    identityCorrectionLine(displayNameForCharacter(character).split(/\s+/)[0])])];
 }

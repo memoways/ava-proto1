@@ -465,6 +465,53 @@ registre, identité) → M5 ; extraits vidéo probablement jamais choisis en ang
 les textes français, non vérifié) → M5/M6 ; aucun appel réel, aucune voix écoutée, comparaison des variantes de
 gabarit non faite.
 
+### Exécution lot M5 (8 décembre 2026)
+
+Branche `claude/multilingue-m5-lexique`, code client seul. Aucun appel au modèle, aucun réglage, aucune migration,
+aucune Edge Function, Base Caractères non touchée.
+
+**Inventaire des expressions françaises du moteur**
+
+| Règle | Exécutée en direct | Sortie vers le lexique |
+| --- | --- | --- |
+| Demander un autre personnage, accord, refus, report | **Non : ce code n'existe plus** (appels par boutons, les personnages ne proposent aucun passage) | — |
+| Demande de récit, suite, acceptation (`accountRequest.ts`) | Oui | Oui |
+| Gravité : légèreté et détails du quotidien (`gravity.ts`) | Oui | Oui |
+| Identité revendiquée, identité interrompue | Oui | Oui |
+| Nom donné par le joueur, présentation retenue pour un rappel | Oui | Oui |
+| Au revoir et départ sans au revoir | Oui | Liste française inchangée (réglable dans Expérience) ; l'anglais ajoute sa liste, **dans le code** |
+| Fin de phrase hésitante (délai mains libres) | Oui | Oui |
+| Découpe de phrases (abréviations), question « tu veux savoir ? », phrase adressée | Oui | Oui |
+| Questions sans extrait, récit au passé (retient les cinématiques) | Oui | Oui |
+| Sujets sensibles de la relation (`relationshipEngine.ts`) | Oui, mots tirés des titres français des fiches | Non : donnée Notion ; en anglais le mot ne concorde guère, la preuve du Game Master tranche |
+| Tutoiement / vouvoiement (`characterRegister.ts`) | Français seulement, déjà gardé | Non |
+| Mots vides et noms de l'histoire du choix de vidéo | Oui, appliqués aux textes vidéo français | Non (M6) |
+| Tics et longueur de réplique | Mesure hors ligne | Non |
+| Scores du questionnaire à la voix, relances interdites | Oui | Non (M8) |
+
+**Lexique** : `getLexicon()` lit la langue de la session à chaque appel. Allemand et espagnol gardent les règles
+françaises (comportement d'avant), jusqu'à M9. La phrase « C'est bien <prénom>. Reprenons. » devient une réplique
+scriptée traduisible.
+
+**Preuves de non-régression française** : 3 131 tests existants verts sans modification ; mêmes décisions avant et
+après sur 11 765 phrases tirées des tests et du banc ; entrées du prompt du banc S1 identiques (22/22,
+`--inputs-only`).
+
+**Interface** : 60 textes ajoutés au catalogue (226 en tout), lus hors du fournisseur React par `sessionUiText`.
+Restent en français : questionnaire à la voix et consentement newsletter qui s'y affiche (M8), messages techniques
+d'une erreur non prévue, libellé « Video player » lu par les lecteurs d'écran (déjà anglais).
+
+**Extraits vidéo en session anglaise (lecture seule, rien réglé)** : un extrait **peut** être choisi. Observé avec
+le contrôle du code et une réponse de sélecteur écrite à la main (pas de modèle) : accepté quand l'extrait est lié à
+un souvenir envoyé pour la réplique ; sinon seulement si un mot anglais ressemble au texte français (« camp »,
+« lantern » / « lanterne »), refusé pour « tyre » / « pneu ». En base le 8 décembre : 33 extraits sur 37 portent une
+référence de souvenir (les 4 autres sont réservés à Ava et Léo), « lien avec la mémoire » sur « préférence » en
+production. Le classement par la question ne joue presque pas en anglais. Fréquence réelle non mesurée.
+**Correctif proposé (M6)** : textes de vidéo traduits par langue (portée `video`), lus par le sélecteur et par le
+contrôle du mot commun.
+
+**Non vérifié** : aucune relecture native du corpus anglais, aucun appel réel, aucune voix écoutée.
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).

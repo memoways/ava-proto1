@@ -14,7 +14,7 @@
  * `{name}` marks a value inserted at display time.
  *
  * Out of the catalogue on purpose: what the characters say (lot M4), the
- * spoken questionnaire (lot M8), videos (lot M6), the back-office (French).
+ * spoken questionnaire and the newsletter consent shown there (lot M8), videos (lot M6), the back-office (French).
  */
 
 export interface CatalogEntry {
@@ -43,6 +43,10 @@ const CONVERSATION = "src/components/prd4/ConversationScreen.tsx";
 const QUESTIONNAIRE = "src/components/prd4/QuestionnaireScreenPRD4.tsx";
 const THANKS = "src/components/ThanksScreen.tsx";
 const PRIVACY = "src/pages/Privacy.tsx";
+const PAGE = "src/pages/IndexPRD4.tsx";
+const MIC_ERRORS = "src/services/micStartError.ts";
+const PLAYER = "src/components/GumletVideoPlayer.tsx";
+const PLAYER_ERRORS = "src/services/locale/playerErrors.ts";
 
 const ACCESS_SCREEN = "Porte d'accès";
 const INVITE_SCREEN = "Porte d'accès invitée";
@@ -50,6 +54,8 @@ const CONVERSATION_SCREEN = "Conversation";
 const QUESTIONNAIRE_SCREEN = "Questionnaire écrit";
 const PRIVACY_SCREEN = "Confidentialité";
 const NAME = "{name} : prénom du personnage.";
+const NOTICE_SCREEN = "Messages et alertes";
+const VIDEO_SCREEN = "Lecteur vidéo";
 
 export const UI_CATALOG = {
   "access.loading": { fr: "Chargement", screen: ACCESS_SCREEN, file: GATE, note: "Lu par les lecteurs d'écran pendant le chargement." },
@@ -317,6 +323,70 @@ export const UI_CATALOG = {
     note: "Quand le choix est proposé au joueur.",
   },
   "privacy.back": { fr: "Retour à l’expérience", screen: PRIVACY_SCREEN, file: PRIVACY },
+
+  "notice.connectionTitle": { fr: "Connexion temporairement indisponible", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.connectionText": { fr: "Réessaie la vérification avant de commencer l'expérience.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.voiceUnavailableTitle": { fr: "Voix temporairement indisponible", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.voiceUnavailableText": { fr: "La réponse du personnage reste affichée. Tu peux continuer la conversation.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.resumeUnavailableTitle": { fr: "Reprise indisponible", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.resumeCheckText": { fr: "Recharge l’appel pour vérifier son état.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.resumeExpiredTitle": { fr: "Le délai de reprise est expiré", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.sessionChangedTitle": { fr: "La session a changé", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.reloadPageText": { fr: "Recharge la page pour vérifier son état.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.closeNotSavedTitle": { fr: "Fermeture non sauvegardée", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.retryResumeText": { fr: "Réessaie la reprise quand le réseau revient.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.callTimeUnknownText": { fr: "Le temps de cet appel ne peut pas être vérifié.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.characterUnavailableTitle": { fr: "Personnage indisponible", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.resumeSheetText": { fr: "Sa fiche ou son attribution n’est pas complète. La reprise a été arrêtée pour protéger son identité.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.callBusyTitle": { fr: "Appel temporairement indisponible", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.sessionNotOpenedText": { fr: "La session n’a pas pu être ouverte. Réessaie dans un instant.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.noDialogueText": { fr: "Sa fiche ou son attribution n’est pas complète. Aucun dialogue ne sera généré.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.callNotOpenedTitle": { fr: "Appel non ouvert", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.saveUnavailableText": { fr: "La sauvegarde est indisponible. Réessaie quand le réseau revient.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.turnTooLongTitle": { fr: "Le tour a pris trop de temps", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.speakAgainText": { fr: "Tu peux reparler.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.voiceTooLongTitle": { fr: "La voix prend trop de temps", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.replyStaysText": { fr: "La réponse du personnage reste affichée. Tu peux continuer.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.traceNotSavedTitle": { fr: "Trace diagnostique non enregistrée", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.conversationErrorTitle": { fr: "Erreur dans la conversation", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.replyNotSentText": { fr: "La réponse du personnage n’a pas été diffusée. Tu peux rejouer le tour après avoir vérifié la base.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.retry": { fr: "Réessaie.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.micRetrySubtitle": { fr: "Micro indisponible — réessaie.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.micReactivateTitle": { fr: "Micro à réactiver", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.micCutText": { fr: "La reconnaissance a coupé. Réactive le micro pour reprendre.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.micReconnecting": { fr: "Reconnexion du micro…", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.sessionChangedReload": { fr: "La session a changé. Recharge la page pour vérifier son état.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.closeNotSavedRetry": { fr: "La fermeture n’est pas sauvegardée. Réessaie quand le réseau revient.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.localSaveUnavailable": { fr: "La sauvegarde locale est indisponible. Garde cette page ouverte et réessaie.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.savingClose": { fr: "Sauvegarde de la fermeture…", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.retryClose": { fr: "Réessayer la fermeture", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.characterNotInExperience": { fr: "Ce personnage est indisponible pour cette expérience.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.voiceTitle": { fr: "Voix indisponible", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.callOpenText": { fr: "L’appel est ouvert. Tu peux réactiver le micro.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.openSaveCheckTitle": { fr: "Appel ouvert, sauvegarde à vérifier", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.reloadBeforeText": { fr: "Recharge la page avant de poursuivre.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.callUnavailableTitle": { fr: "Appel indisponible", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.retrySoon": { fr: "Réessaie dans un instant.", screen: NOTICE_SCREEN, file: PLAYER_ERRORS },
+
+  "mic.unsupportedTitle": { fr: "Micro inaccessible dans ce navigateur", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+  "mic.unsupportedText": { fr: "Ouvre la page dans Safari (ou Chrome sur ordinateur), puis réessaie.", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+  "mic.refusedTitle": { fr: "Micro refusé", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+  "mic.refusedText": { fr: "Autorise le micro pour ce site dans les réglages du navigateur, recharge la page, puis réessaie.", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+  "mic.noDeviceTitle": { fr: "Aucun micro trouvé", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+  "mic.noDeviceText": { fr: "Branche ou active un micro, puis réessaie.", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+  "mic.busyTitle": { fr: "Micro occupé", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+  "mic.busyText": { fr: "Une autre app ou un autre onglet utilise le micro : ferme-le, puis réessaie.", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+  "mic.unknownTitle": { fr: "Micro indisponible", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+  "mic.unknownText": { fr: "Réessaie dans un instant.", screen: NOTICE_SCREEN, file: MIC_ERRORS },
+
+  "error.versionUnavailable": { fr: "Version de l’expérience indisponible. Recharge la page.", screen: NOTICE_SCREEN, file: PLAYER_ERRORS },
+  "error.callIdentityMissing": { fr: "Identité d’appel absente. Recharge la page.", screen: NOTICE_SCREEN, file: PLAYER_ERRORS },
+  "error.offerChanged": { fr: "Cette offre a changé dans une autre fenêtre ou la session est terminée. Recharge l’appel.", screen: NOTICE_SCREEN, file: PLAYER_ERRORS },
+  "error.resumeDeadline": { fr: "Le délai technique de reprise est expiré.", screen: NOTICE_SCREEN, file: PLAYER_ERRORS },
+
+  "video.rotate": { fr: "Tournez le téléphone en mode horizontal", screen: VIDEO_SCREEN, file: PLAYER },
+  "video.fullscreen": { fr: "Plein écran ⤢", screen: VIDEO_SCREEN, file: PLAYER },
+  "video.skip": { fr: "Passer →", screen: VIDEO_SCREEN, file: PLAYER },
 } as const satisfies Record<string, CatalogEntry>;
 
 export type UiTextKey = keyof typeof UI_CATALOG;

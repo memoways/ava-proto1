@@ -13,6 +13,7 @@ import {
   type SmartphoneVideoMode,
 } from "@/services/videoFraming";
 import { Smartphone } from "lucide-react";
+import { sessionUiText } from "@/services/locale/uiText";
 
 /** Idle time before the pointer hides again over a playing video. */
 const POINTER_IDLE_HIDE_MS = 1_500;
@@ -631,7 +632,7 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
         <div
           data-testid="rotate-invite"
           role="img"
-          aria-label="Tournez le téléphone en mode horizontal"
+          aria-label={sessionUiText("video.rotate")}
           className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/45 p-5 text-white/90 backdrop-blur-sm"
         >
           <Smartphone className="h-10 w-10 animate-pulse" style={{ transform: "rotate(90deg)" }} aria-hidden="true" />
@@ -644,7 +645,7 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
           onClick={enterFullscreen}
           className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-4 z-30 min-h-11 rounded-md border border-border/20 bg-black/40 px-4 py-1.5 font-mono text-sm text-muted-foreground/80 backdrop-blur-sm transition-colors hover:bg-black/60 hover:text-foreground"
         >
-          Plein écran ⤢
+          {sessionUiText("video.fullscreen")}
         </button>
       ) : null}
 
@@ -656,7 +657,7 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
             touchFirst && "min-h-11 px-4 text-sm",
           )}
         >
-          Passer →
+          {sessionUiText("video.skip")}
         </button>
       ) : null}
     </div>

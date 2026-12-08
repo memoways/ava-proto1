@@ -4,14 +4,19 @@
  * a generic « Micro indisponible » and no error recorded, so the cause (refused
  * permission, mic busy, browser without capture…) could not be told apart.
  */
+import { frenchUiText, type UiTextKey } from "./locale/catalog";
+
 export type MicStartErrorKind = "permission" | "no_device" | "busy" | "unsupported" | "unknown";
 
 export interface MicStartErrorInfo {
   kind: MicStartErrorKind;
   name: string;
   message: string;
+  /** French, as logged; the screens read the keys in the session language. */
   title: string;
   description: string;
+  titleKey: UiTextKey;
+  descriptionKey: UiTextKey;
 }
 
 export function describeMicStartError(err: unknown, hasMediaDevices = typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia)): MicStartErrorInfo {
@@ -19,19 +24,19 @@ export function describeMicStartError(err: unknown, hasMediaDevices = typeof nav
   const message = (err instanceof Error || err instanceof DOMException ? err.message : String(err)).slice(0, 300);
   const base = { name, message };
   if (!hasMediaDevices) {
-    return { ...base, kind: "unsupported", title: "Micro inaccessible dans ce navigateur",
-      description: "Ouvre la page dans Safari (ou Chrome sur ordinateur), puis réessaie." };
+    return { ...base, kind: "unsupported", title: frenchUiText("mic.unsupportedTitle"), titleKey: "mic.unsupportedTitle",
+      description: frenchUiText("mic.unsupportedText"), descriptionKey: "mic.unsupportedText" };
   }
   if (name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError") {
-    return { ...base, kind: "permission", title: "Micro refusé",
-      description: "Autorise le micro pour ce site dans les réglages du navigateur, recharge la page, puis réessaie." };
+    return { ...base, kind: "permission", title: frenchUiText("mic.refusedTitle"), titleKey: "mic.refusedTitle",
+      description: frenchUiText("mic.refusedText"), descriptionKey: "mic.refusedText" };
   }
   if (name === "NotFoundError" || name === "OverconstrainedError" || name === "DevicesNotFoundError") {
-    return { ...base, kind: "no_device", title: "Aucun micro trouvé", description: "Branche ou active un micro, puis réessaie." };
+    return { ...base, kind: "no_device", title: frenchUiText("mic.noDeviceTitle"), titleKey: "mic.noDeviceTitle", description: frenchUiText("mic.noDeviceText"), descriptionKey: "mic.noDeviceText" };
   }
   if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") {
-    return { ...base, kind: "busy", title: "Micro occupé",
-      description: "Une autre app ou un autre onglet utilise le micro : ferme-le, puis réessaie." };
+    return { ...base, kind: "busy", title: frenchUiText("mic.busyTitle"), titleKey: "mic.busyTitle",
+      description: frenchUiText("mic.busyText"), descriptionKey: "mic.busyText" };
   }
-  return { ...base, kind: "unknown", title: "Micro indisponible", description: "Réessaie dans un instant." };
+  return { ...base, kind: "unknown", title: frenchUiText("mic.unknownTitle"), titleKey: "mic.unknownTitle", description: frenchUiText("mic.unknownText"), descriptionKey: "mic.unknownText" };
 }

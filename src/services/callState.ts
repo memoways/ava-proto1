@@ -1,7 +1,8 @@
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
 import { acceptsAccount, asksForAccount, continuesAccount } from './accountRequest';
 import { ALREADY_SAID_DEFAULTS, ALREADY_SAID_INSTRUCTION, pickAlreadySaid, type AlreadySaidOptions } from './alreadySaid';
-import { containsFarewell, EARLIER_INTRODUCTION_MAX_CHARS, SELF_INTRODUCTION } from './callFarewell';
+import { containsFarewell, EARLIER_INTRODUCTION_MAX_CHARS } from './callFarewell';
+import { getLexicon } from './lexicon';
 import { cutBeforeHeard } from './characterConversation';
 import { responseClaimsForeignIdentity } from './characterIdentityGuard';
 import { addressesInterlocutor, replyWasHeard } from './speechPace';
@@ -169,7 +170,7 @@ function foldMessage(state: CallState, message: ConversationMessage): CallState 
       playerSpokeInCall = false;
     } else if (message.role === 'user' && calls.length) {
       playerSpokeInCall = true;
-      if (SELF_INTRODUCTION.test(message.content)) {
+      if (getLexicon().player.selfIntroduction.test(message.content)) {
         introductions = [...introductions, { call: calls.length - 1, quote: message.content.replace(/\s+/g, ' ').trim().slice(0, EARLIER_INTRODUCTION_MAX_CHARS) }];
       }
     }

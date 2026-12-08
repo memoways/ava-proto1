@@ -1,6 +1,8 @@
 import type { RuntimeCharacter } from "@/types";
 import { AVA_CHARACTER_REGISTRY, displayNameForCharacter } from "@/services/characterRegistry";
 import { normalizeCharacterNames } from "@/services/characterNames";
+import { getLexicon } from "@/services/lexicon";
+import { sayCharacterLine } from "@/services/locale/characterLines";
 
 export interface CharacterExecutionContext {
   characterKey: RuntimeCharacter;
@@ -72,6 +74,11 @@ export function buildCharacterIdentityInvariant(
 - Attribution technique immuable : character_key=${context.characterKey}; character_id=${context.characterId}; notion_page_id=${context.notionPageId}; environment=${context.environmentId}; prompt_version=${context.promptUpdatedAt}.`;
 }
 
+/** Said instead of a reply that claimed another identity; translated like the other scripted lines. */
+export function identityCorrectionLine(firstName: string): string {
+  return `C’est bien ${firstName}. Reprenons.`;
+}
+
 function withoutQuotedText(value: string): string {
   return value
     .replace(/«[^»]*»/gs, " ")
@@ -83,19 +90,7 @@ function explicitlyClaimsIdentity(value: string, otherFirstName: string, activeF
   const escapedOther = otherFirstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const escapedActive = activeFirstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const clean = withoutQuotedText(value).replace(/\s+/g, " ").trim();
-  const directPatterns = [
-    new RegExp(`\\bje\\s+(?!ne\\s+|n['’]\\s*)suis\\s+(?!pas\\b)${escapedOther}\\b`, "i"),
-    new RegExp(`\\bje\\s+m['’]appelle\\s+${escapedOther}\\b`, "i"),
-    new RegExp(`\\bon\\s+m['’]appelle\\s+${escapedOther}\\b`, "i"),
-    new RegExp(`\\bmon\\s+nom\\s+est\\s+${escapedOther}\\b`, "i"),
-    new RegExp(`\\bappel(?:ez|le)[- ]?moi\\s+${escapedOther}\\b`, "i"),
-    new RegExp(`\\ben\\s+tant\\s+que\\s+${escapedOther}\\b`, "i"),
-    new RegExp(`(?:^|[.!?]\\s+)ici\\s+${escapedOther}\\b`, "i"),
-    new RegExp(`(?:^|[.!?]\\s+)moi\\s*[,]?\\s*c['’]est\\s+${escapedOther}\\b`, "i"),
-    new RegExp(`^\\s*c['’]est\\s+${escapedOther}\\b(?!\\s+qui\\b)`, "i"),
-    new RegExp(`\\b(?:salut|bonjour)\\s+${escapedActive}\\b[^.!?]{0,30}[.!?]?\\s*c['’]est\\s+${escapedOther}\\b(?!\\s+qui\\b)`, "i"),
-  ];
-  return directPatterns.some((pattern) => pattern.test(clean));
+  return getLexicon().identity.claims(escapedOther, escapedActive).some((pattern) => pattern.test(clean));
 }
 
 export function responseClaimsForeignIdentity(response: string, character: RuntimeCharacter): boolean {
@@ -116,7 +111,7 @@ export function guardCharacterResponse(
   }
   return {
     blocked: true,
-    response: `C’est bien ${activeFirstName}. Reprenons.`,
+    response: sayCharacterLine(context.characterKey, identityCorrectionLine(activeFirstName)),
     reason: "foreign_self_identification",
   };
 }

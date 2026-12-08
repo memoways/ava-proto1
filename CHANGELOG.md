@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M5 : règles du moteur en anglais] — 2026-12-08
+
+### Added
+- Lexique typé par langue (`src/services/lexicon/`) : règles françaises déplacées à l'identique, règles anglaises
+  avec leur corpus (`en.corpus.test.ts`).
+- 60 textes d'interface au catalogue (messages et alertes du parcours, erreurs de micro, boutons du lecteur vidéo)
+  et la phrase de correction d'identité parmi les répliques scriptées. Aucune traduction écrite.
+
+### Unchanged
+- Comportement français et prompts ; aucun réglage, aucune migration, aucune Edge Function.
+
 ## [Multilingue, M4 : personnages dans la langue de la session] — 2026-12-08
 
 ### Added

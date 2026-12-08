@@ -1,9 +1,12 @@
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
+import { getLexicon } from './lexicon';
+import { frLexicon } from './lexicon/fr';
 
 /**
  * Farewell of the player (decision 5, 2 Dec 2026). The code looks for one of these phrases in the player's last
  * sentence of the call. Editable in Expérience › « Formules d'au revoir »; this list is only the default.
  * Matching ignores case, accents and punctuation, and finds the phrase anywhere in the sentence.
+ * Another session language adds the phrases of its lexicon to this list (lot M5).
  */
 export const DEFAULT_CALL_FAREWELL_PHRASES: readonly string[] = [
   'au revoir', 'aurevoir', 'salut', 'à plus', 'à plus tard', 'à bientôt', 'à la prochaine', 'à tout à l’heure',
@@ -46,7 +49,7 @@ export function normalizeCallFarewellPhrases(value: unknown): string[] {
 export function containsFarewell(text: string, phrases: readonly string[]): boolean {
   const haystack = ` ${normalizeFarewellText(text)} `;
   if (!haystack.trim()) return false;
-  return phrases.some(phrase => {
+  return [...phrases, ...getLexicon().player.farewellPhrases].some(phrase => {
     const needle = normalizeFarewellText(phrase);
     return Boolean(needle) && haystack.includes(` ${needle} `);
   });
@@ -76,6 +79,6 @@ export const RECALL_CONTEXT = 'RAPPEL DANS LA MÊME SESSION : tu as déjà parl�
 /** Fixed, shared by the character and the GM; mandatory on the first reply of the recall (3 Dec 2026). */
 export const ABRUPT_LEAVE_CONTEXT = 'CONTINUITÉ DE L\'APPEL : la dernière fois, cette même personne a quitté ton appel d\'un coup, sans rien dire, sans au revoir. Dans cette première réponse, relève-le d\'abord avec tes propres mots et selon ton caractère (surprise, inquiétude, agacement léger…) et demande-lui ce qui s\'est passé. Ta réplique s\'arrête sur cette question : laisse-la répondre avant de parler d\'autre chose. N\'en fais ni un reproche répété ni le seul sujet.';
 
-/** A player sentence that may carry a name (« c'est Tagada », « je m'appelle Paul »): a capitalised word follows. */
-export const SELF_INTRODUCTION = /(?:^|[^\p{L}])(?:[Cc]['’]est|[Jj]e m['’]appelle|[Jj]e suis|[Ii]ci)\s+(?!(?:Max|Emma|Ava|Léo|Mona)(?![\p{L}]))\p{Lu}\p{Ll}+/u;
+/** French rule, kept for the legacy oracle of the call state: the live reading takes the session language's (`lexicon/`). */
+export const SELF_INTRODUCTION = frLexicon.player.selfIntroduction;
 export const EARLIER_INTRODUCTION_MAX_CHARS = 120;
