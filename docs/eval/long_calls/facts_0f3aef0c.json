@@ -1,0 +1,7 @@
+[
+  { "id": "prenom", "label": "Prénom du joueur : Benoît", "turn": 1, "character": "emma", "patterns": ["Beno[iî]t"] },
+  { "id": "police", "label": "Emma attend que la police rappelle", "turn": 1, "character": "emma", "patterns": ["police.{0,40}rappel", "rappel.{0,40}police"] },
+  { "id": "vingt_deux_ans", "label": "Emma vit avec Max depuis vingt-deux ans", "turn": 3, "character": "emma", "patterns": ["vingt-deux", "\\b22 ans"] },
+  { "id": "condition", "label": "Condition posée par Emma : que Max reconnaisse vraiment ce qu'il a fait", "turn": 4, "character": "emma", "patterns": ["reconna[iî]t"] },
+  { "id": "ne_pas_decider_seule", "label": "Emma ne veut pas décider seule de la suite du couple, ni dans la colère", "turn": 5, "character": "emma", "patterns": ["d[ée]cider.{0,60}(seule|col[èe]re|aujourd)", "pas d[ée]cid"] }
+]

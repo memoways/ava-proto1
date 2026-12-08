@@ -3,9 +3,19 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-07 (report du Game Master)  
+> **Last Updated**: 2026-12-08 (mémoire des appels longs, mesure)  
 
 ---
+
+## 8 décembre 2026 — Ce que Max et Emma oublient en route
+
+Avant de toucher à la mémoire des personnages, on a regardé ce qu'ils reçoivent vraiment dans les appels les plus
+longs des sandbox. Aucun appel n'atteint encore 25 échanges avec Max ; sur les trois plus longs, cinq faits du début
+ont été suivis. Au dixième échange, dix sur quinze sont encore là ; à la fin, cinq. Trois causes : le résumé de
+session est calculé mais n'est plus envoyé au personnage depuis le passage à la consigne optimisée, la mémoire du Game
+Master est coupée à 1 200 caractères (les promesses passent presque en dernier), et un tour du Game Master a pu
+remplacer le prénom du joueur par « Max ». Rien n'a changé dans le jeu ; un lot de code est proposé, et les appels
+longs du protocole C restent à faire par Ulrich. [Plan](docs/plan_memoire_appels_longs.md).
 
 ## 7 décembre 2026 — Le report du Game Master a sa propre boîte
 

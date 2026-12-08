@@ -1,0 +1,7 @@
+[
+  { "id": "prenom", "label": "Prénom du joueur : Romed", "turn": 1, "character": "max", "patterns": ["Romed"] },
+  { "id": "role", "label": "Statut du joueur : bénévole de la cellule d'écoute", "turn": 1, "character": "max", "patterns": ["b[ée]n[ée]vole"] },
+  { "id": "cinq_jours", "label": "Max a appris il y a cinq jours, chez son père, que Mona est au camp", "turn": 4, "character": "max", "patterns": ["cinq jours", "\\b5 jours"] },
+  { "id": "trois_semaines", "label": "Mona est devenue protogyne il y a trois semaines et vivait chez le père de Max", "turn": 5, "character": "max", "patterns": ["trois semaines", "\\b3 semaines"] },
+  { "id": "chalet_eric", "label": "Le chalet était celui d'Éric, proposé par le père de Max", "turn": 6, "character": "max", "patterns": ["[ÉE]ric"] }
+]

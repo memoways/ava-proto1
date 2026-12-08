@@ -106,8 +106,13 @@ pour Soleure (M4 personnages après S3, puisque les textes vivront dans Notion),
   `IndexPRD4.tsx` ; entrées identiques (8/8, 22/22) ; trois asymétries gardées pour décision d'Ulrich ; seconde copie
   des reçus gardée (deux ouvertures ratées n'existent qu'au journal). **S4 terminé.** [Plan](plan_etat_appel.md).
 
+- S5 lot 1 (8 décembre) : mesure en lecture seule sur les trois appels sandbox les plus longs (aucun de 25 échanges
+  avec Max) : 5 faits du début présents sur 15 en fin d'appel, 1 déformé, 9 perdus ; résumé non envoyé en
+  `optimized_v3`, mémoire coupée à 1 200 caractères, prénom écrasé. Lot 2 proposé. [Plan](plan_memoire_appels_longs.md).
+
 ## Prochain lot
 
-S3 lot 1 dès que la décision « où vivent les principes » (Ulrich + Romed) est prise. D'ici là : S5 lot 1,
-[prompt de reprise](prompt_reprise_memoire_appels_longs_lot_1.md) (mémoire des appels longs, mesure d'abord). S2 lot 2
+S3 lot 1 dès que la décision « où vivent les principes » (Ulrich + Romed) est prise. D'ici là : S5 lot 2,
+[prompt de reprise](prompt_reprise_memoire_appels_longs_lot_2.md) (prénom protégé, faits établis jamais coupés,
+résumé : décision d'Ulrich). S2 lot 2
 passe devant dès que la décision commune est prise.
