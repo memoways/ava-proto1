@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   compareEnvironments,
   comparedFields,
-  comparedSettingKeys,
   EVAL_DATABASE_SETTING_KEY,
   sortForDisplay,
   stableStringify,
@@ -107,23 +106,25 @@ describe("environment comparison — published orchestration", () => {
 });
 
 describe("environment comparison — classification and display", () => {
-  it("never calls a field specific by nature a difference", () => {
+  it("compares fields once left apart by nature like any other", () => {
     const rows: SettingRowInput[] = [
       { key: "ava_output_settings", environment_id: "prod", value: { mode: "streaming_avatar" } },
       { key: "ava_output_settings", environment_id: "sandbox-ulrich", value: { mode: "tts" } },
     ];
-    expect(valuesOf(rows, "output.mode").classification).toBe("own-by-nature");
+    expect(valuesOf(rows, "output.mode").classification).toBe("different");
   });
 
-  it("puts differences first, then identical fields, then fields specific by nature", () => {
+  it("puts differences first, then decided exceptions, then identical fields", () => {
     const rows: SettingRowInput[] = [
       { key: "ava_llm_settings", environment_id: "sandbox-ulrich", value: { LLM_MAX_TOKENS: 700 } },
+      { key: "ava_questionnaire_questions", environment_id: "sandbox-ulrich", value: { complementary: { wrap_up: ["?"] } } },
     ];
     const sorted = sortForDisplay(compareEnvironments(rows, []).fields);
     const order = sorted.map((comparison) => comparison.classification);
     expect(order[0]).toBe("different");
-    expect(order.lastIndexOf("different")).toBeLessThan(order.indexOf("identical"));
-    expect(order.lastIndexOf("identical")).toBeLessThan(order.indexOf("own-by-nature"));
+    expect(order.lastIndexOf("different")).toBeLessThan(order.indexOf("exception"));
+    expect(order.lastIndexOf("exception")).toBeLessThan(order.indexOf("identical"));
+    expect(sorted[order.indexOf("exception")].field.id).toBe("questionnaire.complementary");
     expect(sorted[0].field.id).toBe("llm.maxTokens");
   });
 
@@ -149,7 +150,8 @@ describe("environment comparison — inventory", () => {
 
   it("reads only ava_ keys, including the evaluation base under the judge's key", () => {
     expect(EVAL_DATABASE_SETTING_KEY).toBe(EVAL_NOTION_SETTING_KEY);
-    expect(comparedSettingKeys().every((key) => key.startsWith("ava_"))).toBe(true);
+    const keys = comparedFields().flatMap((entry) => (entry.source.kind === "setting" ? [entry.source.key] : []));
+    expect(keys.every((key) => key.startsWith("ava_"))).toBe(true);
   });
 });
 

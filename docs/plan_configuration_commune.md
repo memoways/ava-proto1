@@ -8,7 +8,7 @@ environnement : sortie voix ou avatar, appareil, langues, base d'évaluation.
 |---|---|---|
 | 1 | Inventaire, module de comparaison, écran Admin « Comparer les environnements » en lecture seule, rapport daté | livré le 7 décembre 2026 |
 | 2 | Aligner production et sandbox sur sandbox-ulrich (écriture de réglages) | **fait le 8 décembre 2026** ([compte rendu](alignement_environnements_s2_2.md)) |
-| 3 | L'écran de comparaison couvre tous les réglages et identifiants et marque en rouge tout écart à la référence figée | à lancer ([prompt](prompt_reprise_comparaison_environnements_lot_s2_3.md)) |
+| 3 | L'écran de comparaison couvre tous les réglages et identifiants et marque en rouge tout écart à la référence figée | **livré le 8 décembre 2026** |
 
 ## Lot 1 (7 décembre 2026) — comparer, sans rien changer
 
@@ -82,3 +82,36 @@ Demande d'Ulrich du 8 décembre ; elle remplace l'attente de la fin de campagne.
 cette décision : **état émotionnel** (radar) et **questions complémentaires** du questionnaire. La sortie, les
 appareils, les langues et la base d'évaluation, classés « propres par nature » par l'écran, ont aussi été alignés.
 [Compte rendu, retour arrière et référence figée](alignement_environnements_s2_2.md).
+
+## Lot 3 (8 décembre 2026) — tout comparer à la référence figée
+
+- `src/services/environmentReference.ts` (pur) : compare à la
+  [référence figée](reference_environnements/sandbox_ulrich_20261208.json) **toutes** les lignes `ava_*`
+  d'admin_settings (production ← sandbox, champ de premier niveau, sans défaut du code), les profils des
+  personnages (sans héritage), les copies des fiches (copie entière de l'environnement, sinon production) et la
+  version d'orchestration publiée (réglages et consignes). Une clé ou un champ absent de la référence est signalé
+  comme tel ; une clé nouvelle est donc visible sans changer le code.
+- **Format des empreintes** : SHA-256 du JSON à clés triées, sans espaces, UTF-8 ; tableaux et objets vides comptent
+  comme une valeur ; `portrait_url` est empreinté **sans son jeton signé** (ce qui suit `?`). Vérifié sur la
+  sauvegarde du 8 décembre à 13:43 : 0 écart pour sandbox-ulrich.
+- Écran : bloc « Écarts à la référence figée » (compte par environnement, seuls les champs écartés, case pour tout
+  montrer) ; en rouge aussi dans le tableau des réglages vus ou entendus. Ceux classés « propres par nature » sont
+  désormais comparés comme les autres.
+- **Exceptions voulues**, montrées et jamais comptées : `state_profile`, `complementary`.
+- **Traductions** : un seul jeu commun depuis le lot M3c, rien à comparer ; l'écran le dit.
+- Non lus : `ava_video_sync_history`, toute clé hors `ava_` (facturation, atelier de parole, sauvegarde).
+- La référence ne garde que des empreintes : l'écran dit qu'une valeur a changé, pas quelle elle était. Après un
+  changement voulu pour tous, le rouge reste tant que la référence n'est pas reprise (lot non planifié).
+
+### Lu en local sur les vraies données (8 décembre, 17:15)
+
+527 champs. Écarts réels depuis l'alignement, aucun corrigé par ce lot :
+
+| Champ | Écart | Modifié (UTC) |
+|---|---|---|
+| `ava_locale_settings.en` | production « public » (ouverture voulue de l'anglais) | 15:20, production |
+| `ava_streaming_avatar_settings.characterLinks.emma` | « aucun avatar », identifiants retirés, en production, Ulrich, Romed et Benoît ; Julien reste sur Anam | 14:12–14:13 |
+
+Production 4 écarts, Ulrich, Romed et Benoît 3, Julien 0.
+
+**S2 est terminé** : aucun lot suivant identifié, donc pas de prompt de reprise.

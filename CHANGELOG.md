@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Configuration commune, S2 lot 3 : tout comparer à la référence figée] — 2026-12-08
+
+### Added
+- Admin › Mon compte › « Comparer les environnements » : bloc « Écarts à la référence figée » couvrant toutes les
+  clés `ava_*`, les profils des personnages, les copies des fiches et l'orchestration publiée ; tout écart est en
+  rouge, sandbox-ulrich comprise. Exceptions voulues (état émotionnel, questions complémentaires) montrées sans être
+  comptées. Lecture seule, aucune écriture.
+
+### Changed
+- Sortie, appareils, langues et base d'évaluation sont comparés comme les autres réglages (fin de la catégorie
+  « propre par nature »). [Détail](docs/plan_configuration_commune.md).
+
 ## [Multilingue, M3c correctif : textes validés lisibles sans session] — 2026-12-08
 
 ### Fixed
