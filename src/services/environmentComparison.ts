@@ -4,8 +4,9 @@
  * For production and each sandbox, resolves the effective value of every setting that changes what a
  * player sees or hears, says where it comes from (code default, production, the sandbox's own row, or
  * the environment's published orchestration version), and classifies each field: identical everywhere,
- * different, or specific to an environment by nature (voice/avatar output, device, language, evaluation
- * base). Nothing here writes anything.
+ * different, or a decided exception. Fields once left apart by nature (voice/avatar output, device,
+ * language, evaluation base) are compared like the others since the S2-2 alignment. The full field by
+ * field check against the frozen reference is in environmentReference.ts. Nothing here writes anything.
  *
  * Inventory and sources: docs/plan_configuration_commune.md.
  */
@@ -26,7 +27,7 @@ import { DEFAULT_SHEET_COMPRESSION } from "@/agents/sheetCompression";
 import { normalizeSheetCompressionSettings } from "@/services/characterSheetCompression";
 import { EMPTY_SPEECH_PERFORMANCE } from "@/services/tts/speechPerformanceSettings";
 
-/** Why a field may legitimately differ: only "experience" fields are expected to be shared. */
+/** What a field is about; every nature is compared. */
 export type ComparisonNature = "experience" | "output" | "device" | "language" | "evaluation";
 
 export type FieldSource =
@@ -43,6 +44,8 @@ export interface ComparedFieldDefinition {
   source: FieldSource;
   defaultValue: unknown;
   format?: (value: unknown) => string;
+  /** Each environment keeps its own value by decision of Ulrich (2026-12-08). */
+  exception?: boolean;
   /** Reads a stored value the way the app does (e.g. drops a level equal to the default) before comparing. */
   normalize?: (value: unknown) => unknown;
 }
@@ -81,7 +84,8 @@ export interface EnvironmentValue {
   callCopyDisplay: string | null;
 }
 
-export type FieldClassification = "identical" | "different" | "own-by-nature";
+/** exception: differs, and each environment keeps its own value by decision (never an anomaly). */
+export type FieldClassification = "identical" | "different" | "exception";
 
 export interface FieldComparison {
   field: ComparedFieldDefinition;
@@ -203,7 +207,7 @@ export function comparedFields(): ComparedFieldDefinition[] {
   const locales = defaultLocaleSettings();
 
   const fields: ComparedFieldDefinition[] = [
-    // Sortie — specific by nature
+    // Sortie
     { id: "output.mode", domain: "Sortie", label: "Sortie de l'appel", effect: "visage animé ou voix seule ; coût vidéo", nature: "output", source: setting("ava_output_settings", "mode"), defaultValue: outputDefaults.mode, format: outputMode },
     { id: "avatar.provider", domain: "Sortie", label: "Fournisseur d'avatar général", effect: "visage et voix de l'avatar", nature: "output", source: setting("ava_streaming_avatar_settings", "activeProvider"), defaultValue: streamingAvatarDefaults.activeProvider },
     { id: "avatar.max", domain: "Sortie", label: "Avatar de Max", effect: "fournisseur propre à Max (sinon le général)", nature: "output", source: setting("ava_streaming_avatar_settings", "characterLinks", "max", "provider"), defaultValue: null, format: formatCharacterAvatar },
@@ -264,22 +268,22 @@ export function comparedFields(): ComparedFieldDefinition[] {
     // Questionnaire
     { id: "questionnaire.show", domain: "Questionnaire", label: "Questionnaire après l'expérience", effect: "le joueur répond à des questions", nature: "experience", source: setting("ava_gameplay_settings", "SHOW_QUESTIONNAIRE"), defaultValue: gameplay.SHOW_QUESTIONNAIRE },
     { id: "questionnaire.mode", domain: "Questionnaire", label: "Forme du questionnaire", effect: "formulaire ou conversation", nature: "experience", source: setting("ava_gameplay_settings", "QUESTIONNAIRE_MODE"), defaultValue: gameplay.QUESTIONNAIRE_MODE },
-    { id: "questionnaire.complementary", domain: "Questionnaire", label: "Questions complémentaires", effect: "questions posées en plus", nature: "experience", source: setting("ava_questionnaire_questions", "complementary"), defaultValue: null, format: formatComplementaryQuestions },
+    { id: "questionnaire.complementary", domain: "Questionnaire", label: "Questions complémentaires", effect: "questions posées en plus", nature: "experience", source: setting("ava_questionnaire_questions", "complementary"), defaultValue: null, format: formatComplementaryQuestions, exception: true },
 
-    // Appareils — specific by nature
+    // Appareils
     ...(["smartphone", "tablet", "desktop"] as const).map((device): ComparedFieldDefinition => ({
       id: `device.${device}`, domain: "Appareils", label: { smartphone: "Téléphone", tablet: "Tablette", desktop: "Ordinateur" }[device],
       effect: "sortie utilisée sur cet appareil", nature: "device", source: setting("ava_device_services", device, "output"),
       defaultValue: deviceServicesDefaults[device].output, format: deviceOutput,
     })),
 
-    // Langues — specific by nature
+    // Langues
     ...Object.keys(locales).sort().map((locale): ComparedFieldDefinition => ({
       id: `locale.${locale}`, domain: "Langues", label: `Langue ${locale.toUpperCase()}`, effect: "langue proposée au joueur",
       nature: "language", source: setting("ava_locale_settings", locale), defaultValue: locales[locale as keyof typeof locales], format: localeStatus,
     })),
 
-    // Évaluation — specific by nature
+    // Évaluation
     { id: "evaluation.database", domain: "Évaluation", label: "Base Notion d'évaluation", effect: "où vont les notes du juge", nature: "evaluation", source: setting(EVAL_DATABASE_SETTING_KEY, "id"), defaultValue: null, format: formatEvalDatabase },
   ];
   return fields;
@@ -374,9 +378,7 @@ export function compareEnvironments(
         : resolveOrchestrationField(field, field.source, versionFor(environmentId))),
     }));
     const distinctValues = new Set(values.map((entry) => stableStringify(entry.value))).size;
-    const classification: FieldClassification = field.nature !== "experience"
-      ? "own-by-nature"
-      : distinctValues > 1 ? "different" : "identical";
+    const classification: FieldClassification = distinctValues <= 1 ? "identical" : field.exception ? "exception" : "different";
     return { field, values, classification, distinctValues };
   });
 
@@ -390,19 +392,14 @@ export function compareEnvironments(
   };
 }
 
-const CLASSIFICATION_ORDER: Record<FieldClassification, number> = { different: 0, identical: 1, "own-by-nature": 2 };
+const CLASSIFICATION_ORDER: Record<FieldClassification, number> = { different: 0, exception: 1, identical: 2 };
 
-/** Differences first, then identical fields, then fields specific by nature; inventory order inside each. */
+/** Differences first, then decided exceptions, then identical fields; inventory order inside each. */
 export function sortForDisplay(comparisons: readonly FieldComparison[]): FieldComparison[] {
   return comparisons
     .map((comparison, index) => ({ comparison, index }))
     .sort((a, b) => CLASSIFICATION_ORDER[a.comparison.classification] - CLASSIFICATION_ORDER[b.comparison.classification] || a.index - b.index)
     .map(({ comparison }) => comparison);
-}
-
-/** Keys the comparison reads from admin_settings (one request for the five environments). */
-export function comparedSettingKeys(fields: readonly ComparedFieldDefinition[] = comparedFields()): string[] {
-  return [...new Set(fields.flatMap((field) => (field.source.kind === "setting" ? [field.source.key] : [])))].sort();
 }
 
 /** Environments the read returned nothing for: an RLS-blocked SELECT gives zero rows without an error. */

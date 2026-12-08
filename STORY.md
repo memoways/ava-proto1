@@ -7,6 +7,12 @@
 
 ---
 
+## 8 décembre 2026 — Le rouge dit ce qui a bougé
+
+Aligner les environnements ne sert que si l'on voit quand ils s'écartent à nouveau. L'écran de comparaison lit
+maintenant tout ce qui est propre à un environnement et le confronte à la photo prise lors de l'alignement. Deux
+heures après celle-ci, il montrait déjà l'anglais ouvert au public, et Emma sans avatar presque partout.
+
 ## 8 décembre 2026 — Les mêmes réglages partout
 
 Jusqu'ici, un testeur et Ulrich n'entendaient pas la même chose, et le public encore autre chose. Sur demande
