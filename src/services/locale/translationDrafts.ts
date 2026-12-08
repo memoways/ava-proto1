@@ -10,7 +10,9 @@
  *
  * Lot M3b: the catalogue grew to every player text (about 170). A request is
  * sent in calls of at most `DRAFT_BATCH_SIZE` texts, one after the other; the
- * estimate and the limit cover the whole request.
+ * estimate and the limit cover the whole request. Each call also stays within
+ * proxy-llm's own bounds (`max_tokens` at most 4000, response schema at most
+ * 4000 characters), so a batch closes early when its texts are long.
  */
 import { callLLM } from "../openRouterLLM";
 import { LOCALE_ADMIN_NAMES } from "./locales";
@@ -25,6 +27,10 @@ export const DRAFT_BATCH_SIZE = 60;
 /** Texts per request, all calls together. */
 export const MAX_DRAFT_TEXTS = 240;
 export const MAX_DRAFT_COST_USD = 0.05;
+/** proxy-llm refuses `max_tokens` above 4000 (supabase/functions/proxy-llm/index.ts). */
+export const MAX_DRAFT_CALL_TOKENS = 4000;
+/** proxy-llm drops a response schema longer than this (supabase/functions/proxy-llm/payload.ts). */
+export const MAX_DRAFT_SCHEMA_CHARS = 4000;
 
 export function draftBatches<T>(keys: readonly T[], size = DRAFT_BATCH_SIZE): T[][] {
   const batches: T[][] = [];
@@ -36,6 +42,48 @@ const PROMPT_OVERHEAD_CHARS = 1200;
 const CHARS_PER_TOKEN = 3.5;
 /** Output is JSON of the same texts; a translation is rarely longer than 1.3× the French. */
 const OUTPUT_RATIO = 1.5;
+
+function textChars(key: UiTextKey): number {
+  return frenchUiText(key).length + key.length + 8;
+}
+
+function outputTokensFor(chars: number): number {
+  return Math.ceil((chars * OUTPUT_RATIO) / CHARS_PER_TOKEN);
+}
+
+/** Tokens asked for one call: twice the expected answer, within proxy-llm's bound. */
+export function draftCallMaxTokens(keys: readonly UiTextKey[]): number {
+  const chars = keys.reduce((sum, key) => sum + textChars(key), 0);
+  return Math.min(MAX_DRAFT_CALL_TOKENS, Math.max(400, outputTokensFor(chars) * 2));
+}
+
+/**
+ * Splits the keys into model calls: at most `DRAFT_BATCH_SIZE` texts, an
+ * answer that fits `MAX_DRAFT_CALL_TOKENS` with room to spare and a schema
+ * proxy-llm keeps.
+ */
+export function draftKeyBatches(keys: readonly UiTextKey[]): UiTextKey[][] {
+  const batches: UiTextKey[][] = [];
+  let current: UiTextKey[] = [];
+  let chars = 0;
+  for (const key of keys) {
+    const nextChars = chars + textChars(key);
+    const next = [...current, key];
+    const fits = next.length <= DRAFT_BATCH_SIZE
+      && outputTokensFor(nextChars) * 2 <= MAX_DRAFT_CALL_TOKENS
+      && JSON.stringify(draftResponseFormat(next).json_schema.schema).length <= MAX_DRAFT_SCHEMA_CHARS;
+    if (current.length > 0 && !fits) {
+      batches.push(current);
+      current = [key];
+      chars = textChars(key);
+    } else {
+      current = next;
+      chars = nextChars;
+    }
+  }
+  if (current.length > 0) batches.push(current);
+  return batches;
+}
 
 export interface DraftEstimate {
   texts: number;
@@ -49,10 +97,10 @@ export interface DraftEstimate {
 }
 
 export function estimateTranslationDrafts(keys: readonly UiTextKey[]): DraftEstimate {
-  const frenchChars = keys.reduce((sum, key) => sum + frenchUiText(key).length + key.length + 8, 0);
-  const calls = draftBatches(keys).length;
+  const frenchChars = keys.reduce((sum, key) => sum + textChars(key), 0);
+  const calls = draftKeyBatches(keys).length;
   const inputTokens = Math.ceil((PROMPT_OVERHEAD_CHARS * Math.max(1, calls) + frenchChars) / CHARS_PER_TOKEN);
-  const outputTokens = Math.ceil((frenchChars * OUTPUT_RATIO) / CHARS_PER_TOKEN);
+  const outputTokens = outputTokensFor(frenchChars);
   // Doubled: a failed first call may be retried once by hand.
   const costUsd = 2 * ((inputTokens * TRANSLATION_DRAFT_PRICE.input + outputTokens * TRANSLATION_DRAFT_PRICE.output) / 1e6);
   const reason = keys.length === 0
@@ -138,12 +186,11 @@ export async function generateTranslationDrafts(
   const estimate = estimateTranslationDrafts(keys);
   if (!estimate.allowed) throw new Error(estimate.reason ?? "Brouillons refusés.");
   const result: DraftResult = { drafts: {}, rejected: [] };
-  for (const batch of draftBatches(keys)) {
-    const batchEstimate = estimateTranslationDrafts(batch);
+  for (const batch of draftKeyBatches(keys)) {
     const raw = await llm(buildDraftMessages(batch, locale), {
       model: TRANSLATION_DRAFT_MODEL,
       temperature: 0.2,
-      max_tokens: Math.max(400, batchEstimate.outputTokens * 2),
+      max_tokens: draftCallMaxTokens(batch),
       timeoutMs: 60_000,
       reasoning: false,
       response_format: draftResponseFormat(batch),

@@ -5,9 +5,14 @@ vi.mock("../openRouterLLM", () => ({ callLLM: vi.fn() }));
 import { UI_TEXT_KEYS } from "./catalog";
 import {
   DRAFT_BATCH_SIZE,
+  MAX_DRAFT_CALL_TOKENS,
   MAX_DRAFT_COST_USD,
+  MAX_DRAFT_SCHEMA_CHARS,
   MAX_DRAFT_TEXTS,
   draftBatches,
+  draftCallMaxTokens,
+  draftKeyBatches,
+  draftResponseFormat,
   buildDraftMessages,
   estimateTranslationDrafts,
   formatUsd,
@@ -16,15 +21,26 @@ import {
 } from "./translationDrafts";
 
 describe("LLM drafts of interface translations", () => {
-  it("estimates the whole catalogue (lot M3b) at about two cents, in calls of 60 texts, and allows it", () => {
+  it("estimates the whole catalogue (lot M3b) at about two cents, in a few calls, and allows it", () => {
     const estimate = estimateTranslationDrafts(UI_TEXT_KEYS);
     expect(estimate.allowed).toBe(true);
-    expect(estimate.calls).toBe(Math.ceil(UI_TEXT_KEYS.length / DRAFT_BATCH_SIZE));
+    expect(estimate.calls).toBe(draftKeyBatches(UI_TEXT_KEYS).length);
+    expect(estimate.calls).toBeLessThanOrEqual(8);
     expect(estimate.costUsd).toBeGreaterThan(0.005);
     expect(estimate.costUsd).toBeLessThan(0.03);
     expect(formatUsd(0.004)).toBe("< 0,01 $");
     expect(formatUsd(0.034)).toBe("0,03 $");
     expect(draftBatches([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
+  });
+
+  it("keeps every call within proxy-llm's bounds (max_tokens and schema size)", () => {
+    const batches = draftKeyBatches(UI_TEXT_KEYS);
+    expect(batches.flat()).toEqual([...UI_TEXT_KEYS]);
+    for (const batch of batches) {
+      expect(batch.length).toBeLessThanOrEqual(DRAFT_BATCH_SIZE);
+      expect(draftCallMaxTokens(batch)).toBeLessThanOrEqual(MAX_DRAFT_CALL_TOKENS);
+      expect(JSON.stringify(draftResponseFormat(batch).json_schema.schema).length).toBeLessThanOrEqual(MAX_DRAFT_SCHEMA_CHARS);
+    }
   });
 
   it("refuses an empty selection or one above the limits", () => {
@@ -70,7 +86,10 @@ describe("LLM drafts of interface translations", () => {
       return JSON.stringify(Object.fromEntries(keys.map((key) => [key, key === "calling.pickingUp" ? "{name} picks up…" : `EN ${key}`])));
     });
     const result = await generateTranslationDrafts(UI_TEXT_KEYS, "en", llm as never);
-    expect(llm).toHaveBeenCalledTimes(Math.ceil(UI_TEXT_KEYS.length / DRAFT_BATCH_SIZE));
+    expect(llm).toHaveBeenCalledTimes(draftKeyBatches(UI_TEXT_KEYS).length);
+    for (const call of llm.mock.calls as unknown as Array<[unknown, { max_tokens: number }]>) {
+      expect(call[1].max_tokens).toBeLessThanOrEqual(MAX_DRAFT_CALL_TOKENS);
+    }
     // A French text with markers whose stand-in answer lost them is refused; every other one is drafted.
     expect(Object.keys(result.drafts).length + result.rejected.length).toBe(UI_TEXT_KEYS.length);
     expect(result.drafts["calling.pickingUp"]).toBe("{name} picks up…");
