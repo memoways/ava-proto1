@@ -7,7 +7,8 @@ environnement : sortie voix ou avatar, appareil, langues, base d'évaluation.
 | Lot | Contenu | État |
 |---|---|---|
 | 1 | Inventaire, module de comparaison, écran Admin « Comparer les environnements » en lecture seule, rapport daté | livré le 7 décembre 2026 |
-| 2 | Profil commun : aligner les sandbox sur les valeurs décidées (écriture de réglages) | **attend la décision Ulrich / Benoît / Romed et la fin de la campagne de tests (26 décembre)** |
+| 2 | Aligner production et sandbox sur sandbox-ulrich (écriture de réglages) | **fait le 8 décembre 2026** ([compte rendu](alignement_environnements_s2_2.md)) |
+| 3 | L'écran de comparaison couvre tous les réglages et identifiants et marque en rouge tout écart à la référence figée | à lancer ([prompt](prompt_reprise_comparaison_environnements_lot_s2_3.md)) |
 
 ## Lot 1 (7 décembre 2026) — comparer, sans rien changer
 
@@ -75,9 +76,9 @@ Non repris de la § 2, volontairement :
 - Catalogue des voix (`ava_tts_character_voices`) et réglages fins de chaque moteur : identifiants de service,
   propres à la sortie ; déjà mis en commun par le [socle commun](plan_socle_commun_reglages.md).
 
-## Lot 2 — à préparer, non lancé
+## Lot 2 (8 décembre 2026) — alignement sur sandbox-ulrich
 
-Décision préalable (Ulrich, Benoît, Romed), à partir du [rapport du 7 décembre](rapport_environnements_20261207.md) :
-pour chaque ligne « Différent », la valeur commune ; puis écriture des valeurs choisies dans les sandbox (et, sur
-accord distinct, la production), écran de comparaison relu après. Pas avant la fin de la campagne de tests
-(26 décembre), sauf la configuration de sandbox-benoit décidée dans le lot 2 de la campagne.
+Demande d'Ulrich du 8 décembre ; elle remplace l'attente de la fin de campagne. Propres à chaque environnement depuis
+cette décision : **état émotionnel** (radar) et **questions complémentaires** du questionnaire. La sortie, les
+appareils, les langues et la base d'évaluation, classés « propres par nature » par l'écran, ont aussi été alignés.
+[Compte rendu, retour arrière et référence figée](alignement_environnements_s2_2.md).

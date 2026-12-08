@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Configuration commune, S2 lot 2 : environnements alignés sur sandbox-ulrich] — 2026-12-08
+
+### Changed
+- Données (aucun code) : production, sandbox-romed, sandbox-benoit et sandbox-julien reçoivent les réglages,
+  identifiants de services, personnages, copies de fiches et orchestration publiée de sandbox-ulrich. Exceptions
+  décidées par Ulrich : état émotionnel et questions complémentaires. Sauvegarde et retour arrière préparés,
+  référence figée de sandbox-ulrich ajoutée. Aucun appel réel depuis ; aucune publication Lovable.
+  [Compte rendu](docs/alignement_environnements_s2_2.md).
+
 ## [Multilingue, correctif M3b : brouillons LLM dans les bornes de proxy-llm] — 2026-12-08
 
 ### Fixed

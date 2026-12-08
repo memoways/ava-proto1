@@ -3,7 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-08 (mémoire des appels longs, faits établis)  
+> **Last Updated**: 2026-12-08 (environnements alignés sur sandbox-ulrich)  
+
+---
+
+## 8 décembre 2026 — Les mêmes réglages partout
+
+Jusqu'ici, un testeur et Ulrich n'entendaient pas la même chose, et le public encore autre chose. Sur demande
+d'Ulrich, la production et les trois testeurs ont reçu ses réglages, ses personnages et son Game Master, pour que les
+essais mesurent la même expérience. Seuls l'état émotionnel des personnages et les questions complémentaires du
+questionnaire restent personnels. [Compte rendu](docs/alignement_environnements_s2_2.md).
 
 ---
 
