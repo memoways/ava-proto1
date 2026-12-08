@@ -30,7 +30,8 @@ M3b (fait) → **M4** → M5 → M8 → M6 → M7 → M10 ; M9 (allemand) quand 
 - M3b : 166 textes d'interface au catalogue, écrans joueur sur `uiText(clé)` (français si texte absent),
   porte de publication, export / import, validation par sélection (M3c). Français prouvé identique par 55
   instantanés (`src/services/locale/frenchScreens.test.tsx`, à ne jamais mettre à jour sans demande).
-- Anglais décidé « Publique » en production par Ulrich le 8 décembre, écrans seulement : **les personnages
+- Anglais **ouvert** « Publique » en production le 8 décembre (migrations et correctif d'accès appliqués),
+  écrans seulement : **les personnages
   répondent encore en français**, ce lot est donc urgent.
 - La session porte sa langue (`sessions.locale`, lot M1) ; STT et TTS suivent la langue (lot M2,
   redéploiement des Edge Functions consigné le 30 novembre ; effet en session `en` à constater, écoute
