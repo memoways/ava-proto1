@@ -36,7 +36,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Notes
 - Aucun écran joueur modifié (campagne de tests du 11 au 26 décembre sur sandbox-benoit) : les écrans liront le
   catalogue au lot M3b. Aucun réglage, aucune Edge Function, rien en production ; aucun brouillon LLM généré.
-- Lu par le MCP Lovable : `sessions.locale` présente ; redéploiement des Edge Functions M2 sans trace ; écoute EN/DE
+- Lu par le MCP Lovable : `sessions.locale` présente ; redéploiement des Edge Functions M2 consigné dans la tâche Notion (30 novembre) ; écoute EN/DE
   d'Ulrich non consignée.
 
 ## [Mémoire des appels longs, S5 lot 2 : faits établis jamais coupés] — 2026-12-08

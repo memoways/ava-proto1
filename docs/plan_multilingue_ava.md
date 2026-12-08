@@ -309,8 +309,9 @@ départ `c036ea7d`.
   `fr`, non nulle) ; 278 sessions `fr`, une `de` (1er décembre). Statut des langues : anglais et
   allemand « Sandbox » sur sandbox-ulrich, sandbox-romed et **sandbox-benoit** (le sélecteur de langue
   s'y affiche déjà à l'accueil ; ce lot n'y change rien). Edge Functions M2 : le code synchronisé dans
-  Lovable contient `edgeLanguageCode`, mais **aucune trace de redéploiement** ; non vérifiable sans
-  appel réel payant, à prouver par un appel en session `en` lors de M3b ou de la recette M2.
+  Lovable contient `edgeLanguageCode` ; le redéploiement des quatre fonctions est consigné dans la tâche
+  Notion M (30 novembre, depuis main `0ea5d546`), absent du dépôt ; effet en session `en` non encore
+  observé (appel réel payant, à faire lors de M3b ou de la recette M2).
   **Écoute EN/DE d'Ulrich non consignée** : aucun essai `en`/`de` enregistré dans l'Atelier de parole,
   aucune voix choisie dans `ava_locale_services`.
 - **Base** : `supabase/migrations/20261208120000_translations.sql`, additive. Colonnes de la section

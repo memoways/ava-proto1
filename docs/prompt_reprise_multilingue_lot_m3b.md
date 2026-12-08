@@ -32,9 +32,9 @@ dont l'accueil localisé demandé le 30 novembre).
 - Statuts de langue lus le 8 décembre : anglais et allemand « Sandbox » sur sandbox-ulrich,
   sandbox-romed et sandbox-benoit (le sélecteur s'y affiche) ; espagnol fermé ; production : aucune
   ligne (français seul).
-- Non prouvé à M3a : redéploiement des Edge Functions M2 (`proxy-tts`, `proxy-tts-cartesia`,
-  `proxy-stt-whisper`, `proxy-stt-gradium`) — à prouver par une vraie session `en` en sandbox (code de
-  langue reçu) ; écoute EN/DE de Max et Emma par Ulrich, non consignée — ne pas la faire à sa place.
+- Edge Functions M2 (`proxy-tts`, `proxy-tts-cartesia`, `proxy-stt-whisper`, `proxy-stt-gradium`) :
+  redéploiement consigné dans la tâche Notion M (30 novembre, depuis main `0ea5d546`) ; effet réel en
+  langue `en` à constater lors d'une vraie session en sandbox ; écoute EN/DE de Max et Emma par Ulrich, non consignée — ne pas la faire à sa place.
 - PR ouvertes à préserver : #24, #235, #263. Tâche Notion M (Gamilab) :
   https://app.notion.com/p/521102f199d34abdade41f1b84cd97ac
 
