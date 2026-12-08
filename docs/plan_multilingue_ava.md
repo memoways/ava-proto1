@@ -354,6 +354,50 @@ départ `c036ea7d`.
   au catalogue, porte de publication (une langue « Publique » seulement si tout est validé), export et
   import pour le relecteur externe, E2E par langue. [Prompt M3b](prompt_reprise_multilingue_lot_m3b.md).
 
+### Exécution lot M3b (8 décembre 2026)
+
+**Décision d'Ulrich (8 décembre)** : finir le multilingue, l'anglais d'abord, parce que des testeurs de la
+campagne ne parlent qu'anglais. Mécanique actuelle de la cellule de soutien gardée ; les textes d'accueil
+et de briefing actuels sont la référence, traduits tels quels, sans réécriture ni nouveau rôle. Lot
+autorisé pendant la campagne du 11 au 26 décembre (sandbox-benoit) à une condition : français strictement
+identique, anglais seulement dans une session `en`.
+
+- **Catalogue** : 166 clés (34 en M3a). S'ajoutent la porte invitée et ses erreurs, les cartes actuelles du
+  briefing (`volunteerBriefing.ts` porte des clés ; le français en dérive), le choix du personnage, l'appel,
+  la conversation (états du micro, mains libres, raccourci, cinématique annoncée), le questionnaire écrit,
+  la fin et la page de confidentialité. Espaces insécables et apostrophes typographiques identiques au rendu.
+- **Lecture** : `UiTextProvider` dans `IndexPRD4` suit la langue de la session ; `useUiText()` sans
+  fournisseur rend le français (tests, portes d'accès). Une langue chargée l'est une fois (cache de
+  `loadUiTranslations`) ; pendant le chargement l'écran garde ses textes ; texte manquant → français,
+  alerte en sandbox, erreur en production. Les règles RLS de M3a décident ce que voit le joueur
+  (validé en production ; relu ou validé dans sa sandbox pour un testeur invité).
+- **Preuve du français** : 55 instantanés `document.body.innerHTML` des écrans, pris sur main avant tout
+  changement (commit `4b336a64`), verts après ; aucune attente des suites existantes modifiée.
+- **Accueil** : sélecteur de langue au-dessus du titre, seulement si une seconde langue est ouverte ;
+  clic → titre, accroche, introduction et bouton dans la langue ; retour au français identique.
+- **Porte de publication** (`publicationCheck`) : « Publique » désactivée et refusée à l'enregistrement
+  tant qu'un texte du catalogue n'est pas validé ou est périmé dans l'environnement (lignes de production
+  héritées comprises). Une langue déjà publique n'est pas rétrogradée.
+- **Relecteur externe** : export CSV (UTF-8 avec BOM, lisible par un tableur) et JSON, colonnes clé, écran,
+  français, traduction, statut ; import CSV ou JSON → brouillons `origin = import` seulement. Lignes
+  ignorées et signalées : clé inconnue, en double, repères `{…}` absents, français changé depuis l'export
+  (comparaison sans espaces insécables ni apostrophes typographiques).
+- **Brouillons LLM** : lots de 60 textes, 240 au plus, plafond 0,05 $ ; catalogue entier ≈ 0,015 $ par
+  langue (3 appels). Aucun brouillon généré par l'agent.
+- **Restent en français** : portes d'accès (avant le choix de langue), bouton « Passer » du lecteur
+  vidéo (M6), questionnaire à la voix (M8), messages d'erreur et notifications du parcours (M5). La
+  langue d'une session peut venir du navigateur quand l'anglais est ouvert (règle M1 inchangée).
+- **Recette** : générer les brouillons anglais dans sandbox-benoit (coût affiché), relire, « Marquer
+  relu » : les testeurs invités voient alors l'anglais dans une session `en`. Publication production :
+  autorisation distincte (M10).
+
+#### Feuille de route jusqu'à la fin de l'anglais (8 décembre 2026)
+
+M3b (fait) → **M4** personnages (Max et Emma répondent dans la langue, contrat de langue, phrases
+scriptées traduites, juge `native_language`) → **M5** règles du moteur → **M8** analyse → **M6** vidéos →
+**M7** avatars → **M10** ouverture anglaise (recette native, passage « Publique »). **M9** (allemand)
+quand un relecteur natif existe. [Prompt M4](prompt_reprise_multilingue_lot_m4.md).
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).

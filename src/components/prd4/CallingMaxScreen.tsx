@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Phone } from "lucide-react";
 import maxImg from "@/assets/characters/max.jpg";
 import emmaImg from "@/assets/characters/emma.jpg";
+import { useUiText } from "@/services/locale/uiText";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 
 interface Props {
@@ -77,6 +78,7 @@ const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portrait
   }, [onAnswered]);
   useRingtone(true, RINGS, RING_MS);
   const displayName = displayNameForCharacter(character);
+  const uiText = useUiText();
   const portrait = portraitUrl ?? (character === "emma" ? emmaImg : maxImg);
 
   useEffect(() => {
@@ -98,7 +100,7 @@ const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portrait
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center max-sm:min-h-[100svh] max-sm:px-4">
       <div className="space-y-8">
         {onHangUp && <button type="button" onClick={onHangUp}
-          className="rounded-full border px-5 py-3 text-sm focus-visible:outline focus-visible:outline-2 max-sm:min-h-11">Terminer l’appel</button>}
+          className="rounded-full border px-5 py-3 text-sm focus-visible:outline focus-visible:outline-2 max-sm:min-h-11">{uiText("calling.hangUp")}</button>}
         <div className="relative mx-auto h-44 w-44">
           <span
             className="absolute inset-0 animate-ping rounded-full border-2 border-primary/40"
@@ -123,7 +125,7 @@ const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portrait
 
         <div className="space-y-2">
           <p className="font-serif text-2xl font-light text-foreground">
-            {pickingUp ? `${displayName} décroche…` : "Appel en cours…"}
+            {pickingUp ? uiText("calling.pickingUp", { name: displayName }) : uiText("calling.inProgress")}
           </p>
           <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <Phone className="h-4 w-4" />
@@ -141,11 +143,10 @@ const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portrait
             </span>
           )}
           <span className="max-sm:hidden">
-            Quand ce sera à toi de parler, clique sur le bouton micro
-            (ou appuie sur la barre&nbsp;Espace). Clique à nouveau pour envoyer.
+            {uiText("calling.micHintDesktop")}
           </span>
           <span className="sm:hidden">
-            Quand ce sera à toi de parler, touche le bouton micro en bas de l’écran.
+            {uiText("calling.micHintTouch")}
           </span>
         </p>
       </div>

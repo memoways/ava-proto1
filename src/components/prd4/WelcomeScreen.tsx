@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { isPrivacyNoticeEnabled, type PrivacyPreferences } from "@/services/privacyConsent";
 import { LOCALE_NATIVE_NAMES, type Locale } from "@/services/locale/locales";
+import { useUiText } from "@/services/locale/uiText";
 
 interface Props {
   onStart: (captchaToken?: string) => Promise<boolean>;
@@ -42,6 +43,7 @@ const WelcomeScreen = ({
   const [captchaToken, setCaptchaToken] = useState<string | undefined>();
   const [starting, setStarting] = useState(false);
   const captchaRef = useRef<HCaptcha>(null);
+  const uiText = useUiText();
   const privacyNoticeEnabled = isPrivacyNoticeEnabled();
   const voiceAcknowledged = !privacyNoticeEnabled || privacyPreferences?.voiceAndStorageAcknowledged === true;
   const analyticsAllowed = privacyPreferences?.analyticsAllowed === true;
@@ -52,53 +54,9 @@ const WelcomeScreen = ({
       <div className="relative z-10 w-full max-w-2xl tablet:max-w-3xl max-sm:flex max-sm:flex-1 max-sm:flex-col">
 
         <div className="space-y-8 max-sm:flex max-sm:flex-1 max-sm:flex-col max-sm:gap-6 max-sm:space-y-0">
-          <h1 className="font-serif text-5xl font-light tracking-tight text-foreground md:text-7xl max-sm:!mt-auto">
-            Où est Ava&nbsp;?
-          </h1>
-          <p className="text-lg text-muted-foreground md:text-xl">
-            Après le film, les personnages peuvent encore te parler.
-          </p>
-          <p className="mx-auto max-w-lg text-sm text-muted-foreground/80 md:text-base">
-            Cette expérience te propose d'entrer dans le monde du film et d'appeler
-            ses protagonistes.
-          </p>
-          {privacyNoticeEnabled ? (
-            <div className="mx-auto max-w-xl space-y-3 rounded-lg border border-border/80 bg-card/70 p-4 text-left text-sm">
-              <div className="flex items-start gap-3">
-                <Checkbox
-                  id="voice-consent"
-                  checked={voiceAcknowledged}
-                  onCheckedChange={(checked) => onPrivacyChange({
-                    voiceAndStorageAcknowledged: checked === true,
-                    analyticsAllowed,
-                  })}
-                />
-                <Label htmlFor="voice-consent" className="cursor-pointer font-normal leading-relaxed">
-                  J’ai compris que ma voix sera transcrite pour faire fonctionner l’expérience et que la conversation
-                  sera conservée de manière pseudonyme pour les tests.
-                </Label>
-              </div>
-              <div className="flex items-start gap-3">
-                <Checkbox
-                  id="analytics-consent"
-                  checked={analyticsAllowed}
-                  onCheckedChange={(checked) => onPrivacyChange({
-                    voiceAndStorageAcknowledged: voiceAcknowledged,
-                    analyticsAllowed: checked === true,
-                  })}
-                />
-                <Label htmlFor="analytics-consent" className="cursor-pointer font-normal leading-relaxed">
-                  J’accepte les mesures techniques optionnelles pour améliorer la fluidité. Aucun replay, clic ou texte
-                  libre n’est enregistré par les outils analytics.
-                </Label>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Le second choix est facultatif et modifiable. <Link to="/confidentialite" className="underline underline-offset-2">En savoir plus</Link>
-              </p>
-            </div>
-          ) : null}
+          {/* Language first (lot M3b): a click switches every text of the screen at once. */}
           {locales.length > 1 && onLocaleChange ? (
-            <div role="radiogroup" aria-label="Langue" className="flex flex-wrap justify-center gap-2">
+            <div role="radiogroup" aria-label={uiText("welcome.languageLabel")} className="flex flex-wrap justify-center gap-2">
               {locales.map((option) => (
                 <Button
                   key={option}
@@ -114,6 +72,48 @@ const WelcomeScreen = ({
                   {LOCALE_NATIVE_NAMES[option]}
                 </Button>
               ))}
+            </div>
+          ) : null}
+          <h1 className="font-serif text-5xl font-light tracking-tight text-foreground md:text-7xl max-sm:!mt-auto">
+            {uiText("welcome.title")}
+          </h1>
+          <p className="text-lg text-muted-foreground md:text-xl">
+            {uiText("welcome.tagline")}
+          </p>
+          <p className="mx-auto max-w-lg text-sm text-muted-foreground/80 md:text-base">
+            {uiText("welcome.intro")}
+          </p>
+          {privacyNoticeEnabled ? (
+            <div className="mx-auto max-w-xl space-y-3 rounded-lg border border-border/80 bg-card/70 p-4 text-left text-sm">
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="voice-consent"
+                  checked={voiceAcknowledged}
+                  onCheckedChange={(checked) => onPrivacyChange({
+                    voiceAndStorageAcknowledged: checked === true,
+                    analyticsAllowed,
+                  })}
+                />
+                <Label htmlFor="voice-consent" className="cursor-pointer font-normal leading-relaxed">
+                  {uiText("welcome.voiceConsent")}
+                </Label>
+              </div>
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="analytics-consent"
+                  checked={analyticsAllowed}
+                  onCheckedChange={(checked) => onPrivacyChange({
+                    voiceAndStorageAcknowledged: voiceAcknowledged,
+                    analyticsAllowed: checked === true,
+                  })}
+                />
+                <Label htmlFor="analytics-consent" className="cursor-pointer font-normal leading-relaxed">
+                  {uiText("welcome.analyticsConsent")}
+                </Label>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {uiText("welcome.consentOptional")} <Link to="/confidentialite" className="underline underline-offset-2">{uiText("welcome.privacyLink")}</Link>
+              </p>
             </div>
           ) : null}
           {HCAPTCHA_ENABLED && HCAPTCHA_SITE_KEY ? (
@@ -145,14 +145,14 @@ const WelcomeScreen = ({
             className="mt-6 min-w-[200px] bg-primary text-primary-foreground hover:bg-primary/90 max-sm:!mt-auto max-sm:min-h-12 max-sm:w-full"
           >
             {resumeLoading
-              ? "Recherche d’un appel…"
+              ? uiText("welcome.searchingCall")
               : !videoReady
-              ? "Préparation…"
+              ? uiText("welcome.preparing")
               : starting
-                ? "Démarrage…"
+                ? uiText("welcome.starting")
                 : HCAPTCHA_ENABLED && !captchaToken
-                  ? "Vérification…"
-                : "Commencer"}
+                  ? uiText("welcome.verifying")
+                : uiText("welcome.start")}
           </Button>
           {resumeAvailable && onResume ? (
             <Button
@@ -165,7 +165,7 @@ const WelcomeScreen = ({
               disabled={starting || resumeLoading || !voiceAcknowledged}
               className="min-w-[200px] max-sm:min-h-12 max-sm:w-full"
             >
-              {resumeLoading ? "Recherche…" : "Reprendre l’appel"}
+              {resumeLoading ? uiText("welcome.resumeSearching") : uiText("welcome.resume")}
             </Button>
           ) : null}
         </div>

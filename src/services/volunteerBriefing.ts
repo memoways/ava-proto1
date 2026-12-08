@@ -8,42 +8,32 @@
  * Voir docs/plan_onboarding_benevole.md
  */
 import type { UserRoleProfile } from "@/types";
+import { frenchUiText, type UiTextKey } from "./locale/catalog";
 
 export const VOLUNTEER_BRIEFING_VERSION = "2026-12-03";
 export const VOLUNTEER_BRIEFING_STORAGE_KEY = "ava_volunteer_briefing";
 
 export interface VolunteerBriefingCard {
   id: string;
+  /** Catalogue key of the title (the screen reads `uiText(titleKey)`). */
+  titleKey: UiTextKey;
+  /** Catalogue keys of the paragraphs, in order. */
+  paragraphKeys: readonly UiTextKey[];
+  /** French title (catalogue), for code that needs the reference text. */
   title: string;
+  /** French paragraphs (catalogue). */
   paragraphs: string[];
 }
 
+function card(id: string, titleKey: UiTextKey, paragraphKeys: UiTextKey[]): VolunteerBriefingCard {
+  return { id, titleKey, paragraphKeys, title: frenchUiText(titleKey), paragraphs: paragraphKeys.map(frenchUiText) };
+}
+
+/** The French texts live in the interface catalogue (`src/services/locale/catalog.ts`, lot M3b). */
 export const VOLUNTEER_BRIEFING_CARDS: readonly VolunteerBriefingCard[] = [
-  {
-    id: "role",
-    title: "Tu es bénévole.",
-    paragraphs: [
-      "Tu fais partie d'un dispositif de soutien aux personnes qui viennent de vivre un événement traumatique.",
-      "Les services officiels sont débordés. Ce dispositif ajoute simplement une présence humaine.",
-    ],
-  },
-  {
-    id: "posture",
-    title: "Ton rôle : être là.",
-    paragraphs: [
-      "Écouter, soutenir, chercher à comprendre.",
-      "Tu n'es ni psychologue ni professionnel·le de santé. Tu n'as pas de solution à apporter, et personne n'attend ça de toi.",
-      "Mais on t'attend : la famille sait que la cellule de soutien va appeler. Elle est bloquée et compte sur cet appel. C'est nouveau pour tout le monde ; au début, reste dans ton rôle de bénévole.",
-    ],
-  },
-  {
-    id: "knowledge",
-    title: "Ce que tu sais déjà.",
-    paragraphs: [
-      "Tu as lu le compte rendu des événements transmis aux autorités. Tu connais donc certains faits.",
-      "Mais tu ne connais personne personnellement. Tu pourras te présenter comme tu veux, ou pas, pendant l'appel.",
-    ],
-  },
+  card("role", "briefing.roleTitle", ["briefing.roleText1", "briefing.roleText2"]),
+  card("posture", "briefing.postureTitle", ["briefing.postureText1", "briefing.postureText2", "briefing.postureText3"]),
+  card("knowledge", "briefing.knowledgeTitle", ["briefing.knowledgeText1", "briefing.knowledgeText2"]),
 ];
 
 /**

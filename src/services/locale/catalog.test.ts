@@ -6,36 +6,47 @@ import { UI_CATALOG, UI_TEXT_KEYS, fillPlaceholders, isUiTextKey, placeholdersOf
 
 const ROOT = join(__dirname, "../../..");
 
-/** JSX spreads a text over lines and writes `&nbsp;`: compare on collapsed spaces. */
-function normalized(text: string): string {
-  return text.replace(/&nbsp;/g, " ").replace(/[ \t\r\n]+/g, " ");
-}
-
-describe("French interface catalogue (lot M3a)", () => {
+describe("French interface catalogue (lots M3a and M3b)", () => {
   const entries = Object.entries(UI_CATALOG) as [string, CatalogEntry][];
 
   it("has stable, dotted, unique keys and a French text for each", () => {
-    expect(UI_TEXT_KEYS.length).toBeGreaterThanOrEqual(30);
+    expect(UI_TEXT_KEYS.length).toBeGreaterThanOrEqual(150);
     for (const [key, entry] of entries) {
-      expect(key).toMatch(/^[a-z]+\.[a-zA-Z]+$/);
+      expect(key).toMatch(/^[a-z]+\.[a-zA-Z][a-zA-Z0-9]*$/);
       expect(entry.fr.trim()).not.toBe("");
       expect(entry.screen.trim()).not.toBe("");
     }
     expect(new Set(UI_TEXT_KEYS).size).toBe(UI_TEXT_KEYS.length);
   });
 
-  it("matches the screens word for word until they read the catalogue (lot M3b)", () => {
-    const drift = entries.filter(([, entry]) => {
-      const source = normalized(readFileSync(join(ROOT, entry.file), "utf8"));
-      return !source.includes(normalized(entry.match ?? entry.fr));
+  // Lot M3b: the word-for-word check of lot M3a is replaced, screen by screen, by
+  // two checks: each screen calls its keys (here), and the French render is the
+  // one players saw before lot M3b, character for character (`frenchScreens.test.tsx`).
+  it("is read by key in the file that shows each text", () => {
+    const notCalled = entries.filter(([key, entry]) => {
+      const source = readFileSync(join(ROOT, entry.file), "utf8");
+      return !source.includes(`"${key}"`);
     }).map(([key]) => key);
-    expect(drift).toEqual([]);
+    expect(notCalled).toEqual([]);
+  });
+
+  it("is no longer written in the screens: no catalogue sentence left as a literal", () => {
+    const files = [...new Set(entries.map(([, entry]) => entry.file))];
+    const sentences = entries.map(([, entry]) => entry.fr).filter((text) => text.length >= 25 && !text.includes("{"));
+    const left = files.flatMap((file) => {
+      const source = readFileSync(join(ROOT, file), "utf8").replace(/&nbsp;/g, " ").replace(/[ \t\r\n]+/g, " ");
+      return sentences.filter((text) => source.includes(text)).map((text) => `${file}: ${text}`);
+    });
+    expect(left).toEqual([]);
   });
 
   it("fills markers and leaves unknown ones visible", () => {
     expect(placeholdersOf(UI_CATALOG["calling.pickingUp"].fr)).toEqual(["name"]);
+    expect(placeholdersOf(UI_CATALOG["briefing.step"].fr)).toEqual(["current", "total"]);
     expect(fillPlaceholders("{name} décroche…", { name: "Max" })).toBe("Max décroche…");
     expect(fillPlaceholders("{name} décroche…")).toBe("{name} décroche…");
+    // A value is inserted as is, never read again as a marker.
+    expect(fillPlaceholders("« {text} »", { text: "{name}" })).toBe("« {name} »");
   });
 
   it("fingerprints a source so that any change shows", () => {

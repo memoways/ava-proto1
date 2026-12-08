@@ -9,6 +9,7 @@ import type { AudioState, ConversationMessage } from "@/types";
 import { cn } from "@/lib/utils";
 import type { StreamingAvatarConnectionState } from "@/services/streamingAvatar";
 import { sliceConversationForCharacter } from "@/services/characterConversation";
+import { useUiText } from "@/services/locale/uiText";
 
 interface Props {
   /**
@@ -212,6 +213,8 @@ const ConversationScreen = ({
   }, [videoVisible]);
   const photoVisible = !videoVisible && !frozenVisible;
   const displayName = displayNameForCharacter(activeCharacter);
+  const uiText = useUiText();
+  const name = { name: displayName };
   const portrait = portraitUrl ?? (activeCharacter === "emma" ? emmaAvatar : maxAvatar);
   const backgroundPortrait = portraitUrl ?? (activeCharacter === "emma" ? emmaAvatar : maxLarge);
   const shortcutControls = shortcutCharacters.length > 0 && onCallCharacter ? (
@@ -224,7 +227,7 @@ const ConversationScreen = ({
             type="button"
             data-character-capsule="shortcut"
             data-character={target}
-            aria-label={`Appeler ${targetName}`}
+            aria-label={uiText("conversation.callCharacter", { name: targetName })}
             onClick={() => onCallCharacter(target)}
             className={cn(characterCapsuleClass, touchTargets && "min-h-11",
               "border-accent bg-accent/15 text-foreground transition-colors hover:bg-accent/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent",
@@ -232,10 +235,10 @@ const ConversationScreen = ({
           >
             <img src={target === "max" ? maxAvatar : emmaAvatar} alt="" className="h-8 w-8 shrink-0 rounded-full border border-border object-cover" />
             <span className="min-w-0 pr-1">
-              <span className="block text-xs font-medium leading-none">Appeler {targetName}</span>
+              <span className="block text-xs font-medium leading-none">{uiText("conversation.callCharacter", { name: targetName })}</span>
               <span className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-accent">
                 <Phone aria-hidden="true" className="h-3 w-3 shrink-0" />
-                Raccourci
+                {uiText("conversation.shortcut")}
               </span>
             </span>
           </button>
@@ -252,11 +255,11 @@ const ConversationScreen = ({
       <div role="status" data-testid="cinematic-announced"
         className="flex min-h-9 w-full items-center gap-2 rounded-full border border-border/40 bg-background/60 px-3 py-1.5 text-[11px] text-muted-foreground backdrop-blur-md">
         <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-foreground/70 motion-reduce:animate-none" />
-        <span className="min-w-0 flex-1 leading-tight">Une vidéo arrive</span>
+        <span className="min-w-0 flex-1 leading-tight">{uiText("conversation.videoComing")}</span>
         {onIgnoreCinematic && (
           <button type="button" onClick={onIgnoreCinematic}
             className={cn(touchTargets && "min-h-11 px-2", "shrink-0 underline-offset-2 hover:text-foreground hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary")}>
-            Ignorer
+            {uiText("conversation.ignore")}
           </button>
         )}
       </div>
@@ -268,24 +271,24 @@ const ConversationScreen = ({
     <>
     {/* Status helper line */}
     <p role="status" aria-live="polite" hidden={handsFree} className="min-h-[1.25rem] text-xs uppercase tracking-[0.18em] text-muted-foreground/80">
-      {audioState === "idle" && (openingPending ? "Un instant…" : touchTargets ? "Touche pour parler" : "Clique pour parler")}
-      {audioState === "mic_starting" && "Micro en cours d'ouverture…"}
-      {audioState === "user_speaking" && (touchTargets ? "Enregistrement — touche pour envoyer" : "Enregistrement — clique pour envoyer")}
-      {audioState === "user_finalizing" && "Finalisation de tout ce qui a été dit…"}
-      {audioState === "max_thinking" && `${displayName} réfléchit…`}
-      {audioState === "max_speaking" && `${displayName} répond…`}
+      {audioState === "idle" && (openingPending ? uiText("conversation.wait") : touchTargets ? uiText("conversation.tapToTalk") : uiText("conversation.clickToTalk"))}
+      {audioState === "mic_starting" && uiText("conversation.micStarting")}
+      {audioState === "user_speaking" && (touchTargets ? uiText("conversation.recordingTap") : uiText("conversation.recordingClick"))}
+      {audioState === "user_finalizing" && uiText("conversation.finalizing")}
+      {audioState === "max_thinking" && uiText("conversation.thinking", name)}
+      {audioState === "max_speaking" && uiText("conversation.answering", name)}
     </p>
 
     {handsFree ? (
       <>
         <p role="status" aria-live="polite" className="min-h-[1.25rem] text-xs uppercase tracking-[0.18em] text-muted-foreground/80">
-          {!handsFreeListening && audioState !== "mic_starting" && (openingPending ? "Un instant…" : "Active le micro, puis parle librement")}
-          {audioState === "mic_starting" && "Micro en cours d'ouverture…"}
-          {handsFreeListening && audioState === "idle" && "À l'écoute…"}
-          {handsFreeListening && audioState === "user_speaking" && "Je t'écoute…"}
+          {!handsFreeListening && audioState !== "mic_starting" && (openingPending ? uiText("conversation.wait") : uiText("conversation.handsFreeHint"))}
+          {audioState === "mic_starting" && uiText("conversation.micStarting")}
+          {handsFreeListening && audioState === "idle" && uiText("conversation.listening")}
+          {handsFreeListening && audioState === "user_speaking" && uiText("conversation.hearing")}
           {audioState === "user_finalizing" && "…"}
-          {audioState === "max_thinking" && `${displayName} réfléchit…`}
-          {audioState === "max_speaking" && (inputHeld ? `${displayName} répond` : `${displayName} répond — tu peux l'interrompre`)}
+          {audioState === "max_thinking" && uiText("conversation.thinking", name)}
+          {audioState === "max_speaking" && (inputHeld ? uiText("conversation.answeringHeld", name) : uiText("conversation.answeringInterruptible", name))}
         </p>
         <button
           onClick={handleToggleTalk}
@@ -296,10 +299,10 @@ const ConversationScreen = ({
               ? "border-primary bg-primary/15 text-primary"
               : "border-primary bg-primary text-primary-foreground hover:brightness-110",
           )}
-          aria-label={handsFreeListening ? "Couper le micro" : "Activer le micro"}
+          aria-label={handsFreeListening ? uiText("conversation.micOff") : uiText("conversation.micOn")}
         >
           {audioState === "mic_starting" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Mic className={cn("h-5 w-5", handsFreeListening && "animate-pulse")} />}
-          <span>{handsFreeListening ? "Micro ouvert" : "Activer le micro"}</span>
+          <span>{handsFreeListening ? uiText("conversation.micOpen") : uiText("conversation.micOn")}</span>
         </button>
       </>
     ) : (
@@ -314,7 +317,7 @@ const ConversationScreen = ({
           ? "border-destructive bg-destructive text-destructive-foreground shadow-[0_0_36px_-4px_hsl(var(--destructive)/0.8)] animate-pulse"
           : "border-primary bg-primary text-primary-foreground hover:brightness-110",
       )}
-      aria-label={recording ? "Arrêter l'enregistrement" : "Démarrer l'enregistrement"}
+      aria-label={recording ? uiText("conversation.stopRecording") : uiText("conversation.startRecording")}
     >
       {audioState === "mic_starting" || audioState === "user_finalizing" || audioState === "max_thinking" ? (
         <Loader2 className="h-5 w-5 animate-spin" />
@@ -323,7 +326,7 @@ const ConversationScreen = ({
       ) : (
         <Mic className="h-5 w-5" />
       )}
-      <span>{recording ? "Arrêter" : "Démarrer"}</span>
+      <span>{recording ? uiText("conversation.stop") : uiText("conversation.start")}</span>
     </button>
     </>
     )}
@@ -331,10 +334,10 @@ const ConversationScreen = ({
   );
 
   if (callLayout) {
-    const callStatus = audioState === "max_speaking" ? "parle…"
-      : audioState === "max_thinking" ? "réfléchit…"
-      : audioState === "user_speaking" || handsFreeListening ? "écoute…"
-      : "en ligne";
+    const callStatus = audioState === "max_speaking" ? uiText("conversation.statusSpeaking")
+      : audioState === "max_thinking" ? uiText("conversation.statusThinking")
+      : audioState === "user_speaking" || handsFreeListening ? uiText("conversation.statusListening")
+      : uiText("conversation.statusOnline");
     return (
       <div
         data-layout="call"
@@ -358,10 +361,10 @@ const ConversationScreen = ({
               className="flex min-h-11 items-center gap-2 rounded-full border border-border/40 bg-background/60 px-4 py-2 text-sm text-foreground/80 transition-colors hover:bg-destructive/20 hover:text-destructive"
             >
               <PhoneOff className="h-4 w-4" />
-              Terminer l'appel
+              {uiText("conversation.hangUp")}
             </button>
             <span
-              aria-label="Temps restant"
+              aria-label={uiText("conversation.timeLeft")}
               className="rounded-full border border-border/40 bg-background/60 px-3 py-1.5 font-mono text-xs text-foreground/70"
             >
               {sessionTimeRemaining}
@@ -372,7 +375,7 @@ const ConversationScreen = ({
         <main className="relative z-10 flex flex-1 flex-col items-center justify-center gap-3 px-4 py-6 text-center">
           <img
             src={portrait}
-            alt={`Portrait d’${displayName}`}
+            alt={uiText("conversation.portrait", name)}
             data-testid="call-portrait"
             className={cn(
               "h-36 w-36 rounded-full border-2 object-cover transition-[box-shadow,opacity] duration-500",
@@ -387,7 +390,7 @@ const ConversationScreen = ({
           </p>
           {displayedUser && (
             <p className={cn("mt-4 max-w-sm text-base italic leading-snug text-foreground/90", cinematicOverlay && "invisible")} aria-live="polite">
-              « {displayedUser} »
+              {uiText("conversation.playerQuote", { text: displayedUser })}
             </p>
           )}
         </main>
@@ -444,7 +447,7 @@ const ConversationScreen = ({
             avatarVideoFit === "contain" ? "object-contain" : "object-cover",
             videoVisible && !cinematicOverlay ? "opacity-100" : "opacity-0",
           )}
-          aria-label={`Flux vidéo en direct de ${displayName}`}
+          aria-label={uiText("conversation.liveVideo", name)}
         />
       )}
 
@@ -463,10 +466,10 @@ const ConversationScreen = ({
       <header className="relative z-10 flex flex-wrap items-start justify-between gap-3 p-4 md:p-6">
         <div className="flex w-40 max-w-full flex-col items-stretch gap-2">
           <div data-character-capsule="current" className={cn(characterCapsuleClass, "border-border/40")}>
-            <img src={portrait} alt={`Portrait d’${displayName}`} className="h-8 w-8 rounded-full border border-border object-cover" />
+            <img src={portrait} alt={uiText("conversation.portrait", name)} className="h-8 w-8 rounded-full border border-border object-cover" />
             <div className="pr-2">
               <p className="text-xs font-medium leading-none text-foreground">{displayName}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">en ligne</p>
+              <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">{uiText("conversation.statusOnline")}</p>
             </div>
           </div>
           {headerExtras}
@@ -474,19 +477,19 @@ const ConversationScreen = ({
         {streamingAvatarActive && (streamingAvatarState === "connecting" || warming) && (
           <div className="flex items-center gap-2 rounded-full border border-border/40 bg-background/60 px-3 py-2 text-xs text-muted-foreground backdrop-blur-md">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            Connexion vidéo…
+            {uiText("conversation.videoConnecting")}
           </div>
         )}
         {streamingAvatarActive && (streamingAvatarState === "failed" || streamingAvatarState === "disconnected") && (
           <div className="flex items-center gap-2 rounded-full border border-border/40 bg-background/60 px-3 py-2 text-xs text-muted-foreground backdrop-blur-md">
             <VideoOff className="h-3.5 w-3.5" />
-            Mode voix
+            {uiText("conversation.voiceMode")}
           </div>
         )}
         {/* Touch screens: Terminer on top, timer below (DOM order kept for desktop). */}
         <div className={cn("flex items-center gap-2", touchFirst && "flex-col-reverse items-end")}>
           <span
-            aria-label="Temps restant"
+            aria-label={uiText("conversation.timeLeft")}
             className="rounded-full border border-border/40 bg-background/60 px-3 py-2 font-mono text-xs text-foreground/70 backdrop-blur-md"
           >
             {sessionTimeRemaining}
@@ -499,7 +502,7 @@ const ConversationScreen = ({
             )}
           >
             <PhoneOff className="h-4 w-4" />
-            Terminer l'appel
+            {uiText("conversation.hangUp")}
           </button>
         </div>
       </header>
@@ -515,7 +518,7 @@ const ConversationScreen = ({
               className={cn("text-center text-base italic leading-snug text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] md:text-lg", cinematicOverlay && "invisible")}
               aria-live="polite"
             >
-              « {displayedUser} »
+              {uiText("conversation.playerQuote", { text: displayedUser })}
             </p>
           )}
 

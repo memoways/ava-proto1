@@ -43,9 +43,10 @@ describe("TranslationsPanel (Expérience › Langues, part 3)", () => {
     const resume = screen.getByTestId("translation-welcome.resume");
     expect(within(resume).getByText("Périmé")).toBeInTheDocument();
     expect(within(resume).getByText("Traduit depuis : « Reprendre »")).toBeInTheDocument();
-    expect(within(resume).getByRole("button", { name: "Valider" })).toBeDisabled();
+    expect(within(resume).getByText("Valider").closest("button")).toBeDisabled();
     expect(screen.getByTestId("translations-counts").textContent).toMatch(/1 validés, 0 relus, 1 brouillons, \d+ manquants, 1 périmés/);
-    expect(screen.getByRole("button", { name: /Brouillons LLM .*coût estimé < 0,01 \$/ })).toBeEnabled();
+    // Whole catalogue (lot M3b), in batches: still a few cents at most.
+    expect(screen.getByText(/Brouillons LLM \(\d+ manquants, coût estimé (< 0,01|0,0\d) \$\)/).closest("button")).toBeEnabled();
   });
 
   it("saves an edited text as a draft with its French source", async () => {
@@ -53,10 +54,22 @@ describe("TranslationsPanel (Expérience › Langues, part 3)", () => {
     render(<TranslationsPanel />);
     const title = await screen.findByLabelText("Traduction anglais : welcome.title");
     fireEvent.change(title, { target: { value: "Where is Ava?" } });
-    fireEvent.click(screen.getByRole("button", { name: "Enregistrer (1)" }));
+    fireEvent.click(screen.getByText("Enregistrer (1)").closest("button")!);
     await waitFor(() => expect(service.save).toHaveBeenCalledTimes(1));
     expect(service.save.mock.calls[0][0]).toEqual([
       expect.objectContaining({ field: "welcome.title", value: "Where is Ava?", status: "draft", origin: "human", source_text: "Où est Ava ?", environment_id: "prod" }),
+    ]);
+  });
+
+  it("imports a reviewer file as drafts only (origin import)", async () => {
+    service.load.mockResolvedValue([]);
+    render(<TranslationsPanel />);
+    await screen.findByTestId("translation-welcome.start");
+    const file = new File(["clé,écran,français,traduction,statut\nwelcome.start,Accueil,Commencer,Start,Validé\n"], "en.csv", { type: "text/csv" });
+    fireEvent.change(screen.getByLabelText("Fichier de traductions à importer"), { target: { files: [file] } });
+    await waitFor(() => expect(service.save).toHaveBeenCalledTimes(1));
+    expect(service.save.mock.calls[0][0]).toEqual([
+      expect.objectContaining({ field: "welcome.start", value: "Start", status: "draft", origin: "import" }),
     ]);
   });
 

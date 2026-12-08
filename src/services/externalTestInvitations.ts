@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { ensureAnonymousTestAuth } from "@/services/gameAuth";
 import type { EnvironmentId, ExternalTestAccessContext } from "@/services/environmentContext";
+import { fillPlaceholders, frenchUiText, type UiTextKey } from "@/services/locale/catalog";
 
 export type ExternalTestInvitationStatus = "scheduled" | "available" | "activated" | "expired" | "revoked";
 
@@ -128,12 +129,21 @@ export function redeemExternalTestInvitation(invitationId: string, code: string)
  * attempts per browser every ten minutes (`redeem-test-invitation`, 429): saying
  * « dans quelques instants » sent testers into more refused attempts (4 Dec 2026).
  */
-export function externalTestAccessErrorMessage(error: unknown): string {
+/** Catalogue text of a failed redemption (the gate shows it in the session language). */
+export function externalTestAccessError(error: unknown): { key: UiTextKey; values?: Record<string, string> } {
   const response = (error as { context?: unknown } | null)?.context;
   if (response instanceof Response && response.status === 429) {
     const seconds = Number(response.headers.get("Retry-After"));
     const minutes = Number.isFinite(seconds) && seconds > 0 ? Math.max(1, Math.ceil(seconds / 60)) : 10;
-    return `Trop d’essais depuis ce navigateur. Patientez ${minutes} minute${minutes > 1 ? "s" : ""}, puis entrez le mot de passe une seule fois.`;
+    return minutes > 1
+      ? { key: "invite.tooManyTriesMany", values: { minutes: String(minutes) } }
+      : { key: "invite.tooManyTriesOne" };
   }
-  return "Impossible de vérifier l’invitation. Réessayez dans quelques instants.";
+  return { key: "invite.cannotVerify" };
+}
+
+/** French message of a failed redemption. */
+export function externalTestAccessErrorMessage(error: unknown): string {
+  const { key, values } = externalTestAccessError(error);
+  return fillPlaceholders(frenchUiText(key), values);
 }

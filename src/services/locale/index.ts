@@ -5,3 +5,5 @@ export * from "./settings";
 export * from "./services";
 export * from "./catalog";
 export * from "./translations";
+export * from "./uiText";
+export * from "./review";

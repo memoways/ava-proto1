@@ -6,6 +6,7 @@ import {
   getVolunteerBriefingProgress,
   saveVolunteerBriefingProgress,
 } from "@/services/volunteerBriefing";
+import { useUiText } from "@/services/locale/uiText";
 
 interface Props {
   /** "review" = relecture depuis le choix du personnage : ne modifie pas la complétion. */
@@ -21,6 +22,7 @@ const VolunteerBriefingScreen = ({ mode = "onboarding", onComplete, onClose, onC
   );
   const card = VOLUNTEER_BRIEFING_CARDS[index];
   const isLast = index === VOLUNTEER_BRIEFING_CARDS.length - 1;
+  const uiText = useUiText();
 
   useEffect(() => {
     onCardViewed?.(index, VOLUNTEER_BRIEFING_CARDS[index].id);
@@ -33,11 +35,11 @@ const VolunteerBriefingScreen = ({ mode = "onboarding", onComplete, onClose, onC
       <div className="relative z-10 mx-auto w-full max-w-xl space-y-8 text-center">
         <div key={card.id} className="animate-fade-in space-y-6">
           <h2 className="font-serif text-3xl font-light text-foreground md:text-4xl">
-            {card.title}
+            {uiText(card.titleKey)}
           </h2>
-          {card.paragraphs.map((paragraph) => (
-            <p key={paragraph} className="text-base leading-relaxed text-muted-foreground md:text-lg">
-              {paragraph}
+          {card.paragraphKeys.map((paragraphKey) => (
+            <p key={paragraphKey} className="text-base leading-relaxed text-muted-foreground md:text-lg">
+              {uiText(paragraphKey)}
             </p>
           ))}
         </div>
@@ -53,17 +55,17 @@ const VolunteerBriefingScreen = ({ mode = "onboarding", onComplete, onClose, onC
           ))}
         </div>
         <p className="sr-only" aria-live="polite">
-          Étape {index + 1} sur {VOLUNTEER_BRIEFING_CARDS.length}
+          {uiText("briefing.step", { current: String(index + 1), total: String(VOLUNTEER_BRIEFING_CARDS.length) })}
         </p>
 
         <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
           {index > 0 ? (
             <Button variant="ghost" onClick={() => setIndex((i) => i - 1)} className="min-w-[160px]">
-              Retour
+              {uiText("briefing.back")}
             </Button>
           ) : mode === "review" && onClose ? (
             <Button variant="ghost" onClick={onClose} className="min-w-[160px]">
-              Fermer
+              {uiText("briefing.close")}
             </Button>
           ) : null}
           <Button
@@ -79,7 +81,7 @@ const VolunteerBriefingScreen = ({ mode = "onboarding", onComplete, onClose, onC
             }}
             className="min-w-[200px] bg-primary text-primary-foreground hover:bg-primary/90"
           >
-            {isLast ? (mode === "review" ? "Fermer" : "J'ai compris") : "Continuer"}
+            {isLast ? (mode === "review" ? uiText("briefing.close") : uiText("briefing.understood")) : uiText("briefing.continue")}
           </Button>
         </div>
       </div>

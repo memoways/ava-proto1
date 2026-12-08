@@ -4,6 +4,48 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, lot M3b : écrans joueur dans la langue de la session] — 2026-12-08
+
+### Added
+- `src/services/locale/uiText.tsx` : `UiTextProvider` (langue de la session, traductions lues au premier
+  passage puis en cache, écran inchangé pendant le chargement, retour au français immédiat), `useUiText()`
+  (français du catalogue sans fournisseur) et `useUiTextLocale()`.
+- `src/services/locale/review.ts` : porte de publication (`publicationCheck` : chaque texte validé et à jour
+  dans l'environnement, production héritée comprise) ; export CSV et JSON pour le relecteur (clé, écran,
+  français, traduction, statut) ; import qui n'écrit que des brouillons `origin = import` (statut du fichier
+  ignoré, clé inconnue, repères manquants ou français changé depuis l'export : ligne ignorée et signalée).
+- Admin › Expérience › Langues : « Publique » désactivée et refusée à l'enregistrement pour une langue
+  incomplète, avec le nombre de textes non validés et périmés ; volet Traductions : « Exporter CSV »,
+  « Exporter JSON », « Importer (brouillons) ».
+
+### Changed
+- Catalogue français : 34 → 166 clés (porte invitée, cartes du briefing actuelles, choix du personnage,
+  conversation, questionnaire écrit, fin, confidentialité) ; champ `match` retiré.
+- Écrans joueur sur `uiText(clé)` : `PublicAccessGate`, `ExternalTestAccessGate`, `WelcomeScreen`,
+  `FilmQuestionScreen`, `VolunteerBriefingScreen` (cartes de `volunteerBriefing.ts` par clés),
+  `CharacterSelectScreen`, `CallingMaxScreen`, `ConversationScreen`, `QuestionnaireScreenPRD4`,
+  `ThanksScreen`, `Privacy` ; `IndexPRD4` fournit la langue de session. Messages d'erreur d'invitation
+  par clé (`externalTestAccessError`), texte français inchangé.
+- Accueil : le choix de langue passe au-dessus du titre (affiché seulement si une seconde langue est
+  ouverte, comme avant).
+- Brouillons LLM par lots de 60 textes (240 au plus, 0,05 $ au plus) ; consigne de traduction fidèle,
+  phrase par phrase. Catalogue entier ≈ 0,015 $ par langue (3 appels).
+
+### Tests
+- `frenchScreens.test.tsx` : 55 instantanés du rendu français pris sur main avant le lot (commit
+  `4b336a64`), identiques après.
+- `catalog.test.ts` : le contrôle mot pour mot est remplacé par « chaque écran appelle sa clé » et « plus
+  aucune phrase du catalogue en dur ». `review.test.ts`, `uiText.test.tsx`, import dans
+  `TranslationsPanel.test.tsx` (requêtes allégées : 37 s → 6 s).
+- E2E : clic English → accueil anglais avant « Start », retour Français identique ; accueil sans seconde
+  langue inchangé et sans lecture ; parcours complet sans voix en `en` ; `locales-admin.spec.ts` : langue
+  incomplète refusée à la publication. Suites existantes inchangées.
+
+### Notes
+- Restent en français : portes d'accès (affichées avant le choix de langue), bouton « Passer » du lecteur
+  vidéo (M6), questionnaire à la voix (M8), messages d'erreur et notifications (M5).
+- Aucune traduction écrite en base, aucun réglage changé, aucune Edge Function, rien en production.
+
 ## [Multilingue, lot M3a : table des traductions, catalogue français, éditeur] — 2026-12-08
 
 ### Added

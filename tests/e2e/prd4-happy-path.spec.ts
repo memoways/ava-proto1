@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { UI_CATALOG } from "../../src/services/locale/catalog";
 
 const HISTORICAL_GM_PROMPT = readFileSync(new URL("../../src/agents/fixtures/gm-published-sandbox-v7.txt", import.meta.url), "utf8");
 
@@ -1166,6 +1167,95 @@ test("langue M2 : une session fr envoie les mêmes requêtes qu'avant", async ({
     expect(url.searchParams.get("language")).toBe("multi");
     expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
   }
+});
+
+/** Serves interface translations (lot M3b) as the player read returns them. */
+async function serveTranslations(page: Page, values: Record<string, string>) {
+  const reads: string[] = [];
+  await page.route(`${SUPABASE_ORIGIN}/rest/v1/translations**`, route => {
+    reads.push(route.request().url());
+    return json(route, Object.entries(values).map(([field, value]) => ({ environment_id: "prod", field, value })));
+  });
+  return reads;
+}
+
+const WELCOME_EN = {
+  "welcome.title": "Where is Ava?",
+  "welcome.tagline": "After the film, the characters can still talk to you.",
+  "welcome.intro": "The film is over, but the story is not.",
+  "welcome.start": "Start",
+};
+
+test.describe("langue M3b : écrans joueur dans la langue de la session", () => {
+  test.use({ locale: "fr-FR" });
+
+  test("cliquer English affiche l'accueil anglais avant « Start », puis Français rend le texte d'origine", async ({ page }) => {
+    await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true,
+      extraSettings: { ava_locale_settings: { en: "public" } } });
+    const reads = await serveTranslations(page, WELCOME_EN);
+    await page.goto("/");
+    const selector = page.getByRole("radiogroup", { name: "Langue" });
+    await expect(selector.getByRole("radio", { name: "Français" })).toHaveAttribute("aria-checked", "true");
+    const main = page.locator("#root");
+    await expect(page.getByRole("button", { name: "Commencer" })).toBeVisible();
+    const french = await main.innerText();
+    expect(reads).toHaveLength(0);
+
+    await selector.getByRole("radio", { name: "English" }).click();
+    await expect(page.getByRole("heading", { name: "Where is Ava?" })).toBeVisible();
+    await expect(page.getByText(WELCOME_EN["welcome.tagline"])).toBeVisible();
+    await expect(page.getByText(WELCOME_EN["welcome.intro"])).toBeVisible();
+    await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    // The language label has no translation in this fixture: it shows French.
+    await expect(page.getByRole("radiogroup", { name: "Langue" })).toBeVisible();
+
+    await page.getByRole("radiogroup", { name: "Langue" }).getByRole("radio", { name: "Français" }).click();
+    await expect(page.getByRole("button", { name: "Commencer" })).toBeVisible();
+    expect(await main.innerText()).toBe(french);
+    // Back to English: the translations come from the cache, no second read.
+    await page.getByRole("radiogroup", { name: "Langue" }).getByRole("radio", { name: "English" }).click();
+    await expect(page.getByRole("button", { name: "Start", exact: true })).toBeVisible();
+    expect(reads).toHaveLength(1);
+  });
+
+  test("sans seconde langue ouverte, l'accueil reste celui d'aujourd'hui et rien n'est lu", async ({ page }) => {
+    await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true });
+    const reads = await serveTranslations(page, WELCOME_EN);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Commencer" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Où est Ava ?" })).toBeVisible();
+    await expect(page.getByRole("radiogroup", { name: "Langue" })).toHaveCount(0);
+    expect(reads).toHaveLength(0);
+  });
+
+  test("parcours complet sans voix en anglais : chaque écran lit le catalogue en", async ({ page }) => {
+    test.setTimeout(60_000);
+    // Every catalogue text, marked « EN », markers kept: a French text left on a screen shows.
+    const english = Object.fromEntries(Object.entries(UI_CATALOG).map(([key, entry]) => [key, `EN ${entry.fr}`]));
+    await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true,
+      extraSettings: { ava_locale_settings: { en: "public" } } });
+    await serveTranslations(page, english);
+    const inserts = await recordSessionInserts(page);
+    await page.goto("/?lang=en");
+    await expect(page.getByRole("heading", { name: english["welcome.title"] })).toBeVisible();
+    await page.getByRole("button", { name: english["welcome.start"] }).click();
+    await page.getByRole("button", { name: /Passer/ }).click();
+    await page.getByRole("button", { name: english["film.notSeen"], exact: true }).click();
+    await expect(page.getByText(english["characters.prompt"])).toBeVisible();
+    await page.getByRole("button", { name: "EN Appeler Max", exact: true }).click();
+    await expect(page.getByRole("img", { name: "EN Portrait d’Max" })).toBeVisible({ timeout: 10_000 });
+    await page.getByRole("button", { name: english["conversation.hangUp"], exact: true }).click();
+    await page.getByRole("button", { name: english["characters.endExperience"], exact: true }).click();
+    await expect(page.getByText(english["questionnaire.title"])).toBeVisible();
+    await expect(page.getByRole("button", { name: english["questionnaire.skip"], exact: true })).toBeVisible();
+    await page.getByRole("button", { name: english["questionnaire.send"], exact: true }).click();
+    await expect(page.getByText(english["thanks.title"])).toBeVisible();
+    await page.getByRole("button", { name: english["thanks.restart"] }).click();
+    await expect(page.getByRole("heading", { name: english["welcome.title"] })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect(inserts[0]).toMatchObject({ locale: "en" });
+  });
 });
 
 test("capture remplacée : un démarrage rejeté après recommencement laisse le nouveau micro actif", async ({ page }) => {
