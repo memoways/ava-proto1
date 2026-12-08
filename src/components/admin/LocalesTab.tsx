@@ -29,6 +29,7 @@ import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import LocaleServicesPanel from "@/components/admin/LocaleServicesPanel";
 import TranslationsPanel from "@/components/admin/TranslationsPanel";
+import CharacterLinesPanel from "@/components/admin/CharacterLinesPanel";
 
 /**
  * Admin Expérience › Langues: part 1 (multilingual plan, lot M1), status of each
@@ -152,6 +153,7 @@ export default function LocalesTab() {
       </Card>
       <LocaleServicesPanel />
       <TranslationsPanel onRowsChange={setTranslationRows} />
+      <CharacterLinesPanel />
     </div>
   );
 }

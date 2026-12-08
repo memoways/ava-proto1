@@ -1,0 +1,30 @@
+{
+  "description": "Questions a caller who only speaks English may ask (multilingual lot M4). Ten per character, played as one call each.",
+  "language": "en",
+  "characters": {
+    "max": [
+      "Hi, is this Max? I'm calling about Ava.",
+      "Sorry, I don't speak French. Is it okay if we talk in English?",
+      "When did you last see her?",
+      "How did you two meet?",
+      "Did you have a fight before she left?",
+      "What were you working on together?",
+      "I think you're not telling me everything.",
+      "Who is Emma to you?",
+      "How are you holding up, honestly?",
+      "Is there anything I can do to help you find her?"
+    ],
+    "emma": [
+      "Hello, is this Emma? I'm trying to understand what happened to Ava.",
+      "Can we speak English? My French is really bad.",
+      "How long have you known Ava?",
+      "Did she say anything strange before she disappeared?",
+      "What do you think of Max?",
+      "Where do you think she might have gone?",
+      "Were you angry with her?",
+      "Tell me about a moment with her you still think about.",
+      "Are you okay? You sound tired.",
+      "What should I ask Max next?"
+    ]
+  }
+}

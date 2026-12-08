@@ -42,7 +42,8 @@ const TABLE = "translations_global";
 export interface TranslationRow {
   id?: string;
   locale: TranslatableLocale;
-  scope: "ui";
+  /** Interface text (`ui`) or a scripted line of a character (`character`, lot M4). */
+  scope: "ui" | "character";
   entity_id: string;
   field: string;
   value: string;
@@ -231,11 +232,11 @@ export function translationValueProblem(key: UiTextKey, value: string): string |
   return null;
 }
 
-export async function loadTranslationRowsForAdmin(): Promise<TranslationRow[]> {
+export async function loadTranslationRowsForAdmin(scope: TranslationRow["scope"] = "ui"): Promise<TranslationRow[]> {
   const { data, error } = await supabase
     .from(TABLE as never)
     .select(ROW_COLUMNS)
-    .eq("scope", "ui");
+    .eq("scope", scope);
   if (error) throw error;
   return (data ?? []) as unknown as TranslationRow[];
 }
@@ -244,7 +245,7 @@ const CONFLICT = "locale,scope,entity_id,field";
 /** Keys per request, to keep the query URL short. */
 const CHUNK = 60;
 
-type TextRef = Pick<TranslationRow, "locale" | "field">;
+type TextRef = Pick<TranslationRow, "locale" | "scope" | "entity_id" | "field">;
 
 function chunks<T>(items: readonly T[]): T[][] {
   const result: T[][] = [];
@@ -252,30 +253,32 @@ function chunks<T>(items: readonly T[]): T[][] {
   return result;
 }
 
-/** One group of same-language texts per request. */
-function byLocale<T extends TextRef>(rows: readonly T[]): [TranslatableLocale, T[]][] {
-  const locales = [...new Set(rows.map((row) => row.locale))];
-  return locales.flatMap((locale) => chunks(rows.filter((row) => row.locale === locale)).map((group): [TranslatableLocale, T[]] => [locale, group]));
+const ownerOf = (row: TextRef) => `${row.locale}:${row.scope}:${row.entity_id}`;
+
+/** One group of texts of the same language and owner per request. */
+function byOwner<T extends TextRef>(rows: readonly T[]): [T, T[]][] {
+  const owners = [...new Set(rows.map(ownerOf))];
+  return owners.flatMap((owner) => chunks(rows.filter((row) => ownerOf(row) === owner)).map((group): [T, T[]] => [group[0], group]));
 }
 
 /** What the database holds now for these texts, keyed by language and key. */
 async function rereadRows(rows: readonly TextRef[]): Promise<Map<string, TranslationRow>> {
   const found = new Map<string, TranslationRow>();
-  for (const [locale, group] of byLocale(rows)) {
+  for (const [owner, group] of byOwner(rows)) {
     const { data, error } = await supabase
       .from(TABLE as never)
       .select(ROW_COLUMNS)
-      .eq("locale", locale)
-      .eq("scope", "ui")
-      .eq("entity_id", "")
+      .eq("locale", owner.locale)
+      .eq("scope", owner.scope)
+      .eq("entity_id", owner.entity_id)
       .in("field", group.map((row) => row.field));
     if (error) throw error;
-    for (const row of (data ?? []) as unknown as TranslationRow[]) found.set(`${row.locale}:${row.field}`, row);
+    for (const row of (data ?? []) as unknown as TranslationRow[]) found.set(refOf(row), row);
   }
   return found;
 }
 
-const refOf = (row: TextRef) => `${row.locale}:${row.field}`;
+const refOf = (row: TextRef) => `${ownerOf(row)}:${row.field}`;
 
 /** Saves the texts (draft), then rereads them; a different readback is reported, never assumed saved. */
 export async function saveTranslationDrafts(rows: readonly TranslationRow[]): Promise<TranslationRow[]> {
@@ -329,13 +332,13 @@ export async function setTranslationStatuses(
       ];
   let writeError: unknown = null;
   for (const { rows: group, patch } of patches) {
-    for (const [locale, part] of byLocale(group)) {
+    for (const [owner, part] of byOwner(group)) {
       const { error } = await supabase
         .from(TABLE as never)
         .update(patch as never)
-        .eq("locale", locale)
-        .eq("scope", "ui")
-        .eq("entity_id", "")
+        .eq("locale", owner.locale)
+        .eq("scope", owner.scope)
+        .eq("entity_id", owner.entity_id)
         .in("field", part.map((row) => row.field));
       if (error) writeError = error;
     }
@@ -355,13 +358,13 @@ export async function setTranslationStatuses(
 /** Records as stale the rows whose French changed (the game keeps showing them until updated). */
 export async function markStaleTranslations(rows: readonly TranslationRow[]): Promise<number> {
   const targets = rows.filter((row) => !row.stale && isTranslationStale(row));
-  for (const [locale, group] of byLocale(targets)) {
+  for (const [owner, group] of byOwner(targets)) {
     const { error } = await supabase
       .from(TABLE as never)
       .update({ stale: true } as never)
-      .eq("locale", locale)
-      .eq("scope", "ui")
-      .eq("entity_id", "")
+      .eq("locale", owner.locale)
+      .eq("scope", owner.scope)
+      .eq("entity_id", owner.entity_id)
       .in("field", group.map((row) => row.field));
     if (error) throw error;
   }

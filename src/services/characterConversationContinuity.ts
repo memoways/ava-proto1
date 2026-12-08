@@ -3,6 +3,9 @@ import { hasSpokenWithCharacter, sliceConversationForCharacter } from './charact
 import type { ResponseDeliveryReceipt } from './responseDelivery';
 import { lastCallWithCharacterEndedAbruptly } from './callFarewell';
 import type { ResponseOutputResult } from './streamingAvatar/types';
+import { sayCharacterLine } from './locale/characterLines';
+import { getSessionLocale } from './locale/runtime';
+import { DEFAULT_LOCALE } from './locale/locales';
 
 /** Scripted audio has no word alignment: partial playback stays uncertain. */
 export function greetingDelivery(turnId: string, turnIndex: number, character: RuntimeCharacter, text: string,
@@ -39,7 +42,8 @@ export function createInitialGreetingSelector() {
     const owner = JSON.stringify([environment, character]);
     const key = JSON.stringify([callId, environment, character]);
     const selected = calls.get(key);
-    if (selected !== undefined) return selected;
+    // The choice is kept in French; only what is spoken follows the session language.
+    if (selected !== undefined) return sayCharacterLine(character, selected);
     const lines = initialGreetingLines(character, openingLine, environment);
     const alternatives = lines.filter(line => line !== last.get(owner));
     const available = alternatives.length ? alternatives : lines;
@@ -48,7 +52,7 @@ export function createInitialGreetingSelector() {
     last.set(owner, line);
     if (calls.size > 16) calls.delete(calls.keys().next().value!);
     if (last.size > 16) last.delete(last.keys().next().value!);
-    return line;
+    return sayCharacterLine(character, line);
   };
 }
 
@@ -108,16 +112,25 @@ const recoveryLines: Record<RuntimeCharacter, readonly string[]> = {
 
 function unusedLine(lines: readonly string[], character: RuntimeCharacter, history: ConversationMessage[]): string {
   const own = sliceConversationForCharacter(history, character).filter(message => message.role === character);
-  const spoken = own.map(message => message.content);
-  const available = lines.filter(line => !spoken.includes(line));
+  const said = own.map(message => message.content);
+  const available = lines.filter(line => !said.includes(line));
   // Exhaust the repertoire before reusing its least recently spoken line.
-  if (!available.length) return [...lines].sort((a, b) => spoken.lastIndexOf(a) - spoken.lastIndexOf(b))[0];
+  if (!available.length) return [...lines].sort((a, b) => said.lastIndexOf(a) - said.lastIndexOf(b))[0];
   return available[Math.floor(Math.random() * available.length)];
 }
 
+/** Only French has two scripted registers; another language translates the formal set. */
+function usesInformalLines(character: RuntimeCharacter, history: ConversationMessage[]): boolean {
+  return getSessionLocale() === DEFAULT_LOCALE && characterRegister(character, history) === 'tu';
+}
+
+function spoken(lines: readonly string[], character: RuntimeCharacter): string[] {
+  return lines.map(line => sayCharacterLine(character, line));
+}
+
 export function characterRecoveryLine(character: RuntimeCharacter, history: ConversationMessage[]): string {
-  const lines = characterRegister(character, history) === 'tu' ? recoveryLinesInformal : recoveryLines;
-  return unusedLine(lines[character], character, history);
+  const lines = usesInformalLines(character, history) ? recoveryLinesInformal : recoveryLines;
+  return unusedLine(spoken(lines[character], character), character, history);
 }
 
 /** Historical: only an executed transfer event of an old session, never the other character's private words. */
@@ -143,16 +156,29 @@ const neutralRecallGreetings: Record<RuntimeCharacter, readonly string[]> = {
   emma: ['Allô… Oui, c’est Emma.'],
 };
 
+const recallLines: Record<RuntimeCharacter, readonly string[]> = {
+  max: ['Oui, c’est de nouveau Max. Je vous écoute.', 'Me revoilà. Nous en étions où ?'],
+  emma: ['Oui, c’est de nouveau Emma. Je vous écoute.', 'Me revoilà… On peut reprendre.'],
+};
+
+const recallLinesInformal: Record<RuntimeCharacter, readonly string[]> = {
+  max: ['Oui, c’est de nouveau Max. Je t’écoute.', 'Me revoilà. On en était où ?'],
+  emma: ['Oui, c’est de nouveau Emma. Je t’écoute.', 'Me revoilà… On peut reprendre.'],
+};
+
 /** Direct grid calls never invent a transfer by the previous character. */
 export function characterRecallGreeting(character: RuntimeCharacter, history: ConversationMessage[], openingLine: string | null): string {
-  if (!hasSpokenWithCharacter(history, character)) return initialGreetingLines(character, openingLine)[0];
-  if (lastCallWithCharacterEndedAbruptly(history, character)) return neutralRecallGreetings[character][0];
-  const informal = characterRegister(character, history) === 'tu';
-  return unusedLine(character === 'max'
-    ? informal
-      ? ['Oui, c’est de nouveau Max. Je t’écoute.', 'Me revoilà. On en était où ?']
-      : ['Oui, c’est de nouveau Max. Je vous écoute.', 'Me revoilà. Nous en étions où ?']
-    : informal
-      ? ['Oui, c’est de nouveau Emma. Je t’écoute.', 'Me revoilà… On peut reprendre.']
-      : ['Oui, c’est de nouveau Emma. Je vous écoute.', 'Me revoilà… On peut reprendre.'], character, history);
+  if (!hasSpokenWithCharacter(history, character)) return sayCharacterLine(character, initialGreetingLines(character, openingLine)[0]);
+  if (lastCallWithCharacterEndedAbruptly(history, character)) return sayCharacterLine(character, neutralRecallGreetings[character][0]);
+  const lines = usesInformalLines(character, history) ? recallLinesInformal : recallLines;
+  return unusedLine(spoken(lines[character], character), character, history);
+}
+
+/** Every French line a non-French session may speak for a character: the texts to translate. */
+export function scriptedCharacterSources(character: RuntimeCharacter, openingLine: string | null): string[] {
+  const opening = [
+    ...initialGreetingLines(character, openingLine, 'prod'),
+    ...initialGreetingLines(character, openingLine, 'sandbox-ulrich'),
+  ];
+  return [...new Set([...opening, ...neutralRecallGreetings[character], ...recallLines[character], ...recoveryLines[character]])];
 }

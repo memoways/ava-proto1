@@ -28,6 +28,9 @@ import {
   truncateAtSentenceBoundary,
 } from "@/agents/maxPromptCompiler";
 import { WORLD_BOUNDARY_RULE } from "@/agents/worldBoundary";
+import { applyLanguageContract } from "@/agents/languageContract";
+import { getSessionLocale } from "@/services/locale/runtime";
+import type { Locale } from "@/services/locale/locales";
 import { RESPONSE_HOOK_RULE } from "@/agents/responseHook";
 import { enforceGravity } from "@/agents/gravity";
 import { buildCharacterRulesInvariant } from "@/agents/characterRulesInvariant";
@@ -95,6 +98,8 @@ export function clearSystemPromptCache() {
 }
 
 export interface MaxAgentInput {
+  /** Language of the reply; the session language when absent. */
+  locale?: Locale;
   conversationHistory: ConversationMessage[];
   userMessage: string;
   ragContext?: string;
@@ -608,7 +613,13 @@ function formatKnowledgeList(title: string, values?: string[]): string {
   return `${title}\n${values.map((value) => `- ${value}`).join("\n")}`;
 }
 
-export async function buildMaxSystemPrompt(
+/** Character system prompt of the turn, in the session language (French sessions untouched). */
+export async function buildMaxSystemPrompt(...args: Parameters<typeof assembleCharacterPrompt>): Promise<MaxPromptAssemblyTrace> {
+  const [input] = args;
+  return applyLanguageContract(await assembleCharacterPrompt(...args), input.locale ?? getSessionLocale());
+}
+
+async function assembleCharacterPrompt(
   input: MaxAgentInput,
   characterName: string = "Max",
   characterContext?: CharacterExecutionContext,
