@@ -382,8 +382,9 @@ identique, anglais seulement dans une session `en`.
   français, traduction, statut ; import CSV ou JSON → brouillons `origin = import` seulement. Lignes
   ignorées et signalées : clé inconnue, en double, repères `{…}` absents, français changé depuis l'export
   (comparaison sans espaces insécables ni apostrophes typographiques).
-- **Brouillons LLM** : lots de 60 textes, 240 au plus, plafond 0,05 $ ; catalogue entier ≈ 0,015 $ par
-  langue (3 appels). Aucun brouillon généré par l'agent.
+- **Brouillons LLM** : lots de 60 textes au plus, fermés plus tôt pour rester sous 4 000 jetons de réponse et
+  4 000 caractères de schéma (bornes de proxy-llm, correctif du 8 décembre) ; 240 textes au plus, plafond
+  0,05 $ ; catalogue entier ≈ 0,015 $ par langue (4 appels). Aucun brouillon généré par l'agent.
 - **Restent en français** : portes d'accès (avant le choix de langue), bouton « Passer » du lecteur
   vidéo (M6), questionnaire à la voix (M8), messages d'erreur et notifications du parcours (M5). La
   langue d'une session peut venir du navigateur quand l'anglais est ouvert (règle M1 inchangée).

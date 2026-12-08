@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, correctif M3b : brouillons LLM dans les bornes de proxy-llm] — 2026-12-08
+
+### Fixed
+- Volet Traductions, « Brouillons LLM » : la génération échouait (`max_tokens out of range (1-4000)`).
+  Un lot de 60 textes longs demandait jusqu'à 4 470 jetons, au-delà du plafond de 4 000 de proxy-llm ; son
+  schéma de réponse pouvait aussi dépasser 4 000 caractères et être ignoré. Les lots se ferment désormais
+  sur trois bornes : 60 textes, 4 000 jetons de réponse, 4 000 caractères de schéma
+  (`draftKeyBatches`, `draftCallMaxTokens`). Catalogue entier : 4 appels, ≈ 0,015 $ par langue (inchangé).
+  Aucune Edge Function modifiée.
+
 ## [Admin : « Comparer les environnements » dans Mon compte] — 2026-12-08
 
 ### Changed
