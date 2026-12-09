@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Languages, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,14 +16,19 @@ import {
   isTranslatableLocale,
   loadLocaleSettingsFromDB,
   loadTranslationRowsForAdmin,
+  publicGateGaps,
   publicationCheck,
+  publicationGateReports,
   saveLocaleSettingsToDB,
   type Locale,
   type LocaleSettings,
   type LocaleStatus,
   type PublicationCheck,
+  type PublicationGateInputs,
   type TranslationRow,
 } from "@/services/locale";
+import { loadPublicationGateInputs } from "@/services/publicationGateSources";
+import PublicationGatePanel, { PublicGateGapAlert } from "@/components/admin/PublicationGatePanel";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
@@ -37,7 +42,8 @@ import VideoTextsPanel from "@/components/admin/VideoTextsPanel";
 /**
  * Admin Expérience › Langues: part 1 (multilingual plan, lot M1), status of each
  * language in the active environment; part 2 (lot M2), services per language;
- * part 3 (lot M3a), interface translations. Acceptance (M9) comes later.
+ * part 3 (lot M3a), interface translations; lot M10b, the gate kept over time
+ * (a public language whose gate would fail today is signalled, never changed).
  */
 export default function LocalesTab() {
   const [value, setValue] = useState<LocaleSettings>(() => getLocaleSettings());
@@ -48,6 +54,16 @@ export default function LocalesTab() {
   const environment = ENVIRONMENTS.find((candidate) => candidate.id === environmentId);
   // Lot M3b: « Publique » needs every catalogue text validated and up to date.
   const [translationRows, setTranslationRows] = useState<TranslationRow[] | null>(null);
+  // Lot M10b: what the gate would say today, every scope, for a language already public too.
+  const [gateInputs, setGateInputs] = useState<PublicationGateInputs | null>(null);
+  const [gateLoading, setGateLoading] = useState(true);
+
+  const reloadGate = useCallback(() => {
+    setGateLoading(true);
+    void loadPublicationGateInputs()
+      .then(setGateInputs)
+      .finally(() => setGateLoading(false));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -60,6 +76,16 @@ export default function LocalesTab() {
       .catch(() => { if (active) setTranslationRows([]); });
     return () => { active = false; };
   }, [environmentId]);
+
+  useEffect(() => { reloadGate(); }, [environmentId, reloadGate]);
+
+  const gateReports = useMemo(() => {
+    if (!gateInputs) return null;
+    // The screen rows edited in the Traductions panel below count at once.
+    const ui = translationRows && gateInputs.ui ? { ...gateInputs.ui, rows: translationRows } : gateInputs.ui;
+    return publicationGateReports({ ...gateInputs, ui });
+  }, [gateInputs, translationRows]);
+  const gateGaps = useMemo(() => (gateReports && !loading ? publicGateGaps(saved, gateReports) : []), [gateReports, loading, saved]);
 
   const publication = useMemo(() => {
     const checks: Partial<Record<Locale, PublicationCheck>> = {};
@@ -116,6 +142,7 @@ export default function LocalesTab() {
         </CardHeader>
         <CardContent className="space-y-4">
           {loading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Chargement…</p> : null}
+          {gateGaps.map((gap) => <PublicGateGapAlert key={gap.locale} gap={gap} />)}
           <div className="grid gap-3 sm:grid-cols-2">
             {LOCALES.map((locale) => (
               <div key={locale} className="space-y-1.5 rounded-lg border p-3">
@@ -154,6 +181,7 @@ export default function LocalesTab() {
           </div>
         </CardContent>
       </Card>
+      <PublicationGatePanel reports={gateReports} loading={gateLoading} onReload={reloadGate} />
       <LocaleServicesPanel />
       <LocaleAvatarSyncPanel />
       <TranslationsPanel onRowsChange={setTranslationRows} />

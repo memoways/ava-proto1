@@ -2,7 +2,9 @@
 
 Relevé **en lecture seule** : code de `main` `e9ca2456` et base Lovable Cloud (projet Ava, requêtes `SELECT` du
 9 décembre 2026, fin de matinée). Rien n'a été saisi, traduit, validé ni publié. Les chiffres valent pour ce jour ;
-ils se relisent dans Expérience › Langues.
+ils se relisent dans Expérience › Langues. **Depuis le lot M10b**, la section 1 se lit à jour dans Expérience ›
+Langues › « Porte de publication — bilan par portée » (les répliques y comptent 23 phrases, dont 1 sans ligne ;
+les textes vidéo 216 textes manquants).
 
 ## 0. État de départ (à connaître avant tout)
 

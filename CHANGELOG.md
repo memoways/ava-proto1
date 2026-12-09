@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M10b : porte de publication tenue dans le temps] — 2026-12-09
+
+### Added
+- Bilan de la porte par portée (`src/services/locale/publicationGate.ts`, sources `src/services/publicationGateSources.ts`) :
+  écrans, répliques scriptées, questions du questionnaire, textes vidéo ; validés, relus, brouillons, périmés,
+  manquants et textes en cause, depuis le catalogue, les réglages de l'environnement et `translations_global`.
+- Expérience › Langues : avertissement quand une langue « Publique » de l'environnement échouerait aujourd'hui à la
+  porte (nombre et liste des textes) et panneau « Porte de publication — bilan par portée ».
+- Admin › Alertes : le même avertissement pour l'environnement actif.
+
+Blocage inchangé (écrans seuls) en attendant la décision d'Ulrich ; aucun statut changé automatiquement. Français
+inchangé ; aucune traduction écrite ni validée ; aucun réglage, migration, Edge Function ni publication.
+
 ## [Multilingue, M10 : ouverture anglaise, préparation technique] — 2026-12-09
 
 ### Added

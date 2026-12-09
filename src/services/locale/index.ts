@@ -16,3 +16,4 @@ export * from "./videoSubtitles";
 export * from "./teaser";
 export * from "./avatars";
 export * from "./avatarSyncByLocale";
+export * from "./publicationGate";

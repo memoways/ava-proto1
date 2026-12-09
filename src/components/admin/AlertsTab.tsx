@@ -11,6 +11,10 @@ import {
   type AlertLocaleFilter,
 } from "@/services/alertsByLocale";
 import { LOCALE_ADMIN_NAMES, UNKNOWN_LOCALE, isLocale } from "@/services/locale/locales";
+import { loadLocaleSettingsFromDB } from "@/services/locale/settings";
+import { publicGateGaps, publicationGateReports, type PublicGateGap } from "@/services/locale/publicationGate";
+import { loadPublicationGateInputs } from "@/services/publicationGateSources";
+import { PublicGateGapAlert } from "@/components/admin/PublicationGatePanel";
 
 interface VoiceErrorRow {
   id: string;
@@ -65,9 +69,22 @@ export default function AlertsTab() {
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [localeFilter, setLocaleFilter] = useState<AlertLocaleFilter>(ALL_ALERT_LOCALES);
   const [loading, setLoading] = useState(false);
+  // Lot M10b: a language « Publique » here whose publication gate would refuse it today.
+  const [gateGaps, setGateGaps] = useState<PublicGateGap[] | null>(null);
+
+  const loadGate = useCallback(async () => {
+    try {
+      const [settings, inputs] = await Promise.all([loadLocaleSettingsFromDB(), loadPublicationGateInputs()]);
+      setGateGaps(publicGateGaps(settings, publicationGateReports(inputs)));
+    } catch (error) {
+      console.warn("[alertes] Porte de publication illisible", error);
+      setGateGaps(null);
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
+    void loadGate();
     const since = new Date(Date.now() - 24 * 60 * 60 * 1_000).toISOString();
     // Session language (lot M1); before its column is readable, sessions read « Inconnue ».
     const readSessions = (columns: string) => supabase
@@ -103,7 +120,7 @@ export default function AlertsTab() {
     setLlmFailures((failureResult.data ?? []) as LocatedLlmFailureRow[]);
     setSessions(sessionRows ?? []);
     setLoading(false);
-  }, [environmentId]);
+  }, [environmentId, loadGate]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -156,6 +173,12 @@ export default function AlertsTab() {
           </Button>
         </div>
       </div>
+      {gateGaps?.length ? (
+        <div className="space-y-2" aria-label="Langues publiques sans porte">
+          {gateGaps.map((gap) => <PublicGateGapAlert key={gap.locale} gap={gap} />)}
+          <p className="text-xs text-muted-foreground">Détail par portée : Expérience › Langues, « Porte de publication ».</p>
+        </div>
+      ) : null}
       <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">
         <MetricCard icon={ShieldAlert} label="Erreurs voix" value={shownErrors.length - metrics.scoreFailures} alert={shownErrors.length - metrics.scoreFailures > 0} />
         <MetricCard icon={AlertTriangle} label="Note proposée en échec" value={metrics.scoreFailures} alert={metrics.scoreFailures > 0} />
