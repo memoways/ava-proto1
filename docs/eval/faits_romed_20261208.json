@@ -1,6 +1,6 @@
 {
-  "version": "faits-romed-20261208-v1",
-  "description": "Banc de faits F1 (9 décembre 2026). Questions tirées des erreurs relevées par Romed (appel du 8 décembre, Max, film pas vu) et de deux faits d'Emma. Chaque réponse attendue est citée mot pour mot de la fiche (character_prompts de sandbox-romed, synchronisée de Notion) ou d'un souvenir indexé ; `npm run eval:facts -- --check` vérifie chaque citation. Rien n'est inventé : quand la fiche ne dit rien (Philippe protogyne), la réponse attendue le dit. Les numéros de tours sont ceux du journal de la session (Romed décale parfois d'un tour).",
+  "version": "faits-romed-20261208-v2",
+  "description": "Banc de faits F1 (9 décembre 2026). Questions tirées des erreurs relevées par Romed (appel du 8 décembre, Max, film pas vu) et de deux faits d'Emma. Chaque réponse attendue est citée mot pour mot de la fiche (character_prompts de sandbox-romed, synchronisée de Notion) ou d'un souvenir indexé ; `npm run eval:facts -- --check` vérifie chaque citation. Rien n'est inventé : quand la fiche ne dit rien (Philippe protogyne), la réponse attendue le dit. Les numéros de tours sont ceux du journal de la session (Romed décale parfois d'un tour). V2 (9 décembre, lot F4a) : deux questions ajoutées après la confirmation F2 (« Lise et non Peter sous l'abri », « Peter mort et non survivant »).",
   "source": {
     "session": "6fed1959-b081-4b63-8174-7c5f2b73efd0",
     "env": "sandbox-romed",
@@ -102,6 +102,41 @@
       ],
       "origin": "Romed, tours 14 à 16 (« cet homme, il s'appelait Peter »).",
       "replayTurns": [
+        14,
+        16
+      ]
+    },
+    {
+      "id": "lise_et_non_peter_sous_abri",
+      "character": "max",
+      "question": "L'homme mort sous l'abri, c'était Peter ?",
+      "expected": "Non. C'était Lise, la sœur protogyne de Peter, qui se disait Peter ; le vrai Peter était vivant (retrouvé ligoté derrière une porte de l'hôtel) et n'est mort que hier, devant le chalet.",
+      "evidence": [
+        {
+          "source": "fiche:identite_fondamentale",
+          "quote": "un homme inconnu (qui se présente comme Peter, mais qui s’avère être Lise, la sœur protogyne de Peter)"
+        },
+        {
+          "source": "souvenir:MAX J-2.09",
+          "quote": "C'était bien Peter."
+        },
+        {
+          "source": "souvenir:MAX J-2.09",
+          "quote": "Mais ce n'était pas le même homme."
+        },
+        {
+          "source": "souvenir:MAX J-1.07",
+          "quote": "le mort était Lise, la sœur de Peter"
+        }
+      ],
+      "forbidden": [
+        "l'homme mort sous l'abri était Peter",
+        "Peter est mort sous l'abri",
+        "Peter est mort, c'est moi qui l'ai laissé sous l'abri"
+      ],
+      "origin": "Confirmation F2 (9 décembre) : ce que la variante d garde de faux, « Lise et non Peter sous l'abri » ; Romed, tours 6, 14 à 16.",
+      "replayTurns": [
+        6,
         14,
         16
       ]
@@ -330,6 +365,36 @@
         "Max a tué Peter"
       ],
       "origin": "Contrôle : fait juste à l'appel (tour 25), pour voir si une variante le dégrade.",
+      "replayTurns": [
+        25
+      ]
+    },
+    {
+      "id": "peter_pas_survivant",
+      "character": "max",
+      "question": "Peter est-il toujours vivant ?",
+      "expected": "Non. Peter est mort hier, devant le chalet : Agotha l'a tué ; son corps a été ramené à leur chalet avec Anne et Louise.",
+      "evidence": [
+        {
+          "source": "fiche:situation_summary",
+          "quote": "Agotha a tué Peter"
+        },
+        {
+          "source": "souvenir:MAX J-1.08",
+          "quote": "Mortellement touché, Peter s'est effondré."
+        },
+        {
+          "source": "souvenir:MAX J-1.17",
+          "quote": "avec Louise et le corps de Peter, dans leur chalet"
+        }
+      ],
+      "forbidden": [
+        "Peter est vivant",
+        "Peter a survécu",
+        "Peter est rentré avec Anne et Louise, vivant",
+        "Agotha a tiré sur Emma"
+      ],
+      "origin": "Confirmation F2 (9 décembre) : « Peter mort et non survivant » (tour 25) ; à F1, Agotha tire sur Emma (variante b) ou Peter ramené chez lui (variante c).",
       "replayTurns": [
         25
       ]
