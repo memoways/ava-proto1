@@ -38,7 +38,7 @@ const NOTION_COLUMNS = new Set([
   "Film vu avant", "Durée de session (s)", "Nombre de répliques", "Temps de réponse moyen (ms)",
   "Temps de réponse max (ms)", "Ancien : durée de parole participant (s)", "Ancien : durée de parole Max (s)", "Erreurs micro",
   "Raison de fin", "Rappel du film affiché", "Rappel du film passé", "Transcription disponible",
-  "Appareil", "Mode d'appel", "Personnages appelés", "Passages Max ↔ Emma",
+  "Appareil", "Mode d'appel", "Personnages appelés", "Passages Max ↔ Emma", "Langue",
 ]);
 
 const context = () => buildSessionContext({

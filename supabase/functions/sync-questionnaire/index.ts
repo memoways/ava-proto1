@@ -1,7 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { requireAdmin } from "../_shared/adminAuth.ts";
 import {
+  buildFrenchReadingProps,
   buildQuestionnaireProps,
+  type FrenchReadingEntries,
   isProgressiveQuestionnaire,
   type NotionSchemaProperty,
   notionPropertyId,
@@ -69,17 +73,84 @@ async function findRowBySessionId(sessionId: string, schema: NotionSchemaPropert
   return { id: page.id, status: status?.select?.name ?? null };
 }
 
+function serviceClient() {
+  return createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+/** Session language as stored at start (lot M8b); null when unreadable (« Langue » then stays empty). */
+async function sessionLocale(sessionId: string | null): Promise<string | null> {
+  if (!sessionId) return null;
+  try {
+    const { data, error } = await serviceClient().from("sessions").select("locale").eq("id", sessionId).maybeSingle();
+    if (error) {
+      console.warn("[Notion] Session language unreadable:", error.message);
+      return null;
+    }
+    return typeof data?.locale === "string" ? data.locale : null;
+  } catch (error) {
+    console.warn("[Notion] Session language unreadable:", String(error));
+    return null;
+  }
+}
+
+/**
+ * Admin action (lot M8b): write the team's saved French reading, and the
+ * language, into the row already created for this session. Everything is read
+ * in the database (never trusted from the page); no row is created, no model
+ * is called.
+ */
+async function syncFrenchReading(req: Request, sessionId: string | null): Promise<Response> {
+  const auth = await requireAdmin(req, corsHeaders);
+  if (!auth.ok) return auth.response!;
+  if (!sessionId) return json({ error: "sessionId required" }, 400);
+  const db = serviceClient();
+  const { data: session, error } = await db.from("sessions")
+    .select("locale, questionnaire_responses").eq("id", sessionId).maybeSingle();
+  if (error) return json({ error: error.message }, 500);
+  if (!session) return json({ error: "session not found" }, 404);
+  const { data: reading, error: readingError } = await db.from("questionnaire_french_readings")
+    .select("entries").eq("session_id", sessionId).maybeSingle();
+  if (readingError) return json({ error: readingError.message }, 500);
+  const allProps = buildFrenchReadingProps(
+    session.questionnaire_responses as SyncQuestionnairePayload["questionnaire"],
+    session.locale,
+    (reading?.entries ?? {}) as FrenchReadingEntries,
+  );
+  const schema = await fetchDatabaseSchema();
+  const { properties, skipped, ids: property_ids } = resolveNotionProperties(allProps, schema);
+  if (skipped.length) console.warn("[Notion] Skipped missing props:", skipped);
+  const row = await findRowBySessionId(sessionId, schema);
+  if (!row) return json({ success: false, reason: "no_notion_row", skipped_props: skipped }, 404);
+  if (!Object.keys(properties).length) return json({ success: true, notionPageId: row.id, written: [], skipped_props: skipped });
+  const res = await fetch(`https://api.notion.com/v1/pages/${row.id}`, {
+    method: "PATCH",
+    headers: NOTION_HEADERS,
+    body: JSON.stringify({ properties }),
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    console.error("[Notion] Failed to write French reading:", err);
+    return json({ error: err, skipped_props: skipped }, 500);
+  }
+  console.log(`[Notion] French reading written (locale=${session.locale}):`, row.id);
+  return json({ success: true, notionPageId: row.id, written: Object.keys(allProps), skipped_props: skipped, property_ids });
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
   try {
-    const payload = await req.json() as SyncQuestionnairePayload;
+    const payload = await req.json() as SyncQuestionnairePayload & { action?: string };
     const sessionId = questionnaireSessionId(payload);
+    if (payload?.action === "french_reading") return await syncFrenchReading(req, sessionId);
     const denied = await enforceGameRequest(req, "sync-questionnaire", corsHeaders, sessionId);
     if (denied) return denied;
     const version = payload?.questionnaire?.version;
-    const allProps = buildQuestionnaireProps(payload);
+    // The language comes from the session row, never from the page.
+    const allProps = buildQuestionnaireProps({ ...payload, locale: await sessionLocale(sessionId) });
 
     // Values keyed by property ID (a renamed column keeps its values);
     // columns absent from the base are skipped.

@@ -3,7 +3,7 @@
  * the given scores only), « non évalué » counts, verbatims per dimension and a
  * device filter. PRD4 and legacy answers keep their own rendering.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Loader2, Languages } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -26,8 +26,8 @@ import {
 import ConversationalRadar from "@/components/questionnaire/ConversationalRadar";
 import { DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, isLocale } from "@/services/locale/locales";
 import {
-  cacheFrench, estimateFrenchReading, needsFrenchReading, questionnaireTexts, readCachedFrench,
-  translateQuestionnaireToFrench, untranslated,
+  estimateFrenchReading, loadFrenchReading, needsFrenchReading, questionnaireTexts, readCachedFrench,
+  saveFrenchReading, translateQuestionnaireToFrench, untranslated,
 } from "@/services/locale/questionnaireFrench";
 import { formatUsd } from "@/services/locale/translationDrafts";
 
@@ -175,7 +175,8 @@ function FrenchLine({ french, id }: { french: ReadonlyMap<string, string>; id: s
 
 /**
  * `locale`: the language of the session. In another language than French the answers stay as given and a French
- * reading can be asked for (cost shown first, one call, kept in this browser, never written to the database).
+ * reading can be asked for (cost shown first, one call). Since lot M8b it is saved for the whole team and written
+ * into the questionnaire's Notion row.
  */
 export function ConversationalQuestionnaireDetail({ data, locale, sessionId: rowId }: { data: QuestionnaireConversationalData; locale?: string | null; sessionId?: string }) {
   const context = data.session_context;
@@ -185,6 +186,12 @@ export function ConversationalQuestionnaireDetail({ data, locale, sessionId: row
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const foreign = needsFrenchReading(locale);
+  useEffect(() => {
+    if (!foreign) return;
+    let alive = true;
+    void loadFrenchReading(sessionId, texts).then((saved) => { if (alive && saved.size) setFrench(saved); });
+    return () => { alive = false; };
+  }, [foreign, sessionId, texts]);
   const missing = untranslated(texts, french);
   const estimate = useMemo(() => estimateFrenchReading(missing), [missing]);
   const translate = async () => {
@@ -192,9 +199,11 @@ export function ConversationalQuestionnaireDetail({ data, locale, sessionId: row
     try {
       const done = await translateQuestionnaireToFrench(missing, String(locale));
       const merged = new Map([...french, ...done]);
-      cacheFrench(sessionId, texts, merged);
       setFrench(merged);
-      toast.success(`${done.size} texte(s) traduit(s) en français`);
+      const result = await saveFrenchReading(sessionId, String(locale), texts, merged);
+      if (result.saved && result.notion) toast.success(`${done.size} texte(s) traduit(s) en français, enregistrés pour l'équipe et dans Notion`);
+      else if (result.saved) toast.warning(`${done.size} texte(s) traduit(s) et enregistrés ; Notion non mis à jour : ${result.error}`);
+      else toast.warning(`${done.size} texte(s) traduit(s), gardés dans ce navigateur seulement : ${result.error}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Traduction impossible.");
     } finally {

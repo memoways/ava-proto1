@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M8b : langue dans Notion et lecture française en base] — 2026-12-09
+
+### Added
+- Base Notion « Questionnaire AVA » : propriété « Langue » (Français, Anglais, Allemand, Espagnol), remplie par
+  `sync-questionnaire` depuis `sessions.locale` (lue côté serveur, jamais depuis la page).
+- Table `questionnaire_french_readings` (migration `20261209120000`, admin seulement) : la lecture française d'un
+  questionnaire répondu hors français est la même pour toute l'équipe (admin, export Markdown, Notion).
+- `sync-questionnaire`, action admin `french_reading` : ajoute la traduction française sous le texte d'origine dans
+  les colonnes verbatim et « Avis global » de la ligne existante ; aucune colonne neuve, aucun appel au modèle.
+
+### Changed
+- « Lire en français » (admin) enregistre la lecture en base puis l'envoie à Notion ; l'export lit la base. Le
+  cache navigateur de M8 ne sert plus que de secours. Français inchangé.
+
 ## [Multilingue, M8 : questionnaire à la voix et analyse en anglais] — 2026-12-09
 
 ### Added

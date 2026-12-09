@@ -7,6 +7,7 @@
  * no conversational-v1 dimension columns). Builders use readable column
  * names; `resolveNotionProperties` turns them into property IDs (lot 6).
  */
+import { DEFAULT_LOCALE, isLocale, LOCALE_NOTION_NAMES } from "./locales.ts";
 
 function numProp(value: number | undefined | null) {
   return value != null && Number.isFinite(value) ? { number: value } : null;
@@ -113,6 +114,11 @@ interface QuestionnairePayload {
 
 export interface SyncQuestionnairePayload {
   sessionId?: string;
+  /**
+   * Session language (lot M8b), read in `sessions.locale` by the Edge Function
+   * itself; a value sent by the page is replaced before the mapping.
+   */
+  locale?: string | null;
   questionnaire?: QuestionnairePayload;
   trustLevel?: number;
   durationSeconds?: number;
@@ -174,6 +180,7 @@ export const QUESTIONNAIRE_COLUMNS: Record<string, { id?: string; formerNames?: 
   "Mode d'appel": { id: "{woN", formerNames: ["Conv Mode appel"] },
   "Personnages appelés": { id: "[th|", formerNames: ["Conv Personnages appelés"] },
   "Passages Max ↔ Emma": { formerNames: ["Conv Passages"] },
+  "Langue": {},
 };
 
 /** One column of the live schema (`GET /v1/databases/{id}` → properties). */
@@ -523,7 +530,92 @@ export function isProgressiveQuestionnaire(payload: SyncQuestionnairePayload): b
  */
 export function buildQuestionnaireProps(payload: SyncQuestionnairePayload): NotionProperties {
   const version = payload?.questionnaire?.version;
-  if (version === CONVERSATIONAL_VERSION_V2) return buildConversationalProps(payload);
-  if (version === "prd4") return buildPRD4Props(payload);
-  return buildLegacyProps(payload);
+  const props = version === CONVERSATIONAL_VERSION_V2
+    ? buildConversationalProps(payload)
+    : version === "prd4" ? buildPRD4Props(payload) : buildLegacyProps(payload);
+  const language = languageProp(payload?.locale);
+  if (language) props["Langue"] = language;
+  return props;
+}
+
+// ============================================================================
+// Session language and French reading (multilingual plan, lot M8b)
+// ============================================================================
+/** Notion select « Langue ». An unknown language writes nothing. */
+export function languageProp(locale: unknown) {
+  return isLocale(locale) ? { select: { name: LOCALE_NOTION_NAMES[locale] } } : null;
+}
+
+/**
+ * Same fingerprint as `sourceHash` in src/services/locale/catalog.ts (a test
+ * checks both agree): a French reading made for another text is not used.
+ */
+export function readingSourceHash(text: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let index = 0; index < text.length; index += 1) {
+    const code = text.charCodeAt(index);
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+}
+
+/** `entries` of `questionnaire_french_readings`: text id → fingerprint of the original and its French. */
+export type FrenchReadingEntries = Record<string, { hash?: unknown; fr?: unknown } | undefined>;
+
+export const FRENCH_READING_HEADING = "— Traduction française (aide de lecture) —";
+
+/** French of one text, only while the original is the one that was translated. */
+function frenchOf(entries: FrenchReadingEntries, id: string, original: string | null | undefined): string | null {
+  const text = (original ?? "").trim();
+  const entry = entries?.[id];
+  if (!text || !entry || typeof entry.fr !== "string" || !entry.fr.trim()) return null;
+  return entry.hash === readingSourceHash(text) ? entry.fr.trim() : null;
+}
+
+function withFrench(original: string | null, french: string[]): string | null {
+  if (!original || !french.length) return null;
+  return `${original}\n\n${FRENCH_READING_HEADING}\n${french.join("\n\n")}`;
+}
+
+/**
+ * Columns rewritten when the team saved a French reading: « Langue », then each
+ * verbatim and « Avis global » with the original first and the French below.
+ * No new column, no model call; a column without a valid translation is left
+ * as it is (not in the result).
+ */
+export function buildFrenchReadingProps(
+  questionnaire: QuestionnairePayload | null | undefined,
+  locale: unknown,
+  entries: FrenchReadingEntries,
+): NotionProperties {
+  const props: NotionProperties = {};
+  const language = languageProp(locale);
+  if (language) props["Langue"] = language;
+  if (questionnaire?.version !== CONVERSATIONAL_VERSION_V2 || !isLocale(locale) || locale === DEFAULT_LOCALE) return props;
+  const dims = questionnaire.dimensions || {};
+  for (const [key, column] of Object.entries(CONVERSATIONAL_VERBATIM_COLUMNS)) {
+    const d = dims[key];
+    if (!d) continue;
+    const french: string[] = [];
+    const answer = frenchOf(entries, `dimensions.${key}.answer`, d.answer);
+    if (answer) french.push(answer);
+    const followAnswer = frenchOf(entries, `dimensions.${key}.follow_up.answer`, d.follow_up?.answer);
+    if (followAnswer) {
+      const followQuestion = frenchOf(entries, `dimensions.${key}.follow_up.question`, d.follow_up?.question) ?? d.follow_up?.question?.trim() ?? "";
+      french.push(`Relance — ${followQuestion}\n${followAnswer}`);
+    }
+    const comment = frenchOf(entries, `dimensions.${key}.score_comment`, d.score_comment);
+    if (comment) french.push(`Note — ${comment}`);
+    const value = longTextProp(withFrench(dimensionVerbatim(d), french));
+    if (value) props[column] = value;
+  }
+  const opinion = globalOpinion(questionnaire.choices || {});
+  const opinionFrench = frenchOf(entries, "choices.opinion", opinion);
+  const value = longTextProp(withFrench(opinion, opinionFrench ? [opinionFrench] : []));
+  if (value) props["Avis global"] = value;
+  return props;
 }

@@ -11,6 +11,9 @@ export const LOCALES = ["fr", "en", "de", "es"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
+/** Option names of the « Langue » select of the Notion base « Questionnaire AVA » (lot M8b). */
+export const LOCALE_NOTION_NAMES: Record<Locale, string> = { fr: "Français", en: "Anglais", de: "Allemand", es: "Espagnol" };
+
 /** Reference language: every fallback lands here. */
 export const DEFAULT_LOCALE: Locale = "fr";
 

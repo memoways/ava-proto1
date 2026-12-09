@@ -558,6 +558,32 @@ inférée (instruction de langue), messages d'erreur de la dictée (`useDictatio
 
 **Non vérifié** : aucune écoute, aucun parcours réel en anglais, aucun appel au modèle, anglais non relu par un natif.
 
+### Lot M8b — langue dans Notion et lecture française en base (9 décembre 2026)
+
+Décisions d'Ulrich du 9 décembre : oui aux deux propositions de M8.
+
+**Plan**
+- **Schéma** : table neuve `questionnaire_french_readings` (une ligne par session : `session_id` → `sessions`,
+  `locale` en/de/es, `entries` = `{ id du texte: { hash, fr } }`, auteur et dates). Lecture et écriture
+  réservées aux membres admin (RLS `private.is_admin_member`, rôle `authenticated`). Additive : `sessions`, ses
+  déclencheurs et ses politiques ne bougent pas. Empreinte (`sourceHash`) du texte d'origine : une réponse
+  corrigée perd sa traduction, comme dans le cache navigateur de M8.
+- **Notion** : propriété « Langue » (sélection Français, Anglais, Allemand, Espagnol) sur « Questionnaire AVA »
+  (31d62322…), seule modification de la base. La traduction française ne crée **aucune colonne** : elle est
+  ajoutée sous le texte d'origine dans les colonnes verbatim et « Avis global », marquée « Traduction française
+  (aide de lecture) ».
+- **Edge Function** : c'est `sync-questionnaire` (et non `sync-notion`, qui synchronise personnages et vidéos)
+  qui écrit cette base. (1) Elle lit `sessions.locale` côté serveur et remplit « Langue » à chaque écriture : le
+  site déjà publié en profite sans changement côté client. (2) Nouvelle action admin `french_reading`
+  (`requireAdmin`) : relit en base la session et sa lecture française, vérifie les empreintes, puis met à jour la
+  ligne Notion existante (Langue + verbatims). Elle ne crée jamais de ligne et n'appelle aucun modèle.
+- **Client** : « Lire en français » (coût affiché avant, plafond inchangé) enregistre la lecture en base puis
+  l'envoie à Notion ; l'admin et l'export Markdown lisent la base (le cache navigateur reste un secours si la
+  table est illisible).
+- **Retour arrière** : revenir au code précédent, redéployer `sync-questionnaire`, puis
+  `DROP TABLE public.questionnaire_french_readings;` ; la colonne Notion « Langue » peut rester (vide pour les
+  anciennes lignes) ou être retirée à la main.
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).
