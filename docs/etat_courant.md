@@ -1,3 +1,7 @@
+**Allemand, correctifs de l'appel du 9 décembre (code client)** : (1) les répliques entre guillemets allemands „…“ faisaient
+échouer le tour (« Fehler im Gespräch ») : « „ » reconnu, français et anglais inchangés ; (2) l'écran d'appel montrait le
+texte de situation français : masqué hors français (pas de traduction de ce texte à ce jour). Pas encore réécouté en réel.
+
 **Multilingue, lot M9b : parcours allemand vérifié de bout en bout (9 décembre, tests et documentation)** : E2E
 allemand complet (accueil → appel avec un échange à la voix → questionnaire à la voix → relecture → remerciement),
 « du » au parcours et « Sie » au questionnaire à la voix, STT/TTS en `de` ; français et anglais inchangés. Essai

@@ -72,14 +72,17 @@ export function safeSentenceEnd(text: string, eof = false): number {
   const { abbreviation } = getLexicon().speech;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-    if (c === '«' || c === '“') quotes.push(c === '«' ? '»' : '”');
+    // German low opener „ closes with “ (U+201C), which French and English read as an opener.
+    if (c === '“' && quotes.at(-1) === '“') quotes.pop();
+    else if (c === '„') quotes.push('“');
+    else if (c === '«' || c === '“') quotes.push(c === '«' ? '»' : '”');
     else if (c === '"') { if (quotes.at(-1) === '"') quotes.pop(); else quotes.push('"'); }
     else if (quotes.at(-1) === c) quotes.pop();
     if (!/[.!?…]/.test(c)) continue;
     if (c === '.' && (/\d/.test(text[i - 1] ?? '') && /\d/.test(text[i + 1] ?? '')
       || abbreviation.test(text.slice(0, i)))) continue;
     let j = i + 1;
-    while (/[.!?…»”"]/.test(text[j] ?? '') && j < text.length) {
+    while ((/[.!?…»”"]/.test(text[j] ?? '') || text[j] === '“' && quotes.at(-1) === '“') && j < text.length) {
       if (quotes.at(-1) === text[j]) quotes.pop();
       j++;
     }
@@ -94,7 +97,7 @@ export function safeSentenceEnd(text: string, eof = false): number {
     i = j - 1;
   }
   if (eof && !quotes.length && /\s[—–]$/.test(text.trimEnd())) end = text.trimEnd().length;
-  if (eof && !quotes.length && /[.!?…]\s*[»”"]$/.test(text.trimEnd())) end = text.trimEnd().length;
+  if (eof && !quotes.length && /[.!?…]\s*[»”"“]$/.test(text.trimEnd())) end = text.trimEnd().length;
   return end;
 }
 
@@ -160,7 +163,9 @@ function dropUnwantedQuestions(text: string, limit: ReplyLimit | null, alreadySp
 
 function hasOpenQuote(text: string): boolean {
   const count = (pattern: RegExp) => (text.match(pattern) ?? []).length;
-  return count(/«/g) !== count(/»/g) || count(/“/g) !== count(/”/g) || count(/"/g) % 2 === 1;
+  // „…“ (German): the closing “ pairs with „, not with ”.
+  const low = count(/„/g);
+  return count(/«/g) !== count(/»/g) || (low > 0 ? low !== count(/“/g) : count(/“/g) !== count(/”/g)) || count(/"/g) % 2 === 1;
 }
 
 /**
@@ -173,7 +178,7 @@ function hasOpenQuote(text: string): boolean {
 export function stripTrailingGarble(text: string): string {
   const body = text.trimEnd();
   const suffix = /[.!?…]*$/.exec(body)![0];
-  const match = /^([^]*[.!?…][»”"]?)([^.!?…]+)$/u.exec(body.slice(0, body.length - suffix.length));
+  const match = /^([^]*[.!?…][»”"“]?)([^.!?…]+)$/u.exec(body.slice(0, body.length - suffix.length));
   if (!match) return text;
   const [, kept, tail] = match;
   const otherScript = /[^\P{L}\p{Script=Latin}]/u.test(tail) && !/\p{Script=Latin}/u.test(tail);
@@ -235,7 +240,7 @@ export class ResponseIntentParser {
     const prefix = this.emitted + segment;
     // Do not make an interrupted self-identification pronounceable simply by
     // adding a suspension. Full foreign claims still use the shared guard.
-    const identityText = prefix.replace(/«[^»]*»|“[^”]*”|"[^"]*"/g, ' ');
+    const identityText = prefix.replace(/«[^»]*»|„[^“]*“|“[^”]*”|"[^"]*"/g, ' ');
     const interruptedClaims = [...identityText.matchAll(getLexicon().identity.interruptedClaim)];
     if (interruptedClaims.some(claim => AVA_CHARACTER_REGISTRY.entries.some(entry =>
       entry.availability === 'active' && entry.key !== this.context.characterKey

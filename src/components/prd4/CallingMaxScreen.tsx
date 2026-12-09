@@ -4,6 +4,8 @@ import { Phone } from "lucide-react";
 import maxImg from "@/assets/characters/max.jpg";
 import emmaImg from "@/assets/characters/emma.jpg";
 import { useUiText } from "@/services/locale/uiText";
+import { DEFAULT_LOCALE } from "@/services/locale/locales";
+import { getSessionLocale } from "@/services/locale/runtime";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 
 interface Props {
@@ -77,6 +79,9 @@ const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portrait
     onAnsweredRef.current = onAnswered;
   }, [onAnswered]);
   useRingtone(true, RINGS, RING_MS);
+  // The situation text comes from the French character sheet and has no translation: outside French it is not shown
+  // (9 Dec 2026, German call test: a French paragraph on a German screen).
+  const frame = getSessionLocale() === DEFAULT_LOCALE ? encounterFrame(situation) : "";
   const displayName = displayNameForCharacter(character);
   const uiText = useUiText();
   const portrait = portraitUrl ?? (character === "emma" ? emmaImg : maxImg);
@@ -137,9 +142,9 @@ const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portrait
         </div>
 
         <p className="mx-auto max-w-md text-xs text-muted-foreground/80">
-          {encounterFrame(situation) && (
+          {frame && (
             <span className="mb-3 block text-sm leading-relaxed text-foreground/75">
-              {encounterFrame(situation)}
+              {frame}
             </span>
           )}
           <span className="max-sm:hidden">

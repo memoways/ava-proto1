@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Allemand : guillemets „…“ et texte de situation à l'appel] — 2026-12-09
+
+### Fixed
+- `src/services/responseIntentStream.ts` (+ `gravity.ts`, `characterIdentityGuard.ts`, `gradiumSpeech.ts`) : le guillemet
+  allemand « „ » est reconnu ; son « “ » fermant n'est plus lu comme une ouverture. Avant, une réplique entre „…“
+  restait « ouverte » et le tour échouait (« Incomplete response sentence or quote », « Fehler im Gespräch »),
+  vu à l'appel allemand du 9 décembre. Français et anglais inchangés (tests).
+- `CallingMaxScreen` : le texte de situation (fiche française, sans traduction) n'est plus affiché hors français.
+
 ## [Multilingue M9b : parcours allemand vérifié de bout en bout] — 2026-12-09
 
 ### Added

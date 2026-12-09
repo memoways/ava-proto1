@@ -238,3 +238,30 @@ describe('G1 — open final thought and gravity guard', () => {
     expect(p.gravityRemoved).toBe(1);
   });
 });
+describe('German quotation marks „…“ (9 Dec 2026, call test: « Incomplete response sentence or quote »)', () => {
+  // The closing “ (U+201C) of „…“ is the French/English opener: it must not leave the sentence open.
+  const say = (speech: string) => {
+    const wire = header + speech;
+    let last = '';
+    for (let i = 0; i <= wire.length; i++) {
+      const { p, spoken } = parser(); p.push(wire.slice(0, i)); p.push(wire.slice(i));
+      last = p.finish(true);
+      expect(spoken.join(' ')).toBe(last);
+    }
+    return last;
+  };
+  it('a whole reply in German quotes ends cleanly', () => {
+    expect(say('„Ja, wie geht’s? Es scheint ein Problem zu geben.“')).toBe('„Ja, wie geht’s? Es scheint ein Problem zu geben.“');
+  });
+  it('a quoted passage inside a reply does not swallow the end of the reply', () => {
+    expect(say('Sie hat „Warum?“ gerufen und ist gegangen. Ich weiß es nicht.')).toBe('Sie hat „Warum?“ gerufen und ist gegangen. Ich weiß es nicht.');
+  });
+  it('French and English quotes are read as before', () => {
+    expect(say('Elle m’a crié « Pourquoi ? » et elle est partie.')).toBe('Elle m’a crié « Pourquoi ? » et elle est partie.');
+    expect(say('She said “Why?” and left. I do not know.')).toBe('She said “Why?” and left. I do not know.');
+  });
+  it('an unterminated German quote still fails the turn', () => {
+    const { p } = parser(); p.push(header + 'Er sagte: „Ich weiß');
+    expect(() => p.finish(false)).toThrow('Incomplete response sentence or quote');
+  });
+});
