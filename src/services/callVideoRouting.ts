@@ -9,12 +9,19 @@
  * 4. Without a link, Max follows the device or the switch, with the device's
  *    provider when set; every other character is voice-only.
  *
+ * 5. In a language (lot M7), the language's service replaces the device's for an unlinked
+ *    call, and its code and avatar voices apply (`locale/avatars.ts`); French with nothing
+ *    set changes nothing.
+ *
  * Pure: the same answer for the call, the session record and the "Joué" summaries.
  */
 import { resolveCallOutputMode, type OutputModeReason } from "./callOutputMode";
 import type { DeviceClass } from "./deviceClass";
 import type { DeviceServiceSettings } from "./deviceServices";
 import { applyCharacterVideoLink } from "./streamingAvatar/settings";
+import { applyLocaleAvatar, type LocaleAvatarVoice } from "./locale/avatars";
+import type { Locale } from "./locale/locales";
+import type { LocaleServicesSettings } from "./locale/services";
 import type { OutputMode, StreamingAvatarProviderId, StreamingAvatarSettings } from "./streamingAvatar/types";
 
 export interface CallVideoInput {
@@ -26,6 +33,8 @@ export interface CallVideoInput {
   deviceServices: Pick<DeviceServiceSettings, "output" | "avatarProvider">;
   /** Stored avatar settings, before any device or character override. */
   avatar: StreamingAvatarSettings;
+  /** Session language and its services (lot M7); absent: no language applied. */
+  locale?: { code: Locale; services: LocaleServicesSettings };
 }
 
 export interface CallVideoDecision {
@@ -33,9 +42,28 @@ export interface CallVideoDecision {
   reason: OutputModeReason;
   /** Settings to open the room with; `activeProvider` is the resolved provider. */
   avatar: StreamingAvatarSettings;
+  /** Language effect (lot M7); absent when no language was given. */
+  localeAvatar?: { providerFromLocale: boolean; voice: LocaleAvatarVoice };
 }
 
-export function resolveCallVideo({
+export function resolveCallVideo(input: CallVideoInput): CallVideoDecision {
+  const decision = resolveDeviceAndLink(input);
+  const { locale } = input;
+  if (!locale) return decision;
+  const applied = applyLocaleAvatar(decision.avatar, {
+    locale: locale.code,
+    character: input.character,
+    linked: decision.reason === "character_link",
+    settings: locale.services[locale.code].avatar,
+  });
+  return {
+    ...decision,
+    avatar: applied.avatar,
+    localeAvatar: { providerFromLocale: applied.providerFromLocale, voice: applied.voice },
+  };
+}
+
+function resolveDeviceAndLink({
   character,
   configuredMode,
   deviceClass,

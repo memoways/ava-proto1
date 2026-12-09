@@ -4,11 +4,11 @@
  * detection during the call.
  *
  * `LocaleRuntime` carries the code (lot M1) and the STT and TTS services of the
- * language (lot M2, `ava_locale_services`). Avatars arrive at M7, the text
- * catalogue at M3.
+ * language (lot M2, `ava_locale_services`) and its avatar (lot M7).
  */
 import { DEFAULT_LOCALE, isLocale, type Locale } from "./locales";
 import { getLocaleServices, type LocaleSTTServices, type LocaleTTSServices } from "./services";
+import type { LocaleAvatarSettings } from "./avatars";
 
 export interface LocaleRuntime {
   code: Locale;
@@ -16,6 +16,8 @@ export interface LocaleRuntime {
   stt: LocaleSTTServices;
   /** TTS of the language; empty fields inherit the engine settings. */
   tts: LocaleTTSServices;
+  /** Avatar service and voices of the language; empty fields inherit. */
+  avatar: LocaleAvatarSettings;
 }
 
 const REMEMBERED_CHOICE_KEY = "ava:locale:choice";
@@ -30,7 +32,7 @@ export function getSessionLocale(): Locale {
 export function getLocaleRuntime(locale: Locale = current): LocaleRuntime {
   const code = isLocale(locale) ? locale : DEFAULT_LOCALE;
   const services = getLocaleServices()[code];
-  return { code, stt: services.stt, tts: services.tts };
+  return { code, stt: services.stt, tts: services.tts, avatar: services.avatar };
 }
 
 /** Sets the session language; the page's `<html lang>` follows it. */

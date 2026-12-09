@@ -9,7 +9,8 @@
  * - TTS: language code sent to the engine, pronunciations (written form →
  *   spoken form, applied after the text clean-up);
  * - per character: engine of the language and one voice per engine;
- * - per device × character: engine of the language on that screen.
+ * - per device × character: engine of the language on that screen;
+ * - avatar: video service and avatar voices of the language (lot M7).
  *
  * Every empty field inherits: the resolution reads device × language, then
  * language, then device (`ava_device_services`), then the global setting. With
@@ -23,6 +24,7 @@ import { loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting 
 import type { STTProviderId } from "../stt/types";
 import type { TTSProviderId } from "../tts/types";
 import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "./locales";
+import { emptyLocaleAvatar, normalizeLocaleAvatar, type LocaleAvatarSettings } from "./avatars";
 
 export const LOCALE_SERVICES_KEY = "ava_locale_services";
 
@@ -72,6 +74,8 @@ export interface LocaleServiceSettings {
   characters: Record<LocaleVoiceCharacter, LocaleCharacterVoice>;
   /** Engine of this language per device and character (`null`: inherit). */
   devices: Record<DeviceClass, Record<LocaleVoiceCharacter, TTSProviderId | null>>;
+  /** Avatar of the language (lot M7, `./avatars.ts`). */
+  avatar: LocaleAvatarSettings;
 }
 
 export type LocaleServicesSettings = Record<Locale, LocaleServiceSettings>;
@@ -115,6 +119,7 @@ export function emptyLocaleServices(): LocaleServiceSettings {
     tts: { languageCode: "", pronunciations: [] },
     characters: emptyCharacters(),
     devices: emptyDevices(),
+    avatar: emptyLocaleAvatar(),
   };
 }
 
@@ -182,6 +187,7 @@ function normalizeLocale(value: unknown): LocaleServiceSettings {
       result.devices[device][character] = pick(record(devices[device])[character], LOCALE_TTS_ENGINES);
     }
   }
+  result.avatar = normalizeLocaleAvatar(raw.avatar);
   return result;
 }
 

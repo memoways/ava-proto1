@@ -399,8 +399,9 @@ identique, anglais seulement dans une session `en`.
 
 M3b (fait) → **M4** personnages (Max et Emma répondent dans la langue, contrat de langue, phrases
 scriptées traduites, juge `native_language`) → **M5** règles du moteur → **M8** analyse → **M6** vidéos →
-**M7** avatars → **M10** ouverture anglaise (recette native, passage « Publique »). **M9** (allemand)
-quand un relecteur natif existe. [Prompt M4](prompt_reprise_multilingue_lot_m4.md).
+**M7** avatars (fait le 9 décembre) → **M10** ouverture anglaise (recette native, passage « Publique »). **M9**
+(allemand) quand un relecteur natif existe. [Prompt M4](prompt_reprise_multilingue_lot_m4.md) ·
+[prompt M10](prompt_reprise_multilingue_lot_m10.md).
 
 ### Exécution lot M3c (8 décembre 2026)
 
@@ -687,6 +688,54 @@ rendu Safari/iOS non testé sur appareil.
    validée de la transcription (M6) ; bouton « Télécharger » dans l'admin, sans stocker le texte.
 3. Envoi : Edge Function avec clé API Gumlet en secret (accord, secret et redéploiement), si l'API d'ajout à un asset
    existant est confirmée ; sinon téléchargement puis ajout manuel dans Gumlet.
+
+### Exécution lot M7 (9 décembre 2026)
+
+Branche `claude/multilingue-m7-avatars`, code client et un fichier partagé Edge sans changement de comportement.
+Aucune migration, aucun redéploiement, aucun réglage modifié, aucun appel au modèle ni minute d'avatar ; Notion et Base
+Caractères non touchés. Site publié sur `2e0f64eb` (M8b) au début du lot.
+
+**Fait**
+- Réglage : bloc `avatar` dans `ava_locale_services[langue]` (aucune migration, même clé `admin_settings`), lu par
+  `src/services/locale/avatars.ts` : service vidéo de la langue (`provider`, vide = appareil puis global) et voix HeyGen
+  et Anam par personnage (Max, Emma) dans la langue. Vide par défaut : tout hérite.
+- Résolution (`applyLocaleAvatar`, appelée par `resolveCallVideo` après appareil et lien personnage) : le service de la
+  langue remplace celui de l'appareil pour un appel **sans** lien personnage ; un lien garde son service (il désigne un
+  visage). Code envoyé : français = réglage du fournisseur (inchangé) ; autre langue = son code (HeyGen `language`,
+  Anam `languageCode`, Tavus `languages: [code]`). Un appel en voix seule reste en voix seule.
+- **Repli vocal documenté** (`voice: "fallback"`, console et ligne « Joué ») : HeyGen et Anam sans voix de la langue
+  gardent la voix du personnage, qui lit avec le code reçu (voix multilingue : la langue ; monolingue : son accent) ;
+  voix PAL de Tavus et persona Nuance (aucun paramètre de langue) parlent avec leur voix. Tavus en voix Ava et
+  LemonSlice jouent la voix Ava de la langue (M2) : pas de repli.
+- Appel (`IndexPRD4.tsx`) : langue de session passée à la résolution ; événement `prd4_session_started` complété de
+  `locale` et `avatar_locale_voice`. Enregistrement des réglages effectifs : inchangé en français, décrit avec les
+  services de la langue sinon.
+- Synchro : `avatar_av_sync` portait déjà `locale` et `device_class` (M1). Agrégat par langue
+  (`summarizeAvatarSyncByLocale`) et panneau Expérience › Langues « Synchro labiale par langue (Anam) » : sessions,
+  répliques mesurées, écart et étendue médians, part dans ±80 ms (repère de comparaison, pas un seuil de perception),
+  corrections, appareils.
+- Admin : volet « Services par langue », section « Avatar vidéo » (service de la langue, voix HeyGen et Anam de Max et
+  Emma), avec le texte du repli.
+- Garde : les deux dernières exceptions de `noHardcodedLocale.test.ts` retirées ; la liste est vide. `"fr"` des avatars
+  remplacé par `DEFAULT_LOCALE` ; noms de langue Tavus hérités déplacés dans `_shared/locales.ts`
+  (`LEGACY_LANGUAGE_NAME_CODES`).
+
+**Preuves** : `src/services/locale/avatars.test.ts` (pour chaque fournisseur, en français, réglages et corps de requête
+HeyGen, Anam et Tavus égaux à ceux construits sans langue, codes `fr` conservés ; codes `en`/`de` ; voix de la langue ;
+replis ; service de langue jamais au-dessus d'un lien ; voix seule inchangée ; résumé admin) et
+`avatarSyncByLocale.test.ts`.
+
+**Edge** : `supabase/functions/_shared/streamingAvatarRequest.ts` importe désormais `./locales.ts` ; valeurs
+identiques (`"fr"` → `DEFAULT_LOCALE = "fr"`). Aucun redéploiement nécessaire : le code en ligne se comporte de même ;
+le prochain redéploiement de `streaming-avatar-session` l'emportera.
+
+**Non vérifié** : aucun appel avatar réel en anglais ou allemand (aucune minute engagée) ; voix HeyGen/Anam EN et DE
+non choisies (décision d'Ulrich) ; synchro labiale EN/DE sur ordinateur et iPad (recette humaine) ; comportement réel
+de HeyGen et Anam avec une voix française et un code `en`/`de`.
+
+**Non fait (hors périmètre ou à décider)** : service avatar par appareil × langue (la langue seule suffit pour la
+recette) ; voix PAL Tavus et persona Nuance par langue (réglées chez le fournisseur) ; ventilation par langue des
+autres mesures avatar (latence, pannes).
 
 ## 5. Chantiers à venir déjà pris en compte
 

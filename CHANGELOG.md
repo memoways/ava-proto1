@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M7 : avatars par langue] — 2026-12-09
+
+### Added
+- Réglage `avatar` par langue dans `ava_locale_services` (`src/services/locale/avatars.ts`) : service vidéo de la
+  langue pour un appel sans lien personnage, voix HeyGen et Anam de Max et Emma dans la langue ; vide = hérite.
+- Code de la session envoyé hors français à HeyGen (`language`), Anam (`languageCode`) et Tavus (`languages`) ;
+  repli vocal documenté et signalé (console, ligne « Joué », `avatar_locale_voice` de `prd4_session_started`).
+- Expérience › Langues : section « Avatar vidéo » et panneau « Synchro labiale par langue (Anam) »
+  (`summarizeAvatarSyncByLocale` sur `avatar_av_sync`).
+
+### Changed
+- `resolveCallVideo` applique la langue après l'appareil et le lien personnage ; français sans réglage identique
+  (réglages et corps de requête HeyGen, Anam, Tavus comparés par test).
+- Plus aucun code de langue écrit hors du module langue : garde `noHardcodedLocale` sans exception ;
+  `streamingAvatarRequest.ts` lit `DEFAULT_LOCALE` et les noms hérités Tavus dans `_shared/locales.ts`
+  (valeurs identiques, aucun redéploiement nécessaire).
+
 ## [Multilingue, M6b : sous-titres Gumlet et teaser par langue] — 2026-12-09
 
 ### Added

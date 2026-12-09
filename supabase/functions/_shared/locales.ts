@@ -14,6 +14,20 @@ export type Locale = (typeof LOCALES)[number];
 /** Option names of the « Langue » select of the Notion base « Questionnaire AVA » (lot M8b). */
 export const LOCALE_NOTION_NAMES: Record<Locale, string> = { fr: "Français", en: "Anglais", de: "Allemand", es: "Espagnol" };
 
+/**
+ * Language names stored by older Tavus settings (`properties.language`, deprecated), with their
+ * code. Wider than `LOCALES`: a stored Italian or Dutch name keeps its code (lot M7).
+ */
+export const LEGACY_LANGUAGE_NAME_CODES: Record<string, string> = {
+  french: "fr",
+  english: "en",
+  spanish: "es",
+  german: "de",
+  italian: "it",
+  portuguese: "pt",
+  dutch: "nl",
+};
+
 /** Reference language: every fallback lands here. */
 export const DEFAULT_LOCALE: Locale = "fr";
 

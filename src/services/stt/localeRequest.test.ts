@@ -12,7 +12,7 @@ import type { STTLanguageRequest } from "./types";
 
 function runtime(code: LocaleRuntime["code"], stt: Partial<LocaleRuntime["stt"]> = {}): LocaleRuntime {
   const base = defaultLocaleServicesSettings()[code];
-  return { code, stt: { ...base.stt, ...stt }, tts: base.tts };
+  return { code, stt: { ...base.stt, ...stt }, tts: base.tts, avatar: base.avatar };
 }
 
 afterEach(() => { vi.unstubAllGlobals(); authenticatedFunctionFetch.mockReset(); });
