@@ -858,6 +858,52 @@ Gumlet ; aucun natif n'a relu le lexique ni les textes. **Statut de l'allemand n
 > avec l'heure et l'écran. Le teaser et les extraits restent en français, sans sous-titres allemands pour l'instant.
 > Une session en français ou en anglais ne change pas.
 
+### Exécution lot M9a, suite (9 décembre 2026) — textes allemands pour les testeurs
+
+**Décisions d'Ulrich (9 décembre)** : validation en bloc de l'allemand = oui ; registre = « suivre le français »
+(« du » sur le parcours, « Sie » au questionnaire à la voix et à sa relecture).
+
+- **Registre transmis aux brouillons** (`REGISTER_RULES` dans `src/services/locale/translationDrafts.ts`, code client) :
+  pour l'allemand, les consignes des écrans, des répliques et des questions disent « tu » → « du », « vous » à une
+  personne → « Sie », texte sans adresse neutre. Sans cette règle, la consigne des écrans demandait un ton
+  « informel » partout. **Anglais inchangé** (consignes identiques, test à l'appui) ; textes vidéo sans règle (ils
+  ne s'adressent à personne).
+- **Constat avant génération** : 348 brouillons allemands existaient déjà (323 écrans, 11 répliques, 12 questions,
+  2 textes vidéo), d'un lot antérieur. **Les 323 écrans tutoyaient tous**, y compris les 36 textes au vouvoiement
+  (questionnaire à la voix, relecture, remerciement, avis à l'administrateur). Questions et répliques étaient déjà
+  au « Sie », comme le français.
+- **Données, 9 décembre au soir, par l'agent** (session admin locale, sandbox-ulrich, code du lot) :
+  « Brouillons des textes manquants » : **226 brouillons** (12 répliques, 214 textes vidéo ; 13 appels, coût estimé
+  0,04 $) ; **36 écrans régénérés au « Sie »** avec la nouvelle consigne (1 appel, estimé < 0,01 $) ; 5 retouches
+  à la main (adresse d'exemple « ihre@email.com » au lieu de « votre@email.com », guillemets allemands „…“) ;
+  puis « Tout valider » : **574 traductions validées** (538, puis les 36 réécrites, écartées du premier passage
+  parce que le bilan affiché datait d'avant leur réécriture).
+- **Relu dans les cinq environnements** (allemand) : écrans 323/323, répliques 23/23, questions 12/12
+  (sandbox-ulrich) et 6/6 (production, Romed, Benoît, Julien), textes vidéo 216/216 ; porte franchie partout.
+  Anglais inchangé (tout validé). **Statut de l'allemand non changé** : « Sandbox » partout, production comprise.
+- **Relecture du registre** : parcours au « du » (« Du bist freiwillig engagiert. », « Deine Rolle: da sein. »),
+  questionnaire à la voix au « Sie » (« Antworten Sie frei laut… », « Welche Bewertung würden Sie… »), questions
+  au « Sie », répliques de Max et Emma au « Sie » comme leurs répliques françaises. Remerciement : titre et texte
+  au « Sie », rappel newsletter au « du » (comme le français). Un nom de bouton d'administration reste en français
+  dans l'avis à l'administrateur (« Tester moi-même », libellé réel du back-office).
+
+**Ce qui bloque encore, non réglé dans ce lot** : voix DE de Max et Emma non choisies (la voix du personnage lit
+l'allemand, accent non jugé) ; STT Gamilab français seulement (repli Deepgram), dictionnaire des noms propres vide ;
+teaser français (repli signalé) et aucune piste de sous-titres allemande dans Gumlet ; aucun natif n'a relu ni le
+lexique ni les textes ; parcours allemand complet pas encore joué de bout en bout (lot suivant).
+
+**Message aux testeurs (prêt à envoyer par Ulrich)** :
+
+> Bonjour, Ava peut maintenant se jouer en allemand dans votre sandbox. Ouvrez votre lien habituel et choisissez
+> « Deutsch » à l'accueil (ou ajoutez `?lang=de` au lien). Tout le parcours est en allemand : écrans, appels
+> avec Max et Emma, questionnaire. Le parcours vous tutoie (« du »), le questionnaire à la voix vous vouvoie
+> (« Sie »), comme en français. Les textes ont été traduits automatiquement et validés en bloc : signalez tout ce
+> qui sonne faux (traduction, tutoiement ou vouvoiement, voix, accent, mots mal compris par la reconnaissance
+> vocale), avec l'heure et l'écran. Le teaser et les extraits restent en français, sans sous-titres allemands pour
+> l'instant. Une session en français ou en anglais ne change pas.
+
+Prochain lot : [M9b, parcours allemand vérifié de bout en bout](prompt_reprise_multilingue_lot_m9b.md).
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).

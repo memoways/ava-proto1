@@ -14,6 +14,9 @@ import {
   draftKeyBatches,
   draftResponseFormat,
   buildDraftMessages,
+  buildLineDraftMessages,
+  buildQuestionnaireDraftMessages,
+  buildVideoTextDraftMessages,
   estimateTranslationDrafts,
   formatUsd,
   generateTranslationDrafts,
@@ -58,6 +61,27 @@ describe("LLM drafts of interface translations", () => {
       "welcome.title": { fr: "Où est Ava ?", screen: "Accueil", note: "Titre du film." },
       "calling.pickingUp": { fr: "{name} décroche…", screen: "Appel", note: "{name} : prénom du personnage." },
     });
+  });
+
+  it("passes German the register of the French text (lot M9a: « tu » → « du », « vous » → « Sie »), English unchanged", () => {
+    const german = [
+      buildDraftMessages(["welcome.title"], "de")[0].content,
+      buildLineDraftMessages(["Allô ?"], "Max", "de")[0].content,
+      buildQuestionnaireDraftMessages(["Qu'avez-vous ressenti ?"], "", "de")[0].content,
+    ];
+    for (const system of german) {
+      expect(system).toContain("« tu » becomes « du »");
+      expect(system).toContain("formal « Sie »");
+    }
+    expect(german[0]).not.toContain("informal (French");
+    expect(buildVideoTextDraftMessages(["Une porte"], "", "de")[0].content).not.toContain("Sie");
+    const english = [
+      buildDraftMessages(["welcome.title"], "en")[0].content,
+      buildLineDraftMessages(["Allô ?"], "Max", "en")[0].content,
+      buildQuestionnaireDraftMessages(["Qu'avez-vous ressenti ?"], "", "en")[0].content,
+    ];
+    expect(english[0]).toContain("Keep the tone: short, warm, informal (French « tu » becomes the informal register of the target language when it has one).");
+    for (const system of english) expect(system).not.toContain("Register:");
   });
 
   it("keeps only usable answers", () => {
