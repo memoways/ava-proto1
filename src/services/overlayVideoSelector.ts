@@ -13,6 +13,9 @@
  * shared theme alone is not a link). Anything else means « no video ».
  */
 import { capVideoText, formatCompactVideoCandidateLine } from "@/services/videoCandidateLine";
+import { getLexicon } from "@/services/lexicon";
+import { DEFAULT_LOCALE, type Locale } from "@/services/locale/locales";
+import { getSessionLocale } from "@/services/locale/runtime";
 import type { VideoTriggerRow } from "@/services/videoTriggerService";
 
 export interface Message {
@@ -154,19 +157,31 @@ export function overlaySelectionTimeoutMs(remainingSpeechMs: number | null, need
 
 // ── Concrete link check ──────────────────────────────────────────────────────
 
-const STOPWORD_LIST = ("le la les un une des du de d l au aux et ou mais donc ni car que qui quoi dont ce cet cette ces "
-  + "je tu il elle on nous vous ils elles me te se lui leur leurs mon ma mes ton ta tes son sa ses notre nos votre vos "
-  + "en y a à dans sur sous par pour avec sans vers chez est sont était été être avoir ai as avait ont fait faire "
-  + "fera ferai feras ferait font fais vais va vont peut peux pourra dois doit veux veut sais sait dire dit "
-  + "pas plus ne n tout tous toute toutes très bien comme quand si ça cela ceci rien encore déjà même aussi alors "
-  + "c s j m t qu").split(" ");
 /** First names of the story: never a link on their own. */
 const STORY_NAMES = new Set(["max", "emma", "ava", "leo", "léo", "mona", "peter", "lise", "philippe", "rosa"]);
 
 function normalizeWord(word: string): string {
   return word.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
-const STOPWORDS = new Set(STOPWORD_LIST.map(normalizeWord));
+
+/**
+ * Link words of the session language (lot M6): French alone in French (unchanged); another language adds
+ * its own lists to the French ones, since a video text without a translation is still French.
+ */
+const linkWordSets = new Map<Locale, { stopwords: ReadonlySet<string>; vague: ReadonlySet<string> }>();
+function linkWords(locale: Locale = getSessionLocale()): { stopwords: ReadonlySet<string>; vague: ReadonlySet<string> } {
+  let sets = linkWordSets.get(locale);
+  if (!sets) {
+    const french = getLexicon(DEFAULT_LOCALE).video;
+    const own = locale === DEFAULT_LOCALE ? null : getLexicon(locale).video;
+    sets = {
+      stopwords: new Set([...french.linkStopwords, ...(own?.linkStopwords ?? [])].map(normalizeWord)),
+      vague: new Set([...french.vagueLinkWords, ...(own?.vagueLinkWords ?? [])].map(normalizeWord)),
+    };
+    linkWordSets.set(locale, sets);
+  }
+  return sets;
+}
 
 /** Words of a text. Composed first: some Notion titles are stored decomposed (NFD), and a combining accent would cut the word. */
 function wordTokens(text: string): string[] {
@@ -176,12 +191,13 @@ function wordTokens(text: string): string[] {
 /** Content words of a cue; proper names (story names, capitalized words after the first) are counted apart. */
 export function cueWords(cue: string, extraNames: readonly string[]): { content: string[]; names: string[] } {
   const known = new Set([...STORY_NAMES, ...extraNames.map(normalizeWord)].map(normalizeWord));
+  const { stopwords } = linkWords();
   const tokens = wordTokens(cue);
   const content: string[] = [];
   const names: string[] = [];
   tokens.forEach((token, index) => {
     const word = normalizeWord(token);
-    if (STOPWORDS.has(word) || word.length < 3) return;
+    if (stopwords.has(word) || word.length < 3) return;
     const capitalizedInside = index > 0 && /^\p{Lu}/u.test(token);
     if (known.has(word) || capitalizedInside) names.push(word);
     else content.push(word);
@@ -202,9 +218,13 @@ export function wordIndex(text: string): { words: Set<string>; stems: Set<string
 /** Above this confidence a link without a shared word (synonym, paraphrase) is still accepted. */
 export const OVERLAY_PARAPHRASE_MIN_CONFIDENCE = 0.85;
 
-/** Words too vague to be a link when a concrete shared word is required (« temps » of « à temps » is not « temps couvert »). */
-export const VAGUE_LINK_WORDS = new Set(("temps chose choses moment moments fois jour jours vie vies gens monde "
-  + "moi toi eux deux trois comment pourquoi celui celle ceux quelqu quelque autre autres chaque plutot passe passes arrive trouve").split(" "));
+/** Words too vague to be a link when a concrete shared word is required (« temps » of « à temps » is not « temps couvert »). French list. */
+export const VAGUE_LINK_WORDS: ReadonlySet<string> = new Set(getLexicon(DEFAULT_LOCALE).video.vagueLinkWords);
+
+/** A vague word in the session language (French words count in every language: untranslated video texts are French). */
+export function isVagueLinkWord(word: string): boolean {
+  return linkWords().vague.has(word);
+}
 
 /**
  * The quoted reply cue must come from the reply and hold a concrete word that is
@@ -238,7 +258,7 @@ export function checkOverlayLink(
   // Sentence by sentence, so that a capital opening a sentence is not read as a proper name.
   if (options.linkedByMemory) return { ok: true };
   const linkWords = options.requireSharedWord
-    ? (options.linkSource ?? replyText).split(/[.!?…\n]+/).flatMap((sentence) => cueWords(sentence, extraNames).content).filter((word) => !VAGUE_LINK_WORDS.has(word) && (options.isSpecificWord?.(word) ?? true))
+    ? (options.linkSource ?? replyText).split(/[.!?…\n]+/).flatMap((sentence) => cueWords(sentence, extraNames).content).filter((word) => !isVagueLinkWord(word) && (options.isSpecificWord?.(word) ?? true))
     : inReply;
   const shared = linkWords.some((word) => wordIn(word, videoIndex.words, videoIndex.stems));
   const paraphraseAccepted = !options.requireSharedWord && link.confidence >= OVERLAY_PARAPHRASE_MIN_CONFIDENCE;

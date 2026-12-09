@@ -144,6 +144,8 @@ import {
   getSessionLocale,
   loadCharacterLines,
   loadQuestionnaireLines,
+  loadVideoTexts,
+  localizeVideoTexts,
   localizeQuestionnaireQuestions,
   openLocales,
   readRememberedLocale,
@@ -1240,6 +1242,7 @@ const IndexPRD4 = () => {
       setSessionLocale(locale);
       setSelectedLocale(locale);
       void loadCharacterLines(locale);
+      void loadVideoTexts(locale);
     });
     incrementalOutputEnabledRef.current = session.conversation_memory.incrementalOutputEnabled === true;
     const preset = session.conversation_memory.voicePreset;
@@ -1459,6 +1462,8 @@ const IndexPRD4 = () => {
 
     // Réplique d'ouverture du personnage actif (scriptée pour amorcer), dans la langue de la session.
     if (getSessionLocale() !== DEFAULT_LOCALE) {
+      // Lot M6: read by the video selectors later in the call; never waited for.
+      void loadVideoTexts();
       await loadCharacterLines();
       if (!isCurrent()) return;
     }
@@ -2392,7 +2397,9 @@ const IndexPRD4 = () => {
             const excluded = guardedPlayable
               .filter((entry) => !entry.guard.accepted)
               .map((entry) => ({ id: entry.video.id, reason: entry.guard.blockedReason ?? "unknown" }));
-            const ordered = orderOverlayCandidates(candidates, result.maxResponse);
+            // Lot M6: the selector and its link check read the video texts in the session language; the id maps back to `candidates`.
+            const selectorCandidates = localizeVideoTexts(candidates);
+            const ordered = orderOverlayCandidates(selectorCandidates, result.maxResponse);
             const overlayJournal = (linkDetail?: string | null) => journalFor("overlay", ordered, excluded, linkDetail);
             if (!candidates.length) {
               // Lot 2: a turn kept free by the backoffice rules (first video, spacing, maximum) is visible.
@@ -2420,7 +2427,7 @@ const IndexPRD4 = () => {
               replyText: result.maxResponse,
               userMessage: userText,
               characterName: characterDisplayName(turnCharacter),
-              candidates,
+              candidates: selectorCandidates,
               recentExchanges: recentOverlayExchanges(conversationRef.current, { userMessage: userText, replyText: result.maxResponse }),
               signal: outputController.signal,
               timeoutMs,
@@ -2523,7 +2530,10 @@ const IndexPRD4 = () => {
             mode: memoryMode, refsInPlay: memoryRefs, videoId,
             linked: offered.map((video) => ({ id: video.id, refs: extractSharedMemoryRefs(video, memoryRefs) })),
           });
-          const gate = selectExtractCandidates(videos as ExtractVideo[], {
+          // Lot M6: candidates, ranking, selection and link check read the texts in the session language;
+          // the chosen extract is played and told to the character from its own (French) row.
+          const selectorVideos = localizeVideoTexts(videos) as ExtractVideo[];
+          const gate = selectExtractCandidates(selectorVideos, {
             path: experiencePathFromFilmAnswer(hasSeenFilmRef.current),
             character: turnCharacter,
             shownVideoIds: triggeredVideoIdsRef.current,
@@ -2562,7 +2572,7 @@ const IndexPRD4 = () => {
           const llm = getLLMSettings();
           const selectorModel = llm.LLM_MODEL_GM;
           const timeoutMs = extractSelectionTimeoutMs(before.remainingSpeechMs);
-          const shownExtracts = (videos as ExtractVideo[]).filter((video) => triggeredVideoIdsRef.current.includes(video.id) && video.nature === "extract")
+          const shownExtracts = selectorVideos.filter((video) => triggeredVideoIdsRef.current.includes(video.id) && video.nature === "extract")
             .map((video) => ({ title: video.title, summary: video.description || video.ai_description || "" }));
           const selection = await selectExtract({
             replyText: result.maxResponse,
@@ -2591,7 +2601,8 @@ const IndexPRD4 = () => {
               timeoutMs, model: selectorModel, ...extractJournal(selection.status === "weak_link" ? selection.detail ?? null : null) });
             return;
           }
-          const video = gate.candidates.find((candidate) => candidate.id === selection.videoId) ?? null;
+          const video = gate.candidates.some((candidate) => candidate.id === selection.videoId)
+            ? (videos as ExtractVideo[]).find((candidate) => candidate.id === selection.videoId) ?? null : null;
           const after = replyAhead();
           const blocked = !video ? "extract_unknown_video" : extractDecisionBlockedReason({
             turnIsCurrent: isCurrentTurn(),

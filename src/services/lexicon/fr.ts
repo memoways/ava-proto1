@@ -84,5 +84,14 @@ export const frLexicon: Lexicon = {
       String.raw`je n['’]arrive (?:plus|pas)|j['’]ai (?:peur|mal|honte|froid|besoin|du mal)(?![\p{L}])|je suis (?:fatigué|perdu|vide|seul|désolé|coupable|à bout|incapable|mal|là)(?![\p{L}])`,
       String.raw`(?<![\p{L}])(?:maintenant|aujourd['’]hui|en ce moment|encore aujourd['’]hui|à présent)(?![\p{L}])`,
     ].join("|"), "iu"),
+    // Moved unchanged from `overlayVideoSelector.ts` (lot M6).
+    linkStopwords: ("le la les un une des du de d l au aux et ou mais donc ni car que qui quoi dont ce cet cette ces "
+      + "je tu il elle on nous vous ils elles me te se lui leur leurs mon ma mes ton ta tes son sa ses notre nos votre vos "
+      + "en y a à dans sur sous par pour avec sans vers chez est sont était été être avoir ai as avait ont fait faire "
+      + "fera ferai feras ferait font fais vais va vont peut peux pourra dois doit veux veut sais sait dire dit "
+      + "pas plus ne n tout tous toute toutes très bien comme quand si ça cela ceci rien encore déjà même aussi alors "
+      + "c s j m t qu").split(" "),
+    vagueLinkWords: ("temps chose choses moment moments fois jour jours vie vies gens monde "
+      + "moi toi eux deux trois comment pourquoi celui celle ceux quelqu quelque autre autres chaque plutot passe passes arrive trouve").split(" "),
   },
 };

@@ -93,5 +93,18 @@ export const enLexicon: Lexicon = {
       String.raw`(?<![\p{L}])i(?:['’]m| am) (?:so |really |just )?(?:afraid|scared|ashamed|cold|tired|lost|empty|alone|sorry|guilty|exhausted|not (?:well|okay|all right)|here|trying)(?![\p{L}])`,
       String.raw`(?<![\p{L}])(?:now|today|these days|at the moment)(?![\p{L}])`,
     ].join("|"), "iu"),
+    // Lot M6: what the reader drops before looking for a word shared with a video's texts. Words of three
+    // letters or more matter (shorter ones are dropped anyway); proper names are handled apart.
+    linkStopwords: ("the and but for nor not yet are was were been being have has had having does did doing done "
+      + "will would shall should can could may might must you your yours she her hers him his its our ours they them "
+      + "their theirs this that these those there here what which who whom whose when where why how all any both each "
+      + "few more most other some such only own same than too very just also then once again ever even still into onto "
+      + "from with without about above below over under after before between through during until upon off out "
+      + "because while whether though although like get got gets make made say said tell told know knew want wanted "
+      + "let lets yes yeah okay well really thing things something anything nothing everything one ones "
+      + "isn aren wasn weren don doesn didn won wouldn can couldn shouldn haven hasn hadn").split(" "),
+    vagueLinkWords: ("time times moment moments day days life lives people world way ways kind sort part lot "
+      + "someone somebody anyone everyone two three first last another others every rather came come went go goes going "
+      + "happened happen happens found find thought think").split(" "),
   },
 };

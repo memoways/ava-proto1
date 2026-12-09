@@ -8,6 +8,7 @@ export * from "./translations";
 export * from "./uiText";
 export * from "./characterLines";
 export * from "./questionnaireLines";
+export * from "./videoTexts";
 export * from "./questionnaireFrench";
 export * from "./review";
 export * from "./playerErrors";
