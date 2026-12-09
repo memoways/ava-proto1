@@ -12,3 +12,5 @@ export * from "./videoTexts";
 export * from "./questionnaireFrench";
 export * from "./review";
 export * from "./playerErrors";
+export * from "./videoSubtitles";
+export * from "./teaser";

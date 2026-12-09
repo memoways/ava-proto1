@@ -153,6 +153,7 @@ import {
   resolveLocaleVoice,
   resolveSessionLocale,
   setSessionLocale,
+  teaserVideoUrl,
   UiTextProvider,
   sessionUiText,
   playerErrorText,
@@ -277,7 +278,6 @@ import {
 const END_OF_SPEECH_VOICE_HOLD_MAX_MS = 4_000;
 
 
-const TEASER_VIDEO_URL = "https://video.gumlet.io/673f29f4a5e1bf70aa645cb7/6acc8341689a80cf2e4a427d/main.m3u8";
 /** Microphone kept open this long after a cinematic, while hands-free capture reopens it. */
 const MIC_HOLD_RELEASE_DELAY_MS = 6_000;
 
@@ -4134,7 +4134,7 @@ const IndexPRD4 = () => {
   const overlayVideoUrl = overlayActive ? cinematic.video.video_url : null;
   const cinematicVideoUrl = interludeActive && activeVideo?.video_url
     ? activeVideo.video_url
-    : overlayVideoUrl ?? preloadCinematicUrl ?? TEASER_VIDEO_URL;
+    : overlayVideoUrl ?? preloadCinematicUrl ?? teaserVideoUrl(selectedLocale);
   const endOverlayVideo = (outcome: "completed" | "error") => dispatchCinematicRef.current({ type: "video_ended", outcome });
 
   return (
