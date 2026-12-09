@@ -4,6 +4,10 @@
 // Sources read on 2 November 2026: LiveAvatar "Create session token" (FULL mode), Tavus
 // "Create conversation" + "Language support", Anam "Create session token" + "Director Notes",
 // LemonSlice "WebSocket" + "Control session" (see the LemonSlice section).
+// Language codes come from `./locales.ts` (multilingual plan, lot M7): the reference language is
+// the default; the client sends the session language in each provider's field.
+
+import { DEFAULT_LOCALE, LEGACY_LANGUAGE_NAME_CODES } from "./locales.ts";
 
 export const STREAMING_AVATAR_PROVIDERS = ["heygen", "tavus", "anam", "lemonslice", "nuance"] as const;
 export type KnownStreamingAvatarProvider = (typeof STREAMING_AVATAR_PROVIDERS)[number];
@@ -74,18 +78,10 @@ export const STREAMING_AVATAR_BOUNDS = {
 } satisfies Record<string, NumberBounds>;
 
 export const TAVUS_MAX_LANGUAGES = 42;
-export const TAVUS_DEFAULT_LANGUAGES = ["fr"];
+export const TAVUS_DEFAULT_LANGUAGES: string[] = [DEFAULT_LOCALE];
 
 /** Deprecated `properties.language` names still stored by older settings. */
-const TAVUS_LEGACY_LANGUAGE_CODES: Record<string, string> = {
-  french: "fr",
-  english: "en",
-  spanish: "es",
-  german: "de",
-  italian: "it",
-  portuguese: "pt",
-  dutch: "nl",
-};
+const TAVUS_LEGACY_LANGUAGE_CODES = LEGACY_LANGUAGE_NAME_CODES;
 
 export function pickEnum<T extends string>(
   value: unknown,
@@ -233,7 +229,7 @@ export function buildHeyGenSessionRequest(config: unknown): BuildResult {
 
   const avatarPersona: Record<string, unknown> = {
     voice_id: voiceId,
-    language: safeLanguageCode(raw.language, "fr"),
+    language: safeLanguageCode(raw.language, DEFAULT_LOCALE),
   };
   if (contextId) avatarPersona.context_id = contextId;
   const voiceSettings = buildHeyGenVoiceSettings(raw.voiceSettings);
@@ -263,7 +259,7 @@ export function buildHeyGenSessionRequest(config: unknown): BuildResult {
 // Tavus — POST /v2/conversations (Echo PAL)
 // ---------------------------------------------------------------------------
 
-/** `languages` codes; falls back to the deprecated `language` name, then to ["fr"]. */
+/** `languages` codes; falls back to the deprecated `language` name, then to the reference language. */
 export function normalizeTavusLanguages(languages: unknown, legacyLanguage?: unknown): string[] {
   if (Array.isArray(languages)) {
     const codes = languages
@@ -767,7 +763,7 @@ export function normalizeAnamSettings(value: unknown): AnamAvatarSettings {
     avatarId: typeof raw.avatarId === "string" ? raw.avatarId : "",
     avatarModel: pickEnum(raw.avatarModel, ANAM_AVATAR_MODELS, ANAM_DEFAULT_AVATAR_MODEL),
     voiceId: typeof raw.voiceId === "string" ? raw.voiceId : "",
-    languageCode: safeLanguageCode(raw.languageCode, "fr"),
+    languageCode: safeLanguageCode(raw.languageCode, DEFAULT_LOCALE),
     maxSessionLengthSeconds: boundedInteger(raw.maxSessionLengthSeconds, b.anamMaxSessionSeconds),
     directorNotes: {
       mode: pickEnum(notes.mode, ANAM_STYLE_MODES, "custom"),

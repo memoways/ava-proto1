@@ -16,8 +16,12 @@ import { STT_PROVIDER_LIST } from "@/services/stt/registry";
 import { STT_LOCALE_SUPPORT } from "@/services/stt/localeRequest";
 import type { STTProviderId } from "@/services/stt/types";
 import type { TTSProviderId } from "@/services/tts/types";
+import { SELECTABLE_STREAMING_AVATAR_PROVIDERS } from "../../../supabase/functions/_shared/streamingAvatarRequest";
+import type { StreamingAvatarProviderId } from "@/services/streamingAvatar/types";
 import {
   DEFAULT_LOCALE,
+  LOCALE_AVATAR_CHARACTERS,
+  LOCALE_AVATAR_VOICE_PROVIDERS,
   LOCALES,
   LOCALE_ADMIN_NAMES,
   LOCALE_TTS_ENGINES,
@@ -34,6 +38,13 @@ import {
 
 const INHERIT = "__inherit";
 const CHARACTER_LABELS: Record<LocaleVoiceCharacter, string> = { max: "Max", emma: "Emma" };
+const AVATAR_PROVIDER_LABELS: Record<StreamingAvatarProviderId, string> = {
+  heygen: "HeyGen",
+  tavus: "Tavus",
+  anam: "Anam",
+  lemonslice: "LemonSlice",
+  nuance: "Nuance",
+};
 
 /** One term per line. */
 function parseLines(value: string): string[] {
@@ -54,9 +65,9 @@ function formatPronunciations(list: readonly Pronunciation[]): string {
 }
 
 /**
- * Admin Expérience › Langues, part 2 (multilingual plan, lot M2): STT and TTS
- * of each language, voice per character × engine × language, engine per device
- * × language, pronunciations. Empty fields inherit (device, then the global
+ * Admin Expérience › Langues, part 2 (multilingual plan, lots M2 and M7): STT
+ * and TTS of each language, voice per character × engine × language, engine per
+ * device × language, pronunciations, avatar service and voices. Empty fields inherit (device, then the global
  * settings); French with nothing set plays exactly as before.
  */
 export default function LocaleServicesPanel() {
@@ -265,6 +276,55 @@ export default function LocaleServicesPanel() {
               </div>
             </div>
           ))}
+        </fieldset>
+
+        <fieldset className="space-y-3 rounded-lg border p-3" data-testid="locale-avatar-fieldset">
+          <legend className="px-1 text-sm font-semibold">Avatar vidéo</legend>
+          <div className="max-w-xs space-y-1.5">
+            <Label htmlFor="locale-avatar-provider">Service vidéo de la langue</Label>
+            <Select
+              value={entry.avatar.provider ?? INHERIT}
+              onValueChange={(provider) => edit((current) => ({
+                ...current,
+                avatar: { ...current.avatar, provider: provider === INHERIT ? null : provider as StreamingAvatarProviderId },
+              }))}
+            >
+              <SelectTrigger id="locale-avatar-provider" aria-label="Service vidéo de la langue"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value={INHERIT}>Celui de l'appareil ou le réglage global</SelectItem>
+                {SELECTABLE_STREAMING_AVATAR_PROVIDERS.map((provider) => <SelectItem key={provider} value={provider}>{AVATAR_PROVIDER_LABELS[provider]}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-2 md:grid-cols-4">
+            {LOCALE_AVATAR_CHARACTERS.flatMap((character) => LOCALE_AVATAR_VOICE_PROVIDERS.map((provider) => (
+              <div key={`${character}-${provider}`} className="space-y-1">
+                <Label className="text-xs" htmlFor={`locale-avatar-voice-${character}-${provider}`}>{CHARACTER_LABELS[character]} : voix {AVATAR_PROVIDER_LABELS[provider]}</Label>
+                <Input
+                  id={`locale-avatar-voice-${character}-${provider}`}
+                  className="h-8 text-xs"
+                  placeholder="voix du personnage"
+                  value={entry.avatar.voices[character][provider] ?? ""}
+                  onChange={(event) => edit((current) => {
+                    const id = event.target.value.trim();
+                    if (id) current.avatar.voices[character][provider] = id;
+                    else delete current.avatar.voices[character][provider];
+                    return current;
+                  })}
+                />
+              </div>
+            )))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Le service de la langue remplace celui de l'appareil pour un appel sans lien personnage ; un lien personnage
+            garde son service (il désigne un visage). {locale === DEFAULT_LOCALE
+              ? "En français, le code envoyé reste celui du réglage de chaque fournisseur."
+              : `Code envoyé : « ${locale} » (HeyGen, Anam, Tavus).`} Repli vocal sans voix de la langue : HeyGen et Anam
+            gardent la voix du personnage, qui lit le texte avec ce code (une voix multilingue parle la langue, une voix
+            monolingue garde son accent) ; la voix PAL de Tavus et la persona Nuance parlent avec leur propre voix. Tavus
+            en voix Ava et LemonSlice jouent la voix Ava de la langue (ci-dessus). Le repli est signalé dans la ligne
+            « Joué » et la console, jamais silencieux.
+          </p>
         </fieldset>
 
         <fieldset className="space-y-3 rounded-lg border p-3">

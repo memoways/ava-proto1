@@ -18,6 +18,7 @@ import {
   STREAMING_AVATAR_BOUNDS,
   TAVUS_DEFAULT_LANGUAGES,
 } from "../../../supabase/functions/_shared/streamingAvatarRequest";
+import { DEFAULT_LOCALE } from "../locale/locales";
 import { isTavusEchoEmotion, TAVUS_ECHO_EMOTION_TAGS } from "./protocolCommands";
 import {
   TAVUS_AVATAR_CHARACTERS,
@@ -61,7 +62,8 @@ export const streamingAvatarDefaults: StreamingAvatarSettings = {
     avatarId: "",
     voiceId: "",
     contextId: "",
-    language: "fr",
+    // The reference language; a session in another language sends its own (lot M7).
+    language: DEFAULT_LOCALE,
     quality: "high",
     encoding: "H264",
     maxSessionDurationSeconds: 0,

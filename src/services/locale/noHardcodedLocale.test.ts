@@ -22,9 +22,7 @@ const IGNORED = [/\.test\.tsx?$/, /__fixtures__\//, /^src\/integrations\/supabas
 
 /** File → lot that moves its language code into `src/services/locale/`. */
 const REMAINING_EXCEPTIONS: Record<string, string> = {
-  // M7 — avatars per language.
-  "src/services/streamingAvatar/settings.ts": "M7",
-  "supabase/functions/_shared/streamingAvatarRequest.ts": "M7",
+  // Empty since lot M7 (avatars per language): every language code lives in the locale module.
 };
 
 const LITERAL = /["']fr["']/;

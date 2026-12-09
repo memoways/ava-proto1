@@ -1017,13 +1017,21 @@ const IndexPRD4 = () => {
     // A linked character opens its own video service; otherwise Max follows the device
     // or the global switch and the others stay voice-only. A device set to voice
     // (smartphone by default) never connects a video room.
-    const { mode: outputMode, reason: outputModeReason, avatar: avatarSettings } = resolveCallVideo({
+    // The session language picks its avatar service, code and voices (lot M7); French with
+    // nothing set opens exactly the same room as before.
+    const sessionLocale = getSessionLocale();
+    const localeServices = getLocaleServices();
+    const { mode: outputMode, reason: outputModeReason, avatar: avatarSettings, localeAvatar } = resolveCallVideo({
       character: startingCharacter,
       configuredMode: outputSettings.mode,
       deviceClass,
       deviceServices: deviceSettings,
       avatar: configuredAvatarSettings,
+      locale: { code: sessionLocale, services: localeServices },
     });
+    if (outputMode === "streaming_avatar" && localeAvatar?.voice === "fallback") {
+      console.warn(`[PRD4] ${avatarSettings.activeProvider} has no avatar voice set for "${sessionLocale}": voice fallback`);
+    }
     outputSettingsRef.current = outputSettings;
     avatarSettingsRef.current = avatarSettings;
 
@@ -1050,9 +1058,11 @@ const IndexPRD4 = () => {
     // Settings pinned at call start; the voices are described once the profiles arrive.
     const recordStartedAt = new Date();
     const recordLlm = getLLMSettings();
+    // French keeps its record unchanged; another language is described with its services.
+    const recordLocale = sessionLocale === DEFAULT_LOCALE ? {} : { locale: sessionLocale, localeServices };
     const describeVoices = ([maxProfile, emmaProfile]: Awaited<typeof recordProfiles>) => ({
-      max: describeCurrentEffectiveVoice(deviceClass, "max", maxProfile, { deviceServices: deviceSettings, configuredOutput: outputSettings.mode, avatar: configuredAvatarSettings }),
-      emma: describeCurrentEffectiveVoice(deviceClass, "emma", emmaProfile, { deviceServices: deviceSettings, configuredOutput: outputSettings.mode, avatar: configuredAvatarSettings }),
+      max: describeCurrentEffectiveVoice(deviceClass, "max", maxProfile, { deviceServices: deviceSettings, configuredOutput: outputSettings.mode, avatar: configuredAvatarSettings, ...recordLocale }),
+      emma: describeCurrentEffectiveVoice(deviceClass, "emma", emmaProfile, { deviceServices: deviceSettings, configuredOutput: outputSettings.mode, avatar: configuredAvatarSettings, ...recordLocale }),
     });
     const sid = await createPRD4Session(
       state.userRoleProfile,
@@ -1090,6 +1100,8 @@ const IndexPRD4 = () => {
       output_mode_reason: outputModeReason,
       streaming_avatar_provider:
         outputMode === "streaming_avatar" ? avatarSettings.activeProvider : null,
+      locale: sessionLocale,
+      avatar_locale_voice: outputMode === "streaming_avatar" ? localeAvatar?.voice ?? null : null,
     });
     const startedAt = onboardingStartedAtRef.current;
     const posture = userPostureRef.current;

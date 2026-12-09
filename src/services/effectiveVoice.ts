@@ -272,10 +272,14 @@ export function describeEffectiveVoice(input: EffectiveVoiceInput): EffectiveVoi
     deviceClass: device,
     deviceServices,
     avatar: input.avatar,
+    ...(input.locale ? { locale: input.locale } : {}),
   });
-  // The settings the call opens with: the character link applied over the global blocks.
+  // The settings the call opens with: the character link, then the language (lot M7), over the global blocks.
   const avatar = decision.avatar;
-  const why = decision.reason === "character_link" ? " (lien personnage)" : "";
+  const why = (decision.reason === "character_link" ? " (lien personnage)" : "")
+    + (decision.localeAvatar?.providerFromLocale ? " (service de la langue)" : "")
+    + (decision.localeAvatar?.voice === "locale" ? " · voix de la langue" : "")
+    + (decision.localeAvatar?.voice === "fallback" ? " · repli : voix sans réglage pour la langue" : "");
   const base = { device, character, output: decision.mode, outputReason: decision.reason };
   const avaVoice = (avatarProvider: StreamingAvatarProviderId | null, prefix?: string): EffectiveVoice => {
     const speech = avaSpeech(input);

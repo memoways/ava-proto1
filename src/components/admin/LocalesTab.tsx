@@ -28,6 +28,7 @@ import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import LocaleServicesPanel from "@/components/admin/LocaleServicesPanel";
+import LocaleAvatarSyncPanel from "@/components/admin/LocaleAvatarSyncPanel";
 import TranslationsPanel from "@/components/admin/TranslationsPanel";
 import CharacterLinesPanel from "@/components/admin/CharacterLinesPanel";
 import QuestionnaireLinesPanel from "@/components/admin/QuestionnaireLinesPanel";
@@ -154,6 +155,7 @@ export default function LocalesTab() {
         </CardContent>
       </Card>
       <LocaleServicesPanel />
+      <LocaleAvatarSyncPanel />
       <TranslationsPanel onRowsChange={setTranslationRows} />
       <CharacterLinesPanel />
       <QuestionnaireLinesPanel />

@@ -108,6 +108,7 @@ describe("session language runtime", () => {
       code: "en",
       stt: { provider: null, model: "", languageCode: "", dictionary: [] },
       tts: { languageCode: "", pronunciations: [] },
+      avatar: { provider: null, voices: { max: {}, emma: {} } },
     });
     expect(document.documentElement.lang).toBe("en");
   });

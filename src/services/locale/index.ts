@@ -14,3 +14,5 @@ export * from "./review";
 export * from "./playerErrors";
 export * from "./videoSubtitles";
 export * from "./teaser";
+export * from "./avatars";
+export * from "./avatarSyncByLocale";
