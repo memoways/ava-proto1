@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue M9a, suite : textes allemands pour les testeurs] — 2026-12-09
+
+### Changed
+- `src/services/locale/translationDrafts.ts` : `REGISTER_RULES` et `registerRule` ; en allemand, les consignes des
+  brouillons d'écrans, de répliques et de questions suivent le registre du français (« tu » → « du », « vous » →
+  « Sie »). Consignes anglaises identiques (test ajouté dans `translationDrafts.test.ts`).
+
+### Données (base commune, hors dépôt)
+- 226 brouillons allemands générés (12 répliques, 214 textes vidéo ; estimé 0,04 $), 36 écrans au vouvoiement
+  régénérés au « Sie » (estimé < 0,01 $), 5 retouches manuelles, puis **574 traductions allemandes validées**
+  (décision d'Ulrich : validation en bloc). Relu dans les cinq environnements : tout validé, porte franchie.
+
+### Notes
+- Statut de l'allemand inchangé (« Sandbox » partout). Français et anglais inchangés. Aucune migration, Edge Function
+  ni réglage. Aucun texte relu par un natif. Prompt du lot suivant : `docs/prompt_reprise_multilingue_lot_m9b.md`.
+
 ## [Multilingue M9a, partie code : règles du moteur en allemand] — 2026-12-09
 
 ### Added

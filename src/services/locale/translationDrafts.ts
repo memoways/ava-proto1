@@ -119,6 +119,19 @@ export function formatUsd(value: number): string {
 
 const LANGUAGE_NAMES_EN: Record<TranslatableLocale, string> = { en: "English", de: "German", es: "Spanish" };
 
+/**
+ * Register chosen by Ulrich per target language (lot M9a, 9 December 2026: German « follows the French »).
+ * The journey screens say « tu » and the spoken questionnaire says « vous »: each text keeps its own register.
+ * Languages absent here keep the prompts used so far (English unchanged).
+ */
+export const REGISTER_RULES: Partial<Record<TranslatableLocale, string>> = {
+  de: "Register: follow the French of each text. French « tu » becomes « du » (with its verb forms and « dein »); French « vous » addressing one person becomes formal « Sie » (capitalised, with « Ihr », « Ihnen » and matching verb forms); a text that addresses no one stays neutral. Never switch a text from « du » to « Sie » or back.",
+};
+
+export function registerRule(locale: TranslatableLocale): string | null {
+  return REGISTER_RULES[locale] ?? null;
+}
+
 export function buildDraftMessages(keys: readonly UiTextKey[], locale: TranslatableLocale) {
   const texts = Object.fromEntries(keys.map((key) => {
     const entry: { fr: string; screen: string; note?: string } = UI_CATALOG[key];
@@ -126,7 +139,9 @@ export function buildDraftMessages(keys: readonly UiTextKey[], locale: Translata
   }));
   const system = [
     `You translate the French player interface of "Où est Ava ?", an interactive film experience in which players phone the film's characters, into ${LANGUAGE_NAMES_EN[locale]}.`,
-    "Keep the tone: short, warm, informal (French « tu » becomes the informal register of the target language when it has one).",
+    registerRule(locale)
+      ? `Keep the tone: short and warm. ${registerRule(locale)}`
+      : "Keep the tone: short, warm, informal (French « tu » becomes the informal register of the target language when it has one).",
     "Translate faithfully, sentence by sentence: never rewrite, shorten, explain or add anything (the player's role and the briefing are fixed texts).",
     "Keep the film title « Où est Ava ? » untranslated. Keep every {marker} exactly as written. Keep typographic ellipses (…).",
     "Return only JSON: an object mapping each key to its translation, with exactly the keys given.",
@@ -245,6 +260,7 @@ export function buildLineDraftMessages(lines: readonly string[], character: stri
   const system = [
     `You translate into ${LANGUAGE_NAMES_EN[locale]} short lines that ${character}, a character of the film "Où est Ava ?", says aloud on the phone.`,
     "Each line must sound like a native speaker on a call: natural, short, same hesitation and same level of politeness as the French. No calque, no added information.",
+    ...(registerRule(locale) ? [registerRule(locale)!] : []),
     "Keep proper names unchanged and keep typographic ellipses (…).",
     "Return only JSON: an object mapping each number to its translation.",
   ].join("\n");
@@ -299,6 +315,7 @@ export function buildQuestionnaireDraftMessages(lines: readonly string[], _unuse
   const system = [
     `You translate into ${LANGUAGE_NAMES_EN[locale]} questions that a short feedback form asks aloud and in writing after an interactive fiction, "Où est Ava ?".`,
     "Each question must read naturally to a native speaker, polite and short, with the same meaning as the French. No calque, no added information, no answer suggested.",
+    ...(registerRule(locale) ? [registerRule(locale)!] : []),
     "Keep proper names unchanged. Return only JSON: an object mapping each number to its translation.",
   ].join("\n");
   return [

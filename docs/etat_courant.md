@@ -1,3 +1,15 @@
+**Multilingue, lot M9a suite : allemand prêt pour les testeurs (9 décembre, code client + données)** : décisions
+d'Ulrich, validation en bloc et registre « suivre le français ». Les brouillons allemands reçoivent maintenant le
+registre du texte français (« du » sur le parcours, « Sie » au questionnaire à la voix) ; anglais inchangé. Constat :
+les 323 brouillons d'écrans existants tutoyaient tous ; les 36 textes au vouvoiement ont été régénérés au « Sie ».
+Fait via la session admin locale : 226 brouillons manquants (0,04 $ estimés), 36 réécrits (< 0,01 $), **574
+traductions allemandes validées** ; relu dans les cinq environnements : écrans 323/323, répliques 23/23, questions
+12/12 (Ulrich) et 6/6, textes vidéo 216/216. **Allemand toujours « Sandbox »** (production comprise). Restent : voix
+DE non choisies, STT Gamilab français seulement, noms propres, teaser et sous-titres français, aucun natif n'a relu,
+parcours allemand pas joué de bout en bout. Site publié sur `d67788e1` au début du lot. Message aux testeurs prêt
+dans le plan. [Plan](plan_multilingue_ava.md#exécution-lot-m9a-suite-9-décembre-2026--textes-allemands-pour-les-testeurs)
+· [reprise M9b](prompt_reprise_multilingue_lot_m9b.md).
+
 **Multilingue, lot M9a partie code : le moteur lit l'allemand (9 décembre, code client)** : les deux décisions
 d'Ulrich (validation en bloc, registre) manquaient : **seule la partie code est faite**, aucun texte généré ni validé,
 aucun coût. `src/services/lexicon/de.ts` et son corpus : demande de récit, acceptation, gravité, identité, nom du
