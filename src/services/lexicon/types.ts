@@ -58,5 +58,13 @@ export interface Lexicon {
     past: RegExp;
     /** A reply sentence saying what the character lives or feels now, whatever its tense. */
     feelingNow: RegExp;
+    /**
+     * Words never read as a concrete link between what is heard and a video's texts (lot M6): articles,
+     * pronouns, auxiliaries. Folded by the reader (accents removed, lower case). Outside French, the French list applies too
+     * (`overlayVideoSelector.ts`): a video text without a translation is still French.
+     */
+    linkStopwords: readonly string[];
+    /** Words too vague to be a link when a concrete shared word is required (time, thing, day…). Folded by the reader. */
+    vagueLinkWords: readonly string[];
   };
 }

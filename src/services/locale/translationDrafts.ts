@@ -297,3 +297,26 @@ export function generateQuestionnaireDrafts(
 export function draftLanguageLabel(locale: TranslatableLocale): string {
   return LOCALE_ADMIN_NAMES[locale].toLowerCase();
 }
+
+// ── Texts of the videos (lot M6) ─────────────────────────────────────────────
+
+export function buildVideoTextDraftMessages(lines: readonly string[], _unused: string, locale: TranslatableLocale) {
+  const system = [
+    `You translate into ${LANGUAGE_NAMES_EN[locale]} the texts that describe short videos of the film "Où est Ava ?": titles, editorial context, descriptions of what the image shows, transcriptions of what is said.`,
+    "A program reads them to find the video that shows what a character is saying: keep every concrete element (places, objects, actions, people, times), in the words a native speaker would use. No calque, nothing added, nothing summarised.",
+    "Keep proper names unchanged. Return only JSON: an object mapping each number to its translation.",
+  ].join("\n");
+  return [
+    { role: "system" as const, content: system },
+    { role: "user" as const, content: JSON.stringify(Object.fromEntries(lines.map((line, index) => [String(index + 1), line]))) },
+  ];
+}
+
+/** Drafts of one video's texts, keyed by French text. Same limits and same estimate as the scripted lines. */
+export function generateVideoTextDrafts(
+  lines: readonly string[],
+  locale: TranslatableLocale,
+  llm: typeof callLLM = callLLM,
+): Promise<Map<string, string>> {
+  return generateLineDrafts(lines, "", locale, llm, buildVideoTextDraftMessages);
+}

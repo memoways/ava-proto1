@@ -42,8 +42,8 @@ const TABLE = "translations_global";
 export interface TranslationRow {
   id?: string;
   locale: TranslatableLocale;
-  /** Interface text (`ui`) or a scripted line of a character (`character`, lot M4). */
-  scope: "ui" | "character" | "questionnaire";
+  /** Interface text (`ui`), a scripted line of a character (`character`, lot M4), a questionnaire question (lot M8), a video text (`video`, lot M6). */
+  scope: "ui" | "character" | "questionnaire" | "video";
   entity_id: string;
   field: string;
   value: string;

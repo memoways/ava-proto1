@@ -4,6 +4,28 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M6 : textes des vidéos lus dans la langue de la session] — 2026-12-09
+
+### Added
+- Portée `video` de `translations_global` (déjà permise par le schéma, aucune migration) : titre, Contexte,
+  description, description IA et transcription d'un extrait parlé, par vidéo (`entity_id` = id Notion) et par texte
+  (`field` = nom + empreinte du français : un texte réécrit dans Notion perd sa traduction). Module
+  `src/services/locale/videoTexts.ts`, lu une fois au début d'une session non française, jamais attendu.
+- Admin Expérience › Langues › « Textes des vidéos » : français à gauche, traduction à droite, brouillon → relu →
+  validé, brouillons LLM par vidéo avec coût affiché avant l'appel.
+- Lexique : mots vides et mots vagues du lien entre réplique et vidéo, en français (déplacés tels quels) et en anglais.
+
+### Changed
+- Sélecteur de cinématiques superposées et sélecteur d'extraits : candidats, classement, sélection et contrôle du mot
+  commun lisent les textes vidéo dans la langue de la session ; la vidéo jouée, ce que le personnage apprend après la
+  vidéo, le Game Master, l'admin et Notion restent en français (l'id choisi revient à la ligne d'origine).
+- Hors français, les mots vides et vagues anglais s'ajoutent aux français (un texte non traduit reste français).
+
+### Unchanged
+- Français identique : mêmes listes de mots, même tableau de vidéos, aucune lecture de traduction.
+- Aucune migration, aucune Edge Function, aucun réglage, aucun appel au modèle, Notion et Base Caractères non touchés.
+- Pistes de sous-titres et teaser par langue : proposés (lot M6b), non faits.
+
 ## [Multilingue, M8b : langue dans Notion et lecture française en base] — 2026-12-09
 
 ### Added

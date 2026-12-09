@@ -31,7 +31,7 @@ import { asksForAccount } from "@/services/accountRequest";
 import { getLexicon } from "@/services/lexicon";
 import type { CinematicPresentation } from "@/services/cinematicTransition";
 import type { ExperiencePath } from "@/services/experienceFrame";
-import { checkOverlayLink, cueWords, OVERLAY_MIN_CONFIDENCE, overlayShortId, VAGUE_LINK_WORDS, wordIn, wordIndex, type Message } from "@/services/overlayVideoSelector";
+import { checkOverlayLink, cueWords, OVERLAY_MIN_CONFIDENCE, overlayShortId, isVagueLinkWord, wordIn, wordIndex, type Message } from "@/services/overlayVideoSelector";
 import type { ExtractMemoryLink, ExtractPlacement, ExtractSettings } from "@/services/settingsService";
 import { capVideoText } from "@/services/videoCandidateLine";
 import { videoAvailableForCharacter, videoNature } from "@/services/videoEligibility";
@@ -321,7 +321,7 @@ export function extractRelevance(
   const fromQuestion = new Set(cueWords(context.userMessage, extraNames).content);
   const fromReply = new Set(sentencesOf(context.replyText).slice(0, EXTRACT_ANCHOR_REPLY_SENTENCES)
     .flatMap((sentence) => cueWords(sentence, extraNames).content));
-  const usable = (word: string) => !VAGUE_LINK_WORDS.has(word) && specific(word);
+  const usable = (word: string) => !isVagueLinkWord(word) && specific(word);
   const scores = new Map<string, number>();
   for (const video of candidates) {
     const index = wordIndex(extractOwnText(video));

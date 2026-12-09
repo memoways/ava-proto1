@@ -589,6 +589,60 @@ Lovable avec un droit `service_role` en plus (fichier du dépôt aligné), fonct
 **Non vérifié** : « Langue » sur une vraie ligne, lecture française de bout en bout (aucun questionnaire hors
 français en base), admin non publié.
 
+### Exécution lot M6 (9 décembre 2026)
+
+Branche `claude/multilingue-m6-videos`, code client seul. Aucune migration, aucune Edge Function, aucun réglage, aucun
+appel au modèle, Notion et Base Caractères non touchés. Site publié sur `2e0f64eb` (M8b) au début du lot.
+
+**Inventaire de ce qui est français dans le parcours vidéo** (en base le 9 décembre : 86 vidéos, dont 37 extraits,
+31 parlés ; 0 traduction de portée `video`)
+
+| Élément | Vu par le joueur | Lu par la sélection | Traité |
+| --- | --- | --- | --- |
+| Capsule « Une vidéo arrive », boutons du lecteur (plein écran, passer, tourner le téléphone) | Oui | — | Déjà au catalogue (M3) |
+| Titres, Contexte, Description, Description IA | Non | Oui (sélecteurs et contrôle du mot commun) | **M6** : traduits par vidéo |
+| Transcription d'un extrait parlé | Entendue en français (son du film) | Oui | **M6** pour la sélection ; sous-titres : M6b |
+| Mots vides et mots vagues du contrôle du lien | — | Oui | **M6** : lexique `fr` (inchangé) et `en` |
+| Contexte post-vidéo donné au personnage, bloc vidéos du Game Master | Non | Non (GM : choix par le sens) | Restent français (faits en français, §3.3) |
+| Teaser d'introduction | Oui (image et son) | — | Une seule adresse, écrite dans le code : M6b |
+| Cinématiques | Oui | — | Inchangées (§3.6) |
+
+**Fait**
+- **Textes vidéo traduits** : portée `video` de `translations_global` (permise depuis M3c, RLS inchangées) ;
+  `entity_id` = id Notion de la vidéo (id de ligne à défaut), `field` = nom du texte + empreinte du français : un
+  texte réécrit dans Notion perd sa traduction et réapparaît comme manquant (jamais de traduction qui décrit une autre
+  scène). La synchro Notion n'écrit pas cette table : les traductions sont préservées sans changer `sync-notion`.
+- **Lecture** (`src/services/locale/videoTexts.ts`) : une lecture par langue au début d'une session non française,
+  jamais attendue ; texte manquant → français, signalé une fois (alerte en sandbox, erreur en production).
+- **Sélection** : cinématique superposée et extraits reçoivent les vidéos traduites (candidats, classement par la
+  question, mots spécifiques, sélection, contrôle du mot commun). L'id choisi revient à la ligne française : vidéo
+  jouée, contexte post-vidéo du personnage, journal, admin et Notion inchangés. Le bloc vidéos du Game Master reste
+  français.
+- **Lexique** : `linkStopwords` et `vagueLinkWords` (français déplacé tel quel depuis `overlayVideoSelector.ts`,
+  anglais ajouté) ; hors français, les deux listes s'additionnent.
+- **Admin** Expérience › Langues › « Textes des vidéos » : choix de la vidéo, français à gauche, traduction à droite,
+  Relu / Valider, brouillons LLM **par vidéo** (un appel, coût affiché et confirmé avant, plafond 0,05 $ inchangé).
+
+**Preuves** : tests `videoTexts.test.ts` (français sans lecture ; traduction lue ; texte réécrit ignoré ; « tyre »
+lié au texte traduit et pas au français « pneu » ; mots vides anglais jamais liés ; listes françaises identiques).
+`test:quality` (3 086 tests), `test:delivery` (42), `test:e2e:prepush`.
+
+**Effet en jeu à la livraison : aucun** tant qu'aucun texte vidéo n'est traduit et validé (0 en base). Coût pour
+tout traduire, à confirmer dans l'admin vidéo par vidéo : quelques millièmes de dollar par vidéo.
+
+**Proposé, non fait (lot M6b, accord d'Ulrich requis)**
+1. **Sous-titres des extraits parlés** (31) : colonne `subtitle_tracks` (langue → adresse VTT) sur `video_triggers`,
+   saisie dans l'admin Vidéos et préservée par `sync-notion` (Edge Function à modifier et redéployer), lue par le
+   lecteur (`<track>` sur le `<video>` natif hls.js), aucune piste en français. Sources à décider : fichiers VTT
+   rédigés depuis la transcription traduite (validée), hébergés où Ulrich l'indique (Gumlet ou stockage Lovable).
+   Variante sans migration : piste stockée comme ligne `translations_global` (`field` `subtitle_track`), sans saisie
+   dans l'admin Vidéos.
+2. **Teaser par langue** : aujourd'hui une adresse Gumlet écrite dans `IndexPRD4.tsx`. Il faut une version anglaise
+   du teaser (montage ou sous-titres incrustés) fournie par Ulrich, puis une adresse par langue (code ou réglage).
+3. Traduction et validation des textes vidéo : **à faire par Ulrich** dans l'admin.
+
+**Non vérifié** : aucun parcours anglais réel avec extrait, aucun appel au modèle, anglais non relu par un natif.
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).

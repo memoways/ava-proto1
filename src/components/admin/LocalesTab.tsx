@@ -31,6 +31,7 @@ import LocaleServicesPanel from "@/components/admin/LocaleServicesPanel";
 import TranslationsPanel from "@/components/admin/TranslationsPanel";
 import CharacterLinesPanel from "@/components/admin/CharacterLinesPanel";
 import QuestionnaireLinesPanel from "@/components/admin/QuestionnaireLinesPanel";
+import VideoTextsPanel from "@/components/admin/VideoTextsPanel";
 
 /**
  * Admin Expérience › Langues: part 1 (multilingual plan, lot M1), status of each
@@ -156,6 +157,7 @@ export default function LocalesTab() {
       <TranslationsPanel onRowsChange={setTranslationRows} />
       <CharacterLinesPanel />
       <QuestionnaireLinesPanel />
+      <VideoTextsPanel />
     </div>
   );
 }
