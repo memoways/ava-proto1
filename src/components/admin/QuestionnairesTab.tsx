@@ -190,7 +190,7 @@ function QuestionnaireAnswers({ sessions, onRefresh }: Props) {
             </DialogTitle>
           </DialogHeader>
           {viewSession && isConversationalQuestionnaire(viewSession.questionnaire_responses) && (
-            <ConversationalQuestionnaireDetail data={viewSession.questionnaire_responses} />
+            <ConversationalQuestionnaireDetail data={viewSession.questionnaire_responses} locale={viewSession.locale} sessionId={viewSession.id} />
           )}
           {viewSession?.questionnaire_responses && !isConversationalQuestionnaire(viewSession.questionnaire_responses) && (
             <div className="space-y-4">

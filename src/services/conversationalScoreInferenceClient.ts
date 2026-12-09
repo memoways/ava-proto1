@@ -14,15 +14,17 @@ import { withTimeout } from "./asyncUtils";
 import { requestScoreInference, SCORE_RESPONSE_FORMAT, type ScoreInferenceRequest } from "./conversationalScoreInference";
 import type { ScoreInference } from "./conversationalQuestionnaireFlow";
 import { recordVoiceError } from "./voiceTelemetry";
+import { getSessionLocale } from "./locale/runtime";
 
 /** `error_type` prefix read by Admin › Alertes to count failures of the proposed note. */
 export const QUESTIONNAIRE_SCORE_ERROR_PREFIX = "questionnaire_score_";
 
 export async function requestQuestionnaireScore(
-  request: ScoreInferenceRequest,
+  input: ScoreInferenceRequest,
   sessionId: string | null,
   signal?: AbortSignal,
 ): Promise<ScoreInference | null> {
+  const request: ScoreInferenceRequest = { ...input, locale: input.locale ?? getSessionLocale() };
   const settings = await withTimeout("questionnaire score settings", loadQuestionnaireScoreSettingsFromDB(), 1500).catch(() => getQuestionnaireScoreSettings());
   if (signal?.aborted) return null;
   return requestScoreInference(request, {

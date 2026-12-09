@@ -4,6 +4,13 @@
  * device filter. PRD4 and legacy answers keep their own rendering.
  */
 import { useMemo, useState } from "react";
+import { Loader2, Languages } from "lucide-react";
+import { toast } from "sonner";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import type { ConversationalDimensionKey, QuestionnaireConversationalData } from "@/types";
 import { CONVERSATIONAL_DIMENSIONS, GLOBAL_OPINION_LABEL, globalOpinionText } from "@/services/conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "@/services/conversationalQuestionnaireFlow";
@@ -11,10 +18,18 @@ import {
   aggregateConversational,
   DEVICE_LABELS,
   filterByDevice,
+  filterByLocale,
   type ConversationalRow,
   type DeviceFilter,
+  type LocaleFilter,
 } from "@/services/conversationalQuestionnaireAggregate";
 import ConversationalRadar from "@/components/questionnaire/ConversationalRadar";
+import { DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, isLocale } from "@/services/locale/locales";
+import {
+  cacheFrench, estimateFrenchReading, needsFrenchReading, questionnaireTexts, readCachedFrench,
+  translateQuestionnaireToFrench, untranslated,
+} from "@/services/locale/questionnaireFrench";
+import { formatUsd } from "@/services/locale/translationDrafts";
 
 const CALL_MODE_LABELS = { streaming_avatar: "Avatar vidéo", tts: "Voix seule" } as const;
 
@@ -27,7 +42,9 @@ const FILTERS: Array<{ value: DeviceFilter; label: string }> = [
 
 export function ConversationalQuestionnairesPanel({ rows }: { rows: ConversationalRow[] }) {
   const [device, setDevice] = useState<DeviceFilter>("all");
-  const filtered = useMemo(() => filterByDevice(rows, device), [rows, device]);
+  const [language, setLanguage] = useState<LocaleFilter>("all");
+  const languages = useMemo(() => [...new Set(rows.map((row) => row.locale))].sort(), [rows]);
+  const filtered = useMemo(() => filterByLocale(filterByDevice(rows, device), language), [rows, device, language]);
   const aggregate = useMemo(() => aggregateConversational(filtered), [filtered]);
   const means = useMemo(() => {
     const values: Partial<Record<ConversationalDimensionKey, number | null>> = {};
@@ -54,6 +71,21 @@ export function ConversationalQuestionnairesPanel({ rows }: { rows: Conversation
             </button>
           ))}
         </div>
+        {languages.length > 1 ? (
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrer par langue">
+            {["all", ...languages].map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={language === value}
+                onClick={() => setLanguage(value)}
+                className={`rounded-md border px-3 py-1 text-xs ${language === value ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-primary"}`}
+              >
+                {value === "all" ? "Toutes langues" : isLocale(value) ? LOCALE_ADMIN_NAMES[value] : "Langue inconnue"}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {aggregate.total === 0 ? (
@@ -104,7 +136,7 @@ export function ConversationalQuestionnairesPanel({ rows }: { rows: Conversation
                 {aggregate.verbatims[key].map((v) => (
                   <li key={v.sessionId} className="rounded bg-muted/20 p-2 text-sm">
                     <p className="text-xs text-muted-foreground">
-                      {v.label} · {v.device ? DEVICE_LABELS[v.device] : "appareil inconnu"} · {v.score === null ? "non évalué" : `${v.score}/5`}
+                      {v.label} · {v.device ? DEVICE_LABELS[v.device] : "appareil inconnu"}{isLocale(v.locale) && v.locale !== DEFAULT_LOCALE ? ` · ${LOCALE_ADMIN_NAMES[v.locale]}` : ""} · {v.score === null ? "non évalué" : `${v.score}/5`}
                     </p>
                     {v.answer && <p className="italic">{v.answer}</p>}
                     {v.followUp?.answer && (
@@ -135,8 +167,40 @@ export function ConversationalQuestionnairesPanel({ rows }: { rows: Conversation
   );
 }
 
-export function ConversationalQuestionnaireDetail({ data }: { data: QuestionnaireConversationalData }) {
+/** « FR : … » under a text written in another language, once the reading was asked for. */
+function FrenchLine({ french, id }: { french: ReadonlyMap<string, string>; id: string }) {
+  const text = french.get(id);
+  return text ? <p className="text-xs text-muted-foreground" lang={DEFAULT_LOCALE} data-testid={`french-${id}`}>FR : {text}</p> : null;
+}
+
+/**
+ * `locale`: the language of the session. In another language than French the answers stay as given and a French
+ * reading can be asked for (cost shown first, one call, kept in this browser, never written to the database).
+ */
+export function ConversationalQuestionnaireDetail({ data, locale, sessionId: rowId }: { data: QuestionnaireConversationalData; locale?: string | null; sessionId?: string }) {
   const context = data.session_context;
+  const texts = useMemo(() => questionnaireTexts(data), [data]);
+  const sessionId = rowId ?? context?.session_id ?? data.started_at;
+  const [french, setFrench] = useState<ReadonlyMap<string, string>>(() => readCachedFrench(sessionId, texts));
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const foreign = needsFrenchReading(locale);
+  const missing = untranslated(texts, french);
+  const estimate = useMemo(() => estimateFrenchReading(missing), [missing]);
+  const translate = async () => {
+    setBusy(true);
+    try {
+      const done = await translateQuestionnaireToFrench(missing, String(locale));
+      const merged = new Map([...french, ...done]);
+      cacheFrench(sessionId, texts, merged);
+      setFrench(merged);
+      toast.success(`${done.size} texte(s) traduit(s) en français`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Traduction impossible.");
+    } finally {
+      setBusy(false);
+    }
+  };
   const values: Partial<Record<ConversationalDimensionKey, number | null>> = {};
   for (const key of CONVERSATIONAL_DIMENSIONS) values[key] = data.dimensions[key]?.score ?? null;
   return (
@@ -145,7 +209,18 @@ export function ConversationalQuestionnaireDetail({ data }: { data: Questionnair
         Conversationnel · {context?.device_class ? DEVICE_LABELS[context.device_class] : "appareil inconnu"}
         {context?.call_mode ? ` · ${CALL_MODE_LABELS[context.call_mode]}${context.avatar_fallback ? " (repli voix)" : ""}` : ""}
         {" · "}synthèse {data.summary?.edited_by_user ? "corrigée par la personne" : "non modifiée"}
+        {foreign && isLocale(locale) ? ` · langue de la personne : ${LOCALE_ADMIN_NAMES[locale]}` : ""}
       </p>
+      {foreign ? (
+        <div className="flex flex-wrap items-center gap-2" data-testid="french-reading">
+          <Button variant="outline" size="sm" disabled={busy || missing.length === 0 || !estimate.allowed} onClick={() => setConfirm(true)}>
+            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Languages className="mr-2 h-4 w-4" />}
+            {missing.length === 0 ? "Lu en français" : `Lire en français (${missing.length} textes, coût estimé ${formatUsd(estimate.costUsd)})`}
+          </Button>
+          {!estimate.allowed && missing.length > 0 ? <span className="text-xs text-destructive">{estimate.reason}</span> : null}
+          <span className="text-xs text-muted-foreground">Les réponses restent dans la langue de la personne ; la traduction est une aide de lecture.</span>
+        </div>
+      ) : null}
       <ConversationalRadar values={values} title="Notes par dimension" />
       {CONVERSATIONAL_DIMENSIONS.map((key) => {
         const d = data.dimensions[key];
@@ -154,11 +229,18 @@ export function ConversationalQuestionnaireDetail({ data }: { data: Questionnair
           <div key={key} className="border-t pt-2">
             <p className="text-sm font-medium">{DIMENSION_LABELS[key]} — {d.score === null ? "non évalué" : `${d.score}/5`}</p>
             <p className="text-xs text-muted-foreground">{d.question}</p>
+            <FrenchLine french={french} id={`dimensions.${key}.question`} />
             {d.answer && <p className="text-sm italic">{d.answer}</p>}
+            <FrenchLine french={french} id={`dimensions.${key}.answer`} />
             {d.follow_up && (
-              <p className="mt-1 text-sm"><span className="text-xs text-muted-foreground">{d.follow_up.question} </span><span className="italic">{d.follow_up.answer || "—"}</span></p>
+              <>
+                <p className="mt-1 text-sm"><span className="text-xs text-muted-foreground">{d.follow_up.question} </span><span className="italic">{d.follow_up.answer || "—"}</span></p>
+                <FrenchLine french={french} id={`dimensions.${key}.follow_up.question`} />
+                <FrenchLine french={french} id={`dimensions.${key}.follow_up.answer`} />
+              </>
             )}
             {d.score_comment && <p className="mt-1 text-xs">Commentaire : <span className="italic">{d.score_comment}</span></p>}
+            <FrenchLine french={french} id={`dimensions.${key}.score_comment`} />
           </div>
         );
       })}
@@ -166,6 +248,7 @@ export function ConversationalQuestionnaireDetail({ data }: { data: Questionnair
         <div className="border-t pt-2">
           <p className="text-sm font-medium">{GLOBAL_OPINION_LABEL}</p>
           <p className="text-sm italic">{globalOpinionText(data.choices)}</p>
+          <FrenchLine french={french} id="choices.opinion" />
         </div>
       )}
       {data.consent?.contact_email && (
@@ -175,6 +258,21 @@ export function ConversationalQuestionnaireDetail({ data }: { data: Questionnair
           {data.consent.opt_in_feedback ? " · feedback détaillé" : ""}
         </p>
       )}
+      <AlertDialog open={confirm} onOpenChange={setConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Lire {missing.length} texte(s) en français ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Un appel LLM, coût estimé {formatUsd(estimate.costUsd)}. La traduction reste dans ce navigateur : rien n'est écrit dans
+              la base ni dans Notion, et les réponses d'origine ne changent pas.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setConfirm(false); void translate(); }}>Traduire</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

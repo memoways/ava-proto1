@@ -14,7 +14,7 @@
  * `{name}` marks a value inserted at display time.
  *
  * Out of the catalogue on purpose: what the characters say (lot M4), the
- * spoken questionnaire and the newsletter consent shown there (lot M8), videos (lot M6), the back-office (French).
+ * questions written in the back-office (lot M8, `questionnaireLines.ts`), videos (lot M6), the back-office (French).
  */
 
 export interface CatalogEntry {
@@ -47,6 +47,13 @@ const PAGE = "src/pages/IndexPRD4.tsx";
 const MIC_ERRORS = "src/services/micStartError.ts";
 const PLAYER = "src/components/GumletVideoPlayer.tsx";
 const PLAYER_ERRORS = "src/services/locale/playerErrors.ts";
+
+const VOICE_Q = "src/components/prd4/ConversationalQuestionnaire.tsx";
+const VOICE_REVIEW = "src/components/prd4/ConversationalReview.tsx";
+const VOICE_FLOW = "src/services/conversationalQuestionnaireFlow.ts";
+const DICTATION = "src/hooks/useDictation.ts";
+const VOICE_SCREEN = "Questionnaire à la voix";
+const VOICE_REVIEW_SCREEN = "Questionnaire à la voix : synthèse";
 
 const ACCESS_SCREEN = "Porte d'accès";
 const INVITE_SCREEN = "Porte d'accès invitée";
@@ -387,6 +394,104 @@ export const UI_CATALOG = {
   "video.rotate": { fr: "Tournez le téléphone en mode horizontal", screen: VIDEO_SCREEN, file: PLAYER },
   "video.fullscreen": { fr: "Plein écran ⤢", screen: VIDEO_SCREEN, file: PLAYER },
   "video.skip": { fr: "Passer →", screen: VIDEO_SCREEN, file: PLAYER },
+
+  "voiceQuestionnaire.welcomeTitle": { fr: "Vos retours vont nous aider à améliorer l'expérience.", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.privacy1": { fr: "Quelques choix rapides et six questions courtes, à voix haute ou par écrit.", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.privacy2": { fr: "Vos réponses sont enregistrées au fur et à mesure, sous forme de texte. Vous pourrez les relire et les corriger à la fin.", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.privacy3": { fr: "Le micro reste ouvert pendant les questions. Votre voix est transcrite en texte par un service spécialisé ; nous ne gardons aucun enregistrement audio.", screen: VOICE_SCREEN, file: VOICE_Q, note: "Information de confidentialité : à relire par un natif." },
+  "voiceQuestionnaire.privacy4": { fr: "L'équipe lit vos réponses pour améliorer l'expérience. Des services techniques (transcription, analyse, stockage) les traitent pour nous.", screen: VOICE_SCREEN, file: VOICE_Q, note: "Information de confidentialité : à relire par un natif." },
+  "voiceQuestionnaire.privacy5": { fr: "Aucun nom demandé, mais vos réponses restent liées à votre session de test. Si vous laissez votre email (facultatif), il est enregistré avec elles.", screen: VOICE_SCREEN, file: VOICE_Q, note: "Information de confidentialité : à relire par un natif." },
+  "voiceQuestionnaire.privacyLink": { fr: "Détail de la confidentialité", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.start": { fr: "D'accord, je réponds de vive voix", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.intro": { fr: "Répondez à voix haute, librement, comme si vous racontiez à quelqu'un, puis touchez «\u00A0Question suivante\u00A0». Vous pouvez aussi écrire.", screen: VOICE_SCREEN, file: VOICE_Q, note: "Le nom du bouton cité doit rester celui de voiceQuestionnaire.next." },
+  "voiceQuestionnaire.exit": { fr: "Quitter le questionnaire", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.progress": { fr: "Progression du questionnaire", screen: VOICE_SCREEN, file: VOICE_Q, note: "Lu par les lecteurs d'écran." },
+  "voiceQuestionnaire.progressValue": { fr: "Dimension {step} sur {total}", screen: VOICE_SCREEN, file: VOICE_FLOW, note: "Lu par les lecteurs d'écran. {step} : numéro de l'étape, {total} : nombre d'étapes." },
+  "voiceQuestionnaire.micCut": { fr: "Micro coupé", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.micPaused": { fr: "Micro en pause", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.micOpen": { fr: "Micro ouvert, je vous écoute", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.micOpening": { fr: "Micro en cours d'ouverture…", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.micFinishing": { fr: "Je termine…", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.micResume": { fr: "Reprendre le micro", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.micCutAction": { fr: "Couper le micro", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.dictationUnavailable": { fr: "Micro indisponible : vous pouvez écrire votre réponse.", screen: VOICE_SCREEN, file: DICTATION },
+  "voiceQuestionnaire.dictationDenied": { fr: "Micro refusé : vous pouvez écrire votre réponse, ou autoriser le micro dans les réglages du navigateur.", screen: VOICE_SCREEN, file: DICTATION },
+  "voiceQuestionnaire.dictationError": { fr: "{title} : vous pouvez écrire votre réponse.", screen: VOICE_SCREEN, file: DICTATION, note: "{title} : titre de l'erreur de micro (textes « mic.* » du catalogue)." },
+  "voiceQuestionnaire.answerPlaceholder": { fr: "Répondez à voix haute ou écrivez ici…", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.answerLabel": { fr: "Votre réponse", screen: VOICE_SCREEN, file: VOICE_Q, note: "Étiquette lue par les lecteurs d'écran." },
+  "voiceQuestionnaire.followUpAnswerLabel": { fr: "Votre réponse à cette question", screen: VOICE_SCREEN, file: VOICE_Q, note: "Étiquette lue par les lecteurs d'écran." },
+  "voiceQuestionnaire.followUpTag": { fr: "Une autre question", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.reviewPrevious": { fr: "Revoir ma question et ma réponse", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.wait": { fr: "Un instant…", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.next": { fr: "Question suivante", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.pass": { fr: "Passer", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.continue": { fr: "Continuer", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.seeSummary": { fr: "Voir ma synthèse", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.profileTitle": { fr: "Profil", screen: VOICE_SCREEN, file: VOICE_FLOW },
+  "voiceQuestionnaire.quickStart": { fr: "Pour commencer, deux choix rapides.", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.quickEnd": { fr: "Deux choix rapides pour terminer le bilan.", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.ageLabel": { fr: "Votre âge", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.familiarityLabel": { fr: "Êtes-vous familier des expériences interactives ?", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.familiarityNever": { fr: "Jamais", screen: VOICE_SCREEN, file: VOICE_Q, note: "Choix affiché ; la réponse enregistrée reste « Jamais »." },
+  "voiceQuestionnaire.familiaritySometimes": { fr: "Parfois", screen: VOICE_SCREEN, file: VOICE_Q, note: "Choix affiché ; la réponse enregistrée reste « Parfois »." },
+  "voiceQuestionnaire.familiarityOften": { fr: "Souvent", screen: VOICE_SCREEN, file: VOICE_Q, note: "Choix affiché ; la réponse enregistrée reste « Souvent »." },
+  "voiceQuestionnaire.durationLabel": { fr: "La durée de l'expérience était…", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.durationShort": { fr: "Trop court", screen: VOICE_SCREEN, file: VOICE_Q, note: "Choix affiché ; la réponse enregistrée reste « Trop court »." },
+  "voiceQuestionnaire.durationRight": { fr: "Juste", screen: VOICE_SCREEN, file: VOICE_Q, note: "Choix affiché ; la réponse enregistrée reste « Juste »." },
+  "voiceQuestionnaire.durationLong": { fr: "Trop long", screen: VOICE_SCREEN, file: VOICE_Q, note: "Choix affiché ; la réponse enregistrée reste « Trop long »." },
+  "voiceQuestionnaire.recommend": { fr: "Recommanderiez-vous l'expérience à un proche ? (1 = pas du tout, 5 = certainement)", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.recommendScale": { fr: "Recommandation de 1 à 5", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.scoreScale": { fr: "Note de 1 à 5", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.scoreOption": { fr: "Note {score} sur 5", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.scoreNone": { fr: "Pas de note pour cette étape.", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.scoreProposed": { fr: "D'après votre réponse, je propose {score}/5. Ajustez si besoin.", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.scoreYours": { fr: "Votre note : {score}/5", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.scoreSpoken": { fr: "Vous avez parlé de {score}/5. Changez la note si besoin.", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.scoreDecrease": { fr: "Diminuer la note ({score}/5)", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.scoreIncrease": { fr: "Augmenter la note ({score}/5)", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.scoreSkip": { fr: "Je préfère ne pas noter", screen: VOICE_SCREEN, file: VOICE_Q },
+  "voiceQuestionnaire.dimension.start_role": { fr: "Démarrage et rôle", screen: VOICE_SCREEN, file: VOICE_FLOW, note: "Titre d'étape. L'enregistrement et l'admin gardent le titre français." },
+  "voiceQuestionnaire.dimension.interface": { fr: "Utilisation et interface", screen: VOICE_SCREEN, file: VOICE_FLOW, note: "Titre d'étape. L'enregistrement et l'admin gardent le titre français." },
+  "voiceQuestionnaire.dimension.characters": { fr: "Conversation avec les personnages", screen: VOICE_SCREEN, file: VOICE_FLOW, note: "Titre d'étape. L'enregistrement et l'admin gardent le titre français." },
+  "voiceQuestionnaire.dimension.immersion": { fr: "Immersion et émotion", screen: VOICE_SCREEN, file: VOICE_FLOW, note: "Titre d'étape. L'enregistrement et l'admin gardent le titre français." },
+  "voiceQuestionnaire.dimension.technical": { fr: "Qualité technique", screen: VOICE_SCREEN, file: VOICE_FLOW, note: "Titre d'étape. L'enregistrement et l'admin gardent le titre français." },
+  "voiceQuestionnaire.dimension.wrap_up": { fr: "Bilan", screen: VOICE_SCREEN, file: VOICE_FLOW, note: "Titre d'étape. L'enregistrement et l'admin gardent le titre français." },
+  "voiceQuestionnaire.scorePrompt.start_role": { fr: "Quelle note donneriez-vous au démarrage et à votre rôle, de 1 à 5 ?", screen: VOICE_SCREEN, file: VOICE_FLOW },
+  "voiceQuestionnaire.scorePrompt.interface": { fr: "Quelle note donneriez-vous à la prise en main, de 1 à 5 ?", screen: VOICE_SCREEN, file: VOICE_FLOW },
+  "voiceQuestionnaire.scorePrompt.characters": { fr: "Quelle note donneriez-vous à la conversation avec les personnages, de 1 à 5 ?", screen: VOICE_SCREEN, file: VOICE_FLOW },
+  "voiceQuestionnaire.scorePrompt.immersion": { fr: "Quelle note donneriez-vous à l'immersion et à l'émotion, de 1 à 5 ?", screen: VOICE_SCREEN, file: VOICE_FLOW },
+  "voiceQuestionnaire.scorePrompt.technical": { fr: "Quelle note donneriez-vous à la qualité technique, de 1 à 5 (5 = aucun problème) ?", screen: VOICE_SCREEN, file: VOICE_FLOW },
+  "voiceQuestionnaire.scorePrompt.wrap_up": { fr: "Quelle note globale donneriez-vous à l'expérience, de 1 à 5 ?", screen: VOICE_SCREEN, file: VOICE_FLOW },
+  "voiceReview.notRated": { fr: "non évalué", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.scoreLine": { fr: "Note :", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.editScore": { fr: "Modifier la note", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.keepScore": { fr: "Garder cette note", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.noScore": { fr: "Ne pas noter", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.scoreGroup": { fr: "Note de {label}", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "{label} : titre de l'étape." },
+  "voiceReview.scoreOption": { fr: "{label} : {score} sur 5", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "{label} : titre de l'étape." },
+  "voiceReview.reopen": { fr: "Relire ou corriger — {label}", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "{label} : titre de l'étape." },
+  "voiceReview.answerLabel": { fr: "Votre réponse — {label}", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "{label} : titre de l'étape." },
+  "voiceReview.detailLabel": { fr: "Votre précision — {label}", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "{label} : titre de l'étape." },
+  "voiceReview.detailPlaceholder": { fr: "Pas de précision", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.aria": { fr: "Validation finale", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.title": { fr: "Votre synthèse", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.intro": { fr: "Vos réponses sont déjà enregistrées. Relisez et corrigez si besoin, puis « Valider et envoyer ».", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "Le nom du bouton cité doit rester celui de voiceReview.send." },
+  "voiceReview.sendHint": { fr: "Pour terminer : votre email si vous le souhaitez, puis « Valider et envoyer ».", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "Le nom du bouton cité doit rester celui de voiceReview.send." },
+  "voiceReview.emailLabel": { fr: "Votre email (facultatif)", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.emailHelp": { fr: "En le donnant, vous pouvez recevoir des nouvelles du projet et accepter qu'on vous recontacte pour un retour plus détaillé. Cochez ce que vous acceptez.", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.emailPlaceholder": { fr: "votre@email.com", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.emailInvalid": { fr: "Cet email ne semble pas valide.", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.newsConsent": { fr: "Je souhaite recevoir les Nouvelles de Gamiways (dont AVA) par email. Un email de confirmation me sera envoyé ; je peux me désinscrire à tout moment.", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "Consentement newsletter : à faire relire par un natif et par la personne qui tient la newsletter. Le texte vu n'est pas enregistré, seulement la case cochée et la langue de la session." },
+  "voiceReview.feedbackConsent": { fr: "J'accepte d'être recontacté·e pour un feedback plus détaillé.", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "Consentement : à faire relire par un natif. Le texte vu n'est pas enregistré, seulement la case cochée." },
+  "voiceReview.sending": { fr: "Envoi…", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.send": { fr: "Valider et envoyer", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.radarTitle": { fr: "Vos notes par dimension", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.radarNotRated": { fr: "Non évalué", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW },
+  "voiceReview.radarShort.start_role": { fr: "Démarrage", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "Court : étiquette du graphique en toile." },
+  "voiceReview.radarShort.interface": { fr: "Interface", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "Court : étiquette du graphique en toile." },
+  "voiceReview.radarShort.characters": { fr: "Personnages", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "Court : étiquette du graphique en toile." },
+  "voiceReview.radarShort.immersion": { fr: "Immersion", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "Court : étiquette du graphique en toile." },
+  "voiceReview.radarShort.technical": { fr: "Technique", screen: VOICE_REVIEW_SCREEN, file: VOICE_REVIEW, note: "Court : étiquette du graphique en toile." },
 } as const satisfies Record<string, CatalogEntry>;
 
 export type UiTextKey = keyof typeof UI_CATALOG;

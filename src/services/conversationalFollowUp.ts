@@ -15,6 +15,7 @@
 import type { ConversationalDimensionKey, ConversationalSessionContext } from "@/types";
 import { COVERAGE_POINTS, SECONDARY_ASPECTS } from "./conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "./conversationalQuestionnaireFlow";
+import { DEFAULT_LOCALE, LOCALE_NATIVE_NAMES, type Locale } from "./locale/locales";
 
 export interface FollowUpRequest {
   dimension: ConversationalDimensionKey;
@@ -23,6 +24,17 @@ export interface FollowUpRequest {
   context: ConversationalSessionContext;
   /** Candidates of `complementaryCandidates`; empty or absent = follow-up only. */
   complementary?: readonly string[];
+  /** Session language (lot M8); absent or French = the prompt as it always was. */
+  locale?: Locale;
+}
+
+/**
+ * Non-French session: the person answers in their language and the follow-up must
+ * be asked in it. Nothing is added in French.
+ */
+export function languageInstruction(locale: Locale | undefined): string {
+  if (!locale || locale === DEFAULT_LOCALE) return "";
+  return `Langue de la personne : ${LOCALE_NATIVE_NAMES[locale]}. La question posée et la réponse sont dans cette langue : écris la relance dans cette langue, sans la traduire en français.`;
 }
 
 export function countWords(text: string): number {
@@ -77,6 +89,7 @@ export function buildFollowUpMessages(prompt: string, request: FollowUpRequest):
   const complementary = request.complementary ?? [];
   const user = [
     `Étape : ${DIMENSION_LABELS[request.dimension]}`,
+    languageInstruction(request.locale),
     `Question posée : ${request.question}`,
     points.length ? `Information essentielle :\n${points.map((point) => `- ${point}`).join("\n")}` : "",
     secondary.length ? `Aspects secondaires (jamais une raison de relancer) : ${secondary.join(" ; ")}.` : "",
@@ -91,7 +104,21 @@ export function buildFollowUpMessages(prompt: string, request: FollowUpRequest):
 }
 
 /** A follow-up never quotes a measurement nor says the session was observed. */
-const FORBIDDEN = [
+const FORBIDDEN_EN = [
+  /\d/,
+  /latenc/i,
+  /measur/i,
+  /millisecond/i,
+  /\bseconds?\b/i,
+  /\bminutes?\b/i,
+  /statistic/i,
+  /\bsession data\b/i,
+  /\b(mic|microphone) errors?\b/i,
+  /\bwe (saw|noticed|observed|noted|found|detected)\b/i,
+  /\bI (saw|noticed|observed|noted|detected)\b/i,
+];
+
+const FORBIDDEN_FR = [
   /\d/,
   /latenc/i,
   /mesur/i,
@@ -110,13 +137,18 @@ const MAX_FOLLOW_UP_LENGTH = 220;
 /** A follow-up looks like a new short question (v2 lot 4): the prompt asks 15 words, a small margin here. */
 export const MAX_FOLLOW_UP_WORDS = 18;
 
-export function sanitizeFollowUp(value: unknown): string | null {
+/** French keeps its list alone; any other language adds the English one (German and Spanish come with lot M9). */
+function forbiddenFor(locale: Locale | undefined): readonly RegExp[] {
+  return !locale || locale === DEFAULT_LOCALE ? FORBIDDEN_FR : [...FORBIDDEN_FR, ...FORBIDDEN_EN];
+}
+
+export function sanitizeFollowUp(value: unknown, locale?: Locale): string | null {
   if (typeof value !== "string") return null;
   const text = value.replace(/\s+/g, " ").trim().replace(/^["«\s]+|["»\s]+$/g, "");
   if (!text || text.length > MAX_FOLLOW_UP_LENGTH) return null;
   if (text.split(" ").filter((word) => /[\p{L}\p{N}]/u.test(word)).length > MAX_FOLLOW_UP_WORDS) return null;
   if (!text.endsWith("?")) return null;
-  if (FORBIDDEN.some((pattern) => pattern.test(text))) return null;
+  if (forbiddenFor(locale).some((pattern) => pattern.test(text))) return null;
   return text;
 }
 
@@ -124,14 +156,14 @@ export function sanitizeFollowUp(value: unknown): string | null {
  * Expects {"follow_up": string | null}, plus "choice" (1-based) when
  * complementary questions were offered; anything else is "no question".
  */
-export function parseFollowUpResponse(raw: string, complementary: readonly string[] = []): string | null {
+export function parseFollowUpResponse(raw: string, complementary: readonly string[] = [], locale?: Locale): string | null {
   const match = raw.match(/\{[\s\S]*\}/);
   if (!match) return null;
   try {
     const parsed = JSON.parse(match[0]) as { follow_up?: unknown; choice?: unknown };
     // A chosen question is the author's text: never filtered nor rewritten.
     const chosen = typeof parsed.choice === "number" ? complementary[parsed.choice - 1] : undefined;
-    return sanitizeFollowUp(parsed.follow_up) ?? chosen ?? null;
+    return sanitizeFollowUp(parsed.follow_up, locale) ?? chosen ?? null;
   } catch {
     return null;
   }
@@ -148,7 +180,7 @@ export async function requestFollowUp(
       signal: deps.signal,
       model: deps.model || undefined,
     });
-    return parseFollowUpResponse(raw, request.complementary);
+    return parseFollowUpResponse(raw, request.complementary, request.locale);
   } catch (error) {
     console.warn("[Conversational questionnaire] follow-up unavailable:", error);
     return null;

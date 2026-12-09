@@ -4,6 +4,7 @@ import type { ConversationPipelineTimings } from "@/types";
 import { displayNameForCharacter } from "./characterRegistry";
 import { messageCharacter } from "./sessionCharacters";
 import { CONVERSATIONAL_DIMENSIONS, GLOBAL_OPINION_LABEL, globalOpinionText, isConversationalQuestionnaire } from "./conversationalQuestionnaire";
+import { DEFAULT_LOCALE } from "./locale/locales";
 import { DIMENSION_LABELS } from "./conversationalQuestionnaireFlow";
 import { getPipelineServiceLatency, LATENCY_SEGMENT_LABELS, percentile, type LatencySegmentKey } from "./latencySegments";
 
@@ -95,7 +96,11 @@ export function buildSessionMarkdown({ session, telemetry, warnings }: SessionEx
   if (!incidents) lines.push("Aucun incident identifié dans les données disponibles. Cela ne garantit pas l’absence de problème non enregistré.");
   const questionnaire = session.questionnaire_responses;
   if (isConversationalQuestionnaire(questionnaire)) {
+    // Another language than French (lot M8): the answers stay as given; a French reading is added only when it was asked for.
+    const reading = record(session.questionnaire_french);
+    const french = (id: string): string[] => typeof reading[id] === "string" && reading[id] ? ["", `*Traduction française (aide de lecture) :* ${String(reading[id]).replace(/[\r\n]+/g, " ")}`] : [];
     lines.push("", "## Questionnaire conversationnel", "",
+      ...(session.locale && session.locale !== DEFAULT_LOCALE ? [`- Langue des réponses : ${text(session.locale)} (réponses d'origine, non traduites)`] : []),
       `- Version : ${questionnaire.version}`, `- Validé le : ${text(questionnaire.summary?.validated_at)}`,
       `- Synthèse corrigée par la personne : ${questionnaire.summary?.edited_by_user ? "oui" : "non"}`, "",
       "| Dimension | Note |", "| --- | ---: |");
@@ -106,12 +111,12 @@ export function buildSessionMarkdown({ session, telemetry, warnings }: SessionEx
     for (const key of CONVERSATIONAL_DIMENSIONS) {
       const d = questionnaire.dimensions?.[key];
       if (!d) continue;
-      lines.push("", `### ${DIMENSION_LABELS[key]}`, "", `**Question :** ${d.question}`, "", d.answer || "—");
-      if (d.follow_up) lines.push("", `**Relance :** ${d.follow_up.question}`, "", d.follow_up.answer || "—");
-      if (d.score_comment) lines.push("", `**Commentaire sur la note :** ${d.score_comment}`);
+      lines.push("", `### ${DIMENSION_LABELS[key]}`, "", `**Question :** ${d.question}`, ...french(`dimensions.${key}.question`), "", d.answer || "—", ...french(`dimensions.${key}.answer`));
+      if (d.follow_up) lines.push("", `**Relance :** ${d.follow_up.question}`, ...french(`dimensions.${key}.follow_up.question`), "", d.follow_up.answer || "—", ...french(`dimensions.${key}.follow_up.answer`));
+      if (d.score_comment) lines.push("", `**Commentaire sur la note :** ${d.score_comment}`, ...french(`dimensions.${key}.score_comment`));
     }
     const opinion = globalOpinionText(questionnaire.choices);
-    if (opinion) lines.push("", `### ${GLOBAL_OPINION_LABEL}`, "", opinion);
+    if (opinion) lines.push("", `### ${GLOBAL_OPINION_LABEL}`, "", opinion, ...french("choices.opinion"));
   }
   lines.push("", "## Conversation", "");
   const gmModeLabel = sessionGmModeLabel(gm as never);

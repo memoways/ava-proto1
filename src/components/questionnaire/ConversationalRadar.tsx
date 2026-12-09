@@ -26,6 +26,10 @@ interface Props {
   /** Text after the value in the tooltip, e.g. "/5" or "/5 (moyenne, 4 notes)". */
   describe?: (key: ConversationalDimensionKey, value: number) => string;
   notRatedLabel?: string;
+  /** Names of the dimensions (title, tooltip, list); French by default, the back-office's language. */
+  dimensionLabels?: Partial<Record<ConversationalDimensionKey, string>>;
+  /** Short names written around the chart. */
+  shortLabels?: Partial<Record<ConversationalDimensionKey, string>>;
   className?: string;
   /** Phone: smaller chart so the review starts above the fold. */
   compact?: boolean;
@@ -47,7 +51,7 @@ function point(index: number, value: number) {
 const valid = (value: number | null | undefined): value is number =>
   typeof value === "number" && Number.isFinite(value) && value >= 1 && value <= MAX;
 
-export default function ConversationalRadar({ values, title, describe, notRatedLabel = "Non évalué", className, compact = false }: Props) {
+export default function ConversationalRadar({ values, title, describe, notRatedLabel = "Non évalué", dimensionLabels = DIMENSION_LABELS, shortLabels = RADAR_SHORT_LABELS, className, compact = false }: Props) {
   const titleId = useId();
   const keys = RADAR_DIMENSIONS;
   const rated = keys.map((key) => (valid(values[key]) ? (values[key] as number) : null));
@@ -98,7 +102,7 @@ export default function ConversationalRadar({ values, title, describe, notRatedL
                 fontSize={14}
                 fill={missing ? "hsl(var(--muted-foreground))" : "hsl(var(--foreground))"}
               >
-                {RADAR_SHORT_LABELS[key]}
+                {shortLabels[key]}
               </text>
             </g>
           );
@@ -117,7 +121,7 @@ export default function ConversationalRadar({ values, title, describe, notRatedL
             <g key={key} data-testid={`radar-point-${key}`}>
               <circle cx={p.x} cy={p.y} r={5} fill="hsl(var(--primary))" stroke="hsl(var(--background))" strokeWidth={2} />
               <circle cx={p.x} cy={p.y} r={14} fill="transparent">
-                <title>{`${DIMENSION_LABELS[key]} : ${format(key, value)}`}</title>
+                <title>{`${dimensionLabels[key]} : ${format(key, value)}`}</title>
               </circle>
             </g>
           );
@@ -126,7 +130,7 @@ export default function ConversationalRadar({ values, title, describe, notRatedL
       <figcaption className="mt-2 space-y-1 text-center text-xs text-muted-foreground">
         {notRated.length > 0 && (
           <p data-testid="radar-not-rated">
-            {notRatedLabel} : {notRated.map((key) => DIMENSION_LABELS[key]).join(", ")}
+            {notRatedLabel} : {notRated.map((key) => dimensionLabels[key]).join(", ")}
           </p>
         )}
       </figcaption>

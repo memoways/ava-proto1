@@ -12,7 +12,7 @@ describe("French interface catalogue (lots M3a and M3b)", () => {
   it("has stable, dotted, unique keys and a French text for each", () => {
     expect(UI_TEXT_KEYS.length).toBeGreaterThanOrEqual(150);
     for (const [key, entry] of entries) {
-      expect(key).toMatch(/^[a-z]+\.[a-zA-Z][a-zA-Z0-9]*$/);
+      expect(key).toMatch(/^[a-z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/);
       expect(entry.fr.trim()).not.toBe("");
       expect(entry.screen.trim()).not.toBe("");
     }
