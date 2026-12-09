@@ -4,7 +4,7 @@
  *
  * Plan: docs/plan_questionnaire_conversationnel.md. v2 (Notion task « Mise à
  * jour questionnaire »): a welcome screen with the privacy notice
- * (« D'accord, je réponds de vive voix »), step 0 (profile, quick choices), six open steps, step 7
+ * (the « answer aloud » choice), step 0 (profile, quick choices), six open steps, step 7
  * « X/6 » marker. Each validated step is reported
  * through `onProgress`, so an abandoned questionnaire is kept (status « En
  * cours »). Questions and follow-ups are DISPLAYED, never read aloud (no TTS
@@ -27,6 +27,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Loader2, Mic as MicIcon, MicOff, Minus, Plus, X } from "lucide-react";
 import type {
   ConversationalDimensionKey,
+  ConversationalDurationFeeling,
+  ConversationalFamiliarity,
   ConversationalQuickChoices,
   ConversationalScore,
   ConversationalSessionContext,
@@ -49,7 +51,7 @@ import {
   isPending,
   currentStepNumber,
   progressValueText,
-  SCORE_PROMPTS,
+  playerScorePrompt,
   scoreInferenceText,
   startFlow,
   stepTitle,
@@ -68,6 +70,7 @@ import type { ScoreInferenceRequest } from "@/services/conversationalScoreInfere
 import { isTouchLayout, questionnaireLayoutFor, type QuestionnaireLayout } from "@/services/conversationalQuestionnaireLayout";
 import { joinDictation, useDictation } from "@/hooks/useDictation";
 import { cn } from "@/lib/utils";
+import { useUiText, type UiTextKey } from "@/services/locale";
 import ConversationalReview from "./ConversationalReview";
 import QuestionnaireActionBar from "./QuestionnaireActionBar";
 
@@ -99,18 +102,19 @@ type Mic = ReturnType<typeof useDictation>;
 
 /** State of the open microphone, with the gesture to cut or resume it. */
 function MicStatus({ mic, editing, onCut, onResume }: { mic: Mic; editing: boolean; onCut: () => void; onResume: () => void }) {
+  const uiText = useUiText();
   const stopped = mic.off !== null || editing;
   const label = mic.off === "cut" || mic.off === "error"
-    ? "Micro coupé"
+    ? uiText("voiceQuestionnaire.micCut")
     : mic.off === "background"
-      ? "Micro en pause"
+      ? uiText("voiceQuestionnaire.micPaused")
       : mic.status === "listening"
-        ? "Micro ouvert, je vous écoute"
+        ? uiText("voiceQuestionnaire.micOpen")
         : mic.status === "starting"
-          ? "Micro en cours d'ouverture…"
+          ? uiText("voiceQuestionnaire.micOpening")
           : mic.status === "finalizing"
-            ? "Je termine…"
-            : "Micro en pause";
+            ? uiText("voiceQuestionnaire.micFinishing")
+            : uiText("voiceQuestionnaire.micPaused");
   return (
     <div className="space-y-1" data-testid="questionnaire-mic-status" data-mic={mic.off ?? (editing ? "editing" : mic.status)}>
       <div className="flex flex-wrap items-center justify-between gap-x-4">
@@ -128,11 +132,11 @@ function MicStatus({ mic, editing, onCut, onResume }: { mic: Mic; editing: boole
         </p>
         {stopped ? (
           <button type="button" className={secondaryButton} onClick={onResume} data-testid="questionnaire-mic">
-            Reprendre le micro
+            {uiText("voiceQuestionnaire.micResume")}
           </button>
         ) : (
           <button type="button" className={linkButton} onClick={onCut}>
-            Couper le micro
+            {uiText("voiceQuestionnaire.micCutAction")}
           </button>
         )}
       </div>
@@ -170,6 +174,7 @@ function AnswerField({
   /** The participant touches the text: listening pauses. */
   onTakeOver: () => void;
 }) {
+  const uiText = useUiText();
   const shown = partial ? joinDictation(value, partial) : value;
   // The field grows with the dictated text (up to 60% of the screen, then it
   // scrolls inside itself), so reading it never fights with the page scroll.
@@ -190,7 +195,7 @@ function AnswerField({
         readOnly={locked}
         onFocus={onTakeOver}
         onChange={(e) => onChange(e.target.value)}
-        placeholder="Répondez à voix haute ou écrivez ici…"
+        placeholder={uiText("voiceQuestionnaire.answerPlaceholder")}
         className={fieldClass}
         aria-live="polite"
       />
@@ -209,6 +214,7 @@ function ScoreStep({
   mic: ReactNode;
   onConfirm: (score: ConversationalScore, source: ScoreSource) => void;
 }) {
+  const uiText = useUiText();
   const proposed = state.proposedScore;
   const fromModel = proposed !== null && state.proposedSource === "ai";
   const fromVoice = proposed !== null && state.proposedSource === "voice";
@@ -235,15 +241,15 @@ function ScoreStep({
         <div className={cn("space-y-3 rounded-md border border-primary/40 bg-primary/5 p-4", notRated && "opacity-60")} data-testid="questionnaire-score-proposal">
           <p className="text-base text-foreground">
             {notRated
-              ? "Pas de note pour cette étape."
+              ? uiText("voiceQuestionnaire.scoreNone")
               : choice?.score === proposed
-                ? `D'après votre réponse, je propose ${proposed}/5. Ajustez si besoin.`
-                : `Votre note : ${shown}/5`}
+                ? uiText("voiceQuestionnaire.scoreProposed", { score: String(proposed) })
+                : uiText("voiceQuestionnaire.scoreYours", { score: String(shown) })}
           </p>
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label={`Diminuer la note (${shown}/5)`}
+              aria-label={uiText("voiceQuestionnaire.scoreDecrease", { score: String(shown) })}
               disabled={shown === 1}
               onClick={() => adjust(-1)}
               className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border text-foreground hover:border-primary disabled:opacity-40"
@@ -253,7 +259,7 @@ function ScoreStep({
             <span className="min-w-12 text-center font-mono text-2xl text-foreground" data-testid="questionnaire-score-value">{shown}/5</span>
             <button
               type="button"
-              aria-label={`Augmenter la note (${shown}/5)`}
+              aria-label={uiText("voiceQuestionnaire.scoreIncrease", { score: String(shown) })}
               disabled={shown === 5}
               onClick={() => adjust(1)}
               className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border text-foreground hover:border-primary disabled:opacity-40"
@@ -265,10 +271,10 @@ function ScoreStep({
       ) : (
         <>
           <p className="text-base text-foreground">
-            {fromVoice ? `Vous avez parlé de ${proposed}/5. Changez la note si besoin.` : SCORE_PROMPTS[key]}
+            {fromVoice ? uiText("voiceQuestionnaire.scoreSpoken", { score: String(proposed) }) : playerScorePrompt(key, uiText)}
           </p>
           <ScorePastilles
-            label="Note de 1 à 5"
+            label={uiText("voiceQuestionnaire.scoreScale")}
             value={choice?.score ?? null}
             onChange={(value) => setChoice({ score: value, source: fromVoice && value === proposed ? "voice_confirmed" : "touch" })}
           />
@@ -281,7 +287,7 @@ function ScoreStep({
           onClick={() => setChoice(notRated ? initial : { score: null, source: "touch" })}
           className={cn(linkButton, notRated && "text-primary")}
         >
-          Je préfère ne pas noter
+          {uiText("voiceQuestionnaire.scoreSkip")}
         </button>
       </div>
       <StepActions layout={layout} mic={mic}>
@@ -291,7 +297,7 @@ function ScoreStep({
           disabled={choice === null}
           onClick={() => choice && onConfirm(choice.score, choice.source)}
         >
-          Question suivante
+          {uiText("voiceQuestionnaire.next")}
         </button>
       </StepActions>
     </div>
@@ -307,6 +313,7 @@ function ScorePastilles({
   value: ConversationalScore;
   onChange: (value: ConversationalScore) => void;
 }) {
+  const uiText = useUiText();
   return (
     <div className="flex flex-wrap gap-3" role="group" aria-label={label}>
       {[1, 2, 3, 4, 5].map((option) => {
@@ -315,7 +322,7 @@ function ScorePastilles({
           <button
             key={option}
             type="button"
-            aria-label={`Note ${option} sur 5`}
+            aria-label={uiText("voiceQuestionnaire.scoreOption", { score: String(option) })}
             aria-pressed={selected}
             onClick={() => onChange(option as ConversationalScore)}
             className={`h-12 w-12 rounded-full border text-base font-medium transition-colors ${
@@ -337,12 +344,15 @@ function ChoiceChips<T extends string>({
   selected,
   onToggle,
   multiple = false,
+  optionLabel = (option: T) => option as string,
 }: {
   label: string;
   options: readonly T[];
   selected: readonly T[];
   onToggle: (option: T) => void;
   multiple?: boolean;
+  /** Text shown for an option; the option itself (the stored value) never changes. */
+  optionLabel?: (option: T) => string;
 }) {
   return (
     <fieldset className="space-y-2">
@@ -362,7 +372,7 @@ function ChoiceChips<T extends string>({
                 isSelected ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-primary",
               )}
             >
-              {option}
+              {optionLabel(option)}
             </button>
           );
         })}
@@ -371,23 +381,37 @@ function ChoiceChips<T extends string>({
   );
 }
 
+/** The stored values stay the Notion option names (French); only the label follows the session language. */
+const FAMILIARITY_TEXT: Record<ConversationalFamiliarity, UiTextKey> = {
+  Jamais: "voiceQuestionnaire.familiarityNever",
+  Parfois: "voiceQuestionnaire.familiaritySometimes",
+  Souvent: "voiceQuestionnaire.familiarityOften",
+};
+const DURATION_TEXT: Record<ConversationalDurationFeeling, UiTextKey> = {
+  "Trop court": "voiceQuestionnaire.durationShort",
+  Juste: "voiceQuestionnaire.durationRight",
+  "Trop long": "voiceQuestionnaire.durationLong",
+};
+
 const single = <T extends string>(current: T | null, option: T): T | null => (current === option ? null : option);
 
 function ProfileStep({ layout, mic, onSubmit }: { layout: QuestionnaireLayout; mic: ReactNode; onSubmit: (profile: Pick<ConversationalQuickChoices, "age" | "familiarity">) => void }) {
+  const uiText = useUiText();
   const [age, setAge] = useState<ConversationalQuickChoices["age"]>(null);
   const [familiarity, setFamiliarity] = useState<ConversationalQuickChoices["familiarity"]>(null);
   return (
     <div className="space-y-6" data-testid="questionnaire-profile">
-      <ChoiceChips label="Votre âge" options={AGE_OPTIONS} selected={age ? [age] : []} onToggle={(o) => setAge((c) => single(c, o))} />
+      <ChoiceChips label={uiText("voiceQuestionnaire.ageLabel")} options={AGE_OPTIONS} selected={age ? [age] : []} onToggle={(o) => setAge((c) => single(c, o))} />
       <ChoiceChips
-        label="Êtes-vous familier des expériences interactives ?"
+        label={uiText("voiceQuestionnaire.familiarityLabel")}
         options={FAMILIARITY_OPTIONS}
+        optionLabel={(option) => uiText(FAMILIARITY_TEXT[option])}
         selected={familiarity ? [familiarity] : []}
         onToggle={(o) => setFamiliarity((c) => single(c, o))}
       />
       <StepActions layout={layout} mic={mic}>
         <button type="button" className={primaryButton} onClick={() => onSubmit({ age, familiarity })}>
-          Continuer
+          {uiText("voiceQuestionnaire.continue")}
         </button>
       </StepActions>
     </div>
@@ -395,18 +419,19 @@ function ProfileStep({ layout, mic, onSubmit }: { layout: QuestionnaireLayout; m
 }
 
 function WrapUpChoicesStep({ layout, mic, onSubmit }: { layout: QuestionnaireLayout; mic: ReactNode; onSubmit: (choices: Pick<ConversationalQuickChoices, "duration" | "recommendation">) => void }) {
+  const uiText = useUiText();
   const [duration, setDuration] = useState<ConversationalQuickChoices["duration"]>(null);
   const [recommendation, setRecommendation] = useState<ConversationalScore>(null);
   return (
     <div className="space-y-6" data-testid="questionnaire-wrap-up-choices">
-      <ChoiceChips label="La durée de l'expérience était…" options={DURATION_OPTIONS} selected={duration ? [duration] : []} onToggle={(o) => setDuration((c) => single(c, o))} />
+      <ChoiceChips label={uiText("voiceQuestionnaire.durationLabel")} options={DURATION_OPTIONS} optionLabel={(option) => uiText(DURATION_TEXT[option])} selected={duration ? [duration] : []} onToggle={(o) => setDuration((c) => single(c, o))} />
       <div className="space-y-2">
-        <p className="text-base text-foreground">Recommanderiez-vous l'expérience à un proche ? (1 = pas du tout, 5 = certainement)</p>
-        <ScorePastilles label="Recommandation de 1 à 5" value={recommendation} onChange={(v) => setRecommendation((c) => (c === v ? null : v))} />
+        <p className="text-base text-foreground">{uiText("voiceQuestionnaire.recommend")}</p>
+        <ScorePastilles label={uiText("voiceQuestionnaire.recommendScale")} value={recommendation} onChange={(v) => setRecommendation((c) => (c === v ? null : v))} />
       </div>
       <StepActions layout={layout} mic={mic}>
         <button type="button" className={primaryButton} onClick={() => onSubmit({ duration, recommendation })}>
-          Voir ma synthèse
+          {uiText("voiceQuestionnaire.seeSummary")}
         </button>
       </StepActions>
     </div>
@@ -416,6 +441,7 @@ function WrapUpChoicesStep({ layout, mic, onSubmit }: { layout: QuestionnaireLay
 const noScore = async () => null;
 
 const ConversationalQuestionnaire = ({ questions, complementary, sessionContext, requestFollowUp, requestScore = noScore, onSave, onProgress, onSkip, submitting }: Props) => {
+  const uiText = useUiText();
   const [state, setState] = useState<FlowState>(() => startFlow(questions));
   /** Set by « D'accord » on the welcome screen: the row is created from then on. */
   const [startedAt, setStartedAt] = useState<string | null>(null);
@@ -564,11 +590,11 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
       <StepActions layout={layout} mic={micStatus}>
         {skippable && (
           <button type="button" className={secondaryButton} disabled={advancing} onClick={() => void advance(submit, { skip: true })}>
-            Passer
+            {uiText("voiceQuestionnaire.pass")}
           </button>
         )}
         <button type="button" className={primaryButton} disabled={!canValidate} onClick={() => void advance(submit)}>
-          Question suivante
+          {uiText("voiceQuestionnaire.next")}
         </button>
       </StepActions>
     </div>
@@ -589,19 +615,19 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
     </div>
   );
   const QUICK_TITLES: Partial<Record<FlowState["step"], string>> = {
-    profile: "Pour commencer, deux choix rapides.",
-    wrap_up_choices: "Deux choix rapides pour terminer le bilan.",
+    profile: uiText("voiceQuestionnaire.quickStart"),
+    wrap_up_choices: uiText("voiceQuestionnaire.quickEnd"),
   };
   const context = quickStep ? (
     <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">{QUICK_TITLES[state.step]}</h2>
   ) : hasFollowUp ? (
     <div className="space-y-4">
       <div className="space-y-1 rounded-md border border-primary bg-primary/10 p-4" data-testid="questionnaire-follow-up">
-        <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary">Une autre question</p>
+        <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary">{uiText("voiceQuestionnaire.followUpTag")}</p>
         <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">{dimension.follow_up!.question}</h2>
       </div>
       <details className="rounded-md border border-border p-3">
-        <summary className="min-h-6 cursor-pointer text-sm text-muted-foreground">Revoir ma question et ma réponse</summary>
+        <summary className="min-h-6 cursor-pointer text-sm text-muted-foreground">{uiText("voiceQuestionnaire.reviewPrevious")}</summary>
         <div className="mt-3">{previous}</div>
       </details>
     </div>
@@ -613,16 +639,16 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
 
   const input = (
     <>
-      {state.step === "answer" && answerInput(`answer-${key}`, "Votre réponse", submitAnswer)}
+      {state.step === "answer" && answerInput(`answer-${key}`, uiText("voiceQuestionnaire.answerLabel"), submitAnswer)}
       {isPending(state) && (
         <>
           <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Un instant…
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {uiText("voiceQuestionnaire.wait")}
           </p>
           <StepActions layout={layout} mic={micStatus} />
         </>
       )}
-      {state.step === "follow_up" && dimension.follow_up && answerInput(`follow-up-${key}`, "Votre réponse à cette question", submitFollowUpAnswer, true)}
+      {state.step === "follow_up" && dimension.follow_up && answerInput(`follow-up-${key}`, uiText("voiceQuestionnaire.followUpAnswerLabel"), submitFollowUpAnswer, true)}
       {state.step === "score" && (
         <ScoreStep
           key={key}
@@ -653,7 +679,7 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
         <header className="space-y-3">
           <div className="flex items-start justify-between gap-4">
             {startedAt && state.step !== "review" ? (
-              <h1 className="font-serif text-2xl leading-tight text-foreground tablet:text-3xl" data-testid="questionnaire-dimension">{stepTitle(state)}</h1>
+              <h1 className="font-serif text-2xl leading-tight text-foreground tablet:text-3xl" data-testid="questionnaire-dimension">{stepTitle(state, uiText)}</h1>
             ) : <span />}
             <div className="flex shrink-0 items-center gap-3">
               {onSkip && (
@@ -661,8 +687,8 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
                 <button
                   type="button"
                   onClick={() => { mic.close(); onSkip(); }}
-                  aria-label="Quitter le questionnaire"
-                  title="Quitter le questionnaire"
+                  aria-label={uiText("voiceQuestionnaire.exit")}
+                  title={uiText("voiceQuestionnaire.exit")}
                   className="-mr-2 -mt-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground/60 hover:text-foreground"
                 >
                   <X className="h-4 w-4" aria-hidden />
@@ -673,11 +699,11 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
           {startedAt && state.step !== "review" && (
             <div
               role="progressbar"
-              aria-label="Progression du questionnaire"
+              aria-label={uiText("voiceQuestionnaire.progress")}
               aria-valuemin={0}
               aria-valuemax={TOTAL_STEPS}
               aria-valuenow={currentStepNumber(state)}
-              aria-valuetext={progressValueText(state)}
+              aria-valuetext={progressValueText(state, uiText)}
               className="h-1.5 w-full overflow-hidden rounded-full bg-secondary"
             >
               <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${(currentStepNumber(state) / TOTAL_STEPS) * 100}%` }} />
@@ -685,27 +711,27 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
           )}
           {startedAt && state.index === 0 && state.step === "answer" && (
             <p className="rounded-md border border-border bg-secondary/30 p-3 text-sm text-foreground" data-testid="questionnaire-intro">
-              Répondez à voix haute, librement, comme si vous racontiez à quelqu'un, puis touchez «&nbsp;Question suivante&nbsp;». Vous pouvez aussi écrire.
+              {uiText("voiceQuestionnaire.intro")}
             </p>
           )}
         </header>
 
         {!startedAt && (
           <section className="space-y-5 rounded-lg border border-border bg-secondary/30 p-5" data-testid="questionnaire-welcome">
-            <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">Vos retours vont nous aider à améliorer l'expérience.</h2>
+            <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">{uiText("voiceQuestionnaire.welcomeTitle")}</h2>
             <ul className="list-disc space-y-2 pl-5 text-sm text-foreground" data-testid="questionnaire-privacy-points">
-              <li>Quelques choix rapides et six questions courtes, à voix haute ou par écrit.</li>
-              <li>Vos réponses sont enregistrées au fur et à mesure, sous forme de texte. Vous pourrez les relire et les corriger à la fin.</li>
-              <li>Le micro reste ouvert pendant les questions. Votre voix est transcrite en texte par un service spécialisé ; nous ne gardons aucun enregistrement audio.</li>
-              <li>L'équipe lit vos réponses pour améliorer l'expérience. Des services techniques (transcription, analyse, stockage) les traitent pour nous.</li>
-              <li>Aucun nom demandé, mais vos réponses restent liées à votre session de test. Si vous laissez votre email (facultatif), il est enregistré avec elles.</li>
+              <li>{uiText("voiceQuestionnaire.privacy1")}</li>
+              <li>{uiText("voiceQuestionnaire.privacy2")}</li>
+              <li>{uiText("voiceQuestionnaire.privacy3")}</li>
+              <li>{uiText("voiceQuestionnaire.privacy4")}</li>
+              <li>{uiText("voiceQuestionnaire.privacy5")}</li>
             </ul>
             <p className="text-xs text-muted-foreground">
-              <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="underline">Détail de la confidentialité</a>
+              <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="underline">{uiText("voiceQuestionnaire.privacyLink")}</a>
             </p>
             <QuestionnaireActionBar docked={phone}>
               <button type="button" className={primaryButton} onClick={() => { mic.enable(); setStartedAt(new Date().toISOString()); }}>
-                D'accord, je réponds de vive voix
+                {uiText("voiceQuestionnaire.start")}
               </button>
             </QuestionnaireActionBar>
           </section>

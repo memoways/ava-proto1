@@ -25,7 +25,7 @@ export const TRANSLATION_DRAFT_PRICE = { input: 0.2, output: 1.2 } as const;
 /** Texts per model call (one strict JSON answer stays short). */
 export const DRAFT_BATCH_SIZE = 60;
 /** Texts per request, all calls together. */
-export const MAX_DRAFT_TEXTS = 240;
+export const MAX_DRAFT_TEXTS = 400;
 export const MAX_DRAFT_COST_USD = 0.05;
 /** proxy-llm refuses `max_tokens` above 4000 (supabase/functions/proxy-llm/index.ts). */
 export const MAX_DRAFT_CALL_TOKENS = 4000;
@@ -237,11 +237,12 @@ export async function generateLineDrafts(
   character: string,
   locale: TranslatableLocale,
   llm: typeof callLLM = callLLM,
+  buildMessages: typeof buildLineDraftMessages = buildLineDraftMessages,
 ): Promise<Map<string, string>> {
   const estimate = estimateLineDrafts(lines);
   if (!estimate.allowed) throw new Error(estimate.reason ?? "Brouillons refusés.");
   const keys = lines.map((_, index) => String(index + 1));
-  const raw = await llm(buildLineDraftMessages(lines, character, locale), {
+  const raw = await llm(buildMessages(lines, character, locale), {
     model: TRANSLATION_DRAFT_MODEL,
     temperature: 0.2,
     max_tokens: Math.min(MAX_DRAFT_CALL_TOKENS, Math.max(400, estimate.outputTokens * 2)),
@@ -267,6 +268,29 @@ export async function generateLineDrafts(
     const value = answer?.[String(index + 1)];
     return typeof value === "string" && value.trim() ? [[line, value.trim()] as const] : [];
   }));
+}
+
+// ── Questions of the spoken questionnaire (lot M8) ──────────────────────────
+
+export function buildQuestionnaireDraftMessages(lines: readonly string[], _unused: string, locale: TranslatableLocale) {
+  const system = [
+    `You translate into ${LANGUAGE_NAMES_EN[locale]} questions that a short feedback form asks aloud and in writing after an interactive fiction, "Où est Ava ?".`,
+    "Each question must read naturally to a native speaker, polite and short, with the same meaning as the French. No calque, no added information, no answer suggested.",
+    "Keep proper names unchanged. Return only JSON: an object mapping each number to its translation.",
+  ].join("\n");
+  return [
+    { role: "system" as const, content: system },
+    { role: "user" as const, content: JSON.stringify(Object.fromEntries(lines.map((line, index) => [String(index + 1), line]))) },
+  ];
+}
+
+/** Drafts of the back-office questions, keyed by French text. Same limits and same estimate as the scripted lines. */
+export function generateQuestionnaireDrafts(
+  lines: readonly string[],
+  locale: TranslatableLocale,
+  llm: typeof callLLM = callLLM,
+): Promise<Map<string, string>> {
+  return generateLineDrafts(lines, "", locale, llm, buildQuestionnaireDraftMessages);
 }
 
 /** Back-office label for the language, used in the confirmation. */

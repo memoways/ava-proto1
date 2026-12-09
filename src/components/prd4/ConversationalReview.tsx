@@ -13,7 +13,7 @@
  * tap opens the editor), « Valider et envoyer » docked at the bottom.
  */
 import { useMemo, useState } from "react";
-import { GAMIWAYS_NEWS_CONSENT_FR } from "@/services/newsletterSubscribe";
+import { useUiText } from "@/services/locale";
 import type {
   ConversationalDimensionKey,
   ConversationalQuickChoices,
@@ -26,7 +26,7 @@ import {
   CONVERSATIONAL_DIMENSIONS,
   RADAR_DIMENSIONS,
 } from "@/services/conversationalQuestionnaire";
-import { DIMENSION_LABELS } from "@/services/conversationalQuestionnaireFlow";
+import { playerDimensionLabel } from "@/services/conversationalQuestionnaireFlow";
 import {
   buildFinalQuestionnaire,
   changeScore,
@@ -66,25 +66,26 @@ function ScoreEditor({
   score: ConversationalScore;
   onChange: (score: ConversationalScore) => void;
 }) {
+  const uiText = useUiText();
   const [open, setOpen] = useState(false);
-  const label = DIMENSION_LABELS[dimensionKey];
+  const label = playerDimensionLabel(dimensionKey, uiText);
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-x-3">
         <p className="text-sm text-foreground" data-testid={`review-score-${dimensionKey}`}>
-          Note : <span className="font-medium">{score === null ? "non évalué" : `${score}/5`}</span>
+          {uiText("voiceReview.scoreLine")} <span className="font-medium">{score === null ? uiText("voiceReview.notRated") : `${score}/5`}</span>
         </p>
         <button type="button" className={linkButton} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-          {open ? "Garder cette note" : "Modifier la note"}
+          {open ? uiText("voiceReview.keepScore") : uiText("voiceReview.editScore")}
         </button>
       </div>
       {open && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={`Note de ${label}`}>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={uiText("voiceReview.scoreGroup", { label })}>
           {[1, 2, 3, 4, 5].map((value) => (
             <button
               key={value}
               type="button"
-              aria-label={`${label} : ${value} sur 5`}
+              aria-label={uiText("voiceReview.scoreOption", { label, score: String(value) })}
               aria-pressed={score === value}
               onClick={() => onChange(value as ConversationalScore)}
               className={`h-11 w-11 rounded-full border text-sm font-medium ${
@@ -100,7 +101,7 @@ function ScoreEditor({
             onClick={() => onChange(null)}
             className={`min-h-11 rounded-full border px-3 text-sm ${score === null ? "border-primary text-primary" : "border-border text-foreground"}`}
           >
-            Ne pas noter
+            {uiText("voiceReview.noScore")}
           </button>
         </div>
       )}
@@ -122,8 +123,9 @@ function DimensionCard({
   /** Phone: start as a summary line; one tap opens the editor. */
   folded?: boolean;
 }) {
+  const uiText = useUiText();
   const [open, setOpen] = useState(!folded);
-  const label = DIMENSION_LABELS[dimensionKey];
+  const label = playerDimensionLabel(dimensionKey, uiText);
   if (!open) {
     return (
       <article className="rounded-md border border-border bg-background/40" data-testid={`review-${dimensionKey}`}>
@@ -136,11 +138,11 @@ function DimensionCard({
           <span className="flex w-full items-center justify-between gap-3">
             <span className="text-base font-medium text-foreground">{label}</span>
             <span className="text-sm text-foreground" data-testid={`review-score-${dimensionKey}`}>
-              {dimension.score === null ? "non évalué" : `${dimension.score}/5`}
+              {dimension.score === null ? uiText("voiceReview.notRated") : `${dimension.score}/5`}
             </span>
           </span>
           <span className="line-clamp-2 text-sm text-muted-foreground">{dimension.answer || "—"}</span>
-          <span className="text-sm text-primary">Relire ou corriger — {label}</span>
+          <span className="text-sm text-primary">{uiText("voiceReview.reopen", { label })}</span>
         </button>
       </article>
     );
@@ -150,12 +152,12 @@ function DimensionCard({
       <h3 className="text-base font-medium text-foreground">{label}</h3>
       <p className="text-xs text-muted-foreground">{dimension.question}</p>
       <label className="block space-y-1">
-        <span className="sr-only">Votre réponse — {label}</span>
+        <span className="sr-only">{uiText("voiceReview.answerLabel", { label })}</span>
         <textarea
           className={textareaClass}
           value={dimension.answer}
           onChange={(e) => onEdit("answer", e.target.value)}
-          aria-label={`Votre réponse — ${label}`}
+          aria-label={uiText("voiceReview.answerLabel", { label })}
         />
       </label>
       {dimension.follow_up && (
@@ -165,8 +167,8 @@ function DimensionCard({
             className={textareaClass}
             value={dimension.follow_up.answer}
             onChange={(e) => onEdit("follow_up", e.target.value)}
-            placeholder="Pas de précision"
-            aria-label={`Votre précision — ${label}`}
+            placeholder={uiText("voiceReview.detailPlaceholder")}
+            aria-label={uiText("voiceReview.detailLabel", { label })}
           />
         </div>
       )}
@@ -175,7 +177,16 @@ function DimensionCard({
   );
 }
 
+const RADAR_SHORT_KEYS = {
+  start_role: "voiceReview.radarShort.start_role",
+  interface: "voiceReview.radarShort.interface",
+  characters: "voiceReview.radarShort.characters",
+  immersion: "voiceReview.radarShort.immersion",
+  technical: "voiceReview.radarShort.technical",
+} as const;
+
 export default function ConversationalReview({ dimensions, sessionContext, onSave, submitting, layout = "desktop", startedAt, choices }: Props) {
+  const uiText = useUiText();
   const phone = layout === "phone";
   const touchLabel = layout !== "desktop" ? "min-h-11" : "";
   const [review, setReview] = useState<ReviewState>(() => startReview(dimensions, true));
@@ -194,22 +205,21 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
   };
 
   return (
-    <section className="space-y-6 rounded-lg border border-border bg-secondary/30 p-5" aria-label="Validation finale">
+    <section className="space-y-6 rounded-lg border border-border bg-secondary/30 p-5" aria-label={uiText("voiceReview.aria")}>
       <header className="space-y-1">
-        <h2 className="font-serif text-xl text-foreground">Votre synthèse</h2>
+        <h2 className="font-serif text-xl text-foreground">{uiText("voiceReview.title")}</h2>
         <p className="text-sm text-muted-foreground">
-          Vos réponses sont déjà enregistrées. Relisez et corrigez si besoin, puis « Valider et envoyer ».
+          {uiText("voiceReview.intro")}
         </p>
       </header>
 
       <div className="space-y-3 rounded-md border border-primary/50 bg-primary/5 p-4" data-testid="review-send-panel">
-        <p className="text-sm font-medium text-foreground">Pour terminer : votre email si vous le souhaitez, puis « Valider et envoyer ».</p>
+        <p className="text-sm font-medium text-foreground">{uiText("voiceReview.sendHint")}</p>
 
         <div className="space-y-2">
-          <label htmlFor="conversational-email" className="text-sm text-foreground">Votre email (facultatif)</label>
+          <label htmlFor="conversational-email" className="text-sm text-foreground">{uiText("voiceReview.emailLabel")}</label>
           <p className="text-xs text-muted-foreground">
-            En le donnant, vous pouvez recevoir des nouvelles du projet et accepter qu'on vous recontacte pour un retour plus
-            détaillé. Cochez ce que vous acceptez.
+            {uiText("voiceReview.emailHelp")}
           </p>
           <input
             id="conversational-email"
@@ -217,12 +227,12 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
             inputMode="email"
             autoComplete="email"
             className="min-h-11 w-full rounded-md border border-border bg-secondary px-3 py-2 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-            placeholder="votre@email.com"
+            placeholder={uiText("voiceReview.emailPlaceholder")}
             value={review.email}
             aria-invalid={emailInvalid}
             onChange={(e) => setReview((current) => ({ ...current, email: e.target.value }))}
           />
-          {emailInvalid && <p role="alert" className="text-xs text-destructive">Cet email ne semble pas valide.</p>}
+          {emailInvalid && <p role="alert" className="text-xs text-destructive">{uiText("voiceReview.emailInvalid")}</p>}
           <label className={cn("flex items-start gap-3 text-sm", hasEmail ? "text-foreground" : "text-muted-foreground", touchLabel)}>
             <input
               type="checkbox"
@@ -231,7 +241,7 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
               onChange={(e) => setReview((current) => ({ ...current, optInUpdates: e.target.checked }))}
               className="mt-1 h-5 w-5 accent-primary"
             />
-            {GAMIWAYS_NEWS_CONSENT_FR}
+            {uiText("voiceReview.newsConsent")}
           </label>
           <label className={cn("flex items-start gap-3 text-sm", hasEmail ? "text-foreground" : "text-muted-foreground", touchLabel)}>
             <input
@@ -241,7 +251,7 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
               onChange={(e) => setReview((current) => ({ ...current, optInFeedback: e.target.checked }))}
               className="mt-1 h-5 w-5 accent-primary"
             />
-            J'accepte d'être recontacté·e pour un feedback plus détaillé.
+            {uiText("voiceReview.feedbackConsent")}
           </label>
         </div>
       </div>
@@ -253,11 +263,18 @@ export default function ConversationalReview({ dimensions, sessionContext, onSav
           disabled={blockers.length > 0 || submitting}
           onClick={send}
         >
-          {submitting ? "Envoi…" : "Valider et envoyer"}
+          {submitting ? uiText("voiceReview.sending") : uiText("voiceReview.send")}
         </button>
       </QuestionnaireActionBar>
 
-      <ConversationalRadar values={radarValues} title="Vos notes par dimension" compact={phone} />
+      <ConversationalRadar
+        values={radarValues}
+        title={uiText("voiceReview.radarTitle")}
+        notRatedLabel={uiText("voiceReview.radarNotRated")}
+        dimensionLabels={Object.fromEntries(CONVERSATIONAL_DIMENSIONS.map((key) => [key, playerDimensionLabel(key, uiText)]))}
+        shortLabels={Object.fromEntries(RADAR_DIMENSIONS.map((key) => [key, uiText(RADAR_SHORT_KEYS[key as keyof typeof RADAR_SHORT_KEYS])]))}
+        compact={phone}
+      />
 
       <div className="space-y-4">
         {CONVERSATIONAL_DIMENSIONS.map((key) => (

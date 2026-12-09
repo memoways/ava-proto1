@@ -1,5 +1,7 @@
 # Prompt de reprise — Multilingue, lot M8 « Questionnaire et analyse par langue »
 
+**Lot réalisé le 9 décembre 2026** (voir le plan, « Exécution lot M8 »). Conservé pour mémoire.
+
 À coller dans un nouveau chat. Ce prompt ne lance rien tant qu'Ulrich ne le demande pas.
 
 **Avant de le lancer** : rien d'obligatoire. Les 60 textes anglais ajoutés par M5 et la réplique « identité » de

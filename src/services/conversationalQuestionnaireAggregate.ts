@@ -16,10 +16,15 @@ export const DEVICE_LABELS: Record<Exclude<DeviceFilter, "all">, string> = {
   desktop: "Desktop",
 };
 
+/** Session language as recorded; `unknown` for sessions recorded before the language existed. */
+export type LocaleFilter = "all" | string;
+
 export interface ConversationalRow {
   sessionId: string;
   label: string;
   data: QuestionnaireConversationalData;
+  /** Language of the session (`fr`, `en`, …) or `unknown`. */
+  locale: string;
 }
 
 export interface DimensionAggregate {
@@ -32,6 +37,7 @@ export interface Verbatim {
   sessionId: string;
   label: string;
   device: ConversationalSessionContext["device_class"];
+  locale: string;
   score: 1 | 2 | 3 | 4 | 5 | null;
   answer: string;
   followUp: { question: string; answer: string } | null;
@@ -55,18 +61,23 @@ export interface ConversationalAggregate {
 
 /** Picks the `conversational-v2` answers from admin session rows. */
 export function conversationalRows(
-  sessions: ReadonlyArray<{ id: string; name?: string | null; questionnaire_responses?: unknown }>,
+  sessions: ReadonlyArray<{ id: string; name?: string | null; questionnaire_responses?: unknown; locale?: string | null }>,
 ): ConversationalRow[] {
   const rows: ConversationalRow[] = [];
   for (const session of sessions) {
     if (!isConversationalQuestionnaire(session.questionnaire_responses)) continue;
-    rows.push({ sessionId: session.id, label: session.name || session.id.slice(0, 8), data: session.questionnaire_responses });
+    rows.push({ sessionId: session.id, label: session.name || session.id.slice(0, 8), data: session.questionnaire_responses, locale: session.locale || "unknown" });
   }
   return rows;
 }
 
 export function filterByDevice(rows: readonly ConversationalRow[], device: DeviceFilter): ConversationalRow[] {
   return device === "all" ? [...rows] : rows.filter((row) => row.data.session_context?.device_class === device);
+}
+
+/** Answers of one session language; means and verbatims of different languages can be read apart. */
+export function filterByLocale(rows: readonly ConversationalRow[], locale: LocaleFilter): ConversationalRow[] {
+  return locale === "all" ? [...rows] : rows.filter((row) => row.locale === locale);
 }
 
 export function aggregateConversational(rows: readonly ConversationalRow[]): ConversationalAggregate {
@@ -90,6 +101,7 @@ export function aggregateConversational(rows: readonly ConversationalRow[]): Con
           sessionId: row.sessionId,
           label: row.label,
           device: row.data.session_context?.device_class,
+          locale: row.locale,
           score,
           answer,
           followUp: dimension?.follow_up ? { question: dimension.follow_up.question, answer: followAnswer } : null,

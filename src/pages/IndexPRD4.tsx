@@ -143,6 +143,8 @@ import {
   DEFAULT_LOCALE,
   getSessionLocale,
   loadCharacterLines,
+  loadQuestionnaireLines,
+  localizeQuestionnaireQuestions,
   openLocales,
   readRememberedLocale,
   rememberLocaleChoice,
@@ -3824,6 +3826,12 @@ const IndexPRD4 = () => {
     let active = true;
     void withTimeout("questionnaire questions", loadQuestionnaireQuestionsSettingsFromDB(), 2000)
       .catch(() => getQuestionnaireQuestionsSettings())
+      // Non-French session: the questions are shown in its language (lot M8); French is untouched.
+      .then(async (settings) => {
+        const locale = getSessionLocale();
+        if (locale !== DEFAULT_LOCALE) await loadQuestionnaireLines(locale);
+        return localizeQuestionnaireQuestions(settings, locale);
+      })
       .then((settings) => { if (active) setConversationalQuestions(settings); });
     return () => { active = false; };
   }, [conversationalContext]);

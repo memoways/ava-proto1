@@ -6,8 +6,10 @@ import { callLLM } from "./openRouterLLM";
 import { getLLMSettings, getQuestionnaireFollowUpSettings, loadQuestionnaireFollowUpSettingsFromDB } from "./settingsService";
 import { withTimeout } from "./asyncUtils";
 import { requestFollowUp, type FollowUpRequest } from "./conversationalFollowUp";
+import { getSessionLocale } from "./locale/runtime";
 
-export async function requestQuestionnaireFollowUp(request: FollowUpRequest, signal?: AbortSignal): Promise<string | null> {
+export async function requestQuestionnaireFollowUp(input: FollowUpRequest, signal?: AbortSignal): Promise<string | null> {
+  const request: FollowUpRequest = { ...input, locale: input.locale ?? getSessionLocale() };
   const settings = await withTimeout("questionnaire follow-up settings", loadQuestionnaireFollowUpSettingsFromDB(), 1500).catch(() => getQuestionnaireFollowUpSettings());
   if (signal?.aborted) return null;
   return requestFollowUp(request, {

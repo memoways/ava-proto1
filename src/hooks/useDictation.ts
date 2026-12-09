@@ -16,6 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createConfiguredSTT, getSTTProviderDefinition, resolveRuntimeSTTProvider, type STTSession } from "@/services/stt";
 import { describeMicStartError } from "@/services/micStartError";
 import { trackEvent } from "@/services/posthogService";
+import { sessionUiText } from "@/services/locale/uiText";
 
 export type DictationStatus = "paused" | "starting" | "listening" | "finalizing";
 /** Why the microphone is off until the participant asks for it again. */
@@ -27,7 +28,8 @@ export const joinDictation = (current: string, addition: string): string =>
 /** Longest wait for the provider connection before the words are expected. */
 const READY_TIMEOUT_MS = 10_000;
 
-const MIC_ERROR = "Micro indisponible : vous pouvez écrire votre réponse.";
+/** Read when the error happens, in the session language (lot M8). */
+const micError = () => sessionUiText("voiceQuestionnaire.dictationUnavailable");
 
 function stopTracks(stream: Promise<MediaStream> | null) {
   void stream?.then((s) => s.getTracks().forEach((track) => track.stop())).catch(() => {});
@@ -101,8 +103,8 @@ export function useDictation({ onFinal }: { onFinal: (text: string) => void }) {
   const failMic = useCallback((err: unknown) => {
     const info = describeMicStartError(err);
     fail(info.kind === "permission"
-      ? "Micro refusé : vous pouvez écrire votre réponse, ou autoriser le micro dans les réglages du navigateur."
-      : `${info.title} : vous pouvez écrire votre réponse.`);
+      ? sessionUiText("voiceQuestionnaire.dictationDenied")
+      : sessionUiText("voiceQuestionnaire.dictationError", { title: sessionUiText(info.titleKey) }));
   }, [fail]);
 
   const acquire = useCallback((): Promise<MediaStream> => {
@@ -156,7 +158,7 @@ export function useDictation({ onFinal }: { onFinal: (text: string) => void }) {
           onError: (err) => {
             if (!session || sessionRef.current !== session) return;
             console.warn("[Conversational questionnaire] dictation error:", err);
-            fail(MIC_ERROR);
+            fail(micError());
           },
         },
       );
@@ -175,7 +177,7 @@ export function useDictation({ onFinal }: { onFinal: (text: string) => void }) {
       }
       if (epoch !== epochRef.current || sessionRef.current !== session) return;
       if (!session.isActive) {
-        fail(MIC_ERROR);
+        fail(micError());
         return;
       }
       setStatus("listening");

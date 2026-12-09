@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M8 : questionnaire à la voix et analyse en anglais] — 2026-12-09
+
+### Added
+- 97 textes d'interface du questionnaire à la voix (catalogue : 323), questions de l'admin traduisibles (portée
+  `questionnaire`, panneau Expérience › Langues), langue de la personne dans les relances et la note inférée,
+  relances anglaises interdites, messages de dictée dans la langue de la session.
+- Admin : filtre par langue, langue des verbatims, « Lire en français » avec coût affiché avant l'appel ; export
+  Markdown avec la langue et la lecture française quand elle existe.
+
+### Changed
+- `MAX_DRAFT_TEXTS` 240 → 400 (plafond de coût 0,05 $ inchangé).
+
+### Unchanged
+- Français, valeurs stockées, prompts français ; aucune migration, aucune Edge Function, aucun réglage.
+
 ## [Multilingue, M5 : règles du moteur en anglais] — 2026-12-08
 
 ### Added

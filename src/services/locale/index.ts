@@ -7,5 +7,7 @@ export * from "./catalog";
 export * from "./translations";
 export * from "./uiText";
 export * from "./characterLines";
+export * from "./questionnaireLines";
+export * from "./questionnaireFrench";
 export * from "./review";
 export * from "./playerErrors";

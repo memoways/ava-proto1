@@ -43,7 +43,7 @@ export interface TranslationRow {
   id?: string;
   locale: TranslatableLocale;
   /** Interface text (`ui`) or a scripted line of a character (`character`, lot M4). */
-  scope: "ui" | "character";
+  scope: "ui" | "character" | "questionnaire";
   entity_id: string;
   field: string;
   value: string;

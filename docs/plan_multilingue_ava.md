@@ -512,6 +512,52 @@ contrôle du mot commun.
 
 **Non vérifié** : aucune relecture native du corpus anglais, aucun appel réel, aucune voix écoutée.
 
+### Exécution lot M8 (9 décembre 2026)
+
+Branche `claude/great-elgamal-038196`, code client seul. Aucune migration, aucune Edge Function, aucun réglage,
+aucun appel au modèle, Base Caractères et Notion non touchés.
+
+**Inventaire de ce qui était encore français dans le questionnaire à la voix** : écrans (accueil, profil, chips
+des choix rapides, familiarité et durée, titres d'étape, progression lue par les lecteurs d'écran, question de note,
+pastilles, relecture, radar, bilan, consentement newsletter, boutons), questions posées (réglage admin
+`ava_questionnaire_questions`), relances du modèle (instruction de langue et liste de relances interdites), note
+inférée (instruction de langue), messages d'erreur de la dictée (`useDictation.ts`), titres de l'export et de l'admin.
+
+**Fait**
+- **Écrans joueur** : 97 textes de plus au catalogue (323 en tout, clés `voiceQuestionnaire.*`, `voiceReview.*`),
+  lus par `useUiText` ; texte manquant → français. Le français reste identique au caractère près (instantanés
+  `frenchScreens` et `catalog.test.ts` inchangés dans leur fond).
+- **Questions de l'admin** : nouvelle portée `questionnaire` dans `translations_global`, éditées par le panneau
+  Expérience › Langues › Questions du questionnaire (même mécanique que les répliques scriptées : empreinte du
+  français, brouillon → relu → validé, périmé si le français change). Brouillons LLM à coût affiché avant l'appel.
+- **Relances et notes** : une ligne « langue de la personne » n'est ajoutée qu'hors français (prompt français
+  identique octet pour octet) ; relances interdites anglaises ajoutées (nombres, latence, « we noticed »…).
+- **Valeurs stockées** : restent françaises (options des choix rapides = noms des options Notion, titres de
+  dimension, libellés de synthèse). Seul l'affichage change : l'admin, l'export et Notion lisent ce qu'ils
+  lisaient.
+- **Texte de consentement** : il n'est **pas stocké** (seuls les booléens le sont). Rien de stocké n'a changé. Ce
+  que la personne a vu est le texte du catalogue dans sa langue, tel quel ; le français reste la phrase d'avant.
+- **Réponse d'origine et sa langue** : conservées. L'admin (onglet Questionnaires) filtre par langue, affiche la
+  langue de chaque verbatim, et propose « Lire en français » : estimation affichée avant, confirmation, appel
+  borné (`MAX_DRAFT_COST_USD` 0,05 $). La lecture est gardée dans ce navigateur seulement (rien en base, rien dans
+  Notion). L'export Markdown ajoute « Langue des réponses » et, si une lecture existe, la ligne « Traduction
+  française (aide de lecture) » sous chaque texte.
+- **Garde-fou de brouillons** : `MAX_DRAFT_TEXTS` passe de 240 à **400** (le catalogue en compte 323), plafond de
+  coût 0,05 $ inchangé.
+
+**Validations** : `test:quality` (3 074 tests), `test:delivery` (42), `test:e2e:prepush`.
+
+**Proposé, non fait (accord d'Ulrich requis)**
+1. **Langue dans Notion** : ajouter une propriété « Langue » (sélection) à la base des questionnaires, remplie par
+   `sync-notion`, pour filtrer et ventiler côté Notion. Touche une base Notion et une Edge Function.
+2. **Lecture française en base** : stocker la traduction (colonne `questionnaire_french` de `sessions` ou table
+   dédiée) pour qu'elle soit la même pour toute l'équipe, dans l'export et dans Notion. Touche le schéma
+   (migration par Lovable) ; sans elle, chaque navigateur relance l'appel.
+3. Validation des 97 textes d'interface et des questions de l'admin en anglais : **à faire par Ulrich** ; d'ici là
+   ils s'affichent en français.
+
+**Non vérifié** : aucune écoute, aucun parcours réel en anglais, aucun appel au modèle, anglais non relu par un natif.
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).

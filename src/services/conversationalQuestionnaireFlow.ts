@@ -23,6 +23,9 @@ import {
   normalizeScore,
   TOTAL_STEPS,
 } from "./conversationalQuestionnaire";
+import { sessionUiText } from "./locale/uiText";
+import type { UiTextLookup } from "./locale/translations";
+import { UI_CATALOG, type UiTextKey } from "./locale/catalog";
 
 export type FlowStep =
   | "profile"
@@ -63,26 +66,48 @@ export interface FlowState {
   proposedSource: "voice" | "ai" | null;
 }
 
-export const DIMENSION_LABELS: Record<ConversationalDimensionKey, string> = {
-  start_role: "Démarrage et rôle",
-  interface: "Utilisation et interface",
-  characters: "Conversation avec les personnages",
-  immersion: "Immersion et émotion",
-  technical: "Qualité technique",
-  wrap_up: "Bilan",
-};
+/** Catalogue keys by dimension, spelled out so each key is read where it is shown (lot M8). */
+const DIMENSION_KEYS = {
+  start_role: "voiceQuestionnaire.dimension.start_role",
+  interface: "voiceQuestionnaire.dimension.interface",
+  characters: "voiceQuestionnaire.dimension.characters",
+  immersion: "voiceQuestionnaire.dimension.immersion",
+  technical: "voiceQuestionnaire.dimension.technical",
+  wrap_up: "voiceQuestionnaire.dimension.wrap_up",
+} as const satisfies Record<ConversationalDimensionKey, UiTextKey>;
+
+const SCORE_PROMPT_KEYS = {
+  start_role: "voiceQuestionnaire.scorePrompt.start_role",
+  interface: "voiceQuestionnaire.scorePrompt.interface",
+  characters: "voiceQuestionnaire.scorePrompt.characters",
+  immersion: "voiceQuestionnaire.scorePrompt.immersion",
+  technical: "voiceQuestionnaire.scorePrompt.technical",
+  wrap_up: "voiceQuestionnaire.scorePrompt.wrap_up",
+} as const satisfies Record<ConversationalDimensionKey, UiTextKey>;
+
+function frenchOf(keys: Record<ConversationalDimensionKey, UiTextKey>): Record<ConversationalDimensionKey, string> {
+  return Object.fromEntries(CONVERSATIONAL_DIMENSIONS.map((key) => [key, UI_CATALOG[keys[key]].fr])) as Record<ConversationalDimensionKey, string>;
+}
+
+/** French titles, as stored and read by the admin, the export and the model: from the catalogue's French. */
+export const DIMENSION_LABELS: Record<ConversationalDimensionKey, string> = frenchOf(DIMENSION_KEYS);
 
 export const PROFILE_LABEL = "Profil";
 
-/** How the score question names each step (« … de 1 à 5 ? »). */
-export const SCORE_PROMPTS: Record<ConversationalDimensionKey, string> = {
-  start_role: "Quelle note donneriez-vous au démarrage et à votre rôle, de 1 à 5 ?",
-  interface: "Quelle note donneriez-vous à la prise en main, de 1 à 5 ?",
-  characters: "Quelle note donneriez-vous à la conversation avec les personnages, de 1 à 5 ?",
-  immersion: "Quelle note donneriez-vous à l'immersion et à l'émotion, de 1 à 5 ?",
-  technical: "Quelle note donneriez-vous à la qualité technique, de 1 à 5 (5 = aucun problème) ?",
-  wrap_up: "Quelle note globale donneriez-vous à l'expérience, de 1 à 5 ?",
-};
+/**
+ * What the participant reads, in the session language (lot M8). The constants
+ * above stay French: the admin, the export, the summary and the model read them.
+ */
+export function playerDimensionLabel(key: ConversationalDimensionKey, uiText: UiTextLookup = sessionUiText): string {
+  return uiText(DIMENSION_KEYS[key]);
+}
+
+export function playerScorePrompt(key: ConversationalDimensionKey, uiText: UiTextLookup = sessionUiText): string {
+  return uiText(SCORE_PROMPT_KEYS[key]);
+}
+
+/** How the score question names each step (« … de 1 à 5 ? »), in French. */
+export const SCORE_PROMPTS: Record<ConversationalDimensionKey, string> = frenchOf(SCORE_PROMPT_KEYS);
 
 export function currentDimension(state: FlowState): ConversationalDimensionKey {
   return CONVERSATIONAL_DIMENSIONS[Math.min(state.index, CONVERSATIONAL_DIMENSIONS.length - 1)];
@@ -100,14 +125,14 @@ export function currentStepNumber(state: FlowState): number {
  * a visible « X/6 » misled when complementary questions appear (task of
  * 2 December 2026). The profile (step 0) has none.
  */
-export function progressValueText(state: FlowState): string | undefined {
+export function progressValueText(state: FlowState, uiText: UiTextLookup = sessionUiText): string | undefined {
   const step = currentStepNumber(state);
-  return step === 0 ? undefined : `Dimension ${step} sur ${TOTAL_STEPS}`;
+  return step === 0 ? undefined : uiText("voiceQuestionnaire.progressValue", { step: String(step), total: String(TOTAL_STEPS) });
 }
 
-export function stepTitle(state: FlowState): string {
-  if (state.step === "profile") return PROFILE_LABEL;
-  return DIMENSION_LABELS[currentDimension(state)];
+export function stepTitle(state: FlowState, uiText: UiTextLookup = sessionUiText): string {
+  if (state.step === "profile") return uiText("voiceQuestionnaire.profileTitle");
+  return playerDimensionLabel(currentDimension(state), uiText);
 }
 
 export function startFlow(questions: Record<ConversationalDimensionKey, string>): FlowState {
