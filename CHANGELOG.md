@@ -12,6 +12,17 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
   aucun extrait dans l'appel allemand du 9 décembre malgré des souvenirs clairs. Drapeau `nounsCapitalized` + `storyNames`
   dans le lexique allemand ; français et anglais inchangés.
 
+## [Questionnaire : le micro devient un choix, plus un passage obligé] — 2026-12-09
+
+### Changed
+- `ConversationalQuestionnaire` : le bouton d'accueil dit « Je réponds » (avant « D'accord, je réponds de vive voix ») et
+  n'ouvre plus le micro. À la première question, une invitation propose « Activer le micro » (le plus simple : répondre à
+  voix haute) tout en laissant écrire directement. Écrire sans jamais activer le micro fonctionne ; choisir le micro
+  ensuite démarre l'écoute comme avant. L'écran de profil n'affiche plus d'état du micro tant qu'il n'est pas choisi.
+- Textes (catalogue) : `voiceQuestionnaire.start`, `.intro`, `.privacy3` reformulés ; nouveaux `.micInvite`, `.micEnable`.
+  Les traductions allemandes de ces textes sont à refaire (les anciennes passent « périmées », rien n'est perdu).
+- Tests unitaires et e2e alignés (nouveau test : aucun micro à l'ouverture, écriture possible, activation ensuite).
+
 ## [Allemand : guillemets „…“ et texte de situation à l'appel] — 2026-12-09
 
 ### Fixed
