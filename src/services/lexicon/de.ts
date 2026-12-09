@@ -126,6 +126,8 @@ export const deLexicon: Lexicon = {
       + "für durch gegen ohne bis seit als wie wenn dass weil ob auch noch schon nur sehr dann hier dort was wer wo "
       + "wann warum welche welcher welches dieser diese dieses jener alle alles etwas nichts viel mehr immer wieder "
       + "nein okay also gut einfach mal halt eben sagen sagte gesagt machen macht gemacht wissen weiß wusste").split(" "),
+    nounsCapitalized: true,
+    storyNames: ["anne", "agotha", "philippe", "peter", "lise", "mona", "rosa", "leo", "max", "emma", "ava"],
     vagueLinkWords: ("zeit mal male moment momente tag tage leben leute menschen welt weise art sache sachen ding dinge "
       + "teil jemand irgendwer jeder zwei drei erste letzte andere anderen kam kommen ging gehen geht passiert passierte "
       + "gefunden finden dachte denken").split(" "),

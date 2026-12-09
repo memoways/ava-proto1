@@ -1,3 +1,7 @@
+**Allemand, extraits du film** : aucun extrait à l'appel du 9 décembre (session 127dcdc9). Cause : les noms communs allemands
+(majuscule) étaient lus comme des prénoms par le contrôle de lien. Corrigé (lexique `nounsCapitalized`), testé hors ligne ;
+à rejouer en réel après publication.
+
 **Allemand, correctifs de l'appel du 9 décembre (code client)** : (1) les répliques entre guillemets allemands „…“ faisaient
 échouer le tour (« Fehler im Gespräch ») : « „ » reconnu, français et anglais inchangés ; (2) l'écran d'appel montrait le
 texte de situation français : masqué hors français (pas de traduction de ce texte à ce jour). Pas encore réécouté en réel.

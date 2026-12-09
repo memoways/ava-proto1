@@ -190,7 +190,10 @@ function wordTokens(text: string): string[] {
 
 /** Content words of a cue; proper names (story names, capitalized words after the first) are counted apart. */
 export function cueWords(cue: string, extraNames: readonly string[]): { content: string[]; names: string[] } {
-  const known = new Set([...STORY_NAMES, ...extraNames.map(normalizeWord)].map(normalizeWord));
+  const own = getLexicon(getSessionLocale()).video;
+  // German: every noun is capitalized, so a capital says nothing; the story names come from the lexicon (« Gewehr » is no name).
+  const nounsCapitalized = own.nounsCapitalized === true;
+  const known = new Set([...STORY_NAMES, ...(own.storyNames ?? []), ...extraNames.map(normalizeWord)].map(normalizeWord));
   const { stopwords } = linkWords();
   const tokens = wordTokens(cue);
   const content: string[] = [];
@@ -198,7 +201,7 @@ export function cueWords(cue: string, extraNames: readonly string[]): { content:
   tokens.forEach((token, index) => {
     const word = normalizeWord(token);
     if (stopwords.has(word) || word.length < 3) return;
-    const capitalizedInside = index > 0 && /^\p{Lu}/u.test(token);
+    const capitalizedInside = !nounsCapitalized && index > 0 && /^\p{Lu}/u.test(token);
     if (known.has(word) || capitalizedInside) names.push(word);
     else content.push(word);
   });

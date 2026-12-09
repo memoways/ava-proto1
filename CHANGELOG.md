@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Allemand : extraits du film, lien concret] — 2026-12-09
+
+### Fixed
+- `overlayVideoSelector.cueWords` : en allemand, tous les noms communs prennent une majuscule ; le contrôle de lien les lisait
+  comme des prénoms (« Gewehr », « Waffen ») et refusait tout lien (`name_only`, `cue_not_in_reply`, `no_shared_word`) :
+  aucun extrait dans l'appel allemand du 9 décembre malgré des souvenirs clairs. Drapeau `nounsCapitalized` + `storyNames`
+  dans le lexique allemand ; français et anglais inchangés.
+
 ## [Allemand : guillemets „…“ et texte de situation à l'appel] — 2026-12-09
 
 ### Fixed

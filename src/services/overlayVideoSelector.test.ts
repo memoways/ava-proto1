@@ -178,3 +178,28 @@ describe("link check with decomposed accents", () => {
       .toEqual({ ok: false, detail: "cue_not_in_video" });
   });
 });
+
+describe('German link words (9 Dec 2026: no extract in a German call, « name_only »)', () => {
+  // In German every noun is capitalized: « Gewehr », « Waffen » are not first names.
+  it('reads capitalized common nouns as content words, and first names as names', async () => {
+    const { setSessionLocale, resetSessionLocaleForTests } = await import('@/services/locale/runtime');
+    const { cueWords } = await import('./overlayVideoSelector');
+    try {
+      setSessionLocale('de');
+      expect(cueWords('Ein Gewehr bei mir, Emma und Anne', [])).toEqual({ content: ['gewehr'], names: ['emma', 'anne'] });
+      expect(cueWords('Welche Waffen waren da?', [])).toEqual({ content: ['waffen'], names: [] });
+      resetSessionLocaleForTests();
+      // French and English keep reading a capital inside a sentence as a name.
+      expect(cueWords('Il tient le Fusil avec Anne', []).names).toEqual(['fusil', 'anne']);
+    } finally { resetSessionLocaleForTests(); }
+  });
+  it('a German cue made of nouns now links to a German video text', async () => {
+    const { setSessionLocale, resetSessionLocaleForTests } = await import('@/services/locale/runtime');
+    try {
+      setSessionLocale('de');
+      const video = { title: 'Max richtet das Gewehr auf Ava', context: null, description: 'Max hält das Gewehr', ai_description: null, themes: [] } as never;
+      expect(checkOverlayLink({ replyCue: 'Ein Gewehr bei mir', videoCue: 'Gewehr', confidence: 0.75 },
+        'Ja. Es waren Waffen da. Ein Gewehr bei mir.', video)).toEqual({ ok: true });
+    } finally { resetSessionLocaleForTests(); }
+  });
+});
