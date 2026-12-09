@@ -82,7 +82,7 @@ export function identityCorrectionLine(firstName: string): string {
 function withoutQuotedText(value: string): string {
   return value
     .replace(/«[^»]*»/gs, " ")
-    .replace(/[“"][^”"]*[”"]/gs, " ")
+    .replace(/„[^“]*“|[“"][^”"]*[”"]/gs, " ")
     .replace(/^\s*>.*$/gm, " ");
 }
 

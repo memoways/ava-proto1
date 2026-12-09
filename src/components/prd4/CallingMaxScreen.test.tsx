@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import CallingMaxScreen from "./CallingMaxScreen";
+import { resetSessionLocaleForTests, setSessionLocale } from "@/services/locale/runtime";
 
 describe("CallingMaxScreen", () => {
   beforeEach(() => {
@@ -18,6 +19,7 @@ describe("CallingMaxScreen", () => {
   });
 
   afterEach(() => {
+    resetSessionLocaleForTests();
     cleanup();
     vi.useRealTimers();
     vi.unstubAllGlobals();
@@ -60,5 +62,15 @@ describe("CallingMaxScreen", () => {
     unmount();
     act(() => { vi.advanceTimersByTime(1000); });
     expect(onAnswered).not.toHaveBeenCalled();
+  });
+
+  it("shows the French situation text in French only, never on a screen of another language", () => {
+    const props = { character: "max" as const, situation: "Tu es dans le salon de votre appartement à Lausanne.", portraitUrl: null, onAnswered: vi.fn() };
+    const { unmount } = render(<CallingMaxScreen {...props} />);
+    expect(screen.getByText(/Tu es dans le salon/)).toBeTruthy();
+    unmount();
+    setSessionLocale("de");
+    render(<CallingMaxScreen {...props} />);
+    expect(screen.queryByText(/Tu es dans le salon/)).toBeNull();
   });
 });

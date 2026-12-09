@@ -29,7 +29,7 @@ export function isGravityBreach(sentence: string): boolean {
 }
 
 // A suspension followed by lower case continues the same sentence ("enfermée… même").
-const SENTENCE_BOUNDARY = /(?<=[.!?…][»”"]?)\s+(?=[\p{Lu}«“"])/u;
+const SENTENCE_BOUNDARY = /(?<=[.!?…][»”"“]?)\s+(?=[\p{Lu}«“„"])/u;
 
 /**
  * Removes breaching sentences. The first sentence of a reply (the answer itself)

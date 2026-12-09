@@ -18,7 +18,7 @@ export function prepareTextForGradium(text: string, options?: { keepEllipses?: b
     .replace(/\s*\.{3}\s*(?=[A-Za-zÀ-ÿ0-9])/g, ', ')
     .replace(/\.{3}/g, '.'))
     .replace(/\s+[—–-]\s+/g, ', ')
-    .replace(/[«»"“”()[\]]/g, '')
+    .replace(/[«»"“”„()[\]]/g, '')
     .replace(/([,;:!?.])\s*,/g, '$1')
     .replace(/,\s*([.!?])/g, '$1')
     .replace(/\s{2,}/g, ' ')
