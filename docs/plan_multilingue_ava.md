@@ -815,7 +815,48 @@ production ; son statut n'a pas été changé (toujours « Publique » en produc
 **Ce qui ne bloque pas les testeurs anglais mais reste à juger à l'écoute** : voix EN de Max et Emma non choisies
 (TTS et avatars parlent anglais avec la voix du personnage) ; dictionnaire STT des noms propres vide ; teaser et
 sous-titres français ; aucune traduction relue par un natif. Prochain lot : [M9a, allemand prêt pour les
-testeurs](prompt_reprise_multilingue_lot_m9a.md).
+testeurs](prompt_reprise_multilingue_lot_m9a.md) ; partie code faite, voir ci-dessous.
+
+### Exécution lot M9a, partie code (9 décembre 2026) — règles du moteur en allemand
+
+**Décisions attendues d'Ulrich** (laissées vides dans le prompt du lot) : validation en bloc de l'allemand (oui / non)
+et registre allemand. Conformément au prompt, **seule la partie code est faite** : aucun brouillon généré, aucun texte
+validé, aucun coût engagé.
+
+- **Lexique allemand** `src/services/lexicon/de.ts`, branché dans `getLexicon` : demande de récit, suite, acceptation,
+  refus, gravité (sur la phrase repliée : « Türklinke » → « turklinke »), identité revendiquée ou interrompue, nom du
+  joueur, présentation retenue, au revoir (ajoutés à la liste réglable), fin de phrase hésitante, abréviations et
+  dates (« z. B. », « am 3. Dezember »), questions de satisfaction, phrase adressée, questions sans extrait, récit au
+  passé. **Les deux registres sont lus** (« du » et « Sie ») : la décision de registre ne change donc pas le lexique,
+  seulement les textes générés. « Sie » se lit en respectant la casse ; suivi d'un verbe à la 3ᵉ personne du
+  singulier (« Sie war… »), c'est « elle ».
+- **Propre à l'allemand** : pronoms et particules verbales finissent des phrases complètes (« Das weiß ich »,
+  « Hör auf ») : ils ne comptent pas comme hésitation. « Ich bin Emma begegnet » n'est pas une usurpation ;
+  « bis dann » et « ich melde mich » ne sont pas des au revoir (ils ouvrent des phrases ordinaires).
+- **Corpus** `de.corpus.test.ts` : phrases à attraper et phrases ordinaires à laisser, pour chaque règle, lues par les mêmes fonctions qu'en direct.
+- **Français et anglais inchangés** : tous les tests existants verts ; **une seule assertion modifiée**,
+  dans `en.corpus.test.ts` : elle vérifiait que l'allemand gardait les règles françaises, elle vérifie maintenant
+  l'espagnol (seule langue encore sans lexique).
+- **Constat sur le registre français** (catalogue, 74 textes concernés) : les écrans du parcours **tutoient**
+  (38 : accueil, briefing, film, appel, questionnaire écrit, confidentialité), le questionnaire à la voix et sa relecture
+  **vouvoient** (33), la page de remerciement mélange (1 tu, 2 vous) ; les personnages suivent leur fiche (contrat de
+  langue M4). « Suivre le français » donnerait donc « du » sur le parcours et « Sie » au questionnaire à la voix.
+
+**Ce qui bloque encore des testeurs allemands dans les sandboxes** (selon les lots M2–M10c, non relu en base dans ce
+lot) : aucun texte allemand validé, donc **écrans, répliques scriptées, questions et textes vidéo en français**
+alors que Max et Emma répondent en allemand (contrat M4) — c'est le point 2 du lot ; voix DE de Max et Emma non
+choisies (la voix du personnage lit l'allemand, accent non jugé) ; STT Gamilab français seulement (repli Deepgram),
+dictionnaire des noms propres vide ; teaser français (repli signalé), aucune piste de sous-titres allemande dans
+Gumlet ; aucun natif n'a relu le lexique ni les textes. **Statut de l'allemand non changé** (« Sandbox » partout).
+
+**Message aux testeurs (brouillon, à envoyer par Ulrich une fois les textes validés)** :
+
+> Bonjour, Ava peut maintenant se jouer en allemand dans votre sandbox. Ouvrez votre lien habituel et choisissez
+> « Deutsch » à l'accueil (ou ajoutez `?lang=de` au lien). Tout le parcours devrait être en allemand : écrans, appels
+> avec Max et Emma, questionnaire. Les textes ont été traduits automatiquement et validés en bloc : signalez tout ce
+> qui sonne faux (traduction, tutoiement ou vouvoiement, voix, accent, mots mal compris par la reconnaissance vocale),
+> avec l'heure et l'écran. Le teaser et les extraits restent en français, sans sous-titres allemands pour l'instant.
+> Une session en français ou en anglais ne change pas.
 
 ## 5. Chantiers à venir déjà pris en compte
 
