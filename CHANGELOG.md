@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fidélité des faits, F2 : confirmation non obtenue] — 2026-12-09
+
+### Résultat
+- Confirmation a contre d sur l'appel `6fed1959` (8 tours, 3 passages, 0,67 $) : 12/24 contre 10/24 ; cumul avec F1
+  22/48 contre 14/48, p ≈ 0,14. Règle fixée d'avance non tenue : **F2 non codé**, reporté après la campagne ;
+  température inchangée. [Rapport](docs/eval/fidelite_faits_f2_confirmation_20261209.md).
+
+### Added
+- Prompt de reprise du lot F4a (proposition de registre de faits, `docs/prompt_reprise_fidelite_faits_lot_f4a.md`).
+
 ## [Fidélité des faits, F1 : banc de faits et preuve des causes] — 2026-12-09
 
 ### Added
