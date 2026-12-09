@@ -762,7 +762,35 @@ unitaires (aucune donnée anglaise en production sur 30 jours).
 
 **Reste humain pour l'anglais** : relire et valider 97 + 12 + 1 textes, choisir les voix EN, teaser et sous-titres,
 recette native, et décider du statut de l'anglais en production d'ici là. Lot suivant proposé :
-[M10b](prompt_reprise_multilingue_lot_m10b.md).
+[M10b](prompt_reprise_multilingue_lot_m10b.md) (fait, section suivante).
+
+### Exécution lot M10b (9 décembre 2026)
+
+Porte de publication tenue dans le temps. Code client, tests et documentation ; aucune migration, Edge Function,
+réglage, traduction, appel au modèle ni changement de statut ; Notion et Base Caractères non touchés.
+
+- **Bilan par portée** (`src/services/locale/publicationGate.ts`, sources lues par
+  `src/services/publicationGateSources.ts`) : écrans (catalogue, même calcul que `publicationCheck`), répliques
+  scriptées (Max et Emma, comme le panneau M4), questions réglées dans l'environnement actif (M8), textes vidéo
+  (M6) ; validés, relus, brouillons, périmés, manquants, et la liste des textes en cause. Une portée illisible est
+  dite « illisible », jamais « conforme ». Remplace le relevé manuel de l'inventaire M10.
+- **Écart signalé** : Expérience › Langues affiche, pour chaque langue « Publique » de l'environnement dont la porte
+  échouerait aujourd'hui, un avertissement avec le nombre et la liste des textes en cause, plus les portées non
+  bloquantes en écart. Le statut n'est jamais changé. Nouveau panneau « Porte de publication — bilan par portée »
+  (langue au choix, bouton Recalculer).
+- **Alerte** : le même avertissement en tête d'Admin › Alertes pour l'environnement actif.
+- **Blocage inchangé** : seuls les écrans refusent « Publique » (`BLOCKING_GATE_SCOPES = ["ui"]`), en attendant la
+  décision ci-dessous.
+
+Lu en local le 9 décembre (sandbox-ulrich, anglais, traductions communes) : écrans 323 dont 226 validés et
+97 brouillons ; répliques 23 dont 21 validées, 1 brouillon, 1 manquante ; questions 12 brouillons ; textes vidéo
+216 manquants. Avertissement non affiché sur sandbox-ulrich (anglais « Sandbox ») ; en production il s'affiche tant
+que les 97 textes restent en brouillon (vu par les tests, pas à l'écran de production).
+
+**Décision attendue d'Ulrich** : quelles portées doivent refuser « Publique » ?
+(a) écrans seuls (aujourd'hui) ; (b) écrans + questions du questionnaire ; (c) écrans + questions + répliques
+scriptées ; (d) les quatre, textes vidéo compris (216 textes à traduire avant toute ouverture). Le blocage élargi
+se code au lot [M10c](prompt_reprise_multilingue_lot_m10c.md), après sa réponse.
 
 ## 5. Chantiers à venir déjà pris en compte
 
