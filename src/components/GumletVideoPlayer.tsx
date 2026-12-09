@@ -14,6 +14,8 @@ import {
 } from "@/services/videoFraming";
 import { Smartphone } from "lucide-react";
 import { sessionUiText } from "@/services/locale/uiText";
+import { getSessionLocale } from "@/services/locale/runtime";
+import { applyHlsSubtitles, applyNativeSubtitles } from "@/services/locale/videoSubtitles";
 
 /** Idle time before the pointer hides again over a playing video. */
 const POINTER_IDLE_HIDE_MS = 1_500;
@@ -392,8 +394,14 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
         startLevel: -1,
       });
       hlsRef.current = hls;
+      // Subtitles in the session language, from the Gumlet stream (lot M6b); none in French.
+      const applySubtitles = () => {
+        if (generation === sourceGenerationRef.current) applyHlsSubtitles(hls, getSessionLocale());
+      };
+      hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, applySubtitles);
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         if (generation !== sourceGenerationRef.current) return;
+        applySubtitles();
         onReadyRef.current?.();
         if (activeRef.current || playbackRequestedRef.current) playWithAudio();
       });
@@ -418,10 +426,19 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
 
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
       setPlaybackEngine("native-hls");
+      // Safari/iOS expose the Gumlet subtitle renditions as text tracks (lot M6b); none in French.
+      const textTracks = video.textTracks;
+      const applySubtitles = () => {
+        if (generation === sourceGenerationRef.current) applyNativeSubtitles(textTracks, getSessionLocale());
+      };
+      textTracks?.addEventListener?.("addtrack", applySubtitles);
+      video.addEventListener("loadedmetadata", applySubtitles);
       video.src = source.url;
       if (canControlNativeMedia()) video.load();
       if (activeRef.current || playbackRequestedRef.current) playWithAudio();
       return () => {
+        textTracks?.removeEventListener?.("addtrack", applySubtitles);
+        video.removeEventListener("loadedmetadata", applySubtitles);
         if (generation !== sourceGenerationRef.current) return;
         pauseVideo(video);
         video.removeAttribute("src");

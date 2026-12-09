@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M6b : sous-titres Gumlet et teaser par langue] — 2026-12-09
+
+### Added
+- Lecteur vidéo : piste de sous-titres du flux Gumlet dans la langue de la session (hls.js et Safari/iOS natif),
+  aucune en français ; `src/services/locale/videoSubtitles.ts`.
+- Teaser par langue (`src/services/locale/teaser.ts`), repli sur le français signalé une fois.
+
+### Unchanged
+- Français identique (aucune piste, même adresse de teaser). Aucune migration, aucune Edge Function, aucun réglage,
+  aucun appel au modèle, Notion et Base Caractères non touchés. Aucune vidéo n'a encore de piste : aucun effet en jeu.
+- Génération des sous-titres et envoi à Gumlet : proposés (lot M6c), non faits.
+
 ## [Multilingue, M6 : textes des vidéos lus dans la langue de la session] — 2026-12-09
 
 ### Added

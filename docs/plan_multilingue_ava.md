@@ -140,10 +140,11 @@ du GM tranche, comme aujourd'hui.
 
 ### 3.6 Vidéos
 
-- `video_triggers` : `subtitle_tracks` (langue → fichier VTT) et `localized_video_urls`
-  (langue → adresse, pour l'introduction et le teaser). Champs saisis dans l'admin Vidéos et
-  **préservés** par la synchro Notion.
-- Le lecteur active la piste de la langue de session ; aucune piste en français.
+- **Sous-titres dans Gumlet** (décision d'Ulrich, 9 décembre 2026, remplace `subtitle_tracks`) : les fichiers SRT/VTT
+  vivent dans Gumlet, rendus comme pistes du flux HLS ; ni la base ni le back-office ne stockent leur texte. Le lecteur
+  active la piste de la langue de session (hls.js et Safari natif) ; aucune piste en français (lot M6b).
+- Teaser : une adresse par langue (`src/services/locale/teaser.ts`), repli français signalé (lot M6b).
+- À venir (lot M6c, accord requis) : générer les sous-titres depuis l'application et les envoyer à Gumlet par son API.
 - Cinématiques : inchangées. Titres et capsules (« Une vidéo arrive ») passent par `translations`.
 
 ### 3.7 Back-office
@@ -642,6 +643,50 @@ tout traduire, à confirmer dans l'admin vidéo par vidéo : quelques millièmes
 3. Traduction et validation des textes vidéo : **à faire par Ulrich** dans l'admin.
 
 **Non vérifié** : aucun parcours anglais réel avec extrait, aucun appel au modèle, anglais non relu par un natif.
+
+### Exécution lot M6b (9 décembre 2026)
+
+Branche `claude/multilingue-m6b-sous-titres`, code client seul. Aucune migration, aucune Edge Function, aucun réglage,
+aucun appel au modèle, Notion et Base Caractères non touchés. Site publié sur `2e0f64eb` (M8b) au début du lot.
+
+**Décisions d'Ulrich (9 décembre)** : sous-titres **dans Gumlet**, pas dans la base ni le back-office (ni colonne
+`subtitle_tracks`, ni lignes `translations_global`) ; l'application les génère à partir des transcriptions et
+traductions validées, puis les envoie à Gumlet par l'API (idéal) ou les propose au téléchargement. Pas encore de teaser
+anglais.
+
+**Fait**
+- Lecteur (`GumletVideoPlayer.tsx`, `src/services/locale/videoSubtitles.ts`) : piste de sous-titres du flux Gumlet dont
+  la langue principale est celle de la session (`en-US` vaut `en`) ; hls.js (`subtitleTracks`, `subtitleTrack`,
+  piste `DEFAULT` coupée en français) et HLS natif Safari/iOS (`textTracks`, `addtrack`). Français : aucune piste.
+  Langue sans piste : vidéo sans sous-titres.
+- Teaser (`src/services/locale/teaser.ts`) : adresse par langue ; seule la française existe, jouée pour les autres
+  langues, signalé une fois (alerte en sandbox, erreur en production). Adresse française inchangée.
+
+**Constats**
+- `sync-notion` écrit `video_triggers` par un upsert limité à ses colonnes : une colonne ajoutée serait conservée sans
+  modifier l'Edge Function (le plan disait l'inverse). Sans objet après la décision Gumlet.
+- Manifeste du teaser lu le 9 décembre : une piste audio, aucune piste de sous-titres ; `access-control-allow-origin: *`.
+- Documentation Gumlet ([pistes additionnelles](https://docs.gumlet.com/developers/vod-developers-section/additional-streams),
+  [création d'asset](https://docs.gumlet.com/reference/tag/video-assets/post/video/assets)) : SRT ou WebVTT ;
+  `additional_tracks` (adresse, `subtitle`, code BCP 47) et `generate_subtitles` (`audio_language`, jusqu'à quatre
+  `subtitle_languages`) documentés **à la création** d'un asset. Ajout à un asset existant (`/subtitle/upload` vu dans
+  un résultat de recherche) : **non confirmé** dans la référence lue. Rendu exact dans `main.m3u8` : non vérifié.
+- Les transcriptions en base sont du texte **sans horodatage** : un SRT/VTT a besoin des temps. Sources possibles :
+  sous-titres générés par Gumlet depuis l'audio, ou transcription horodatée par le STT.
+
+**Preuves** : `videoSubtitles.test.ts` (aucune piste en français même `DEFAULT` ; `en-US` choisi en anglais ; langue
+sans piste ; pistes natives `metadata` ignorées ; adresse française du teaser identique ; repli signalé une fois).
+
+**Non vérifié** : aucune vidéo Gumlet d'Ava n'a encore de piste de sous-titres, donc aucun affichage réel observé ;
+rendu Safari/iOS non testé sur appareil.
+
+**Proposé, non fait (lot M6c, accord d'Ulrich requis)**
+1. Vérifier sur une vidéo test (dashboard Gumlet) : ajout d'un SRT anglais, présence dans `main.m3u8`, affichage dans
+   Ava en session anglaise.
+2. Génération : SRT/VTT par extrait parlé et par langue, depuis les temps (Gumlet ou STT horodaté) et la traduction
+   validée de la transcription (M6) ; bouton « Télécharger » dans l'admin, sans stocker le texte.
+3. Envoi : Edge Function avec clé API Gumlet en secret (accord, secret et redéploiement), si l'API d'ajout à un asset
+   existant est confirmée ; sinon téléchargement puis ajout manuel dans Gumlet.
 
 ## 5. Chantiers à venir déjà pris en compte
 
