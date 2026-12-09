@@ -1,5 +1,8 @@
 # Prompt de reprise — Multilingue, lot M10c « Porte élargie selon la décision d'Ulrich »
 
+> **Remplacé le 9 décembre 2026** : Ulrich a choisi de tout valider ; le lot M10c réalisé (anglais prêt pour les
+> testeurs) est décrit dans le plan. Ne pas lancer ce prompt ; suite : [M9a](prompt_reprise_multilingue_lot_m9a.md).
+
 À coller dans un nouveau chat. Ce prompt ne lance rien tant qu'Ulrich ne le demande pas.
 
 **Avant de le lancer** : Ulrich répond à la question « quelles portées refusent « Publique » ? »

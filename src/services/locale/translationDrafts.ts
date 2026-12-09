@@ -218,6 +218,29 @@ export function estimateLineDrafts(lines: readonly string[]): DraftEstimate {
   return { texts: lines.length, calls: lines.length ? 1 : 0, inputTokens, outputTokens, costUsd, allowed: reason === null, reason };
 }
 
+/**
+ * Lines grouped for successive calls (lot M10c): at most `DRAFT_BATCH_SIZE` lines and about
+ * `maxChars` of French per call, so the JSON answer stays within proxy-llm's token bound.
+ * A longer line goes alone.
+ */
+export function lineDraftBatches(lines: readonly string[], maxChars = 3500): string[][] {
+  const batches: string[][] = [];
+  let current: string[] = [];
+  let chars = 0;
+  for (const line of lines) {
+    const size = line.length + 8;
+    if (current.length > 0 && (chars + size > maxChars || current.length >= DRAFT_BATCH_SIZE)) {
+      batches.push(current);
+      current = [];
+      chars = 0;
+    }
+    current.push(line);
+    chars += size;
+  }
+  if (current.length > 0) batches.push(current);
+  return batches;
+}
+
 export function buildLineDraftMessages(lines: readonly string[], character: string, locale: TranslatableLocale) {
   const system = [
     `You translate into ${LANGUAGE_NAMES_EN[locale]} short lines that ${character}, a character of the film "Où est Ava ?", says aloud on the phone.`,
