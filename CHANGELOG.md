@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue M9b : parcours allemand vérifié de bout en bout] — 2026-12-09
+
+### Added
+- `tests/e2e/prd4-happy-path.spec.ts` : « langue M9b », parcours allemand complet à services simulés (registre
+  « du » / « Sie », STT et TTS en `de`, aucune ligne non marquée) ; `serveSessionTranslations` sert aussi les questions.
+- `scripts/eval-judge/languageCorpus.de.json` (20 échanges) ; rapport `docs/eval/langue_de_20261209.md`.
+- `docs/inventaire_services_allemands_m9b.md`, `docs/prompt_reprise_multilingue_lot_m9c.md`.
+
 ## [Multilingue M9a, suite : textes allemands pour les testeurs] — 2026-12-09
 
 ### Changed

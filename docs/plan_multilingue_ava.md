@@ -904,6 +904,26 @@ lexique ni les textes ; parcours allemand complet pas encore joué de bout en bo
 
 Prochain lot : [M9b, parcours allemand vérifié de bout en bout](prompt_reprise_multilingue_lot_m9b.md).
 
+### Exécution lot M9b (9 décembre 2026) — parcours allemand vérifié de bout en bout
+
+Code de test, documentation et un essai payant de 0,15 $ ; aucune migration, Edge Function, réglage, traduction,
+changement de statut ni minute d'avatar ; Notion et Base Caractères non touchés.
+
+- **E2E** « langue M9b » (`tests/e2e/prd4-happy-path.spec.ts`) : accueil → film → choix → appel avec un échange à la
+  voix → questionnaire à la voix (6 questions, micro ouvert) → relecture → remerciement → retour à l'accueil. Textes
+  marqués « DE-du » (parcours) et « DE-Sie » (questionnaire à la voix et relecture) ; chaque écran vérifié sans ligne
+  non marquée (seuls les noms des personnages et le sélecteur de langue restent tels quels) ; STT `language=de`, TTS
+  `de`, réplique d'accueil allemande, session `locale: de`, réponses enregistrées. Parcours anglais (M10) et français inchangés.
+- **Essai simulé** `npm run eval:language` en allemand sur sandbox-ulrich (nouveau corpus
+  `languageCorpus.de.json`, 20 échanges, coût annoncé 0,30 $, constaté **0,15 $**) : [rapport](eval/langue_de_20261209.md).
+  Max 80 % natif ; **Emma 10 %** (calques, style écrit) ; aucune réponse en français. Note du juge, non celle d'un natif.
+- **Inventaire** en lecture seule : [inventaire_services_allemands_m9b.md](inventaire_services_allemands_m9b.md).
+  Services allemands vides dans les cinq environnements ; propositions de voix, STT et dictionnaire **non saisies**.
+  Registre relu en base : conforme au français ; un défaut noté non corrigé (« Start und deine Rolle »).
+
+**Non vérifié** : aucun appel réel en allemand, aucune écoute, aucun natif. Site publié sur `d67788e1` (relu).
+Lot suivant : [M9c, allemand à l'écoute](prompt_reprise_multilingue_lot_m9c.md).
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).
