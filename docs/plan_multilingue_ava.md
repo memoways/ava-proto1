@@ -584,6 +584,11 @@ Décisions d'Ulrich du 9 décembre : oui aux deux propositions de M8.
   `DROP TABLE public.questionnaire_french_readings;` ; la colonne Notion « Langue » peut rester (vide pour les
   anciennes lignes) ou être retirée à la main.
 
+**Fait** : PR #444, main `beecf65b`. Propriété Notion « Langue » ajoutée (Gamilab vérifié). Migration appliquée par
+Lovable avec un droit `service_role` en plus (fichier du dépôt aligné), fonction redéployée et appel réel.
+**Non vérifié** : « Langue » sur une vraie ligne, lecture française de bout en bout (aucun questionnaire hors
+français en base), admin non publié.
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).

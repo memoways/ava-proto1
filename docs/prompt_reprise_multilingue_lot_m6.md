@@ -19,7 +19,9 @@ les six derniers commits de main, le début du CHANGELOG, puis docs/plan_multili
 
 - M8b : propriété « Langue » dans la base Notion « Questionnaire AVA » ; lecture française des questionnaires en
   base (`questionnaire_french_readings`), envoyée à Notion par `sync-questionnaire` (action admin
-  `french_reading`). Relire le compte rendu M8b pour l'état de la migration et du redéploiement.
+  `french_reading`). Migration appliquée (drizzle 0036), fonction redéployée ; site publié encore sur M5 à la clôture.
+  Non vérifié : « Langue » sur une vraie ligne et lecture française de bout en bout (vérifier au premier questionnaire
+  anglais, sans le provoquer).
 
 - Interface, personnages, règles du moteur et questionnaire à la voix suivent la langue de la session ; anglais
   « Publique » en production ; le site publié suit main : lire `data-commit-sha` sur https://ava-proto1.lovable.app
