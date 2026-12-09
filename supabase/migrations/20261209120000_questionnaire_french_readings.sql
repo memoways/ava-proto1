@@ -20,6 +20,11 @@ CREATE TABLE IF NOT EXISTS public.questionnaire_french_readings (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Droits (ajout de Lovable à l'application, 9 décembre : la fonction lit la table en service_role).
+REVOKE ALL ON public.questionnaire_french_readings FROM anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.questionnaire_french_readings TO authenticated;
+GRANT ALL ON public.questionnaire_french_readings TO service_role;
+
 COMMENT ON TABLE public.questionnaire_french_readings IS
   'Lecture française (aide de lecture, jamais la réponse) des questionnaires répondus hors français. Commune à l''équipe : admin, export Markdown et Notion (sync-questionnaire, action french_reading).';
 
@@ -45,5 +50,3 @@ DROP POLICY IF EXISTS "Members delete questionnaire french readings" ON public.q
 CREATE POLICY "Members delete questionnaire french readings" ON public.questionnaire_french_readings
   FOR DELETE TO authenticated USING ((SELECT private.is_admin_member((SELECT auth.uid()))));
 
-REVOKE ALL ON public.questionnaire_french_readings FROM anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.questionnaire_french_readings TO authenticated;
