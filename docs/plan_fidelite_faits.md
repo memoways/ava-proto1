@@ -132,3 +132,15 @@ migrations. Coût réel ≈ 1,76 $ (plafond 2 $). [Analyse](eval/fidelite_faits_
 - Recommandation : F2 **non** en l'état avant le 11 ; confirmation courte a contre d (6 passages de plus, ≈ 0,9 $,
   règle fixée d'avance) au début de F2. Température 0,7 seulement avec F2. F4 reste le levier des pires erreurs.
 - Suite : [prompt de reprise F2](prompt_reprise_fidelite_faits_lot_f2.md).
+
+## Exécution lot F2 (9 décembre 2026) : confirmation non obtenue, aucun code
+
+- Passe de confirmation a contre d, 8 tours (hors 9, 14, 15), 3 passages : **a 12/24, d 10/24**. Cumul avec F1
+  (6 passages) : **a 22/48, d 14/48, p ≈ 0,14**, d au-dessus de la moitié de a. Règle fixée d'avance non tenue.
+- Troisième passe non lancée : ≈ 1,34 $ au total, au-dessus du plafond de 1 $ de la confirmation, pour une
+  probabilité de quelques pour cent de renverser le résultat.
+- **F2 non codé, reporté après la campagne** (décision d'Ulrich du 9 décembre). Température inchangée (1,4).
+- Ce que d garde de faux relève du registre : Anne et Louise venues d'elles-mêmes (tours 17, 18), Lise et non Peter
+  sous l'abri, Peter mort (tour 25). **F4 devient le lot suivant.**
+- Coût réel 0,67 $ (plafond du lot 2 $). [Rapport](eval/fidelite_faits_f2_confirmation_20261209.md) ·
+  [reprise F4a](prompt_reprise_fidelite_faits_lot_f4a.md).
