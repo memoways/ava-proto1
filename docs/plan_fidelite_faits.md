@@ -144,3 +144,24 @@ migrations. Coût réel ≈ 1,76 $ (plafond 2 $). [Analyse](eval/fidelite_faits_
   sous l'abri, Peter mort (tour 25). **F4 devient le lot suivant.**
 - Coût réel 0,67 $ (plafond du lot 2 $). [Rapport](eval/fidelite_faits_f2_confirmation_20261209.md) ·
   [reprise F4a](prompt_reprise_fidelite_faits_lot_f4a.md).
+
+## Exécution lot F4a (9 décembre 2026) : proposition de registre, documentation seule
+
+Livré : [`registre_faits_max_emma_proposition.md`](registre_faits_max_emma_proposition.md) (Max 1 534 caractères,
+Emma 1 481, une ligne par fait, 57 citations vérifiées mot pour mot dans les fiches et souvenirs de sandbox-romed) ;
+registre de test v2 à **20 questions** (`lise_et_non_peter_sous_abri`, `peter_pas_survivant`), `--check` vert.
+Aucun code, réglage, appel payant ni écriture Notion.
+
+- **Rien d'inventé** : les faits sans source vont dans cinq questions à Romed (homme devant le chalet armé ou non,
+  Philippe protogyne, « Mona jamais venue », qui est la « protogyne » tuée selon Max, ce qu'Emma sait de l'hôtel et du
+  gouffre).
+- **Correction du plan** : le champ « Ce que tu sais aujourd'hui » n'est pas « inutilisé en `optimized_v3` » : le lot K1 le
+  lit déjà (`establishedFacts.ts`, section protégée « FAITS ÉTABLIS » du noyau, budget 7 000 + 900). Rempli, il ne remplace
+  plus l'extraction du paragraphe « Ce qui est vrai aujourd'hui », qui reste dans l'identité : les doublons partent deux fois,
+  d'où la liste des phrases que Romed retire. Ce qui manque encore : le **rappel en fin de prompt** et la transmission au GM
+  (F4b), avec un budget à mesurer (bloc ≈ 1 500 + ligne d'usage ≈ 330).
+- **Contradictions des sources** à trancher par Romed : contamination d'Ava « trois jours » (paragraphe) ou « deux jours »
+  (souvenir J-1.11) ; fiches qui font tuer Philippe par Max seul alors que le souvenir dit Anne et Max.
+- **Suite** : Romed relit et colle les textes dans Notion ; puis [F4b](prompt_reprise_fidelite_faits_lot_f4b.md) (code
+  petit, banc F1 plafonné à 2 $), après la campagne sauf décision d'Ulrich.
+

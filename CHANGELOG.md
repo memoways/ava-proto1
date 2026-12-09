@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fidélité des faits, F4a : proposition de registre de faits] — 2026-12-09
+
+### Added
+- `docs/registre_faits_max_emma_proposition.md` : bloc proposé pour Max (1 534 car.) et Emma (1 481 car.), une ligne par
+  fait, 57 citations de la fiche et des souvenirs vérifiées mot pour mot ; doublons avec « Ce qui est vrai aujourd'hui »,
+  contradictions des sources (contamination d'Ava deux ou trois jours, qui a tué Philippe) et cinq questions à Romed.
+- Registre `docs/eval/faits_romed_20261208.json` v2 : `lise_et_non_peter_sous_abri` et `peter_pas_survivant`
+  (20 questions, `npm run eval:facts -- --check` vert).
+- Prompt de reprise du lot F4b (`docs/prompt_reprise_fidelite_faits_lot_f4b.md`) : bloc en tête et rappelé en fin de
+  prompt, transmis au Game Master, banc F1 puis comparaison. Préparé, non codé.
+
+### Notes
+- Documentation seulement : aucun code, réglage, appel payant, migration ; rien écrit dans la base Caractères Notion.
+
 ## [Fidélité des faits, F2 : confirmation non obtenue] — 2026-12-09
 
 ### Résultat
