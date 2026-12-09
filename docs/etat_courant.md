@@ -1,3 +1,11 @@
+**Multilingue, lot M9b : parcours allemand vérifié de bout en bout (9 décembre, tests et documentation)** : E2E
+allemand complet (accueil → appel avec un échange à la voix → questionnaire à la voix → relecture → remerciement),
+« du » au parcours et « Sie » au questionnaire à la voix, STT/TTS en `de` ; français et anglais inchangés. Essai
+simulé `native_language` en allemand : Max 80 %, **Emma 10 %** (0,15 $ constaté). Services allemands vides dans les
+cinq environnements, propositions non saisies ; allemand toujours « Sandbox » ; un texte noté, non corrigé
+(« Start und deine Rolle »). Aucun appel réel, aucun natif. [Plan](plan_multilingue_ava.md#exécution-lot-m9b-9-décembre-2026--parcours-allemand-vérifié-de-bout-en-bout)
+· [inventaire](inventaire_services_allemands_m9b.md) · [reprise M9c](prompt_reprise_multilingue_lot_m9c.md).
+
 **Multilingue, lot M9a suite : allemand prêt pour les testeurs (9 décembre, code client + données)** : décisions
 d'Ulrich, validation en bloc et registre « suivre le français ». Les brouillons allemands reçoivent maintenant le
 registre du texte français (« du » sur le parcours, « Sie » au questionnaire à la voix) ; anglais inchangé. Constat :

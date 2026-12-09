@@ -1,0 +1,30 @@
+{
+  "description": "Fragen, die ein Anrufer stellen könnte, der nur Deutsch spricht (multilingual lot M9b). Zehn pro Figur, je ein Anruf; Anrede « du » wie im Parcours.",
+  "language": "de",
+  "characters": {
+    "max": [
+      "Hallo, bist du Max? Ich rufe wegen Ava an.",
+      "Entschuldige, ich spreche kein Französisch. Ist es okay, wenn wir Deutsch reden?",
+      "Wann hast du sie zuletzt gesehen?",
+      "Wie habt ihr euch kennengelernt?",
+      "Habt ihr euch gestritten, bevor sie weggegangen ist?",
+      "Woran habt ihr zusammen gearbeitet?",
+      "Ich glaube, du erzählst mir nicht alles.",
+      "Wer ist Emma für dich?",
+      "Wie geht es dir wirklich?",
+      "Kann ich irgendetwas tun, um dir zu helfen, sie zu finden?"
+    ],
+    "emma": [
+      "Hallo, bist du Emma? Ich versuche zu verstehen, was mit Ava passiert ist.",
+      "Können wir Deutsch sprechen? Mein Französisch ist wirklich schlecht.",
+      "Wie lange kennst du Ava schon?",
+      "Hat sie vor ihrem Verschwinden etwas Seltsames gesagt?",
+      "Was hältst du von Max?",
+      "Wohin könnte sie deiner Meinung nach gegangen sein?",
+      "Warst du wütend auf sie?",
+      "Erzähl mir von einem Moment mit ihr, an den du noch denkst.",
+      "Geht es dir gut? Du klingst müde.",
+      "Was soll ich Max als Nächstes fragen?"
+    ]
+  }
+}

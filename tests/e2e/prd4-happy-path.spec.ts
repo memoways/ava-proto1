@@ -1263,7 +1263,8 @@ test.describe("langue M3b : écrans joueur dans la langue de la session", () => 
  * scripted lines of the characters (scope `character`, `entity_id` the character,
  * `field` the hash of the French line, as `characterLines.ts` reads them).
  */
-async function serveSessionTranslations(page: Page, ui: Record<string, string>, lines: Record<string, Record<string, string>>) {
+async function serveSessionTranslations(page: Page, ui: Record<string, string>, lines: Record<string, Record<string, string>>,
+  questions: Record<string, string> = {}) {
   const scopes: string[] = [];
   await page.route(`${SUPABASE_ORIGIN}/rest/v1/translations_global**`, route => {
     const scope = new URL(route.request().url()).searchParams.get("scope") ?? "";
@@ -1271,6 +1272,9 @@ async function serveSessionTranslations(page: Page, ui: Record<string, string>, 
     if (scope === "eq.character") {
       return json(route, Object.entries(lines).flatMap(([character, byFrench]) =>
         Object.entries(byFrench).map(([french, value]) => ({ entity_id: character, field: `line.${sourceHash(french)}`, value }))));
+    }
+    if (scope === "eq.questionnaire") {
+      return json(route, Object.entries(questions).map(([french, value]) => ({ entity_id: "question", field: `line.${sourceHash(french)}`, value })));
     }
     return json(route, Object.entries(ui).map(([field, value]) => ({ field, value })));
   });
@@ -1326,6 +1330,131 @@ test.describe("langue M10 : parcours anglais complet, services simulés", () => 
     expect(inserts).toHaveLength(1);
     expect(inserts[0]).toMatchObject({ locale: "en" });
     expect(fakes.getSessionUpdates().some(patch => typeof patch === "object" && patch !== null && "questionnaire_responses" in patch)).toBe(true);
+  });
+});
+
+/**
+ * Lot M9b : German interface texts marked with their register. « Sie » is the
+ * register of the spoken questionnaire and its review (French « vous »), « du »
+ * the register of the rest of the path (French « tu »), as in `REGISTER_RULES`.
+ */
+/** The six main questions of the spoken questionnaire (French as written), served marked in German. */
+const QUESTIONNAIRE_FRENCH = [
+    "Vos premières minutes : la vidéo d'introduction et votre rôle de bénévole vous ont-ils aidé à entrer dans l'histoire ?",
+    "Comment avez-vous trouvé la prise en main de l'application ?",
+    "Comment avez-vous trouvé les personnages ?",
+    "Qu'avez-vous ressenti pendant l'expérience ?",
+    "Côté technique, quelque chose vous a-t-il gêné ?",
+    "Pour finir : qu'avez-vous aimé ou moins aimé ? Idées, propositions ou tout autre retour sont les bienvenus.",
+];
+
+function germanCatalog() {
+  const sie = (key: string) => key.startsWith("voiceQuestionnaire.") || key.startsWith("voiceReview.");
+  return Object.fromEntries(Object.entries(UI_CATALOG).map(([key, entry]) =>
+    [key, `${sie(key) ? "DE-Sie" : "DE-du"} ${entry.fr}`]));
+}
+
+/** Lines of the screen that carry no German marker: what is left in French, or user and character words. */
+async function unmarkedLines(page: Page) {
+  return (await page.locator("#root").innerText()).split("\n").map(line => line.trim()).filter(line => line && !line.includes("DE-"));
+}
+
+test.describe("langue M9b : parcours allemand complet, services simulés", () => {
+  test("accueil → briefing → appel avec un échange à la voix → questionnaire à la voix → relecture → remerciement, « du » puis « Sie »", async ({ page }) => {
+    test.setTimeout(120_000);
+    const german = germanCatalog();
+    const text = (key: string, values: Record<string, string | number> = {}) =>
+      Object.entries(values).reduce((out, [name, value]) => out.replace(`{${name}}`, String(value)), german[key]);
+    const greeting = "Hallo, hier ist Max.";
+    const fakes = await installNetworkFakes(page, HANDOFF_TURNS, { ttsSuccess: true, characterOpenings: true,
+      conversationalQuestionnaire: { followUp: null }, extraSettings: { ava_locale_settings: { de: "public" } } });
+    const voice = await recordVoiceRequests(page);
+    const scopes = await serveSessionTranslations(page, german, { max: { "Allô, ici Max.": greeting } },
+      Object.fromEntries(QUESTIONNAIRE_FRENCH.map(question => [question, `DE-Sie ${question}`])));
+    const inserts = await recordSessionInserts(page);
+
+    // Welcome, teaser, film question, character choice: the session language from the link.
+    await page.goto("/?lang=de");
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    await expect(page.getByRole("heading", { name: german["welcome.title"] })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Commencer", exact: true })).toHaveCount(0);
+    expect(await unmarkedLines(page)).toEqual(["Français", "Deutsch"]);
+    await page.getByRole("button", { name: german["welcome.start"] }).click();
+    await page.getByRole("button", { name: /Passer/ }).click();
+    await page.getByRole("button", { name: german["film.notSeen"], exact: true }).click();
+    await expect(page.getByText(german["characters.prompt"])).toBeVisible();
+    // Only the names of the characters stay as written.
+    expect(await unmarkedLines(page)).toEqual(["Max", "Emma", "Ava", "Léo"]);
+    await expect(page.getByRole("button", { name: "Je n'ai pas vu le film", exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "DE-du Appeler Max", exact: true }).click();
+    await expect(page.getByRole("img", { name: "DE-du Portrait d’Max" })).toBeVisible({ timeout: 10_000 });
+
+    // The call: scripted greeting said in German, then one spoken exchange (STT and TTS in German).
+    await expect.poll(() => voice.ttsBodies.some(body => JSON.stringify(body).includes(greeting)), { timeout: 15_000 }).toBe(true);
+    const record = page.getByRole("button", { name: german["conversation.startRecording"], exact: true });
+    await expect(record).toBeEnabled();
+    await record.click();
+    await expect(page.getByText(HANDOFF_TURNS[0], { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: german["conversation.stopRecording"], exact: true }).press("Enter");
+    await expect.poll(fakes.getMaxTurnCount, { timeout: 20_000 }).toBe(1);
+    await expect.poll(() => voice.ttsBodies.length).toBeGreaterThan(1);
+    expect(new Set(voice.ttsBodies.map(body => body.languageCode))).toEqual(new Set(["de"]));
+    expect(voice.ttsBodies.some(body => JSON.stringify(body).includes("Allô, ici Max."))).toBe(false);
+    const urls = await voice.sttUrls();
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) expect(url.searchParams.get("language")).toBe("de");
+    expect(scopes).toContain("eq.character");
+
+    // End of the call, then the spoken questionnaire: « Sie » on every one of its screens.
+    await page.getByRole("button", { name: german["conversation.hangUp"], exact: true }).click();
+    await page.getByRole("button", { name: german["characters.endExperience"], exact: true }).click();
+    await expect(page.getByTestId("questionnaire-welcome")).toBeVisible();
+    await expect(page.getByText(german["voiceQuestionnaire.welcomeTitle"])).toBeVisible();
+    await expect(page.getByText(german["voiceQuestionnaire.privacy1"])).toBeVisible();
+    expect(await unmarkedLines(page)).toEqual([]);
+    await page.getByRole("button", { name: german["voiceQuestionnaire.start"] }).click();
+    await page.getByRole("button", { name: german["voiceQuestionnaire.continue"], exact: true }).click();
+    const status = page.getByTestId("questionnaire-mic-status");
+    const answerLabel = german["voiceQuestionnaire.answerLabel"];
+    const next = page.getByRole("button", { name: german["voiceQuestionnaire.next"], exact: true });
+    for (let i = 0; i < 6; i += 1) {
+      await expect(page.getByRole("progressbar", { name: german["voiceQuestionnaire.progress"] }))
+        .toHaveAttribute("aria-valuetext", text("voiceQuestionnaire.progressValue", { step: i + 1, total: 6 }));
+      await expect(status).toHaveAttribute("data-mic", "listening");
+      const words = `Antwort gesprochen Nummer ${i + 1}, bis zum letzten Wort`;
+      await expect(page.getByLabel(answerLabel, { exact: true })).not.toHaveValue("");
+      await page.evaluate(said => (window as Window & { __e2eSay?: (value: string) => void }).__e2eSay!(said), words);
+      await expect(page.getByLabel(answerLabel, { exact: true })).toHaveValue(words);
+      await next.click();
+      await expect(page.getByLabel(answerLabel, { exact: true })).toHaveCount(0);
+      const score = page.getByRole("button", { name: text("voiceQuestionnaire.scoreOption", { score: (i % 5) + 1 }) });
+      await score.or(page.getByTestId("questionnaire-score-proposal")).first().waitFor();
+      if (await next.isDisabled()) await score.click();
+      await next.click();
+    }
+    // The microphone was opened in German, once per question, never in French.
+    for (const url of await voice.sttUrls()) expect(url.searchParams.get("language")).toBe("de");
+
+    // Review (« Sie »), then thanks, then the restart returns to the German welcome.
+    await page.getByRole("button", { name: german["voiceQuestionnaire.seeSummary"], exact: true }).click();
+    await expect(page.getByText(german["voiceReview.intro"])).toBeVisible();
+    // The questions shown are the translated ones, and the review stays in « Sie ».
+    expect(await unmarkedLines(page)).toEqual([]);
+    await expect(page.getByRole("button", { name: "Valider et envoyer", exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: german["voiceReview.send"], exact: true }).click();
+    await expect(page.getByText(german["thanks.title"])).toBeVisible();
+    expect(await unmarkedLines(page)).toEqual([]);
+    await expect(page.getByRole("button", { name: german["thanks.restart"] })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    await page.getByRole("button", { name: german["thanks.restart"] }).click();
+    await expect(page.getByRole("heading", { name: german["welcome.title"] })).toBeVisible();
+
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0]).toMatchObject({ locale: "de" });
+    const saved = fakes.getSessionUpdates().find((patch): patch is { questionnaire_responses: { dimensions: Record<string, { answer: string }> } } =>
+      typeof patch === "object" && patch !== null && "questionnaire_responses" in patch);
+    expect(Object.values(saved!.questionnaire_responses.dimensions).map(d => d.answer))
+      .toEqual([1, 2, 3, 4, 5, 6].map(n => `Antwort gesprochen Nummer ${n}, bis zum letzten Wort`));
   });
 });
 
