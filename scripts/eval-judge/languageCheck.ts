@@ -106,7 +106,7 @@ async function main(): Promise<void> {
   await evalSession.close();
   const date = startedAt.slice(0, 10);
   const report = formatNativeLanguageReport({
-    date, language: LANGUAGE_NAMES[locale], environment: env, codeSha: codeSha(), model: getLLMSettings().LLM_MODEL, judgeModel,
+    date, language: LANGUAGE_NAMES[locale], locale, corpus: path.relative(process.cwd(), file), environment: env, codeSha: codeSha(), model: getLLMSettings().LLM_MODEL, judgeModel,
     estimateUsd: estimate, costUsd: actual && actual.pendingCalls === 0 ? actual.usd : null, exchanges,
   });
   const target = path.resolve(process.cwd(), args.get("report") ?? `docs/eval/langue_${locale}_${date.replace(/-/g, "")}.md`);

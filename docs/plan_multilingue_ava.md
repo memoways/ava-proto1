@@ -399,7 +399,8 @@ identique, anglais seulement dans une session `en`.
 
 M3b (fait) → **M4** personnages (Max et Emma répondent dans la langue, contrat de langue, phrases
 scriptées traduites, juge `native_language`) → **M5** règles du moteur → **M8** analyse → **M6** vidéos →
-**M7** avatars (fait le 9 décembre) → **M10** ouverture anglaise (recette native, passage « Publique »). **M9**
+**M7** avatars (fait le 9 décembre) → **M10** ouverture anglaise (partie technique faite le 9 décembre ; recette
+native et décision de statut restent) → **M10b** porte de publication tenue dans le temps. **M9**
 (allemand) quand un relecteur natif existe. [Prompt M4](prompt_reprise_multilingue_lot_m4.md) ·
 [prompt M10](prompt_reprise_multilingue_lot_m10.md).
 
@@ -736,6 +737,32 @@ de HeyGen et Anam avec une voix française et un code `en`/`de`.
 **Non fait (hors périmètre ou à décider)** : service avatar par appareil × langue (la langue seule suffit pour la
 recette) ; voix PAL Tavus et persona Nuance par langue (réglées chez le fournisseur) ; ventilation par langue des
 autres mesures avatar (latence, pannes).
+
+### Exécution lot M10 (9 décembre 2026)
+
+Partie technique de l'ouverture anglaise. Code client, tests et documentation ; aucune migration, Edge Function,
+réglage, traduction, appel au modèle ni minute d'avatar ; Notion et Base Caractères non touchés.
+
+- **Inventaire** en lecture seule : [inventaire_ouverture_anglaise_m10.md](inventaire_ouverture_anglaise_m10.md).
+  Constat principal : anglais « Publique » en production depuis M3c, alors que `publicationCheck` refuserait ce
+  passage aujourd'hui (97 textes `voiceQuestionnaire.*` / `voiceReview.*` ajoutés par M8, en brouillon, affichés en
+  français en production). La porte ne s'applique qu'au changement de statut.
+- **Supervision par langue** : `src/services/alertsByLocale.ts` attribue chaque erreur voix, tour, latence et appel
+  de modèle à une langue (métadonnée `locale` de l'événement, sinon `sessions.locale`, sinon « Inconnue », jamais
+  le français par défaut) ; Admin › Alertes a un filtre « Langue » appliqué à toutes les cartes et listes et un
+  tableau par langue avec les pannes par fournisseur. Sessions lues sans `locale` si la colonne est illisible.
+- **E2E** : « langue M10 » dans `tests/e2e/prd4-happy-path.spec.ts`, parcours anglais complet avec un échange à la
+  voix ; le parcours français et ses tests restent la référence, inchangés.
+- **Juge** : `formatNativeLanguageReport` nomme le code de langue et le corpus, ajoute une ligne Total et la part
+  native ; `npm run eval:language` simulé (gratuit) seulement. Corpus allemand : M9.
+
+**Non vérifié** : aucun appel réel en anglais, aucune écoute, aucune lecture Gumlet des pistes ; concordance des 12
+questions traduites avec les questions réglées par environnement ; Admin › Alertes vu seulement par les tests
+unitaires (aucune donnée anglaise en production sur 30 jours).
+
+**Reste humain pour l'anglais** : relire et valider 97 + 12 + 1 textes, choisir les voix EN, teaser et sous-titres,
+recette native, et décider du statut de l'anglais en production d'ici là. Lot suivant proposé :
+[M10b](prompt_reprise_multilingue_lot_m10b.md).
 
 ## 5. Chantiers à venir déjà pris en compte
 

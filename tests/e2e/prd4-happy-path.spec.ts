@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { UI_CATALOG } from "../../src/services/locale/catalog";
+import { UI_CATALOG, sourceHash } from "../../src/services/locale/catalog";
 
 const HISTORICAL_GM_PROMPT = readFileSync(new URL("../../src/agents/fixtures/gm-published-sandbox-v7.txt", import.meta.url), "utf8");
 
@@ -1255,6 +1255,77 @@ test.describe("langue M3b : écrans joueur dans la langue de la session", () => 
     await expect(page.getByRole("heading", { name: english["welcome.title"] })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     expect(inserts[0]).toMatchObject({ locale: "en" });
+  });
+});
+
+/**
+ * Serves every read of `translations_global` (lot M10): interface texts, and the
+ * scripted lines of the characters (scope `character`, `entity_id` the character,
+ * `field` the hash of the French line, as `characterLines.ts` reads them).
+ */
+async function serveSessionTranslations(page: Page, ui: Record<string, string>, lines: Record<string, Record<string, string>>) {
+  const scopes: string[] = [];
+  await page.route(`${SUPABASE_ORIGIN}/rest/v1/translations_global**`, route => {
+    const scope = new URL(route.request().url()).searchParams.get("scope") ?? "";
+    scopes.push(scope);
+    if (scope === "eq.character") {
+      return json(route, Object.entries(lines).flatMap(([character, byFrench]) =>
+        Object.entries(byFrench).map(([french, value]) => ({ entity_id: character, field: `line.${sourceHash(french)}`, value }))));
+    }
+    return json(route, Object.entries(ui).map(([field, value]) => ({ field, value })));
+  });
+  return scopes;
+}
+
+test.describe("langue M10 : parcours anglais complet, services simulés", () => {
+  test("accueil → appel avec un échange à la voix → fin → questionnaire, tout dans la langue de la session", async ({ page }) => {
+    test.setTimeout(90_000);
+    // Every catalogue text marked « EN »: a French interface text left on a screen shows.
+    const english = Object.fromEntries(Object.entries(UI_CATALOG).map(([key, entry]) => [key, `EN ${entry.fr}`]));
+    const greeting = "Hello, Max speaking.";
+    const fakes = await installNetworkFakes(page, HANDOFF_TURNS, { ttsSuccess: true, characterOpenings: true,
+      extraSettings: { ava_locale_settings: { en: "public" } } });
+    const voice = await recordVoiceRequests(page);
+    const scopes = await serveSessionTranslations(page, english, { max: { "Allô, ici Max.": greeting } });
+    const inserts = await recordSessionInserts(page);
+
+    // Welcome, teaser, film question, character choice: the session language from the link.
+    await page.goto("/?lang=en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { name: english["welcome.title"] })).toBeVisible();
+    await page.getByRole("button", { name: english["welcome.start"] }).click();
+    await page.getByRole("button", { name: /Passer/ }).click();
+    await page.getByRole("button", { name: english["film.notSeen"], exact: true }).click();
+    await expect(page.getByText(english["characters.prompt"])).toBeVisible();
+    await page.getByRole("button", { name: "EN Appeler Max", exact: true }).click();
+    await expect(page.getByRole("img", { name: "EN Portrait d’Max" })).toBeVisible({ timeout: 10_000 });
+
+    // The call: the scripted greeting is said in English, then one spoken exchange.
+    await expect.poll(() => voice.ttsBodies.some(body => JSON.stringify(body).includes(greeting)), { timeout: 15_000 }).toBe(true);
+    const record = page.getByRole("button", { name: english["conversation.startRecording"], exact: true });
+    await expect(record).toBeEnabled();
+    await record.click();
+    await expect(page.getByText(HANDOFF_TURNS[0], { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: english["conversation.stopRecording"], exact: true }).press("Enter");
+    await expect.poll(fakes.getMaxTurnCount, { timeout: 20_000 }).toBe(1);
+    await expect.poll(() => voice.ttsBodies.length).toBeGreaterThan(1);
+    expect(new Set(voice.ttsBodies.map(body => body.languageCode))).toEqual(new Set(["en"]));
+    expect(voice.ttsBodies.some(body => JSON.stringify(body).includes("Allô, ici Max."))).toBe(false);
+    const urls = await voice.sttUrls();
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) expect(url.searchParams.get("language")).toBe("en");
+    expect(scopes).toContain("eq.character");
+
+    // End of the call, end of the experience, questionnaire, thanks.
+    await page.getByRole("button", { name: english["conversation.hangUp"], exact: true }).click();
+    await page.getByRole("button", { name: english["characters.endExperience"], exact: true }).click();
+    await expect(page.getByText(english["questionnaire.title"])).toBeVisible();
+    await page.getByRole("button", { name: english["questionnaire.send"], exact: true }).click();
+    await expect(page.getByText(english["thanks.title"])).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0]).toMatchObject({ locale: "en" });
+    expect(fakes.getSessionUpdates().some(patch => typeof patch === "object" && patch !== null && "questionnaire_responses" in patch)).toBe(true);
   });
 });
 
