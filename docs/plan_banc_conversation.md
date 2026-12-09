@@ -207,6 +207,9 @@ fiche, modèle et réglages par réplique) est à reproposer après le 17 décem
   calibré. Un rapport de banc n'est pas une écoute.
 - Comparer deux réglages demande de changer un réglage de sandbox entre deux passages : accord d'Ulrich, jamais
   pendant la campagne sur sandbox-benoit.
+- Le juge du banc ne voit que les souvenirs du tour : il ne peut pas relever une contradiction avec le reste de la
+  fiche. Pour la fidélité des faits, utiliser `npm run eval:facts` (fiche entière + registre, variantes par override
+  d'évaluation sans changer de réglage) : [lot F1](eval/fidelite_faits_f1_20261209.md).
 
 ## Premier passage réel (7 décembre 2026)
 

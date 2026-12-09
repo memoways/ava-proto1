@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fidélité des faits, F1 : banc de faits et preuve des causes] — 2026-12-09
+
+### Added
+- `npm run eval:facts` (`scripts/eval-judge/factsReplay.ts`, `src/services/factsBench.ts`) : rejoue un appel avec
+  des variantes (température basse, sans auto-copie, les deux) par override d'évaluation sans session, juge la
+  fidélité contre la fiche entière et un registre de faits cité mot pour mot (`--check`), coût annoncé puis lu dans
+  `llm_usage`, nouveau jugement d'un passage (`--rejudge`, `--only-missing`).
+- Registre `docs/eval/faits_romed_20261208.json` (18 questions Max et Emma tirées de l'appel de Romed).
+- Overrides d'évaluation sans session `alreadySaid: false` et `ragQueryPlayerOnly: true` dans `prd4Orchestrator`
+  (ignorés avec une session : le jeu ne change pas).
+
+### Résultat
+- Appel `6fed1959` rejoué, 11 tours × 4 variantes × 3 passages, ≈ 1,76 $ : répliques contredites 19/33 (tel quel),
+  19/33 (0,7), 20/33 (sans auto-copie), 13/33 (les deux) ; gain non prouvé (p ≈ 0,11). Tours 9, 14, 15 faux dans
+  toutes les variantes (registre F4). [Analyse](docs/eval/fidelite_faits_f1_20261209.md).
+
 ## [Multilingue, M10c : anglais prêt pour les testeurs] — 2026-12-09
 
 ### Added

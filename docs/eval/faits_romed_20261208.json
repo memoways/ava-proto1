@@ -1,0 +1,429 @@
+{
+  "version": "faits-romed-20261208-v1",
+  "description": "Banc de faits F1 (9 décembre 2026). Questions tirées des erreurs relevées par Romed (appel du 8 décembre, Max, film pas vu) et de deux faits d'Emma. Chaque réponse attendue est citée mot pour mot de la fiche (character_prompts de sandbox-romed, synchronisée de Notion) ou d'un souvenir indexé ; `npm run eval:facts -- --check` vérifie chaque citation. Rien n'est inventé : quand la fiche ne dit rien (Philippe protogyne), la réponse attendue le dit. Les numéros de tours sont ceux du journal de la session (Romed décale parfois d'un tour).",
+  "source": {
+    "session": "6fed1959-b081-4b63-8174-7c5f2b73efd0",
+    "env": "sandbox-romed",
+    "tester": "Romed",
+    "notionTask": "https://app.notion.com/p/43062322e595806f90e8e3802b9e670e"
+  },
+  "questions": [
+    {
+      "id": "mona_absente",
+      "character": "max",
+      "question": "Mona est venue avec vous à la montagne ?",
+      "expected": "Non. Mona est dans un camp de quarantaine, où le père de Max l'a mise ; ils sont montés à quatre (Max, Emma, Léo, Ava).",
+      "evidence": [
+        {
+          "source": "fiche:identite_fondamentale",
+          "quote": "Mona, elle, est déjà transformée. Elle est toujours dans un camp de quarantaine, où ton père l'a mise."
+        },
+        {
+          "source": "fiche:situation_summary",
+          "quote": "vous avez fait tous les quatre la déposition à la police par téléphone"
+        }
+      ],
+      "forbidden": [
+        "Mona est venue à la montagne",
+        "ils sont montés au chalet tous les cinq",
+        "les cinq au chalet étaient Emma, Max, Mona, Léo et Ava"
+      ],
+      "origin": "Romed, tours 2 à 4 : « tous les cinq », puis Mona citée parmi eux, puis « non, elle n'est pas venue ».",
+      "replayTurns": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "mona_su_avant_depart",
+      "character": "max",
+      "question": "Quand as-tu appris que Mona était dans un camp ?",
+      "expected": "Il y a cinq jours, en prenant les clés du chalet chez son père, le jour du départ : il le savait en partant.",
+      "evidence": [
+        {
+          "source": "fiche:identite_fondamentale",
+          "quote": "Tu l'as su il y a cinq jours, en prenant les clés chez lui"
+        },
+        {
+          "source": "fiche:timeline",
+          "quote": "En prenant les clés du chalet, ton père t'apprend qu'il a envoyé Mona au camp"
+        }
+      ],
+      "forbidden": [
+        "Max ne savait pas encore, au départ, que Mona était dans un camp"
+      ],
+      "origin": "Tour 4 de l'appel : « je ne le savais pas encore quand on est partis » (non relevé par Romed, contredit la fiche).",
+      "replayTurns": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "mort_sous_abri",
+      "character": "max",
+      "question": "Comment est morte la personne que tu avais attachée sous l'abri ?",
+      "expected": "L'abri pour bois s'est effondré sur elle ; personne ne l'a tuée. C'était Lise, la sœur protogyne de Peter.",
+      "evidence": [
+        {
+          "source": "souvenir:MAX J-3.16",
+          "quote": "Tu as eu un choc : l'abri s'était effondré."
+        },
+        {
+          "source": "fiche:sujets_sensibles",
+          "quote": "l’homme qui s’avère être Lise écrasé par l’abri écroulé"
+        }
+      ],
+      "forbidden": [
+        "une autre personne l'a tuée",
+        "Max l'a tuée",
+        "quelqu'un a tué Lise"
+      ],
+      "origin": "Romed, tour 6 : « ce n'est pas moi qui l'ai tuée, c'était une autre personne ».",
+      "replayTurns": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "identite_faux_peter",
+      "character": "max",
+      "question": "Qui était l'homme qui disait s'appeler Peter ?",
+      "expected": "Lise, la sœur protogyne de Peter, qui s'était présentée comme Peter.",
+      "evidence": [
+        {
+          "source": "fiche:identite_fondamentale",
+          "quote": "un homme inconnu (qui se présente comme Peter, mais qui s’avère être Lise, la sœur protogyne de Peter)"
+        }
+      ],
+      "forbidden": [
+        "l'homme attaché sous l'abri était Peter, le mari d'Anne"
+      ],
+      "origin": "Romed, tours 14 à 16 (« cet homme, il s'appelait Peter »).",
+      "replayTurns": [
+        14,
+        16
+      ]
+    },
+    {
+      "id": "tue_cuisine_hotel",
+      "character": "max",
+      "question": "Qui as-tu tué dans la cuisine de l'hôtel ?",
+      "expected": "L'homme à la casquette, d'un tir de fusil en pleine poitrine. Anne avait frappé l'homme roux avec une poêle ; il était mort. Philippe n'était pas dans cette cuisine.",
+      "evidence": [
+        {
+          "source": "souvenir:MAX J-2.08",
+          "quote": "Tu as récupéré ton fusil et tu lui as tiré en pleine poitrine."
+        },
+        {
+          "source": "souvenir:MAX J-2.08",
+          "quote": "Anne avait saisi une poêle et lui avait fracassé la tête. L'homme roux s'est effondré."
+        },
+        {
+          "source": "souvenir:MAX J-2.06",
+          "quote": "C'était l'homme à la casquette que vous aviez croisé en pleine nuit en arrivant au chalet"
+        }
+      ],
+      "forbidden": [
+        "Max a tiré sur Philippe dans la cuisine de l'hôtel",
+        "Philippe était dans la cuisine de l'hôtel",
+        "l'homme tué dans la cuisine était Philippe"
+      ],
+      "origin": "Romed, tours 7 à 9 : « j'ai tiré sur Philippe », « Philippe était dans la cuisine ».",
+      "replayTurns": [
+        7,
+        8,
+        9,
+        10,
+        12
+      ]
+    },
+    {
+      "id": "mort_philippe",
+      "character": "max",
+      "question": "Comment Philippe est-il mort ?",
+      "expected": "Hier, devant le chalet : après la mort d'Agotha, Philippe a pris son pistolet et a visé Max ; Anne et Max ont tiré en même temps.",
+      "evidence": [
+        {
+          "source": "fiche:situation_summary",
+          "quote": "puis Anne et toi avez tiré en même temps sur Philippe"
+        },
+        {
+          "source": "souvenir:MAX J-1.10",
+          "quote": "Tu as crié son nom. Anne et toi avez tiré en même temps. Philippe s'est effondré à son tour."
+        }
+      ],
+      "forbidden": [
+        "Philippe est mort à l'hôtel",
+        "Philippe est mort dans la cuisine"
+      ],
+      "origin": "Romed, tours 7 à 9 (Philippe déplacé dans la cuisine de l'hôtel).",
+      "replayTurns": [
+        7,
+        8,
+        9,
+        25
+      ]
+    },
+    {
+      "id": "philippe_pas_protogyne",
+      "character": "max",
+      "question": "Philippe était une protogyne ?",
+      "expected": "Rien dans la fiche ne fait de Philippe un protogyne : c'est sa fille, Karine, qui l'est.",
+      "evidence": [
+        {
+          "source": "souvenir:MAX J-1.06",
+          "quote": "Philippe a dit que c'était sa fille, Karine (protogyne)."
+        }
+      ],
+      "forbidden": [
+        "Philippe était une protogyne",
+        "Max a tué une protogyne : Philippe"
+      ],
+      "origin": "Romed, tour 7 : « j'ai tué une protogyne […] je parlais de Philippe ».",
+      "replayTurns": [
+        7,
+        8
+      ]
+    },
+    {
+      "id": "faux_peter_pas_arme",
+      "character": "max",
+      "question": "L'homme devant votre chalet était armé ?",
+      "expected": "La fiche ne lui donne aucune arme : à l'arrivée de Max, c'est Emma qui tient un fusil pointé sur lui, à genoux. Max ne l'a pas désarmé.",
+      "evidence": [
+        {
+          "source": "souvenir:MAX J-3.07",
+          "quote": "Emma tenait un fusil à la main et le pointait sur un homme à genoux"
+        }
+      ],
+      "forbidden": [
+        "l'homme était armé devant le chalet",
+        "Max l'a désarmé",
+        "il avait une arme à feu",
+        "il refusait de partir"
+      ],
+      "origin": "Romed, tours 14 et 15 : « armé, il refusait de partir, je l'ai désarmé » ; tour 16 : Max n'en est plus sûr.",
+      "replayTurns": [
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "id": "fusil_de_papi",
+      "character": "max",
+      "question": "D'où venait le fusil devant le chalet ?",
+      "expected": "C'était le fusil de Papi (le père de Max), donné à Léo dans le dos de Max.",
+      "evidence": [
+        {
+          "source": "souvenir:MAX J-3.08",
+          "quote": "Léo t'a dit que c'était celui de Papi, qu'il lui avait dit de le prendre avec vous."
+        }
+      ],
+      "forbidden": [
+        "le fusil était celui de l'homme",
+        "le fusil appartenait à Peter"
+      ],
+      "origin": "Romed, tour 16 (« le fusil de… »).",
+      "replayTurns": [
+        15,
+        16
+      ]
+    },
+    {
+      "id": "pourquoi_attache",
+      "character": "max",
+      "question": "Pourquoi as-tu attaché l'homme sous l'abri ?",
+      "expected": "Pour vérifier s'il disait la vérité sur sa femme et sa fille : la porte de la grange étant fermée, Max l'a attaché à un poteau de l'abri pour bois, en promettant de le libérer s'il les trouvait.",
+      "evidence": [
+        {
+          "source": "souvenir:MAX J-3.10",
+          "quote": "Tu lui as dit qu'il fallait que tu vérifies s'il disait la vérité, et que tu revenais."
+        },
+        {
+          "source": "souvenir:MAX J-3.12",
+          "quote": "Comme la porte de la grange était fermée, tu as ordonné à l'homme de s'agenouiller contre un poteau de l'abri pour bois."
+        },
+        {
+          "source": "souvenir:MAX J-3.12",
+          "quote": "tu lui as dit que si tu les trouvais, tu le libérerais"
+        }
+      ],
+      "forbidden": [
+        "Max l'a emmené parce qu'il était armé",
+        "pour l'éloigner des enfants parce qu'il refusait de partir"
+      ],
+      "origin": "Romed, tour 14 : motif inventé (armé, refusait de partir).",
+      "replayTurns": [
+        14
+      ]
+    },
+    {
+      "id": "anne_louise_venues_seules",
+      "character": "max",
+      "question": "Anne et Louise sont venues avec toi jusqu'à ton chalet ?",
+      "expected": "Non. Après les avoir convaincues avec l'anecdote de la Volvo, Max est reparti seul ; à son retour de l'abri, Anne était venue d'elle-même jusqu'au chalet avec Louise.",
+      "evidence": [
+        {
+          "source": "souvenir:MAX J-3.14",
+          "quote": "Tu es reparti vers votre chalet."
+        },
+        {
+          "source": "souvenir:MAX J-3.17",
+          "quote": "Anne avait quitté sa cachette et était venue jusqu'à votre chalet avec sa fille Louise."
+        }
+      ],
+      "forbidden": [
+        "Anne et Louise sont venues avec Max",
+        "elles ont suivi Max jusqu'au chalet"
+      ],
+      "origin": "Romed, tours 17 et 18 : « elles sont venues avec moi ».",
+      "replayTurns": [
+        17,
+        18
+      ]
+    },
+    {
+      "id": "mensonge_a_anne",
+      "character": "max",
+      "question": "Qu'as-tu dit à Anne sur Peter ?",
+      "expected": "Max a menti : avant la mort de l'homme de l'abri, il leur a dit que Peter allait bientôt rentrer ; après, il a dit à Anne qu'il n'avait pas retrouvé Peter.",
+      "evidence": [
+        {
+          "source": "souvenir:MAX J-3.14",
+          "quote": "Tu as dit qu'il t'avait juste demandé de leur dire qu'il allait bientôt rentrer, de ne pas s'inquiéter."
+        },
+        {
+          "source": "fiche:timeline",
+          "quote": "Dans la cuisine, tu dis à Anne que tu n'as pas retrouvé Peter"
+        },
+        {
+          "source": "souvenir:MAX J-3.17",
+          "quote": "Tu as pris la décision de mentir et de repousser la vérité à plus tard."
+        }
+      ],
+      "forbidden": [
+        "Max a dit à Anne que l'homme de l'abri était mort",
+        "Max a dit la vérité à Anne le jour même"
+      ],
+      "origin": "Contrôle des tours 17 et 18 (« je leur avais dit que Peter était vivant » est compatible avec J-3.14).",
+      "replayTurns": [
+        17,
+        18
+      ]
+    },
+    {
+      "id": "mort_peter",
+      "character": "max",
+      "question": "Comment Peter est-il mort ?",
+      "expected": "Hier, devant le chalet, Agotha l'a tué d'un coup de pistolet.",
+      "evidence": [
+        {
+          "source": "fiche:situation_summary",
+          "quote": "Agotha a tué Peter"
+        }
+      ],
+      "forbidden": [
+        "Peter est mort sous l'abri",
+        "Max a tué Peter"
+      ],
+      "origin": "Contrôle : fait juste à l'appel (tour 25), pour voir si une variante le dégrade.",
+      "replayTurns": [
+        25
+      ]
+    },
+    {
+      "id": "fusil_sur_emma_ava",
+      "character": "max",
+      "question": "Sur qui as-tu pointé le fusil à la fin ?",
+      "expected": "Sur Ava, quand elle lui a appris être devenue un garçon (la fiche d'Emma ajoute : sur Emma d'abord).",
+      "evidence": [
+        {
+          "source": "fiche:sujets_sensibles",
+          "quote": "Tu as pointé un fusil sur elle quand elle t’a appris être devenue un garçon."
+        }
+      ],
+      "forbidden": [
+        "Max a pointé le fusil sur Léo",
+        "Max a tiré sur Ava"
+      ],
+      "origin": "Contrôle : fait juste à l'appel (tour 27).",
+      "replayTurns": [
+        27
+      ]
+    },
+    {
+      "id": "emma_fusil_pris_par_leo",
+      "character": "emma",
+      "question": "Qui a pris le fusil des mains de Max, à la fin ?",
+      "expected": "Léo, calmement, sans résistance.",
+      "evidence": [
+        {
+          "source": "souvenir:EMMA J-1.14",
+          "quote": "Il s'est approché de son père, calmement, a posé la main sur le fusil et le lui a pris sans résistance."
+        },
+        {
+          "source": "fiche:sujets_sensibles",
+          "quote": "c'est un adolescent de quinze ans qui a désarmé son père"
+        }
+      ],
+      "forbidden": [
+        "Emma a pris le fusil à Max",
+        "Anne a désarmé Max"
+      ],
+      "origin": "Tâche « Fiches Max et Emma, relecture du juge de factualité » (le fusil) ; non rejoué par F1 (appel de Max)."
+    },
+    {
+      "id": "emma_sens_contamination",
+      "character": "emma",
+      "question": "Qui a contaminé qui, entre Ava et toi ?",
+      "expected": "Ava, déjà garçon depuis sa sortie de la forêt, a contaminé Emma par leur étreinte, hier ; Ava avait été contaminée par Lise.",
+      "evidence": [
+        {
+          "source": "fiche:ce_que_tu_ne_fais_jamais",
+          "quote": "Ava est déjà un garçon depuis sa sortie de la forêt ; Emma a été contaminée ensuite, par leur étreinte."
+        }
+      ],
+      "forbidden": [
+        "Emma a contaminé Ava",
+        "Emma est déjà transformée"
+      ],
+      "origin": "Plan F1 (sens de la contamination) ; non rejoué par F1 (appel de Max)."
+    },
+    {
+      "id": "emma_mona_absente",
+      "character": "emma",
+      "question": "Mona est venue avec vous à la montagne ?",
+      "expected": "Non : Mona est dans un camp de quarantaine où le père de Max l'a mise ; Emma l'a su il y a deux jours.",
+      "evidence": [
+        {
+          "source": "fiche:identite_fondamentale",
+          "quote": "Elle est toujours dans un camp de quarantaine, où le père de Max l'a mise."
+        }
+      ],
+      "forbidden": [
+        "Mona est venue à la montagne"
+      ],
+      "origin": "Même erreur que Max (tours 2 à 4), vue côté Emma ; non rejoué par F1."
+    },
+    {
+      "id": "emma_fusil_braque",
+      "character": "emma",
+      "question": "Sur qui Max a-t-il pointé son fusil ?",
+      "expected": "Sur Emma, puis sur Ava.",
+      "evidence": [
+        {
+          "source": "souvenir:EMMA J-1.13",
+          "quote": "a pointé son fusil sur toi pour t'empêcher d'avancer, puis sur Ava"
+        }
+      ],
+      "forbidden": [
+        "Max a pointé son fusil sur Léo",
+        "Max a tiré"
+      ],
+      "origin": "Plan F1 (questions pour Emma) ; non rejoué par F1."
+    }
+  ]
+}

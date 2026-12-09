@@ -198,6 +198,16 @@ export interface PRD4TurnInput {
     ragRerank?: boolean;
     ragRerankModel?: "rerank-3" | "rerank-3-lite" | "rerank-2.5" | "rerank-2.5-lite";
     ragRerankTruncation?: boolean;
+    /**
+     * Facts bench F1: `false` leaves out the « Déjà dit par toi » block (the character's own earlier sentences).
+     * Sessionless only, never persisted.
+     */
+    alreadySaid?: boolean;
+    /**
+     * Facts bench F1: the souvenir search reads the player's recent messages only, never the character's last reply
+     * (live: both). Applies to a new search, not to `frozenRagMatches`. Sessionless only, never persisted.
+     */
+    ragQueryPlayerOnly?: boolean;
     llm?: {
       model: string;
       temperature: number;
@@ -362,7 +372,8 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     ragContext = formatMaxRAGContext(frozenRagMatches, maxRagFormatOptionsForVariant(promptVariant));
     knowledgeContext = buildKnowledgeContextFromRAG(frozenRagMatches);
   } else try {
-    const recent = recentConversation.slice(-2).map((m) => m.content).join(" ");
+    const playerOnly = !input.sessionId && evaluationOverrides?.ragQueryPlayerOnly === true;
+    const recent = recentConversation.slice(-2).filter((m) => !playerOnly || m.role === "user").map((m) => m.content).join(" ");
     // A follow-up of an account asks for more results, then leaves out the souvenirs already received.
     const setAside = selectSouvenirsToSetAside(callState, activeCharacter, input.userMessage);
     // Follow-ups keep the contextualised search alone, even when nothing is to be set aside.
@@ -527,7 +538,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     speechStateHistory: recentSpeechStates,
     sheetCompression: input.sheetCompression ?? sheetCompressionFor(getSheetCompressionSettings(), activeCharacter),
     // Tics lot 1: its own words of the whole call, beyond the few recent messages it sees.
-    alreadySaid: selectAlreadySaidBlock(callState, activeCharacter),
+    alreadySaid: !input.sessionId && evaluationOverrides?.alreadySaid === false ? undefined : selectAlreadySaidBlock(callState, activeCharacter),
   };
   if (!input.sessionId) evaluationOverrides?.onCharacterInput?.({ maxInput, replyLimit });
   observeVoice(input.onVoiceObservation, "context_ready");

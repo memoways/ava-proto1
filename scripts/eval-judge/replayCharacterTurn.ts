@@ -41,9 +41,19 @@ export interface ReplayedCharacterReply {
 }
 
 type TurnInput = import("@/services/prd4Orchestrator").PRD4TurnInput;
+type EvaluationOverrides = NonNullable<TurnInput["evaluationOverrides"]>;
+
+/**
+ * Facts bench F1: what a variant changes on top of the frozen turn. `freshSearch` runs a new souvenir search instead
+ * of the recorded souvenirs; `overrides` are merged last (sessionless evaluation overrides only).
+ */
+export interface ReplayVariantOptions {
+  freshSearch?: boolean;
+  overrides?: Partial<EvaluationOverrides>;
+}
 
 async function turnInput(turn: FrozenCharacterTurn, characterContext: unknown,
-  onCharacterInput?: NonNullable<TurnInput["evaluationOverrides"]>["onCharacterInput"]): Promise<TurnInput> {
+  onCharacterInput?: EvaluationOverrides["onCharacterInput"], variant?: ReplayVariantOptions): Promise<TurnInput> {
   const [pipeline, { normalizeStateProfile }, { getSheetCompressionSettings, sheetCompressionFor }] = await Promise.all([
     import("@/services/evalJudgePipeline"),
     import("@/services/characterState"),
@@ -61,13 +71,14 @@ async function turnInput(turn: FrozenCharacterTurn, characterContext: unknown,
     evaluationOverrides: {
       featureKey: pipeline.EVAL_FEATURE_KEY,
       conversationMemory: turn.memory,
-      frozenRagMatches: turn.matches,
+      ...(variant?.freshSearch ? {} : { frozenRagMatches: turn.matches }),
       ...(turn.director ? { directorRuntime: turn.director } : {}),
       ...(snapshot ? { speechRuntime: { rugosite: snapshot.rugosite ?? 0, settingsVersion: snapshot.settings_version ?? "", environmentId: snapshot.environment_id ?? turn.env, recentStates: turn.recentSpeechStates } } : {}),
       ...(snapshot && "state_profile" in snapshot ? { stateProfile: normalizeStateProfile(snapshot.state_profile) } : {}),
       sessionSummary: turn.summary,
       skipPostTurn: true,
       ...(onCharacterInput ? { onCharacterInput } : {}),
+      ...(variant?.overrides ?? {}),
     },
   };
 }
@@ -93,14 +104,14 @@ export async function captureCharacterInputs(turn: FrozenCharacterTurn, characte
   }
 }
 
-export async function replayCharacterTurn(turn: FrozenCharacterTurn, characterContext: unknown): Promise<ReplayedCharacterReply> {
+export async function replayCharacterTurn(turn: FrozenCharacterTurn, characterContext: unknown, variant?: ReplayVariantOptions): Promise<ReplayedCharacterReply> {
   const { processPRD4Turn } = await import("@/services/prd4Orchestrator");
   let text = "";
   let failure: string | null = null;
   let injectedMatches: boolean | null = null;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const result = await processPRD4Turn(await turnInput(turn, characterContext));
+      const result = await processPRD4Turn(await turnInput(turn, characterContext, undefined, variant));
       result.labelPromise.catch(() => {});
       const post = await result.postTurnPromise.catch(() => null);
       if (post?.injected) injectedMatches = JSON.stringify(post.injected) === JSON.stringify(turn.injected);
