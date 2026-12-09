@@ -4,6 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue M9a, partie code : règles du moteur en allemand] — 2026-12-09
+
+### Added
+- `src/services/lexicon/de.ts` : lexique allemand branché dans `getLexicon` (récit, suite, acceptation, refus,
+  gravité, identité, nom du joueur, présentation, au revoir, hésitation, abréviations et dates, questions de
+  satisfaction, phrase adressée, questions sans extrait, récit au passé, mots du lien vidéo). « du » et « Sie » lus.
+- `src/services/lexicon/de.corpus.test.ts` : corpus allemand lu par les fonctions du direct.
+- `docs/prompt_reprise_multilingue_lot_m9a_textes.md` : suite du lot (brouillons et validation des textes allemands),
+  en attente des deux décisions d'Ulrich.
+
+### Changed
+- `en.corpus.test.ts` : l'assertion « une langue sans lexique garde le français » porte sur l'espagnol, plus sur
+  l'allemand. Aucune autre modification de test.
+
+### Notes
+- Décisions de validation en bloc et de registre non données : aucun texte généré ni validé, aucun coût. Statut de
+  l'allemand inchangé (« Sandbox »). Aucune migration, Edge Function ni réglage. Corpus non relu par un natif.
+
 ## [Fidélité des faits, F4a : proposition de registre de faits] — 2026-12-09
 
 ### Added

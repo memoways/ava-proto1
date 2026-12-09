@@ -26,7 +26,7 @@ describe("lexicon per session language", () => {
   it("reads English in an English session, and keeps French for the others", () => {
     expect(getLexicon()).toBe(enLexicon);
     expect(getLexicon(LOCALES[0])).toBe(frLexicon);
-    expect(getLexicon(LOCALES[2])).toBe(frLexicon);
+    expect(getLexicon(LOCALES[3])).toBe(frLexicon);
   });
 });
 
