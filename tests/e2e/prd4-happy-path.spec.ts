@@ -1414,6 +1414,7 @@ test.describe("langue M9b : parcours allemand complet, services simulés", () =>
     expect(await unmarkedLines(page)).toEqual([]);
     await page.getByRole("button", { name: german["voiceQuestionnaire.start"] }).click();
     await page.getByRole("button", { name: german["voiceQuestionnaire.continue"], exact: true }).click();
+    await page.getByRole("button", { name: german["voiceQuestionnaire.micEnable"], exact: true }).click();
     const status = page.getByTestId("questionnaire-mic-status");
     const answerLabel = german["voiceQuestionnaire.answerLabel"];
     const next = page.getByRole("button", { name: german["voiceQuestionnaire.next"], exact: true });
@@ -2026,12 +2027,9 @@ test("parcours PRD4 heureux avec trois tours de conversation", async ({ page }) 
   await expect.poll(fakes.getPosthogRequestCount, { timeout: 10_000 }).toBeGreaterThan(0);
 });
 
+/** Typed path: the microphone was never chosen, so nothing opens; the field is simply cleared. */
 async function cutQuestionnaireMic(page: Page) {
-  const status = page.getByTestId("questionnaire-mic-status");
-  await expect(status).toHaveAttribute("data-mic", "listening");
-  await page.getByRole("button", { name: "Couper le micro" }).click();
-  await expect(status).toHaveAttribute("data-mic", "cut");
-  // The words heard before the cut stay in the field: empty it for a typed path.
+  await expect(page.getByTestId("questionnaire-mic-invite")).toBeVisible();
   await page.getByLabel("Votre réponse", { exact: true }).fill("");
 }
 
@@ -2069,10 +2067,13 @@ for (const screenCase of [
         constructor(url: string | URL, protocols?: string | string[]) { super(url, protocols); if (String(url).includes("deepgram")) target.__sockets! += 1; }
       };
     });
-    await page.getByRole("button", { name: "D'accord, je réponds de vive voix" }).click();
-    const status = page.getByTestId("questionnaire-mic-status");
-    await expect(status).toHaveAttribute("data-mic", "paused");
+    await page.getByRole("button", { name: "Je réponds", exact: true }).click();
+    // Starting opens no microphone: the participant chooses it on the first question.
+    expect(await page.evaluate(() => (window as Window & { __captureAttempts?: number }).__captureAttempts)).toBe(0);
     await page.getByRole("button", { name: "Continuer" }).click();
+    await expect(page.getByTestId("questionnaire-mic-invite")).toBeVisible();
+    await page.getByRole("button", { name: "Activer le micro" }).click();
+    const status = page.getByTestId("questionnaire-mic-status");
     const next = page.getByRole("button", { name: "Question suivante", exact: true });
     for (let i = 0; i < 6; i += 1) {
       await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", `Dimension ${i + 1} sur 6`);
@@ -2126,7 +2127,7 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
     await expect(page.getByText("10 questions courtes — 2 min.")).toHaveCount(0);
     // Welcome: explicit main button, no « Passer le questionnaire » (lot 4).
     await expect(page.getByText("Passer le questionnaire")).toHaveCount(0);
-    await page.getByRole("button", { name: "D'accord, je réponds de vive voix" }).click();
+    await page.getByRole("button", { name: "Je réponds", exact: true }).click();
     // The Notion row is created at the opening, « En cours ».
     await expect.poll(() => fakes.getSyncQuestionnaireBodies().length).toBeGreaterThanOrEqual(1);
     // Step 0: quick choices, no X/6 marker.
@@ -2948,7 +2949,7 @@ test("questionnaire : question principale et complémentaire du back-office, cho
   await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
   await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
   await page.getByRole("button", { name: "Terminer et répondre au questionnaire", exact: true }).click();
-  await page.getByRole("button", { name: "D'accord, je réponds de vive voix" }).click();
+  await page.getByRole("button", { name: "Je réponds", exact: true }).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   await expect(page.getByText("Question écrite dans le back-office")).toBeVisible();
   await cutQuestionnaireMic(page);
@@ -2988,9 +2989,9 @@ for (const device of [
     await page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true }).click();
 
     await expect(page.locator(`[data-questionnaire-layout="${device.layout}"]`)).toBeVisible();
-    await scrolledTouchTarget(page, "D'accord, je réponds de vive voix");
+    await scrolledTouchTarget(page, "Je réponds");
     await expect(page.getByText('Passer le questionnaire')).toHaveCount(0);
-    await page.getByRole('button', { name: "D'accord, je réponds de vive voix" }).click();
+    await page.getByRole('button', { name: "Je réponds" }).click();
     await scrolledTouchTarget(page, 'Continuer');
     await page.screenshot({ path: `output/playwright/questionnaire-v2-${device.layout}-profil.png`, fullPage: true });
     await page.getByRole('radio', { name: '18–25' }).click();
@@ -2998,7 +2999,7 @@ for (const device of [
     await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", "Dimension 1 sur 6");
     await scrolledTouchTarget(page, 'Quitter le questionnaire');
     await cutQuestionnaireMic(page);
-    await scrolledTouchTarget(page, 'Reprendre le micro');
+    await scrolledTouchTarget(page, 'Activer le micro');
     await expect(page.getByRole('button', { name: 'Question suivante', exact: true })).toBeDisabled();
     await page.getByLabel('Votre réponse', { exact: true }).fill('Bof, ça accrochait.');
     await scrolledTouchTarget(page, 'Question suivante');

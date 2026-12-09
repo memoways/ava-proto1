@@ -22,7 +22,7 @@ const context = {
 
 const questions = baseDimensionQuestions(context);
 
-const WELCOME = "D'accord, je réponds de vive voix";
+const WELCOME = "Je réponds";
 
 async function submitText(label: string, text: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value: text } });
@@ -56,11 +56,13 @@ function fakeMicrophone() {
 const micState = () => screen.getByTestId("questionnaire-mic-status").getAttribute("data-mic");
 
 /** Accepts the privacy notice, then passes step 0 (profile) with optional choices. */
-function accept(profile: { age?: string; familiarity?: string } = {}) {
+function accept(profile: { age?: string; familiarity?: string; writing?: boolean } = {}) {
   fireEvent.click(screen.getByRole("button", { name: WELCOME }));
   if (profile.age) fireEvent.click(screen.getByRole("radio", { name: profile.age }));
   if (profile.familiarity) fireEvent.click(screen.getByRole("radio", { name: profile.familiarity }));
   fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
+  // The microphone is the participant's choice, made on the first question.
+  if (!profile.writing) fireEvent.click(screen.getByRole("button", { name: "Activer le micro" }));
 }
 
 /** Step 6 quick choices, then the review. */
@@ -78,6 +80,24 @@ describe("ConversationalQuestionnaire", () => {
     stt.mode = "streaming";
     Reflect.deleteProperty(navigator, "mediaDevices");
     Reflect.deleteProperty(document, "visibilityState");
+  });
+
+  it("opens no microphone at the start: the participant writes, or chooses « Activer le micro » on the first question", async () => {
+    const mic = fakeMicrophone();
+    render(<ConversationalQuestionnaire questions={questions} sessionContext={context} requestFollowUp={vi.fn().mockResolvedValue(null)} onSave={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: /voix/ })).not.toBeInTheDocument();
+    accept({ writing: true });
+    // Invitation to speak, writing stays possible, nothing was opened.
+    expect(screen.getByTestId("questionnaire-mic-invite")).toBeInTheDocument();
+    expect(mic.getUserMedia).not.toHaveBeenCalled();
+    const field = screen.getByLabelText("Votre réponse");
+    fireEvent.change(field, { target: { value: "Écrit sans micro" } });
+    expect(screen.getByRole("button", { name: "Question suivante" })).toBeEnabled();
+    expect(mic.getUserMedia).not.toHaveBeenCalled();
+    // Choosing the microphone afterwards starts the listening.
+    fireEvent.click(screen.getByRole("button", { name: "Activer le micro" }));
+    await waitFor(() => expect(micState()).toBe("listening"));
+    expect(mic.getUserMedia).toHaveBeenCalledTimes(1);
   });
 
   it("offers the complementary list to a short answer only, and shows the chosen question", async () => {
@@ -370,7 +390,7 @@ describe("ConversationalQuestionnaire", () => {
     expect(within(container.querySelector('[data-docked="true"]') as HTMLElement).getByRole("button", { name: "Continuer" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continuer" }));
     const docked = container.querySelector('[data-docked="true"]')!;
-    expect(within(docked as HTMLElement).getByTestId("questionnaire-mic-status")).toBeInTheDocument();
+    expect(within(docked as HTMLElement).getByTestId("questionnaire-mic-invite")).toBeInTheDocument();
     expect(within(docked as HTMLElement).getByRole("button", { name: "Question suivante" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Votre réponse"), { target: { value: "Texte" } });
     expect(within(container.querySelector('[data-docked="true"]') as HTMLElement).getByRole("button", { name: "Question suivante" })).toBeEnabled();
@@ -440,7 +460,7 @@ describe("ConversationalQuestionnaire", () => {
     expect(screen.getByRole("link", { name: "Détail de la confidentialité" })).toHaveAttribute("href", "/confidentialite");
     expect(screen.queryByLabelText("Votre réponse")).not.toBeInTheDocument();
     accept();
-    expect(screen.getByTestId("questionnaire-intro")).toHaveTextContent("Répondez à voix haute, librement");
+    expect(screen.getByTestId("questionnaire-intro")).toHaveTextContent("Répondez librement, comme si vous racontiez à quelqu'un, à voix haute ou par écrit");
     await answer("Réponse 1");
     fireEvent.click(await screen.findByRole("button", { name: "Note 3 sur 5" }));
     fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));

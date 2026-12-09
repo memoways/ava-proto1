@@ -470,7 +470,9 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
   const quickStep = state.step === "profile" || state.step === "wrap_up_choices";
   const sideBySide = layout === "desktop" && state.step !== "review" && !quickStep;
   const answering = state.step === "answer" || state.step === "follow_up";
-  const wantListening = !!startedAt && answering && !editing && !mic.off;
+  // The microphone is the participant's choice: nothing opens until « Activer le micro ».
+  const [micChosen, setMicChosen] = useState(false);
+  const wantListening = !!startedAt && answering && micChosen && !editing && !mic.off;
 
   const { listen, finish, close } = mic;
   // Listening only while an answer is expected; paused everywhere else.
@@ -553,7 +555,8 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
   };
 
   const takeOver = () => {
-    if (editing || mic.off || advancingRef.current) return;
+    // Writing without the microphone: nothing to pause.
+    if (!micChosen || editing || mic.off || advancingRef.current) return;
     setEditing(true);
     const base = draftRef.current;
     const shown = mic.partial ? joinDictation(base, mic.partial) : base;
@@ -564,7 +567,15 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
     });
   };
 
-  const micStatus = (
+  const micInvite = answering ? (
+    <div className="space-y-2" data-testid="questionnaire-mic-invite">
+      <p className="text-sm text-foreground">{uiText("voiceQuestionnaire.micInvite")}</p>
+      <button type="button" className={secondaryButton} onClick={() => { setEditing(false); setMicChosen(true); mic.enable(); }} data-testid="questionnaire-mic-enable">
+        {uiText("voiceQuestionnaire.micEnable")}
+      </button>
+    </div>
+  ) : null;
+  const micStatus = !micChosen ? micInvite : (
     <MicStatus
       mic={mic}
       editing={editing && answering}
@@ -730,7 +741,7 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
               <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="underline">{uiText("voiceQuestionnaire.privacyLink")}</a>
             </p>
             <QuestionnaireActionBar docked={phone}>
-              <button type="button" className={primaryButton} onClick={() => { mic.enable(); setStartedAt(new Date().toISOString()); }}>
+              <button type="button" className={primaryButton} onClick={() => setStartedAt(new Date().toISOString())}>
                 {uiText("voiceQuestionnaire.start")}
               </button>
             </QuestionnaireActionBar>
