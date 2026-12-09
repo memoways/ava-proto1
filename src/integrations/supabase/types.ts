@@ -1038,6 +1038,48 @@ export type Database = {
         }
         Relationships: []
       }
+      questionnaire_french_readings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          entries: NonNullable<Json>
+          locale: string
+          model: string | null
+          session_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          entries?: NonNullable<Json>
+          locale: string
+          model?: string | null
+          session_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          entries?: NonNullable<Json>
+          locale?: string
+          model?: string | null
+          session_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "questionnaire_french_readings_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rag_index_state: {
         Row: {
           active_profile: string

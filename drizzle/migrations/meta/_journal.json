@@ -253,6 +253,13 @@
       "when": 1796743167771,
       "tag": "0035_translations_global_anon_read",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796803413038,
+      "tag": "0036_questionnaire_french_readings",
+      "breakpoints": true
     }
   ]
 }
