@@ -244,6 +244,30 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     expect(post.orchestration_version_id).toBe("recorded-v");
   });
 
+  it("facts bench F1: sessionless switches drop « Déjà dit » and keep the character's reply out of the search", async () => {
+    const history = [
+      { role: "user" as const, content: "Mona était avec vous ?", timestamp: 1 },
+      { role: "max" as const, content: "Oui, tous les cinq, avec Mona.", timestamp: 2 },
+    ];
+    vi.mocked(queryRAGDetailed).mockResolvedValueOnce({ matches: [], error: null } as never);
+    const result = await processPRD4Turn({ sessionId: null, conversationHistory: history, userMessage: "Elle est venue ?", userRole: null,
+      timeElapsedSeconds: 40, evaluationOverrides: { alreadySaid: false, ragQueryPlayerOnly: true, skipPostTurn: true } });
+    await result.postTurnPromise;
+    expect(vi.mocked(queryRAGDetailed).mock.calls[0][1]).toBe("Mona était avec vous ?");
+    expect(vi.mocked(simulateMaxResponse).mock.calls[0][0].alreadySaid).toBeUndefined();
+  });
+
+  it("facts bench F1 switches are ignored when a session exists", async () => {
+    const history = [
+      { role: "user" as const, content: "Mona était avec vous ?", timestamp: 1 },
+      { role: "max" as const, content: "Oui, tous les cinq, avec Mona.", timestamp: 2 },
+    ];
+    const result = await processPRD4Turn({ sessionId: "session-live", conversationHistory: history, userMessage: "Elle est venue ?",
+      userRole: null, timeElapsedSeconds: 40, evaluationOverrides: { alreadySaid: false, ragQueryPlayerOnly: true } });
+    await result.postTurnPromise;
+    expect(vi.mocked(queryRAGDetailed).mock.calls[0][1]).toContain("tous les cinq");
+  });
+
   it("call replay overrides are ignored when a session exists (live path unchanged)", async () => {
     const result = await processPRD4Turn({ sessionId: "session-live", conversationHistory: [], userMessage: "Bonjour", userRole: null,
       timeElapsedSeconds: 10, evaluationOverrides: { frozenRagMatches: [], skipPostTurn: true,
