@@ -3,7 +3,8 @@
 À coller dans un nouveau chat. Ce prompt ne lance rien tant qu'Ulrich ne le demande pas.
 
 **Avant de le lancer** : rien d'obligatoire. Valider avant ou après les textes anglais ajoutés par M5 et M8
-(323 au catalogue), et répondre aux deux propositions de M8 (langue dans Notion, lecture française en base).
+(323 au catalogue). Les deux propositions de M8 sont faites par M8b (langue dans Notion, lecture française en
+base).
 
 ---
 
@@ -12,9 +13,13 @@ Ava — lot « Multilingue M6 : vidéos en anglais » (un seul lot, puis stop).
 Dépôt : /Users/ulrich/CodeProjects/memoways/ava-proto1 (checkout canonique), remote
 https://github.com/memoways/ava-proto1, en français. Lire CLAUDE.md, AGENTS.md, docs/etat_courant.md, git status,
 les six derniers commits de main, le début du CHANGELOG, puis docs/plan_multilingue_ava.md (sections 3.6, 4,
-« Exécution lot M5 » : correctif proposé pour les extraits, « Exécution lot M8 »).
+« Exécution lot M5 » : correctif proposé pour les extraits, « Exécution lot M8 », « Lot M8b »).
 
-## État à la clôture de M8 (9 décembre 2026) — à revérifier
+## État à la clôture de M8b (9 décembre 2026) — à revérifier
+
+- M8b : propriété « Langue » dans la base Notion « Questionnaire AVA » ; lecture française des questionnaires en
+  base (`questionnaire_french_readings`), envoyée à Notion par `sync-questionnaire` (action admin
+  `french_reading`). Relire le compte rendu M8b pour l'état de la migration et du redéploiement.
 
 - Interface, personnages, règles du moteur et questionnaire à la voix suivent la langue de la session ; anglais
   « Publique » en production ; le site publié suit main : lire `data-commit-sha` sur https://ava-proto1.lovable.app

@@ -1,15 +1,18 @@
 /**
  * French reading of a questionnaire answered in another language (multilingual
- * plan, lot M8). The answer stays as the person gave it, in the language they
- * spoke; this only proposes a French translation next to it, for the team
- * (admin, export), never in place of it and never sent to Notion.
+ * plan, lots M8 and M8b). The answer stays as the person gave it, in the
+ * language they spoke; this only proposes a French translation next to it, for
+ * the team (admin, export, Notion), never in place of it.
  *
  * Spending rule: the estimate is shown before any call and the request is
  * refused above the limits of the other drafts (`estimateLineDrafts`). One call,
- * on demand, per questionnaire. The result is kept in this browser, tied to the
- * exact texts, so reading it again costs nothing; nothing is written to the
- * database (writing it there needs Ulrich's agreement, plan lot M8).
+ * on demand, per questionnaire. Since M8b the result is saved in
+ * `questionnaire_french_readings` (the same for the whole team), tied to the
+ * exact texts, then written into the questionnaire's Notion row by
+ * `sync-questionnaire` (action `french_reading`). The browser copy of M8 stays
+ * as a fallback when the table cannot be read.
  */
+import { supabase } from "@/integrations/supabase/client";
 import { callLLM } from "../openRouterLLM";
 import { CONVERSATIONAL_DIMENSIONS, globalOpinionText } from "../conversationalQuestionnaire";
 import type { QuestionnaireConversationalData } from "@/types";
@@ -148,6 +151,76 @@ export function cacheFrench(sessionId: string, texts: readonly QuestionnaireText
   } catch {
     // Storage full or refused: the reading is shown, just not kept.
   }
+}
+
+// ── Saved for the team (lot M8b) ────────────────────────────────────────────
+
+const TABLE = "questionnaire_french_readings";
+
+export type StoredEntries = Record<string, { hash: string; fr: string }>;
+
+function entriesFor(texts: readonly QuestionnaireText[], french: ReadonlyMap<string, string>): StoredEntries {
+  const entries: StoredEntries = {};
+  for (const item of texts) {
+    const fr = french.get(item.id);
+    if (fr) entries[item.id] = { hash: sourceHash(item.text), fr };
+  }
+  return entries;
+}
+
+/** Translations of `entries` still valid for these exact texts. */
+export function validFrench(texts: readonly QuestionnaireText[], entries: unknown): Map<string, string> {
+  const result = new Map<string, string>();
+  if (!entries || typeof entries !== "object") return result;
+  for (const item of texts) {
+    const entry = (entries as Record<string, { hash?: unknown; fr?: unknown } | undefined>)[item.id];
+    if (entry && entry.hash === sourceHash(item.text) && typeof entry.fr === "string" && entry.fr) result.set(item.id, entry.fr);
+  }
+  return result;
+}
+
+/** Saved reading, else this browser's copy (table unreadable, e.g. before the migration). */
+export async function loadFrenchReading(sessionId: string, texts: readonly QuestionnaireText[]): Promise<Map<string, string>> {
+  try {
+    const { data, error } = await supabase.from(TABLE as never).select("entries").eq("session_id", sessionId).maybeSingle();
+    if (error) throw error;
+    const saved = validFrench(texts, (data as { entries?: unknown } | null)?.entries);
+    return saved.size ? saved : readCachedFrench(sessionId, texts);
+  } catch {
+    return readCachedFrench(sessionId, texts);
+  }
+}
+
+/**
+ * Saves the reading for the team, then writes it into the questionnaire's
+ * Notion row. Each step reports on its own: a Notion failure keeps the saved
+ * reading. The browser copy is always kept too.
+ */
+export async function saveFrenchReading(
+  sessionId: string,
+  locale: string,
+  texts: readonly QuestionnaireText[],
+  french: ReadonlyMap<string, string>,
+): Promise<{ saved: boolean; notion: boolean; error?: string }> {
+  cacheFrench(sessionId, texts, french);
+  const { data: auth } = await supabase.auth.getUser();
+  const userId = auth?.user?.id ?? null;
+  const { error } = await supabase.from(TABLE as never).upsert({
+    session_id: sessionId,
+    locale,
+    entries: entriesFor(texts, french),
+    model: TRANSLATION_DRAFT_MODEL,
+    created_by: userId,
+    updated_by: userId,
+  } as never, { onConflict: "session_id" });
+  if (error) return { saved: false, notion: false, error: error.message };
+  const { data, error: notionError } = await supabase.functions.invoke("sync-questionnaire", {
+    body: { action: "french_reading", sessionId },
+  });
+  if (notionError || !(data as { success?: boolean } | null)?.success) {
+    return { saved: true, notion: false, error: notionError?.message ?? (data as { reason?: string } | null)?.reason ?? "Notion non mis à jour" };
+  }
+  return { saved: true, notion: true };
 }
 
 /** Texts without a valid translation yet. */
