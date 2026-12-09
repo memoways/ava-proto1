@@ -23,6 +23,7 @@ import {
   TRANSLATABLE_LOCALES,
   translationEditorLines,
   type TranslatableLocale,
+  type TranslationOrigin,
   type TranslationRow,
   type TranslationStatus,
 } from "./translations";
@@ -56,6 +57,8 @@ export interface GateItem {
   source: GateSource;
   state: GateState;
   stale: boolean;
+  /** The translation found, `null` when missing. */
+  row: TranslationRow | null;
 }
 
 /** What one scope holds for one language; `readable: false` when its texts or translations could not be read. */
@@ -102,6 +105,7 @@ function uiItems(rows: readonly TranslationRow[], locale: TranslatableLocale): G
     source: { scope: "ui", entity_id: "", field: line.key, french: line.french, label: `${line.key} (${line.screen})` },
     state: line.state,
     stale: line.stale,
+    row: line.row,
   }));
 }
 
@@ -111,6 +115,7 @@ function sourceItems(sources: readonly GateSource[], rows: readonly TranslationR
     const row = byRef.get(`${source.scope}:${source.entity_id}:${source.field}`) ?? null;
     return {
       source,
+      row,
       state: row ? row.status : "missing",
       // Scripted lines hash the French as written, questions and video texts trimmed: either matches.
       stale: row !== null && (row.stale || ![sourceHash(source.french), sourceHash(source.french.trim())].includes(row.source_hash)),
@@ -224,4 +229,47 @@ export function nonBlockingGapMessage(report: PublicationGateReport): string {
   if (open.length) parts.push(`Hors porte aujourd'hui (non bloquant) — ${open.join(" ; ")}.`);
   if (unreadable.length) parts.push(`Illisible : ${unreadable.join(", ")}.`);
   return parts.join(" ");
+}
+
+// ── Finishing a language (lot M10c) ──────────────────────────────────────────
+
+/**
+ * Row written for a generated or edited text of any scope: always a draft. Same
+ * source text and hash as the scope's own builder (scripted lines keep the French
+ * as written, the other scopes trim it).
+ */
+export function gateDraftRow(source: GateSource, locale: TranslatableLocale, value: string, origin: TranslationOrigin): TranslationRow {
+  const french = source.scope === "character" ? source.french : source.french.trim();
+  return {
+    locale,
+    scope: source.scope,
+    entity_id: source.entity_id,
+    field: source.field,
+    value: value.trim(),
+    source_text: french,
+    source_hash: sourceHash(french),
+    status: "draft",
+    stale: false,
+    origin,
+    reviewed_by: null,
+    reviewed_at: null,
+    validated_by: null,
+    validated_at: null,
+  };
+}
+
+/** Texts of the report without any translation, by scope. */
+export function missingGateItems(report: PublicationGateReport): GateItem[] {
+  return report.scopes.flatMap((scope) => scope.problems.filter((item) => item.state === "missing"));
+}
+
+/** Translations that can be validated now: draft or reviewed, not stale. */
+export function validatableGateRows(report: PublicationGateReport): TranslationRow[] {
+  return report.scopes.flatMap((scope) => scope.problems)
+    .flatMap((item) => item.row && item.row.status !== "validated" && !item.stale ? [item.row] : []);
+}
+
+/** Stale translations: they need a new draft before they can be validated. */
+export function staleGateItems(report: PublicationGateReport): GateItem[] {
+  return report.scopes.flatMap((scope) => scope.problems.filter((item) => item.stale));
 }

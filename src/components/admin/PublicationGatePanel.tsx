@@ -1,5 +1,14 @@
-import { useState } from "react";
-import { AlertTriangle, Loader2, RefreshCw, ShieldCheck } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AlertTriangle, CheckCheck, Loader2, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import { supabase } from "@/integrations/supabase/client";
+import { generateMissingDrafts, missingDraftPlan, validateAllTranslations } from "@/services/finishLanguage";
+import { formatUsd } from "@/services/locale/translationDrafts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +20,8 @@ import {
   TRANSLATION_STATUS_LABELS,
   nonBlockingGapMessage,
   publicGateGapMessage,
+  staleGateItems,
+  validatableGateRows,
   type GateItem,
   type PublicGateGap,
   type PublicationGateReport,
@@ -66,13 +77,48 @@ export function PublicGateGapAlert({ gap }: { gap: PublicGateGap }) {
  * language, every scope read from the code, the settings of the environment and
  * `translations_global`. Replaces the manual count of the M10 inventory.
  */
-export default function PublicationGatePanel({ reports, loading, onReload }: {
+export default function PublicationGatePanel({ reports, loading, onReload, onFinished }: {
   reports: Record<TranslatableLocale, PublicationGateReport> | null;
   loading: boolean;
   onReload: () => void;
+  /** Called after drafts were written or texts validated: every panel rereads the database. */
+  onFinished?: () => void;
 }) {
   const [locale, setLocale] = useState<TranslatableLocale>(TRANSLATABLE_LOCALES[0]);
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState<"drafts" | "validate" | null>(null);
   const report = reports?.[locale] ?? null;
+  const plan = useMemo(() => (report ? missingDraftPlan(report) : null), [report]);
+  const validatable = useMemo(() => (report ? validatableGateRows(report).length : 0), [report]);
+  const stale = useMemo(() => (report ? staleGateItems(report).length : 0), [report]);
+  const name = LOCALE_ADMIN_NAMES[locale];
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await action();
+    } catch (error) {
+      toastSaveError(error);
+    } finally {
+      setBusy(false);
+      onFinished?.();
+    }
+  };
+
+  const generate = () => run(async () => {
+    if (!report) return;
+    const result = await generateMissingDrafts(report);
+    const rest = result.unanswered ? `, ${result.unanswered} sans réponse utilisable (toujours manquants)` : "";
+    toast.success(`${result.saved} brouillon(s) LLM enregistré(s)${rest}.`);
+  });
+
+  const validateAll = () => run(async () => {
+    if (!report) return;
+    const { data } = await supabase.auth.getUser();
+    const result = await validateAllTranslations(report, data.user?.id ?? null);
+    if (result.failed.length) toast.error(`${result.confirmed} validé(s) ; ${result.failed.length} refusé(s) : ${result.failed[0].key} — ${result.failed[0].reason}`);
+    else toast.success(`${result.confirmed} traduction(s) validée(s) en ${name.toLowerCase()}.`);
+  });
 
   return (
     <Card>
@@ -102,6 +148,20 @@ export default function PublicationGatePanel({ reports, loading, onReload }: {
             </Badge>
           ) : null}
         </div>
+        {report && plan ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border p-3" data-testid={`finish-language-${locale}`}>
+            <span className="text-sm font-medium">Terminer {name.toLowerCase()} :</span>
+            <Button variant="outline" size="sm" disabled={busy || loading || plan.texts === 0} onClick={() => setConfirm("drafts")}>
+              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+              Brouillons des textes manquants ({plan.texts}, coût estimé {formatUsd(plan.costUsd)})
+            </Button>
+            <Button size="sm" disabled={busy || loading || validatable === 0} onClick={() => setConfirm("validate")}>
+              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCheck className="mr-2 h-4 w-4" />}
+              Tout valider ({validatable})
+            </Button>
+            {stale > 0 ? <span className="text-xs text-muted-foreground">{stale} périmé(s) : à retraduire dans leur volet avant validation.</span> : null}
+          </div>
+        ) : null}
         {!report && loading ? <p className="text-sm text-muted-foreground">Chargement…</p> : null}
         {report ? (
           <table className="w-full text-sm" aria-label={`Bilan de porte — ${LOCALE_ADMIN_NAMES[locale]}`}>
@@ -146,6 +206,26 @@ export default function PublicationGatePanel({ reports, loading, onReload }: {
           </table>
         ) : null}
       </CardContent>
+      <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) setConfirm(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirm === "drafts" ? `Générer ${plan?.texts ?? 0} brouillon(s) en ${name.toLowerCase()} ?` : `Valider ${validatable} traduction(s) en ${name.toLowerCase()} ?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirm === "drafts"
+                ? `${plan?.calls ?? 0} appel(s) LLM, coût estimé ${formatUsd(plan?.costUsd ?? 0)}, toutes portées. Les brouillons ne sont lus par aucun joueur tant qu'ils ne sont pas validés.`
+                : "Tous les brouillons et textes relus à jour, toutes portées. Une traduction validée est lue aussitôt partout où la langue est ouverte : par les testeurs dans les sandboxes et, si la langue y est « Publique », par le public en production."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { const action = confirm; setConfirm(null); void (action === "drafts" ? generate() : validateAll()); }}>
+              {confirm === "drafts" ? "Générer" : "Tout valider"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

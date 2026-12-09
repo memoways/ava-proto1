@@ -790,7 +790,32 @@ que les 97 textes restent en brouillon (vu par les tests, pas à l'écran de pro
 **Décision attendue d'Ulrich** : quelles portées doivent refuser « Publique » ?
 (a) écrans seuls (aujourd'hui) ; (b) écrans + questions du questionnaire ; (c) écrans + questions + répliques
 scriptées ; (d) les quatre, textes vidéo compris (216 textes à traduire avant toute ouverture). Le blocage élargi
-se code au lot [M10c](prompt_reprise_multilingue_lot_m10c.md), après sa réponse.
+se code au lot [M10c](prompt_reprise_multilingue_lot_m10c.md), après sa réponse. *Sans objet depuis le lot M10c
+réalisé (tout l'anglais validé, section suivante).*
+
+### Exécution lot M10c (9 décembre 2026) — anglais prêt pour les testeurs
+
+**Décision d'Ulrich (9 décembre)** : tout l'anglais généré est validé d'un coup, sans relecture une à une ; les
+testeurs diront en conditions réelles ce qui est à corriger. La question des portées bloquantes devient sans objet
+(les quatre portées sont validées) : le blocage reste sur les écrans seuls. L'anglais peut ne pas être public en
+production ; son statut n'a pas été changé (toujours « Publique » en production, « Sandbox » ailleurs).
+
+- **Page Langues compactée** : statut des langues en tête, puis sept sections repliables (porte et validation,
+  écrans, répliques, questions, textes vidéo, services, synchro labiale) avec leur état en anglais dans l'en-tête ;
+  le contenu reste monté (saisies non enregistrées gardées).
+- **Terminer une langue en deux clics** (panneau Porte de publication, `src/services/finishLanguage.ts`) :
+  « Brouillons des textes manquants » (toutes portées, appels groupés sous la borne de proxy-llm, coût estimé
+  affiché et confirmé) puis « Tout valider » (brouillons et relus à jour, toutes portées, statuts relus en base ;
+  un texte périmé est laissé). Chaque panneau relit la base après l'action.
+- **Données, 9 décembre après-midi, par Ulrich via l'agent** (session admin locale, sandbox-ulrich) : 217 brouillons
+  LLM (1 réplique, 216 textes vidéo ; coût estimé 0,04 $), puis **327 traductions validées**. Relu dans les cinq
+  environnements : écrans 323/323, répliques 23/23, questions 12/12 (sandbox-ulrich) et 6/6 (autres), textes vidéo
+  216/216. Aucun écart « Publique » en production.
+
+**Ce qui ne bloque pas les testeurs anglais mais reste à juger à l'écoute** : voix EN de Max et Emma non choisies
+(TTS et avatars parlent anglais avec la voix du personnage) ; dictionnaire STT des noms propres vide ; teaser et
+sous-titres français ; aucune traduction relue par un natif. Prochain lot : [M9a, allemand prêt pour les
+testeurs](prompt_reprise_multilingue_lot_m9a.md).
 
 ## 5. Chantiers à venir déjà pris en compte
 

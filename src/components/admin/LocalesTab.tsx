@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Languages, Loader2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ChevronDown, Languages, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -24,6 +24,7 @@ import {
   type LocaleSettings,
   type LocaleStatus,
   type PublicationCheck,
+  type GateScope,
   type PublicationGateInputs,
   type TranslationRow,
 } from "@/services/locale";
@@ -85,6 +86,22 @@ export default function LocalesTab() {
     const ui = translationRows && gateInputs.ui ? { ...gateInputs.ui, rows: translationRows } : gateInputs.ui;
     return publicationGateReports({ ...gateInputs, ui });
   }, [gateInputs, translationRows]);
+  // After a bulk action every panel remounts and rereads the database.
+  const [refreshKey, setRefreshKey] = useState(0);
+  const afterBulkAction = useCallback(() => {
+    setTranslationRows(null);
+    setRefreshKey((key) => key + 1);
+    reloadGate();
+  }, [reloadGate]);
+  const english = gateReports?.en ?? null;
+  const scopeSummary = (scope: GateScope): string | undefined => {
+    const line = english?.scopes.find((item) => item.scope === scope);
+    if (!line) return undefined;
+    return line.readable ? `anglais : ${line.validated}/${line.total} validés` : "anglais : illisible";
+  };
+  const gateSummary = english
+    ? english.unknown ? "anglais : illisible" : english.complete ? "anglais : tout validé" : english.ok ? "anglais : écrans validés" : "anglais : écrans incomplets"
+    : undefined;
   const gateGaps = useMemo(() => (gateReports && !loading ? publicGateGaps(saved, gateReports) : []), [gateReports, loading, saved]);
 
   const publication = useMemo(() => {
@@ -181,13 +198,49 @@ export default function LocalesTab() {
           </div>
         </CardContent>
       </Card>
-      <PublicationGatePanel reports={gateReports} loading={gateLoading} onReload={reloadGate} />
-      <LocaleServicesPanel />
-      <LocaleAvatarSyncPanel />
-      <TranslationsPanel onRowsChange={setTranslationRows} />
-      <CharacterLinesPanel />
-      <QuestionnaireLinesPanel />
-      <VideoTextsPanel />
+      {/* Lot M10c: one folding section per chapter; content stays mounted (unsaved edits kept). */}
+      <LocalesSection title="Porte de publication et validation" summary={gateSummary} defaultOpen>
+        <PublicationGatePanel reports={gateReports} loading={gateLoading} onReload={reloadGate} onFinished={afterBulkAction} />
+      </LocalesSection>
+      <LocalesSection title="Traductions des écrans" summary={scopeSummary("ui")}>
+        <TranslationsPanel key={`ui-${refreshKey}`} onRowsChange={setTranslationRows} />
+      </LocalesSection>
+      <LocalesSection title="Répliques scriptées des personnages" summary={scopeSummary("character")}>
+        <CharacterLinesPanel key={`character-${refreshKey}`} />
+      </LocalesSection>
+      <LocalesSection title="Questions du questionnaire" summary={scopeSummary("questionnaire")}>
+        <QuestionnaireLinesPanel key={`questionnaire-${refreshKey}`} />
+      </LocalesSection>
+      <LocalesSection title="Textes des vidéos" summary={scopeSummary("video")}>
+        <VideoTextsPanel key={`video-${refreshKey}`} />
+      </LocalesSection>
+      <LocalesSection title="Services par langue (écoute, voix, avatar)">
+        <LocaleServicesPanel />
+      </LocalesSection>
+      <LocalesSection title="Synchro labiale par langue (Anam)">
+        <LocaleAvatarSyncPanel />
+      </LocalesSection>
     </div>
+  );
+}
+
+/** A chapter of Expérience › Langues, folded by default (native details: children stay mounted). */
+function LocalesSection({ title, summary, defaultOpen = false, children }: {
+  title: string;
+  summary?: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <details className="group rounded-lg border bg-card" open={defaultOpen} data-testid={`locales-section-${title}`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
+        <span className="font-medium">{title}</span>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          {summary}
+          <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+        </span>
+      </summary>
+      <div className="border-t p-2">{children}</div>
+    </details>
   );
 }

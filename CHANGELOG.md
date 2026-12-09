@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M10c : anglais prêt pour les testeurs] — 2026-12-09
+
+### Added
+- Porte de publication : « Brouillons des textes manquants » (toutes portées, coût estimé confirmé) et « Tout valider »
+  (toutes portées, statuts relus en base) pour une langue (`src/services/finishLanguage.ts`, `lineDraftBatches`).
+
+### Changed
+- Expérience › Langues : sections repliables par chapitre, avec l'état anglais dans chaque en-tête.
+
+### Données (décision d'Ulrich)
+- 217 brouillons LLM générés (0,04 $ estimés) et 327 traductions anglaises validées : écrans, répliques, questions
+  et textes vidéo complets dans les cinq environnements. Statuts de langue inchangés.
+
 ## [Multilingue, M10b : porte de publication tenue dans le temps] — 2026-12-09
 
 ### Added
