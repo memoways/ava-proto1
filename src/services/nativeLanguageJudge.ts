@@ -46,9 +46,18 @@ export interface LanguageExchange {
   verdict: NativeLanguageVerdict | null;
 }
 
+/** Share of judged replies scored native, « — » when nothing was judged. */
+export function nativeShare(judged: number, native: number): string {
+  return judged > 0 ? `${Math.round((native / judged) * 100)} %` : "—";
+}
+
 export function formatNativeLanguageReport(input: {
   date: string;
   language: string;
+  /** Session language code (lot M10): reports of several languages read side by side. */
+  locale?: string;
+  /** Corpus file the questions came from. */
+  corpus?: string;
   environment: string;
   codeSha: string | null;
   model: string;
@@ -59,22 +68,24 @@ export function formatNativeLanguageReport(input: {
 }): string {
   const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
   const characters = [...new Set(input.exchanges.map((exchange) => exchange.character))];
-  const summary = characters.map((character) => {
-    const own = input.exchanges.filter((exchange) => exchange.character === character);
+  const line = (label: string, own: LanguageExchange[]) => {
     const judged = own.filter((exchange) => exchange.verdict);
     const count = (score: number) => judged.filter((exchange) => exchange.verdict!.score === score).length;
-    return `| ${character} | ${own.length} | ${judged.length} | ${count(2)} | ${count(1)} | ${count(0)} | ${own.filter((exchange) => exchange.error).length} |`;
-  });
+    return `| ${label} | ${own.length} | ${judged.length} | ${count(2)} | ${count(1)} | ${count(0)} | ${own.filter((exchange) => exchange.error).length} | ${nativeShare(judged.length, count(2))} |`;
+  };
+  const summary = characters.map((character) => line(character, input.exchanges.filter((exchange) => exchange.character === character)));
+  if (characters.length > 1) summary.push(line("**Total**", input.exchanges));
   const detail = input.exchanges.map((exchange, index) =>
     `| ${index + 1} | ${exchange.character} | ${cell(exchange.question)} | ${cell(exchange.reply || exchange.error || "—")} | ${exchange.verdict?.score ?? "—"} | ${cell([...(exchange.verdict?.frenchWords ?? []), ...(exchange.verdict?.calques ?? [])].join(", ")) || "—"} |`);
-  return `# Critère \`native_language\` — ${input.language}, ${input.date}
+  const title = input.locale ? `${input.language} (\`${input.locale}\`)` : input.language;
+  return `# Critère \`native_language\` — ${title}, ${input.date}
 
-Session simulée sur ${input.environment}, code \`${input.codeSha ?? "?"}\`. Modèle des personnages : ${input.model} ; juge : ${input.judgeModel}.
+${input.corpus ? `Corpus : \`${input.corpus}\`. ` : ""}Session simulée sur ${input.environment}, code \`${input.codeSha ?? "?"}\`. Modèle des personnages : ${input.model} ; juge : ${input.judgeModel}.
 Coût annoncé ${input.estimateUsd.toFixed(2)} $, constaté ${input.costUsd === null ? "non relevé" : `${input.costUsd.toFixed(3)} $`}.
 Aucune session enregistrée, Game Master non appelé. La note vient d'un modèle : elle ne remplace pas la lecture d'un locuteur natif.
 
-| Personnage | Échanges | Notés | 2 (natif) | 1 (calque) | 0 (français) | Erreurs |
-|---|---|---|---|---|---|---|
+| Personnage | Échanges | Notés | 2 (natif) | 1 (calque) | 0 (français) | Erreurs | Part native |
+|---|---|---|---|---|---|---|---|
 ${summary.join("\n")}
 
 | # | Personnage | Question | Réplique | Note | Mots ou calques relevés |

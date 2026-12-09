@@ -4,6 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Multilingue, M10 : ouverture anglaise, préparation technique] — 2026-12-09
+
+### Added
+- Admin › Alertes : filtre « Langue » et tableau « Par langue de session » (sessions, erreurs voix, pannes par
+  fournisseur, fallbacks, tours critiques, p95, appels de modèle en échec). Langue lue dans l'événement (télémétrie
+  M1), sinon dans sa session, sinon « Inconnue » ; aucune colonne ni migration (`src/services/alertsByLocale.ts`).
+- E2E « langue M10 » : parcours anglais complet avec un échange à la voix (accueil → appel → fin → questionnaire),
+  services simulés : réplique d'accueil dite en anglais, TTS et STT en `en`, session et questionnaire enregistrés.
+- [Inventaire de l'ouverture anglaise](docs/inventaire_ouverture_anglaise_m10.md), relevé en lecture seule : l'anglais
+  est « Publique » en production alors que la porte refuserait aujourd'hui (97 textes du questionnaire à la voix en
+  brouillon) ; 323 textes d'écran à jour du catalogue ; aucune voix EN ; aucun texte vidéo, teaser ni sous-titre EN.
+
+### Changed
+- Rapport du juge `native_language` : code de langue dans le titre, corpus utilisé, ligne Total et colonne « Part
+  native » (lisible et comparable par langue). Aucune campagne lancée.
+
+Français inchangé ; aucune traduction écrite ni validée ; aucun réglage, migration, Edge Function ni publication.
+
 ## [Multilingue, M7 : avatars par langue] — 2026-12-09
 
 ### Added
