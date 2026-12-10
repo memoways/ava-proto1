@@ -1,3 +1,13 @@
+**Extraits absents après une reprise, souvenirs d'un autre jour (10 décembre, constat, aucun code)** : session
+`215eba71` (sandbox-ulrich). Le lot 18 marche au premier appel (extrait `max:J-3.08` désigné et montré). Au second
+appel, session reprise après rechargement : aucun extrait ni aucune vidéo cherchés, car les réglages d'extraits et
+de vidéos ne sont relus qu'au démarrage d'une session neuve (extraits désactivés par défaut). Défaut ancien, pas du
+lot 18. L'étreinte d'Ava et d'Emma (`max:J-1.15`) n'a aucun extrait codé : seul « Ava annonce qu'elle est un
+garçon » (`J-1.11` à `J-1.13`) couvre ce moment, codes à revoir par Ulrich dans Notion. Max glisse vers « il y a
+trois jours » (`J-3.08`) quand on lui demande hier : la recherche ignore le jour demandé.
+[Constat](constat_extraits_reprise_et_chronologie_20261210.md) · [reprise lot 20](prompt_reprise_extraits_reprise_session_lot_20.md)
+· [reprise lot 21](prompt_reprise_chronologie_souvenirs_lot_21.md).
+
 **Un souvenir, un code, ses extraits (10 décembre, lot 18, code client)** : un extrait n'est montré que si sa
 « Timeline » porte le code exact du souvenir que le personnage vient de raconter (un seul souvenir désigné par tour) ;
 plus aucun autre chemin de choix. Les vidéos transformées sont inchangées. Seul Max a des extraits codés (38 souvenirs
