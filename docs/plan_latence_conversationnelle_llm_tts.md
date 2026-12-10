@@ -340,6 +340,13 @@ Suite demandée par Ulrich : [cadre de l'appel, lot 1](prompt_reprise_cadre_appe
 
 Tableau avant/après par segment et par sortie, compromis qualité, coût et limites. Mise à jour de la tâche Notion et de `docs/etat_courant.md`.
 
+## Audit du 10 décembre 2026
+
+Nouveau constat mesuré après les lots 1 à 4 : [audit_latence_2026-12-10.md](audit_latence_2026-12-10.md). Il remplace
+le tableau de référence du 26 novembre pour l'état courant et classe les candidats restants. Le lot 5 (fin de parole)
+y devient le lot 4 ; sa crainte sur la finalisation Deepgram est levée (0,21 s en médiane, 0,35 s au p99).
+Suite : [reprise lot 1](prompt_reprise_latence_audit_lot_1.md).
+
 ## Livraison de chaque lot
 
 Branche du lot depuis main à jour. Commit, push, PR. CI complète sur PR (`regression-gates` vert). Fusion par `node .github/scripts/ship-pr.mjs --pr N --head SHA --merge` (`gh` via `github-delivery-exec`). Vérification sur origin/main et synchronisation Lovable ; Edge Functions redéployées via Lovable si elles changent. `etat_courant`, CHANGELOG, HANDOFF et le prompt de reprise du lot suivant sont mis à jour dans la branche. Production non publiée.

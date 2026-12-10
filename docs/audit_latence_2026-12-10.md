@@ -1,0 +1,189 @@
+# Audit de latence et de réactivité — 10 décembre 2026
+
+Demande d'Ulrich : chercher ce qu'on peut encore gagner, sans régression et sans baisse de qualité.
+Ce document est un constat mesuré. Il ne change aucun code, aucun réglage, aucune fiche.
+Suite : [prompt de reprise du lot 1](prompt_reprise_latence_audit_lot_1.md).
+Historique des lots déjà faits : [plan latence conversationnelle](plan_latence_conversationnelle_llm_tts.md).
+
+## En bref
+
+1. **Le joueur attend environ 3,65 s** entre la fin de sa phrase et le premier son, en voix seule sur
+   `sandbox-ulrich` : 0,85 s de silence voulu (réglage), puis 2,80 s mesurés (médiane, 219 tours).
+2. **Le plus gros morceau restant n'est plus le modèle ni la voix : c'est la préparation avant l'appel au
+   modèle, environ 1,0 s.** Elle contient la recherche de souvenirs (0,83 s) et une écriture en base (0,11 s).
+   Ces deux étapes n'ont pas besoin d'attendre la fin du silence.
+3. **Gain le plus important, sans toucher ni aux mots ni à la voix** : lancer la recherche de souvenirs
+   pendant le silence de fin de parole. Estimation : 0,6 à 0,8 s de moins sur le premier son.
+4. **Les réglages sont identiques dans les cinq environnements depuis le 8 décembre** (production comprise).
+   Les gains de novembre (routage rapide du modèle, parole pendant la génération) sont donc actifs partout.
+   Exception : Anam ne parle pas encore pendant la génération.
+5. **L'attente de finalisation Deepgram n'est pas un problème** : 0,21 s en médiane, 0,35 s au pire (p99).
+   Le plafond de 1,5 s du code n'est pas atteint.
+
+## Ce qui a été mesuré
+
+Source : table `voice_turn_events`, événements `voice_turn_finished`, statut `completed`, mains libres,
+du 19 novembre au 10 décembre 2026. Lecture seule par le connecteur Lovable du projet Ava.
+Le chronomètre démarre à la décision de fin de tour (`turn_decided`). Le silence qui précède n'y est pas.
+
+### Premier son, par environnement et par sortie
+
+| Environnement | Sortie | Mode | Tours | Médiane | p90 |
+|---|---|---|---|---|---|
+| sandbox-ulrich | voix seule | parole pendant la génération | 219 | 2,80 s | 3,72 s |
+| sandbox-ulrich | Tavus | parole pendant la génération | 36 | 3,35 s | 3,75 s |
+| sandbox-romed | Tavus | parole pendant la génération | 30 | 3,54 s | 4,30 s |
+| sandbox-benoit | voix seule | parole pendant la génération | 22 | 2,94 s | 4,04 s |
+| sandbox-benoit | Tavus | parole pendant la génération | 18 | 4,70 s | 5,73 s |
+| sandbox-romed | Anam | réponse entière d'abord | 67 | 3,85 s | 4,57 s |
+| sandbox-romed | voix seule | réponse entière d'abord (avant le 8 déc.) | 46 | 4,08 s | 5,03 s |
+
+Production : aucun tour depuis le 26 octobre. Rien à mesurer.
+
+### Découpage d'un tour (sandbox-ulrich, voix seule, 219 tours)
+
+| Étape | Médiane | p90 | Part |
+|---|---|---|---|
+| Silence de fin de parole (réglage, hors chronomètre) | 850 ms | — | — |
+| Finalisation de la transcription (Deepgram) | 211 ms | 264 ms | 8 % |
+| **Préparation avant le modèle** | **1 019 ms** | **1 449 ms** | **36 %** |
+| Modèle : demande → premiers octets | 646 ms | 1 016 ms | 23 % |
+| Modèle : premiers octets → premier mot généré | 142 ms | — | 5 % |
+| En-tête privé (intention) avant la parole | 193 ms | — | 7 % |
+| Première phrase sûre | 60 ms | — | 2 % |
+| Voix : texte envoyé → premier morceau audio | 308 ms | 381 ms | 11 % |
+| Audio → son | 26 ms | 66 ms | 1 % |
+
+Avec Tavus, la dernière ligne devient 446 ms (ulrich), 370 ms (romed), 613 ms (benoit) : attente de l'image.
+Avec Tavus, l'en-tête privé coûte plus : 291 à 624 ms selon l'environnement.
+
+### Dans la préparation avant le modèle (293 tours, sandbox-ulrich)
+
+| Sous-étape | Médiane | p90 |
+|---|---|---|
+| Écriture de l'état de passage (`pre_turn_handoff_own_write`) | 108 ms | 168 ms |
+| Recherche de souvenirs, vue du navigateur (`character_rag`) | 833 ms | 1 260 ms |
+| — dont contrôle de quota (en parallèle du profil) | 65 ms | 112 ms |
+| — dont lecture du profil de recherche | 73 ms | 124 ms |
+| — dont calcul du vecteur (Voyage) | 217 ms | 666 ms |
+| — dont recherche en base | 74 ms | 160 ms |
+| — dont reclassement (Voyage) | 218 ms | 377 ms |
+| — dont transport et démarrage de la fonction (reste) | ≈ 250 ms | — |
+| Lectures de contexte (résumé, mémoire, fiche) après la recherche | 2 ms | 4 ms |
+| Construction du prompt | 38 ms | 53 ms |
+
+Sur `sandbox-benoit`, l'écriture de l'état de passage coûte 221 ms (p90 367 ms).
+
+### Dans l'appel au modèle
+
+Contrôle de quota : 56 ms. Fournisseur jusqu'aux premiers octets : 482 ms (p90 784 ms).
+Le navigateur voit 646 ms : environ 110 ms de transport et de fonction.
+
+### Ce qui n'est pas mesuré
+
+- Le moment réel de fin de voix (`voice_end`) : 0 tour sur 373 le contient. Le silence est donc connu par le
+  réglage (850 ms, +650 ms si la fin de phrase hésite), pas par une mesure.
+- Le démarrage d'un appel (sonnerie, connexion de l'avatar, première phrase) : non mesuré dans ce lot.
+- Anam avec parole pendant la génération : réglage désactivé partout, aucune mesure.
+- Appuyer pour parler : trop peu de tours.
+
+## Réglages actifs (lus dans `admin_settings` le 10 décembre)
+
+Valeurs identiques pour `prod`, `sandbox-ulrich`, `sandbox-benoit`, `sandbox-romed`, `sandbox-julien`
+(alignement du 8 décembre, 13:44 UTC). Le tableau de `configuration_campagne_tests_decembre.md`, qui décrit des
+différences entre sandboxes, n'est plus à jour sur ces points.
+
+| Réglage | Valeur |
+|---|---|
+| Modèle personnage et Game Master | `openai/gpt-5.6-luna` |
+| Routage du fournisseur | `sort: latency` (actif) |
+| Longueur maximale de réponse | 700 jetons |
+| Parole pendant la génération, voix seule (`VOICE_STREAMED_LLM`) | oui |
+| Parole pendant la génération, Tavus | oui (voix Ava) |
+| Parole pendant la génération, Anam | **non** |
+| Voix progressive Gradium (`VOICE_INCREMENTAL_OUTPUT`) | non |
+| Mains libres | actif, silence 850 ms, hésitation +650 ms, interruption acoustique confirmée, 3 mots |
+| Recherche de souvenirs | double recherche (fusion) activée, 30 candidats, 4 retenus |
+| Reclassement | activé, modèle `rerank-3` |
+| Voix | ElevenLabs `eleven_v4_turbo`, `mp3_44100_128`, normalisation `on`, `optimizeStreamingLatency` 0 |
+| Sortie | avatar vidéo, fournisseur actif Tavus |
+
+Deux écarts avec les documents : le reclassement utilise `rerank-3` (les docs citent `rerank-2.5-lite`) et
+30 candidats (les docs citent 8). La mesure « reclassement gardé » du 21 novembre a été faite avant.
+
+## Candidats, classés
+
+« Mesuré » : chiffre lu dans la table. « Estimé » : calcul à partir des mesures, à prouver par le lot.
+
+### A. Sans effet sur les mots ni sur la voix
+
+| # | Candidat | Gain attendu | Risque | Preuve exigée |
+|---|---|---|---|---|
+| A1 | **Lancer la recherche de souvenirs pendant le silence**, sur le texte provisoire resté stable ; garder le résultat si le texte final est le même, sinon refaire la recherche. `src/services/prd4Orchestrator.ts:383`, `src/services/ragQueryFusion.ts:48` | 0,6 à 0,8 s (estimé : la recherche dure 0,83 s et le silence 0,85 s) | Faible. Plus d'appels Voyage et de quota (2 par recherche avec la fusion). Aucun effet si le texte final diffère | Mêmes souvenirs qu'aujourd'hui à texte égal (test) ; médiane avant/après sur ≥ 10 tours |
+| A2 | **Écriture de l'état de passage en parallèle** de la recherche, attendue avant la livraison. `src/pages/IndexPRD4.tsx:1916-1949` | 0,11 s (0,22 s chez Benoît), mesuré | Moyen : le verrou de passage doit rester exact | Tests de passage existants ; `pre_turn_handoff_wait` hors du chemin |
+| A3 | **Contrôle de quota en parallèle** de l'appel au modèle et à la voix (annuler si refus). `supabase/functions/_shared/gameRequestGuard.ts:59` | 0,06 s sur le modèle + 0,06 s sur la voix, mesuré | Faible. Fonctions à redéployer via Lovable | Refus 429 toujours appliqué ; appel réel après redéploiement |
+| A4 | Recherche : profil gardé en mémoire quelques minutes, un seul client, délai maximal sur Voyage. `supabase/functions/query-rag/index.ts` | Nul en médiane (déjà en parallèle) ; moins de recherches lentes (p90 vecteur 666 ms) | Faible | Appel réel |
+| A5 | Transport : préconnexion aux hôtes (fonctions, voix), jeton Gradium demandé plus tôt | 0,1 à 0,25 s au premier appel de chaque service (estimé) | Faible | Mesure du reste « transport » |
+| A6 | Relevés de coût à +15, +30, +60 s après chaque appel au modèle, sur le quota du tour. `src/services/llmUsageTracker.ts:340` | Pas de gain de temps ; évite des refus de quota | Faible | Coûts toujours enregistrés |
+| A7 | Démarrage d'un appel : sonnerie fixe de 5 s (`src/components/prd4/CallingMaxScreen.tsx:19-21`), attentes en série après le décroché, connexion de l'avatar | À mesurer d'abord | La sonnerie est un choix d'expérience : décision d'Ulrich | Mesure dédiée |
+
+A1 et A2 ensemble : la préparation avant le modèle passerait d'environ 1,0 s à environ 0,1-0,3 s.
+
+### B. Réglages et décisions d'Ulrich
+
+| # | Sujet | Constat |
+|---|---|---|
+| B1 | Silence de fin de parole (850 ms) | C'est la plus grande attente ressentie. Le lot 5 existant propose d'essayer 600-700 ms. Chaque 100 ms retirée est gagnée, mais le risque est de couper le joueur |
+| B2 | Anam : parole pendant la génération | Désactivée partout. Jamais mesurée. À mesurer sur ≥ 10 tours avant de l'activer |
+| B3 | Recherche : 30 candidats et `rerank-3` | Reclassement 218 ms. La décision « gardé » date d'avant ces valeurs. À remesurer seulement si la qualité des souvenirs est jugée en même temps (`eval:rerank-replay`) |
+
+### C. Touche au texte ou à la voix : mesure de qualité obligatoire
+
+| # | Candidat | Gain attendu | Condition |
+|---|---|---|---|
+| C1 | En-tête privé écrit avant la parole. `src/services/responseIntentStream.ts:52` | jusqu'à 0,19 s en voix seule, 0,3 à 0,6 s avec Tavus (mesuré : durée de l'en-tête) | Change le format de sortie du modèle : `eval:judge` avant et après |
+| C2 | Cache de prompt (environ 5,2k jetons relus à chaque tour, 0 en cache) | Inconnu ; agit sur les 482 ms du fournisseur | Demande un début de prompt stable : ordre des sections à mesurer en qualité |
+| C3 | Voix ElevenLabs : format plus léger, normalisation `auto` | Inconnu ; agit sur les 308 ms | Écoute d'Ulrich |
+| C4 | Autres services : Cartesia, Fish et Inworld téléchargent l'audio entier avant de jouer ; HeyGen, LemonSlice et Nuance attendent la réponse entière | Fort sur ces services, nul sur la configuration active (ElevenLabs + Tavus) | À faire seulement si un de ces services est retenu |
+
+### Écartés
+
+- Libérer la dernière phrase sans attendre le mot suivant : la garde est voulue (un point peut devenir « … »).
+- Changer de modèle : banc de 14 modèles du 26 novembre, décision de garder `gpt-5.6-luna`.
+- Découper la voix ElevenLabs en phrases : risque de prosodie, non lancé le 31 octobre.
+- Raccourcir l'attente de finalisation Deepgram : mesurée à 0,21 s, rien à gagner.
+
+## Ordre proposé
+
+1. **Lot 1 : A1**, recherche de souvenirs pendant le silence. Le plus gros gain, sans effet sur la qualité.
+2. Lot 2 : A2, écriture de l'état de passage en parallèle.
+3. Lot 3 : A3 et A4, fonctions serveur (redéploiement Lovable).
+4. Lot 4 : B1, silence de fin de parole (prompt existant : `prompt_reprise_latence_conversationnelle_lot_5.md`).
+5. Ensuite, sur décision : C1, B2, A7, A5.
+
+Cible réaliste après les lots 1 à 3, voix seule : premier son vers 1,9 à 2,1 s après la décision (2,80 s
+aujourd'hui). C'est une estimation, pas une promesse.
+
+## Garde-fous
+
+- Un gain n'est annoncé que mesuré : médiane sur ≥ 10 tours comparables, avant et après, même environnement.
+- Qualité : `npm run test:quality`, `eval:bench` contre la base ; `eval:judge` dès que le prompt change ; écoute
+  d'Ulrich pour la voix.
+- Invariants de fin d'`AGENTS.md` : décision de fin de tour dans `handsFreeVoice.ts` seulement ; le post-tour du
+  Game Master n'est jamais annulé ; Base Caractères Notion en lecture seule.
+- Edge Functions : la fusion ne redéploie pas. Redéploiement explicite via Lovable, puis preuve par un appel réel.
+
+## Requêtes utilisées
+
+Toutes sur `public.voice_turn_events`, `event_name = 'voice_turn_finished'`,
+`metadata_json->>'status' = 'completed'`, `created_at > now() - interval '21 days'`.
+
+- Premier son et étapes : différences entre jalons de `metadata_json->'milestones'` (`transcript_final`,
+  `llm_request`, `llm_headers`, `first_token`, `intent_ready`, `safe_phrase`, `tts_text_sent`,
+  `first_audio_chunk`, `output_estimated`), groupées par `environment_id`, `output_stream.output`,
+  `output_stream.mode`, `input_mode` ; `percentile_cont(0.5)` et `(0.9)`.
+- Sous-étapes : durée (`end_ms - start_ms`) de chaque élément de `metadata_json->'server'[].spans`, par nom, tours
+  en mode `feed`.
+- Finalisation : `flush_acknowledged - flush_sent`.
+- Réglages : `public.admin_settings`, clés `ava_gameplay_settings`, `ava_llm_settings`, `ava_tts_settings`,
+  `ava_tts_active_provider`, `ava_output_settings`, `ava_streaming_avatar_settings`.
