@@ -90,12 +90,22 @@ function describeAudibility(receipt: ResponseDeliveryReceipt): string {
   return ` Tu as parlé environ ${Math.round(audible / 1000)} secondes avant d'être coupé : ton interlocuteur a entendu le début de la portion incertaine, on ne sait pas jusqu'où. Ne redis pas ce début à l'identique et ne tiens pas la suite pour dite.`;
 }
 /**
+ * The player spoke over a reply with nothing confirmed heard, after two seconds or an unknown time. No intention nor
+ * continuation to resume: with them the character said the whole reply again (call 01214128, 10 Dec 2026).
+ */
+function describePlayerCut(receipt: ResponseDeliveryReceipt): string {
+  const audible = audibleReplyMs(receipt);
+  const time = audible == null ? '' : ` après environ ${Math.round(audible / 1000)} secondes`;
+  return `Tour ${receipt.turnIndex} : ton interlocuteur t'a coupé${time} pendant que tu disais : « ${(receipt.uncertain.trim() || receipt.generated).slice(0, 400)} ». On ne sait pas jusqu'où il a entendu : n'affirme pas qu'il connaît la suite. Réponds à ce qu'il vient de dire, sans recommencer cette réplique ni la redire mot pour mot.`;
+}
+/**
  * A reply cut unheard gets no note: handed its own words, the character copied them on the next turn instead of
  * answering the joined sentence (call f014f1db, 10 Dec 2026).
  */
 export function formatPrivateDeliveryContext(receipts: ResponseDeliveryReceipt[] = []): string {
   return receipts.slice(-2).map(r => {
     if (r.status === 'completed' || cutUnheard(r)) return '';
+    if (r.cutByPlayer && !r.delivered.trim()) return describePlayerCut(r);
     return `Tour ${r.turnIndex} : livraison ${r.status}. Préfixe entendu : ${r.delivered || '(aucun confirmé)'}. Portion incertaine (ne pas affirmer entendue) : ${r.uncertain.trim().slice(0, 400)}.${describeAudibility(r)} Intention privée à reprendre si pertinente : ${JSON.stringify(r.intent)}. Continuation effectivement générée mais privée : ${r.privateContinuation.slice(0, 600)}. Ne jamais traiter ces éléments privés comme une confidence, un engagement ou un accord déjà partagé.`;
   }).filter(Boolean).join('\n');
 }

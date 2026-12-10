@@ -14,8 +14,8 @@ plus de la moitié des tours, et la médiane du premier son baisse d'au moins 0,
 (sandbox-ulrich, Deepgram, voix seule) : 3 tours `used` (premier son 1,90 à 1,96 s), 4 `redone` (2,49 s),
 22 `absent` (2,85 à 2,90 s). La cause des `absent` n'est pas établie.
 
-Depuis : lots 18 à 21 puis lot 19 (docs/plan_replique_coupee_non_recopiee.md : réplique coupée non entendue plus
-recopiée) fusionnés. Le lot 19 n'a pas encore été essayé en réel : au démarrage, vérifier data-commit-sha, demander
+Depuis : lots 18 à 21 puis lots 19 et 19b (docs/plan_replique_coupee_non_recopiee.md : réplique coupée non entendue plus
+recopiée) fusionnés. Le lot 19b n'a pas encore été essayé en réel : au démarrage, vérifier data-commit-sha, demander
 à Ulrich s'il a appelé et dire en trois lignes si une réplique coupée a encore été recopiée.
 
 Dépôt : checkout canonique ~/CodeProjects/memoways/ava-proto1, remote https://github.com/memoways/ava-proto1,

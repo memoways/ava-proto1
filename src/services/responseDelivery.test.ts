@@ -88,3 +88,24 @@ describe('a reply the player cut before hearing it (lot 19)', () => {
     expect(formatPrivateDeliveryContext([{ ...cut, cutByPlayer: undefined }])).toContain(reply);
   });
 });
+
+describe('a reply the player cut after hearing its start (lot 19b)', () => {
+  // Call 01214128, turn cut after 4.7 s, then copied word for word on the next turn.
+  const reply = 'C’est un camp de quarantaine. Les autorités y mettent les personnes contaminées…';
+  const cut: ResponseDeliveryReceipt = { ...receipt, intent: { goal: 'Expliquer le camp', points: [] }, generated: reply, delivered: '', uncertain: reply,
+    privateContinuation: '', status: 'cancelled', scheduledSamples: null, playedSamples: null, sampleRate: null, audibleMs: 4712, cutByPlayer: true };
+
+  it('asks to answer the new sentence instead of resuming', () => {
+    const note = formatPrivateDeliveryContext([cut]);
+    expect(note).toContain(reply);
+    expect(note).toContain('environ 5 secondes');
+    expect(note).toContain('sans recommencer cette réplique');
+    expect(note).not.toMatch(/à reprendre|Continuation|Expliquer le camp/);
+  });
+  it('does not claim a duration it does not know', () => {
+    expect(formatPrivateDeliveryContext([{ ...cut, audibleMs: undefined }])).not.toMatch(/secondes/);
+  });
+  it('keeps the resume note when a prefix is confirmed heard', () => {
+    expect(formatPrivateDeliveryContext([{ ...cut, delivered: 'C’est un camp de quarantaine.', uncertain: '' }])).toContain('à reprendre');
+  });
+});

@@ -2,7 +2,8 @@
 du tour suivant ne redonne plus la réplique coupée (`cutUnheard`, `responseDelivery.ts`). Mesuré avant : 7 répliques
 identiques sur 36 qui suivaient une telle coupure (80 dernières sessions). Publié (`2067a61f`).
 **Appel réel `01214128`** : coupures à 0,04 s et 0 s, réponses neuves ; coupure à **4,7 s**, réplique recopiée mot pour
-mot (messages 7 et 9) : au-delà de 2 s la note reste et le modèle ignore sa consigne. À traiter. Lots 20-21 publiés
+mot (messages 7 et 9). **Lot 19b** : au-delà de 2 s, la note ne demande plus de reprendre et interdit de recommencer
+(consigne au modèle, sans garantie ; pas encore essayé en réel, publication à vérifier). Lots 20-21 publiés
 (`48974f55`, relu le 10 décembre) ; appel `e006e477` : « hier » a donné des souvenirs J-1.
 [Plan](plan_replique_coupee_non_recopiee.md) · [reprise latence 1b](prompt_reprise_latence_audit_lot_1b.md).
 

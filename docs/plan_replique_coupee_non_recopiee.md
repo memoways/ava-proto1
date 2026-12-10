@@ -36,3 +36,11 @@ nouvelle phrase et ne pas être la copie de la réplique coupée (`sessions.conv
   ce début à l'identique » et « Intention privée à reprendre si pertinente » ; la consigne n'a pas été suivie. Le but du
   lot n'est donc atteint que sous 2 s. Suite proposée, non approuvée : pour une réplique coupée, retirer « à reprendre »
   et la continuation, et demander de répondre à la nouvelle phrase sans recommencer la réplique.
+
+## Lot 19b, approuvé par Ulrich le 10 décembre 2026
+
+`describePlayerCut` : coupure par le joueur, rien de confirmé entendu, 2 s ou plus (ou durée inconnue). La note cite la
+réplique et la durée connue, sans intention ni continuation, et demande de répondre à la nouvelle phrase sans la
+recommencer. Un début confirmé entendu et les autres interruptions sont inchangés. Aucun appel ni délai de plus. C'est
+une consigne au modèle : seul un appel réel la confirme. Recette : couper après 3 à 5 s, poser une autre question,
+comparer les deux répliques dans `sessions.conversation_log`.

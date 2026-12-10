@@ -3161,5 +3161,5 @@ test("texte en flux : une réplique coupée pendant que le modèle écrit encore
   expect(cut.delivery!.audibleMs).toBeGreaterThanOrEqual(2_000);
   expect(JSON.stringify(fakes.getSessionUpdates())).toContain("deliveryByCharacter");
   // The player's next turn reads the private note of a reply heard for more than two seconds.
-  expect(fakes.getCharacterCalls().at(-1)).toContain("avant d'être coupé");
+  expect(fakes.getCharacterCalls().at(-1)).toContain("sans recommencer cette réplique");
 });

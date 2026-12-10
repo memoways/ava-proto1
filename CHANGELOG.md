@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Une réplique coupée après son début n'est plus reprise en entier (lot 19b)] — 2026-12-10
+
+### Fixed
+- Coupé après 4,7 s de voix, le personnage redisait toute sa réplique au tour suivant (appel `01214128`, messages 7
+  et 9). Quand le joueur coupe et que rien n'est confirmé entendu, la note privée ne porte plus d'intention ni de suite
+  « à reprendre » : elle demande de répondre à la nouvelle phrase sans recommencer. Un début confirmé entendu garde
+  l'ancienne note.
+
 ## [Une réplique coupée sans être entendue n'est plus recopiée (lot 19)] — 2026-12-10
 
 ### Fixed
