@@ -8,20 +8,16 @@ souvenirs et le modèle. L'écriture part en parallèle et reste attendue avant 
 visé : 0,11 s en médiane sur le premier son (0,22 s sur `sandbox-benoit`). Ce lot seulement : ne pas commencer le
 lot 3.
 
-**Règle de démarrage** : lire d'abord la mesure du lot 1 (ci-dessous), diagnostiquer, expliquer le mécanisme à
+**Règle de démarrage** : diagnostiquer, expliquer le mécanisme à
 Ulrich en langage simple avec un exemple, puis coder après son accord.
 
 ## État vérifié (10 décembre 2026)
 
 - Lot 1 fusionné sur `origin/main` : `src/services/souvenirPrefetch.ts`, `buildSouvenirSearch` et
   `buildLiveSouvenirSearch` dans `src/services/prd4Orchestrator.ts`. Vérifier : `git log origin/main --oneline -6`.
-- **Le gain du lot 1 n'était pas mesuré à sa clôture.** Première tâche de ce lot : le lire dans
-  `voice_turn_events` (MCP Lovable Ava, lecture seule), tours `sandbox-ulrich`, mains libres, voix seule, depuis la
-  publication de la preview du lot 1 : part des segments `souvenir_prefetch_used`, `_redone`, `_absent`
-  (`metadata_json->'server'`), médiane de `llm_request - transcript_final` (départ : 1 019 ms) et du premier son
-  (départ : 2,80 s). Moins de 10 tours : le dire et ne rien conclure. Écrire le résultat dans l'audit, section
-  « Résultat du lot 1 ». Si `used` est rare (texte final différent du dernier provisoire), le signaler à Ulrich
-  avant de continuer : c'est une décision à part, pas un correctif à glisser dans ce lot.
+- **Le lot 1 est mesuré** (audit, « Résultat du lot 1 ») : la recherche anticipée ne sert que 3 tours sur 29 ; le lot
+  1b ([prompt](prompt_reprise_latence_audit_lot_1b.md)) passe avant ce lot. Vérifier dans l'audit que le lot 1b est
+  fait ; sinon le dire à Ulrich avant de commencer.
 - Mesure de départ du lot 2 : `pre_turn_handoff_own_write` 108 ms en médiane (p90 168 ms), 221 ms sur
   `sandbox-benoit` (p90 367 ms).
 - Aujourd'hui, `processTurn` attend dans l'ordre : l'écriture précédente, la lecture de l'état, puis sa propre
@@ -87,5 +83,5 @@ recherche côté serveur, candidats A3 et A4, redéploiement des fonctions via L
 `docs/prompt_reprise_latence_audit_lot_3.md`, précédé de son explication en langage simple (ce qu'il fait,
 pourquoi, quand, avant de le lancer, comment), avec cette même obligation.
 
-**Première action** : `git fetch --prune && git status`, lire l'audit, puis lire la mesure du lot 1 dans
-`voice_turn_events`.
+**Première action** : `git fetch --prune && git status`, lire l'audit (résultats des lots 1 et 1b), puis le bloc
+`if (sid) { … }` de `processTurn`.

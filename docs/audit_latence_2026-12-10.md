@@ -156,7 +156,8 @@ A1 et A2 ensemble : la préparation avant le modèle passerait d'environ 1,0 s �
 ## Ordre proposé
 
 1. **Lot 1 : A1**, recherche de souvenirs pendant le silence. Le plus gros gain, sans effet sur la qualité.
-   **Codé le 10 décembre, gain pas encore mesuré** (voir « Résultat du lot 1 »).
+   **Codé et publié le 10 décembre ; mesuré : gain réel quand la recherche sert, mais elle sert 3 tours sur 29**
+   (voir « Résultat du lot 1 »). Lot 1b avant le lot 2.
 2. Lot 2 : A2, écriture de l'état de passage en parallèle.
 3. Lot 3 : A3 et A4, fonctions serveur (redéploiement Lovable).
 4. Lot 4 : B1, silence de fin de parole (prompt existant : `prompt_reprise_latence_conversationnelle_lot_5.md`).
@@ -185,10 +186,29 @@ Code client seulement : `src/services/souvenirPrefetch.ts`, `buildSouvenirSearch
   `souvenir_prefetch_used`, `souvenir_prefetch_redone` ou `souvenir_prefetch_absent` ; sa durée est l'avance prise
   par la recherche anticipée (0 hors `used`). Le temps encore attendu par le tour reste dans `character_rag`.
 
-**Pas encore mesuré.** Inconnue principale : la part des tours où le texte final est identique au dernier texte
-provisoire. À lire sur ≥ 10 tours en mains libres, voix seule, `sandbox-ulrich`, après publication de la preview :
-part de `used`, médiane de `llm_request - transcript_final` et du premier son, contre 1 019 ms et 2,80 s. Critère :
-au moins 0,4 s de moins sur le premier son, sans tour en erreur de plus.
+### Mesure réelle (10 décembre, appel `f014f1db`, `sandbox-ulrich`)
+
+Site publié sur `70f05a72` (`data-commit-sha` de `proto1.parle-a-ava.com`, relu le 10 décembre). Un seul site sert
+la production et les quatre sandbox : le lot y est donc actif partout. Appel de 9 min, 31 tours en mains libres,
+voix seule, Deepgram ; 29 tours portent le segment `souvenir_prefetch_*`.
+
+| Recherche anticipée | Tours | Préparation avant le modèle (médiane) | Premier son (médiane) |
+|---|---|---|---|
+| `used` (a servi) | 3 | 0,19 à 0,26 s | 1,90 à 1,96 s |
+| `redone` (jetée, refaite) | 4 | 0,89 s | 2,49 s (3 tours) |
+| `absent` (jamais disponible) | 22 | 0,83 à 0,91 s | 2,85 à 2,90 s |
+
+- **Quand elle sert, le gain est là** : environ 0,65 s de moins avant le modèle et 0,9 s de moins sur le premier son
+  (3 tours seulement, à confirmer). Avance prise : 848 à 875 ms.
+- **Elle ne sert que 3 fois sur 29.** Dans 22 tours, aucune recherche anticipée n'existe au moment du tour. Le critère
+  du lot (0,4 s de moins en médiane) **n'est pas atteint** : la médiane de l'appel reste celle d'avant.
+- **Cause non établie.** La télémétrie ne dit pas pourquoi elle est absente. Pistes relues dans le code, non
+  prouvées : (1) le texte que Deepgram renvoie à la finalisation change un mot juste après la décision, ce qui remet
+  la recherche à zéro (`IndexPRD4.tsx`, branche « nouvelle prise de parole ») ; (2) le texte final porte une
+  ponctuation ou une casse différente du dernier provisoire (cas `redone`) ; (3) une condition de garde empêche le
+  lancement. À établir avec une raison enregistrée par tour : [reprise lot 1b](prompt_reprise_latence_audit_lot_1b.md).
+- Aucun tour en erreur de plus ; souvenirs inchangés à texte égal (par construction et par test).
+- Les 13 tours « interrompus » sont des reprises de parole du joueur, pas des pannes.
 
 ## Garde-fous
 

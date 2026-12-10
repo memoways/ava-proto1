@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence lot 1 mesuré, extraits hors sujet constatés] — 2026-12-10
+
+### Added
+- `docs/audit_latence_2026-12-10.md` : mesure réelle du lot 1 sur l'appel `f014f1db` (la recherche anticipée fait
+  gagner environ 0,9 s sur le premier son quand elle sert, mais ne sert que 3 tours sur 29 ; cause non établie).
+- `docs/constat_extraits_hors_sujet_20261210.md` : trois extraits sur six sans rapport avec le souvenir raconté, avec
+  les liens retenus par le sélecteur. Documentation seule, aucun changement du jeu.
+- Prompts de reprise : `prompt_reprise_latence_audit_lot_1b.md`, `prompt_reprise_souvenirs_extraits_video_lot_18.md`.
+
 ## [Latence : recherche de souvenirs pendant le silence] — 2026-12-10
 
 ### Added
