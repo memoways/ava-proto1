@@ -3,7 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-10 (un souvenir, un code, ses extraits)  
+> **Last Updated**: 2026-12-10 (extraits après la reprise d'une session)  
+
+---
+
+## 10 décembre 2026 — Reprendre, c'est retrouver aussi les images
+
+Au second appel d'Ulrich, après un rechargement, plus aucune vidéo : la page reprenait la conversation mais jouait avec
+les réglages d'usine, extraits éteints, sans le dire nulle part. La reprise relit maintenant les réglages du
+back-office, et un extrait éteint laisse une trace au journal.
+[Constat](docs/constat_extraits_reprise_et_chronologie_20261210.md).
 
 ---
 

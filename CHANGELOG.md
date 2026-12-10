@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Extraits et vidéos après la reprise d'une session (lot 20)] — 2026-12-10
+
+### Fixed
+- Une session reprise après un rechargement relit les réglages d'extraits et de vidéos du back-office, comme une
+  session neuve. Elle gardait les valeurs du code : extraits désactivés, cinématiques non superposées, réglages
+  smartphone ignorés. Une seule fonction les charge, au démarrage et à la reprise.
+
+### Added
+- « Film pas vu » avec les extraits désactivés : une ligne « extraits désactivés » au journal à chaque réplique (rien
+  sur le chemin « film vu »).
+
 ## [Extraits absents après une reprise, souvenirs d'un autre jour : constat] — 2026-12-10
 
 ### Added
