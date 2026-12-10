@@ -1799,6 +1799,10 @@ test("lot 3b : mains libres, Ignorer annule la séquence annoncée sans la jouer
 
 // ---- Cinématiques superposées à la réponse ------------------------------------
 const OVERLAY_SETTINGS = { ava_video_trigger_settings: { PRESENTATION: "overlay", OVERLAY_VIDEO_GAIN_DB: -15 } };
+/** The fake media never ends by itself: end it as the browser would. */
+const endCinematicVideo = (page: Page) => page.locator("video[aria-label='Video player']").evaluate((video: HTMLVideoElement) => {
+  video.dispatchEvent(new Event("ended"));
+});
 const overlayRoot = (page: Page) => page.locator("[data-cinematic-overlay=true]");
 
 /** PTT turns 1–3; the third reply lasts `replyMs` and is the one the GM illustrates. */
@@ -1841,11 +1845,18 @@ test("superposition : la vidéo remplace Max pendant sa réponse, son atténué,
   expect((await audioState(page)).paused).toBe(0);
   expect((await audioState(page)).ended).toBe(endedBefore);
 
-  // The reply ends: back to Max, listening reopens at once (nothing was held).
+  // The reply ends first (cinematics lot 1): the video plays on, listening reopens at once (nothing is held).
+  await expect.poll(async () => (await audioState(page)).ended, { timeout: 10_000 }).toBeGreaterThan(endedBefore);
+  await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled();
+  await expect(overlayRoot(page)).toBeVisible();
+  expect(await veilPhase(page)).toBe("overlay_showing");
+  expect(await nativeVideoPlaying(page)).toBe(true);
+  expect((await audioState(page)).paused).toBe(0);
+
+  // The video ends on its own: soft fade, then back to Max.
+  await endCinematicVideo(page);
   await expect(overlayRoot(page)).toHaveCount(0, { timeout: 10_000 });
   await expect.poll(() => veilPhase(page), { timeout: 5_000 }).toBe("idle");
-  expect((await audioState(page)).ended).toBeGreaterThan(endedBefore);
-  expect((await audioState(page)).paused).toBe(0);
   await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled();
 
   const events = fakes.getExperienceEvents();
@@ -1857,7 +1868,10 @@ test("superposition : la vidéo remplace Max pendant sa réponse, son atténué,
   expect(played?.payload).toMatchObject({ videoId: CINEMATIC_E2E_VIDEO_ID, presentation: "overlay", deferrals: 0 });
   expect(Number(played?.payload.decisionToStartMs)).toBeLessThan(2_500);
   const completed = events.find((event) => event.event_type === "cinematic_completed");
-  expect(completed?.payload).toMatchObject({ videoId: CINEMATIC_E2E_VIDEO_ID, presentation: "overlay", outcome: "reply_ended" });
+  expect(completed?.payload).toMatchObject({ videoId: CINEMATIC_E2E_VIDEO_ID, presentation: "overlay", outcome: "played_after_reply",
+    playsToEnd: true });
+  expect(Number(completed?.payload.visibleMs)).toBeGreaterThan(0);
+  expect(Number(completed?.payload.afterReplyMs)).toBeGreaterThanOrEqual(0);
   expect(events.filter((event) => event.event_type === "cinematic_played")).toHaveLength(1);
 });
 
@@ -2020,6 +2034,8 @@ test("superposition calée : la vidéo attend la phrase repère puis démarre pe
   expect(Date.now() - decidedAt).toBeGreaterThan(3_000);
   expect((await audioState(page)).paused).toBe(0);
   await expect.poll(() => fakes.getExperienceEvents().some((event) => event.event_type === "cinematic_played"), { timeout: 10_000 }).toBe(true);
+  // Played to its end (cinematics lot 1): it leaves only when the video ends.
+  await endCinematicVideo(page);
   await expect(overlayRoot(page)).toHaveCount(0, { timeout: 20_000 });
 });
 
