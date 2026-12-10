@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Extraits absents après une reprise, souvenirs d'un autre jour : constat] — 2026-12-10
+
+### Added
+- `docs/constat_extraits_reprise_et_chronologie_20261210.md` : une session reprise ne relit pas les réglages
+  d'extraits et de vidéos (extraits désactivés), aucun extrait codé pour l'étreinte d'Ava et d'Emma, Max raconte
+  un souvenir d'il y a trois jours quand on lui demande hier. Documentation seule, aucun changement du jeu.
+- Prompts de reprise : `prompt_reprise_extraits_reprise_session_lot_20.md`, `prompt_reprise_chronologie_souvenirs_lot_21.md`.
+
 ## [Un souvenir, un code, ses extraits (lot 18)] — 2026-12-10
 
 ### Changed
