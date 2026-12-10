@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Mode test cinématiques et note en direct (chantier cinématiques, lot 2)] — 2026-12-10
+
+### Added
+- Réglage « Mode test cinématiques » (Admin › Expérience › Cinématiques, par environnement, éteint par défaut),
+  visible dans « Comparer les environnements ». Allumé : bandeau discret en jeu, et pendant chaque cinématique
+  (superposition ou interruption, jamais un extrait du film) six pastilles 0 à 5, un toucher, sans attente, modifiable
+  jusqu'à la fin de la vidéo. Échelle : 0 contresens, 1 gratuite, 2 faible, 3 acceptable, 4 juste, 5 renforce
+  vraiment le moment. Les pastilles sont en haut, sur la bande noire au-dessus de la vidéo au téléphone.
+- Table `cinematic_feedback` (`supabase/migrations/20261210200000_cinematic_feedback.sql`, additive, à appliquer par
+  le chat Lovable) : chaque toucher est une ligne (position dans la vidéo, extraits de la réplique et du joueur) ; la
+  dernière note d'une cinématique gagne à la lecture. Écriture par le propriétaire de la session, lecture admin.
+- Admin › Décisions vidéo : « note 4/5 » sur la cinématique jouée et « Note en direct : 4/5 · juste · à 6,2 s » dans
+  son détail. Sans table ou sans droit de lecture, le journal s'affiche sans note.
+
+La note ne va ni au personnage, ni au Game Master, ni dans `conversation_log`. Machine d'état et sélection
+inchangées. Pas encore essayé en appel réel ; migration à coller dans Lovable ; publication à vérifier.
+
 ## [Cinématiques jouées jusqu'à leur fin (chantier cinématiques, lot 1)] — 2026-12-10
 
 ### Changed

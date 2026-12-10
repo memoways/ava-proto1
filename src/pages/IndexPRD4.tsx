@@ -186,6 +186,8 @@ import { requestQuestionnaireScore } from "@/services/conversationalScoreInferen
 import ThanksScreen from "@/components/ThanksScreen";
 import { requestGamiwaysNews } from "@/services/newsletterSubscribe";
 import GumletVideoPlayer, { type GumletVideoPlayerHandle } from "@/components/GumletVideoPlayer";
+import CinematicLiveRating from "@/components/CinematicLiveRating";
+import { createLiveRatingRecorder, liveRatingTarget, type CinematicRatingScore } from "@/services/cinematicLiveRating";
 import {
   saveConversationalQuestionnaire,
   savePRD4Questionnaire,
@@ -531,6 +533,10 @@ const IndexPRD4 = () => {
   // Lot 3b: a validated cinematic waits for the reply to end, holds player input
   // from its announcement on, then fades through black (see cinematicTransition).
   const [cinematic, setCinematic] = useState<CinematicTransitionState<VideoTriggerRow>>(CINEMATIC_IDLE);
+  // « Mode test cinématiques » (cinematics lot 2): live 0-5 rating, written to cinematic_feedback only.
+  const [cinematicTestMode, setCinematicTestMode] = useState(false);
+  const liveRatingRef = useRef(createLiveRatingRecorder());
+  const [, setLiveRatingTick] = useState(0);
   const cinematicRef = useRef<CinematicTransitionState<VideoTriggerRow>>(CINEMATIC_IDLE);
   const cinematicMetaRef = useRef<{ turnId: string; turnIndex: number; reason: string | null; confidence: number | null;
     orchestrationVersionId: string | null; previousLastVideoTurn: number } | null>(null);
@@ -1241,8 +1247,8 @@ const IndexPRD4 = () => {
   // resumed, must load them, or extracts stay off and cinematics are never laid over the reply. Never awaited.
   const loadSessionVideoSettings = useCallback(() => {
     void loadVideoTriggerSettingsFromDB()
-      .then((s) => { videoTriggerSettingsRef.current = s; })
-      .catch(() => { videoTriggerSettingsRef.current = videoTriggerDefaults; });
+      .then((s) => { videoTriggerSettingsRef.current = s; setCinematicTestMode(s.LIVE_TEST_MODE === true); })
+      .catch(() => { videoTriggerSettingsRef.current = videoTriggerDefaults; setCinematicTestMode(false); });
     void loadExtractSettingsFromDB()
       .then((s) => { extractSettingsRef.current = s; })
       .catch(() => { extractSettingsRef.current = extractDefaults; });
@@ -4211,6 +4217,19 @@ const IndexPRD4 = () => {
     ? activeVideo.video_url
     : overlayVideoUrl ?? preloadCinematicUrl ?? teaserVideoUrl(selectedLocale);
   const endOverlayVideo = (outcome: "completed" | "error") => dispatchCinematicRef.current({ type: "video_ended", outcome });
+  const testModeShown = cinematicTestMode && state.phase === "conversation_max";
+  const ratingTarget = testModeShown
+    ? liveRatingTarget({ testMode: true, sessionId: sessionIdRef.current, cinematic, meta: cinematicMetaRef.current })
+    : null;
+  const rateCinematic = (score: CinematicRatingScore) => {
+    const sid = sessionIdRef.current;
+    if (!sid || !ratingTarget) return;
+    // Read at tap time: the current target guards a tap that lands after the video ended.
+    const current = liveRatingTarget({ testMode: cinematicTestMode, sessionId: sid, cinematic: cinematicRef.current, meta: cinematicMetaRef.current });
+    const row = liveRatingRef.current.rate({ sessionId: sid, target: ratingTarget, current, score,
+      positionMs: cinematicPlayerRef.current?.getCurrentTimeMs() ?? null, log: state.conversationLog });
+    if (row) setLiveRatingTick((tick) => tick + 1);
+  };
 
   return (
     <>
@@ -4240,6 +4259,12 @@ const IndexPRD4 = () => {
       <UiTextProvider locale={selectedLocale} environmentId={getRuntimeContext().environmentId}>
         {screen}
       </UiTextProvider>
+      <CinematicLiveRating
+        active={testModeShown}
+        rating={ratingTarget != null}
+        selected={liveRatingRef.current.scoreFor(ratingTarget?.showingKey)}
+        onRate={rateCinematic}
+      />
       {/* Lot 3b: black veil for the fades between the character and the video. */}
       {state.phase === "conversation_max" ? (
         <div

@@ -1,3 +1,4 @@
+import type { CinematicFeedbackRow } from "./cinematicLiveRating";
 import { describe, expect, it } from "vitest";
 import {
   afterReplyJournalLine,
@@ -398,5 +399,25 @@ describe("loadVideoDecisions", () => {
     expect(hidden.catalogUnreadable).toBe(true);
     expect(hidden.playCounts[0].title).toBe("v-suspendus");
     expect(hidden.themesUnreadable).toBe(false);
+  });
+  it("shows the live rating under a played cinematic, and nothing when the ratings cannot be read (lot 2)", async () => {
+    const events = [
+      event({ event_type: "cinematic_recommended", payload: { mechanism: "overlay", videoId: "v-feu", candidates: [] } }),
+      event({ event_type: "cinematic_played", payload: { videoId: "v-feu" } }),
+      event({ event_type: "cinematic_blocked", turn_index: 5, turn_id: "turn-5", payload: { mechanism: "overlay", blockedReason: "overlay_past_recount" } }),
+    ];
+    const base = reader({ events, videos: [{ id: "v-feu", title: "Coups de feu", themes: [], characters: [] }] });
+    const feedback = (rows: CinematicFeedbackRow[] | null, message?: string) => async () => ({ data: rows, error: message ? { message } : null });
+    const rated = await loadVideoDecisions({ sinceDays: 30, reader: { ...base, feedback: feedback([
+      { id: "a", session_id: "session-a", turn_index: 3, video_id: "v-feu", source: "live", kind: "rating", score: 2, video_position_ms: 1500, created_at: "2026-11-20T10:00:05.000Z" },
+      { id: "b", session_id: "session-a", turn_index: 3, video_id: "v-feu", source: "live", kind: "rating", score: 4, video_position_ms: 6200, created_at: "2026-11-20T10:00:07.000Z" },
+    ]) } });
+    const played = rated.turns.find((turn) => turn.outcome === "played");
+    expect(played?.liveRatingScore).toBe(4);
+    expect(played?.liveRatingLine).toBe("Note en direct : 4/5 · juste · à 6,2 s · 2 touchers, le dernier compte");
+    expect(rated.turns.find((turn) => turn.outcome === "skipped")?.liveRatingLine).toBeUndefined();
+    const refused = await loadVideoDecisions({ sinceDays: 30, reader: { ...base, feedback: feedback(null, "relation does not exist") } });
+    expect(refused.error).toBeNull();
+    expect(refused.turns.some((turn) => turn.liveRatingLine)).toBe(false);
   });
 });

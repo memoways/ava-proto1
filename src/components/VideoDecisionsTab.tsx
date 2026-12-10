@@ -234,6 +234,7 @@ function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLa
         {turn.themes.map((theme) => <LabelMark key={`t-${theme}`} label={theme} list={vocabulary?.themes} />)}
         {(turn.emotions ?? []).map((emotion) => <LabelMark key={`e-${emotion}`} label={emotion} list={vocabulary?.emotions} />)}
         {(turn.stakes ?? []).map((stake) => <LabelMark key={`s-${stake}`} label={stake} list={vocabulary?.stakes} />)}
+        {turn.liveRatingScore != null && <Badge variant="outline" data-testid="video-decision-live-score">note {turn.liveRatingScore}/5</Badge>}
         {turn.quote && <span className="text-muted-foreground">{turn.quote}</span>}
         {turn.degraded && <span className="text-xs text-muted-foreground">journal partiel</span>}
       </CollapsibleTrigger>
@@ -245,6 +246,7 @@ function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLa
         {turn.userExcerpt && <p>Joueur : « {turn.userExcerpt} »</p>}
         {turn.memoryLine && <p data-testid="video-decision-memory">{turn.memoryLine}</p>}
         {turn.afterReplyLine && <p data-testid="video-decision-after-reply">{turn.afterReplyLine}</p>}
+        {turn.liveRatingLine && <p data-testid="video-decision-live-rating" className="font-medium text-amber-700 dark:text-amber-300">{turn.liveRatingLine}</p>}
         <p>
           Candidates{turn.candidateCount != null ? ` (${turn.candidateCount})` : ""} :{" "}
           {turn.candidates.length ? turn.candidates.map((candidate) => candidate.title).join(", ") : "non enregistrées"}
