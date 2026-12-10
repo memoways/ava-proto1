@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence : audit mesuré] — 2026-12-10
+
+### Added
+- `docs/audit_latence_2026-12-10.md` : découpage mesuré d'un tour (`voice_turn_events`, 19 novembre au 10 décembre),
+  réglages actifs par environnement, candidats classés par gain et par risque. Documentation seule : aucun changement
+  du jeu, des réglages, des fiches, des Edge Functions ni des migrations.
+- `docs/prompt_reprise_latence_audit_lot_1.md` : recherche de souvenirs pendant le silence de fin de parole.
+
 ## [Campagne : relevé des défauts appel par appel] — 2026-12-10
 
 ### Added

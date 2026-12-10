@@ -1,3 +1,11 @@
+**Latence : audit mesuré (10 décembre, aucun code)** : en voix seule sur `sandbox-ulrich`, premier son 2,80 s en
+médiane après la décision de tour (219 tours), précédé de 0,85 s de silence voulu. Le plus gros morceau restant est la
+préparation avant le modèle, 1,0 s, dont la recherche de souvenirs 0,83 s et l'écriture de l'état de passage 0,11 s.
+Finalisation Deepgram 0,21 s (p99 0,35 s) : rien à gagner. Réglages identiques dans les cinq environnements depuis le
+8 décembre (routage rapide et parole pendant la génération actifs partout ; Anam non). Production : aucun tour depuis
+le 26 octobre. Candidats classés, aucun réalisé. [Audit](audit_latence_2026-12-10.md) ·
+[reprise lot 1](prompt_reprise_latence_audit_lot_1.md).
+
 **Campagne : relevé des défauts appel par appel (10 décembre, outillage, S1 lot 3)** : `npm run eval:campaign` fait d'un
 appel réel un rapport court de défauts mesurés, du plus fréquent au plus rare, tours cités (`output/eval-campaign/`,
 ignoré par git) : mesures du banc S1 sur la réplique entendue et juge des faits d'`eval:facts` (fiche entière +
