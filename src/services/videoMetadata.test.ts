@@ -12,6 +12,8 @@ import {
   isMissingVideoMetadataColumnError,
   mapVideoCharacters,
   mapVideoNature,
+  mapVideoDurationSeconds,
+  VIDEO_DURATION_PROPERTY,
 } from "../../supabase/functions/_shared/videoMetadata";
 
 describe("video Nature mapping", () => {
@@ -165,5 +167,19 @@ describe("« Après la réplique » column", () => {
     expect(isMissingAfterReplyColumnError({ code: "42703", message: 'column "after_reply" does not exist' })).toBe(true);
     expect(isMissingAfterReplyColumnError({ code: "23505", message: "after_reply" })).toBe(false);
     expect(isMissingMemoryRefColumnError({ code: "PGRST204", message: "Could not find the 'after_reply' column" })).toBe(false);
+  });
+});
+
+describe("video « Durée (s) » mapping (cinematics lot 1)", () => {
+  it("reads the real length as whole seconds and keeps the stored value when empty", () => {
+    expect(VIDEO_DURATION_PROPERTY).toBe("Durée (s)");
+    expect(mapVideoDurationSeconds(10.4)).toBe(10);
+    expect(mapVideoDurationSeconds(12.6)).toBe(13);
+    expect(mapVideoDurationSeconds(0.3)).toBe(1);
+    expect(mapVideoDurationSeconds(null)).toBeNull();
+    expect(mapVideoDurationSeconds(undefined)).toBeNull();
+    expect(mapVideoDurationSeconds(0)).toBeNull();
+    expect(mapVideoDurationSeconds(-4)).toBeNull();
+    expect(mapVideoDurationSeconds(Number.NaN)).toBeNull();
   });
 });

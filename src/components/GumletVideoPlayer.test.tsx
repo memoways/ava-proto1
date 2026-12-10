@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { resolveNativeVideoSource } from "@/services/videoPlayback";
 import { attachVideoGain, getVideoGain, isIosWebKit, type VideoGain } from "@/services/videoGain";
 import GumletVideoPlayer from "./GumletVideoPlayer";
+import { mediaDurationMs } from "@/services/videoPlayback";
 
 vi.mock("@/services/videoGain", () => ({
   canRouteThroughGain: vi.fn(() => true),
@@ -227,6 +228,64 @@ describe("GumletVideoPlayer", () => {
         onPlaying={onPlaying} allowFullscreen={false} touchFirst showSkip={false} />,
     );
     expect(player.muted).toBe(true);
+  });
+
+  it("overlay closing: keeps playing while the sound ramps down and the player fades, never pausing at once", () => {
+    vi.useFakeTimers();
+    try {
+      const url = "https://example.test/cinematic.mp4";
+      const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+      const props = { videoUrl: url, onComplete: () => {}, onSkip: () => {}, active: true, muted: false, volume: 0.5,
+        allowFullscreen: false, touchFirst: true, showSkip: false };
+      const { rerender, container } = render(<GumletVideoPlayer {...props} />);
+      const player = screen.getByLabelText("Video player") as HTMLVideoElement;
+      expect(player.volume).toBeCloseTo(0.5, 3);
+      pause.mockClear();
+
+      rerender(<GumletVideoPlayer {...props} fadeOutMs={600} />);
+      const box = container.firstElementChild as HTMLElement;
+      expect(box.dataset.fading).toBe("true");
+      expect(box.className).toContain("opacity-0");
+      expect(box.style.transitionDuration).toBe("600ms");
+      expect(player.dataset.audioFade).toBe("out");
+      act(() => { vi.advanceTimersByTime(300); });
+      expect(player.volume).toBeGreaterThan(0);
+      expect(player.volume).toBeLessThan(0.5);
+      // A user agent nudging the sound does not bring the volume back during the fade.
+      fireEvent.volumeChange(player);
+      expect(player.volume).toBeLessThan(0.5);
+      act(() => { vi.advanceTimersByTime(400); });
+      expect(player.volume).toBe(0);
+      expect(pause).not.toHaveBeenCalled();
+
+      // End of the fade: the player is released, and the next play gets its sound back.
+      rerender(<GumletVideoPlayer {...props} active={false} />);
+      expect(player.dataset.audioFade).toBeUndefined();
+      rerender(<GumletVideoPlayer {...props} />);
+      expect(player.volume).toBeCloseTo(0.5, 3);
+      pause.mockRestore();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("overlay closing on iOS: the Web Audio gain ramps to silence over the fade", () => {
+    const setLinear = vi.fn();
+    vi.mocked(getVideoGain).mockReturnValue({ setLinear });
+    const props = { videoUrl: "https://example.test/cinematic.mp4", onComplete: () => {}, onSkip: () => {}, active: true,
+      muted: false, volume: 0.178, allowFullscreen: false, showSkip: false };
+    const { rerender } = render(<GumletVideoPlayer {...props} />);
+    setLinear.mockClear();
+    rerender(<GumletVideoPlayer {...props} fadeOutMs={600} />);
+    expect(setLinear).toHaveBeenCalledWith(0, 600);
+    vi.mocked(getVideoGain).mockReturnValue(null);
+  });
+
+  it("reads the real media length for the journal", () => {
+    expect(mediaDurationMs({ duration: 12.345 })).toBe(12_345);
+    expect(mediaDurationMs({ duration: Number.NaN })).toBeNull();
+    expect(mediaDurationMs({ duration: Number.POSITIVE_INFINITY })).toBeNull();
+    expect(mediaDurationMs(null)).toBeNull();
   });
 
   it("overlay on iOS: stays muted until a Web Audio gain is attached, then attenuates through it", async () => {

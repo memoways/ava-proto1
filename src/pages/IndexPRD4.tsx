@@ -72,6 +72,7 @@ import {
 import { withTimeout } from "@/services/asyncUtils";
 import {
   CINEMATIC_IDLE,
+  CINEMATIC_OVERLAY_CLOSE_MS,
   CINEMATIC_OVERLAY_REVEAL_MS,
   cinematicOverlayStartDeadlineMs,
   overlayStartReport,
@@ -79,7 +80,9 @@ import {
   cinematicDroppedBeforePlayback,
   cinematicHoldsInput,
   cinematicInterruptRunning,
+  cinematicOutcomeComplete,
   cinematicOverlayActive,
+  cinematicOverlayFading,
   cinematicOverlayVisible,
   cinematicPhaseDurationMs,
   cinematicPresentationFrom,
@@ -549,6 +552,8 @@ const IndexPRD4 = () => {
   useEffect(() => {
     try { responseOutputRef.current?.setListening?.(playerSpeaking); } catch { /* cosmetic */ }
   }, [playerSpeaking]);
+  // Cinematics lot 1: when the reply ended under an overlay cinematic that plays on to its end.
+  const overlayReplyEndedAtRef = useRef<number | null>(null);
   const dispatchCinematicRef = useRef<(event: CinematicTransitionEvent<VideoTriggerRow>, reason?: string) => void>(() => {});
 
 
@@ -1678,19 +1683,32 @@ const IndexPRD4 = () => {
       });
       if (next.presentation === "interrupt") setActiveVideo(video);
     }
-    // Overlay: the video leaves the screen (reply over, interruption, end of media, error).
+    if (startedShowing) overlayReplyEndedAtRef.current = null;
+    // Overlay cinematic played to its end: the reply it illustrated is over, the video goes on.
+    if (previous.phase === "overlay_showing" && next.phase === "overlay_showing" && !previous.outlivedReply && next.outlivedReply) {
+      overlayReplyEndedAtRef.current = performance.now();
+      trackEvent("prd4_video_outlived_reply", { session_id: sid, video_id: video.id, reason: reason ?? event.type,
+        visible_ms: previous.startedAt == null ? null : Math.round(performance.now() - previous.startedAt) });
+    }
+    // Overlay: the video leaves the screen (end of media, error, skip; film extracts also with the reply).
     if (previous.phase === "overlay_showing" && next.phase === "overlay_closing") {
       const outcome = next.outcome ?? "completed";
-      const partial = outcome !== "completed";
+      const partial = !cinematicOutcomeComplete(outcome);
       // Seen alongside the reply: remembered (partially when cut), no post-video bridge needed.
       if (outcome !== "error") {
         watchedVideosRef.current = rememberWatchedVideo(watchedVideosRef.current,
           watchedVideoFrom(video, meta?.turnIndex ?? null, partial));
       }
       if (extractMetaRef.current?.videoId === video.id) extractMetaRef.current = null;
-      const visibleMs = previous.startedAt == null ? null : Math.round(performance.now() - previous.startedAt);
+      const now = performance.now();
+      const visibleMs = previous.startedAt == null ? null : Math.round(now - previous.startedAt);
+      // Real length of the media (Notion « Durée (s) » is only an estimate): seen / length measures the cut.
+      const mediaDurationMs = cinematicPlayerRef.current?.getMediaDurationMs() ?? null;
+      const replyEndedAt = overlayReplyEndedAtRef.current;
+      const afterReplyMs = replyEndedAt == null ? null : Math.max(0, Math.round(now - replyEndedAt));
+      overlayReplyEndedAtRef.current = null;
       trackEvent("prd4_video_completed", { session_id: sid, video_id: video.id, skipped: partial, outcome,
-        played_ms: visibleMs, presentation: "overlay" });
+        played_ms: visibleMs, media_duration_ms: mediaDurationMs, after_reply_ms: afterReplyMs, presentation: "overlay" });
       if (sid) void appendExperienceEvent({
         sessionId: sid,
         eventKey: `cinematic-${outcome === "skipped" ? "skipped" : "completed"}:${video.id}`,
@@ -1698,7 +1716,8 @@ const IndexPRD4 = () => {
         turnId: meta?.turnId ?? null,
         turnIndex: meta?.turnIndex ?? null,
         character: activeCharacterRef.current,
-        payload: { videoId: video.id, skipped: partial, outcome, presentation: "overlay", visibleMs },
+        payload: { videoId: video.id, skipped: partial, outcome, presentation: "overlay", visibleMs, mediaDurationMs,
+          afterReplyMs, playsToEnd: previous.playsToEnd },
       });
     }
     if (cinematicShowsVideo(previous) && !cinematicShowsVideo(next)) setActiveVideo(null);
@@ -1763,6 +1782,13 @@ const IndexPRD4 = () => {
     if (state.audioState === "max_speaking") dispatchCinematicRef.current({ type: "reply_speaking", at: performance.now() });
     else if (state.audioState !== "max_thinking") dispatchCinematicRef.current({ type: "reply_ended" }, `reply_${state.audioState}`);
   }, [overlayRunning, state.audioState]);
+
+  // An overlay cinematic playing on to its end never outlives the call: hang-up, end of session or the
+  // switch to another character drop it at once (the player is no longer shown outside the call).
+  const overlayOutsideCall = state.phase !== "conversation_max" && cinematic.phase !== "idle" && cinematic.presentation === "overlay";
+  useEffect(() => {
+    if (overlayOutsideCall) dispatchCinematicRef.current({ type: "cancel" }, "call_left");
+  }, [overlayOutsideCall]);
 
   // The reply has really ended (no turn in flight, nobody speaking): a waiting cinematic starts.
   useEffect(() => {
@@ -2401,7 +2427,13 @@ const IndexPRD4 = () => {
               const remainingSpeechMs = estimatedRemainingSpeechMs(result.maxResponse, firstPlaybackAt, performance.now());
               return { inFlight, remainingSpeechMs, enough: overlayHasTimeToShow(remainingSpeechMs) };
             };
-            if (cinematicRef.current.phase !== "idle" || !result.maxResponse.trim()) return;
+            if (!result.maxResponse.trim()) return;
+            // A cinematic still playing to its end (cinematics lot 1): no new selection until it is over.
+            if (cinematicRef.current.phase !== "idle") {
+              if (cinematicRef.current.presentation === "overlay") logOverlaySkip("overlay_cinematic_playing", { mechanism: "overlay",
+                videoId: cinematicRef.current.video.id, phase: cinematicRef.current.phase });
+              return;
+            }
             // Ulrich, 6 Dec 2026: no cinematic while the character recounts past facts; they come back with how they feel now.
             const recount = readPastRecount({ userText, replyText: result.maxResponse });
             if (recount.holds) { logOverlaySkip("overlay_past_recount", { mechanism: "overlay", ...pastRecountJournal(recount) }); return; }
@@ -2487,6 +2519,8 @@ const IndexPRD4 = () => {
               video,
               at: performance.now(),
               presentation,
+              // Ulrich, 10 Dec 2026: once shown, the cinematic is played to its end, after the reply if need be.
+              playsToEnd: true,
               replySpeaking: audioStateRef.current === "max_speaking",
               conversationBusy: true,
               playerSpeaking: false,
@@ -3985,19 +4019,22 @@ const IndexPRD4 = () => {
           extractMeta && activeVideo.dialogue === "spoken" ? { transcription: activeVideo.transcription } : undefined));
     }
     if (extractMetaRef.current?.videoId === activeVideo.id) extractMetaRef.current = null;
+    const visibleMs = transition.startedAt == null ? null : Math.round(performance.now() - transition.startedAt);
+    const mediaDurationMs = cinematicPlayerRef.current?.getMediaDurationMs() ?? null;
     trackEvent("prd4_video_completed", {
       session_id: sessionIdRef.current,
       video_id: activeVideo.id,
       skipped,
       outcome,
-      played_ms: transition.startedAt == null ? null : Math.round(performance.now() - transition.startedAt),
+      played_ms: visibleMs,
+      media_duration_ms: mediaDurationMs,
     });
     if (sessionIdRef.current) void appendExperienceEvent({
       sessionId: sessionIdRef.current,
       eventKey: `cinematic-${skipped ? "skipped" : "completed"}:${activeVideo.id}`,
       eventType: skipped ? "cinematic_skipped" : "cinematic_completed",
       character: activeCharacterRef.current,
-      payload: { videoId: activeVideo.id, skipped, outcome },
+      payload: { videoId: activeVideo.id, skipped, outcome, presentation: "interrupt", visibleMs, mediaDurationMs },
     });
     // Fade to black over the video, then back to the character (activeVideo clears on the way).
     dispatchCinematicRef.current({ type: "video_ended", outcome });
@@ -4164,9 +4201,11 @@ const IndexPRD4 = () => {
     ? cinematic.video.video_url || null
     : null;
   // Overlay: the same single element plays muted under the character, then shows with lowered sound.
-  const overlayActive = state.phase === "conversation_max" && cinematicOverlayActive(cinematic)
+  // Closing (cinematics lot 1): the element keeps playing while it fades and its sound ramps down.
+  const overlayFading = cinematicOverlayFading(cinematic);
+  const overlayActive = state.phase === "conversation_max" && (cinematicOverlayActive(cinematic) || overlayFading)
     && cinematic.phase !== "idle" && Boolean(cinematic.video.video_url);
-  const overlayVisible = overlayActive && cinematicOverlayVisible(cinematic);
+  const overlayHidden = overlayActive && cinematic.phase === "overlay_waiting";
   const overlayVideoUrl = overlayActive ? cinematic.video.video_url : null;
   const cinematicVideoUrl = interludeActive && activeVideo?.video_url
     ? activeVideo.video_url
@@ -4187,10 +4226,11 @@ const IndexPRD4 = () => {
         onReady={teaserActive || state.phase === "welcome" ? () => setTeaserPlayerReady(true) : undefined}
         onPlaying={overlayActive ? () => dispatchCinematicRef.current({ type: "media_started", at: performance.now() }) : undefined}
         active={cinematicActive || overlayActive}
-        muted={(overlayActive && !overlayVisible)
+        muted={overlayHidden
           || cinematicSilencedOnPhone(getDeviceClass(), videoTriggerSettingsRef.current.MUTE_CINEMATICS_ON_SMARTPHONE, overlayActive || interludeActive)}
         volume={overlayActive ? overlayVideoVolume(videoTriggerSettingsRef.current.OVERLAY_VIDEO_GAIN_DB) : 1}
         allowFullscreen={!overlayActive}
+        fadeOutMs={overlayActive && overlayFading ? CINEMATIC_OVERLAY_CLOSE_MS : 0}
         showSkip={teaserActive || (interludeActive && cinematic.phase === "playing")}
         touchFirst={touchFirst}
         videoMode={effectiveSmartphoneVideoMode(getDeviceClass(), videoTriggerSettingsRef.current.SMARTPHONE_VIDEO_MODE)}

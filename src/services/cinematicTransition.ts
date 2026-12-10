@@ -20,6 +20,12 @@
  * audible; the reply ending, a player interruption or a missed start deadline
  * drop the video and the character simply goes on.
  *
+ * Once shown, a cinematic decided with `playsToEnd` (Ulrich, 10 Dec 2026) is played
+ * to its end: the reply ending, a new turn or the player speaking no longer close it
+ * (the microphone stays open, nothing is held); it closes on `video_ended`, with a
+ * soft fade, and its outcome says whether it outlived the reply. `skip` and `cancel`
+ * (hang-up, end of session, change of character) still close it.
+ *
  * The page owns timers, media and telemetry; this module only decides.
  */
 
@@ -54,8 +60,17 @@ export const DEFAULT_CINEMATIC_PRESENTATION: CinematicPresentation = "interrupt"
 export type CinematicPhase =
   | "idle" | "pending" | "fading_out" | "playing" | "closing" | "fading_in"
   | "overlay_waiting" | "overlay_showing" | "overlay_closing";
-/** `reply_ended`: overlay closed because the reply ended or was interrupted before the video. */
-export type CinematicOutcome = "completed" | "skipped" | "error" | "reply_ended";
+/**
+ * `reply_ended`: overlay closed because the reply ended or was interrupted before the video
+ * (film extracts only since lot 1 of the cinematics plan). `played_after_reply`: a cinematic
+ * played to its end after the reply it illustrated was over.
+ */
+export type CinematicOutcome = "completed" | "skipped" | "error" | "reply_ended" | "played_after_reply";
+
+/** The video was seen to its end (on its own or after the reply). */
+export function cinematicOutcomeComplete(outcome: CinematicOutcome | null | undefined): boolean {
+  return outcome === "completed" || outcome === "played_after_reply";
+}
 
 export interface CinematicTransitionActive<T> {
   phase: Exclude<CinematicPhase, "idle">;
@@ -72,6 +87,10 @@ export interface CinematicTransitionActive<T> {
   mediaReady: boolean;
   /** Overlay only: the reply is audible. */
   replySpeaking: boolean;
+  /** Overlay only: once shown, the video plays to its end whatever the conversation does. */
+  playsToEnd: boolean;
+  /** Overlay only: the reply it illustrated ended (or was cut) while the video kept playing. */
+  outlivedReply: boolean;
 }
 
 export type CinematicTransitionState<T> = { phase: "idle" } | CinematicTransitionActive<T>;
@@ -84,6 +103,8 @@ export type CinematicTransitionEvent<T> =
     presentation?: CinematicPresentation;
     /** Overlay: the reply is already audible. */
     replySpeaking?: boolean;
+    /** Overlay: once shown, play to the end instead of closing with the reply (cinematics, not film extracts). */
+    playsToEnd?: boolean;
   }
   /** Overlay: the hidden player started playing the media. */
   | { type: "media_started"; at: number }
@@ -119,9 +140,10 @@ export function cinematicTransitionStep<T>(
     if (event.type !== "decided") return state;
     const presentation = event.presentation ?? DEFAULT_CINEMATIC_PRESENTATION;
     const base = { video: event.video, decidedAt: event.at, startedAt: null, outcome: null, presentation,
-      mediaReady: false, replySpeaking: false };
+      mediaReady: false, replySpeaking: false, playsToEnd: false, outlivedReply: false };
     if (presentation === "overlay") {
-      return { ...base, phase: "overlay_waiting", holdInput: false, deferrals: 0, replySpeaking: event.replySpeaking === true };
+      return { ...base, phase: "overlay_waiting", holdInput: false, deferrals: 0, replySpeaking: event.replySpeaking === true,
+        playsToEnd: event.playsToEnd === true };
     }
     if (event.conversationBusy) return { ...base, phase: "pending", holdInput: true, deferrals: 0 };
     if (event.playerSpeaking) return { ...base, phase: "pending", holdInput: false, deferrals: 1 };
@@ -188,9 +210,11 @@ function overlayStep<T>(
       case "conversation_idle":
       case "turn_abandoned":
       case "turn_started":
-        return close("reply_ended");
+        if (!state.playsToEnd) return close("reply_ended");
+        // Played to its end: the conversation goes on under it, nothing is held.
+        return state.outlivedReply ? state : { ...state, outlivedReply: true };
       case "video_ended":
-        return close(event.outcome);
+        return close(event.outcome === "completed" && state.outlivedReply ? "played_after_reply" : event.outcome);
       case "skip":
         return close("skipped");
       default:
@@ -210,6 +234,11 @@ export function cinematicHoldsInput(state: CinematicTransitionState<unknown>): b
 /** Overlay mode: the hidden player loads/plays the media (muted until shown). */
 export function cinematicOverlayActive(state: CinematicTransitionState<unknown>): boolean {
   return state.phase === "overlay_waiting" || state.phase === "overlay_showing";
+}
+
+/** Overlay mode: the video fades back to the character (still playing, sound ramping down). */
+export function cinematicOverlayFading(state: CinematicTransitionState<unknown>): boolean {
+  return state.phase === "overlay_closing";
 }
 
 /** Overlay mode: the video is visible in place of the character. */

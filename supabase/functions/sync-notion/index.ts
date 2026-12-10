@@ -28,6 +28,8 @@ import {
   AFTER_REPLY_PROPERTY,
   isMissingAfterReplyColumnError,
   parseVideoMemoryRefs,
+  mapVideoDurationSeconds,
+  VIDEO_DURATION_PROPERTY,
 } from "../_shared/videoMetadata.ts";
 import {
   EMOTION_PROPERTY_NAMES,
@@ -502,6 +504,8 @@ serve(async (req) => {
           video_url: videoUrl,
           priority: storedPriority,
           transition_style: storedTransition,
+          // Real Gumlet length (cinematics lot 1); empty in Notion keeps the stored value.
+          duration_seconds: mapVideoDurationSeconds(extractNumber(props[VIDEO_DURATION_PROPERTY])),
           context,
           description,
           post_video_context: context, // back-compat for legacy code path

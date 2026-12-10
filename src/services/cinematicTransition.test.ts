@@ -18,6 +18,8 @@ import {
   cinematicInterruptRunning,
   cinematicOverlayActive,
   cinematicOverlayVisible,
+  cinematicOverlayFading,
+  cinematicOutcomeComplete,
   cinematicPhaseDurationMs,
   cinematicPresentationFrom,
   cinematicShowsVideo,
@@ -263,6 +265,60 @@ describe("cinematic overlay presentation", () => {
     // Overlay-only events are ignored by an interrupt cinematic.
     const pending = run([decided(true)]);
     expect(run([{ type: "reply_ended" }, { type: "media_started", at: 2 }, { type: "start_deadline" }], pending)).toBe(pending);
+  });
+});
+
+describe("overlay cinematic played to its end (cinematics lot 1)", () => {
+  const decidedToEnd: CinematicTransitionEvent<Video> = { type: "decided", video, at: 1_000, conversationBusy: true,
+    playerSpeaking: false, presentation: "overlay", replySpeaking: true, playsToEnd: true };
+  const showing = () => run([decidedToEnd, { type: "media_started", at: 1_400 }]);
+
+  it("keeps the video when the reply ends first, then closes on its own end as played_after_reply", () => {
+    const afterReply = run([{ type: "reply_ended" }], showing());
+    expect(afterReply).toMatchObject({ phase: "overlay_showing", outlivedReply: true, playsToEnd: true });
+    expect(cinematicOverlayVisible(afterReply)).toBe(true);
+    expect(cinematicHoldsInput(afterReply)).toBe(false);
+    // The conversation goes idle under the video: still nothing closes it.
+    expect(run([{ type: "conversation_idle" }], afterReply)).toBe(afterReply);
+    const closing = run([{ type: "video_ended", outcome: "completed" }], afterReply);
+    expect(closing).toMatchObject({ phase: "overlay_closing", outcome: "played_after_reply" });
+    expect(cinematicOutcomeComplete("played_after_reply")).toBe(true);
+    expect(cinematicOverlayFading(closing)).toBe(true);
+    expect(run([{ type: "close_done" }], closing)).toEqual(CINEMATIC_IDLE);
+  });
+
+  it("a video ending before the reply is simply completed", () => {
+    expect(run([{ type: "video_ended", outcome: "completed" }], showing())).toMatchObject({ phase: "overlay_closing", outcome: "completed" });
+  });
+
+  it("the player speaking or a new turn never cuts it, and the microphone is never held", () => {
+    for (const event of [{ type: "turn_started" }, { type: "turn_abandoned" }, { type: "reply_ended" }] as CinematicTransitionEvent<Video>[]) {
+      const next = run([event], showing());
+      expect(next).toMatchObject({ phase: "overlay_showing", outlivedReply: true });
+      expect(cinematicHoldsInput(next)).toBe(false);
+      expect(cinematicInterruptRunning(next)).toBe(false);
+    }
+    // A new reply speaking under the video changes nothing; a second decision is ignored (no new selection).
+    const busy = run([{ type: "turn_started" }, { type: "reply_speaking", at: 9_000 }], showing());
+    expect(busy.phase).toBe("overlay_showing");
+    expect(run([decidedToEnd], busy)).toBe(busy);
+  });
+
+  it("hang-up, end of session or change of character cancel it; a media error or skip still close it", () => {
+    const afterReply = run([{ type: "reply_ended" }], showing());
+    expect(run([{ type: "cancel" }], afterReply)).toEqual(CINEMATIC_IDLE);
+    expect(run([{ type: "video_ended", outcome: "error" }], afterReply)).toMatchObject({ phase: "overlay_closing", outcome: "error" });
+    expect(run([{ type: "skip" }], afterReply)).toMatchObject({ phase: "overlay_closing", outcome: "skipped" });
+    expect(cinematicOutcomeComplete("error")).toBe(false);
+  });
+
+  it("before it shows, it is still dropped with the reply (nothing to cover)", () => {
+    expect(run([decidedToEnd, { type: "reply_ended" }])).toEqual(CINEMATIC_IDLE);
+  });
+
+  it("without playsToEnd (film extracts) the overlay still closes with the reply", () => {
+    const extract = run([{ ...decidedToEnd, playsToEnd: false } as CinematicTransitionEvent<Video>, { type: "media_started", at: 1_400 }]);
+    expect(run([{ type: "reply_ended" }], extract)).toMatchObject({ phase: "overlay_closing", outcome: "reply_ended" });
   });
 });
 

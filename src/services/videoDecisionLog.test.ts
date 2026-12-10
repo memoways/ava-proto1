@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   afterReplyJournalLine,
+  cinematicCompletionLabel,
   criteriaSummary,
   filterSessions,
   decisionSessionTitle,
@@ -201,6 +202,27 @@ describe("groupBySession", () => {
       }),
     ], catalog, new Map());
     expect(sessions[0].turns[0].reasonLabel).toBe("annulée avant la lecture : vidéo pas prête après 4 s");
+  });
+});
+
+describe("cinematic end in the journal (cinematics lot 1)", () => {
+  it("says how the cinematic ended and how much of the real media was seen", () => {
+    expect(cinematicCompletionLabel({ outcome: "played_after_reply", visibleMs: 9_800, mediaDurationMs: 10_000 }))
+      .toBe("vue jusqu'au bout, après la réplique · 9,8 s sur 10,0 s (98 %)");
+    expect(cinematicCompletionLabel({ outcome: "reply_ended", visibleMs: 7_000 })).toBe("coupée à la fin de la réplique · vue 7,0 s");
+    expect(cinematicCompletionLabel({ outcome: "completed" })).toBe("vue jusqu'au bout");
+    expect(cinematicCompletionLabel({})).toBeNull();
+    expect(reasonLabel("overlay_cinematic_playing")).toBe("une cinématique joue encore jusqu'à sa fin");
+  });
+
+  it("adds the end of the cinematic to its played turn", () => {
+    const sessions = groupBySession([
+      event({ turn_id: "turn-1", event_type: "cinematic_recommended", payload: { videoId: "v-suspendus", mechanism: "overlay" } }),
+      event({ turn_id: "turn-1", event_type: "cinematic_played", payload: { videoId: "v-suspendus" } }),
+      event({ turn_id: "turn-1", event_type: "cinematic_completed",
+        payload: { videoId: "v-suspendus", outcome: "played_after_reply", presentation: "overlay", visibleMs: 10_200, mediaDurationMs: 10_400 } }),
+    ], catalog, new Map());
+    expect(sessions[0].turns[0].reasonLabel).toBe("jouée · vue jusqu'au bout, après la réplique · 10,2 s sur 10,4 s (98 %)");
   });
 });
 

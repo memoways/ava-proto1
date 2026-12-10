@@ -61,6 +61,19 @@ export function mapVideoDialogue(value: string | null | undefined): VideoDialogu
   return null;
 }
 
+/** Notion property holding the real Gumlet length of a video, in seconds. */
+export const VIDEO_DURATION_PROPERTY = "Durée (s)";
+
+/**
+ * Notion « Durée (s) » → `video_triggers.duration_seconds` (integer column, default 10 never
+ * synchronised before cinematics lot 1). Positive number → rounded seconds, at least 1; absent,
+ * empty, zero or invalid → null, so the stored value is kept (see syncPreservation).
+ */
+export function mapVideoDurationSeconds(value: number | null | undefined): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
+  return Math.max(1, Math.round(value));
+}
+
 /** Notion « Transcription »: trimmed; absent or cleared → null so a deletion reaches the database. */
 export function mapVideoTranscription(value: string | null | undefined): string | null {
   const text = (value ?? "").trim();
