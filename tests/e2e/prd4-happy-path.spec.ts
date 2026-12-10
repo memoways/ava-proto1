@@ -1970,6 +1970,11 @@ test("reprise après rechargement : les réglages d'extraits et de vidéos du ba
     await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled({ timeout: 15_000 });
     await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
     await expect(page.getByText(transcript, { exact: false })).toBeVisible();
+    // The third reply must still be playing when the extract is chosen (as in `speakThreeTurns`): a short one ends
+    // first on a busy runner and the extract is refused as « reply over ».
+    if (transcript === transcripts.at(-1)) {
+      await page.evaluate(() => { (window as Window & { __e2eLongAudioMs?: number }).__e2eLongAudioMs = 7_000; });
+    }
     await page.getByRole("button", { name: "Arrêter l'enregistrement" }).click();
   }
   await expect.poll(() => fakes.getExperienceEvents().find((event) => event.event_type === "cinematic_recommended")?.payload,
