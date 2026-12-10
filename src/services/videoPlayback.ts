@@ -49,3 +49,9 @@ export function bufferedAheadSeconds(video: Pick<HTMLMediaElement, "buffered" | 
   }
   return 0;
 }
+
+/** Real length of a media element in ms; null while unknown (no metadata, live stream). */
+export function mediaDurationMs(video: Pick<HTMLMediaElement, "duration"> | null | undefined): number | null {
+  const seconds = video?.duration;
+  return typeof seconds === "number" && Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * 1000) : null;
+}

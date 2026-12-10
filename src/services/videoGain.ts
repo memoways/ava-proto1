@@ -11,8 +11,8 @@ import { audioContextNeedsResume, getSharedAudioContext } from "@/services/audio
  * - native HLS on WebKit and cross-origin sources without CORS produce silence through Web Audio.
  */
 export interface VideoGain {
-  /** Linear gain 0..1, ramped to avoid clicks. */
-  setLinear(value: number): void;
+  /** Linear gain 0..1, ramped to avoid clicks (default 50 ms; longer for a fade). */
+  setLinear(value: number, rampMs?: number): void;
 }
 
 export type VideoGainEngine = "hls.js" | "native-file" | "native-hls" | "pending" | "unsupported";
@@ -71,12 +71,13 @@ export async function attachVideoGain(video: HTMLMediaElement): Promise<VideoGai
     source.connect(node);
     node.connect(ctx.destination);
     const gain: VideoGain = {
-      setLinear(value) {
+      setLinear(value, rampMs = 50) {
         const target = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 1));
         const now = ctx.currentTime;
+        const ramp = Math.max(0.05, (Number.isFinite(rampMs) ? rampMs : 50) / 1000);
         node.gain.cancelScheduledValues(now);
         node.gain.setValueAtTime(node.gain.value, now);
-        node.gain.linearRampToValueAtTime(target, now + 0.05);
+        node.gain.linearRampToValueAtTime(target, now + ramp);
       },
     };
     attached.set(video, gain);

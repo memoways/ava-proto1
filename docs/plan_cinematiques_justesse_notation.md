@@ -99,6 +99,13 @@ le mode test cinématiques (lots 2 à 4 ci-dessous) ; les anciens lots 3 à 6 de
 
 ### Lot 1 — Jouées en entier
 
+**Livré le 10 décembre 2026 (code client)**, sauf le redéploiement de `sync-notion` (accord d'Ulrich attendu, puis
+une synchronisation pour remplir `duration_seconds`). Choix faits : `playsToEnd` posé seulement pour les
+cinématiques du sélecteur de superposition, les extraits du film se ferment encore avec la réplique ; une
+cinématique en cours ferme la porte aux nouvelles sélections (`overlay_cinematic_playing`) ; quitter l'appel annule
+(`call_left`). Le son de la vidéo reste atténué après la réplique (pas de remontée). Mesure réelle à faire.
+
+
 - `cinematicTransition.ts` : en `overlay_showing`, la fin de réplique, l'inactivité, un nouveau tour ou la parole du
   joueur ne ferment plus la vidéo ; elle continue seule et se ferme sur `video_ended`. `cancel` reste pour raccroché,
   fin de session, changement de personnage, erreur média. Micro jamais retenu. Invariant mis à jour dans `AGENTS.md`.

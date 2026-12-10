@@ -49,6 +49,7 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   overlay_reply_over: "réplique déjà terminée",
   overlay_extract_priority: "un extrait du film passe devant",
   overlay_past_recount: "le personnage raconte des faits passés : pas de cinématique",
+  overlay_cinematic_playing: "une cinématique joue encore jusqu'à sa fin",
   out_of_chronology: "hors chronologie (autre jour que les souvenirs en jeu)",
   extract_no_candidate_in_order: "aucun extrait du bon jour",
   extract_feeling_question: "question sur le ressenti",
@@ -96,6 +97,36 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   transcript_unreliable: "transcription non vérifiée",
   cinematic_skipped: "lecture passée",
 };
+
+/** How a cinematic that reached the screen ended (`cinematic_completed.outcome`). */
+export const CINEMATIC_OUTCOME_LABELS: Record<string, string> = {
+  completed: "vue jusqu'au bout",
+  played_after_reply: "vue jusqu'au bout, après la réplique",
+  reply_ended: "coupée à la fin de la réplique",
+  skipped: "passée",
+  error: "erreur de lecture",
+};
+
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1).replace(".", ",")} s`;
+
+/**
+ * One line for the end of a played cinematic: outcome, then time seen against the real media
+ * length when both were logged (cinematics lot 1), « 9,8 s sur 10,0 s (98 %) ». Null when absent.
+ */
+export function cinematicCompletionLabel(payload: Record<string, unknown> | null | undefined): string | null {
+  if (!payload) return null;
+  const outcome = asString(payload.outcome);
+  const visibleMs = asNumber(payload.visibleMs);
+  const mediaDurationMs = asNumber(payload.mediaDurationMs);
+  const parts: string[] = [];
+  if (outcome) parts.push(CINEMATIC_OUTCOME_LABELS[outcome] ?? outcome);
+  if (visibleMs != null && mediaDurationMs != null && mediaDurationMs > 0) {
+    parts.push(`${seconds(visibleMs)} sur ${seconds(mediaDurationMs)} (${Math.round((visibleMs / mediaDurationMs) * 100)} %)`);
+  } else if (visibleMs != null) {
+    parts.push(`vue ${seconds(visibleMs)}`);
+  }
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
 
 /** Details attached to a weak link (`selection.detail`) and to invalid selector answers. */
 export const LINK_DETAIL_LABELS: Record<string, string> = {
@@ -548,6 +579,8 @@ export function groupBySession(
   const titles = new Map(catalog.map((video) => [video.id, video.title]));
   const buckets = new Map<string, TurnBucket>();
   const playedByTurn = new Map<string, { videoId: string; at: string }[]>();
+  /** A video plays once per session: its end is keyed by session and video. */
+  const completions = new Map<string, Record<string, unknown>>();
 
   const ensure = (key: string, seed: Omit<TurnBucket, "payloads" | "played" | "playedAt" | "blockedReason" | "skippedOnly">): TurnBucket => {
     const existing = buckets.get(key);
@@ -568,7 +601,10 @@ export function groupBySession(
       playedByTurn.set(plainKey, list);
       continue;
     }
-    if (event.event_type === "cinematic_completed") continue;
+    if (event.event_type === "cinematic_completed") {
+      if (videoId) completions.set(`${event.session_id}:${videoId}`, payload);
+      continue;
+    }
     if (event.event_type !== "cinematic_recommended" && event.event_type !== "cinematic_blocked" && event.event_type !== "cinematic_skipped") continue;
     const mechanism = inferMechanism(payload);
     const reason = asString(payload.blockedReason);
@@ -656,7 +692,10 @@ export function groupBySession(
       mechanism: bucket.mechanism,
       outcome,
       reason,
-      reasonLabel: outcome === "played" ? "jouée" : decisionReasonLabel(reason, linkDetail, richest, bucket.turnIndex) + startMissingSuffix(bucket.payloads),
+      reasonLabel: outcome === "played"
+        ? ["jouée", bucket.videoId ? cinematicCompletionLabel(completions.get(`${bucket.sessionId}:${bucket.videoId}`)) : null]
+          .filter(Boolean).join(" · ")
+        : decisionReasonLabel(reason, linkDetail, richest, bucket.turnIndex) + startMissingSuffix(bucket.payloads),
       videoId: bucket.videoId,
       videoTitle: bucket.videoId ? (titles.get(bucket.videoId) ?? bucket.videoId) : null,
       memoryLine: memoryJournalLine(richest),

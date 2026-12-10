@@ -61,6 +61,16 @@ describe("attachVideoGain", () => {
     first!.setLinear(0.178);
   });
 
+  it("ramps over 50 ms by default, and over the requested time for a fade", async () => {
+    const node = { gain: { value: 0.2, cancelScheduledValues: vi.fn(), setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() }, connect: vi.fn() };
+    ctx.createGain.mockReturnValueOnce(node);
+    const gain = await attachVideoGain(video());
+    gain!.setLinear(0.5);
+    expect(node.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0.5, 1.05);
+    gain!.setLinear(0, 600);
+    expect(node.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 1.6);
+  });
+
   it("resumes an interrupted context, and refuses to connect while it cannot run", async () => {
     ctx.state = "interrupted";
     const el = video();

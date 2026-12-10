@@ -4,6 +4,28 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques jouées jusqu'à leur fin (chantier cinématiques, lot 1)] — 2026-12-10
+
+### Changed
+- Une cinématique en superposition, une fois à l'écran, va jusqu'au bout : la fin de la réplique, l'inactivité, un
+  nouveau tour ou la parole du joueur ne la ferment plus. Le micro reste ouvert, rien n'est retenu ; aucune autre
+  cinématique n'est choisie tant qu'elle joue (`overlay_cinematic_playing` au journal). Raccrocher, finir la session,
+  changer de personnage, « Passer » ou une erreur média la ferment toujours. Les extraits du film gardent l'ancien
+  comportement (fermés avec la réplique). Décision d'Ulrich du 10 décembre.
+- Fermeture en fondu : la vidéo continue pendant 600 ms pendant que l'image s'efface et que le son descend à zéro
+  (gain Web Audio sur iPhone, volume ailleurs), au lieu de la pause immédiate et du retour au teaser.
+
+### Added
+- Journal `cinematic_completed` : `visibleMs` (temps vu) et `mediaDurationMs` (durée réelle lue sur la vidéo) pour la
+  superposition et l'interruption, `afterReplyMs` en superposition, issue `played_after_reply` quand la vidéo a
+  dépassé la réplique. Admin › Décisions vidéo : « jouée · vue jusqu'au bout, après la réplique · 9,8 s sur 10,0 s
+  (98 %) ».
+- `sync-notion` lit « Durée (s) » de Vidéos AVA vers `video_triggers.duration_seconds` (secondes entières ; vide
+  garde la valeur). **Pas encore redéployée** : l'Edge Function en ligne garde l'ancien code tant qu'elle n'est pas
+  redéployée via Lovable, ce qui attend l'accord d'Ulrich.
+
+Pas encore essayé en appel réel ; publication Lovable à vérifier. Aucune migration, aucun réglage modifié.
+
 ## [Chantier cinématiques : mode test en direct ajouté au plan] — 2026-12-10
 
 ### Changed

@@ -1,3 +1,12 @@
+**Chantier cinématiques, lot 1 : jouées jusqu'à leur fin (10 décembre, code client)** : en superposition, une
+cinématique à l'écran ne se ferme plus quand la réplique s'arrête, que le joueur parle ou qu'un nouveau tour part ;
+elle finit seule puis revient au personnage par un fondu de 600 ms (image et son), micro ouvert. Raccrocher, fin de
+session, changement de personnage, « Passer » et erreur média la ferment toujours. Pas de nouvelle sélection pendant
+qu'elle joue. Extraits du film inchangés. Journal : temps vu, durée réelle, issue `played_after_reply`.
+`sync-notion` lit « Durée (s) » mais **n'est pas redéployée** (accord d'Ulrich attendu). **Pas encore essayé en
+réel** ; mesure attendue : part `reply_ended` proche de 0, vu / durée réelle ≥ 0,95. Publication à vérifier.
+[Plan](plan_cinematiques_justesse_notation.md) · [reprise lot 2](prompt_reprise_cinematiques_mode_test_lot_2.md).
+
 **Chantier cinématiques, lot 0 : diagnostic et plan (10 décembre, docs, aucun code)** : en superposition, 74 fins
 sur 178 (42 %) sont coupées quand la réplique s'arrête (`reply_ended`), vues à 70 % en médiane. Elles viennent peu :
 environ 178 jouées pour 800 tours bloqués (espacement 222, récit au passé 148 avec une regex trop large, lien concret

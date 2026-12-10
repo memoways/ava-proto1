@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import Hls from "hls.js";
 import { cn } from "@/lib/utils";
-import { START_BUFFER_MAX_WAIT_MS, START_BUFFER_S, bufferedAheadSeconds, resolveNativeVideoSource } from "@/services/videoPlayback";
+import { START_BUFFER_MAX_WAIT_MS, START_BUFFER_S, bufferedAheadSeconds, mediaDurationMs, resolveNativeVideoSource } from "@/services/videoPlayback";
 import { attachVideoGain, canRouteThroughGain, getVideoGain, isIosWebKit, keepVideoGainAudible } from "@/services/videoGain";
 import { getAudioContextState } from "@/services/audioPlayback";
 import {
@@ -20,6 +20,8 @@ import { applyHlsSubtitles, applyNativeSubtitles } from "@/services/locale/video
 /** Idle time before the pointer hides again over a playing video. */
 const POINTER_IDLE_HIDE_MS = 1_500;
 const START_BUFFER_POLL_MS = 150;
+/** Step of the native-volume ramp of a closing fade. */
+const FADE_STEP_MS = 40;
 
 const canControlNativeMedia = () =>
   typeof window !== "undefined" && !/jsdom/i.test(window.navigator.userAgent);
@@ -59,6 +61,8 @@ export interface GumletVideoPlayerHandle {
   prepareGain: () => void;
   /** What the attenuation actually did on this device (telemetry). */
   getAudioDiagnostics: () => GumletVideoPlayerAudioDiagnostics;
+  /** Real length of the current media in ms, read on the element; null while unknown (journal). */
+  getMediaDurationMs: () => number | null;
 }
 
 interface GumletVideoPlayerProps {
@@ -95,6 +99,12 @@ interface GumletVideoPlayerProps {
   videoMode?: SmartphoneVideoMode;
   /** Portrait mode: where the pan starts, 0..1 of the film width (action point). Default centre. */
   panStart?: number;
+  /**
+   * Overlay closing (cinematics lot 1): while > 0 and active, the media keeps playing while its
+   * sound ramps down to silence (Web Audio gain or native volume) and the player fades out over
+   * this many milliseconds, instead of pausing at once. 0 (default): no fade.
+   */
+  fadeOutMs?: number;
 }
 
 /**
@@ -118,6 +128,7 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
   allowFullscreen = true,
   videoMode = "current",
   panStart,
+  fadeOutMs = 0,
 }, ref) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -132,6 +143,8 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
   /** Set once the browser ignores `volume` (iOS): attenuated playback then stays silent. */
   const volumeUnsupportedRef = useRef(false);
   const gainPendingRef = useRef(false);
+  /** A closing fade owns the sound until it ends: nothing restores the volume meanwhile. */
+  const fadeRef = useRef<{ timer: number | null } | null>(null);
   const sourceGenerationRef = useRef(0);
   const hasCompletedRef = useRef(false);
   const stoppingRef = useRef(false);
@@ -190,6 +203,7 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
 
   /** Applies the requested sound (default: audible at full volume, as before). */
   const applyAudio = useCallback((video: HTMLVideoElement) => {
+    if (fadeRef.current) return;
     const wanted = volumeRef.current;
     const gain = getVideoGain(video);
     if (gain) {
@@ -217,8 +231,8 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
 
   /** The element drifted from the requested sound (autoplay policy, user agent). */
   const audioDrifted = (video: HTMLVideoElement) =>
-    video.muted !== desiredMuted()
-    || (!volumeUnsupportedRef.current && !getVideoGain(video) && Math.abs(video.volume - volumeRef.current) > 0.01);
+    !fadeRef.current && (video.muted !== desiredMuted()
+      || (!volumeUnsupportedRef.current && !getVideoGain(video) && Math.abs(video.volume - volumeRef.current) > 0.01));
 
   const pauseVideo = useCallback((video: HTMLVideoElement | null) => {
     if (video && canControlNativeMedia()) video.pause();
@@ -340,6 +354,7 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
       const video = videoRef.current;
       if (video && isIosWebKit()) requestGain(video);
     },
+    getMediaDurationMs: () => mediaDurationMs(videoRef.current),
     getAudioDiagnostics: () => {
       const video = videoRef.current;
       return {
@@ -465,6 +480,34 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
     pauseVideo(videoRef.current);
   }, [active, pauseVideo, playWithAudio]);
 
+  // Overlay closing: the sound ramps down while the media keeps playing (no pause, no cut).
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !active || !(fadeOutMs > 0)) return;
+    const fade: { timer: number | null } = { timer: null };
+    fadeRef.current = fade;
+    video.dataset.audioFade = "out";
+    const gain = getVideoGain(video);
+    if (gain) {
+      gain.setLinear(0, fadeOutMs);
+    } else if (!video.muted) {
+      const from = video.volume;
+      const startedAt = performance.now();
+      fade.timer = window.setInterval(() => {
+        const progress = Math.min(1, (performance.now() - startedAt) / fadeOutMs);
+        try { video.volume = Math.max(0, from * (1 - progress)); } catch { /* read-only volume */ }
+        if (progress >= 1 && fade.timer != null) { window.clearInterval(fade.timer); fade.timer = null; }
+      }, FADE_STEP_MS);
+    }
+    return () => {
+      if (fade.timer != null) window.clearInterval(fade.timer);
+      if (fadeRef.current === fade) fadeRef.current = null;
+      delete video.dataset.audioFade;
+      // Still shown (fade abandoned): the requested sound comes back; otherwise the next play restores it.
+      if (activeRef.current && !stoppingRef.current) applyAudioRef.current(video);
+    };
+  }, [active, fadeOutMs]);
+
   useEffect(() => {
     setPointerVisible(false);
     return () => {
@@ -562,6 +605,8 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
     if (!active) leaveFullscreen(videoRef.current);
   }, [active]);
 
+  const fading = active && fadeOutMs > 0;
+
   const handleSkip = useCallback(() => {
     stopPlayback();
     onSkip();
@@ -570,12 +615,13 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
   return (
     <div
       ref={containerRef}
-      className={`fixed inset-0 z-0 bg-background transition-opacity duration-200 ${active ? "opacity-100" : "pointer-events-none opacity-0"} ${active && !pointerVisible ? "cursor-none" : ""}`}
+      className={`fixed inset-0 z-0 bg-background transition-opacity duration-200 ${active && !fading ? "opacity-100" : "pointer-events-none opacity-0"} ${active && !pointerVisible ? "cursor-none" : ""}`}
       aria-hidden={!active}
       data-pointer={active && !pointerVisible ? "hidden" : "visible"}
       onMouseMove={revealPointer}
       data-video-mode={videoMode}
-      style={panMode ? { touchAction: "none" } : undefined}
+      data-fading={fading ? "true" : undefined}
+      style={panMode || fading ? { ...(panMode ? { touchAction: "none" as const } : {}), ...(fading ? { transitionDuration: `${fadeOutMs}ms` } : {}) } : undefined}
       onPointerDown={panMode ? onPanPointerDown : undefined}
       onPointerMove={panMode ? onPanPointerMove : undefined}
       onPointerUp={panMode ? onPanPointerEnd : undefined}
