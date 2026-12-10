@@ -354,6 +354,69 @@ export type Database = {
         }
         Relationships: []
       }
+      cinematic_feedback: {
+        Row: {
+          comment_text: string | null
+          created_at: string
+          id: string
+          kind: string
+          rater: string | null
+          reply_excerpt: string | null
+          score: number | null
+          session_id: string
+          source: string
+          structured: Json | null
+          turn_id: string | null
+          turn_index: number | null
+          user_excerpt: string | null
+          video_id: string | null
+          video_position_ms: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          comment_text?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          rater?: string | null
+          reply_excerpt?: string | null
+          score?: number | null
+          session_id: string
+          source: string
+          structured?: Json | null
+          turn_id?: string | null
+          turn_index?: number | null
+          user_excerpt?: string | null
+          video_id?: string | null
+          video_position_ms?: number | null
+        }
+        Update: {
+          comment_text?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          rater?: string | null
+          reply_excerpt?: string | null
+          score?: number | null
+          session_id?: string
+          source?: string
+          structured?: Json | null
+          turn_id?: string | null
+          turn_index?: number | null
+          user_excerpt?: string | null
+          video_id?: string | null
+          video_position_ms?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cinematic_feedback_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversation_turn_traces: {
         Row: {
           character_name: string
