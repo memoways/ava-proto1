@@ -1232,6 +1232,17 @@ const IndexPRD4 = () => {
     });
   }, [prepareCall, setPhase, setSelectedCharacter]);
 
+  // Video and extract rules (back-office) live in refs: every path that opens a session in this page, new or
+  // resumed, must load them, or extracts stay off and cinematics are never laid over the reply. Never awaited.
+  const loadSessionVideoSettings = useCallback(() => {
+    void loadVideoTriggerSettingsFromDB()
+      .then((s) => { videoTriggerSettingsRef.current = s; })
+      .catch(() => { videoTriggerSettingsRef.current = videoTriggerDefaults; });
+    void loadExtractSettingsFromDB()
+      .then((s) => { extractSettingsRef.current = s; })
+      .catch(() => { extractSettingsRef.current = extractDefaults; });
+  }, []);
+
   const handleResumeCall = useCallback(async () => {
     if (!resumableSession) return;
     const freshHandoff = await readHandoffSnapshot(resumableSession.id).catch(() => null);
@@ -1282,6 +1293,7 @@ const IndexPRD4 = () => {
     }
     const { configuredDurationSeconds, elapsedSeconds, remainingSeconds } = timerWindow;
     // A resumed call (often after a reload) must also play the database settings.
+    loadSessionVideoSettings();
     await ensureExperienceSettings({ sessionContext: "resume" });
     const profile = await getCharacterRuntimeProfile(session.active_character).catch(() => null);
     const characterContext = toCharacterExecutionContext(profile);
@@ -1363,7 +1375,7 @@ const IndexPRD4 = () => {
       remaining_seconds: remainingSeconds,
       turns: safeConversationLog.filter((message) => message.role === "user").length,
     });
-  }, [cleanupAudio, finalizeAndEnd, restoreConversation, resumableSession, setSelectedCharacter, setPhase, timer]);
+  }, [cleanupAudio, finalizeAndEnd, loadSessionVideoSettings, restoreConversation, resumableSession, setSelectedCharacter, setPhase, timer]);
   const handleLockedClick = useCallback(
     (id: "emma" | "ava" | "leo") => trackEvent("prd4_character_locked_clicked", { character: id }),
     [],
@@ -1469,13 +1481,7 @@ const IndexPRD4 = () => {
     dispatchCinematicRef.current({ type: "cancel" }, "reset");
     setActiveVideo(null);
 
-    // Recharge les règles de déclenchement vidéo (admin)
-    loadVideoTriggerSettingsFromDB()
-      .then((s) => { videoTriggerSettingsRef.current = s; })
-      .catch(() => { videoTriggerSettingsRef.current = videoTriggerDefaults; });
-    loadExtractSettingsFromDB()
-      .then((s) => { extractSettingsRef.current = s; })
-      .catch(() => { extractSettingsRef.current = extractDefaults; });
+    loadSessionVideoSettings();
     // Le réglage admin est relu au démarrage pour éviter un cache public obsolète.
     timer.reset(configuredDuration);
     timer.start();
@@ -1582,6 +1588,7 @@ const IndexPRD4 = () => {
     activateTTSFallback,
     addMessage,
     cleanupAudio,
+    loadSessionVideoSettings,
     prepareCall,
     renderResponseText,
     setAudioState,
@@ -2513,7 +2520,10 @@ const IndexPRD4 = () => {
         // the cinematics, which wait for this decision (extractClaim). Decided while the reply is still
         // ahead; a late decision, another turn, character or video in progress drops it (the extract
         // itself never waits). Spoken → after the reply with its own sound; silent → laid over the voice.
-        if (extractSettingsRef.current.ENABLED && result.maxResponse.trim()) void (async () => {
+        // « Film pas vu » with extracts switched off leaves a line in the journal; the « film vu » path stays silent.
+        const extractsSwitchedOff = !extractSettingsRef.current.ENABLED
+          && experiencePathFromFilmAnswer(hasSeenFilmRef.current) === "unseen";
+        if ((extractSettingsRef.current.ENABLED || extractsSwitchedOff) && result.maxResponse.trim()) void (async () => {
           const sid = sessionIdRef.current;
           const director = result.director ?? { versionId: null, config: null };
           const logExtractSkip = (blockedReason: string, payload: Record<string, unknown> = {}) => {
@@ -2529,6 +2539,7 @@ const IndexPRD4 = () => {
               payload: { blockedReason, mechanism: "extract", ...payload },
             });
           };
+          if (extractsSwitchedOff) { logExtractSkip("extracts_disabled"); return; }
           const replyAhead = () => {
             const audio = audioStateRef.current;
             const inFlight = isCurrentTurn() && activeOutputControllerRef.current === outputController && !outputController.signal.aborted
@@ -2568,7 +2579,7 @@ const IndexPRD4 = () => {
           });
           if ("reason" in gate) {
             // Silent for paths and settings that simply do not apply; visible when usable extracts exist but are held back.
-            if (gate.reason !== "extract_film_seen_path" && gate.reason !== "extracts_disabled") {
+            if (gate.reason !== "extract_film_seen_path") {
               logExtractSkip(gate.reason, { skipped: gate.skippedByReason, ...journalFor("extract", [], extractExcluded), ...memoryFields([]) });
             }
             return;

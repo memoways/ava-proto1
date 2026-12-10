@@ -14,6 +14,9 @@ devant le chalet et trouve une arme braquée, il y a trois jours (J-3.07, J-3.08
 sémantique seulement ; chaque souvenir a pourtant un code de jour (J-1 = hier, J-3 = il y a trois jours,
 « aujourd'hui.NN ») lu par src/services/memoryReferences.ts.
 
+Le lot 20 (réglages d'extraits et de vidéos relus à la reprise) est livré ; son appel réel de vérification est à
+confirmer avec Ulrich. Vérifier data-commit-sha publié avant d'interpréter un appel.
+
 Règle de démarrage : diagnostiquer d'abord, en lecture seule (src/services/ragService.ts, ragQueryFusion.ts,
 souvenirPrefetch.ts, rewrite-query, où les souvenirs sont choisis et coupés). Puis m'expliquer la règle proposée en
 langage simple avec un exemple, ce qui est réglable et ce qui est figé. Coder après mon accord.

@@ -1,3 +1,10 @@
+**Extraits après une reprise (10 décembre, lot 20, code client)** : une session reprise relit les réglages d'extraits
+et de vidéos (une seule fonction, au démarrage et à la reprise ; le rappel depuis la grille les a déjà). « Film pas vu »
+avec extraits désactivés : ligne « extraits désactivés » au journal. **Pas encore essayé en réel** ; publication à
+vérifier. Relevé, non corrigé : un appel repris ou rappelé depuis la grille est en voix seule, sans avatar vidéo (autre
+cause). [Constat, section 1](constat_extraits_reprise_et_chronologie_20261210.md) ·
+[reprise lot 21](prompt_reprise_chronologie_souvenirs_lot_21.md).
+
 **Extraits absents après une reprise, souvenirs d'un autre jour (10 décembre, constat, aucun code)** : session
 `215eba71` (sandbox-ulrich). Le lot 18 marche au premier appel (extrait `max:J-3.08` désigné et montré). Au second
 appel, session reprise après rechargement : aucun extrait ni aucune vidéo cherchés, car les réglages d'extraits et

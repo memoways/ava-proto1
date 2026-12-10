@@ -14,8 +14,8 @@ au dernier appel, alors que Max raconte le retour d'Ava et Emma qui la prend dan
 
 Au premier appel, le choix du lot 18 marche comme prévu : un souvenir désigné, son code, son extrait. Au second, ni
 le sélecteur d'extraits ni celui des incrustations n'a écrit une seule ligne, alors que plusieurs tours racontaient
-le passé (ce qui écrit au moins un refus « overlay_past_recount »). Le second appel est passé en voix seule (TTS)
-au lieu de la vidéo de l'avatar : signe que la page a été rechargée puis la session reprise.
+le passé (ce qui écrit au moins un refus « overlay_past_recount »). Cette absence totale de lignes est le signe d'une
+page rechargée puis d'une session reprise (le second appel a été rouvert depuis la grille, 53 minutes plus tard).
 
 **Cause (code relu)** : les réglages d'extraits et de vidéos ne sont lus que quand une session **commence**
 (`src/pages/IndexPRD4.tsx`, `loadVideoTriggerSettingsFromDB` et `loadExtractSettingsFromDB`, vers la ligne 1473).
@@ -23,6 +23,18 @@ Une session **reprise** (vers la ligne 1280, `fetchResumablePRD4Session`) ne les
 du code, extraits **désactivés** (`extractDefaults.ENABLED = false`) et présentation « interrupt » au lieu
 d'« overlay ». Les deux chemins se taisent alors sans rien journaliser. Défaut présent depuis le lot 2 des extraits,
 pas introduit par le lot 18 ; il apparaît dès qu'on reprend une session après un rechargement.
+
+**Corrigé au lot 20** : une seule fonction charge les deux réglages, au démarrage et à la reprise ; le rappel depuis
+la grille n'est possible qu'après l'un des deux, dans la même page. Extraits désactivés et film pas vu : une ligne
+« extraits désactivés » par réplique.
+
+**Mode d'appel (voix seule au second appel) : autre cause, non corrigée.** Le « signe » écrit d'abord ici était faux :
+tout appel rouvert depuis la grille est en voix seule, par choix de code (`activateTTSFallback('grid_call')`,
+[plan avatar par personnage](plan_avatar_video_par_personnage.md)). Un appel encore ouvert puis repris après
+rechargement est aussi en voix seule : la reprise n'ouvre pas de salle vidéo (`prepareCall` n'est appelé que pour une
+session neuve). Rendre la vidéo dans ces deux cas est un lot à part, à décider (coût et délai d'ouverture d'une salle).
+La reprise ne relit pas non plus le niveau de compression des fiches : sans effet aujourd'hui (réglé sur « full »,
+la valeur par défaut).
 
 ## 2. Même avec les réglages, le moment « Emma prend Ava dans ses bras » n'a pas d'extrait codé
 
@@ -63,7 +75,7 @@ Ce qui la permet :
 
 ## Ce qui reste à faire (deux lots)
 
-- **Lot 20, petit** : relire les réglages d'extraits et de vidéos à la reprise d'une session, et tracer une ligne
+- **Lot 20, petit (fait)** : relire les réglages d'extraits et de vidéos à la reprise d'une session, et tracer une ligne
   quand les extraits sont désactivés. [Prompt](prompt_reprise_extraits_reprise_session_lot_20.md).
 - **Lot 21** : quand la question nomme un jour (« hier », « avant-hier », « il y a trois jours »…), et tant que le
   récit continue, les souvenirs envoyés viennent de ce jour. Déterministe, à partir du code `J-n`.

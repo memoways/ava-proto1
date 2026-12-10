@@ -1949,6 +1949,44 @@ test("extrait coché « Après la réplique » : joué après la voix, micro ret
   await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled();
 });
 
+// Lot 20 — a resumed session (reload, then « Reprendre ») plays the back-office video and extract rules.
+test("reprise après rechargement : les réglages d'extraits et de vidéos du back-office sont relus", async ({ page }) => {
+  test.setTimeout(90_000);
+  const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Que s'est-il passé au bord du lac ?"];
+  const reply = "Je me souviens de ce dimanche au bord du lac, le vent soufflait fort, les bateaux rentraient au port.";
+  const fakes = await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true, characterOpenings: true,
+    characterReplies: [undefined, undefined, reply] as unknown as string[],
+    extraSettings: { ...OVERLAY_SETTINGS,
+      ava_extract_settings: { ENABLED: true, MIN_TURNS_BEFORE_FIRST: 2, MIN_TURNS_BETWEEN: 2, PLACEMENT: "cue" },
+      ava_gameplay_settings: { RAG_SUMMARY_EVERY_N_TURNS: 4, MAX_PROMPT_VARIANT: "optimized_v3" } },
+    ragSouvenir: "### SOUVENIR MAX J-1.01\nUn dimanche au bord du lac, le vent soufflait fort et les bateaux rentraient au port.",
+    videoFields: { title: "Dimanche au lac", nature: "extract", dialogue: "silent", after_reply: true, memory_refs: ["max:J-1.01"],
+      description: "Un dimanche au bord du lac, des bateaux rentrent au port." } });
+  await startCharacterConversation(page, "Max");
+  await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled({ timeout: 10_000 });
+  await page.reload();
+  await page.getByRole("button", { name: /Reprendre/ }).click();
+  for (const transcript of transcripts) {
+    await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
+    await expect(page.getByText(transcript, { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Arrêter l'enregistrement" }).click();
+  }
+  await expect.poll(() => fakes.getExperienceEvents().find((event) => event.event_type === "cinematic_recommended")?.payload,
+    { timeout: 10_000 }).toMatchObject({ source: "extract_selector", videoId: CINEMATIC_E2E_VIDEO_ID });
+  expect(fakes.getSessionInsertCount()).toBe(1);
+});
+
+test("extraits désactivés, film pas vu : chaque réplique le note au journal, sans montrer de vidéo", async ({ page }) => {
+  test.setTimeout(60_000);
+  const fakes = await installNetworkFakes(page, ["Parle-moi de Max."], { ttsSuccess: true });
+  await startCharacterConversation(page, "Max");
+  await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
+  await page.getByRole("button", { name: "Arrêter l'enregistrement" }).click();
+  await expect.poll(() => fakes.getExperienceEvents().find((event) => event.payload.blockedReason === "extracts_disabled")?.payload,
+    { timeout: 10_000 }).toMatchObject({ mechanism: "extract" });
+});
+
 // Lot 13 — « Cinématique à la phrase repère » : the cue sentence (the fake selector quotes it) comes third.
 const CUE_ALIGNED_SETTINGS = { ava_video_trigger_settings: { ...OVERLAY_SETTINGS.ava_video_trigger_settings, OVERLAY_CUE_ALIGNED: true } };
 const CUE_TRANSCRIPTS = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Que fais-tu dans l'atelier ?"];
