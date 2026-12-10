@@ -156,6 +156,7 @@ A1 et A2 ensemble : la préparation avant le modèle passerait d'environ 1,0 s �
 ## Ordre proposé
 
 1. **Lot 1 : A1**, recherche de souvenirs pendant le silence. Le plus gros gain, sans effet sur la qualité.
+   **Codé le 10 décembre, gain pas encore mesuré** (voir « Résultat du lot 1 »).
 2. Lot 2 : A2, écriture de l'état de passage en parallèle.
 3. Lot 3 : A3 et A4, fonctions serveur (redéploiement Lovable).
 4. Lot 4 : B1, silence de fin de parole (prompt existant : `prompt_reprise_latence_conversationnelle_lot_5.md`).
@@ -163,6 +164,31 @@ A1 et A2 ensemble : la préparation avant le modèle passerait d'environ 1,0 s �
 
 Cible réaliste après les lots 1 à 3, voix seule : premier son vers 1,9 à 2,1 s après la décision (2,80 s
 aujourd'hui). C'est une estimation, pas une promesse.
+
+## Résultat du lot 1 (10 décembre 2026)
+
+Code client seulement : `src/services/souvenirPrefetch.ts`, `buildSouvenirSearch` et `buildLiveSouvenirSearch` dans
+`src/services/prd4Orchestrator.ts`, branchement dans `src/pages/IndexPRD4.tsx`.
+
+- En mains libres, quand le texte reconnu n'a pas bougé depuis 300 ms (plus l'attente d'hésitation si la phrase
+  semble inachevée), la recherche de souvenirs du tour est lancée en avance. Délai fixé dans le code
+  (`SOUVENIR_PREFETCH_STABLE_MS`), pas de réglage admin.
+- Le tour la réutilise seulement si sa propre recherche serait la même : question au caractère près, deux derniers
+  messages, nombre de résultats, seuil, fusion, reclassement, personnage, session. Les paramètres viennent d'une
+  seule fonction, partagée avec le tour. Sinon il fait sa recherche comme avant.
+- Une recherche anticipée en erreur, sans reclassement ou dont une des deux recherches fusionnées a échoué n'est
+  jamais réutilisée.
+- Annulée si le joueur reprend avec d'autres mots, si le micro se ferme, si une vidéo prend la main ou si la session
+  change. Au plus une recherche jetée par prise de parole : 2 appels Voyage de trop au maximum avec la fusion.
+- `handsFreeVoice.ts` n'est pas modifié : le moment de la décision et l'interruption ne changent pas.
+- Télémétrie, sans migration : dans `metadata_json->'server'`, un élément `…:souvenir-prefetch` porte un segment
+  `souvenir_prefetch_used`, `souvenir_prefetch_redone` ou `souvenir_prefetch_absent` ; sa durée est l'avance prise
+  par la recherche anticipée (0 hors `used`). Le temps encore attendu par le tour reste dans `character_rag`.
+
+**Pas encore mesuré.** Inconnue principale : la part des tours où le texte final est identique au dernier texte
+provisoire. À lire sur ≥ 10 tours en mains libres, voix seule, `sandbox-ulrich`, après publication de la preview :
+part de `used`, médiane de `llm_request - transcript_final` et du premier son, contre 1 019 ms et 2,80 s. Critère :
+au moins 0,4 s de moins sur le premier son, sans tour en erreur de plus.
 
 ## Garde-fous
 
