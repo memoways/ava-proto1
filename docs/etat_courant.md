@@ -1,10 +1,17 @@
-**Latence, audit lot 1 : recherche de souvenirs pendant le silence (10 décembre, code client)** : en mains libres,
-la recherche de souvenirs part quand le texte reconnu est stable depuis 300 ms, sans attendre la fin du silence ; le
-tour la reprend seulement si sa recherche serait exactement la même, sinon il cherche comme avant. Mêmes souvenirs à
-texte final égal (test), décision de fin de tour inchangée, au plus 2 appels Voyage de trop par prise de parole.
-**Gain pas encore mesuré** : à lire sur ≥ 10 tours réels après publication de la preview (segments
-`souvenir_prefetch_*` dans `voice_turn_events`). [Résultat](audit_latence_2026-12-10.md#résultat-du-lot-1-10-décembre-2026) ·
-[reprise lot 2](prompt_reprise_latence_audit_lot_2.md).
+**Extraits hors sujet (10 décembre, constat, aucun code)** : sur l'appel `f014f1db` (sandbox-ulrich), 3 extraits
+sur 6 montraient un autre moment que le souvenir raconté par Max (autre jour, autre lieu). Les trois viennent du
+sélecteur d'extraits, lien fait sur un mot ou une phrase du dialogue (« fusil », « chalet », aucun mot commun pour
+le troisième), confiance 0,88 à 0,98, montrés 17 à 25 s après la décision. Sans lien avec le lot latence. Max « sait »
+qu'une vidéo a été vue : le bloc des vidéos vues lui est donné, par conception. **Priorité suivante d'Ulrich.**
+[Constat](constat_extraits_hors_sujet_20261210.md) · [reprise lot 18](prompt_reprise_souvenirs_extraits_video_lot_18.md).
+
+**Latence, audit lot 1 : recherche de souvenirs pendant le silence (10 décembre, code client, publié)** : en mains
+libres, la recherche de souvenirs part quand le texte reconnu est stable depuis 300 ms ; le tour la reprend seulement
+si sa recherche serait exactement la même. Publié (`70f05a72`, `data-commit-sha` relu le 10 décembre ; un seul site
+pour la production et les sandbox). **Mesuré sur l'appel `f014f1db`** : quand elle sert, premier son vers 1,9 s au
+lieu de 2,85 s ; mais elle ne sert que **3 tours sur 29** (22 fois absente, cause non établie). Critère du lot non
+atteint. [Résultat](audit_latence_2026-12-10.md#résultat-du-lot-1-10-décembre-2026) ·
+[reprise lot 1b](prompt_reprise_latence_audit_lot_1b.md) · [reprise lot 2](prompt_reprise_latence_audit_lot_2.md).
 
 **Latence : audit mesuré (10 décembre, aucun code)** : en voix seule sur `sandbox-ulrich`, premier son 2,80 s en
 médiane après la décision de tour (219 tours), précédé de 0,85 s de silence voulu. Le plus gros morceau restant est la
