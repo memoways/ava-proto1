@@ -13,6 +13,11 @@ ou l'émotion s'y prêtent, et ce sont toujours les 2 ou 3 mêmes. Une cinémati
 émotion et immersion, surtout dans le parcours « j'ai vu le film », mais aussi en ambiance pour ceux qui ne l'ont pas
 vu. Il veut une notation après coup (1 à 5) pour entraîner peu à peu la sélection.
 
+Complément du 10 décembre (soir) : noter aussi **en direct**, pendant l'appel, dans un mode test choisi
+consciemment, et dire **de vive voix**, conversation suspendue, ce qui manque ou ce qui ne va pas. Le but n'est pas
+seulement d'évaluer : ces retours doivent servir à **produire** les cinématiques qui manquent et à **refaire** celles
+faites un peu au hasard (prompt de génération, jeu des acteurs, cadrage), en connaissance du film.
+
 ## Diagnostic (code et historique réel, lecture seule, 10 décembre 2026)
 
 Source : `experience_events` (MCP Lovable Ava), 30 à 40 derniers jours, toutes sandbox confondues.
@@ -67,16 +72,30 @@ Environ 178 jouées pour 800 tours bloqués (superposition, 30 jours) :
 
 - Réplique finie avant la vidéo : **la vidéo va jusqu'au bout avec un fondu doux, micro ouvert**. Si le joueur
   parle, la vidéo continue jusqu'à sa fin, puis retour au personnage.
-- Notation : **note 1 à 5 et commentaire par cinématique jouée, plus « moment manqué »** sur un tour sans vidéo où
-  il en fallait une, avec la vidéo proposée.
+- Notation après coup : **note et commentaire par cinématique jouée, plus « moment manqué »** sur un tour sans vidéo
+  où il en fallait une, avec la vidéo proposée.
+- **Mode test cinématiques** (complément du soir), activé dans le back-office, de façon consciente :
+  - pendant chaque cinématique, une **note en direct** d'un seul toucher ;
+  - un bouton **« Commentaire »** suspend la conversation (le personnage n'écoute plus et se tait, le minuteur
+    s'arrête), on parle librement, puis on ferme et la conversation reprend ;
+  - le commentaire peut porter sur la cinématique montrée (ce qui marche, ce qui ne marche pas, ce qu'il faudrait
+    changer : prompt, acteurs, cadrage), dire qu'elle n'a pas de sens à ce moment, ou décrire **la cinématique qui
+    manquait ici** (scène, personnages, lieu, moment du film, émotion) pour la produire.
+
+### Échelle de note proposée
+
+0 à 5, la même en direct et après coup. **0 = contresens : à ne jamais montrer à ce moment**, 1 = gratuite,
+2 = faible, 3 = acceptable, 4 = juste, 5 = renforce vraiment le moment. Le 0 sépare la vidéo nuisible de la vidéo
+simplement moyenne ; le banc de rejeu en a besoin pour compter les faux positifs.
 
 ## Lots
 
 Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
 
-### Lot 0 — Plan et traçabilité (10 décembre, docs)
+### Lot 0 — Plan et traçabilité (10 décembre, docs, livré `8e7f43da`)
 
-Ce document, tâche Notion, entrée d'état courant, CHANGELOG, prompt de reprise du lot 1.
+Ce document, tâche Notion, entrée d'état courant, CHANGELOG, prompt de reprise du lot 1. Complété le même soir par
+le mode test cinématiques (lots 2 à 4 ci-dessous) ; les anciens lots 3 à 6 deviennent 5 à 8.
 
 ### Lot 1 — Jouées en entier
 
@@ -90,45 +109,86 @@ Ce document, tâche Notion, entrée d'état courant, CHANGELOG, prompt de repris
 - `sync-notion` : « Durée (s) » vers `duration_seconds` (redéploiement explicite via Lovable, preuve par un appel).
 - Mesure : part `reply_ended` vers 0 %, vu / durée réelle ≥ 0,95 sur un appel réel.
 
-### Lot 2 — Notation 1 à 5 et moments manqués
+### Lot 2 — Mode test cinématiques et note en direct
 
-- Table `cinematic_ratings` (`session_id`, `turn_index`, `turn_id`, `video_id`, `kind` played|missed, `score` 1-5,
-  `suggested_video_id`, `comment`, `rater`, `created_at`), RLS admin seul. Migration collée dans le chat Lovable.
-- Admin › Décisions vidéo, vue « Par session » : étoiles et commentaire sur chaque cinématique jouée ; « il en
-  fallait une ici » sur un tour sans vidéo, avec les cinématiques éligibles ; filtre « non notées ».
-- Synthèse : note moyenne par vidéo, par raison, par mécanisme ; part notée 4 ou plus.
-- Export des tours notés vers le corpus du banc.
+- Réglage back-office **« Mode test cinématiques »** (Admin › Expérience › Cinématiques, par environnement, éteint
+  par défaut), visible dans « Comparer les environnements ». Un bandeau discret rappelle en jeu que le mode est actif.
+- Table `cinematic_feedback` (migration collée dans le chat Lovable) : `id`, `session_id`, `turn_index`, `turn_id`,
+  `video_id` (nul pour un moment manqué), `source` live|admin, `kind` rating|comment|missed, `score` 0-5,
+  `video_position_ms`, `reply_excerpt`, `user_excerpt`, `comment_text`, `structured` (jsonb, lot 4), `rater`,
+  `created_at`. RLS : écriture par le testeur de la session, lecture admin.
+- Pendant une cinématique (superposition comme interruption) : six pastilles 0 à 5, un toucher, aucune attente,
+  modifiable jusqu'à la fin de la vidéo ; enregistre la position dans la vidéo. Rien n'est envoyé au personnage ni au
+  Game Master, rien dans `conversation_log`.
+- Journal : la note apparaît sous la cinématique dans Admin › Décisions vidéo (lecture seule à ce lot).
+- Tests : machine d'état intacte, aucune note hors mode test, une note par cinématique (la dernière gagne).
 
-### Lot 3 — Banc de rejeu cinématiques
+### Lot 3 — Commentaire vocal, conversation suspendue
+
+- Bouton **« Commentaire »** en mode test, toujours visible (pendant une cinématique ou à tout moment).
+- À l'ouverture : le micro de la conversation est détaché (le personnage n'entend rien), la réplique en cours
+  s'arrête proprement sans être recopiée au tour suivant (règles du lot 19), le minuteur de session est en pause, la
+  cinématique en cours se fige sur son image pour qu'on parle de ce qu'on voit.
+- Dictée par la façade STT (`src/services/stt`), en réutilisant `useDictation` du questionnaire conversationnel :
+  texte affiché pendant qu'on parle, modifiable, aucun audio conservé. Trois choix rapides : « Cette cinématique »,
+  « Il en manquait une ici », « Hors sujet ici » (modifiable ensuite).
+- À la fermeture : enregistrement dans `cinematic_feedback` (`kind` comment ou missed, contexte du tour joint), la
+  vidéo reprend jusqu'à sa fin, le micro et le minuteur repartent, la conversation reprend là où elle était.
+- Points à vérifier dans ce lot : deux sessions STT ne doivent pas coexister (libérer celle de la conversation
+  avant d'ouvrir la dictée) ; le mode mains libres ne doit pas renvoyer le commentaire au personnage ; iPhone.
+- Tests : rien du commentaire dans `conversation_log`, l'entrée du personnage ou le Game Master ; reprise sans
+  double réponse ; raccrocher pendant un commentaire enregistre le texte déjà dicté.
+
+### Lot 4 — Retours structurés, notation après coup et carnet de production
+
+- Admin › Décisions vidéo, vue « Par session » : note 0-5 et commentaire après coup sur chaque cinématique jouée,
+  « il en fallait une ici » sur un tour sans vidéo (même table, `source` admin) ; filtre « non notées ».
+- Nouvel onglet **« Retours cinématiques »** : chaque note et commentaire avec son contexte (phrases du joueur et du
+  personnage, vidéo, position, session).
+- Structuration par LLM, brouillon validé par un humain (coût affiché avant) : type (bien / à améliorer / à refaire /
+  hors sujet ici / manquante), ce qui marche, ce qui ne marche pas, à changer (prompt de génération, jeu des acteurs,
+  cadrage, durée, son), et pour une cinématique manquante : scène, personnages, lieu, moment du film, émotion,
+  phrase du dialogue qui l'appelle.
+- Deux listes de travail :
+  - **par cinématique** : note moyenne, nombre de 0, demandes de modification regroupées → « à refaire » ;
+  - **cinématiques à produire** : scènes manquantes regroupées quand elles se ressemblent, avec leurs occurrences.
+- Export Markdown/CSV pour Romed et la production. Envoi vers Notion (« Vidéos AVA » ou la tâche « Intégrer les 50
+  cinématiques AVA ») seulement sur accord explicite d'Ulrich, dans une étape séparée ; jamais de modification
+  automatique des fiches vidéo.
+
+### Lot 5 — Banc de rejeu cinématiques
 
 - `scripts/eval-judge/cinematicsReplay.ts` sur le modèle de `extractsReplay.ts` (`npm run eval:cinematics`), corpus
-  `docs/eval/cinematiques_corpus.json` tiré des tours notés et du journal.
-- Mesures : justesse des choix, rappel des moments manqués, faux positifs, variété (distinctes, top 3), latence.
+  `docs/eval/cinematiques_corpus.json` tiré de `cinematic_feedback` (4-5 = attendu, 0-1 = à éviter, moment manqué =
+  attendu) et du journal.
+- Mesures : justesse, rappel des moments manqués, faux positifs (choix notés 0), variété (distinctes, top 3), latence.
 - Ligne de base avant tout changement de sélection.
 
-### Lot 4 — Émotions, enjeux et thèmes des cinématiques
+### Lot 6 — Émotions, enjeux et thèmes des cinématiques
 
-Brouillon LLM par cinématique à partir de la description IA et du vocabulaire `video_label_vocabulary`, en tableau
-dans `docs/`. Ulrich ou Romed valide et remplit Notion « Vidéos AVA » ; aucune écriture Notion automatique sans
-accord. Resynchronisation.
+Brouillon LLM par cinématique à partir de la description IA, du vocabulaire `video_label_vocabulary` et des retours
+du lot 4, en tableau dans `docs/`. Ulrich ou Romed valide et remplit Notion « Vidéos AVA » ; aucune écriture Notion
+automatique sans accord. Resynchronisation.
 
-### Lot 5 — Sélection plus juste et plus variée (derrière réglages, mesurée au banc)
+### Lot 7 — Sélection plus juste et plus variée (derrière réglages, mesurée au banc)
 
 - Deux liens : **illustration** (lien concret, règle actuelle) et **ambiance** (émotion ou thème du tour ↔ émotions
   et thèmes de la vidéo), l'ambiance surtout en parcours « pas vu » et aux moments émotionnels ; `experiencePath` lu.
 - Regex du passé corrigée, effet mesuré sur `overlay_past_recount`.
 - Variété : pénalité pour les vidéos souvent jouées sur les dernières sessions, mélange des ex æquo, note moyenne en
-  bonus ou malus.
+  bonus ou malus ; une vidéo souvent notée 0 dans un contexte donné y est écartée.
 - Espacement testé au banc et en recette, sans changement silencieux de sens.
 - Toujours : pas de vidéo plutôt qu'une mauvaise.
 
-### Lot 6 — Boucle de calibrage
+### Lot 8 — Boucle de calibrage et de production
 
-Après chaque série d'appels notés : rejeu, comparaison à la ligne de base, réglages ajustés, reçu sur la tâche
+Après chaque série d'appels en mode test : rejeu, comparaison à la ligne de base, réglages ajustés, liste « à
+produire / à refaire » mise à jour pour Romed, nouvelles cinématiques synchronisées puis retestées. Reçu sur la tâche
 Notion. Recette humaine (Ulrich, Romed) avant toute production.
 
 ## Vérification
 
 Tests unitaires, `npm run test:quality`, `test:delivery`, `test:e2e:prepush`, CI `regression-gates` ; appel réel en
-sandbox-ulrich ; requête `experience_events` avant / après (part `reply_ended`, distinctes, top 3, raisons de
-blocage) ; banc de rejeu dès le lot 3. Fusion, publication Lovable (`data-commit-sha`) et production sont distinctes.
+sandbox-ulrich avec le mode test ; requête `experience_events` et `cinematic_feedback` avant / après (part
+`reply_ended`, distinctes, top 3, raisons de blocage, notes) ; banc de rejeu dès le lot 5. Fusion, publication
+Lovable (`data-commit-sha`) et production sont distinctes.

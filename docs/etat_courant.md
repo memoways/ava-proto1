@@ -3,7 +3,10 @@ sur 178 (42 %) sont coupées quand la réplique s'arrête (`reply_ended`), vues 
 environ 178 jouées pour 800 tours bloqués (espacement 222, récit au passé 148 avec une regex trop large, lien concret
 exigé : 126 liens faibles, 90 sans choix ; thème et émotion jamais utilisés). Toujours les mêmes : 26 sur 49 jouées,
 top 3 = 40 %. 0 émotion renseignée sur les 49 cinématiques, durée 10 s partout. Décisions d'Ulrich : vidéo jouée
-jusqu'au bout, micro ouvert ; notation 1-5 et moments manqués dans l'admin. Lots 1 à 6 planifiés.
+jusqu'au bout, micro ouvert ; notation et moments manqués dans l'admin. **Complément du soir** : mode test
+cinématiques (back-office) avec note 0-5 en direct pendant la vidéo et bouton « Commentaire » qui suspend la
+conversation pour dicter ce qui manque ou ce qu'il faut refaire ; les retours alimentent une liste « à produire / à
+refaire » pour Romed. Lots 1 à 8 planifiés.
 [Plan](plan_cinematiques_justesse_notation.md) · [tâche Notion](https://app.notion.com/p/43262322e5958121bbaac7df7ccc088f) ·
 [reprise lot 1](prompt_reprise_cinematiques_justesse_lot_1.md).
 
