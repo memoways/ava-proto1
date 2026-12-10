@@ -89,6 +89,11 @@ pour Soleure (M4 personnages après S3, puisque les textes vivront dans Notion),
   critères (non calibré), avant / après avec le bruit des passages. Télémétrie du lot 1 reportée après le 17 décembre
   (campagne de tests). **S1 terminé.** [Banc](plan_banc_conversation.md#lot-2--scénarios-fixes-mesures-juge-7-décembre-2026).
 
+- S1 lot 3 (10 décembre) : relevé de campagne `npm run eval:campaign`, un rapport de défauts par appel réel (mesures du
+  banc et juge des faits, sans rejouer le modèle), synthèse en comptes dans
+  [campagne_decembre_defauts.md](eval/campagne_decembre_defauts.md). Essai sur deux appels : 0,18 $.
+  [Plan](plan_banc_conversation.md#lot-3--relevé-de-campagne-10-décembre-2026).
+
 - S2 lot 1 (7 décembre) : écran Admin « Comparer les environnements », lecture seule ; 21 réglages diffèrent, Ulrich
   seul a les réglages écoutés des lots 13 à 17. [Plan et inventaire](plan_configuration_commune.md) ·
   [rapport](rapport_environnements_20261207.md). S2 lot 2 (aligner) attend la décision Ulrich / Benoît / Romed et la

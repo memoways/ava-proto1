@@ -243,3 +243,25 @@ Lecture honnête :
   trouvés pour ce tour, pas la fiche entière : un fait vrai de la fiche peut y passer pour une invention. Ces deux
   scénarios sont les premiers à calibrer (lecture par Ulrich ou Romed) avant de se fier à la colonne « fidèle ».
 - Les catégories les plus faibles : « Morts d'hier » (4,1/6) et « Transcription ratée » (4,9/6).
+
+## Lot 3 — relevé de campagne (10 décembre 2026)
+
+But : pendant la campagne de 10 tests (11–26 décembre), transformer chaque appel réel en rapport de défauts mesurés,
+sans rien changer au jeu, sans second juge ni second registre.
+
+- `npm run eval:campaign` (`scripts/eval-judge/campaignReport.ts`, partie pure `src/services/campaignDefects.ts`) :
+  `--list`, `--session`, `--latest N`, `--synthesis`. Lit l'appel comme le rejeu (`buildReplayTurns`), mesure la
+  réplique entendue avec `measureBenchReply` (longueur, tics, phrases déjà dites, souvenirs redonnés, langue) et la juge
+  avec le juge des faits d'`eval:facts` (fiche entière + registre), sept répliques par appel au juge, chacune avec sa
+  question ; la même grille compte aussi la prémisse fausse acceptée (`premise`, ajout rétrocompatible : le prompt du
+  banc F1 reste identique à l'octet près, vérifié). Ordre des souvenirs racontés lu sur leur code (J-2 avant J-1).
+- Rapports dans `output/eval-campaign/` (ignoré par git, ils citent les testeurs) ; synthèse en comptes seuls à
+  recopier dans [campagne_decembre_defauts.md](eval/campagne_decembre_defauts.md).
+- Juge seulement avec `--confirm-cost --max-cost-usd` ; coût annoncé avant, réel relu dans `llm_usage`.
+
+Essai (10 décembre) sur les deux appels réels les plus récents (sandbox-ulrich, allemand, `127dcdc9` 8 répliques et
+`8e3053fc` 4 répliques) : annoncé 0,245 $, **réel 0,176 $**. Défauts : points de suspension 7, faits inventés selon le
+juge 5, phrase déjà dite 1, relance réflexe 1, fait contredit 1 (fiche : Peter « sortait du chalet avec des
+provisions »). Données manquantes pour un rejeu fidèle : aucune ligne de `conversation_turn_traces` (le rejeu ne s'en
+sert pas), mémoire « approchée » sur 6 répliques sur 12, résumé de session absent aux tours 5 à 8 de `127dcdc9`
+(seul le dernier est gardé). Rien corrigé.

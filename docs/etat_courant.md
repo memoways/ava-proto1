@@ -1,3 +1,13 @@
+**Campagne : relevé des défauts appel par appel (10 décembre, outillage, S1 lot 3)** : `npm run eval:campaign` fait d'un
+appel réel un rapport court de défauts mesurés, du plus fréquent au plus rare, tours cités (`output/eval-campaign/`,
+ignoré par git) : mesures du banc S1 sur la réplique entendue et juge des faits d'`eval:facts` (fiche entière +
+registre, prémisse fausse acceptée comprise), sans rejouer le modèle ni rien changer au jeu. `--synthesis` cumule les
+comptes pour [le gabarit de campagne](eval/campagne_decembre_defauts.md). Essai sur `127dcdc9` et `8e3053fc`
+(sandbox-ulrich, allemand) : **0,176 $** réels. Manques pour un rejeu fidèle relevés, non corrigés :
+`conversation_turn_traces` vide (le rejeu ne s'en sert pas), mémoire « approchée » sur 6/12 répliques, résumé écrasé
+après le tour 4. [Plan](plan_banc_conversation.md#lot-3--relevé-de-campagne-10-décembre-2026) ·
+[reprise lot 2](prompt_reprise_campagne_defauts_lot_2.md).
+
 **Allemand, extraits du film** : aucun extrait à l'appel du 9 décembre (session 127dcdc9). Cause : les noms communs allemands
 (majuscule) étaient lus comme des prénoms par le contrôle de lien. Corrigé (lexique `nounsCapitalized`), testé hors ligne ;
 à rejouer en réel après publication.

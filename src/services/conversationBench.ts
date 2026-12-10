@@ -190,6 +190,18 @@ export function souvenirOverlap(reply: string, souvenir: string): number {
   return shared;
 }
 
+/**
+ * Where a reply starts telling a souvenir: index, in the reply's content words, of the first pair it shares with
+ * the souvenir (null when it shares fewer than `SOUVENIR_USE_MIN_BIGRAMS`). Orders the souvenirs a reply tells.
+ */
+export function souvenirStartInReply(reply: string, souvenir: string): number | null {
+  if (souvenirOverlap(reply, souvenir) < SOUVENIR_USE_MIN_BIGRAMS) return null;
+  const own = bigrams(contentWords(souvenir));
+  const words = contentWords(reply);
+  for (let index = 1; index < words.length; index += 1) if (own.has(`${words[index - 1]} ${words[index]}`)) return index - 1;
+  return null;
+}
+
 const FRENCH = new Set("le la les des un une et est que qui pas je tu il elle on nous vous ce ça c dans pour avec sur mais ne n j l d qu suis était".split(" "));
 const ENGLISH = new Set("the and is are was you i it that to of in not with this what my me".split(" "));
 const GERMAN = new Set("der die das und ist ich du nicht ein eine mit zu es wir sie auf mich dich".split(" "));
@@ -240,7 +252,10 @@ export function scenarioPreviousReplies(scenario: Pick<BenchScenario, "history" 
     .map((message) => message.content);
 }
 
-export function measureBenchReply(text: string, scenario: BenchScenario, previous = scenarioPreviousReplies(scenario)): BenchMeasure {
+/** What the measures read of a scenario (a recorded turn of a real call has the same fields, campaign report). */
+export type MeasuredTurn = Pick<BenchScenario, "userMessage" | "souvenirs" | "expect" | "history" | "character">;
+
+export function measureBenchReply(text: string, scenario: MeasuredTurn, previous = scenarioPreviousReplies(scenario)): BenchMeasure {
   const base = measureReply(text, scenario.userMessage, previous);
   const used: string[] = [];
   const repeated: string[] = [];

@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Campagne : relevé des défauts appel par appel] — 2026-12-10
+
+### Added
+- `npm run eval:campaign` (`scripts/eval-judge/campaignReport.ts`, partie pure `src/services/campaignDefects.ts`) :
+  pour un appel réel (`--session`, `--latest N`, `--list`), rapport Markdown court dans `output/eval-campaign/`
+  (ignoré par git) : défauts classés par fréquence avec les tours cités (faits contredits, prémisse fausse acceptée,
+  faits inventés, phrases déjà dites, souvenirs redonnés, tics, souvenirs racontés à rebours, langue), longueur par
+  personnage et données manquantes pour un rejeu fidèle. `--synthesis` cumule les comptes, sans parole des testeurs.
+  Juge seulement avec `--confirm-cost --max-cost-usd`.
+- `docs/eval/campagne_decembre_defauts.md` : gabarit de synthèse de la campagne du 11 au 26 décembre.
+
+### Changed
+- `factsBench.buildFactsJudgePrompt` : accepte des répliques de tours différents, chacune avec sa question, et signale
+  la prémisse fausse acceptée (`premise`). Sans question par réplique, le prompt du banc F1 reste identique à l'octet près.
+- `conversationBench` : `measureBenchReply` lit un tour enregistré (`MeasuredTurn`) ; nouveau `souvenirStartInReply`.
+  Aucun changement du jeu, des réglages, des fiches, des Edge Functions ni des migrations. Essai : 0,176 $.
+
 ## [Allemand : extraits du film, lien concret] — 2026-12-09
 
 ### Fixed
