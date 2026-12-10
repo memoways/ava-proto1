@@ -4,6 +4,27 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Commentaire vocal en mode test cinématiques (chantier cinématiques, lot 3)] — 2026-12-10
+
+### Added
+- Bouton **« Commentaire »** à côté du bandeau « Mode test cinématiques », à chaque tour du personnage, avec ou sans
+  cinématique. Règle d'Ulrich du 10 décembre, qui remplace la pause du plan : le toucher **n'arrête pas le
+  personnage**. Il coupe seulement le micro de conversation. Quand la réplique est finie, la dictée s'ouvre (façade
+  STT via `useDictation`, aucun audio gardé) et le texte s'affiche pendant qu'on parle, modifiable. « Enregistrer »
+  ferme le micro du commentaire et rend celui de la conversation.
+- Trois choix : « Cette cinématique » (`kind` comment, vidéo jointe), « Il en manquait une ici » (`kind` missed, sans
+  vidéo) et « Hors sujet ici » (comment, `structured.kind` off_topic). Le choix par défaut dépend du tour : avec une
+  cinématique à l'écran ou jouée pendant ce tour, « Cette cinématique » ; sinon « Il en manquait une ici ». Chaque
+  ligne garde le tour, la position dans la vidéo et les extraits de la réplique et du joueur.
+- Le minuteur de session s'arrête pendant la dictée et repart à l'enregistrement ou à l'annulation. Si on raccroche
+  ou si on quitte l'appel pendant un commentaire, le texte déjà dicté est enregistré (`structured.interrupted_by`).
+- Admin › Décisions vidéo : le commentaire s'affiche sous la cinématique ou sous le tour, en lecture seule, avec un
+  badge « n commentaires ». Un commentaire sur un tour absent du journal s'affiche au niveau de la session.
+
+Le commentaire ne va ni au personnage, ni au Game Master, ni dans `conversation_log`. Mains libres : le micro est
+coupé sans abandonner le tour en cours, puis rouvert. Push-to-talk : bloqué pendant le commentaire. Aucune migration
+(la table du lot 2 suffit). Pas encore essayé en appel réel ni sur iPhone.
+
 ## [Mode test cinématiques et note en direct (chantier cinématiques, lot 2)] — 2026-12-10
 
 ### Added

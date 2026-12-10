@@ -166,6 +166,9 @@ export interface CinematicFeedbackRow {
   kind: string;
   score: number | null;
   video_position_ms: number | null;
+  /** Lot 3: dictated comments (`kind` comment or missed). */
+  comment_text?: string | null;
+  structured?: Record<string, unknown> | null;
   created_at: string;
 }
 

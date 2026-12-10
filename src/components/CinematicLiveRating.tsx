@@ -13,6 +13,9 @@ interface CinematicLiveRatingProps {
   /** Highlighted pastille: the last score given for this showing. */
   selected: CinematicRatingScore | null;
   onRate: (score: CinematicRatingScore) => void;
+  /** Lot 3: opens the voice comment; absent, no button. Hidden while a comment is open. */
+  onComment?: () => void;
+  commentOpen?: boolean;
 }
 
 /**
@@ -20,16 +23,28 @@ interface CinematicLiveRatingProps {
  * plays. Top centre, below the corner buttons: on a phone the 16:9 video sits in the middle band, so the pastilles
  * stay on the black bar above it. One tap, no confirmation, no waiting; a new tap replaces the previous score.
  */
-export function CinematicLiveRating({ active, rating, selected, onRate }: CinematicLiveRatingProps) {
+export function CinematicLiveRating({ active, rating, selected, onRate, onComment, commentOpen = false }: CinematicLiveRatingProps) {
   if (!active) return null;
   return (
     <div
       data-testid="cinematic-test-mode"
       className="pointer-events-none fixed inset-x-0 top-[max(4rem,calc(env(safe-area-inset-top)+3.5rem))] z-50 flex flex-col items-center gap-1.5 px-3"
     >
-      <span className="rounded-full border border-amber-400/30 bg-black/50 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-amber-200/80 backdrop-blur-sm">
-        Mode test cinématiques
-      </span>
+      <div className="flex items-center gap-1.5">
+        <span className="rounded-full border border-amber-400/30 bg-black/50 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-amber-200/80 backdrop-blur-sm">
+          Mode test cinématiques
+        </span>
+        {onComment && !commentOpen ? (
+          <button
+            type="button"
+            data-testid="cinematic-comment-open"
+            onClick={onComment}
+            className="pointer-events-auto rounded-full border border-amber-400/40 bg-black/60 px-3 py-1 text-xs text-amber-100 backdrop-blur-sm hover:bg-black/75"
+          >
+            Commentaire
+          </button>
+        ) : null}
+      </div>
       {rating ? (
         <div
           role="radiogroup"

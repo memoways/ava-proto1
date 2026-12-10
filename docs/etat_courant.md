@@ -1,3 +1,12 @@
+**Chantier cinématiques, lot 3 : commentaire vocal (10 décembre, code client, aucune migration)** : appel du lot 2
+confirmé (2 notes 5/5 dans `cinematic_feedback`). En mode test, bouton « Commentaire » à chaque tour, avec ou sans
+cinématique. Règle d'Ulrich : le personnage **n'est pas arrêté**, seul le micro de conversation est coupé ; la dictée
+s'ouvre à la fin de la réplique, texte modifiable, trois choix (cette cinématique, il en manquait une ici, hors
+sujet) ; « Enregistrer » rouvre le micro de conversation. Minuteur arrêté pendant la dictée ; raccrocher garde le
+texte dicté. Commentaires visibles dans Admin › Décisions vidéo. Rien vers le personnage, le GM ou
+`conversation_log`. **Pas encore essayé en réel ni sur iPhone** ; publication à vérifier.
+[Plan](plan_cinematiques_justesse_notation.md) · [reprise lot 4](prompt_reprise_cinematiques_retours_structures_lot_4.md).
+
 **Chantier cinématiques, lot 2 : mode test et note en direct (10 décembre, code client + migration)** : réglage
 « Mode test cinématiques » par environnement (éteint par défaut, dans « Comparer les environnements ») ; allumé, un
 bandeau en jeu et six pastilles 0 à 5 pendant chaque cinématique, un toucher, la dernière note gagne, position dans

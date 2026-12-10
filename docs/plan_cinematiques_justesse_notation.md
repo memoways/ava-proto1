@@ -141,6 +141,15 @@ bloqués par `overlay_past_recount` : c'est la principale cause du « une seule 
 
 ### Lot 3 — Commentaire vocal, conversation suspendue
 
+**Livré le 10 décembre 2026 (code client, aucune migration), avec la règle révisée d'Ulrich du même soir.** Après
+l'appel du lot 2 (2 cinématiques notées 5/5, « il en manquait »), Ulrich veut commenter **chaque tour** du
+personnage, même sans cinématique, **sans arrêter le personnage** : le bouton coupe seulement le micro de
+conversation ; la dictée s'ouvre quand la réplique est finie (500 ms de calme) ; « Enregistrer » ferme le micro du
+commentaire et rouvre celui de la conversation. La cinématique n'est donc plus figée : elle continue comme la
+réplique. Le minuteur s'arrête pendant la dictée seulement. Règles pures dans `src/services/cinematicComment.ts`
+(`conversationMicHold`, `replyBusy`, `commentContext`, `buildCommentRow`, `attachLiveComments`), panneau
+`src/components/CinematicCommentPanel.tsx`. Le texte ci-dessous est la version d'origine, remplacée sur ces points.
+
 - Bouton **« Commentaire »** en mode test, toujours visible (pendant une cinématique ou à tout moment).
 - À l'ouverture : le micro de la conversation est détaché (le personnage n'entend rien), la réplique en cours
   s'arrête proprement sans être recopiée au tour suivant (règles du lot 19), le minuteur de session est en pause, la

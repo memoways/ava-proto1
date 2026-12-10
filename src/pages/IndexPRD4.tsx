@@ -113,6 +113,7 @@ import {
   recordVoiceTurnV2,
 } from "@/services/voiceTelemetry";
 import { useTimer } from "@/hooks/useTimer";
+import { joinDictation, useDictation } from "@/hooks/useDictation";
 import { toast } from "@/hooks/use-toast";
 import LatencyOverlay from "@/components/LatencyOverlay";
 import {
@@ -187,6 +188,8 @@ import ThanksScreen from "@/components/ThanksScreen";
 import { requestGamiwaysNews } from "@/services/newsletterSubscribe";
 import GumletVideoPlayer, { type GumletVideoPlayerHandle } from "@/components/GumletVideoPlayer";
 import CinematicLiveRating from "@/components/CinematicLiveRating";
+import CinematicCommentPanel from "@/components/CinematicCommentPanel";
+import { buildCommentRow, COMMENT_REPLY_SETTLE_MS, commentContext, conversationMicHold, defaultCommentChoice, replyBusy, saveComment, type CommentChoice, type CommentContext, type CommentPhase, type TurnCinematic } from "@/services/cinematicComment";
 import { createLiveRatingRecorder, liveRatingTarget, type CinematicRatingScore } from "@/services/cinematicLiveRating";
 import {
   saveConversationalQuestionnaire,
@@ -537,6 +540,24 @@ const IndexPRD4 = () => {
   const [cinematicTestMode, setCinematicTestMode] = useState(false);
   const liveRatingRef = useRef(createLiveRatingRecorder());
   const [, setLiveRatingTick] = useState(0);
+  // Lot 3 (revised 10 Dec): voice comment. The character keeps speaking; only the conversation microphone is cut,
+  // and the dictation opens once the reply has ended. Written to cinematic_feedback only.
+  const [comment, setCommentState] = useState<{ phase: CommentPhase; choice: CommentChoice; text: string; context: CommentContext } | null>(null);
+  const commentRef = useRef(comment);
+  const setComment = useCallback((next: typeof comment | ((current: typeof comment) => typeof comment)) => {
+    const value = typeof next === "function" ? next(commentRef.current) : next;
+    commentRef.current = value;
+    setCommentState(value);
+  }, []);
+  const commentActive = comment !== null;
+  const turnCinematicRef = useRef<TurnCinematic | null>(null);
+  const commentPausedTimerRef = useRef(false);
+  const flushCommentRef = useRef<(reason: "hangup" | "leave") => void>(() => {});
+  const commentDictation = useDictation({
+    onFinal: (text) => setComment((current) => current ? { ...current, text: joinDictation(current.text, text) } : current),
+  });
+  const commentDictationRef = useRef(commentDictation);
+  commentDictationRef.current = commentDictation;
   const cinematicRef = useRef<CinematicTransitionState<VideoTriggerRow>>(CINEMATIC_IDLE);
   const cinematicMetaRef = useRef<{ turnId: string; turnIndex: number; reason: string | null; confidence: number | null;
     orchestrationVersionId: string | null; previousLastVideoTurn: number } | null>(null);
@@ -3158,6 +3179,7 @@ const IndexPRD4 = () => {
 
   const handlePTTPress = useCallback(async () => {
     if (endedRef.current || openingPendingRef.current || cinematicHoldsInput(cinematicRef.current)) return;
+    if (commentRef.current) return; // voice comment open: the conversation microphone stays off
     // Filet anti-blocage : si le verrou est resté coincé mais que l'état audio est
     // au repos (signe que le tour précédent a bien fini), on libère le verrou.
     if (isProcessingRef.current && state.audioState === "idle") {
@@ -3270,7 +3292,9 @@ const IndexPRD4 = () => {
 
   // ---- Mains libres -----------------------------------------------------------
   useEffect(() => {
-    handsFreeBlockedRef.current = Boolean(activeVideo) || state.phase !== "conversation_max";
+    // A voice comment only cuts the microphone: the reply being spoken goes on (lot 3, revised).
+    const hold = conversationMicHold({ videoPlaying: Boolean(activeVideo), inConversation: state.phase === "conversation_max", commentOpen: commentActive });
+    handsFreeBlockedRef.current = hold.blocked;
     if (handsFreeBlockedRef.current) {
       finishInputTelemetry("cancelled");
       if (handsFreeTimerRef.current) clearTimeout(handsFreeTimerRef.current);
@@ -3281,17 +3305,98 @@ const IndexPRD4 = () => {
       if (handsFreeListeningRef.current) {
         handsFreeNeedsRearmRef.current = true;
         teardownSTT();
-        activeTurnSequenceRef.current++;
-        activeTurnControllerRef.current?.abort("capture-interlude");
-        activeOutputControllerRef.current?.abort("capture-interlude");
-        isProcessingRef.current = false;
+        if (hold.abandonTurn) {
+          activeTurnSequenceRef.current++;
+          activeTurnControllerRef.current?.abort("capture-interlude");
+          activeOutputControllerRef.current?.abort("capture-interlude");
+          isProcessingRef.current = false;
+        }
       }
     } else if (handsFreeNeedsRearmRef.current && handsFreeListeningRef.current) {
       handsFreeNeedsRearmRef.current = false;
       handsFreeListeningRef.current = false;
       void rearmHandsFreeRef.current();
     }
-  }, [activeVideo, finishInputTelemetry, state.phase, teardownSTT]);
+  }, [activeVideo, commentActive, finishInputTelemetry, state.phase, teardownSTT]);
+
+  // ---- Commentaire vocal (mode test cinématiques, lot 3) ---------------------------
+  const resumeTimerAfterComment = useCallback(() => {
+    if (!commentPausedTimerRef.current) return;
+    commentPausedTimerRef.current = false;
+    if (!endedRef.current && phaseRef.current === "conversation_max") timerRef.current.start();
+  }, []);
+
+  const openComment = useCallback(() => {
+    const sid = sessionIdRef.current;
+    if (!sid || commentRef.current || endedRef.current || phaseRef.current !== "conversation_max") return;
+    const onScreen = liveRatingTarget({ testMode: true, sessionId: sid, cinematic: cinematicRef.current, meta: cinematicMetaRef.current });
+    const context = commentContext({
+      sessionId: sid,
+      log: conversationRef.current,
+      onScreen: onScreen ? { videoId: onScreen.videoId, turnIndex: onScreen.turnIndex, turnId: onScreen.turnId,
+        positionMs: cinematicPlayerRef.current?.getCurrentTimeMs() ?? null } : null,
+      turnCinematic: turnCinematicRef.current,
+    });
+    // From the gesture (iOS): the comment microphone is allowed now, its STT session opens after the reply.
+    commentDictationRef.current.enable();
+    setComment({ phase: "waiting_reply", choice: defaultCommentChoice(context), text: "", context });
+    trackEvent("prd4_cinematic_comment_opened", { session_id: sid, turn_index: context.turnIndex, has_video: Boolean(context.videoId) });
+  }, [setComment]);
+
+  // The reply has ended: the dictation opens and the session clock stops until the comment is saved.
+  useEffect(() => {
+    if (comment?.phase !== "waiting_reply" || replyBusy(state.audioState)) return;
+    const settle = window.setTimeout(() => {
+      if (commentRef.current?.phase !== "waiting_reply" || replyBusy(audioStateRef.current) || endedRef.current) return;
+      if (!commentPausedTimerRef.current && timerRef.current.isRunning) {
+        timerRef.current.pause();
+        commentPausedTimerRef.current = true;
+      }
+      setComment((current) => current?.phase === "waiting_reply" ? { ...current, phase: "dictating" } : current);
+      void commentDictationRef.current.listen();
+    }, COMMENT_REPLY_SETTLE_MS);
+    return () => window.clearTimeout(settle);
+  }, [comment?.phase, setComment, state.audioState]);
+
+  const closeComment = useCallback(() => {
+    commentDictationRef.current.close();
+    setComment(null);
+    resumeTimerAfterComment(); // the hands-free effect gives the conversation microphone back
+  }, [resumeTimerAfterComment, setComment]);
+
+  const saveCurrentComment = useCallback(async () => {
+    const current = commentRef.current;
+    if (!current || current.phase === "saving") return;
+    setComment({ ...current, phase: "saving" });
+    const tail = await commentDictationRef.current.finish({ hidden: true }).catch(() => "");
+    const latest = commentRef.current;
+    if (!latest) return; // flushed by a hang-up meanwhile
+    const row = buildCommentRow({ context: latest.context, choice: latest.choice, text: joinDictation(latest.text, tail) });
+    void saveComment(row);
+    trackEvent("prd4_cinematic_comment_saved", { session_id: latest.context.sessionId, kind: row?.kind ?? "empty", chars: row?.comment_text?.length ?? 0 });
+    closeComment();
+  }, [closeComment, setComment]);
+
+  const cancelComment = useCallback(() => {
+    const current = commentRef.current;
+    if (!current || current.phase === "saving") return;
+    trackEvent("prd4_cinematic_comment_cancelled", { session_id: current.context.sessionId });
+    closeComment();
+  }, [closeComment]);
+
+  // Hang-up or leaving the call while commenting: what was already dictated (and the words on screen) is saved.
+  flushCommentRef.current = (reason) => {
+    const current = commentRef.current;
+    if (!current) return;
+    const seen = commentDictationRef.current.partial;
+    void saveComment(buildCommentRow({ context: current.context, choice: current.choice, text: joinDictation(current.text, seen), interruptedBy: reason }));
+    commentDictationRef.current.close();
+    commentPausedTimerRef.current = false;
+    setComment(null);
+  };
+  useEffect(() => {
+    if (state.phase !== "conversation_max" && commentRef.current) flushCommentRef.current("leave");
+  }, [state.phase]);
 
   /** Le joueur coupe la parole : la voix s'arrête, le tour en cours est abandonné. */
   const interruptCharacter = useCallback(() => {
@@ -3613,6 +3718,7 @@ const IndexPRD4 = () => {
   // (conversation screen) can end abruptly: hanging up while it rings, the timer, a reload or the network never do.
   const handleHangUp = useCallback(() => {
     if (endedRef.current) return;
+    flushCommentRef.current("hangup"); // lot 3: the words already dictated are kept
     closeOkRef.current = true;
     endedRef.current = true; // retire all async owners before stopping providers
     const remaining = timerRef.current.pause();
@@ -4221,6 +4327,10 @@ const IndexPRD4 = () => {
   const ratingTarget = testModeShown
     ? liveRatingTarget({ testMode: true, sessionId: sessionIdRef.current, cinematic, meta: cinematicMetaRef.current })
     : null;
+  if (ratingTarget && turnCinematicRef.current?.videoId !== ratingTarget.videoId) {
+    // Kept for a comment given after the cinematic ended, in the same turn (lot 3).
+    turnCinematicRef.current = { turnIndex: ratingTarget.turnIndex, videoId: ratingTarget.videoId, positionMs: null };
+  }
   const rateCinematic = (score: CinematicRatingScore) => {
     const sid = sessionIdRef.current;
     if (!sid || !ratingTarget) return;
@@ -4264,7 +4374,24 @@ const IndexPRD4 = () => {
         rating={ratingTarget != null}
         selected={liveRatingRef.current.scoreFor(ratingTarget?.showingKey)}
         onRate={rateCinematic}
+        onComment={openComment}
+        commentOpen={commentActive}
       />
+      {testModeShown && comment ? (
+        <CinematicCommentPanel
+          phase={comment.phase}
+          choice={comment.choice}
+          text={comment.text}
+          partial={commentDictation.partial}
+          error={commentDictation.error}
+          hasVideo={Boolean(comment.context.videoId)}
+          onChoice={(choice) => setComment((current) => current ? { ...current, choice } : current)}
+          onText={(text) => setComment((current) => current ? { ...current, text } : current)}
+          onSave={() => void saveCurrentComment()}
+          onCancel={cancelComment}
+          onRetryMic={() => { commentDictation.enable(); void commentDictation.listen(); }}
+        />
+      ) : null}
       {/* Lot 3b: black veil for the fades between the character and the video. */}
       {state.phase === "conversation_max" ? (
         <div
