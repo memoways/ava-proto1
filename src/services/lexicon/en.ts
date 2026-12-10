@@ -26,6 +26,26 @@ export const enLexicon: Lexicon = {
     leftover: /^(?:[\p{L}\p{N}'’-]+\s+){0,2}[\p{L}\p{N}'’-]+\s*[.?!…]+\s*/u,
     acceptance: /^(?:(?:um|uh|yes|yeah|yep|ok|okay|alright|all right|sure|oh|well|so|i said|i say)[\s,.…!]*)*(?:why not|go ahead|go on|please do|i(?:['’]m| am) listening|i(?:['’]d| would) like (?:that|to)|you can (?:go on|continue|tell me))(?:[\s,.…!]*(?:go ahead|i(?:['’]m| am) listening|please|max|emma))*[\s,.…?!]*$/iu,
   },
+  memoryDay: {
+    days: [
+      ["J-2", /\bthe day before yesterday\b|\b(?:two|2) days ago\b/giu],
+      ["J-1", /\byesterday\b|\b(?:one|a|1) day ago\b/giu],
+      ["J-3", /\b(?:three|3) days ago\b/giu],
+      ["J-4", /\b(?:four|4) days ago\b|\b(?:on )?the first day\b/giu],
+      ["J-5", /\b(?:five|5) days ago\b/giu],
+      ["J-7", /\b(?:seven|7) days ago\b|\b(?:a|one|1) week ago\b/giu],
+      ["S-3", /\b(?:three|3) weeks ago\b/giu],
+      ["M-1", /\b(?:a|one|1) month ago\b/giu],
+      ["M-3", /\b(?:three|3) months ago\b/giu],
+    ],
+    today: /\b(?:today|this morning)\b/iu,
+    denial: /\bnot[\s,]+$/iu,
+    earlier: /\b(?:(?:and|just) before(?! yesterday)|before that)\b/iu,
+    fillers: new Set(("about after again all and another any are bit but can carry continue could describe detail details did "
+      + "does elaborate else exactly explain finally for from going happen happened happens hear how just keep know like "
+      + "little more much next not now okay one please really say should so some start tell that the then there thing "
+      + "things this told through uh um understand walk want was well were what when who why will with would yeah yes you your").split(" ")),
+  },
   gravity: {
     levity: /\b(?:ha(?:\s?ha)+|hee(?:\s?hee)+|hehe|lol|lmao|jok(?:e|es|ed|ing)|funny|amusing|hilarious)\b|[😀-🙏]/iu,
     // Words that are also everyday verbs or idioms (« handle », « plate », « toast ») only count in their object form.

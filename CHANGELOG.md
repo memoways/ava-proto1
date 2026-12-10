@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Les souvenirs envoyés suivent le jour demandé (lot 21)] — 2026-12-10
+
+### Fixed
+- « Hier », puis « raconte-moi » : le personnage recevait des souvenirs d'un autre jour (sessions `215eba71` et
+  `f014f1db`). La recherche met désormais en tête les souvenirs du jour demandé, d'après leur code (`J-1`, `J-3`…).
+
+### Added
+- `souvenirDay.ts` et mots de jour dans les lexiques français, anglais et allemand, sans appel de modèle ni réglage.
+  Le jour tient pendant les relances du même récit et revient quand on repose la question sur le même sujet. Une
+  demande sur un autre sujet ou « et avant ? » l'abandonne.
+- Test d'écran du lot 20 stabilisé : il échouait aussi sur `main` (réplique simulée trop courte avant le choix
+  d'extrait).
+
 ## [Extraits et vidéos après la reprise d'une session (lot 20)] — 2026-12-10
 
 ### Fixed
