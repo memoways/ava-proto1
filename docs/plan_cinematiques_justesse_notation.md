@@ -118,6 +118,15 @@ cinématique en cours ferme la porte aux nouvelles sélections (`overlay_cinemat
 
 ### Lot 2 — Mode test cinématiques et note en direct
 
+**Livré le 10 décembre 2026 (code client + migration à appliquer par le chat Lovable).** Choix faits : réglage
+`LIVE_TEST_MODE` dans `ava_video_trigger_settings` ; `cinematic_feedback` en **ajout seul** (un toucher = une ligne,
+la dernière d'une cinématique gagne à la lecture, sans droit de mise à jour côté joueur), `video_id` sans clé
+étrangère pour survivre à une resynchronisation ; pas de note sur un extrait du film ni pendant l'attente ou le fondu
+de fermeture ; pastilles en haut au centre. Module `src/services/cinematicLiveRating.ts`.
+Mesure du lot 1 (appel `0745a6b6`) : 1 cinématique jouée, vue à 100 %, `played_after_reply` ; les 6 autres tours
+bloqués par `overlay_past_recount` : c'est la principale cause du « une seule cinématique » relevé par Ulrich (lot 7).
+
+
 - Réglage back-office **« Mode test cinématiques »** (Admin › Expérience › Cinématiques, par environnement, éteint
   par défaut), visible dans « Comparer les environnements ». Un bandeau discret rappelle en jeu que le mode est actif.
 - Table `cinematic_feedback` (migration collée dans le chat Lovable) : `id`, `session_id`, `turn_index`, `turn_id`,

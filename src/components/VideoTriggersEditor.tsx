@@ -338,6 +338,15 @@ function VideoTriggerRulesPanel() {
             />
             Cinématiques sans son sur smartphone
           </label>
+          <label htmlFor="cinematic-live-test-mode" className="flex items-center gap-2 text-sm" title="Pour tester les cinématiques en connaissance de cause : un bandeau le rappelle en jeu, et six pastilles 0 à 5 permettent de noter chaque cinématique pendant qu'elle joue (0 contresens, 1 gratuite, 2 faible, 3 acceptable, 4 juste, 5 renforce vraiment le moment). La note va dans le journal, jamais au personnage. Éteint par défaut, réglé pour cet environnement.">
+            <Switch
+              id="cinematic-live-test-mode"
+              data-testid="cinematic-live-test-mode"
+              checked={settings.LIVE_TEST_MODE === true}
+              onCheckedChange={(LIVE_TEST_MODE) => update({ LIVE_TEST_MODE })}
+            />
+            Mode test cinématiques (note en direct)
+          </label>
           <span className="text-[11px] text-muted-foreground">Fréquence commune aux deux modes.</span>
         </div>
       </fieldset>

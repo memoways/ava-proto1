@@ -15,6 +15,7 @@ import {
   type VideoLabelLists,
   type VocabularyLoad,
 } from "@/services/videoLabelVocabulary";
+import { latestLiveRatings, liveRatingLine, type CinematicFeedbackRow } from "@/services/cinematicLiveRating";
 
 export const VIDEO_DECISION_CANDIDATE_LIMIT = 16;
 export const VIDEO_DECISION_TITLE_MAX = 80;
@@ -307,6 +308,9 @@ export interface DecisionTurn {
   memoryLine?: string | null;
   /** Set when the video's own « Après la réplique » box decided its timing. */
   afterReplyLine?: string | null;
+  /** Live rating given in « Mode test cinématiques » (cinematics lot 2), read-only. */
+  liveRatingLine?: string | null;
+  liveRatingScore?: number | null;
   themes: string[];
   topics: string[];
   emotions: string[];
@@ -932,6 +936,8 @@ export interface DecisionReader {
   videos(): Promise<QueryResult<VideoCatalogEntry>>;
   sessionLogs(ids: string[]): Promise<QueryResult<SessionDecisionRow>>;
   vocabulary?(): Promise<VocabularyLoad>;
+  /** Live ratings of these sessions (`cinematic_feedback`); an error leaves the journal without ratings. */
+  feedback?(sessionIds: string[]): Promise<QueryResult<CinematicFeedbackRow>>;
 }
 
 export function supabaseDecisionReader(client: typeof supabase = supabase): DecisionReader {
@@ -970,6 +976,13 @@ export function supabaseDecisionReader(client: typeof supabase = supabase): Deci
           error: error instanceof Error ? error.message : "lecture impossible",
         };
       }
+    },
+    feedback(ids) {
+      return (client.from("cinematic_feedback" as never) as unknown as {
+        select: (columns: string) => { in: (column: string, values: string[]) => Promise<QueryResult<CinematicFeedbackRow>> };
+      })
+        .select("id, session_id, turn_index, video_id, source, kind, score, video_position_ms, created_at")
+        .in("session_id", ids);
     },
     sessionLogs(ids) {
       const query = (columns: string) =>
@@ -1058,9 +1071,14 @@ export async function loadVideoDecisions(options: {
       metas.set(row.id, row);
     }
   }
+  const ratings = reader.feedback ? await readLiveRatings(reader, sessionIds) : new Map();
   const sessions = groupBySession(events, catalog, logs).map((session) => ({
     ...session,
     title: decisionSessionTitle(metas.get(session.sessionId), session.startedAt),
+    turns: session.turns.map((turn) => {
+      const rating = turn.outcome === "played" && turn.videoId ? ratings.get(`${turn.sessionId}:${turn.videoId}`) : undefined;
+      return rating ? { ...turn, liveRatingLine: liveRatingLine(rating), liveRatingScore: rating.score } : turn;
+    }),
   }));
   const turns = sessions.flatMap((session) => session.turns);
   const vocabularyLoad: VocabularyLoad = reader.vocabulary
@@ -1086,6 +1104,21 @@ export async function loadVideoDecisions(options: {
     vocabularyError: vocabularyLoad.error,
     labelDimensions: labelDimensionsFrom(catalog, vocabulary),
   };
+}
+
+/** Live ratings of the journal's sessions; a missing table or a refused read simply shows no rating. */
+async function readLiveRatings(reader: DecisionReader, sessionIds: string[]): Promise<ReturnType<typeof latestLiveRatings>> {
+  const rows: CinematicFeedbackRow[] = [];
+  try {
+    for (let index = 0; index < sessionIds.length; index += 100) {
+      const page = await reader.feedback!(sessionIds.slice(index, index + 100));
+      if (page.error) return new Map();
+      rows.push(...(page.data ?? []));
+    }
+  } catch {
+    return new Map();
+  }
+  return latestLiveRatings(rows);
 }
 
 /** Badge text for a video card. An unreadable journal is not “never played”. */

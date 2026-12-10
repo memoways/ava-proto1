@@ -1,0 +1,67 @@
+import { cn } from "@/lib/utils";
+import {
+  CINEMATIC_RATING_LABELS,
+  CINEMATIC_RATING_SCORES,
+  type CinematicRatingScore,
+} from "@/services/cinematicLiveRating";
+
+interface CinematicLiveRatingProps {
+  /** Test mode on: the banner shows during the whole call. */
+  active: boolean;
+  /** A cinematic can be rated now: the six pastilles show. */
+  rating: boolean;
+  /** Highlighted pastille: the last score given for this showing. */
+  selected: CinematicRatingScore | null;
+  onRate: (score: CinematicRatingScore) => void;
+}
+
+/**
+ * « Mode test cinématiques » in game (cinematics lot 2): a discreet banner, and six pastilles while a cinematic
+ * plays. Top centre, below the corner buttons: on a phone the 16:9 video sits in the middle band, so the pastilles
+ * stay on the black bar above it. One tap, no confirmation, no waiting; a new tap replaces the previous score.
+ */
+export function CinematicLiveRating({ active, rating, selected, onRate }: CinematicLiveRatingProps) {
+  if (!active) return null;
+  return (
+    <div
+      data-testid="cinematic-test-mode"
+      className="pointer-events-none fixed inset-x-0 top-[max(4rem,calc(env(safe-area-inset-top)+3.5rem))] z-50 flex flex-col items-center gap-1.5 px-3"
+    >
+      <span className="rounded-full border border-amber-400/30 bg-black/50 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-amber-200/80 backdrop-blur-sm">
+        Mode test cinématiques
+      </span>
+      {rating ? (
+        <div
+          role="radiogroup"
+          aria-label="Noter cette cinématique, de 0 contresens à 5 renforce vraiment le moment"
+          data-testid="cinematic-live-rating"
+          className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-border/20 bg-black/55 p-1 backdrop-blur-sm"
+        >
+          {CINEMATIC_RATING_SCORES.map((score) => (
+            <button
+              key={score}
+              type="button"
+              role="radio"
+              aria-checked={selected === score}
+              aria-label={`${score} : ${CINEMATIC_RATING_LABELS[score]}`}
+              title={`${score} : ${CINEMATIC_RATING_LABELS[score]}`}
+              data-testid={`cinematic-rate-${score}`}
+              onClick={() => onRate(score)}
+              className={cn(
+                "flex h-9 w-9 items-center justify-center rounded-full font-mono text-sm transition-colors",
+                selected === score
+                  ? "bg-amber-300 text-black"
+                  : "bg-white/10 text-white/80 hover:bg-white/25",
+                score === 0 && selected !== 0 && "text-red-300",
+              )}
+            >
+              {score}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export default CinematicLiveRating;

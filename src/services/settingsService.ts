@@ -952,6 +952,11 @@ export interface VideoTriggerSettings {
   SMARTPHONE_VIDEO_MODE: SmartphoneVideoMode;
   /** Mode « portrait » : point de départ du panoramique, 0 (gauche) à 1 (droite) de la largeur du film. */
   SMARTPHONE_PAN_START: number;
+  /**
+   * Mode test cinématiques (chantier cinématiques, lot 2, éteint par défaut) : bandeau discret en jeu et note 0 à 5
+   * en direct pendant chaque cinématique, enregistrée dans `cinematic_feedback`. Rien n'est envoyé au personnage.
+   */
+  LIVE_TEST_MODE: boolean;
 }
 
 const VIDEO_TRIGGER_STORAGE_KEY = "ava_video_trigger_settings";
@@ -968,6 +973,7 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   MUTE_CINEMATICS_ON_SMARTPHONE: false,
   SMARTPHONE_VIDEO_MODE: DEFAULT_SMARTPHONE_VIDEO_MODE,
   SMARTPHONE_PAN_START: DEFAULT_SMARTPHONE_PAN_START,
+  LIVE_TEST_MODE: false,
 };
 
 export function getVideoTriggerSettings(): VideoTriggerSettings {

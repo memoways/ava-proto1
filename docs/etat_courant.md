@@ -1,3 +1,13 @@
+**Chantier cinématiques, lot 2 : mode test et note en direct (10 décembre, code client + migration)** : réglage
+« Mode test cinématiques » par environnement (éteint par défaut, dans « Comparer les environnements ») ; allumé, un
+bandeau en jeu et six pastilles 0 à 5 pendant chaque cinématique, un toucher, la dernière note gagne, position dans
+la vidéo gardée. Table `cinematic_feedback` en ajout seul ; note visible sous la cinématique dans Admin › Décisions
+vidéo. Rien vers le personnage, le GM ou `conversation_log`. **Migration à coller dans le chat Lovable** ; pas encore
+essayé en réel. **Appel réel du lot 1 (`0745a6b6`, sandbox-ulrich, 10 décembre 19:51)** : 1 cinématique, issue
+`played_after_reply`, 9,67 s vues sur 9,64 s (100 %) ; les 6 autres tours bloqués par la règle du passé
+(`overlay_past_recount`, lot 7). `duration_seconds` vaut encore 10 partout : `sync-notion` pas redéployée.
+[Plan](plan_cinematiques_justesse_notation.md) · [reprise lot 3](prompt_reprise_cinematiques_commentaire_vocal_lot_3.md).
+
 **Chantier cinématiques, lot 1 : jouées jusqu'à leur fin (10 décembre, code client)** : en superposition, une
 cinématique à l'écran ne se ferme plus quand la réplique s'arrête, que le joueur parle ou qu'un nouveau tour part ;
 elle finit seule puis revient au personnage par un fondu de 600 ms (image et son), micro ouvert. Raccrocher, fin de

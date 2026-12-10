@@ -63,6 +63,8 @@ export interface GumletVideoPlayerHandle {
   getAudioDiagnostics: () => GumletVideoPlayerAudioDiagnostics;
   /** Real length of the current media in ms, read on the element; null while unknown (journal). */
   getMediaDurationMs: () => number | null;
+  /** Current position in the media in ms; null without a media (live rating, cinematics lot 2). */
+  getCurrentTimeMs: () => number | null;
 }
 
 interface GumletVideoPlayerProps {
@@ -355,6 +357,10 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
       if (video && isIosWebKit()) requestGain(video);
     },
     getMediaDurationMs: () => mediaDurationMs(videoRef.current),
+    getCurrentTimeMs: () => {
+      const seconds = videoRef.current?.currentTime;
+      return typeof seconds === "number" && Number.isFinite(seconds) ? Math.round(seconds * 1000) : null;
+    },
     getAudioDiagnostics: () => {
       const video = videoRef.current;
       return {
