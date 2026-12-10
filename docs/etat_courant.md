@@ -1,3 +1,12 @@
+**Chantier cinématiques, lot 0 : diagnostic et plan (10 décembre, docs, aucun code)** : en superposition, 74 fins
+sur 178 (42 %) sont coupées quand la réplique s'arrête (`reply_ended`), vues à 70 % en médiane. Elles viennent peu :
+environ 178 jouées pour 800 tours bloqués (espacement 222, récit au passé 148 avec une regex trop large, lien concret
+exigé : 126 liens faibles, 90 sans choix ; thème et émotion jamais utilisés). Toujours les mêmes : 26 sur 49 jouées,
+top 3 = 40 %. 0 émotion renseignée sur les 49 cinématiques, durée 10 s partout. Décisions d'Ulrich : vidéo jouée
+jusqu'au bout, micro ouvert ; notation 1-5 et moments manqués dans l'admin. Lots 1 à 6 planifiés.
+[Plan](plan_cinematiques_justesse_notation.md) · [tâche Notion](https://app.notion.com/p/43262322e5958121bbaac7df7ccc088f) ·
+[reprise lot 1](prompt_reprise_cinematiques_justesse_lot_1.md).
+
 **Réplique coupée non entendue, plus recopiée (10 décembre, lot 19, code client)** : sous 2 s de voix, la note privée
 du tour suivant ne redonne plus la réplique coupée (`cutUnheard`, `responseDelivery.ts`). Mesuré avant : 7 répliques
 identiques sur 36 qui suivaient une telle coupure (80 dernières sessions). Publié (`2067a61f`).

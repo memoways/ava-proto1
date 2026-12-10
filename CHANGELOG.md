@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Chantier cinématiques : diagnostic et plan (lot 0)] — 2026-12-10
+
+### Added
+- `docs/plan_cinematiques_justesse_notation.md` : pourquoi les cinématiques sont coupées (42 % arrêtées à la fin de la
+  réplique), rares (règles de lien, récit au passé, espacement) et répétitives (top 3 = 40 % des lectures), chiffré
+  sur l'historique ; décisions d'Ulrich et lots 1 à 6 (lecture en entier, notation 1-5, banc de rejeu, émotions,
+  sélection illustration + ambiance, calibrage). Tâche Notion liée. Aucun code changé.
+
 ## [Une réplique coupée après son début n'est plus reprise en entier (lot 19b)] — 2026-12-10
 
 ### Fixed
