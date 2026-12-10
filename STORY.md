@@ -3,7 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-08 (environnements alignés sur sandbox-ulrich)  
+> **Last Updated**: 2026-12-10 (un souvenir, un code, ses extraits)  
+
+---
+
+## 10 décembre 2026 — Aucun extrait plutôt qu'un extrait d'un autre jour
+
+Sur un appel d'Ulrich, trois vidéos sur six montraient un autre moment que celui que Max racontait : un mot commun
+avait suffi. La règle est devenue stricte : un souvenir raconté, un code, et seulement les extraits qui portent ce
+code. Moins de vidéos, parfois aucune, mais plus d'image qui contredit le récit.
+[Plan](docs/plan_souvenirs_extraits_video.md).
 
 ---
 

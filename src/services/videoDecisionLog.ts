@@ -69,6 +69,7 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   extract_spacing: "espacement des extraits",
   extract_session_maximum: "maximum d'extraits atteint",
   extract_no_usable_candidate: "aucun extrait utilisable",
+  extract_selection_no_extract_for_memory: "aucun extrait pour le souvenir raconté",
   extract_no_linked_candidate: "aucun extrait relié à un souvenir en jeu",
   no_memory_link: "sans lien avec un souvenir en jeu",
   extract_video_overlap: "une vidéo est déjà en cours",
@@ -169,22 +170,22 @@ export function videoDecisionJournal(input: {
 }
 
 /**
- * Memory fields of an extract decision: the setting, the references in play, which offered extracts
- * were linked and, for a decided extract, whether it was one of them. References only, never any text.
+ * Memory fields of an extract decision: the references sent, the one identified as told, the extracts
+ * carrying one of them and, for a decided extract, the shared reference. References only, never any text.
  */
 export function extractMemoryJournal(input: {
-  mode: string;
   refsInPlay: readonly string[];
+  told?: string | null;
   linked: readonly { id: string; refs: readonly string[] }[];
   videoId?: string | null;
 }): Record<string, unknown> {
   const linked = input.linked.filter((entry) => entry.refs.length > 0);
-  const chosen = input.videoId ? linked.find((entry) => entry.id === input.videoId) : undefined;
   return {
-    memoryLink: input.mode,
+    memoryLink: "exact",
     memoryRefs: input.refsInPlay.slice(0, VIDEO_DECISION_CANDIDATE_LIMIT),
     memoryLinkedIds: linked.map((entry) => entry.id).slice(0, VIDEO_DECISION_CANDIDATE_LIMIT),
-    ...(input.videoId ? { memoryLinked: Boolean(chosen), memorySharedRefs: chosen ? [...chosen.refs] : [] } : {}),
+    ...(input.told ? { memoryTold: input.told } : {}),
+    ...(input.videoId ? { memoryLinked: linked.some((entry) => entry.id === input.videoId) } : {}),
   };
 }
 
@@ -208,7 +209,11 @@ export function memoryJournalLine(payload: Record<string, unknown>): string | nu
     const count = list(payload.memoryLinkedIds).length;
     parts.push(count ? `${count} extrait${count > 1 ? "s" : ""} relié${count > 1 ? "s" : ""}` : "aucun extrait relié");
   }
-  if (payload.memoryLinked === true) parts.push(`extrait choisi relié (${list(payload.memorySharedRefs).join(", ")})`);
+  if (typeof payload.memoryTold === "string") parts.push(`souvenir raconté : ${payload.memoryTold}`);
+  if (payload.memoryLinked === true) {
+    const shared = list(payload.memorySharedRefs);
+    parts.push(shared.length ? `extrait choisi relié (${shared.join(", ")})` : "extrait choisi relié");
+  }
   else if (payload.memoryLinked === false) parts.push("extrait choisi non relié");
   if (mode === "required") parts.push("réglage : condition");
   return parts.join(" · ");

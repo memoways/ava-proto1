@@ -4,7 +4,7 @@ const rows: Array<{ entity_id: string; field: string; value: string }> = [];
 const select = vi.fn(() => ({ eq: vi.fn(() => ({ eq: vi.fn(async () => ({ data: rows, error: null })) })) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: vi.fn(() => ({ select })) } }));
 
-import { checkOverlayLink, cueWords, isVagueLinkWord, VAGUE_LINK_WORDS } from "@/services/overlayVideoSelector";
+import { cueWords } from "@/services/overlayVideoSelector";
 import type { VideoTriggerRow } from "@/services/videoTriggerService";
 import { DEFAULT_LOCALE, LOCALES } from "./locales";
 import { resetSessionLocaleForTests, setSessionLocale } from "./runtime";
@@ -107,31 +107,12 @@ describe("concrete link in an English session (lot M6)", () => {
   const heard = "I remember the flat tyre. I left it by the road that night.";
   const cue = { replyCue: "the flat tyre", videoCue: "tyre", confidence: 0.9 };
 
-  it("finds no shared word in the French texts, and finds it in their translation", async () => {
-    const source = video();
-    setSessionLocale(english);
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    expect(checkOverlayLink({ ...cue, videoCue: "pneu" }, heard, source, [], { requireSharedWord: true })).toEqual({ ok: false, detail: "no_shared_word" });
-    seed(source, { context: "Max puts the lantern next to the flat tyre.", description: "A lantern on the ground, next to a tyre." });
-    await loadVideoTexts();
-    const [localized] = localizeVideoTexts([source]);
-    expect(checkOverlayLink(cue, heard, localized, [], { requireSharedWord: true })).toEqual({ ok: true });
-  });
-
-  it("never links on English function words or vague words", () => {
+  it("never links on English function words", () => {
     setSessionLocale(english);
     expect(cueWords("The house was there and they would have come", []).content).toEqual(["house", "come"]);
-    expect(isVagueLinkWord("time")).toBe(true);
-    expect(isVagueLinkWord("temps")).toBe(true);
-    const target = video({ title: "There", context: "They would have been there.", description: "Something about the time." });
-    expect(checkOverlayLink({ replyCue: "they were there", videoCue: "there", confidence: 0.9 }, "They were there at the time.", target, [],
-      { requireSharedWord: true })).toMatchObject({ ok: false });
   });
 
   it("keeps the French link words exactly as before", () => {
     expect(cueWords("Le pneu était là, à côté de la lanterne", []).content).toEqual(["pneu", "cote", "lanterne"]);
-    expect(isVagueLinkWord("time")).toBe(false);
-    expect([...VAGUE_LINK_WORDS].sort()).toEqual(("temps chose choses moment moments fois jour jours vie vies gens monde "
-      + "moi toi eux deux trois comment pourquoi celui celle ceux quelqu quelque autre autres chaque plutot passe passes arrive trouve").split(" ").sort());
   });
 });

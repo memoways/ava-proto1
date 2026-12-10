@@ -59,13 +59,13 @@ describe("Game Master PRD4 — eligible video candidates", () => {
     expect(result.trigger_video_id).toBeNull();
   });
 
-  it("offers extracts first on the unseen path", async () => {
+  it("never offers or accepts an extract, even on the unseen path", async () => {
     vi.mocked(callLLMWithUsage).mockResolvedValueOnce(gmReply("extract-max"));
-    const result = await evaluatePostTurnPRD4({ ...baseInput, experiencePath: "unseen", minExtractsBeforeCinematic: 2 });
+    const result = await evaluatePostTurnPRD4({ ...baseInput, experiencePath: "unseen" });
     const prompt = String(vi.mocked(callLLMWithUsage).mock.calls[0][0][1].content);
-    expect(prompt).toContain("id=extract-max");
-    expect(prompt).not.toContain("id=transformed-all");
-    expect(result.trigger_video_id).toBe("extract-max");
+    expect(prompt).not.toContain("id=extract-max");
+    expect(prompt).toContain("id=transformed-all");
+    expect(result.trigger_video_id).toBeNull();
   });
 
   it("sends each candidate's context and factual description to the GM", async () => {

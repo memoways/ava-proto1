@@ -1,3 +1,11 @@
+**Un souvenir, un code, ses extraits (10 décembre, lot 18, code client)** : un extrait n'est montré que si sa
+« Timeline » porte le code exact du souvenir que le personnage vient de raconter (un seul souvenir désigné par tour) ;
+plus aucun autre chemin de choix. Les vidéos transformées sont inchangées. Seul Max a des extraits codés (38 souvenirs
+sur 124 ont une vidéo) : Ava et Léo n'en ont aucun. Sur l'appel `f014f1db`, les 3 faux extraits tombent, et aussi
+l'extrait juste de l'hôtel (son souvenir J-2.08 n'était pas parmi les trois envoyés). **Pas encore essayé en réel**,
+corpus payant non rejoué ; publication à vérifier. [Plan](plan_souvenirs_extraits_video.md) ·
+[reprise lot 19](prompt_reprise_repetition_repliques_lot_19.md).
+
 **Extraits hors sujet (10 décembre, constat, aucun code)** : sur l'appel `f014f1db` (sandbox-ulrich), 3 extraits
 sur 6 montraient un autre moment que le souvenir raconté par Max (autre jour, autre lieu). Les trois viennent du
 sélecteur d'extraits, lien fait sur un mot ou une phrase du dialogue (« fusil », « chalet », aucun mot commun pour

@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Un souvenir, un code, ses extraits (lot 18)] — 2026-12-10
+
+### Changed
+- Un extrait du film n'est montré que si sa « Timeline » porte le code exact du souvenir que le personnage raconte.
+  Après la réplique, un petit modèle désigne **un seul** souvenir parmi ceux envoyés à ce tour (citation à l'appui),
+  ou aucun ; le code seul relie ensuite l'extrait (priorité, puis ordre du catalogue). Aucun souvenir désigné ou
+  aucun extrait à ce code : aucune vidéo. Aucun délai ajouté avant le premier son. Nécessite les consignes
+  `optimized_v3` (actives partout).
+
+### Removed
+- Les autres chemins de choix d'un extrait : lien par mot commun, paraphrase, « le joueur a nommé le lieu », tri par
+  jour, pool cinématique. Réglages « Lien avec les souvenirs » et « Extraits avant transformée » retirés du
+  back-office (les valeurs enregistrées sont ignorées).
+
 ## [Latence lot 1 mesuré, extraits hors sujet constatés] — 2026-12-10
 
 ### Added

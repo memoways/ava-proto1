@@ -57,7 +57,7 @@ dans le code par le module (aucune valeur recopiée à la main). Nature : **E** 
 | Réplique | `ava_character_sheet_compression` › `byCharacter` | `full` pour tous | part de la fiche Notion reçue | E |
 | Réplique | `ava_speech_performance` › `enabled`, `pacing` | non ; rythme par défaut | voix selon l'état, intensité des émotions | E |
 | Souvenirs | `ava_gameplay_settings` › `RAG_QUERY_FUSION`, `RAG_RETRIEVE_K`, `RAG_TOP_K` | non ; vivier et nombre de `settings.json` | justesse des souvenirs | E |
-| Extraits | `ava_extract_settings` › `ENABLED`, `PLACEMENT`, `MIN_TURNS_BETWEEN`, `MIN_TURNS_BEFORE_FIRST`, `MEMORY_LINK` | non ; `during` ; 2 ; 2 ; `preference` | présence, moment et fréquence des extraits | E |
+| Extraits | `ava_extract_settings` › `ENABLED`, `PLACEMENT`, `MIN_TURNS_BETWEEN`, `MIN_TURNS_BEFORE_FIRST` | non ; `during` ; 2 ; 2 | présence, moment et fréquence des extraits | E |
 | Cinématiques | `ava_video_trigger_settings` › `ENABLED`, `PRESENTATION`, `OVERLAY_CUE_ALIGNED`, `MIN_TURNS_BETWEEN`, `MIN_TURNS_BEFORE_FIRST`, `MIN_EXTRACTS_BEFORE_CINEMATIC`, `MUTE_CINEMATICS_ON_SMARTPHONE`, `SMARTPHONE_VIDEO_MODE` | oui ; `interrupt` ; non ; 3 ; 3 ; 2 ; non ; `current` | présence, moment, fréquence et son des vidéos | E |
 | Parole et écoute | `ava_gameplay_settings` › `VOICE_HANDS_FREE.endOfSpeechMs`, `.hesitationExtraMs` | valeurs de `HANDS_FREE_DEFAULTS` | silence avant la réponse, hésitation tolérée | E |
 | Parole et écoute | `ava_gameplay_settings` › `VOICE_STREAMED_LLM`, `VOICE_INCREMENTAL_OUTPUT` | non ; non | la voix démarre avant la fin de la réponse | E |

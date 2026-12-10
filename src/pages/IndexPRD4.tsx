@@ -191,18 +191,16 @@ import {
   syncPRD4QuestionnaireToNotion,
 } from "@/services/prd4Questionnaire";
 import { getVideoTriggersCached, type VideoTriggerRow } from "@/services/videoTriggerService";
-import { videoNature, countPlayedExtracts, selectEligibleVideos } from "@/services/videoEligibility";
+import { videoNature, selectEligibleVideos } from "@/services/videoEligibility";
 import {
   buildExtractPostVideoContext,
   EXTRACT_SELECTOR_MAX_TOKENS,
   extractDecisionBlockedReason,
   extractPresentation,
-  extractMemoryRefsInPlay,
   extractSelectionTimeoutMs,
   extractSharedMemoryRefs,
+  extractMemoriesInPlay,
   extractUsability,
-  orderExtractCandidates,
-  extractRelevance,
   selectExtract,
   selectExtractCandidates,
   type ExtractVideo,
@@ -2070,8 +2068,6 @@ const IndexPRD4 = () => {
           userMessage: userText,
           userRole: userRoleRef.current,
           hasSeenFilm: hasSeenFilmRef.current,
-          minExtractsBeforeCinematic: videoTriggerSettingsRef.current.MIN_EXTRACTS_BEFORE_CINEMATIC,
-          extractsSeparate: extractSettingsRef.current.ENABLED,
           userPostureRaw: userPostureRef.current?.raw ?? null,
           timeElapsedSeconds: elapsed,
           characterContext: turnCharacterContext,
@@ -2255,12 +2251,8 @@ const IndexPRD4 = () => {
             playedVideoIds: triggeredVideoIdsRef.current,
             availableVideoIds: videos.filter((video) => Boolean(video.video_url)).map((video) => video.id),
             eligibleVideoIds: selectEligibleVideos(videos, {
-              path: experiencePathFromFilmAnswer(hasSeenFilmRef.current),
               currentCharacter: activeCharacterRef.current,
               playedVideoIds: triggeredVideoIdsRef.current,
-              extractsShown: countPlayedExtracts(videos, triggeredVideoIdsRef.current),
-              minExtractsBeforeCinematic: settings.MIN_EXTRACTS_BEFORE_CINEMATIC,
-              extractsSeparate: extractSettingsRef.current.ENABLED,
             }).map((video) => video.id),
             lastVideoTurn: Number.isFinite(lastVideoTurnRef.current) ? lastVideoTurnRef.current : null,
             minimumVideoTurn: settings.ENABLED ? settings.MIN_TURNS_BEFORE_FIRST : Number.MAX_SAFE_INTEGER,
@@ -2335,12 +2327,8 @@ const IndexPRD4 = () => {
             }, { config: ev.orchestration_config, versionId: ev.orchestration_version_id }, videos);
             const triggerSettings = videoTriggerSettingsRef.current;
             const eligible = selectEligibleVideos(videos, {
-              path: experiencePathFromFilmAnswer(hasSeenFilmRef.current),
               currentCharacter: activeCharacterRef.current,
               playedVideoIds: triggeredVideoIdsRef.current,
-              extractsShown: countPlayedExtracts(videos, triggeredVideoIdsRef.current),
-              minExtractsBeforeCinematic: triggerSettings.MIN_EXTRACTS_BEFORE_CINEMATIC,
-              extractsSeparate: extractSettingsRef.current.ENABLED,
             });
             const excluded = videos.filter((video) => Boolean(video.video_url)).flatMap((video) => {
               const guard = guardDirector({
@@ -2548,11 +2536,11 @@ const IndexPRD4 = () => {
             return { inFlight, remainingSpeechMs: estimatedRemainingSpeechMs(result.maxResponse, firstPlaybackAt, performance.now()) };
           };
           const videos = await withTimeout('extract_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
-          // Memories lot 2: only the souvenirs sent to the called character for this very reply.
-          const memoryMode = extractSettingsRef.current.MEMORY_LINK;
-          const memoryRefs = extractMemoryRefsInPlay(result.promptSections?.souvenirRefs, turnCharacter, memoryMode);
-          const memoryFields = (offered: readonly ExtractVideo[], videoId?: string | null) => extractMemoryJournal({
-            mode: memoryMode, refsInPlay: memoryRefs, videoId,
+          // Lot 18: one souvenir, one code. Only the souvenirs sent to the called character for this very reply.
+          const memories = extractMemoriesInPlay(result.sentMemories, turnCharacter);
+          const memoryRefs = memories.map((memory) => memory.ref);
+          const memoryFields = (offered: readonly ExtractVideo[], told?: string | null, videoId?: string | null) => extractMemoryJournal({
+            refsInPlay: memoryRefs, told, videoId,
             linked: offered.map((video) => ({ id: video.id, refs: extractSharedMemoryRefs(video, memoryRefs) })),
           });
           // Lot M6: candidates, ranking, selection and link check read the texts in the session language;
@@ -2567,7 +2555,6 @@ const IndexPRD4 = () => {
             lastExtractTurn: Number.isFinite(lastExtractTurnRef.current) ? lastExtractTurnRef.current : null,
             memoryRefs,
             userMessage: userText,
-            extraNames: [characterDisplayName(turnCharacter)],
           });
           const extractExcluded = (videos as ExtractVideo[]).flatMap((video) => {
             const usability = extractUsability(video, {
@@ -2577,8 +2564,7 @@ const IndexPRD4 = () => {
             });
             if (usability === "not_extract") return [];
             if (usability !== "usable") return [{ id: video.id, reason: usability }];
-            if (gate.outOfChronologyIds?.includes(video.id)) return [{ id: video.id, reason: "out_of_chronology" }];
-            return memoryMode === "required" && !extractSharedMemoryRefs(video, memoryRefs).length ? [{ id: video.id, reason: "no_memory_link" }] : [];
+            return extractSharedMemoryRefs(video, memoryRefs).length ? [] : [{ id: video.id, reason: "no_memory_link" }];
           });
           if ("reason" in gate) {
             // Silent for paths and settings that simply do not apply; visible when usable extracts exist but are held back.
@@ -2587,27 +2573,21 @@ const IndexPRD4 = () => {
             }
             return;
           }
-          const orderedExtracts = orderExtractCandidates(gate.candidates, memoryRefs,
-            extractRelevance(gate.candidates, { userMessage: userText, replyText: result.maxResponse }, [characterDisplayName(turnCharacter)]));
-          const extractJournal = (linkDetail?: string | null, videoId?: string | null) => ({
-            ...journalFor("extract", orderedExtracts, extractExcluded, linkDetail), ...memoryFields(orderedExtracts, videoId) });
+          const extractJournal = (told?: string | null, videoId?: string | null) => ({
+            ...journalFor("extract", gate.candidates, extractExcluded), ...memoryFields(gate.candidates, told, videoId) });
           if (cinematicRef.current.phase !== "idle") { logExtractSkip("extract_video_overlap", extractJournal()); return; }
           const before = replyAhead();
           if (!before.inFlight) { logExtractSkip("extract_reply_over", { remainingSpeechMs: before.remainingSpeechMs, ...extractJournal() }); return; }
           const llm = getLLMSettings();
           const selectorModel = llm.LLM_MODEL_GM;
           const timeoutMs = extractSelectionTimeoutMs(before.remainingSpeechMs);
-          const shownExtracts = selectorVideos.filter((video) => triggeredVideoIdsRef.current.includes(video.id) && video.nature === "extract")
-            .map((video) => ({ title: video.title, summary: video.description || video.ai_description || "" }));
           const selection = await selectExtract({
             replyText: result.maxResponse,
             userMessage: userText,
             characterName: characterDisplayName(turnCharacter),
+            memories,
             candidates: gate.candidates,
-            shown: shownExtracts,
-            memoryRefs,
             placement: extractSettingsRef.current.PLACEMENT,
-            recentExchanges: recentOverlayExchanges(conversationRef.current, { userMessage: userText, replyText: result.maxResponse }),
             signal: outputController.signal,
             timeoutMs,
           }, async (messages, options) => (await callLLMWithUsage(messages, {
@@ -2623,7 +2603,7 @@ const IndexPRD4 = () => {
           })).content);
           if (selection.status !== "selected") {
             logExtractSkip(`extract_selection_${selection.status}`, { selectionMs: selection.latencyMs, detail: selection.detail ?? null,
-              timeoutMs, model: selectorModel, ...extractJournal(selection.status === "weak_link" ? selection.detail ?? null : null) });
+              timeoutMs, model: selectorModel, ...extractJournal(selection.memoryRef ?? null) });
             return;
           }
           const video = gate.candidates.some((candidate) => candidate.id === selection.videoId)
@@ -2639,7 +2619,7 @@ const IndexPRD4 = () => {
             presentation: selection.presentation,
           });
           if (!video || blocked) {
-            logExtractSkip(blocked ?? "extract_unknown_video", { videoId: selection.videoId, selectionMs: selection.latencyMs, remainingSpeechMs: after.remainingSpeechMs, ...extractJournal(null, selection.videoId) });
+            logExtractSkip(blocked ?? "extract_unknown_video", { videoId: selection.videoId, selectionMs: selection.latencyMs, remainingSpeechMs: after.remainingSpeechMs, ...extractJournal(selection.memoryRef, selection.videoId) });
             return;
           }
           // Reserved at decision time: never offered twice, counted for the extracts' own spacing.
@@ -2660,9 +2640,9 @@ const IndexPRD4 = () => {
             orchestrationVersionId: director.versionId,
             payload: { videoId: video.id, reason: selection.reason, confidence: selection.confidence, presentation: selection.presentation,
               source: "extract_selector", dialogue: video.dialogue ?? null, selectionMs: selection.latencyMs,
-              replyCue: selection.replyCue, videoCue: selection.videoCue, complement: selection.complement, timeoutMs, model: selectorModel,
+              replyCue: selection.replyCue, timeoutMs, model: selectorModel,
               ...(video.after_reply ? { afterReplyBox: true } : {}),
-              ...extractJournal(null, video.id) },
+              ...extractJournal(selection.memoryRef, video.id) },
           });
           const startExtract = () => dispatchCinematicRef.current({
             type: "decided",
@@ -2703,7 +2683,7 @@ const IndexPRD4 = () => {
               extractMetaRef.current = null;
             }
             const skipReason = voiceTimedOut && !lateBlocked ? "extract_voice_not_audible" : lateBlocked ?? "extract_cue_wait_lost";
-            logExtractSkip(skipReason, { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...extractJournal(null, video.id) });
+            logExtractSkip(skipReason, { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...extractJournal(selection.memoryRef, video.id) });
           };
           scheduleCueStart({ delayMs: cueDelay, speechStartedAt: () => firstPlaybackAt, now: () => performance.now(),
             fire: (waitMs) => skipCueExtract(waitMs), onVoiceTimeout: (waitMs) => skipCueExtract(waitMs, true) });

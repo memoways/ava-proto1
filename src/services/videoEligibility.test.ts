@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { countPlayedExtracts, selectEligibleVideos, videoAvailableForCharacter, type EligibilityVideo } from "./videoEligibility";
+import { selectEligibleVideos, videoAvailableForCharacter, type EligibilityVideo } from "./videoEligibility";
 
 const v = (id: string, extra: Partial<EligibilityVideo> = {}): EligibilityVideo => ({ id, type: "mid_conversation", ...extra });
 const ids = (videos: EligibilityVideo[]) => videos.map((video) => video.id);
-const base = { currentCharacter: "max", playedVideoIds: [] as string[], extractsShown: 0, minExtractsBeforeCinematic: 2 };
+const base = { currentCharacter: "max", playedVideoIds: [] as string[] };
 
 const catalog = [
   v("ext-1", { nature: "extract", characters: ["max"] }),
@@ -13,34 +13,8 @@ const catalog = [
 ];
 
 describe("selectEligibleVideos", () => {
-  it("seen path keeps transformed videos only (empty nature counts as transformed)", () => {
-    expect(ids(selectEligibleVideos(catalog, { ...base, path: "seen" }))).toEqual(["tr-1", "tr-2"]);
-  });
-
-  it("unseen path offers extracts first while the threshold is not reached", () => {
-    expect(ids(selectEligibleVideos(catalog, { ...base, path: "unseen", extractsShown: 1 }))).toEqual(["ext-1", "ext-2"]);
-  });
-
-  it("unseen path opens transformed videos once enough extracts were shown", () => {
-    expect(ids(selectEligibleVideos(catalog, { ...base, path: "unseen", extractsShown: 2 }))).toEqual(["ext-1", "ext-2", "tr-1", "tr-2"]);
-  });
-
-  it("unseen path without any eligible extract keeps the current behaviour", () => {
-    const noExtract = catalog.filter((video) => video.nature !== "extract");
-    expect(ids(selectEligibleVideos(noExtract, { ...base, path: "unseen" }))).toEqual(["tr-1", "tr-2"]);
-    // Extracts all played: transformed videos are no longer held back.
-    expect(ids(selectEligibleVideos(catalog, { ...base, path: "unseen", playedVideoIds: ["ext-1", "ext-2"], extractsShown: 1 })))
-      .toEqual(["tr-1", "tr-2"]);
-  });
-
-  it("unseen path ignores extracts reserved for another character", () => {
-    const emmaExtract = [v("ext-emma", { nature: "extract", characters: ["emma"] }), v("tr", { nature: "transformed" })];
-    expect(ids(selectEligibleVideos(emmaExtract, { ...base, path: "unseen" }))).toEqual(["tr"]);
-  });
-
-  it("unknown path applies no nature filter", () => {
-    expect(ids(selectEligibleVideos(catalog, { ...base, path: null }))).toEqual(["ext-1", "ext-2", "tr-1", "tr-2"]);
-    expect(ids(selectEligibleVideos(catalog, { ...base, path: undefined }))).toEqual(["ext-1", "ext-2", "tr-1", "tr-2"]);
+  it("keeps transformed videos only (empty nature counts as transformed); extracts never", () => {
+    expect(ids(selectEligibleVideos(catalog, base))).toEqual(["tr-1", "tr-2"]);
   });
 
   it("filters by the character on the line, with all/empty/absent open to everyone", () => {
@@ -51,29 +25,23 @@ describe("selectEligibleVideos", () => {
       v("empty", { characters: [] }),
       v("absent"),
     ];
-    expect(ids(selectEligibleVideos(videos, { ...base, path: "seen", currentCharacter: "emma" })))
+    expect(ids(selectEligibleVideos(videos, { ...base, currentCharacter: "emma" })))
       .toEqual(["emma-only", "all", "empty", "absent"]);
   });
 
   it("excludes intro videos and already played videos", () => {
     const videos = [v("intro", { type: "intro" }), v("Intro2", { type: " Intro " }), v("played"), v("free")];
-    expect(ids(selectEligibleVideos(videos, { ...base, path: null, playedVideoIds: ["played"] }))).toEqual(["free"]);
+    expect(ids(selectEligibleVideos(videos, { ...base, playedVideoIds: ["played"] }))).toEqual(["free"]);
   });
 
   it("keeps the input order (no chronology imposed)", () => {
-    const videos = [v("b", { nature: "extract" }), v("a", { nature: "extract" })];
-    expect(ids(selectEligibleVideos(videos, { ...base, path: "unseen" }))).toEqual(["b", "a"]);
+    const videos = [v("b"), v("a")];
+    expect(ids(selectEligibleVideos(videos, base))).toEqual(["b", "a"]);
   });
 
-  it("with untagged videos the seen path matches today's list except intro", () => {
+  it("with untagged videos the pool matches today's list except intro", () => {
     const today = [v("x"), v("y", { type: "interlude" }), v("z", { type: "intro" })];
-    expect(ids(selectEligibleVideos(today, { ...base, path: "seen" }))).toEqual(["x", "y"]);
-  });
-});
-
-describe("countPlayedExtracts", () => {
-  it("counts only played videos whose nature is extract", () => {
-    expect(countPlayedExtracts(catalog, ["ext-1", "tr-1", "unknown"])).toBe(1);
+    expect(ids(selectEligibleVideos(today, base))).toEqual(["x", "y"]);
   });
 });
 

@@ -996,6 +996,12 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   const sentUnits = rag.selected.filter((_, index) => ragSent.includes(`Souvenir ${index + 1}\n`));
   const sentRagIds = sentUnits.map((unit) => unit.id);
   const sentMemoryRefs = [...new Set(sentUnits.flatMap((unit) => unit.memoryRefs ?? []))];
+  // Extracts lot 18: each sent souvenir with its code and full text, to identify the one being told.
+  const sentMemories = sentUnits.flatMap((unit) => {
+    const ref = unit.memoryRefs?.[0];
+    const content = (input.ragCandidates ?? []).find((candidate) => candidate.id === unit.id)?.content;
+    return ref && content ? [{ ref, text: cleanRagContent(content) }] : [];
+  });
 
   // Souvenirs lot 1: every removal of a turn section is announced, never silent.
   const turnWarnings: PromptBudgetWarning[] = [];
@@ -1093,6 +1099,7 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
       memoryLastTurn: memory.lastTurn,
       sentRagIds,
       sentMemoryRefs,
+      sentMemories,
       reservedSections: OPTIMIZED_V3_SECTION_RESERVATIONS.enabled ? { ...OPTIMIZED_V3_SECTION_RESERVATIONS.sections } : {},
       ...(replyBlock ? { replyBlock: {
         field: replyBlock.field,

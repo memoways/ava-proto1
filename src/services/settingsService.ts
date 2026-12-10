@@ -4,7 +4,6 @@ import { DEFAULT_SPEECH_PACE, normalizeSpeechPace, type SpeechPaceSettings } fro
 import { HANDS_FREE_DEFAULTS, normalizeHandsFreeSettings, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
 import defaultSettings from "@/config/settings.json";
 import { DEFAULT_TEXT_MODEL } from "../../supabase/functions/_shared/llmModels";
-import { DEFAULT_MIN_EXTRACTS_BEFORE_CINEMATIC } from "@/services/videoEligibility";
 import {
   DEFAULT_CINEMATIC_PRESENTATION,
   DEFAULT_OVERLAY_VIDEO_GAIN_DB,
@@ -929,8 +928,6 @@ export interface VideoTriggerSettings {
   MAX_PER_SESSION: number;
   /** Réservé : ne déclenche que si au moins N labels ont été extraits ce tour. */
   MIN_LABELS_REQUIRED: number;
-  /** Parcours « film pas vu » : extraits du film à montrer avant une vidéo transformée. */
-  MIN_EXTRACTS_BEFORE_CINEMATIC: number;
   /**
    * « interrupt » (défaut, comportement historique) : la vidéo suspend la conversation après la réponse.
    * « overlay » : la vidéo remplace l'image du personnage pendant la réponse qui l'a motivée.
@@ -965,7 +962,6 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   MIN_TURNS_BETWEEN: 3,
   MAX_PER_SESSION: 0,
   MIN_LABELS_REQUIRED: 1,
-  MIN_EXTRACTS_BEFORE_CINEMATIC: DEFAULT_MIN_EXTRACTS_BEFORE_CINEMATIC,
   PRESENTATION: DEFAULT_CINEMATIC_PRESENTATION,
   OVERLAY_VIDEO_GAIN_DB: DEFAULT_OVERLAY_VIDEO_GAIN_DB,
   OVERLAY_CUE_ALIGNED: false,
@@ -1032,12 +1028,6 @@ export async function saveNewsletterSettingsToDB(settings: NewsletterSettings): 
 // ===== Film extract settings (extracts lot 1: stored and editable, read by the selection in lot 2) =====
 
 /**
- * Link between extracts and memories (memories lot 2): « off » ignores them, « preference » puts the
- * linked extracts first, « required » offers only linked extracts.
- */
-export type ExtractMemoryLink = "off" | "preference" | "required";
-
-/**
  * When a silent extract plays (lot 10): « during » lays it over the voice as soon as it is chosen (the video can
  * end before the sentence it illustrates is spoken); « after » plays it once the character has finished, to show
  * what was just told; « cue » (lot 11) lays it over the voice when the character reaches the sentence it illustrates
@@ -1056,8 +1046,6 @@ export interface ExtractSettings {
   MAX_PER_SESSION: number;
   /** Extrait parlé : exige une transcription vérifiée par un humain (recommandé : oui). */
   REQUIRE_VERIFIED_TRANSCRIPT: boolean;
-  /** Lien avec les souvenirs envoyés au personnage pour la réplique en cours (défaut : préférence). */
-  MEMORY_LINK: ExtractMemoryLink;
   /** Moment d'un extrait silencieux : pendant la parole (défaut, comportement d'avant) ou après la réplique. */
   PLACEMENT: ExtractPlacement;
 }
@@ -1070,7 +1058,6 @@ export const extractDefaults: ExtractSettings = {
   MIN_TURNS_BETWEEN: 2,
   MAX_PER_SESSION: 0,
   REQUIRE_VERIFIED_TRANSCRIPT: true,
-  MEMORY_LINK: "preference",
   PLACEMENT: "during",
 };
 
@@ -1078,14 +1065,9 @@ export function extractPlacementFrom(value: unknown): ExtractPlacement {
   return value === "after" || value === "cue" ? value : "during";
 }
 
-/** An unknown stored value falls back to the default. */
-export function extractMemoryLinkFrom(value: unknown): ExtractMemoryLink {
-  return value === "off" || value === "required" ? value : "preference";
-}
-
 export async function loadExtractSettingsFromDB(): Promise<ExtractSettings> {
   const settings = await loadFromDB(EXTRACT_STORAGE_KEY, extractDefaults);
-  return { ...settings, MEMORY_LINK: extractMemoryLinkFrom(settings.MEMORY_LINK), PLACEMENT: extractPlacementFrom(settings.PLACEMENT) };
+  return { ...settings, PLACEMENT: extractPlacementFrom(settings.PLACEMENT) };
 }
 
 export async function saveExtractSettingsToDB(settings: ExtractSettings): Promise<void> {
