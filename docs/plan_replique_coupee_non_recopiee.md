@@ -28,3 +28,11 @@ tours échoués ou annulés) ne sont pas analysés.
 
 Appel réel : couper le personnage dès les premiers mots, puis poser une autre question. La réponse doit porter sur la
 nouvelle phrase et ne pas être la copie de la réplique coupée (`sessions.conversation_log`).
+
+## Appel réel du 10 décembre (`01214128`, `2067a61f`)
+
+- Coupures à 39 ms (message 13) et 0 ms (message 15) : la réplique suivante est neuve.
+- Coupure à 4,7 s (message 7) : le message 9 la reprend mot pour mot. La note reste au-delà de 2 s, avec « Ne redis pas
+  ce début à l'identique » et « Intention privée à reprendre si pertinente » ; la consigne n'a pas été suivie. Le but du
+  lot n'est donc atteint que sous 2 s. Suite proposée, non approuvée : pour une réplique coupée, retirer « à reprendre »
+  et la continuation, et demander de répondre à la nouvelle phrase sans recommencer la réplique.
