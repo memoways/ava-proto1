@@ -235,6 +235,7 @@ function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLa
         {(turn.emotions ?? []).map((emotion) => <LabelMark key={`e-${emotion}`} label={emotion} list={vocabulary?.emotions} />)}
         {(turn.stakes ?? []).map((stake) => <LabelMark key={`s-${stake}`} label={stake} list={vocabulary?.stakes} />)}
         {turn.liveRatingScore != null && <Badge variant="outline" data-testid="video-decision-live-score">note {turn.liveRatingScore}/5</Badge>}
+        {turn.liveComments?.length ? <Badge variant="outline" data-testid="video-decision-comment-count">{turn.liveComments.length} commentaire{turn.liveComments.length > 1 ? "s" : ""}</Badge> : null}
         {turn.quote && <span className="text-muted-foreground">{turn.quote}</span>}
         {turn.degraded && <span className="text-xs text-muted-foreground">journal partiel</span>}
       </CollapsibleTrigger>
@@ -247,6 +248,7 @@ function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLa
         {turn.memoryLine && <p data-testid="video-decision-memory">{turn.memoryLine}</p>}
         {turn.afterReplyLine && <p data-testid="video-decision-after-reply">{turn.afterReplyLine}</p>}
         {turn.liveRatingLine && <p data-testid="video-decision-live-rating" className="font-medium text-amber-700 dark:text-amber-300">{turn.liveRatingLine}</p>}
+        {turn.liveComments?.map((line, index) => <p key={index} data-testid="video-decision-live-comment" className="text-amber-700 dark:text-amber-300">{line}</p>)}
         <p>
           Candidates{turn.candidateCount != null ? ` (${turn.candidateCount})` : ""} :{" "}
           {turn.candidates.length ? turn.candidates.map((candidate) => candidate.title).join(", ") : "non enregistrées"}
@@ -284,6 +286,12 @@ function SessionList({ sessions, vocabulary }: { sessions: DecisionSession[]; vo
             </CollapsibleTrigger>
             <CollapsibleContent className="px-3 pb-3">
               {session.turns.map((turn) => <TurnRow key={turn.key} turn={turn} vocabulary={vocabulary} />)}
+              {session.liveComments?.length ? (
+                <div className="border-t py-2 text-xs text-amber-700 dark:text-amber-300" data-testid="video-decision-session-comments">
+                  <p className="font-medium">Commentaires sur des tours sans décision vidéo au journal</p>
+                  {session.liveComments.map((line, index) => <p key={index}>{line}</p>)}
+                </div>
+              ) : null}
             </CollapsibleContent>
           </Collapsible>
         );

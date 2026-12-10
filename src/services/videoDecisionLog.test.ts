@@ -420,4 +420,22 @@ describe("loadVideoDecisions", () => {
     expect(refused.error).toBeNull();
     expect(refused.turns.some((turn) => turn.liveRatingLine)).toBe(false);
   });
+  it("shows live comments under the cinematic, under the turn for a missing one, else on the session (lot 3)", async () => {
+    const events = [
+      event({ event_type: "cinematic_recommended", payload: { mechanism: "overlay", videoId: "v-feu", candidates: [] } }),
+      event({ event_type: "cinematic_played", payload: { videoId: "v-feu" } }),
+      event({ event_type: "cinematic_blocked", turn_index: 5, turn_id: "turn-5", payload: { mechanism: "overlay", blockedReason: "overlay_past_recount" } }),
+    ];
+    const base = reader({ events, videos: [{ id: "v-feu", title: "Coups de feu", themes: [], characters: [] }] });
+    const row = (patch: Partial<CinematicFeedbackRow>): CinematicFeedbackRow => ({ id: "x", session_id: "session-a", turn_index: null, video_id: null,
+      source: "live", kind: "comment", score: null, video_position_ms: null, comment_text: null, structured: null, created_at: "2026-11-20T10:00:09.000Z", ...patch });
+    const report = await loadVideoDecisions({ sinceDays: 30, reader: { ...base, feedback: async () => ({ data: [
+      row({ id: "c1", video_id: "v-feu", turn_index: 3, comment_text: "trop courte", structured: { kind: "this_cinematic" } }),
+      row({ id: "c2", kind: "missed", turn_index: 5, comment_text: "le lac au matin", structured: { kind: "missed_here" } }),
+      row({ id: "c3", kind: "missed", turn_index: 8, comment_text: "la gare" }),
+    ], error: null }) } });
+    expect(report.turns.find((turn) => turn.outcome === "played")?.liveComments).toEqual(["Commentaire sur la cinématique : « trop courte »"]);
+    expect(report.turns.find((turn) => turn.turnIndex === 5)?.liveComments).toEqual(["Il en manquait une ici : « le lac au matin »"]);
+    expect(report.sessions[0].liveComments).toEqual(["Tour 8 · Il en manquait une ici : « la gare »"]);
+  });
 });

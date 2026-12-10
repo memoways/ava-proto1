@@ -16,6 +16,7 @@ import {
   type VocabularyLoad,
 } from "@/services/videoLabelVocabulary";
 import { latestLiveRatings, liveRatingLine, type CinematicFeedbackRow } from "@/services/cinematicLiveRating";
+import { attachLiveComments } from "@/services/cinematicComment";
 
 export const VIDEO_DECISION_CANDIDATE_LIMIT = 16;
 export const VIDEO_DECISION_TITLE_MAX = 80;
@@ -311,6 +312,8 @@ export interface DecisionTurn {
   /** Live rating given in « Mode test cinématiques » (cinematics lot 2), read-only. */
   liveRatingLine?: string | null;
   liveRatingScore?: number | null;
+  /** Voice comments given live on this turn or its cinematic (cinematics lot 3), read-only. */
+  liveComments?: string[];
   themes: string[];
   topics: string[];
   emotions: string[];
@@ -325,6 +328,8 @@ export interface DecisionSession {
   title: string;
   startedAt: string;
   turns: DecisionTurn[];
+  /** Live comments on a turn this journal does not show (lot 3). */
+  liveComments?: string[];
 }
 
 /** Session columns needed to rebuild the human title. `gm_post_turn_log` stays for the theme join. */
@@ -981,7 +986,7 @@ export function supabaseDecisionReader(client: typeof supabase = supabase): Deci
       return (client.from("cinematic_feedback" as never) as unknown as {
         select: (columns: string) => { in: (column: string, values: string[]) => Promise<QueryResult<CinematicFeedbackRow>> };
       })
-        .select("id, session_id, turn_index, video_id, source, kind, score, video_position_ms, created_at")
+        .select("id, session_id, turn_index, video_id, source, kind, score, video_position_ms, comment_text, structured, created_at")
         .in("session_id", ids);
     },
     sessionLogs(ids) {
@@ -1071,13 +1076,19 @@ export async function loadVideoDecisions(options: {
       metas.set(row.id, row);
     }
   }
-  const ratings = reader.feedback ? await readLiveRatings(reader, sessionIds) : new Map();
-  const sessions = groupBySession(events, catalog, logs).map((session) => ({
+  const feedbackRows = reader.feedback ? await readFeedback(reader, sessionIds) : [];
+  const ratings = latestLiveRatings(feedbackRows);
+  const grouped = groupBySession(events, catalog, logs);
+  const comments = attachLiveComments(grouped.flatMap((session) => session.turns), feedbackRows);
+  const sessions = grouped.map((session) => ({
     ...session,
     title: decisionSessionTitle(metas.get(session.sessionId), session.startedAt),
+    ...(comments.unmatched.get(session.sessionId) ? { liveComments: comments.unmatched.get(session.sessionId) } : {}),
     turns: session.turns.map((turn) => {
       const rating = turn.outcome === "played" && turn.videoId ? ratings.get(`${turn.sessionId}:${turn.videoId}`) : undefined;
-      return rating ? { ...turn, liveRatingLine: liveRatingLine(rating), liveRatingScore: rating.score } : turn;
+      const lines = comments.byTurn.get(turn);
+      const rated = rating ? { ...turn, liveRatingLine: liveRatingLine(rating), liveRatingScore: rating.score } : turn;
+      return lines ? { ...rated, liveComments: lines } : rated;
     }),
   }));
   const turns = sessions.flatMap((session) => session.turns);
@@ -1106,19 +1117,19 @@ export async function loadVideoDecisions(options: {
   };
 }
 
-/** Live ratings of the journal's sessions; a missing table or a refused read simply shows no rating. */
-async function readLiveRatings(reader: DecisionReader, sessionIds: string[]): Promise<ReturnType<typeof latestLiveRatings>> {
+/** Live ratings and comments of the journal's sessions; a missing table or a refused read simply shows none. */
+async function readFeedback(reader: DecisionReader, sessionIds: string[]): Promise<CinematicFeedbackRow[]> {
   const rows: CinematicFeedbackRow[] = [];
   try {
     for (let index = 0; index < sessionIds.length; index += 100) {
       const page = await reader.feedback!(sessionIds.slice(index, index + 100));
-      if (page.error) return new Map();
+      if (page.error) return [];
       rows.push(...(page.data ?? []));
     }
   } catch {
-    return new Map();
+    return [];
   }
-  return latestLiveRatings(rows);
+  return rows;
 }
 
 /** Badge text for a video card. An unreadable journal is not “never played”. */
