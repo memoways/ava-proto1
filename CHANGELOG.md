@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence : recherche de souvenirs pendant le silence] — 2026-12-10
+
+### Added
+- `src/services/souvenirPrefetch.ts` : en mains libres, la recherche de souvenirs du tour est lancée quand le texte
+  reconnu est stable depuis 300 ms, pendant le silence de fin de parole. Le tour la reprend seulement si sa recherche
+  serait exactement la même (question au caractère près, contexte, paramètres, personnage, session) ; sinon il cherche
+  comme avant. Au plus une recherche jetée par prise de parole. Audit du 10 décembre, candidat A1.
+- Télémétrie `voice_turn_events` (JSON, sans migration) : segment `souvenir_prefetch_used`, `_redone` ou `_absent`,
+  avec l'avance prise.
+
+### Changed
+- `prd4Orchestrator` : les paramètres de la recherche viennent de `buildSouvenirSearch`, partagée par le tour et par la
+  recherche anticipée. Souvenirs donnés au personnage inchangés à texte final égal (test). `handsFreeVoice.ts`, Edge
+  Functions, migrations, réglages et prompts inchangés. Gain pas encore mesuré en réel.
+
 ## [Latence : audit mesuré] — 2026-12-10
 
 ### Added

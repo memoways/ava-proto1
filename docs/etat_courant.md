@@ -1,3 +1,11 @@
+**Latence, audit lot 1 : recherche de souvenirs pendant le silence (10 décembre, code client)** : en mains libres,
+la recherche de souvenirs part quand le texte reconnu est stable depuis 300 ms, sans attendre la fin du silence ; le
+tour la reprend seulement si sa recherche serait exactement la même, sinon il cherche comme avant. Mêmes souvenirs à
+texte final égal (test), décision de fin de tour inchangée, au plus 2 appels Voyage de trop par prise de parole.
+**Gain pas encore mesuré** : à lire sur ≥ 10 tours réels après publication de la preview (segments
+`souvenir_prefetch_*` dans `voice_turn_events`). [Résultat](audit_latence_2026-12-10.md#résultat-du-lot-1-10-décembre-2026) ·
+[reprise lot 2](prompt_reprise_latence_audit_lot_2.md).
+
 **Latence : audit mesuré (10 décembre, aucun code)** : en voix seule sur `sandbox-ulrich`, premier son 2,80 s en
 médiane après la décision de tour (219 tours), précédé de 0,85 s de silence voulu. Le plus gros morceau restant est la
 préparation avant le modèle, 1,0 s, dont la recherche de souvenirs 0,83 s et l'écriture de l'état de passage 0,11 s.

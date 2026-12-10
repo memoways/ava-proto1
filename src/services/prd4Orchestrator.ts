@@ -66,7 +66,8 @@ import {
   selectEarlierSelfIntroductions, selectIsAccountFollowUp, selectIsRecall, selectPreviousCallLeftAbruptly,
   selectSouvenirsToSetAside,
 } from "@/services/callState";
-import { searchSouvenirs, type FusedRAGQueryDetailed } from "@/services/ragQueryFusion";
+import { searchSouvenirs, type FusedRAGQueryDetailed, type SouvenirSearch } from "@/services/ragQueryFusion";
+import type { SouvenirPrefetcher } from "@/services/souvenirPrefetch";
 import { canRetryCharacterResponse, characterRecoveryLine, latestCallTransfer } from './characterConversationContinuity';
 import { validateRecoverySpeech } from './responseIntentStream';
 import { buildGmOffEvaluation, resolveCharacterGuidance, resolveGmMode, type GmGuidancePart } from './gmSpeechGuidance';
@@ -92,6 +93,8 @@ export interface PRD4TurnInput {
   onVersionsObserved?: (prompt: string | null, config: string | null) => void;
   onGmObserved?: (service: ServiceObservation, spans: ServerObservation) => void;
   onSpeechRuntimeReady?: (value: { rugosite: number; states: string[] }) => void;
+  /** Latency audit A1: search started during the end-of-speech silence; the turn takes it when identical. */
+  souvenirPrefetch?: Pick<SouvenirPrefetcher, "take">;
   sessionId: string | null;
   conversationHistory: ConversationMessage[];
   userMessage: string;
@@ -264,6 +267,72 @@ export function characterRetrySpanName(error: unknown): string {
   return "character_retry_other";
 }
 
+type TurnGameplay = ReturnType<typeof getGameplaySettings> | null;
+
+/**
+ * The souvenir search of a turn, from what the turn reads. One computation for the turn and for the search
+ * started during the end-of-speech silence, so both ask exactly the same thing.
+ */
+export function buildSouvenirSearch(args: {
+  callState: ReturnType<typeof callStateFromHistory>;
+  activeCharacter: CharacterExecutionContext["characterKey"];
+  /** The player's sentence as the turn reads it (already joined to an unheard one). */
+  userMessage: string;
+  recentConversation: ConversationMessage[];
+  characterContext: CharacterExecutionContext;
+  gameplay: TurnGameplay;
+  promptVariant: Parameters<typeof characterRagTopKForVariant>[0];
+  evaluationOverrides?: PRD4TurnInput["evaluationOverrides"];
+  /** No session (replay, bench): the only case where the search may read the player's messages alone. */
+  sessionless?: boolean;
+  signal?: AbortSignal;
+}): { search: SouvenirSearch; setAside: ReadonlySet<string>; topK: number } {
+  const { callState, activeCharacter, userMessage, gameplay, evaluationOverrides } = args;
+  const playerOnly = args.sessionless === true && evaluationOverrides?.ragQueryPlayerOnly === true;
+  const recent = args.recentConversation.slice(-2).filter((m) => !playerOnly || m.role === "user").map((m) => m.content).join(" ");
+  // A follow-up of an account asks for more results, then leaves out the souvenirs already received.
+  const setAside = selectSouvenirsToSetAside(callState, activeCharacter, userMessage);
+  // Follow-ups keep the contextualised search alone, even when nothing is to be set aside.
+  const fusion = gameplay?.RAG_QUERY_FUSION === true && !selectIsAccountFollowUp(callState, activeCharacter, userMessage);
+  const topK = evaluationOverrides?.ragTopK ?? characterRagTopKForVariant(args.promptVariant, gameplay?.RAG_TOP_K);
+  const retrieveK = evaluationOverrides?.ragRetrieveK ?? gameplay?.RAG_RETRIEVE_K ?? RAG_DEFAULT_RETRIEVE_K;
+  return {
+    setAside,
+    topK,
+    search: {
+      question: userMessage,
+      recentContext: recent,
+      matchCount: setAside.size ? Math.max(topK, Math.min(retrieveK, topK + setAside.size)) : topK,
+      matchThreshold: evaluationOverrides?.ragThreshold ?? gameplay?.RAG_MATCH_THRESHOLD,
+      fusion,
+      options: {
+        characterId: args.characterContext.characterId,
+        characterContext: args.characterContext,
+        rerank: evaluationOverrides?.ragRerank ?? gameplay?.RAG_RERANK_ENABLED,
+        retrieveK,
+        rerankModel: evaluationOverrides?.ragRerankModel ?? gameplay?.RAG_RERANK_MODEL,
+        rerankTruncation: evaluationOverrides?.ragRerankTruncation ?? gameplay?.RAG_RERANK_TRUNCATION,
+        signal: args.signal,
+        timeoutMs: RAG_DEGRADED_MODE_DEADLINE_MS,
+      },
+    },
+  };
+}
+
+/**
+ * The same search before the turn exists: what `processPRD4Turn` would ask for this history and this sentence.
+ * Live calls only (no replay override).
+ */
+export function buildLiveSouvenirSearch(input: Pick<PRD4TurnInput, "conversationHistory" | "userMessage" | "characterContext">): SouvenirSearch {
+  const joined = joinUnheardTurn(callStateFromHistory(input.conversationHistory), input.userMessage);
+  const gameplay = (() => { try { return getGameplaySettings(); } catch { return null; } })();
+  return buildSouvenirSearch({
+    callState: joined.state, activeCharacter: input.characterContext.characterKey, userMessage: joined.text,
+    recentConversation: selectRecentConversation(projectDeliveredConversation([...joined.state.messages])),
+    characterContext: input.characterContext, gameplay, promptVariant: gameplay?.MAX_PROMPT_VARIANT,
+  }).search;
+}
+
 export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnResult> {
   assertCharacterExecutionContext(input.characterContext);
   input.signal?.throwIfAborted();
@@ -372,35 +441,25 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     ragContext = formatMaxRAGContext(frozenRagMatches, maxRagFormatOptionsForVariant(promptVariant));
     knowledgeContext = buildKnowledgeContextFromRAG(frozenRagMatches);
   } else try {
-    const playerOnly = !input.sessionId && evaluationOverrides?.ragQueryPlayerOnly === true;
-    const recent = recentConversation.slice(-2).filter((m) => !playerOnly || m.role === "user").map((m) => m.content).join(" ");
-    // A follow-up of an account asks for more results, then leaves out the souvenirs already received.
-    const setAside = selectSouvenirsToSetAside(callState, activeCharacter, input.userMessage);
-    // Follow-ups keep the contextualised search alone, even when nothing is to be set aside.
-    const fusion = gameplay?.RAG_QUERY_FUSION === true && !selectIsAccountFollowUp(callState, activeCharacter, input.userMessage);
-    const topK = evaluationOverrides?.ragTopK ?? characterRagTopKForVariant(promptVariant, gameplay?.RAG_TOP_K);
-    const retrieveK = evaluationOverrides?.ragRetrieveK ?? gameplay?.RAG_RETRIEVE_K ?? RAG_DEFAULT_RETRIEVE_K;
-    ragDetailed = await withTimeout(
+    const { search, setAside, topK } = buildSouvenirSearch({ callState, activeCharacter, userMessage: input.userMessage,
+      recentConversation, characterContext: input.characterContext, gameplay, promptVariant,
+      evaluationOverrides, sessionless: !input.sessionId, signal: input.signal });
+    // Latency audit A1: the search started during the end-of-speech silence serves when it is this very search.
+    const taken = await withTimeout(
       "prd4_rag",
-      searchSouvenirs({
-        question: input.userMessage,
-        recentContext: recent,
-        matchCount: setAside.size ? Math.max(topK, Math.min(retrieveK, topK + setAside.size)) : topK,
-        matchThreshold: evaluationOverrides?.ragThreshold ?? gameplay?.RAG_MATCH_THRESHOLD,
-        fusion,
-        options: {
-          characterId: input.characterContext.characterId,
-          characterContext: input.characterContext,
-          rerank: evaluationOverrides?.ragRerank ?? gameplay?.RAG_RERANK_ENABLED,
-          retrieveK,
-          rerankModel: evaluationOverrides?.ragRerankModel ?? gameplay?.RAG_RERANK_MODEL,
-          rerankTruncation: evaluationOverrides?.ragRerankTruncation ?? gameplay?.RAG_RERANK_TRUNCATION,
-          signal: input.signal,
-          timeoutMs: RAG_DEGRADED_MODE_DEADLINE_MS,
-        },
-      }),
+      input.souvenirPrefetch
+        ? input.souvenirPrefetch.take(search, input.sessionId)
+        : searchSouvenirs(search).then((result) => ({ result, status: null, leadMs: 0 })),
       RAG_DEGRADED_MODE_DEADLINE_MS,
     );
+    ragDetailed = taken.result;
+    if (taken.status) {
+      try {
+        input.onServerObserved?.({ request_id: `${turnId}:souvenir-prefetch`, clock: "client_monotonic",
+          client_origin_at: ragStart - taken.leadMs,
+          spans: [{ name: `souvenir_prefetch_${taken.status}`, start_ms: 0, end_ms: taken.leadMs, status: "ok" }] });
+      } catch { /* diagnostic only */ }
+    }
     try { if (ragDetailed.serverObservation) input.onServerObserved?.(ragDetailed.serverObservation); } catch { /* diagnostic only */ }
     if (setAside.size) ragDetailed = { ...ragDetailed, matches: ragDetailed.matches.filter((match) => !setAside.has(match.id)).slice(0, topK) };
     const matches = ragDetailed.matches;

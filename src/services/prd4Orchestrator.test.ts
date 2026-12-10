@@ -80,7 +80,8 @@ import { fetchCharacterStateProfile, fetchCharacterSpeechRuntime, fetchPinnedDir
 import { loadCharacterPrompt } from '@/services/characterPromptService';
 import speechSheets from '@/agents/__fixtures__/speechSandbox20261025.json';
 import { getGameplaySettings } from "@/services/settingsService";
-import { streamPRD4Turn, processPRD4Turn as processPRD4TurnImpl, type PRD4TurnInput } from "@/services/prd4Orchestrator";
+import { buildLiveSouvenirSearch, streamPRD4Turn, processPRD4Turn as processPRD4TurnImpl, type PRD4TurnInput } from "@/services/prd4Orchestrator";
+import { createSouvenirPrefetcher } from "@/services/souvenirPrefetch";
 import { createStreamedOutputSink } from "@/services/streamedOutputSink";
 import { cutStreamedReceipt } from "@/services/cutStreamedReply";
 import {
@@ -628,6 +629,40 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
       vi.mocked(queryRAGDetailed).mockClear();
       await processPRD4Turn({ sessionId: null, conversationHistory: makeConversation(2), userMessage: "Et après.", userRole: null, timeElapsedSeconds: 120 });
       expect(vi.mocked(queryRAGDetailed).mock.calls.map((call) => call[1])).toEqual(["question-2 response-2"]);
+    } finally {
+      vi.mocked(getGameplaySettings).mockReturnValue(base);
+    }
+  });
+
+  it("audit latence A1 : la recherche lancée pendant le silence sert le tour sans second appel, avec les mêmes souvenirs", async () => {
+    const base = getGameplaySettings();
+    vi.mocked(getGameplaySettings).mockReturnValue({ ...base, RAG_QUERY_FUSION: true });
+    try {
+      const turn = { sessionId: "session-prefetch", conversationHistory: makeConversation(2), userMessage: "Et l'hôtel ?", userRole: null, timeElapsedSeconds: 90 };
+      await processPRD4Turn(turn);
+      const ordinaryCalls = vi.mocked(queryRAGDetailed).mock.calls.map((call) => [call[0], call[1], call[2], call[3], { ...call[4], signal: undefined }]);
+      const ordinarySouvenirs = vi.mocked(simulateMaxResponse).mock.calls[0][0].ragCandidates;
+      vi.mocked(queryRAGDetailed).mockClear(); vi.mocked(simulateMaxResponse).mockClear();
+
+      const prefetch = createSouvenirPrefetcher();
+      expect(prefetch.start(buildLiveSouvenirSearch({ ...turn, characterContext: MAX_CONTEXT }), turn.sessionId)).toBe(true);
+      const earlyCalls = vi.mocked(queryRAGDetailed).mock.calls.map((call) => [call[0], call[1], call[2], call[3], { ...call[4], signal: undefined }]);
+      expect(earlyCalls).toEqual(ordinaryCalls);
+      const observed: string[] = [];
+      await processPRD4Turn({ ...turn, souvenirPrefetch: prefetch,
+        onServerObserved: (value) => observed.push(...value.spans.map((span) => span.name)) });
+      expect(vi.mocked(queryRAGDetailed)).toHaveBeenCalledTimes(ordinaryCalls.length);
+      expect(vi.mocked(simulateMaxResponse).mock.calls[0][0].ragCandidates).toEqual(ordinarySouvenirs);
+      expect(observed).toContain("souvenir_prefetch_used");
+
+      // Another final sentence: the early search is dropped and the turn asks its own question.
+      vi.mocked(queryRAGDetailed).mockClear();
+      prefetch.start(buildLiveSouvenirSearch({ ...turn, userMessage: "Et l'hôtel", characterContext: MAX_CONTEXT }), turn.sessionId);
+      const redone: string[] = [];
+      await processPRD4Turn({ ...turn, souvenirPrefetch: prefetch,
+        onServerObserved: (value) => redone.push(...value.spans.map((span) => span.name)) });
+      expect(vi.mocked(queryRAGDetailed).mock.calls.map((call) => call[0])).toEqual(["Et l'hôtel", "Et l'hôtel", "Et l'hôtel ?", "Et l'hôtel ?"]);
+      expect(redone).toContain("souvenir_prefetch_redone");
     } finally {
       vi.mocked(getGameplaySettings).mockReturnValue(base);
     }

@@ -112,7 +112,8 @@ export function projectServerObservation(input: ServerObservation, clientOrigin?
     "character_rag", "character_context_reads", "character_prompt_build", "character_attempt", "character_local_salvage",
     "character_retry_intent", "character_retry_sentence", "character_retry_empty", "character_retry_timeout", "character_retry_other",
     "character_gravity_guard", "character_handoff_preparation", "pre_turn_handoff_wait",
-    "pre_turn_handoff_prior_write", "pre_turn_handoff_read", "pre_turn_handoff_own_write"]);
+    "pre_turn_handoff_prior_write", "pre_turn_handoff_read", "pre_turn_handoff_own_write",
+    "souvenir_prefetch_used", "souvenir_prefetch_redone", "souvenir_prefetch_absent"]);
   return {
     request_id: String(input.request_id).slice(0, 160),
     ...(input.clock === "client_monotonic" && Number.isFinite(input.client_origin_at) && clientOrigin !== undefined
