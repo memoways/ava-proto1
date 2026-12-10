@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Une réplique coupée sans être entendue n'est plus recopiée (lot 19)] — 2026-12-10
+
+### Fixed
+- Le joueur coupe un personnage avant d'avoir entendu sa réplique, puis parle : le personnage la ressortait mot pour
+  mot au lieu de répondre à la phrase réunie (appel `f014f1db`, messages 23/25 et 29/31). La note privée du tour
+  suivant lui redonnait son texte avec « à reprendre si pertinente » ; sous 2 s de voix, elle n'est plus écrite.
+  Au-delà de 2 s, durée inconnue ou coupure sans parole du joueur : inchangé.
+
 ## [Les souvenirs envoyés suivent le jour demandé (lot 21)] — 2026-12-10
 
 ### Fixed

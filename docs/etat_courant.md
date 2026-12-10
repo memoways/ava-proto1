@@ -1,3 +1,10 @@
+**Réplique coupée non entendue, plus recopiée (10 décembre, lot 19, code client)** : sous 2 s de voix, la note privée
+du tour suivant ne redonne plus la réplique coupée (`cutUnheard`, `responseDelivery.ts`). Mesuré avant : 7 répliques
+identiques sur 36 qui suivaient une telle coupure (80 dernières sessions). **Pas encore essayé en réel** ; publication à
+vérifier. Au-delà de 2 s la note reste (une reprise presque identique vue à 2,1 s, non traitée). Lots 20-21 publiés
+(`48974f55`, relu le 10 décembre) ; appel `e006e477` : « hier » a donné des souvenirs J-1.
+[Plan](plan_replique_coupee_non_recopiee.md) · [reprise latence 1b](prompt_reprise_latence_audit_lot_1b.md).
+
 **Souvenirs du jour demandé (10 décembre, lot 21, code client)** : quand la question nomme un jour, et pendant les
 relances du récit, les souvenirs de ce jour (code `J-n`) passent devant ceux des autres jours ; la recherche rend
 alors tout son vivier (30 sur `sandbox-ulrich`), sans appel de plus. Sans jour demandé, rien ne change. Règle dans

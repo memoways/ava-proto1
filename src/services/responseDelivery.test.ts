@@ -66,3 +66,25 @@ describe('private note of a cut reply with no confirmed text', () => {
     expect(formatPrivateDeliveryContext([{ ...cut, delivered: 'Bonjour.', uncertain: ' Mon secret.', audibleMs: 6200 }])).not.toMatch(/secondes|pratiquement/);
   });
 });
+
+describe('a reply the player cut before hearing it (lot 19)', () => {
+  // Call f014f1db, turn 14: cut after 0.2 s, then copied word for word on the next turn.
+  const reply = 'Peter, c’est le mari d’Anne. C’est pour ça qu’elle le cherchait avec moi.';
+  const cut: ResponseDeliveryReceipt = { ...receipt, intent: { goal: 'Dire qui est Peter', points: [] }, generated: reply, delivered: '', uncertain: reply,
+    privateContinuation: '', status: 'cancelled', scheduledSamples: null, playedSamples: null, sampleRate: null, audibleMs: 232, cutByPlayer: true };
+
+  it('gives the character no private note, so it has nothing to copy', () => {
+    expect(formatPrivateDeliveryContext([cut])).toBe('');
+    expect(formatPrivateDeliveryContext([{ ...cut, audibleMs: 0 }])).toBe('');
+  });
+  it('stays out of the note of the following turns too', () => {
+    expect(formatPrivateDeliveryContext([cut, { ...receipt, turnId: 'turn-2', turnIndex: 2, status: 'completed' }])).toBe('');
+  });
+  it('keeps the note once the voice ran two seconds, or when its duration is unknown', () => {
+    expect(formatPrivateDeliveryContext([{ ...cut, audibleMs: 2107 }])).toContain(reply);
+    expect(formatPrivateDeliveryContext([{ ...cut, audibleMs: undefined }])).toContain(reply);
+  });
+  it('keeps the note of a reply nobody cut', () => {
+    expect(formatPrivateDeliveryContext([{ ...cut, cutByPlayer: undefined }])).toContain(reply);
+  });
+});
