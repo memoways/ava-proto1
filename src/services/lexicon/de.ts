@@ -41,6 +41,27 @@ export const deLexicon: Lexicon = {
     leftover: /^(?:[\p{L}\p{N}'’-]+\s+){0,2}[\p{L}\p{N}'’-]+\s*[.?!…]+\s*/u,
     acceptance: new RegExp(String.raw`^(?:(?:ähm|äh|ja|jaa|jo|ok|okay|also|na|gut|klar|sicher|ich\s+sagte|ich\s+sag(?:e)?)[\s,.…!]*)*(?:warum\s+nicht|wieso\s+nicht|nur\s+zu|leg\s+los|legen\s+sie\s+los|schieß\s+los|gerne?|bitte\s+(?:erzähl|erzählen\s+sie)|ich\s+(?:höre|hör)\s+(?:dir\s+|ihnen\s+|euch\s+)?zu|ich\s+würde\s+(?:das\s+)?gerne?\s+hören|(?:du\s+kannst|sie\s+können)\s+(?:weitermachen|weitererzählen|erzählen))(?:[\s,.…!]*(?:nur\s+zu|leg\s+los|ich\s+höre\s+(?:dir\s+|ihnen\s+)?zu|bitte|max|emma))*[\s,.…?!]*$`, "iu"),
   },
+  memoryDay: {
+    days: [
+      ["J-2", /(?<![\p{L}])(?:vorgestern|vor (?:zwei|2) tagen)(?![\p{L}])/giu],
+      ["J-1", /(?<![\p{L}])(?:gestern|vor (?:einem|1) tag)(?![\p{L}])/giu],
+      ["J-3", /(?<![\p{L}])vor (?:drei|3) tagen(?![\p{L}])/giu],
+      ["J-4", /(?<![\p{L}])(?:vor (?:vier|4) tagen|am ersten tag)(?![\p{L}])/giu],
+      ["J-5", /(?<![\p{L}])vor (?:fünf|5) tagen(?![\p{L}])/giu],
+      ["J-7", /(?<![\p{L}])(?:vor (?:sieben|7) tagen|vor (?:einer|1) woche)(?![\p{L}])/giu],
+      ["S-3", /(?<![\p{L}])vor (?:drei|3) wochen(?![\p{L}])/giu],
+      ["M-1", /(?<![\p{L}])vor (?:einem|1) monat(?![\p{L}])/giu],
+      ["M-3", /(?<![\p{L}])vor (?:drei|3) monaten(?![\p{L}])/giu],
+    ],
+    today: /(?<![\p{L}])(?:heute|heute früh)(?![\p{L}])/iu,
+    denial: /(?<![\p{L}])nicht[\s,]+$/iu,
+    earlier: /(?<![\p{L}])(?:davor|und vorher|kurz vorher)(?![\p{L}])/iu,
+    // Folded: umlauts lose their dots.
+    fillers: new Set(("aber alle alles also auch bitte dabei dann danach das dass denn der die dir doch erklar erklare erklaren "
+      + "erzahl erzahle erzahlen es etwas genau geschah geschehen ging halt ich ist kannst konnen konntest mal mehr mich mir "
+      + "nicht noch nun okay passiert passierte schon sie und uns verstehe von war was weiter weitererzahlen wie wirklich "
+      + "wissen wurde wurden zu zum").split(" ")),
+  },
   gravity: {
     // Read on the folded sentence: « Spaß » keeps its « ß », umlauts lose their dots.
     levity: /(?<![\p{L}])(?:ha(?:\s?ha)+|hi(?:\s?hi)+|he(?:\s?he)+|lol|witz(?:e|ig\p{L}*)?|scherz\p{L}*|lustig\p{L}*|amusant\p{L}*)(?![\p{L}])|[😀-🙏]/iu,

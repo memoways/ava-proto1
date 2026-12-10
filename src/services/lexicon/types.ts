@@ -16,6 +16,19 @@ export interface Lexicon {
     leftover: RegExp;
     acceptance: RegExp;
   };
+  /** `souvenirDay.ts`: the day of the story the player asks about, and whether a request stays on it. */
+  memoryDay: {
+    /** Day code of the souvenir references (`J-1`) and the words naming it, longest wording first (`g`). */
+    days: ReadonlyArray<readonly [string, RegExp]>;
+    /** Today: names a day only inside a request to be told (« comment tu vas aujourd'hui » asks nothing). */
+    today: RegExp;
+    /** Ends the words before a day that is being denied (« pas hier »). */
+    denial: RegExp;
+    /** The player goes back before what is being told. */
+    earlier: RegExp;
+    /** Words that name no subject (no accents, lower case, three letters or more). */
+    fillers: ReadonlySet<string>;
+  };
   /** `agents/gravity.ts`: lightness and domestic or sensory trivia a character never says. */
   gravity: {
     /** Read on the folded sentence (no accents, lower case). */

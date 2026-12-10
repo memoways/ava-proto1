@@ -27,6 +27,29 @@ export const frLexicon: Lexicon = {
     leftover: /^(?:[\p{L}\p{N}'’-]+\s+){0,2}[\p{L}\p{N}'’-]+\s*[.?!…]+\s*/u,
     acceptance: /^(?:(?:euh|oui|ouais|ok|okay|d['’]accord|ah|bon|alors|ben|bah|j['’]ai dit|je dis)[\s,.…!]*)*(?:pourquoi pas|vas[-\s]y|allez[-\s]y|je (?:t['’]|vous )[ée]coute|je veux bien|(?:tu peux|vous pouvez) continuer|go ahead|why not)(?:[\s,.…!]*(?:vas[-\s]y|je t['’][ée]coute|max|emma))*[\s,.…?!]*$/iu,
   },
+  memoryDay: {
+    days: [
+      ["J-2", /(?<![\p{L}-])avant[-\s]hier(?![\p{L}])|(?<![\p{L}])il y a (?:deux|2) jours/giu],
+      ["J-1", /(?<![\p{L}-])hier(?![\p{L}])|(?<![\p{L}])il y a (?:un|1) jour(?![\p{L}])/giu],
+      ["J-3", /(?<![\p{L}])il y a (?:trois|3) jours/giu],
+      ["J-4", /(?<![\p{L}])il y a (?:quatre|4) jours|(?<![\p{L}])le premier jour(?![\p{L}])/giu],
+      ["J-5", /(?<![\p{L}])il y a (?:cinq|5) jours/giu],
+      ["J-7", /(?<![\p{L}])il y a (?:sept|7) jours|(?<![\p{L}])il y a (?:une|1) semaine/giu],
+      ["S-3", /(?<![\p{L}])il y a (?:trois|3) semaines/giu],
+      ["M-1", /(?<![\p{L}])il y a (?:un|1) mois/giu],
+      ["M-3", /(?<![\p{L}])il y a (?:trois|3) mois/giu],
+    ],
+    today: /(?<![\p{L}])(?:aujourd['’]hui|ce matin)(?![\p{L}])/iu,
+    denial: /(?<![\p{L}])(?:pas|non)[\s,]+$/iu,
+    earlier: /(?<![\p{L}])(?:(?:et|juste)\s+avant(?![\p{L}-])|avant (?:[çc]a|cela))/iu,
+    fillers: new Set(("alors apres aussi autre autres avais avait avec bah beaucoup ben bien bon cela cette chose comme "
+      + "comment comprends continue continuer continuez dans decris detail details dire dis donc dont elle elles encore "
+      + "ensuite entendre est etait explique expliquer expliquez fait faire fais hein ils juste les leur lui maintenant "
+      + "mais mes moi moment mon nous oui ouais pas passe passer pendant peu peux peut plus pour pourrais pouvez puis "
+      + "quand que quel quelle qui quoi racontais raconte raconter racontes racontez rien savoir ses sont suis sur tes "
+      + "toi ton tous tout toute tres une vas veux viens voir voudrais vraiment vous aimerais aimerai fois "
+      + "finalement fond fin suite exactement vite stp plait merci non ecoute vrai accord").split(" ")),
+  },
   gravity: {
     levity: /\b(?:ha(?:\s?ha)+|hi(?:\s?hi)+|ah\s?ah|mdr|lol|blague|rigol\w*|marrant\w*|amusant\w*)\b|[😀-🙏]/iu,
     trivialTerms: [

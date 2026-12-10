@@ -1,4 +1,5 @@
 import { ResponseIntentParser, type ResponseIntent, type ResponseStreamContractVariant } from "./responseIntentStream";
+import { orderBySouvenirDay, selectSouvenirDay } from "@/services/souvenirDay";
 import type { SheetCompressionLevel } from "@/agents/sheetCompression";
 import { getSheetCompressionSettings, sheetCompressionFor } from "@/services/characterSheetCompression";
 import { isCharacterTimeCuesEnabled } from "@/services/characterTimeCues";
@@ -285,7 +286,7 @@ export function buildSouvenirSearch(args: {
   /** No session (replay, bench): the only case where the search may read the player's messages alone. */
   sessionless?: boolean;
   signal?: AbortSignal;
-}): { search: SouvenirSearch; setAside: ReadonlySet<string>; topK: number } {
+}): { search: SouvenirSearch; setAside: ReadonlySet<string>; topK: number; day: string | null } {
   const { callState, activeCharacter, userMessage, gameplay, evaluationOverrides } = args;
   const playerOnly = args.sessionless === true && evaluationOverrides?.ragQueryPlayerOnly === true;
   const recent = args.recentConversation.slice(-2).filter((m) => !playerOnly || m.role === "user").map((m) => m.content).join(" ");
@@ -295,13 +296,16 @@ export function buildSouvenirSearch(args: {
   const fusion = gameplay?.RAG_QUERY_FUSION === true && !selectIsAccountFollowUp(callState, activeCharacter, userMessage);
   const topK = evaluationOverrides?.ragTopK ?? characterRagTopKForVariant(args.promptVariant, gameplay?.RAG_TOP_K);
   const retrieveK = evaluationOverrides?.ragRetrieveK ?? gameplay?.RAG_RETRIEVE_K ?? RAG_DEFAULT_RETRIEVE_K;
+  // A day asked about: take every candidate already ranked, so that day's souvenirs can go first.
+  const day = selectSouvenirDay(callState.messages, activeCharacter, userMessage);
   return {
     setAside,
     topK,
+    day,
     search: {
       question: userMessage,
       recentContext: recent,
-      matchCount: setAside.size ? Math.max(topK, Math.min(retrieveK, topK + setAside.size)) : topK,
+      matchCount: day ? Math.max(topK, retrieveK) : setAside.size ? Math.max(topK, Math.min(retrieveK, topK + setAside.size)) : topK,
       matchThreshold: evaluationOverrides?.ragThreshold ?? gameplay?.RAG_MATCH_THRESHOLD,
       fusion,
       options: {
@@ -440,7 +444,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     ragContext = formatMaxRAGContext(frozenRagMatches, maxRagFormatOptionsForVariant(promptVariant));
     knowledgeContext = buildKnowledgeContextFromRAG(frozenRagMatches);
   } else try {
-    const { search, setAside, topK } = buildSouvenirSearch({ callState, activeCharacter, userMessage: input.userMessage,
+    const { search, setAside, topK, day } = buildSouvenirSearch({ callState, activeCharacter, userMessage: input.userMessage,
       recentConversation, characterContext: input.characterContext, gameplay, promptVariant,
       evaluationOverrides, sessionless: !input.sessionId, signal: input.signal });
     // Latency audit A1: the search started during the end-of-speech silence serves when it is this very search.
@@ -460,7 +464,10 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
       } catch { /* diagnostic only */ }
     }
     try { if (ragDetailed.serverObservation) input.onServerObserved?.(ragDetailed.serverObservation); } catch { /* diagnostic only */ }
-    if (setAside.size) ragDetailed = { ...ragDetailed, matches: ragDetailed.matches.filter((match) => !setAside.has(match.id)).slice(0, topK) };
+    if (setAside.size || day) {
+      const kept = ragDetailed.matches.filter((match) => !setAside.has(match.id));
+      ragDetailed = { ...ragDetailed, matches: (day ? orderBySouvenirDay(kept, day) : kept).slice(0, topK) };
+    }
     const matches = ragDetailed.matches;
     ragError = ragDetailed.error || null;
     if (ragError) {
@@ -470,7 +477,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     }
     matchesCount = matches.length;
     ragContext = formatMaxRAGContext(matches, maxRagFormatOptionsForVariant(promptVariant));
-    knowledgeContext = buildKnowledgeContextFromRAG(matches, { keepOrder: Boolean(ragDetailed.fusion) });
+    knowledgeContext = buildKnowledgeContextFromRAG(matches, { keepOrder: Boolean(ragDetailed.fusion) || day !== null });
   } catch (err) {
     // An aborted parent means this turn is obsolete, not that RAG merely
     // degraded. Let the caller stop the character path before it can emit a

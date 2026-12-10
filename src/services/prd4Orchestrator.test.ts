@@ -618,6 +618,18 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     expect(vi.mocked(simulateMaxResponse).mock.calls[0][0].ragCandidates).toHaveLength(1);
   });
 
+  it("un jour demandé : demande tout le vivier et met les souvenirs de ce jour en tête", async () => {
+    const matches = ["J-3.08", "J-2.08", "J-1.06"].map((code, index) => ({ id: code, source_table: "characters",
+      source_id: MAX_CONTEXT.characterId, content: `### SOUVENIR MAX ${code} / devant le chalet / jour`, similarity: 0.9 - index / 10 }));
+    vi.mocked(queryRAGDetailed).mockResolvedValue({ matches, retrievalMatches: matches, latencyMs: 1, searchInput: "",
+      request: {} as never });
+    await processPRD4Turn({ sessionId: null, conversationHistory: [], userMessage: "Raconte-moi ce qui s'est passé hier.",
+      userRole: null, timeElapsedSeconds: 90 });
+    expect(vi.mocked(queryRAGDetailed).mock.calls[0][2]).toBe(15);
+    expect(vi.mocked(simulateMaxResponse).mock.calls[0][0].ragCandidates?.map((match) => match.id))
+      .toEqual(["J-1.06", "J-3.08", "J-2.08"]);
+  });
+
   it("recherche fusionnée activée : deux recherches sur une phrase ordinaire, une seule sur une relance", async () => {
     const base = getGameplaySettings();
     vi.mocked(getGameplaySettings).mockReturnValue({ ...base, RAG_QUERY_FUSION: true });

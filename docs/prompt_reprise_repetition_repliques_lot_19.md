@@ -9,6 +9,8 @@ et l'empêcher.
 
 État au 10 décembre 2026 : sur l'appel f014f1db-8069-4af9-88c7-3542307420dd (sandbox-ulrich, Max, français), la
 réplique est répétée deux fois (messages 23 et 25, 29 et 31 de sessions.conversation_log). Cause non cherchée.
+Le lot 21 (souvenirs du jour demandé, src/services/souvenirDay.ts) est fusionné depuis : son appel réel est à
+confirmer avec Ulrich ; il peut changer les souvenirs reçus à ces tours.
 Le lot 18 (un souvenir, un code, ses extraits) est fusionné ; avant de commencer, vérifier la publication
 (data-commit-sha) et regarder s'il y a eu un appel d'Ulrich depuis : si oui, dire en trois lignes quels extraits
 sont sortis et pour quel souvenir (experience_events, champs memoryRefs et memoryTold).

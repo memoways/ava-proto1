@@ -1,3 +1,10 @@
+**Souvenirs du jour demandé (10 décembre, lot 21, code client)** : quand la question nomme un jour, et pendant les
+relances du récit, les souvenirs de ce jour (code `J-n`) passent devant ceux des autres jours ; la recherche rend
+alors tout son vivier (30 sur `sandbox-ulrich`), sans appel de plus. Sans jour demandé, rien ne change. Règle dans
+`src/services/souvenirDay.ts`, mots dans `src/services/lexicon`. Limites : un sujet redit avec d'autres mots perd le
+jour pour cette question ; « et puis après » reste dans le jour sans suivre l'ordre des scènes. Rejeu payant non
+fait, **pas encore essayé en réel**, publication à vérifier.
+
 **Extraits après une reprise (10 décembre, lot 20, code client)** : une session reprise relit les réglages d'extraits
 et de vidéos (une seule fonction, au démarrage et à la reprise ; le rappel depuis la grille les a déjà). « Film pas vu »
 avec extraits désactivés : ligne « extraits désactivés » au journal. **Pas encore essayé en réel** ; publication à
