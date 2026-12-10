@@ -2,7 +2,7 @@ import type { ConversationMessage, RuntimeCharacter } from "@/types";
 import { responseClaimsForeignIdentity } from "@/services/characterIdentityGuard";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 import { combineTranscriptParts } from "@/services/stt/finalization";
-import { audibleReplyMs, HEARD_REPLY_MIN_AUDIBLE_MS } from "@/services/responseDelivery";
+import { cutUnheard } from "@/services/responseDelivery";
 
 /**
  * Fixed rule for every character (not a setting): the call stays between the character and the player. The player
@@ -87,10 +87,7 @@ export function continueCancelledPlayerTurn(
   return { messages: messages.slice(0, -1), removed: last, text };
 }
 
-/** The player spoke over this reply before any of it was heard (an unknown duration is not "unheard"). */
+/** `cutUnheard` for a logged message; a call's greeting never joins the player's sentence. */
 export function cutBeforeHeard(message: ConversationMessage): boolean {
-  const receipt = message.delivery;
-  if (!receipt?.cutByPlayer || message.callStart || receipt.delivered.trim()) return false;
-  const audible = audibleReplyMs(receipt);
-  return audible != null && audible < HEARD_REPLY_MIN_AUDIBLE_MS;
+  return !!message.delivery && !message.callStart && cutUnheard(message.delivery);
 }

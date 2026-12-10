@@ -1,0 +1,30 @@
+# Une réplique coupée sans être entendue n'est plus recopiée (lot 19)
+
+Approuvé par Ulrich le 10 décembre 2026.
+
+## Constat (lecture seule)
+
+Appel `f014f1db` : les messages 25 et 31 reprennent mot pour mot les messages 23 et 29, coupés par le joueur après
+0,9 s et 0,2 s de voix. La note « CONTINUITÉ PRIVÉE » (`formatPrivateDeliveryContext`) redonnait au tour suivant le
+texte entier, avec « Intention privée à reprendre si pertinente ». Sur les 80 dernières sessions : 36 répliques
+suivaient une coupure sans rien d'entendu, 7 la recopiaient, toutes sous 2 s de voix. La consigne envoyée n'est pas
+conservée en base : la cause vient du code et de ces cas.
+
+## Correction
+
+`cutUnheard` (`responseDelivery.ts`) : coupée par le joueur, rien de confirmé entendu, voix de moins de 2 s. Dans ce
+cas, aucune note. La même règle réunissait déjà les phrases du joueur (`cutBeforeHeard`). Aucun appel ni délai de plus,
+aucun réglage ; le seuil reste figé dans le code.
+
+Exemple : « comment tu te sens ? », coupure, « que s'est-il passé à l'hôtel ? » : le personnage reçoit les deux phrases
+réunies et rédige une réponse neuve.
+
+## Hors périmètre
+
+Au-delà de 2 s, la note reste (reprise presque identique vue à 2,1 s). Les quatre doublons d'autre origine (accueil,
+tours échoués ou annulés) ne sont pas analysés.
+
+## Recette
+
+Appel réel : couper le personnage dès les premiers mots, puis poser une autre question. La réponse doit porter sur la
+nouvelle phrase et ne pas être la copie de la réplique coupée (`sessions.conversation_log`).

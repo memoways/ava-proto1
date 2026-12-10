@@ -29,6 +29,12 @@ export function audibleReplyMs(receipt: ResponseDeliveryReceipt): number | null 
   if (receipt.playedSamples === 0) return 0;
   return receipt.playedSamples && receipt.sampleRate ? receipt.playedSamples / receipt.sampleRate * 1000 : null;
 }
+/** The player spoke over this reply before any of it was heard (an unknown duration is not "unheard"). */
+export function cutUnheard(receipt: ResponseDeliveryReceipt): boolean {
+  if (!receipt.cutByPlayer || receipt.delivered.trim()) return false;
+  const audible = audibleReplyMs(receipt);
+  return audible != null && audible < HEARD_REPLY_MIN_AUDIBLE_MS;
+}
 /**
  * Soft interruption: the part of `generated` that the player heard to the end. The segments played
  * in full are matched in order inside the generated text; the first one not found stops the prefix.
@@ -83,9 +89,13 @@ function describeAudibility(receipt: ResponseDeliveryReceipt): string {
   if (audible < HEARD_REPLY_MIN_AUDIBLE_MS) return " Ton interlocuteur ne t'a pratiquement pas entendu.";
   return ` Tu as parlé environ ${Math.round(audible / 1000)} secondes avant d'être coupé : ton interlocuteur a entendu le début de la portion incertaine, on ne sait pas jusqu'où. Ne redis pas ce début à l'identique et ne tiens pas la suite pour dite.`;
 }
+/**
+ * A reply cut unheard gets no note: handed its own words, the character copied them on the next turn instead of
+ * answering the joined sentence (call f014f1db, 10 Dec 2026).
+ */
 export function formatPrivateDeliveryContext(receipts: ResponseDeliveryReceipt[] = []): string {
   return receipts.slice(-2).map(r => {
-    if (r.status === 'completed') return '';
+    if (r.status === 'completed' || cutUnheard(r)) return '';
     return `Tour ${r.turnIndex} : livraison ${r.status}. Préfixe entendu : ${r.delivered || '(aucun confirmé)'}. Portion incertaine (ne pas affirmer entendue) : ${r.uncertain.trim().slice(0, 400)}.${describeAudibility(r)} Intention privée à reprendre si pertinente : ${JSON.stringify(r.intent)}. Continuation effectivement générée mais privée : ${r.privateContinuation.slice(0, 600)}. Ne jamais traiter ces éléments privés comme une confidence, un engagement ou un accord déjà partagé.`;
   }).filter(Boolean).join('\n');
 }
