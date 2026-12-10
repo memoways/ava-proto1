@@ -49,6 +49,6 @@ Livraison : commit, push, PR, CI verte sur le HEAD exact, fusion par
 node .github/scripts/ship-pr.mjs --pr NUMERO --head SHA_COMPLET --merge (via github-delivery-exec), sans demander.
 Mettre à jour CHANGELOG.md, docs/etat_courant.md, le plan, et la tâche Notion (case du lot 1, reçu daté).
 
-À la clôture : un lot puis stop, avec le prompt de reprise du lot 2 (notation 1 à 5 et moments manqués) écrit dans
-docs/ et précédé de son explication en langage simple.
+À la clôture : un lot puis stop, avec le prompt de reprise du lot 2 (mode test cinématiques et note en direct 0 à 5,
+voir le plan) écrit dans docs/ et précédé de son explication en langage simple.
 ```

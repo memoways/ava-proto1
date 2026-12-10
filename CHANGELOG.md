@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Chantier cinématiques : mode test en direct ajouté au plan] — 2026-12-10
+
+### Changed
+- `docs/plan_cinematiques_justesse_notation.md` : mode test cinématiques activé dans le back-office, note 0-5 pendant
+  la vidéo, commentaire vocal avec conversation suspendue (cinématique à refaire, hors sujet, ou manquante), retours
+  structurés et liste « à produire / à refaire » pour la production. Lots 2 à 4 nouveaux, anciens lots 3 à 6 devenus
+  5 à 8. Aucun code changé.
+
 ## [Chantier cinématiques : diagnostic et plan (lot 0)] — 2026-12-10
 
 ### Added
