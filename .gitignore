@@ -15,6 +15,7 @@ playwright-report
 test-results
 output/playwright/
 output/eval-judge/
+output/eval-campaign/
 .foglamp/
 
 # Editor directories and files

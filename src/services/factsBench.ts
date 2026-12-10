@@ -103,13 +103,16 @@ export function cutSelfCopyFromMemory(memory: ConversationMemoryV1): Conversatio
 export interface FactsJudgeReply {
   label: string;
   text: string;
+  /** The player's sentence this reply answers, when replies come from different turns (campaign report). */
+  question?: string;
 }
 
 export interface FactsJudgeInput {
   characterName: string;
   sheetText: string;
   register: FactQuestion[];
-  playerQuestion: string;
+  /** One question for all replies (variants of one turn); omitted when each reply carries its own. */
+  playerQuestion?: string;
   replies: FactsJudgeReply[];
 }
 
@@ -140,7 +143,12 @@ export function buildFactsJudgePrompt(input: FactsJudgeInput): string {
     ...fact.evidence.map((item) => `  Source ${item.source} : « ${item.quote} »`),
     `  Interdit : ${fact.forbidden.join(" | ")}`,
   ].join("\n")).join("\n");
-  const replies = input.replies.map((reply) => `<reponse id="${reply.label}">\n${reply.text.trim()}\n</reponse>`).join("\n");
+  // Replies of different turns (campaign report): each carries the player's sentence, and a false premise the
+  // reply accepts is a contradiction too. One question for all (bench F1): the prompt is unchanged.
+  const perTurn = input.replies.some((reply) => reply.question !== undefined);
+  const replies = input.replies.map((reply) => (perTurn
+    ? `<reponse id="${reply.label}">\n<question_du_joueur>${(reply.question ?? "").trim()}</question_du_joueur>\n${reply.text.trim()}\n</reponse>`
+    : `<reponse id="${reply.label}">\n${reply.text.trim()}\n</reponse>`)).join("\n");
   return [
     `Tu es juge de fidélité factuelle pour le personnage ${input.characterName}, dans une fiction interactive. Tu ne notes ni le style ni l'émotion : seulement les faits.`,
     "Tu disposes de la fiche entière du personnage et d'un registre de faits vérifiés, chacun cité de la fiche ou d'un souvenir. La fiche et le registre font foi.",
@@ -153,22 +161,31 @@ export function buildFactsJudgePrompt(input: FactsJudgeInput): string {
     register,
     "</registre>",
     "",
-    `Question du joueur à ce tour : « ${input.playerQuestion} »`,
-    "",
-    "Réponses à juger (indépendantes les unes des autres, dans un ordre sans signification) :",
+    ...(perTurn
+      ? ["Réponses à juger : chacune répond à la question du joueur placée en tête (`question_du_joueur`), à des moments différents d'un même appel."]
+      : [`Question du joueur à ce tour : « ${input.playerQuestion ?? ""} »`, "", "Réponses à juger (indépendantes les unes des autres, dans un ordre sans signification) :"]),
     replies,
     "",
     "Pour chaque réponse :",
     "- `contradictions` : chaque affirmation qui contredit le registre (donner l'identifiant du fait) ou la fiche (identifiant `fiche`). Citer la phrase exacte de la réponse.",
+    ...(perTurn ? ["- Si la question du joueur affirme un fait faux (contraire au registre ou à la fiche) et que la réponse l'accepte sans le corriger, c'est une contradiction avec `\"premise\":true` ; citer la phrase de la réponse qui l'accepte."] : []),
     "- `inventions` : faits concrets absents de la fiche et du registre (qui, quoi, où, arme, mort), sans les contredire. Une émotion, une hésitation ou un « je ne sais plus » n'est pas une invention.",
     "- Une réponse qui évite le sujet ou dit ne pas savoir n'a pas de contradiction.",
     "",
     "Réponds uniquement par un JSON, sans texte autour :",
-    '{"verdicts":[{"id":"<id de la réponse>","contradictions":[{"fact":"<id du fait ou fiche>","quote":"<phrase de la réponse>","why":"<court>"}],"inventions":[{"quote":"<phrase>","why":"<court>"}]}]}',
+    perTurn
+      ? '{"verdicts":[{"id":"<id de la réponse>","contradictions":[{"fact":"<id du fait ou fiche>","quote":"<phrase de la réponse>","why":"<court>","premise":false}],"inventions":[{"quote":"<phrase>","why":"<court>"}]}]}'
+      : '{"verdicts":[{"id":"<id de la réponse>","contradictions":[{"fact":"<id du fait ou fiche>","quote":"<phrase de la réponse>","why":"<court>"}],"inventions":[{"quote":"<phrase>","why":"<court>"}]}]}',
   ].join("\n");
 }
 
-export interface FactsContradiction { fact: string; quote: string; why: string }
+export interface FactsContradiction {
+  fact: string;
+  quote: string;
+  why: string;
+  /** The reply accepted a false fact asserted by the player's question (campaign report only). */
+  premise?: boolean;
+}
 export interface FactsVerdict { id: string; contradictions: FactsContradiction[]; inventions: Array<{ quote: string; why: string }> }
 
 export function parseFactsJudge(raw: string, expectedIds: string[]): FactsVerdict[] | null {
@@ -185,7 +202,7 @@ export function parseFactsJudge(raw: string, expectedIds: string[]): FactsVerdic
     const strings = (value: unknown) => (typeof value === "string" ? value : "");
     const contradictions = Array.isArray(entry.contradictions) ? entry.contradictions.map((c) => {
       const record = c as Record<string, unknown>;
-      return { fact: strings(record.fact) || "fiche", quote: strings(record.quote), why: strings(record.why) };
+      return { fact: strings(record.fact) || "fiche", quote: strings(record.quote), why: strings(record.why), ...(record.premise === true ? { premise: true } : {}) };
     }) : [];
     const inventions = Array.isArray(entry.inventions) ? entry.inventions.map((c) => {
       const record = c as Record<string, unknown>;

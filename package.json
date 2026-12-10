@@ -30,6 +30,7 @@
     "eval:replay:query": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/queryReplay.ts --",
     "eval:replay:call": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/callReplay.ts --",
     "eval:facts": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/factsReplay.ts --",
+    "eval:campaign": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/campaignReport.ts --",
     "eval:language": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/languageCheck.ts --",
     "eval:bench": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/conversationBench.ts --",
     "eval:measure:delivery-copy": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/deliveryCopyMeasure.ts --",
