@@ -27,7 +27,7 @@ import {
   vocabularyFromRows,
   type VideoLabelLists,
 } from "@/services/videoLabelVocabulary";
-import { countPlayedExtracts, DEFAULT_MIN_EXTRACTS_BEFORE_CINEMATIC, selectEligibleVideos } from "@/services/videoEligibility";
+import { selectEligibleVideos } from "@/services/videoEligibility";
 import type { ExperiencePath } from "@/services/experienceFrame";
 import { persistPostTurnMemory } from "@/services/sessionConversationMemory";
 import { normalizeMemoryText } from "@/services/conversationMemoryV1";
@@ -70,10 +70,6 @@ export interface PRD4PostTurnInput {
   watchedVideos?: string | null;
   /** Parcours film (seen/unseen) ; absent = inconnu, aucun filtre de nature. */
   experiencePath?: ExperiencePath | null;
-  /** Parcours unseen : extraits à montrer avant une vidéo transformée. */
-  minExtractsBeforeCinematic?: number;
-  /** Extracts have their own selection (ExtractSettings.ENABLED): they leave the cinematic pool. */
-  extractsSeparate?: boolean;
   signal?: AbortSignal;
   diagnosticTrace?: boolean;
   systemPromptOverride?: string | null;
@@ -563,12 +559,8 @@ export async function evaluatePostTurnPRD4(
   const allVideos = await withTimeout('gm_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
   // Only eligible candidates reach the prompt and the accepted ids.
   const videos = selectEligibleVideos(allVideos, {
-    path: input.experiencePath,
     currentCharacter: input.currentCharacter,
     playedVideoIds: input.triggeredVideoIds ?? [],
-    extractsShown: countPlayedExtracts(allVideos, input.triggeredVideoIds ?? []),
-    minExtractsBeforeCinematic: input.minExtractsBeforeCinematic ?? DEFAULT_MIN_EXTRACTS_BEFORE_CINEMATIC,
-    extractsSeparate: input.extractsSeparate === true,
   });
   const validIds = new Set(videos.map((v) => v.id));
   const triggered = new Set(input.triggeredVideoIds ?? []);

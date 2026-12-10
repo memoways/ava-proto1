@@ -168,15 +168,14 @@ function normalizeWord(word: string): string {
  * Link words of the session language (lot M6): French alone in French (unchanged); another language adds
  * its own lists to the French ones, since a video text without a translation is still French.
  */
-const linkWordSets = new Map<Locale, { stopwords: ReadonlySet<string>; vague: ReadonlySet<string> }>();
-function linkWords(locale: Locale = getSessionLocale()): { stopwords: ReadonlySet<string>; vague: ReadonlySet<string> } {
+const linkWordSets = new Map<Locale, { stopwords: ReadonlySet<string> }>();
+function linkWords(locale: Locale = getSessionLocale()): { stopwords: ReadonlySet<string> } {
   let sets = linkWordSets.get(locale);
   if (!sets) {
     const french = getLexicon(DEFAULT_LOCALE).video;
     const own = locale === DEFAULT_LOCALE ? null : getLexicon(locale).video;
     sets = {
       stopwords: new Set([...french.linkStopwords, ...(own?.linkStopwords ?? [])].map(normalizeWord)),
-      vague: new Set([...french.vagueLinkWords, ...(own?.vagueLinkWords ?? [])].map(normalizeWord)),
     };
     linkWordSets.set(locale, sets);
   }
@@ -221,31 +220,16 @@ export function wordIndex(text: string): { words: Set<string>; stems: Set<string
 /** Above this confidence a link without a shared word (synonym, paraphrase) is still accepted. */
 export const OVERLAY_PARAPHRASE_MIN_CONFIDENCE = 0.85;
 
-/** Words too vague to be a link when a concrete shared word is required (« temps » of « à temps » is not « temps couvert »). French list. */
-export const VAGUE_LINK_WORDS: ReadonlySet<string> = new Set(getLexicon(DEFAULT_LOCALE).video.vagueLinkWords);
-
-/** A vague word in the session language (French words count in every language: untranslated video texts are French). */
-export function isVagueLinkWord(word: string): boolean {
-  return linkWords().vague.has(word);
-}
-
 /**
  * The quoted reply cue must come from the reply and hold a concrete word that is
  * not a first name; the video cue must echo the video's own texts. Reply cue and
  * video then share a concrete word, or the selector is very confident (paraphrase).
- * `requireSharedWord` (film extracts) drops that exception: a concrete word of the whole heard
- * text (`replyText`), quoted or not, must be in the video's texts; vague words never count.
  */
 export function checkOverlayLink(
   link: { replyCue: string; videoCue: string; confidence: number },
   replyText: string,
   video: Pick<VideoTriggerRow, "title" | "context" | "description" | "ai_description" | "themes"> & { transcription?: string | null },
   extraNames: readonly string[] = [],
-  options: { requireSharedWord?: boolean; /** Extracts: only words that tell the catalogue's videos apart can link. */ isSpecificWord?: (word: string) => boolean;
-    /** Extracts: the video shares a souvenir sent for this reply (Notion « Timeline »): no shared word asked, the cues still are. */
-    linkedByMemory?: boolean;
-    /** Extracts: the concrete shared word is read from this text only (the player's question), not from `replyText`. */
-    linkSource?: string } = {},
 ): { ok: true } | { ok: false; detail: string } {
   const reply = cueWords(link.replyCue, extraNames);
   if (!reply.content.length) return { ok: false, detail: reply.names.length ? "name_only" : "no_reply_cue" };
@@ -258,13 +242,8 @@ export function checkOverlayLink(
   const videoIndex = wordIndex(videoText);
   const fromVideo = cueWords(link.videoCue, extraNames).content;
   if (!fromVideo.some((word) => wordIn(word, videoIndex.words, videoIndex.stems))) return { ok: false, detail: "cue_not_in_video" };
-  // Sentence by sentence, so that a capital opening a sentence is not read as a proper name.
-  if (options.linkedByMemory) return { ok: true };
-  const linkWords = options.requireSharedWord
-    ? (options.linkSource ?? replyText).split(/[.!?…\n]+/).flatMap((sentence) => cueWords(sentence, extraNames).content).filter((word) => !isVagueLinkWord(word) && (options.isSpecificWord?.(word) ?? true))
-    : inReply;
-  const shared = linkWords.some((word) => wordIn(word, videoIndex.words, videoIndex.stems));
-  const paraphraseAccepted = !options.requireSharedWord && link.confidence >= OVERLAY_PARAPHRASE_MIN_CONFIDENCE;
+  const shared = inReply.some((word) => wordIn(word, videoIndex.words, videoIndex.stems));
+  const paraphraseAccepted = link.confidence >= OVERLAY_PARAPHRASE_MIN_CONFIDENCE;
   if (!shared && !paraphraseAccepted) return { ok: false, detail: "no_shared_word" };
   return { ok: true };
 }

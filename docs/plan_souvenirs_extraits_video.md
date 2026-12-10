@@ -310,3 +310,17 @@ identifié. [Constat](constat_souvenirs_dans_onglet_extraits_lot_17.md).
 
 Les quatre points sont acquis. Le lot 1 est livré et vérifié en base le 4 décembre ; les opérations Lovable
 (SQL, redéploiement, resynchro) gardent leur accord propre.
+
+## 8. Lot 18 (10 décembre 2026) : un souvenir, un code, ses extraits
+
+Approuvé par Ulrich le 10 décembre, après le [constat](constat_extraits_hors_sujet_20261210.md). **Remplace la règle
+de choix de la section 4** (lien en préférence ou condition, mot commun, chronologie).
+
+1. La réplique écrite, un petit modèle désigne un seul souvenir raconté parmi ceux envoyés (texte joint), ou aucun.
+2. Seul un extrait dont la « Timeline » porte exactement ce code peut être montré ; priorité puis ordre du catalogue.
+3. Rien d'autre ne choisit un extrait : le pool cinématique les exclut quels que soient les réglages.
+
+Prérequis : les consignes `optimized_v3` (actives dans les cinq environnements) ; avec une autre variante, les
+souvenirs envoyés ne sont pas connus et aucun extrait ne sort. Déterministe : l'étape 2. L'étape 1 reste un jugement de modèle (citation de la réplique obligatoire, confiance
+minimale). Réglables : activation, espacements, maximum, moment, transcription vérifiée (back-office) ; codes de
+chaque extrait (Notion, par Ulrich). Non traité, lots séparés : Max se répète ; Max sait qu'une vidéo a été vue.

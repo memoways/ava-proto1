@@ -135,6 +135,8 @@ export interface MaxPromptAssemblyTrace {
     sentRagIds?: string[];
     /** Memories lot 2 — references (« max:J-1.11 ») of those souvenirs, in search rank order. */
     sentMemoryRefs?: string[];
+    /** Code and text of each sent souvenir (extract choice). Never copied to the turn digest. */
+    sentMemories?: Array<{ ref: string; text: string }>;
     /** optimized_v3 (souvenirs lot 1) — reserved room per section; empty when the reservations are off. */
     reservedSections?: Record<string, number>;
     /** Budget decisions that removed or squeezed sheet content (e.g. the established facts block). */

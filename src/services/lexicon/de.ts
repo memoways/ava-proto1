@@ -128,8 +128,5 @@ export const deLexicon: Lexicon = {
       + "nein okay also gut einfach mal halt eben sagen sagte gesagt machen macht gemacht wissen weiß wusste").split(" "),
     nounsCapitalized: true,
     storyNames: ["anne", "agotha", "philippe", "peter", "lise", "mona", "rosa", "leo", "max", "emma", "ava"],
-    vagueLinkWords: ("zeit mal male moment momente tag tage leben leute menschen welt weise art sache sachen ding dinge "
-      + "teil jemand irgendwer jeder zwei drei erste letzte andere anderen kam kommen ging gehen geht passiert passierte "
-      + "gefunden finden dachte denken").split(" "),
   },
 };

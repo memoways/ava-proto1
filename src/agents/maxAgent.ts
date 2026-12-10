@@ -255,6 +255,8 @@ export interface SimulateMaxResult {
    * sizes, souvenir ids, warnings), always returned, without any prompt or player text.
    */
   promptSections?: PromptSectionsDigest;
+  /** Souvenirs sent whole for this reply, with their code (film extract choice). */
+  sentMemories?: Array<{ ref: string; text: string }>;
   messages?: TraceMessage[];
   diagnosticTrace?: LLMCallDiagnosticTrace | null;
   promptBuildLatencyMs?: number;
@@ -487,6 +489,7 @@ export async function simulateMaxResponse(
     characterName,
     promptTrace: opts?.diagnosticTrace ? promptTrace : undefined,
     promptSections: buildPromptSectionsDigest(promptTrace),
+    sentMemories: promptTrace.budget?.sentMemories,
     messages: opts?.diagnosticTrace ? messages : undefined,
     diagnosticTrace: opts?.diagnosticTrace ? result.diagnosticTrace : undefined,
     promptBuildLatencyMs,

@@ -103,8 +103,5 @@ export const enLexicon: Lexicon = {
       + "because while whether though although like get got gets make made say said tell told know knew want wanted "
       + "let lets yes yeah okay well really thing things something anything nothing everything one ones "
       + "isn aren wasn weren don doesn didn won wouldn can couldn shouldn haven hasn hadn").split(" "),
-    vagueLinkWords: ("time times moment moments day days life lives people world way ways kind sort part lot "
-      + "someone somebody anyone everyone two three first last another others every rather came come went go goes going "
-      + "happened happen happens found find thought think").split(" "),
   },
 };

@@ -101,9 +101,6 @@ export interface PRD4TurnInput {
   userRole: UserRoleProfile | null;
   /** Réponse du joueur à « avez-vous vu le film ? » — choisit le parcours d'exposition. */
   hasSeenFilm?: string | null;
-  /** Parcours « film pas vu » : extraits à montrer avant une vidéo transformée. */
-  minExtractsBeforeCinematic?: number;
-  extractsSeparate?: boolean;
   timeElapsedSeconds: number;
   /** Attribution immuable du personnage, résolue avant le tour. */
   characterContext: CharacterExecutionContext;
@@ -234,6 +231,8 @@ export interface PRD4TurnResult {
   ragMatches: number;
   /** Souvenirs lot 1 — sections and souvenirs actually sent, written in `conversation_log[].pipeline`. */
   promptSections?: PromptSectionsDigest;
+  /** Souvenirs sent to the character for this reply, with their code (film extract choice). */
+  sentMemories?: Array<{ ref: string; text: string }>;
   memory: {
     totalMessages: number;
     recentMessages: number;
@@ -767,8 +766,6 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
         triggeredVideoIds: input.triggeredVideoIds,
         watchedVideos: input.watchedVideos ?? null,
         experiencePath: experiencePathFromFilmAnswer(input.hasSeenFilm),
-        minExtractsBeforeCinematic: input.minExtractsBeforeCinematic,
-        extractsSeparate: input.extractsSeparate,
         signal: input.postTurnSignal ?? input.signal,
         diagnosticTrace: diagnosticTraceEnabled,
         systemPromptOverride: directorRuntime.prompt,
@@ -1020,6 +1017,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     },
     ragMatches: matchesCount,
     promptSections: buildPromptSectionsDigest(maxResult?.promptTrace ?? maxFailureDiagnostic?.promptTrace) ?? maxResult?.promptSections,
+    sentMemories: maxResult?.sentMemories,
     memory: {
       totalMessages: input.conversationHistory.length,
       recentMessages: maxConversationHistory.length,

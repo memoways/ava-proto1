@@ -29,7 +29,6 @@ import {
   resetExtractSettings,
   extractDefaults,
   type ExtractSettings,
-  extractMemoryLinkFrom,
   extractPlacementFrom,
   loadVideoTriggerSettingsFromDB,
   saveVideoTriggerSettingsToDB,
@@ -134,12 +133,6 @@ function CompactNumber({
   );
 }
 
-const EXTRACT_MEMORY_LINK_OPTIONS: ReadonlyArray<{ value: ExtractSettings["MEMORY_LINK"]; label: string; hint: string }> = [
-  { value: "off", label: "Sans", hint: "Les souvenirs du personnage ne changent rien au choix des extraits." },
-  { value: "preference", label: "Préférence", hint: "À lien égal, l'extrait relié à un souvenir envoyé au personnage pour sa réplique passe devant. Un souvenir seul ne déclenche jamais une vidéo." },
-  { value: "required", label: "Condition", hint: "Seuls les extraits reliés à un souvenir de la réplique sont proposés. Les extraits sans référence « Timeline », et tout extrait pour un personnage sans souvenirs (Ava, Léo), ne sont plus montrés." },
-];
-
 const CUE_ALIGNED_HINT = "La vidéo apparaît quand le personnage vient de dire la phrase qu'elle illustre (moment estimé d'après le texte). Phrase introuvable : après la première vraie phrase. Moment déjà passé : tout de suite. Jamais avant la voix ; sans voix audible après 10 s, pas de vidéo.";
 
 const EXTRACT_PLACEMENT_OPTIONS: ReadonlyArray<{ value: ExtractSettings["PLACEMENT"]; label: string; hint: string }> = [
@@ -200,22 +193,7 @@ function ExtractRulesPanel() {
         </div>
       </div>
       <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
-        Parcours « film pas vu », distinct des cinématiques. La bascule retire les extraits de leur pool : parlé après la réplique (son propre), silencieux superposé. Seuls les silencieux, ou les parlés à transcription vérifiée, sont proposés. Inactif par défaut.
-      </p>
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span id="extract-memory-link" className="text-sm font-medium">Lien avec les souvenirs</span>
-        <RadioGroup aria-labelledby="extract-memory-link" className="flex flex-wrap items-center gap-x-4 gap-y-1"
-          value={settings.MEMORY_LINK} onValueChange={(value) => update({ MEMORY_LINK: extractMemoryLinkFrom(value) })}>
-          {EXTRACT_MEMORY_LINK_OPTIONS.map((option) => (
-            <label key={option.value} className="flex items-center gap-1.5 text-sm">
-              <RadioGroupItem value={option.value} />
-              {option.label}
-            </label>
-          ))}
-        </RadioGroup>
-      </div>
-      <p className="mt-1 text-[11px] leading-snug text-muted-foreground">
-        {EXTRACT_MEMORY_LINK_OPTIONS.find((option) => option.value === settings.MEMORY_LINK)?.hint}
+        Parcours « film pas vu », distinct des cinématiques. Un extrait n'est montré que si sa « Timeline » porte le code exact du souvenir que le personnage raconte ; sans code, jamais. Parlé après la réplique (son propre), silencieux superposé. Seuls les silencieux, ou les parlés à transcription vérifiée, sont proposés. Inactif par défaut.
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
         <span id="extract-placement" className="text-sm font-medium">Moment d'un extrait silencieux</span>
@@ -425,12 +403,6 @@ function VideoTriggerRulesPanel() {
           hint="Nombre min. de thèmes, sujets ou intentions extraits du tour."
           value={settings.MIN_LABELS_REQUIRED}
           onChange={(MIN_LABELS_REQUIRED) => update({ MIN_LABELS_REQUIRED })}
-        />
-        <CompactNumber
-          label="Extraits avant transformée"
-          hint="Parcours « film pas vu » : extraits montrés avant une vidéo transformée. Sans effet quand les extraits sont activés (onglet Extraits)."
-          value={settings.MIN_EXTRACTS_BEFORE_CINEMATIC}
-          onChange={(MIN_EXTRACTS_BEFORE_CINEMATIC) => update({ MIN_EXTRACTS_BEFORE_CINEMATIC })}
         />
       </div>
       <div className="mt-2 flex justify-end gap-2">

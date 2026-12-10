@@ -91,7 +91,5 @@ export const frLexicon: Lexicon = {
       + "fera ferai feras ferait font fais vais va vont peut peux pourra dois doit veux veut sais sait dire dit "
       + "pas plus ne n tout tous toute toutes très bien comme quand si ça cela ceci rien encore déjà même aussi alors "
       + "c s j m t qu").split(" "),
-    vagueLinkWords: ("temps chose choses moment moments fois jour jours vie vies gens monde "
-      + "moi toi eux deux trois comment pourquoi celui celle ceux quelqu quelque autre autres chaque plutot passe passes arrive trouve").split(" "),
   },
 };

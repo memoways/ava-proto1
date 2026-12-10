@@ -64,8 +64,6 @@ export interface Lexicon {
      * (`overlayVideoSelector.ts`): a video text without a translation is still French.
      */
     linkStopwords: readonly string[];
-    /** Words too vague to be a link when a concrete shared word is required (time, thing, day…). Folded by the reader. */
-    vagueLinkWords: readonly string[];
     /**
      * Every common noun starts with a capital (German): a capital inside a sentence is then no sign of a proper name, and the
      * names of the story are listed in `storyNames` instead. Absent: a capital inside a sentence marks a name (French, English).

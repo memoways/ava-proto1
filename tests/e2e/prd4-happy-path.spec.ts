@@ -39,6 +39,8 @@ interface NetworkFakeOptions {
   delayTargetReadinessMs?: number;
   characterReplies?: string[];
   dropRagAt?: number;
+  /** One indexed souvenir returned by the search (a « ### SOUVENIR » unit). */
+  ragSouvenir?: string;
   triggerVideoAtLabel?: number;
   ttsSuccess?: boolean;
   maxResponse?: string;
@@ -613,7 +615,9 @@ async function installNetworkFakes(
         simulatedNetworkDrops += 1;
         return route.abort("internetdisconnected");
       }
-      return json(route, { matches: [], embedding_provider: "e2e", rerank_used: false, latency_ms: 1 });
+      const ragOwner = String((request.postDataJSON() as { character_id?: string }).character_id ?? "");
+      return json(route, { matches: options.ragSouvenir ? [{ id: "e2e-souvenir", content: options.ragSouvenir, similarity: 0.9, metadata: {}, source_table: "characters", character_id: ragOwner, source_id: ragOwner }] : [],
+        embedding_provider: "e2e", rerank_used: false, latency_ms: 1 });
     }
     if (functionName === "proxy-tts-gradium") {
       if (request.method() === 'GET') return json(route, { token: 'e2e-short-lived-token' });
@@ -680,12 +684,11 @@ async function installNetworkFakes(
           usage: { prompt_tokens: 10, completion_tokens: 8, total_tokens: 18 },
         });
       }
-      if (system.includes("Tu choisis un EXTRAIT DU FILM")) {
+      if (system.includes("Tu identifies LE souvenir")) {
         return json(route, {
           id: "extract-selection", model: "e2e-model",
-          choices: [{ message: { content: JSON.stringify({ videoId: "44444444-4444-4444-8444-444444444444", confidence: 0.9,
-            replyCue: "Je me souviens de ce dimanche au bord du lac", videoCue: "un dimanche au bord du lac",
-            complement: "montre les bateaux qui rentrent au port" }) }, finish_reason: "stop" }],
+          choices: [{ message: { content: JSON.stringify({ souvenir: "s1", confidence: 0.9,
+            replyCue: "Je me souviens de ce dimanche au bord du lac" }) }, finish_reason: "stop" }],
           usage: { prompt_tokens: 10, completion_tokens: 8, total_tokens: 18 },
         });
       }
@@ -1918,8 +1921,11 @@ test("extrait coché « Après la réplique » : joué après la voix, micro ret
   const reply = "Je me souviens de ce dimanche au bord du lac, le vent soufflait fort, les bateaux rentraient au port.";
   const fakes = await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true,
     characterReplies: [undefined, undefined, reply] as unknown as string[],
-    extraSettings: { ava_extract_settings: { ENABLED: true, MIN_TURNS_BEFORE_FIRST: 2, MIN_TURNS_BETWEEN: 2, PLACEMENT: "cue" } },
-    videoFields: { title: "Dimanche au lac", nature: "extract", dialogue: "silent", after_reply: true,
+    extraSettings: { ava_extract_settings: { ENABLED: true, MIN_TURNS_BEFORE_FIRST: 2, MIN_TURNS_BETWEEN: 2, PLACEMENT: "cue" },
+      // The souvenirs sent for a reply are known from the optimized instructions (every environment uses them).
+      ava_gameplay_settings: { RAG_SUMMARY_EVERY_N_TURNS: 4, MAX_PROMPT_VARIANT: "optimized_v3" } },
+    ragSouvenir: "### SOUVENIR MAX J-1.01\nUn dimanche au bord du lac, le vent soufflait fort et les bateaux rentraient au port.",
+    videoFields: { title: "Dimanche au lac", nature: "extract", dialogue: "silent", after_reply: true, memory_refs: ["max:J-1.01"],
       description: "Un dimanche au bord du lac, des bateaux rentrent au port." } });
   await speakThreeTurns(page, transcripts, 7_000);
   const events = () => fakes.getExperienceEvents();
