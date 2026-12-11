@@ -1,0 +1,133 @@
+# Plan — Admin plus lisible : grouper, hiérarchiser, alléger
+
+Demande d'Ulrich (11 décembre 2026) : l'admin est devenue trop chargée. Boutons dans tous les sens, réglages
+« à plat », beaucoup de largeur perdue sur desktop, textes inutiles, curseurs trop serrés (Réglages personnages),
+et surtout **Réglages GM** : long à faire défiler, on ne sait pas ce qui compte ni s'il faut cliquer. Objectif :
+qu'une personne qui arrive s'y retrouve. L'admin s'utilise **sur desktop**.
+
+Ce plan ne change aucun comportement métier, aucun réglage enregistré, aucune clé ni URL publique : il réorganise
+l'affichage.
+
+## Diagnostic (lot 0, lecture du code et de la capture Cinématiques)
+
+**Largeur perdue.** Toute l'admin est enfermée dans `max-w-7xl` (1 280 px, `src/pages/Admin.tsx`). Sur un écran
+de 2 000 px, un tiers de la largeur reste vide, et les réglages s'empilent en hauteur.
+
+**Navigation.** La rubrique « Expérience » porte 10 onglets qui mélangent trois métiers : la conduite de la
+conversation (Atelier de parole, Orchestration, Réglages GM, Réglages personnages), la vidéo (Cinématiques,
+Extraits, Décisions vidéo, Importation vidéo) et la diffusion (Appareils, Langues). « Comparer les environnements »
+est rangé dans « Mon compte ». En tête, le bandeau SANDBOX occupe une ligne entière en plus de l'en-tête.
+
+**Densité mesurée** (nombre de contrôles et de lignes d'aide par fichier) :
+
+| Panneau | Interrupteurs | Champs | Curseurs | Zones de texte | Boutons | Lignes d'aide |
+|---|---|---|---|---|---|---|
+| Réglages GM (`GameMasterSettingsTab.tsx`, 832 l.) | 4 | 3 | 2 + priorités | 11 | 12 | 47 |
+| Cinématiques / Extraits (`VideoTriggersEditor.tsx`, 1 074 l.) | 8 | 7 | — | 2 | 12 | 43 |
+| Atelier de parole / TTS (`TTSConfigTab.tsx`) | 2 | — | 16 | — | 5 | 46 |
+| Sessions (`SessionsTab.tsx`, 1 365 l.) | — | 1 | — | 1 | 9 | 45 |
+
+**Réglages GM.** Une colonne fixe de 280 px pour les versions, puis un seul bloc qui enchaîne : encadré
+« réglage de départ conseillé » (5 lignes), posture, longueur, priorités 0-3, cinématiques pilotées, mode du GM,
+repères de temps, cadre commun et ses 4 textes, posture soutien, personnages actifs, timeout, contexte du projet,
+questions ouvertes, ouverture, tolérance, faux statut, instructions complémentaires, aperçu « Ce que reçoit le GM »,
+puis « Test sans effet réel ». Le code classe déjà chaque réglage par niveau (`Hint level` : 5 « essentiel »,
+7 « secondaire », 4 « expert ») mais l'écran n'en tient pas compte : tout est déplié au même niveau.
+
+**Cinématiques (capture).** Dans « Règles de déclenchement », sept réglages de nature différente tiennent sur
+deux lignes (mode, son en dB, phrase repère, smartphone, mode test), puis un bloc « Réglages de test
+(temporaires) » en pointillés, puis la fréquence sur une ligne séparée, puis Réinitialiser / Enregistrer en bas
+à droite. L'interrupteur principal « Cinématiques actives » est perdu en haut à droite. Le catalogue empile
+ensuite une explication « Description IA » de trois lignes, un interrupteur et un bouton désactivé, avant la
+première vidéo. Extraits reprend le même composant et les mêmes défauts.
+
+**Réglages personnages.** Les axes de l'état du personnage (`CharacterStateEditor.tsx`) mettent deux curseurs
+par ligne dans une grille `3rem 1fr 3rem 1fr` avec `gap-2` : curseurs et valeurs se touchent, le radar flotte à
+côté sans alignement.
+
+**Textes.** Beaucoup de phrases visibles expliquent le fonctionnement interne (« Un seul directeur post-tour,
+versionné et hors du chemin personnage → voix », « Fixé par session (version publiée) »…). Utiles une fois,
+elles alourdissent chaque visite.
+
+## Principes communs (s'appliquent à tous les lots)
+
+1. **Pleine largeur desktop** : conteneur admin jusqu'à ~1 800 px (`max-w-[1800px]`), grilles en 2 ou 3
+   colonnes à partir de 1 280 px. Mobile non visé, mais rien ne doit casser.
+2. **Un même gabarit par panneau** :
+   - en-tête : titre, une phrase d'usage maximum, état en pastilles (« Actif », « Brouillon v12 »…),
+     interrupteur principal du panneau à côté du titre ;
+   - **Essentiel** : déplié, ce qu'on touche à chaque test ;
+   - **Réglages fins** : replié, avec le nombre de réglages modifiés par rapport au défaut ;
+   - **Expert / test temporaire** : replié, signalé comme tel.
+   Le classement suit les niveaux `essentiel / secondaire / expert` déjà présents dans le code.
+3. **Sections par enjeu**, jamais par ordre d'ajout : chaque section répond à une question (« Quand une
+   cinématique part-elle ? », « À quel rythme ? », « Comment le personnage se comporte-t-il ? »).
+4. **Une seule barre d'actions par panneau**, collante en bas de l'écran quand il y a des changements :
+   « N changements · Réinitialiser · Enregistrer ». Actions secondaires (Actualiser, Analyser…) regroupées à
+   droite de l'en-tête ou dans un menu « … ». Actions destructives à part.
+5. **Moins de texte visible** : une ligne d'aide au plus par section ; le reste passe dans l'infobulle `?`
+   existante. Pas de phrase d'architecture interne à l'écran.
+6. **Espacement** : hauteur de ligne de réglage ≥ 40 px, un curseur par ligne avec libellé à gauche et valeur
+   alignée à droite, groupes séparés par un titre de section.
+7. **Rien ne bouge côté données** : mêmes clés `admin_settings`, mêmes valeurs par défaut, mêmes URL
+   (`/admin/<rubrique>/<page>`, anciens liens toujours acceptés), mêmes `data-testid` quand des tests en
+   dépendent.
+
+## Lots
+
+### Lot 1 — Socle commun et Réglages GM
+
+- Composants partagés dans `src/components/admin/layout/` : `AdminPanelHeader`, `AdminSection` (titre,
+  une ligne, repli, compteur de modifications), `AdminActionBar` (barre collante). Conteneur admin élargi.
+- Réglages GM réorganisé :
+  1. **Barre de version** en haut, sur une ligne : sélecteur de version (au lieu de la colonne de 280 px),
+     statut, sessions épinglées, Nouveau brouillon, Enregistrer, Publier, Archiver.
+  2. **Essentiel** : Mode du GM, Personnages actifs, Cadre commun (activé + posture soutien), Cinématiques
+     pilotées par le GM.
+  3. **Comportement du personnage** : Ouverture, Tolérance aux dérapages, Faux statut, Repères de temps.
+  4. **Textes envoyés** (replié) : Cadre, Présent de l'appel, Exposition film vu / non vu, Contexte du projet,
+     Questions ouvertes, Instructions complémentaires, chacun avec son nombre de caractères.
+  5. **Expert** (replié) : Posture du directeur, Longueur de la guidance, Priorités d'analyse 0-3, Timeout.
+  6. Colonne de droite collante (≥ 1 280 px) : **Test sans effet réel** et **Ce que reçoit le GM**.
+  L'encadré « réglage de départ conseillé » devient une aide repliée « Par où commencer ».
+- Critère : l'essentiel tient dans un écran 1 920 × 1 080 sans défilement.
+
+### Lot 2 — Cinématiques et Extraits
+
+Même composant, même gabarit :
+- En-tête : « Cinématiques actives » à côté du titre, Synchronisation Notion en pastille.
+- **Quand ça part** : Interrompre / Superposer (+ son sous la voix), Cinématique à la phrase repère,
+  Cinématiques sans son sur smartphone.
+- **Rythme** : tours avant la 1re, tours entre deux, maximum par session, labels minimum, sur une ligne.
+- **Test** (replié, bord pointillé conservé) : Mode test cinématiques, réglages temporaires.
+- Barre d'actions collante.
+- Catalogue : une barre d'outils (recherche, filtres, « Les plus jouées », Actualiser, menu « IA » qui contient
+  l'explication et l'analyse), cartes en 2 colonnes au-delà de 1 600 px, vue liste compacte en option.
+
+### Lot 3 — Réglages personnages et Atelier de parole
+
+- État du personnage : un curseur par ligne, libellé / curseur / valeur alignés, axes groupés, radar de taille
+  fixe à droite ; personnages en cartes sur 2 colonnes.
+- Atelier de parole / TTS (16 curseurs) : regroupés par effet (rythme, timbre, pauses…), un curseur par ligne,
+  réglages experts repliés.
+
+### Lot 4 — Navigation et en-tête
+
+- Rubrique « Expérience » scindée : **Conversation** (Atelier de parole, Orchestration, Réglages GM, Réglages
+  personnages), **Vidéo** (Cinématiques, Extraits, Décisions vidéo, Importation vidéo), **Diffusion** (Appareils,
+  Langues, Comparer les environnements). Anciennes URL redirigées vers les nouvelles.
+- Bandeau SANDBOX intégré à l'en-tête (pastille colorée près du sélecteur d'environnement), une ligne gagnée.
+- Une courte description de chaque onglet au survol.
+
+### Lot 5 — Tour des autres panneaux
+
+Sessions, Décisions vidéo, Qualité, Technique avancée, Données : application du gabarit et des principes,
+panneau par panneau, sans nouvelle fonction.
+
+## Vérification par lot
+
+- `npm run lint`, `npm run test`, tests de navigation admin (`Admin.navigation.test.ts`) verts.
+- Captures avant / après sur le serveur local (port 8080, panneau Navigateur connecté en admin) à 1 920 px,
+  jointes à la PR.
+- Contrôle qu'aucune valeur enregistrée ne change : enregistrer sans modification ne doit produire aucune
+  écriture.
