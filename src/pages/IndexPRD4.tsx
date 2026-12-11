@@ -216,6 +216,8 @@ import {
 import { createExtractTurnClaim } from "@/services/videoTurnPriority";
 import { cueStartDelayMs, cueStartsNow, scheduleCueStart } from "@/services/cueAlignedStart";
 import { pastRecountJournal, readPastRecount } from "@/services/pastRecount";
+import { candidateRanking, EMPTY_CINEMATIC_STATS, planCinematicTurn, withoutRejectedVideos, type CinematicStats } from "@/services/cinematicSelectionRules";
+import { loadCinematicStats } from "@/services/cinematicStats";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
 import { experiencePathFromFilmAnswer } from "@/services/experienceFrame";
@@ -490,6 +492,7 @@ const IndexPRD4 = () => {
   const triggeredVideoIdsRef = useRef<string[]>([]);
   const lastVideoTurnRef = useRef<number>(-Infinity);
   const videoTriggerSettingsRef = useRef<VideoTriggerSettings>(videoTriggerDefaults);
+  const cinematicStatsRef = useRef<CinematicStats>(EMPTY_CINEMATIC_STATS);
   // Film extracts: own settings, own spacing, own pending decision (never mixed with the cinematics').
   const extractSettingsRef = useRef<ExtractSettings>(extractDefaults);
   const lastExtractTurnRef = useRef<number>(-Infinity);
@@ -1271,7 +1274,13 @@ const IndexPRD4 = () => {
   // resumed, must load them, or extracts stay off and cinematics are never laid over the reply. Never awaited.
   const loadSessionVideoSettings = useCallback(() => {
     void loadVideoTriggerSettingsFromDB()
-      .then((s) => { videoTriggerSettingsRef.current = s; setCinematicTestMode(s.LIVE_TEST_MODE === true); })
+      .then((s) => {
+        videoTriggerSettingsRef.current = s;
+        setCinematicTestMode(s.LIVE_TEST_MODE === true);
+        if (s.VARIETY_ROTATION || s.VARIETY_RATINGS) {
+          void loadCinematicStats().then((stats) => { cinematicStatsRef.current = stats; }).catch(() => {});
+        }
+      })
       .catch(() => { videoTriggerSettingsRef.current = videoTriggerDefaults; setCinematicTestMode(false); });
     void loadExtractSettingsFromDB()
       .then((s) => { extractSettingsRef.current = s; })
@@ -2405,7 +2414,8 @@ const IndexPRD4 = () => {
             const journal = journalFor("game_master", eligible, excluded);
             logDirectorBlocked(guarded, ev, journal);
             if (guarded.action.type !== "cinematic" || cinematicRef.current.phase !== "idle") return;
-            const recount = readPastRecount({ userText, replyText: result.maxResponse });
+            const recount = readPastRecount({ userText, replyText: result.maxResponse,
+              fixFalsePositives: videoTriggerSettingsRef.current.RECOUNT_REGEX_FIX === true });
             if (recount.holds) {
               trackEvent("prd4_cinematic_blocked", { session_id: sessionIdRef.current, turn_id: turnId, reason: "overlay_past_recount", presentation });
               if (sessionIdRef.current) void appendExperienceEvent({
@@ -2465,8 +2475,11 @@ const IndexPRD4 = () => {
               return;
             }
             // Ulrich, 6 Dec 2026: no cinematic while the character recounts past facts; they come back with how they feel now.
-            const recount = readPastRecount({ userText, replyText: result.maxResponse });
-            if (recount.holds) { logOverlaySkip("overlay_past_recount", { mechanism: "overlay", ...pastRecountJournal(recount) }); return; }
+            // Cinematics lot 7: what this turn allows (every switch off: the recount rule above, unchanged).
+            const switches = videoTriggerSettingsRef.current;
+            const plan = planCinematicTurn({ switches, userText, replyText: result.maxResponse,
+              path: experiencePathFromFilmAnswer(hasSeenFilmRef.current) });
+            if (plan.held) { logOverlaySkip("overlay_past_recount", { mechanism: "overlay", ...pastRecountJournal(plan.recount) }); return; }
             const videos = await withTimeout('overlay_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
             const noLabels = { themes: [], topics: [], intentions: [] };
             const guardVideo = (video: VideoTriggerRow) => guardDirector({ labels: noLabels, nextTurnGuidance: null, memoryDelta: null,
@@ -2475,13 +2488,17 @@ const IndexPRD4 = () => {
             // Frequency, eligibility and played videos first: no selection call when nothing may play.
             const playable = videos.filter((video) => Boolean(video.video_url));
             const guardedPlayable = playable.map((video) => ({ video, guard: guardVideo(video) }));
-            const candidates = guardedPlayable.filter((entry) => entry.guard.accepted).map((entry) => entry.video);
+            const accepted = guardedPlayable.filter((entry) => entry.guard.accepted).map((entry) => entry.video);
+            const stats = cinematicStatsRef.current;
+            const candidates = withoutRejectedVideos(accepted, switches, stats, turnCharacter);
+            const ranking = candidateRanking(switches, stats, `${sid ?? ""}:${turnIndex}`);
             const excluded = guardedPlayable
               .filter((entry) => !entry.guard.accepted)
-              .map((entry) => ({ id: entry.video.id, reason: entry.guard.blockedReason ?? "unknown" }));
+              .map((entry) => ({ id: entry.video.id, reason: entry.guard.blockedReason ?? "unknown" }))
+              .concat(accepted.filter((video) => !candidates.includes(video)).map((video) => ({ id: video.id, reason: "rated_zero" })));
             // Lot M6: the selector and its link check read the video texts in the session language; the id maps back to `candidates`.
             const selectorCandidates = localizeVideoTexts(candidates);
-            const ordered = orderOverlayCandidates(selectorCandidates, result.maxResponse);
+            const ordered = orderOverlayCandidates(selectorCandidates, result.maxResponse, ranking);
             const overlayJournal = (linkDetail?: string | null) => journalFor("overlay", ordered, excluded, linkDetail);
             if (!candidates.length) {
               // Lot 2: a turn kept free by the backoffice rules (first video, spacing, maximum) is visible.
@@ -2513,6 +2530,9 @@ const IndexPRD4 = () => {
               recentExchanges: recentOverlayExchanges(conversationRef.current, { userMessage: userText, replyText: result.maxResponse }),
               signal: outputController.signal,
               timeoutMs,
+              ranking,
+              ambiance: plan.ambiance,
+              strongLinkOnly: plan.strongLinkOnly,
             }, async (messages, options) => (await callLLMWithUsage(messages, {
               model: selectorModel,
               temperature: 0,
@@ -2543,7 +2563,8 @@ const IndexPRD4 = () => {
             }
             reserveCinematic(video, { reason: selection.reason || null, confidence: selection.confidence,
               orchestrationVersionId: director.versionId, source: "overlay_selector", latencyMs: selection.latencyMs,
-              extra: { replyCue: selection.replyCue, videoCue: selection.videoCue, timeoutMs, model: selectorModel, ...overlayJournal() } });
+              extra: { replyCue: selection.replyCue, videoCue: selection.videoCue, timeoutMs, model: selectorModel,
+                ...(selection.link ? { link: selection.link } : {}), ...(plan.strongLinkOnly ? { duringAccount: true } : {}), ...overlayJournal() } });
             const startOverlay = () => dispatchCinematicRef.current({
               type: "decided",
               video,

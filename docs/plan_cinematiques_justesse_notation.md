@@ -239,6 +239,11 @@ automatique sans accord. Resynchronisation.
 - Espacement testé au banc et en recette, sans changement silencieux de sens.
 - Toujours : pas de vidéo plutôt qu'une mauvaise.
 
+**Livré le 11 décembre** : cinq réglages, tous éteints, section « Choix de la vidéo » des règles cinématiques ;
+[mesures](eval/cinematiques_lot_7_20261211.md). Seul le lien exact pendant un récit gagne nettement ; rotation et
+notes sont à laisser éteintes. Espacement mesuré, non modifié. Pas de recette humaine.
+[Reprise lot 8](prompt_reprise_cinematiques_calibrage_lot_8.md).
+
 ### Lot 8 — Boucle de calibrage et de production
 
 Après chaque série d'appels en mode test : rejeu, comparaison à la ligne de base, réglages ajustés, liste « à

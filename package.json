@@ -19,6 +19,7 @@
     "test:watch": "vitest",
     "test:rls": "vitest run src/integration/sessionsRls.integration.test.ts",
     "eval:judge": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/run.ts --",
+    "eval:cinematic-recount": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/cinematicsRecount.ts --",
     "eval:cinematics": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/cinematicsReplay.ts --",
     "eval:cinematic-labels": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/cinematicLabels.ts --",
     "eval:extracts": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/extractsReplay.ts --",

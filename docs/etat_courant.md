@@ -1,3 +1,9 @@
+**Cinématiques, lot 7 : sélection plus juste, derrière des réglages éteints (11 décembre, code client, aucune
+migration)** : rien ne change en jeu tant qu'ils sont éteints. Au banc, seul « lien exact pendant un récit » gagne
+nettement (4 moments manqués nommés sur 8, contre 0) ; rotation et notes à ne pas allumer. Pas de recette humaine.
+Publication à vérifier. [Mesures](eval/cinematiques_lot_7_20261211.md) ·
+[reprise lot 8](prompt_reprise_cinematiques_calibrage_lot_8.md).
+
 **Cinématiques, lot 6 : brouillon des étiquettes (11 décembre, outil local, sélection inchangée)** : thèmes,
 émotions, enjeux et « à l'écran » proposés pour les 49 cinématiques, **à valider par Ulrich ou Romed puis reporter
 dans « Vidéos AVA »** (rien écrit). Les propriétés « Émotions », « Enjeux » et « À l'écran » n'y existent pas encore.

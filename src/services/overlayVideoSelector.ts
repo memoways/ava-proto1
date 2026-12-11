@@ -17,6 +17,7 @@ import { getLexicon } from "@/services/lexicon";
 import { DEFAULT_LOCALE, type Locale } from "@/services/locale/locales";
 import { getSessionLocale } from "@/services/locale/runtime";
 import type { VideoTriggerRow } from "@/services/videoTriggerService";
+import type { CandidateRanking } from "@/services/cinematicSelectionRules";
 
 export interface Message {
   role: "system" | "user" | "assistant";
@@ -33,6 +34,8 @@ export const OVERLAY_SELECTION_TIMEOUT_MS = 3_000;
 export const OVERLAY_MIN_CONFIDENCE = 0.7;
 /** Candidates sent to the selector (eligible, allowed now), ordered by priority. */
 export const OVERLAY_MAX_CANDIDATES = 16;
+/** Below this confidence an ambiance link is refused (it has no object to check). */
+export const OVERLAY_AMBIANCE_MIN_CONFIDENCE = 0.8;
 /** Previous exchanges given to the selector so it understands what the reply answers. */
 export const OVERLAY_RECENT_EXCHANGES = 2;
 /** Output budget: the JSON answer only (reasoning is disabled for this call). */
@@ -43,7 +46,7 @@ const HISTORY_LINE_MAX_CHARS = 220;
 const CUE_MAX_CHARS = 120;
 
 export type OverlaySelection =
-  | { status: "selected"; videoId: string; confidence: number; reason: string; replyCue: string; videoCue: string; latencyMs: number }
+  | { status: "selected"; videoId: string; confidence: number; reason: string; replyCue: string; videoCue: string; link?: "ambiance"; latencyMs: number }
   | { status: "none" | "low_confidence" | "weak_link" | "invalid" | "timeout" | "error" | "no_candidates"; latencyMs: number; detail?: string };
 
 export interface OverlayExchangeLine {
@@ -60,6 +63,12 @@ export interface OverlaySelectionInput {
   recentExchanges?: OverlayExchangeLine[];
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** Cinematics lot 7: variety order (off by default). */
+  ranking?: CandidateRanking;
+  /** Cinematics lot 7: the answer may link by emotion or stake. */
+  ambiance?: boolean;
+  /** Cinematics lot 7: during an account, only a video showing what is said. */
+  strongLinkOnly?: boolean;
 }
 
 export type OverlaySelectorLLM = (messages: Message[], options: { signal?: AbortSignal; timeoutMs: number }) => Promise<string>;
@@ -74,6 +83,25 @@ Règles :
 Réponds uniquement en JSON, sans autre texte :
 {"videoId": "id de la vidéo (ex. v3)" | null, "confidence": nombre 0..1, "replyCue": "mots exacts de la réplique", "videoCue": "élément de la vidéo qui y correspond"}`;
 
+/** Replaces the « a mood is not enough » rule when an ambiance link is allowed (cinematics lot 7). */
+const CONCRETE_ONLY_RULE = "- Un prénom seul ne suffit pas (le personnage parle sans cesse de sa famille). Un thème commun ou une ambiance ne suffisent pas.";
+const AMBIANCE_RULES = `- Un prénom seul ne suffit pas (le personnage parle sans cesse de sa famille).
+- Cherche d'abord un lien concret. S'il n'y en a aucun, un lien d'AMBIANCE est permis : la réplique exprime clairement une émotion ou un enjeu, et la vidéo porte cette même étiquette (\`émotions\`, \`enjeux\` ou \`thèmes\`). Réponds alors avec "link": "ambiance" et "mood": l'étiquette exacte de la vidéo, "replyCue": les mots exacts qui l'expriment. Ne réponds null que si aucune étiquette ne correspond non plus.
+  Exemple : réplique « j'ai tellement peur, je n'ose plus bouger », aucune vidéo ne montre ce moment, la vidéo v2 a émotions=[peur] → {"videoId": "v2", "confidence": 0.85, "replyCue": "tellement peur", "videoCue": "peur", "link": "ambiance", "mood": "peur"}`;
+
+export function overlaySelectorSystemPrompt(options: { ambiance?: boolean; markedOften?: boolean } = {}): string {
+  let prompt = OVERLAY_SELECTOR_SYSTEM_PROMPT;
+  if (options.ambiance) {
+    // Every sentence that demands a concrete link has to give way, and the answer format has to show the two fields.
+    prompt = prompt.replace(CONCRETE_ONLY_RULE, AMBIANCE_RULES)
+      .replace("- Il faut un lien CONCRET", "- Premier choix : un lien CONCRET")
+      .replace("- Si aucun lien concret n'existe, retourne null", "- Si ni lien concret ni lien d'ambiance n'existe, retourne null")
+      .replace('"videoCue": "élément de la vidéo qui y correspond"}', '"videoCue": "élément de la vidéo qui y correspond", "link": "illustration" | "ambiance", "mood": "étiquette de la vidéo si ambiance"}');
+  }
+  if (options.markedOften) prompt = prompt.replace("Réponds uniquement en JSON", "- À pertinence égale, évite une vidéo marquée « souvent montrée ».\nRéponds uniquement en JSON");
+  return prompt;
+}
+
 function cap(text: string, max: number): string {
   const clean = text.replace(/\s+/g, " ").trim();
   return clean.length <= max ? clean : `${clean.slice(0, max - 1).trimEnd()}…`;
@@ -83,7 +111,7 @@ function cap(text: string, max: number): string {
  * Prompt order: priority first; at equal priority, the videos whose own texts share
  * the most concrete words with the reply (so a cap never drops the obvious match).
  */
-export function orderOverlayCandidates(videos: VideoTriggerRow[], replyText = ""): VideoTriggerRow[] {
+export function orderOverlayCandidates(videos: VideoTriggerRow[], replyText = "", ranking?: CandidateRanking): VideoTriggerRow[] {
   const reply = replyText ? cueWords(replyText, []).content : [];
   const overlap = (video: VideoTriggerRow) => {
     if (!reply.length) return 0;
@@ -91,9 +119,9 @@ export function orderOverlayCandidates(videos: VideoTriggerRow[], replyText = ""
     return new Set(reply.filter((word) => wordIn(word, index.words, index.stems))).size;
   };
   return videos
-    .map((video, position) => ({ video, position, score: overlap(video) }))
+    .map((video, position) => ({ video, position, score: overlap(video) + (ranking?.score(video.id) ?? 0), tie: ranking?.tieBreak(video.id) ?? 0 }))
     .sort((a, b) => (a.video.priority ?? Number.MAX_SAFE_INTEGER) - (b.video.priority ?? Number.MAX_SAFE_INTEGER)
-      || b.score - a.score || a.position - b.position)
+      || b.score - a.score || a.tie - b.tie || a.position - b.position)
     .slice(0, OVERLAY_MAX_CANDIDATES)
     .map((entry) => entry.video);
 }
@@ -123,14 +151,23 @@ export function overlayShortId(index: number): string {
   return `v${index + 1}`;
 }
 
-export function buildOverlaySelectorMessages(input: Pick<OverlaySelectionInput, "replyText" | "userMessage" | "characterName" | "candidates" | "recentExchanges">): Message[] {
-  const lines = orderOverlayCandidates(input.candidates, input.replyText)
-    .map((video, index) => formatCompactVideoCandidateLine(video, overlayShortId(index))).join("\n");
+export function buildOverlaySelectorMessages(input: Pick<OverlaySelectionInput, "replyText" | "userMessage" | "characterName" | "candidates" | "recentExchanges" | "ranking" | "ambiance">): Message[] {
+  let markedOften = false;
+  const lines = orderOverlayCandidates(input.candidates, input.replyText, input.ranking)
+    .map((video, index) => {
+      let line = formatCompactVideoCandidateLine(video, overlayShortId(index));
+      if (input.ambiance) {
+        if (video.emotions?.length) line += ` | émotions=[${video.emotions.join(", ")}]`;
+        if (video.stakes?.length) line += ` | enjeux=[${video.stakes.join(", ")}]`;
+      }
+      if (input.ranking?.oftenShown(video.id)) { markedOften = true; line += " | souvent montrée"; }
+      return line;
+    }).join("\n");
   const name = input.characterName.toUpperCase();
   const history = (input.recentExchanges ?? []).map((line) =>
     `${line.speaker === "player" ? "JOUEUR" : name} : « ${cap(line.text, HISTORY_LINE_MAX_CHARS)} »`).join("\n");
   return [
-    { role: "system", content: OVERLAY_SELECTOR_SYSTEM_PROMPT },
+    { role: "system", content: overlaySelectorSystemPrompt({ ambiance: input.ambiance, markedOften }) },
     {
       role: "user",
       content: (history ? `ÉCHANGES PRÉCÉDENTS (contexte) :\n${history}\n\n` : "")
@@ -230,6 +267,7 @@ export function checkOverlayLink(
   replyText: string,
   video: Pick<VideoTriggerRow, "title" | "context" | "description" | "ai_description" | "themes"> & { transcription?: string | null },
   extraNames: readonly string[] = [],
+  options: { requireSharedWord?: boolean } = {},
 ): { ok: true } | { ok: false; detail: string } {
   const reply = cueWords(link.replyCue, extraNames);
   if (!reply.content.length) return { ok: false, detail: reply.names.length ? "name_only" : "no_reply_cue" };
@@ -244,6 +282,11 @@ export function checkOverlayLink(
   if (!fromVideo.some((word) => wordIn(word, videoIndex.words, videoIndex.stems))) return { ok: false, detail: "cue_not_in_video" };
   const shared = inReply.some((word) => wordIn(word, videoIndex.words, videoIndex.stems));
   const paraphraseAccepted = link.confidence >= OVERLAY_PARAPHRASE_MIN_CONFIDENCE;
+  if (options.requireSharedWord) {
+    // Cinematics lot 7, account in progress: the shared word and the confidence are both required.
+    if (!shared) return { ok: false, detail: "no_shared_word" };
+    return paraphraseAccepted ? { ok: true } : { ok: false, detail: "account_needs_strong_link" };
+  }
   if (!shared && !paraphraseAccepted) return { ok: false, detail: "no_shared_word" };
   return { ok: true };
 }
@@ -252,15 +295,16 @@ export function checkOverlayLink(
  * Strict reading of the selector answer; anything unexpected is « no video ».
  * `candidates` must be in prompt order (orderOverlayCandidates with the same reply): « v3 » is the third.
  */
-export function parseOverlaySelection(raw: string, candidates: readonly VideoTriggerRow[], replyText: string, extraNames: readonly string[] = []):
-  { status: "selected"; videoId: string; confidence: number; reason: string; replyCue: string; videoCue: string }
+export function parseOverlaySelection(raw: string, candidates: readonly VideoTriggerRow[], replyText: string, extraNames: readonly string[] = [],
+  options: { ambiance?: boolean; strongLinkOnly?: boolean } = {}):
+  { status: "selected"; videoId: string; confidence: number; reason: string; replyCue: string; videoCue: string; link?: "ambiance" }
   | { status: "none" | "low_confidence" | "weak_link" | "invalid"; detail?: string } {
   const match = raw.match(/\{[\s\S]*\}/);
   if (!match) return { status: "invalid", detail: "no_json" };
   let parsed: unknown;
   try { parsed = JSON.parse(match[0]); } catch { return { status: "invalid", detail: "bad_json" }; }
   if (!parsed || typeof parsed !== "object") return { status: "invalid", detail: "not_object" };
-  const value = parsed as { videoId?: unknown; confidence?: unknown; replyCue?: unknown; videoCue?: unknown };
+  const value = parsed as { videoId?: unknown; confidence?: unknown; replyCue?: unknown; videoCue?: unknown; link?: unknown; mood?: unknown };
   if (value.videoId == null || value.videoId === "") return { status: "none" };
   const id = typeof value.videoId === "string" ? value.videoId.trim() : "";
   const video = candidates.find((candidate, index) => overlayShortId(index) === id.toLowerCase() || candidate.id === id);
@@ -270,7 +314,20 @@ export function parseOverlaySelection(raw: string, candidates: readonly VideoTri
   if (confidence < OVERLAY_MIN_CONFIDENCE) return { status: "low_confidence", detail: String(confidence) };
   const replyCue = typeof value.replyCue === "string" ? capVideoText(value.replyCue, CUE_MAX_CHARS) : "";
   const videoCue = typeof value.videoCue === "string" ? capVideoText(value.videoCue, CUE_MAX_CHARS) : "";
-  const link = checkOverlayLink({ replyCue, videoCue, confidence }, replyText, video, extraNames);
+  if (options.ambiance && !options.strongLinkOnly && value.link === "ambiance") {
+    const mood = typeof value.mood === "string" ? normalizeWord(value.mood.trim()) : "";
+    const labels = [...(video.emotions ?? []), ...(video.stakes ?? []), ...(video.themes ?? [])];
+    const label = labels.find((entry) => normalizeWord(entry.trim()) === mood);
+    if (!label) return { status: "weak_link", detail: "mood_not_on_video" };
+    if (confidence < OVERLAY_AMBIANCE_MIN_CONFIDENCE) return { status: "low_confidence", detail: String(confidence) };
+    const words = cueWords(replyCue, extraNames).content;
+    const index = wordIndex(replyText);
+    if (!words.length || words.filter((word) => wordIn(word, index.words, index.stems)).length * 2 < words.length) {
+      return { status: "weak_link", detail: "cue_not_in_reply" };
+    }
+    return { status: "selected", videoId: video.id, confidence, reason: `« ${replyCue} » ↔ ambiance ${label}`, replyCue, videoCue: label, link: "ambiance" };
+  }
+  const link = checkOverlayLink({ replyCue, videoCue, confidence }, replyText, video, extraNames, { requireSharedWord: options.strongLinkOnly });
   if ("detail" in link) return { status: "weak_link", detail: link.detail };
   return { status: "selected", videoId: video.id, confidence, reason: `« ${replyCue} » ↔ ${videoCue}`, replyCue, videoCue };
 }
@@ -294,7 +351,8 @@ export async function selectOverlayVideo(input: OverlaySelectionInput, llm: Over
       deadline,
     ]);
     if (answer === "timeout") return { status: "timeout", latencyMs: elapsed() };
-    const parsed = parseOverlaySelection(answer, orderOverlayCandidates(input.candidates, input.replyText), input.replyText, [input.characterName]);
+    const parsed = parseOverlaySelection(answer, orderOverlayCandidates(input.candidates, input.replyText, input.ranking), input.replyText,
+      [input.characterName], { ambiance: input.ambiance, strongLinkOnly: input.strongLinkOnly });
     return { ...parsed, latencyMs: elapsed() };
   } catch (error) {
     if (controller.signal.reason === "overlay-selection-timeout") return { status: "timeout", latencyMs: elapsed() };

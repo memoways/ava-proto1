@@ -25,10 +25,20 @@ import {
   videoTriggerDefaults,
   type VideoTriggerSettings,
 } from "@/services/settingsService";
+import { loadCinematicStats, refreshCinematicStats } from "@/services/cinematicStats";
+import { Button } from "@/components/ui/button";
 import { CUE_ALIGNED_HINT } from "@/components/admin/video/cueHint";
 
 const WHEN_KEYS: (keyof VideoTriggerSettings)[] = ["PRESENTATION", "OVERLAY_VIDEO_GAIN_DB", "OVERLAY_CUE_ALIGNED", "MUTE_CINEMATICS_ON_SMARTPHONE"];
 const PACE_KEYS: (keyof VideoTriggerSettings)[] = ["MIN_TURNS_BEFORE_FIRST", "MIN_TURNS_BETWEEN", "MAX_PER_SESSION", "MIN_LABELS_REQUIRED"];
+const SELECTION_SWITCHES = [
+  { key: "RECOUNT_REGEX_FIX", label: "Récit au passé : ignorer les faux passés", hint: "« jamais », « parfait », « je voudrais » ne comptent plus comme du passé. Les récits restent retenus." },
+  { key: "RECOUNT_ALLOWS_STRONG_LINK", label: "Pendant un récit, film vu : lien exact permis", hint: "Seulement si le joueur a vu le film. La vidéo doit montrer un mot de la réplique, avec une forte certitude. Jamais d'ambiance pendant un récit." },
+  { key: "AMBIANCE_LINK", label: "Lien d'ambiance (émotion, enjeu)", hint: "Sans lien concret, une vidéo qui porte la même émotion ou le même enjeu, aux moments émotionnels ou si le film n'a pas été vu. Demande des étiquettes dans « Vidéos AVA »." },
+  { key: "VARIETY_ROTATION", label: "Faire tourner les vidéos", hint: "Les vidéos souvent montrées dans les dernières sessions passent après les autres ; les ex æquo sont mélangées." },
+  { key: "VARIETY_RATINGS", label: "Tenir compte des notes", hint: "La note moyenne des testeurs avance ou recule une vidéo. Deux notes 0 avec un personnage, plus nombreuses que les 4 et 5, l'écartent avec lui." },
+] as const;
+const SELECTION_KEYS: (keyof VideoTriggerSettings)[] = SELECTION_SWITCHES.map((entry) => entry.key);
 
 /** Header and rules of the Cinématiques screen. */
 export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
@@ -36,6 +46,8 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
   const [saved, setSaved] = useState<VideoTriggerSettings>(videoTriggerDefaults);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [statsAt, setStatsAt] = useState<{ builtAt: string; sessions: number } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -43,6 +55,8 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
         const s = await loadVideoTriggerSettingsFromDB();
         setSettings(s);
         setSaved(s);
+        const stats = await loadCinematicStats();
+        if (stats.builtAt) setStatsAt(stats);
       } finally {
         setLoading(false);
       }
@@ -50,6 +64,19 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
   }, []);
 
   const update = (patch: Partial<VideoTriggerSettings>) => setSettings((s) => ({ ...s, ...patch }));
+
+  async function refreshStats() {
+    setRefreshing(true);
+    try {
+      const stats = await refreshCinematicStats();
+      setStatsAt(stats);
+      toast.success(`Statistiques mises à jour (${stats.sessions} sessions)`);
+    } catch (err) {
+      toastSaveError(err);
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   async function save() {
     setSaving(true);
@@ -151,6 +178,23 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                 />
                 Cinématiques sans son sur smartphone
               </label>
+            </AdminSection>
+
+            <AdminSection title="Choix de la vidéo" description="Corrections de la sélection, éteintes par défaut. Superposition seulement, sauf la première."
+              modified={modified(SELECTION_KEYS)} testId="cinematic-selection">
+              {SELECTION_SWITCHES.map((entry) => (
+                <label key={entry.key} htmlFor={`cinematic-${entry.key}`} className="flex min-h-10 items-center gap-3 text-sm" title={entry.hint}>
+                  <Switch id={`cinematic-${entry.key}`} data-testid={`cinematic-${entry.key}`} checked={settings[entry.key] === true}
+                    onCheckedChange={(value) => update({ [entry.key]: value })} />
+                  {entry.label}
+                </label>
+              ))}
+              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <Button type="button" variant="outline" size="sm" disabled={refreshing} onClick={() => void refreshStats()}>
+                  {refreshing ? "Calcul…" : "Mettre à jour les statistiques"}
+                </Button>
+                <span>{statsAt ? `Calculées le ${new Date(statsAt.builtAt).toLocaleString("fr-CH")} sur ${statsAt.sessions} sessions.` : "Jamais calculées : les deux réglages de variété n'ont pas d'effet."}</span>
+              </div>
             </AdminSection>
 
             <AdminSection title="Rythme" description="Commun aux deux modes d’intégration." modified={modified(PACE_KEYS)} testId="cinematic-pace">

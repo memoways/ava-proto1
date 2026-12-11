@@ -7,6 +7,11 @@
  * selector) and « selector » (same selector on every video of the character not played yet, rules lifted).
  * Not replayed: time left in the reply, extract priority, a cinematic still on screen.
  *
+ * Lot 7: `--rules regex,strong,ambiance,rotation,ratings` turns the switches on in memory (nothing is saved);
+ * `--labels <brouillon.json>` lays the draft labels over the videos read (nothing is written); `--path unseen`
+ * replays the sessions as if the film had not been seen; `--spacing N` replaces the cinematic spacing.
+ * Variety counts leave the replayed session out, so its own ratings never help it.
+ *
  * Usage:
  *   npm run eval:cinematics -- --build            (rebuild the corpus from cinematic_feedback and the journal)
  *   npm run eval:cinematics -- --dry-run          (cost estimate, no model call)
@@ -23,21 +28,30 @@ const pauseMs = Math.max(0, Number(args.get("pause") ?? 1500));
 const maxCostUsd = Number(args.get("max-cost") ?? 0.3);
 const outFile = args.get("out");
 const environment = args.get("env") ?? "sandbox-ulrich";
+const ruleNames = (args.get("rules") ?? "").split(",").map((name) => name.trim()).filter(Boolean);
+const RULES: Record<string, string> = { regex: "RECOUNT_REGEX_FIX", strong: "RECOUNT_ALLOWS_STRONG_LINK", ambiance: "AMBIANCE_LINK",
+  rotation: "VARIETY_ROTATION", ratings: "VARIETY_RATINGS" };
+const unknownRules = ruleNames.filter((name) => !RULES[name]);
+if (unknownRules.length) fail(`Réglages inconnus : ${unknownRules.join(", ")} (${Object.keys(RULES).join(", ")})`);
+const switches = Object.fromEntries(ruleNames.map((name) => [RULES[name], true]));
+const labelsFile = args.get("labels");
+const pathOverride = args.get("path") as "seen" | "unseen" | undefined;
 /** Generous: quality is measured here, the call's own deadline (5 s at most) is reported apart. */
 const BENCH_TIMEOUT_MS = 15_000;
 
 const session = await openEvalSession(environment);
-const [bench, overlay, director, eligibility, recountRules, feedbackBoard, settings, llm, { getVideoTriggersCached }, { characterDisplayName }] = await Promise.all([
+const [bench, overlay, director, eligibility, selectionRules, feedbackBoard, settings, llm, { getVideoTriggersCached }, { characterDisplayName }, { experiencePathFromFilmAnswer }] = await Promise.all([
   import("@/services/cinematicsBench"),
   import("@/services/overlayVideoSelector"),
   import("@/services/experienceDirector"),
   import("@/services/videoEligibility"),
-  import("@/services/pastRecount"),
+  import("@/services/cinematicSelectionRules"),
   import("@/services/cinematicFeedbackBoard"),
   import("@/services/settingsService"),
   import("@/services/openRouterLLM"),
   import("@/services/videoTriggerService"),
   import("@/services/characterConversation"),
+  import("@/services/experienceFrame"),
 ]);
 type Corpus = import("@/services/cinematicsBench").BenchCorpus;
 type Case = import("@/services/cinematicsBench").BenchCase;
@@ -96,11 +110,35 @@ async function buildCorpus(): Promise<Corpus> {
 const corpus: Corpus = args.get("build") ? await buildCorpus() : JSON.parse(readFileSync(corpusFile, "utf8"));
 log(`Corpus : ${corpus.cases.length} tours, ${corpus.sessions.length} sessions, ${corpus.feedback.rows} lignes de retour`);
 
-const videos = (await getVideoTriggersCached()) as Video[];
-if (!videos.length) fail("Aucune vidéo lisible.");
-const triggers = settings.getVideoTriggerSettings();
+const stored = (await getVideoTriggersCached()) as Video[];
+if (!stored.length) fail("Aucune vidéo lisible.");
+const drafts = new Map<string, { themes: string[]; emotions: string[]; stakes: string[] }>(labelsFile
+  ? (JSON.parse(readFileSync(labelsFile, "utf8")).entries as Array<{ video: { id: string }; draft: { labels?: { themes: string[]; emotions: string[]; stakes: string[] } } }>)
+    .flatMap((entry) => entry.draft.labels ? [[entry.video.id, entry.draft.labels] as const] : [])
+  : []);
+const videos = stored.map((video) => {
+  const labels = drafts.get(video.id);
+  return labels ? { ...video, themes: [...new Set([...(video.themes ?? []), ...labels.themes])], emotions: labels.emotions, stakes: labels.stakes } : video;
+});
+const own = settings.getVideoTriggerSettings();
+const triggers = { ...own, ...(args.get("spacing") ? { MIN_TURNS_BETWEEN: Number(args.get("spacing")) } : {}) };
 const model = settings.getLLMSettings().LLM_MODEL_GM;
 const logs = await loadLogs(corpus.sessions.map((item) => item.id));
+const filmAnswers = new Map((await read<{ id: string; has_seen_film: string | null }>(
+  db.from("sessions").select("id, has_seen_film").in("id", corpus.sessions.map((item) => item.id)), "sessions"))
+  .map((row) => [row.id, experiencePathFromFilmAnswer(row.has_seen_film)]));
+const variety = switches.VARIETY_ROTATION || switches.VARIETY_RATINGS;
+const playEvents = variety ? await read<{ session_id: string; character_key: string | null; created_at: string; payload: { videoId?: unknown } }>(
+  db.from("experience_events").select("session_id, character_key, created_at, payload").in("event_type", ["cinematic_recommended"]).order("created_at"), "experience_events") : [];
+const ratingRows = variety ? await read<import("@/services/cinematicFeedbackBoard").FeedbackRecord>(
+  db.from("cinematic_feedback").select(feedbackBoard.FEEDBACK_COLUMNS).order("created_at"), "cinematic_feedback") : [];
+/** Variety counts without the replayed session. */
+const statsWithout = (sessionId: string) => selectionRules.buildCinematicStats({
+  builtAt: "bench",
+  plays: playEvents.flatMap((event) => event.session_id !== sessionId && typeof event.payload.videoId === "string"
+    ? [{ sessionId: event.session_id, videoId: event.payload.videoId, character: event.character_key ?? "max", at: event.created_at }] : []),
+  ratings: [...feedbackBoard.showingRatings(ratingRows).values()].filter((rating) => rating.sessionId !== sessionId),
+});
 const title = (id: string) => videos.find((video) => video.id === id)?.title ?? id.slice(0, 8);
 
 interface Prepared {
@@ -108,6 +146,7 @@ interface Prepared {
   input: import("@/services/overlayVideoSelector").OverlaySelectionInput;
   layers: Record<"pipeline" | "selector", { blocked: string | null; candidates: Video[] }>;
   stages: Array<{ videoId: string; stage: string; detail: string | null }>;
+  strongLinkOnly: boolean;
 }
 
 const prepared: Prepared[] = [];
@@ -131,13 +170,19 @@ for (const item of corpus.cases) {
       minimumVideoTurn: triggers.ENABLED ? triggers.MIN_TURNS_BEFORE_FIRST : Number.MAX_SAFE_INTEGER,
       minimumTurnsBetweenVideos: triggers.MIN_TURNS_BETWEEN, maximumVideosPerSession: triggers.MAX_PER_SESSION,
     });
-  const recount = recountRules.readPastRecount({ userText: exchange.userText, replyText: exchange.replyText });
-  const allowed = playable.filter((video) => guard(video).accepted);
+  const plan = selectionRules.planCinematicTurn({ switches, userText: exchange.userText, replyText: exchange.replyText,
+    path: pathOverride ?? filmAnswers.get(item.sessionId) ?? null });
+  const stats = variety ? statsWithout(item.sessionId) : selectionRules.EMPTY_CINEMATIC_STATS;
+  const kept = (list: Video[]) => selectionRules.withoutRejectedVideos(list, switches, stats, item.character);
+  const ranking = selectionRules.candidateRanking(switches, stats, `${item.sessionId}:${item.turn}`);
+  const allowed = kept(playable.filter((video) => guard(video).accepted));
   const input = {
     replyText: exchange.replyText,
     userMessage: exchange.userText,
     characterName: characterDisplayName(item.character),
-    candidates: eligible,
+    candidates: kept(eligible),
+    ranking,
+    ambiance: plan.ambiance,
     recentExchanges: overlay.recentOverlayExchanges(exchange.history, { userMessage: exchange.userText, replyText: exchange.replyText }),
   };
   const stages = [...item.expected, ...(item.missed?.expectedVideoIds ?? [])].map((videoId) => {
@@ -145,20 +190,20 @@ for (const item of corpus.cases) {
     const forCharacter = Boolean(video && eligibility.videoAvailableForCharacter(video, item.character));
     const reason = video ? guard(video).blockedReason : "cinematic_unavailable";
     const stage = bench.targetStage({
-      forCharacter, alreadyPlayed: played.includes(videoId), pastRecount: recount.holds, guardReason: reason,
-      inPrompt: overlay.orderOverlayCandidates(allowed, exchange.replyText).some((entry) => entry.id === videoId),
+      forCharacter, alreadyPlayed: played.includes(videoId), pastRecount: plan.held, guardReason: reason,
+      inPrompt: overlay.orderOverlayCandidates(allowed, exchange.replyText, ranking).some((entry) => entry.id === videoId),
     });
     return { videoId, stage, detail: stage === "guard" ? reason : null };
   });
   prepared.push({
-    item, input, stages,
+    item, input, stages, strongLinkOnly: plan.strongLinkOnly,
     layers: {
       pipeline: {
         // The reason is read on a video the character could still show: the others only say « ineligible ».
-        blocked: recount.holds ? "past_recount" : allowed.length ? null : `no_allowed_video:${eligible[0] ? guard(eligible[0]).blockedReason : "ineligible"}`,
+        blocked: plan.held ? "past_recount" : allowed.length ? null : `no_allowed_video:${eligible[0] ? guard(eligible[0]).blockedReason : "ineligible"}`,
         candidates: allowed,
       },
-      selector: { blocked: eligible.length ? null : "no_candidates", candidates: eligible },
+      selector: { blocked: input.candidates.length ? null : "no_candidates", candidates: input.candidates },
     },
   });
 }
@@ -166,13 +211,15 @@ if (unreadable) log(`ℹ ${unreadable} tours sans réplique lisible, écartés`)
 
 // ── Cost, announced before any call ────────────────────────────────────────
 
-const callKey = (entry: Prepared, candidates: readonly Video[]) => `${entry.item.id}|${overlay.orderOverlayCandidates([...candidates], entry.input.replyText).map((video) => video.id).join(",")}`;
+const callKey = (entry: Prepared, candidates: readonly Video[], strong: boolean) =>
+  `${entry.item.id}|${strong ? "strong" : ""}|${overlay.orderOverlayCandidates([...candidates], entry.input.replyText, entry.input.ranking).map((video) => video.id).join(",")}`;
+const strongFor = (entry: Prepared, layer: "pipeline" | "selector") => layer === "pipeline" && entry.strongLinkOnly;
 const promptChars = new Map<string, number>();
 for (const entry of prepared) {
   for (const layer of ["pipeline", "selector"] as const) {
     const { blocked, candidates } = entry.layers[layer];
     if (blocked) continue;
-    promptChars.set(callKey(entry, candidates), overlay.buildOverlaySelectorMessages({ ...entry.input, candidates }).reduce((sum, message) => sum + message.content.length, 0));
+    promptChars.set(callKey(entry, candidates, strongFor(entry, layer)), overlay.buildOverlaySelectorMessages({ ...entry.input, candidates }).reduce((sum, message) => sum + message.content.length, 0));
   }
 }
 const price = feedbackBoard.STRUCTURING_PRICE;
@@ -193,23 +240,26 @@ for (let run = 0; run < runs; run += 1) {
     for (const layer of ["pipeline", "selector"] as const) {
       const { blocked, candidates } = entry.layers[layer];
       if (blocked) { rows.push({ caseId: entry.item.id, layer, run, status: blocked, picked: null, latencyMs: null }); continue; }
-      const key = callKey(entry, candidates);
+      const key = callKey(entry, candidates, strongFor(entry, layer));
       let selection = answers.get(key);
       for (let attempt = 0; !selection || (selection.status === "error" && attempt < 3); attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, selection ? 20_000 : pauseMs));
         calls += 1;
-        selection = await overlay.selectOverlayVideo({ ...entry.input, candidates, timeoutMs: BENCH_TIMEOUT_MS }, async (messages, options) => {
+        selection = await overlay.selectOverlayVideo({ ...entry.input, candidates, strongLinkOnly: strongFor(entry, layer), timeoutMs: BENCH_TIMEOUT_MS }, async (messages, options) => {
           const out = await llm.callLLMWithUsage(messages, {
             model, temperature: 0, max_tokens: overlay.OVERLAY_SELECTOR_MAX_TOKENS, reasoning: false, disableReasoning: true,
             timeoutMs: options.timeoutMs, signal: options.signal, feature_key: "eval_cinematic_selection",
           });
           inputTokens += out.usage?.prompt_tokens ?? 0;
           outputTokens += out.usage?.completion_tokens ?? 0;
+          if (args.get("trace") && /"ambiance"/.test(out.content)) log(`ambiance → ${out.content.replace(/\s+/g, " ")}`);
           return out.content;
         });
       }
       answers.set(key, selection);
-      rows.push({ caseId: entry.item.id, layer, run, status: selection.status, picked: selection.status === "selected" ? selection.videoId : null, latencyMs: selection.latencyMs });
+      rows.push({ caseId: entry.item.id, layer, run, status: selection.status, picked: selection.status === "selected" ? selection.videoId : null, latencyMs: selection.latencyMs,
+        ...("detail" in selection && selection.detail ? { detail: selection.detail } : {}),
+        ...(selection.status === "selected" && selection.link ? { link: selection.link } : {}) });
     }
   }
   log(`✓ passage ${run + 1}/${runs}`);
@@ -219,6 +269,7 @@ const costUsd = (inputTokens * price.input + outputTokens * price.output) / 1e6;
 const summary = {
   date: new Date().toISOString(), code: codeSha(), environment, model, runs, corpus: corpus.feedback,
   turns: prepared.length, unreadable, calls, inputTokens, outputTokens, costUsd,
+  rules: ruleNames, labels: labelsFile ?? null, path: pathOverride ?? "session",
   settings: { enabled: triggers.ENABLED, minTurnsBeforeFirst: triggers.MIN_TURNS_BEFORE_FIRST, minTurnsBetween: triggers.MIN_TURNS_BETWEEN, maxPerSession: triggers.MAX_PER_SESSION },
   pipeline: bench.cinematicsMeasures(corpus, rows, "pipeline"),
   selector: bench.cinematicsMeasures(corpus, rows, "selector"),
