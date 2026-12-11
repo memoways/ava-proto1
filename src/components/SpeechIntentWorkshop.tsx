@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from './ui/button';
 import { Textarea } from './ui/textarea';
+import { InfoHint } from '@/components/admin/layout/InfoHint';
 import SpeechAuditionBench from './SpeechAuditionBench';
 import { getActiveEnvironment } from '@/services/environmentContext';
 import { adminTabPath } from '@/services/adminNavigation';
@@ -181,10 +182,10 @@ export default function SpeechIntentWorkshop() {
   setStatus('Texte, intention et fournisseurs repris sans audio : chaque génération est un nouvel appel.');
  }
  if (environment === 'prod') return <section><h3>Atelier de parole</h3><p>Réservé aux environnements sandbox.</p></section>;
- return <section aria-label="Atelier de parole" className="min-w-0 max-w-5xl space-y-4 break-words">
+ return <section aria-label="Atelier de parole" className="min-w-0 space-y-4 break-words">
   <fieldset disabled={saving} className="min-w-0 space-y-4">
   <h3 className="text-xl font-semibold">Atelier de parole — {name}{locale === DEFAULT_LOCALE ? '' : ` en ${LOCALE_ADMIN_NAMES[locale].toLowerCase()}`}</h3>
-  <p>Un texte, une émotion, plusieurs fournisseurs côte à côte. Vous notez à l’oreille ; rien ne change dans le jeu. <span className="text-sm text-muted-foreground">{environment}</span></p>
+  <p className="text-sm text-muted-foreground">Un texte, une émotion, plusieurs fournisseurs notés à l’oreille. <InfoHint text={`Rien ne change dans le jeu. Environnement : ${environment}.`} /></p>
   {error && <p role="alert" className="text-destructive">{error}</p>}
   {status && <p role="status">{status}</p>}
   {!ready && !error && <p>Chargement des fournisseurs…</p>}
@@ -201,8 +202,7 @@ export default function SpeechIntentWorkshop() {
    <label className="block">Passage de Max<select className="block w-full max-w-full rounded border bg-background p-2" aria-label="Passage" value={passageId} onChange={e => choosePassage(e.target.value as PassageId)}>
     {INTENT_PASSAGES.map(p => <option key={p.id} value={p.id}>{p.id} — {p.title}</option>)}<option value="libre">Texte libre</option></select></label>
    <p className="text-sm"><strong>Situation :</strong> {situation}</p>
-   <label className="block">Texte à jouer (modifiable)<Textarea aria-label="Texte à jouer" rows={4} maxLength={1200} value={text} onChange={e => { stop(); setText(e.target.value); }}/></label>
-   <p className="text-sm text-muted-foreground">Ce texte sert seulement à l’atelier : il n’est pas injecté dans le jeu et la fiche Notion n’est pas modifiée.</p>
+   <label className="block">Texte à jouer (modifiable) <InfoHint text="Ce texte sert seulement à l’atelier : il n’est pas injecté dans le jeu et la fiche Notion n’est pas modifiée." /><Textarea aria-label="Texte à jouer" rows={4} maxLength={1200} value={text} onChange={e => { stop(); setText(e.target.value); }}/></label>
    <Button disabled={!text.trim() || !ready} onClick={() => goTo(2)}>Continuer vers l’émotion</Button>
   </div>}
   {step === 2 && <fieldset className="space-y-2 rounded border p-4"><legend className="px-1 font-medium">Quelle émotion {name} doit-{character === 'emma' ? 'elle' : 'il'} jouer ?</legend>
@@ -211,14 +211,14 @@ export default function SpeechIntentWorkshop() {
   </fieldset>}
   {step >= 3 && intent && <div className="space-y-1 rounded border p-3 text-sm"><p><strong>{intent.label}</strong> — recette identique sur toutes les cartes : {recipeWords(intent.recipe)}.</p><blockquote className="border-l-2 pl-2">{text.trim()}</blockquote></div>}
   {step === 3 && <fieldset className="space-y-2 rounded border p-4"><legend className="px-1 font-medium">Fournisseurs à comparer</legend>
-   <p className="text-sm">Même texte, même intention, même recette neutre. Les réglages natifs et la voix diffèrent par nature : chaque carte les montre.</p>
+   <p className="text-sm">Même texte, même intention, même recette neutre. <InfoHint text="Les réglages natifs et la voix diffèrent par nature : chaque carte les montre." /></p>
    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{cards.map(card => <label key={card.provider} className={`flex gap-2 rounded border p-2 text-sm ${card.available ? '' : 'opacity-70'}`}><input type="checkbox" aria-label={`Comparer ${PROVIDER_LABELS[card.provider]}`} checked={selected.includes(card.provider)} disabled={!card.available} onChange={e => toggle(card.provider, e.target.checked)}/><span><strong>{PROVIDER_LABELS[card.provider]}</strong><br/><span className="text-xs">{card.voice.label}</span></span></label>)}</div>
-   <p className="text-xs text-muted-foreground">Les voix de {name} se saisissent une seule fois dans <a className="underline" href={adminTabPath('voice')}>Technique → Configuration TTS</a>. Une clé absente ou refusée apparaît sur la carte au premier essai ; aucun son n’est simulé.</p>
+   <p className="text-xs text-muted-foreground">Voix de {name} : <a className="underline" href={adminTabPath('voice')}>Technique → Configuration TTS</a>. <InfoHint text="Elles s’y saisissent une seule fois. Une clé absente ou refusée apparaît sur la carte au premier essai ; aucun son n’est simulé." /></p>
    <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => goTo(2)}>Revenir à l’émotion</Button><Button disabled={!chosen.some(card => card.available)} onClick={() => goTo(4)}>Afficher les cartes côte à côte</Button></div>
   </fieldset>}
   {step === 4 && intent && <div className="space-y-3">
-   <p className="text-sm">Un clic = une génération auprès du fournisseur (coût inconnu). Un son déjà généré pendant la séance est rejoué sans nouvel appel. Tous en REST : on compare la voix, pas la latence.</p>
-   <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">{chosen.map(card => {
+   <p className="text-sm">Un clic = une génération auprès du fournisseur (coût inconnu). <InfoHint text="Un son déjà généré pendant la séance est rejoué sans nouvel appel. Tous en REST : on compare la voix, pas la latence. Seules les cartes écoutées peuvent être notées ; une note de 5 n’active rien et ne change pas le fournisseur du jeu." /></p>
+   <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">{chosen.map(card => {
     const done = generated[card.provider]?.key === card.key ? generated[card.provider] : undefined;
     const rating = ratings[card.provider]?.key === card.key ? ratings[card.provider] : undefined;
     const label = PROVIDER_LABELS[card.provider];
@@ -243,7 +243,6 @@ export default function SpeechIntentWorkshop() {
    {savedOnce ? <div className="flex flex-wrap gap-2 rounded border p-3"><span className="w-full text-sm font-medium">Essai enregistré. Faire un autre test :</span>
      <Button onClick={() => newTest(2)}>Même texte, autre émotion</Button><Button variant="outline" onClick={() => newTest(1)}>Autre texte</Button></div>
     : <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => goTo(3)}>Revenir aux fournisseurs</Button><Button disabled={!canSave} onClick={() => void saveTrial()}>Enregistrer l’essai et mes notes</Button></div>}
-   <p className="text-sm text-muted-foreground">Seules les cartes écoutées peuvent être notées. Une note de 5 n’active rien et ne change pas le fournisseur du jeu.</p>
   </div>}
   <section aria-label="Résultats par intention" className="space-y-2 rounded border p-4">
    <h4 className="font-semibold">Résultats : intention × fournisseur</h4>

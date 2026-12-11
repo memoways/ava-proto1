@@ -19,6 +19,8 @@ import { CharacterStateEditor } from "@/components/admin/CharacterStateEditor";
 import { CharacterReceivedPreview } from "@/components/admin/CharacterReceivedPreview";
 import { CharacterVideoLinkEditor, characterVideoSummary } from "@/components/admin/CharacterVideoLinkEditor";
 import { SettingsFold } from "@/components/admin/SettingsFold";
+import { AdminPanelHeader } from "@/components/admin/layout/AdminPanelHeader";
+import { InfoHint } from "@/components/admin/layout/InfoHint";
 import {
   characterVideoChoice,
   getStreamingAvatarSettings,
@@ -250,16 +252,12 @@ export default function CharacterRuntimeSettingsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">🧑‍🤝‍🧑 Réglages personnages</h2>
-          <p className="text-sm text-muted-foreground">
-            Configurez ici le contenu, le portrait, la voix et le service vidéo propres à chaque personnage. Leur activation pour une expérience
-            se règle maintenant dans « Orchestration ».
-          </p>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => confirmLeave(() => void load())}><RefreshCw className="mr-1 h-3.5 w-3.5" />Actualiser</Button>
-      </div>
+      <AdminPanelHeader
+        title="🧑‍🤝‍🧑 Réglages personnages"
+        description="Contenu, portrait, voix, vidéo et état de chaque personnage."
+        status={<InfoHint text="L'activation d'un personnage pour une expérience se règle dans « Orchestration »." />}
+        actions={<Button variant="outline" size="sm" onClick={() => confirmLeave(() => void load())}><RefreshCw className="mr-1 h-3.5 w-3.5" />Actualiser</Button>}
+      />
 
       {loadError && (
         <div className="rounded-lg border border-amber-700/50 bg-amber-950/20 p-4 text-sm text-amber-100">
@@ -267,7 +265,7 @@ export default function CharacterRuntimeSettingsTab() {
         </div>
       )}
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         {profiles.map((profile) => {
           const auto = autoReadiness[profile.display_name];
           const checks = readiness(profile, auto);
@@ -283,16 +281,16 @@ export default function CharacterRuntimeSettingsTab() {
           const level = compressionDrafts[profile.character_key] ?? savedLevel;
           const dirty = videoChanged || level !== savedLevel || JSON.stringify(profile) !== JSON.stringify(saved);
           return (
-            <div key={profile.id} className={`rounded border p-3 ${dirty ? "border-amber-500" : ""}`}>
+            <div key={profile.id} data-testid={`character-card-${profile.character_key}`} className={`min-w-0 rounded-lg border p-4 ${dirty ? "border-amber-500" : ""}`}>
               <UnsavedSection dirty={dirty} label={`Profil de ${profile.display_name}`} saving={saving} save={() => saveProfile(profile)} />
               <div className="flex items-center justify-between gap-2">
-                <strong>{profile.display_name}</strong>
+                <h3 className="text-base font-semibold">{profile.display_name}</h3>
                 <div className="flex gap-1">
                   <Badge variant={profile.enabled ? "secondary" : "outline"}>{profile.enabled ? "actif" : "inactif"}</Badge>
                   <Badge variant={ready ? "default" : "outline"}>{ready ? "configuré" : "incomplet"}</Badge>
                 </div>
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-1 text-xs">
+              <div className="mt-2 grid grid-cols-2 gap-1 text-xs 2xl:grid-cols-4">
                 {checks.map((check) => (
                   <span key={check.label} title={check.hint} className={check.ok ? "text-emerald-500" : "text-muted-foreground"}>
                     {check.ok ? "✓" : "○"} {check.label}
@@ -309,9 +307,8 @@ export default function CharacterRuntimeSettingsTab() {
               <div className="mt-4 space-y-2 border-t pt-3">
                 <Textarea aria-label={`Accueil de ${profile.display_name}`} value={profile.opening_line ?? ""} onChange={(event) => patchProfile(profile.id, { opening_line: event.target.value || null })} placeholder="Phrase d’ouverture" className="min-h-20" />
                 {greetings.length > 1 && <div className="text-xs text-muted-foreground">
-                  <p>Accueils validés pour cette sandbox : un seul choix par appel, sans répétition immédiate.</p>
+                  <p>Accueils validés pour cette sandbox <InfoHint text="Un seul choix par appel, sans répétition immédiate. Modifier la phrase de référence remplace ce répertoire par votre texte." /></p>
                   <ul className="mt-1 list-disc pl-4">{greetings.map(line => <li key={line}>{line}</li>)}</ul>
-                  <p className="mt-1">Modifier la phrase de référence remplace ce répertoire par votre texte.</p>
                 </div>}
                 <div className="flex items-center gap-2">
                   {profile.portrait_url && (
@@ -363,12 +360,16 @@ export default function CharacterRuntimeSettingsTab() {
                   if (catalogued && profile.tts_voice_id && catalogued !== profile.tts_voice_id) return <p className="text-xs text-amber-300/90">Le jeu utilise encore {profile.tts_voice_id} ; enregistrer le profil applique l’ID de la configuration TTS.</p>;
                   return null;
                 })()}
-                 <p className="text-xs text-muted-foreground">
-                  Le Voice ID est repris de <a className="underline" href={adminTabPath("voice")}>Technique → Configuration TTS</a> selon le provider choisi : aucune copie à la main. Les réglages fins Gradium se règlent aussi dans TTS Config.
+                <p className="text-xs text-muted-foreground">
+                  Voice ID repris de <a className="underline" href={adminTabPath("voice")}>Technique → Configuration TTS</a>.{" "}
+                  <InfoHint text="Selon le fournisseur choisi : aucune copie à la main. Les réglages fins Gradium se règlent aussi dans TTS Config." />
                 </p>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-medium">Rugosité de parole</label>
+                  <label className="flex items-center gap-1.5 text-xs font-medium">
+                    Rugosité de parole
+                    <InfoHint text="Module la fréquence des états bloqués, des ruptures et la tolérance au silence — jamais les faits. Épinglée à la session au premier tour." />
+                  </label>
                   <Select
                     value={String(profile.rugosite ?? 0)}
                     onValueChange={(value) => patchProfile(profile.id, { rugosite: Number(value) })}
@@ -383,9 +384,6 @@ export default function CharacterRuntimeSettingsTab() {
                       <SelectItem value="3">3 — Rugueuse (blocages, silences longs)</SelectItem>
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">
-                    Module la fréquence des états bloqués, des ruptures et la tolérance au silence — jamais les faits. Épinglée à la session au premier tour.
-                  </p>
                 </div>
                 </SettingsFold>
 
@@ -426,9 +424,9 @@ export default function CharacterRuntimeSettingsTab() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <p className="text-xs text-muted-foreground">{SHEET_COMPRESSION_LABELS[level].description}</p>
                     <p className="text-xs text-muted-foreground">
-                      Enregistré pour cet environnement seulement, sans nouvelle version d'orchestration ni du Game Master. Effet au prochain appel ; « Voir ce que reçoit le personnage » montre ce niveau.
+                      {SHEET_COMPRESSION_LABELS[level].description}{" "}
+                      <InfoHint text="Enregistré pour cet environnement seulement, sans nouvelle version d'orchestration ni du Game Master. Effet au prochain appel ; « Voir ce que reçoit le personnage » montre ce niveau." />
                     </p>
                   </div>
                 </SettingsFold>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
+import { Badge } from './ui/badge';
+import { InfoHint } from '@/components/admin/layout/InfoHint';
 import { useUnsavedChanges } from '@/components/admin/unsaved/context';
 import { getActiveEnvironment } from '@/services/environmentContext';
 import type { PerformanceIntensity } from '@/services/tts/performanceIntent';
@@ -61,44 +63,46 @@ export default function SpeechPacingPanel() {
   }
 
   if (environment === 'prod') return null;
-  return <section aria-label="Tempérament vocal en jeu" className="mb-6 min-w-0 max-w-3xl space-y-4 rounded border p-4 [&_select]:block [&_select]:w-full [&_select]:rounded [&_select]:border [&_select]:bg-background [&_select]:p-2">
-    <h3 className="text-xl font-semibold">Tempérament vocal en jeu</h3>
-    <p className="text-sm">Jusqu’où la voix peut chauffer, et à quel rythme. Ne change ni le texte, ni la fiche, ni les essais de l’atelier. <span className="text-muted-foreground">{environment}</span></p>
+  const row = 'grid min-h-10 grid-cols-1 items-center gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)]';
+  return <section aria-label="Tempérament vocal en jeu" className="mb-6 min-w-0 space-y-3 rounded-lg border p-4 [&_select]:w-full [&_select]:rounded [&_select]:border [&_select]:bg-background [&_select]:p-2">
+    <div>
+      <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold">Tempérament vocal en jeu <Badge variant="outline" className="font-normal">{environment}</Badge></h3>
+      <p className="text-sm text-muted-foreground">Jusqu’où la voix peut chauffer, et à quel rythme. <InfoHint text="Ne change ni le texte, ni la fiche, ni les essais de l’atelier. La façon de s’emporter (émotion, débit, instruction de chaque état) se règle plus bas : Options avancées → Configuration persistante du jeu." /></p>
+    </div>
     {error && <p role="alert" className="text-destructive">{error} <Button variant="outline" size="sm" onClick={() => setAttempt(n => n + 1)}>Recharger</Button></p>}
     {!draft && !error && <p role="status">Chargement…</p>}
     {draft && <>
-      <div className="grid gap-4 sm:grid-cols-2">{CHARACTERS.map(({ key, name }) => {
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">{CHARACTERS.map(({ key, name }) => {
         const rules = resolveCharacterPacing(draft, key);
         const state = heatedStateName(draft, key);
-        return <fieldset key={key} disabled={saving} className="min-w-0 space-y-3 rounded border p-3">
+        return <fieldset key={key} disabled={saving} className="min-w-0 space-y-1 rounded border p-3">
           <legend className="px-1 font-semibold">{name}</legend>
-          <label className="block text-sm">Moments chauds
+          <label className={row}><span>Moments chauds <InfoHint text={FLARES[rules.flares].detail} /></span>
             <select aria-label={`Moments chauds ${name}`} value={rules.flares} onChange={e => patch(key, { flares: e.target.value as SpeechFlareMode })}>
               {Object.entries(FLARES).map(([value, meta]) => <option key={value} value={value}>{meta.label}</option>)}
             </select>
           </label>
-          <p className="text-sm text-muted-foreground">{FLARES[rules.flares].detail}</p>
-          <label className="block text-sm">Intensité maximale (hors éclat fort)
+          <label className={row}><span>Intensité maximale <InfoHint text="Hors éclat fort." /></span>
             <select aria-label={`Intensité maximale ${name}`} value={rules.ceiling} onChange={e => patch(key, { ceiling: Number(e.target.value) as PerformanceIntensity })}>
               {INTENSITIES.map((label, value) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-          <label className="block text-sm">Au plus un moment chaud toutes les … répliques
-            <Input aria-label={`Fréquence ${name}`} type="number" min="1" max="20" step="1" disabled={rules.flares === 'never'} value={rules.window}
+          <label className={row}><span>Un moment chaud toutes les … répliques <InfoHint text="Au plus un." /></span>
+            <Input aria-label={`Fréquence ${name}`} type="number" min="1" max="20" step="1" className="w-24" disabled={rules.flares === 'never'} value={rules.window}
               onChange={e => patch(key, { window: Math.max(1, Math.min(20, Math.round(Number(e.target.value)) || 1)) })} />
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" aria-label={`Montée progressive ${name}`} checked={rules.ramp} onChange={e => patch(key, { ramp: e.target.checked })} />
-            Montée progressive (un cran par réplique au plus)
+          <label className={row}><span>Montée progressive <InfoHint text="Un cran par réplique au plus." /></span>
+            <input type="checkbox" className="h-4 w-4" aria-label={`Montée progressive ${name}`} checked={rules.ramp} onChange={e => patch(key, { ramp: e.target.checked })} />
           </label>
-          {state && <div className="text-sm"><p>Si {name} choisit « {state} » à chaque réplique :</p>
-            <ol aria-label={`Aperçu ${name}`} className="list-inside list-decimal">{previewHeatedSequence(draft, key, state).map(step =>
+          {state && <div className="border-t pt-2 text-xs text-muted-foreground"><p>Si {name} choisit « {state} » à chaque réplique :</p>
+            <ol aria-label={`Aperçu ${name}`} className="flex list-inside list-decimal flex-wrap gap-x-4">{previewHeatedSequence(draft, key, state).map(step =>
               <li key={step.reply}>{step.kind}, intensité {step.intensity}</li>)}</ol></div>}
         </fieldset>;
       })}</div>
-      <p className="text-sm text-muted-foreground">La façon de s’emporter (émotion, débit, instruction de chaque état) se règle plus bas : Options avancées → Configuration persistante du jeu.</p>
-      <Button disabled={!dirty || saving} onClick={() => void save()}>Enregistrer le tempérament vocal</Button>
-      {status && <p role="status">{status}</p>}
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {status && <p role="status" className="mr-auto text-sm">{status}</p>}
+        <Button disabled={!dirty || saving} onClick={() => void save()}>Enregistrer le tempérament vocal</Button>
+      </div>
     </>}
   </section>;
 }

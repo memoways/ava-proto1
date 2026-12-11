@@ -1,3 +1,8 @@
+**Admin plus lisible, lot 3 : Réglages personnages et voix (11 décembre, code client, aucune migration)** : un curseur
+par ligne, groupés par axe ou par effet, experts repliés, personnages en cartes. Vérifié sur l'aperçu hors ligne
+`/__preview/character-voice` à 1 920 px (données factices, aucune synthèse), **pas sur l'admin connectée**.
+Publication à vérifier. [Plan](plan_admin_lisibilite.md) · [reprise lot 4](prompt_reprise_admin_lisibilite_lot_4.md).
+
 **Admin plus lisible, lot 2 : Cinématiques et Extraits (11 décembre, code client, aucune migration)** : même gabarit
 que Réglages GM, barre d'enregistrement collante, catalogue avec recherche, filtres, liste compacte et menu « IA ».
 Vérifié sur l'aperçu hors ligne `/__preview/video-triggers` à 1 920 px (données factices, aucune écriture), **pas sur

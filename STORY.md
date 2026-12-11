@@ -3,7 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-10 (extraits après la reprise d'une session)  
+> **Last Updated**: 2026-12-11 (admin plus lisible : personnages et voix)  
+
+---
+
+## 11 décembre 2026 — Des curseurs qu'on ne confond plus
+
+Dans Réglages personnages, deux curseurs se touchaient sur chaque ligne ; sur l'écran des voix, seize réglages
+étaient à plat. Désormais un curseur par ligne, rangé par effet, et les réglages d'expert fermés par défaut. La page
+des personnages est un peu plus longue : choix assumé, on règle sans se tromper de ligne.
+[Plan](docs/plan_admin_lisibilite.md).
 
 ---
 
