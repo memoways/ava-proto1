@@ -1,3 +1,13 @@
+**Chantier cinématiques, lot 4 : retours structurés et carnet de production (11 décembre, code client, aucune
+migration)** : dans Admin › Décisions vidéo, note et commentaire après coup sur chaque cinématique jouée, « il en
+fallait une ici » sur un tour sans vidéo, filtre « non notées » ; onglet « Retours cinématiques » avec le contexte de
+chaque retour, structuration à la main ou proposée par un modèle (coût affiché avant, brouillon jamais enregistré
+sans validation, version validée = nouvelle ligne), listes « à refaire » et « à produire », exports Markdown et CSV
+pour Romed. Données au départ : 4 notes, 1 commentaire, 2 moments manqués. Essai réel local : « Emma regard feu avec
+Max » à refaire (0/5), deux brouillons justes écartés, rien écrit. **Aucune structure encore validée** ; envoi vers
+Notion pas fait (accord d'Ulrich, étape séparée) ; publication à vérifier.
+[Plan](plan_cinematiques_justesse_notation.md) · [reprise lot 5](prompt_reprise_cinematiques_banc_rejeu_lot_5.md).
+
 **Admin plus lisible, lot 0 : diagnostic et plan (11 décembre, docs, aucun code)** : demande d'Ulrich, admin trop
 chargée (boutons épars, réglages à plat, largeur perdue, Réglages GM interminable, curseurs serrés). Constat :
 admin limitée à 1 280 px ; rubrique Expérience à 10 onglets de trois métiers ; Réglages GM tout déplié alors que

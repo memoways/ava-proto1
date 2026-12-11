@@ -16,6 +16,7 @@ import {
   type VocabularyLoad,
 } from "@/services/videoLabelVocabulary";
 import { latestLiveRatings, liveRatingLine, type CinematicFeedbackRow } from "@/services/cinematicLiveRating";
+import { adminRatingLine, latestAdminRatings } from "@/services/cinematicFeedbackBoard";
 import { attachLiveComments } from "@/services/cinematicComment";
 
 export const VIDEO_DECISION_CANDIDATE_LIMIT = 16;
@@ -314,6 +315,10 @@ export interface DecisionTurn {
   liveRatingScore?: number | null;
   /** Voice comments given live on this turn or its cinematic (cinematics lot 3), read-only. */
   liveComments?: string[];
+  /** Rating and comments given after the call from this journal (cinematics lot 4). */
+  adminRatingLine?: string | null;
+  adminRatingScore?: number | null;
+  adminComments?: string[];
   themes: string[];
   topics: string[];
   emotions: string[];
@@ -330,6 +335,8 @@ export interface DecisionSession {
   turns: DecisionTurn[];
   /** Live comments on a turn this journal does not show (lot 3). */
   liveComments?: string[];
+  /** After-the-call comments on a turn this journal does not show (lot 4). */
+  adminComments?: string[];
 }
 
 /** Session columns needed to rebuild the human title. `gm_post_turn_log` stays for the theme join. */
@@ -910,6 +917,19 @@ function matchesMechanism(mechanism: DecisionTurn["mechanism"], filter: Mechanis
   return mechanism !== "extract";
 }
 
+/** A played cinematic with no rating yet, live or after the call. */
+export function isUnratedCinematic(turn: DecisionTurn): boolean {
+  return turn.outcome === "played" && turn.mechanism !== "extract" && Boolean(turn.videoId)
+    && turn.liveRatingScore == null && turn.adminRatingScore == null;
+}
+
+/** Filter « non notées »: only the played cinematics nobody rated yet. */
+export function unratedOnly(sessions: readonly DecisionSession[]): DecisionSession[] {
+  return sessions
+    .map((session) => ({ ...session, turns: session.turns.filter(isUnratedCinematic) }))
+    .filter((session) => session.turns.length > 0);
+}
+
 export function filterSessions(sessions: readonly DecisionSession[], filter: { mechanism?: MechanismFilter; sessionId?: string | null }): DecisionSession[] {
   return sessions
     .filter((session) => !filter.sessionId || session.sessionId === filter.sessionId)
@@ -986,7 +1006,7 @@ export function supabaseDecisionReader(client: typeof supabase = supabase): Deci
       return (client.from("cinematic_feedback" as never) as unknown as {
         select: (columns: string) => { in: (column: string, values: string[]) => Promise<QueryResult<CinematicFeedbackRow>> };
       })
-        .select("id, session_id, turn_index, video_id, source, kind, score, video_position_ms, comment_text, structured, created_at")
+        .select("id, session_id, turn_index, turn_id, video_id, source, kind, score, video_position_ms, reply_excerpt, user_excerpt, comment_text, structured, created_at")
         .in("session_id", ids);
     },
     sessionLogs(ids) {
@@ -1079,16 +1099,28 @@ export async function loadVideoDecisions(options: {
   const feedbackRows = reader.feedback ? await readFeedback(reader, sessionIds) : [];
   const ratings = latestLiveRatings(feedbackRows);
   const grouped = groupBySession(events, catalog, logs);
-  const comments = attachLiveComments(grouped.flatMap((session) => session.turns), feedbackRows);
+  const groupedTurns = grouped.flatMap((session) => session.turns);
+  const comments = attachLiveComments(groupedTurns, feedbackRows);
+  const afterCall = attachLiveComments(groupedTurns, feedbackRows, { source: "admin" });
+  const adminRatings = latestAdminRatings(feedbackRows);
   const sessions = grouped.map((session) => ({
     ...session,
     title: decisionSessionTitle(metas.get(session.sessionId), session.startedAt),
     ...(comments.unmatched.get(session.sessionId) ? { liveComments: comments.unmatched.get(session.sessionId) } : {}),
+    ...(afterCall.unmatched.get(session.sessionId) ? { adminComments: afterCall.unmatched.get(session.sessionId) } : {}),
     turns: session.turns.map((turn) => {
-      const rating = turn.outcome === "played" && turn.videoId ? ratings.get(`${turn.sessionId}:${turn.videoId}`) : undefined;
+      const played = turn.outcome === "played" && turn.videoId;
+      const rating = played ? ratings.get(`${turn.sessionId}:${turn.videoId}`) : undefined;
+      const adminRating = played ? adminRatings.get(`${turn.sessionId}:${turn.videoId}`) : undefined;
       const lines = comments.byTurn.get(turn);
-      const rated = rating ? { ...turn, liveRatingLine: liveRatingLine(rating), liveRatingScore: rating.score } : turn;
-      return lines ? { ...rated, liveComments: lines } : rated;
+      const adminLines = afterCall.byTurn.get(turn);
+      return {
+        ...turn,
+        ...(rating ? { liveRatingLine: liveRatingLine(rating), liveRatingScore: rating.score } : {}),
+        ...(adminRating ? { adminRatingLine: adminRatingLine(adminRating), adminRatingScore: adminRating.score } : {}),
+        ...(lines ? { liveComments: lines } : {}),
+        ...(adminLines ? { adminComments: adminLines } : {}),
+      };
     }),
   }));
   const turns = sessions.flatMap((session) => session.turns);

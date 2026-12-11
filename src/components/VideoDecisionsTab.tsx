@@ -11,6 +11,7 @@ import {
   filterSessions,
   loadVideoDecisions,
   themeFlows,
+  unratedOnly,
   type DecisionSession,
   type LabelDimension,
   type DecisionTurn,
@@ -18,6 +19,8 @@ import {
   type ThemeEvolution,
   type VideoDecisionReport,
 } from "@/services/videoDecisionLog";
+import AfterCallFeedback from "@/components/AfterCallFeedback";
+import CinematicFeedbackPanel from "@/components/CinematicFeedbackPanel";
 import { bandPath, layoutSankey, videoFlowColumns, type SankeyBandLayout } from "@/services/videoDecisionSankey";
 
 function percent(count: number, total: number): number {
@@ -221,7 +224,8 @@ function LabelMark({ label, list }: { label: string; list: readonly string[] | n
   );
 }
 
-function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLabelLists | null }) {
+function TurnRow({ turn, vocabulary, onFeedbackSaved }: { turn: DecisionTurn; vocabulary: VideoLabelLists | null; onFeedbackSaved?: () => void }) {
+  const cinematicPlayed = turn.outcome === "played" && turn.mechanism !== "extract" && Boolean(turn.videoId);
   return (
     <Collapsible className="border-t py-2" data-testid="video-decision-turn">
       <CollapsibleTrigger className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-1 text-left text-sm">
@@ -235,6 +239,7 @@ function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLa
         {(turn.emotions ?? []).map((emotion) => <LabelMark key={`e-${emotion}`} label={emotion} list={vocabulary?.emotions} />)}
         {(turn.stakes ?? []).map((stake) => <LabelMark key={`s-${stake}`} label={stake} list={vocabulary?.stakes} />)}
         {turn.liveRatingScore != null && <Badge variant="outline" data-testid="video-decision-live-score">note {turn.liveRatingScore}/5</Badge>}
+        {turn.adminRatingScore != null && <Badge variant="outline" data-testid="video-decision-admin-score">après coup {turn.adminRatingScore}/5</Badge>}
         {turn.liveComments?.length ? <Badge variant="outline" data-testid="video-decision-comment-count">{turn.liveComments.length} commentaire{turn.liveComments.length > 1 ? "s" : ""}</Badge> : null}
         {turn.quote && <span className="text-muted-foreground">{turn.quote}</span>}
         {turn.degraded && <span className="text-xs text-muted-foreground">journal partiel</span>}
@@ -249,6 +254,8 @@ function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLa
         {turn.afterReplyLine && <p data-testid="video-decision-after-reply">{turn.afterReplyLine}</p>}
         {turn.liveRatingLine && <p data-testid="video-decision-live-rating" className="font-medium text-amber-700 dark:text-amber-300">{turn.liveRatingLine}</p>}
         {turn.liveComments?.map((line, index) => <p key={index} data-testid="video-decision-live-comment" className="text-amber-700 dark:text-amber-300">{line}</p>)}
+        {turn.adminRatingLine && <p data-testid="video-decision-admin-rating" className="font-medium text-sky-700 dark:text-sky-300">{turn.adminRatingLine}</p>}
+        {turn.adminComments?.map((line, index) => <p key={index} data-testid="video-decision-admin-comment" className="text-sky-700 dark:text-sky-300">{line}</p>)}
         <p>
           Candidates{turn.candidateCount != null ? ` (${turn.candidateCount})` : ""} :{" "}
           {turn.candidates.length ? turn.candidates.map((candidate) => candidate.title).join(", ") : "non enregistrées"}
@@ -261,12 +268,26 @@ function TurnRow({ turn, vocabulary }: { turn: DecisionTurn; vocabulary: VideoLa
           </ul>
         )}
         {turn.topics.length > 0 && <p>Sujets GM : {turn.topics.join(", ")}</p>}
+        {(cinematicPlayed || turn.outcome === "skipped") && (
+          <AfterCallFeedback
+            played={cinematicPlayed}
+            onSaved={onFeedbackSaved}
+            target={{
+              sessionId: turn.sessionId,
+              turnIndex: turn.turnIndex,
+              turnId: turn.turnId,
+              videoId: cinematicPlayed ? turn.videoId : null,
+              replyExcerpt: turn.replyExcerpt,
+              userExcerpt: turn.userExcerpt,
+            }}
+          />
+        )}
       </CollapsibleContent>
     </Collapsible>
   );
 }
 
-function SessionList({ sessions, vocabulary }: { sessions: DecisionSession[]; vocabulary: VideoLabelLists | null }) {
+function SessionList({ sessions, vocabulary, onFeedbackSaved }: { sessions: DecisionSession[]; vocabulary: VideoLabelLists | null; onFeedbackSaved?: () => void }) {
   if (sessions.length === 0) return <p className="text-sm text-muted-foreground">Aucune décision pour ces filtres.</p>;
   return (
     <div className="space-y-2">
@@ -285,11 +306,17 @@ function SessionList({ sessions, vocabulary }: { sessions: DecisionSession[]; vo
               </span>
             </CollapsibleTrigger>
             <CollapsibleContent className="px-3 pb-3">
-              {session.turns.map((turn) => <TurnRow key={turn.key} turn={turn} vocabulary={vocabulary} />)}
+              {session.turns.map((turn) => <TurnRow key={turn.key} turn={turn} vocabulary={vocabulary} onFeedbackSaved={onFeedbackSaved} />)}
               {session.liveComments?.length ? (
                 <div className="border-t py-2 text-xs text-amber-700 dark:text-amber-300" data-testid="video-decision-session-comments">
                   <p className="font-medium">Commentaires sur des tours sans décision vidéo au journal</p>
                   {session.liveComments.map((line, index) => <p key={index}>{line}</p>)}
+                </div>
+              ) : null}
+              {session.adminComments?.length ? (
+                <div className="border-t py-2 text-xs text-sky-700 dark:text-sky-300" data-testid="video-decision-session-admin-comments">
+                  <p className="font-medium">Retours après coup sur des tours absents du journal</p>
+                  {session.adminComments.map((line, index) => <p key={index}>{line}</p>)}
                 </div>
               ) : null}
             </CollapsibleContent>
@@ -309,6 +336,9 @@ export default function VideoDecisionsTab() {
   const [report, setReport] = useState<VideoDecisionReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState<string | null>(null);
+  const [unrated, setUnrated] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
 
   useEffect(() => {
     let cancelled = false;
@@ -319,12 +349,12 @@ export default function VideoDecisionsTab() {
       .catch((error: unknown) => { if (!cancelled) setFailed(error instanceof Error ? error.message : "lecture impossible"); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [days]);
+  }, [days, reloadKey]);
 
-  const sessions = useMemo(
-    () => (report ? filterSessions(report.sessions, { mechanism, sessionId: sessionId === "all" ? null : sessionId }) : []),
-    [report, mechanism, sessionId],
-  );
+  const sessions = useMemo(() => {
+    const filtered = report ? filterSessions(report.sessions, { mechanism, sessionId: sessionId === "all" ? null : sessionId }) : [];
+    return unrated ? unratedOnly(filtered) : filtered;
+  }, [report, mechanism, sessionId, unrated]);
   const turns = sessions.flatMap((session) => session.turns);
   const dimensions = report?.labelDimensions ?? { emotion: false, stake: false };
   const activeDimension: LabelDimension = dimension === "emotions" && !dimensions.emotion
@@ -340,7 +370,7 @@ export default function VideoDecisionsTab() {
     <div className="space-y-4" data-testid="video-decisions-tab">
       <div>
         <h2 className="text-lg font-semibold">Décisions vidéo</h2>
-        <p className="text-sm text-muted-foreground">Pourquoi une vidéo a été jouée ou écartée. Lecture seule : rien ne change en jeu.</p>
+        <p className="text-sm text-muted-foreground">Pourquoi une vidéo a été jouée ou écartée, et ce qu'en pensent les testeurs. Rien ne change en jeu : les notes et commentaires ne vont ni aux personnages ni au Game Master.</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -354,6 +384,9 @@ export default function VideoDecisionsTab() {
             <SelectItem value="extract">Extraits</SelectItem>
           </SelectContent>
         </Select>
+        <Button size="sm" variant={unrated ? "default" : "outline"} aria-pressed={unrated} onClick={() => setUnrated((value) => !value)} data-testid="video-decisions-unrated">
+          Non notées
+        </Button>
         <Select value={sessionId} onValueChange={setSessionId}>
           <SelectTrigger className="w-[min(40rem,100%)]" aria-label="Session"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -385,9 +418,10 @@ export default function VideoDecisionsTab() {
           <TabsTrigger value="sessions">Par session</TabsTrigger>
           <TabsTrigger value="themes">Par thèmes</TabsTrigger>
           <TabsTrigger value="criteria">Synthèse</TabsTrigger>
+          <TabsTrigger value="feedback">Retours cinématiques</TabsTrigger>
         </TabsList>
         <TabsContent value="sessions" className="mt-3">
-          <SessionList sessions={sessions} vocabulary={report?.vocabulary ?? null} />
+          <SessionList sessions={sessions} vocabulary={report?.vocabulary ?? null} onFeedbackSaved={reload} />
         </TabsContent>
         <TabsContent value="themes" className="mt-3 space-y-3">
           {(dimensions.emotion || dimensions.stake) && (
@@ -444,6 +478,9 @@ export default function VideoDecisionsTab() {
               {criteria.linkDetails.map((entry) => <Bar key={entry.detail} label={entry.label} count={entry.count} total={criteria.turns} />)}
             </div>
           )}
+        </TabsContent>
+        <TabsContent value="feedback" className="mt-3">
+          <CinematicFeedbackPanel days={days} reloadKey={reloadKey} />
         </TabsContent>
       </Tabs>
     </div>

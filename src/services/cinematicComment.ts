@@ -160,7 +160,9 @@ export interface CinematicCommentRow {
 /** « Il en manquait une ici : … » */
 export function liveCommentLine(row: CinematicCommentRow): string | null {
   const text = String(row.comment_text ?? "").trim();
-  if (!text || (row.kind !== "comment" && row.kind !== "missed")) return null;
+  if (row.kind !== "comment" && row.kind !== "missed") return null;
+  // « Il en fallait une ici » given after the call may carry no description.
+  if (!text) return row.kind === "missed" && row.source === "admin" ? "Il en fallait une ici" : null;
   const kind = row.structured?.kind;
   const label = row.kind === "missed"
     ? COMMENT_CHOICE_LABELS.missed_here
@@ -171,19 +173,24 @@ export function liveCommentLine(row: CinematicCommentRow): string | null {
 }
 
 /**
- * Pure: attaches each live comment to a turn of the admin journal. A comment on a video goes to the turn that
+ * Pure: attaches each live comment (or, with `source: "admin"`, each after-the-call comment) to a turn of the admin journal. A comment on a video goes to the turn that
  * played it; otherwise to the first turn with the same index. What matches no shown turn stays on the session.
  */
 export function attachLiveComments<T extends { sessionId: string; turnIndex: number | null; outcome: string; videoId: string | null }>(
   turns: readonly T[],
   rows: readonly CinematicCommentRow[],
+  options: { source?: "live" | "admin" } = {},
 ): { byTurn: Map<T, string[]>; unmatched: Map<string, string[]> } {
+  const source = options.source ?? "live";
   const byTurn = new Map<T, string[]>();
   const unmatched = new Map<string, string[]>();
   const ordered = [...rows].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
   for (const row of ordered) {
-    if (row.source !== "live") continue;
-    const line = liveCommentLine(row);
+    if (row.source !== source) continue;
+    // A validated structure (lot 4) is a version of another comment, not a comment of its own.
+    if (typeof row.structured?.source_id === "string") continue;
+    const raw = liveCommentLine(row);
+    const line = raw && source === "admin" ? `Après coup · ${raw}` : raw;
     if (!line) continue;
     const target = (row.video_id
       ? turns.find((turn) => turn.sessionId === row.session_id && turn.outcome === "played" && turn.videoId === row.video_id)
