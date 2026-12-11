@@ -5,6 +5,7 @@ import { readCachedTokens, type OpenRouterUsageLike } from "./llmUsageMetrics";
 import { debugLogger } from "./debugLogger";
 import { TimeoutError, withTimeout } from "./asyncUtils";
 import { authenticatedFunctionFetch } from "./gameAuth";
+import { waitForProxyLlmGate } from "./proxyLlmGate";
 import { isReasoningEnabledForModel } from "./settingsService";
 import type { LLMCallDiagnosticTrace } from "@/types";
 import type { Json } from "@/integrations/supabase/types";
@@ -126,6 +127,7 @@ export async function streamLLM(
   const timeoutMs = options?.timeoutMs ?? DEFAULT_LLM_TIMEOUT_MS;
   const samplingParameters = getSupportedSamplingParameters(model, options?.temperature, options?.top_p);
 
+  await waitForProxyLlmGate(options?.signal);
   const startTime = Date.now();
   const debugId = debugLogger.logFetch("llm", `Stream ${model}`, `${SUPABASE_URL}/functions/v1/proxy-llm`, {
     model, temperature: options?.temperature, max_tokens: options?.max_tokens, messages_count: messages.length,
@@ -244,6 +246,7 @@ export async function callLLMWithUsage(
 ): Promise<LLMCallResult> {
   const model = options?.model || "qwen/qwen-2.5-72b-instruct";
   const featureKey = options?.feature_key || "chat";
+  await waitForProxyLlmGate(options?.signal);
   const startedAt = performance.now();
   const timeoutMs = options?.timeoutMs ?? DEFAULT_LLM_TIMEOUT_MS;
   const samplingParameters = getSupportedSamplingParameters(model, options?.temperature, options?.top_p);

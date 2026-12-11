@@ -15,6 +15,8 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createMemoryStorage, guardAdminSettingsWrites } from "@/services/evalJudgeNodeRuntime";
+import { setProxyLlmGate } from "@/services/proxyLlmGate";
+import { createBenchRateGate } from "./rateGate";
 
 // ---------------------------------------------------------------- bootstrap
 // Must run before any app module creates the Supabase client.
@@ -24,6 +26,7 @@ const settingsGuard = guardAdminSettingsWrites(globalThis.fetch.bind(globalThis)
 // App diagnostics go to stderr: stdout carries the Markdown report only.
 for (const level of ["log", "info", "debug"] as const) console[level] = (...args: unknown[]) => console.error(...args);
 globalThis.fetch = settingsGuard.fetch;
+setProxyLlmGate(createBenchRateGate({ log: (message) => process.stderr.write(`${message}\n`) }));
 
 function loadLocalEnvFile(file: string): void {
   if (!existsSync(file)) return;

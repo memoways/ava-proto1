@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Bancs : le quota des appels en direct est préservé] — 2026-12-11
+
+### Fixed
+- Les bancs `eval:*` se connectent avec un compte admin et partageaient ses 60 appels modèle par minute : trois
+  rejeux en parallèle ont fait répondre « ça a coupé » à Max pendant un appel. Tous les bancs du dépôt partagent
+  désormais 30 appels par minute (`AVA_BENCH_LLM_PER_MIN` pour changer), l'attente étant hors des délais mesurés.
+  Application inchangée. Aucune migration.
+
 ## [Latence, lot 1d : phrase complète dès l'arrêt de la voix] — 2026-12-11
 
 ### Changed

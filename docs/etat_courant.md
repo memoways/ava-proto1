@@ -1,3 +1,7 @@
+**Bancs et quota des appels en direct (11 décembre, outils locaux, jeu inchangé)** : les bancs `eval:*` se limitent
+ensemble à 30 appels modèle par minute, la moitié du quota du compte (`scripts/eval-judge/rateGate.ts`). Un banc qui
+tourne depuis un checkout plus ancien n'est pas freiné. Un grand rejeu est plus long (2 000 appels ≈ 1 h 10).
+
 **Latence, lot 1d : phrase complète dès l'arrêt de la voix (11 décembre, code client, aucune migration)** : la
 recherche de souvenirs part sur la phrase demandée à Deepgram quand la voix s'arrête. Essai en voix de synthèse et un
 appel local à micro simulé : elle sert, avec 0,4 à 0,5 s d'avance dans l'appel. **Gain réel pas encore mesuré** ;
