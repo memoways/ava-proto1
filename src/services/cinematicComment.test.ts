@@ -137,4 +137,18 @@ describe("admin read-back", () => {
     expect(byTurn.get(skipped)).toEqual(["Il en manquait une ici : « le lac »"]);
     expect(unmatched.get("s1")).toEqual(["Tour 9 · Il en manquait une ici : « la gare »"]);
   });
+  it("attaches after-call comments separately and skips validated versions (lot 4)", () => {
+    const played = { sessionId: "s1", turnIndex: 3, outcome: "played", videoId: "v1" };
+    const skipped = { sessionId: "s1", turnIndex: 5, outcome: "skipped", videoId: null };
+    const rows = [
+      { ...base, id: "a", session_id: "s1", turn_index: 3, video_id: "v1", kind: "comment", comment_text: "beau", source: "admin" },
+      { ...base, id: "b", session_id: "s1", turn_index: 5, video_id: null, kind: "missed", comment_text: null, source: "admin" },
+      { ...base, id: "c", session_id: "s1", turn_index: 3, video_id: "v1", kind: "comment", comment_text: "beau", source: "admin", structured: { source_id: "a" } },
+      { ...base, id: "d", session_id: "s1", turn_index: 5, video_id: null, kind: "missed", comment_text: "le lac" },
+    ];
+    const admin = attachLiveComments([played, skipped], rows, { source: "admin" });
+    expect(admin.byTurn.get(played)).toEqual(["Après coup · Commentaire sur la cinématique : « beau »"]);
+    expect(admin.byTurn.get(skipped)).toEqual(["Après coup · Il en fallait une ici"]);
+    expect(attachLiveComments([played, skipped], rows).byTurn.get(skipped)).toEqual(["Il en manquait une ici : « le lac »"]);
+  });
 });

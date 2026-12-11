@@ -166,6 +166,27 @@ réplique. Le minuteur s'arrête pendant la dictée seulement. Règles pures dan
 
 ### Lot 4 — Retours structurés, notation après coup et carnet de production
 
+**Livré le 11 décembre 2026 (code client, aucune migration).** Données réelles avant de coder : 4 notes, 1
+commentaire et 2 moments manqués (source live, sandbox-ulrich). `pg_policies` confirme que « Named members full
+access » permet l'écriture admin : pas de migration. Choix faits :
+- une note par cinématique et par session, **la dernière gagne, en direct ou après coup** (une note après coup
+  corrige la note en direct au lieu de compter deux fois) ; « à refaire » = moyenne sous 3, au moins un 0, ou une
+  structure validée « à refaire » ;
+- une structure validée est **une nouvelle ligne** `source: 'admin'` (`structured.source_id`, `validated`,
+  `structured_by` llm_draft | manual, `model`) ; l'original n'est jamais modifié ; la dernière version gagne ;
+- structuration par `openai/gpt-5.6-luna` via proxy-llm, un appel par commentaire, coût affiché avant (plafond 0,05 $
+  et 30 commentaires), brouillon modifiable à l'écran, « Valider et enregistrer » un par un ; structurer à la main
+  sans modèle est aussi possible ;
+- scènes manquantes regroupées sans modèle : au moins 2 mots de contenu communs et la moitié des mots de la plus
+  courte description (scène validée d'abord, sinon le texte dicté) ;
+- exports Markdown (carnet) et deux CSV « ; » ; **aucun envoi vers Notion** à ce lot (étape séparée, sur accord
+  d'Ulrich). Module `src/services/cinematicFeedbackBoard.ts`, panneaux `CinematicFeedbackPanel.tsx` et
+  `AfterCallFeedback.tsx`.
+Essai réel (admin locale, lignes de sandbox-ulrich) : « Emma regard feu avec Max » en tête des « à refaire » (0/5) ;
+deux brouillons du modèle justes (manquante : thermos, vieille voiture, le lendemain, phrase du dialogue ; hors sujet
+ici : arrive trop tôt dans la narration), écartés sans rien enregistrer ; filtre « non notées » : 78 sessions sur 95.
+Aucune note ni structure n'a été écrite par l'agent : la validation revient à Ulrich.
+
 - Admin › Décisions vidéo, vue « Par session » : note 0-5 et commentaire après coup sur chaque cinématique jouée,
   « il en fallait une ici » sur un tour sans vidéo (même table, `source` admin) ; filtre « non notées ».
 - Nouvel onglet **« Retours cinématiques »** : chaque note et commentaire avec son contexte (phrases du joueur et du

@@ -439,3 +439,22 @@ describe("loadVideoDecisions", () => {
     expect(report.sessions[0].liveComments).toEqual(["Tour 8 · Il en manquait une ici : « la gare »"]);
   });
 });
+
+describe("unratedOnly (cinematics lot 4)", () => {
+  it("keeps played cinematics without a live or after-call rating", async () => {
+    const { unratedOnly } = await import("./videoDecisionLog");
+    const turn = (patch: Record<string, unknown>) => ({ outcome: "played", mechanism: "overlay", videoId: "v", ...patch }) as never;
+    const sessions = [{
+      sessionId: "s", title: "s", startedAt: "", turns: [
+        turn({ key: "a" }),
+        turn({ key: "b", liveRatingScore: 4 }),
+        turn({ key: "c", adminRatingScore: 0 }),
+        turn({ key: "d", mechanism: "extract" }),
+        turn({ key: "e", outcome: "skipped", videoId: null }),
+      ],
+    }, { sessionId: "t", title: "t", startedAt: "", turns: [turn({ key: "f", liveRatingScore: 5 })] }];
+    const kept = unratedOnly(sessions as never);
+    expect(kept).toHaveLength(1);
+    expect(kept[0].turns.map((entry) => (entry as unknown as { key: string }).key)).toEqual(["a"]);
+  });
+});

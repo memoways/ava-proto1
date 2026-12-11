@@ -4,6 +4,30 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Retours cinématiques structurés et carnet de production (chantier cinématiques, lot 4)] — 2026-12-11
+
+### Added
+- Admin › Décisions vidéo › Par session : sur chaque cinématique jouée, **note 0-5 et commentaire après coup** ; sur
+  un tour sans vidéo, **« Il en fallait une ici »** (description facultative). Chaque action ajoute une ligne
+  `cinematic_feedback` `source: 'admin'`, rien n'est modifié. Badge « après coup n/5 », lignes « Après coup · … »
+  et filtre **« Non notées »** (cinématiques jouées sans aucune note).
+- Nouvel onglet **« Retours cinématiques »** : chaque note et chaque commentaire avec son contexte (phrases du
+  joueur et du personnage, vidéo, position, session, environnement, en direct ou après coup), filtres (sur une
+  cinématique, moments manqués, non structurés).
+- **Structuration** d'un commentaire : à la main, ou proposée par un modèle (`openai/gpt-5.6-luna` via proxy-llm,
+  un appel par commentaire, coût estimé affiché avant, plafond 0,05 $). Le brouillon reste à l'écran, modifiable
+  (type bien / à améliorer / à refaire / hors sujet ici / manquante ; ce qui marche, ce qui ne marche pas ; à
+  changer : prompt, jeu, cadrage, durée, son ; pour une manquante : scène, personnages, lieu, moment du film,
+  émotion, phrase du dialogue). Rien n'est enregistré sans « Valider et enregistrer » ; la version validée est une
+  nouvelle ligne qui renvoie à l'originale (`structured.source_id`).
+- **Carnet de production** : liste par cinématique (note moyenne, nombre de 0, hors sujet, demandes regroupées par
+  domaine, « à refaire ») et liste **à produire** (scènes manquantes regroupées quand elles se ressemblent, avec
+  leurs occurrences). Export Markdown et deux CSV pour Romed.
+
+Aucune migration (politique « Named members full access » vérifiée). Rien vers le personnage, le Game Master ou
+`conversation_log` ; aucune écriture Notion ni fiche vidéo. Essayé dans l'admin locale sur les lignes réelles de
+sandbox-ulrich : deux brouillons du modèle justes, écartés, aucune ligne écrite. Publication à vérifier.
+
 ## [Admin plus lisible : diagnostic et plan (lot 0)] — 2026-12-11
 
 ### Added

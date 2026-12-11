@@ -130,6 +130,24 @@ describe("VideoDecisionsTab", () => {
     expect(screen.getByText("zz_custom_reason")).toBeTruthy();
   });
 
+  it("« Non notées » keeps only played cinematics nobody rated, and offers after-call feedback", async () => {
+    const [played, blocked] = report.sessions[0].turns;
+    loadVideoDecisions.mockResolvedValue({
+      ...report,
+      sessions: [{ ...report.sessions[0], turns: [played, blocked, { ...played, key: "rated", turnIndex: 6, videoId: "v9", adminRatingScore: 3, adminRatingLine: "Note après coup : 3/5 · acceptable" }] }],
+    });
+    render(<VideoDecisionsTab />);
+    fireEvent.click(await screen.findByRole("button", { name: /Ulrich · 20.11.26/ }));
+    expect(screen.getByText("Tour 4")).toBeTruthy();
+    expect(screen.getByText("après coup 3/5")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("video-decisions-unrated"));
+    expect(screen.queryByText("Tour 4")).toBeNull();
+    expect(screen.queryByText("Tour 6")).toBeNull();
+    fireEvent.click(screen.getByText("Tour 3"));
+    expect(await screen.findByRole("group", { name: "Note après coup" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Retours cinématiques" })).toBeTruthy();
+  });
+
   it("does not draw a white block when a session stops before the next video", async () => {
     const played = report.sessions[0].turns[0];
     loadVideoDecisions.mockResolvedValue({
