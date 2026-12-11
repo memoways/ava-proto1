@@ -400,7 +400,7 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-[1800px] mx-auto">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-4 pr-44">
           <div>
             <h1 className="text-2xl font-bold mb-1">🔧 Admin — Où est Ava ?</h1>

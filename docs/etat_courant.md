@@ -1,3 +1,9 @@
+**Admin plus lisible, lot 1 : socle et Réglages GM (11 décembre, code client, aucune migration)** : admin élargie
+à 1 800 px ; Réglages GM rangé en barre de version, Essentiel, Comportement, Textes (repliés), Expert (replié), test et
+aperçu à droite. Sur l'admin locale à 1 920 × 1 080, l'essentiel finit à 942 px. Rendu d'un brouillon et barre
+d'actions vérifiés sur l'aperçu hors ligne, pas sur un brouillon réel. Publication à vérifier.
+[Plan](plan_admin_lisibilite.md) · [reprise lot 2](prompt_reprise_admin_lisibilite_lot_2.md).
+
 **Latence, lot 1b : la recherche anticipée de souvenirs sert plus souvent (11 décembre, code client, aucune migration)** : elle partait sur un début de phrase puis n'avait plus le droit de
 repartir. Elle attend désormais l'arrêt de la voix, survit à la finalisation, et chaque tour enregistre pourquoi elle
 n'a pas servi. **Gain pas encore mesuré en réel** ; publication à vérifier.
