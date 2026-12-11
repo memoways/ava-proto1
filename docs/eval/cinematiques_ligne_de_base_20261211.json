@@ -1,0 +1,2623 @@
+{
+ "summary": {
+  "date": "2026-12-11T11:36:30.796Z",
+  "code": "2769e47e+local",
+  "environment": "sandbox-ulrich",
+  "model": "openai/gpt-5.6-luna",
+  "runs": 2,
+  "corpus": {
+   "rows": 18,
+   "ratings": 6,
+   "comments": 3,
+   "missed": 9,
+   "validated": 0
+  },
+  "turns": 68,
+  "unreadable": 1,
+  "calls": 136,
+  "inputTokens": 254110,
+  "outputTokens": 8234,
+  "costUsd": 0.0607028,
+  "settings": {
+   "enabled": true,
+   "minTurnsBeforeFirst": 2,
+   "minTurnsBetween": 3,
+   "maxPerSession": 0
+  },
+  "pipeline": {
+   "turns": 136,
+   "byStatus": {
+    "no_allowed_video:cinematic_cooldown": 46,
+    "selected": 35,
+    "past_recount": 46,
+    "weak_link": 4,
+    "low_confidence": 1,
+    "none": 4
+   },
+   "shown": {
+    "hits": 35,
+    "total": 136,
+    "rate": 0.25735294117647056
+   },
+   "accuracy": {
+    "hits": 8,
+    "total": 10,
+    "rate": 0.8
+   },
+   "falsePositive": {
+    "hits": 0,
+    "total": 2,
+    "rate": 0
+   },
+   "missedNamedExact": {
+    "hits": 0,
+    "total": 8,
+    "rate": 0
+   },
+   "missedNamedAny": {
+    "hits": 0,
+    "total": 8,
+    "rate": 0
+   },
+   "missedAny": {
+    "hits": 0,
+    "total": 6,
+    "rate": 0
+   },
+   "toProduceFilled": {
+    "hits": 0,
+    "total": 4,
+    "rate": 0
+   },
+   "variety": {
+    "picks": 35,
+    "distinct": 10,
+    "top3": [
+     [
+      "Max, Emma et Leo figés avec coup de feu",
+      7
+     ],
+     [
+      "Max, Emma et Leo suspendus, tension",
+      7
+     ],
+     [
+      "Max regarde le mort",
+      4
+     ]
+    ],
+    "top3Share": 0.5142857142857142
+   },
+   "latencyMs": {
+    "p50": 1065,
+    "p90": 1248,
+    "max": 1502
+   }
+  },
+  "selector": {
+   "turns": 136,
+   "byStatus": {
+    "none": 18,
+    "selected": 110,
+    "weak_link": 6,
+    "low_confidence": 1,
+    "invalid": 1
+   },
+   "shown": {
+    "hits": 110,
+    "total": 136,
+    "rate": 0.8088235294117647
+   },
+   "accuracy": {
+    "hits": 8,
+    "total": 10,
+    "rate": 0.8
+   },
+   "falsePositive": {
+    "hits": 0,
+    "total": 2,
+    "rate": 0
+   },
+   "missedNamedExact": {
+    "hits": 6,
+    "total": 8,
+    "rate": 0.75
+   },
+   "missedNamedAny": {
+    "hits": 8,
+    "total": 8,
+    "rate": 1
+   },
+   "missedAny": {
+    "hits": 6,
+    "total": 6,
+    "rate": 1
+   },
+   "toProduceFilled": {
+    "hits": 4,
+    "total": 4,
+    "rate": 1
+   },
+   "variety": {
+    "picks": 110,
+    "distinct": 18,
+    "top3": [
+     [
+      "Max, Emma et Leo figés avec coup de feu",
+      17
+     ],
+     [
+      "Max, Emma et Leo suspendus, tension",
+      15
+     ],
+     [
+      "Max avec son fusil",
+      11
+     ]
+    ],
+    "top3Share": 0.39090909090909093
+   },
+   "latencyMs": {
+    "p50": 1065,
+    "p90": 1299,
+    "max": 3233
+   }
+  }
+ },
+ "labelled": [
+  {
+   "case": "5f5b5e1b:2",
+   "kind": "expected",
+   "wanted": [
+    {
+     "video": "Max, Emma et Leo suspendus, tension",
+     "stage": "selector",
+     "detail": null
+    }
+   ],
+   "avoid": [],
+   "pipeline": [
+    "Max, Emma et Leo suspendus, tension",
+    "Max, Emma et Leo suspendus, tension"
+   ],
+   "selector": [
+    "Max, Emma et Leo suspendus, tension",
+    "Max, Emma et Leo suspendus, tension"
+   ]
+  },
+  {
+   "case": "5f5b5e1b:8",
+   "kind": "expected",
+   "wanted": [
+    {
+     "video": "Max regarde le mort",
+     "stage": "selector",
+     "detail": null
+    }
+   ],
+   "avoid": [],
+   "pipeline": [
+    "Max regarde le mort",
+    "Max regarde le mort"
+   ],
+   "selector": [
+    "Max regarde le mort",
+    "Max regarde le mort"
+   ]
+  },
+  {
+   "case": "578ae76f:1",
+   "kind": "missed_any",
+   "wanted": [],
+   "avoid": [],
+   "pipeline": [
+    "past_recount",
+    "past_recount"
+   ],
+   "selector": [
+    "Max et Leo sous la neige",
+    "Max et Leo sous la neige"
+   ]
+  },
+  {
+   "case": "578ae76f:3",
+   "kind": "avoid",
+   "wanted": [],
+   "avoid": [
+    "Emma regard feu avec Max"
+   ],
+   "pipeline": [
+    "weak_link",
+    "Max et Emma lueur de bougie"
+   ],
+   "selector": [
+    "weak_link",
+    "Max et Emma lueur de bougie"
+   ]
+  },
+  {
+   "case": "578ae76f:4",
+   "kind": "missed_named",
+   "wanted": [
+    {
+     "video": "Max avec la voiture qui s'ouvre",
+     "stage": "past_recount",
+     "detail": null
+    }
+   ],
+   "avoid": [],
+   "pipeline": [
+    "past_recount",
+    "past_recount"
+   ],
+   "selector": [
+    "Max avec la voiture qui s'ouvre",
+    "Max avec la voiture qui s'ouvre"
+   ]
+  },
+  {
+   "case": "578ae76f:6",
+   "kind": "expected",
+   "wanted": [
+    {
+     "video": "Max regarde le mort",
+     "stage": "selector",
+     "detail": null
+    }
+   ],
+   "avoid": [],
+   "pipeline": [
+    "Max regarde le mort",
+    "Max regarde le mort"
+   ],
+   "selector": [
+    "Max regarde le mort",
+    "Max regarde le mort"
+   ]
+  },
+  {
+   "case": "c206c164:1",
+   "kind": "missed_to_produce",
+   "wanted": [],
+   "avoid": [],
+   "pipeline": [
+    "no_allowed_video:cinematic_cooldown",
+    "no_allowed_video:cinematic_cooldown"
+   ],
+   "selector": [
+    "Max hésite avec son fusil",
+    "Max hésite avec son fusil"
+   ]
+  },
+  {
+   "case": "c206c164:3",
+   "kind": "missed_to_produce",
+   "wanted": [],
+   "avoid": [],
+   "pipeline": [
+    "past_recount",
+    "past_recount"
+   ],
+   "selector": [
+    "Max perdu devant le mort",
+    "Max perdu devant le mort"
+   ]
+  },
+  {
+   "case": "c206c164:4",
+   "kind": "missed_named",
+   "wanted": [
+    {
+     "video": "Max regarde le mort",
+     "stage": "past_recount",
+     "detail": null
+    },
+    {
+     "video": "Max perdu devant le mort",
+     "stage": "past_recount",
+     "detail": null
+    }
+   ],
+   "avoid": [],
+   "pipeline": [
+    "past_recount",
+    "past_recount"
+   ],
+   "selector": [
+    "Max regarde le mort",
+    "Max regarde le mort"
+   ]
+  },
+  {
+   "case": "c206c164:5",
+   "kind": "expected",
+   "wanted": [
+    {
+     "video": "Max, Emma et Leo figés avec coup de feu",
+     "stage": "selector",
+     "detail": null
+    }
+   ],
+   "avoid": [],
+   "pipeline": [
+    "Max, Emma et Leo figés avec coup de feu",
+    "Max, Emma et Leo figés avec coup de feu"
+   ],
+   "selector": [
+    "Max, Emma et Leo figés avec coup de feu",
+    "Max, Emma et Leo figés avec coup de feu"
+   ]
+  },
+  {
+   "case": "c206c164:8",
+   "kind": "missed_named",
+   "wanted": [
+    {
+     "video": "Max s'effondre fin du film",
+     "stage": "past_recount",
+     "detail": null
+    }
+   ],
+   "avoid": [],
+   "pipeline": [
+    "past_recount",
+    "past_recount"
+   ],
+   "selector": [
+    "Max s'effondre fin du film",
+    "Max s'effondre fin du film"
+   ]
+  },
+  {
+   "case": "c206c164:9",
+   "kind": "missed_named",
+   "wanted": [
+    {
+     "video": "Emma cherche reception avec brouillard",
+     "stage": "not_for_character",
+     "detail": null
+    },
+    {
+     "video": "Emma cherche reception avec son smartphone",
+     "stage": "not_for_character",
+     "detail": null
+    }
+   ],
+   "avoid": [],
+   "pipeline": [
+    "past_recount",
+    "past_recount"
+   ],
+   "selector": [
+    "transformation in smartphone",
+    "transformation in smartphone"
+   ]
+  },
+  {
+   "case": "c206c164:11",
+   "kind": "expected",
+   "wanted": [
+    {
+     "video": "Emma regard feu avec Max",
+     "stage": "selector",
+     "detail": null
+    }
+   ],
+   "avoid": [],
+   "pipeline": [
+    "Max et Emma lueur de bougie",
+    "Max pense avec Emma"
+   ],
+   "selector": [
+    "Max et Emma lueur de bougie",
+    "Max pense avec Emma"
+   ]
+  },
+  {
+   "case": "c206c164:13",
+   "kind": "missed_any",
+   "wanted": [],
+   "avoid": [],
+   "pipeline": [
+    "past_recount",
+    "past_recount"
+   ],
+   "selector": [
+    "Max, Emma et Leo suspendus, tension",
+    "Max, Emma et Leo suspendus, tension"
+   ]
+  },
+  {
+   "case": "a289d757:2",
+   "kind": "missed_any",
+   "wanted": [],
+   "avoid": [],
+   "pipeline": [
+    "past_recount",
+    "past_recount"
+   ],
+   "selector": [
+    "Max, Emma et Leo figés avec coup de feu",
+    "Max, Emma et Leo figés avec coup de feu"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "caseId": "5f5b5e1b:1",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:1",
+   "layer": "selector",
+   "run": 0,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 1210
+  },
+  {
+   "caseId": "5f5b5e1b:2",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1195
+  },
+  {
+   "caseId": "5f5b5e1b:2",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1195
+  },
+  {
+   "caseId": "5f5b5e1b:3",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:3",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1408
+  },
+  {
+   "caseId": "5f5b5e1b:4",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:4",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 977
+  },
+  {
+   "caseId": "5f5b5e1b:5",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:5",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "7a40767a-0139-41fa-8f5f-8e67e78d6187",
+   "latencyMs": 1037
+  },
+  {
+   "caseId": "5f5b5e1b:6",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:6",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "7a40767a-0139-41fa-8f5f-8e67e78d6187",
+   "latencyMs": 1216
+  },
+  {
+   "caseId": "5f5b5e1b:7",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:7",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 1090
+  },
+  {
+   "caseId": "5f5b5e1b:8",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 1205
+  },
+  {
+   "caseId": "5f5b5e1b:8",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 1205
+  },
+  {
+   "caseId": "5f5b5e1b:9",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:9",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "607bae4e-060c-43b7-99af-ee3da127a5ca",
+   "latencyMs": 1104
+  },
+  {
+   "caseId": "5f5b5e1b:10",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:10",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1161
+  },
+  {
+   "caseId": "578ae76f:1",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:1",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "52a711d1-21f4-4076-be14-c1ae5b17f727",
+   "latencyMs": 1029
+  },
+  {
+   "caseId": "578ae76f:2",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:2",
+   "layer": "selector",
+   "run": 0,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 895
+  },
+  {
+   "caseId": "578ae76f:3",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 923
+  },
+  {
+   "caseId": "578ae76f:3",
+   "layer": "selector",
+   "run": 0,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 923
+  },
+  {
+   "caseId": "578ae76f:4",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:4",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "607bae4e-060c-43b7-99af-ee3da127a5ca",
+   "latencyMs": 970
+  },
+  {
+   "caseId": "578ae76f:5",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:5",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 958
+  },
+  {
+   "caseId": "578ae76f:6",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 968
+  },
+  {
+   "caseId": "578ae76f:6",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 968
+  },
+  {
+   "caseId": "578ae76f:7",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:7",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1215
+  },
+  {
+   "caseId": "578ae76f:8",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:8",
+   "layer": "selector",
+   "run": 0,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 756
+  },
+  {
+   "caseId": "c206c164:1",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:1",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 895
+  },
+  {
+   "caseId": "c206c164:2",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:2",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "bee04d25-9579-4159-93c2-a403ee03f05b",
+   "latencyMs": 982
+  },
+  {
+   "caseId": "c206c164:3",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:3",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "bee04d25-9579-4159-93c2-a403ee03f05b",
+   "latencyMs": 1182
+  },
+  {
+   "caseId": "c206c164:4",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:4",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 1146
+  },
+  {
+   "caseId": "c206c164:5",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1153
+  },
+  {
+   "caseId": "c206c164:5",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1153
+  },
+  {
+   "caseId": "c206c164:6",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:6",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 3233
+  },
+  {
+   "caseId": "c206c164:7",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:7",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1156
+  },
+  {
+   "caseId": "c206c164:8",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:8",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "2ae41e43-0439-44ad-806e-32f6682d9c66",
+   "latencyMs": 1071
+  },
+  {
+   "caseId": "c206c164:9",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:9",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "dfc37790-b0b8-4723-8572-48ea7f1b8cc9",
+   "latencyMs": 1174
+  },
+  {
+   "caseId": "c206c164:10",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 1299
+  },
+  {
+   "caseId": "c206c164:10",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 1299
+  },
+  {
+   "caseId": "c206c164:11",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+   "latencyMs": 1342
+  },
+  {
+   "caseId": "c206c164:11",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+   "latencyMs": 1342
+  },
+  {
+   "caseId": "c206c164:12",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:12",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+   "latencyMs": 1237
+  },
+  {
+   "caseId": "c206c164:13",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:13",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1564
+  },
+  {
+   "caseId": "a289d757:1",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:1",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1060
+  },
+  {
+   "caseId": "a289d757:2",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:2",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1075
+  },
+  {
+   "caseId": "a289d757:3",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:3",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1051
+  },
+  {
+   "caseId": "a289d757:4",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1065
+  },
+  {
+   "caseId": "a289d757:4",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1065
+  },
+  {
+   "caseId": "a289d757:5",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:5",
+   "layer": "selector",
+   "run": 0,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 830
+  },
+  {
+   "caseId": "a289d757:6",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:6",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 1076
+  },
+  {
+   "caseId": "a289d757:7",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1046
+  },
+  {
+   "caseId": "a289d757:7",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1046
+  },
+  {
+   "caseId": "e9b8233e:1",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:1",
+   "layer": "selector",
+   "run": 0,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 1117
+  },
+  {
+   "caseId": "e9b8233e:2",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "low_confidence",
+   "picked": null,
+   "latencyMs": 1012
+  },
+  {
+   "caseId": "e9b8233e:2",
+   "layer": "selector",
+   "run": 0,
+   "status": "low_confidence",
+   "picked": null,
+   "latencyMs": 1012
+  },
+  {
+   "caseId": "e9b8233e:3",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 839
+  },
+  {
+   "caseId": "e9b8233e:3",
+   "layer": "selector",
+   "run": 0,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 839
+  },
+  {
+   "caseId": "e9b8233e:4",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 998
+  },
+  {
+   "caseId": "e9b8233e:4",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 998
+  },
+  {
+   "caseId": "e9b8233e:5",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:5",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "7519b936-6c67-42d3-90f1-0cec995bd18d",
+   "latencyMs": 1048
+  },
+  {
+   "caseId": "e9b8233e:6",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:6",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "7519b936-6c67-42d3-90f1-0cec995bd18d",
+   "latencyMs": 1025
+  },
+  {
+   "caseId": "e9b8233e:7",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "7519b936-6c67-42d3-90f1-0cec995bd18d",
+   "latencyMs": 925
+  },
+  {
+   "caseId": "e9b8233e:7",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "7519b936-6c67-42d3-90f1-0cec995bd18d",
+   "latencyMs": 925
+  },
+  {
+   "caseId": "e9b8233e:8",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:8",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "dfc37790-b0b8-4723-8572-48ea7f1b8cc9",
+   "latencyMs": 1204
+  },
+  {
+   "caseId": "e9b8233e:9",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:9",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1095
+  },
+  {
+   "caseId": "e9b8233e:10",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1070
+  },
+  {
+   "caseId": "e9b8233e:10",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1070
+  },
+  {
+   "caseId": "e9b8233e:11",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:11",
+   "layer": "selector",
+   "run": 0,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 1078
+  },
+  {
+   "caseId": "e9b8233e:12",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:12",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 1170
+  },
+  {
+   "caseId": "e9b8233e:13",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 852
+  },
+  {
+   "caseId": "e9b8233e:13",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 852
+  },
+  {
+   "caseId": "e9b8233e:14",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:14",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 923
+  },
+  {
+   "caseId": "e9b8233e:15",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:15",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 1143
+  },
+  {
+   "caseId": "e9b8233e:16",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:16",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1016
+  },
+  {
+   "caseId": "e9b8233e:17",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 964
+  },
+  {
+   "caseId": "e9b8233e:17",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 964
+  },
+  {
+   "caseId": "e9b8233e:18",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "f4f86a7f-2308-415b-8e35-59d55d5a2aa8",
+   "latencyMs": 1248
+  },
+  {
+   "caseId": "e9b8233e:18",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "f4f86a7f-2308-415b-8e35-59d55d5a2aa8",
+   "latencyMs": 1248
+  },
+  {
+   "caseId": "e9b8233e:19",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:19",
+   "layer": "selector",
+   "run": 0,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 1145
+  },
+  {
+   "caseId": "e9b8233e:20",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:20",
+   "layer": "selector",
+   "run": 0,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 911
+  },
+  {
+   "caseId": "e9b8233e:21",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 893
+  },
+  {
+   "caseId": "e9b8233e:21",
+   "layer": "selector",
+   "run": 0,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 893
+  },
+  {
+   "caseId": "e9b8233e:22",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1046
+  },
+  {
+   "caseId": "e9b8233e:22",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1046
+  },
+  {
+   "caseId": "e9b8233e:23",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:23",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 881
+  },
+  {
+   "caseId": "e9b8233e:24",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:24",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "52a711d1-21f4-4076-be14-c1ae5b17f727",
+   "latencyMs": 898
+  },
+  {
+   "caseId": "e9b8233e:25",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:25",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1289
+  },
+  {
+   "caseId": "e9b8233e:26",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1076
+  },
+  {
+   "caseId": "e9b8233e:26",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1076
+  },
+  {
+   "caseId": "e9b8233e:27",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 1014
+  },
+  {
+   "caseId": "e9b8233e:27",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 1014
+  },
+  {
+   "caseId": "e9b8233e:28",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1127
+  },
+  {
+   "caseId": "e9b8233e:28",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1127
+  },
+  {
+   "caseId": "e9b8233e:29",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:29",
+   "layer": "selector",
+   "run": 0,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 1298
+  },
+  {
+   "caseId": "e9b8233e:30",
+   "layer": "pipeline",
+   "run": 0,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:30",
+   "layer": "selector",
+   "run": 0,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1140
+  },
+  {
+   "caseId": "5f5b5e1b:1",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:1",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 927
+  },
+  {
+   "caseId": "5f5b5e1b:2",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1071
+  },
+  {
+   "caseId": "5f5b5e1b:2",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1071
+  },
+  {
+   "caseId": "5f5b5e1b:3",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:3",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1378
+  },
+  {
+   "caseId": "5f5b5e1b:4",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:4",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 815
+  },
+  {
+   "caseId": "5f5b5e1b:5",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:5",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "7a40767a-0139-41fa-8f5f-8e67e78d6187",
+   "latencyMs": 1098
+  },
+  {
+   "caseId": "5f5b5e1b:6",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:6",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "7a40767a-0139-41fa-8f5f-8e67e78d6187",
+   "latencyMs": 928
+  },
+  {
+   "caseId": "5f5b5e1b:7",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:7",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 1130
+  },
+  {
+   "caseId": "5f5b5e1b:8",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 1169
+  },
+  {
+   "caseId": "5f5b5e1b:8",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 1169
+  },
+  {
+   "caseId": "5f5b5e1b:9",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:9",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "607bae4e-060c-43b7-99af-ee3da127a5ca",
+   "latencyMs": 1994
+  },
+  {
+   "caseId": "5f5b5e1b:10",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "5f5b5e1b:10",
+   "layer": "selector",
+   "run": 1,
+   "status": "invalid",
+   "picked": null,
+   "latencyMs": 1446
+  },
+  {
+   "caseId": "578ae76f:1",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:1",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "52a711d1-21f4-4076-be14-c1ae5b17f727",
+   "latencyMs": 996
+  },
+  {
+   "caseId": "578ae76f:2",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:2",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 1240
+  },
+  {
+   "caseId": "578ae76f:3",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+   "latencyMs": 913
+  },
+  {
+   "caseId": "578ae76f:3",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+   "latencyMs": 913
+  },
+  {
+   "caseId": "578ae76f:4",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:4",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "607bae4e-060c-43b7-99af-ee3da127a5ca",
+   "latencyMs": 947
+  },
+  {
+   "caseId": "578ae76f:5",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:5",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 962
+  },
+  {
+   "caseId": "578ae76f:6",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 971
+  },
+  {
+   "caseId": "578ae76f:6",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 971
+  },
+  {
+   "caseId": "578ae76f:7",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:7",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1098
+  },
+  {
+   "caseId": "578ae76f:8",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "578ae76f:8",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 845
+  },
+  {
+   "caseId": "c206c164:1",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:1",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 888
+  },
+  {
+   "caseId": "c206c164:2",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:2",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "bee04d25-9579-4159-93c2-a403ee03f05b",
+   "latencyMs": 915
+  },
+  {
+   "caseId": "c206c164:3",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:3",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "bee04d25-9579-4159-93c2-a403ee03f05b",
+   "latencyMs": 1003
+  },
+  {
+   "caseId": "c206c164:4",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:4",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "0658bb60-552e-4740-92d8-3292a1639904",
+   "latencyMs": 1355
+  },
+  {
+   "caseId": "c206c164:5",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1073
+  },
+  {
+   "caseId": "c206c164:5",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1073
+  },
+  {
+   "caseId": "c206c164:6",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:6",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 910
+  },
+  {
+   "caseId": "c206c164:7",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:7",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 904
+  },
+  {
+   "caseId": "c206c164:8",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:8",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "2ae41e43-0439-44ad-806e-32f6682d9c66",
+   "latencyMs": 1073
+  },
+  {
+   "caseId": "c206c164:9",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:9",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "dfc37790-b0b8-4723-8572-48ea7f1b8cc9",
+   "latencyMs": 1029
+  },
+  {
+   "caseId": "c206c164:10",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 1065
+  },
+  {
+   "caseId": "c206c164:10",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 1065
+  },
+  {
+   "caseId": "c206c164:11",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 1181
+  },
+  {
+   "caseId": "c206c164:11",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 1181
+  },
+  {
+   "caseId": "c206c164:12",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:12",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+   "latencyMs": 976
+  },
+  {
+   "caseId": "c206c164:13",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "c206c164:13",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1562
+  },
+  {
+   "caseId": "a289d757:1",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:1",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1145
+  },
+  {
+   "caseId": "a289d757:2",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:2",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1008
+  },
+  {
+   "caseId": "a289d757:3",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:3",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1186
+  },
+  {
+   "caseId": "a289d757:4",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 924
+  },
+  {
+   "caseId": "a289d757:4",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 924
+  },
+  {
+   "caseId": "a289d757:5",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:5",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 912
+  },
+  {
+   "caseId": "a289d757:6",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "a289d757:6",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 922
+  },
+  {
+   "caseId": "a289d757:7",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1121
+  },
+  {
+   "caseId": "a289d757:7",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1121
+  },
+  {
+   "caseId": "e9b8233e:1",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:1",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 858
+  },
+  {
+   "caseId": "e9b8233e:2",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 895
+  },
+  {
+   "caseId": "e9b8233e:2",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 895
+  },
+  {
+   "caseId": "e9b8233e:3",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 842
+  },
+  {
+   "caseId": "e9b8233e:3",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 842
+  },
+  {
+   "caseId": "e9b8233e:4",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+   "latencyMs": 1502
+  },
+  {
+   "caseId": "e9b8233e:4",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+   "latencyMs": 1502
+  },
+  {
+   "caseId": "e9b8233e:5",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:5",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "deb68ed5-7f9d-4e3e-8c7e-ce2634a079b0",
+   "latencyMs": 1153
+  },
+  {
+   "caseId": "e9b8233e:6",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:6",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "7519b936-6c67-42d3-90f1-0cec995bd18d",
+   "latencyMs": 1119
+  },
+  {
+   "caseId": "e9b8233e:7",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 1052
+  },
+  {
+   "caseId": "e9b8233e:7",
+   "layer": "selector",
+   "run": 1,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 1052
+  },
+  {
+   "caseId": "e9b8233e:8",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:8",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "dfc37790-b0b8-4723-8572-48ea7f1b8cc9",
+   "latencyMs": 1142
+  },
+  {
+   "caseId": "e9b8233e:9",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:9",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1015
+  },
+  {
+   "caseId": "e9b8233e:10",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1189
+  },
+  {
+   "caseId": "e9b8233e:10",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "640674ae-4875-46ee-803d-9dcf35bd381b",
+   "latencyMs": 1189
+  },
+  {
+   "caseId": "e9b8233e:11",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:11",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 873
+  },
+  {
+   "caseId": "e9b8233e:12",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:12",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 1133
+  },
+  {
+   "caseId": "e9b8233e:13",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 1065
+  },
+  {
+   "caseId": "e9b8233e:13",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+   "latencyMs": 1065
+  },
+  {
+   "caseId": "e9b8233e:14",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:14",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 831
+  },
+  {
+   "caseId": "e9b8233e:15",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:15",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 869
+  },
+  {
+   "caseId": "e9b8233e:16",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:16",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1030
+  },
+  {
+   "caseId": "e9b8233e:17",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1079
+  },
+  {
+   "caseId": "e9b8233e:17",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "3d74519c-c651-4b2e-8222-5f59113f3840",
+   "latencyMs": 1079
+  },
+  {
+   "caseId": "e9b8233e:18",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "f4f86a7f-2308-415b-8e35-59d55d5a2aa8",
+   "latencyMs": 1333
+  },
+  {
+   "caseId": "e9b8233e:18",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "f4f86a7f-2308-415b-8e35-59d55d5a2aa8",
+   "latencyMs": 1333
+  },
+  {
+   "caseId": "e9b8233e:19",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:19",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "7c6007b7-6bf7-41b4-b152-1943ba771080",
+   "latencyMs": 1354
+  },
+  {
+   "caseId": "e9b8233e:20",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:20",
+   "layer": "selector",
+   "run": 1,
+   "status": "none",
+   "picked": null,
+   "latencyMs": 1047
+  },
+  {
+   "caseId": "e9b8233e:21",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 920
+  },
+  {
+   "caseId": "e9b8233e:21",
+   "layer": "selector",
+   "run": 1,
+   "status": "weak_link",
+   "picked": null,
+   "latencyMs": 920
+  },
+  {
+   "caseId": "e9b8233e:22",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 1091
+  },
+  {
+   "caseId": "e9b8233e:22",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 1091
+  },
+  {
+   "caseId": "e9b8233e:23",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:23",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+   "latencyMs": 966
+  },
+  {
+   "caseId": "e9b8233e:24",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:24",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "52a711d1-21f4-4076-be14-c1ae5b17f727",
+   "latencyMs": 1050
+  },
+  {
+   "caseId": "e9b8233e:25",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "past_recount",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:25",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1253
+  },
+  {
+   "caseId": "e9b8233e:26",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1033
+  },
+  {
+   "caseId": "e9b8233e:26",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1033
+  },
+  {
+   "caseId": "e9b8233e:27",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1089
+  },
+  {
+   "caseId": "e9b8233e:27",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1089
+  },
+  {
+   "caseId": "e9b8233e:28",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1193
+  },
+  {
+   "caseId": "e9b8233e:28",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1193
+  },
+  {
+   "caseId": "e9b8233e:29",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:29",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+   "latencyMs": 1372
+  },
+  {
+   "caseId": "e9b8233e:30",
+   "layer": "pipeline",
+   "run": 1,
+   "status": "no_allowed_video:cinematic_cooldown",
+   "picked": null,
+   "latencyMs": null
+  },
+  {
+   "caseId": "e9b8233e:30",
+   "layer": "selector",
+   "run": 1,
+   "status": "selected",
+   "picked": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+   "latencyMs": 982
+  }
+ ]
+}

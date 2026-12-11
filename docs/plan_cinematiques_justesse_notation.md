@@ -204,6 +204,12 @@ Aucune note ni structure n'a été écrite par l'agent : la validation revient �
 
 ### Lot 5 — Banc de rejeu cinématiques
 
+**Livré le 11 décembre 2026 (outil local, aucune migration, sélection inchangée).** Deux lectures par tour (comme en
+appel ; sélecteur seul) ; règles pures dans `src/services/cinematicsBench.ts` ; les moments manqués sont lus dans
+`docs/eval/cinematiques_annotations.json` (à corriger si besoin). Corpus maigre : 18 lignes, 15 tours étiquetés.
+[Ligne de base](eval/cinematiques_ligne_de_base_20261211.md) : moments manqués trouvés 0 sur 14 rejeux en appel,
+arrêtés par la règle du récit au passé (premier chantier du lot 7) ; « Emma au téléphone » réservée à Emma.
+
 - `scripts/eval-judge/cinematicsReplay.ts` sur le modèle de `extractsReplay.ts` (`npm run eval:cinematics`), corpus
   `docs/eval/cinematiques_corpus.json` tiré de `cinematic_feedback` (4-5 = attendu, 0-1 = à éviter, moment manqué =
   attendu) et du journal.

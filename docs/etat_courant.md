@@ -1,3 +1,9 @@
+**Cinématiques, lot 5 : banc de rejeu et ligne de base (11 décembre, outil local, sélection inchangée)** :
+`npm run eval:cinematics`. Corpus maigre (18 lignes de retour, 15 tours étiquetés). Les moments manqués réclamant une
+vidéo sont arrêtés par la règle du récit au passé ; « Emma au téléphone » est réservée à Emma.
+[Ligne de base](eval/cinematiques_ligne_de_base_20261211.md) ·
+[reprise lot 6](prompt_reprise_cinematiques_etiquettes_lot_6.md).
+
 **Admin plus lisible, lot 4 : navigation et en-tête (11 décembre, code client, aucune migration)** : « Expérience »
 est remplacée par Conversation, Vidéo et Diffusion (qui reçoit « Comparer les environnements ») ; les anciennes adresses
 sont redirigées ; l'environnement est une pastille dans l'en-tête ; chaque onglet a une description au survol. Vérifié
