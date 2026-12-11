@@ -13,6 +13,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { authenticatedFunctionFetch } from "./gameAuth";
+import { waitForProxyLlmGate } from "./proxyLlmGate";
 export { readCachedTokens, type OpenRouterUsageLike } from "./llmUsageMetrics";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
@@ -194,6 +195,7 @@ export async function fetchGenerationCost(
   total_tokens: number;
 } | null> {
   try {
+    await waitForProxyLlmGate();
     const controller = new AbortController();
     // globalThis, not window: the headless judge (Node) records costs through this path too.
     const timeoutId = globalThis.setTimeout(() => controller.abort(), COST_FETCH_TIMEOUT_MS);

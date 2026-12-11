@@ -19,6 +19,7 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fail, log, openEvalSession, readArgs } from "./session";
+import { waitForProxyLlmGate } from "@/services/proxyLlmGate";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -204,6 +205,7 @@ async function main(): Promise<void> {
       intentValid: false, parserError: null, finishReason: null, speech: "", provider: null, resolvedModel: null, usage: null,
     });
     for (let attempt = 1; ; attempt += 1) {
+      if (candidate.transport !== "direct") await waitForProxyLlmGate();
       const startedAt = performance.now();
       // Hard bound per call (a sleeping laptop or a stalled provider must not hang the run).
       const signal = AbortSignal.timeout(45_000);
