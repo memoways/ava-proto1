@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques, lot 6 : brouillon des étiquettes] — 2026-12-11
+
+### Added
+- `npm run eval:cinematic-labels` : propose thèmes, émotions, enjeux et « à l'écran » de chaque cinématique à partir
+  de la description IA, du titre, du contexte et des retours ; signale les champs « Personnages » qui bloquent une
+  vidéo réclamée. N'écrit ni dans la base ni dans Notion.
+- Brouillon à valider (`docs/eval/cinematiques_etiquettes_brouillon.md`) : 49 cinématiques ; listes « Émotions »,
+  « Enjeux » et « À l'écran » proposées, car absentes de « Vidéos AVA ». Sélection inchangée.
+
 ## [Cinématiques, lot 5 : banc de rejeu et ligne de base] — 2026-12-11
 
 ### Added

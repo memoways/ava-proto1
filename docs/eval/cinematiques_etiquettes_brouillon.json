@@ -1,0 +1,1514 @@
+{
+ "date": "2026-12-11T12:05:30.312Z",
+ "code": "7076f728+local",
+ "model": "openai/gpt-5.6-luna",
+ "costUsd": 0.006914399999999999,
+ "vocabulary": {
+  "lists": {
+   "themes": [
+    "famille",
+    "disparition",
+    "confiance",
+    "pandémie",
+    "secrets",
+    "amitié",
+    "trahison",
+    "contexte",
+    "patricarcat",
+    "Contamination",
+    "peur",
+    "protogynie",
+    "amour",
+    "générations",
+    "Mona",
+    "stéréotype",
+    "mort",
+    "nourriture"
+   ],
+   "emotions": [
+    "peur",
+    "inquiétude",
+    "sidération",
+    "tristesse",
+    "désarroi",
+    "solitude",
+    "culpabilité",
+    "honte",
+    "colère",
+    "méfiance",
+    "tendresse",
+    "apaisement"
+   ],
+   "stakes": [
+    "protéger les siens",
+    "dire ou taire",
+    "contamination",
+    "perdre quelqu'un",
+    "garder le lien",
+    "passage à la violence",
+    "assumer une mort",
+    "chercher une trace",
+    "joindre l'extérieur",
+    "survivre dehors"
+   ],
+   "on_screen": [
+    "Max",
+    "Emma",
+    "Ava",
+    "Léo",
+    "autre personne",
+    "animal",
+    "aucun personnage"
+   ]
+  },
+  "proposed": [
+   "emotions",
+   "stakes",
+   "on_screen"
+  ]
+ },
+ "entries": [
+  {
+   "video": {
+    "id": "c6349be7-0065-4b9e-ae81-3fe20c67e4a4",
+    "notionId": "42462322-e595-8123-ab9c-dbf896190a72",
+    "title": "Emma sous la menace de Max",
+    "characters": [
+     "emma"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "trahison",
+      "peur"
+     ],
+     "emotions": [
+      "peur",
+      "tristesse",
+      "sidération"
+     ],
+     "stakes": [
+      "passage à la violence",
+      "protéger les siens"
+     ],
+     "on_screen": [
+      "Emma",
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "7a40767a-0139-41fa-8f5f-8e67e78d6187",
+    "notionId": "42462322-e595-814c-b13c-d0bbc2bcecd1",
+    "title": "Max court",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "contexte"
+     ],
+     "emotions": [
+      "peur",
+      "inquiétude"
+     ],
+     "stakes": [
+      "survivre dehors"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "0658bb60-552e-4740-92d8-3292a1639904",
+    "notionId": "42462322-e595-81c5-a12e-ef8cb070f517",
+    "title": "Max regarde le mort",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "mort",
+      "secrets",
+      "contexte"
+     ],
+     "emotions": [
+      "sidération",
+      "culpabilité",
+      "tristesse"
+     ],
+     "stakes": [
+      "assumer une mort",
+      "dire ou taire"
+     ],
+     "on_screen": [
+      "Max",
+      "autre personne"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "52a711d1-21f4-4076-be14-c1ae5b17f727",
+    "notionId": "42462322-e595-8152-90af-d1a01982977a",
+    "title": "Max et Leo sous la neige",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "inquiétude"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Max",
+      "Léo"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+    "notionId": "3c362322-e595-80ed-9bbd-fd02d39b1819",
+    "title": "Max hésite avec son fusil",
+    "characters": [
+     "max"
+    ],
+    "themes": [
+     "patricarcat"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "patricarcat"
+     ],
+     "emotions": [
+      "inquiétude",
+      "méfiance"
+     ],
+     "stakes": [
+      "passage à la violence"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "535ae4cc-0560-435c-9cf3-f99550f4ccca",
+    "notionId": "42462322-e595-81c1-9620-f4da1b3bd23c",
+    "title": "Max sort le regard du groupe familial",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "famille"
+     ],
+     "emotions": [
+      "tendresse"
+     ],
+     "stakes": [
+      "protéger les siens"
+     ],
+     "on_screen": [
+      "Max",
+      "Emma",
+      "Ava"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "f4f86a7f-2308-415b-8e35-59d55d5a2aa8",
+    "notionId": "3c362322-e595-8020-8ada-ed9e1b7734d3",
+    "title": "Max perdu dans ses pensees feu de cheminee",
+    "characters": [
+     "max"
+    ],
+    "themes": [
+     "famille",
+     "secrets",
+     "trahison"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "famille",
+      "secrets",
+      "trahison"
+     ],
+     "emotions": [
+      "désarroi",
+      "tristesse",
+      "solitude"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "b26c78e2-30ab-42ed-a5f0-4d83c28ad488",
+    "notionId": "42462322-e595-8140-a413-cdf00ed32860",
+    "title": "Emma pense avec fumée",
+    "characters": [
+     "emma"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [],
+     "stakes": [],
+     "on_screen": [
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "607bae4e-060c-43b7-99af-ee3da127a5ca",
+    "notionId": "42462322-e595-817a-ade4-d3ba13be8507",
+    "title": "Max avec la voiture qui s'ouvre",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "disparition",
+      "secrets"
+     ],
+     "emotions": [
+      "inquiétude",
+      "méfiance"
+     ],
+     "stakes": [
+      "chercher une trace"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+    "notionId": "42462322-e595-81ac-85d7-ed93381a9b05",
+    "title": "Max et Emma lueur de bougie",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "tendresse"
+     ],
+     "stakes": [
+      "garder le lien"
+     ],
+     "on_screen": [
+      "Max",
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "42a2f313-1014-4ec3-80f4-dab5c3e9e8ea",
+    "notionId": "42462322-e595-81e1-8113-f894f995885d",
+    "title": "Emma a peur",
+    "characters": [
+     "emma"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "peur"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "a62ff90d-1dfb-47fd-9e6e-7892c920c642",
+    "notionId": "42462322-e595-81d4-a229-df8ddba88356",
+    "title": "Jeune fille figée",
+    "characters": [
+     "all"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "sidération"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "autre personne"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "2e4759ac-962f-4794-936f-a22eb4293f04",
+    "notionId": "40b62322-e595-8090-acc3-dffcce89280f",
+    "title": "Max pris dans le brouillard",
+    "characters": [
+     "max"
+    ],
+    "themes": [
+     "disparition",
+     "secrets"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "disparition",
+      "secrets"
+     ],
+     "emotions": [
+      "peur",
+      "désarroi"
+     ],
+     "stakes": [
+      "survivre dehors"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "d13a3eb3-f3b5-4968-8b60-d95ac6cc5d84",
+    "notionId": "42462322-e595-81af-a427-f9f0beffff4b",
+    "title": "Max lampe perdu dans la neige 4",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "disparition",
+      "peur",
+      "contexte"
+     ],
+     "emotions": [
+      "inquiétude",
+      "méfiance"
+     ],
+     "stakes": [
+      "chercher une trace",
+      "survivre dehors"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "3d74519c-c651-4b2e-8222-5f59113f3840",
+    "notionId": "42462322-e595-816c-8755-f195a0ff4210",
+    "title": "Max, Emma et Leo figés avec coup de feu",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "confiance",
+      "peur"
+     ],
+     "emotions": [
+      "honte",
+      "peur",
+      "culpabilité"
+     ],
+     "stakes": [
+      "protéger les siens",
+      "passage à la violence"
+     ],
+     "on_screen": [
+      "Max",
+      "Emma",
+      "Léo"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "0a68b510-e946-4f93-9d89-ecec4ef55aa7",
+    "notionId": "42462322-e595-8130-bc6d-fd2aa0213f1d",
+    "title": "Leo regarde video smartphone",
+    "characters": [
+     "leo"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "inquiétude"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Léo"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "2ae41e43-0439-44ad-806e-32f6682d9c66",
+    "notionId": "40b62322-e595-805c-8a94-dff653d8c71a",
+    "title": "Max s'effondre fin du film",
+    "characters": [
+     "max"
+    ],
+    "themes": [
+     "Contamination"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "Contamination",
+      "famille",
+      "protogynie"
+     ],
+     "emotions": [
+      "tristesse",
+      "désarroi",
+      "culpabilité"
+     ],
+     "stakes": [
+      "protéger les siens",
+      "perdre quelqu'un"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "eefb5867-b830-4416-97fb-106751596287",
+    "notionId": "40b62322-e595-8072-8d27-c71d0a3666d7",
+    "title": "Emma pense avec fumée regard caméra",
+    "characters": [
+     "emma"
+    ],
+    "themes": [
+     "secrets"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "secrets"
+     ],
+     "emotions": [
+      "désarroi",
+      "solitude"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "ec723721-a9be-4a50-8e5e-97ae3143aafc",
+    "notionId": "42462322-e595-8111-b70e-e8169069ac92",
+    "title": "Devant la tombe, il neige",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "mort"
+     ],
+     "emotions": [
+      "tristesse"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Max",
+      "Léo",
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "cd887d15-5973-44b0-b69c-3e210ed3ab6e",
+    "notionId": "42462322-e595-8159-bef2-ee476b46317c",
+    "title": "Max dehors la nuit dans la neige",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "peur",
+      "sidération"
+     ],
+     "stakes": [
+      "survivre dehors"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+    "notionId": "40b62322-e595-8065-9850-d7099af5b5bf",
+    "title": "Max, Emma et Leo suspendus, tension",
+    "characters": [
+     "max",
+     "emma",
+     "leo"
+    ],
+    "themes": [
+     "Contamination",
+     "pandémie"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "Contamination",
+      "pandémie",
+      "famille"
+     ],
+     "emotions": [
+      "inquiétude",
+      "méfiance"
+     ],
+     "stakes": [
+      "protéger les siens",
+      "contamination"
+     ],
+     "on_screen": [
+      "Max",
+      "Emma",
+      "Ava"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "d3b33631-df61-4b4b-9139-759c9ac708f1",
+    "notionId": "42462322-e595-811f-94ba-c0baf28e63fd",
+    "title": "Du sang dans la main",
+    "characters": [
+     "all"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "mort"
+     ],
+     "emotions": [
+      "inquiétude",
+      "sidération"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "autre personne"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "7c6007b7-6bf7-41b4-b152-1943ba771080",
+    "notionId": "42462322-e595-8123-a281-f04f1e507f10",
+    "title": "Max dans le noir pense et fumée",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "tristesse",
+      "solitude"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "a84f7feb-cdf5-4e8a-b6b2-107bc4ec4f71",
+    "notionId": "40b62322-e595-80f9-b5bb-c177ffbda6f9",
+    "title": "Ava dans les bras de Emma",
+    "characters": [
+     "emma",
+     "ava"
+    ],
+    "themes": [
+     "Contamination",
+     "famille"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "Contamination",
+      "famille"
+     ],
+     "emotions": [
+      "inquiétude"
+     ],
+     "stakes": [
+      "contamination"
+     ],
+     "on_screen": [
+      "Ava",
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "09103c25-9f1f-4fc5-a381-6ce1135d157c",
+    "notionId": "42462322-e595-8157-9fa7-d145bc04a474",
+    "title": "La biche parle",
+    "characters": [
+     "all"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [],
+     "stakes": [],
+     "on_screen": [
+      "animal"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "b67c8b0f-128f-46ed-b04b-386515fa52b7",
+    "notionId": "42462322-e595-81a7-a3c8-ea3908bea3a0",
+    "title": "Max perdu dans ses pensees feu de cheminée",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "tristesse"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "cbd6cfee-e66f-4dcb-9523-02cb883278e5",
+    "notionId": "42462322-e595-811e-be98-eea94056f27c",
+    "title": "Leo dans la forêt regarde",
+    "characters": [
+     "leo"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "inquiétude"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Léo"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "dfc37790-b0b8-4723-8572-48ea7f1b8cc9",
+    "notionId": "42462322-e595-81d1-8dac-e4dbb56ec91d",
+    "title": "transformation in smartphone",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "contexte"
+     ],
+     "emotions": [],
+     "stakes": [],
+     "on_screen": [
+      "aucun personnage"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "912ad425-89f5-4431-87b1-ba8d54188b6a",
+    "notionId": "40b62322-e595-803d-bfcf-df267364cea4",
+    "title": "Emma cherche reception avec brouillard",
+    "characters": [
+     "emma"
+    ],
+    "themes": [
+     "pandémie",
+     "contexte"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "pandémie",
+      "contexte",
+      "disparition"
+     ],
+     "emotions": [
+      "inquiétude",
+      "désarroi",
+      "solitude"
+     ],
+     "stakes": [
+      "joindre l'extérieur",
+      "chercher une trace"
+     ],
+     "on_screen": [
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "7bf73bd8-2069-4e64-a257-3d59eb398c1b",
+    "notionId": "42462322-e595-8189-953b-e69fcd9f4b73",
+    "title": "Max et ke pompiste",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [],
+     "stakes": [],
+     "on_screen": [
+      "Max",
+      "autre personne"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "640674ae-4875-46ee-803d-9dcf35bd381b",
+    "notionId": "40b62322-e595-80bb-be0e-cef8bba8ee6d",
+    "title": "Max et Emma face à face tension",
+    "characters": [
+     "max",
+     "emma"
+    ],
+    "themes": [
+     "famille",
+     "confiance",
+     "secrets"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "famille",
+      "confiance",
+      "secrets"
+     ],
+     "emotions": [
+      "méfiance",
+      "inquiétude"
+     ],
+     "stakes": [
+      "dire ou taire",
+      "protéger les siens"
+     ],
+     "on_screen": [
+      "Max",
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "bee04d25-9579-4159-93c2-a403ee03f05b",
+    "notionId": "42462322-e595-81a7-b520-c5326d96e786",
+    "title": "Max perdu devant le mort",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "mort"
+     ],
+     "emotions": [
+      "désarroi",
+      "tristesse"
+     ],
+     "stakes": [
+      "assumer une mort"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "87bbe40e-2cb5-4f14-aa10-0a87a9edd8be",
+    "notionId": "42462322-e595-8120-a881-e5d9d443289c",
+    "title": "Emma dans la neige",
+    "characters": [
+     "emma"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "inquiétude"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "1c1bca56-8ed0-4985-8bf1-2ee13728e4a1",
+    "notionId": "42462322-e595-81c9-9b37-c426fba2e04d",
+    "title": "La biche sort du bois",
+    "characters": [
+     "all"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [],
+     "stakes": [],
+     "on_screen": [
+      "animal"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+    "notionId": "42462322-e595-8113-a907-ca65b9c0fd04",
+    "title": "Max avec son fusil",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [
+      "peur"
+     ],
+     "stakes": [
+      "passage à la violence"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "1c99c622-1513-4679-a879-d96b581f2597",
+    "notionId": "40b62322-e595-80c0-869c-d4b7e586b299",
+    "title": "Max lampe perdu dans la neige",
+    "characters": [
+     "max"
+    ],
+    "themes": [
+     "disparition",
+     "secrets"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "disparition",
+      "secrets"
+     ],
+     "emotions": [
+      "inquiétude",
+      "désarroi"
+     ],
+     "stakes": [
+      "chercher une trace"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "7519b936-6c67-42d3-90f1-0cec995bd18d",
+    "notionId": "40b62322-e595-8001-a228-d314adefd698",
+    "title": "Emma regard feu avec Max",
+    "characters": [
+     "max",
+     "emma"
+    ],
+    "themes": [
+     "confiance",
+     "secrets"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "confiance",
+      "secrets",
+      "amour"
+     ],
+     "emotions": [
+      "tendresse",
+      "inquiétude",
+      "méfiance"
+     ],
+     "stakes": [
+      "dire ou taire",
+      "garder le lien"
+     ],
+     "on_screen": [
+      "Emma",
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "fc6ea952-ad11-4338-80bb-8c100a277467",
+    "notionId": "42462322-e595-8157-8201-c977eda43628",
+    "title": "Emma sort de la famille",
+    "characters": [
+     "emma"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "famille"
+     ],
+     "emotions": [
+      "tristesse"
+     ],
+     "stakes": [
+      "perdre quelqu'un"
+     ],
+     "on_screen": [
+      "Emma",
+      "autre personne"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "388b75b6-72af-4dd1-a23f-d8f083eaa597",
+    "notionId": "42462322-e595-81e0-a990-ef5ca419d542",
+    "title": "Max couché pense",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [],
+     "stakes": [],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "3f91d37f-1d99-4642-8661-d88aa2289baf",
+    "notionId": "42462322-e595-815f-87cc-c50133835e06",
+    "title": "Max marche la nuit avec lampe de poche",
+    "characters": [
+     "max"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "peur"
+     ],
+     "emotions": [
+      "peur",
+      "sidération"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "d523b69a-e118-4d4f-9817-92ae5f70d96f",
+    "notionId": "42462322-e595-811e-bb64-db0320674f0c",
+    "title": "Ava regarde dans caméra",
+    "characters": [
+     "ava"
+    ],
+    "themes": [
+     "secrets"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "secrets"
+     ],
+     "emotions": [
+      "peur",
+      "sidération"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Ava"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "36fcdea3-b2bf-43c4-8ecb-9806fa4c2456",
+    "notionId": "42462322-e595-8178-9cd7-c5b823e63647",
+    "title": "Biche arrive",
+    "characters": [
+     "all"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [],
+     "stakes": [],
+     "on_screen": [
+      "animal"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "deb68ed5-7f9d-4e3e-8c7e-ce2634a079b0",
+    "notionId": "40b62322-e595-80a5-9e5f-fbfe3253ed16",
+    "title": "Max et Emma dans la nature",
+    "characters": [
+     "max",
+     "emma"
+    ],
+    "themes": [
+     "disparition",
+     "confiance",
+     "secrets"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "disparition",
+      "confiance",
+      "secrets",
+      "peur"
+     ],
+     "emotions": [
+      "inquiétude"
+     ],
+     "stakes": [
+      "survivre dehors",
+      "protéger les siens"
+     ],
+     "on_screen": [
+      "Max",
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "80557766-219a-44fb-976e-5e753152330b",
+    "notionId": "42462322-e595-8143-a2ba-c7e626fa1f14",
+    "title": "transformation in smartphone",
+    "characters": [
+     "max"
+    ],
+    "themes": [
+     "Contamination",
+     "pandémie"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "Contamination",
+      "pandémie"
+     ],
+     "emotions": [
+      "inquiétude"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "autre personne"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "fff02bea-f2bf-41a3-9e10-d5c9f43be3dd",
+    "notionId": "42462322-e595-81b4-be96-c960b31cd831",
+    "title": "AVA attend les cheveux dans le vent",
+    "characters": [
+     "ava"
+    ],
+    "themes": [
+     "secrets"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "secrets"
+     ],
+     "emotions": [
+      "tristesse"
+     ],
+     "stakes": [],
+     "on_screen": [
+      "Ava"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "0b3e8cdc-e59e-4e5c-be8f-119a344e152f",
+    "notionId": "42462322-e595-812d-9942-ebf533c19085",
+    "title": "Emma cherche reception avec son smartphone",
+    "characters": [
+     "emma"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "Mona",
+      "disparition",
+      "contexte"
+     ],
+     "emotions": [
+      "inquiétude",
+      "désarroi"
+     ],
+     "stakes": [
+      "joindre l'extérieur",
+      "chercher une trace"
+     ],
+     "on_screen": [
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "68986add-cf37-4713-9e02-88622e7340f4",
+    "notionId": "42462322-e595-810e-941d-ee72296b2e91",
+    "title": "AVA sous la neige regarde vers le haut",
+    "characters": [
+     "ava"
+    ],
+    "themes": []
+   },
+   "draft": {
+    "labels": {
+     "themes": [],
+     "emotions": [],
+     "stakes": [],
+     "on_screen": [
+      "Ava",
+      "autre personne"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+    "notionId": "40b62322-e595-8038-b6c8-ecaf1e570adb",
+    "title": "Max pense avec Emma",
+    "characters": [
+     "max",
+     "emma"
+    ],
+    "themes": [
+     "confiance",
+     "trahison"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "confiance",
+      "trahison"
+     ],
+     "emotions": [
+      "désarroi",
+      "méfiance"
+     ],
+     "stakes": [
+      "dire ou taire",
+      "garder le lien"
+     ],
+     "on_screen": [
+      "Max",
+      "Emma"
+     ]
+    },
+    "missing": []
+   }
+  },
+  {
+   "video": {
+    "id": "2fe70ec6-d488-4f9f-a08a-35c72016081c",
+    "notionId": "3c362322-e595-80c6-a299-fdb7e31eab63",
+    "title": "test slowly-turning-on-himself",
+    "characters": [
+     "max"
+    ],
+    "themes": [
+     "disparition"
+    ]
+   },
+   "draft": {
+    "labels": {
+     "themes": [
+      "disparition"
+     ],
+     "emotions": [
+      "désarroi",
+      "inquiétude"
+     ],
+     "stakes": [
+      "chercher une trace"
+     ],
+     "on_screen": [
+      "Max"
+     ]
+    },
+    "missing": []
+   }
+  }
+ ],
+ "blocks": [
+  {
+   "videoId": "912ad425-89f5-4431-87b1-ba8d54188b6a",
+   "characters": [
+    "emma"
+   ],
+   "caller": "max",
+   "turns": [
+    "c206c164:9"
+   ]
+  },
+  {
+   "videoId": "0b3e8cdc-e59e-4e5c-be8f-119a344e152f",
+   "characters": [
+    "emma"
+   ],
+   "caller": "max",
+   "turns": [
+    "c206c164:9"
+   ]
+  }
+ ]
+}

@@ -218,6 +218,13 @@ arrêtés par la règle du récit au passé (premier chantier du lot 7) ; « Emm
 
 ### Lot 6 — Émotions, enjeux et thèmes des cinématiques
 
+**Brouillon livré le 11 décembre 2026 (outil local, aucune migration, sélection inchangée), validation attendue.**
+`npm run eval:cinematic-labels` : un appel par cinématique (49, 0,007 $), résultat dans
+[le tableau à corriger](eval/cinematiques_etiquettes_brouillon.md) (et son JSON). « Vidéos AVA » n'a que « Thèmes » :
+les listes « Émotions », « Enjeux » et « À l'écran » sont **proposées**, à créer dans Notion. 8 vidéos n'ont ni
+émotion ni enjeu. Seules les deux « Emma cherche reception » sont bloquées par « Personnages ». Règles pures dans
+`src/services/cinematicLabelDraft.ts`.
+
 Brouillon LLM par cinématique à partir de la description IA, du vocabulaire `video_label_vocabulary` et des retours
 du lot 4, en tableau dans `docs/`. Ulrich ou Romed valide et remplit Notion « Vidéos AVA » ; aucune écriture Notion
 automatique sans accord. Resynchronisation.
