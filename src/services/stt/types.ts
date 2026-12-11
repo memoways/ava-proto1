@@ -55,6 +55,8 @@ export interface STTSession {
   /** Resolve only after the provider has preserved its latest audio/text tail. */
   flush(): Promise<void>;
   setManualMode(manual: boolean): void;
+  /** Settle the words heard so far without ending the turn; the answer comes through `onPhraseSoFar`. */
+  requestPhraseSoFar?(): void;
   getStream?(): MediaStream | null;
   getLastFinalTelemetry?(): STTFinalTelemetryBase | null;
 }
@@ -63,6 +65,8 @@ export interface STTCreateOptions {
   onVoiceObservation?: import("../voiceTurnTelemetryV2").VoiceObserver;
   onServiceObserved?: (value: import("../voiceTurnTelemetryV2").ServiceObservation) => void;
   onError?: STTErrorCallback;
+  /** Answer to `requestPhraseSoFar`, after the matching provisional text. Never a turn. */
+  onPhraseSoFar?: (text: string) => void;
   getTelemetryContext?: () => STTTelemetryContext;
   /** Optional microphone stream request started synchronously from the user gesture. */
   initialStream?: MediaStream | Promise<MediaStream>;

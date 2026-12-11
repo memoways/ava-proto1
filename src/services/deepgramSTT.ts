@@ -123,6 +123,9 @@ export async function getDeepgramToken(): Promise<DeepgramConfig> {
   return normalizeDeepgramConfig(payload);
 }
 
+/** A search `Finalize` unanswered after this is given up (answers measured at 215-315 ms). */
+export const PHRASE_ANSWER_TIMEOUT_MS = 600;
+
 type TranscriptCallback = (text: string, isFinal: boolean) => void;
 type STTErrorCallback = (error: Error, context?: Record<string, unknown> | import("./browserCapabilities").BrowserDiagnostics) => void;
 type STTTelemetryContext = { session_id?: string | null; turn_id?: string | null; turn_index?: number | null };
@@ -151,6 +154,9 @@ export class DeepgramSTT {
   /** Until this time, results are the late tail of a turn already sent: dropped, never carried over. */
   private staleTailUntil = 0;
   private flushPromise: Promise<void> | null = null;
+  /** When the phrase heard so far was asked for (memory search only), until answered. */
+  private phraseAskedAt: number | null = null;
+  private onPhraseSoFar?: (text: string) => void;
   /** Timestamp (performance.now()) du dernier mot reçu — sert à mesurer la latence STT après silence. */
   private lastSpeechAt = 0;
   private static SILENCE_DELAY_MS = 900;
@@ -180,13 +186,14 @@ export class DeepgramSTT {
   }
 
 
-  constructor(onTranscript: TranscriptCallback, opts?: { onError?: STTErrorCallback; getTelemetryContext?: () => STTTelemetryContext; onVoiceObservation?: VoiceObserver; initialStream?: MediaStream | Promise<MediaStream>; language?: STTLanguageRequest }) {
+  constructor(onTranscript: TranscriptCallback, opts?: { onError?: STTErrorCallback; getTelemetryContext?: () => STTTelemetryContext; onVoiceObservation?: VoiceObserver; initialStream?: MediaStream | Promise<MediaStream>; language?: STTLanguageRequest; onPhraseSoFar?: (text: string) => void }) {
     this.onTranscript = onTranscript;
     this.onVoiceObservation = opts?.onVoiceObservation;
     this.onError = opts?.onError;
     this.getTelemetryContext = opts?.getTelemetryContext;
     this.initialStream = opts?.initialStream;
     this.languageRequest = opts?.language;
+    this.onPhraseSoFar = opts?.onPhraseSoFar;
   }
 
   get isActive() {
@@ -202,6 +209,20 @@ export class DeepgramSTT {
     return this.lastFinalTelemetry;
   }
 
+  /**
+   * Asks Deepgram to settle the words heard so far, without ending the turn: the answer arrives as an
+   * ordinary provisional text, then through `onPhraseSoFar`. Capture goes on.
+   */
+  requestPhraseSoFar(): void {
+    if (this._paused || this.capturePaused || this.flushPromise || this.phrasePending()
+      || this.ws?.readyState !== WebSocket.OPEN) return;
+    try { this.ws.send(JSON.stringify({ type: "Finalize" })); this.phraseAskedAt = performance.now(); } catch { /* search as usual */ }
+  }
+
+  private phrasePending(): boolean {
+    return this.phraseAskedAt !== null && performance.now() - this.phraseAskedAt < PHRASE_ANSWER_TIMEOUT_MS;
+  }
+
   /** Pause listening (mute) — keeps connection alive */
   pause() {
     this._paused = true;
@@ -209,6 +230,7 @@ export class DeepgramSTT {
     if (this.mediaRecorder?.state === "recording") this.mediaRecorder.pause();
     this.fullTranscript = ""; this.latestInterimTranscript = "";
     this.flushAudio = [];
+    this.phraseAskedAt = null;
   }
 
   /** Resume listening after pause */
@@ -216,6 +238,7 @@ export class DeepgramSTT {
     if (!this._paused && !this.capturePaused && this.mediaRecorder?.state !== "paused") return;
     this._paused = false;
     this.capturePaused = false;
+    this.phraseAskedAt = null;
     this.fullTranscript = "";
     this.latestInterimTranscript = "";
     if (this.mediaRecorder?.state === "paused") {
@@ -239,6 +262,10 @@ export class DeepgramSTT {
   private async finalizeCurrentTurn(): Promise<void> {
     const generation = this.generation;
     if (this.silenceTimer) clearTimeout(this.silenceTimer);
+    // A search `Finalize` still unanswered would otherwise be taken for this turn's acknowledgement.
+    if (this.phrasePending()) await waitForCondition(() => !this.phrasePending() || generation !== this.generation, PHRASE_ANSWER_TIMEOUT_MS);
+    this.phraseAskedAt = null;
+    if (generation !== this.generation) return;
     await requestLatestRecorderData(this.mediaRecorder);
     if (generation !== this.generation) return;
     this.capturePaused = true;
@@ -378,8 +405,10 @@ export class DeepgramSTT {
           return;
         }
         if (stale === "drop") return;
-        if (data.from_finalize && !this.flushPromise) return;
-        if (data.from_finalize) {
+        const answersPhrase = data.from_finalize === true && this.phraseAskedAt !== null;
+        if (answersPhrase) this.phraseAskedAt = null;
+        else if (data.from_finalize && !this.flushPromise) return;
+        else if (data.from_finalize) {
           this.finalizeAcknowledgedAt = performance.now();
           observeVoice(this.onVoiceObservation, "flush_acknowledged");
         }
@@ -401,6 +430,10 @@ export class DeepgramSTT {
 
           // Reset silence timer on any speech
           this.resetSilenceTimer();
+        }
+        if (answersPhrase) {
+          const phrase = combineTranscriptParts(this.fullTranscript, this.latestInterimTranscript);
+          if (phrase) this.onPhraseSoFar?.(phrase);
         }
       }
     };
@@ -507,7 +540,7 @@ export class DeepgramSTT {
   }
 
   stop() {
-    this.generation++; this.flushAudio = []; this.capturePaused = false;
+    this.generation++; this.phraseAskedAt = null; this.flushAudio = []; this.capturePaused = false;
     if (this.keepAliveTimer) clearInterval(this.keepAliveTimer);
     this.keepAliveTimer = null;
     if (this.mediaRecorder) this.mediaRecorder.ondataavailable = null;

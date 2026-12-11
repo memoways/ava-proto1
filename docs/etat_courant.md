@@ -1,3 +1,8 @@
+**Latence, lot 1d : phrase complète dès l'arrêt de la voix (11 décembre, code client, aucune migration)** : la
+recherche de souvenirs part sur la phrase demandée à Deepgram quand la voix s'arrête. Essai en voix de synthèse et un
+appel local à micro simulé : elle sert, avec 0,4 à 0,5 s d'avance dans l'appel. **Gain réel pas encore mesuré** ;
+publication à vérifier. [Audit](audit_latence_2026-12-10.md) · [reprise : mesure](prompt_reprise_latence_audit_lot_1e.md).
+
 **Latence, lot 1c : mesure faite (11 décembre, docs, aucun code)** : la recherche anticipée n'a servi que 9 fois sur
 98 ; premier son médian 2,92 s, objectif manqué. Cause principale : elle part sur un texte provisoire incomplet.
 Proposition à valider : demander la phrase complète à Deepgram dès l'arrêt de la voix.

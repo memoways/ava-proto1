@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence, lot 1d : phrase complète dès l'arrêt de la voix] — 2026-12-11
+
+### Changed
+- En mains libres avec Deepgram, la recherche de souvenirs part sur la phrase demandée à l'arrêt de la voix
+  (`Finalize` de recherche, sans décider le tour), plus sur un texte provisoire. La fin de tour suit la même règle,
+  mais la phrase complète peut arriver plus tôt et donc avancer, parfois retarder, la décision.
+
+### Added
+- Mesure de la fin de voix (`voice_end`) et raison `awaiting_phrase`.
+  [Essai et limites](docs/audit_latence_2026-12-10.md). Gain réel pas encore mesuré. Aucune migration.
+
 ## [Latence, lot 1c : mesure du lot 1b] — 2026-12-11
 
 ### Changed

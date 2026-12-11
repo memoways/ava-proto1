@@ -45,6 +45,22 @@ function mismatchReason(early: SouvenirSearch, turn: SouvenirSearch): SouvenirPr
 }
 
 /**
+ * One request per voice stop: `ask` once the voice has been quiet long enough, again only after more voice.
+ * Fed by the speech detector; it ends no turn.
+ */
+export function createVoiceStopTrigger(ask: () => void) {
+  let lastVoicedAt: number | null = null;
+  return {
+    signal(voiced: boolean, at: number) {
+      if (voiced) { lastVoicedAt = at; return; }
+      if (lastVoicedAt === null || at - lastVoicedAt < SOUVENIR_PREFETCH_SILENCE_MS) return;
+      lastVoicedAt = null;
+      ask();
+    },
+  };
+}
+
+/**
  * Calls `start` once `delayMs` has passed and the voice has been quiet long enough.
  * `waiting` says what still holds it. Returns the cancel function.
  */
