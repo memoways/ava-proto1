@@ -1,12 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { adminTabPath } from '@/services/adminNavigation';
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { writeEnvironmentStorage } from "@/services/environmentContext";
-import { RotateCcw, CheckCircle2, HelpCircle } from "lucide-react";
+import { RotateCcw, CheckCircle2 } from "lucide-react";
 import type { TTSProviderId } from "@/services/tts/types";
 import {
   getInworldSettings,
@@ -51,11 +49,16 @@ import { PROVIDER_ACTING_SUPPORT } from "@/services/tts/performanceIntent";
 import { elevenLabsCapabilities, normalizeElevenLabsModelId, supportsElevenLabsAudioTags } from "../../supabase/functions/_shared/elevenLabsModels";
 import CharacterVoicesPanel from "@/components/CharacterVoicesPanel";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
-import { SaveButton } from "@/components/admin/unsaved/SaveButton";
+import { AdminPanelHeader } from "@/components/admin/layout/AdminPanelHeader";
+import { AdminSection } from "@/components/admin/layout/AdminSection";
+import { InfoHint } from "@/components/admin/layout/InfoHint";
+import { SliderRow } from "@/components/admin/layout/SliderRow";
+import { SettingsFold } from "@/components/admin/SettingsFold";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import { DEFAULT_LOCALE } from "@/services/locale";
 const GRADIUM_CHARACTER_ORDER = ["max", "emma"];
 
+/** The one help line of a provider: how much of an acting intent is audible. */
 function ActingNote({
   providerId,
   detail,
@@ -71,9 +74,30 @@ function ActingNote({
         ? "text-amber-400/90"
         : "text-muted-foreground";
   return (
-    <p className={`text-xs mt-1 ${tone}`}>
-      Intention : {support.labelFr}. {detail ?? support.detailFr}
+    <p className={`text-xs ${tone}`}>
+      Intention : {support.labelFr} <InfoHint text={detail ?? support.detailFr} />
     </p>
+  );
+}
+
+/** One group of settings sharing the same audible effect. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <h4 className="border-b pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h4>
+      {children}
+    </div>
+  );
+}
+
+/** Restoring defaults is kept apart, at the bottom of its provider. */
+function Defaults({ onClick, hint }: { onClick: () => void; hint: string }) {
+  return (
+    <div className="flex justify-end">
+      <Button type="button" variant="ghost" size="sm" className="text-muted-foreground" onClick={onClick} title={hint}>
+        <RotateCcw className="mr-1 h-3 w-3" />Valeurs par défaut
+      </Button>
+    </div>
   );
 }
 
@@ -307,540 +331,403 @@ export default function TTSConfigTab() {
   });
 
   return (
-    <TooltipProvider delayDuration={150}>
-    <div className="max-w-4xl space-y-8">
-      <a className="inline-block underline" href={adminTabPath("speech-workshop")}>Ouvrir l’atelier de parole — auditions et comparaisons</a>
-      <div>
-        <h2 className="text-lg font-semibold">TTS Config — Multi-providers</h2>
-        <p className="text-sm text-muted-foreground">
-          Configure les fournisseurs, modèles et paramètres utilisés dans le jeu. Les auditions se font dans Expérience → Atelier de parole.
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Les <strong>Voice ID</strong> de chaque personnage, pour chaque fournisseur, se saisissent une seule fois dans le catalogue ci-dessous. Gradium a des réglages fins distincts par personnage plus bas.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <AdminPanelHeader
+        title="🔊 Voix"
+        description="Les voix des personnages et les réglages de chaque fournisseur."
+        actions={<a className="text-sm underline" href={adminTabPath("speech-workshop")}>Ouvrir l’atelier de parole — auditions et comparaisons</a>}
+      />
 
       {/* Engine choice per device and character: Expérience › Appareils (per-device settings plan, decision 3). */}
-      <p className="rounded-md border bg-muted/30 p-3 text-sm" data-testid="tts-devices-link">
-        Le moteur joué par chaque personnage sur chaque appareil, le moteur de repli et la ligne « Joué : … » se règlent
-        dans <a className="underline" href={adminTabPath("devices")}>Expérience › Appareils</a>. Ici : le catalogue des
-        voix et les réglages fins de chaque moteur.
+      <p className="text-sm text-muted-foreground" data-testid="tts-devices-link">
+        Le moteur joué sur chaque appareil se règle dans <a className="underline" href={adminTabPath("devices")}>Expérience › Appareils</a>.{" "}
+        <InfoHint text="Moteur de chaque personnage par appareil, moteur de repli et ligne « Joué : … ». Ici : le catalogue des voix et les réglages fins de chaque moteur." />
       </p>
 
       <CharacterVoicesPanel />
 
-      {/* ===== ElevenLabs panel ===== */}
-      <section className="border rounded-lg p-4 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <AdminSection title="🎙️ ElevenLabs" testId="tts-elevenlabs">
+          <ActingNote
+            providerId="elevenlabs"
+            detail={
+              supportsElevenLabsAudioTags(elSettings.modelId)
+                ? `Balises [angry] actives (modèle ${elSettings.modelId}) + sliders.`
+                : PROVIDER_ACTING_SUPPORT.elevenlabs.detailFr
+            }
+          />
           <div>
-            <h3 className="font-semibold text-base">🎙️ ElevenLabs</h3>
-            <p className="text-xs text-muted-foreground">Réglages voix, presets, diction</p>
-            <ActingNote
-              providerId="elevenlabs"
-              detail={
-                supportsElevenLabsAudioTags(elSettings.modelId)
-                  ? `Balises [angry] actives (modèle ${elSettings.modelId}) + sliders.`
-                  : PROVIDER_ACTING_SUPPORT.elevenlabs.detailFr
-              }
-            />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={resetEl}><RotateCcw className="w-3 h-3 mr-1" />Reset</Button>
-            <SaveButton dirty={elHasChanges} saving={savingEl} onClick={() => void saveEl()} />
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs font-medium mb-2">⚡ Presets rapides</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {Object.entries(TTS_PRESETS).map(([key, preset]) => (
-              <button key={key} onClick={() => applyElPreset(key)}
-                className="text-left p-2 border rounded hover:bg-accent/50 text-xs">
-                <span className="font-medium">{preset.label}</span>
-                <p className="text-muted-foreground mt-0.5">{preset.description}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs font-medium mb-2">Modèle</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {ELEVENLABS_MODELS.map((m) => (
-              <button key={m.id} onClick={() => updateEl({ modelId: m.id })}
-                className={`text-left p-2 border rounded text-xs ${
-                  elSettings.modelId === m.id ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
-                }`}>
-                <span className="font-medium">{m.label}</span>
-                <p className="text-muted-foreground mt-0.5">{m.description}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <SliderRow label="Stabilité" value={elSettings.stability} min={0} max={1} step={0.05}
-          onChange={(v) => updateEl({ stability: v })}
-          tooltip="Contrôle la constance de la voix entre deux générations. À 0, la voix est plus expressive et variable ; à 1, elle devient très stable, presque monotone."
-          minLabel="Expressif / variable" maxLabel="Stable / constant" />
-        <SliderRow label="Similarity Boost" value={elSettings.similarityBoost} min={0} max={1} step={0.05}
-          onChange={(v) => updateEl({ similarityBoost: v })}
-          tooltip="Rapproche la voix générée du timbre du speaker original. À 0, la voix est plus neutre ; à 1, elle colle au maximum au clone."
-          minLabel="Neutre" maxLabel="Proche du clone" />
-        <SliderRow label="Style" value={elSettings.style} min={0} max={1} step={0.05}
-          onChange={(v) => updateEl({ style: v })}
-          tooltip="Accentue le style dramatique / théâtral de la lecture. À 0, le rendu est naturel et conversationnel ; à 1, il devient très stylisé."
-          minLabel="Naturel" maxLabel="Théâtral" />
-        <SliderRow label="Vitesse" value={elSettings.speed} min={0.7} max={1.2} step={0.02}
-          onChange={(v) => updateEl({ speed: v })}
-          tooltip="Vitesse de lecture globale. 1 = vitesse normale." minLabel="0.7 lent" maxLabel="1.2 rapide" />
-        {elevenLabsCapabilities(normalizeElevenLabsModelId(elSettings.modelId)).streamingLatency ? (
-          <SliderRow label="Optimize streaming latency" value={elSettings.optimizeStreamingLatency} min={0} max={4} step={1}
-            onChange={(v) => updateEl({ optimizeStreamingLatency: Math.round(v) })} format={(v) => v.toString()}
-            tooltip="Compromis entre qualité et latence pour le streaming. 0 = qualité maximale ; 4 = latence minimale, utile pour le dialogue temps réel."
-            minLabel="Qualité max" maxLabel="Latence min" />
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            Latence de streaming : non applicable à ce modèle (v3 / v4). Ce réglage n'est pas envoyé à ElevenLabs.
-          </p>
-        )}
-
-        <div className="flex items-center justify-between py-2">
-          <div className="flex items-center gap-1.5">
-            <label className="text-sm">Speaker Boost</label>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" className="text-muted-foreground/60 hover:text-primary transition-colors">
-                  <HelpCircle className="w-4 h-4" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-xs">
-                <p className="text-xs leading-relaxed">Renforce la projection et la présence globale de la voix, comme un léger boost de volume/clarté.</p>
-              </TooltipContent>
-            </Tooltip>
-          </div>
-          <Switch checked={elSettings.useSpeakerBoost} onCheckedChange={(v) => updateEl({ useSpeakerBoost: v })} />
-        </div>
-      </section>
-
-      {/* ===== Inworld panel ===== */}
-      <section className="border rounded-lg p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-base">🎙️ Inworld TTS</h3>
-            <p className="text-xs text-muted-foreground">Modèles inworld-tts-1 / -max, voix multilingue</p>
-            <ActingNote providerId="inworld" />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={resetIw}><RotateCcw className="w-3 h-3 mr-1" />Reset</Button>
-            <SaveButton dirty={iwHasChanges} saving={savingIw} onClick={() => void saveIw()} />
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs font-medium mb-2">Modèle</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {INWORLD_MODELS.map((m) => (
-              <button key={m.id} onClick={() => updateIw({ modelId: m.id as InworldSettings["modelId"] })}
-                className={`text-left p-2 border rounded text-xs ${
-                  iwSettings.modelId === m.id ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
-                }`}>
-                <span className="font-medium">{m.label}</span>
-                <p className="text-muted-foreground mt-0.5">{m.description}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
-
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Langue (BCP-47 ou AUTO)</span>
-            <input value={iwSettings.language}
-              onChange={(e) => updateIw({ language: e.target.value.trim() || "AUTO" })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="AUTO, fr-FR, en-US..." />
-            <span className="block text-xs text-muted-foreground/60">tts-2 uniquement. Legacy : ignoré.</span>
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <div className="flex items-center gap-1.5 mb-2">
-              <p className="text-xs font-medium">Delivery mode (tts-2)</p>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button type="button" className="text-muted-foreground/60 hover:text-primary transition-colors">
-                    <HelpCircle className="w-3.5 h-3.5" />
+              <p className="text-xs font-medium mb-2">⚡ Presets rapides</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {Object.entries(TTS_PRESETS).map(([key, preset]) => (
+                  <button key={key} onClick={() => applyElPreset(key)}
+                    className="text-left p-2 border rounded hover:bg-accent/50 text-xs">
+                    <span className="font-medium">{preset.label}</span>
+                    <p className="text-muted-foreground mt-0.5">{preset.description}</p>
                   </button>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-xs">
-                  <p className="text-xs leading-relaxed">Contrôle la variabilité expressive de l'intonation : STABLE = très régulier, BALANCED = compromis, CREATIVE = plus emphatique et variable.</p>
-                </TooltipContent>
-              </Tooltip>
+                ))}
+              </div>
             </div>
-            <div className="flex gap-2">
-              {(["STABLE", "BALANCED", "CREATIVE"] as const).map((m) => {
-                const deliveryTooltip: Record<string, string> = {
-                  STABLE: "Intonation très régulière et prévisible — clarté maximale.",
-                  BALANCED: "Compromis entre expressivité et stabilité.",
-                  CREATIVE: "Intonation plus variée, emphatique et imprévisible.",
-                };
-                return (
-                  <Tooltip key={m}>
-                    <TooltipTrigger asChild>
-                      <button onClick={() => updateIw({ deliveryMode: m })}
-                        className={`flex-1 px-2 py-1.5 border rounded text-xs ${
-                          iwSettings.deliveryMode === m ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
-                        }`}>
-                        {m}
+
+            <div>
+              <p className="text-xs font-medium mb-2">Modèle</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {ELEVENLABS_MODELS.map((m) => (
+                  <button key={m.id} onClick={() => updateEl({ modelId: m.id })}
+                    className={`text-left p-2 border rounded text-xs ${
+                      elSettings.modelId === m.id ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
+                    }`}>
+                    <span className="font-medium">{m.label}</span>
+                    <p className="text-muted-foreground mt-0.5">{m.description}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          <Group title="Rythme">
+            <SliderRow label="Vitesse" value={elSettings.speed} min={0.7} max={1.2} step={0.02}
+              onChange={(v) => updateEl({ speed: v })}
+              hint="Vitesse de lecture globale. 1 = vitesse normale." minLabel="0.7 lent" maxLabel="1.2 rapide" />
+          </Group>
+          <Group title="Timbre et expression">
+            <SliderRow label="Stabilité" value={elSettings.stability} min={0} max={1} step={0.05}
+              onChange={(v) => updateEl({ stability: v })}
+              hint="Contrôle la constance de la voix entre deux générations. À 0, la voix est plus expressive et variable ; à 1, elle devient très stable, presque monotone."
+              minLabel="Expressif / variable" maxLabel="Stable / constant" />
+            <SliderRow label="Similarity Boost" value={elSettings.similarityBoost} min={0} max={1} step={0.05}
+              onChange={(v) => updateEl({ similarityBoost: v })}
+              hint="Rapproche la voix générée du timbre du speaker original. À 0, la voix est plus neutre ; à 1, elle colle au maximum au clone."
+              minLabel="Neutre" maxLabel="Proche du clone" />
+            <SliderRow label="Style" value={elSettings.style} min={0} max={1} step={0.05}
+              onChange={(v) => updateEl({ style: v })}
+              hint="Accentue le style dramatique / théâtral de la lecture. À 0, le rendu est naturel et conversationnel ; à 1, il devient très stylisé."
+              minLabel="Naturel" maxLabel="Théâtral" />
+            <div className="flex min-h-10 items-center justify-between gap-3">
+              <span className="flex items-center gap-1.5 text-sm">
+                Speaker Boost
+                <InfoHint text="Renforce la projection et la présence globale de la voix, comme un léger boost de volume/clarté." />
+              </span>
+              <Switch aria-label="Speaker Boost" checked={elSettings.useSpeakerBoost} onCheckedChange={(v) => updateEl({ useSpeakerBoost: v })} />
+            </div>
+          </Group>
+          <SettingsFold title="Réglages experts" summary="latence du streaming" testId="tts-elevenlabs-expert">
+            {elevenLabsCapabilities(normalizeElevenLabsModelId(elSettings.modelId)).streamingLatency ? (
+              <SliderRow label="Optimize streaming latency" value={elSettings.optimizeStreamingLatency} min={0} max={4} step={1}
+                onChange={(v) => updateEl({ optimizeStreamingLatency: Math.round(v) })} format={(v) => v.toString()}
+                hint="Compromis entre qualité et latence pour le streaming. 0 = qualité maximale ; 4 = latence minimale, utile pour le dialogue temps réel."
+                minLabel="Qualité max" maxLabel="Latence min" />
+            ) : (
+              <p className="text-xs text-muted-foreground">Latence de streaming : non applicable à ce modèle (v3 / v4).</p>
+            )}
+          </SettingsFold>
+          <Defaults onClick={resetEl} hint="Efface les réglages enregistrés de ce fournisseur dans cet environnement et revient aux valeurs par défaut, immédiatement." />
+        </AdminSection>
+
+        <AdminSection title="🎙️ Inworld TTS" testId="tts-inworld">
+          <ActingNote providerId="inworld" />
+          <div>
+            <p className="text-xs font-medium mb-2">Modèle</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {INWORLD_MODELS.map((m) => (
+                <button key={m.id} onClick={() => updateIw({ modelId: m.id as InworldSettings["modelId"] })}
+                  className={`text-left p-2 border rounded text-xs ${
+                    iwSettings.modelId === m.id ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
+                  }`}>
+                  <span className="font-medium">{m.label}</span>
+                  <p className="text-muted-foreground mt-0.5">{m.description}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+          <Group title="Rythme">
+            <SliderRow label="Speaking rate" value={iwSettings.speakingRate} min={0.5} max={2} step={0.05}
+              onChange={(v) => updateIw({ speakingRate: v })}
+              hint="Vitesse de parole. 0.5 = deux fois plus lent ; 2 = deux fois plus rapide." minLabel="0.5 lent" maxLabel="2 rapide" />
+          </Group>
+          <Group title="Expression">
+            <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="flex items-center gap-1.5 text-sm">
+                Delivery mode (tts-2)
+                <InfoHint text="Contrôle la variabilité expressive de l'intonation : STABLE = très régulier, BALANCED = compromis, CREATIVE = plus emphatique et variable." />
+              </span>
+              <div className="min-w-[16rem] flex-1">
+                <div className="flex gap-2">
+                  {(["STABLE", "BALANCED", "CREATIVE"] as const).map((m) => {
+                    const deliveryTooltip: Record<string, string> = {
+                      STABLE: "Intonation très régulière et prévisible — clarté maximale.",
+                      BALANCED: "Compromis entre expressivité et stabilité.",
+                      CREATIVE: "Intonation plus variée, emphatique et imprévisible.",
+                    };
+                    return (
+                      <button key={m} type="button" title={deliveryTooltip[m]} aria-pressed={iwSettings.deliveryMode === m} onClick={() => updateIw({ deliveryMode: m })}
+                            className={`flex-1 px-2 py-1.5 border rounded text-xs ${
+                              iwSettings.deliveryMode === m ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
+                            }`}>
+                            {m}
                       </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" className="max-w-xs">
-                      <p className="text-xs leading-relaxed">{deliveryTooltip[m]}</p>
-                    </TooltipContent>
-                  </Tooltip>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </Group>
+          <SettingsFold title="Réglages experts" summary="langue, modèles tts-1" testId="tts-inworld-expert">
+            <label className="space-y-1 text-sm">
+              <span className="font-medium text-muted-foreground">Langue (BCP-47 ou AUTO)</span>
+              <input value={iwSettings.language}
+                onChange={(e) => updateIw({ language: e.target.value.trim() || "AUTO" })}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="AUTO, fr-FR, en-US..." />
+              <span className="block text-xs text-muted-foreground/60">tts-2 uniquement. Legacy : ignoré.</span>
+            </label>
+            <SliderRow label="Temperature (legacy tts-1 uniquement)" value={iwSettings.temperature} min={0} max={2} step={0.05}
+              onChange={(v) => updateIw({ temperature: v })}
+              hint="Variabilité de l'intonation (uniquement pour les modèles tts-1 legacy). À 0, le rendu est très déterministe ; à 2, très expressif et imprévisible."
+              minLabel="Déterministe" maxLabel="Très expressif" />
+          </SettingsFold>
+          <Defaults onClick={resetIw} hint="Efface les réglages enregistrés de ce fournisseur dans cet environnement et revient aux valeurs par défaut, immédiatement." />
+        </AdminSection>
+
+        <AdminSection title="🎙️ Fish Audio" testId="tts-fish">
+          <ActingNote providerId="fish" />
+          <Group title="Rythme">
+            <SliderRow label="Vitesse de base" value={fishSettings.speed} min={0.5} max={2} step={0.05}
+              onChange={(v) => updateFish({ speed: v })}
+              hint="Multipliée à chaque tour par l'intention de jeu (état de parole)." minLabel="0.5 lent" maxLabel="2 rapide" />
+          </Group>
+          <Group title="Timbre et expression">
+            <SliderRow label="Température" value={fishSettings.temperature} min={0} max={1} step={0.05}
+              onChange={(v) => updateFish({ temperature: v })}
+              hint="Expressivité et variabilité. Bas = stable ; haut = plus vivant, moins prévisible." minLabel="Stable" maxLabel="Expressif" />
+            <SliderRow label="Top-p" value={fishSettings.topP} min={0} max={1} step={0.05}
+              onChange={(v) => updateFish({ topP: v })}
+              hint="Diversité du rendu. Bas = plus conservateur." minLabel="Conservateur" maxLabel="Varié" />
+            <SliderRow label="Volume (dB)" value={fishSettings.volume} min={-10} max={10} step={1}
+              onChange={(v) => updateFish({ volume: v })}
+              hint="Décalage de volume en décibels." minLabel="-10" maxLabel="+10" />
+          </Group>
+          <Group title="Émotion">
+            <div className="space-y-3 pt-2">
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={fishSettings.emotionTags}
+                  onChange={(e) => updateFish({ emotionTags: e.target.checked })} />
+                <span className="text-muted-foreground">Émotions automatiques depuis l'état du tour (ex. (sad), (whispering))</span>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Émotion par défaut (tour neutre)</span>
+                <input value={fishSettings.defaultEmotion}
+                  onChange={(e) => updateFish({ defaultEmotion: e.target.value })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="ex: (calm) — vide = aucune" />
+                <span className="block text-xs text-muted-foreground/60">Ajoutée par l'app, jamais par le modèle de langage.</span>
+              </label>
+            </div>
+          </Group>
+          <SettingsFold title="Réglages experts" summary="voix de repli, modèle, format audio, segments" testId="tts-fish-expert">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">ID de voix (reference_id)</span>
+                <input value={fishSettings.referenceId}
+                  onChange={(e) => updateFish({ referenceId: e.target.value.trim() })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="ex: 7f92f8afb8ec43bf81429cc1c9199cb1" />
+                <span className="block text-xs text-muted-foreground/60">Modèle de voix Fish Audio. La voix du personnage, si définie, est prioritaire.</span>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Modèle</span>
+                <select value={fishSettings.model}
+                  onChange={(e) => updateFish({ model: e.target.value as FishSettings["model"] })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                  <option value="s1">S1 (émotions)</option>
+                  <option value="speech-1.6">speech-1.6</option>
+                  <option value="speech-1.5">speech-1.5</option>
+                </select>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Latence</span>
+                <select value={fishSettings.latency}
+                  onChange={(e) => updateFish({ latency: e.target.value as FishSettings["latency"] })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                  <option value="balanced">Équilibrée (plus rapide)</option>
+                  <option value="normal">Normale (meilleure qualité)</option>
+                </select>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Format audio</span>
+                <select value={fishSettings.format}
+                  onChange={(e) => updateFish({ format: e.target.value as FishSettings["format"] })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                  <option value="mp3">MP3</option>
+                  <option value="wav">WAV</option>
+                  <option value="opus">Opus</option>
+                  <option value="pcm">PCM</option>
+                </select>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Débit MP3</span>
+                <select value={fishSettings.mp3Bitrate} disabled={fishSettings.format !== "mp3"}
+                  onChange={(e) => updateFish({ mp3Bitrate: Number(e.target.value) as FishSettings["mp3Bitrate"] })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                  <option value={64}>64 kbps</option>
+                  <option value={128}>128 kbps</option>
+                  <option value={192}>192 kbps</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={fishSettings.normalize}
+                  onChange={(e) => updateFish({ normalize: e.target.checked })} />
+                <span className="text-muted-foreground">Normaliser le texte (nombres, dates)</span>
+              </label>
+            </div>
+            <SliderRow label="Longueur de segment" value={fishSettings.chunkLength} min={100} max={300} step={10}
+              onChange={(v) => updateFish({ chunkLength: v })}
+              hint="Taille des morceaux de texte traités par Fish. Plus court = démarrage plus rapide." minLabel="100" maxLabel="300" />
+          </SettingsFold>
+          <Defaults onClick={resetFish} hint="Efface les réglages enregistrés de ce fournisseur dans cet environnement et revient aux valeurs par défaut, immédiatement." />
+        </AdminSection>
+
+        <AdminSection title="🎙️ Gradium TTS" testId="tts-gradium">
+          <ActingNote providerId="gradium" />
+          <div>
+            <p className="text-xs font-medium mb-2">Personnage</p>
+            <div className="grid grid-cols-2 gap-2">
+              {grCharacters.map((character) => {
+                const selected = character.character_key === grCharacter?.character_key;
+                return (
+                  <button
+                    key={character.character_key}
+                    type="button"
+                    aria-label={`Réglages Gradium ${character.display_name}`}
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setGrCharacterKey(character.character_key);
+                    }}
+                    className={`text-left p-3 border rounded-lg transition-colors ${
+                      selected ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
+                    }`}
+                  >
+                    <div className="flex justify-between items-center">
+                      <span className="font-medium text-sm">{character.display_name}</span>
+                      {selected && <CheckCircle2 className="w-4 h-4 text-primary" />}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {character.tts_provider ? `${character.tts_provider}` : "Provider non renseigné"}
+                      {character.tts_voice_id ? ` · ${character.tts_voice_id}` : " · Voice ID manquant"}
+                    </p>
+                  </button>
                 );
               })}
             </div>
           </div>
-          <SliderRow label="Speaking rate" value={iwSettings.speakingRate} min={0.5} max={2} step={0.05}
-            onChange={(v) => updateIw({ speakingRate: v })}
-            tooltip="Vitesse de parole. 0.5 = deux fois plus lent ; 2 = deux fois plus rapide." minLabel="0.5 lent" maxLabel="2 rapide" />
-        </div>
-
-        <SliderRow label="Temperature (legacy tts-1 uniquement)" value={iwSettings.temperature} min={0} max={2} step={0.05}
-          onChange={(v) => updateIw({ temperature: v })}
-          tooltip="Variabilité de l'intonation (uniquement pour les modèles tts-1 legacy). À 0, le rendu est très déterministe ; à 2, très expressif et imprévisible."
-          minLabel="Déterministe" maxLabel="Très expressif" />
-      </section>
-
-      {/* ===== Fish Audio panel ===== */}
-      <section className="border rounded-lg p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-base">🎙️ Fish Audio</h3>
-            <p className="text-xs text-muted-foreground">Émotions (S1), vitesse, température — clé API côté serveur</p>
-            <ActingNote providerId="fish" />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={resetFish}><RotateCcw className="w-3 h-3 mr-1" />Reset</Button>
-            <SaveButton dirty={fishHasChanges} saving={savingFish} onClick={() => void saveFish()} />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">ID de voix (reference_id)</span>
-            <input value={fishSettings.referenceId}
-              onChange={(e) => updateFish({ referenceId: e.target.value.trim() })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="ex: 7f92f8afb8ec43bf81429cc1c9199cb1" />
-            <span className="block text-xs text-muted-foreground/60">Modèle de voix Fish Audio. La voix du personnage, si définie, est prioritaire.</span>
-          </label>
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Modèle</span>
-            <select value={fishSettings.model}
-              onChange={(e) => updateFish({ model: e.target.value as FishSettings["model"] })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm">
-              <option value="s1">S1 (émotions)</option>
-              <option value="speech-1.6">speech-1.6</option>
-              <option value="speech-1.5">speech-1.5</option>
-            </select>
-          </label>
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Latence</span>
-            <select value={fishSettings.latency}
-              onChange={(e) => updateFish({ latency: e.target.value as FishSettings["latency"] })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm">
-              <option value="balanced">Équilibrée (plus rapide)</option>
-              <option value="normal">Normale (meilleure qualité)</option>
-            </select>
-          </label>
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Format audio</span>
-            <select value={fishSettings.format}
-              onChange={(e) => updateFish({ format: e.target.value as FishSettings["format"] })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm">
-              <option value="mp3">MP3</option>
-              <option value="wav">WAV</option>
-              <option value="opus">Opus</option>
-              <option value="pcm">PCM</option>
-            </select>
-          </label>
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Débit MP3</span>
-            <select value={fishSettings.mp3Bitrate} disabled={fishSettings.format !== "mp3"}
-              onChange={(e) => updateFish({ mp3Bitrate: Number(e.target.value) as FishSettings["mp3Bitrate"] })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm">
-              <option value={64}>64 kbps</option>
-              <option value={128}>128 kbps</option>
-              <option value={192}>192 kbps</option>
-            </select>
-          </label>
-          <label className="flex items-center gap-2 text-sm pt-6">
-            <input type="checkbox" checked={fishSettings.normalize}
-              onChange={(e) => updateFish({ normalize: e.target.checked })} />
-            <span className="text-muted-foreground">Normaliser le texte (nombres, dates)</span>
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <SliderRow label="Température" value={fishSettings.temperature} min={0} max={1} step={0.05}
-            onChange={(v) => updateFish({ temperature: v })}
-            tooltip="Expressivité et variabilité. Bas = stable ; haut = plus vivant, moins prévisible." minLabel="Stable" maxLabel="Expressif" />
-          <SliderRow label="Top-p" value={fishSettings.topP} min={0} max={1} step={0.05}
-            onChange={(v) => updateFish({ topP: v })}
-            tooltip="Diversité du rendu. Bas = plus conservateur." minLabel="Conservateur" maxLabel="Varié" />
-          <SliderRow label="Vitesse de base" value={fishSettings.speed} min={0.5} max={2} step={0.05}
-            onChange={(v) => updateFish({ speed: v })}
-            tooltip="Multipliée à chaque tour par l'intention de jeu (état de parole)." minLabel="0.5 lent" maxLabel="2 rapide" />
-          <SliderRow label="Volume (dB)" value={fishSettings.volume} min={-10} max={10} step={1}
-            onChange={(v) => updateFish({ volume: v })}
-            tooltip="Décalage de volume en décibels." minLabel="-10" maxLabel="+10" />
-          <SliderRow label="Longueur de segment" value={fishSettings.chunkLength} min={100} max={300} step={10}
-            onChange={(v) => updateFish({ chunkLength: v })}
-            tooltip="Taille des morceaux de texte traités par Fish. Plus court = démarrage plus rapide." minLabel="100" maxLabel="300" />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={fishSettings.emotionTags}
-              onChange={(e) => updateFish({ emotionTags: e.target.checked })} />
-            <span className="text-muted-foreground">Émotions automatiques depuis l'état du tour (ex. (sad), (whispering))</span>
-          </label>
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Émotion par défaut (tour neutre)</span>
-            <input value={fishSettings.defaultEmotion}
-              onChange={(e) => updateFish({ defaultEmotion: e.target.value })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="ex: (calm) — vide = aucune" />
-            <span className="block text-xs text-muted-foreground/60">Ajoutée par l'app, jamais par le modèle de langage.</span>
-          </label>
-        </div>
-      </section>
-
-      {/* ===== Gradium panel ===== */}
-      <section className="border rounded-lg p-4 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-base">🎙️ Gradium TTS</h3>
-            <p className="text-xs text-muted-foreground">Streaming WebSocket (fallback REST) — réglages fins par personnage</p>
-            <ActingNote providerId="gradium" />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={resetGr}><RotateCcw className="w-3 h-3 mr-1" />Reset</Button>
-            <SaveButton dirty={grHasChanges} saving={savingGr} onClick={() => void saveGr()} />
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs font-medium mb-2">Personnage</p>
-          <div className="grid grid-cols-2 gap-2">
-            {grCharacters.map((character) => {
-              const selected = character.character_key === grCharacter?.character_key;
-              return (
-                <button
-                  key={character.character_key}
-                  type="button"
-                  aria-label={`Réglages Gradium ${character.display_name}`}
-                  aria-pressed={selected}
-                  onClick={() => {
-                    setGrCharacterKey(character.character_key);
-                  }}
-                  className={`text-left p-3 border rounded-lg transition-colors ${
-                    selected ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
-                  }`}
-                >
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium text-sm">{character.display_name}</span>
-                    {selected && <CheckCircle2 className="w-4 h-4 text-primary" />}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {character.tts_provider ? `${character.tts_provider}` : "Provider non renseigné"}
-                    {character.tts_voice_id ? ` · ${character.tts_voice_id}` : " · Voice ID manquant"}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-xs text-muted-foreground mt-2">
-            La Voice ID de {grCharacter?.display_name ?? "ce personnage"} est définie dans Orchestration. Les auditions sont regroupées dans l’atelier de parole.
-          </p>
-        </div>
-
-        <div className="rounded-md border p-3 space-y-4">
-          <p className="text-xs font-medium">Réglages fins — {grCharacter?.display_name ?? "personnage"}</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <p className="text-sm font-medium">Réglages fins — {grCharacter?.display_name ?? "personnage"}</p>
+          <Group title="Rythme et pauses">
+            <SliderRow label="Rythme global (padding_bonus)" value={grTuning.paddingBonus} min={-4} max={4} step={0.1}
+              onChange={(v) => updateGrTuning({ paddingBonus: v })}
+              hint="Ajuste la vitesse de lecture en ajoutant ou retirant du silence. Négatif = plus rapide, positif = plus lent. Les breaks explicites WS se comparent dans l’atelier de parole ; REST ne les atteste pas."
+              minLabel="-4 rapide" maxLabel="+4 lent" />
+          </Group>
+          <Group title="Timbre et expression">
             <SliderRow label="Temperature (temp)" value={grTuning.temp} min={0} max={1.4} step={0.05}
               onChange={(v) => updateGrTuning({ temp: v })}
-              tooltip="Variabilité créative de la génération. 0 = déterministe (même texte → même audio) ; 1.4 = très expressif et variable."
+              hint="Variabilité créative de la génération. 0 = déterministe (même texte → même audio) ; 1.4 = très expressif et variable. Émotion et instruction d’acting ne sont pas transmises à Gradium."
               minLabel="Déterministe" maxLabel="Très créatif" />
             <SliderRow label="Voice similarity (cfg_coef)" value={grTuning.cfgCoef} min={1} max={4} step={0.05}
               onChange={(v) => updateGrTuning({ cfgCoef: v })}
-              tooltip="Rapprochement avec la voix cible. 1 = voix générique, moins ressemblante ; 4 = reproduction très fidèle du timbre cible."
+              hint="Rapprochement avec la voix cible. 1 = voix générique, moins ressemblante ; 4 = reproduction très fidèle du timbre cible."
               minLabel="Générique" maxLabel="Très fidèle" />
-          </div>
-
-          <p className="text-xs text-muted-foreground">padding_bonus module le rythme global. Les breaks explicites WS se comparent dans l’atelier de parole ; REST ne les atteste pas. Émotion et instruction d’acting ne sont pas transmises à Gradium.</p>
-          <SliderRow label="Rythme global (padding_bonus)" value={grTuning.paddingBonus} min={-4} max={4} step={0.1}
-            onChange={(v) => updateGrTuning({ paddingBonus: v })}
-            tooltip="Ajuste la vitesse de lecture en ajoutant ou retirant du silence. Négatif = plus rapide, positif = plus lent."
-            minLabel="-4 rapide" maxLabel="+4 lent" />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="space-y-1 text-sm">
-              <span className="font-medium text-muted-foreground">Rewrite rules</span>
-              <input value={grTuning.rewriteRules}
-                onChange={(e) => updateGrTuning({ rewriteRules: e.target.value })}
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder={DEFAULT_LOCALE} />
-              <span className="block text-xs text-muted-foreground/60">Code langue (fr, en, de, es, pt) ou règles custom. Vide = désactivé.</span>
-            </label>
-
-            <label className="space-y-1 text-sm">
-              <span className="font-medium text-muted-foreground">Pronunciation ID</span>
-              <input value={grTuning.pronunciationId}
-                onChange={(e) => updateGrTuning({ pronunciationId: e.target.value })}
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="(optionnel)" />
-              <span className="block text-xs text-muted-foreground/60">Dictionnaire de prononciations Gradium, appliqué par requête.</span>
-            </label>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Format audio (commun)</span>
-            <select value={grSettings.outputFormat}
-              onChange={(e) => updateGr({ outputFormat: e.target.value as GradiumSettings["outputFormat"] })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm">
-              {GRADIUM_OUTPUT_FORMATS.map((f) => (
-                <option key={f} value={f}>{f}</option>
-              ))}
-            </select>
-            <span className="block text-xs text-muted-foreground/60">Format du chemin REST (fallback). Opus recommandé (~6x plus léger que WAV) ; bascule auto sur WAV si le navigateur ne lit pas l'Ogg/Opus (Safari &lt; 18.4). MP3 non supporté par Gradium.</span>
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border rounded-md p-3 bg-accent/20">
-          <label className="flex items-center justify-between gap-3 text-sm sm:col-span-1">
-            <div>
-              <span className="font-medium">Streaming WebSocket</span>
-              <span className="block text-xs text-muted-foreground/60">Lecture progressive : la voix démarre dès les premiers chunks audio. Fallback REST automatique en cas d'échec. Commun à tous les personnages.</span>
+          </Group>
+          <SettingsFold title="Réglages experts" summary="prononciation, format audio, streaming" testId="tts-gradium-expert">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Rewrite rules</span>
+                <input value={grTuning.rewriteRules}
+                  onChange={(e) => updateGrTuning({ rewriteRules: e.target.value })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder={DEFAULT_LOCALE} />
+                <span className="block text-xs text-muted-foreground/60">Code langue (fr, en, de, es, pt) ou règles custom. Vide = désactivé.</span>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Pronunciation ID</span>
+                <input value={grTuning.pronunciationId}
+                  onChange={(e) => updateGrTuning({ pronunciationId: e.target.value })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="(optionnel)" />
+                <span className="block text-xs text-muted-foreground/60">Dictionnaire de prononciations Gradium, appliqué par requête.</span>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Format audio (commun)</span>
+                <select value={grSettings.outputFormat}
+                  onChange={(e) => updateGr({ outputFormat: e.target.value as GradiumSettings["outputFormat"] })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                  {GRADIUM_OUTPUT_FORMATS.map((f) => (
+                    <option key={f} value={f}>{f}</option>
+                  ))}
+                </select>
+                <span className="block text-xs text-muted-foreground/60">Format du chemin REST (fallback). Opus recommandé (~6x plus léger que WAV) ; bascule auto sur WAV si le navigateur ne lit pas l'Ogg/Opus (Safari &lt; 18.4). MP3 non supporté par Gradium.</span>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Format streaming</span>
+                <select value={grSettings.streamingFormat}
+                  onChange={(e) => updateGr({ streamingFormat: e.target.value as GradiumSettings["streamingFormat"] })}
+                  disabled={!grSettings.streamingEnabled}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm disabled:opacity-50">
+                  <option value="pcm_24000">pcm_24000 (léger, recommandé)</option>
+                  <option value="pcm_48000">pcm_48000 (natif Gradium)</option>
+                </select>
+                <span className="block text-xs text-muted-foreground/60">PCM brut envoyé sur le WebSocket. 24 kHz = moitié moins de données ; 48 kHz = qualité native.</span>
+              </label>
             </div>
-            <Switch checked={grSettings.streamingEnabled}
-              onCheckedChange={(v) => updateGr({ streamingEnabled: v })} />
-          </label>
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <div>
+                <span className="font-medium">Streaming WebSocket</span>
+                <span className="block text-xs text-muted-foreground/60">Lecture progressive : la voix démarre dès les premiers chunks audio. Fallback REST automatique en cas d'échec. Commun à tous les personnages.</span>
+              </div>
+              <Switch checked={grSettings.streamingEnabled}
+                onCheckedChange={(v) => updateGr({ streamingEnabled: v })} />
+            </label>
+          </SettingsFold>
+          <Defaults onClick={resetGr} hint="Remet les curseurs et les règles du personnage choisi aux valeurs par défaut ; rien n’est enregistré avant « Enregistrer »." />
+        </AdminSection>
 
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Format streaming</span>
-            <select value={grSettings.streamingFormat}
-              onChange={(e) => updateGr({ streamingFormat: e.target.value as GradiumSettings["streamingFormat"] })}
-              disabled={!grSettings.streamingEnabled}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm disabled:opacity-50">
-              <option value="pcm_24000">pcm_24000 (léger, recommandé)</option>
-              <option value="pcm_48000">pcm_48000 (natif Gradium)</option>
-            </select>
-            <span className="block text-xs text-muted-foreground/60">PCM brut envoyé sur le WebSocket. 24 kHz = moitié moins de données ; 48 kHz = qualité native.</span>
-          </label>
-
-
-        </div>
-
-      </section>
-
-      {/* ===== Cartesia panel ===== */}
-      <section className="border rounded-lg p-4 space-y-4">
-        <div className="flex items-center justify-between">
+        <AdminSection title="🎙️ Cartesia Sonic" testId="tts-cartesia">
+          <ActingNote
+            providerId="cartesia"
+            detail={
+              caSettings.language.trim().toLowerCase() === "en"
+              || caSettings.language.trim().toLowerCase().startsWith("en-")
+                ? "Langue = en : speed, volume et émotion nommée sont envoyés."
+                : PROVIDER_ACTING_SUPPORT.cartesia.detailFr
+            }
+          />
           <div>
-            <h3 className="font-semibold text-base">🎙️ Cartesia Sonic</h3>
-            <p className="text-xs text-muted-foreground">
-              Volume et vitesse par tour. Les tags d'émotion Cartesia ne s'appliquent qu'en anglais — en FR ils sont omis.
-            </p>
-            <ActingNote
-              providerId="cartesia"
-              detail={
-                caSettings.language.trim().toLowerCase() === "en"
-                || caSettings.language.trim().toLowerCase().startsWith("en-")
-                  ? "Langue = en : speed, volume et émotion nommée sont envoyés."
-                  : PROVIDER_ACTING_SUPPORT.cartesia.detailFr
-              }
-            />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={resetCa}><RotateCcw className="w-3 h-3 mr-1" />Reset</Button>
-            <SaveButton dirty={caHasChanges} saving={savingCa} onClick={() => void saveCa()} />
-          </div>
-        </div>
-
-        <div>
-          <p className="text-xs font-medium mb-2">Modèle</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {CARTESIA_MODELS.map((m) => (
-              <button key={m.id} onClick={() => updateCa({ modelId: m.id })}
-                className={`text-left p-2 border rounded text-xs ${
-                  caSettings.modelId === m.id ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
-                }`}>
-                <span className="font-medium">{m.label}</span>
-                <p className="text-muted-foreground mt-0.5">{m.description}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Voice ID (défaut admin)</span>
-            <input value={caSettings.voiceId}
-              onChange={(e) => updateCa({ voiceId: e.target.value.trim() })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm" />
-            <span className="block text-xs text-muted-foreground/60">Surchargé par le Voice ID Orchestration du personnage en jeu.</span>
-          </label>
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-muted-foreground">Langue</span>
-            <input value={caSettings.language}
-              onChange={(e) => updateCa({ language: e.target.value.trim().toLowerCase() || DEFAULT_LOCALE })}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder={DEFAULT_LOCALE} />
-            <span className="block text-xs text-muted-foreground/60">Langue d'une session française. Une session dans une autre langue envoie sa propre langue (Expérience › Langues). Les tags émotion ne partent qu'en anglais. Secret Lovable : CARTESIA_API_KEY.</span>
-          </label>
-        </div>
-      </section>
-    </div>
-  </TooltipProvider>
-  );
-}
-
-function SliderRow({
-  label, value, min, max, step, onChange, format, tooltip, minLabel, maxLabel,
-}: {
-  label: string; value: number; min: number; max: number; step: number;
-  onChange: (v: number) => void; format?: (v: number) => string;
-  tooltip?: string; minLabel?: string; maxLabel?: string;
-}) {
-  const fmt = format ?? ((v) => v.toFixed(2));
-  return (
-    <div>
-      <div className="flex justify-between items-center mb-1">
-        <div className="flex items-center gap-1.5">
-          <label className="text-sm font-medium text-muted-foreground">{label}</label>
-          {tooltip && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button" className="text-muted-foreground/60 hover:text-primary transition-colors">
-                  <HelpCircle className="w-4 h-4" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-xs">
-                <p className="text-xs leading-relaxed">{tooltip}</p>
-              </TooltipContent>
-            </Tooltip>
-          )}
-        </div>
-        <span className="text-sm font-mono">{fmt(value)}</span>
+              <p className="text-xs font-medium mb-2">Modèle</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {CARTESIA_MODELS.map((m) => (
+                  <button key={m.id} onClick={() => updateCa({ modelId: m.id })}
+                    className={`text-left p-2 border rounded text-xs ${
+                      caSettings.modelId === m.id ? "bg-primary/10 border-primary" : "hover:bg-accent/50"
+                    }`}>
+                    <span className="font-medium">{m.label}</span>
+                    <p className="text-muted-foreground mt-0.5">{m.description}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          <SettingsFold title="Réglages experts" summary="voix de repli, langue" testId="tts-cartesia-expert">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Voice ID (défaut admin)</span>
+                <input value={caSettings.voiceId}
+                  onChange={(e) => updateCa({ voiceId: e.target.value.trim() })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                <span className="block text-xs text-muted-foreground/60">Surchargé par le Voice ID Orchestration du personnage en jeu.</span>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-muted-foreground">Langue</span>
+                <input value={caSettings.language}
+                  onChange={(e) => updateCa({ language: e.target.value.trim().toLowerCase() || DEFAULT_LOCALE })}
+                  className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder={DEFAULT_LOCALE} />
+                <span className="block text-xs text-muted-foreground/60">Langue d'une session française. Une session dans une autre langue envoie sa propre langue (Expérience › Langues). Les tags émotion ne partent qu'en anglais. Secret Lovable : CARTESIA_API_KEY.</span>
+              </label>
+            </div>
+          </SettingsFold>
+          <Defaults onClick={resetCa} hint="Efface les réglages enregistrés de ce fournisseur dans cet environnement et revient aux valeurs par défaut, immédiatement." />
+        </AdminSection>
       </div>
-      <Slider value={[value]} onValueChange={([v]) => onChange(v)} min={min} max={max} step={step} />
-      {(minLabel || maxLabel) && (
-        <div className="flex justify-between mt-1 text-[10px] text-muted-foreground/60">
-          <span>{minLabel ?? fmt(min)}</span>
-          <span>{maxLabel ?? fmt(max)}</span>
-        </div>
-      )}
     </div>
   );
 }

@@ -125,6 +125,19 @@ pas. **Réglages GM ne le déclare pas encore** : les deux barres peuvent s'y su
 - Atelier de parole / TTS (16 curseurs) : regroupés par effet (rythme, timbre, pauses…), un curseur par ligne,
   réglages experts repliés.
 
+**Livré le 11 décembre 2026.** État du personnage : un bloc par axe, trois curseurs en lignes (nouveau
+`SliderRow` dans `admin/layout/`), radar de 260 px qui reste visible à droite, texte envoyé au personnage replié.
+Voix : une carte par fournisseur sur 2 colonnes, curseurs groupés par effet, « Réglages experts » repliés. Les
+boutons « Enregistrer » par fournisseur laissent place à la barre commune qui existait déjà (pas de `ownBar` : les
+voix et les notes d'écoute ont leurs propres brouillons sur les mêmes écrans, deux barres se superposeraient).
+« Reset » s'appelle « Valeurs par défaut » (même effet immédiat). Deux comportements antérieurs inchangés, à décider
+à part : « Enregistrer le profil » reste cliquable sans modification (il applique aussi le catalogue de voix), et
+« Enregistrer les voix » peut être actif dès l'ouverture quand des voix préremplies ne sont pas encore au catalogue.
+La page Réglages personnages est un peu plus haute (2 805 px contre 2 486 px, données factices) : prix d'un curseur
+par ligne. Atelier : 1 241 px contre 1 515 ; Voix : 2 506 px contre 4 183.
+Captures : [captures/admin_lisibilite_lot_3](captures/admin_lisibilite_lot_3/) (aperçu hors ligne
+`/__preview/character-voice?screen=characters|workshop|voice`, données factices).
+
 ### Lot 4 — Navigation et en-tête
 
 - Rubrique « Expérience » scindée : **Conversation** (Atelier de parole, Orchestration, Réglages GM, Réglages

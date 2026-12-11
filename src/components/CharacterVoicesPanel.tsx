@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Input } from './ui/input';
+import { InfoHint } from '@/components/admin/layout/InfoHint';
 import { getActiveEnvironment } from '@/services/environmentContext';
 import { listCharacterRuntimeProfiles, updateCharacterRuntimeVoice, type CharacterRuntimeProfile } from '@/services/experienceOrchestration';
 import {
@@ -54,7 +55,7 @@ export default function CharacterVoicesPanel() {
  useUnsavedChanges({ dirty: ready && JSON.stringify(catalogue) !== JSON.stringify(shown), label: 'Voix des personnages', saving, save, blocked: errors.length ? 'Un Voice ID est invalide.' : null });
  return <section aria-label="Voix des personnages" className="space-y-3 rounded-lg border p-4">
   <div><h3 className="text-base font-semibold">🧑‍🎤 Voix des personnages par fournisseur</h3>
-   <p className="text-xs text-muted-foreground">Seul endroit où saisir les Voice ID ({environment}). Réglages des personnages et atelier de parole les reprennent ; à la sauvegarde, la voix du jeu suit l’ID du fournisseur choisi pour chaque personnage.</p></div>
+   <p className="text-xs text-muted-foreground">Seul endroit où saisir les Voice ID ({environment}). <InfoHint text="Réglages des personnages et atelier de parole les reprennent ; à la sauvegarde, la voix du jeu suit l’ID du fournisseur choisi pour chaque personnage." /></p></div>
   {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   {status && <p role="status" className="text-sm">{status}</p>}
   {!ready && !error ? <p className="text-sm text-muted-foreground">Chargement des voix…</p> : <div className="max-w-full overflow-x-auto">

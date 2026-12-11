@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin plus lisible, lot 3 : Réglages personnages et voix] — 2026-12-11
+
+### Changed
+- Réglages personnages : personnages en cartes sur 2 colonnes ; état du personnage avec un curseur par ligne, axes
+  groupés, radar fixe à droite, texte envoyé au personnage replié.
+- Voix : une carte par fournisseur, curseurs groupés par effet, réglages experts repliés ; l'enregistrement passe par
+  la barre commune, « Reset » s'appelle « Valeurs par défaut » (même effet immédiat).
+- Atelier de parole et tempérament vocal : pleine largeur, explications dans les infobulles.
+
+### Added
+- Aperçu local `/__preview/character-voice`.
+
+Aucune clé, valeur par défaut ni URL modifiée ; aucune migration, aucune écriture Notion.
+[Plan](docs/plan_admin_lisibilite.md) · [captures](docs/captures/admin_lisibilite_lot_3/).
+
 ## [Admin plus lisible, lot 2 : Cinématiques et Extraits] — 2026-12-11
 
 ### Changed
