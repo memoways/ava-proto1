@@ -1,3 +1,10 @@
+**Admin plus lisible, lot 0 : diagnostic et plan (11 décembre, docs, aucun code)** : demande d'Ulrich, admin trop
+chargée (boutons épars, réglages à plat, largeur perdue, Réglages GM interminable, curseurs serrés). Constat :
+admin limitée à 1 280 px ; rubrique Expérience à 10 onglets de trois métiers ; Réglages GM tout déplié alors que
+chaque réglage porte déjà un niveau essentiel / secondaire / expert. Plan en 5 lots, sans changement de données :
+socle + Réglages GM, Cinématiques et Extraits, Réglages personnages et Atelier de parole, navigation, autres panneaux.
+[Plan](plan_admin_lisibilite.md) · [reprise lot 1](prompt_reprise_admin_lisibilite_lot_1.md).
+
 **Chantier cinématiques, lot 3 : commentaire vocal (10 décembre, code client, aucune migration)** : appel du lot 2
 confirmé (2 notes 5/5 dans `cinematic_feedback`). En mode test, bouton « Commentaire » à chaque tour, avec ou sans
 cinématique. Règle d'Ulrich : le personnage **n'est pas arrêté**, seul le micro de conversation est coupé ; la dictée

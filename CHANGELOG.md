@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin plus lisible : diagnostic et plan (lot 0)] — 2026-12-11
+
+### Added
+- `docs/plan_admin_lisibilite.md` : diagnostic de l'admin (largeur limitée à 1 280 px, rubrique Expérience à
+  10 onglets, densité mesurée par panneau, Réglages GM tout déplié) et plan en 5 lots : gabarit commun
+  (essentiel déplié, réglages fins et expert repliés, une barre d'actions collante), Réglages GM, Cinématiques et
+  Extraits, Réglages personnages et Atelier de parole, navigation, autres panneaux. Aucun changement de données.
+- `docs/prompt_reprise_admin_lisibilite_lot_1.md` : reprise du lot 1 (socle commun et Réglages GM).
+
 ## [Commentaire vocal en mode test cinématiques (chantier cinématiques, lot 3)] — 2026-12-10
 
 ### Added
