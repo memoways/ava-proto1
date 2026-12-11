@@ -1,4 +1,6 @@
 import type { PromptSectionsDigest } from "@/types";
+import { AvatarVideoSession, AvatarVideoTurn } from "@/components/admin/AvatarVideoDiagnostics";
+import { AVATAR_VIDEO_EVENTS, readAvatarVideo, type VideoSessionReading } from "@/services/avatarVideoReading";
 import { TurnAlertChips, TurnDetailPanel, type TraceStatus } from "@/components/admin/TurnDetailPanel";
 import { alignFinishedTurns, indexVoiceTurns, souvenirTitle, turnAlerts, voiceForCharacter, type TurnAlert, type TurnTimings, type VoiceTurnReading } from "@/services/turnDetailReading";
 import { useEffect, useMemo, useState } from "react";
@@ -141,6 +143,7 @@ function ConversationColumn({
   ttsByTurn,
   faceRows,
   voiceByTurn,
+  video,
   souvenirTitles,
 }: {
   session: SessionRow;
@@ -153,6 +156,7 @@ function ConversationColumn({
   ttsByTurn: Map<number, TtsReading>;
   faceRows: FaceCueRow[];
   voiceByTurn: Map<number, VoiceTurnReading>;
+  video: VideoSessionReading | null;
   souvenirTitles: { titles: Map<string, string>; ready: boolean };
 }) {
   const log = Array.isArray(session.conversation_log) ? session.conversation_log : [];
@@ -327,6 +331,7 @@ function ConversationColumn({
                     onChange: (checked) => void onToggleRag(question.index, question.msg.content, checked),
                   } : null}
                 />
+                {position === 0 && <AvatarVideoTurn reading={video} turn={turn} />}
                 </div>
               ))}
             </article>
@@ -676,6 +681,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
   const [faceRows, setFaceRows] = useState<FaceCueRow[]>([]);
   const [ttsByTurn, setTtsByTurn] = useState<Map<number, TtsReading>>(new Map());
   const [voiceByTurn, setVoiceByTurn] = useState<Map<number, VoiceTurnReading>>(new Map());
+  const [video, setVideo] = useState<VideoSessionReading | null>(null);
   const [souvenirTitles, setSouvenirTitles] = useState<{ titles: Map<string, string>; ready: boolean }>({ titles: new Map(), ready: true });
   const [turnTraces, setTurnTraces] = useState<TurnTraceView[]>([]);
   const [traceStatus, setTraceStatus] = useState<TraceStatus>("idle");
@@ -732,6 +738,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
       setFaceRows([]);
       setTtsByTurn(new Map());
       setVoiceByTurn(new Map());
+      setVideo(null);
       setTurnTraces([]);
       setTraceStatus("idle");
       return;
@@ -741,6 +748,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
     setFaceRows([]);
     setTtsByTurn(new Map());
     setVoiceByTurn(new Map());
+    setVideo(null);
     setTurnTraces([]);
     setTraceStatus(selected.diagnostic_trace_enabled ? "loading" : "untraced");
     // Turn detail lot 3: headings of the souvenirs sent, from the readable RAG index (public read).
@@ -776,6 +784,11 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
       setFaceRows(finishedRows as unknown as FaceCueRow[]);
       setVoiceByTurn(indexVoiceTurns([...finishedRows, ...completedRows]));
     });
+    void supabase.from("voice_turn_events" as never)
+      .select("event_name,turn_index,metadata_json")
+      .eq("session_id", sessionId).in("event_name", [...AVATAR_VIDEO_EVENTS])
+      .order("created_at", { ascending: true }).limit(500)
+      .then(({ data }) => { if (active) setVideo(readAvatarVideo(data ?? [])); });
     void supabase.from("audio_latencies" as never)
       .select("turn_index,metadata_json")
       .eq("session_id", sessionId).eq("direction", "out")
@@ -1145,6 +1158,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
                 turnTraces={turnTraces}
                 ttsByTurn={ttsByTurn}
                 voiceByTurn={voiceByTurn}
+                video={video}
                 souvenirTitles={souvenirTitles}
                 faceRows={faceRows}
               />
@@ -1258,6 +1272,7 @@ export default function SessionsTab({ sessions, selectedSessionId, onSelectSessi
             )}
 
             <HandoffAuditTimeline sessionId={selected.id} />
+            <AvatarVideoSession reading={video} />
             <AvatarSyncByLine sessionId={selected.id} />
             <AvatarCueTrajectory sessionId={selected.id} />
 

@@ -12,6 +12,7 @@ import { AvSyncController, DEFAULT_AV_SYNC, VOICED_LEVEL, readAvSample, summariz
 import { recordAvatarAvSync, type AvatarAvSyncRecord } from "../../voiceTelemetry";
 import { readNetworkPath, type AvatarNetworkPath } from "../networkPath";
 import { splitAvatarText } from "../textSegmentation";
+import { sanitizeProviderMessage } from "../videoDiagnostics";
 import { abortable, type AvatarLineFeed } from "../avatarAudioBridge";
 import {
   resolveAnamSpeakingCue,
@@ -356,6 +357,10 @@ export class AnamStreamingAvatarOutput implements ResponseOutput {
     this.warmUp ??= this.waitForWarmUp(this.mediaElement);
     await this.warmUp;
     if (this.disposed || context?.signal?.aborted) throw new DOMException("Avatar turn aborted", "AbortError");
+  }
+
+  videoStatsSource() {
+    return { peerConnection: this.peerConnection() };
   }
 
   attachMedia(element: HTMLMediaElement): void {
@@ -763,7 +768,11 @@ export class AnamStreamingAvatarOutput implements ResponseOutput {
         this.failCurrentSpeech(new Error("Anam did not confirm the spoken text"));
       }
     });
-    client.addListener(AnamEvent.CONNECTION_CLOSED, (reason: string) => {
+    client.addListener(AnamEvent.SERVER_WARNING, (message: string) => {
+      if (!this.disposed) this.callbacks.onMediaDiagnostics?.({ event: "server_warning", detail: sanitizeProviderMessage(message) });
+    });
+    client.addListener(AnamEvent.CONNECTION_CLOSED, (reason: string, details?: string) => {
+      if (!this.disposed) this.callbacks.onMediaDiagnostics?.({ event: "connection_closed", detail: sanitizeProviderMessage(details) });
       this.handleDisconnected(String(reason).toLowerCase().slice(0, 80));
     });
   }

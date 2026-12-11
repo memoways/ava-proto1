@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Diagnostic vidéo des avatars : mesure et affichage (lot 1)] — 2026-12-11
+
+### Added
+- Le flux vidéo reçu est mesuré dans le navigateur (une fois par seconde tant que la vidéo joue) : résolution, débit,
+  images par seconde, images perdues, gels, paquets perdus, gigue, aller-retour, codec (Anam par `getStats`,
+  Tavus et LemonSlice par `getNetworkStats` de Daily, HeyGen par l'élément vidéo). Écrit dans `voice_turn_events` :
+  `avatar_video_session` (début et fin), `avatar_video_line`, `avatar_video_event` (changement de résolution, gel,
+  avertissement Anam, coupure, réseau dégradé, lecture bloquée). Volume borné ; ni IP, ni URL, ni jeton, ni texte dit.
+- Admin › Sessions : repli fermé « Flux vidéo » pour la session et sous chaque tour ; une valeur non donnée par le
+  service s'affiche « non disponible ». Section « Flux vidéo » dans l'export Markdown d'une session.
+- Anam : écoute des avertissements serveur et des détails de coupure.
+
+Aucune migration, aucune Edge Function, aucun réglage vidéo modifié. Essai réel local d'un appel Anam
+(1152×768 stable) et d'un appel Tavus (640×360 à 1280×720 en début d'appel).
+[Reprise lot 2](docs/prompt_reprise_diagnostic_video_avatar_lot_2.md).
+
 ## [Diagnostic vidéo des avatars : état des lieux et plan (lot 0)] — 2026-12-11
 
 ### Documentation

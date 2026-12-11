@@ -1,5 +1,6 @@
 import { normalizeCharacterNames } from "@/services/characterNames";
 import { LocalTTSOutput } from "./localTtsOutput";
+import { AvatarVideoRecorder, observeVideoCallbacks, observeVideoOutput, type VideoRecorderOptions } from "./videoDiagnostics";
 import type {
   OutputMode,
   ResponseOutput,
@@ -89,8 +90,34 @@ export async function createResponseOutput(
   context: ResponseOutputFactoryContext,
 ): Promise<ResponseOutput> {
   if (context.mode === "tts") return withCanonicalCharacterNames(new LocalTTSOutput());
-  const factory = avatarProviders[context.avatarSettings.activeProvider];
-  return withCanonicalCharacterNames(await factory(context.avatarSettings, context.callbacks ?? {}));
+  const provider = context.avatarSettings.activeProvider;
+  let output: ResponseOutput | null = null;
+  const recorder = new AvatarVideoRecorder({
+    provider,
+    requested: requestedVideoSettings(context.avatarSettings),
+    model: () => output?.model,
+    source: () => output?.videoStatsSource?.(),
+  });
+  output = await avatarProviders[provider](context.avatarSettings, observeVideoCallbacks(context.callbacks ?? {}, recorder));
+  return observeVideoOutput(withCanonicalCharacterNames(output), recorder);
+}
+
+/** Video settings asked of the active service, for the diagnostic (technical values only). */
+export function requestedVideoSettings(settings: StreamingAvatarSettings): VideoRecorderOptions["requested"] {
+  switch (settings.activeProvider) {
+    case "anam":
+      return {
+        video_quality: settings.anam.sessionOptions.videoQuality,
+        region: settings.anam.sessionOptions.region,
+        lip_sync_mode: settings.anam.lipSync?.mode ?? "initial",
+      };
+    case "tavus":
+      return { green_screen: settings.tavus.applyGreenscreen, eu_policy: settings.tavus.euPolicy };
+    case "heygen":
+      return { video_quality: settings.heygen.quality, encoding: settings.heygen.encoding };
+    default:
+      return {};
+  }
 }
 
 export function listStreamingAvatarProviders(): StreamingAvatarProviderId[] {
