@@ -7,6 +7,12 @@
 
 ---
 
+## 11 décembre 2026 — Demander la phrase au lieu de la deviner
+
+Ulrich a approuvé l'essai : dès que le joueur se tait, on demande à la reconnaissance vocale la phrase entière, pour
+aller chercher les souvenirs. En local, elle arrive en un cinquième de seconde et la recherche sert. Reste à le
+vérifier avec une vraie voix.
+
 ## 11 décembre 2026 — Un gain réel, presque jamais obtenu
 
 Mesure sur trois appels : quand la recherche lancée en avance sert, la réponse arrive environ une demi-seconde plus

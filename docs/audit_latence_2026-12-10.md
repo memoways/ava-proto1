@@ -309,6 +309,51 @@ enregistré) ; permettre une seconde recherche (n'aide que `text_changed`, ajout
 Observation hors lot : 73 tentatives sur 106 n'ont pas été menées au bout (56 sur 75 pour `e9b8233e`). Cause non
 examinée.
 
+## Lot 1d : phrase complète dès l'arrêt de la voix (11 décembre 2026, code client, aucune migration)
+
+### Essai local avant de coder
+
+Huit phrases de synthèse (`say`, voix française), vrai client de reconnaissance Deepgram, vrai détecteur de voix,
+règle de fin de tour de l'app (850 ms, +650 ms), `Finalize` à 200 ms de silence détecté. Navigateur local, micro
+simulé. Ce ne sont pas des voix humaines.
+
+- Réponse au `Finalize` : médiane 219 ms, maximum 286 ms. Quand il part après la dernière parole, la phrase rendue
+  est identique au texte final (ponctuation comprise).
+- Avance restante avant la décision, sur les passages utilisables (10 sur 19) : médiane **852 ms**, minimum 725 ms
+  sur le tour complet. Seuil de 300 ms franchi : on code.
+- 9 passages sur 19 sans avance : le tour est décidé avant que 200 ms de silence aient été vus, parfois en pleine
+  phrase (creux du détecteur au moment où le délai expire). Ce découpage existe aussi sans `Finalize`.
+- Une pause au milieu d'une phrase puis la suite : texte final identique avec et sans `Finalize`.
+- La phrase complète arrive plus tôt et **réarme le délai de fin de tour** (règle inchangée : silence après le
+  dernier mot reconnu). La décision tombe de 0 à 0,5 s plus tôt, sauf sur la phrase très courte « Tu habitais où »
+  (mot « hésitant » : +650 ms) : **1,3 s plus tard** qu'avant, où le tour était décidé sur un texte incomplet.
+
+### Ce qui change
+
+- À chaque arrêt de la voix (200 ms), la page demande à Deepgram la phrase entendue (`requestPhraseSoFar`, façade
+  `stt`) ; la recherche de souvenirs part sur cette réponse seulement, plus sur un texte provisoire. La demande ne
+  crée aucun tour ; la capture continue.
+- Si le tour est décidé pendant que la réponse est attendue, son propre `Finalize` attend cette réponse (0,6 s au
+  plus), pour ne pas la prendre pour la sienne.
+- Autres services de reconnaissance, ou détecteur de voix absent : comportement du lot 1b.
+- Mesure : le jalon `voice_end` est enregistré (dernière voix entendue, 120 ms de traîne retirés) ; nouvelle raison
+  `awaiting_phrase`. `t_turn_voice_ready_ms` (V2) se remplit donc.
+- Inchangés : décision dans `handsFreeVoice.ts`, comparaison au caractère près, au plus une recherche jetée par
+  prise de parole.
+
+Vérification d'intégration : un appel local avec Emma (voix seule, micro simulé, `sandbox-ulrich`, vers 16:35-16:40
+UTC, **à écarter des mesures**) : la recherche anticipée a servi sur les 2 tours enregistrés, avec 521 et 417 ms
+d'avance, une seule recherche par tour.
+
+### Limites connues
+
+- La première recherche d'une prise de parole peut partir sur une pause au milieu de la phrase ; si le joueur
+  reprend, elle est jetée et la limite actuelle interdit la suivante. Levier si `text_changed` reste élevé.
+- Quand la phrase complète n'apporte aucun mot nouveau, le délai n'est pas réarmé et l'avance est plus courte (cas
+  de l'appel local).
+
+**Mesure réelle : à faire** ([reprise lot 1e](prompt_reprise_latence_audit_lot_1e.md)).
+
 ## Garde-fous
 
 - Un gain n'est annoncé que mesuré : médiane sur ≥ 10 tours comparables, avant et après, même environnement.

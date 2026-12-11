@@ -160,3 +160,86 @@ describe("Deepgram delayed microphone tail", () => {
     expect(ws.sent[0]).toBeInstanceOf(Blob); expect(ws.sent[1]).toBe(JSON.stringify({ type: "Finalize" })); stt.stop();
   });
 });
+
+describe("Deepgram phrase on demand (memory search only)", () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  const open = async () => {
+    vi.useFakeTimers();
+    authenticatedFunctionFetch.mockResolvedValue(new Response(JSON.stringify({ key: "temporary" })));
+    const sockets: Socket[] = [];
+    class Socket {
+      static OPEN = 1; readyState = 1;
+      onopen?: () => void; onmessage?: (event: MessageEvent) => void;
+      sent: unknown[] = [];
+      constructor() { sockets.push(this); }
+      send(value: unknown) { this.sent.push(value); }
+      close() { this.readyState = 3; }
+      results(transcript: string, flags: { is_final?: boolean; from_finalize?: boolean } = {}) {
+        this.onmessage?.({ data: JSON.stringify({ type: "Results", ...flags, channel: { alternatives: [{ transcript }] } }) } as MessageEvent);
+      }
+    }
+    class Recorder extends EventTarget {
+      static isTypeSupported() { return true; }
+      state = "recording"; ondataavailable?: (event: { data: Blob }) => void;
+      start() {} stop() { this.state = "inactive"; }
+      requestData() { this.dispatchEvent(new Event("dataavailable")); }
+    }
+    vi.stubGlobal("WebSocket", Socket); vi.stubGlobal("MediaRecorder", Recorder);
+    const heard: Array<[string, boolean] | [string]> = [];
+    const stt = new DeepgramSTT((value, final) => heard.push([value, final]), {
+      initialStream: { getTracks: () => [{ stop() {} }] } as unknown as MediaStream,
+      onPhraseSoFar: (value) => heard.push([value]),
+    });
+    stt.setManualMode(true); await stt.start(); sockets[0].onopen?.();
+    await vi.advanceTimersByTimeAsync(10);
+    const ws = sockets[0];
+    const finalizes = () => ws.sent.filter((value) => value === JSON.stringify({ type: "Finalize" })).length;
+    return { stt, ws, heard, finalizes };
+  };
+
+  it("gives the whole phrase without ending the turn, and keeps the rest of the sentence", async () => {
+    const { stt, ws, heard, finalizes } = await open();
+    ws.results("Et comment tu");
+    stt.requestPhraseSoFar(); stt.requestPhraseSoFar();
+    expect(finalizes()).toBe(1);
+    ws.results("Et comment tu t'es senti ?", { is_final: true, from_finalize: true });
+    expect(heard.slice(1)).toEqual([["Et comment tu t'es senti ?", false], ["Et comment tu t'es senti ?"]]);
+    ws.results("à ce moment-là"); // the player goes on
+    const flush = stt.flush(); await vi.advanceTimersByTimeAsync(50);
+    ws.results("à ce moment-là ?", { is_final: true, from_finalize: true });
+    await vi.advanceTimersByTimeAsync(50); await flush;
+    expect(heard.at(-1)).toEqual(["Et comment tu t'es senti ? à ce moment-là ?", true]);
+    stt.stop();
+  });
+
+  it("does not take the search answer for the turn's acknowledgement", async () => {
+    const { stt, ws, heard, finalizes } = await open();
+    ws.results("Pourquoi");
+    stt.requestPhraseSoFar();
+    const flush = stt.flush(); await vi.advanceTimersByTimeAsync(100);
+    expect(finalizes()).toBe(1); // the turn's own Finalize waits for the pending answer
+    ws.results("Pourquoi es-tu", { is_final: true, from_finalize: true });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(finalizes()).toBe(2);
+    expect(heard.some(([, final]) => final === true)).toBe(false);
+    ws.results("parti ?", { is_final: true, from_finalize: true });
+    await vi.advanceTimersByTimeAsync(50); await flush;
+    expect(heard.at(-1)).toEqual(["Pourquoi es-tu parti ?", true]);
+    stt.stop();
+  });
+
+  it("gives up an unanswered request and still drops an unasked finalize result", async () => {
+    const { stt, ws, heard, finalizes } = await open();
+    ws.results("tardif", { is_final: true, from_finalize: true });
+    expect(heard).toEqual([]);
+    ws.results("Tu habitais");
+    stt.requestPhraseSoFar();
+    const flush = stt.flush(); await vi.advanceTimersByTimeAsync(700);
+    expect(finalizes()).toBe(2);
+    ws.results("Tu habitais où ?", { is_final: true, from_finalize: true });
+    await vi.advanceTimersByTimeAsync(50); await flush;
+    expect(heard.at(-1)).toEqual(["Tu habitais où ?", true]);
+    stt.stop();
+  });
+});

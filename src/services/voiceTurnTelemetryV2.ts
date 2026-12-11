@@ -13,7 +13,7 @@ export const SOUVENIR_PREFETCH_REASONS = [
   // Thrown away before the turn.
   "text_changed", "replaced", "cancelled",
   // Never started.
-  "not_stable", "voice_active", "busy", "no_context", "build_error", "no_text",
+  "not_stable", "voice_active", "awaiting_phrase", "busy", "no_context", "build_error", "no_text",
 ] as const;
 export type SouvenirPrefetchReason = (typeof SOUVENIR_PREFETCH_REASONS)[number];
 

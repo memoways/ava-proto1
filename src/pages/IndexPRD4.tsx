@@ -18,7 +18,7 @@ import { getRuntimeContext } from "@/services/environmentContext";
  * réelle STT + TTS via TTSQueue, GM post-turn PRD4 en void (jamais bloquant).
  * Fin de session : durée admin OU clôture naturelle du GM après le seuil minimum.
  */
-import { createLocalSpeechDetector } from "@/services/localSpeechDetection";
+import { createLocalSpeechDetector, SPEECH_HANGOVER_MS } from "@/services/localSpeechDetection";
 import { generateSpeech } from "@/services/tts";
 import { playAudioBlobRobust } from "@/services/audioPlayback";
 import { GM_CODE_VERSION } from "@/agents/gameMasterPRD4";
@@ -35,7 +35,7 @@ import { readHandoffSnapshot, writeHandoffSnapshot, HandoffConflictError, type H
 import { heardPrefix, type ResponseDeliveryReceipt } from "@/services/responseDelivery";
 import { cutStreamedReceipt, heardBeforeFailure } from "@/services/cutStreamedReply";
 import { buildLiveSouvenirSearch, processPRD4Turn, streamPRD4Turn } from "@/services/prd4Orchestrator";
-import { createSouvenirPrefetcher, startAfterSilence, SOUVENIR_PREFETCH_STABLE_MS, type SouvenirPrefetcher } from "@/services/souvenirPrefetch";
+import { createSouvenirPrefetcher, createVoiceStopTrigger, startAfterSilence, SOUVENIR_PREFETCH_STABLE_MS, type SouvenirPrefetcher } from "@/services/souvenirPrefetch";
 import { EMPTY_SHEET_COMPRESSION, getSheetCompressionSettings, sheetCompressionFor, type SheetCompressionSettings } from "@/services/characterSheetCompression";
 import {
   createPRD4Session,
@@ -376,6 +376,13 @@ const IndexPRD4 = () => {
   /** The newest recognised text of the spoken block, punctuation included. */
   const souvenirPrefetchTextRef = useRef("");
   const lastVoicedAtRef = useRef(Number.NEGATIVE_INFINITY);
+  // Lot 1d: where the microphone service can settle the phrase on demand, it is asked for at each voice
+  // stop and the early search runs on that answer only, never on a provisional text.
+  const startSouvenirPrefetchRef = useRef(() => {});
+  const phraseAskRef = useRef(() => {});
+  const phraseSoFarRef = useRef(() => {});
+  const voiceStopRef = useRef<ReturnType<typeof createVoiceStopTrigger> | null>(null);
+  if (!voiceStopRef.current) voiceStopRef.current = createVoiceStopTrigger(() => phraseAskRef.current());
   const stopSouvenirPrefetchRef = useRef(() => {
     souvenirPrefetchWaitRef.current?.();
     souvenirPrefetchWaitRef.current = null;
@@ -3161,6 +3168,7 @@ const IndexPRD4 = () => {
           else if (!sttRef.current && inputTelemetryRef.current === captureTelemetry) captureTelemetry?.observe(name, at);
         },
         onServiceObserved: (service) => { if (sttRef.current === stt) inputTelemetryRef.current?.service(service); },
+        onPhraseSoFar: () => { if (sttRef.current === stt) phraseSoFarRef.current(); },
       },
     ).catch((error: unknown) => {
       if (endedRef.current || activeTurnSequenceRef.current !== captureSequence) {
@@ -3468,6 +3476,11 @@ const IndexPRD4 = () => {
       }
     }
     voiceHoldStartRef.current = 0;
+    // Measure only: when the player's voice stopped, if the detector heard it for this turn.
+    if (Number.isFinite(lastVoicedAtRef.current)) {
+      inputTelemetryRef.current?.observe("voice_end", lastVoicedAtRef.current - SPEECH_HANGOVER_MS);
+      lastVoicedAtRef.current = Number.NEGATIVE_INFINITY;
+    }
     handsFreeFinalizingRef.current = true;
     // An early search not started yet would only ask for a text the finalisation may complete.
     souvenirPrefetchWaitRef.current?.();
@@ -3549,29 +3562,45 @@ const IndexPRD4 = () => {
     const endDelayMs = endOfSpeechDelayMs(text, settings);
     handsFreeTimerRef.current = window.setTimeout(() => void finalizeHandsFreeUtterance(), endDelayMs);
     if (finalizing) return;
+    // The detector and the service settle the phrase on silence: nothing is searched on a provisional text.
+    if (detectorRef.current && sttRef.current?.requestPhraseSoFar) { souvenirPrefetchRef.current?.note("voice_active"); return; }
     // Same lead before the decision whether or not the sentence sounds unfinished; never while the voice is heard.
     souvenirPrefetchWaitRef.current = startAfterSilence(
       SOUVENIR_PREFETCH_STABLE_MS + Math.max(0, endDelayMs - settings.endOfSpeechMs),
       () => acousticVoiceRef.current ? 0 : performance.now() - lastVoicedAtRef.current,
-      () => {
-        souvenirPrefetchWaitRef.current = null;
-        const context = activeCharacterContextRef.current;
-        const sid = sessionIdRef.current;
-        if (!sid || isProcessingRef.current || endedRef.current || handsFreeBlockedRef.current || !handsFreeListeningRef.current) {
-          souvenirPrefetchRef.current?.note("busy"); return;
-        }
-        if (!context || context.characterKey !== activeCharacterRef.current) {
-          souvenirPrefetchRef.current?.note("no_context"); return;
-        }
-        try {
-          const latest = souvenirPrefetchTextRef.current;
-          const continued = continueCancelledPlayerTurn(conversationRef.current, cancelledPlayerTurnRef.current, latest);
-          souvenirPrefetchRef.current?.start(buildLiveSouvenirSearch({
-            conversationHistory: sliceConversationForCharacter(continued?.messages ?? conversationRef.current, activeCharacterRef.current),
-            userMessage: continued?.text ?? latest, characterContext: context }), sid);
-        } catch { souvenirPrefetchRef.current?.note("build_error"); /* the turn searches as usual */ }
-      },
+      () => { souvenirPrefetchWaitRef.current = null; startSouvenirPrefetchRef.current(); },
       (reason) => souvenirPrefetchRef.current?.note(reason));
+  };
+
+  startSouvenirPrefetchRef.current = () => {
+    const context = activeCharacterContextRef.current;
+    const sid = sessionIdRef.current;
+    if (!sid || isProcessingRef.current || endedRef.current || handsFreeBlockedRef.current || !handsFreeListeningRef.current) {
+      souvenirPrefetchRef.current?.note("busy"); return;
+    }
+    if (!context || context.characterKey !== activeCharacterRef.current) {
+      souvenirPrefetchRef.current?.note("no_context"); return;
+    }
+    try {
+      const latest = souvenirPrefetchTextRef.current;
+      const continued = continueCancelledPlayerTurn(conversationRef.current, cancelledPlayerTurnRef.current, latest);
+      souvenirPrefetchRef.current?.start(buildLiveSouvenirSearch({
+        conversationHistory: sliceConversationForCharacter(continued?.messages ?? conversationRef.current, activeCharacterRef.current),
+        userMessage: continued?.text ?? latest, characterContext: context }), sid);
+    } catch { souvenirPrefetchRef.current?.note("build_error"); /* the turn searches as usual */ }
+  };
+
+  phraseAskRef.current = () => {
+    if (isProcessingRef.current || handsFreeFinalizingRef.current || !sttRef.current?.requestPhraseSoFar) return;
+    souvenirPrefetchRef.current?.note("awaiting_phrase");
+    sttRef.current.requestPhraseSoFar();
+  };
+
+  phraseSoFarRef.current = () => {
+    // No turn open or closing: the answer belongs to nothing the player is saying.
+    if (handsFreeTimerRef.current === null && !handsFreeFinalizingRef.current) return;
+    if (acousticVoiceRef.current) { souvenirPrefetchRef.current?.note("voice_active"); return; }
+    startSouvenirPrefetchRef.current();
   };
 
   const handleToggleHandsFree = useCallback(async () => {
@@ -3609,6 +3638,7 @@ const IndexPRD4 = () => {
             || cinematicHoldsInput(cinematicRef.current)) return;
           acousticVoiceRef.current = voiced;
           if (voiced) lastVoicedAtRef.current = at;
+          voiceStopRef.current?.signal(voiced, at);
           if (handsFreeSettingsRef.current.interruptionStrategy !== "acoustic_confirmed") return;
           const output = handsFreeSettingsRef.current.bargeInEnabled && isProcessingRef.current ? streamedVoiceRef.current?.reversibleOutput ?? null : null;
           acousticRef.current?.signal(voiced, at, output, lastTranscriptRef.current);

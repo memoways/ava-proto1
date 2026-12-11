@@ -1,5 +1,8 @@
 import { createPcmCapture } from "./stt/pcmCapture";
 
+/** The voice is still reported this long after its last speech-like frame. */
+export const SPEECH_HANGOVER_MS = 120;
+
 /** Conservative acoustic evidence. Recognition is still required to interrupt. */
 export function speechFeatures(samples: Float32Array, sampleRate: number) {
   let energy = 0, crossings = 0;
@@ -32,7 +35,7 @@ export async function createLocalSpeechDetector(stream: MediaStream, onSpeech: (
     consecutive = speechLike ? consecutive + 1 : 0;
     if (consecutive >= 2) lastVoice = at;
     if (!speechLike) noise = Math.min(0.02, noise * 0.98 + f.rms * 0.02);
-    onSpeech(at - lastVoice < 120, at);
+    onSpeech(at - lastVoice < SPEECH_HANGOVER_MS, at);
   });
   const watchdog = setInterval(() => {
     if (!stopped && performance.now() - lastFrame > 1500) { stop(); onFailure?.(); }

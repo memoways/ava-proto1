@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { FusedRAGQueryDetailed, SouvenirSearch } from "@/services/ragQueryFusion";
-import { createSouvenirPrefetcher, souvenirSearchKey, startAfterSilence } from "@/services/souvenirPrefetch";
+import { createSouvenirPrefetcher, createVoiceStopTrigger, souvenirSearchKey, startAfterSilence } from "@/services/souvenirPrefetch";
 
 const search = (question: string, signal?: AbortSignal): SouvenirSearch => ({
   question, recentContext: "Bonjour. Bonjour, je t'écoute.", matchCount: 4, matchThreshold: 0.3, fusion: true,
@@ -148,5 +148,22 @@ describe("souvenir prefetch", () => {
     turn.abort(new Error("player-barge-in"));
     await expect(taken).rejects.toThrow("player-barge-in");
     expect(run).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("voice stop trigger", () => {
+  it("asks once per voice stop, and again only after more voice", () => {
+    const ask = vi.fn();
+    const trigger = createVoiceStopTrigger(ask);
+    trigger.signal(false, 0); // silence before any voice
+    trigger.signal(true, 100);
+    trigger.signal(false, 299);
+    expect(ask).not.toHaveBeenCalled();
+    trigger.signal(false, 300);
+    trigger.signal(false, 900);
+    expect(ask).toHaveBeenCalledTimes(1);
+    trigger.signal(true, 1_000); // the player goes on
+    trigger.signal(false, 1_200);
+    expect(ask).toHaveBeenCalledTimes(2);
   });
 });
