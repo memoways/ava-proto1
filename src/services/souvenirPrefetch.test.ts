@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { FusedRAGQueryDetailed, SouvenirSearch } from "@/services/ragQueryFusion";
-import { createSouvenirPrefetcher, souvenirSearchKey } from "@/services/souvenirPrefetch";
+import { createSouvenirPrefetcher, souvenirSearchKey, startAfterSilence } from "@/services/souvenirPrefetch";
 
 const search = (question: string, signal?: AbortSignal): SouvenirSearch => ({
   question, recentContext: "Bonjour. Bonjour, je t'écoute.", matchCount: 4, matchThreshold: 0.3, fusion: true,
@@ -53,7 +53,7 @@ describe("souvenir prefetch", () => {
         .mockResolvedValueOnce(early).mockResolvedValueOnce(found("own"));
       const prefetch = createSouvenirPrefetcher(run);
       prefetch.start(search("Raconte"), "s1");
-      expect(await prefetch.take(search("Raconte"), "s1")).toEqual({ result: found("own"), status: "redone", leadMs: 0 });
+      expect(await prefetch.take(search("Raconte"), "s1")).toEqual({ result: found("own"), status: "redone", leadMs: 0, reason: "failed" });
     }
     const run = vi.fn<(asked: SouvenirSearch) => Promise<FusedRAGQueryDetailed>>()
       .mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce(found("own"));
@@ -65,7 +65,47 @@ describe("souvenir prefetch", () => {
   it("reports no early search when none was started", async () => {
     const run = vi.fn(async () => found("own"));
     expect(await createSouvenirPrefetcher(run).take(search("Bonjour"), "s1"))
-      .toEqual({ result: found("own"), status: "absent", leadMs: 0 });
+      .toEqual({ result: found("own"), status: "absent", leadMs: 0, reason: "no_text" });
+  });
+
+  it("says why the early search did not serve", async () => {
+    const run = vi.fn(async () => found("own"));
+    const prefetch = createSouvenirPrefetcher(run);
+    const why = async (early: string, turn: string) => {
+      prefetch.start(search(early), "s1");
+      return (await prefetch.take(search(turn), "s1")).reason;
+    };
+    expect(await why("La toute première fois,", "La toute première fois.")).toBe("mismatch_punctuation");
+    expect(await why("Pourquoi tu avais", "Pourquoi tu avais si peur")).toBe("mismatch_words");
+    prefetch.start(search("Je"), "s1");
+    prefetch.cancel("text_changed");
+    prefetch.note("voice_active");
+    expect(await prefetch.take(search("Je voulais"), "s1")).toMatchObject({ status: "redone", reason: "text_changed" });
+    prefetch.note("voice_active");
+    expect(await prefetch.take(search("Je voulais"), "s1")).toMatchObject({ status: "absent", reason: "voice_active" });
+  });
+
+  it("waits for the voice to stop before starting", () => {
+    vi.useFakeTimers();
+    try {
+      let quiet = 0;
+      const start = vi.fn();
+      const waiting = vi.fn();
+      startAfterSilence(300, () => quiet, start, waiting);
+      expect(waiting).toHaveBeenLastCalledWith("not_stable");
+      vi.advanceTimersByTime(500);
+      expect(start).not.toHaveBeenCalled();
+      expect(waiting).toHaveBeenLastCalledWith("voice_active");
+      quiet = 200;
+      vi.advanceTimersByTime(50);
+      expect(start).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(500);
+      expect(start).toHaveBeenCalledTimes(1);
+      const cancel = startAfterSilence(300, () => 1_000, start, waiting);
+      cancel();
+      vi.advanceTimersByTime(500);
+      expect(start).toHaveBeenCalledTimes(1);
+    } finally { vi.useRealTimers(); }
   });
 
   it("an abandoned early search is aborted and emits nothing", async () => {

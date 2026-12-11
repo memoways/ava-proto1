@@ -210,6 +210,39 @@ voix seule, Deepgram ; 29 tours portent le segment `souvenir_prefetch_*`.
 - Aucun tour en erreur de plus ; souvenirs inchangés à texte égal (par construction et par test).
 - Les 13 tours « interrompus » sont des reprises de parole du joueur, pas des pannes.
 
+## Lot 1b : diagnostic (11 décembre 2026, aucun code)
+
+Essai local : six phrases de synthèse envoyées au client Deepgram de l'app, retenue de fin de parole simulée
+(`say`, voix française ; pas un appel réel).
+
+- Deepgram ne rend un texte provisoire qu'**environ une fois par seconde**. Le silence de fin de parole (850 ms) est
+  plus court : le tour peut être décidé avant que la phrase entière soit apparue.
+- La recherche anticipée part 300 ms après **n'importe quel** texte provisoire, donc sur un début de phrase. Le texte
+  suivant l'annule, et la limite actuelle refuse ensuite **toute** nouvelle recherche pendant la prise de parole
+  (`start` : un abandon, puis plus rien). Toute phrase qui produit deux textes provisoires ou plus la perd.
+- Quand la fin de phrase n'arrive qu'à la finalisation, la page y voit une nouvelle prise de parole
+  (`handsFreeTimerRef` déjà vide) et remet tout à zéro : le tour note `absent` au lieu de `redone`.
+- Le texte provisoire et le texte final peuvent ne différer que par la ponctuation (« fois, » puis « fois. ») :
+  la clé exacte refait alors la recherche.
+
+Part de chaque cause dans les appels réels : non établie (rien n'enregistre la raison).
+
+### Codé le 11 décembre (accord d'Ulrich sur les trois corrections)
+
+1. **Raison par tour**, sans migration : à côté de `souvenir_prefetch_used|redone|absent`, un segment
+   `souvenir_prefetch_why_<code>` quand la recherche n'a pas servi. Codes : `mismatch_words`, `mismatch_punctuation`,
+   `mismatch_context`, `mismatch_count`, `mismatch_other`, `failed`, `text_changed`, `replaced`, `cancelled`,
+   `not_stable`, `voice_active`, `busy`, `no_context`, `build_error`, `no_text`.
+2. **Lancement seulement voix arrêtée** : texte stable 300 ms (comme avant) et détecteur local silencieux depuis
+   200 ms. Elle part avec le texte reconnu le plus récent, ponctuation comprise. Sans détecteur, comme avant.
+3. **Pas de remise à zéro pendant la finalisation** : la fin de phrase appartient à la même prise de parole.
+
+Inchangés : décision de fin de tour, comparaison au caractère près, au plus une recherche jetée par prise de parole.
+En réserve, selon la mesure : demander la fin de phrase à Deepgram dès l'arrêt de la voix ; tolérer la ponctuation
+finale (accord explicite requis).
+
+**Mesure réelle : à faire** (au moins 15 tours en mains libres après publication, « Mode test cinématiques » éteint).
+
 ## Garde-fous
 
 - Un gain n'est annoncé que mesuré : médiane sur ≥ 10 tours comparables, avant et après, même environnement.

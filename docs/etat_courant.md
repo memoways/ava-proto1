@@ -1,3 +1,8 @@
+**Latence, lot 1b : la recherche anticipée de souvenirs sert plus souvent (11 décembre, code client, aucune migration)** : elle partait sur un début de phrase puis n'avait plus le droit de
+repartir. Elle attend désormais l'arrêt de la voix, survit à la finalisation, et chaque tour enregistre pourquoi elle
+n'a pas servi. **Gain pas encore mesuré en réel** ; publication à vérifier.
+[Audit](audit_latence_2026-12-10.md) · [reprise : mesure](prompt_reprise_latence_audit_lot_1c.md).
+
 **Diagnostic vidéo des avatars, lot 1 : mesure et affichage (11 décembre, code client, aucune migration)** : le flux
 reçu est mesuré dans le navigateur et visible dans Admin › Sessions, repli « Flux vidéo » par session et par tour.
 Essais réels locaux : Anam `bf398504` (1152×768 stable, environ 2 400 kbit/s, aucun gel) et Tavus `1710c84b`
