@@ -243,6 +243,72 @@ finale (accord explicite requis).
 
 **Mesure réelle : à faire** (au moins 15 tours en mains libres après publication, « Mode test cinématiques » éteint).
 
+## Mesure du lot 1b (11 décembre 2026, aucun code)
+
+Lecture seule de `voice_turn_events` (`voice_turn_finished`) et `sessions` via Lovable. La présence des segments
+`souvenir_prefetch_why_*` prouve que le code du lot 1b tournait pendant ces trois appels.
+
+| Appel | Environnement | Sortie | Mode test cinématiques | Tentatives de tour (terminées) | A servi | Premier son médian |
+|---|---|---|---|---|---|---|
+| `a289d757` | `sandbox-ulrich` | Anam (voix de l'avatar) | allumé (note « en direct » à 09:44 UTC) | 8 (6) | 1 sur 8 | 3,02 s |
+| `e92dd47b` | `sandbox-romed` | voix seule (rappel depuis la grille) | allumé (réglage de 09:01 UTC) | 23 (8) | 3 sur 21 | 2,59 s |
+| `e9b8233e` | `sandbox-romed` | Tavus | allumé (réglage et 2 commentaires) | 75 (19) | 5 sur 69 | 2,97 s |
+
+Communs : Max, `locale` français, mains libres sur tous les tours, Deepgram, ordinateur. (La colonne
+`sessions.modalite_voix` dit « push_to_talk » : elle est fausse pour ces appels.) Une « tentative » est une décision
+de fin de tour ; 8 des 106 n'ont pas atteint la recherche et ne portent aucun segment.
+
+### Pourquoi la recherche anticipée n'a pas servi (98 tentatives mesurées)
+
+| Cas | Nombre | Part | En clair |
+|---|---|---|---|
+| a servi (`used`) | 9 | 9 % | prête quand le tour en a besoin |
+| `mismatch_words` | 40 | 41 % | la question du tour contient d'autres mots que celle cherchée en avance |
+| `text_changed` | 25 | 26 % | un texte plus long est arrivé avant la décision ; recherche jetée, pas de seconde |
+| `voice_active` | 22 | 22 % | jamais lancée : le détecteur n'avait pas vu 200 ms de silence avant la décision |
+| `mismatch_punctuation` | 2 | 2 % | mêmes mots, ponctuation différente |
+
+Exemple (inventé : la télémétrie ne garde pas le texte cherché). Le joueur dit « Et comment tu t'es senti à ce
+moment-là ? ». Deepgram n'a encore rendu que « Et comment tu t'es » ; la voix marque un blanc, la recherche part sur
+ce début. La fin arrive ensuite : la question n'est plus la même, la recherche est refaite.
+
+### Résultat contre le critère
+
+- Reprise : 9 sur 98 (critère : plus de 50 %) ; avant le lot, 3 sur 29. **Manqué.**
+- Premier son, 33 tours terminés : médiane **2,92 s** (référence 2,85 s, critère 2,45 s). **Manqué.**
+- Quand elle sert : 0,38 s de préparation avant le modèle contre environ 1,02 s, et un premier son médian de 2,36 s
+  (6 tours) contre 2,8 à 3,1 s. Le gain reste réel, il est rarement obtenu.
+- Réserve : les conditions diffèrent de la référence (`sandbox-ulrich`, voix seule, mode test à éteindre). La seule
+  partie voix seule (`e92dd47b`, 2,59 s) n'a que 8 tours terminés : aucun gain n'en est annoncé.
+
+### Cause (lue dans le code, non prouvée tour par tour)
+
+- La recherche part sur un texte **provisoire**, en retard sur la voix (environ un texte par seconde chez Deepgram).
+  Cela explique `mismatch_words` et `text_changed`, 65 cas sur 98.
+- `voice_active` : si le dernier texte date de plus que le délai de fin de parole, le tour est décidé dès que le
+  détecteur redevient silencieux (nouvel essai toutes les 100 ms), avant les 200 ms exigées par la recherche. La fin
+  de voix n'est pas enregistrée (`voice_end` vide) : la part de ce cas ne peut pas être chiffrée plus finement.
+
+### Proposition (à valider, rien de codé)
+
+**Lot 1d : demander à Deepgram la phrase complète dès que la voix s'arrête, pour la recherche seulement** (message
+`Finalize` à environ 200 ms de silence, sans décider le tour), et ne plus lancer de recherche sur un texte provisoire.
+
+1. D'abord un essai local avec des phrases de synthèse : délai de réponse, phrase complète ou non, avance qui reste
+   avant la décision. Coder seulement si l'avance mesurée dépasse environ 300 ms.
+2. Dans le même lot, enregistrer la fin de voix, pour savoir combien de tours n'ont aucune avance possible.
+
+Plafond, pas promesse : 67 tentatives sur 98 pourraient en profiter ; les 22 `voice_active` ne gagneraient rien.
+Risques : découper la reconnaissance en pleine phrase si le joueur reprend ; le client Deepgram ignore aujourd'hui
+une réponse `Finalize` non demandée par la fin de tour (nouveau chemin à écrire, derrière la façade `stt`).
+La décision de fin de tour reste dans `handsFreeVoice.ts`.
+
+Écartées pour l'instant : accepter une question « presque pareille » (change les souvenirs, et l'écart n'est pas
+enregistré) ; permettre une seconde recherche (n'aide que `text_changed`, ajoute des appels Voyage).
+
+Observation hors lot : 73 tentatives sur 106 n'ont pas été menées au bout (56 sur 75 pour `e9b8233e`). Cause non
+examinée.
+
 ## Garde-fous
 
 - Un gain n'est annoncé que mesuré : médiane sur ≥ 10 tours comparables, avant et après, même environnement.
