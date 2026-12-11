@@ -1,3 +1,8 @@
+**Cinématiques, lot 6 : brouillon des étiquettes (11 décembre, outil local, sélection inchangée)** : thèmes,
+émotions, enjeux et « à l'écran » proposés pour les 49 cinématiques, **à valider par Ulrich ou Romed puis reporter
+dans « Vidéos AVA »** (rien écrit). Les propriétés « Émotions », « Enjeux » et « À l'écran » n'y existent pas encore.
+[Brouillon](eval/cinematiques_etiquettes_brouillon.md) · [reprise lot 7](prompt_reprise_cinematiques_selection_lot_7.md).
+
 **Cinématiques, lot 5 : banc de rejeu et ligne de base (11 décembre, outil local, sélection inchangée)** :
 `npm run eval:cinematics`. Corpus maigre (18 lignes de retour, 15 tours étiquetés). Les moments manqués réclamant une
 vidéo sont arrêtés par la règle du récit au passé ; « Emma au téléphone » est réservée à Emma.

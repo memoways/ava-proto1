@@ -7,6 +7,12 @@
 
 ---
 
+## 11 décembre 2026 — Étiqueter les cinématiques, d'abord en brouillon
+
+Pour qu'une cinématique puisse venir sur une émotion, il faut que chaque vidéo en porte une. Un brouillon propose les
+49, dans un tableau qu'Ulrich ou Romed corrige. Constat en passant : « Vidéos AVA » n'a que les thèmes ; les émotions,
+les enjeux et « à l'écran » restent à créer. Rien n'est écrit sans eux.
+
 ## 11 décembre 2026 — Trois métiers, trois portes
 
 La rubrique « Expérience » rangeait côte à côte la conduite de la conversation, la vidéo et la diffusion : dix onglets
