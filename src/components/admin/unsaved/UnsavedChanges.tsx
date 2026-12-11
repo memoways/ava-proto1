@@ -74,7 +74,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const store = useMemo<UnsavedStore>(() => ({
     set(id, section) {
       sections.current.set(id, section);
-      const signature = JSON.stringify([section.dirty, section.label, section.blocked ?? "", section.saving ?? false, Boolean(section.save)]);
+      const signature = JSON.stringify([section.dirty, section.label, section.blocked ?? "", section.saving ?? false, Boolean(section.save), Boolean(section.ownBar)]);
       if (signatures.current.get(id) !== signature) {
         signatures.current.set(id, signature);
         if (section.dirty) leaving.current = false;
@@ -151,7 +151,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     <UnsavedChangesContext.Provider value={store}>
       {children}
 
-      {dirty.length > 0 && (
+      {dirty.some(([, section]) => !section.ownBar) && (
         <>
           {/* Keeps the end of the page reachable under the bar. */}
           <div aria-hidden style={{ height: `${7 + dirty.length * 2.5}rem` }} />

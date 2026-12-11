@@ -4,6 +4,26 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin plus lisible, lot 2 : Cinématiques et Extraits] — 2026-12-11
+
+### Changed
+- Cinématiques et Extraits suivent le gabarit de Réglages GM : interrupteur principal à côté du titre,
+  synchronisation Notion en pastille, sections « Quand ça part » et « Rythme » (Extraits : « Quand un extrait part »,
+  « Extraits silencieux », « Rythme »), mode test et essais smartphone dans les réglages de test repliés.
+- Une barre collante « N changements · Annuler les changements · Enregistrer » remplace les boutons de la section ;
+  la barre jaune commune ne se superpose plus sur ces deux écrans (la confirmation avant de quitter reste).
+- L'ancien « Réinitialiser » s'appelle « Valeurs par défaut » (même effet immédiat).
+- Catalogue : une barre d'outils (« Refresh » devient « Actualiser »), l'IA et ses explications dans le menu « IA »,
+  cartes sur 2 colonnes à partir de 1 600 px.
+
+### Added
+- Recherche, filtres (lectures, média, thème, transcription, souvenir, personnage) et liste compacte du catalogue :
+  affichage seul, rien d'enregistré.
+- Aperçu local `/__preview/video-triggers`.
+
+Aucune clé, valeur par défaut ni URL modifiée ; aucune migration, aucune écriture Notion.
+[Plan](docs/plan_admin_lisibilite.md) · [captures](docs/captures/admin_lisibilite_lot_2/).
+
 ## [Admin plus lisible, lot 1 : socle commun et Réglages GM] — 2026-12-11
 
 ### Changed

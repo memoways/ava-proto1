@@ -110,6 +110,14 @@ Même composant, même gabarit :
 - Catalogue : une barre d'outils (recherche, filtres, « Les plus jouées », Actualiser, menu « IA » qui contient
   l'explication et l'analyse), cartes en 2 colonnes au-delà de 1 600 px, vue liste compacte en option.
 
+**Livré le 11 décembre 2026.** Règles et pastille Notion dans `src/components/admin/video/`, filtres du catalogue dans
+`src/services/videoCatalogueFilter.ts` (état d'écran, rien d'enregistré). La barre collante est posée en fin d'écran ;
+un panneau qui l'utilise le déclare (`ownBar` de `useUnsavedChanges`) pour que la barre jaune commune ne la recouvre
+pas. **Réglages GM ne le déclare pas encore** : les deux barres peuvent s'y superposer (une ligne, à traiter au lot 5).
+« Valeurs par défaut » garde l'effet immédiat de l'ancien « Réinitialiser ». Captures :
+[captures/admin_lisibilite_lot_2](captures/admin_lisibilite_lot_2/) (aperçu hors ligne
+`/__preview/video-triggers`, données factices ; `?scope=extracts` pour Extraits).
+
 ### Lot 3 — Réglages personnages et Atelier de parole
 
 - État du personnage : un curseur par ligne, libellé / curseur / valeur alignés, axes groupés, radar de taille

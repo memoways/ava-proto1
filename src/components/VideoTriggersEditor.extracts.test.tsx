@@ -153,6 +153,7 @@ describe("VideoTriggersEditor sections", () => {
     const { transcribeVideoWithAi } = await import("@/services/videoTriggerService");
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<VideoTriggersEditor scope="extracts" />);
+    fireEvent.click(await screen.findByTestId("video-ai-menu"));
     const bulk = await screen.findByTestId("extract-transcribe-bulk");
     expect(bulk.textContent).toContain("(1)");
     fireEvent.click(bulk);
@@ -173,7 +174,34 @@ describe("VideoTriggersEditor sections", () => {
 
   it("shows no transcription panel in the cinematics section", async () => {
     render(<VideoTriggersEditor />);
-    await waitFor(() => expect(screen.getByText("Rêve lumineux")).toBeTruthy());
+    fireEvent.click(await screen.findByTestId("video-ai-menu"));
+    expect(screen.getByRole("button", { name: /Analyser les vidéos sans description/ })).toBeTruthy();
     expect(screen.queryByTestId("extract-transcribe-panel")).toBeNull();
+  });
+
+  it("opens and edits nothing without writing, and shows the action bar only for a change", async () => {
+    const settings = await import("@/services/settingsService");
+    const save = vi.spyOn(settings, "saveVideoTriggerSettingsToDB");
+    render(<VideoTriggersEditor />);
+    await screen.findByTestId("cinematic-pace");
+    expect(screen.queryByTestId("admin-action-bar")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Enregistrer" })).toBeNull();
+    fireEvent.click(screen.getByRole("switch", { name: "Cinématiques actives" }));
+    expect(screen.getByTestId("admin-action-bar")).toHaveTextContent("1 changement non enregistré");
+    fireEvent.click(screen.getByRole("button", { name: "Annuler les changements" }));
+    expect(screen.queryByTestId("admin-action-bar")).toBeNull();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("searches the catalogue and offers a compact list", async () => {
+    render(<VideoTriggersEditor scope="extracts" />);
+    await screen.findByText("Procès-verbal");
+    fireEvent.change(screen.getByRole("searchbox", { name: "Rechercher une vidéo" }), { target: { value: "proces" } });
+    expect(screen.getByTestId("video-count")).toHaveTextContent("1 sur 4");
+    expect(screen.queryByText("Couloir muet")).toBeNull();
+    fireEvent.click(screen.getByTestId("video-view-list"));
+    expect(screen.getAllByTestId("video-row")).toHaveLength(1);
+    fireEvent.change(screen.getByRole("searchbox", { name: "Rechercher une vidéo" }), { target: { value: "zzz" } });
+    expect(screen.getByText("Aucune vidéo ne correspond à cette recherche.")).toBeTruthy();
   });
 });

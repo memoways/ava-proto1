@@ -7,6 +7,14 @@
 
 ---
 
+## 11 décembre 2026 — Les vidéos passent devant les explications
+
+Cinématiques et Extraits ont le même rangement que Réglages GM : l'interrupteur à côté du titre, quand la vidéo part,
+à quel rythme, les essais repliés. Dans le catalogue, les trois blocs d'explication sont dans un menu « IA » et une
+recherche évite de faire défiler. [Plan](docs/plan_admin_lisibilite.md).
+
+---
+
 ## 11 décembre 2026 — Un écran qu'on lit avant de le régler
 
 Réglages GM se parcourait comme un rouleau : tout au même niveau, rien qui dise quoi toucher. L'écran répond
