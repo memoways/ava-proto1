@@ -567,3 +567,38 @@ export function recordAvatarAvSync(record: AvatarAvSyncRecord): void {
     }).catch(() => undefined);
   });
 }
+
+const MAX_PENDING_VIDEO_INSERTS = 16;
+let pendingVideoInserts = 0;
+
+/**
+ * Avatar video diagnostic rows in `voice_turn_events` (see `streamingAvatar/videoDiagnostics.ts`),
+ * fire and forget, technical values only.
+ */
+export function recordAvatarVideo(
+  eventName: "avatar_video_session" | "avatar_video_line" | "avatar_video_event",
+  sessionId: string | null,
+  turnId: string,
+  turnIndex: number | null,
+  data: Record<string, unknown>,
+): void {
+  safe(() => {
+    if (voiceTurnEventsUnavailable || !sessionId || pendingVideoInserts >= MAX_PENDING_VIDEO_INSERTS) return;
+    const runtime = getRuntimeContext();
+    pendingVideoInserts++;
+    void Promise.resolve().then(() => supabase.from("voice_turn_events" as never).insert({
+      environment_id: runtime.environmentId,
+      context_type: runtime.contextType,
+      session_id: sessionId,
+      turn_id: turnId,
+      turn_index: turnIndex,
+      event_name: eventName,
+      severity: "ok",
+      blocker_step: "unknown",
+      metadata_json: { ...data, device_class: getDeviceClass(), locale: getSessionLocale() },
+    } as never)).then(({ error }) => {
+      if (error && isMissingTelemetryTable(error.message)) voiceTurnEventsUnavailable = true;
+      else if (error) console.warn(`[voiceTelemetry] insert ${eventName}`, error.message);
+    }).catch(() => undefined).finally(() => { pendingVideoInserts--; });
+  });
+}

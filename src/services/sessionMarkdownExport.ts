@@ -6,6 +6,7 @@ import { messageCharacter } from "./sessionCharacters";
 import { CONVERSATIONAL_DIMENSIONS, GLOBAL_OPINION_LABEL, globalOpinionText, isConversationalQuestionnaire } from "./conversationalQuestionnaire";
 import { DEFAULT_LOCALE } from "./locale/locales";
 import { DIMENSION_LABELS } from "./conversationalQuestionnaireFlow";
+import { eventText, lineSummary, readAvatarVideo, sessionVideoRows } from "./avatarVideoReading";
 import { getPipelineServiceLatency, LATENCY_SEGMENT_LABELS, percentile, type LatencySegmentKey } from "./latencySegments";
 
 export type ExportRecord = Record<string, unknown>;
@@ -117,6 +118,12 @@ export function buildSessionMarkdown({ session, telemetry, warnings }: SessionEx
     }
     const opinion = globalOpinionText(questionnaire.choices);
     if (opinion) lines.push("", `### ${GLOBAL_OPINION_LABEL}`, "", opinion, ...french("choices.opinion"));
+  }
+  const video = readAvatarVideo(telemetry.voice_turn_events ?? []);
+  if (video) {
+    lines.push("", "## Flux vidéo", "", ...sessionVideoRows(video).map(([label, value]) => `- ${label} : ${cell(value)}`));
+    if (video.lines.length) lines.push("", ...video.lines.map(line => `- ${cell(lineSummary(line))}`));
+    if (video.events.length) lines.push("", ...video.events.map(event => `- ${cell(eventText(event))}`));
   }
   lines.push("", "## Conversation", "");
   const gmModeLabel = sessionGmModeLabel(gm as never);

@@ -529,6 +529,11 @@ export class TavusStreamingAvatarOutput implements ResponseOutput {
     this.callbacks.onSpeakEnd?.(speech.turnId);
   }
 
+  videoStatsSource() {
+    const call = this.call;
+    return call ? { networkStats: () => call.getNetworkStats() } : {};
+  }
+
   attachMedia(element: HTMLMediaElement): void {
     if (this.disposed) return;
     if (this.mediaElement === element && element.srcObject === this.mediaStream) return;

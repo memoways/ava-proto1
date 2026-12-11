@@ -1,3 +1,10 @@
+**Diagnostic vidéo des avatars, lot 1 : mesure et affichage (11 décembre, code client, aucune migration)** : le flux
+reçu est mesuré dans le navigateur et visible dans Admin › Sessions, repli « Flux vidéo » par session et par tour.
+Essais réels locaux : Anam `bf398504` (1152×768 stable, environ 2 400 kbit/s, aucun gel) et Tavus `1710c84b`
+(descend à 640×360 puis remonte à 1280×720 dans les 15 premières secondes). Daily ne donne ni gels ni codec. Un
+rappel depuis la grille des personnages est en voix seule : rien n'y est mesuré. Publication à vérifier.
+[Plan](plan_diagnostic_video_avatar.md) · [reprise lot 2](prompt_reprise_diagnostic_video_avatar_lot_2.md).
+
 **Diagnostic vidéo des avatars, lot 0 : plan (11 décembre, docs, aucun code)** : les mesures vidéo ne partent que
 vers PostHog et aucune résolution reçue n'est enregistrée ; Anam, Tavus et Daily ne la donnent pas après coup, il faut
 la mesurer dans le navigateur. [Plan](plan_diagnostic_video_avatar.md) ·

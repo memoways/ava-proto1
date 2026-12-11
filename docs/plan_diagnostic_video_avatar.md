@@ -47,6 +47,10 @@ autres). Dans un repli, jamais au premier niveau.
   s'affiche « non disponible », jamais zéro. Réutiliser la même source pour l'export de session s'il existe.
 - Preuve : un appel réel Anam et un appel réel Tavus en local, repli relu, tests du calcul (agrégats, bornes).
 
+État du lot 1 : fait le 11 décembre 2026, essayé en réel (Anam et Tavus). Observé : Daily ne donne ni gels, ni codec,
+ni chemin réseau ni préchauffage ; avant sa première mesure il répond des zéros, écartés. Les rappels depuis la grille
+sont en voix seule.
+
 ### Lot 2 : rapport du service après l'appel (Edge Function, redéploiement Lovable)
 
 - Dans le repli, bouton « Charger le rapport du service » : action admin d'une Edge Function (clé serveur) qui lit

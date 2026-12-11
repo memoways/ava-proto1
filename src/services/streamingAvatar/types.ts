@@ -245,7 +245,9 @@ export interface VideoLatencyObservation {
 
 /** Technical-only fields; never include room URLs, tokens or spoken text. */
 export interface AvatarMediaDiagnostics {
-  event: "tracks" | "playback" | "network" | "cpu" | "warm_up" | "speaking_cue" | "av_sync";
+  event: "tracks" | "playback" | "network" | "cpu" | "warm_up" | "speaking_cue" | "av_sync" | "server_warning" | "connection_closed";
+  /** Provider message of a warning or a closed connection, already stripped of URLs, addresses and text. */
+  detail?: string | null;
   audioTracks?: number;
   videoTracks?: number;
   playback?: "playing" | "blocked" | "failed";
@@ -322,6 +324,8 @@ export interface ResponseOutput {
   /** Lot T7: speaks the segments of `feed` as they arrive; same result contract as `renderText`. */
   renderTextStream?(feed: AvatarLineFeed, context?: ResponseOutputTurnContext): Promise<ResponseOutputResult>;
   attachMedia(element: HTMLMediaElement): void;
+  /** Transport figures for the video diagnostic; absent: only the video element is read. */
+  videoStatsSource?(): import("./videoDiagnostics").AvatarVideoStatsSource;
   interrupt(): void;
   /**
    * Interruption douce (voice only): the sentence being heard goes to its end, at most `maxMs`, then
