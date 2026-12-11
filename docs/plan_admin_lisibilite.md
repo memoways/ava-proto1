@@ -92,6 +92,12 @@ elles alourdissent chaque visite.
   L'encadré « réglage de départ conseillé » devient une aide repliée « Par où commencer ».
 - Critère : l'essentiel tient dans un écran 1 920 × 1 080 sans défilement.
 
+**Livré le 11 décembre 2026.** `Enregistrer` reste aussi dans la barre de version ; la barre collante n'apparaît
+qu'avec des changements. Le compteur compare au défaut du code (`src/services/gmSettingsChanges.ts`), la barre au
+brouillon enregistré. L'état replié est gardé par le panneau pour survivre au rechargement après enregistrement.
+Captures : [captures/admin_lisibilite_lot_1](captures/admin_lisibilite_lot_1/) (aperçu hors ligne
+`/__preview/gm-settings`, sans donnée réelle).
+
 ### Lot 2 — Cinématiques et Extraits
 
 Même composant, même gabarit :

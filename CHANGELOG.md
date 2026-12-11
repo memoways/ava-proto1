@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin plus lisible, lot 1 : socle commun et Réglages GM] — 2026-12-11
+
+### Changed
+- L'admin occupe jusqu'à 1 800 px (1 280 px auparavant).
+- Réglages GM rangé par enjeu : barre de version avec sélecteur (la colonne « Versions » disparaît), « Essentiel » et
+  « Comportement du personnage » ouverts, « Textes envoyés » (nombre de caractères) et « Expert » repliés, à droite
+  « Test sans effet réel » et « Ce que reçoit le GM » (colonne collante dès 1 280 px). Priorités : un curseur par ligne.
+- Textes d'aide visibles passés en infobulles. « Réglage de départ conseillé » devient « Par où commencer », replié,
+  sans la mention des renvois spontanés (réglage retiré). Le pied de page sur les anciens réglages est supprimé.
+
+### Added
+- Composants partagés `src/components/admin/layout/` : en-tête de panneau, section (repli, compteur de réglages
+  différents du défaut), barre collante « N changements · Réinitialiser · Enregistrer ».
+
+Aucun comportement, clé, valeur par défaut, version GM ni URL modifiés ; aucune migration.
+[Plan](docs/plan_admin_lisibilite.md) · [captures](docs/captures/admin_lisibilite_lot_1/).
+
 ## [Latence, lot 1b : la recherche anticipée de souvenirs sert plus souvent] — 2026-12-11
 
 ### Fixed

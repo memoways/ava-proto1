@@ -18,7 +18,7 @@ const VERSIONS: ExperienceOrchestrationVersion[] = [
 export default function GmSettingsPreview() {
   return (
     <main className="min-h-screen bg-background p-6 text-foreground lg:p-10">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-[1800px]">
         <GameMasterSettingsTab previewVersions={VERSIONS} />
       </div>
     </main>

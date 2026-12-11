@@ -7,6 +7,15 @@
 
 ---
 
+## 11 décembre 2026 — Un écran qu'on lit avant de le régler
+
+Réglages GM se parcourait comme un rouleau : tout au même niveau, rien qui dise quoi toucher. L'écran répond
+maintenant à des questions dans l'ordre : quelle version, que change-t-on à chaque test, comment le personnage se
+comporte, puis seulement les textes et la technique. Ce même gabarit servira aux autres panneaux.
+[Plan](docs/plan_admin_lisibilite.md).
+
+---
+
 ## 10 décembre 2026 — Reprendre, c'est retrouver aussi les images
 
 Au second appel d'Ulrich, après un rechargement, plus aucune vidéo : la page reprenait la conversation mais jouait avec
