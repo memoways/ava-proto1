@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { UnsavedChangesProvider } from "./UnsavedChanges";
 import { useConfirmLeave, useUnsavedChanges } from "./context";
 
-function Draft({ label, save, discard, blocked }: { label: string; save: () => Promise<boolean>; discard?: () => void; blocked?: string }) {
+function Draft({ label, save, discard, blocked, ownBar }: { label: string; save: () => Promise<boolean>; discard?: () => void; blocked?: string; ownBar?: boolean }) {
   const [value, setValue] = useState("");
   const [saved, setSaved] = useState("");
   useUnsavedChanges({
@@ -13,6 +13,7 @@ function Draft({ label, save, discard, blocked }: { label: string; save: () => P
     label,
     blocked,
     discard,
+    ownBar,
     save: async () => {
       const ok = await save();
       if (ok) setSaved(value);
@@ -59,6 +60,14 @@ describe("unsaved changes", () => {
     fireEvent.click(within(bar()!).getByRole("button", { name: "Enregistrer" }));
     await waitFor(() => expect(bar()).toBeNull());
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a screen with its own bar alone, but still holds the page change", async () => {
+    setup(<Draft label="Règles" save={vi.fn()} ownBar />);
+    type("Règles");
+    expect(bar()).toBeNull();
+    await leave();
+    expect(dialog()).toHaveTextContent("Règles");
   });
 
   it("saves every dirty block at once", async () => {

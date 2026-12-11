@@ -1,3 +1,9 @@
+**Admin plus lisible, lot 2 : Cinématiques et Extraits (11 décembre, code client, aucune migration)** : même gabarit
+que Réglages GM, barre d'enregistrement collante, catalogue avec recherche, filtres, liste compacte et menu « IA ».
+Vérifié sur l'aperçu hors ligne `/__preview/video-triggers` à 1 920 px (données factices, aucune écriture), **pas sur
+l'admin connectée**. Publication à vérifier.
+[Plan](plan_admin_lisibilite.md) · [reprise lot 3](prompt_reprise_admin_lisibilite_lot_3.md).
+
 **Admin plus lisible, lot 1 : socle et Réglages GM (11 décembre, code client, aucune migration)** : admin élargie
 à 1 800 px ; Réglages GM rangé en barre de version, Essentiel, Comportement, Textes (repliés), Expert (replié), test et
 aperçu à droite. Sur l'admin locale à 1 920 × 1 080, l'essentiel finit à 942 px. Rendu d'un brouillon et barre

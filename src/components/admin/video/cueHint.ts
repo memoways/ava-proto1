@@ -1,0 +1,1 @@
+export const CUE_ALIGNED_HINT = "La vidéo apparaît quand le personnage vient de dire la phrase qu'elle illustre (moment estimé d'après le texte). Phrase introuvable : après la première vraie phrase. Moment déjà passé : tout de suite. Jamais avant la voix ; sans voix audible après 10 s, pas de vidéo.";

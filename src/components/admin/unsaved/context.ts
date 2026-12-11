@@ -12,6 +12,8 @@ export interface UnsavedSection {
   /** Why saving is not possible right now, shown next to the label. */
   blocked?: string | null;
   saving?: boolean;
+  /** The screen shows its own sticky bar (`AdminActionBar`): the shared one stays out of the way. */
+  ownBar?: boolean;
 }
 
 export interface UnsavedStore {
