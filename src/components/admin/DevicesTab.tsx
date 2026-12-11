@@ -56,7 +56,7 @@ const CHARACTER_LABELS: Record<VoiceCharacter, string> = { max: "Max", emma: "Em
 const OWN_VOICE = "own";
 
 /**
- * Admin Expérience › Appareils (per-device settings plan, lot 2): one hierarchy
+ * Admin Diffusion › Appareils (per-device settings plan, lot 2): one hierarchy
  * Device → Character → Engine. For each device: output, avatar provider and the
  * speech-to-text engine (shown, set in STT Config); then Max's and Emma's speech
  * engine. The voice comes from the TTS Config catalogue. Each choice shows what

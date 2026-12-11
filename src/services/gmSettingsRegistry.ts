@@ -10,7 +10,7 @@ import { PRIORITY_LEVEL_TEXT, priorityLevelsFragment } from "@/services/gmPriori
 import { displayNameForCharacter } from "@/services/characterRegistry";
 
 /**
- * Single registry of the GM settings (Expérience → Réglages GM).
+ * Single registry of the GM settings (Conversation → Réglages GM).
  *
  * Each setting is described once: label, destination and the exact text it
  * produces for the current value. The GM prompt compiler and the admin UI both

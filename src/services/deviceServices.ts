@@ -4,7 +4,7 @@
  *
  * Asked by Ulrich (8 November 2026), reorganised in the per-device settings
  * plan, lot 2 (decisions 2 and 3, validated 9 November 2026): one hierarchy
- * Device → Character → Engine, edited in Expérience › Appareils. The voice comes
+ * Device → Character → Engine, edited in Diffusion › Appareils. The voice comes
  * from the TTS Config catalogue (`ava_tts_character_voices`); there is no free
  * voice ID entry any more. Stored per environment in admin_settings, like the
  * other output settings. Defaults keep today's behaviour exactly: smartphone in

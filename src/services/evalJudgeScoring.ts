@@ -521,7 +521,7 @@ export function analyseEvalResults(input: {
     recommendations.push({
       level: "warn",
       text: `Critère le plus faible : ${weakestCriterion.label} (${weakestCriterion.mean}/5). C'est là que le prompt du personnage doit être renforcé.`,
-      where: "Expérience → Réglages personnages",
+      where: "Conversation → Réglages personnages",
     });
   }
 
@@ -530,7 +530,7 @@ export function analyseEvalResults(input: {
     recommendations.push({
       level: "warn",
       text: `Les questions « ${weakestCategory.category} » sont les moins bien traitées (${weakestCategory.mean}/10) : ajoute des consignes explicites pour ce type de relance.`,
-      where: "Expérience → Réglages personnages",
+      where: "Conversation → Réglages personnages",
     });
   }
 

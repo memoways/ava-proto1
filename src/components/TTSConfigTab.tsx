@@ -338,9 +338,9 @@ export default function TTSConfigTab() {
         actions={<a className="text-sm underline" href={adminTabPath("speech-workshop")}>Ouvrir l’atelier de parole — auditions et comparaisons</a>}
       />
 
-      {/* Engine choice per device and character: Expérience › Appareils (per-device settings plan, decision 3). */}
+      {/* Engine choice per device and character: Diffusion › Appareils (per-device settings plan, decision 3). */}
       <p className="text-sm text-muted-foreground" data-testid="tts-devices-link">
-        Le moteur joué sur chaque appareil se règle dans <a className="underline" href={adminTabPath("devices")}>Expérience › Appareils</a>.{" "}
+        Le moteur joué sur chaque appareil se règle dans <a className="underline" href={adminTabPath("devices")}>Diffusion › Appareils</a>.{" "}
         <InfoHint text="Moteur de chaque personnage par appareil, moteur de repli et ligne « Joué : … ». Ici : le catalogue des voix et les réglages fins de chaque moteur." />
       </p>
 
@@ -721,7 +721,7 @@ export default function TTSConfigTab() {
                 <input value={caSettings.language}
                   onChange={(e) => updateCa({ language: e.target.value.trim().toLowerCase() || DEFAULT_LOCALE })}
                   className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder={DEFAULT_LOCALE} />
-                <span className="block text-xs text-muted-foreground/60">Langue d'une session française. Une session dans une autre langue envoie sa propre langue (Expérience › Langues). Les tags émotion ne partent qu'en anglais. Secret Lovable : CARTESIA_API_KEY.</span>
+                <span className="block text-xs text-muted-foreground/60">Langue d'une session française. Une session dans une autre langue envoie sa propre langue (Diffusion › Langues). Les tags émotion ne partent qu'en anglais. Secret Lovable : CARTESIA_API_KEY.</span>
               </label>
             </div>
           </SettingsFold>

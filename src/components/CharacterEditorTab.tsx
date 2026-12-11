@@ -10,7 +10,7 @@ import { useConfirmLeave } from "@/components/admin/unsaved/context";
 const HIDDEN_NAMES = new Set([
   "identité & présentation",
   "identite & presentation",
-  // Game Master is configured only in the app (Expérience → Réglages Game Master), never from Notion
+  // Game Master is configured only in the app (Conversation → Réglages Game Master), never from Notion
   "game master",
 ]);
 

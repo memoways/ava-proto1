@@ -175,7 +175,7 @@ export default function StreamingAvatarConfigTab() {
 
       <p className="rounded-md border bg-muted/30 p-3 text-sm" data-testid="device-services-link">
         Sortie, avatar et voix de chaque appareil (smartphone, tablette, ordinateur) :{" "}
-        <a className="underline" href={adminTabPath("devices")}>Expérience › Appareils</a>.
+        <a className="underline" href={adminTabPath("devices")}>Diffusion › Appareils</a>.
       </p>
 
       <div className="grid gap-3 md:grid-cols-2">

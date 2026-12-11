@@ -52,7 +52,7 @@ function ItemList({ items, testId }: { items: readonly GateItem[]; testId: strin
 
 /**
  * Lot M10b: a language « Publique » in this environment whose gate would refuse it
- * today. Shown in Expérience › Langues and Admin › Alertes; never changes the status.
+ * today. Shown in Diffusion › Langues and Admin › Alertes; never changes the status.
  */
 export function PublicGateGapAlert({ gap }: { gap: PublicGateGap }) {
   const others = nonBlockingGapMessage(gap.report);
@@ -73,7 +73,7 @@ export function PublicGateGapAlert({ gap }: { gap: PublicGateGap }) {
 }
 
 /**
- * Expérience › Langues, bilan of the publication gate (lot M10b): for each
+ * Diffusion › Langues, bilan of the publication gate (lot M10b): for each
  * language, every scope read from the code, the settings of the environment and
  * `translations_global`. Replaces the manual count of the M10 inventory.
  */

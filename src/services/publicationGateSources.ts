@@ -1,6 +1,6 @@
 /**
  * Reads what the publication gate (lot M10b) compares, for the active environment:
- * the French texts of each scope, as the panels of Expérience › Langues list them,
+ * the French texts of each scope, as the panels of Diffusion › Langues list them,
  * and their translations in `translations_global`. Read only; a scope that cannot
  * be read is `null` (the gate then says « illisible », never « conforme »).
  */

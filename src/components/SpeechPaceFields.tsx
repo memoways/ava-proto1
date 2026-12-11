@@ -11,7 +11,7 @@ const FIELDS: { key: keyof SpeechPaceSettings; label: string }[] = [
   { key: "accountWords", label: "Récit demandé : mots environ" },
 ];
 
-/** Speech crescendo settings, in Expérience › Déroulement global. Bounds are applied when saving. */
+/** Speech crescendo settings, in Conversation › Déroulement global. Bounds are applied when saving. */
 export function SpeechPaceFields({ value, onChange }: { value: SpeechPaceSettings; onChange: (next: SpeechPaceSettings) => void }) {
   return (
     <fieldset className="space-y-2 rounded-md bg-muted/40 p-3">

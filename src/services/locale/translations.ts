@@ -149,7 +149,7 @@ export function resetUiTranslationsCacheForTests(): void {
   cache.clear();
 }
 
-// ── Back-office (Expérience › Langues › Traductions) ────────────────────────
+// ── Back-office (Diffusion › Langues › Traductions) ────────────────────────
 
 /** One line of the editor: a catalogue key, its French, and its translation. */
 export interface TranslationEditorLine {

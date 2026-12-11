@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Expérience › Langues (multilingual lot M3b): « Publique » is refused for a
+// Diffusion › Langues (multilingual lot M3b): « Publique » is refused for a
 // language whose catalogue texts are not all validated and current (one set of
 // translations for every environment, lot M3c). Simulated admin session; no language status or translation is written.
 test("langue M3b : une langue incomplète est refusée à la publication", async ({ page }) => {
@@ -31,7 +31,7 @@ test("langue M3b : une langue incomplète est refusée à la publication", async
   await page.route("https://eu.i.posthog.com/**", route => route.fulfill({ body: "{}" }));
   await page.route("https://gamilab.ch/**", route => route.fulfill({ body: "" }));
 
-  await page.goto("/admin/experience/langues");
+  await page.goto("/admin/diffusion/langues");
   const refusal = page.getByTestId("locale-publication-en");
   await expect(refusal).toContainText("« Publique » refusée");
   await expect(refusal).toContainText("non validé(s)");

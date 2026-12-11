@@ -131,7 +131,7 @@ export function providerPlan(provider: TTSProviderId, intent: WorkshopIntent, ba
 export type VoiceSource = 'locale' | 'catalogue' | 'game' | 'workshop' | 'provider_default';
 export interface CardVoice { voice: string | null; source: VoiceSource | null; label: string }
 /**
- * Voice of the language first (Expérience › Langues, lot M2); then Technique →
+ * Voice of the language first (Diffusion › Langues, lot M2); then Technique →
  * Configuration TTS; then the character's game voice; a provider default is
  * never presented as the character.
  */

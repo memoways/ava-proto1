@@ -14,6 +14,7 @@ sans modifier son comportement métier. Le détail d'une session doit également
   (`session`, `turn`, etc.), car ils ne représentent pas une page différente.
 - Les anciens liens `/admin?tab=<id>` restent acceptés et sont remplacés par
   leur URL canonique, en conservant leurs autres paramètres.
+- Une page déplacée garde son ancienne adresse, redirigée ([table](plan_admin_lisibilite.md#table-des-redirections)).
 
 ## Mise en œuvre
 

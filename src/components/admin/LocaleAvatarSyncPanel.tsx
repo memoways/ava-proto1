@@ -24,7 +24,7 @@ function localeName(locale: AvatarSyncLocaleSummary["locale"]): string {
 }
 
 /**
- * Admin Expérience › Langues: Anam lip sync per session language (lot M7), from the last
+ * Admin Diffusion › Langues: Anam lip sync per session language (lot M7), from the last
  * `avatar_av_sync` rows of the environment. Read only; the human recipe judges what is seen.
  */
 export default function LocaleAvatarSyncPanel() {

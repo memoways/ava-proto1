@@ -4,7 +4,7 @@ import { frLexicon } from './lexicon/fr';
 
 /**
  * Farewell of the player (decision 5, 2 Dec 2026). The code looks for one of these phrases in the player's last
- * sentence of the call. Editable in Expérience › « Formules d'au revoir »; this list is only the default.
+ * sentence of the call. Editable in Conversation › « Formules d'au revoir »; this list is only the default.
  * Matching ignores case, accents and punctuation, and finds the phrase anywhere in the sentence.
  * Another session language adds the phrases of its lexicon to this list (lot M5).
  */

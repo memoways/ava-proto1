@@ -27,7 +27,7 @@ const inputs: PublicationGateInputs = {
 const reports = publicationGateReports(inputs);
 const reviewKeys = UI_TEXT_KEYS.filter((key) => key.startsWith("voiceReview."));
 
-describe("Porte de publication (Expérience › Langues, lot M10b)", () => {
+describe("Porte de publication (Diffusion › Langues, lot M10b)", () => {
   it("shows every scope with its counts, blocking or not, and an unreadable one as such", () => {
     render(<PublicationGatePanel reports={reports} loading={false} onReload={vi.fn()} />);
     expect(screen.getByTestId("publication-gate-verdict-en")).toHaveTextContent("Porte refusée (écrans)");

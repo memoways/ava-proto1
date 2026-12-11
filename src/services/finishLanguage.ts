@@ -1,6 +1,6 @@
 /**
  * Finishing a language in one go (multilingual plan, lot M10c), from the
- * publication gate report of Expérience › Langues:
+ * publication gate report of Diffusion › Langues:
  * - drafts for every text without translation, every scope, cost shown before;
  * - validation of every draft or reviewed translation, in one confirmed action.
  * Every write goes through the same functions as the panels (saved, then reread).

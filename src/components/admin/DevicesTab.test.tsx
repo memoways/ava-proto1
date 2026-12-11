@@ -38,7 +38,7 @@ vi.mock("@/services/deviceServices", async (original) => {
 import { saveDeviceServicesToDB } from "@/services/deviceServices";
 import DevicesTab from "./DevicesTab";
 
-describe("Expérience › Appareils", () => {
+describe("Diffusion › Appareils", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("reads the former format without loss, flags the typed voice and saves the new format", async () => {

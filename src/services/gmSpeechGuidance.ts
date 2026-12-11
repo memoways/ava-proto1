@@ -1,7 +1,7 @@
 import type { ExperienceDirectorConfig, GmInjectedToCharacter, GmMode, PRD4PostTurnEvaluation } from "@/types";
 
 /**
- * GM speech guidance switch (Expérience → Réglages GM).
+ * GM speech guidance switch (Conversation → Réglages GM).
  *
  * "Speech guidance" is what the post-turn GM tells the character about what to
  * say or how to say it on the next turn: `next_turn_guidance`, the proposed

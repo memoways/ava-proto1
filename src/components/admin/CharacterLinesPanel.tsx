@@ -26,7 +26,7 @@ const CHARACTERS = [{ key: "max", name: "Max" }, { key: "emma", name: "Emma" }] 
 type CharacterKey = (typeof CHARACTERS)[number]["key"];
 
 /**
- * Admin Expérience › Langues, part 4 (multilingual plan, lot M4): the lines a
+ * Admin Diffusion › Langues, part 4 (multilingual plan, lot M4): the lines a
  * character says without any model call. Same statuses and same table as the
  * interface texts; never counted in the publication gate of the screens.
  */

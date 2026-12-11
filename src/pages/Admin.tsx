@@ -151,7 +151,9 @@ export default function Admin() {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const pathLocation = useMemo(() => resolveAdminPath(location.pathname), [location.pathname]);
+  // A moved page is resolved at once, so the first render already knows which screen it opens.
+  const movedPath = movedAdminPath(location.pathname);
+  const pathLocation = useMemo(() => resolveAdminPath(movedPath ?? location.pathname), [movedPath, location.pathname]);
   const legacyTab = searchParams.get("tab");
   const requestedLocation = legacyTab ? findAdminTab(legacyTab) : null;
   const defaultLocation = findAdminTab(DEFAULT_ADMIN_TAB)!;
@@ -184,11 +186,10 @@ export default function Admin() {
       }, { replace: true });
       return;
     }
-    if (!pathLocation) {
-      const pathname = movedAdminPath(location.pathname) ?? adminTabPath(DEFAULT_ADMIN_TAB);
-      navigate({ pathname, search: searchParams.toString() }, { replace: true });
+    if (movedPath || !pathLocation) {
+      navigate({ pathname: movedPath ?? adminTabPath(DEFAULT_ADMIN_TAB), search: searchParams.toString() }, { replace: true });
     }
-  }, [legacyTab, location.pathname, navigate, pathLocation, requestedLocation, searchParams]);
+  }, [legacyTab, location.pathname, movedPath, navigate, pathLocation, requestedLocation, searchParams]);
 
   useEffect(() => {
     if (activeGroup !== "legacy") return;
@@ -385,6 +386,9 @@ export default function Admin() {
     d ? new Date(d).toLocaleString("fr-CH") : "—";
 
   const currentGroup = availableGroups.find(g => g.id === activeGroup);
+  const sandboxLabel = environmentId === "prod"
+    ? null
+    : ENVIRONMENTS.find((environment) => environment.id === environmentId)?.label.toUpperCase();
 
   const changeOutputMode = async (mode: OutputMode) => {
     const previous = outputMode;
@@ -401,7 +405,7 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
       <div className="max-w-[1800px] mx-auto">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-4 pr-44">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-4 md:pr-80">
           <div>
             <h1 className="text-2xl font-bold mb-1">🔧 Admin — Où est Ava ?</h1>
             <p className="text-muted-foreground text-sm">
@@ -424,9 +428,19 @@ export default function Admin() {
                 {resolvedTheme === "light" ? "Mode sombre" : "Mode clair"}
               </TooltipContent>
             </Tooltip>
+            {/* Which data is being edited: filled colour for a sandbox, outline for production. */}
+            {sandboxLabel ? (
+              <span data-testid="environment-badge" className="rounded-full bg-fuchsia-600 px-4 py-2 text-sm font-bold tracking-wide text-white">
+                SANDBOX — {sandboxLabel}
+              </span>
+            ) : (
+              <span data-testid="environment-badge" className="flex items-center gap-2 rounded-full border border-slate-500/60 bg-slate-500/10 px-4 py-2 text-sm font-semibold tracking-wide">
+                <ShieldCheck className="h-4 w-4" /> PRODUCTION
+              </span>
+            )}
             {canSwitchEnvironments(profile) ? (
               <Select value={environmentId} onValueChange={(value) => confirmLeave(() => selectEnvironment(value as EnvironmentId))}>
-                <SelectTrigger className="w-[210px]" aria-label="Environnement actif">
+                <SelectTrigger className={`w-[210px] ${sandboxLabel ? "border-fuchsia-500" : ""}`} aria-label="Environnement actif">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -450,21 +464,12 @@ export default function Admin() {
           </div>
         </div>
 
-        {environmentId === "prod" ? (
-          <div className="mb-4 flex items-center gap-2 rounded-lg border border-slate-500/40 bg-slate-500/10 px-4 py-2 text-sm font-semibold tracking-wide">
-            <ShieldCheck className="h-4 w-4" /> PRODUCTION
-          </div>
-        ) : (
-          <div className="mb-4 rounded-lg border border-fuchsia-400/50 bg-fuchsia-500/15 px-4 py-2 text-sm font-bold tracking-wide text-fuchsia-700 dark:text-fuchsia-100">
-            SANDBOX — {ENVIRONMENTS.find((environment) => environment.id === environmentId)?.label.toUpperCase()}
-          </div>
-        )}
-
         {/* ===== GROUP SELECTOR ===== */}
         <div className="scroll-tabs -mx-4 mb-4 flex gap-2 px-4 tablet:mx-0 tablet:flex-wrap tablet:px-0">
           {availableGroups.map((group) => (
             <button
               key={group.id}
+              title={group.description}
               onClick={() => {
                 navigateToTab(group.tabs[0].id);
               }}
@@ -490,7 +495,7 @@ export default function Admin() {
                 <p className="text-sm font-semibold">Vidéo des avatars — tous les personnages</p>
                 <p className="max-w-2xl text-xs text-muted-foreground">
                   « Voix seule » coupe la vidéo de tous les personnages et de tous les appareils, y compris ceux réglés sur
-                  « avatar » (Expérience › Appareils). Enregistré immédiatement, pris en compte à l’ouverture de chaque
+                  « avatar » (Diffusion › Appareils). Enregistré immédiatement, pris en compte à l’ouverture de chaque
                   nouvelle session.
                 </p>
               </div>
@@ -525,6 +530,7 @@ export default function Admin() {
                     <TabsTrigger
                       key={tab.id}
                       value={tab.id}
+                      title={tab.description}
                       ref={(node) => {
                         if (node && tab.id === activeTab) {
                           node.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -636,7 +642,7 @@ export default function Admin() {
             <QuestionnairesTab sessions={sessions} onRefresh={loadSessions} />
           </TabsContent>
 
-          {/* ==================== EXPÉRIENCE ==================== */}
+          {/* ==================== CONVERSATION / VIDÉO / DIFFUSION ==================== */}
           <TabsContent value="speech-workshop">
             {activeTab === "speech-workshop" && <><SpeechPacingPanel /><SpeechIntentWorkshop /></>}
           </TabsContent>

@@ -22,7 +22,7 @@ import CharacterLinesPanel from "./CharacterLinesPanel";
 
 afterEach(cleanup);
 
-describe("Expérience › Langues › scripted lines", () => {
+describe("Diffusion › Langues › scripted lines", () => {
   it("lists the French lines, warns about production and shows the cost before any call or write", async () => {
     render(<CharacterLinesPanel />);
     await waitFor(() => expect(screen.getByText("Reprenez, je vous écoute.")).toBeTruthy());

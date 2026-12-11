@@ -290,7 +290,7 @@ const MIC_HOLD_RELEASE_DELAY_MS = 6_000;
 
 /**
  * Character profile with this device's speech engine and voice (admin
- * Expérience › Appareils, voice from the TTS Config catalogue); unchanged when
+ * Diffusion › Appareils, voice from the TTS Config catalogue); unchanged when
  * the device keeps the character's voice.
  */
 async function getCharacterRuntimeProfile(character: "max" | "emma"): Promise<CharacterRuntimeReadiness | null> {

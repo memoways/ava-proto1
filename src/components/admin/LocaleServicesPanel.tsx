@@ -65,7 +65,7 @@ function formatPronunciations(list: readonly Pronunciation[]): string {
 }
 
 /**
- * Admin Expérience › Langues, part 2 (multilingual plan, lots M2 and M7): STT
+ * Admin Diffusion › Langues, part 2 (multilingual plan, lots M2 and M7): STT
  * and TTS of each language, voice per character × engine × language, engine per
  * device × language, pronunciations, avatar service and voices. Empty fields inherit (device, then the global
  * settings); French with nothing set plays exactly as before.
@@ -128,7 +128,7 @@ export default function LocaleServicesPanel() {
         <CardTitle className="flex items-center gap-2"><AudioLines className="h-5 w-5" /> Services par langue</CardTitle>
         <CardDescription>
           Écoute (STT) et voix (TTS) de chaque langue. Un champ vide hérite : appareil × langue, puis langue, puis
-          appareil (Expérience › Appareils), puis réglage global. Sans réglage, le français joue exactement comme avant ;
+          appareil (Diffusion › Appareils), puis réglage global. Sans réglage, le français joue exactement comme avant ;
           une autre langue envoie son propre code au STT et au moteur de voix, avec la voix française du personnage
           (une voix multilingue lit alors la langue reçue). Les personnages parlent encore français : leurs textes
           arrivent au lot M4.

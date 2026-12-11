@@ -23,7 +23,7 @@ import {
 import { estimateLineDrafts, formatUsd, generateQuestionnaireDrafts } from "@/services/locale/translationDrafts";
 
 /**
- * Admin Expérience › Langues, part 5 (multilingual plan, lot M8): the questions
+ * Admin Diffusion › Langues, part 5 (multilingual plan, lot M8): the questions
  * of the spoken questionnaire as written in Admin › Données › Questionnaires.
  * Same statuses and same table as the other texts; a validated question is
  * asked in production as soon as it is validated, in every sandbox too.

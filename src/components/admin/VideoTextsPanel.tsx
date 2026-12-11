@@ -31,7 +31,7 @@ interface VideoTextLine {
 }
 
 /**
- * Admin Expérience › Langues, part 6 (multilingual plan, lot M6): the texts of the videos as the
+ * Admin Diffusion › Langues, part 6 (multilingual plan, lot M6): the texts of the videos as the
  * selectors read them (title, Contexte, description, AI description, transcription of a spoken extract).
  * Same statuses and same table as the other texts. Only the selection reads them: nothing here is shown
  * to a player, and the videos keep their French texts everywhere else.

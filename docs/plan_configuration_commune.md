@@ -20,7 +20,7 @@ environnement : sortie voix ou avatar, appareil, langues, base d'évaluation.
   environnement**, sans héritage de la production. Tests : `environmentComparison.test.ts`.
 - `src/services/environmentComparisonReader.ts` : deux SELECT (admin_settings des clés comparées pour les cinq
   environnements, versions d'orchestration publiées). Aucune écriture.
-- Écran : Admin › Mon compte › **Comparer les environnements** (`/admin/mon-compte/comparer-environnements`, sous Expérience jusqu'au 8 décembre). Aucun
+- Écran : Admin › Diffusion › **Comparer les environnements** (`/admin/diffusion/comparer-environnements`, sous Mon compte jusqu'au 11 décembre). Aucun
   bouton d'écriture ; écarts en tête ; « Relire » relance la lecture.
 - **Droits (RLS vérifiées le 7 décembre)** : `admin_settings` « Members read all settings » et
   `experience_orchestration_versions` « Named members full access » laissent un membre Admin lire les cinq
