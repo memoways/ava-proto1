@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Diagnostic vidéo des avatars : état des lieux et plan (lot 0)] — 2026-12-11
+
+### Documentation
+- [Plan](docs/plan_diagnostic_video_avatar.md) pour voir par session et par réplique le flux vidéo des avatars :
+  mesure dans le navigateur (lot 1), rapport d'Anam ou Tavus à la demande (lot 2). Aucun code modifié.
+  [Reprise lot 1](docs/prompt_reprise_diagnostic_video_avatar_lot_1.md).
+
 ## [Retours cinématiques structurés et carnet de production (chantier cinématiques, lot 4)] — 2026-12-11
 
 ### Added

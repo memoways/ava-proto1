@@ -1,3 +1,8 @@
+**Diagnostic vidéo des avatars, lot 0 : plan (11 décembre, docs, aucun code)** : les mesures vidéo ne partent que
+vers PostHog et aucune résolution reçue n'est enregistrée ; Anam, Tavus et Daily ne la donnent pas après coup, il faut
+la mesurer dans le navigateur. [Plan](plan_diagnostic_video_avatar.md) ·
+[reprise lot 1](prompt_reprise_diagnostic_video_avatar_lot_1.md).
+
 **Chantier cinématiques, lot 4 : retours structurés et carnet de production (11 décembre, code client, aucune
 migration)** : dans Admin › Décisions vidéo, note et commentaire après coup sur chaque cinématique jouée, « il en
 fallait une ici » sur un tour sans vidéo, filtre « non notées » ; onglet « Retours cinématiques » avec le contexte de
