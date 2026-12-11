@@ -171,6 +171,10 @@ export interface BenchRow {
   status: string;
   picked: string | null;
   latencyMs: number | null;
+  /** Why the selector refused, when it did. */
+  detail?: string;
+  /** Set when the choice is an ambiance link (lot 7). */
+  link?: "ambiance";
 }
 
 const ratio = (hits: number, total: number) => ({ hits, total, rate: total ? hits / total : null });
@@ -206,6 +210,7 @@ export function cinematicsMeasures(corpus: BenchCorpus, rows: readonly BenchRow[
     turns: own.length,
     byStatus,
     shown: ratio(own.filter((row) => row.picked).length, own.length),
+    ambiance: own.filter((row) => row.link === "ambiance").length,
     accuracy: ratio(expected.filter((row) => picksExpected(row, cases.get(row.caseId)!.expected)).length, expected.length),
     falsePositive: ratio(avoid.filter((row) => picksExpected(row, cases.get(row.caseId)!.avoid)).length, avoid.length),
     missedNamedExact: ratio(named.filter((row) => picksExpected(row, cases.get(row.caseId)!.missed!.expectedVideoIds ?? [])).length, named.length),

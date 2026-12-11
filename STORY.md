@@ -7,6 +7,12 @@
 
 ---
 
+## 11 décembre 2026 — Plus de cinématiques, sans en mettre de mauvaises
+
+Cinq corrections, chacune derrière son interrupteur éteint, passées au banc. Une seule se distingue : laisser passer
+un lien exact même pendant un récit. Faire tourner les vidéos ou suivre les notes dégrade le choix. Mieux vaut les
+laisser éteintes que promettre de la variété.
+
 ## 11 décembre 2026 — Étiqueter les cinématiques, d'abord en brouillon
 
 Pour qu'une cinématique puisse venir sur une émotion, il faut que chaque vidéo en porte une. Un brouillon propose les

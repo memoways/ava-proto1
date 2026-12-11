@@ -101,6 +101,12 @@ export const frLexicon: Lexicon = {
       // time markers of an account
       String.raw`il y a (?:\p{L}+|\d+) (?:jours?|nuits?|heures?|soirs?)|hier|avant-hier|ce (?:jour|soir|matin)-là|ce jour là|la veille`,
     ].join("|"), "iu"),
+    pastFalsePositives: new RegExp([
+      // words ending like an imparfait that are no verb in the past
+      String.raw`(?<![\p{L}])(?:jamais|mauvais|parfait|désormais|portrait|retrait|extrait|attrait|souhait|bienfait|forfait|satisfait|stupéfait|palais|relais|marais|français|anglais)(?![\p{L}])`,
+      // conditional present: every « -er » verb, then the common irregular ones
+      String.raw`(?<![\p{L}])(?:[\p{L}]+erai(?:s|t|ent)|(?:voudr|pourr|devr|aur|saur|fer|ir|faudr|dir|verr|viendr|tiendr|vaudr|aimer)ai(?:s|t|ent))(?![\p{L}])`,
+    ].join("|"), "giu"),
     feelingNow: new RegExp([
       String.raw`(?<![\p{L}])je (?:me sens|ne (?:sais|peux|veux|comprends|supporte|ressens)|sais|peux|veux|voudrais|pense|crois|ressens|regrette|crains|comprends|supporte)(?![\p{L}])`,
       String.raw`(?<![\p{L}])(?:ça|cela) (?:me (?:fait|rend|hante|ronge|pèse|brûle|serre)|ne ressemble plus|ne me quitte)`,

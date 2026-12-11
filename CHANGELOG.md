@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques, lot 7 : sélection plus juste, réglages éteints] — 2026-12-11
+
+### Added
+- Cinq réglages « Choix de la vidéo », tous éteints : faux passés corrigés, lien exact pendant un récit (film vu),
+  lien d'ambiance, rotation des vidéos, prise en compte des notes ; bouton « Mettre à jour les statistiques ».
+- `npm run eval:cinematic-recount` (tours retenus au récit, sans modèle) et options `--rules`, `--labels`, `--path`,
+  `--spacing`, `--trace` du banc. [Mesures](docs/eval/cinematiques_lot_7_20261211.md).
+
+Réglages éteints : sélection et prompt inchangés. Aucune migration.
+
 ## [Cinématiques, lot 6 : brouillon des étiquettes] — 2026-12-11
 
 ### Added

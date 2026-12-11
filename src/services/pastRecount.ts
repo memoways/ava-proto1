@@ -31,11 +31,13 @@ export interface PastRecountReading {
   feelingSentences: number;
 }
 
-export function readPastRecount(input: { userText: string; replyText: string }): PastRecountReading {
-  const { feelingNow, past: pastSentence, asksFeelingNow } = getLexicon().video;
+export function readPastRecount(input: { userText: string; replyText: string; fixFalsePositives?: boolean }): PastRecountReading {
+  const { feelingNow, past: pastSentence, pastFalsePositives, asksFeelingNow } = getLexicon().video;
+  const readsPast = (sentence: string) => pastSentence.test(input.fixFalsePositives && pastFalsePositives
+    ? sentence.replace(pastFalsePositives, " ") : sentence);
   const sentences = sentencesOf(input.replyText);
   const feeling = sentences.filter((sentence) => feelingNow.test(sentence)).length;
-  const past = sentences.filter((sentence) => !feelingNow.test(sentence) && pastSentence.test(sentence)).length;
+  const past = sentences.filter((sentence) => !feelingNow.test(sentence) && readsPast(sentence)).length;
   const counts = { pastSentences: past, feelingSentences: feeling };
   if (asksFeelingNow.test(input.userText)) return { holds: false, reason: "player_asks_feeling_now", ...counts };
   if (past >= PAST_RECOUNT_MIN_SENTENCES && past > feeling) return { holds: true, reason: "reply_in_past", ...counts };
