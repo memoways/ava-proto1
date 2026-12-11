@@ -1,3 +1,8 @@
+**Latence, lot 1c : mesure faite (11 décembre, docs, aucun code)** : la recherche anticipée n'a servi que 9 fois sur
+98 ; premier son médian 2,92 s, objectif manqué. Cause principale : elle part sur un texte provisoire incomplet.
+Proposition à valider : demander la phrase complète à Deepgram dès l'arrêt de la voix.
+[Audit](audit_latence_2026-12-10.md) · [reprise lot 1d](prompt_reprise_latence_audit_lot_1d.md).
+
 **Cinématiques, lot 7 : sélection plus juste, derrière des réglages éteints (11 décembre, code client, aucune
 migration)** : rien ne change en jeu tant qu'ils sont éteints. Au banc, seul « lien exact pendant un récit » gagne
 nettement (4 moments manqués nommés sur 8, contre 0) ; rotation et notes à ne pas allumer. Pas de recette humaine.

@@ -7,6 +7,12 @@
 
 ---
 
+## 11 décembre 2026 — Un gain réel, presque jamais obtenu
+
+Mesure sur trois appels : quand la recherche lancée en avance sert, la réponse arrive environ une demi-seconde plus
+tôt. Mais elle ne sert qu'une fois sur dix, parce qu'elle part avant que la reconnaissance vocale ait rendu la fin de
+la phrase. Rien n'est changé avant l'accord d'Ulrich.
+
 ## 11 décembre 2026 — Plus de cinématiques, sans en mettre de mauvaises
 
 Cinq corrections, chacune derrière son interrupteur éteint, passées au banc. Une seule se distingue : laisser passer

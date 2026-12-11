@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence, lot 1c : mesure du lot 1b] — 2026-12-11
+
+### Changed
+- Documentation seule : la recherche anticipée de souvenirs a servi 9 fois sur 98 ; premier son médian 2,92 s
+  (référence 2,85 s). Répartition des raisons et proposition dans
+  [l'audit](docs/audit_latence_2026-12-10.md).
+
 ## [Cinématiques, lot 7 : sélection plus juste, réglages éteints] — 2026-12-11
 
 ### Added
