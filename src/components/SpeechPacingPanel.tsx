@@ -63,7 +63,7 @@ export default function SpeechPacingPanel() {
   }
 
   if (environment === 'prod') return null;
-  const row = 'grid min-h-10 grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)] items-center gap-x-4 text-sm';
+  const row = 'grid min-h-10 grid-cols-1 items-center gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(8rem,16rem)_minmax(0,1fr)]';
   return <section aria-label="Tempérament vocal en jeu" className="mb-6 min-w-0 space-y-3 rounded-lg border p-4 [&_select]:w-full [&_select]:rounded [&_select]:border [&_select]:bg-background [&_select]:p-2">
     <div>
       <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold">Tempérament vocal en jeu <Badge variant="outline" className="font-normal">{environment}</Badge></h3>
@@ -72,7 +72,7 @@ export default function SpeechPacingPanel() {
     {error && <p role="alert" className="text-destructive">{error} <Button variant="outline" size="sm" onClick={() => setAttempt(n => n + 1)}>Recharger</Button></p>}
     {!draft && !error && <p role="status">Chargement…</p>}
     {draft && <>
-      <div className="grid gap-4 xl:grid-cols-2">{CHARACTERS.map(({ key, name }) => {
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">{CHARACTERS.map(({ key, name }) => {
         const rules = resolveCharacterPacing(draft, key);
         const state = heatedStateName(draft, key);
         return <fieldset key={key} disabled={saving} className="min-w-0 space-y-1 rounded border p-3">

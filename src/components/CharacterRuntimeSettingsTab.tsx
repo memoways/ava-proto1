@@ -265,7 +265,7 @@ export default function CharacterRuntimeSettingsTab() {
         </div>
       )}
 
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         {profiles.map((profile) => {
           const auto = autoReadiness[profile.display_name];
           const checks = readiness(profile, auto);
