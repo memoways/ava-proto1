@@ -452,7 +452,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
       "prd4_rag",
       input.souvenirPrefetch
         ? input.souvenirPrefetch.take(search, input.sessionId)
-        : searchSouvenirs(search).then((result) => ({ result, status: null, leadMs: 0 })),
+        : searchSouvenirs(search).then((result) => ({ result, status: null, leadMs: 0, reason: undefined })),
       RAG_DEGRADED_MODE_DEADLINE_MS,
     );
     ragDetailed = taken.result;
@@ -460,7 +460,8 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
       try {
         input.onServerObserved?.({ request_id: `${turnId}:souvenir-prefetch`, clock: "client_monotonic",
           client_origin_at: ragStart - taken.leadMs,
-          spans: [{ name: `souvenir_prefetch_${taken.status}`, start_ms: 0, end_ms: taken.leadMs, status: "ok" }] });
+          spans: [{ name: `souvenir_prefetch_${taken.status}`, start_ms: 0, end_ms: taken.leadMs, status: "ok" },
+            ...(taken.reason ? [{ name: `souvenir_prefetch_why_${taken.reason}`, start_ms: 0, end_ms: 0, status: "ok" as const }] : [])] });
       } catch { /* diagnostic only */ }
     }
     try { if (ragDetailed.serverObservation) input.onServerObserved?.(ragDetailed.serverObservation); } catch { /* diagnostic only */ }

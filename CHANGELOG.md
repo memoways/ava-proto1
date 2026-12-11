@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence, lot 1b : la recherche anticipée de souvenirs sert plus souvent] — 2026-12-11
+
+### Fixed
+- La recherche anticipée n'est lancée qu'une fois la voix arrêtée (200 ms) : elle ne gaspille plus son seul essai sur
+  un début de phrase. Elle part avec le texte reconnu le plus récent.
+- La fin de phrase livrée pendant la finalisation ne l'efface plus.
+
+### Added
+- Chaque tour enregistre pourquoi elle n'a pas servi (`souvenir_prefetch_why_<code>`). Aucune migration, aucun
+  réglage. Gain pas encore mesuré en réel.
+
 ## [Diagnostic vidéo des avatars : mesure et affichage (lot 1)] — 2026-12-11
 
 ### Added

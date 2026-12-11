@@ -6,6 +6,17 @@ export const VOICE_MILESTONES = [
   "audio_scheduled", "output_estimated", "audio_end", "audio_cancelled",
   "acoustic_candidate", "attenuation", "audio_suspended", "interruption_confirmed", "interruption_rejected", "audio_resumed", "output_stop_estimated",
 ] as const;
+/** Why the early search did not serve the turn; technical code only, no content. */
+export const SOUVENIR_PREFETCH_REASONS = [
+  // One existed and could not serve.
+  "mismatch_words", "mismatch_punctuation", "mismatch_context", "mismatch_count", "mismatch_other", "failed",
+  // Thrown away before the turn.
+  "text_changed", "replaced", "cancelled",
+  // Never started.
+  "not_stable", "voice_active", "busy", "no_context", "build_error", "no_text",
+] as const;
+export type SouvenirPrefetchReason = (typeof SOUVENIR_PREFETCH_REASONS)[number];
+
 export type VoiceMilestone = typeof VOICE_MILESTONES[number];
 export type VoiceTurnStatus = "started" | "completed" | "interrupted" | "cancelled" | "timeout" | "failed" | "no_audio";
 export interface ServiceObservation {
@@ -113,7 +124,8 @@ export function projectServerObservation(input: ServerObservation, clientOrigin?
     "character_retry_intent", "character_retry_sentence", "character_retry_empty", "character_retry_timeout", "character_retry_other",
     "character_gravity_guard", "character_handoff_preparation", "pre_turn_handoff_wait",
     "pre_turn_handoff_prior_write", "pre_turn_handoff_read", "pre_turn_handoff_own_write",
-    "souvenir_prefetch_used", "souvenir_prefetch_redone", "souvenir_prefetch_absent"]);
+    "souvenir_prefetch_used", "souvenir_prefetch_redone", "souvenir_prefetch_absent",
+    ...SOUVENIR_PREFETCH_REASONS.map((reason) => `souvenir_prefetch_why_${reason}`)]);
   return {
     request_id: String(input.request_id).slice(0, 160),
     ...(input.clock === "client_monotonic" && Number.isFinite(input.client_origin_at) && clientOrigin !== undefined
