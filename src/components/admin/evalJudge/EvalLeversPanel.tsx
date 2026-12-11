@@ -52,7 +52,7 @@ const SETTINGS_MAP: Array<{ label: string; value: (live: EvalLiveSnapshot) => st
   { label: "Température", value: (live) => String(live.temperature), where: "Technique → LLM Config" },
   { label: "Top-p", value: (live) => String(live.topP), where: "Technique → LLM Config" },
   { label: "Tokens max", value: (live) => String(live.maxTokens), where: "Technique → LLM Config" },
-  { label: "Variante de prompt", value: (live) => live.promptVariant, where: "Expérience → Réglages personnages" },
+  { label: "Variante de prompt", value: (live) => live.promptVariant, where: "Conversation → Réglages personnages" },
   { label: "RAG — extraits retenus (k)", value: (live) => String(live.ragTopK), where: "Technique → RAG Config" },
   { label: "RAG — seuil de similarité", value: (live) => String(live.ragThreshold), where: "Technique → RAG Config" },
   {

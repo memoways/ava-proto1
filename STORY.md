@@ -3,7 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-11 (admin plus lisible : personnages et voix)  
+> **Last Updated**: 2026-12-11 (admin plus lisible : navigation)  
+
+---
+
+## 11 décembre 2026 — Trois métiers, trois portes
+
+La rubrique « Expérience » rangeait côte à côte la conduite de la conversation, la vidéo et la diffusion : dix onglets
+à relire à chaque fois. Ils sont maintenant derrière trois portes, Conversation, Vidéo et Diffusion. Les anciennes
+adresses continuent d'ouvrir la bonne page, et le rappel « SANDBOX » tient dans l'en-tête.
+[Plan](docs/plan_admin_lisibilite.md).
 
 ---
 

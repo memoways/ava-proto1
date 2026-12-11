@@ -23,7 +23,7 @@ vi.mock("@/services/locale/translationDrafts", async (importOriginal) => ({
 import { draftRow } from "@/services/locale";
 import TranslationsPanel from "./TranslationsPanel";
 
-describe("TranslationsPanel (Expérience › Langues, part 3)", () => {
+describe("TranslationsPanel (Diffusion › Langues, part 3)", () => {
   beforeEach(() => {
     service.load.mockReset();
     service.save.mockClear();

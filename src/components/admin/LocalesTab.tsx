@@ -41,7 +41,7 @@ import QuestionnaireLinesPanel from "@/components/admin/QuestionnaireLinesPanel"
 import VideoTextsPanel from "@/components/admin/VideoTextsPanel";
 
 /**
- * Admin Expérience › Langues: part 1 (multilingual plan, lot M1), status of each
+ * Admin Diffusion › Langues: part 1 (multilingual plan, lot M1), status of each
  * language in the active environment; part 2 (lot M2), services per language;
  * part 3 (lot M3a), interface translations; lot M10b, the gate kept over time
  * (a public language whose gate would fail today is signalled, never changed).
@@ -224,7 +224,7 @@ export default function LocalesTab() {
   );
 }
 
-/** A chapter of Expérience › Langues, folded by default (native details: children stay mounted). */
+/** A chapter of Diffusion › Langues, folded by default (native details: children stay mounted). */
 function LocalesSection({ title, summary, defaultOpen = false, children }: {
   title: string;
   summary?: string;

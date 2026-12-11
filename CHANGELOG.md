@@ -4,6 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin plus lisible, lot 4 : navigation et en-tête] — 2026-12-11
+
+### Changed
+- La rubrique « Expérience » devient trois rubriques : Conversation, Vidéo, Diffusion. « Comparer les
+  environnements » passe de « Mon compte » à « Diffusion ».
+- Adresses en `/admin/conversation/…`, `/admin/video/…`, `/admin/diffusion/…` ; les anciennes sont redirigées,
+  paramètres conservés.
+- Le bandeau SANDBOX / PRODUCTION devient une pastille dans l'en-tête, près du sélecteur d'environnement.
+
+### Added
+- Description au survol de chaque rubrique et onglet.
+
+### Fixed
+- Le bouton Déconnexion ne recouvre plus « Inviter un testeur » sur un écran de 1 920 px.
+
+Aucune clé ni valeur modifiée ; aucune migration, aucune écriture Notion.
+[Plan](docs/plan_admin_lisibilite.md) · [captures](docs/captures/admin_lisibilite_lot_4/).
+
 ## [Admin plus lisible, lot 3 : Réglages personnages et voix] — 2026-12-11
 
 ### Changed

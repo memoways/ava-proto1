@@ -78,7 +78,7 @@ describe("VideoTriggersEditor sections", () => {
       "jamais jouée",
     ]);
     expect(screen.getByText(/dernière lecture/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "ouvrir l'onglet Décisions vidéo" }).getAttribute("href")).toBe("/admin/experience/decisions-video");
+    expect(screen.getByRole("link", { name: "ouvrir l'onglet Décisions vidéo" }).getAttribute("href")).toBe("/admin/video/decisions-video");
     expect(screen.queryByText("Historique des décisions")).toBeNull();
   });
 

@@ -198,7 +198,7 @@ export default function SpeechIntentWorkshop() {
     <label className="block">Langue d’écoute<select className="block rounded border bg-background p-2" aria-label="Langue d’écoute" value={locale} onChange={e => { stop(); setLocale(e.target.value as Locale); }}>
      {LOCALES.map(code => <option key={code} value={code}>{LOCALE_ADMIN_NAMES[code]} ({code})</option>)}</select></label>
    </div>
-   {locale !== DEFAULT_LOCALE && <p className="text-sm text-muted-foreground">Écoute comme une session en {LOCALE_ADMIN_NAMES[locale].toLowerCase()} : code « {localeServices?.[locale].tts.languageCode || locale} » envoyé au moteur, prononciations et voix de la langue (Expérience › Langues), sinon la voix française du personnage. Écrire le texte dans la langue pour juger la voix native.</p>}
+   {locale !== DEFAULT_LOCALE && <p className="text-sm text-muted-foreground">Écoute comme une session en {LOCALE_ADMIN_NAMES[locale].toLowerCase()} : code « {localeServices?.[locale].tts.languageCode || locale} » envoyé au moteur, prononciations et voix de la langue (Diffusion › Langues), sinon la voix française du personnage. Écrire le texte dans la langue pour juger la voix native.</p>}
    <label className="block">Passage de Max<select className="block w-full max-w-full rounded border bg-background p-2" aria-label="Passage" value={passageId} onChange={e => choosePassage(e.target.value as PassageId)}>
     {INTENT_PASSAGES.map(p => <option key={p.id} value={p.id}>{p.id} — {p.title}</option>)}<option value="libre">Texte libre</option></select></label>
    <p className="text-sm"><strong>Situation :</strong> {situation}</p>

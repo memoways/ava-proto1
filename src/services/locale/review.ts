@@ -1,5 +1,5 @@
 /**
- * Reviewer tools of Expérience › Langues (multilingual plan, lot M3b).
+ * Reviewer tools of Diffusion › Langues (multilingual plan, lot M3b).
  *
  * - Publication gate: a language becomes « Publique » in an environment only
  *   when every catalogue text has a validated, up-to-date translation (the

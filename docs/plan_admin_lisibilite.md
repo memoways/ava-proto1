@@ -146,6 +146,49 @@ Captures : [captures/admin_lisibilite_lot_3](captures/admin_lisibilite_lot_3/) (
 - Bandeau SANDBOX intégré à l'en-tête (pastille colorée près du sélecteur d'environnement), une ligne gagnée.
 - Une courte description de chaque onglet au survol.
 
+#### Avant : rubriques, onglets et adresses
+
+| Rubrique (`/admin/…`) | Onglets |
+|---|---|
+| Mon compte (`mon-compte`) | `mode-emploi`, `invitations-de-test`, `comparer-environnements`, `fonctionnement` |
+| Données (`donnees`) | `sessions` (+ `/<id>`), `questionnaires` |
+| Contenu Notion (`contenu`) | `synchronisation-notion`, `videos`, `embeddings` |
+| Personnages (`personnages`) | `editeur` |
+| Expérience (`experience`) | `atelier-de-parole`, `orchestration`, `reglages-game-master`, `reglages-personnages`, `appareils`, `langues`, `cinematiques`, `extraits`, `decisions-video`, `importation-video` |
+| Qualité (`qualite`) | `alertes`, `latence-et-blocages`, `latences-posthog`, `laboratoire-rag`, `llm-as-judge`, `traces-max` |
+| Technique avancée (`technique`) | `configuration-stt`, `configuration-rag`, `configuration-llm`, `configuration-tts`, `configuration-avatar`, `consommation-llm`, `consommation-voix`, `consommation-avatar` |
+| Legacy (`legacy`, sur demande) | `validateur`, `metriques-hallucinations` |
+
+#### Table des redirections
+
+| Ancienne adresse | Nouvelle adresse |
+|---|---|
+| `/admin/experience/atelier-de-parole` | `/admin/conversation/atelier-de-parole` |
+| `/admin/experience/orchestration` | `/admin/conversation/orchestration` |
+| `/admin/experience/reglages-game-master` | `/admin/conversation/reglages-game-master` |
+| `/admin/experience/reglages-personnages` | `/admin/conversation/reglages-personnages` |
+| `/admin/experience/cinematiques` | `/admin/video/cinematiques` |
+| `/admin/experience/extraits` | `/admin/video/extraits` |
+| `/admin/experience/decisions-video` | `/admin/video/decisions-video` |
+| `/admin/experience/importation-video` | `/admin/video/importation-video` |
+| `/admin/experience/appareils` | `/admin/diffusion/appareils` |
+| `/admin/experience/langues` | `/admin/diffusion/langues` |
+| `/admin/experience/comparer-environnements` | `/admin/diffusion/comparer-environnements` |
+| `/admin/mon-compte/comparer-environnements` | `/admin/diffusion/comparer-environnements` |
+| `/admin/experience/fonctionnement` (déjà redirigée) | `/admin/mon-compte/fonctionnement` |
+
+Les autres adresses ne changent pas. Les paramètres (`?env=`, `?session=`…) sont conservés ; les liens
+`/admin?tab=<id>` suivent l'identifiant de l'onglet, inchangé.
+
+**Livré le 11 décembre 2026.** La correspondance est dans `src/services/adminNavigation.ts` ; une ancienne adresse est
+résolue dès le premier rendu, pour que l'Atelier de parole garde son chargement en lecture seule. Pastille
+`environment-badge` dans l'en-tête (pleine et fuchsia en bac à sable, bordée et grise en production, sélecteur bordé de
+la même couleur en bac à sable). Descriptions au survol par infobulle native (`title`) sur les rubriques et les
+onglets. La marge de droite de l'en-tête est élargie : le bouton Déconnexion recouvrait « Inviter un testeur » à
+1 920 px. Le nom des rubriques est mis à jour dans les phrases des écrans, sans autre changement de contenu ; le
+commentaire de `supabase/functions/sync-notion` garde l'ancien nom (aucun redéploiement). Vérifié avec une session et
+des données simulées, pas sur l'admin connectée. Captures : [captures/admin_lisibilite_lot_4](captures/admin_lisibilite_lot_4/).
+
 ### Lot 5 — Tour des autres panneaux
 
 Sessions, Décisions vidéo, Qualité, Technique avancée, Données : application du gabarit et des principes,

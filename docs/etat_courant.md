@@ -1,3 +1,9 @@
+**Admin plus lisible, lot 4 : navigation et en-tête (11 décembre, code client, aucune migration)** : « Expérience »
+est remplacée par Conversation, Vidéo et Diffusion (qui reçoit « Comparer les environnements ») ; les anciennes adresses
+sont redirigées ; l'environnement est une pastille dans l'en-tête ; chaque onglet a une description au survol. Vérifié
+avec une session et des données simulées à 1 920 px, **pas sur l'admin connectée**. Publication à vérifier.
+[Plan](plan_admin_lisibilite.md) · [reprise lot 5](prompt_reprise_admin_lisibilite_lot_5.md).
+
 **Admin plus lisible, lot 3 : Réglages personnages et voix (11 décembre, code client, aucune migration)** : un curseur
 par ligne, groupés par axe ou par effet, experts repliés, personnages en cartes. Vérifié sur l'aperçu hors ligne
 `/__preview/character-voice` à 1 920 px (données factices, aucune synthèse), **pas sur l'admin connectée**.

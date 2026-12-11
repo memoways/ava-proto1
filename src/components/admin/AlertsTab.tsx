@@ -176,7 +176,7 @@ export default function AlertsTab() {
       {gateGaps?.length ? (
         <div className="space-y-2" aria-label="Langues publiques sans porte">
           {gateGaps.map((gap) => <PublicGateGapAlert key={gap.locale} gap={gap} />)}
-          <p className="text-xs text-muted-foreground">Détail par portée : Expérience › Langues, « Porte de publication ».</p>
+          <p className="text-xs text-muted-foreground">Détail par portée : Diffusion › Langues, « Porte de publication ».</p>
         </div>
       ) : null}
       <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-6">

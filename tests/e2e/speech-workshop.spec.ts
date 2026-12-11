@@ -70,7 +70,7 @@ test('AP4 : atelier par intention, puis banc AP2 replié et comparaisons retrouv
   await page.getByText('Options avancées — réglages bruts et A/B (AP2), Emma, transports, mapping du jeu et preuves', { exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Comparaison A/B des réglages — Max' })).toBeVisible();
  };
- await page.goto('/admin/experience/atelier-de-parole');
+ await page.goto('/admin/conversation/atelier-de-parole');
  await expect(page.getByRole('heading', { name: 'Atelier de parole — Max' })).toBeVisible();
  await expect(page.getByLabel('Étape courante')).toContainText('Étape 1 sur 4 — Texte à jouer');
  await expect(page.locator('details[open]')).toHaveCount(0);

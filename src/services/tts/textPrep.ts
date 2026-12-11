@@ -13,7 +13,7 @@ function frenchReadings(text: string): string {
  * Provider-agnostic text preparation for TTS.
  * Strips markdown, narration brackets, and normalises punctuation so every TTS
  * provider receives clean prose. French readings apply to French sessions only;
- * the language's pronunciations (Expérience › Langues) apply last.
+ * the language's pronunciations (Diffusion › Langues) apply last.
  */
 export function prepareTextForTTS(text: string, locale: Locale = getSessionLocale()): string {
   const cleaned = cleanTextForTTS(text, locale);

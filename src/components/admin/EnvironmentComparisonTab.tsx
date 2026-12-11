@@ -40,7 +40,7 @@ function formatDate(value: string | null): string {
 }
 
 /**
- * Admin › Mon compte › Comparer les environnements (S2 lots 1 and 3). Read-only: no write button, no save,
+ * Admin › Diffusion › Comparer les environnements (S2 lots 1 and 3). Read-only: no write button, no save,
  * nothing changes a setting. Every value off the frozen reference is red.
  */
 export default function EnvironmentComparisonTab() {

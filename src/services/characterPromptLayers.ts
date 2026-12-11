@@ -19,7 +19,7 @@ export const CHARACTER_LAYER_PROVENANCE: Record<string, LayerProvenance> = {
   technical_rules: { label: "Identité, hiérarchie des consignes, contrat de conversation", source: "Code (maxOptimizedPromptCompiler)", rank: 0 },
   character_core: { label: "Noyau du personnage (présent, identité, voix, interdits, faits établis)", source: "Fiche Notion (lecture seule dans l'app)", rank: 1 },
   character_canon: { label: "Canon pertinent à la question", source: "Fiche Notion", rank: 1 },
-  experience_frame: { label: "Cadre de l'appel", source: "Admin › Expérience › Orchestration (config épinglée à la session)", rank: 2 },
+  experience_frame: { label: "Cadre de l'appel", source: "Admin › Conversation › Orchestration (config épinglée à la session)", rank: 2 },
   relationship_directive: { label: "Directive relationnelle du tour", source: "GM (politique relationnelle), filtrée par le mode GM", rank: 3 },
   character_state: { label: "État du personnage à ce tour (radar)", source: "Réglages personnages › radar ; évolution décidée par le GM, bornée par le code", rank: 3 },
   runtime_context: { label: "État du tour (interlocuteur, repères de temps, orientation de jeu, garde-fous)", source: "Application et GM", rank: 3 },

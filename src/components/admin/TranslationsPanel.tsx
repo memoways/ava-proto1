@@ -95,7 +95,7 @@ function canMoveTo(line: TranslationEditorLine, status: "reviewed" | "validated"
 }
 
 /**
- * Admin Expérience › Langues, part 3 (multilingual plan, section 3.7): interface
+ * Admin Diffusion › Langues, part 3 (multilingual plan, section 3.7): interface
  * texts per language, the same for every sandbox and for production (lot M3c).
  * French on the left (catalogue, read-only), the language on the right; draft →
  * reviewed → validated, one line or the filtered selection at once; stale when

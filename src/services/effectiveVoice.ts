@@ -32,7 +32,7 @@ export type EffectiveVoiceSource =
   | "profile"
   /** No voice chosen: the engine's own default voice. */
   | "engine_default"
-  /** Engine or voice of the session language (Expérience › Langues, lot M2). */
+  /** Engine or voice of the session language (Diffusion › Langues, lot M2). */
   | "locale"
   /** The avatar provider speaks with its own voice. */
   | "avatar";
@@ -50,7 +50,7 @@ export interface EffectiveVoiceInput {
   character: VoiceCharacter;
   /** Character runtime profile (engine and voice), `null` when unavailable. */
   profile: { ttsProvider: string | null; ttsVoiceId: string | null } | null;
-  /** This device's services (Expérience › Appareils). */
+  /** This device's services (Diffusion › Appareils). */
   deviceServices: DeviceServiceSettings;
   /** Global switch "Voix TTS / Avatar vidéo". */
   configuredOutput: OutputMode;

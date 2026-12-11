@@ -21,7 +21,7 @@ vi.mock("@/services/locale/services", async (original) => {
 import { saveLocaleServicesToDB } from "@/services/locale/services";
 import LocaleServicesPanel from "./LocaleServicesPanel";
 
-describe("Expérience › Langues › Services par langue", () => {
+describe("Diffusion › Langues › Services par langue", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("shows what English plays, takes a language voice and saves the codes, dictionary and pronunciations", async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   LEGACY_GROUP,
+  MOVED_ADMIN_PATHS,
   TAB_GROUPS,
   adminSessionPath,
   adminTabPath,
@@ -13,7 +14,7 @@ describe("Admin navigation invariants", () => {
     const account = TAB_GROUPS[0];
     expect(account?.id).toBe("account");
     expect(account?.path).toBe("mon-compte");
-    expect(account?.tabs.map((tab) => tab.id)).toEqual(["sandbox-guide", "test-invitations", "compare-environments", "architecture"]);
+    expect(account?.tabs.map((tab) => tab.id)).toEqual(["sandbox-guide", "test-invitations", "architecture"]);
   });
 
   it("keeps every protected Technique avancée page visible", () => {
@@ -31,19 +32,12 @@ describe("Admin navigation invariants", () => {
     ]);
   });
 
-  it("separates Expérience and Qualité without merging latency sources", () => {
-    expect(TAB_GROUPS.find((group) => group.id === "experience")?.tabs.map((tab) => tab.id)).toEqual([
-      "speech-workshop",
-      "gamemaster",
-      "gm-settings",
-      "character-runtime",
-      "devices",
-      "locales",
-      "video-triggers",
-      "extracts",
-      "video-decisions",
-      "video-import",
-    ]);
+  it("splits the experience in three groups, apart from Qualité", () => {
+    const tabs = (id: string) => TAB_GROUPS.find((group) => group.id === id)?.tabs.map((tab) => tab.id);
+    expect(tabs("conversation")).toEqual(["speech-workshop", "gamemaster", "gm-settings", "character-runtime"]);
+    expect(tabs("video")).toEqual(["video-triggers", "extracts", "video-decisions", "video-import"]);
+    expect(tabs("diffusion")).toEqual(["devices", "locales", "compare-environments"]);
+    expect(tabs("experience")).toBeUndefined();
     expect(TAB_GROUPS.find((group) => group.id === "quality")?.tabs.map((tab) => tab.id)).toEqual([
       "alerts",
       "latency",
@@ -66,7 +60,7 @@ describe("Admin navigation invariants", () => {
     expect(new Set(pages).size).toBe(pages.length);
     expect(pages.every((path) => path.startsWith("/admin/") && !path.includes("?tab="))).toBe(true);
     expect(adminTabPath("sessions")).toBe("/admin/donnees/sessions");
-    expect(adminTabPath("speech-workshop")).toBe("/admin/experience/atelier-de-parole");
+    expect(adminTabPath("speech-workshop")).toBe("/admin/conversation/atelier-de-parole");
     expect(adminTabPath("llm")).toBe("/admin/technique/configuration-llm");
     expect(adminTabPath("latency")).toBe("/admin/qualite/latence-et-blocages");
     expect(adminTabPath("eval-judge")).toBe("/admin/qualite/llm-as-judge");
@@ -74,13 +68,39 @@ describe("Admin navigation invariants", () => {
     expect(adminTabPath("test-invitations")).toBe("/admin/mon-compte/invitations-de-test");
   });
 
-  it("keeps the old address of a moved page working", () => {
-    expect(movedAdminPath("/admin/experience/fonctionnement")).toBe(adminTabPath("architecture"));
-    expect(movedAdminPath("/admin/experience/fonctionnement/")).toBe("/admin/mon-compte/fonctionnement");
-    expect(movedAdminPath("/admin/experience/comparer-environnements")).toBe(adminTabPath("compare-environments"));
-    expect(adminTabPath("compare-environments")).toBe("/admin/mon-compte/comparer-environnements");
-    expect(movedAdminPath("/admin/experience/extraits")).toBeNull();
-    expect(adminTabPath("video-import")).toBe("/admin/experience/importation-video");
+  it("describes every group and page on hover", () => {
+    for (const group of [...TAB_GROUPS, LEGACY_GROUP]) {
+      expect(group.description.length).toBeGreaterThan(0);
+      for (const tab of group.tabs) expect(tab.description.length, tab.id).toBeGreaterThan(0);
+    }
+  });
+
+  it.each([
+    ["/admin/experience/atelier-de-parole", "speech-workshop"],
+    ["/admin/experience/orchestration", "gamemaster"],
+    ["/admin/experience/reglages-game-master", "gm-settings"],
+    ["/admin/experience/reglages-personnages", "character-runtime"],
+    ["/admin/experience/cinematiques", "video-triggers"],
+    ["/admin/experience/extraits", "extracts"],
+    ["/admin/experience/decisions-video", "video-decisions"],
+    ["/admin/experience/importation-video", "video-import"],
+    ["/admin/experience/appareils", "devices"],
+    ["/admin/experience/langues", "locales"],
+    ["/admin/experience/comparer-environnements", "compare-environments"],
+    ["/admin/mon-compte/comparer-environnements", "compare-environments"],
+    ["/admin/experience/fonctionnement", "architecture"],
+  ])("keeps the old address %s working", (oldPath, tabId) => {
+    expect(movedAdminPath(oldPath)).toBe(adminTabPath(tabId));
+    expect(movedAdminPath(`${oldPath}/`)).toBe(adminTabPath(tabId));
+  });
+
+  it("only redirects addresses that no longer name a page", () => {
+    expect(Object.keys(MOVED_ADMIN_PATHS)).toHaveLength(13);
+    for (const [oldPath, newPath] of Object.entries(MOVED_ADMIN_PATHS)) {
+      expect(resolveAdminPath(oldPath)).toBeNull();
+      expect(resolveAdminPath(newPath)).not.toBeNull();
+    }
+    expect(movedAdminPath("/admin/video/extraits")).toBeNull();
   });
 
   it("resolves canonical pages and session detail URLs", () => {
@@ -94,8 +114,8 @@ describe("Admin navigation invariants", () => {
       tab: "test-invitations",
       sessionId: null,
     });
-    expect(resolveAdminPath("/admin/experience/reglages-game-master")).toEqual({
-      group: "experience",
+    expect(resolveAdminPath("/admin/conversation/reglages-game-master")).toEqual({
+      group: "conversation",
       tab: "gm-settings",
       sessionId: null,
     });

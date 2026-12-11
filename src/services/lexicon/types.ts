@@ -48,7 +48,7 @@ export interface Lexicon {
     selfNaming: RegExp;
     /** A sentence that may carry a name: a capitalised word follows. Case-sensitive. */
     selfIntroduction: RegExp;
-    /** Added to the editable list of Expérience › « Formules d'au revoir ». Empty in French: that list is the French one. */
+    /** Added to the editable list of Conversation › « Formules d'au revoir ». Empty in French: that list is the French one. */
     farewellPhrases: readonly string[];
   };
   speech: {
