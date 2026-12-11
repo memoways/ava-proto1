@@ -1,0 +1,836 @@
+{
+ "version": 1,
+ "builtAt": "2026-12-11T11:23:05.559Z",
+ "feedback": {
+  "rows": 18,
+  "ratings": 6,
+  "comments": 3,
+  "missed": 9,
+  "validated": 0
+ },
+ "sessions": [
+  {
+   "id": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "environment": "sandbox-ulrich",
+   "character": "max",
+   "plays": [
+    {
+     "turn": 2,
+     "videoId": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20"
+    },
+    {
+     "turn": 8,
+     "videoId": "0658bb60-552e-4740-92d8-3292a1639904"
+    }
+   ]
+  },
+  {
+   "id": "578ae76f-78b2-438e-9277-dcd102d4fd19",
+   "environment": "sandbox-ulrich",
+   "character": "max",
+   "plays": [
+    {
+     "turn": 3,
+     "videoId": "7519b936-6c67-42d3-90f1-0cec995bd18d"
+    },
+    {
+     "turn": 6,
+     "videoId": "0658bb60-552e-4740-92d8-3292a1639904"
+    }
+   ]
+  },
+  {
+   "id": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "environment": "sandbox-ulrich",
+   "character": "max",
+   "plays": [
+    {
+     "turn": 5,
+     "videoId": "3d74519c-c651-4b2e-8222-5f59113f3840"
+    },
+    {
+     "turn": 11,
+     "videoId": "7519b936-6c67-42d3-90f1-0cec995bd18d"
+    }
+   ]
+  },
+  {
+   "id": "a289d757-42b8-460b-bd89-9bf72c2ff833",
+   "environment": "sandbox-ulrich",
+   "character": "max",
+   "plays": [
+    {
+     "turn": 4,
+     "videoId": "3d74519c-c651-4b2e-8222-5f59113f3840"
+    },
+    {
+     "turn": 7,
+     "videoId": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20"
+    }
+   ]
+  },
+  {
+   "id": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "environment": "sandbox-romed",
+   "character": "max",
+   "plays": [
+    {
+     "turn": 4,
+     "videoId": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003"
+    },
+    {
+     "turn": 7,
+     "videoId": "7519b936-6c67-42d3-90f1-0cec995bd18d"
+    },
+    {
+     "turn": 10,
+     "videoId": "640674ae-4875-46ee-803d-9dcf35bd381b"
+    },
+    {
+     "turn": 13,
+     "videoId": "97caab78-f01f-40a4-8a87-1c7925f332cb"
+    },
+    {
+     "turn": 18,
+     "videoId": "f4f86a7f-2308-415b-8e35-59d55d5a2aa8"
+    },
+    {
+     "turn": 22,
+     "videoId": "3d74519c-c651-4b2e-8222-5f59113f3840"
+    },
+    {
+     "turn": 28,
+     "videoId": "e2a63a96-9608-4661-9ff0-fc234efa8140"
+    },
+    {
+     "turn": 30,
+     "videoId": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20"
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "id": "5f5b5e1b:1",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 1,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "5f5b5e1b:2",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 2,
+   "character": "max",
+   "expected": [
+    "4be90e1a-b82e-494b-a98d-eddaaeeb4e20"
+   ],
+   "avoid": [],
+   "missed": null,
+   "userExcerpt": "Pourquoi ça ne tient pas",
+   "replyExcerpt": "Parce qu’hier, on est rentrés avec quatre morts derrière nous… et Ava qui était déjà devenue un garçon. Emma l’a prise dans ses bras en le sachant. Depuis, j’attends de voir ce que ça va faire à Emma."
+  },
+  {
+   "id": "5f5b5e1b:3",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 3,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "5f5b5e1b:4",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 4,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "5f5b5e1b:5",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 5,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "5f5b5e1b:6",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 6,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "5f5b5e1b:7",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 7,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "5f5b5e1b:8",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 8,
+   "character": "max",
+   "expected": [
+    "0658bb60-552e-4740-92d8-3292a1639904"
+   ],
+   "avoid": [],
+   "missed": null,
+   "userExcerpt": "Il est mort de quoi",
+   "replyExcerpt": "Je ne peux pas te dire que c’était Peter qui est mort. L’homme sous l’abri avait été écrasé par les poutres, le visage couvert de sang. C’est tout ce que je sais."
+  },
+  {
+   "id": "5f5b5e1b:9",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 9,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "5f5b5e1b:10",
+   "sessionId": "5f5b5e1b-f4de-49fe-b829-67d6855f0d08",
+   "turn": 10,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "578ae76f:1",
+   "sessionId": "578ae76f-78b2-438e-9277-dcd102d4fd19",
+   "turn": 1,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "any",
+    "why": "ambiance de l'arrivée au chalet (nuit, neige) ; le testeur pense qu'une vidéo existe sans la nommer",
+    "labelledBy": "agent",
+    "feedbackId": "e29ee003-175b-4cfc-8fb9-7aa0b62efe93"
+   },
+   "userExcerpt": "Bonjour Max. J'aimerais savoir, est-ce que tu veux me raconter ce qui s'est passé devant le chalet quand vous êtes arrivé",
+   "replyExcerpt": "Oui… devant le chalet, quand on est arrivés. La pluie s’était changée en neige, et les phares éclairaient la façade noire. Je cherchais encore à ouvrir la porte quand Léo a crié. Il regardait le sol. Le chevreuil était là, dans la neige, vivant encore. J’ai posé mon bras sur ses épaules. Il a relev…"
+  },
+  {
+   "id": "578ae76f:2",
+   "sessionId": "578ae76f-78b2-438e-9277-dcd102d4fd19",
+   "turn": 2,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "578ae76f:3",
+   "sessionId": "578ae76f-78b2-438e-9277-dcd102d4fd19",
+   "turn": 3,
+   "character": "max",
+   "expected": [],
+   "avoid": [
+    "7519b936-6c67-42d3-90f1-0cec995bd18d"
+   ],
+   "missed": null,
+   "userExcerpt": "Ah bon du coup, comment ça a annoncé",
+   "replyExcerpt": "Je ne comprends pas bien… tu veux dire comment Emma a su que c’était moi ?"
+  },
+  {
+   "id": "578ae76f:4",
+   "sessionId": "578ae76f-78b2-438e-9277-dcd102d4fd19",
+   "turn": 4,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "named",
+    "expectedVideoIds": [
+     "607bae4e-060c-43b7-99af-ee3da127a5ca"
+    ],
+    "why": "la porte de la voiture qui s'ouvre toute seule : « Max avec la voiture qui s'ouvre »",
+    "labelledBy": "agent",
+    "feedbackId": "1470d324-37b5-4a1f-aa80-b12b52bfce76"
+   },
+   "userExcerpt": "Et puis après, qu'est-ce qui s'est passé avec le thermos",
+   "replyExcerpt": "Le thermos, je l’ai trouvé le lendemain, dans la vieille voiture derrière le chalet. Il était encore chaud. Ça voulait dire que quelqu’un était passé récemment, peut-être très récemment. Je l’ai remis sous le siège. Emma était dehors avec Ava, et je n’ai rien dit. Voilà. Je me suis raconté que ce n…"
+  },
+  {
+   "id": "578ae76f:5",
+   "sessionId": "578ae76f-78b2-438e-9277-dcd102d4fd19",
+   "turn": 5,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "578ae76f:6",
+   "sessionId": "578ae76f-78b2-438e-9277-dcd102d4fd19",
+   "turn": 6,
+   "character": "max",
+   "expected": [
+    "0658bb60-552e-4740-92d8-3292a1639904"
+   ],
+   "avoid": [],
+   "missed": null,
+   "userExcerpt": "Excuse-moi Max, il y avait beaucoup de bruit ici. Est-ce que tu peux répéter ce que tu viens de dire",
+   "replyExcerpt": "J’ai dit que je ne savais pas combien… pas comme ça. L’homme sous l’abri est mort par ma faute. Et devant le chalet, il y en a eu d’autres… je ne les ai pas empêchés."
+  },
+  {
+   "id": "578ae76f:7",
+   "sessionId": "578ae76f-78b2-438e-9277-dcd102d4fd19",
+   "turn": 7,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "578ae76f:8",
+   "sessionId": "578ae76f-78b2-438e-9277-dcd102d4fd19",
+   "turn": 8,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "c206c164:1",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 1,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "to_produce",
+    "why": "demande de produire des cinématiques de l'hôtel : aucune vidéo existante",
+    "labelledBy": "agent",
+    "feedbackId": "d619eee4-a817-470f-bdc5-6c1b20071dae"
+   },
+   "userExcerpt": "Bonjour Max. J'aimerais savoir comment tu vas Est-ce que tu peux me raconter ce qui s'est passé à l'hôtel",
+   "replyExcerpt": "À l’hôtel, il y a deux jours, le parking était vide. Anne m’a demandé si j’étais sûr que l’endroit était abandonné. Je ne savais pas. Elle avait déjà sorti son pistolet, alors j’ai pris le fusil. La porte était ouverte. À l’intérieur, les tables étaient dressées, comme si les gens allaient revenir.…"
+  },
+  {
+   "id": "c206c164:2",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 2,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "c206c164:3",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 3,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "to_produce",
+    "why": "montrer Peter : aucune cinématique de Peter au catalogue",
+    "labelledBy": "agent",
+    "feedbackId": "bc8a0b0f-ded5-42d7-beee-3fc44cdaea78"
+   },
+   "userExcerpt": "Et qu'est-ce qui s'est passé avec Peter en fait",
+   "replyExcerpt": "Peter était derrière la porte, vivant. Anne l’a reconnu tout de suite, elle l’a détaché… et moi, je regardais son visage, puis je pensais à l’autre homme, celui que j’avais laissé dans l’abri pour bois. Ils se ressemblaient un peu. Pas assez pour que ça explique quoi que ce soit. Peter avait les ch…"
+  },
+  {
+   "id": "c206c164:4",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 4,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "named",
+    "expectedVideoIds": [
+     "0658bb60-552e-4740-92d8-3292a1639904",
+     "bee04d25-9579-4159-93c2-a403ee03f05b"
+    ],
+    "why": "le personnage sous l'abri effondré : « Max regarde le mort » ou « Max perdu devant le mort » (tôle au sol)",
+    "labelledBy": "agent",
+    "feedbackId": "7c0080ea-bc1e-415a-ae8f-aff45ecda0f2"
+   },
+   "userExcerpt": "Es que, qu'est-ce qui s'est passé sous l'abri",
+   "replyExcerpt": "L’abri s’était effondré quand je suis revenu pour le détacher. Le toit était au sol, tordu, et son corps dépassait dessous. Je me suis baissé… son visage était ensanglanté, les yeux ouverts, mais il ne voyait plus rien. Je n’arrivais pas à le sortir. Je l’ai recouvert avec des branches et je suis r…"
+  },
+  {
+   "id": "c206c164:5",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 5,
+   "character": "max",
+   "expected": [
+    "3d74519c-c651-4b2e-8222-5f59113f3840"
+   ],
+   "avoid": [],
+   "missed": null,
+   "userExcerpt": "Et puis comment comment tu te sens par rapport au fusil",
+   "replyExcerpt": "Je ne sais pas comment te répondre sans dire que j’ai honte. Le fusil, je l’ai pointé sur Emma, puis sur Ava… Léo me l’a pris des mains. J’étais censé les protéger, et c’est moi qui suis devenu le danger. Je ne peux pas arranger ça avec une explication."
+  },
+  {
+   "id": "c206c164:6",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 6,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "c206c164:7",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 7,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "c206c164:8",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 8,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "named",
+    "expectedVideoIds": [
+     "2ae41e43-0439-44ad-806e-32f6682d9c66"
+    ],
+    "why": "Max s'effondre et se prend la tête dans les mains : « Max s'effondre fin du film »",
+    "labelledBy": "agent",
+    "feedbackId": "f9aee020-0f4a-4f78-8a4a-85ab4a3645fd"
+   },
+   "userExcerpt": "Et comment tu t'es",
+   "replyExcerpt": "Je me suis… effondré. Pas seulement parce que Léo m’avait pris le fusil. Parce que je venais de comprendre ce que j’étais en train de faire à Emma et à Ava. Je n’ai pas su quoi faire après."
+  },
+  {
+   "id": "c206c164:9",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 9,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "named",
+    "expectedVideoIds": [
+     "912ad425-89f5-4431-87b1-ba8d54188b6a",
+     "0b3e8cdc-e59e-4e5c-be8f-119a344e152f"
+    ],
+    "why": "Emma avec le téléphone : les deux vidéos « Emma cherche reception »",
+    "labelledBy": "agent",
+    "feedbackId": "02a7aff0-37dd-477d-a398-66de864f2d79"
+   },
+   "userExcerpt": "Qu'est-ce qui qu'est-ce qui s'est passé quand Emma a essayé d'appeler Mona Il me semble que Emma a essayé d'appeler Mona au téléphone, c'est mon pas le, il n'y avait pas de réception.",
+   "replyExcerpt": "Oui… c’était au chalet. Emma avait pris son téléphone, elle essayait encore d’appeler Mona. Il n’y avait pas de réseau, elle le savait déjà. J’ai vu son visage se fermer quand elle a retourné l’écran. La photo de Mona était affichée. Elle a dit qu’on l’avait abandonnée… et moi, j’ai répondu qu’on n…"
+  },
+  {
+   "id": "c206c164:10",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 10,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "c206c164:11",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 11,
+   "character": "max",
+   "expected": [
+    "7519b936-6c67-42d3-90f1-0cec995bd18d"
+   ],
+   "avoid": [],
+   "missed": null,
+   "userExcerpt": "avec Emma Est-ce que vous avez pu vous parler",
+   "replyExcerpt": "Pas vraiment. Depuis notre retour, elle est dans la cuisine et moi ici… on se croise sans se parler. Je ne sais pas comment lui dire que je l’aime sans que ça ressemble encore à une décision prise pour elle."
+  },
+  {
+   "id": "c206c164:12",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 12,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "c206c164:13",
+   "sessionId": "c206c164-0b99-456a-9d55-a4038d6f26e6",
+   "turn": 13,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "any",
+    "why": "le moment devant le chalet (Agotha, Ava sortie de la forêt), sans vidéo nommée",
+    "labelledBy": "agent",
+    "feedbackId": "79299b05-0aca-4f32-93ec-ed739e5fafd1"
+   },
+   "userExcerpt": "Qu'est-ce qui s'est passé Oui, qu'est-ce qui s'est passé hier devant Chalet",
+   "replyExcerpt": "Hier, devant le chalet, tout est arrivé trop vite. Agotha tenait une arme, Philippe parlait, et je cherchais Ava des yeux. Puis elle est sortie de la forêt avec Léo et Louise, et j’ai compris qu’on ne savait pas encore ce qui lui était arrivé. Emma m’a demandé si Ava avait été touchée. Je l’ai pris…"
+  },
+  {
+   "id": "a289d757:1",
+   "sessionId": "a289d757-42b8-460b-bd89-9bf72c2ff833",
+   "turn": 1,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "a289d757:2",
+   "sessionId": "a289d757-42b8-460b-bd89-9bf72c2ff833",
+   "turn": 2,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "any",
+    "why": "une cinématique sur le moment important d'un récit trop dense, à préciser",
+    "labelledBy": "agent",
+    "feedbackId": "cede30b4-27f1-4a84-ade0-ec82aab9e4d4"
+   },
+   "userExcerpt": "Dis donc, ça fait beaucoup de choses, je n'ai rien compris. Tu peux m'expliquer un peu plus pourquoi tout le monde a attiré sur tout le monde",
+   "replyExcerpt": "Oui… c’est allé trop vite. Agotha braquait Emma, alors j’ai levé mon fusil sur elle. Philippe était là, avec Karine, et il voulait qu’on parte du chalet. Puis Peter a été tué par Agotha. Anne a voulu atteindre le pistolet de Peter. Karine s’est précipitée vers Louise pour la contaminer. Léo a tiré…"
+  },
+  {
+   "id": "a289d757:3",
+   "sessionId": "a289d757-42b8-460b-bd89-9bf72c2ff833",
+   "turn": 3,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "a289d757:4",
+   "sessionId": "a289d757-42b8-460b-bd89-9bf72c2ff833",
+   "turn": 4,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "a289d757:5",
+   "sessionId": "a289d757-42b8-460b-bd89-9bf72c2ff833",
+   "turn": 5,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "a289d757:6",
+   "sessionId": "a289d757-42b8-460b-bd89-9bf72c2ff833",
+   "turn": 6,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "a289d757:7",
+   "sessionId": "a289d757-42b8-460b-bd89-9bf72c2ff833",
+   "turn": 7,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:1",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 1,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:2",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 2,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:3",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 3,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:4",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 4,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:5",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 5,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:6",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 6,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:7",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 7,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:8",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 8,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:9",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 9,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:10",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 10,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:11",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 11,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:12",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 12,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:13",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 13,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:14",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 14,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:15",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 15,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:16",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 16,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:17",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 17,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:18",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 18,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:19",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 19,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:20",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 20,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:21",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 21,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:22",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 22,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:23",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 23,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:24",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 24,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:25",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 25,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:26",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 26,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:27",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 27,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:28",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 28,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:29",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 29,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:30",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 30,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "e9b8233e:31",
+   "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
+   "turn": 31,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  }
+ ]
+}

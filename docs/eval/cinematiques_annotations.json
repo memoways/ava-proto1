@@ -1,0 +1,11 @@
+{
+  "e29ee003-175b-4cfc-8fb9-7aa0b62efe93": { "missed": "any", "why": "ambiance de l'arrivée au chalet (nuit, neige) ; le testeur pense qu'une vidéo existe sans la nommer", "labelledBy": "agent" },
+  "1470d324-37b5-4a1f-aa80-b12b52bfce76": { "missed": "named", "expectedVideoIds": ["607bae4e-060c-43b7-99af-ee3da127a5ca"], "why": "la porte de la voiture qui s'ouvre toute seule : « Max avec la voiture qui s'ouvre »", "labelledBy": "agent" },
+  "d619eee4-a817-470f-bdc5-6c1b20071dae": { "missed": "to_produce", "why": "demande de produire des cinématiques de l'hôtel : aucune vidéo existante", "labelledBy": "agent" },
+  "bc8a0b0f-ded5-42d7-beee-3fc44cdaea78": { "missed": "to_produce", "why": "montrer Peter : aucune cinématique de Peter au catalogue", "labelledBy": "agent" },
+  "7c0080ea-bc1e-415a-ae8f-aff45ecda0f2": { "missed": "named", "expectedVideoIds": ["0658bb60-552e-4740-92d8-3292a1639904", "bee04d25-9579-4159-93c2-a403ee03f05b"], "why": "le personnage sous l'abri effondré : « Max regarde le mort » ou « Max perdu devant le mort » (tôle au sol)", "labelledBy": "agent" },
+  "f9aee020-0f4a-4f78-8a4a-85ab4a3645fd": { "missed": "named", "expectedVideoIds": ["2ae41e43-0439-44ad-806e-32f6682d9c66"], "why": "Max s'effondre et se prend la tête dans les mains : « Max s'effondre fin du film »", "labelledBy": "agent" },
+  "02a7aff0-37dd-477d-a398-66de864f2d79": { "missed": "named", "expectedVideoIds": ["912ad425-89f5-4431-87b1-ba8d54188b6a", "0b3e8cdc-e59e-4e5c-be8f-119a344e152f"], "why": "Emma avec le téléphone : les deux vidéos « Emma cherche reception »", "labelledBy": "agent" },
+  "79299b05-0aca-4f32-93ec-ed739e5fafd1": { "missed": "any", "why": "le moment devant le chalet (Agotha, Ava sortie de la forêt), sans vidéo nommée", "labelledBy": "agent" },
+  "cede30b4-27f1-4a84-ade0-ec82aab9e4d4": { "missed": "any", "why": "une cinématique sur le moment important d'un récit trop dense, à préciser", "labelledBy": "agent" }
+}

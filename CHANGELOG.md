@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques, lot 5 : banc de rejeu et ligne de base] — 2026-12-11
+
+### Added
+- `npm run eval:cinematics` : rejoue hors appel la sélection des cinématiques sur les tours déjà joués, « comme en
+  appel » et « sélecteur seul » ; corpus tiré de `cinematic_feedback` et du journal, annotations des moments manqués.
+- Ligne de base du 11 décembre (`docs/eval/cinematiques_ligne_de_base_20261211.md`) : corpus maigre (18 lignes) ;
+  moments manqués trouvés 0 sur 14 rejeux « comme en appel » (récit au passé). Sélection inchangée.
+
 ## [Admin plus lisible, lot 4 : navigation et en-tête] — 2026-12-11
 
 ### Changed
