@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : appel réel après le lot 5 et fiches de production] — 2026-12-12
+
+### Added
+- `docs/eval/cinematiques_fiches_production_20261212.md` : lecture de l'appel d'Ulrich du 12 décembre, 21 h 51, sur la
+  version publiée du lot 5 (session ab50af53 : 7 choix, 5 montrés en 1,2 à 1,7 s, 2 perdus, notes 5/5) et fiches de
+  production pour la centrale : R1 à refaire, C1 à C5 à créer (hôtel, Peter, arrivée sous la neige, devant le chalet
+  à J-1, Max et Emma silencieux), plus les fiches « Vidéos AVA » à compléter.
+- `docs/prompt_reprise_batterie_cinematiques_lot_1.md` : reprise du chantier suivant (plan de la batterie de
+  génération et prompts du lot pilote, sans génération).
+
+### Unchanged
+- Aucun code, aucun réglage, aucune migration, aucune écriture dans « Vidéos AVA » ni dans la centrale.
+
 ## [Cinématiques : la vidéo choisie part avant son délai, écart plus court pendant un récit] — 2026-12-12
 
 ### Fixed
