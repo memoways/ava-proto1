@@ -28,7 +28,7 @@ import {
 import { CUE_ALIGNED_HINT } from "@/components/admin/video/cueHint";
 
 const EDITORIAL_KEYS: (keyof VideoTriggerSettings)[] = [
-  "MIN_TURNS_BEFORE_FIRST", "MIN_TURNS_BETWEEN", "MAX_PER_SESSION", "PRESENTATION", "OVERLAY_CUE_ALIGNED",
+  "MIN_TURNS_BEFORE_FIRST", "MIN_TURNS_BETWEEN", "MAX_PER_SESSION", "PRESENTATION", "OVERLAY_CUE_ALIGNED", "MEMORY_LINK",
 ];
 const TECHNICAL_KEYS: (keyof VideoTriggerSettings)[] = ["OVERLAY_VIDEO_GAIN_DB", "MUTE_CINEMATICS_ON_SMARTPHONE"];
 
@@ -138,6 +138,16 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                   onCheckedChange={(OVERLAY_CUE_ALIGNED) => update({ OVERLAY_CUE_ALIGNED })}
                 />
                 Démarrer quand la phrase illustrée est dite
+              </label>
+              <label htmlFor="cinematic-memory-link" className="flex min-h-10 items-center gap-3 text-sm" title="Pendant la réponse seulement. Allumé : si le personnage raconte un souvenir qui a sa cinématique (« Timeline »), elle passe d'abord ; jamais une cinématique d'un jour plus tardif que celui raconté ; une ambiance seulement si la vidéo est celle du personnage. Éteint : choix actuel.">
+                <Switch
+                  id="cinematic-memory-link"
+                  data-testid="cinematic-memory-link"
+                  checked={settings.MEMORY_LINK === true}
+                  disabled={!overlay}
+                  onCheckedChange={(MEMORY_LINK) => update({ MEMORY_LINK })}
+                />
+                Montrer le souvenir raconté, dans l'ordre du récit
               </label>
             </AdminSection>
 

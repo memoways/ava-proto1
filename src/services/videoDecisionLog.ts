@@ -476,7 +476,7 @@ export function inferMechanism(payload: Payload): VideoMechanism | "unknown" {
   const explicit = asString(payload.mechanism);
   if (explicit === "overlay" || explicit === "extract" || explicit === "game_master") return explicit;
   const source = asString(payload.source);
-  if (source === "overlay_selector") return "overlay";
+  if (source === "overlay_selector" || source === "memory_link") return "overlay";
   if (source === "extract_selector") return "extract";
   if (source === "game_master") return "game_master";
   const reason = asString(payload.blockedReason) ?? "";
