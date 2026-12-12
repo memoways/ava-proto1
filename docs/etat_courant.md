@@ -1,3 +1,10 @@
+**Cinématiques, lot 1 : page Retours, l'essentiel et les actions (12 décembre, code client, aucune migration)** :
+bandeau « L'essentiel », filtre par testeur, onglets « Actions » (une carte par moment, action proposée par règle :
+4 Algorithme, 1 Décrire, 1 Refaire, 3 Créer, 4 à choisir sur les 19 retours réels) et « Analyse » (lecture seule).
+Choix et « Traité » ajoutés en lignes admin ; « Ajouter au banc » et « Préparer » exportent seulement. Vérifié sur
+l'admin locale avec les lignes réelles, **sans aucun enregistrement** ; publication à faire. Sélection inchangée.
+[Plan](plan_cinematiques_souvenirs.md) · [reprise lot 2 : décrire les cinématiques](prompt_reprise_cinematiques_souvenirs_lot_2.md).
+
 **Cinématiques : plan « images-souvenirs » (12 décembre, docs, aucun code)** : la moitié des moments manqués ont
 déjà leur vidéo (choix à corriger, pas production) ; la vidéo notée 0 est notée 5 ailleurs (mauvais moment). Plan :
 chaque retour devient une action (Algorithme, Décrire, Refaire, Créer), vidéos reliées au souvenir et au jour

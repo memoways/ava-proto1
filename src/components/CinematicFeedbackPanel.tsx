@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import annotationsText from "../../docs/eval/cinematiques_annotations.json?raw";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -8,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { CINEMATIC_RATING_LABELS, isCinematicRatingScore } from "@/services/cinematicLiveRating";
 import { formatUsd } from "@/services/locale/translationDrafts";
 import {
   CHANGE_AREAS,
@@ -24,21 +25,43 @@ import {
   cinematicWorkList,
   emptyStructure,
   estimateStructuring,
-  feedbackItems,
   generateStructuredDrafts,
   loadFeedbackBoard,
   missingWorkCsv,
   missingWorkList,
   productionMarkdown,
-  sourceIdOf,
   supabaseAdminFeedbackWriter,
   type AdminFeedbackWriter,
   type FeedbackBoard,
   type FeedbackItem,
-  type FeedbackRecord,
   type FeedbackType,
   type StructuredFeedback,
 } from "@/services/cinematicFeedbackBoard";
+import {
+  ACTION_HINTS,
+  ACTION_LABELS,
+  FEEDBACK_ACTIONS,
+  UNDECIDED_LABEL,
+  benchEntry,
+  benchEntryJson,
+  buildBoardDecision,
+  cardTitle,
+  cinematicBlockReasons,
+  essentials,
+  momentCards,
+  parseAnnotations,
+  perCinematicDecisions,
+  productionSheet,
+  rowsOfTesters,
+  testerOf,
+  testerRows,
+  type AnalysisTurn,
+  type FeedbackAction,
+  type MomentCard,
+} from "@/services/cinematicFeedbackActions";
+
+const ANNOTATIONS = parseAnnotations(annotationsText);
+const ANNOTATIONS_FILE = "docs/eval/cinematiques_annotations.json";
 
 function download(name: string, type: string, content: string): void {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -56,35 +79,23 @@ function when(iso: string | null | undefined): string {
     : "";
 }
 
-function seconds(ms: number | null | undefined): string | null {
-  return ms == null ? null : `à ${(ms / 1000).toFixed(1).replace(".", ",")} s`;
+function average(value: number | null): string {
+  return value == null ? "—" : value.toFixed(1).replace(".", ",");
 }
 
-type KindFilter = "all" | "rating" | "comment" | "missed" | "unstructured";
+const ACTION_STYLES: Record<FeedbackAction, string> = {
+  algorithm: "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100",
+  describe: "bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-100",
+  redo: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
+  create: "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100",
+};
+
+type Show = "todo" | "handled" | "all";
 
 interface Draft {
   structure: StructuredFeedback;
   text: string;
   origin: "llm_draft" | "manual";
-}
-
-/** One row's context: who said what, which video, where, in which session and environment. */
-function Context({ row, board }: { row: FeedbackRecord; board: FeedbackBoard }) {
-  const session = board.sessions.get(row.session_id);
-  const video = row.video_id ? board.titles.get(row.video_id) ?? row.video_id : null;
-  return (
-    <div className="space-y-0.5 text-xs text-muted-foreground">
-      <p>
-        {session?.title ?? row.session_id.slice(0, 8)}
-        {session?.environment ? ` · ${session.environment}` : ""}
-        {row.turn_index != null ? ` · tour ${row.turn_index}` : ""}
-        {` · ${row.source === "admin" ? "après coup" : "en direct"} · ${when(row.created_at)}`}
-      </p>
-      {video && <p>Vidéo : {video}{seconds(row.video_position_ms) ? ` · ${seconds(row.video_position_ms)}` : ""}</p>}
-      {row.user_excerpt && <p>Joueur : « {row.user_excerpt} »</p>}
-      {row.reply_excerpt && <p>Personnage : « {row.reply_excerpt} »</p>}
-    </div>
-  );
 }
 
 function StructureView({ structure }: { structure: StructuredFeedback }) {
@@ -114,7 +125,7 @@ function DraftEditor({ draft, onChange, onValidate, onDiscard, busy }: {
   return (
     <div className="space-y-2 rounded-md border border-amber-400/60 bg-amber-50/40 p-2 dark:bg-amber-950/20" data-testid="feedback-draft">
       <p className="text-xs font-medium">
-        {draft.origin === "llm_draft" ? "Brouillon proposé par le modèle : à relire, rien n'est enregistré avant « Valider »." : "Structure à la main."}
+        {draft.origin === "llm_draft" ? "Brouillon proposé par le modèle : à relire, rien n'est enregistré avant « Valider »." : "Fiche du retour, à la main."}
       </p>
       <Textarea value={draft.text} onChange={(event) => onChange({ ...draft, text: event.target.value })} aria-label="Texte du commentaire" rows={2} />
       <Select value={draft.structure.type} onValueChange={(value) => set({ type: value as FeedbackType })}>
@@ -157,28 +168,53 @@ function DraftEditor({ draft, onChange, onValidate, onDiscard, busy }: {
   );
 }
 
+function ActionBadge({ action }: { action: FeedbackAction | null }) {
+  return action
+    ? <span className={`rounded px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${ACTION_STYLES[action]}`}>{ACTION_LABELS[action]}</span>
+    : <span className="rounded bg-muted px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{UNDECIDED_LABEL}</span>;
+}
+
+function Bar({ label, count, total }: { label: string; count: number; total: number }) {
+  const width = total > 0 ? Math.max(2, Math.round((count / total) * 100)) : 0;
+  return (
+    <div className="grid grid-cols-[minmax(0,16rem)_1fr_3rem] items-center gap-2 text-xs">
+      <span className="truncate" title={label}>{label}</span>
+      <span className="h-2 rounded bg-muted"><span className="block h-2 rounded bg-primary/70" style={{ width: `${width}%` }} /></span>
+      <span className="text-right tabular-nums">{count}</span>
+    </div>
+  );
+}
+
 /**
- * Admin › Décisions vidéo › Retours cinématiques (cinematics lot 4): every rating and comment with its context,
- * structuring (model draft or by hand, always validated by a human), the « à refaire » and « à produire » lists and
- * their exports for production. Writes only append `source: 'admin'` rows; never Notion, never a video sheet.
+ * Admin › Décisions vidéo › Retours cinématiques (cinematics-as-memories plan, lot 1): « L'essentiel » first, then one
+ * card per moment with the action to take (Algorithme, Décrire, Refaire, Créer), and a read-only « Analyse ». Choices
+ * and « Traité » append `source: 'admin'` rows; nothing changes which video plays, nothing is written to Notion.
+ * « Ajouter au banc » and « Préparer » only export.
  */
 export default function CinematicFeedbackPanel({
   days,
   reloadKey = 0,
+  decisionTurns = [],
   writer = supabaseAdminFeedbackWriter,
   generate = generateStructuredDrafts,
   load = loadFeedbackBoard,
+  labeller = "page Retours cinématiques",
 }: {
   days: number;
   reloadKey?: number;
+  /** Decisions of the video journal for the same period, for « Analyse ». */
+  decisionTurns?: readonly AnalysisTurn[];
   writer?: AdminFeedbackWriter;
   generate?: typeof generateStructuredDrafts;
   load?: typeof loadFeedbackBoard;
+  /** Name written as `labelledBy` in a bench entry. */
+  labeller?: string;
 }) {
   const [board, setBoard] = useState<FeedbackBoard | null>(null);
   const [loading, setLoading] = useState(true);
   const [localReload, setLocalReload] = useState(0);
-  const [filter, setFilter] = useState<KindFilter>("all");
+  const [tester, setTester] = useState("all");
+  const [show, setShow] = useState<Show>("todo");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [drafts, setDrafts] = useState<Map<string, Draft>>(new Map());
   const [confirm, setConfirm] = useState(false);
@@ -197,40 +233,70 @@ export default function CinematicFeedbackPanel({
     return () => { cancelled = true; };
   }, [days, reloadKey, localReload, load]);
 
-  const rows = useMemo(() => board?.rows ?? [], [board]);
-  const items = useMemo(() => feedbackItems(rows), [rows]);
-  const itemById = useMemo(() => new Map(items.map((item) => [item.original.id, item])), [items]);
-  const ratings = useMemo(() => rows.filter((row) => row.kind === "rating" && isCinematicRatingScore(row.score)).reverse(), [rows]);
-  const cinematics = useMemo(() => cinematicWorkList(rows, board?.titles ?? new Map()), [rows, board]);
+  const context = useMemo(() => ({
+    sessions: board?.sessions ?? new Map(),
+    titles: board?.titles ?? new Map(),
+    videos: board?.videos ?? [...(board?.titles ?? new Map()).entries()].map(([id, title]) => ({ id, title, characters: null })),
+    people: board?.people ?? new Map(),
+    annotations: ANNOTATIONS,
+  }), [board]);
+  const allRows = useMemo(() => board?.rows ?? [], [board]);
+  const testers = useMemo(() => [...new Set(testerRows(allRows).map((row) => testerOf(row, context)))].sort((a, b) => a.localeCompare(b, "fr")), [allRows, context]);
+  const rows = useMemo(() => rowsOfTesters(allRows, tester === "all" ? null : new Set([tester]), context), [allRows, tester, context]);
+  const cards = useMemo(() => momentCards(rows, context), [rows, context]);
+  const summary = useMemo(() => essentials(rows, cards), [rows, cards]);
+  const cinematics = useMemo(() => cinematicWorkList(rows, context.titles), [rows, context]);
   const missing = useMemo(() => missingWorkList(rows), [rows]);
-  const sessionTitles = useMemo(() => new Map([...(board?.sessions ?? new Map()).entries()].map(([id, session]) => [id, session.title])), [board]);
+  const decisionsByVideo = useMemo(() => perCinematicDecisions(decisionTurns), [decisionTurns]);
+  const blocks = useMemo(() => cinematicBlockReasons(decisionTurns), [decisionTurns]);
+  const sessionTitles = useMemo(() => new Map([...context.sessions.entries()].map(([id, session]) => [id, session.title])), [context]);
 
-  const visibleItems = [...items].reverse().filter((item) => {
-    if (filter === "comment") return item.original.kind === "comment";
-    if (filter === "missed") return item.original.kind === "missed";
-    if (filter === "unstructured") return !item.structure;
-    return filter === "all";
-  });
-  const chosen = [...selected].map((id) => itemById.get(id)).filter((item): item is FeedbackItem => Boolean(item) && Boolean(item?.text));
+  const items = cards.flatMap((card) => card.items);
+  const itemById = new Map(items.map((item) => [item.original.id, item]));
+  const chosen = [...selected].map((id) => itemById.get(id)).filter((item): item is FeedbackItem => Boolean(item?.text));
   const estimate = estimateStructuring(chosen);
+  const visible = cards.filter((card) => show === "all" || (show === "handled" ? card.handled : !card.handled));
 
-  const toggle = (id: string) => setSelected((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
   const setDraft = (id: string, draft: Draft | null) => setDrafts((current) => {
     const next = new Map(current);
     if (draft) next.set(id, draft); else next.delete(id);
     return next;
   });
+  const toggle = (id: string) => setSelected((current) => {
+    const next = new Set(current);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+
+  const decide = async (card: MomentCard, decision: { action: FeedbackAction | null; handled: boolean }, done: string) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      await writer(buildBoardDecision(card, decision));
+      setMessage({ ok: true, text: done });
+      setLocalReload((key) => key + 1);
+    } catch (error) {
+      setMessage({ ok: false, text: `Non enregistré : ${error instanceof Error ? error.message : "erreur"}` });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const addToBench = async (card: MomentCard) => {
+    const entry = benchEntry(card, labeller);
+    if (!entry) return;
+    const line = benchEntryJson(entry);
+    try { await navigator.clipboard?.writeText(line); } catch { /* the download below is enough */ }
+    download(`banc-cinematiques-${entry.id.slice(0, 8)}.json`, "application/json;charset=utf-8", `{\n${line}\n}\n`);
+    setMessage({ ok: true, text: `Entrée pour le banc prête (copiée et téléchargée) : à ajouter dans ${ANNOTATIONS_FILE}. Rien n'est écrit en base.` });
+  };
 
   const runDrafts = async () => {
     setConfirm(false);
     setBusy(true);
     setMessage(null);
     try {
-      const results = await generate(chosen, board?.titles ?? new Map());
+      const results = await generate(chosen, context.titles);
       let failed = 0;
       for (const result of results) {
         const item = itemById.get(result.originalId);
@@ -258,7 +324,7 @@ export default function CinematicFeedbackPanel({
         model: draft.origin === "llm_draft" ? STRUCTURING_MODEL : null,
       }));
       setDraft(item.original.id, null);
-      setMessage({ ok: true, text: "Structure validée, enregistrée à côté du commentaire d'origine." });
+      setMessage({ ok: true, text: "Fiche du retour validée, enregistrée à côté du retour d'origine." });
       setLocalReload((key) => key + 1);
     } catch (error) {
       setMessage({ ok: false, text: `Non enregistré : ${error instanceof Error ? error.message : "erreur"}` });
@@ -268,165 +334,239 @@ export default function CinematicFeedbackPanel({
   };
 
   const stamp = new Date().toISOString().slice(0, 10);
-  const periodLabel = `${days} derniers jours`;
 
   if (loading && !board) return <p className="text-sm text-muted-foreground">Lecture des retours…</p>;
   if (board?.error) return <p role="alert" className="text-sm text-destructive">Retours illisibles : {board.error}</p>;
 
   return (
-    <div className="space-y-6" data-testid="cinematic-feedback-panel">
+    <div className="space-y-4" data-testid="cinematic-feedback-panel">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="mr-auto text-base font-semibold">Retours cinématiques</h3>
+        <Select value={tester} onValueChange={setTester}>
+          <SelectTrigger className="w-52" aria-label="Filtrer par testeur"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous les testeurs</SelectItem>
+            {testers.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
       {board?.zeroRows && (
         <p className="text-sm text-amber-700 dark:text-amber-300" data-testid="cinematic-feedback-empty">
           Aucun retour sur cette période. Une lecture bloquée par les règles d'accès renvoie aussi zéro ligne, sans erreur.
         </p>
       )}
 
-      <section className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold">Carnet de production</h3>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => download(`cinematiques-carnet-${stamp}.md`, "text/markdown;charset=utf-8", productionMarkdown({ cinematics, missing, sessionTitles, generatedAt: new Date(), periodLabel }))}>
-              Export Markdown
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => download(`cinematiques-a-refaire-${stamp}.csv`, "text/csv;charset=utf-8", cinematicWorkCsv(cinematics))}>
-              CSV à refaire
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => download(`cinematiques-a-produire-${stamp}.csv`, "text/csv;charset=utf-8", missingWorkCsv(missing, sessionTitles))}>
-              CSV à produire
-            </Button>
-          </div>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Une note par cinématique et par session (la dernière compte, en direct ou après coup). À refaire : moyenne sous 3, au moins un 0, ou une structure validée « à refaire ».
+      <section className="rounded-lg border bg-muted/30 p-3" data-testid="feedback-essentials" aria-label="L'essentiel">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">L'essentiel · {days} derniers jours</p>
+        <p className="mt-1 text-sm">
+          <strong>{summary.feedback}</strong> retour{summary.feedback > 1 ? "s" : ""}
+          {" · "}<strong>{summary.ratings}</strong> note{summary.ratings > 1 ? "s" : ""} (moyenne {average(summary.average)}/5)
+          {" · "}<strong className={summary.wrongMoment ? "text-destructive" : ""}>{summary.wrongMoment}</strong> au mauvais moment (note 0)
+          {" · "}<strong>{summary.missed}</strong> moment{summary.missed > 1 ? "s" : ""} manqué{summary.missed > 1 ? "s" : ""}
         </p>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-lg border p-3" data-testid="cinematic-work-list">
-            <p className="mb-2 text-sm font-medium">Par cinématique</p>
-            {cinematics.length === 0 && <p className="text-xs text-muted-foreground">Aucune cinématique notée ou commentée.</p>}
-            <ul className="space-y-2 text-xs">
-              {cinematics.map((row) => (
-                <li key={row.videoId} className="border-t pt-2">
-                  <p className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{row.title}</span>
-                    {row.redo && <Badge variant="destructive">à refaire</Badge>}
-                    <span className="text-muted-foreground">
-                      {row.average == null ? "pas de note" : `${row.average.toFixed(1).replace(".", ",")}/5`} · {row.ratings} note{row.ratings > 1 ? "s" : ""} · {row.zeros} × 0
-                      {row.offTopic ? ` · hors sujet ${row.offTopic}` : ""}
-                    </span>
-                  </p>
-                  {CHANGE_AREAS.filter((area) => row.changes[area].length).map((area) => (
-                    <p key={area}>À changer ({CHANGE_AREA_LABELS[area]}) : {row.changes[area].join(" ; ")}</p>
-                  ))}
-                  {row.fails.length > 0 && <p>Ne marche pas : {row.fails.join(" ; ")}</p>}
-                  {row.unstructured.length > 0 && <p className="text-muted-foreground">{row.unstructured.length} commentaire(s) à structurer</p>}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-lg border p-3" data-testid="missing-work-list">
-            <p className="mb-2 text-sm font-medium">À produire</p>
-            {missing.length === 0 && <p className="text-xs text-muted-foreground">Aucune scène manquante signalée.</p>}
-            <ul className="space-y-2 text-xs">
-              {missing.map((group) => (
-                <li key={group.occurrences[0].originalId} className="border-t pt-2">
-                  <p className="font-medium">{group.label} <span className="text-muted-foreground">· {group.occurrences.length} occurrence{group.occurrences.length > 1 ? "s" : ""}</span></p>
-                  {MISSING_FIELDS.filter((field) => field !== "scene" && group.fields[field].length).map((field) => (
-                    <p key={field}>{MISSING_FIELD_LABELS[field]} : {group.fields[field].join(" ; ")}</p>
-                  ))}
-                  {group.occurrences.map((occurrence) => (
-                    <p key={occurrence.originalId} className="text-muted-foreground">
-                      {sessionTitles.get(occurrence.sessionId) ?? occurrence.sessionId.slice(0, 8)}{occurrence.turnIndex != null ? `, tour ${occurrence.turnIndex}` : ""}
-                      {occurrence.text ? ` : « ${occurrence.text} »` : ""}
-                    </p>
-                  ))}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="mr-auto text-base font-semibold">Commentaires</h3>
-          <Select value={filter} onValueChange={(value) => setFilter(value as KindFilter)}>
-            <SelectTrigger className="w-52" aria-label="Filtrer les retours"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tous les commentaires</SelectItem>
-              <SelectItem value="comment">Sur une cinématique</SelectItem>
-              <SelectItem value="missed">Moments manqués</SelectItem>
-              <SelectItem value="unstructured">Non structurés</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button size="sm" disabled={busy || chosen.length === 0} onClick={() => setConfirm(true)} data-testid="feedback-structure-selected">
-            Proposer une structure ({chosen.length}, coût estimé {formatUsd(estimate.costUsd)})
-          </Button>
-        </div>
-        {message && <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm text-emerald-700 dark:text-emerald-300" : "text-sm text-destructive"}>{message.text}</p>}
-        {visibleItems.length === 0 && <p className="text-xs text-muted-foreground">Aucun commentaire pour ce filtre.</p>}
-        <ul className="space-y-2">
-          {visibleItems.map((item) => {
-            const draft = drafts.get(item.original.id);
-            return (
-              <li key={item.original.id} className="space-y-2 rounded-lg border p-3" data-testid="feedback-item">
-                <div className="flex flex-wrap items-start gap-2">
-                  {item.text && (
-                    <Checkbox
-                      checked={selected.has(item.original.id)}
-                      onCheckedChange={() => toggle(item.original.id)}
-                      aria-label="Choisir pour la structuration"
-                      disabled={busy}
-                    />
-                  )}
-                  <Badge variant="outline">{item.original.kind === "missed" ? "il en manquait une" : item.original.structured?.kind === "off_topic" ? "hors sujet ici" : "commentaire"}</Badge>
-                  {item.structure ? <Badge>structuré</Badge> : <Badge variant="secondary">non structuré</Badge>}
-                  <p className="min-w-0 flex-1 text-sm">{item.text ? `« ${item.text} »` : "Sans description"}</p>
-                  {!draft && (
-                    <Button size="sm" variant="ghost" disabled={busy} onClick={() => setDraft(item.original.id, { structure: item.structure ?? emptyStructure(item.original), text: item.text, origin: "manual" })}>
-                      {item.structure ? "Corriger" : "Structurer à la main"}
-                    </Button>
-                  )}
-                </div>
-                {board && <Context row={item.original} board={board} />}
-                {item.structure && !draft && <StructureView structure={item.structure} />}
-                {draft && (
-                  <DraftEditor
-                    draft={draft}
-                    busy={busy}
-                    onChange={(next) => setDraft(item.original.id, next)}
-                    onDiscard={() => setDraft(item.original.id, null)}
-                    onValidate={() => void validate(item, draft)}
-                  />
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section className="space-y-2">
-        <h3 className="text-base font-semibold">Notes</h3>
-        {ratings.length === 0 && <p className="text-xs text-muted-foreground">Aucune note sur cette période.</p>}
-        <ul className="space-y-2">
-          {ratings.filter((row) => !sourceIdOf(row)).map((row) => (
-            <li key={row.id} className="rounded-lg border p-3" data-testid="feedback-rating">
-              <p className="text-sm font-medium">
-                {row.score}/5 · {isCinematicRatingScore(row.score) ? CINEMATIC_RATING_LABELS[row.score] : ""}
-              </p>
-              {board && <Context row={row} board={board} />}
-            </li>
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+          <span>À traiter :</span>
+          {FEEDBACK_ACTIONS.map((action) => (
+            <span key={action} className="inline-flex items-center gap-1" title={ACTION_HINTS[action]}>
+              <strong>{summary.toDo[action]}</strong> <ActionBadge action={action} />
+            </span>
           ))}
-        </ul>
+          <span className="inline-flex items-center gap-1"><strong>{summary.undecided}</strong> <ActionBadge action={null} /></span>
+          {summary.handled > 0 && <span className="text-muted-foreground">· {summary.handled} traité{summary.handled > 1 ? "s" : ""}</span>}
+        </p>
       </section>
+
+      {message && <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm text-emerald-700 dark:text-emerald-300" : "text-sm text-destructive"}>{message.text}</p>}
+
+      <Tabs defaultValue="actions">
+        <TabsList>
+          <TabsTrigger value="actions">Actions</TabsTrigger>
+          <TabsTrigger value="analysis">Analyse</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="actions" className="mt-3 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {(["todo", "handled", "all"] as const).map((value) => (
+              <Button key={value} size="sm" variant={show === value ? "default" : "outline"} onClick={() => setShow(value)}>
+                {value === "todo" ? "À traiter" : value === "handled" ? "Traités" : "Tous"}
+              </Button>
+            ))}
+            <Button className="ml-auto" size="sm" variant="outline" disabled={busy || chosen.length === 0} onClick={() => setConfirm(true)} data-testid="feedback-structure-selected">
+              Proposer une fiche par le modèle ({chosen.length}, coût estimé {formatUsd(estimate.costUsd)})
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Une carte par moment d'un appel. L'action est proposée par une règle quand elle est sûre ; sinon elle est « à choisir ».
+            Rien ne change en jeu : les choix sont enregistrés à côté des retours, et les vidéos jouées restent les mêmes.
+          </p>
+          {visible.length === 0 && <p className="text-sm text-muted-foreground">Aucune carte ici.</p>}
+          <ul className="space-y-3">
+            {visible.map((card) => {
+              const entry = benchEntry(card, labeller);
+              return (
+                <li key={card.key} className={`space-y-2 rounded-lg border p-3 ${card.handled ? "opacity-70" : ""}`} data-testid="feedback-card">
+                  <div className="flex flex-wrap items-start gap-2">
+                    <ActionBadge action={card.action} />
+                    <p className="min-w-0 flex-1 text-sm font-medium">{cardTitle(card)}</p>
+                    {card.handled && <Badge variant="secondary">traité</Badge>}
+                    {card.onBench && <Badge variant="outline">au banc</Badge>}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {card.sessionTitle}{card.turnIndex != null ? `, tour ${card.turnIndex}` : ""}
+                    {card.environment ? ` · ${card.environment}` : ""}
+                    {` · Retour de ${card.testers.join(", ")} · ${when(card.at)}`}
+                  </p>
+                  {card.videoTitle && (
+                    <p className="text-xs">Vidéo montrée : {card.videoTitle}{card.score != null ? ` · note ${card.score}/5` : ""}</p>
+                  )}
+                  {card.userExcerpt && <p className="text-xs text-muted-foreground">Le joueur : « {card.userExcerpt} »</p>}
+                  {card.texts.map((text, index) => <p key={index} className="text-sm">« {text} »</p>)}
+                  {card.missed && card.texts.length === 0 && <p className="text-sm text-muted-foreground">« Il en fallait une ici », sans description.</p>}
+                  <p className="text-xs">
+                    <span className="font-medium">{card.chosenByHuman ? "Choisi à la main." : "Proposé : "}</span>
+                    {card.chosenByHuman ? (card.action ? ` ${ACTION_HINTS[card.action]}` : " à choisir.") : card.proposal.reason}
+                  </p>
+                  {card.alsoAsked.length > 0 && <p className="text-xs">Même scène demandée {card.alsoAsked.length} autre{card.alsoAsked.length > 1 ? "s" : ""} fois.</p>}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Select
+                      value={card.action ?? "none"}
+                      disabled={busy}
+                      onValueChange={(value) => void decide(card, { action: value === "none" ? null : value as FeedbackAction, handled: card.handled }, "Action enregistrée.")}
+                    >
+                      <SelectTrigger className="h-8 w-44" aria-label="Changer d'action"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {FEEDBACK_ACTIONS.map((action) => <SelectItem key={action} value={action}>{ACTION_LABELS[action]}</SelectItem>)}
+                        <SelectItem value="none">{UNDECIDED_LABEL}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button size="sm" variant={card.handled ? "outline" : "default"} disabled={busy}
+                      onClick={() => void decide(card, { action: card.action, handled: !card.handled }, card.handled ? "Carte rouverte." : "Carte marquée « traité ».")}>
+                      {card.handled ? "Rouvrir" : "Traité"}
+                    </Button>
+                    {entry && (
+                      <Button size="sm" variant="outline" disabled={busy} onClick={() => void addToBench(card)}>Ajouter au banc</Button>
+                    )}
+                    {(card.action === "redo" || card.action === "create") && (
+                      <Button size="sm" variant="outline" disabled={busy}
+                        onClick={() => download(`fiche-${card.action === "create" ? "creer" : "refaire"}-${card.anchorId.slice(0, 8)}.md`, "text/markdown;charset=utf-8", productionSheet(card, new Date()))}>
+                        Préparer
+                      </Button>
+                    )}
+                  </div>
+                  {card.items.filter((item) => item.text).map((item) => {
+                    const draft = drafts.get(item.original.id);
+                    return (
+                      <div key={item.original.id} className="space-y-1 border-t pt-2">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <Checkbox checked={selected.has(item.original.id)} onCheckedChange={() => toggle(item.original.id)} aria-label="Choisir pour une fiche par le modèle" disabled={busy} />
+                          <span className="text-muted-foreground">{item.structure ? "Fiche du retour validée" : "Fiche du retour à faire"}</span>
+                          {!draft && (
+                            <Button size="sm" variant="ghost" className="h-7" disabled={busy}
+                              onClick={() => setDraft(item.original.id, { structure: item.structure ?? emptyStructure(item.original), text: item.text, origin: "manual" })}>
+                              {item.structure ? "Corriger la fiche" : "Remplir la fiche à la main"}
+                            </Button>
+                          )}
+                        </div>
+                        {item.structure && !draft && <StructureView structure={item.structure} />}
+                        {draft && (
+                          <DraftEditor
+                            draft={draft}
+                            busy={busy}
+                            onChange={(next) => setDraft(item.original.id, next)}
+                            onDiscard={() => setDraft(item.original.id, null)}
+                            onValidate={() => void validate(item, draft)}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </li>
+              );
+            })}
+          </ul>
+        </TabsContent>
+
+        <TabsContent value="analysis" className="mt-3 space-y-4">
+          <p className="text-xs text-muted-foreground">Lecture seule. Une note par cinématique et par appel (la dernière compte). Échelle : 0 au mauvais moment, 5 renforce vraiment le moment.</p>
+          <div className="overflow-x-auto rounded-lg border" data-testid="cinematic-work-list">
+            <table className="w-full text-xs">
+              <thead className="bg-muted/50 text-left">
+                <tr>
+                  <th className="p-2">Cinématique</th>
+                  <th className="p-2">Moyenne</th>
+                  <th className="p-2">Notes</th>
+                  <th className="p-2">Mauvais moment</th>
+                  <th className="p-2">Commentaires</th>
+                  <th className="p-2">Jouée</th>
+                  <th className="p-2">Écartée, pourquoi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {cinematics.length === 0 && <tr><td className="p-2 text-muted-foreground" colSpan={7}>Aucune cinématique notée ou commentée.</td></tr>}
+                {cinematics.map((row) => {
+                  const decided = decisionsByVideo.get(row.videoId);
+                  return (
+                    <tr key={row.videoId} className="border-t align-top">
+                      <td className="p-2 font-medium">{row.title}</td>
+                      <td className="p-2 tabular-nums">{average(row.average)}</td>
+                      <td className="p-2 tabular-nums">{row.ratings}</td>
+                      <td className={`p-2 tabular-nums ${row.zeros ? "text-destructive" : ""}`}>{row.zeros}</td>
+                      <td className="p-2 tabular-nums">{row.comments}</td>
+                      <td className="p-2 tabular-nums">{decided?.played ?? "—"}</td>
+                      <td className="p-2">{decided?.setAside.length ? decided.setAside.map((reason) => `${reason.label} (${reason.count})`).join(" · ") : "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="space-y-2" data-testid="cinematic-block-reasons">
+            <h4 className="text-sm font-medium">Pourquoi des répliques restent sans cinématique</h4>
+            {blocks.turns === 0
+              ? <p className="text-xs text-muted-foreground">Aucune décision du journal sur cette période.</p>
+              : (
+                <>
+                  <p className="text-xs">{blocks.played} jouée{blocks.played > 1 ? "s" : ""} sur {blocks.turns} répliques examinées.</p>
+                  {blocks.reasons.map((reason) => <Bar key={reason.reason} label={reason.label} count={reason.count} total={blocks.turns} />)}
+                </>
+              )}
+          </div>
+
+          <div className="space-y-2" data-testid="missing-work-list">
+            <h4 className="text-sm font-medium">Scènes demandées</h4>
+            {missing.length === 0 && <p className="text-xs text-muted-foreground">Aucun moment manqué.</p>}
+            <ul className="space-y-1 text-xs">
+              {missing.map((group) => (
+                <li key={group.occurrences[0].originalId}>
+                  {group.label} <span className="text-muted-foreground">· {group.occurrences.length} demande{group.occurrences.length > 1 ? "s" : ""}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => download(`cinematiques-carnet-${stamp}.md`, "text/markdown;charset=utf-8", productionMarkdown({ cinematics, missing, sessionTitles, generatedAt: new Date(), periodLabel: `${days} derniers jours` }))}>
+              Carnet de production (Markdown)
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => download(`cinematiques-notes-${stamp}.csv`, "text/csv;charset=utf-8", cinematicWorkCsv(cinematics))}>
+              Tableau des cinématiques (CSV)
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => download(`cinematiques-scenes-demandees-${stamp}.csv`, "text/csv;charset=utf-8", missingWorkCsv(missing, sessionTitles))}>
+              Scènes demandées (CSV)
+            </Button>
+          </div>
+        </TabsContent>
+      </Tabs>
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Proposer une structure pour {chosen.length} commentaire(s) ?</AlertDialogTitle>
+            <AlertDialogTitle>Proposer une fiche pour {chosen.length} retour(s) ?</AlertDialogTitle>
             <AlertDialogDescription>
-              {estimate.calls} appel(s) LLM ({STRUCTURING_MODEL}), coût estimé {formatUsd(estimate.costUsd)}. Les brouillons restent à l'écran :
-              rien n'est enregistré tant que vous ne les validez pas un par un. Le commentaire d'origine n'est jamais modifié.
+              {estimate.calls} appel(s) au modèle ({STRUCTURING_MODEL}), coût estimé {formatUsd(estimate.costUsd)}. Les brouillons restent à l'écran :
+              rien n'est enregistré tant que vous ne les validez pas un par un. Le retour d'origine n'est jamais modifié.
               {estimate.reason ? ` ${estimate.reason}` : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>

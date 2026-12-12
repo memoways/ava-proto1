@@ -3,9 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Cinématiques : plan « images-souvenirs »)  
+> **Last Updated**: 2026-12-12 (Cinématiques : page Retours, l'essentiel et les actions)  
 
 ---
+
+## 2026-12-12 — Chaque retour dit quoi faire
+
+La page Retours répétait les mêmes lignes trois fois. Elle commence maintenant par l'essentiel, puis une carte par
+moment d'appel avec l'action à faire : sur les retours réels, 4 cas pour l'algorithme (dont Max qui s'effondre et la
+voiture du thermos), Emma au téléphone à décrire (sa fiche la réserve à Emma), le jeu exagéré à refaire, l'hôtel et
+Peter à créer. Les règles ne devinent rien : sans « elle existe », pas de vidéo nommée ; le reste est « à choisir ».
 
 ## 2026-12-12 — La moitié des vidéos « manquantes » existent déjà
 

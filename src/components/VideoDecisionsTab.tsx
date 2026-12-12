@@ -480,7 +480,7 @@ export default function VideoDecisionsTab() {
           )}
         </TabsContent>
         <TabsContent value="feedback" className="mt-3">
-          <CinematicFeedbackPanel days={days} reloadKey={reloadKey} />
+          <CinematicFeedbackPanel days={days} reloadKey={reloadKey} decisionTurns={report?.turns ?? []} />
         </TabsContent>
       </Tabs>
     </div>

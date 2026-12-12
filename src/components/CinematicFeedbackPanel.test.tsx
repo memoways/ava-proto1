@@ -1,84 +1,142 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import AfterCallFeedback from "./AfterCallFeedback";
 import CinematicFeedbackPanel from "./CinematicFeedbackPanel";
 import type { FeedbackBoard, FeedbackRecord } from "@/services/cinematicFeedbackBoard";
+import { REAL_PEOPLE, REAL_ROWS, REAL_SESSIONS, REAL_VIDEOS } from "@/services/__fixtures__/cinematicFeedback20261212";
 
-const original: FeedbackRecord = {
-  id: "c1",
-  session_id: "s1",
-  turn_index: 3,
-  turn_id: "t3",
-  video_id: "v1",
-  source: "live",
-  kind: "comment",
-  score: null,
-  video_position_ms: 6435,
-  reply_excerpt: "Tu veux dire comment Emma a su ?",
-  user_excerpt: "Comment ça a annoncé",
-  comment_text: "Cette cinématique ne va pas du tout là, c'est bien plus tard.",
-  structured: { kind: "this_cinematic" },
-  created_at: "2026-12-11T06:55:25Z",
-};
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = vi.fn(() => false);
+  Element.prototype.releasePointerCapture = vi.fn();
+});
 
-const board: FeedbackBoard = {
-  rows: [
-    original,
-    { ...original, id: "r1", kind: "rating", score: 0, comment_text: null, structured: { presentation: "overlay" }, created_at: "2026-12-11T06:54:50Z" },
-    { ...original, id: "m1", kind: "missed", video_id: null, comment_text: "le thermos dans la voiture", structured: { kind: "missed_here" }, turn_index: 4 },
-  ],
-  titles: new Map([["v1", "Emma au chalet"]]),
-  sessions: new Map([["s1", { title: "Appel du 11.12", environment: "sandbox-ulrich", startedAt: null }]]),
-  error: null,
-  zeroRows: false,
-};
+function boardOf(rows: FeedbackRecord[]): FeedbackBoard {
+  return {
+    rows,
+    titles: new Map(REAL_VIDEOS.map((video) => [video.id, video.title])),
+    sessions: REAL_SESSIONS,
+    videos: REAL_VIDEOS,
+    people: REAL_PEOPLE,
+    error: null,
+    zeroRows: rows.length === 0,
+  };
+}
+
+function cardWith(text: RegExp): HTMLElement {
+  const card = screen.getAllByTestId("feedback-card").find((element) => text.test(element.textContent ?? ""));
+  if (!card) throw new Error(`no card ${text}`);
+  return card;
+}
+
+/** The action shown on top of a card. */
+function badge(card: HTMLElement): string | null | undefined {
+  return card.querySelector("span.uppercase")?.textContent;
+}
 
 describe("CinematicFeedbackPanel", () => {
-  it("shows context, lists, and never writes a model draft before a human validates it", async () => {
+  it("puts the essentials first and one card per moment with its action and its tester", async () => {
+    render(<CinematicFeedbackPanel days={30} writer={vi.fn()} generate={vi.fn()} load={async () => boardOf(REAL_ROWS)} />);
+    const essentials = await screen.findByTestId("feedback-essentials");
+    expect(essentials.textContent).toMatch(/19 retours · 6 notes \(moyenne 4,0\/5\) · 1 au mauvais moment \(note 0\) · 10 moments manqués/);
+    expect(essentials.textContent).toMatch(/À traiter :4 Algorithme1 Décrire1 Refaire3 Créer4 À choisir/);
+    expect(screen.getAllByTestId("feedback-card")).toHaveLength(13);
+    expect(badge(cardWith(/Je me suis… effondré/))).toBe("Algorithme");
+    expect(cardWith(/Je me suis… effondré/).textContent).toMatch(/« Max s'effondre fin du film »/);
+    expect(badge(cardWith(/le thermos/i))).toBe("Algorithme");
+    expect(badge(cardWith(/Emma avait pris son téléphone|Emma avec le téléphone/))).toBe("Décrire");
+    const acting = cardWith(/exagérée au niveau du jeu/);
+    expect(badge(acting)).toBe("Refaire");
+    expect(acting.textContent).toMatch(/Retour de Romed/);
+    expect(badge(cardWith(/des vidéos cinématiques de ce qui s'est passé dans l'hôtel/))).toBe("Créer");
+    expect(badge(cardWith(/bien plus tard/))).toBe("Algorithme");
+  });
+
+  it("« Traité » and « Changer d'action » append admin decision rows, never an update", async () => {
+    const writer = vi.fn(async () => {});
+    const snapshot = JSON.stringify(REAL_ROWS);
+    render(<CinematicFeedbackPanel days={30} writer={writer} generate={vi.fn()} load={async () => boardOf(REAL_ROWS)} />);
+    await screen.findByTestId("feedback-essentials");
+    const acting = cardWith(/exagérée au niveau du jeu/);
+    fireEvent.click(within(acting).getByRole("button", { name: "Traité" }));
+    await waitFor(() => expect(writer).toHaveBeenCalledTimes(1));
+    expect((writer.mock.calls as unknown as unknown[][])[0][0]).toMatchObject({
+      source: "admin", kind: "comment", comment_text: null,
+      structured: { kind: "board_decision", source_id: "b3890a00-0527-4f89-9c7a-11c959ff7ddd", decision: { action: "redo", handled: true } },
+    });
+    fireEvent.keyDown(within(cardWith(/Cele meme extrait/)).getByRole("combobox", { name: "Changer d'action" }), { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Refaire" }));
+    await waitFor(() => expect(writer).toHaveBeenCalledTimes(2));
+    expect((writer.mock.calls as unknown as unknown[][])[1][0]).toMatchObject({ structured: { decision: { action: "redo", handled: false } } });
+    expect(JSON.stringify(REAL_ROWS)).toBe(snapshot);
+  });
+
+  it("filters by tester", async () => {
+    render(<CinematicFeedbackPanel days={30} writer={vi.fn()} generate={vi.fn()} load={async () => boardOf(REAL_ROWS)} />);
+    await screen.findByTestId("feedback-essentials");
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Filtrer par testeur" }), { key: "ArrowDown" });
+    fireEvent.click(await screen.findByRole("option", { name: "Romed" }));
+    await waitFor(() => expect(screen.getAllByTestId("feedback-card")).toHaveLength(2));
+    expect(screen.getByTestId("feedback-essentials").textContent).toMatch(/2 retours · 0 note/);
+  });
+
+  it("a decided card leaves « À traiter » and shows under « Traités »", async () => {
+    const decision = {
+      id: "d1", session_id: REAL_ROWS[17].session_id, turn_index: 22, turn_id: null, video_id: REAL_ROWS[17].video_id, source: "admin", kind: "comment",
+      score: null, video_position_ms: null, reply_excerpt: null, user_excerpt: null, comment_text: null, rater: null,
+      structured: { kind: "board_decision", source_id: "b3890a00-0527-4f89-9c7a-11c959ff7ddd", decision: { action: "redo", handled: true } },
+      created_at: "2026-12-12T10:00:00Z",
+    } satisfies FeedbackRecord;
+    render(<CinematicFeedbackPanel days={30} writer={vi.fn()} generate={vi.fn()} load={async () => boardOf([...REAL_ROWS, decision])} />);
+    await screen.findByTestId("feedback-essentials");
+    expect(screen.getAllByTestId("feedback-card")).toHaveLength(12);
+    expect(screen.getByTestId("feedback-essentials").textContent).toMatch(/19 retours/);
+    expect(screen.getByTestId("feedback-essentials").textContent).toMatch(/0 Refaire/);
+    fireEvent.click(screen.getByRole("button", { name: "Traités" }));
+    expect(screen.getAllByTestId("feedback-card")).toHaveLength(1);
+  });
+
+  it("the model draft is still only a draft until a human validates it", async () => {
     const writer = vi.fn(async () => {});
     const generate = vi.fn(async () => [{
-      originalId: "c1",
-      structure: { type: "off_topic" as const, works: "", fails: "trop tôt", changes: { prompt: "", acting: "", framing: "", duration: "", sound: "" }, missing: { scene: "", characters: "", place: "", film_moment: "", emotion: "", dialogue_line: "" } },
+      originalId: "b3890a00-0527-4f89-9c7a-11c959ff7ddd",
+      structure: { type: "redo" as const, works: "", fails: "jeu exagéré", changes: { prompt: "", acting: "moins appuyé", framing: "", duration: "", sound: "" }, missing: { scene: "", characters: "", place: "", film_moment: "", emotion: "", dialogue_line: "" } },
       error: null,
     }]);
-    render(<CinematicFeedbackPanel days={30} writer={writer} generate={generate} load={async () => board} />);
-
-    expect(await screen.findByTestId("cinematic-feedback-panel")).toBeTruthy();
-    expect(screen.getAllByText(/Appel du 11.12 · sandbox-ulrich · tour 3/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Vidéo : Emma au chalet · à 6,4 s/).length).toBeGreaterThan(0);
-    expect(screen.getByTestId("cinematic-work-list").textContent).toMatch(/à refaire/);
-    expect(screen.getByTestId("missing-work-list").textContent).toMatch(/thermos/);
-
-    fireEvent.click(screen.getAllByRole("checkbox", { name: "Choisir pour la structuration" })[1]);
+    render(<CinematicFeedbackPanel days={30} writer={writer} generate={generate} load={async () => boardOf(REAL_ROWS)} />);
+    await screen.findByTestId("feedback-essentials");
+    fireEvent.click(within(cardWith(/exagérée au niveau du jeu/)).getByRole("checkbox", { name: "Choisir pour une fiche par le modèle" }));
     const run = screen.getByTestId("feedback-structure-selected");
     expect(run.textContent).toMatch(/\(1, coût estimé < 0,01 \$\)/);
     fireEvent.click(run);
-    expect(await screen.findByText(/rien n'est enregistré tant que vous ne les validez pas/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Lancer" }));
-
+    fireEvent.click(await screen.findByRole("button", { name: "Lancer" }));
     expect(await screen.findByTestId("feedback-draft")).toBeTruthy();
-    expect(generate).toHaveBeenCalledTimes(1);
     expect(writer).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "Écarter" }));
-    expect(screen.queryByTestId("feedback-draft")).toBeNull();
-    expect(writer).not.toHaveBeenCalled();
-  });
-
-  it("validating writes one new admin row pointing at the untouched original", async () => {
-    const writer = vi.fn(async () => {});
-    const snapshot = JSON.stringify(original);
-    render(<CinematicFeedbackPanel days={30} writer={writer} generate={vi.fn()} load={async () => board} />);
-    const buttons = await screen.findAllByRole("button", { name: "Structurer à la main" });
-    fireEvent.click(buttons[buttons.length - 1]);
-    fireEvent.change(screen.getByRole("textbox", { name: "Ce qui ne marche pas" }), { target: { value: "trop tôt dans l'histoire" } });
     fireEvent.click(screen.getByRole("button", { name: "Valider et enregistrer" }));
     await waitFor(() => expect(writer).toHaveBeenCalledTimes(1));
     expect((writer.mock.calls as unknown as unknown[][])[0][0]).toMatchObject({
-      source: "admin", kind: "comment", video_id: "v1",
-      structured: { source_id: "c1", structured_by: "manual", validated: { fails: "trop tôt dans l'histoire" } },
+      source: "admin", structured: { source_id: "b3890a00-0527-4f89-9c7a-11c959ff7ddd", structured_by: "llm_draft", validated: { fails: "jeu exagéré" } },
     });
-    expect(JSON.stringify(original)).toBe(snapshot);
+  });
+
+  it("« Analyse » reads blocking reasons and keeps the exports, without writing", async () => {
+    const writer = vi.fn();
+    const turns = [
+      { mechanism: "overlay", outcome: "skipped" as const, reason: "cinematic_cooldown", reasonLabel: "espacement trop court", videoId: null },
+      { mechanism: "overlay", outcome: "played" as const, reason: null, reasonLabel: "", videoId: "7519b936-6c67-42d3-90f1-0cec995bd18d" },
+    ];
+    render(<CinematicFeedbackPanel days={30} writer={writer} generate={vi.fn()} decisionTurns={turns} load={async () => boardOf(REAL_ROWS)} />);
+    await screen.findByTestId("feedback-essentials");
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Analyse" }), { button: 0, ctrlKey: false });
+    expect((await screen.findByTestId("cinematic-block-reasons")).textContent).toMatch(/1 jouée sur 2 répliques examinées.*espacement trop court/);
+    expect(screen.getByTestId("cinematic-work-list").textContent).toMatch(/Emma regard feu avec Max/);
+    expect(screen.getByTestId("missing-work-list").textContent).toMatch(/2 demandes/);
+    expect(writer).not.toHaveBeenCalled();
+  });
+
+  it("shows a read error", async () => {
+    render(<CinematicFeedbackPanel days={30} load={async () => ({ ...boardOf([]), error: "refusé" })} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("refusé");
   });
 });
 
