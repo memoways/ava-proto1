@@ -61,6 +61,68 @@ export function checkTavusTrainingFile(file: { name: string; type: string; size:
   return { ok: true, contentType };
 }
 
+/**
+ * Hosts whose share links open a player page (HTML), never the video file Tavus downloads.
+ * Their direct file links live on other hosts (e.g. video.gumlet.io), which stay accepted.
+ */
+const TAVUS_VIEWER_PAGE_HOSTS: Array<{ host: string; label: string }> = [
+  { host: "gumlet.tv", label: "Gumlet" },
+  { host: "youtube.com", label: "YouTube" },
+  { host: "youtu.be", label: "YouTube" },
+  { host: "vimeo.com", label: "Vimeo" },
+  { host: "drive.google.com", label: "Google Drive" },
+  { host: "wetransfer.com", label: "WeTransfer" },
+  { host: "we.tl", label: "WeTransfer" },
+];
+
+export interface TavusVideoUrlCheck {
+  /** Blocking French message; training stays disabled. */
+  error?: string;
+  /** Non-blocking French hint (the link may still be a direct file, e.g. a signed URL). */
+  warning?: string;
+}
+
+/**
+ * Client-side check of the « URL publique » field: https only, and never a player page
+ * (Tavus would download HTML and the training would fail after costing a try).
+ */
+export function checkTavusVideoUrl(raw: string): TavusVideoUrlCheck {
+  const value = raw.trim();
+  if (value === "") return {};
+  if (!/^https:\/\/\S+$/i.test(value)) return { error: "Le lien doit commencer par https://." };
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return { error: "Lien illisible : collez l'adresse complète du fichier vidéo." };
+  }
+  const host = url.hostname.toLowerCase();
+  const viewer = TAVUS_VIEWER_PAGE_HOSTS.find((entry) => host === entry.host || host.endsWith(`.${entry.host}`));
+  if (viewer) {
+    return {
+      error:
+        `Ce lien ${viewer.label} ouvre une page de lecture, pas le fichier vidéo : Tavus ne peut pas l'entraîner. ` +
+        "Collez le lien direct du fichier .mp4 ou .webm (lien de téléchargement), ou téléversez la vidéo ci-dessus.",
+    };
+  }
+  if (!/\.(mp4|webm)$/i.test(url.pathname)) {
+    return {
+      warning:
+        "Ce lien ne se termine pas par .mp4 ou .webm : vérifiez qu'il télécharge bien le fichier vidéo " +
+        "(en l'ouvrant, le navigateur doit lire ou télécharger la vidéo, pas afficher une page).",
+    };
+  }
+  return {};
+}
+
+/** « 2 min 05 s » / « 40 s » for the elapsed time of the direct upload. */
+export function formatTavusElapsed(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  return minutes > 0 ? `${minutes} min ${String(rest).padStart(2, "0")} s` : `${rest} s`;
+}
+
 /** Default Face name, e.g. « Max — 2026-11-05 ». */
 export function defaultTavusFaceName(characterLabel: string, now: Date = new Date()): string {
   return `${characterLabel} — ${now.toISOString().slice(0, 10)}`;

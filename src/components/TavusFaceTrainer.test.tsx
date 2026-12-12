@@ -101,6 +101,41 @@ describe("TavusFaceTrainer", () => {
     expect(screen.getByRole("button", { name: "Lancer l'entraînement" })).toBeDisabled();
   });
 
+  it("refuses a Gumlet player page and accepts its direct file link", async () => {
+    renderTrainer();
+    openBlock();
+    const field = await screen.findByLabelText(/URL publique/);
+    fireEvent.change(field, { target: { value: "https://gumlet.tv/watch/6b1db93f3b70eba9568fbe65" } });
+    expect(screen.getByText(/page de lecture, pas le fichier vidéo/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Lancer l'entraînement" })).toBeDisabled();
+    fireEvent.change(field, { target: { value: "https://video.gumlet.io/abc/def/download.mp4" } });
+    expect(screen.queryByText(/page de lecture/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Lancer l'entraînement" })).toBeEnabled();
+  });
+
+  it("shows a running bar and the elapsed time during the direct upload", async () => {
+    let finish: (path: string) => void = () => {};
+    mocks.uploadTavusTrainingVideo.mockImplementation(
+      (_file: File, _path: string, options: { onProgress?: (p: number) => void; onFallback?: () => void }) => {
+        options.onProgress?.(4);
+        options.onFallback?.();
+        return { done: new Promise<string>((resolve) => { finish = resolve; }), abort: vi.fn() };
+      },
+    );
+    renderTrainer();
+    openBlock();
+    fireEvent.change(await screen.findByLabelText("Vidéo d'entraînement"), {
+      target: { files: [new File(["x"], "take.mp4", { type: "video/mp4" })] },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Téléverser" }));
+    expect(await screen.findByText(/Envoi direct en cours depuis 0 s/)).toBeInTheDocument();
+    expect(screen.getByText(/ne relancez pas l'envoi/)).toBeInTheDocument();
+    expect(screen.queryByText("4 %")).not.toBeInTheDocument();
+    finish("max/x.mp4");
+    expect(await screen.findByText(/aucun entraînement lancé/)).toBeInTheDocument();
+    expect(screen.queryByText(/Envoi direct en cours/)).not.toBeInTheDocument();
+  });
+
   it("refuses a wrong format before uploading anything", async () => {
     renderTrainer();
     openBlock();
