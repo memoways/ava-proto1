@@ -140,6 +140,18 @@ describe("decisions", () => {
     expect(essentials(rows, momentCards(rows, context)).feedback).toBe(19);
     expect(feedbackItems(rows)).toHaveLength(feedbackItems(REAL_ROWS).length);
   });
+
+  it("keeps the latest valid decision when a malformed stored row follows it", () => {
+    const valid = { ...buildBoardDecision(card, { action: "describe", handled: true }), id: "d1", created_at: "2026-12-12T10:00:00Z" } as FeedbackRecord;
+    const malformed = {
+      ...buildBoardDecision(card, { action: "redo", handled: false }),
+      id: "d2",
+      created_at: "2026-12-12T10:01:00Z",
+      structured: { kind: "board_decision", source_id: card.anchorId, decision: { action: "unknown", handled: false } },
+    } as FeedbackRecord;
+
+    expect(latestDecisions([valid, malformed]).get(card.anchorId)).toMatchObject({ action: "describe", handled: true });
+  });
 });
 
 describe("exports", () => {

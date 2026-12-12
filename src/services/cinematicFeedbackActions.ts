@@ -268,6 +268,7 @@ export function latestDecisions(rows: readonly FeedbackRecord[]): Map<string, Bo
     const anchor = sourceIdOf(row);
     const decision = row.structured?.decision as { action?: unknown; handled?: unknown } | undefined;
     if (!anchor || !decision) continue;
+    if (decision.action !== null && !isAction(decision.action)) continue;
     latest.set(anchor, { action: isAction(decision.action) ? decision.action : null, handled: decision.handled === true, at: row.created_at });
   }
   return latest;
