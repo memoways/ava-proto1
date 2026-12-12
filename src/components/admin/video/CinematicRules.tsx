@@ -28,7 +28,7 @@ import {
 import { CUE_ALIGNED_HINT } from "@/components/admin/video/cueHint";
 
 const EDITORIAL_KEYS: (keyof VideoTriggerSettings)[] = [
-  "MIN_TURNS_BEFORE_FIRST", "MIN_TURNS_BETWEEN", "MAX_PER_SESSION", "PRESENTATION", "OVERLAY_CUE_ALIGNED", "MEMORY_LINK",
+  "MIN_TURNS_BEFORE_FIRST", "MIN_TURNS_BETWEEN", "MAX_PER_SESSION", "PRESENTATION", "OVERLAY_CUE_ALIGNED", "MEMORY_LINK", "PRELOAD",
 ];
 const TECHNICAL_KEYS: (keyof VideoTriggerSettings)[] = ["OVERLAY_VIDEO_GAIN_DB", "MUTE_CINEMATICS_ON_SMARTPHONE"];
 
@@ -148,6 +148,16 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                   onCheckedChange={(MEMORY_LINK) => update({ MEMORY_LINK })}
                 />
                 Montrer le souvenir raconté, dans l'ordre du récit
+              </label>
+              <label htmlFor="cinematic-preload" className="flex min-h-10 items-center gap-3 text-sm" title="Pendant la réponse seulement. Allumé : dès que le choix commence, le début des vidéos possibles (le souvenir raconté, puis les 3 meilleures) est préparé, sans rien montrer ; la vidéo choisie apparaît plus vite. Éteint : la vidéo se charge au moment du choix, comme avant.">
+                <Switch
+                  id="cinematic-preload"
+                  data-testid="cinematic-preload"
+                  checked={settings.PRELOAD === true}
+                  disabled={!overlay}
+                  onCheckedChange={(PRELOAD) => update({ PRELOAD })}
+                />
+                Préparer les vidéos pendant le choix
               </label>
             </AdminSection>
 

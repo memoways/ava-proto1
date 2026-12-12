@@ -7,6 +7,17 @@
 
 ---
 
+## 2026-12-12 — La bonne vidéo, mais un tour trop tard
+
+Ulrich a allumé le souvenir raconté et appelé Max. Les vidéos choisies étaient justes, mais deux sont arrivées une
+réplique trop tard : la voiture du thermos et Max devant le mort. Le journal l'explique : le choix était fait à temps,
+la vidéo n'avait pas fini de se charger au bout de 2,5 secondes, alors elle a été remise au tour suivant. Une vidéo
+jamais demandée met jusqu'à 2,5 secondes à arriver ; déjà demandée, moins d'une. Le jeu peut maintenant préparer
+les vidéos possibles pendant que le personnage écrit sa réponse, sans rien montrer. Et la page Retours répond à la
+question d'Ulrich, « elle n'existe pas, ou elle n'a pas été trouvée ? » : pour le fusil braqué sur Emma et Ava, la
+vidéo existait mais l'espacement gardait le tour libre, et un des souvenirs n'a aucune vidéo ; pour l'homme sous
+l'abri, il n'existe qu'un extrait du film. Le réglage reste éteint.
+
 ## 2026-12-12 — La vidéo du souvenir raconté, jamais plus tard que le récit
 
 Quand Max raconte qu'il s'est effondré et que sa vidéo existe, le jeu peut maintenant la choisir tout seul, sans

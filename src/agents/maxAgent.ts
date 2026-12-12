@@ -332,6 +332,8 @@ export async function simulateMaxResponse(
     /** Evaluation-only (lot H): `false` plays without the written instruction hierarchy (reference side). */
     instructionHierarchy?: boolean;
     onSpeechToken?: (text: string) => void;
+    /** Cinematics-souvenirs lot 4: the memory refs given to the character, known once the prompt is built (before any token). */
+    onMemoriesSent?: (refs: string[]) => void;
     /** Speech crescendo: limit of this turn, announced in the output format and enforced on the reply. */
     replyLimit?: ReplyLimit;
     finishSpeech?: (normalCompletion?: boolean) => string;
@@ -347,6 +349,7 @@ export async function simulateMaxResponse(
     instructionHierarchy: opts?.instructionHierarchy,
   });
   const promptBuildLatencyMs = Math.round(performance.now() - promptBuildStartedAt);
+  try { opts?.onMemoriesSent?.((promptTrace.budget?.sentMemories ?? []).map((memory) => memory.ref)); } catch { /* observer only */ }
   const llm = getLLMSettings();
   const maxTokens = opts?.llmOverrides?.maxTokens ?? llm.LLM_MAX_TOKENS;
   const privateContext = opts?.characterContext

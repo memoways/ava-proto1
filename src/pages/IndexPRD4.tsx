@@ -200,6 +200,8 @@ import {
   syncPRD4QuestionnaireToNotion,
 } from "@/services/prd4Questionnaire";
 import { getVideoTriggersCached, type VideoTriggerRow } from "@/services/videoTriggerService";
+import { createCinematicPrewarmer, memoryPrewarmCandidates, spacingAllowsCinematic } from "@/services/cinematicPrewarm";
+import { ownMemoryRefs } from "@/services/cinematicMemoryLink";
 import { videoNature, selectEligibleVideos } from "@/services/videoEligibility";
 import {
   buildExtractPostVideoContext,
@@ -571,6 +573,8 @@ const IndexPRD4 = () => {
   const commentDictationRef = useRef(commentDictation);
   commentDictationRef.current = commentDictation;
   const cinematicRef = useRef<CinematicTransitionState<VideoTriggerRow>>(CINEMATIC_IDLE);
+  // Cinematics-souvenirs lot 4 (« PRELOAD », off by default): warms candidate cinematics during the choice, never plays.
+  const cinematicPrewarmRef = useRef(createCinematicPrewarmer());
   const cinematicMetaRef = useRef<{ turnId: string; turnIndex: number; reason: string | null; confidence: number | null;
     orchestrationVersionId: string | null; previousLastVideoTurn: number } | null>(null);
   // Voice pacing (emotions lot 1, 27 Nov 2026): rendered intensity history per character,
@@ -1665,6 +1669,9 @@ const IndexPRD4 = () => {
   useEffect(() => () => { inputTelemetryRef.current?.finish("cancelled"); }, []);
 
   // ---- Transition cinématique (lot 3b) ----------------------------------------
+  // Lot 4: whether the chosen video was warmed, and how long before the choice (journal of the turn).
+  const prewarmField = (videoId: string, decidedAt: number) => videoTriggerSettingsRef.current.PRELOAD === true
+    ? { prewarm: cinematicPrewarmRef.current.status(videoId, decidedAt) } : {};
   dispatchCinematicRef.current = (event, reason) => {
     const previous = cinematicRef.current;
     const next = cinematicTransitionStep(previous, event);
@@ -1719,7 +1726,7 @@ const IndexPRD4 = () => {
         character: activeCharacterRef.current,
         orchestrationVersionId: meta.orchestrationVersionId,
         payload: { videoId: video.id, reason: meta.reason, confidence: meta.confidence, decisionToStartMs, deferrals: next.deferrals,
-          presentation: next.presentation,
+          presentation: next.presentation, ...prewarmField(video.id, next.decidedAt),
           // Overlay: what the attenuation really did on this device (mode, iOS, read-back, context).
           ...(next.presentation === "overlay" ? { audio: cinematicPlayerRef.current?.getAudioDiagnostics() } : {}) },
       });
@@ -1787,7 +1794,8 @@ const IndexPRD4 = () => {
         orchestrationVersionId: meta.orchestrationVersionId,
         payload: skipped
           ? { videoId: video.id, skipped: true, stage }
-          : { blockedReason: "transition_cancelled", videoId: video.id, stage, reason: reason ?? event.type, ...(startReport ?? {}) },
+          : { blockedReason: "transition_cancelled", videoId: video.id, stage, reason: reason ?? event.type, ...(startReport ?? {}),
+            ...(previous.phase !== "idle" ? prewarmField(video.id, previous.decidedAt) : {}) },
       });
     }
     if (next.phase === "idle") cinematicMetaRef.current = null;
@@ -2137,6 +2145,22 @@ const IndexPRD4 = () => {
         }
         const turnInput = {
           onSpeechRuntimeReady: (value: { rugosite: number; states: string[] }) => { speechRuntimeForVoice = value; },
+          // Lot 4 (« PRELOAD », off by default): the souvenirs given to the character are known before the reply is
+          // written; their cinematics are warmed now, so the one the souvenir level picks starts without a cold load.
+          onMemoriesSent: (refs: string[]) => {
+            const rules = videoTriggerSettingsRef.current;
+            if (rules.PRELOAD !== true || rules.MEMORY_LINK !== true || cinematicPresentationFrom(rules.PRESENTATION) !== "overlay") return;
+            if (!isCurrentTurn() || cinematicRef.current.phase !== "idle") return;
+            const last = Number.isFinite(lastVideoTurnRef.current) ? lastVideoTurnRef.current : null;
+            if (!spacingAllowsCinematic({ turnIndex, lastVideoTurn: last, minBetween: rules.MIN_TURNS_BETWEEN,
+              minBeforeFirst: rules.MIN_TURNS_BEFORE_FIRST })) return;
+            const own = ownMemoryRefs(refs, turnCharacter);
+            if (!own.length) return;
+            void getVideoTriggersCached().then((videos) => {
+              if (!isCurrentTurn()) return;
+              cinematicPrewarmRef.current.warm(turnId, memoryPrewarmCandidates(videos, { ownRefs: own, played: triggeredVideoIdsRef.current }), "memories");
+            }).catch(() => { /* warming is optional */ });
+          },
           sessionId: sessionIdRef.current,
           souvenirPrefetch: souvenirPrefetchRef.current ?? undefined,
           handoffDelivery,
@@ -2518,6 +2542,12 @@ const IndexPRD4 = () => {
             const timeoutMs = overlaySelectionTimeoutMs(before.remainingSpeechMs,
               OVERLAY_MIN_REMAINING_SPEECH_MS + CINEMATIC_OVERLAY_REVEAL_MS);
             const souvenir = memoryPlan?.souvenir ?? null;
+            // Lot 4 (« PRELOAD »): the souvenir chosen, else the selector's best candidates, start warming while it thinks.
+            if (videoTriggerSettingsRef.current.PRELOAD === true) {
+              const byId = new Map(accepted.map((video) => [video.id, video]));
+              const warmList = souvenir ? [souvenir.video] : ordered.map((candidate) => byId.get(candidate.id)).filter((video): video is VideoTriggerRow => Boolean(video));
+              cinematicPrewarmRef.current.warm(turnId, warmList, "candidates");
+            }
             // Level « souvenir »: decided by the code, no selector call.
             const selection: OverlaySelection = souvenir
               ? { status: "selected", videoId: souvenir.video.id, confidence: 1, reason: `souvenir ${souvenir.ref}`, replyCue: "", videoCue: souvenir.ref, latencyMs: 0 }

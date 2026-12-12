@@ -94,6 +94,8 @@ export interface PRD4TurnInput {
   onVersionsObserved?: (prompt: string | null, config: string | null) => void;
   onGmObserved?: (service: ServiceObservation, spans: ServerObservation) => void;
   onSpeechRuntimeReady?: (value: { rugosite: number; states: string[] }) => void;
+  /** Cinematics-souvenirs lot 4: memory refs given to the character, before the reply is generated. */
+  onMemoriesSent?: (refs: string[]) => void;
   /** Latency audit A1: search started during the end-of-speech silence; the turn takes it when identical. */
   souvenirPrefetch?: Pick<SouvenirPrefetcher, "take">;
   sessionId: string | null;
@@ -644,6 +646,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
           establishedFacts: evaluationOverrides?.establishedFacts,
           intellectualReferences: evaluationOverrides?.intellectualReferences,
           instructionHierarchy: evaluationOverrides?.instructionHierarchy,
+          onMemoriesSent: input.onMemoriesSent,
           onSpeechToken: retry || !input.streamControl ? undefined : text => {
             if (attempt.signal.aborted) throw new DOMException('Obsolete character attempt', 'AbortError');
             input.streamControl!.onToken(text);

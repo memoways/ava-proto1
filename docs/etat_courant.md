@@ -1,3 +1,10 @@
+**Cinématiques, lot 4 : préparer les vidéos pendant le choix, dire si une cinématique manque (12 décembre, code
+client, aucune migration)** : l'appel d'Ulrich (MEMORY_LINK allumé) a perdu 3 choix justes sur 6 parce que la vidéo
+n'était pas chargée en 2,5 s ; d'où les deux « un tour trop tard ». Réglage `PRELOAD` (éteint partout) : le début des
+vidéos candidates est préparé dès que les souvenirs du tour sont connus. Page Retours : « existe, écartée parce
+que… » ou « à créer », souvenir par souvenir. Non essayé en appel réel, non publié.
+[Mesures](eval/cinematiques_souvenirs_lot_4_20261212.md) · [reprise lot 5 : espacement et réglages](prompt_reprise_cinematiques_souvenirs_lot_5.md).
+
 **Cinématiques, lot 3 : souvenir raconté, garde chronologique, ambiance (12 décembre, code client, aucune migration)** :
 réglage « Montrer le souvenir raconté, dans l'ordre du récit » (`MEMORY_LINK`), **éteint partout** ; éteint, rien ne
 change. Allumé : la vidéo du souvenir raconté d'abord, sans modèle, si la réplique la reprend ; jamais une vidéo d'un
