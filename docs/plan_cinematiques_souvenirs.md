@@ -165,7 +165,9 @@ Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
 
 - **Lot 0 — règle du passé retirée** : fait (PR 494). Reste : publication et appel réel.
 - **Lot 0 bis — ce plan** : docs, tâche Notion.
-- **Lot 1 — page Retours : l'essentiel et les actions** (code client, aucune migration). Refonte de
+- **Lot 1 — page Retours : l'essentiel et les actions** : fait le 12 décembre (règles dans
+  `src/services/cinematicFeedbackActions.ts`, page vérifiée sur l'admin locale, rien enregistré ; publication à faire).
+  Sur les 19 retours réels : 4 Algorithme, 1 Décrire, 1 Refaire, 3 Créer, 4 à choisir. Prévu à l'origine (code client, aucune migration) : Refonte de
   `src/components/CinematicFeedbackPanel.tsx` (onglets Actions / Analyse, bandeau Essentiel), règles pures dans
   `src/services/cinematicFeedbackBoard.ts` (action proposée, regroupement corrigé, statut « traité »), « Ajouter au
   banc » par export vers `docs/eval/cinematiques_annotations.json`. Vérifié sur l'admin locale avec les lignes réelles.

@@ -3,7 +3,7 @@
  * `scripts/eval-judge/cinematicsReplay.ts`. Reads nothing, writes nothing, changes no selection.
  * Ratings follow the board's rules (`showingRatings`, `feedbackItems`): one score per session × video.
  */
-import { feedbackItems, showingRatings, type FeedbackRecord } from "@/services/cinematicFeedbackBoard";
+import { feedbackItems, isBoardDecision, showingRatings, type FeedbackRecord } from "@/services/cinematicFeedbackBoard";
 
 export const EXPECTED_MIN_SCORE = 4;
 export const AVOID_MAX_SCORE = 1;
@@ -107,7 +107,7 @@ export function buildCinematicsCorpus(input: {
     }
     cases.push(...[...byTurn.values()].sort((a, b) => a.turn - b.turn));
   }
-  const inScope = input.rows.filter((row) => sessionIds.has(row.session_id));
+  const inScope = input.rows.filter((row) => sessionIds.has(row.session_id) && !isBoardDecision(row));
   return {
     version: 1,
     builtAt: input.builtAt,

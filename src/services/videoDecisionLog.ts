@@ -1156,7 +1156,8 @@ async function readFeedback(reader: DecisionReader, sessionIds: string[]): Promi
     for (let index = 0; index < sessionIds.length; index += 100) {
       const page = await reader.feedback!(sessionIds.slice(index, index + 100));
       if (page.error) return [];
-      rows.push(...(page.data ?? []));
+      // Choices made on the « Retours cinématiques » page are not testers' feedback.
+      rows.push(...(page.data ?? []).filter((row) => (row.structured as { kind?: unknown } | null)?.kind !== "board_decision"));
     }
   } catch {
     return [];

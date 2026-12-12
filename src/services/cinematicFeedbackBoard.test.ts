@@ -195,6 +195,30 @@ describe("missing cinematics to produce", () => {
     expect(groups).toHaveLength(3);
   });
 
+  it("never merges two turns of one call: the collapsed shelter is not the scene in front of the chalet (lot 1)", () => {
+    const groups = missingWorkList([
+      row({ kind: "missed", turn_index: 4, comment_text: "Alors là, il manque là clairement la la vidéo avec le personnage sous l'abri effondré, là, ça aurait dû être présenté. Là, ça manque." }),
+      row({ kind: "missed", turn_index: 13, comment_text: "Bien là, il manque clairement la vidéo une vidéo de, il manque clairement une vidéo de, de cette de ce moment-là." }),
+    ]);
+    expect(groups).toHaveLength(2);
+  });
+
+  it("joins two calls asking for the same place both characters spoke of", () => {
+    const groups = missingWorkList([
+      row({ kind: "missed", session_id: "s1", comment_text: "il faut produire des vidéos de ce qui s'est passé dans l'hôtel", reply_excerpt: "À l'hôtel, le parking était vide." }),
+      row({ kind: "missed", session_id: "s2", comment_text: "des actions passées à l'hôtel, onirique, en boucle", reply_excerpt: "À l'hôtel, il n'y avait personne." }),
+    ]);
+    expect(groups).toHaveLength(1);
+  });
+
+  it("a person both characters name is not enough to join two scenes", () => {
+    const groups = missingWorkList([
+      row({ kind: "missed", session_id: "s1", comment_text: "Il faut illustrer avec une vidéo de Peter, que bien, puis présenter", reply_excerpt: "Peter était derrière la porte, puis Anne l'a détaché." }),
+      row({ kind: "missed", session_id: "s2", comment_text: "ce serait bien, puis quand Peter raconte trop les choses en vrac", reply_excerpt: "Puis Peter a été tué par Agotha." }),
+    ]);
+    expect(groups).toHaveLength(2);
+  });
+
   it("a single shared word never merges two scenes", () => {
     const groups = missingWorkList([
       row({ kind: "missed", comment_text: "la neige devant le chalet" }),
@@ -252,12 +276,16 @@ describe("loading", () => {
           expect(since).toBe("2026-11-11T12:00:00.000Z");
           return { data: [row({ session_id: "s9", video_id: "v1", score: 4 })], error: null };
         },
-        sessions: async () => ({ data: [{ id: "s9", environment_id: "sandbox-ulrich", started_at: "2026-12-11T06:52:00Z", name: null }], error: null }),
-        videos: async () => ({ data: [{ id: "v1", title: "Max sous l'abri" }], error: null }),
+        sessions: async () => ({ data: [{ id: "s9", environment_id: "sandbox-ulrich", started_at: "2026-12-11T06:52:00Z", name: null, personnage_appele: "max", started_by_user_id: "u1" }], error: null }),
+        videos: async () => ({ data: [{ id: "v1", title: "Max sous l'abri", characters: ["max"], nature: "transformed" }, { id: "x1", title: "Max tue un protogyne à l'hôtel", characters: ["max"], nature: "extract" }], error: null }),
+        people: async () => ({ data: [{ user_id: "u1", display_name: "Ulrich" }], error: null }),
       },
     });
     expect(board.error).toBeNull();
-    expect(board.sessions.get("s9")).toMatchObject({ environment: "sandbox-ulrich" });
+    expect(board.sessions.get("s9")).toMatchObject({ environment: "sandbox-ulrich", character: "max", startedBy: "u1" });
+    expect(board.people?.get("u1")).toBe("Ulrich");
+    expect(board.videos?.map((video) => video.id)).toEqual(["v1"]);
+    expect(board.titles.get("x1")).toBe("Max tue un protogyne à l'hôtel");
     expect(board.titles.get("v1")).toBe("Max sous l'abri");
   });
 

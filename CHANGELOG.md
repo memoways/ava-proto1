@@ -4,6 +4,26 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : page Retours, l'essentiel et les actions] — 2026-12-12
+
+### Changed
+- Admin › Vidéo › Décisions vidéo › « Retours cinématiques » refaite pour Ulrich, Romed et Benoît : bandeau
+  « L'essentiel » (retours, notes et moyenne, notes 0, moments manqués, actions à traiter), filtre par testeur, et deux
+  onglets. « Actions » : une carte par moment d'un appel (qui a fait le retour, ce que dit le personnage), avec une
+  action proposée par une règle quand elle est sûre (Algorithme, Décrire, Refaire, Créer), sinon « à choisir ».
+  « Analyse » (lecture seule) : par cinématique, notes, fois jouée, raisons d'écart, et pourquoi des répliques restent
+  sans cinématique ; exports du carnet gardés.
+- Boutons « Changer d'action » et « Traité » : nouvelle ligne `source: 'admin'` (`structured.kind = board_decision`),
+  jamais de modification, aucune migration ; ces lignes ne comptent jamais comme des retours (page, journal, banc).
+- « Ajouter au banc » prépare l'entrée pour `docs/eval/cinematiques_annotations.json` (copiée et téléchargée) ;
+  « Préparer » télécharge une fiche Markdown Refaire / Créer pour la future centrale de production. Export seulement.
+- La fiche par modèle reste disponible, coût affiché, toujours validée à la main.
+
+### Fixed
+- Scènes demandées : deux tours d'un même appel ne sont plus regroupés (l'abri effondré et « devant le chalet ») ;
+  deux appels qui demandent le même lieu (l'hôtel) le sont ; un prénom seul ne suffit pas.
+- Les extraits du film ne comptent plus comme cinématiques existantes pour proposer « Créer ».
+
 ## [Cinématiques : plan « images-souvenirs »] — 2026-12-12
 
 ### Added

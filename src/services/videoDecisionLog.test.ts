@@ -433,7 +433,10 @@ describe("loadVideoDecisions", () => {
       row({ id: "c1", video_id: "v-feu", turn_index: 3, comment_text: "trop courte", structured: { kind: "this_cinematic" } }),
       row({ id: "c2", kind: "missed", turn_index: 5, comment_text: "le lac au matin", structured: { kind: "missed_here" } }),
       row({ id: "c3", kind: "missed", turn_index: 8, comment_text: "la gare" }),
+      // A choice made on « Retours cinématiques » (lot 1 of the memories plan) is not a tester comment.
+      row({ id: "d1", source: "admin", turn_index: 3, video_id: "v-feu", structured: { kind: "board_decision", source_id: "c1", decision: { action: "redo", handled: true } } }),
     ], error: null }) } });
+    expect(report.turns.find((turn) => turn.outcome === "played")?.adminComments ?? []).toEqual([]);
     expect(report.turns.find((turn) => turn.outcome === "played")?.liveComments).toEqual(["Commentaire sur la cinématique : « trop courte »"]);
     expect(report.turns.find((turn) => turn.turnIndex === 5)?.liveComments).toEqual(["Il en manquait une ici : « le lac au matin »"]);
     expect(report.sessions[0].liveComments).toEqual(["Tour 8 · Il en manquait une ici : « la gare »"]);

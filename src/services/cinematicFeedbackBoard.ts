@@ -36,11 +36,23 @@ export interface FeedbackRecord {
   user_excerpt?: string | null;
   comment_text?: string | null;
   structured?: Record<string, unknown> | null;
+  /** Who gave the feedback (auth user); filled by the database on every insert. */
+  rater?: string | null;
   created_at: string;
 }
 
 export const FEEDBACK_COLUMNS =
-  "id, session_id, turn_index, turn_id, video_id, source, kind, score, video_position_ms, reply_excerpt, user_excerpt, comment_text, structured, created_at";
+  "id, session_id, turn_index, turn_id, video_id, source, kind, score, video_position_ms, reply_excerpt, user_excerpt, comment_text, structured, rater, created_at";
+
+/**
+ * A choice made on the « Retours cinématiques » page (action, « traité »), stored as an appended admin row
+ * (cinematics-as-memories plan, lot 1). It is never a tester's feedback: every count and list leaves it out.
+ */
+export const BOARD_DECISION_KIND = "board_decision";
+
+export function isBoardDecision(row: Pick<FeedbackRecord, "structured">): boolean {
+  return row.structured?.kind === BOARD_DECISION_KIND;
+}
 
 /** The original a validated version points at; null for an original row. */
 export function sourceIdOf(row: Pick<FeedbackRecord, "structured">): string | null {
@@ -520,6 +532,10 @@ const STOPWORDS = new Set([
   "peut-être", "plus", "pour", "quand", "que", "quel", "quelle", "qui", "rajouter", "sans", "semble", "sont", "sous",
   "tout", "très", "une", "vers", "voilà", "vous", "cinématique", "cinématiques", "séquence", "scène", "pense", "cela",
   "existe", "devrait", "pourrait", "mettre", "ajouter", "manquait", "fallait", "jouer", "joue",
+  // Words every « il manque une vidéo » comment shares (lot 1 of the memories plan: they merged the collapsed shelter
+  // and the scene in front of the chalet).
+  "manque", "manquer", "clairement", "vidéo", "vidéos", "vidéo-là", "moment-là", "cette", "aurait", "présenté",
+  "présentée", "faudrait", "illustrer", "bien", "puis", "après", "encore", "fait",
 ]);
 
 /** Pure: content words used to compare two missing scenes (lower case, accents kept, 4 letters or more). */
@@ -546,6 +562,27 @@ export const SIMILAR_SCENE_THRESHOLD = 0.5;
 /** …and at least this many words, so a single common word never merges two scenes. */
 export const SIMILAR_SCENE_MIN_SHARED = 2;
 
+function sameMoment(a: MissingOccurrence, b: MissingOccurrence): boolean {
+  return a.sessionId === b.sessionId && a.turnIndex === b.turnIndex;
+}
+
+/** Two turns of one call are two moments of the story: they are never the same scene to produce. */
+function sameCallOtherTurn(a: MissingOccurrence, b: MissingOccurrence): boolean {
+  return a.sessionId === b.sessionId && !sameMoment(a, b);
+}
+
+/** A person alone is not a scene (Peter appears in many). */
+const STORY_NAMES = new Set(["max", "emma", "léo", "leo", "ava", "mona", "peter", "anne", "agotha", "philippe", "karine", "louise"]);
+
+/** A word both testers used that both characters also said (« l'hôtel »): the same place of the story. */
+function sharedSpokenWord(a: MissingOccurrence, b: MissingOccurrence, wordsA: Set<string>, wordsB: Set<string>): boolean {
+  if (!a.replyExcerpt || !b.replyExcerpt) return false;
+  const replyA = sceneWords(a.replyExcerpt);
+  const replyB = sceneWords(b.replyExcerpt);
+  for (const word of wordsA) if (word.length >= 5 && !STORY_NAMES.has(word) && wordsB.has(word) && replyA.has(word) && replyB.has(word)) return true;
+  return false;
+}
+
 function sceneText(occurrence: MissingOccurrence): string {
   const missing = occurrence.structure?.missing;
   const structured = missing ? [missing.scene, missing.place, missing.characters, missing.film_moment].filter(Boolean).join(" ") : "";
@@ -563,7 +600,10 @@ function shortLabel(text: string): string {
   return clean.length <= 90 ? clean : `${clean.slice(0, 89).trimEnd()}…`;
 }
 
-/** Pure: missing cinematics, grouped when their scenes look alike (validated scene first, else the comment). */
+/**
+ * Pure: missing cinematics, grouped when their scenes look alike (validated scene first, else the comment), or when
+ * both testers name a place or person both characters spoke of. Two turns of the same call are never merged.
+ */
 export function missingWorkList(rows: readonly FeedbackRecord[]): MissingGroup[] {
   const occurrences: MissingOccurrence[] = feedbackItems(rows)
     .filter((item) => item.original.kind === "missed" || item.structure?.type === "missing")
@@ -582,7 +622,9 @@ export function missingWorkList(rows: readonly FeedbackRecord[]): MissingGroup[]
   const find = (index: number): number => (parent[index] === index ? index : (parent[index] = find(parent[index])));
   for (let i = 0; i < occurrences.length; i += 1) {
     for (let j = i + 1; j < occurrences.length; j += 1) {
-      if (sharedCount(words[i], words[j]) >= SIMILAR_SCENE_MIN_SHARED && sceneSimilarity(words[i], words[j]) >= SIMILAR_SCENE_THRESHOLD) {
+      if (sameCallOtherTurn(occurrences[i], occurrences[j])) continue;
+      const alike = sharedCount(words[i], words[j]) >= SIMILAR_SCENE_MIN_SHARED && sceneSimilarity(words[i], words[j]) >= SIMILAR_SCENE_THRESHOLD;
+      if (alike || sharedSpokenWord(occurrences[i], occurrences[j], words[i], words[j])) {
         parent[find(j)] = find(i);
       }
     }
@@ -699,16 +741,44 @@ export function productionMarkdown(input: {
 
 interface Result<T> { data: T[] | null; error: { message: string } | null }
 
+interface SessionMetaRow {
+  id: string;
+  environment_id?: string | null;
+  started_at?: string | null;
+  name?: string | null;
+  personnage_appele?: string | null;
+  started_by_user_id?: string | null;
+  user_id?: string | null;
+}
+
+export interface BoardVideo { id: string; title: string; characters?: string[] | null; nature?: string | null }
+
 export interface FeedbackBoardReader {
   feedback(sinceIso: string): Promise<Result<FeedbackRecord>>;
-  sessions(ids: string[]): Promise<Result<{ id: string; environment_id?: string | null; started_at?: string | null; name?: string | null }>>;
-  videos(): Promise<Result<{ id: string; title: string }>>;
+  sessions(ids: string[]): Promise<Result<SessionMetaRow>>;
+  videos(): Promise<Result<BoardVideo>>;
+  /** Names of the admin members (Ulrich, Romed, Benoît…); optional, a refused read leaves the ids. */
+  people?(): Promise<Result<{ user_id: string; display_name: string | null }>>;
+}
+
+export interface BoardSession {
+  title: string;
+  environment: string | null;
+  startedAt: string | null;
+  /** Character called in this session (« max », « emma »), when known. */
+  character?: string | null;
+  /** Who started the call: the tester, when a row has no rater. */
+  startedBy?: string | null;
 }
 
 export interface FeedbackBoard {
   rows: FeedbackRecord[];
   titles: Map<string, string>;
-  sessions: Map<string, { title: string; environment: string | null; startedAt: string | null }>;
+  sessions: Map<string, BoardSession>;
+  /** Cinematics (not film extracts) with the characters they may play for (absent when unreadable). */
+  videos?: BoardVideo[];
+  /** user id → display name. */
+  people?: Map<string, string>;
   error: string | null;
   /** Zero rows may also mean a read blocked by the access rules. */
   zeroRows: boolean;
@@ -720,11 +790,14 @@ export function supabaseFeedbackBoardReader(client: typeof supabase = supabase):
       select: (columns: string) => { gte: (column: string, value: string) => { order: (column: string, options: { ascending: boolean }) => { limit: (count: number) => Promise<Result<FeedbackRecord>> } } };
     }).select(FEEDBACK_COLUMNS).gte("created_at", sinceIso).order("created_at", { ascending: true }).limit(5000),
     sessions: (ids) => (client.from("sessions" as never) as unknown as {
-      select: (columns: string) => { in: (column: string, values: string[]) => Promise<Result<{ id: string; environment_id?: string | null; started_at?: string | null; name?: string | null }>> };
-    }).select("id, environment_id, started_at, name").in("id", ids),
+      select: (columns: string) => { in: (column: string, values: string[]) => Promise<Result<SessionMetaRow>> };
+    }).select("id, environment_id, started_at, name, personnage_appele, started_by_user_id, user_id").in("id", ids),
     videos: () => (client.from("video_triggers" as never) as unknown as {
-      select: (columns: string) => Promise<Result<{ id: string; title: string }>>;
-    }).select("id, title"),
+      select: (columns: string) => Promise<Result<BoardVideo>>;
+    }).select("id, title, characters, nature"),
+    people: () => (client.from("admin_users" as never) as unknown as {
+      select: (columns: string) => Promise<Result<{ user_id: string; display_name: string | null }>>;
+    }).select("user_id, display_name"),
   };
 }
 
@@ -754,17 +827,30 @@ export async function loadFeedbackBoard(options: { sinceDays: number; now?: Date
   if (feedback.error) return { rows: [], titles: new Map(), sessions: new Map(), error: feedback.error.message, zeroRows: false };
   const rows = feedback.data ?? [];
   const ids = [...new Set(rows.map((row) => row.session_id))];
-  const sessions = new Map<string, { title: string; environment: string | null; startedAt: string | null }>();
-  const metas = new Map<string, { started_at?: string | null; name?: string | null; environment_id?: string | null }>();
+  const sessions = new Map<string, BoardSession>();
+  const metas = new Map<string, SessionMetaRow>();
   for (let index = 0; index < ids.length; index += 100) {
     const page = await settle(() => reader.sessions(ids.slice(index, index + 100)));
     for (const row of page.data ?? []) metas.set(row.id, row);
   }
   for (const id of ids) {
     const meta = metas.get(id);
-    sessions.set(id, { title: sessionLabel(meta, id), environment: meta?.environment_id ?? null, startedAt: meta?.started_at ?? null });
+    sessions.set(id, {
+      title: sessionLabel(meta, id),
+      environment: meta?.environment_id ?? null,
+      startedAt: meta?.started_at ?? null,
+      character: meta?.personnage_appele ?? null,
+      startedBy: meta?.started_by_user_id ?? meta?.user_id ?? null,
+    });
   }
   const videos = await settle(() => reader.videos());
   const titles = new Map<string, string>((videos.data ?? []).map((video) => [video.id, video.title] as [string, string]));
-  return { rows, titles, sessions, error: null, zeroRows: rows.length === 0 };
+  const people = new Map<string, string>();
+  if (reader.people) {
+    const found = await settle(() => reader.people!());
+    for (const person of found.data ?? []) if (person.display_name?.trim()) people.set(person.user_id, person.display_name.trim());
+  }
+  // Film extracts are not cinematics: « l'hôtel » has an extract but no cinematic, so the hotel is still to create.
+  const cinematics = videos.data ? videos.data.filter((video) => !video.nature || video.nature === "transformed") : undefined;
+  return { rows, titles, sessions, videos: cinematics, people, error: null, zeroRows: rows.length === 0 };
 }
