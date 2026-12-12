@@ -71,7 +71,7 @@ test('AP4 : atelier par intention, puis banc AP2 replié et comparaisons retrouv
   await expect(page.getByRole('heading', { name: 'Comparaison A/B des réglages — Max' })).toBeVisible();
  };
  await page.goto('/admin/conversation/atelier-de-parole');
- await expect(page.getByRole('heading', { name: 'Atelier de parole — Max' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'Atelier de test texte vers voix — Max' })).toBeVisible();
  await expect(page.getByLabel('Étape courante')).toContainText('Étape 1 sur 4 — Texte à jouer');
  await expect(page.locator('details[open]')).toHaveCount(0);
  await expect(page.getByRole('heading', { name: 'Comparaison A/B des réglages — Max' })).toHaveCount(0);
@@ -205,7 +205,7 @@ test('AP4 : atelier par intention, puis banc AP2 replié et comparaisons retrouv
  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
  expect(audioCalls).toBe(7); expect(errors).toEqual([]);
  await page.goto('/admin/technique/configuration-tts');
- await expect(page.getByRole('link', { name: /Ouvrir l’atelier de parole/ })).toBeVisible();
+ await expect(page.getByRole('link', { name: /Ouvrir l’atelier de test texte vers voix/ })).toBeVisible();
  await expect(page.getByRole('button', { name: /Écouter|Tester/ })).toHaveCount(0);
  await expect(page.getByText('A3 — Réglages fidèles et auditions')).toHaveCount(0);
  await expect(page.getByLabel('Voice ID Max Fish Audio')).toHaveValue('max-fish-fixture');

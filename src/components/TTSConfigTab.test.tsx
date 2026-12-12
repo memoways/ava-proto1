@@ -116,7 +116,7 @@ describe("TTSConfigTab Gradium character selector", { timeout: 15_000 }, () => {
   it("contains only technical configuration and a link to the sole workshop", async () => {
     await renderTTSConfigTab();
     fireEvent.click(screen.getByRole("button", { name: "Réglages Gradium Emma" }));
-    expect(screen.getByRole("link", { name: /Ouvrir l’atelier de parole/ })).toHaveAttribute("href", "/admin/conversation/atelier-de-parole");
+    expect(screen.getByRole("link", { name: /Ouvrir l’atelier de test texte vers voix/ })).toHaveAttribute("href", "/admin/conversation/atelier-de-parole");
     expect(screen.queryByRole("button", { name: /Tester|Écouter/ })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Banc d'audition lot B")).not.toBeInTheDocument();
     expect(screen.queryByText("Intention de jeu (audition)")).not.toBeInTheDocument();

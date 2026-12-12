@@ -104,7 +104,7 @@ export default function EnvironmentComparisonTab() {
           <p className="text-muted-foreground">
             Traductions : un seul jeu pour tous les environnements (table commune), rien à comparer. Seule l'ouverture
             d'une langue est propre à chaque environnement (<span className="font-mono">ava_locale_settings</span>).
-            Non comparés : secrets, mot de passe public, facturation, historiques, atelier de parole, sessions,
+            Non comparés : secrets, mot de passe public, facturation, historiques, atelier de test texte vers voix, sessions,
             télémétrie, invitations.
           </p>
         </CardContent>

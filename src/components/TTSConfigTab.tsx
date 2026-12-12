@@ -335,7 +335,7 @@ export default function TTSConfigTab() {
       <AdminPanelHeader
         title="🔊 Voix"
         description="Les voix des personnages et les réglages de chaque fournisseur."
-        actions={<a className="text-sm underline" href={adminTabPath("speech-workshop")}>Ouvrir l’atelier de parole — auditions et comparaisons</a>}
+        actions={<a className="text-sm underline" href={adminTabPath("speech-workshop")}>Ouvrir l’atelier de test texte vers voix</a>}
       />
 
       {/* Engine choice per device and character: Diffusion › Appareils (per-device settings plan, decision 3). */}
@@ -619,7 +619,7 @@ export default function TTSConfigTab() {
           <Group title="Rythme et pauses">
             <SliderRow label="Rythme global (padding_bonus)" value={grTuning.paddingBonus} min={-4} max={4} step={0.1}
               onChange={(v) => updateGrTuning({ paddingBonus: v })}
-              hint="Ajuste la vitesse de lecture en ajoutant ou retirant du silence. Négatif = plus rapide, positif = plus lent. Les breaks explicites WS se comparent dans l’atelier de parole ; REST ne les atteste pas."
+              hint="Ajuste la vitesse de lecture en ajoutant ou retirant du silence. Négatif = plus rapide, positif = plus lent. Les breaks explicites WS se comparent dans l’atelier de test texte vers voix ; REST ne les atteste pas."
               minLabel="-4 rapide" maxLabel="+4 lent" />
           </Group>
           <Group title="Timbre et expression">

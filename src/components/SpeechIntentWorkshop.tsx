@@ -163,7 +163,7 @@ export default function SpeechIntentWorkshop() {
   finally { if (stillHere()) setSaving(false); }
  }
  useUnsavedChanges({
-  dirty: Object.values(ratings).some(r => r.rating || r.off.trim()), label: 'Atelier de parole : notes de l’essai', saving, save: saveTrial,
+  dirty: Object.values(ratings).some(r => r.rating || r.off.trim()), label: 'Test texte vers voix : notes de l’essai', saving, save: saveTrial,
   blocked: canSave ? null : 'Une note ou un commentaire manque.',
  });
  async function reload() {
@@ -181,10 +181,10 @@ export default function SpeechIntentWorkshop() {
   stop(); setPassageId(trial.passage.id); setText(trial.passage.text); setIntentId(trial.intent.id); setSelected(trial.cards.map(c => c.provider)); setRatings({}); setTrialId(crypto.randomUUID()); setStep(4);
   setStatus('Texte, intention et fournisseurs repris sans audio : chaque génération est un nouvel appel.');
  }
- if (environment === 'prod') return <section><h3>Atelier de parole</h3><p>Réservé aux environnements sandbox.</p></section>;
- return <section aria-label="Atelier de parole" className="min-w-0 space-y-4 break-words">
+ if (environment === 'prod') return <section><h3>Atelier de test texte vers voix</h3><p>Réservé aux environnements sandbox.</p></section>;
+ return <section aria-label="Atelier de test texte vers voix" className="min-w-0 space-y-4 break-words">
   <fieldset disabled={saving} className="min-w-0 space-y-4">
-  <h3 className="text-xl font-semibold">Atelier de parole — {name}{locale === DEFAULT_LOCALE ? '' : ` en ${LOCALE_ADMIN_NAMES[locale].toLowerCase()}`}</h3>
+  <h3 className="text-xl font-semibold">Atelier de test texte vers voix — {name}{locale === DEFAULT_LOCALE ? '' : ` en ${LOCALE_ADMIN_NAMES[locale].toLowerCase()}`}</h3>
   <p className="text-sm text-muted-foreground">Un texte, une émotion, plusieurs fournisseurs notés à l’oreille. <InfoHint text={`Rien ne change dans le jeu. Environnement : ${environment}.`} /></p>
   {error && <p role="alert" className="text-destructive">{error}</p>}
   {status && <p role="status">{status}</p>}

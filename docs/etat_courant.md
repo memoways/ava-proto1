@@ -1,3 +1,8 @@
+**Conversation, onglets et tempérament vocal (12 décembre, code client, aucune migration)** : ordre Orchestration,
+Réglages personnages, Réglages GM, Réglages des voix (ex Atelier de parole). Le tempérament vocal en jeu est dans la
+carte de Max et d'Emma et s'enregistre avec le profil. Vérifié sur l'admin locale (sandbox-ulrich), sans
+enregistrement réel. Publication à vérifier.
+
 **Bancs et quota des appels en direct (11 décembre, outils locaux, jeu inchangé)** : les bancs `eval:*` se limitent
 ensemble à 30 appels modèle par minute, la moitié du quota du compte (`scripts/eval-judge/rateGate.ts`). Un banc qui
 tourne depuis un checkout plus ancien n'est pas freiné. Un grand rejeu est plus long (2 000 appels ≈ 1 h 10).

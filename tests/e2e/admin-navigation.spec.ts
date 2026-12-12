@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Admin readability lot 4: an address saved before the « Expérience » split still
 // opens its page, with ?env= kept. Simulated admin session, empty data.
 const MOVED = [
-  ["experience/atelier-de-parole", "conversation/atelier-de-parole", "Atelier de parole"],
+  ["experience/atelier-de-parole", "conversation/atelier-de-parole", "Réglages des voix"],
   ["experience/orchestration", "conversation/orchestration", "Orchestration"],
   ["experience/reglages-game-master", "conversation/reglages-game-master", "Réglages GM"],
   ["experience/reglages-personnages", "conversation/reglages-personnages", "Réglages personnages"],

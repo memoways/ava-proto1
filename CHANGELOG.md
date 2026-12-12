@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Back-office Conversation : un seul endroit par personnage] — 2026-12-12
+
+### Changed
+- « Tempérament vocal en jeu » passe de l'atelier à la carte de chaque personnage (Réglages personnages, Max et Emma),
+  en clair, avec un résumé sur la ligne repliée. Il s'enregistre avec « Enregistrer le profil ». Mêmes valeurs, mêmes
+  règles de jeu ; aucune migration.
+- Onglets de Conversation : Orchestration, Réglages personnages, Réglages GM, Réglages des voix (ex « Atelier de
+  parole », même adresse). Son écran s'intitule « Atelier de test texte vers voix ».
+
 ## [Bancs : le quota des appels en direct est préservé] — 2026-12-11
 
 ### Fixed

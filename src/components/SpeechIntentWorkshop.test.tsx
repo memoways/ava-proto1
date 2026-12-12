@@ -83,7 +83,7 @@ describe('AP4 — intent workshop', () => {
   await waitFor(() => expect(next).toBeEnabled());
   fireEvent.change(screen.getByLabelText('Personnage'), { target: { value: 'emma' } });
   fireEvent.change(screen.getByLabelText('Langue d’écoute'), { target: { value: 'en' } });
-  expect(screen.getByRole('heading', { name: 'Atelier de parole — Emma en anglais' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Atelier de test texte vers voix — Emma en anglais' })).toBeInTheDocument();
   fireEvent.click(next);
   expect(screen.getByText('Quelle émotion Emma doit-elle jouer ?')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('radio', { name: /Peur — La peur accélère/ }));
