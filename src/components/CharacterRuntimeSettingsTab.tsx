@@ -16,6 +16,8 @@ import type { TTSProviderId } from '@/services/tts/types';
 import { EffectiveVoiceBlock, useVoiceProfiles } from '@/components/admin/EffectiveVoiceSummary';
 import { DEVICE_CLASSES } from '@/services/deviceClass';
 import { CharacterStateEditor } from "@/components/admin/CharacterStateEditor";
+import { CharacterTemperEditor } from "@/components/admin/CharacterTemperEditor";
+import { readSavedSpeechPerformance, resolveCharacterPacing, saveSpeechPerformanceSettings, type CharacterPacing, type SpeechPerformanceSettings } from '@/services/tts/speechPerformanceSettings';
 import { CharacterReceivedPreview } from "@/components/admin/CharacterReceivedPreview";
 import { CharacterVideoLinkEditor, characterVideoSummary } from "@/components/admin/CharacterVideoLinkEditor";
 import { SettingsFold } from "@/components/admin/SettingsFold";
@@ -141,6 +143,23 @@ export default function CharacterRuntimeSettingsTab() {
   const [compression, setCompression] = useState<SheetCompressionSettings>(getSheetCompressionSettings);
   const [compressionDrafts, setCompressionDrafts] = useState<Record<string, SheetCompressionLevel>>({});
 
+  /** Voice temper in game: saved speech settings (sandboxes only) and unsaved choices, per character. */
+  const [speech, setSpeech] = useState<SpeechPerformanceSettings | null>(null);
+  const [speechError, setSpeechError] = useState<string | null>(null);
+  const [temperDrafts, setTemperDrafts] = useState<Record<string, CharacterPacing>>({});
+
+  const loadSpeech = async () => {
+    const environment = getActiveEnvironment();
+    setSpeech(null);
+    setSpeechError(null);
+    if (environment === 'prod') return;
+    try {
+      setSpeech(await readSavedSpeechPerformance(environment));
+    } catch (error) {
+      setSpeechError(error instanceof Error ? error.message : String(error));
+    }
+  };
+
   const readProfiles = async () => (await listCharacterRuntimeProfiles()).slice().sort(
     (a, b) => KEY_ORDER.indexOf(a.character_key) - KEY_ORDER.indexOf(b.character_key),
   );
@@ -150,6 +169,7 @@ export default function CharacterRuntimeSettingsTab() {
     setLoadError(null);
     // Read alongside the profiles, never before them: the local copy shows until it lands.
     void loadSheetCompressionSettings().then(setCompression, () => undefined);
+    void loadSpeech();
     try {
       const nextProfiles = await readProfiles();
       setProfiles(nextProfiles);
@@ -159,6 +179,7 @@ export default function CharacterRuntimeSettingsTab() {
       setAvatarSettings(await loadStreamingAvatarSettingsFromDB());
       setVideoDrafts({});
       setCompressionDrafts({});
+      setTemperDrafts({});
       try {
         setAutoReadiness(await fetchCharacterAutoReadiness(nextProfiles.map((profile) => profile.display_name)));
       } catch {
@@ -213,6 +234,11 @@ export default function CharacterRuntimeSettingsTab() {
       delete next[saved.character_key];
       return next;
     });
+    setTemperDrafts((current) => {
+      const next = { ...current };
+      delete next[saved.character_key];
+      return next;
+    });
   };
 
   const saveProfile = async (profile: CharacterRuntimeProfile) => {
@@ -239,6 +265,12 @@ export default function CharacterRuntimeSettingsTab() {
       if (compressionDraft && compressionDraft !== sheetCompressionFor(compression, profile.character_key)) {
         await saveSheetCompressionLevel(profile.character_key, compressionDraft);
       }
+      const temperDraft = temperDrafts[profile.character_key];
+      if (temperDraft && speech && JSON.stringify(temperDraft) !== JSON.stringify(resolveCharacterPacing(speech, profile.character_key))) {
+        setSpeech(await saveSpeechPerformanceSettings(
+          { ...speech, pacing: { ...speech.pacing, [profile.character_key]: temperDraft } }, speech, getActiveEnvironment(),
+        ));
+      }
       toast.success(`Profil de ${profile.display_name} enregistré`);
       await refreshSaved(profile);
     } catch (error) {
@@ -254,7 +286,7 @@ export default function CharacterRuntimeSettingsTab() {
     <div className="space-y-6">
       <AdminPanelHeader
         title="🧑‍🤝‍🧑 Réglages personnages"
-        description="Contenu, portrait, voix, vidéo et état de chaque personnage."
+        description="Contenu, portrait, voix, tempérament vocal, vidéo et état de chaque personnage."
         status={<InfoHint text="L'activation d'un personnage pour une expérience se règle dans « Orchestration »." />}
         actions={<Button variant="outline" size="sm" onClick={() => confirmLeave(() => void load())}><RefreshCw className="mr-1 h-3.5 w-3.5" />Actualiser</Button>}
       />
@@ -279,7 +311,10 @@ export default function CharacterRuntimeSettingsTab() {
             && JSON.stringify(videoDrafts[profile.character_key]) !== JSON.stringify(characterVideoChoice(avatarSettings, profile.character_key));
           const savedLevel = sheetCompressionFor(compression, profile.character_key);
           const level = compressionDrafts[profile.character_key] ?? savedLevel;
-          const dirty = videoChanged || level !== savedLevel || JSON.stringify(profile) !== JSON.stringify(saved);
+          const temperDraft = temperDrafts[profile.character_key];
+          const temperChanged = Boolean(temperDraft && speech)
+            && JSON.stringify(temperDraft) !== JSON.stringify(resolveCharacterPacing(speech!, profile.character_key));
+          const dirty = videoChanged || temperChanged || level !== savedLevel || JSON.stringify(profile) !== JSON.stringify(saved);
           return (
             <div key={profile.id} data-testid={`character-card-${profile.character_key}`} className={`min-w-0 rounded-lg border p-4 ${dirty ? "border-amber-500" : ""}`}>
               <UnsavedSection dirty={dirty} label={`Profil de ${profile.display_name}`} saving={saving} save={() => saveProfile(profile)} />
@@ -386,6 +421,19 @@ export default function CharacterRuntimeSettingsTab() {
                   </Select>
                 </div>
                 </SettingsFold>
+
+                {(profile.character_key === "max" || profile.character_key === "emma") && speech && (
+                  <CharacterTemperEditor
+                    characterKey={profile.character_key}
+                    characterName={profile.display_name}
+                    settings={temperDraft ? { ...speech, pacing: { ...speech.pacing, [profile.character_key]: temperDraft } } : speech}
+                    disabled={saving}
+                    onChange={(next) => setTemperDrafts((current) => ({ ...current, [profile.character_key]: next }))}
+                  />
+                )}
+                {(profile.character_key === "max" || profile.character_key === "emma") && speechError && (
+                  <p role="alert" className="text-xs text-destructive">Tempérament vocal non lu : {speechError}. Utiliser « Actualiser ».</p>
+                )}
 
                 <SettingsFold title="Vidéo" summary={characterVideoSummary(videoChoice)} testId={`video-${profile.character_key}`}>
                   <CharacterVideoLinkEditor

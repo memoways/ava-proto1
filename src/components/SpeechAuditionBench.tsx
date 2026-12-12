@@ -210,7 +210,7 @@ export default function SpeechAuditionBench() {
  useUnsavedChanges({ dirty: mappingDirty, label: 'Mapping des états de parole du jeu', saving, save: saveMapping });
  useUnsavedChanges({ dirty: unsavedNotes, label: 'Comparaison A/B : hypothèse et avis', saving, save: saveComparison,
   blocked: storeReady && name.trim() && hypothesis.trim() ? null : 'Nom et hypothèse requis.' });
- if (environment === 'prod') return <section><h3>Atelier de parole</h3><p>Réservé aux environnements sandbox.</p></section>;
+ if (environment === 'prod') return <section><h3>Atelier de test texte vers voix</h3><p>Réservé aux environnements sandbox.</p></section>;
  return <section aria-label="Comparaison A/B des réglages" className="min-w-0 max-w-3xl space-y-4 break-words [&_select]:max-w-full [&_select]:min-w-0 [&_select]:rounded [&_select]:border [&_select]:bg-background [&_select]:p-2 [&_label]:min-w-0">
   <fieldset disabled={saving} className="min-w-0 space-y-4"><h3 className="text-xl font-semibold">Comparaison A/B des réglages — {active?.name ?? 'Max'}</h3>
   <p>Une réplique, deux versions, une seule différence. Aucun essai ne modifie le jeu. <span className="text-sm text-muted-foreground">{environment}</span></p>

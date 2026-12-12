@@ -30,6 +30,14 @@ vi.mock('@/services/streamingAvatar/settings', async original => {
  const actual = await original<typeof import('@/services/streamingAvatar/settings')>();
  return { ...actual, loadStreamingAvatarSettingsFromDB: vi.fn(async () => actual.getStreamingAvatarSettings()) };
 });
+const speech = vi.hoisted(() => ({ saved: [] as unknown[] }));
+vi.mock('@/services/tts/speechPerformanceSettings', async original => ({
+ ...await original<typeof import('@/services/tts/speechPerformanceSettings')>(),
+ readSavedSpeechPerformance: vi.fn(async () => ({ enabled: true, version: 'v', gradiumTagsEnabled: false, byCharacter: { max: {
+  'La digue cède': { delivery: 'rushed', emotion: 'urgent', instruction: 'x', pauses: 'short', speed: 1.12 } } } })),
+ saveSpeechPerformanceSettings: vi.fn(async (next: unknown) => { speech.saved.push(next); return next; }),
+}));
+import { setActiveEnvironment } from '@/services/environmentContext';
 import { updateCharacterRuntimeProfile } from '@/services/experienceOrchestration';
 import { saveSheetCompressionLevel } from '@/services/characterSheetCompression';
 import CharacterRuntimeSettingsTab from './CharacterRuntimeSettingsTab';
@@ -44,7 +52,7 @@ const TEST_TIMEOUT = 15_000;
 const saveSettled = () => waitFor(() => expect(screen.queryByRole('button', { name: /Enregistrement…/ })).toBeNull(), LOAD);
 
 describe('AP4-bis — character settings read voice IDs from TTS configuration', { timeout: TEST_TIMEOUT }, () => {
- beforeEach(() => vi.clearAllMocks());
+ beforeEach(() => { vi.clearAllMocks(); speech.saved = []; localStorage.clear(); setActiveEnvironment('sandbox-ulrich'); });
  it('shows the catalogue ID read-only, keeps the game voice as prefill, and warns when the ID is missing or differs', async () => {
   render(<CharacterRuntimeSettingsTab />);
   expect(await screen.findByLabelText('Voice ID Max', undefined, LOAD)).toHaveTextContent('max-gradium');
@@ -82,5 +90,33 @@ describe('AP4-bis — character settings read voice IDs from TTS configuration',
   await waitFor(() => expect(updateCharacterRuntimeProfile).toHaveBeenCalledWith('p-max', expect.anything()), LOAD);
   await saveSettled();
   expect(saveSheetCompressionLevel).not.toHaveBeenCalled();
+ });
+ it('edits the voice temper inside the character card and saves it with that profile only', async () => {
+  render(<CharacterRuntimeSettingsTab />);
+  const flares = await screen.findByLabelText('Moments chauds Max', undefined, LOAD);
+  await screen.findByLabelText('Voice ID Max', undefined, LOAD);
+  expect(screen.getByTestId('temper-max')).toContainElement(flares);
+  expect(screen.getByTestId('temper-max-summary')).toHaveTextContent('ne s’emporte jamais · intensité normale');
+  expect(flares).toHaveValue('never');
+  expect(screen.getByLabelText('Intensité maximale Max')).toHaveValue('1');
+  expect(screen.getByLabelText('Moments chauds Emma')).toHaveValue('full');
+  expect(screen.queryByLabelText('Fréquence Max')).toBeNull();
+  expect(screen.queryByTestId('temper-leo')).toBeNull();
+
+  fireEvent.change(flares, { target: { value: 'full' } });
+  expect(screen.getByLabelText('Aperçu Max').textContent).toContain('éclat, intensité 2');
+  expect(speech.saved).toHaveLength(0);
+
+  fireEvent.click(screen.getAllByRole('button', { name: /Enregistrer/ })[0]);
+  await waitFor(() => expect(speech.saved).toHaveLength(1), LOAD);
+  await saveSettled();
+  expect(speech.saved[0]).toMatchObject({ pacing: { max: { flares: 'full', ceiling: 1, window: 6, ramp: true } } });
+  expect((speech.saved[0] as { pacing: object }).pacing).not.toHaveProperty('emma');
+ });
+ it('hides the voice temper in production', async () => {
+  setActiveEnvironment('prod');
+  render(<CharacterRuntimeSettingsTab />);
+  await screen.findByLabelText('Voice ID Max', undefined, LOAD);
+  expect(screen.queryByTestId('temper-max')).toBeNull();
  });
 });

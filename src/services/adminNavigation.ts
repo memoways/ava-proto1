@@ -26,10 +26,10 @@ export const TAB_GROUPS: AdminTabGroup[] = [
     { id: "character-editor", path: "editeur", label: "Éditeur personnage", description: "Lire et modifier la fiche d'un personnage." },
   ] },
   { id: "conversation", path: "conversation", label: "💬 Conversation", description: "Comment le personnage parle et se conduit.", tabs: [
-    { id: "speech-workshop", path: "atelier-de-parole", label: "Atelier de parole", description: "Essayer à l'écoute le rythme et le ton d'une réplique." },
     { id: "gamemaster", path: "orchestration", label: "Orchestration", description: "Configuration du directeur qui analyse chaque tour." },
+    { id: "character-runtime", path: "reglages-personnages", label: "Réglages personnages", description: "Voix, tempérament, vidéo et état de chaque personnage." },
     { id: "gm-settings", path: "reglages-game-master", label: "Réglages GM", description: "Ce que le Game Master fait entre deux tours." },
-    { id: "character-runtime", path: "reglages-personnages", label: "Réglages personnages", description: "État de chaque personnage et ses variations." },
+    { id: "speech-workshop", path: "atelier-de-parole", label: "Réglages des voix", description: "Tester à l'écoute les services texte vers voix." },
   ] },
   { id: "video", path: "video", label: "🎬 Vidéo", description: "Les images montrées pendant l'appel.", tabs: [
     { id: "video-triggers", path: "cinematiques", label: "Cinématiques", description: "Quand une cinématique part, et lesquelles." },
