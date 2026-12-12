@@ -3,9 +3,18 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Cinématiques : plan de la batterie de génération)  
+> **Last Updated**: 2026-12-12 (Cinématiques : bases de production et 302 images importées)  
 
 ---
+
+## 2026-12-12 — Trois cents images rangées dans l'ordre du film
+
+La table de production existe. Dans Notion, les 302 images du film sont rangées une par ligne, dans l'ordre du
+récit, chacune avec son fichier d'origine : la galerie se feuillette comme un découpage. À côté, deux bases encore
+vides attendent les plans à tourner et les essais des services. Notion n'a pas laissé l'agent poser ces bases sous le
+titre « Bases éditoriales AVA » : il les a créées à part, et Ulrich les a glissées à leur place d'un geste. Les
+titres viennent des noms de fichiers, sans accents et avec des « femme âgée » au lieu d'Agotha : c'est la relecture
+du prochain lot qui leur donnera un nom.
 
 ## 2026-12-12 — Avant de tourner, la table de production
 

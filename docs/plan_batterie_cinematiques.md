@@ -9,7 +9,8 @@ découpe en lots, un par conversation.
   [Cinématiques AVA](https://app.notion.com/p/43262322e5958121bbaac7df7ccc088f).
 - D'où l'on vient : [plan cinématiques-souvenirs](plan_cinematiques_souvenirs.md),
   [fiches de production R1, C1 à C5](eval/cinematiques_fiches_production_20261212.md).
-- Reprise : [lot 1, bases et import des images](prompt_reprise_batterie_lot_1_bases_sources.md).
+- Reprise : [lot 1, bases et import des images](prompt_reprise_batterie_lot_1_bases_sources.md) (fait le 12 décembre) ·
+  [lot 2, décrire les sources](prompt_reprise_batterie_lot_2_decrire_sources.md).
 
 ## 1. Pourquoi
 
@@ -213,6 +214,34 @@ Les noms de propriétés peuvent être ajustés au lot 1 avant création ; la st
 | Commentaire | texte | ce qui ne va pas ; nourrit le prompt suivant |
 | Essai précédent | relation (Essais) | pour suivre les itérations |
 | ID Gumlet | texte | rempli au dépôt |
+
+### Créé au lot 1 (12 décembre 2026)
+
+| Base | Base Notion | Source de données (`collection://`) | Vues |
+|---|---|---|---|
+| Sources cinématiques | [`43462322e5958194bd4bf432cb1e62e9`](https://app.notion.com/p/43462322e5958194bd4bf432cb1e62e9) | `43462322-e595-8174-bc5a-000b6d1eb75b` | Galerie (triée par Numéro, carte = Fichier), Tableau |
+| Plans cinématiques | [`43462322e59581d4880ce3530c988597`](https://app.notion.com/p/43462322e59581d4880ce3530c988597) | `43462322-e595-819e-9e73-000b8bb63cad` | Tableau, Par état |
+| Essais cinématiques | [`43462322e59581539d51c7c5035cf425`](https://app.notion.com/p/43462322e59581539d51c7c5035cf425) | `43462322-e595-8133-ba37-000be2c03916` | Tableau, Par état |
+
+Relations : Sources « Plans » ↔ Plans « Sources » ; Plans « Essais » ↔ Essais « Plan » ; Essais « Source image » et
+« Extrait de référence » → Sources (sens unique) ; Sources « Image liée » → Sources ; Essais « Essai précédent » →
+Essais. Aucune propriété ajoutée à « Vidéos AVA ».
+
+Écarts avec le tableau ci-dessus :
+- **Emplacement** : « Bases éditoriales AVA » est un titre dépliable dans une colonne de la page « Bases Storygami
+  (do not touch) », pas une page. L'API Notion refuse d'y créer ou d'y déplacer une base : les trois bases ont été
+  créées privées à la racine du workspace, puis glissées sous ce titre par Ulrich.
+- « Remplace » et « Vidéo AVA » sont des propriétés **URL** (simples liens). « Priorité » : Haute, Moyenne, Basse.
+  « Unité » : Crédits, Dollars. Statut des Plans : À faire (À préparer, Prompt à relire), En cours (Prompt validé,
+  En génération, À juger, Retenu, En test), Terminé (En ligne, Abandonné).
+- **Titres** : tirés du nom de fichier, tirets remplacés par des espaces (« 237 — une femme agee braque un pistolet
+  visage en colere ») ; les noms de fichiers n'ont pas d'accents, la relecture du lot 2 les rétablit.
+- **Import** : outil Notion natif (pas de jeton Notion Gamilab dans `agent-env`) : un dépôt de fichier par image,
+  pages créées par groupes, puis couverture posée avec la pièce jointe de la page (`attachment:…`). Aucun script versionné.
+- **Contrôle (12 décembre, 22 h 45)** : 302 lignes, 302 numéros distincts de 1 à 302, un fichier par ligne, Type
+  « Image fixe » partout, « Relu » décoché partout, Description vide partout ; nom de fichier et titre concordants sur
+  les 302 lignes ; 5 lignes ouvertes (17, 98, 156, 237, 301), fichier au bon nom ; 17 et 237 téléchargées depuis
+  Notion : identiques octet pour octet au PNG de Dropbox (même empreinte MD5). Couverture vue par Ulrich sur l'essai.
 
 ## 6. Lots (un par conversation)
 
