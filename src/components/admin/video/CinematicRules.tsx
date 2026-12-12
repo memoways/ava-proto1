@@ -26,11 +26,9 @@ import {
   type VideoTriggerSettings,
 } from "@/services/settingsService";
 import { CUE_ALIGNED_HINT } from "@/components/admin/video/cueHint";
+import { CINEMATIC_SETTING_GROUPS, cinematicGroupKeys, type CinematicSettingGroup } from "@/components/admin/video/cinematicSettingGroups";
 
-const EDITORIAL_KEYS: (keyof VideoTriggerSettings)[] = [
-  "MIN_TURNS_BEFORE_FIRST", "MIN_TURNS_BETWEEN", "MAX_PER_SESSION", "PRESENTATION", "OVERLAY_CUE_ALIGNED", "MEMORY_LINK", "PRELOAD",
-];
-const TECHNICAL_KEYS: (keyof VideoTriggerSettings)[] = ["OVERLAY_VIDEO_GAIN_DB", "MUTE_CINEMATICS_ON_SMARTPHONE"];
+const group = (id: CinematicSettingGroup["id"]) => CINEMATIC_SETTING_GROUPS.find((entry) => entry.id === id)!;
 
 /** Header and rules of the Cinématiques screen. */
 export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
@@ -101,19 +99,9 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
       {!loading && (
         <>
           <div className="grid items-start gap-4 xl:grid-cols-2">
-            <AdminSection title="Expérience : ce que le joueur voit" description="Les règles éditoriales : quand une vidéo part, et laquelle." modified={modified(EDITORIAL_KEYS)} testId="cinematic-editorial">
-              <p className="text-xs font-medium text-muted-foreground">Rythme, en tours de parole du joueur</p>
-              <div className="grid grid-cols-3 gap-3">
-                <NumberSetting label="Première vidéo au tour" hint="Ex. 3 = aucune vidéo avant le 3e tour de parole."
-                  value={settings.MIN_TURNS_BEFORE_FIRST} onChange={(MIN_TURNS_BEFORE_FIRST) => update({ MIN_TURNS_BEFORE_FIRST })} />
-                <NumberSetting label="Tours entre deux vidéos" hint="Le temps de respirer entre deux cinématiques."
-                  value={settings.MIN_TURNS_BETWEEN} onChange={(MIN_TURNS_BETWEEN) => update({ MIN_TURNS_BETWEEN })} />
-                <NumberSetting label="Maximum par appel (0 = sans limite)" hint="Une même vidéo n'est jamais montrée deux fois dans un appel."
-                  value={settings.MAX_PER_SESSION} onChange={(MAX_PER_SESSION) => update({ MAX_PER_SESSION })} />
-              </div>
-
+            <AdminSection title={group("choice").title} description={group("choice").description} modified={modified(cinematicGroupKeys("choice"))} testId="cinematic-choice">
               <fieldset className="border-0 p-0" data-testid="cinematic-presentation" aria-label="Comment la vidéo apparaît">
-                <p className="text-xs font-medium text-muted-foreground">Comment la vidéo apparaît</p>
+                <p className="text-xs font-medium text-muted-foreground">Comment le plan entre</p>
                 <RadioGroup
                   value={presentation}
                   onValueChange={(value) => update({ PRESENTATION: cinematicPresentationFrom(value) as CinematicPresentation })}
@@ -129,16 +117,6 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                   </label>
                 </RadioGroup>
               </fieldset>
-              <label htmlFor="cinematic-overlay-cue" className="flex min-h-10 items-center gap-3 text-sm" title={`Éteint : la vidéo démarre au premier mot de la réponse. ${CUE_ALIGNED_HINT}`}>
-                <Switch
-                  id="cinematic-overlay-cue"
-                  data-testid="cinematic-overlay-cue"
-                  checked={settings.OVERLAY_CUE_ALIGNED === true}
-                  disabled={!overlay}
-                  onCheckedChange={(OVERLAY_CUE_ALIGNED) => update({ OVERLAY_CUE_ALIGNED })}
-                />
-                Démarrer quand la phrase illustrée est dite
-              </label>
               <label htmlFor="cinematic-memory-link" className="flex min-h-10 items-center gap-3 text-sm" title="Pendant la réponse seulement. Allumé : si le personnage raconte un souvenir qui a sa cinématique (« Timeline »), elle passe d'abord ; jamais une cinématique d'un jour plus tardif que celui raconté ; une ambiance seulement si la vidéo est celle du personnage. Éteint : choix actuel.">
                 <Switch
                   id="cinematic-memory-link"
@@ -149,7 +127,57 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                 />
                 Montrer le souvenir raconté, dans l'ordre du récit
               </label>
-              <label htmlFor="cinematic-preload" className="flex min-h-10 items-center gap-3 text-sm" title="Pendant la réponse seulement. Allumé : dès que le choix commence, le début des vidéos possibles (le souvenir raconté, puis les 3 meilleures) est préparé, sans rien montrer ; la vidéo choisie apparaît plus vite. Éteint : la vidéo se charge au moment du choix, comme avant.">
+            </AdminSection>
+
+            <AdminSection title={group("rhythm").title} description={group("rhythm").description} modified={modified(cinematicGroupKeys("rhythm"))} testId="cinematic-rhythm">
+              <div className="grid grid-cols-3 gap-3">
+                <NumberSetting label="Premier plan au tour" hint="Ex. 3 = aucune cinématique avant le 3e tour de parole."
+                  value={settings.MIN_TURNS_BEFORE_FIRST} onChange={(MIN_TURNS_BEFORE_FIRST) => update({ MIN_TURNS_BEFORE_FIRST })} />
+                <NumberSetting label="Tours entre deux plans" hint="Le temps de respirer entre deux cinématiques."
+                  value={settings.MIN_TURNS_BETWEEN} onChange={(MIN_TURNS_BETWEEN) => update({ MIN_TURNS_BETWEEN })} />
+                <NumberSetting label="Maximum par appel (0 = sans limite)" hint="Une même cinématique n'est jamais montrée deux fois dans un appel."
+                  value={settings.MAX_PER_SESSION} onChange={(MAX_PER_SESSION) => update({ MAX_PER_SESSION })} />
+              </div>
+              <div className="flex min-h-10 flex-wrap items-center gap-3">
+                <label htmlFor="cinematic-recount-spacing" className="flex items-center gap-3 text-sm" title="Allumé : quand le personnage continue de raconter le même moment (même jour du film que lors de la dernière cinématique, ou le jour suivant), l'écart entre deux plans devient plus court. Ailleurs, l'écart habituel. Éteint : l'écart habituel partout, comme avant.">
+                  <Switch
+                    id="cinematic-recount-spacing"
+                    data-testid="cinematic-recount-spacing"
+                    checked={settings.RECOUNT_SPACING === true}
+                    onCheckedChange={(RECOUNT_SPACING) => update({ RECOUNT_SPACING })}
+                  />
+                  Écart plus court pendant un récit
+                </label>
+                <label htmlFor="cinematic-recount-between" className="flex items-center gap-2 text-xs text-muted-foreground" title="Jamais plus long que l'écart habituel.">
+                  Tours entre deux plans du même récit
+                  <Input
+                    id="cinematic-recount-between"
+                    data-testid="cinematic-recount-between"
+                    type="number"
+                    min={1}
+                    max={10}
+                    step={1}
+                    value={settings.MIN_TURNS_BETWEEN_RECOUNT}
+                    disabled={settings.RECOUNT_SPACING !== true}
+                    className="h-9 w-20"
+                    onChange={(e) => update({ MIN_TURNS_BETWEEN_RECOUNT: Math.max(1, Math.round(Number(e.target.value) || 1)) })}
+                  />
+                </label>
+              </div>
+            </AdminSection>
+
+            <AdminSection title={group("start").title} description={group("start").description} modified={modified(cinematicGroupKeys("start"))} testId="cinematic-start">
+              <label htmlFor="cinematic-overlay-cue" className="flex min-h-10 items-center gap-3 text-sm" title={`Éteint : la vidéo démarre au premier mot de la réponse. ${CUE_ALIGNED_HINT}`}>
+                <Switch
+                  id="cinematic-overlay-cue"
+                  data-testid="cinematic-overlay-cue"
+                  checked={settings.OVERLAY_CUE_ALIGNED === true}
+                  disabled={!overlay}
+                  onCheckedChange={(OVERLAY_CUE_ALIGNED) => update({ OVERLAY_CUE_ALIGNED })}
+                />
+                Démarrer quand la phrase illustrée est dite
+              </label>
+              <label htmlFor="cinematic-preload" className="flex min-h-10 items-center gap-3 text-sm" title="Pendant la réponse seulement. Allumé : dès que le choix commence, le début des vidéos possibles (le souvenir raconté, puis les 3 meilleures) est préparé, sans rien montrer. Éteint : la vidéo se charge au moment du choix, comme avant.">
                 <Switch
                   id="cinematic-preload"
                   data-testid="cinematic-preload"
@@ -157,11 +185,11 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                   disabled={!overlay}
                   onCheckedChange={(PRELOAD) => update({ PRELOAD })}
                 />
-                Préparer les vidéos pendant le choix
+                Préparer les plans pendant le choix
               </label>
             </AdminSection>
 
-            <AdminSection title="Technique : son" description="Ne change pas le choix des vidéos." modified={modified(TECHNICAL_KEYS)} testId="cinematic-technical">
+            <AdminSection title={group("sound").title} description={group("sound").description} modified={modified(cinematicGroupKeys("sound"))} testId="cinematic-sound">
               <label htmlFor="cinematic-overlay-gain" className="flex min-h-10 items-center gap-3 text-sm" title="Vidéo pendant la réponse seulement. Valeur de départ : −15 dB. Sur iPhone/iPad, le réglage passe par Web Audio ; si la source ne le permet pas, la vidéo y reste muette.">
                 <Input
                   id="cinematic-overlay-gain"

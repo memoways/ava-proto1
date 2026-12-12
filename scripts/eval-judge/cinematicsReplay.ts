@@ -12,6 +12,8 @@
  * chronological guard filters the selector's candidates and its answer. « souvenirCovered » counts the turns whose
  * souvenir has a cinematic for the character, and how many show it.
  *
+ * Cinematics-souvenirs lot 5: `--rules recit` turns `RECOUNT_SPACING` on in memory (shorter spacing while the day told
+ * continues the day told at the last cinematic).
  * Lot 7: `--rules regex,strong,ambiance,rotation,ratings` turns the switches on in memory (nothing is saved);
  * `--labels <brouillon.json>` lays the draft labels over the videos read (nothing is written); `--path unseen`
  * replays the sessions as if the film had not been seen; `--spacing N` replaces the cinematic spacing.
@@ -34,7 +36,7 @@ const maxCostUsd = Number(args.get("max-cost") ?? 0.3);
 const outFile = args.get("out");
 const environment = args.get("env") ?? "sandbox-ulrich";
 const ruleNames = (args.get("rules") ?? "").split(",").map((name) => name.trim()).filter(Boolean);
-const RULES: Record<string, string> = { ambiance: "AMBIANCE_LINK", souvenirs: "MEMORY_LINK" };
+const RULES: Record<string, string> = { ambiance: "AMBIANCE_LINK", souvenirs: "MEMORY_LINK", recit: "RECOUNT_SPACING" };
 const unknownRules = ruleNames.filter((name) => !RULES[name]);
 if (unknownRules.length) fail(`Réglages inconnus : ${unknownRules.join(", ")} (${Object.keys(RULES).join(", ")})`);
 const switches = Object.fromEntries(ruleNames.map((name) => [RULES[name], true]));
@@ -58,6 +60,7 @@ const [bench, overlay, director, eligibility, selectionRules, feedbackBoard, set
   import("@/services/experienceFrame"),
   import("@/services/cinematicMemoryLink"),
 ]);
+const recountSpacing = await import("@/services/cinematicRecountSpacing");
 type Corpus = import("@/services/cinematicsBench").BenchCorpus;
 type Case = import("@/services/cinematicsBench").BenchCase;
 type Row = import("@/services/cinematicsBench").BenchRow;
@@ -144,6 +147,7 @@ interface Prepared {
 const prepared: Prepared[] = [];
 const coverable = new Map<string, string[]>();
 let unreadable = 0;
+let recountTurns = 0;
 for (const item of corpus.cases) {
   const history = logs.get(item.sessionId)?.log ?? [];
   const exchange = bench.locateExchange(history, item.turn, item.replyExcerpt);
@@ -151,6 +155,12 @@ for (const item of corpus.cases) {
   const plays = corpus.sessions.find((entry) => entry.id === item.sessionId)!.plays.filter((play) => play.turn < item.turn);
   const played = plays.map((play) => play.videoId);
   const lastVideoTurn = plays.length ? Math.max(...plays.map((play) => play.turn)) : null;
+  // Lot 5 (`--rules recit`): the day told at the last cinematic and now, for the shorter spacing while the story continues.
+  const dayAt = (refs: readonly string[] | undefined) => memoryLink.toldDay(memoryLink.ownMemoryRefs(refs, item.character));
+  const previousDay = lastVideoTurn != null ? dayAt(bench.locateExchange(history, lastVideoTurn)?.souvenirRefs) : null;
+  const spacing = recountSpacing.effectiveCinematicSpacing({ ...triggers, RECOUNT_SPACING: switches.RECOUNT_SPACING === true },
+    { previous: previousDay, current: dayAt(exchange.souvenirRefs) });
+  if (spacing.recount) recountTurns += 1;
   const playable = videos.filter((video) => Boolean(video.video_url));
   const eligible = eligibility.selectEligibleVideos(playable, { currentCharacter: item.character, playedVideoIds: played });
   const guard = (video: Video) => director.validateDirectorDecision(
@@ -161,7 +171,7 @@ for (const item of corpus.cases) {
       availableVideoIds: playable.map((entry) => entry.id), eligibleVideoIds: eligible.map((entry) => entry.id),
       lastVideoTurn,
       minimumVideoTurn: triggers.ENABLED ? triggers.MIN_TURNS_BEFORE_FIRST : Number.MAX_SAFE_INTEGER,
-      minimumTurnsBetweenVideos: triggers.MIN_TURNS_BETWEEN, maximumVideosPerSession: triggers.MAX_PER_SESSION,
+      minimumTurnsBetweenVideos: spacing.minBetween, maximumVideosPerSession: triggers.MAX_PER_SESSION,
     });
   const plan = selectionRules.planCinematicTurn({ switches, userText: exchange.userText, replyText: exchange.replyText,
     path: pathOverride ?? filmAnswers.get(item.sessionId) ?? null });
@@ -205,6 +215,7 @@ for (const item of corpus.cases) {
   });
 }
 if (unreadable) log(`ℹ ${unreadable} tours sans réplique lisible, écartés`);
+if (switches.RECOUNT_SPACING) log(`Écart pendant un récit : ${recountTurns} tours suivent le jour de la dernière cinématique`);
 
 // ── Cost, announced before any call ────────────────────────────────────────
 
@@ -272,7 +283,7 @@ for (let run = 0; run < runs; run += 1) {
 const costUsd = (inputTokens * price.input + outputTokens * price.output) / 1e6;
 const summary = {
   date: new Date().toISOString(), code: codeSha(), environment, model, runs, corpus: corpus.feedback,
-  turns: prepared.length, unreadable, calls, inputTokens, outputTokens, costUsd,
+  turns: prepared.length, unreadable, recountTurns, calls, inputTokens, outputTokens, costUsd,
   rules: ruleNames, labels: labelsFile ?? null, path: pathOverride ?? "session",
   settings: { enabled: triggers.ENABLED, minTurnsBeforeFirst: triggers.MIN_TURNS_BEFORE_FIRST, minTurnsBetween: triggers.MIN_TURNS_BETWEEN, maxPerSession: triggers.MAX_PER_SESSION },
   pipeline: bench.cinematicsMeasures(corpus, rows, "pipeline", coverable),

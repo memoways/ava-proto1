@@ -75,6 +75,7 @@ import {
   CINEMATIC_OVERLAY_CLOSE_MS,
   CINEMATIC_OVERLAY_REVEAL_MS,
   cinematicOverlayStartDeadlineMs,
+  overlayStartBufferDeadline,
   overlayStartReport,
   OVERLAY_MIN_REMAINING_SPEECH_MS,
   cinematicDroppedBeforePlayback,
@@ -201,7 +202,8 @@ import {
 } from "@/services/prd4Questionnaire";
 import { getVideoTriggersCached, type VideoTriggerRow } from "@/services/videoTriggerService";
 import { createCinematicPrewarmer, memoryPrewarmCandidates, spacingAllowsCinematic } from "@/services/cinematicPrewarm";
-import { ownMemoryRefs } from "@/services/cinematicMemoryLink";
+import { ownMemoryRefs, toldDay } from "@/services/cinematicMemoryLink";
+import { effectiveCinematicSpacing, recountSpacingJournal } from "@/services/cinematicRecountSpacing";
 import { videoNature, selectEligibleVideos } from "@/services/videoEligibility";
 import {
   buildExtractPostVideoContext,
@@ -500,6 +502,8 @@ const IndexPRD4 = () => {
   const gameplaySettingsLoadRef = useRef<Promise<GameplaySettings> | null>(null);
   const triggeredVideoIdsRef = useRef<string[]>([]);
   const lastVideoTurnRef = useRef<number>(-Infinity);
+  // Cinematics-souvenirs lot 5: the day told when the last cinematic was decided (shorter spacing while the story continues).
+  const lastVideoDayRef = useRef<string | null>(null);
   const videoTriggerSettingsRef = useRef<VideoTriggerSettings>(videoTriggerDefaults);
   // Film extracts: own settings, own spacing, own pending decision (never mixed with the cinematics').
   const extractSettingsRef = useRef<ExtractSettings>(extractDefaults);
@@ -576,7 +580,7 @@ const IndexPRD4 = () => {
   // Cinematics-souvenirs lot 4 (« PRELOAD », off by default): warms candidate cinematics during the choice, never plays.
   const cinematicPrewarmRef = useRef(createCinematicPrewarmer());
   const cinematicMetaRef = useRef<{ turnId: string; turnIndex: number; reason: string | null; confidence: number | null;
-    orchestrationVersionId: string | null; previousLastVideoTurn: number } | null>(null);
+    orchestrationVersionId: string | null; previousLastVideoTurn: number; previousLastVideoDay: string | null } | null>(null);
   // Voice pacing (emotions lot 1, 27 Nov 2026): rendered intensity history per character,
   // so a reply climbs one step at most and flares up at most once per outburst window.
   const pacingHistoryRef = useRef(new Map<string, PacingEntry[]>());
@@ -1503,6 +1507,7 @@ const IndexPRD4 = () => {
     triggeredVideoIdsRef.current = [];
     watchedVideosRef.current = [];
     lastVideoTurnRef.current = -Infinity;
+    lastVideoDayRef.current = null;
     lastExtractTurnRef.current = -Infinity;
     extractMetaRef.current = null;
     pendingPostVideoContextRef.current = null;
@@ -1774,14 +1779,19 @@ const IndexPRD4 = () => {
     if (cinematicDroppedBeforePlayback(previous, next)) {
       const skipped = event.type === "skip";
       const stage = previous.phase;
-      const startReport = overlayStartReport(previous, performance.now(), cinematicOverlayStartDeadlineMs(videoNature(video) === "extract"));
+      const report = overlayStartReport(previous, performance.now(), cinematicOverlayStartDeadlineMs(videoNature(video) === "extract"));
+      // Lot 5: how much media the player held when the start was dropped (0 = nothing arrived, ≥ 4 = it was ready).
+      const startReport = report ? { ...report, bufferedAheadS: cinematicPlayerRef.current?.getBufferedAheadSeconds() ?? null } : report;
       trackEvent("prd4_video_cancelled", { session_id: sid, video_id: video.id, stage, reason: skipped ? "skipped" : reason ?? event.type,
         ...(startReport ?? {}),
         presentation: previous.phase !== "idle" ? previous.presentation : null });
       if (!skipped) {
         // Never shown: the director may offer it again later.
         triggeredVideoIdsRef.current = triggeredVideoIdsRef.current.filter((id) => id !== video.id);
-        if (meta) lastVideoTurnRef.current = meta.previousLastVideoTurn;
+        if (meta) {
+          lastVideoTurnRef.current = meta.previousLastVideoTurn;
+          lastVideoDayRef.current = meta.previousLastVideoDay;
+        }
         if (extractMetaRef.current?.videoId === video.id) lastExtractTurnRef.current = extractMetaRef.current.previousLastExtractTurn;
       }
       if (sid && meta) void appendExperienceEvent({
@@ -2152,9 +2162,11 @@ const IndexPRD4 = () => {
             if (rules.PRELOAD !== true || rules.MEMORY_LINK !== true || cinematicPresentationFrom(rules.PRESENTATION) !== "overlay") return;
             if (!isCurrentTurn() || cinematicRef.current.phase !== "idle") return;
             const last = Number.isFinite(lastVideoTurnRef.current) ? lastVideoTurnRef.current : null;
-            if (!spacingAllowsCinematic({ turnIndex, lastVideoTurn: last, minBetween: rules.MIN_TURNS_BETWEEN,
-              minBeforeFirst: rules.MIN_TURNS_BEFORE_FIRST })) return;
             const own = ownMemoryRefs(refs, turnCharacter);
+            // Same spacing rule as the guard, the shorter one included while the story continues (lot 5).
+            const spacing = effectiveCinematicSpacing(rules, { previous: lastVideoDayRef.current, current: toldDay(own) });
+            if (!spacingAllowsCinematic({ turnIndex, lastVideoTurn: last, minBetween: spacing.minBetween,
+              minBeforeFirst: rules.MIN_TURNS_BEFORE_FIRST })) return;
             if (!own.length) return;
             void getVideoTriggersCached().then((videos) => {
               if (!isCurrentTurn()) return;
@@ -2339,11 +2351,14 @@ const IndexPRD4 = () => {
           latePlaybackStart = onPlaybackStart;
           if (avatarPlaybackAt != null) onPlaybackStart();
         }
+        // Cinematics-souvenirs lot 5 (« RECOUNT_SPACING », off by default): the day told this turn, for the shorter spacing.
+        const turnToldDay = toldDay(ownMemoryRefs((result.sentMemories ?? []).map((memory) => memory.ref), turnCharacter));
         const guardDirector = (decision: ExperienceDirectorDecisionV1,
           director: { config: PRD4PostTurnEvaluation["orchestration_config"]; versionId: string | null | undefined },
           videos: VideoTriggerRow[]) => {
           const directorConfig = director.config;
           const settings = videoTriggerSettingsRef.current;
+          const spacing = effectiveCinematicSpacing(settings, { previous: lastVideoDayRef.current, current: turnToldDay });
           return validateDirectorDecision(decision, {
             configPublished: Boolean(director.versionId && directorConfig),
             currentCharacter: activeCharacterRef.current,
@@ -2357,7 +2372,7 @@ const IndexPRD4 = () => {
             }).map((video) => video.id),
             lastVideoTurn: Number.isFinite(lastVideoTurnRef.current) ? lastVideoTurnRef.current : null,
             minimumVideoTurn: settings.ENABLED ? settings.MIN_TURNS_BEFORE_FIRST : Number.MAX_SAFE_INTEGER,
-            minimumTurnsBetweenVideos: settings.MIN_TURNS_BETWEEN,
+            minimumTurnsBetweenVideos: spacing.minBetween,
             maximumVideosPerSession: settings.MAX_PER_SESSION,
             cinematicsEnabled: directorConfig?.editor.allowCinematics ?? true,
             resultIsCurrent: isCurrentTurn(),
@@ -2394,9 +2409,11 @@ const IndexPRD4 = () => {
           orchestrationVersionId: string | null; source: string; latencyMs?: number; extra?: Record<string, unknown> }) => {
           const sid = sessionIdRef.current;
           cinematicMetaRef.current = { turnId, turnIndex, reason: decision.reason, confidence: decision.confidence,
-            orchestrationVersionId: decision.orchestrationVersionId, previousLastVideoTurn: lastVideoTurnRef.current };
+            orchestrationVersionId: decision.orchestrationVersionId, previousLastVideoTurn: lastVideoTurnRef.current,
+            previousLastVideoDay: lastVideoDayRef.current };
           triggeredVideoIdsRef.current = [...triggeredVideoIdsRef.current, video.id];
           lastVideoTurnRef.current = turnIndex;
+          lastVideoDayRef.current = turnToldDay;
           trackEvent("prd4_video_recommended", { session_id: sid, turn_id: turnId, video_id: video.id, confidence: decision.confidence,
             presentation, source: decision.source });
           if (sid) void appendExperienceEvent({
@@ -2529,7 +2546,8 @@ const IndexPRD4 = () => {
                 // The backoffice rules as applied this turn, to check the spacing against the settings.
                 rules: { minTurnsBeforeFirst: rules.MIN_TURNS_BEFORE_FIRST, minTurnsBetween: rules.MIN_TURNS_BETWEEN,
                   maxPerSession: rules.MAX_PER_SESSION, lastVideoTurn: Number.isFinite(lastVideoTurnRef.current) ? lastVideoTurnRef.current : null,
-                  played: triggeredVideoIdsRef.current.length }, ...overlayJournal() });
+                  played: triggeredVideoIdsRef.current.length,
+                  ...recountSpacingJournal(rules, { previous: lastVideoDayRef.current, current: turnToldDay }) }, ...overlayJournal() });
               return;
             }
             const before = replyStillAhead();
@@ -2625,6 +2643,7 @@ const IndexPRD4 = () => {
               triggeredVideoIdsRef.current = triggeredVideoIdsRef.current.filter((id) => id !== video.id);
               if (cinematicMetaRef.current?.turnId === turnId) {
                 lastVideoTurnRef.current = cinematicMetaRef.current.previousLastVideoTurn;
+                lastVideoDayRef.current = cinematicMetaRef.current.previousLastVideoDay;
                 cinematicMetaRef.current = null;
               }
               logOverlaySkip(!late.inFlight ? "overlay_reply_over" : late.enough ? reason : "overlay_reply_too_short",
@@ -2755,7 +2774,8 @@ const IndexPRD4 = () => {
           // Reserved at decision time: never offered twice, counted for the extracts' own spacing.
           extractMetaRef.current = { videoId: video.id, question: userText, previousLastExtractTurn: lastExtractTurnRef.current };
           cinematicMetaRef.current = { turnId, turnIndex, reason: selection.reason || null, confidence: selection.confidence,
-            orchestrationVersionId: director.versionId ?? null, previousLastVideoTurn: lastVideoTurnRef.current };
+            orchestrationVersionId: director.versionId ?? null, previousLastVideoTurn: lastVideoTurnRef.current,
+            previousLastVideoDay: lastVideoDayRef.current };
           triggeredVideoIdsRef.current = [...triggeredVideoIdsRef.current, video.id];
           lastExtractTurnRef.current = turnIndex;
           trackEvent("prd4_video_recommended", { session_id: sid, turn_id: turnId, video_id: video.id, confidence: selection.confidence,
@@ -4461,6 +4481,7 @@ const IndexPRD4 = () => {
         volume={overlayActive ? overlayVideoVolume(videoTriggerSettingsRef.current.OVERLAY_VIDEO_GAIN_DB) : 1}
         allowFullscreen={!overlayActive}
         fadeOutMs={overlayActive && overlayFading ? CINEMATIC_OVERLAY_CLOSE_MS : 0}
+        startBufferDeadline={cinematic.phase === "overlay_waiting" ? overlayStartBufferDeadline(cinematic.decidedAt, overlayDeadlineMs) : null}
         showSkip={teaserActive || (interludeActive && cinematic.phase === "playing")}
         touchFirst={touchFirst}
         videoMode={effectiveSmartphoneVideoMode(getDeviceClass(), videoTriggerSettingsRef.current.SMARTPHONE_VIDEO_MODE)}

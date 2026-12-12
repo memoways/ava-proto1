@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import Hls from "hls.js";
 import { cn } from "@/lib/utils";
-import { START_BUFFER_MAX_WAIT_MS, START_BUFFER_S, bufferedAheadSeconds, mediaDurationMs, resolveNativeVideoSource } from "@/services/videoPlayback";
+import { START_BUFFER_S, bufferedAheadSeconds, mediaDurationMs, resolveNativeVideoSource, startBufferWaitOver } from "@/services/videoPlayback";
 import { attachVideoGain, canRouteThroughGain, getVideoGain, isIosWebKit, keepVideoGainAudible } from "@/services/videoGain";
 import { getAudioContextState } from "@/services/audioPlayback";
 import {
@@ -65,6 +65,8 @@ export interface GumletVideoPlayerHandle {
   getMediaDurationMs: () => number | null;
   /** Current position in the media in ms; null without a media (live rating, cinematics lot 2). */
   getCurrentTimeMs: () => number | null;
+  /** Seconds of media buffered ahead of the playhead; null without an element (journal of a dropped start). */
+  getBufferedAheadSeconds: () => number | null;
 }
 
 interface GumletVideoPlayerProps {
@@ -107,6 +109,11 @@ interface GumletVideoPlayerProps {
    * this many milliseconds, instead of pausing at once. 0 (default): no fade.
    */
   fadeOutMs?: number;
+  /**
+   * `performance.now()` time past which a later cinematic stops waiting for its full start buffer and plays with what
+   * it has (overlay, cinematics-souvenirs lot 5: before the 2.5 s start deadline). Absent: the usual 4 s cap.
+   */
+  startBufferDeadline?: number | null;
 }
 
 /**
@@ -131,6 +138,7 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
   videoMode = "current",
   panStart,
   fadeOutMs = 0,
+  startBufferDeadline = null,
 }, ref) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -154,6 +162,8 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
   /** The first play (user gesture) blesses the element; only later cinematics wait for a buffer. */
   const hasPlayedRef = useRef(false);
   const startWaitRef = useRef<{ generation: number; since: number; timer: number | null } | null>(null);
+  const startBufferDeadlineRef = useRef(startBufferDeadline);
+  startBufferDeadlineRef.current = startBufferDeadline;
   const [sourceEpoch, setSourceEpoch] = useState(0);
   // The pointer is hidden while a video plays; moving the mouse shows it briefly
   // so « Passer » stays reachable.
@@ -310,7 +320,7 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
         wait = { generation, since: performance.now(), timer: null };
         startWaitRef.current = wait;
       }
-      if (performance.now() - wait.since < START_BUFFER_MAX_WAIT_MS) {
+      if (!startBufferWaitOver(performance.now(), wait.since, startBufferDeadlineRef.current)) {
         if (!wait.timer) {
           const pending = wait;
           pending.timer = window.setTimeout(() => {
@@ -357,6 +367,10 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
       if (video && isIosWebKit()) requestGain(video);
     },
     getMediaDurationMs: () => mediaDurationMs(videoRef.current),
+    getBufferedAheadSeconds: () => {
+      const video = videoRef.current;
+      return video ? Math.round(bufferedAheadSeconds(video) * 10) / 10 : null;
+    },
     getCurrentTimeMs: () => {
       const seconds = videoRef.current?.currentTime;
       return typeof seconds === "number" && Number.isFinite(seconds) ? Math.round(seconds * 1000) : null;
