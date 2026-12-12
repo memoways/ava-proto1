@@ -3,9 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Cinématiques : le passé ne les retient plus)  
+> **Last Updated**: 2026-12-12 (Cinématiques : plan « images-souvenirs »)  
 
 ---
+
+## 2026-12-12 — La moitié des vidéos « manquantes » existent déjà
+
+En relisant les retours du mode test, une surprise : sur les moments où Ulrich disait « il en manquait une », la
+vidéo existe souvent (Max qui s'effondre, la voiture du thermos, le mort sous l'abri). Ce n'est pas la production qui
+manque, c'est le choix. Et la vidéo notée 0 était notée 5 ailleurs : même image, mauvais moment. D'où le plan :
+relier chaque vidéo au souvenir et au jour qu'elle montre, et trier chaque retour en une action.
 
 ## 2026-12-12 — Le passé ne retient plus les cinématiques
 

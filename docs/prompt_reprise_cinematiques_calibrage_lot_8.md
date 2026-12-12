@@ -1,6 +1,6 @@
 # Prompt de reprise : lot 8, calibrage et production
 
-> **Caduc depuis le 12 décembre 2026** : la règle du récit au passé est retirée et le cap a changé (décision d'Ulrich). Ce lot 8 est remplacé par un plan cinématiques.
+> **Caduc depuis le 12 décembre 2026** : la règle du récit au passé est retirée et le cap a changé (décision d'Ulrich). Ce lot 8 est remplacé par le [plan cinématiques-souvenirs](plan_cinematiques_souvenirs.md) ; prochain lot : [lot 1](prompt_reprise_cinematiques_souvenirs_lot_1.md).
 
 À coller dans un nouveau chat ouvert sur le dépôt Ava Proto 1.
 

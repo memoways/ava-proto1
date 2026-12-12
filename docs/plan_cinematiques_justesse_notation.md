@@ -1,5 +1,8 @@
 # Cinématiques : jouées en entier, plus justes, plus variées, notées
 
+> **Suite remplacée le 12 décembre 2026** par le [plan cinématiques-souvenirs](plan_cinematiques_souvenirs.md) : la règle
+> du récit au passé est retirée (PR 494), le lot 8 ci-dessous y est absorbé.
+
 Approuvé par Ulrich le 10 décembre 2026.
 Tâche Notion : [Cinématiques AVA : jouées en entier, plus justes, plus variées, notées](https://app.notion.com/p/43262322e5958121bbaac7df7ccc088f).
 Chaque lot ajoute un reçu daté (PR, SHA, mesure) sur cette tâche et coche sa case.
