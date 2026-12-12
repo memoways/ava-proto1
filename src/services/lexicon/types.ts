@@ -67,13 +67,6 @@ export interface Lexicon {
     /** The whole question only asks who a name is. Case-sensitive. */
     asksOnlyWho: RegExp;
     asksFeelingNow: RegExp;
-    /** A reply sentence telling past facts. */
-    past: RegExp;
-    /**
-     * Words the `past` pattern wrongly reads as past (global flag), removed first when the « récit au passé » fix is on
-     * (cinematics lot 7): conditionals and words that merely end like an imparfait.
-     */
-    pastFalsePositives?: RegExp;
     /** A reply sentence saying what the character lives or feels now, whatever its tense. */
     feelingNow: RegExp;
     /**

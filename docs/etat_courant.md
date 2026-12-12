@@ -1,4 +1,6 @@
 **Cinématiques : vidéo choisie montrée et réglages simplifiés (12 décembre, code client, aucune migration)** : appel
+**Cinématiques : la règle du récit au passé est retirée (12 décembre, décision d'Ulrich)** : les vidéos illustrent les souvenirs racontés, plus rien ne les retient parce que la réplique parle du passé. Remplace ce qui suit sur cette règle. Aucun appel réel depuis, non publié. Suite : plan cinématiques (algorithme, retours de test, production).
+
 `e978faa1` sans aucune vidéo (7 tours retenus par le récit au passé, 2 vidéos choisies puis perdues au chargement,
 corrigé). Réglages regroupés « Expérience » et « Technique » ; rotation, notes et « Labels minimum » retirés. Vérifié
 sur l'admin locale, sans enregistrement ; **pas vérifié en appel réel**, publication à faire.

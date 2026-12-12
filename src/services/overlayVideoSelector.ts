@@ -64,8 +64,6 @@ export interface OverlaySelectionInput {
   timeoutMs?: number;
   /** Cinematics lot 7: the answer may link by emotion or stake. */
   ambiance?: boolean;
-  /** Cinematics lot 7: during an account, only a video showing what is said. */
-  strongLinkOnly?: boolean;
 }
 
 export type OverlaySelectorLLM = (messages: Message[], options: { signal?: AbortSignal; timeoutMs: number }) => Promise<string>;
@@ -262,7 +260,6 @@ export function checkOverlayLink(
   replyText: string,
   video: Pick<VideoTriggerRow, "title" | "context" | "description" | "ai_description" | "themes"> & { transcription?: string | null },
   extraNames: readonly string[] = [],
-  options: { requireSharedWord?: boolean } = {},
 ): { ok: true } | { ok: false; detail: string } {
   const reply = cueWords(link.replyCue, extraNames);
   if (!reply.content.length) return { ok: false, detail: reply.names.length ? "name_only" : "no_reply_cue" };
@@ -277,11 +274,6 @@ export function checkOverlayLink(
   if (!fromVideo.some((word) => wordIn(word, videoIndex.words, videoIndex.stems))) return { ok: false, detail: "cue_not_in_video" };
   const shared = inReply.some((word) => wordIn(word, videoIndex.words, videoIndex.stems));
   const paraphraseAccepted = link.confidence >= OVERLAY_PARAPHRASE_MIN_CONFIDENCE;
-  if (options.requireSharedWord) {
-    // Cinematics lot 7, account in progress: the shared word and the confidence are both required.
-    if (!shared) return { ok: false, detail: "no_shared_word" };
-    return paraphraseAccepted ? { ok: true } : { ok: false, detail: "account_needs_strong_link" };
-  }
   if (!shared && !paraphraseAccepted) return { ok: false, detail: "no_shared_word" };
   return { ok: true };
 }
@@ -291,7 +283,7 @@ export function checkOverlayLink(
  * `candidates` must be in prompt order (orderOverlayCandidates with the same reply): « v3 » is the third.
  */
 export function parseOverlaySelection(raw: string, candidates: readonly VideoTriggerRow[], replyText: string, extraNames: readonly string[] = [],
-  options: { ambiance?: boolean; strongLinkOnly?: boolean } = {}):
+  options: { ambiance?: boolean } = {}):
   { status: "selected"; videoId: string; confidence: number; reason: string; replyCue: string; videoCue: string; link?: "ambiance" }
   | { status: "none" | "low_confidence" | "weak_link" | "invalid"; detail?: string } {
   const match = raw.match(/\{[\s\S]*\}/);
@@ -309,7 +301,7 @@ export function parseOverlaySelection(raw: string, candidates: readonly VideoTri
   if (confidence < OVERLAY_MIN_CONFIDENCE) return { status: "low_confidence", detail: String(confidence) };
   const replyCue = typeof value.replyCue === "string" ? capVideoText(value.replyCue, CUE_MAX_CHARS) : "";
   const videoCue = typeof value.videoCue === "string" ? capVideoText(value.videoCue, CUE_MAX_CHARS) : "";
-  if (options.ambiance && !options.strongLinkOnly && value.link === "ambiance") {
+  if (options.ambiance && value.link === "ambiance") {
     const mood = typeof value.mood === "string" ? normalizeWord(value.mood.trim()) : "";
     const labels = [...(video.emotions ?? []), ...(video.stakes ?? []), ...(video.themes ?? [])];
     const label = labels.find((entry) => normalizeWord(entry.trim()) === mood);
@@ -322,7 +314,7 @@ export function parseOverlaySelection(raw: string, candidates: readonly VideoTri
     }
     return { status: "selected", videoId: video.id, confidence, reason: `« ${replyCue} » ↔ ambiance ${label}`, replyCue, videoCue: label, link: "ambiance" };
   }
-  const link = checkOverlayLink({ replyCue, videoCue, confidence }, replyText, video, extraNames, { requireSharedWord: options.strongLinkOnly });
+  const link = checkOverlayLink({ replyCue, videoCue, confidence }, replyText, video, extraNames);
   if ("detail" in link) return { status: "weak_link", detail: link.detail };
   return { status: "selected", videoId: video.id, confidence, reason: `« ${replyCue} » ↔ ${videoCue}`, replyCue, videoCue };
 }
@@ -347,7 +339,7 @@ export async function selectOverlayVideo(input: OverlaySelectionInput, llm: Over
     ]);
     if (answer === "timeout") return { status: "timeout", latencyMs: elapsed() };
     const parsed = parseOverlaySelection(answer, orderOverlayCandidates(input.candidates, input.replyText), input.replyText,
-      [input.characterName], { ambiance: input.ambiance, strongLinkOnly: input.strongLinkOnly });
+      [input.characterName], { ambiance: input.ambiance });
     return { ...parsed, latencyMs: elapsed() };
   } catch (error) {
     if (controller.signal.reason === "overlay-selection-timeout") return { status: "timeout", latencyMs: elapsed() };

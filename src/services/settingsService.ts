@@ -955,10 +955,6 @@ export interface VideoTriggerSettings {
    * en direct pendant chaque cinématique, enregistrée dans `cinematic_feedback`. Rien n'est envoyé au personnage.
    */
   LIVE_TEST_MODE: boolean;
-  /** Toujours actif (sans réglage à l'écran) : « jamais », « pourrait »… ne sont pas lus comme du passé. */
-  RECOUNT_REGEX_FIX: boolean;
-  /** Pendant un récit au passé, parcours « j'ai vu » : une cinématique qui montre exactement ce qui est dit. */
-  RECOUNT_ALLOWS_STRONG_LINK: boolean;
   /** Superposition : lien d'ambiance (émotion, enjeu, thème) quand aucun lien concret n'existe. */
   AMBIANCE_LINK: boolean;
 }
@@ -977,8 +973,6 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   SMARTPHONE_VIDEO_MODE: DEFAULT_SMARTPHONE_VIDEO_MODE,
   SMARTPHONE_PAN_START: DEFAULT_SMARTPHONE_PAN_START,
   LIVE_TEST_MODE: false,
-  RECOUNT_REGEX_FIX: true,
-  RECOUNT_ALLOWS_STRONG_LINK: false,
   AMBIANCE_LINK: false,
 };
 

@@ -1,5 +1,7 @@
 # Prompt de reprise : lot 8, calibrage et production
 
+> **Caduc depuis le 12 décembre 2026** : la règle du récit au passé est retirée et le cap a changé (décision d'Ulrich). Ce lot 8 est remplacé par un plan cinématiques.
+
 À coller dans un nouveau chat ouvert sur le dépôt Ava Proto 1.
 
 **Ce qu'il fait** : après une série d'appels en mode test, rejoue les tours, compare à la ligne de base, ajuste les

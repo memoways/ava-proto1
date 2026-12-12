@@ -3,7 +3,7 @@
  * measures it against the testers' feedback. Selection, guards and settings are read as they are; nothing is written
  * in the database (admin_settings writes are refused, production is refused).
  *
- * Two layers per turn: « pipeline » (past-recount rule, guards with the cinematics played before this turn, then the
+ * Two layers per turn: « pipeline » (guards with the cinematics played before this turn, then the
  * selector) and « selector » (same selector on every video of the character not played yet, rules lifted).
  * Not replayed: time left in the reply, extract priority, a cinematic still on screen.
  *
@@ -29,7 +29,7 @@ const maxCostUsd = Number(args.get("max-cost") ?? 0.3);
 const outFile = args.get("out");
 const environment = args.get("env") ?? "sandbox-ulrich";
 const ruleNames = (args.get("rules") ?? "").split(",").map((name) => name.trim()).filter(Boolean);
-const RULES: Record<string, string> = { regex: "RECOUNT_REGEX_FIX", strong: "RECOUNT_ALLOWS_STRONG_LINK", ambiance: "AMBIANCE_LINK" };
+const RULES: Record<string, string> = { ambiance: "AMBIANCE_LINK" };
 const unknownRules = ruleNames.filter((name) => !RULES[name]);
 if (unknownRules.length) fail(`Réglages inconnus : ${unknownRules.join(", ")} (${Object.keys(RULES).join(", ")})`);
 const switches = Object.fromEntries(ruleNames.map((name) => [RULES[name], true]));
@@ -133,7 +133,6 @@ interface Prepared {
   input: import("@/services/overlayVideoSelector").OverlaySelectionInput;
   layers: Record<"pipeline" | "selector", { blocked: string | null; candidates: Video[] }>;
   stages: Array<{ videoId: string; stage: string; detail: string | null }>;
-  strongLinkOnly: boolean;
 }
 
 const prepared: Prepared[] = [];
@@ -173,17 +172,17 @@ for (const item of corpus.cases) {
     const forCharacter = Boolean(video && eligibility.videoAvailableForCharacter(video, item.character));
     const reason = video ? guard(video).blockedReason : "cinematic_unavailable";
     const stage = bench.targetStage({
-      forCharacter, alreadyPlayed: played.includes(videoId), pastRecount: plan.held, guardReason: reason,
+      forCharacter, alreadyPlayed: played.includes(videoId), guardReason: reason,
       inPrompt: overlay.orderOverlayCandidates(allowed, exchange.replyText).some((entry) => entry.id === videoId),
     });
     return { videoId, stage, detail: stage === "guard" ? reason : null };
   });
   prepared.push({
-    item, input, stages, strongLinkOnly: plan.strongLinkOnly,
+    item, input, stages, 
     layers: {
       pipeline: {
         // The reason is read on a video the character could still show: the others only say « ineligible ».
-        blocked: plan.held ? "past_recount" : allowed.length ? null : `no_allowed_video:${eligible[0] ? guard(eligible[0]).blockedReason : "ineligible"}`,
+        blocked: allowed.length ? null : `no_allowed_video:${eligible[0] ? guard(eligible[0]).blockedReason : "ineligible"}`,
         candidates: allowed,
       },
       selector: { blocked: input.candidates.length ? null : "no_candidates", candidates: input.candidates },
@@ -194,15 +193,14 @@ if (unreadable) log(`ℹ ${unreadable} tours sans réplique lisible, écartés`)
 
 // ── Cost, announced before any call ────────────────────────────────────────
 
-const callKey = (entry: Prepared, candidates: readonly Video[], strong: boolean) =>
-  `${entry.item.id}|${strong ? "strong" : ""}|${overlay.orderOverlayCandidates([...candidates], entry.input.replyText).map((video) => video.id).join(",")}`;
-const strongFor = (entry: Prepared, layer: "pipeline" | "selector") => layer === "pipeline" && entry.strongLinkOnly;
+const callKey = (entry: Prepared, candidates: readonly Video[]) =>
+  `${entry.item.id}|${overlay.orderOverlayCandidates([...candidates], entry.input.replyText).map((video) => video.id).join(",")}`;
 const promptChars = new Map<string, number>();
 for (const entry of prepared) {
   for (const layer of ["pipeline", "selector"] as const) {
     const { blocked, candidates } = entry.layers[layer];
     if (blocked) continue;
-    promptChars.set(callKey(entry, candidates, strongFor(entry, layer)), overlay.buildOverlaySelectorMessages({ ...entry.input, candidates }).reduce((sum, message) => sum + message.content.length, 0));
+    promptChars.set(callKey(entry, candidates), overlay.buildOverlaySelectorMessages({ ...entry.input, candidates }).reduce((sum, message) => sum + message.content.length, 0));
   }
 }
 const price = feedbackBoard.STRUCTURING_PRICE;
@@ -223,12 +221,12 @@ for (let run = 0; run < runs; run += 1) {
     for (const layer of ["pipeline", "selector"] as const) {
       const { blocked, candidates } = entry.layers[layer];
       if (blocked) { rows.push({ caseId: entry.item.id, layer, run, status: blocked, picked: null, latencyMs: null }); continue; }
-      const key = callKey(entry, candidates, strongFor(entry, layer));
+      const key = callKey(entry, candidates);
       let selection = answers.get(key);
       for (let attempt = 0; !selection || (selection.status === "error" && attempt < 3); attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, selection ? 20_000 : pauseMs));
         calls += 1;
-        selection = await overlay.selectOverlayVideo({ ...entry.input, candidates, strongLinkOnly: strongFor(entry, layer), timeoutMs: BENCH_TIMEOUT_MS }, async (messages, options) => {
+        selection = await overlay.selectOverlayVideo({ ...entry.input, candidates, timeoutMs: BENCH_TIMEOUT_MS }, async (messages, options) => {
           const out = await llm.callLLMWithUsage(messages, {
             model, temperature: 0, max_tokens: overlay.OVERLAY_SELECTOR_MAX_TOKENS, reasoning: false, disableReasoning: true,
             timeoutMs: options.timeoutMs, signal: options.signal, feature_key: "eval_cinematic_selection",

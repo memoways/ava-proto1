@@ -51,7 +51,7 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   overlay_reply_too_short: "réplique trop courte pour superposer",
   overlay_reply_over: "réplique déjà terminée",
   overlay_extract_priority: "un extrait du film passe devant",
-  overlay_past_recount: "le personnage raconte des faits passés : pas de cinématique",
+  overlay_past_recount: "récit au passé : pas de cinématique (ancienne règle, retirée le 12 décembre 2026)",
   overlay_cinematic_playing: "une cinématique joue encore jusqu'à sa fin",
   out_of_chronology: "hors chronologie (autre jour que les souvenirs en jeu)",
   extract_no_candidate_in_order: "aucun extrait du bon jour",

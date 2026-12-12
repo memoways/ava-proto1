@@ -228,13 +228,11 @@ export type CinematicsMeasures = ReturnType<typeof cinematicsMeasures>;
 export function targetStage(input: {
   forCharacter: boolean;
   alreadyPlayed: boolean;
-  pastRecount: boolean;
   guardReason: string | null;
   inPrompt: boolean;
-}): "not_for_character" | "already_played" | "past_recount" | "guard" | "outside_prompt" | "selector" {
+}): "not_for_character" | "already_played" | "guard" | "outside_prompt" | "selector" {
   if (!input.forCharacter) return "not_for_character";
   if (input.alreadyPlayed) return "already_played";
-  if (input.pastRecount) return "past_recount";
   if (input.guardReason) return "guard";
   if (!input.inPrompt) return "outside_prompt";
   return "selector";

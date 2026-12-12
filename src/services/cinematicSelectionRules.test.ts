@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { planCinematicTurn } from "./cinematicSelectionRules";
-import { readPastRecount } from "./pastRecount";
 import {
   buildOverlaySelectorMessages, OVERLAY_SELECTOR_SYSTEM_PROMPT, overlaySelectorSystemPrompt, parseOverlaySelection,
 } from "./overlayVideoSelector";
@@ -11,43 +10,15 @@ const video = (id: string, extra: Partial<VideoTriggerRow> = {}) => ({
   context: null, description: null, ai_description: null, ...extra,
 }) as VideoTriggerRow;
 
-// No imparfait here: only the words the old pattern mistakes for one.
-const FALSE_PAST = "Je n'aurai jamais cru ça de lui. Tout serait parfait sans ce silence. Il faudrait partir tout de suite.";
-const ACCOUNT = "On est arrivés devant le chalet. La porte était ouverte et la neige tombait sur la voiture.";
-
-describe("past recount, false positives (lot 7)", () => {
-  it("holds on conditionals and look-alikes only while the switch is off", () => {
-    const input = { userText: "Alors ?", replyText: FALSE_PAST };
-    expect(readPastRecount(input).holds).toBe(true);
-    expect(readPastRecount({ ...input, fixFalsePositives: true }).holds).toBe(false);
-  });
-
-  it("still holds a real account", () => {
-    expect(readPastRecount({ userText: "Et puis", replyText: ACCOUNT, fixFalsePositives: true }).holds).toBe(true);
-    expect(readPastRecount({ userText: "Et puis", replyText: "Il pleurait sans bruit. Elle serrait le fusil contre elle.", fixFalsePositives: true }).holds).toBe(true);
-  });
-});
-
 describe("planCinematicTurn", () => {
-  const base = { userText: "Et puis", replyText: ACCOUNT, path: "seen" as const };
-
-  it("keeps the previous behaviour with every switch off", () => {
-    expect(planCinematicTurn({ ...base, switches: {} })).toMatchObject({ held: true, strongLinkOnly: false, ambiance: false });
-  });
-
-  it("lets a strong link through an account only for a player who saw the film", () => {
-    const switches = { RECOUNT_ALLOWS_STRONG_LINK: true, AMBIANCE_LINK: true };
-    expect(planCinematicTurn({ ...base, switches })).toMatchObject({ held: false, strongLinkOnly: true, ambiance: false });
-    expect(planCinematicTurn({ ...base, switches, path: "unseen" })).toMatchObject({ held: true, strongLinkOnly: false });
-    expect(planCinematicTurn({ ...base, switches, path: null })).toMatchObject({ held: true });
-  });
+  const neutral = { userText: "Tu es où ?", replyText: "Dans la cuisine, près de la fenêtre." };
 
   it("allows an ambiance when the film was not seen or the reply is emotional", () => {
     const switches = { AMBIANCE_LINK: true };
-    const neutral = { userText: "Tu es où ?", replyText: "Dans la cuisine, près de la fenêtre." };
     expect(planCinematicTurn({ ...neutral, switches, path: "seen" }).ambiance).toBe(false);
     expect(planCinematicTurn({ ...neutral, switches, path: "unseen" }).ambiance).toBe(true);
     expect(planCinematicTurn({ userText: "Ça va ?", replyText: "J'ai peur, maintenant.", switches, path: "seen" }).ambiance).toBe(true);
+    expect(planCinematicTurn({ ...neutral, switches: {}, path: "unseen" }).ambiance).toBe(false);
   });
 });
 
@@ -79,14 +50,5 @@ describe("selector with the lot 7 options", () => {
     expect(parseOverlaySelection(raw, [forest], reply).status).toBe("weak_link");
     expect(parseOverlaySelection(raw, [video("forest", { emotions: ["tristesse"] })], reply, [], { ambiance: true }))
       .toMatchObject({ status: "weak_link", detail: "mood_not_on_video" });
-  });
-
-  it("asks a shared word and a high confidence during an account", () => {
-    const shared = { videoId: "v1", replyCue: "la neige", videoCue: "la neige" };
-    expect(parseOverlaySelection(answer({ ...shared, confidence: 0.9 }), [forest], "La neige tombait.", [], { strongLinkOnly: true }).status).toBe("selected");
-    expect(parseOverlaySelection(answer({ ...shared, confidence: 0.75 }), [forest], "La neige tombait.", [], { strongLinkOnly: true }))
-      .toMatchObject({ detail: "account_needs_strong_link" });
-    expect(parseOverlaySelection(answer({ videoId: "v1", confidence: 0.95, replyCue: "la forêt", videoCue: "neige" }), [forest], "La forêt.", [], { strongLinkOnly: true }))
-      .toMatchObject({ detail: "no_shared_word" });
   });
 });

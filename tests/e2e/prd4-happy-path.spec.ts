@@ -1894,7 +1894,7 @@ test("superposition : réponse trop courte — pas de vidéo, la réponse reste 
   expect(fakes.getOverlaySelectionCount()).toBe(0);
 });
 
-test("superposition : récit au passé — la cinématique attend, la réponse reste normale", async ({ page }) => {
+test("superposition : récit au passé — la cinématique est bien recherchée", async ({ page }) => {
   test.setTimeout(60_000);
   const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Raconte-moi ta journée."];
   const longReply = "Ce matin j'ai rangé l'atelier, trié des vis, puis j'ai attendu le facteur qui n'est jamais venu, et la soirée a passé sans bruit.";
@@ -1903,15 +1903,13 @@ test("superposition : récit au passé — la cinématique attend, la réponse r
     overlaySelection: { videoId: null } });
   await speakThreeTurns(page, transcripts, 4_000);
   await expect.poll(() => fakes.getExperienceEvents().some((event) =>
-    event.event_type === "cinematic_blocked" && event.payload.blockedReason === "overlay_past_recount"), { timeout: 10_000 }).toBe(true);
-  await expect(overlayRoot(page)).toHaveCount(0);
-  expect(fakes.getExperienceEvents().some((event) => event.event_type === "cinematic_played")).toBe(false);
+    event.event_type === "cinematic_blocked" && event.payload.blockedReason === "overlay_selection_none"), { timeout: 10_000 }).toBe(true);
+  expect(fakes.getOverlaySelectionCount()).toBeGreaterThan(0);
 });
 
 test("superposition : aucune vidéo pertinente selon la sélection — la réponse reste normale", async ({ page }) => {
   test.setTimeout(60_000);
   const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Que fais-tu dans l'atelier ?"];
-  // Present tense on purpose: a reply that recounts past facts holds the cinematic back (lot 10), which is another test.
   const longReply = "Ce matin je range l'atelier, je trie des vis, j'attends le facteur qui ne vient jamais, et la soirée passe sans bruit.";
   const fakes = await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true,
     characterReplies: [undefined, undefined, longReply] as unknown as string[], extraSettings: OVERLAY_SETTINGS,

@@ -101,12 +101,6 @@ export const enLexicon: Lexicon = {
     asksFeeling: /(?<![\p{L}])(?:how (?:do|did|does) (?:you|that|it|this) (?:feel|make you feel)|how (?:are|were) you feeling|what (?:do|did) you feel|(?:does|did) (?:that|it|this) (?:make|leave) you(?!\s+(?:think|say|laugh))|do you feel|your feelings?)(?![\p{L}])/iu,
     asksOnlyWho: /^(?:(?:[Aa]nd|[Bb]ut|[Uu]m|[Ss]o|[Oo]k|[Oo]kay|[Yy]eah|[Yy]es|[Ww]ait)[\s,.…]+)*(?:[Ww]ho(?:['’]s| is| was)\s+\p{Lu}[\p{L}-]+(?:\s*,?\s*again)?|\p{Lu}[\p{L}-]+\s*,?\s*who(?:['’]s| is) that)[\s?.!…]*$/u,
     asksFeelingNow: /(?<![\p{L}])(?:how (?:do|does) (?:you|that|it|this) (?:feel|make you feel)|(?:do|are) you (?:feel|feeling|regret|regretting|afraid|scared|ok|okay|all right|alright)|how are you|your feelings?|today|nowadays|at the moment|now)(?![\p{L}])/iu,
-    past: new RegExp([
-      String.raw`(?<![\p{L}])(?:was|were|wasn['’]t|weren['’]t)(?![\p{L}])`,
-      String.raw`(?<![\p{L}])(?:i|he|she|it|we|they|you)\s+(?:never |just |only |still )?(?:had|did|didn['’]t|got|went|came|saw|said|took|told|heard|found|left|ran|stood|fell|gave|made|thought|knew|felt|kept|put|held|shot|began|broke|drove|sat|woke|couldn['’]t|[\p{L}]{3,}ed)(?![\p{L}])`,
-      String.raw`(?<![\p{L}])(?:i|he|she|we|they|you)['’](?:d|ve)\s+[\p{L}]+(?:ed|en)(?![\p{L}])`,
-      String.raw`(?<![\p{L}])(?:(?:\p{L}+|\d+) (?:days?|nights?|hours?|evenings?) ago|yesterday|the day before|the night before|that (?:day|night|morning|evening))(?![\p{L}])`,
-    ].join("|"), "iu"),
     feelingNow: new RegExp([
       String.raw`(?<![\p{L}])i (?:feel|can['’]t|cannot|can|don['’]t (?:know|understand|want|think)|know|want|think|believe|regret|miss|fear|understand|wish)(?![\p{L}])`,
       String.raw`(?<![\p{L}])(?:it|that|this) (?:makes me|haunts me|eats at me|weighs on me|burns|won['’]t leave me|still hurts|hurts)(?![\p{L}])`,
