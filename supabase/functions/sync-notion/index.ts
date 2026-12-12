@@ -30,6 +30,12 @@ import {
   parseVideoMemoryRefs,
   mapVideoDurationSeconds,
   VIDEO_DURATION_PROPERTY,
+  AMBIANCE_PROPERTY,
+  FILM_DAY_PROPERTY,
+  PLACE_PROPERTY,
+  isMissingCinematicDescriptionColumnError,
+  mapFilmDay,
+  mapVideoPlace,
 } from "../_shared/videoMetadata.ts";
 import {
   EMOTION_PROPERTY_NAMES,
@@ -95,6 +101,15 @@ interface VideoSyncResult {
   on_screen?: string[];
   memory_refs?: string[];
   after_reply?: boolean;
+  film_day?: string | null;
+  place?: string | null;
+  ambiance?: boolean;
+}
+
+interface CinematicDescriptionWarning {
+  title: string;
+  reason: "unreadable_day" | "columns_missing";
+  value?: string;
 }
 
 interface MemoryRefWarning {
@@ -409,6 +424,8 @@ serve(async (req) => {
     const memoryRefWarnings: MemoryRefWarning[] = [];
     let afterReplyColumnAvailable = true;
     let afterReplyPropertyFound = false;
+    let descriptionColumnsAvailable = true;
+    const descriptionWarnings: CinematicDescriptionWarning[] = [];
     let vocabularySynced = false;
     let vocabulary: VideoLabelLists = { themes: [], emotions: [], stakes: [], on_screen: [] };
     const vocabularyPages = {
@@ -496,6 +513,25 @@ serve(async (req) => {
         const afterReply = extractCheckbox(props[AFTER_REPLY_PROPERTY]);
         if (hasAfterReply) afterReplyPropertyFound = true;
 
+        // What the cinematic shows (cinematics-souvenirs lot 2): day, place, double use as ambiance.
+        // Like « Timeline », these are edited only in Notion: a present property is written even
+        // when emptied, an absent one (not created yet, renamed) never is.
+        const dayProp = props[FILM_DAY_PROPERTY];
+        const hasFilmDay = Boolean(dayProp) && ('select' in dayProp || Array.isArray(dayProp.rich_text));
+        const rawDay = hasFilmDay ? (extractSelect(dayProp) || extractRichText(dayProp)) : '';
+        const filmDay = mapFilmDay(rawDay);
+        if (rawDay.trim() && !filmDay) descriptionWarnings.push({ title, reason: 'unreadable_day', value: rawDay });
+        const placeProp = props[PLACE_PROPERTY];
+        const hasPlace = Boolean(placeProp) && ('select' in placeProp || Array.isArray(placeProp.rich_text));
+        const place = hasPlace ? mapVideoPlace(extractSelect(placeProp) || extractRichText(placeProp)) : null;
+        const hasAmbiance = typeof props[AMBIANCE_PROPERTY]?.checkbox === 'boolean';
+        const ambiance = extractCheckbox(props[AMBIANCE_PROPERTY]);
+        const descriptionFields = {
+          ...(hasFilmDay ? { film_day: filmDay } : {}),
+          ...(hasPlace ? { place } : {}),
+          ...(hasAmbiance ? { ambiance } : {}),
+        };
+
         const record = {
           notion_id: page.id,
           title,
@@ -527,6 +563,7 @@ serve(async (req) => {
           ...(memoryRefColumnAvailable && hasTimeline ? { memory_refs: memory.refs } : {}),
           // Same reason: an unchecked box must reach the database.
           ...(afterReplyColumnAvailable && hasAfterReply ? { after_reply: afterReply } : {}),
+          ...(descriptionColumnsAvailable ? descriptionFields : {}),
         });
         const writeVideo = async () =>
           (await supabase.from('video_triggers').upsert(videoPayload(), { onConflict: 'notion_id' })).error;
@@ -534,7 +571,9 @@ serve(async (req) => {
         // Additive migrations not applied yet: drop the missing group and retry. The
         // database names one missing column at a time, in no guaranteed order.
         while (vErr) {
-          if (afterReplyColumnAvailable && isMissingAfterReplyColumnError(vErr)) {
+          if (descriptionColumnsAvailable && isMissingCinematicDescriptionColumnError(vErr)) {
+            descriptionColumnsAvailable = false;
+          } else if (afterReplyColumnAvailable && isMissingAfterReplyColumnError(vErr)) {
             afterReplyColumnAvailable = false;
           } else if (memoryRefColumnAvailable && isMissingMemoryRefColumnError(vErr)) {
             memoryRefColumnAvailable = false;
@@ -561,8 +600,12 @@ serve(async (req) => {
           emotions, stakes, on_screen: onScreen,
           ...(hasTimeline ? { memory_refs: memory.refs } : {}),
           ...(hasAfterReply ? { after_reply: afterReply } : {}),
+          ...descriptionFields,
         });
       }
+
+      if (!descriptionColumnsAvailable) descriptionWarnings.push({ title: '(toutes)', reason: 'columns_missing' });
+      if (descriptionWarnings.length) console.warn('[sync-notion] cinematic descriptions:', JSON.stringify(descriptionWarnings));
 
       if (!memoryRefColumnAvailable) memoryRefWarnings.push({ title: '(toutes)', reason: 'column_missing' });
       if (memoryRefWarnings.length) console.warn('[sync-notion] memory references:', JSON.stringify(memoryRefWarnings));
@@ -923,6 +966,8 @@ serve(async (req) => {
       video_label_columns_synced: Boolean(videosDbId) && videoMetadataColumnsAvailable && labelColumnsAvailable,
       video_memory_refs_synced: Boolean(videosDbId) && memoryRefColumnAvailable,
       video_memory_ref_warnings: memoryRefWarnings,
+      video_descriptions_synced: Boolean(videosDbId) && descriptionColumnsAvailable,
+      video_description_warnings: descriptionWarnings,
       video_after_reply_synced: Boolean(videosDbId) && afterReplyColumnAvailable && afterReplyPropertyFound,
       video_vocabulary_synced: vocabularySynced,
       video_vocabulary: vocabulary,

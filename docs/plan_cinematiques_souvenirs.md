@@ -171,10 +171,14 @@ Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
   `src/components/CinematicFeedbackPanel.tsx` (onglets Actions / Analyse, bandeau Essentiel), règles pures dans
   `src/services/cinematicFeedbackBoard.ts` (action proposée, regroupement corrigé, statut « traité »), « Ajouter au
   banc » par export vers `docs/eval/cinematiques_annotations.json`. Vérifié sur l'admin locale avec les lignes réelles.
-- **Lot 2 — décrire les cinématiques** (outil local, puis `sync-notion`) : brouillon souvenirs, jour, lieu,
-  personnes, émotions et type (souvenir / ambiance abstraite, si nécessaire) des 49 cinématiques (comme le brouillon des étiquettes, plus la chronologie), à valider par
-  Ulrich ou Romed puis à reporter dans « Vidéos AVA » ; lecture des nouveaux champs par `sync-notion`
-  (redéploiement sur accord).
+- **Lot 2 — décrire les cinématiques** : fait le 12 décembre. `npm run eval:cinematic-memories` (règles dans
+  `src/services/cinematicMemoryDraft.ts`) a produit le [brouillon](eval/cinematiques_souvenirs_brouillon.md) des
+  49 cinématiques (0,065 $) : 28 reliées à au moins un souvenir, 21 ambiances, 27 lignes ⚠. Le modèle choisit
+  seulement des souvenirs de la liste des personnages ; jour et lieu viennent du titre du souvenir, jamais devinés.
+  `sync-notion` lit « Jour du film », « Lieu » et « Ambiance » (colonnes `film_day`, `place`, `ambiance`), et
+  continue sans elles tant que la migration n'est pas appliquée. **Restent, sur accord d'Ulrich** : migration
+  collée dans Lovable, redéploiement de `sync-notion` prouvé par un appel réel, création des propriétés et report
+  du brouillon par Ulrich ou Romed. Voir « Résultat du lot 2 » ci-dessous.
 - **Lot 3 — algorithme souvenir, ambiance et garde chronologique** (derrière un réglage, mesuré au banc avant /
   après). L'ambiance s'ouvre aux deux expériences (le code actuel la réserve à « pas vu » ou aux moments
   émotionnels : `src/services/cinematicSelectionRules.ts`) et exige le lien personnage.
@@ -182,6 +186,30 @@ Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
   et appel réel.
 - **Lot 5 — production** : fiches « Refaire » et « Créer » prêtes pour la centrale, une fois sa structure décidée ;
   recette Ulrich et Romed.
+
+## Résultat du lot 2 (12 décembre 2026)
+
+**Type « souvenir / ambiance » : pas de propriété de type.** Une cinématique reliée à un souvenir (Timeline) ou à
+un jour est un souvenir ; sans souvenir ni jour, c'est une ambiance abstraite. Une seule case suffit pour le cas
+double : « Ambiance », cochée quand une vidéo qui montre un moment précis peut aussi servir d'échappée. Règle :
+`cinematicKinds` dans `supabase/functions/_shared/videoMetadata.ts`. Le jour d'une vidéo est « Jour du film », sinon
+le jour de son souvenir le plus ancien (`cinematicFilmDay` ; les souvenirs plus tardifs racontent ce moment).
+
+**Relecture de l'agent sur les cas connus** (à confirmer par Ulrich ou Romed) :
+
+| Cinématique | Proposé | Avis |
+|---|---|---|
+| Max s'effondre fin du film | `max:J-1.14`, `max:J-1.15`, J-1, devant le chalet | Juste (le moment manqué `c206c164` t8). |
+| Max avec la voiture qui s'ouvre | `max:J-4.10`, J-4, dans la vieille voiture | Juste (le thermos, `578ae76f` t4). « animal » à l'écran : à retirer. |
+| Emma cherche reception (les deux) | `emma:J-3.01`, J-3, forêt près du chalet | Juste ; reste réservée à Emma par « Personnages » (choix éditorial). |
+| Max regarde le mort / perdu devant le mort | `max:J-3.16`, J-3, abri pour bois | Juste (`c206c164` t4). |
+| Emma regard feu avec Max | `J-5.19` / `J-5.21` (premier repas), J-5 | **Douteux** : fronts qui se touchent, « tu m'aimerais encore ? » devant la cheminée (`max:J-4.17`, `emma:J-4.16`) semble plus proche ; c'est la vidéo notée 0 « bien plus tard ». |
+| Max, Emma et Leo figés avec coup de feu | `J-3.07` / `J-3.09` | Douteux : l'explication du modèle parle de J-1. |
+| Max et Emma lueur de bougie | `permanent.06` (leur rencontre) | Faux probable : à laisser en ambiance ou à dater. |
+| La biche sort du bois | chevreuil de J-5 et de J-1 | Deux moments : choisir, ou laisser en ambiance. |
+
+**Ce qui n'est pas fait** : aucune écriture dans « Vidéos AVA » (ni valeurs ni propriétés), migration non
+appliquée, `sync-notion` non redéployée, sélection inchangée. Les images n'ont pas été regardées.
 
 ## Réponses d'Ulrich (12 décembre 2026)
 

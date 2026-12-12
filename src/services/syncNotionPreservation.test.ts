@@ -211,3 +211,68 @@ describe("sync-notion video memory references", () => {
     expect(mocks.filters.join(" ")).not.toContain('"v2"');
   });
 });
+
+describe("sync-notion cinematic descriptions (cinematics-souvenirs lot 2)", () => {
+  beforeEach(() => {
+    mocks.writes.length = 0; mocks.filters.length = 0; mocks.videoPages = null; mocks.missingColumns.length = 0;
+    vi.stubGlobal("Deno", { env: { get: (key: string) => ({
+      NOTION_API_KEY: "n", OPENAI_API_KEY: "a", SUPABASE_URL: "https://db.invalid", SUPABASE_SERVICE_ROLE_KEY: "s",
+    })[key] } });
+  });
+  afterEach(() => { mocks.videoPages = null; mocks.missingColumns.length = 0; vi.unstubAllGlobals(); });
+
+  const described = (extra: Record<string, unknown>) => {
+    const page = videoPage("v1", "Max s'effondre fin du film");
+    return { ...page, properties: { ...page.properties, ...extra } };
+  };
+  const run = async (pages: unknown[]) => {
+    mocks.writes.length = 0; mocks.videoPages = pages;
+    stubNetwork();
+    return (await sync({ databases: { videos: "videos" } })).data;
+  };
+  const videoWrites = () => mocks.writes.filter((write: Write) => write.table === "video_triggers" && write.op === "upsert");
+
+  it("writes the day, the place and the ambiance box", async () => {
+    const data = await run([described({
+      "Jour du film": { select: { name: "J-1" } },
+      Lieu: { select: { name: "devant le chalet" } },
+      Ambiance: { checkbox: true },
+    })]);
+    const video = upsert("video_triggers");
+    expect(video).toMatchObject({ film_day: "J-1", place: "devant le chalet", ambiance: true });
+    expect(data.per_video[0]).toMatchObject({ film_day: "J-1", place: "devant le chalet", ambiance: true });
+    expect(data.video_descriptions_synced).toBe(true);
+    expect(data.video_description_warnings).toEqual([]);
+  });
+
+  it("reads a text « Lieu », and writes emptied values since they are edited only in Notion", async () => {
+    await run([described({ "Jour du film": { select: null }, Lieu: text("  forêt  "), Ambiance: { checkbox: false } })]);
+    expect(upsert("video_triggers")).toMatchObject({ film_day: null, place: "forêt", ambiance: false });
+    await run([described({ "Jour du film": { select: null }, Lieu: text(""), Ambiance: { checkbox: false } })]);
+    expect(upsert("video_triggers")).toMatchObject({ film_day: null, place: null });
+  });
+
+  it("leaves the columns alone while the properties do not exist", async () => {
+    await run([videoPage("v1", "Biche arrive")]);
+    const video = upsert("video_triggers");
+    for (const column of ["film_day", "place", "ambiance"]) expect(video).not.toHaveProperty(column);
+  });
+
+  it("reports an unreadable day and writes it as empty", async () => {
+    const data = await run([described({ "Jour du film": { select: { name: "la veille" } } })]);
+    expect(upsert("video_triggers").film_day).toBeNull();
+    expect(data.video_description_warnings).toEqual([{ title: "Max s'effondre fin du film", reason: "unreadable_day", value: "la veille" }]);
+  });
+
+  it("syncs the rest while the migration is not applied, and says so", async () => {
+    mocks.missingColumns.push("film_day");
+    const data = await run([described({ "Jour du film": { select: { name: "J-1" } }, Lieu: text("chalet"), Timeline: text("SOUVENIR MAX J-1.15") })]);
+    const written = videoWrites().at(-1)!.payload!;
+    for (const column of ["film_day", "place", "ambiance"]) expect(written).not.toHaveProperty(column);
+    expect(written.memory_refs).toEqual(["max:J-1.15"]);
+    expect(data.videos_synced).toBe(1);
+    expect(data.video_sync_errors).toEqual([]);
+    expect(data.video_descriptions_synced).toBe(false);
+    expect(data.video_description_warnings).toEqual([{ title: "(toutes)", reason: "columns_missing" }]);
+  });
+});

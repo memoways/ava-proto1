@@ -1,0 +1,3584 @@
+{
+ "date": "2026-12-12T14:14:07.798Z",
+ "code": "6a3bc2ae+local",
+ "model": "openai/gpt-5.6-luna",
+ "costUsd": 0.064661,
+ "emotions": [
+  "peur",
+  "inquiétude",
+  "sidération",
+  "tristesse",
+  "désarroi",
+  "solitude",
+  "culpabilité",
+  "honte",
+  "colère",
+  "méfiance",
+  "tendresse",
+  "apaisement"
+ ],
+ "entries": [
+  {
+   "video": {
+    "id": "c6349be7-0065-4b9e-ae81-3fe20c67e4a4",
+    "notionId": "42462322-e595-8123-ab9c-dbf896190a72",
+    "title": "Emma sous la menace de Max",
+    "characters": [
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-1.03",
+     "max:J-1.06"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "peur",
+     "sidération",
+     "désarroi"
+    ],
+    "onScreen": [
+     "Emma",
+     "Max"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "Le titre et l'image montrent Emma sous la menace d'une arme tenue par Max."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-1.03",
+     "max:J-1.06"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": false
+   },
+   "day": {
+    "value": "J-1",
+    "source": "jour du souvenir emma:J-1.03",
+    "check": false
+   },
+   "place": {
+    "value": "devant le chalet",
+    "source": "lieu du souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "peur",
+     "sidération",
+     "désarroi"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre et l'image montrent Emma sous la menace d'une arme tenue par Max."
+  },
+  {
+   "video": {
+    "id": "7a40767a-0139-41fa-8f5f-8e67e78d6187",
+    "notionId": "42462322-e595-814c-b13c-d0bbc2bcecd1",
+    "title": "Max court",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-3.05",
+     "max:J-3.10",
+     "max:J-3.11"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "peur",
+     "inquiétude",
+     "culpabilité"
+    ],
+    "onScreen": [
+     "Max",
+     "animal"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Max court en forêt avec un fusil, ce qui évoque sa traversée de la forêt et l'homme qu'il y emmène."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-3.05",
+     "max:J-3.10",
+     "max:J-3.11"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir max:J-3.05",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "forêt et chalet voisin",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "plusieurs lieux : forêt et chalet voisin, devant le chalet, forêt"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "animal"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : animal (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "peur",
+     "inquiétude",
+     "culpabilité"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Max court en forêt avec un fusil, ce qui évoque sa traversée de la forêt et l'homme qu'il y emmène."
+  },
+  {
+   "video": {
+    "id": "0658bb60-552e-4740-92d8-3292a1639904",
+    "notionId": "42462322-e595-81c5-a12e-ef8cb070f517",
+    "title": "Max regarde le mort",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-3.16"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "culpabilité",
+     "sidération",
+     "tristesse"
+    ],
+    "onScreen": [
+     "Max",
+     "autre personne"
+    ],
+    "confidence": "sûr",
+    "basis": "retour de testeur",
+    "reason": "Le retour décrit Max découvrant sous l'abri le corps de l'homme mort après l'effondrement."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-3.16"
+    ],
+    "source": "souvenir du personnage, choisi d'après : retour de testeur",
+    "check": true,
+    "note": "3 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir max:J-3.16",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "abri pour bois",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "autre personne"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : autre personne (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "culpabilité",
+     "sidération",
+     "tristesse"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le retour décrit Max découvrant sous l'abri le corps de l'homme mort après l'effondrement."
+  },
+  {
+   "video": {
+    "id": "52a711d1-21f4-4076-be14-c1ae5b17f727",
+    "notionId": "42462322-e595-8152-90af-d1a01982977a",
+    "title": "Max et Leo sous la neige",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "inquiétude"
+    ],
+    "onScreen": [
+     "Max",
+     "Léo"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre montre Max et Léo sous la neige, mais la description indique seulement deux hommes sous la pluie et ne permet pas d'identifier un souvenir précis."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Léo"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre montre Max et Léo sous la neige, mais la description indique seulement deux hommes sous la pluie et ne permet pas d'identifier un souvenir précis."
+  },
+  {
+   "video": {
+    "id": "83df9675-3d2a-4ffb-abe2-cb3d5dc224ca",
+    "notionId": "3c362322-e595-80ed-9bbd-fd02d39b1819",
+    "title": "Max hésite avec son fusil",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-3.05"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Max marche en forêt avec un fusil, mais le dépôt puis la reprise de l'arme ne correspondent clairement à aucun souvenir précis."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-3.05"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir max:J-3.05",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "forêt et chalet voisin",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Max marche en forêt avec un fusil, mais le dépôt puis la reprise de l'arme ne correspondent clairement à aucun souvenir précis."
+  },
+  {
+   "video": {
+    "id": "535ae4cc-0560-435c-9cf3-f99550f4ccca",
+    "notionId": "42462322-e595-81c1-9620-f4da1b3bd23c",
+    "title": "Max sort le regard du groupe familial",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "solitude",
+     "tristesse"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma",
+     "Mona"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre montre Max qui détourne le regard du groupe familial ; l'étreinte évoque la famille, sans correspondre clairement à un souvenir daté."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma",
+     "Mona"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Emma, Mona (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "solitude",
+     "tristesse"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre montre Max qui détourne le regard du groupe familial ; l'étreinte évoque la famille, sans correspondre clairement à un souvenir daté."
+  },
+  {
+   "video": {
+    "id": "f4f86a7f-2308-415b-8e35-59d55d5a2aa8",
+    "notionId": "3c362322-e595-8020-8ada-ed9e1b7734d3",
+    "title": "Max perdu dans ses pensees feu de cheminee",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "solitude",
+     "tristesse"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "sûr",
+    "basis": "contexte",
+    "reason": "Max est seul, pensif devant la cheminée, sans action ni moment précis correspondant à un souvenir."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "solitude",
+     "tristesse"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Max est seul, pensif devant la cheminée, sans action ni moment précis correspondant à un souvenir."
+  },
+  {
+   "video": {
+    "id": "b26c78e2-30ab-42ed-a5f0-4d83c28ad488",
+    "notionId": "42462322-e595-8140-a413-cdf00ed32860",
+    "title": "Emma pense avec fumée",
+    "characters": [
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "tristesse",
+     "solitude"
+    ],
+    "onScreen": [
+     "Emma"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre montre Emma dans une réflexion abstraite avec de la fumée, sans action ni moment précis d'un souvenir."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "tristesse",
+     "solitude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre montre Emma dans une réflexion abstraite avec de la fumée, sans action ni moment précis d'un souvenir."
+  },
+  {
+   "video": {
+    "id": "607bae4e-060c-43b7-99af-ee3da127a5ca",
+    "notionId": "42462322-e595-817a-ade4-d3ba13be8507",
+    "title": "Max avec la voiture qui s'ouvre",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-4.10"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "onScreen": [
+     "Max",
+     "animal"
+    ],
+    "confidence": "sûr",
+    "basis": "retour de testeur",
+    "reason": "Le retour mentionne explicitement le thermos trouvé dans la vieille voiture, et l'image montre Max près du van dont la porte s'ouvre."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-4.10"
+    ],
+    "source": "souvenir du personnage, choisi d'après : retour de testeur",
+    "check": true,
+    "note": "1 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-4",
+    "source": "jour du souvenir max:J-4.10",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "dans la vieille voiture",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "animal"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : animal (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le retour mentionne explicitement le thermos trouvé dans la vieille voiture, et l'image montre Max près du van dont la porte s'ouvre."
+  },
+  {
+   "video": {
+    "id": "3f5930eb-edd5-44a4-b173-0ab8a5cc7003",
+    "notionId": "42462322-e595-81ac-85d7-ed93381a9b05",
+    "title": "Max et Emma lueur de bougie",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:permanent.06",
+     "max:permanent.06"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "tendresse",
+     "apaisement"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre montre Max et Emma ensemble à la lueur d'une bougie, sans correspondre clairement à une scène datée."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:permanent.06",
+     "max:permanent.06"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "tendresse",
+     "apaisement"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre montre Max et Emma ensemble à la lueur d'une bougie, sans correspondre clairement à une scène datée."
+  },
+  {
+   "video": {
+    "id": "42a2f313-1014-4ec3-80f4-dab5c3e9e8ea",
+    "notionId": "42462322-e595-81e1-8113-f894f995885d",
+    "title": "Emma a peur",
+    "characters": [
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "peur",
+     "sidération"
+    ],
+    "onScreen": [
+     "Emma"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre et le visage effrayé d'Emma indiquent une peur, mais aucun lieu ni moment précis ne permet de rattacher la vidéo à un souvenir."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "peur",
+     "sidération"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre et le visage effrayé d'Emma indiquent une peur, mais aucun lieu ni moment précis ne permet de rattacher la vidéo à un souvenir."
+  },
+  {
+   "video": {
+    "id": "a62ff90d-1dfb-47fd-9e6e-7892c920c642",
+    "notionId": "42462322-e595-81d4-a229-df8ddba88356",
+    "title": "Jeune fille figée",
+    "characters": [
+     "all"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "sidération",
+     "inquiétude"
+    ],
+    "onScreen": [
+     "Emma",
+     "Max"
+    ],
+    "confidence": "à vérifier",
+    "basis": "description IA",
+    "reason": "La jeune femme figée et le jeune homme dans un paysage verdoyant évoquent une échappée onirique sans action ni moment clairement identifiables."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Emma",
+     "Max"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Emma, Max (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "sidération",
+     "inquiétude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "La jeune femme figée et le jeune homme dans un paysage verdoyant évoquent une échappée onirique sans action ni moment clairement identifiables."
+  },
+  {
+   "video": {
+    "id": "2e4759ac-962f-4794-936f-a22eb4293f04",
+    "notionId": "40b62322-e595-8090-acc3-dffcce89280f",
+    "title": "Max pris dans le brouillard",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "inquiétude",
+     "désarroi"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "Le titre et le contexte décrivent Max enveloppé par un brouillard intense, sans correspondance avec un souvenir précis de la liste."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "désarroi"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre et le contexte décrivent Max enveloppé par un brouillard intense, sans correspondance avec un souvenir précis de la liste."
+  },
+  {
+   "video": {
+    "id": "d13a3eb3-f3b5-4968-8b60-d95ac6cc5d84",
+    "notionId": "42462322-e595-81af-a427-f9f0beffff4b",
+    "title": "Max lampe perdu dans la neige 4",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-4.18"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "Max sort de nuit dans la neige avec une lanterne et un couteau, comme lorsqu'il sort après que Léo a vu quelqu'un dehors."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-4.18"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": false
+   },
+   "day": {
+    "value": "J-4",
+    "source": "jour du souvenir max:J-4.18",
+    "check": false
+   },
+   "place": {
+    "value": "chambre des parents du chalet",
+    "source": "lieu du souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Max sort de nuit dans la neige avec une lanterne et un couteau, comme lorsqu'il sort après que Léo a vu quelqu'un dehors."
+  },
+  {
+   "video": {
+    "id": "3d74519c-c651-4b2e-8222-5f59113f3840",
+    "notionId": "42462322-e595-816c-8755-f195a0ff4210",
+    "title": "Max, Emma et Leo figés avec coup de feu",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-3.09",
+     "max:J-3.07"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "honte",
+     "inquiétude",
+     "colère"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma",
+     "Léo",
+     "autre personne"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "Le titre et les retours montrent Max, Emma et Léo figés autour du fusil, au moment où Léo désarme Max et où Emma est menacée."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-3.09",
+     "max:J-3.07"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": true,
+    "note": "2 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir emma:J-3.09",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "devant le chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma",
+     "Léo",
+     "autre personne"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : autre personne (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "honte",
+     "inquiétude",
+     "colère"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre et les retours montrent Max, Emma et Léo figés autour du fusil, au moment où Léo désarme Max et où Emma est menacée."
+  },
+  {
+   "video": {
+    "id": "0a68b510-e946-4f93-9d89-ecec4ef55aa7",
+    "notionId": "42462322-e595-8130-bc6d-fd2aa0213f1d",
+    "title": "Leo regarde video smartphone",
+    "characters": [
+     "leo"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "inquiétude",
+     "solitude"
+    ],
+    "onScreen": [
+     "Léo"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre montre Léo regardant une vidéo sur son smartphone, sans action ni lieu correspondant clairement à un souvenir précis."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Léo"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "solitude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre montre Léo regardant une vidéo sur son smartphone, sans action ni lieu correspondant clairement à un souvenir précis."
+  },
+  {
+   "video": {
+    "id": "2ae41e43-0439-44ad-806e-32f6682d9c66",
+    "notionId": "40b62322-e595-805c-8a94-dff653d8c71a",
+    "title": "Max s'effondre fin du film",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-1.14",
+     "max:J-1.15"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "désarroi",
+     "culpabilité",
+     "sidération"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "sûr",
+    "basis": "retour de testeur",
+    "reason": "Le retour relie explicitement l'effondrement de Max au moment où Léo lui prend le fusil et où il comprend ce qu'il fait à Emma et Ava."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-1.14",
+     "max:J-1.15"
+    ],
+    "source": "souvenir du personnage, choisi d'après : retour de testeur",
+    "check": true,
+    "note": "1 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-1",
+    "source": "jour du souvenir max:J-1.14",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "devant le chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "désarroi",
+     "culpabilité",
+     "sidération"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le retour relie explicitement l'effondrement de Max au moment où Léo lui prend le fusil et où il comprend ce qu'il fait à Emma et Ava."
+  },
+  {
+   "video": {
+    "id": "eefb5867-b830-4416-97fb-106751596287",
+    "notionId": "40b62322-e595-8072-8d27-c71d0a3666d7",
+    "title": "Emma pense avec fumée regard caméra",
+    "characters": [
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "désarroi",
+     "solitude"
+    ],
+    "onScreen": [
+     "Emma"
+    ],
+    "confidence": "sûr",
+    "basis": "contexte",
+    "reason": "Emma est seule, pensive et perdue dans ses pensées, sans action ni lieu précis permettant d'identifier un souvenir."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "désarroi",
+     "solitude"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Emma est seule, pensive et perdue dans ses pensées, sans action ni lieu précis permettant d'identifier un souvenir."
+  },
+  {
+   "video": {
+    "id": "ec723721-a9be-4a50-8e5e-97ae3143aafc",
+    "notionId": "42462322-e595-8111-b70e-e8169069ac92",
+    "title": "Devant la tombe, il neige",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-1.03",
+     "max:J-1.05"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "tristesse",
+     "culpabilité",
+     "sidération"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma",
+     "autre personne"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre indique une tombe sous la neige, mais la description montre seulement trois personnes accroupies en forêt, sans tombe clairement visible."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-1.03",
+     "max:J-1.05"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-1",
+    "source": "jour du souvenir max:J-1.03",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "forêt",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma",
+     "autre personne"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Max, Emma, autre personne (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "tristesse",
+     "culpabilité",
+     "sidération"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre indique une tombe sous la neige, mais la description montre seulement trois personnes accroupies en forêt, sans tombe clairement visible."
+  },
+  {
+   "video": {
+    "id": "cd887d15-5973-44b0-b69c-3e210ed3ab6e",
+    "notionId": "42462322-e595-8159-bef2-ee476b46317c",
+    "title": "Max dehors la nuit dans la neige",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-5.06",
+     "max:J-5.07"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "peur",
+     "sidération"
+    ],
+    "onScreen": [
+     "Max",
+     "autre personne"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "Le titre montre Max dehors la nuit dans la neige, tandis que les phares et l'homme correspondent à la scène de la route de montagne."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-5.06",
+     "max:J-5.07"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": false
+   },
+   "day": {
+    "value": "J-5",
+    "source": "jour du souvenir max:J-5.06",
+    "check": false
+   },
+   "place": {
+    "value": "route de montagne",
+    "source": "lieu du souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "autre personne"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : autre personne (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "peur",
+     "sidération"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre montre Max dehors la nuit dans la neige, tandis que les phares et l'homme correspondent à la scène de la route de montagne."
+  },
+  {
+   "video": {
+    "id": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20",
+    "notionId": "40b62322-e595-8065-9850-d7099af5b5bf",
+    "title": "Max, Emma et Leo suspendus, tension",
+    "characters": [
+     "max",
+     "emma",
+     "leo"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-1.11",
+     "max:J-1.11"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "sidération"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma",
+     "Léo"
+    ],
+    "confidence": "sûr",
+    "basis": "contexte",
+    "reason": "Le contexte et le retour décrivent Ava devenue un garçon, tandis que Max, Emma et Léo restent suspendus et inquiets devant le chalet."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-1.11",
+     "max:J-1.11"
+    ],
+    "source": "souvenir du personnage, choisi d'après : contexte",
+    "check": true,
+    "note": "1 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-1",
+    "source": "jour du souvenir emma:J-1.11",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "devant le chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma",
+     "Léo"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "sidération"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le contexte et le retour décrivent Ava devenue un garçon, tandis que Max, Emma et Léo restent suspendus et inquiets devant le chalet."
+  },
+  {
+   "video": {
+    "id": "d3b33631-df61-4b4b-9139-759c9ac708f1",
+    "notionId": "42462322-e595-811f-94ba-c0baf28e63fd",
+    "title": "Du sang dans la main",
+    "characters": [
+     "all"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-1.02",
+     "max:J-1.06"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "sidération"
+    ],
+    "onScreen": [
+     "Emma"
+    ],
+    "confidence": "à vérifier",
+    "basis": "description IA",
+    "reason": "Emma regarde une main ensanglantée devant des arbres et une barrière, ce qui évoque une blessure lors de l'affrontement avec Agotha, sans correspondance parfaitement certaine."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-1.02",
+     "max:J-1.06"
+    ],
+    "source": "souvenir du personnage, choisi d'après : description IA",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-1",
+    "source": "jour du souvenir emma:J-1.02",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "salon du chalet et devant le chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "plusieurs lieux : salon du chalet et devant le chalet, devant le chalet"
+   },
+   "onScreen": {
+    "value": [
+     "Emma"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Emma (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "sidération"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Emma regarde une main ensanglantée devant des arbres et une barrière, ce qui évoque une blessure lors de l'affrontement avec Agotha, sans correspondance parfaitement certaine."
+  },
+  {
+   "video": {
+    "id": "7c6007b7-6bf7-41b4-b152-1943ba771080",
+    "notionId": "42462322-e595-8123-a281-f04f1e507f10",
+    "title": "Max dans le noir pense et fumée",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "tristesse",
+     "culpabilité",
+     "solitude"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre montre Max seul, dans le noir, pensif et fumant, sans action ni lieu correspondant clairement à un souvenir précis."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "tristesse",
+     "culpabilité",
+     "solitude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre montre Max seul, dans le noir, pensif et fumant, sans action ni lieu correspondant clairement à un souvenir précis."
+  },
+  {
+   "video": {
+    "id": "a84f7feb-cdf5-4e8a-b6b2-107bc4ec4f71",
+    "notionId": "40b62322-e595-80f9-b5bb-c177ffbda6f9",
+    "title": "Ava dans les bras de Emma",
+    "characters": [
+     "emma",
+     "ava"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-1.14"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "sidération",
+     "tendresse"
+    ],
+    "onScreen": [
+     "Emma",
+     "Ava"
+    ],
+    "confidence": "sûr",
+    "basis": "contexte",
+    "reason": "Le titre et le contexte décrivent explicitement Emma prenant Ava dans ses bras au moment où elle se fait contaminer."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-1.14"
+    ],
+    "source": "souvenir du personnage, choisi d'après : contexte",
+    "check": false
+   },
+   "day": {
+    "value": "J-1",
+    "source": "jour du souvenir emma:J-1.14",
+    "check": false
+   },
+   "place": {
+    "value": "devant le chalet",
+    "source": "lieu du souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Emma",
+     "Ava"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "sidération",
+     "tendresse"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre et le contexte décrivent explicitement Emma prenant Ava dans ses bras au moment où elle se fait contaminer."
+  },
+  {
+   "video": {
+    "id": "09103c25-9f1f-4fc5-a381-6ce1135d157c",
+    "notionId": "42462322-e595-8157-9fa7-d145bc04a474",
+    "title": "La biche parle",
+    "characters": [
+     "all"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "apaisement"
+    ],
+    "onScreen": [
+     "animal"
+    ],
+    "confidence": "sûr",
+    "basis": "description IA",
+    "reason": "Le gros plan d'une tête de faon empaillée aux yeux clignotants est une image onirique sans action datée ni lieu identifiable."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "animal"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "apaisement"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le gros plan d'une tête de faon empaillée aux yeux clignotants est une image onirique sans action datée ni lieu identifiable."
+  },
+  {
+   "video": {
+    "id": "b67c8b0f-128f-46ed-b04b-386515fa52b7",
+    "notionId": "42462322-e595-81a7-a3c8-ea3908bea3a0",
+    "title": "Max perdu dans ses pensees feu de cheminée",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "tristesse",
+     "solitude",
+     "inquiétude"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre et le visage pensif de Max n'ancrent pas la vidéo dans un souvenir précis ; elle peut servir d'échappée abstraite."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "tristesse",
+     "solitude",
+     "inquiétude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre et le visage pensif de Max n'ancrent pas la vidéo dans un souvenir précis ; elle peut servir d'échappée abstraite."
+  },
+  {
+   "video": {
+    "id": "cbd6cfee-e66f-4dcb-9523-02cb883278e5",
+    "notionId": "42462322-e595-811e-be98-eea94056f27c",
+    "title": "Leo dans la forêt regarde",
+    "characters": [
+     "leo"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-3.01",
+     "max:J-3.05",
+     "max:J-3.11"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "onScreen": [
+     "Léo"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre désigne Léo dans une forêt, mais la description ne permet pas d'identifier avec certitude l'action ni le moment exact."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-3.01",
+     "max:J-3.05",
+     "max:J-3.11"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir emma:J-3.01",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "forêt près du chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "plusieurs lieux : forêt près du chalet, forêt et chalet voisin, forêt"
+   },
+   "onScreen": {
+    "value": [
+     "Léo"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre désigne Léo dans une forêt, mais la description ne permet pas d'identifier avec certitude l'action ni le moment exact."
+  },
+  {
+   "video": {
+    "id": "dfc37790-b0b8-4723-8572-48ea7f1b8cc9",
+    "notionId": "42462322-e595-81d1-8dac-e4dbb56ec91d",
+    "title": "transformation in smartphone",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-4.07"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "tristesse",
+     "inquiétude"
+    ],
+    "onScreen": [
+     "Emma",
+     "Mona",
+     "Léo"
+    ],
+    "confidence": "à vérifier",
+    "basis": "description IA",
+    "reason": "La vidéo montre un téléphone affichant successivement le portrait d’une femme puis celui d’un jeune homme, ce qui évoque la photo de Mona sur le téléphone d’Emma, mais le jeune homme n’est pas clairement identifié."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-4.07"
+    ],
+    "source": "souvenir du personnage, choisi d'après : description IA",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-4",
+    "source": "jour du souvenir max:J-4.07",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "cuisine du chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Emma",
+     "Mona",
+     "Léo"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Emma, Mona, Léo (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "tristesse",
+     "inquiétude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "La vidéo montre un téléphone affichant successivement le portrait d’une femme puis celui d’un jeune homme, ce qui évoque la photo de Mona sur le téléphone d’Emma, mais le jeune homme n’est pas clairement identifié."
+  },
+  {
+   "video": {
+    "id": "912ad425-89f5-4431-87b1-ba8d54188b6a",
+    "notionId": "40b62322-e595-803d-bfcf-df267364cea4",
+    "title": "Emma cherche reception avec brouillard",
+    "characters": [
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-3.01"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "tristesse"
+    ],
+    "onScreen": [
+     "Emma",
+     "Ava"
+    ],
+    "confidence": "sûr",
+    "basis": "retour de testeur",
+    "reason": "Le titre, le contexte et le retour décrivent Emma cherchant du réseau dans la forêt pour appeler Mona."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-3.01"
+    ],
+    "source": "souvenir du personnage, choisi d'après : retour de testeur",
+    "check": true,
+    "note": "1 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir emma:J-3.01",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "forêt près du chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Emma",
+     "Ava"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Ava (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "tristesse"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre, le contexte et le retour décrivent Emma cherchant du réseau dans la forêt pour appeler Mona."
+  },
+  {
+   "video": {
+    "id": "7bf73bd8-2069-4e64-a257-3d59eb398c1b",
+    "notionId": "42462322-e595-8189-953b-e69fcd9f4b73",
+    "title": "Max et ke pompiste",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-5.03"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "méfiance",
+     "inquiétude"
+    ],
+    "onScreen": [
+     "Max",
+     "autre personne"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "Le titre mentionne Max et le pompiste, et la description montre un homme derrière une vitre avec une personne floue assise."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-5.03"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": false
+   },
+   "day": {
+    "value": "J-5",
+    "source": "jour du souvenir max:J-5.03",
+    "check": false
+   },
+   "place": {
+    "value": "station-service",
+    "source": "lieu du souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "autre personne"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : autre personne (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "méfiance",
+     "inquiétude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre mentionne Max et le pompiste, et la description montre un homme derrière une vitre avec une personne floue assise."
+  },
+  {
+   "video": {
+    "id": "640674ae-4875-46ee-803d-9dcf35bd381b",
+    "notionId": "40b62322-e595-80bb-be0e-cef8bba8ee6d",
+    "title": "Max et Emma face à face tension",
+    "characters": [
+     "max",
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-3.04",
+     "max:J-3.03"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "colère",
+     "méfiance"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "Le titre et le contexte montrent clairement Max et Emma face à face dehors, dans la confrontation silencieuse de J-3."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-3.04",
+     "max:J-3.03"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": false
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir emma:J-3.04",
+    "check": false
+   },
+   "place": {
+    "value": "devant le chalet",
+    "source": "lieu du souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "colère",
+     "méfiance"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre et le contexte montrent clairement Max et Emma face à face dehors, dans la confrontation silencieuse de J-3."
+  },
+  {
+   "video": {
+    "id": "bee04d25-9579-4159-93c2-a403ee03f05b",
+    "notionId": "42462322-e595-81a7-b520-c5326d96e786",
+    "title": "Max perdu devant le mort",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-3.16"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "sidération",
+     "culpabilité",
+     "désarroi"
+    ],
+    "onScreen": [
+     "Max",
+     "autre personne"
+    ],
+    "confidence": "sûr",
+    "basis": "retour de testeur",
+    "reason": "Le retour décrit explicitement l'abri effondré et le corps découvert par Max, comme dans le souvenir J-3.16."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-3.16"
+    ],
+    "source": "souvenir du personnage, choisi d'après : retour de testeur",
+    "check": true,
+    "note": "1 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir max:J-3.16",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "abri pour bois",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "autre personne"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : autre personne (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "sidération",
+     "culpabilité",
+     "désarroi"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le retour décrit explicitement l'abri effondré et le corps découvert par Max, comme dans le souvenir J-3.16."
+  },
+  {
+   "video": {
+    "id": "87bbe40e-2cb5-4f14-aa10-0a87a9edd8be",
+    "notionId": "42462322-e595-8120-a881-e5d9d443289c",
+    "title": "Emma dans la neige",
+    "characters": [
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "inquiétude",
+     "solitude"
+    ],
+    "onScreen": [
+     "Emma"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre montre Emma, mais la pluie et la neige ne correspondent clairement à aucune action précise de la liste."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "solitude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre montre Emma, mais la pluie et la neige ne correspondent clairement à aucune action précise de la liste."
+  },
+  {
+   "video": {
+    "id": "1c1bca56-8ed0-4985-8bf1-2ee13728e4a1",
+    "notionId": "42462322-e595-81c9-9b37-c426fba2e04d",
+    "title": "La biche sort du bois",
+    "characters": [
+     "all"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-5.10",
+     "max:J-5.08",
+     "emma:J-1.15",
+     "max:J-1.16"
+    ],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "tristesse",
+     "inquiétude"
+    ],
+    "onScreen": [
+     "animal"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "La biche ou le chevreuil renvoie clairement aux deux scènes où cet animal apparaît, mais la prairie et la route ne permettent pas de distinguer laquelle."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-5.10",
+     "max:J-5.08",
+     "emma:J-1.15",
+     "max:J-1.16"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-5",
+    "source": "jour du souvenir emma:J-5.10",
+    "check": true,
+    "note": "plusieurs jours : J-5, J-1 ; le plus ancien est proposé, les autres sont des récits de ce moment"
+   },
+   "place": {
+    "value": "devant le chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "animal"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "tristesse",
+     "inquiétude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "modèle",
+    "check": true,
+    "note": "souvenir et ambiance : à confirmer"
+   },
+   "kinds": [
+    "souvenir",
+    "ambiance"
+   ],
+   "reason": "La biche ou le chevreuil renvoie clairement aux deux scènes où cet animal apparaît, mais la prairie et la route ne permettent pas de distinguer laquelle."
+  },
+  {
+   "video": {
+    "id": "e2a63a96-9608-4661-9ff0-fc234efa8140",
+    "notionId": "42462322-e595-8113-a907-ca65b9c0fd04",
+    "title": "Max avec son fusil",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre et la description montrent Max avec un fusil, mais aucun lieu ni événement précis ne permet d'identifier un souvenir unique."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre et la description montrent Max avec un fusil, mais aucun lieu ni événement précis ne permet d'identifier un souvenir unique."
+  },
+  {
+   "video": {
+    "id": "1c99c622-1513-4679-a879-d96b581f2597",
+    "notionId": "40b62322-e595-80c0-869c-d4b7e586b299",
+    "title": "Max lampe perdu dans la neige",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-4.18"
+    ],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "à vérifier",
+    "basis": "contexte",
+    "reason": "Max cherche dehors dans la neige avec une lanterne et un couteau, ce qui rappelle sa sortie après le signalement de Léo, mais le contexte précise que la recherche peut être mentale."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-4.18"
+    ],
+    "source": "souvenir du personnage, choisi d'après : contexte",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-4",
+    "source": "jour du souvenir max:J-4.18",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "chambre des parents du chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "modèle",
+    "check": true,
+    "note": "souvenir et ambiance : à confirmer"
+   },
+   "kinds": [
+    "souvenir",
+    "ambiance"
+   ],
+   "reason": "Max cherche dehors dans la neige avec une lanterne et un couteau, ce qui rappelle sa sortie après le signalement de Léo, mais le contexte précise que la recherche peut être mentale."
+  },
+  {
+   "video": {
+    "id": "7519b936-6c67-42d3-90f1-0cec995bd18d",
+    "notionId": "40b62322-e595-8001-a228-d314adefd698",
+    "title": "Emma regard feu avec Max",
+    "characters": [
+     "max",
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-5.21",
+     "max:J-5.19"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "tendresse",
+     "inquiétude"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "Le titre et la description montrent Emma et Max ensemble près d'un feu, ce qui correspond au premier repas devant la cheminée."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-5.21",
+     "max:J-5.19"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": true,
+    "note": "3 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-5",
+    "source": "jour du souvenir emma:J-5.21",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "salon du chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "tendresse",
+     "inquiétude"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre et la description montrent Emma et Max ensemble près d'un feu, ce qui correspond au premier repas devant la cheminée."
+  },
+  {
+   "video": {
+    "id": "fc6ea952-ad11-4338-80bb-8c100a277467",
+    "notionId": "42462322-e595-8157-8201-c977eda43628",
+    "title": "Emma sort de la famille",
+    "characters": [
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "tristesse",
+     "désarroi",
+     "tendresse"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma",
+     "Léo",
+     "Ava"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre évoque la sortie d'Emma de la famille, tandis que l'étreinte familiale semble surtout une image onirique sans moment précis identifiable."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Emma",
+     "Max",
+     "Léo",
+     "Ava"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Max, Léo, Ava (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "tristesse",
+     "désarroi",
+     "tendresse"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre évoque la sortie d'Emma de la famille, tandis que l'étreinte familiale semble surtout une image onirique sans moment précis identifiable."
+  },
+  {
+   "video": {
+    "id": "388b75b6-72af-4dd1-a23f-d8f083eaa597",
+    "notionId": "42462322-e595-81e0-a990-ef5ca419d542",
+    "title": "Max couché pense",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "solitude",
+     "tristesse",
+     "inquiétude"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "Le titre indique Max pensif, tandis que l'arrière-plan sombre et flou ne montre aucun lieu ni action datée."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "solitude",
+     "tristesse",
+     "inquiétude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre indique Max pensif, tandis que l'arrière-plan sombre et flou ne montre aucun lieu ni action datée."
+  },
+  {
+   "video": {
+    "id": "3f91d37f-1d99-4642-8661-d88aa2289baf",
+    "notionId": "42462322-e595-815f-87cc-c50133835e06",
+    "title": "Max marche la nuit avec lampe de poche",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "peur",
+     "inquiétude"
+    ],
+    "onScreen": [
+     "Max"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "La vidéo montre Max seul dans la nuit avec une lampe et de la fumée, sans action ni lieu correspondant clairement à un souvenir précis."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "peur",
+     "inquiétude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "La vidéo montre Max seul dans la nuit avec une lampe et de la fumée, sans action ni lieu correspondant clairement à un souvenir précis."
+  },
+  {
+   "video": {
+    "id": "d523b69a-e118-4d4f-9817-92ae5f70d96f",
+    "notionId": "42462322-e595-811e-bb64-db0320674f0c",
+    "title": "Ava regarde dans caméra",
+    "characters": [
+     "ava"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "inquiétude",
+     "sidération"
+    ],
+    "onScreen": [
+     "Ava"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre et la description montrent Ava en gros plan, mais aucune action ni scène précise d'un souvenir n'est identifiable."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Ava"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "sidération"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre et la description montrent Ava en gros plan, mais aucune action ni scène précise d'un souvenir n'est identifiable."
+  },
+  {
+   "video": {
+    "id": "36fcdea3-b2bf-43c4-8ecb-9806fa4c2456",
+    "notionId": "42462322-e595-8178-9cd7-c5b823e63647",
+    "title": "Biche arrive",
+    "characters": [
+     "all"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "apaisement",
+     "solitude"
+    ],
+    "onScreen": [
+     "animal"
+    ],
+    "confidence": "sûr",
+    "basis": "titre",
+    "reason": "La vidéo montre uniquement une biche dans un pré, sans action ni lieu correspondant clairement à un souvenir précis."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "animal"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "apaisement",
+     "solitude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "La vidéo montre uniquement une biche dans un pré, sans action ni lieu correspondant clairement à un souvenir précis."
+  },
+  {
+   "video": {
+    "id": "deb68ed5-7f9d-4e3e-8c7e-ce2634a079b0",
+    "notionId": "40b62322-e595-80a5-9e5f-fbfe3253ed16",
+    "title": "Max et Emma dans la nature",
+    "characters": [
+     "max",
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma"
+    ],
+    "confidence": "à vérifier",
+    "basis": "contexte",
+    "reason": "Le brouillard menaçant montre Max et Emma dans la nature, mais aucun souvenir ne correspond clairement à cette action précise."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "méfiance"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le brouillard menaçant montre Max et Emma dans la nature, mais aucun souvenir ne correspond clairement à cette action précise."
+  },
+  {
+   "video": {
+    "id": "80557766-219a-44fb-976e-5e753152330b",
+    "notionId": "42462322-e595-8143-a2ba-c7e626fa1f14",
+    "title": "transformation in smartphone",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-4.07"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "tristesse",
+     "inquiétude"
+    ],
+    "onScreen": [
+     "Emma"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre et la description montrent une personne qui fait défiler des photos de visages sur un smartphone, ce qui correspond le plus directement à la photo de Mona sur le téléphone d'Emma."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-4.07"
+    ],
+    "source": "souvenir du personnage, choisi d'après : titre",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-4",
+    "source": "jour du souvenir max:J-4.07",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "cuisine du chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Emma"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Emma (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "tristesse",
+     "inquiétude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le titre et la description montrent une personne qui fait défiler des photos de visages sur un smartphone, ce qui correspond le plus directement à la photo de Mona sur le téléphone d'Emma."
+  },
+  {
+   "video": {
+    "id": "fff02bea-f2bf-41a3-9e10-d5c9f43be3dd",
+    "notionId": "42462322-e595-81b4-be96-c960b31cd831",
+    "title": "AVA attend les cheveux dans le vent",
+    "characters": [
+     "ava"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [],
+    "rejectedRefs": [],
+    "ambiance": true,
+    "emotions": [
+     "tristesse",
+     "solitude"
+    ],
+    "onScreen": [
+     "Ava"
+    ],
+    "confidence": "à vérifier",
+    "basis": "titre",
+    "reason": "Le titre montre Ava qui attend, sans action ni lieu permettant d'identifier un souvenir précis."
+   },
+   "memoryRefs": {
+    "value": [],
+    "source": "aucun souvenir précis reconnu",
+    "check": false
+   },
+   "day": {
+    "value": null,
+    "source": "aucun souvenir daté",
+    "check": false
+   },
+   "place": {
+    "value": null,
+    "source": "aucun souvenir",
+    "check": false
+   },
+   "onScreen": {
+    "value": [
+     "Ava"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "tristesse",
+     "solitude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": true,
+    "source": "aucun souvenir : ambiance abstraite (case inutile)",
+    "check": false
+   },
+   "kinds": [
+    "ambiance"
+   ],
+   "reason": "Le titre montre Ava qui attend, sans action ni lieu permettant d'identifier un souvenir précis."
+  },
+  {
+   "video": {
+    "id": "0b3e8cdc-e59e-4e5c-be8f-119a344e152f",
+    "notionId": "42462322-e595-812d-9942-ebf533c19085",
+    "title": "Emma cherche reception avec son smartphone",
+    "characters": [
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-3.01"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "tristesse",
+     "solitude"
+    ],
+    "onScreen": [
+     "Emma"
+    ],
+    "confidence": "sûr",
+    "basis": "retour de testeur",
+    "reason": "Le retour situe clairement Emma au chalet, tentant d'appeler Mona sans réseau, et l'image la montre avec son téléphone dans une forêt."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-3.01"
+    ],
+    "source": "souvenir du personnage, choisi d'après : retour de testeur",
+    "check": true,
+    "note": "1 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir emma:J-3.01",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "forêt près du chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "tristesse",
+     "solitude"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le retour situe clairement Emma au chalet, tentant d'appeler Mona sans réseau, et l'image la montre avec son téléphone dans une forêt."
+  },
+  {
+   "video": {
+    "id": "68986add-cf37-4713-9e02-88622e7340f4",
+    "notionId": "42462322-e595-810e-941d-ee72296b2e91",
+    "title": "AVA sous la neige regarde vers le haut",
+    "characters": [
+     "ava"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-5.10",
+     "max:J-5.08"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "tendresse"
+    ],
+    "onScreen": [
+     "Ava",
+     "Emma"
+    ],
+    "confidence": "à vérifier",
+    "basis": "description IA",
+    "reason": "La neige, Ava et la main adulte sur son épaule évoquent l'arrivée au chalet sous la neige, mais le regard vers le haut n'est pas décrit dans le souvenir."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-5.10",
+     "max:J-5.08"
+    ],
+    "source": "souvenir du personnage, choisi d'après : description IA",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-5",
+    "source": "jour du souvenir emma:J-5.10",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "devant le chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Ava",
+     "Emma"
+    ],
+    "source": "titre, plus description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Emma (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "tendresse"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "La neige, Ava et la main adulte sur son épaule évoquent l'arrivée au chalet sous la neige, mais le regard vers le haut n'est pas décrit dans le souvenir."
+  },
+  {
+   "video": {
+    "id": "97caab78-f01f-40a4-8a87-1c7925f332cb",
+    "notionId": "40b62322-e595-8038-b6c8-ecaf1e570adb",
+    "title": "Max pense avec Emma",
+    "characters": [
+     "max",
+     "emma"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "emma:J-3.06",
+     "max:J-3.24",
+     "max:J-3.26"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "méfiance",
+     "culpabilité"
+    ],
+    "onScreen": [
+     "Max",
+     "Emma"
+    ],
+    "confidence": "à vérifier",
+    "basis": "retour de testeur",
+    "reason": "Le retour évoque le fusil, les secrets de Max et la confiance d’Emma, tandis que le titre et l’image montrent les deux personnages pensifs ensemble."
+   },
+   "memoryRefs": {
+    "value": [
+     "emma:J-3.06",
+     "max:J-3.24",
+     "max:J-3.26"
+    ],
+    "source": "souvenir du personnage, choisi d'après : retour de testeur",
+    "check": true,
+    "note": "1 retour(s) de testeur sur cette vidéo : relire avec eux"
+   },
+   "day": {
+    "value": "J-3",
+    "source": "jour du souvenir emma:J-3.06",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "salon du chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "plusieurs lieux : salon du chalet, cuisine du chalet"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "Emma"
+    ],
+    "source": "titre",
+    "check": false
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "méfiance",
+     "culpabilité"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Le retour évoque le fusil, les secrets de Max et la confiance d’Emma, tandis que le titre et l’image montrent les deux personnages pensifs ensemble."
+  },
+  {
+   "video": {
+    "id": "2fe70ec6-d488-4f9f-a08a-35c72016081c",
+    "notionId": "3c362322-e595-80c6-a299-fdb7e31eab63",
+    "title": "test slowly-turning-on-himself",
+    "characters": [
+     "max"
+    ]
+   },
+   "draft": {
+    "memoryRefs": [
+     "max:J-5.17"
+    ],
+    "rejectedRefs": [],
+    "ambiance": false,
+    "emotions": [
+     "inquiétude",
+     "désarroi",
+     "solitude"
+    ],
+    "onScreen": [
+     "Max",
+     "animal"
+    ],
+    "confidence": "à vérifier",
+    "basis": "contexte",
+    "reason": "Max cherche seul dehors sous la neige avec une lanterne, ce qui correspond au moment où le chevreuil a disparu devant le chalet."
+   },
+   "memoryRefs": {
+    "value": [
+     "max:J-5.17"
+    ],
+    "source": "souvenir du personnage, choisi d'après : contexte",
+    "check": true,
+    "note": "lien incertain"
+   },
+   "day": {
+    "value": "J-5",
+    "source": "jour du souvenir max:J-5.17",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "place": {
+    "value": "devant le chalet",
+    "source": "lieu du souvenir",
+    "check": true,
+    "note": "suit le souvenir"
+   },
+   "onScreen": {
+    "value": [
+     "Max",
+     "animal"
+    ],
+    "source": "description IA",
+    "check": true,
+    "note": "ajouté d'après la description IA : Max, animal (images non regardées)"
+   },
+   "emotions": {
+    "value": [
+     "inquiétude",
+     "désarroi",
+     "solitude"
+    ],
+    "source": "contexte et description IA",
+    "check": true,
+    "note": "lecture d'une description, pas des images"
+   },
+   "ambiance": {
+    "value": false,
+    "source": "modèle",
+    "check": false
+   },
+   "kinds": [
+    "souvenir"
+   ],
+   "reason": "Max cherche seul dehors sous la neige avec une lanterne, ce qui correspond au moment où le chevreuil a disparu devant le chalet."
+  }
+ ],
+ "souvenirs": {
+  "emma:permanent.06": "Ta rencontre avec Max",
+  "emma:J-5.10": "Arrivée sous la neige, et le chevreuil qui agonise",
+  "emma:J-5.21": "Le premier repas devant la cheminée",
+  "emma:J-3.01": "Dans la forêt avec Ava : pas de réseau, et « Mona adore être un garçon »",
+  "emma:J-3.04": "Ce que tu ne supportais pas : décidée pour toi plutôt qu'avec toi",
+  "emma:J-3.06": "Dans le chalet, chacun dans sa bulle, et les photos de Mona",
+  "emma:J-3.09": "Léo te met le fusil dans les mains, et tu cries sur Ava",
+  "emma:J-1.02": "Agotha te saute dessus : coups, nez qui saigne, tu lui rends la clé",
+  "emma:J-1.03": "Agotha te tient en joue, Philippe ouvre la grange : « Tu peux sortir, Karine »",
+  "emma:J-1.11": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+  "emma:J-1.14": "Léo prend le fusil à Max, et tu prends Ava (déjà garçon) dans tes bras et te contamines également",
+  "emma:J-1.15": "Le chevreuil et la barre de céréales d'Ava",
+  "max:permanent.06": "Ta rencontre avec Emma",
+  "max:J-5.03": "La pompiste, et l'homme à la mitraillette derrière la vitre",
+  "max:J-5.06": "Le changement de roue sous la pluie, la radio, un homme dans les phares",
+  "max:J-5.07": "L'homme à la casquette : « roulez du côté gauche »",
+  "max:J-5.08": "Arrivée sous la neige, et le chevreuil qui agonise",
+  "max:J-5.17": "Dehors, le chevreuil a disparu",
+  "max:J-5.19": "Le premier repas devant la cheminée",
+  "max:J-4.07": "La photo de Mona sur le téléphone d'Emma",
+  "max:J-4.10": "Le thermos encore chaud sous le siège : tu décides de ne rien dire à Emma",
+  "max:J-4.18": "Léo a vu quelqu'un dehors : tu sors avec un couteau",
+  "max:J-3.03": "« Tu deviens comme ton père »",
+  "max:J-3.05": "À travers la forêt, jusqu'au chalet voisin",
+  "max:J-3.07": "Emma tient un fusil sur un homme à genoux",
+  "max:J-3.10": "Tu ligotes l'homme et tu l'emmènes en forêt",
+  "max:J-3.11": "Dans la forêt, l'homme parle de sa famille",
+  "max:J-3.16": "L'abri s'est effondré : l'homme est mort",
+  "max:J-3.24": "Sur le canapé, la photo de Mona sur le téléphone d'Emma",
+  "max:J-3.26": "Ta mauvaise conscience, et ce que tu dis à Philippe de Mona",
+  "max:J-1.03": "Le gouffre : un emballage rouge dans ta poche",
+  "max:J-1.05": "Anne a touché le corps, et l'emballage rouge dans ta poche",
+  "max:J-1.06": "Devant le chalet : Agotha pointe un pistolet sur Emma",
+  "max:J-1.11": "Les boîtes de conserve, et Ava annonce qu'elle est devenue un garçon",
+  "max:J-1.14": "Léo te prend le fusil",
+  "max:J-1.15": "Ava, déjà garçon, était en train de contaminer Emma : vous seriez une famille de mecs",
+  "max:J-1.16": "Le chevreuil et la barre de céréales d'Ava"
+ }
+}

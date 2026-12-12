@@ -14,6 +14,13 @@ import {
   mapVideoNature,
   mapVideoDurationSeconds,
   VIDEO_DURATION_PROPERTY,
+  cinematicFilmDay,
+  cinematicKinds,
+  compareFilmDays,
+  isMissingCinematicDescriptionColumnError,
+  mapFilmDay,
+  mapVideoPlace,
+  memoryRefDay,
 } from "../../supabase/functions/_shared/videoMetadata";
 
 describe("video Nature mapping", () => {
@@ -181,5 +188,50 @@ describe("video « Durée (s) » mapping (cinematics lot 1)", () => {
     expect(mapVideoDurationSeconds(0)).toBeNull();
     expect(mapVideoDurationSeconds(-4)).toBeNull();
     expect(mapVideoDurationSeconds(Number.NaN)).toBeNull();
+  });
+});
+
+describe("cinematic descriptions (cinematics-souvenirs lot 2)", () => {
+  it("reads « Jour du film » in the memory code form", () => {
+    expect(mapFilmDay("J-1")).toBe("J-1");
+    expect(mapFilmDay(" j-05 ")).toBe("J-5");
+    expect(mapFilmDay("J5")).toBe("J-5");
+    expect(mapFilmDay("Aujourd’hui")).toBe("aujourd'hui");
+    expect(mapFilmDay("M-1")).toBe("M-1");
+    for (const value of ["", null, undefined, "la veille", "J-1.11", "permanent"]) expect(mapFilmDay(value)).toBeNull();
+  });
+
+  it("reads « Lieu » as trimmed text", () => {
+    expect(mapVideoPlace("  devant   le chalet ")).toBe("devant le chalet");
+    expect(mapVideoPlace("  ")).toBeNull();
+  });
+
+  it("takes the day of a memory reference and orders days in the story", () => {
+    expect(memoryRefDay("max:J-1.11")).toBe("J-1");
+    expect(memoryRefDay("emma:aujourd'hui.01")).toBe("aujourd'hui");
+    expect(memoryRefDay("max:permanent.03")).toBeNull();
+    expect(["J-1", "aujourd'hui", "J-5", "M-1", "S-3", "J-7"].sort(compareFilmDays)).toEqual(["M-1", "S-3", "J-7", "J-5", "J-1", "aujourd'hui"]);
+  });
+
+  it("gives the day shown: the sheet first, else the earliest memory (later ones are retellings)", () => {
+    expect(cinematicFilmDay({ memory_refs: ["max:J-4.10", "max:J-3.02"] })).toBe("J-4");
+    expect(cinematicFilmDay({ memory_refs: ["max:J-4.10"], film_day: "J-3" })).toBe("J-3");
+    expect(cinematicFilmDay({ memory_refs: ["max:permanent.01"] })).toBeNull();
+    expect(cinematicFilmDay({})).toBeNull();
+  });
+
+  it("needs no type property: anchored is a souvenir, ambiance only when ticked or unanchored", () => {
+    expect(cinematicKinds({ memory_refs: ["max:J-1.15"] })).toEqual(["souvenir"]);
+    expect(cinematicKinds({ memory_refs: [], film_day: "J-5" })).toEqual(["souvenir"]);
+    expect(cinematicKinds({ memory_refs: ["max:J-1.15"], ambiance: true })).toEqual(["souvenir", "ambiance"]);
+    expect(cinematicKinds({ memory_refs: [], place: "forêt" })).toEqual(["ambiance"]);
+    expect(cinematicKinds({ ambiance: false })).toEqual(["ambiance"]);
+  });
+
+  it("detects the missing lot 2 columns only", () => {
+    expect(isMissingCinematicDescriptionColumnError({ code: "PGRST204", message: "Could not find the 'place' column of 'video_triggers'" })).toBe(true);
+    expect(isMissingCinematicDescriptionColumnError({ code: "42703", message: 'column "film_day" does not exist' })).toBe(true);
+    expect(isMissingCinematicDescriptionColumnError({ code: "PGRST204", message: "Could not find the 'placeholder_text' column" })).toBe(false);
+    expect(isMissingCinematicDescriptionColumnError({ code: "23505", message: "ambiance" })).toBe(false);
   });
 });
