@@ -12,7 +12,7 @@ risque de produire des vidéos qui existent et de rater les vrais défauts du ch
 
 **Quand** : maintenant. Rien ne bloque, et les lots suivants (fiches, algorithme) partent des cas triés ici.
 
-**Avant de le lancer** : rien à faire. Utile, pas obligatoire : répondre aux trois questions du plan.
+**Avant de le lancer** : rien à faire. Les trois questions du plan ont leur réponse (12 décembre).
 
 **Comment** : coller le bloc ci-dessous dans un nouveau chat.
 
@@ -30,6 +30,8 @@ Données réelles en lecture seule par le MCP Lovable Ava (1265958d-b74e-40f2-91
 video_triggers. Tâche Notion Gamilab 43262322e5958121bbaac7df7ccc088f (get-self 7e1a9a09-09cb-4deb-a306-83a29b831bc2).
 
 Périmètre :
+- La page sert à Ulrich, Romed et Benoît : vocabulaire de tournage et de production, pas de termes techniques ;
+  chaque carte dit qui a fait le retour ; filtre par testeur.
 - Bandeau « L'essentiel » : nombre de retours, notes et moyenne, contresens (note 0), moments manqués, et le compte
   des actions à traiter.
 - Onglet « Actions » : une carte par moment (session, tour, phrase du personnage), une action proposée sans modèle
