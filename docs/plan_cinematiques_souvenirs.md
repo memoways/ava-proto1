@@ -182,9 +182,13 @@ Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
 - **Lot 3 — algorithme souvenir, ambiance et garde chronologique** : fait le 12 décembre, derrière le réglage
   « Montrer le souvenir raconté, dans l'ordre du récit » (`MEMORY_LINK`, éteint partout). Règles dans
   `src/services/cinematicMemoryLink.ts`. Voir « Résultat du lot 3 » ci-dessous.
-- **Lot 4 — mécanique** : préchargement, espacement pendant un récit, réglages visibles regroupés ; mesure du délai
-  et appel réel.
-- **Lot 5 — production** : fiches « Refaire » et « Créer » prêtes pour la centrale, une fois sa structure décidée ;
+- **Lot 4 — préchargement et « existe / à créer »** : fait le 12 décembre (recadré par Ulrich après son appel du
+  12 décembre, 17 h 34). Préchargement derrière « Préparer les vidéos pendant le choix » (`PRELOAD`, éteint partout) ;
+  explication sur chaque « il en manque une » de la page Retours. Voir « Résultat du lot 4 » ci-dessous.
+- **Lot 5 — espacement pendant un récit et réglages regroupés** : espacement plus court quand le tour raconte un
+  souvenir lié au précédent (réglage éteint) ; réglages visibles des cinématiques regroupés dans la page
+  Cinématiques, vocabulaire de tournage ; appel réel en mode test avec `PRELOAD`.
+- **Lot 6 — production** : fiches « Refaire » et « Créer » prêtes pour la centrale, une fois sa structure décidée ;
   recette Ulrich et Romed.
 
 ## Résultat du lot 2 (12 décembre 2026)
@@ -236,6 +240,36 @@ s'effondre, la voiture du thermos). Correction en cours de lot : un souvenir **d
 **Pour que la garde serve** : remplir « Jour du film » au moins pour « Emma regard feu avec Max » et les vidéos sans
 souvenir. **Restent, sur accord d'Ulrich** : allumer le réglage sur un environnement de test, un appel en mode test,
 publication.
+
+## Résultat du lot 4 (12 décembre 2026)
+
+**Appel d'Ulrich lu** (sandbox-ulrich, `MEMORY_LINK` allumé à 17 h 33, session `6c80fb87`, 12 tours, Max) : 6 choix,
+3 montrés à temps, **3 perdus parce que la vidéo n'était pas chargée** au bout de 2,5 s (`startMissing: "media"`) :
+« Max avec la voiture qui s'ouvre » (tour 5, souvenir J-4.10, montrée au tour 6), un choix du sélecteur (tour 10),
+« Max regarde le mort » (tour 11, souvenir J-3.16, montrée au tour 12). Ce sont les deux « un tour trop tard » : le
+choix était juste, le chargement trop lent. Une vidéo déjà vue démarrait en 0,8 à 1,1 s.
+Le « il en manque une » du tour 4 (le fusil braqué sur Emma et Ava) : l'espacement gardait le tour libre (dernière
+au tour 2, 3 tours d'écart) ; J-1.14 a sa cinématique, J-1.13 n'en a aucune. Celui du tour 11 : « Max découvre
+l'homme inconnu sous l'abri effondré » existe, mais comme **extrait du film** ; les cinématiques ne prennent pas les
+extraits. Aucune vidéo n'a de « Jour du film » (0 sur 86) : la garde chronologique ne s'appuie que sur les souvenirs.
+
+**Préchargement** (`src/services/cinematicPrewarm.ts`, réglage `PRELOAD`) : dès que le prompt du personnage est
+prêt, les cinématiques des souvenirs qui lui sont donnés (3 au plus, jamais un extrait, jamais une déjà jouée, rien
+si l'espacement garde le tour libre) ; puis, au début du choix, le souvenir choisi ou les meilleures candidates du
+sélecteur. Ce qui est demandé : la liste du flux, la piste son, deux qualités d'image et leurs 4 premières secondes
+(requêtes simples, par plages d'octets). Rien n'est attaché au lecteur, rien ne joue sans choix. Le journal du tour
+porte `prewarm` (`warm`, `warming`, `cold`, avance en ms) sur la lecture et sur l'annulation.
+**Mesure** (réseau, depuis Zurich, 4 vidéos jamais demandées) : début froid 0,6 à 2,5 s, préparé 0,5 à 1,2 s.
+[Détail](eval/cinematiques_souvenirs_lot_4_20261212.md).
+
+**Page Retours** (`src/services/cinematicMissedExplanation.ts`) : chaque « il en manque une » dit, en une phrase,
+si la cinématique **existe et a été écartée** (espacement, pas chargée à temps, sélecteur, réplique trop courte,
+cinématique précédente encore à l'écran), **existe seulement en extrait du film**, ou **n'existe pas : à créer**,
+souvenir par souvenir (trois au plus). Lu dans le journal du tour ; sans le réglage « souvenir » lors de l'appel,
+la page dit que les souvenirs du tour sont inconnus.
+
+**Pas fait ici** : espacement pendant un récit et regroupement des réglages (lot 5), appel réel avec `PRELOAD`
+(réglage à allumer par Ulrich), publication.
 
 ## Réponses d'Ulrich (12 décembre 2026)
 

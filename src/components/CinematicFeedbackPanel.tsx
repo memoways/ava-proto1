@@ -1,3 +1,4 @@
+import { explainMissedMoment, type MissedExplanation } from "@/services/cinematicMissedExplanation";
 import { useEffect, useMemo, useState } from "react";
 import annotationsText from "../../docs/eval/cinematiques_annotations.json?raw";
 import {
@@ -191,6 +192,18 @@ function Bar({ label, count, total }: { label: string; count: number; total: num
  * and « Traité » append `source: 'admin'` rows; nothing changes which video plays, nothing is written to Notion.
  * « Ajouter au banc » and « Préparer » only export.
  */
+/** Lot 4: does the missing cinematic exist (set aside, and why) or is it to be made. */
+function MissedWhy({ explanation }: { explanation: MissedExplanation | null }) {
+  if (!explanation || !(explanation.choice || explanation.souvenirs.length)) return null;
+  return (
+    <div className="space-y-1 rounded-md bg-muted/50 p-2 text-xs" data-testid="feedback-missed-why" data-verdict={explanation.verdict}>
+      <p className="font-medium">{explanation.headline}</p>
+      <p>{explanation.choice}</p>
+      {explanation.souvenirs.map((line) => <p key={line}>{line}</p>)}
+    </div>
+  );
+}
+
 export default function CinematicFeedbackPanel({
   days,
   reloadKey = 0,
@@ -423,6 +436,8 @@ export default function CinematicFeedbackPanel({
                   {card.userExcerpt && <p className="text-xs text-muted-foreground">Le joueur : « {card.userExcerpt} »</p>}
                   {card.texts.map((text, index) => <p key={index} className="text-sm">« {text} »</p>)}
                   {card.missed && card.texts.length === 0 && <p className="text-sm text-muted-foreground">« Il en fallait une ici », sans description.</p>}
+                  {card.missed && <MissedWhy explanation={explainMissedMoment({ sessionId: card.sessionId, turnIndex: card.turnIndex,
+                    events: board?.turnEvents ?? [], catalog: board?.catalog ?? [] })} />}
                   <p className="text-xs">
                     <span className="font-medium">{card.chosenByHuman ? "Choisi à la main." : "Proposé : "}</span>
                     {card.chosenByHuman ? (card.action ? ` ${ACTION_HINTS[card.action]}` : " à choisir.") : card.proposal.reason}

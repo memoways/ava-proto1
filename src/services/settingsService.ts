@@ -962,6 +962,11 @@ export interface VideoTriggerSettings {
    * vidéo d'un jour plus tardif que celui raconté ; ambiance permise aux deux expériences si elle tient au personnage.
    */
   MEMORY_LINK: boolean;
+  /**
+   * Cinématiques-souvenirs, lot 4 (éteint par défaut) : pendant le choix, prépare le début des vidéos candidates
+   * (souvenirs donnés au personnage, puis les 3 meilleures du sélecteur) sans rien jouer. Éteint : comportement actuel.
+   */
+  PRELOAD: boolean;
 }
 
 const VIDEO_TRIGGER_STORAGE_KEY = "ava_video_trigger_settings";
@@ -980,6 +985,7 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   LIVE_TEST_MODE: false,
   AMBIANCE_LINK: false,
   MEMORY_LINK: false,
+  PRELOAD: false,
 };
 
 export function getVideoTriggerSettings(): VideoTriggerSettings {

@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : préparer les vidéos pendant le choix, dire si une cinématique manque] — 2026-12-12
+
+### Added
+- `src/services/cinematicPrewarm.ts` : prépare le début des cinématiques candidates pendant le choix (souvenirs
+  donnés au personnage dès que son prompt est prêt, puis le souvenir choisi ou les meilleures du sélecteur ; 3 par
+  tour au plus), sans rien attacher au lecteur ni rien jouer. Journal `prewarm` sur la lecture et l'annulation.
+- Réglage par environnement `PRELOAD` (« Préparer les vidéos pendant le choix », page Cinématiques, éteint par
+  défaut) ; visible dans « Comparer les environnements ».
+- Page Retours : chaque « il en manque une » dit si la cinématique existe et a été écartée (et pourquoi), n'existe
+  qu'en extrait du film, ou est à créer, souvenir par souvenir (`src/services/cinematicMissedExplanation.ts`).
+  [Mesures](docs/eval/cinematiques_souvenirs_lot_4_20261212.md).
+
+### Unchanged
+- Réglage éteint : chargement des cinématiques identique ; choix, espacement et extraits du film inchangés.
+
 ## [Cinématiques : le souvenir raconté, dans l'ordre du récit] — 2026-12-12
 
 ### Added

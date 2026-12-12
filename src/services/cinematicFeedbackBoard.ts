@@ -10,6 +10,7 @@
  *
  * Nothing here reaches a character, the Game Master or `conversation_log`.
  */
+import type { MissedCatalogVideo, MissedTurnEvent } from "@/services/cinematicMissedExplanation";
 import { supabase } from "@/integrations/supabase/client";
 import { callLLM } from "@/services/openRouterLLM";
 import {
@@ -751,7 +752,21 @@ interface SessionMetaRow {
   user_id?: string | null;
 }
 
-export interface BoardVideo { id: string; title: string; characters?: string[] | null; nature?: string | null }
+export interface BoardVideo { id: string; title: string; characters?: string[] | null; nature?: string | null; memory_refs?: string[] | null }
+
+/** Journal line of a turn as read for the missed-moment explanation (lot 4); JSON paths keep the read small. */
+interface MissedEventRow {
+  session_id: string;
+  turn_index: number | null;
+  event_type: string;
+  blocked: string | null;
+  video: string | null;
+  stage: string | null;
+  start_missing: string | null;
+  guard_reasons: Record<string, number> | null;
+  rules: MissedTurnEvent["rules"];
+  memory_refs: string[] | null;
+}
 
 export interface FeedbackBoardReader {
   feedback(sinceIso: string): Promise<Result<FeedbackRecord>>;
@@ -759,6 +774,8 @@ export interface FeedbackBoardReader {
   videos(): Promise<Result<BoardVideo>>;
   /** Names of the admin members (Ulrich, Romed, Benoît…); optional, a refused read leaves the ids. */
   people?(): Promise<Result<{ user_id: string; display_name: string | null }>>;
+  /** Journal lines of these sessions (lot 4); optional, a refused read leaves the cards without explanation. */
+  turnEvents?(sessionIds: string[]): Promise<Result<MissedEventRow>>;
 }
 
 export interface BoardSession {
@@ -779,6 +796,10 @@ export interface FeedbackBoard {
   videos?: BoardVideo[];
   /** user id → display name. */
   people?: Map<string, string>;
+  /** Every video, film extracts included, with its souvenirs (lot 4: « existe / à créer »). */
+  catalog?: MissedCatalogVideo[];
+  /** Journal lines of the sessions with a missed moment (lot 4). */
+  turnEvents?: MissedTurnEvent[];
   error: string | null;
   /** Zero rows may also mean a read blocked by the access rules. */
   zeroRows: boolean;
@@ -794,10 +815,15 @@ export function supabaseFeedbackBoardReader(client: typeof supabase = supabase):
     }).select("id, environment_id, started_at, name, personnage_appele, started_by_user_id, user_id").in("id", ids),
     videos: () => (client.from("video_triggers" as never) as unknown as {
       select: (columns: string) => Promise<Result<BoardVideo>>;
-    }).select("id, title, characters, nature"),
+    }).select("id, title, characters, nature, memory_refs"),
     people: () => (client.from("admin_users" as never) as unknown as {
       select: (columns: string) => Promise<Result<{ user_id: string; display_name: string | null }>>;
     }).select("user_id, display_name"),
+    turnEvents: (ids) => (client.from("experience_events" as never) as unknown as {
+      select: (columns: string) => { in: (column: string, values: string[]) => { in: (column: string, values: string[]) => { limit: (count: number) => Promise<Result<MissedEventRow>> } } };
+    }).select("session_id, turn_index, event_type, blocked:payload->>blockedReason, video:payload->>videoId, stage:payload->>stage, "
+      + "start_missing:payload->>startMissing, guard_reasons:payload->guardReasons, rules:payload->rules, memory_refs:payload->memoryLink->refs")
+      .in("session_id", ids).in("event_type", ["cinematic_blocked", "cinematic_recommended", "cinematic_played"]).limit(5000),
   };
 }
 
@@ -852,5 +878,19 @@ export async function loadFeedbackBoard(options: { sinceDays: number; now?: Date
   }
   // Film extracts are not cinematics: « l'hôtel » has an extract but no cinematic, so the hotel is still to create.
   const cinematics = videos.data ? videos.data.filter((video) => !video.nature || video.nature === "transformed") : undefined;
-  return { rows, titles, sessions, videos: cinematics, people, error: null, zeroRows: rows.length === 0 };
+  const catalog = videos.data ? videos.data.map((video) => ({ id: video.id, title: video.title, nature: video.nature ?? null, memory_refs: video.memory_refs ?? null })) : undefined;
+  let turnEvents: MissedTurnEvent[] | undefined;
+  const missedSessions = [...new Set(rows.filter((row) => row.kind === "missed").map((row) => row.session_id))];
+  if (reader.turnEvents && missedSessions.length) {
+    turnEvents = [];
+    for (let index = 0; index < missedSessions.length; index += 50) {
+      const page = await settle(() => reader.turnEvents!(missedSessions.slice(index, index + 50)));
+      for (const row of page.data ?? []) {
+        turnEvents.push({ sessionId: row.session_id, turnIndex: row.turn_index, eventType: row.event_type, blockedReason: row.blocked,
+          videoId: row.video, stage: row.stage, startMissing: row.start_missing, guardReasons: row.guard_reasons, rules: row.rules,
+          memoryRefs: Array.isArray(row.memory_refs) ? row.memory_refs : null });
+      }
+    }
+  }
+  return { rows, titles, sessions, videos: cinematics, people, catalog, turnEvents, error: null, zeroRows: rows.length === 0 };
 }
