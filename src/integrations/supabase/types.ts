@@ -1874,6 +1874,7 @@ export type Database = {
         Row: {
           after_reply: boolean
           ai_description: string | null
+          ambiance: boolean
           characters: string[] | null
           context: string | null
           created_at: string | null
@@ -1881,12 +1882,14 @@ export type Database = {
           dialogue: string | null
           duration_seconds: number | null
           emotions: string[]
+          film_day: string | null
           gameplay_step_id: string | null
           id: string
           memory_refs: string[]
           nature: string | null
           notion_id: string | null
           on_screen: string[]
+          place: string | null
           placeholder_text: string | null
           post_video_context: string | null
           priority: number | null
@@ -1904,6 +1907,7 @@ export type Database = {
         Insert: {
           after_reply?: boolean
           ai_description?: string | null
+          ambiance?: boolean
           characters?: string[] | null
           context?: string | null
           created_at?: string | null
@@ -1911,12 +1915,14 @@ export type Database = {
           dialogue?: string | null
           duration_seconds?: number | null
           emotions?: string[]
+          film_day?: string | null
           gameplay_step_id?: string | null
           id?: string
           memory_refs?: string[]
           nature?: string | null
           notion_id?: string | null
           on_screen?: string[]
+          place?: string | null
           placeholder_text?: string | null
           post_video_context?: string | null
           priority?: number | null
@@ -1933,6 +1939,7 @@ export type Database = {
         Update: {
           after_reply?: boolean
           ai_description?: string | null
+          ambiance?: boolean
           characters?: string[] | null
           context?: string | null
           created_at?: string | null
@@ -1940,12 +1947,14 @@ export type Database = {
           dialogue?: string | null
           duration_seconds?: number | null
           emotions?: string[]
+          film_day?: string | null
           gameplay_step_id?: string | null
           id?: string
           memory_refs?: string[]
           nature?: string | null
           notion_id?: string | null
           on_screen?: string[]
+          place?: string | null
           placeholder_text?: string | null
           post_video_context?: string | null
           priority?: number | null

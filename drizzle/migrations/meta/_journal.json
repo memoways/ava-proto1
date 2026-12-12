@@ -274,6 +274,13 @@
       "when": 1796934487490,
       "tag": "0038_cinematic_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797086405312,
+      "tag": "0039_video_triggers_film_day_place_ambiance",
+      "breakpoints": true
     }
   ]
 }
