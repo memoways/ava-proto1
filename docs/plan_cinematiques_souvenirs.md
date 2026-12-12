@@ -191,7 +191,8 @@ Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
   page Cinématiques en quatre blocs. Voir « Résultat du lot 5 » ci-dessous.
 - **Lot 6 — appel réel et fiches de production** : fait le 12 décembre. Voir « Résultat du lot 6 » ci-dessous.
   Le chantier est fini côté jeu ; la suite est un nouveau chantier, la batterie de génération
-  ([reprise lot 1](prompt_reprise_batterie_cinematiques_lot_1.md)).
+  ([reprise : construire son plan avec Ulrich](prompt_reprise_batterie_cinematiques_lot_1.md), demandé le 12 décembre
+  au soir : base de sources images et extraits du film, prompt par source, envoi aux services, retour par Gumlet).
 
 ## Résultat du lot 2 (12 décembre 2026)
 

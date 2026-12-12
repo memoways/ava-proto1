@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : la batterie de génération commence par un plan construit avec Ulrich] — 2026-12-12
+
+### Changed
+- `docs/prompt_reprise_batterie_cinematiques_lot_1.md` : plus de prompts pilotes directs. Le prochain chat construit
+  avec Ulrich le plan complet de la production : base Notion des sources (images fixes exportées et courts extraits du
+  film comme référence de jeu), prompt par source avec travail éditorial, envoi un par un puis en lot aux services
+  (Magnific, Higgsfield…), récupération et dépôt dans Gumlet, chaîne existante vers « Vidéos AVA » et le site, et
+  pilotage depuis la page Retours. Rien n'est créé ni généré dans ce lot de plan.
+
 ## [Cinématiques : appel réel après le lot 5 et fiches de production] — 2026-12-12
 
 ### Added
