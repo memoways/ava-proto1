@@ -3,9 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Conversation : tempérament vocal avec les personnages)  
+> **Last Updated**: 2026-12-12 (Cinématiques : vidéo perdue corrigée, réglages lisibles)  
 
 ---
+
+## 12 décembre 2026 — Aucune cinématique, et des boutons que personne ne comprend
+
+Ulrich appelle Max : aucune vidéo. La plupart du temps, c'est la règle voulue (on écoute le récit) ; deux fois, la
+vidéo était choisie mais pas encore chargée quand la réponse s'est terminée. Et l'écran de réglage s'était rempli
+d'interrupteurs d'ingénieur. On garde ce qui change l'expérience, en mots simples, et les notes restent un outil
+interne : elles ne décident jamais de ce que voit le joueur.
 
 ## 12 décembre 2026 — Tout ce qui règle un personnage, au même endroit
 

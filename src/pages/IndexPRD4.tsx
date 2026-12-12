@@ -216,8 +216,7 @@ import {
 import { createExtractTurnClaim } from "@/services/videoTurnPriority";
 import { cueStartDelayMs, cueStartsNow, scheduleCueStart } from "@/services/cueAlignedStart";
 import { pastRecountJournal, readPastRecount } from "@/services/pastRecount";
-import { candidateRanking, EMPTY_CINEMATIC_STATS, planCinematicTurn, withoutRejectedVideos, type CinematicStats } from "@/services/cinematicSelectionRules";
-import { loadCinematicStats } from "@/services/cinematicStats";
+import { planCinematicTurn } from "@/services/cinematicSelectionRules";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
 import { experiencePathFromFilmAnswer } from "@/services/experienceFrame";
@@ -499,7 +498,6 @@ const IndexPRD4 = () => {
   const triggeredVideoIdsRef = useRef<string[]>([]);
   const lastVideoTurnRef = useRef<number>(-Infinity);
   const videoTriggerSettingsRef = useRef<VideoTriggerSettings>(videoTriggerDefaults);
-  const cinematicStatsRef = useRef<CinematicStats>(EMPTY_CINEMATIC_STATS);
   // Film extracts: own settings, own spacing, own pending decision (never mixed with the cinematics').
   const extractSettingsRef = useRef<ExtractSettings>(extractDefaults);
   const lastExtractTurnRef = useRef<number>(-Infinity);
@@ -1284,9 +1282,6 @@ const IndexPRD4 = () => {
       .then((s) => {
         videoTriggerSettingsRef.current = s;
         setCinematicTestMode(s.LIVE_TEST_MODE === true);
-        if (s.VARIETY_ROTATION || s.VARIETY_RATINGS) {
-          void loadCinematicStats().then((stats) => { cinematicStatsRef.current = stats; }).catch(() => {});
-        }
       })
       .catch(() => { videoTriggerSettingsRef.current = videoTriggerDefaults; setCinematicTestMode(false); });
     void loadExtractSettingsFromDB()
@@ -1729,7 +1724,7 @@ const IndexPRD4 = () => {
       });
       if (next.presentation === "interrupt") setActiveVideo(video);
     }
-    if (startedShowing) overlayReplyEndedAtRef.current = null;
+    if (startedShowing) overlayReplyEndedAtRef.current = next.phase === "overlay_showing" && next.outlivedReply ? performance.now() : null;
     // Overlay cinematic played to its end: the reply it illustrated is over, the video goes on.
     if (previous.phase === "overlay_showing" && next.phase === "overlay_showing" && !previous.outlivedReply && next.outlivedReply) {
       overlayReplyEndedAtRef.current = performance.now();
@@ -1826,7 +1821,9 @@ const IndexPRD4 = () => {
   useEffect(() => {
     if (!overlayRunning) return;
     if (state.audioState === "max_speaking") dispatchCinematicRef.current({ type: "reply_speaking", at: performance.now() });
-    else if (state.audioState !== "max_thinking") dispatchCinematicRef.current({ type: "reply_ended" }, `reply_${state.audioState}`);
+    // Silence is the normal end of the reply; anything else (the player speaks) drops a video not yet shown.
+    else if (state.audioState !== "max_thinking") dispatchCinematicRef.current(
+      { type: state.audioState === "idle" ? "reply_ended" : "turn_abandoned" }, `reply_${state.audioState}`);
   }, [overlayRunning, state.audioState]);
 
   // An overlay cinematic playing on to its end never outlives the call: hang-up, end of session or the
@@ -2496,18 +2493,14 @@ const IndexPRD4 = () => {
             const playable = videos.filter((video) => Boolean(video.video_url));
             const guardedPlayable = playable.map((video) => ({ video, guard: guardVideo(video) }));
             const accepted = guardedPlayable.filter((entry) => entry.guard.accepted).map((entry) => entry.video);
-            const stats = cinematicStatsRef.current;
-            const candidates = withoutRejectedVideos(accepted, switches, stats, turnCharacter);
-            const ranking = candidateRanking(switches, stats, `${sid ?? ""}:${turnIndex}`);
             const excluded = guardedPlayable
               .filter((entry) => !entry.guard.accepted)
-              .map((entry) => ({ id: entry.video.id, reason: entry.guard.blockedReason ?? "unknown" }))
-              .concat(accepted.filter((video) => !candidates.includes(video)).map((video) => ({ id: video.id, reason: "rated_zero" })));
+              .map((entry) => ({ id: entry.video.id, reason: entry.guard.blockedReason ?? "unknown" }));
             // Lot M6: the selector and its link check read the video texts in the session language; the id maps back to `candidates`.
-            const selectorCandidates = localizeVideoTexts(candidates);
-            const ordered = orderOverlayCandidates(selectorCandidates, result.maxResponse, ranking);
+            const selectorCandidates = localizeVideoTexts(accepted);
+            const ordered = orderOverlayCandidates(selectorCandidates, result.maxResponse);
             const overlayJournal = (linkDetail?: string | null) => journalFor("overlay", ordered, excluded, linkDetail);
-            if (!candidates.length) {
+            if (!accepted.length) {
               // Lot 2: a turn kept free by the backoffice rules (first video, spacing, maximum) is visible.
               const guardReasons: Record<string, number> = {};
               for (const entry of excluded) guardReasons[entry.reason] = (guardReasons[entry.reason] ?? 0) + 1;
@@ -2537,7 +2530,6 @@ const IndexPRD4 = () => {
               recentExchanges: recentOverlayExchanges(conversationRef.current, { userMessage: userText, replyText: result.maxResponse }),
               signal: outputController.signal,
               timeoutMs,
-              ranking,
               ambiance: plan.ambiance,
               strongLinkOnly: plan.strongLinkOnly,
             }, async (messages, options) => (await callLLMWithUsage(messages, {
@@ -2556,7 +2548,7 @@ const IndexPRD4 = () => {
                 timeoutMs, model: selectorModel, ...overlayJournal(selection.status === "weak_link" ? selection.detail ?? null : null) });
               return;
             }
-            const video = candidates.find((candidate) => candidate.id === selection.videoId) ?? null;
+            const video = accepted.find((candidate) => candidate.id === selection.videoId) ?? null;
             // Bounded by the extract selection's own timeout.
             if (await extractClaim.claimed) {
               logOverlaySkip("overlay_extract_priority", { videoId: selection.videoId, selectionMs: selection.latencyMs, ...overlayJournal() });

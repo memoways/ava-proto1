@@ -21,9 +21,11 @@ Lis docs/plan_cinematiques_justesse_notation.md (lot 8), docs/eval/cinematiques_
 docs/eval/cinematiques_ligne_de_base_20261211.md, puis réalise le lot 8, et seulement lui : calibrage à partir des
 nouveaux retours.
 
-État au 11 décembre 2026 : lot 7 sur main, cinq réglages éteints par défaut (Conversation vidéo, règles
-cinématiques, « Choix de la vidéo »). Vérifie lesquels sont allumés et dans quel environnement avant de conclure.
-Au banc, le lien exact pendant un récit gagne ; rotation et notes dégradent ; l'ambiance sort rarement.
+État au 12 décembre 2026 : l'écran Vidéo › Cinématiques ne garde qu'un choix de sélection (« pendant que le
+personnage raconte le passé » : aucune vidéo, ou lien exact si film vu). Rotation et notes sont retirées du code (les
+notes ne changent jamais le choix, décision d'Ulrich) ; les faux passés sont toujours ignorés ; l'ambiance reste dans
+le code, éteinte et sans réglage à l'écran. Une vidéo choisie encore en chargement à la fin de la réplique est
+désormais montrée. Vérifie le réglage enregistré par environnement avant de conclure.
 Étiquettes thèmes / émotions / enjeux : brouillon seulement, à vérifier si elles sont dans Notion et synchronisées.
 
 Dépôt : checkout canonique, remote https://github.com/memoways/ava-proto1, branche de lot depuis origin/main à jour.

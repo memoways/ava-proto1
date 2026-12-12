@@ -183,7 +183,7 @@ describe("VideoTriggersEditor sections", () => {
     const settings = await import("@/services/settingsService");
     const save = vi.spyOn(settings, "saveVideoTriggerSettingsToDB");
     render(<VideoTriggersEditor />);
-    await screen.findByTestId("cinematic-pace");
+    await screen.findByTestId("cinematic-editorial");
     expect(screen.queryByTestId("admin-action-bar")).toBeNull();
     expect(screen.queryByRole("button", { name: "Enregistrer" })).toBeNull();
     fireEvent.click(screen.getByRole("switch", { name: "Cinématiques actives" }));

@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildCinematicStats, candidateRanking, EMPTY_CINEMATIC_STATS, planCinematicTurn, withoutRejectedVideos,
-} from "./cinematicSelectionRules";
+import { planCinematicTurn } from "./cinematicSelectionRules";
 import { readPastRecount } from "./pastRecount";
 import {
-  buildOverlaySelectorMessages, orderOverlayCandidates, OVERLAY_SELECTOR_SYSTEM_PROMPT, overlaySelectorSystemPrompt, parseOverlaySelection,
+  buildOverlaySelectorMessages, OVERLAY_SELECTOR_SYSTEM_PROMPT, overlaySelectorSystemPrompt, parseOverlaySelection,
 } from "./overlayVideoSelector";
 import type { VideoTriggerRow } from "./videoTriggerService";
 
@@ -90,42 +88,5 @@ describe("selector with the lot 7 options", () => {
       .toMatchObject({ detail: "account_needs_strong_link" });
     expect(parseOverlaySelection(answer({ videoId: "v1", confidence: 0.95, replyCue: "la forêt", videoCue: "neige" }), [forest], "La forêt.", [], { strongLinkOnly: true }))
       .toMatchObject({ detail: "no_shared_word" });
-  });
-});
-
-describe("variety", () => {
-  const stats = buildCinematicStats({
-    builtAt: "2026-12-11",
-    plays: [1, 2, 3, 4].map((n) => ({ sessionId: `s${n}`, videoId: "often", character: "max", at: `2026-12-0${n}` }))
-      .concat([{ sessionId: "s1", videoId: "bad", character: "max", at: "2026-12-01" }, { sessionId: "s2", videoId: "bad", character: "max", at: "2026-12-02" }]),
-    ratings: [{ sessionId: "s1", videoId: "bad", score: 0 }, { sessionId: "s2", videoId: "bad", score: 0 }],
-  });
-
-  it("counts showings and ratings without keeping any session", () => {
-    expect(stats.sessions).toBe(4);
-    expect(stats.videos.often).toMatchObject({ plays: 4 });
-    expect(stats.videos.bad).toMatchObject({ plays: 2, scoreCount: 2, zeros: { max: 2 } });
-    expect(JSON.stringify(stats)).not.toContain("s1");
-  });
-
-  it("does nothing with the switches off", () => {
-    expect(candidateRanking({}, stats, "seed")).toBeUndefined();
-    expect(withoutRejectedVideos([video("bad")], {}, stats, "max")).toHaveLength(1);
-  });
-
-  it("moves an often shown video back and marks it", () => {
-    const ranking = candidateRanking({ VARIETY_ROTATION: true }, stats, "seed")!;
-    expect(orderOverlayCandidates([video("often"), video("fresh")], "", ranking).map((v) => v.id)).toEqual(["fresh", "often"]);
-    expect(ranking.oftenShown("often")).toBe(true);
-    const [system, user] = buildOverlaySelectorMessages({ replyText: "x", userMessage: "y", characterName: "Max", candidates: [video("often")], ranking });
-    expect(system.content).toContain("souvent montrée");
-    expect(user.content).toContain("souvent montrée");
-  });
-
-  it("leaves a repeatedly rejected video out for that character only", () => {
-    const switches = { VARIETY_RATINGS: true };
-    expect(withoutRejectedVideos([video("bad")], switches, stats, "max")).toEqual([]);
-    expect(withoutRejectedVideos([video("bad")], switches, stats, "emma")).toHaveLength(1);
-    expect(withoutRejectedVideos([video("bad")], switches, EMPTY_CINEMATIC_STATS, "max")).toHaveLength(1);
   });
 });

@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : vidéo choisie enfin montrée, réglages lisibles] — 2026-12-12
+
+### Fixed
+- Une cinématique choisie dont le média chargeait encore à la fin de la réplique était abandonnée (les 2 de l'appel
+  du 12 décembre, session `e978faa1`). Elle attend maintenant son délai de démarrage (2,5 s après le choix) et se joue,
+  sauf si le joueur reprend la parole ou si la voix n'a jamais été entendue. Extraits du film inchangés.
+- « jamais », « pourrait »… ne comptent plus comme un récit au passé (toujours actif, plus de réglage).
+
+### Changed
+- Vidéo › Cinématiques : deux blocs, « Expérience : ce que le joueur voit » et « Technique : son ». Le récit au passé
+  devient un choix en clair (aucune vidéo / lien exact pour qui a vu le film).
+
+### Removed
+- Réglages « Faire tourner les vidéos », « Tenir compte des notes » (les notes ne changent jamais le choix),
+  statistiques associées, « Labels minimum » (lu nulle part) et « Lien d'ambiance » à l'écran (code gardé éteint,
+  en attente des étiquettes Notion). Aucune migration.
+
 ## [Back-office Conversation : un seul endroit par personnage] — 2026-12-12
 
 ### Changed
