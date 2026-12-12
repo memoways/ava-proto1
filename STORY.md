@@ -3,9 +3,19 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Cinématiques : décrire ce que montre chaque vidéo)  
+> **Last Updated**: 2026-12-12 (Cinématiques : la vidéo choisie part avant son délai)  
 
 ---
+
+## 2026-12-12 — Le lecteur attendait plus longtemps que la scène
+
+Deuxième appel d'Ulrich, préparation allumée : sept vidéos choisies, deux montrées. Il l'a dit en direct : Emma et
+Max silencieux face à face, il fallait une cinématique. Elle avait été choisie, deux fois. Le journal montre la vraie
+cause : depuis novembre, le lecteur attend quatre secondes d'image en réserve pour ne pas saccader, mais une vidéo
+« pendant la réponse » est abandonnée au bout de deux secondes et demie. Préparer la vidéo à l'avance n'y changeait
+rien. Le lecteur part maintenant avec ce qu'il a, juste avant l'abandon. Le jeu peut aussi raccourcir l'écart quand
+le personnage continue de raconter le même moment ; c'est éteint. Les réglages de la page Cinématiques sont rangés
+comme sur un tournage : le choix du plan, le rythme du montage, le départ du plan, le son.
 
 ## 2026-12-12 — La bonne vidéo, mais un tour trop tard
 

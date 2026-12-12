@@ -185,9 +185,10 @@ Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
 - **Lot 4 — préchargement et « existe / à créer »** : fait le 12 décembre (recadré par Ulrich après son appel du
   12 décembre, 17 h 34). Préchargement derrière « Préparer les vidéos pendant le choix » (`PRELOAD`, éteint partout) ;
   explication sur chaque « il en manque une » de la page Retours. Voir « Résultat du lot 4 » ci-dessous.
-- **Lot 5 — espacement pendant un récit et réglages regroupés** : espacement plus court quand le tour raconte un
-  souvenir lié au précédent (réglage éteint) ; réglages visibles des cinématiques regroupés dans la page
-  Cinématiques, vocabulaire de tournage ; appel réel en mode test avec `PRELOAD`.
+- **Lot 5 — départ avant le délai, espacement pendant un récit, réglages regroupés** : fait le 12 décembre. L'appel
+  avec `PRELOAD` a montré la vraie cause des vidéos perdues : le lecteur attendait plus longtemps que le délai. Corrigé
+  pour tous ; écart plus court derrière « Écart plus court pendant un récit » (`RECOUNT_SPACING`, éteint partout) ;
+  page Cinématiques en quatre blocs. Voir « Résultat du lot 5 » ci-dessous.
 - **Lot 6 — production** : fiches « Refaire » et « Créer » prêtes pour la centrale, une fois sa structure décidée ;
   recette Ulrich et Romed.
 
@@ -270,6 +271,32 @@ la page dit que les souvenirs du tour sont inconnus.
 
 **Pas fait ici** : espacement pendant un récit et regroupement des réglages (lot 5), appel réel avec `PRELOAD`
 (réglage à allumer par Ulrich), publication.
+
+## Résultat du lot 5 (12 décembre 2026)
+
+**Appel d'Ulrich lu** (sandbox-ulrich, `MEMORY_LINK` et `PRELOAD` allumés à 19 h 30, session `3e99cccb`, Max,
+12 tours) : 7 choix, **2 montrés, 5 perdus** « pas prête en 2,5 s » (tours 5 à 9), dont 2 préparées à l'avance (91 s
+et 29 s). Tour 1 : avant la première vidéo ; tours 3, 4, 11, 12 : écart de 3 tours. La vidéo du tour 10 est partie en
+0,5 s parce qu'elle s'était chargée au tour 5. Le « il en manque une » du tour 9 (Emma et Max silencieux face à face)
+désigne « Max pense avec Emma » (tour 8) et « lueur de bougie » (tour 9) : choisies, puis perdues.
+
+**Cause** : après la première lecture, le lecteur attend 4 s d'image en réserve avant de lancer une cinématique
+(jusqu'à 4 s, réglage du 6 novembre contre les saccades), alors que la présentation « pendant la réponse » abandonne
+au bout de 2,5 s. Le préchargement du lot 4 réchauffe le serveur vidéo, pas cette réserve. Le lot 4 attribuait ces
+pertes au seul premier chargement : c'était incomplet. Les deux « un tour trop tard » de l'appel `6c80fb87` étaient
+déjà des deuxièmes essais d'une vidéo chargée au tour d'avant.
+
+**Correction** (sans réglage, présentation « pendant la réponse ») : le lecteur cesse d'attendre 0,7 s avant le délai
+et joue ce qu'il a. Un départ encore perdu note la réserve (`bufferedAheadS`) : 0 dira « rien reçu », proche de 4
+« presque prête ». Non mesuré en appel réel : il faut publier, puis appeler.
+
+**Écart pendant un récit** (`RECOUNT_SPACING`, éteint) : même jour raconté que lors de la dernière cinématique, ou le
+jour suivant → `MIN_TURNS_BETWEEN_RECOUNT` (2 par défaut, jamais plus que l'écart habituel). « Souvenir suivant de la
+Timeline » est lu comme « même jour ou jour suivant » : les références ne disent pas où finit un jour. Banc : 91 → 103 cinématiques sur 204 tours rejoués, « il en manque une » couverts 6 → 10 sur 14, justesse inchangée (13/18). [Mesures](eval/cinematiques_souvenirs_lot_5_20261212.md).
+
+**Page Cinématiques** : quatre blocs, « Le choix du plan » (présentation, souvenir raconté), « Le rythme du montage »
+(premier plan, écart, maximum, écart pendant un récit), « Le départ du plan » (phrase repère, préparation), « Le
+son ». Le lien d'ambiance ancien (`AMBIANCE_LINK`) reste caché, comme avant.
 
 ## Réponses d'Ulrich (12 décembre 2026)
 

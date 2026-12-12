@@ -1,3 +1,9 @@
+**Cinématiques, lot 5 : la vidéo choisie part avant son délai (12 décembre, code client, aucune migration)** : ton
+appel de 19 h 31 a perdu 5 choix sur 7 parce que le lecteur attendait 4 s d'image alors que la vidéo est abandonnée
+à 2,5 s. Corrigé pour tous (pendant la réponse). Réglage « Écart plus court pendant un récit » (`RECOUNT_SPACING`,
+éteint partout). Page Cinématiques en quatre blocs. **Non publié, pas d'appel depuis la correction.** Banc : 91 → 103 cinématiques sur 204 tours rejoués, « il en manque une » couverts 6 → 10 sur 14, justesse inchangée (13/18).
+[Mesures](eval/cinematiques_souvenirs_lot_5_20261212.md) · [reprise lot 6 : fiches de production](prompt_reprise_cinematiques_souvenirs_lot_6.md).
+
 **Cinématiques, lot 4 : préparer les vidéos pendant le choix, dire si une cinématique manque (12 décembre, code
 client, aucune migration)** : l'appel d'Ulrich (MEMORY_LINK allumé) a perdu 3 choix justes sur 6 parce que la vidéo
 n'était pas chargée en 2,5 s ; d'où les deux « un tour trop tard ». Réglage `PRELOAD` (éteint partout) : le début des

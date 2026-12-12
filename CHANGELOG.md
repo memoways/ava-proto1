@@ -4,6 +4,26 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : la vidéo choisie part avant son délai, écart plus court pendant un récit] — 2026-12-12
+
+### Fixed
+- Cinématiques « pendant la réponse » : après la première, le lecteur attendait 4 s d'image en réserve (jusqu'à 4 s)
+  alors que la cinématique est abandonnée 2,5 s après son choix. Appel d'Ulrich du 12 décembre (session 3e99cccb) :
+  7 choix, 2 montrés, 5 perdus « pas prête », dont 2 préparées à l'avance. Le lecteur joue maintenant ce qu'il a
+  0,7 s avant le délai (`overlayStartBufferDeadline`) ; la présentation « après la réponse » garde l'attente de 4 s.
+  Un départ perdu note la réserve qu'avait le lecteur (`bufferedAheadS`).
+
+### Added
+- `src/services/cinematicRecountSpacing.ts` et réglage par environnement `RECOUNT_SPACING` (« Écart plus court
+  pendant un récit », éteint par défaut) avec `MIN_TURNS_BETWEEN_RECOUNT` (2) : quand le jour raconté est celui de la
+  dernière cinématique, ou le jour suivant, l'écart devient plus court ; le préchargement suit la même règle. Banc :
+  `--rules recit`. Banc : 91 → 103 cinématiques sur 204 tours rejoués, « il en manque une » couverts 6 → 10 sur 14, justesse inchangée (13/18). [Mesures](docs/eval/cinematiques_souvenirs_lot_5_20261212.md).
+- Page Cinématiques : réglages regroupés en quatre blocs, « Le choix du plan », « Le rythme du montage », « Le départ
+  du plan », « Le son » (`cinematicSettingGroups.ts`) ; visibles dans « Comparer les environnements ».
+
+### Unchanged
+- Réglage éteint : écart habituel partout ; choix, préchargement et extraits du film inchangés.
+
 ## [Cinématiques : préparer les vidéos pendant le choix, dire si une cinématique manque] — 2026-12-12
 
 ### Added
