@@ -1,3 +1,9 @@
+**Cinématiques, batterie de génération, lot 1 : bases et images (12 décembre, Notion, aucun code)** : trois bases
+créées dans Gamilab (Sources, Plans, Essais) avec relations et vues ; **302 images** importées dans Sources (PNG
+d'origine, numéros 1 à 302, « Relu » décoché). Bases rangées sous « Bases éditoriales AVA » à la main (l'API refuse ce
+titre dépliable). Rien généré, rien déposé, « Vidéos AVA » intacte. [Plan](plan_batterie_cinematiques.md) ·
+[reprise lot 2 : décrire les sources](prompt_reprise_batterie_lot_2_decrire_sources.md).
+
 **Cinématiques, batterie de génération, lot 0 : le plan (12 décembre, docs, aucun code)** : chaîne décidée avec
 Ulrich, de l'image du film à la vidéo jouée. Trois bases Notion à créer (Sources, Plans, Essais), prompt validé par un
 humain avant envoi, essai « Retenu » puis état « En test » avant « En ligne », pilote C4 à la main avec Magnific,

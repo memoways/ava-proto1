@@ -4,6 +4,25 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : les trois bases de production créées, 302 images du film importées (lot 1)] — 2026-12-12
+
+### Added
+- Notion Gamilab : bases « Sources cinématiques », « Plans cinématiques », « Essais cinématiques » (structure de la
+  section 5 du plan, relations Sources ↔ Plans ↔ Essais, Essais → Sources, vues galerie et tableaux par état).
+  Identifiants dans `docs/plan_batterie_cinematiques.md` (« Créé au lot 1 »).
+- 302 lignes dans Sources, une par PNG d'origine (001 à 302) : titre tiré du nom de fichier, numéro, « Image fixe »,
+  nom du fichier, PNG en fichier et en couverture, « Relu » décoché. Import par l'outil Notion natif, sans script.
+- `docs/prompt_reprise_batterie_lot_2_decrire_sources.md` : reprise du lot 2 (brouillon de description des sources).
+
+### Changed
+- Emplacement : l'API Notion refuse de créer une base sous le titre dépliable « Bases éditoriales AVA » ; bases créées
+  privées puis rangées sous ce titre par Ulrich. « Remplace » et « Vidéo AVA » sont des liens URL.
+
+### Unchanged
+- Aucun code. « Vidéos AVA » et Base Caractères non modifiées ; aucune description d'image, aucun plan ni prompt,
+  aucune génération, aucun appel payant, aucun dépôt Gumlet, aucune automatisation, migration ni publication.
+  Dossier Dropbox lu seulement.
+
 ## [Avatars streaming — Tavus : envoi de la vidéo d'un Face lisible, liens de lecture refusés] — 2026-12-12
 
 ### Fixed
