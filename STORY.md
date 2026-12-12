@@ -3,9 +3,20 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Tavus : envoi de la vidéo d'un Face lisible)  
+> **Last Updated**: 2026-12-12 (Cinématiques : plan de la batterie de génération)  
 
 ---
+
+## 2026-12-12 — Avant de tourner, la table de production
+
+La mécanique des cinématiques tient ; il manque des images. Ulrich a exporté 302 images du film et ne voulait pas
+lancer des générations au hasard : d'abord la chaîne entière, décidée question par question. Trois bases dans Notion,
+comme sur un tournage : les sources (l'image du film, et parfois un court extrait qui montre comment l'acteur a
+vraiment joué), les plans (ce qu'on veut voir, pourquoi, avec quelle direction), les essais (ce qu'on a envoyé à
+quel service, pour combien, et ce qui est revenu). Rien ne part sans qu'un humain ait validé le prompt ; une vidéo
+retenue passe d'abord « en test », vue en conversation, avant d'être jouable partout. Le pilote sera la matinée
+devant le chalet, six moments sans image, fait à la main avec quatre services comparés. On automatisera ensuite ce
+qui aura marché.
 
 ## 2026-12-12 — La vidéo était arrivée
 

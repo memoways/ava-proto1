@@ -19,6 +19,23 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - Aucun changement de bucket, de politique, d'Edge Function ni de migration. Les 3 copies stockées sont conservées.
   Tests : `tavusFaceUpload.test.ts`, `TavusFaceTrainer.test.tsx`.
 
+## [Cinématiques : plan de la batterie de génération, décidé avec Ulrich] — 2026-12-12
+
+### Added
+- `docs/plan_batterie_cinematiques.md` : la chaîne de production des cinématiques, de l'image du film à la vidéo
+  jouée en conversation. Onze décisions d'Ulrich : trois bases Notion (Sources, Plans, Essais) sous « Bases
+  éditoriales AVA », PNG d'origine dans Notion, description des 302 images par brouillon relu, extraits de référence
+  découpés à la main et gardés hors de Gumlet, prompts validés par un humain avant tout envoi, essai « Retenu » puis
+  état « En test » avant « En ligne », pilote C4 (6 plans, devant le chalet à J-1) à la main avec l'agent,
+  automatisation dans les fonctions de l'app, quatre services comparés (Magnific, Higgsfield, Runway, Grok), ancienne
+  version archivée par un humain. Neuf lots, un par conversation.
+- `docs/prompt_reprise_batterie_lot_1_bases_sources.md` : reprise du lot 1 (créer les trois bases et importer les
+  302 images).
+
+### Unchanged
+- Aucun code, aucune base ni propriété Notion créée, aucune génération, aucun appel payant, aucun dépôt Gumlet, aucun
+  réglage, aucune migration, aucune publication. « Vidéos AVA » et Base Caractères seulement lues.
+
 ## [Cinématiques : la batterie de génération commence par un plan construit avec Ulrich] — 2026-12-12
 
 ### Changed
