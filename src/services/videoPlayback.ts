@@ -40,6 +40,15 @@ export const START_BUFFER_S = 4;
 /** Longest wait for that buffer: past it the video starts anyway. */
 export const START_BUFFER_MAX_WAIT_MS = 4_000;
 
+/**
+ * Pure: the start-buffer wait is over — its own cap reached, or the caller's deadline (a `performance.now()` time).
+ * Cinematics-souvenirs lot 5: an overlay cinematic is dropped 2.5 s after its decision; on 12 Dec 2026 (session
+ * 3e99cccb) 5 chosen cinematics out of 7 were dropped while the player still waited for its 4 s buffer.
+ */
+export function startBufferWaitOver(now: number, since: number, deadline?: number | null): boolean {
+  return now - since >= START_BUFFER_MAX_WAIT_MS || (deadline != null && Number.isFinite(deadline) && now >= deadline);
+}
+
 /** Seconds of media buffered after the playhead (0 when the playhead is outside every range). */
 export function bufferedAheadSeconds(video: Pick<HTMLMediaElement, "buffered" | "currentTime">): number {
   const ranges = video.buffered;

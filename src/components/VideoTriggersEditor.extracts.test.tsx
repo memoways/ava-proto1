@@ -183,7 +183,7 @@ describe("VideoTriggersEditor sections", () => {
     const settings = await import("@/services/settingsService");
     const save = vi.spyOn(settings, "saveVideoTriggerSettingsToDB");
     render(<VideoTriggersEditor />);
-    await screen.findByTestId("cinematic-editorial");
+    await screen.findByTestId("cinematic-choice");
     expect(screen.queryByTestId("admin-action-bar")).toBeNull();
     expect(screen.queryByRole("button", { name: "Enregistrer" })).toBeNull();
     fireEvent.click(screen.getByRole("switch", { name: "Cinématiques actives" }));
@@ -191,6 +191,18 @@ describe("VideoTriggersEditor sections", () => {
     fireEvent.click(screen.getByRole("button", { name: "Annuler les changements" }));
     expect(screen.queryByTestId("admin-action-bar")).toBeNull();
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it("groups the cinematic settings in four shooting blocks; the story spacing stays off and its number locked", async () => {
+    render(<VideoTriggersEditor />);
+    for (const id of ["cinematic-choice", "cinematic-rhythm", "cinematic-start", "cinematic-sound"]) expect(await screen.findByTestId(id)).toBeTruthy();
+    expect(screen.getByText("Le choix du plan")).toBeTruthy();
+    expect(screen.getByText("Le rythme du montage")).toBeTruthy();
+    expect(screen.getByTestId("cinematic-recount-spacing")).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByTestId("cinematic-recount-between")).toBeDisabled();
+    fireEvent.click(screen.getByTestId("cinematic-recount-spacing"));
+    expect(screen.getByTestId("cinematic-recount-between")).not.toBeDisabled();
+    expect(screen.getByTestId("admin-action-bar")).toHaveTextContent("1 changement non enregistré");
   });
 
   it("searches the catalogue and offers a compact list", async () => {

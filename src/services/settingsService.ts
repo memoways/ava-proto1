@@ -17,6 +17,7 @@ import {
 import { GM_MIN_MAX_TOKENS } from "@/services/gameMasterContract";
 import { baseDimensionQuestions, CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
 import type { ConversationalDimensionKey } from "@/types";
+import { DEFAULT_MIN_TURNS_BETWEEN_RECOUNT } from "@/services/cinematicRecountSpacing";
 import { ELEVENLABS_EXPRESSIVE_MODEL, ELEVENLABS_MODEL_CAPABILITIES, normalizeElevenLabsModelId } from "../../supabase/functions/_shared/elevenLabsModels";
 import {
   deleteEnvironmentSetting,
@@ -967,6 +968,14 @@ export interface VideoTriggerSettings {
    * (souvenirs donnés au personnage, puis les 3 meilleures du sélecteur) sans rien jouer. Éteint : comportement actuel.
    */
   PRELOAD: boolean;
+  /**
+   * Cinématiques-souvenirs, lot 5 (éteint par défaut) : quand le personnage continue de raconter le même moment (même
+   * jour du film que lors de la dernière cinématique, ou le jour suivant), l'écart entre deux cinématiques devient
+   * `MIN_TURNS_BETWEEN_RECOUNT`. Éteint : `MIN_TURNS_BETWEEN` seul, comme avant.
+   */
+  RECOUNT_SPACING: boolean;
+  /** Écart pendant un récit, en tours (jamais plus long que `MIN_TURNS_BETWEEN`). */
+  MIN_TURNS_BETWEEN_RECOUNT: number;
 }
 
 const VIDEO_TRIGGER_STORAGE_KEY = "ava_video_trigger_settings";
@@ -986,6 +995,8 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   AMBIANCE_LINK: false,
   MEMORY_LINK: false,
   PRELOAD: false,
+  RECOUNT_SPACING: false,
+  MIN_TURNS_BETWEEN_RECOUNT: DEFAULT_MIN_TURNS_BETWEEN_RECOUNT,
 };
 
 export function getVideoTriggerSettings(): VideoTriggerSettings {

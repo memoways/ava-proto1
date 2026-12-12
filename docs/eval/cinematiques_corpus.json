@@ -1,11 +1,11 @@
 {
  "version": 1,
- "builtAt": "2026-12-12T15:34:50.320Z",
+ "builtAt": "2026-12-12T18:55:45.674Z",
  "feedback": {
-  "rows": 19,
-  "ratings": 6,
-  "comments": 3,
-  "missed": 10,
+  "rows": 27,
+  "ratings": 10,
+  "comments": 4,
+  "missed": 13,
   "validated": 0
  },
  "sessions": [
@@ -113,6 +113,40 @@
    "environment": "sandbox-ulrich",
    "character": "max",
    "plays": []
+  },
+  {
+   "id": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "environment": "sandbox-ulrich",
+   "character": "max",
+   "plays": [
+    {
+     "turn": 2,
+     "videoId": "e2a63a96-9608-4661-9ff0-fc234efa8140"
+    },
+    {
+     "turn": 6,
+     "videoId": "607bae4e-060c-43b7-99af-ee3da127a5ca"
+    },
+    {
+     "turn": 12,
+     "videoId": "0658bb60-552e-4740-92d8-3292a1639904"
+    }
+   ]
+  },
+  {
+   "id": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "environment": "sandbox-ulrich",
+   "character": "max",
+   "plays": [
+    {
+     "turn": 2,
+     "videoId": "e2a63a96-9608-4661-9ff0-fc234efa8140"
+    },
+    {
+     "turn": 10,
+     "videoId": "0658bb60-552e-4740-92d8-3292a1639904"
+    }
+   ]
   }
  ],
  "cases": [
@@ -930,6 +964,259 @@
    "id": "f415da1b:10",
    "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
    "turn": 10,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "6c80fb87:1",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 1,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "6c80fb87:2",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 2,
+   "character": "max",
+   "expected": [
+    "e2a63a96-9608-4661-9ff0-fc234efa8140"
+   ],
+   "avoid": [],
+   "missed": null,
+   "userExcerpt": "Ben, peut-être en me racontant ce s'est passé hier.",
+   "replyExcerpt": "Hier… devant le chalet, il y a eu des tirs. Léo a tiré pour protéger Louise. Après, Anne et moi, on a tiré sur Philippe. J'avais le fusil dans les mains et… je ne sais plus quoi faire de ça."
+  },
+  {
+   "id": "6c80fb87:3",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 3,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "6c80fb87:4",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 4,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "any",
+    "why": "aucune lecture ajoutée : n'importe quelle vidéo pertinente",
+    "labelledBy": "default",
+    "feedbackId": "ca5b452c-c31f-4b31-a7f5-6384e496bfcb"
+   },
+   "userExcerpt": "Mais pourquoi t'aviser ta femme et ta fille",
+   "replyExcerpt": "Je ne voulais pas leur faire du mal. Je voulais arrêter Emma, puis Ava… les empêcher d’avancer, gagner du temps. Mais avec un fusil braqué sur elles, ça ne s’appelle plus protéger."
+  },
+  {
+   "id": "6c80fb87:5",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 5,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "6c80fb87:6",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 6,
+   "character": "max",
+   "expected": [
+    "607bae4e-060c-43b7-99af-ee3da127a5ca"
+   ],
+   "avoid": [],
+   "missed": null,
+   "userExcerpt": "Ça voulait dire quoi",
+   "replyExcerpt": "Que quelqu’un était passé là. Récemment. Peut-être qu’il nous observait… et si je le disais à Emma, il fallait décider quoi faire. J’ai préféré garder ça pour moi."
+  },
+  {
+   "id": "6c80fb87:7",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 7,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "6c80fb87:8",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 8,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "6c80fb87:9",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 9,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "6c80fb87:10",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 10,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "6c80fb87:11",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 11,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "any",
+    "why": "aucune lecture ajoutée : n'importe quelle vidéo pertinente",
+    "labelledBy": "default",
+    "feedbackId": "bf27f2e4-6ea4-44b9-9d4b-fbdf431f5ee3"
+   },
+   "userExcerpt": "Comment ça l'abri s'est effondré Il est mort",
+   "replyExcerpt": "Oui. Il était mort quand je suis revenu. Le toit lui était tombé dessus ; son visage dépassait sous les poutres. Je l’avais attaché là, donc… oui, c’est moi qui l’avais mis dans cette situation."
+  },
+  {
+   "id": "6c80fb87:12",
+   "sessionId": "6c80fb87-ab51-472b-ae77-5dfa664a04db",
+   "turn": 12,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "3e99cccb:1",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 1,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "3e99cccb:2",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 2,
+   "character": "max",
+   "expected": [
+    "e2a63a96-9608-4661-9ff0-fc234efa8140"
+   ],
+   "avoid": [],
+   "missed": null,
+   "userExcerpt": "D'accord. Puis qu'est-ce que tu as fait avec le fusil là-haut",
+   "replyExcerpt": "Je m’en suis servi. À l’hôtel, puis devant le chalet… Après, Léo me l’a retiré. Je ne veux pas aller plus loin là-dessus."
+  },
+  {
+   "id": "3e99cccb:3",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 3,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "3e99cccb:4",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 4,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "3e99cccb:5",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 5,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "3e99cccb:6",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 6,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "3e99cccb:7",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 7,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "3e99cccb:8",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 8,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "3e99cccb:9",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 9,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "any",
+    "why": "aucune lecture ajoutée : n'importe quelle vidéo pertinente",
+    "labelledBy": "default",
+    "feedbackId": "cf8e13b2-0dd2-46df-b676-485b1659a3f3"
+   },
+   "userExcerpt": "Mais sur place là-bas, sur au chalet, vous avez parlé",
+   "replyExcerpt": "Oui. Mais pas de ça, pas vraiment. Là-bas, Emma et moi avons parlé de ce qui s’était passé, de ce qu’il fallait dire, de ce qu’on devait faire… pas de ce que son corps allait devenir. Je n’ai pas su lui en parler."
+  },
+  {
+   "id": "3e99cccb:10",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 10,
+   "character": "max",
+   "expected": [
+    "0658bb60-552e-4740-92d8-3292a1639904"
+   ],
+   "avoid": [],
+   "missed": null,
+   "userExcerpt": "-ce qui s'est passé devant avec d'abri en fait Peter",
+   "replyExcerpt": "Peter et Anne m’ont regardé comme si j’avais caché quelque chose d’impardonnable. Elle venait de comprendre que je savais que l’homme sous l’abri était mort, et que je ne leur avais rien dit. J’ai essayé de dire que je n’avais pas pu… mais ça ne tenait pas. Puis je lui ai dit que, sans moi, elle au…"
+  },
+  {
+   "id": "3e99cccb:11",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 11,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "3e99cccb:12",
+   "sessionId": "3e99cccb-585c-4afb-9c4a-2b1f8c3175be",
+   "turn": 12,
    "character": "max",
    "expected": [],
    "avoid": [],

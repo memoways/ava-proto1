@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { START_BUFFER_MAX_WAIT_MS, START_BUFFER_S, bufferedAheadSeconds } from "./videoPlayback";
+import { START_BUFFER_MAX_WAIT_MS, START_BUFFER_S, bufferedAheadSeconds, startBufferWaitOver } from "./videoPlayback";
+import { CINEMATIC_OVERLAY_START_DEADLINE_MS, overlayStartBufferDeadline } from "./cinematicTransition";
 
 describe("bufferedAheadSeconds", () => {
   const media = (ranges: [number, number][], currentTime: number) => ({
@@ -20,5 +21,22 @@ describe("bufferedAheadSeconds", () => {
   it("asks for more than a single short fragment before a cinematic starts", () => {
     expect(START_BUFFER_S).toBeGreaterThanOrEqual(3);
     expect(START_BUFFER_MAX_WAIT_MS).toBeLessThanOrEqual(5_000);
+  });
+});
+
+describe("startBufferWaitOver (cinematics-souvenirs lot 5)", () => {
+  it("keeps the usual 4 s cap without a deadline", () => {
+    expect(startBufferWaitOver(1_000 + START_BUFFER_MAX_WAIT_MS - 1, 1_000, null)).toBe(false);
+    expect(startBufferWaitOver(1_000 + START_BUFFER_MAX_WAIT_MS, 1_000, null)).toBe(true);
+  });
+
+  it("an overlay cinematic plays before its 2.5 s start deadline instead of waiting for 4 s of buffer", () => {
+    const decidedAt = 10_000;
+    const deadline = overlayStartBufferDeadline(decidedAt, CINEMATIC_OVERLAY_START_DEADLINE_MS);
+    expect(deadline).toBeLessThan(decidedAt + CINEMATIC_OVERLAY_START_DEADLINE_MS);
+    expect(deadline - decidedAt).toBeGreaterThanOrEqual(1_500);
+    // The wait started when the manifest was parsed, 400 ms after the decision.
+    expect(startBufferWaitOver(deadline - 1, decidedAt + 400, deadline)).toBe(false);
+    expect(startBufferWaitOver(deadline, decidedAt + 400, deadline)).toBe(true);
   });
 });

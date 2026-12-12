@@ -49,6 +49,18 @@ export const CINEMATIC_OVERLAY_START_DEADLINE_MS = 2_500;
  */
 export const CINEMATIC_EXTRACT_OVERLAY_START_DEADLINE_MS = 4_000;
 
+/**
+ * Overlay (cinematics-souvenirs lot 5): the player stops waiting for its start buffer this long before the start
+ * deadline, so `play()` and the first frame still fit in it. Measured on 12 Dec 2026: a video with its buffer ready
+ * starts 0.5 s after the decision.
+ */
+export const CINEMATIC_OVERLAY_PLAY_MARGIN_MS = 700;
+
+/** Pure: when the player must stop waiting for a fuller buffer and play (a `performance.now()` time). */
+export function overlayStartBufferDeadline(decidedAt: number, deadlineMs: number): number {
+  return decidedAt + Math.max(0, deadlineMs - CINEMATIC_OVERLAY_PLAY_MARGIN_MS);
+}
+
 export function cinematicOverlayStartDeadlineMs(filmExtract: boolean): number {
   return filmExtract ? CINEMATIC_EXTRACT_OVERLAY_START_DEADLINE_MS : CINEMATIC_OVERLAY_START_DEADLINE_MS;
 }
