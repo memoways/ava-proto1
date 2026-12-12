@@ -191,9 +191,12 @@ function overlayStep<T>(
           replySpeaking: state.replySpeaking || event.type === "reply_speaking" };
         return next.mediaReady && next.replySpeaking ? { ...next, phase: "overlay_showing", startedAt: event.at } : next;
       }
-      // Too late or nothing to cover: the video is dropped, the reply goes on.
+      // The reply has just ended while the chosen media still loads: a cinematic played to its end waits on
+      // until its start deadline (call of 12 Dec 2026: both chosen videos were dropped this way).
       case "reply_ended":
       case "conversation_idle":
+        return state.playsToEnd && state.replySpeaking ? { ...state, outlivedReply: true } : CINEMATIC_IDLE;
+      // Too late or nothing to cover: the video is dropped.
       case "turn_abandoned":
       case "turn_started":
       case "start_deadline":

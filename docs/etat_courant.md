@@ -1,3 +1,8 @@
+**Cinématiques : vidéo choisie montrée et réglages simplifiés (12 décembre, code client, aucune migration)** : appel
+`e978faa1` sans aucune vidéo (7 tours retenus par le récit au passé, 2 vidéos choisies puis perdues au chargement,
+corrigé). Réglages regroupés « Expérience » et « Technique » ; rotation, notes et « Labels minimum » retirés. Vérifié
+sur l'admin locale, sans enregistrement ; **pas vérifié en appel réel**, publication à faire.
+
 **Conversation, onglets et tempérament vocal (12 décembre, code client, aucune migration)** : ordre Orchestration,
 Réglages personnages, Réglages GM, Réglages des voix (ex Atelier de parole). Le tempérament vocal en jeu est dans la
 carte de Max et d'Emma et s'enregistre avec le profil. Vérifié sur l'admin locale (sandbox-ulrich), sans

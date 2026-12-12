@@ -29,8 +29,7 @@ const maxCostUsd = Number(args.get("max-cost") ?? 0.3);
 const outFile = args.get("out");
 const environment = args.get("env") ?? "sandbox-ulrich";
 const ruleNames = (args.get("rules") ?? "").split(",").map((name) => name.trim()).filter(Boolean);
-const RULES: Record<string, string> = { regex: "RECOUNT_REGEX_FIX", strong: "RECOUNT_ALLOWS_STRONG_LINK", ambiance: "AMBIANCE_LINK",
-  rotation: "VARIETY_ROTATION", ratings: "VARIETY_RATINGS" };
+const RULES: Record<string, string> = { regex: "RECOUNT_REGEX_FIX", strong: "RECOUNT_ALLOWS_STRONG_LINK", ambiance: "AMBIANCE_LINK" };
 const unknownRules = ruleNames.filter((name) => !RULES[name]);
 if (unknownRules.length) fail(`Réglages inconnus : ${unknownRules.join(", ")} (${Object.keys(RULES).join(", ")})`);
 const switches = Object.fromEntries(ruleNames.map((name) => [RULES[name], true]));
@@ -127,18 +126,6 @@ const logs = await loadLogs(corpus.sessions.map((item) => item.id));
 const filmAnswers = new Map((await read<{ id: string; has_seen_film: string | null }>(
   db.from("sessions").select("id, has_seen_film").in("id", corpus.sessions.map((item) => item.id)), "sessions"))
   .map((row) => [row.id, experiencePathFromFilmAnswer(row.has_seen_film)]));
-const variety = switches.VARIETY_ROTATION || switches.VARIETY_RATINGS;
-const playEvents = variety ? await read<{ session_id: string; character_key: string | null; created_at: string; payload: { videoId?: unknown } }>(
-  db.from("experience_events").select("session_id, character_key, created_at, payload").in("event_type", ["cinematic_recommended"]).order("created_at"), "experience_events") : [];
-const ratingRows = variety ? await read<import("@/services/cinematicFeedbackBoard").FeedbackRecord>(
-  db.from("cinematic_feedback").select(feedbackBoard.FEEDBACK_COLUMNS).order("created_at"), "cinematic_feedback") : [];
-/** Variety counts without the replayed session. */
-const statsWithout = (sessionId: string) => selectionRules.buildCinematicStats({
-  builtAt: "bench",
-  plays: playEvents.flatMap((event) => event.session_id !== sessionId && typeof event.payload.videoId === "string"
-    ? [{ sessionId: event.session_id, videoId: event.payload.videoId, character: event.character_key ?? "max", at: event.created_at }] : []),
-  ratings: [...feedbackBoard.showingRatings(ratingRows).values()].filter((rating) => rating.sessionId !== sessionId),
-});
 const title = (id: string) => videos.find((video) => video.id === id)?.title ?? id.slice(0, 8);
 
 interface Prepared {
@@ -172,16 +159,12 @@ for (const item of corpus.cases) {
     });
   const plan = selectionRules.planCinematicTurn({ switches, userText: exchange.userText, replyText: exchange.replyText,
     path: pathOverride ?? filmAnswers.get(item.sessionId) ?? null });
-  const stats = variety ? statsWithout(item.sessionId) : selectionRules.EMPTY_CINEMATIC_STATS;
-  const kept = (list: Video[]) => selectionRules.withoutRejectedVideos(list, switches, stats, item.character);
-  const ranking = selectionRules.candidateRanking(switches, stats, `${item.sessionId}:${item.turn}`);
-  const allowed = kept(playable.filter((video) => guard(video).accepted));
+  const allowed = playable.filter((video) => guard(video).accepted);
   const input = {
     replyText: exchange.replyText,
     userMessage: exchange.userText,
     characterName: characterDisplayName(item.character),
-    candidates: kept(eligible),
-    ranking,
+    candidates: eligible,
     ambiance: plan.ambiance,
     recentExchanges: overlay.recentOverlayExchanges(exchange.history, { userMessage: exchange.userText, replyText: exchange.replyText }),
   };
@@ -191,7 +174,7 @@ for (const item of corpus.cases) {
     const reason = video ? guard(video).blockedReason : "cinematic_unavailable";
     const stage = bench.targetStage({
       forCharacter, alreadyPlayed: played.includes(videoId), pastRecount: plan.held, guardReason: reason,
-      inPrompt: overlay.orderOverlayCandidates(allowed, exchange.replyText, ranking).some((entry) => entry.id === videoId),
+      inPrompt: overlay.orderOverlayCandidates(allowed, exchange.replyText).some((entry) => entry.id === videoId),
     });
     return { videoId, stage, detail: stage === "guard" ? reason : null };
   });
@@ -212,7 +195,7 @@ if (unreadable) log(`ℹ ${unreadable} tours sans réplique lisible, écartés`)
 // ── Cost, announced before any call ────────────────────────────────────────
 
 const callKey = (entry: Prepared, candidates: readonly Video[], strong: boolean) =>
-  `${entry.item.id}|${strong ? "strong" : ""}|${overlay.orderOverlayCandidates([...candidates], entry.input.replyText, entry.input.ranking).map((video) => video.id).join(",")}`;
+  `${entry.item.id}|${strong ? "strong" : ""}|${overlay.orderOverlayCandidates([...candidates], entry.input.replyText).map((video) => video.id).join(",")}`;
 const strongFor = (entry: Prepared, layer: "pipeline" | "selector") => layer === "pipeline" && entry.strongLinkOnly;
 const promptChars = new Map<string, number>();
 for (const entry of prepared) {

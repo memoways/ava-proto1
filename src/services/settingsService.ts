@@ -926,8 +926,6 @@ export interface VideoTriggerSettings {
   MIN_TURNS_BETWEEN: number;
   /** Nombre max de cinématiques sur une session (0 = illimité). */
   MAX_PER_SESSION: number;
-  /** Réservé : ne déclenche que si au moins N labels ont été extraits ce tour. */
-  MIN_LABELS_REQUIRED: number;
   /**
    * « interrupt » (défaut, comportement historique) : la vidéo suspend la conversation après la réponse.
    * « overlay » : la vidéo remplace l'image du personnage pendant la réponse qui l'a motivée.
@@ -957,16 +955,12 @@ export interface VideoTriggerSettings {
    * en direct pendant chaque cinématique, enregistrée dans `cinematic_feedback`. Rien n'est envoyé au personnage.
    */
   LIVE_TEST_MODE: boolean;
-  /** Sélection, lot 7 (tous éteints par défaut, voir `cinematicSelectionRules.ts`) : mots lus à tort comme du passé. */
+  /** Toujours actif (sans réglage à l'écran) : « jamais », « pourrait »… ne sont pas lus comme du passé. */
   RECOUNT_REGEX_FIX: boolean;
   /** Pendant un récit au passé, parcours « j'ai vu » : une cinématique qui montre exactement ce qui est dit. */
   RECOUNT_ALLOWS_STRONG_LINK: boolean;
   /** Superposition : lien d'ambiance (émotion, enjeu, thème) quand aucun lien concret n'existe. */
   AMBIANCE_LINK: boolean;
-  /** Les vidéos souvent montrées reculent ; ex æquo mélangés. */
-  VARIETY_ROTATION: boolean;
-  /** La note moyenne des testeurs compte ; une vidéo souvent notée 0 est écartée. */
-  VARIETY_RATINGS: boolean;
 }
 
 const VIDEO_TRIGGER_STORAGE_KEY = "ava_video_trigger_settings";
@@ -976,7 +970,6 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   MIN_TURNS_BEFORE_FIRST: 3,
   MIN_TURNS_BETWEEN: 3,
   MAX_PER_SESSION: 0,
-  MIN_LABELS_REQUIRED: 1,
   PRESENTATION: DEFAULT_CINEMATIC_PRESENTATION,
   OVERLAY_VIDEO_GAIN_DB: DEFAULT_OVERLAY_VIDEO_GAIN_DB,
   OVERLAY_CUE_ALIGNED: false,
@@ -984,11 +977,9 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   SMARTPHONE_VIDEO_MODE: DEFAULT_SMARTPHONE_VIDEO_MODE,
   SMARTPHONE_PAN_START: DEFAULT_SMARTPHONE_PAN_START,
   LIVE_TEST_MODE: false,
-  RECOUNT_REGEX_FIX: false,
+  RECOUNT_REGEX_FIX: true,
   RECOUNT_ALLOWS_STRONG_LINK: false,
   AMBIANCE_LINK: false,
-  VARIETY_ROTATION: false,
-  VARIETY_RATINGS: false,
 };
 
 export function getVideoTriggerSettings(): VideoTriggerSettings {

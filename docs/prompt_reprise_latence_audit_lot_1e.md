@@ -10,6 +10,8 @@ lot et seulement ce lot : mesurer, sans coder.
 Dépôt : ~/CodeProjects/memoways/ava-proto1, remote https://github.com/memoways/ava-proto1, branche neuve depuis
 origin/main à jour. Un seul agent actif sur Ava. Vérifie d'abord le data-commit-sha de proto1.parle-a-ava.com.
 
+Appel d'Ulrich à mesurer : session e978faa1-01dd-4ba1-835e-b4d62c3940f0 (12 décembre, 11:10 UTC, Max, voix seule,
+mains libres, 15 tours terminés, dont deux répliques coupées exprès et un raccrochage suivi d'un rappel).
 Lecture seule de voice_turn_events (voice_turn_finished) via Lovable, projet 1265958d-b74e-40f2-917d-182fe05163fc.
 Écarte l'appel local à micro simulé du 11 décembre (Emma, vers 16:35-16:40 UTC).
 À établir : part des tours used et raisons des autres ; avance ; premier son médian (critères : used > 50 %,

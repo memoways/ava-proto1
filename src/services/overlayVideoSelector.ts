@@ -17,7 +17,6 @@ import { getLexicon } from "@/services/lexicon";
 import { DEFAULT_LOCALE, type Locale } from "@/services/locale/locales";
 import { getSessionLocale } from "@/services/locale/runtime";
 import type { VideoTriggerRow } from "@/services/videoTriggerService";
-import type { CandidateRanking } from "@/services/cinematicSelectionRules";
 
 export interface Message {
   role: "system" | "user" | "assistant";
@@ -63,8 +62,6 @@ export interface OverlaySelectionInput {
   recentExchanges?: OverlayExchangeLine[];
   signal?: AbortSignal;
   timeoutMs?: number;
-  /** Cinematics lot 7: variety order (off by default). */
-  ranking?: CandidateRanking;
   /** Cinematics lot 7: the answer may link by emotion or stake. */
   ambiance?: boolean;
   /** Cinematics lot 7: during an account, only a video showing what is said. */
@@ -111,7 +108,7 @@ function cap(text: string, max: number): string {
  * Prompt order: priority first; at equal priority, the videos whose own texts share
  * the most concrete words with the reply (so a cap never drops the obvious match).
  */
-export function orderOverlayCandidates(videos: VideoTriggerRow[], replyText = "", ranking?: CandidateRanking): VideoTriggerRow[] {
+export function orderOverlayCandidates(videos: VideoTriggerRow[], replyText = ""): VideoTriggerRow[] {
   const reply = replyText ? cueWords(replyText, []).content : [];
   const overlap = (video: VideoTriggerRow) => {
     if (!reply.length) return 0;
@@ -119,9 +116,9 @@ export function orderOverlayCandidates(videos: VideoTriggerRow[], replyText = ""
     return new Set(reply.filter((word) => wordIn(word, index.words, index.stems))).size;
   };
   return videos
-    .map((video, position) => ({ video, position, score: overlap(video) + (ranking?.score(video.id) ?? 0), tie: ranking?.tieBreak(video.id) ?? 0 }))
+    .map((video, position) => ({ video, position, score: overlap(video) }))
     .sort((a, b) => (a.video.priority ?? Number.MAX_SAFE_INTEGER) - (b.video.priority ?? Number.MAX_SAFE_INTEGER)
-      || b.score - a.score || a.tie - b.tie || a.position - b.position)
+      || b.score - a.score || a.position - b.position)
     .slice(0, OVERLAY_MAX_CANDIDATES)
     .map((entry) => entry.video);
 }
@@ -151,23 +148,21 @@ export function overlayShortId(index: number): string {
   return `v${index + 1}`;
 }
 
-export function buildOverlaySelectorMessages(input: Pick<OverlaySelectionInput, "replyText" | "userMessage" | "characterName" | "candidates" | "recentExchanges" | "ranking" | "ambiance">): Message[] {
-  let markedOften = false;
-  const lines = orderOverlayCandidates(input.candidates, input.replyText, input.ranking)
+export function buildOverlaySelectorMessages(input: Pick<OverlaySelectionInput, "replyText" | "userMessage" | "characterName" | "candidates" | "recentExchanges" | "ambiance">): Message[] {
+  const lines = orderOverlayCandidates(input.candidates, input.replyText)
     .map((video, index) => {
       let line = formatCompactVideoCandidateLine(video, overlayShortId(index));
       if (input.ambiance) {
         if (video.emotions?.length) line += ` | émotions=[${video.emotions.join(", ")}]`;
         if (video.stakes?.length) line += ` | enjeux=[${video.stakes.join(", ")}]`;
       }
-      if (input.ranking?.oftenShown(video.id)) { markedOften = true; line += " | souvent montrée"; }
       return line;
     }).join("\n");
   const name = input.characterName.toUpperCase();
   const history = (input.recentExchanges ?? []).map((line) =>
     `${line.speaker === "player" ? "JOUEUR" : name} : « ${cap(line.text, HISTORY_LINE_MAX_CHARS)} »`).join("\n");
   return [
-    { role: "system", content: overlaySelectorSystemPrompt({ ambiance: input.ambiance, markedOften }) },
+    { role: "system", content: overlaySelectorSystemPrompt({ ambiance: input.ambiance }) },
     {
       role: "user",
       content: (history ? `ÉCHANGES PRÉCÉDENTS (contexte) :\n${history}\n\n` : "")
@@ -351,7 +346,7 @@ export async function selectOverlayVideo(input: OverlaySelectionInput, llm: Over
       deadline,
     ]);
     if (answer === "timeout") return { status: "timeout", latencyMs: elapsed() };
-    const parsed = parseOverlaySelection(answer, orderOverlayCandidates(input.candidates, input.replyText, input.ranking), input.replyText,
+    const parsed = parseOverlaySelection(answer, orderOverlayCandidates(input.candidates, input.replyText), input.replyText,
       [input.characterName], { ambiance: input.ambiance, strongLinkOnly: input.strongLinkOnly });
     return { ...parsed, latencyMs: elapsed() };
   } catch (error) {

@@ -312,8 +312,18 @@ describe("overlay cinematic played to its end (cinematics lot 1)", () => {
     expect(cinematicOutcomeComplete("error")).toBe(false);
   });
 
-  it("before it shows, it is still dropped with the reply (nothing to cover)", () => {
-    expect(run([decidedToEnd, { type: "reply_ended" }])).toEqual(CINEMATIC_IDLE);
+  it("before it shows, it is dropped when the voice was never heard or the player speaks", () => {
+    expect(run([{ ...decidedToEnd, replySpeaking: false } as CinematicTransitionEvent<Video>, { type: "reply_ended" }])).toEqual(CINEMATIC_IDLE);
+    expect(run([decidedToEnd, { type: "turn_started" }])).toEqual(CINEMATIC_IDLE);
+  });
+
+  it("keeps a chosen cinematic whose media loads after the reply ended, unless the player speaks", () => {
+    const waiting = run([decidedToEnd]);
+    const late = run([{ type: "conversation_idle" }], waiting);
+    expect(late).toMatchObject({ phase: "overlay_waiting", outlivedReply: true });
+    expect(run([{ type: "media_started", at: 2_000 }], late)).toMatchObject({ phase: "overlay_showing", outlivedReply: true });
+    expect(run([{ type: "turn_abandoned" }], late)).toBe(CINEMATIC_IDLE);
+    expect(run([{ type: "start_deadline" }], late)).toBe(CINEMATIC_IDLE);
   });
 
   it("without playsToEnd (film extracts) the overlay still closes with the reply", () => {
