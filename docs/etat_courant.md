@@ -1,7 +1,8 @@
 **Cinématiques : plan « images-souvenirs » (12 décembre, docs, aucun code)** : la moitié des moments manqués ont
 déjà leur vidéo (choix à corriger, pas production) ; la vidéo notée 0 est notée 5 ailleurs (mauvais moment). Plan :
 chaque retour devient une action (Algorithme, Décrire, Refaire, Créer), vidéos reliées au souvenir et au jour
-qu'elles montrent, garde chronologique. [Plan](plan_cinematiques_souvenirs.md) ·
+qu'elles montrent, garde chronologique ; ambiance abstraite permise aux deux expériences si elle tient au
+personnage ; page Retours pour Ulrich, Romed et Benoît (réponses d'Ulrich). [Plan](plan_cinematiques_souvenirs.md) ·
 [reprise lot 1 : page Retours](prompt_reprise_cinematiques_souvenirs_lot_1.md).
 
 **Cinématiques : vidéo choisie montrée et réglages simplifiés (12 décembre, code client, aucune migration)** : appel

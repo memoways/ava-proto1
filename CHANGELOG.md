@@ -10,6 +10,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - [Plan cinématiques-souvenirs](docs/plan_cinematiques_souvenirs.md) : chaque retour donne une action (Algorithme,
   Décrire, Refaire, Créer), algorithme « souvenir dit ↔ souvenir montré » avec garde chronologique, maquette de la
   page Retours, lots 1 à 5. Docs seulement, aucun changement en jeu.
+- Réponses d'Ulrich ajoutées au plan : fiches en brouillon reportées par Ulrich ou Romed ; ambiance abstraite permise
+  aux deux expériences, lien personnage obligatoire, type « souvenir / ambiance » à évaluer ; page Retours pour
+  Ulrich, Romed et Benoît.
 
 ## [Cinématiques : le passé ne les retient plus] — 2026-12-12
 

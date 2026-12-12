@@ -83,15 +83,20 @@ au tour 13 comptés comme une même scène) ; aucune action possible, sauf « st
 1. **Ce qui est dit** : chaque tour connaît déjà les souvenirs donnés au personnage (références `max:J-1.11`, trace
    du tour) et leur jour (`src/services/souvenirDay.ts`). S'y ajoutent les personnes et le lieu cités.
 2. **Ce que montre la vidéo** : une fiche par cinématique, avec les souvenirs qu'elle illustre (même format que les
-   extraits), le jour du film (J-n), les personnes à l'écran, le lieu, les émotions. Saisie dans « Vidéos AVA » par
+   extraits), le jour du film (J-n), les personnes à l'écran, le lieu, les émotions, et peut-être un **type** :
+   « souvenir », « ambiance abstraite », ou les deux (une cinématique peut servir aux deux). Le lot 2 dira si ce type
+   est nécessaire ou si l'absence de jour et de lieu suffit à reconnaître une ambiance. Saisie dans « Vidéos AVA » par
    Ulrich ou Romed à partir d'un brouillon ; l'agent n'y écrit pas.
 3. **Trois niveaux de lien, du plus sûr au plus faible** :
    - **Souvenir** : la vidéo illustre un souvenir donné à ce tour. Règle sans modèle, immédiate, prioritaire.
    - **Illustration** : lien concret (lieu, action, objet), vérifié comme aujourd'hui par le sélecteur.
-   - **Ambiance** : même émotion, même lieu ou même jour, sans moment précis. Permise seulement si elle ne contredit
-     pas la chronologie.
-4. **Garde chronologique** : jamais une vidéo d'un jour plus tardif que le jour raconté (le cas « bien plus tard »).
-   Une vidéo sans jour connu n'a droit qu'au lien « illustration ».
+   - **Ambiance** (réponse d'Ulrich, 12 décembre) : une émotion **actuelle** du personnage qui résonne avec un moment
+     du film. On montre alors une cinématique **sans ancrage dans le temps ni le lieu** : une échappée abstraite,
+     dans la tête du personnage. Permise pour les deux expériences (film vu et pas vu). **Le lien avec le
+     personnage est indispensable** : la vidéo doit être la sienne (il est à l'écran, ou c'est son souvenir).
+4. **Garde chronologique** : jamais une vidéo **ancrée** (souvenir daté) d'un jour plus tardif que le jour raconté
+   (le cas « bien plus tard »). Une vidéo ancrée sans jour connu n'a droit qu'au lien « illustration ». Une vidéo
+   d'ambiance abstraite n'a pas de jour : la garde ne s'y applique pas, le lien personnage oui.
 5. Sinon, aucune vidéo.
 
 | Réglable (admin, par environnement) | Fixe (code) |
@@ -99,7 +104,7 @@ au tour 13 comptés comme une même scène) ; aucune action possible, sauf « st
 | Première vidéo (tour) | Garde chronologique |
 | Espacement entre deux vidéos | Jamais deux fois la même vidéo dans un appel |
 | Maximum par appel | Une vidéo à la fois ; l'extrait du film passe avant |
-| Présentation (pendant / après la réponse) | Seuils de confiance du sélecteur |
+| Présentation (pendant / après la réponse) | Seuils de confiance du sélecteur ; ambiance seulement avec un lien personnage |
 | Démarrer à la phrase repère | Les notes ne changent jamais le choix |
 | Son sous la voix, muet sur smartphone | Pas de vidéo plutôt qu'une mauvaise |
 | Lien d'ambiance oui / non | |
@@ -123,7 +128,7 @@ dire) ; préchargement du début des 2 ou 3 vidéos candidates dès que le choix
 ## Maquette de la page Retours
 
 ```
-Retours cinématiques              [7 j | 30 j]   [Tous testeurs ▾]
+Retours cinématiques     [7 j | 30 j]   [Ulrich · Romed · Benoît ▾]
 ┌ L'essentiel ──────────────────────────────────────────────────┐
 │ 19 retours · 6 notes (moy. 4,0) · 1 contresens · 10 manqués    │
 │ À traiter : 4 Algorithme · 1 Décrire · 1 Refaire · 4 Créer     │
@@ -165,21 +170,26 @@ Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
   `src/services/cinematicFeedbackBoard.ts` (action proposée, regroupement corrigé, statut « traité »), « Ajouter au
   banc » par export vers `docs/eval/cinematiques_annotations.json`. Vérifié sur l'admin locale avec les lignes réelles.
 - **Lot 2 — décrire les cinématiques** (outil local, puis `sync-notion`) : brouillon souvenirs, jour, lieu,
-  personnes, émotions des 49 cinématiques (comme le brouillon des étiquettes, plus la chronologie), à valider par
+  personnes, émotions et type (souvenir / ambiance abstraite, si nécessaire) des 49 cinématiques (comme le brouillon des étiquettes, plus la chronologie), à valider par
   Ulrich ou Romed puis à reporter dans « Vidéos AVA » ; lecture des nouveaux champs par `sync-notion`
   (redéploiement sur accord).
-- **Lot 3 — algorithme souvenir et garde chronologique** (derrière un réglage, mesuré au banc avant / après).
+- **Lot 3 — algorithme souvenir, ambiance et garde chronologique** (derrière un réglage, mesuré au banc avant /
+  après). L'ambiance s'ouvre aux deux expériences (le code actuel la réserve à « pas vu » ou aux moments
+  émotionnels : `src/services/cinematicSelectionRules.ts`) et exige le lien personnage.
 - **Lot 4 — mécanique** : préchargement, espacement pendant un récit, réglages visibles regroupés ; mesure du délai
   et appel réel.
 - **Lot 5 — production** : fiches « Refaire » et « Créer » prêtes pour la centrale, une fois sa structure décidée ;
   recette Ulrich et Romed.
 
-## Questions à Ulrich
+## Réponses d'Ulrich (12 décembre 2026)
 
-1. Fiches des cinématiques (souvenirs, jour du film) : je prépare un brouillon, toi ou Romed le reportez dans
-   « Vidéos AVA ». D'accord ?
-2. Ambiance (vidéo sans moment précis) : permise aussi pour qui a vu le film, ou seulement pour « pas vu » ?
-3. Page Retours : pour toi seul, ou aussi pour Romed ? (Cela change le vocabulaire des cartes Refaire et Créer.)
+1. **Fiches** : oui. L'agent prépare un brouillon ; Ulrich ou Romed le reportent dans « Vidéos AVA ».
+2. **Ambiance** : permise pour les deux expériences. Une émotion actuelle qui résonne avec un moment du film appelle
+   une cinématique sans ancrage dans le temps ni le lieu, une échappée abstraite dans la tête du personnage. Le lien
+   avec le personnage est indispensable. Idée à évaluer au lot 2 : un type « ambiance abstraite » et / ou
+   « souvenir » (une cinématique peut être les deux).
+3. **Page Retours** : utilisée par Ulrich, Romed et Benoît. Vocabulaire de tournage et de production, pas de
+   termes techniques ; chaque carte dit qui a fait le retour ; filtre par testeur.
 
 ## Limites
 
