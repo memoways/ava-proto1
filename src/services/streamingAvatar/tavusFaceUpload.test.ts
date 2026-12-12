@@ -49,6 +49,8 @@ import {
   TAVUS_UPLOAD_SIZE_LIMIT_MESSAGE,
   buildTavusTrainingObjectPath,
   checkTavusTrainingFile,
+  checkTavusVideoUrl,
+  formatTavusElapsed,
   defaultTavusFaceName,
   describeTavusUploadError,
   tavusUploadIdentity,
@@ -282,5 +284,39 @@ describe("uploadTavusTrainingVideo", () => {
     expect((failure as Error & { identity?: unknown }).identity).toMatchObject({ anonymous: false });
     handle.abort();
     expect(last().aborted).toBe(true);
+  });
+});
+
+describe("checkTavusVideoUrl", () => {
+  it("accepts an empty field and a direct mp4 link", () => {
+    expect(checkTavusVideoUrl("")).toEqual({});
+    expect(checkTavusVideoUrl("https://video.gumlet.io/a/b/download.mp4")).toEqual({});
+  });
+
+  it("refuses http and player pages", () => {
+    expect(checkTavusVideoUrl("http://cdn.example.com/v.mp4").error).toMatch(/https:\/\//);
+    for (const url of [
+      "https://gumlet.tv/watch/6b1db93f3b70eba9568fbe65",
+      "https://www.youtube.com/watch?v=abc",
+      "https://youtu.be/abc",
+      "https://vimeo.com/123",
+      "https://drive.google.com/file/d/x/view",
+    ]) {
+      expect(checkTavusVideoUrl(url).error).toMatch(/page de lecture/);
+    }
+  });
+
+  it("only warns when the link has no video extension", () => {
+    const check = checkTavusVideoUrl("https://cdn.example.com/signed?token=1");
+    expect(check.error).toBeUndefined();
+    expect(check.warning).toMatch(/\.mp4 ou \.webm/);
+  });
+});
+
+describe("formatTavusElapsed", () => {
+  it("formats seconds and minutes", () => {
+    expect(formatTavusElapsed(0)).toBe("0 s");
+    expect(formatTavusElapsed(42.9)).toBe("42 s");
+    expect(formatTavusElapsed(125)).toBe("2 min 05 s");
   });
 });

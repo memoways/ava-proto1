@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Cinématiques : appel réel et fiches de production)  
+> **Last Updated**: 2026-12-12 (Tavus : envoi de la vidéo d'un Face lisible)  
 
 ---
+
+## 2026-12-12 — La vidéo était arrivée
+
+Ulrich voulait entraîner un nouveau visage de Max chez Tavus et croyait l'envoi bloqué : la barre restait à 4 %, et le
+lien Gumlet ne donnait rien non plus. En réalité la vidéo était arrivée, trois fois. Le stockage refuse depuis
+novembre l'envoi par morceaux, l'application passe alors par un envoi d'un seul bloc qui ne dit pas où il en est.
+La barre dit maintenant qu'elle ne peut pas suivre, montre le temps qui passe et demande de ne pas relancer. Et un
+lien de page Gumlet, YouTube ou Vimeo est refusé tout de suite : Tavus a besoin du fichier, pas du lecteur.
 
 ## 2026-12-12 — Cinq sur sept, et la liste de ce qu'il faut tourner
 

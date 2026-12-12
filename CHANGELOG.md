@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Avatars streaming — Tavus : envoi de la vidéo d'un Face lisible, liens de lecture refusés] — 2026-12-12
+
+### Fixed
+- Diagnostic (vidéo de Max de 141 Mo, 12 décembre) : l'envoi reprenable reste refusé par le stockage (connu depuis le
+  5 novembre) ; le repli en envoi direct **réussit** (3 copies stockées à 21 h 12, 21 h 18 et 21 h 36), mais il ne
+  donne aucune progression : la barre restait figée à 4 % pendant 2 à 3 minutes, d'où l'impression d'un blocage et des
+  relances. Pendant l'envoi direct, `TavusFaceTrainer` montre maintenant une barre animée, le temps écoulé, la taille,
+  une estimation (environ 2 minutes par 100 Mo) et « ne relancez pas l'envoi ».
+- Champ « ou URL publique » : `checkTavusVideoUrl` refuse les pages de lecture (Gumlet `gumlet.tv/watch`, YouTube,
+  Vimeo, Google Drive, WeTransfer), où Tavus recevrait une page HTML au lieu du fichier ; un lien sans `.mp4`/`.webm`
+  reçoit seulement un avertissement (liens signés possibles). Les liens de fichier direct (`video.gumlet.io/…mp4`)
+  restent acceptés.
+- Aucun changement de bucket, de politique, d'Edge Function ni de migration. Les 3 copies stockées sont conservées.
+  Tests : `tavusFaceUpload.test.ts`, `TavusFaceTrainer.test.tsx`.
+
 ## [Cinématiques : la batterie de génération commence par un plan construit avec Ulrich] — 2026-12-12
 
 ### Changed

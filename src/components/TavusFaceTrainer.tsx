@@ -36,8 +36,10 @@ import {
 import {
   buildTavusTrainingObjectPath,
   checkTavusTrainingFile,
+  checkTavusVideoUrl,
   defaultTavusFaceName,
   describeTavusUploadError,
+  formatTavusElapsed,
   formatTavusVideoSize,
   uploadTavusTrainingVideo,
   type TavusUploadHandle,
@@ -73,7 +75,9 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  // Direct (non-resumable) upload: it reports no progress, so the bar cannot follow it.
+  const [directSince, setDirectSince] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [uploadedPath, setUploadedPath] = useState<string | null>(null);
   const [videoUrl, setVideoUrl] = useState("");
   const [confirming, setConfirming] = useState(false);
@@ -92,6 +96,13 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
   facesRef.current = faces;
 
   useEffect(() => () => uploadRef.current?.abort(), []);
+
+  // Elapsed-time tick while the direct upload runs, so the admin sees it is still alive.
+  useEffect(() => {
+    if (directSince === null) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [directSince]);
 
   // The suggested name follows the target character until the admin types their own.
   useEffect(() => {
@@ -139,6 +150,7 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
     setUploadError(null);
     setProgress(0);
     setUploading(false);
+    setDirectSince(null);
     if (!selected) {
       setFile(null);
       setFileError(null);
@@ -154,11 +166,15 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
     pendingPathRef.current ??= buildTavusTrainingObjectPath(targetKey, file);
     setUploading(true);
     setUploadError(null);
-    setNotice(null);
+    setDirectSince(null);
     setProgress(0);
     const handle = uploadTavusTrainingVideo(file, pendingPathRef.current, {
       onProgress: setProgress,
-      onFallback: () => setNotice("Envoi direct en cours (non reprenable) : le stockage a refusé l'envoi reprenable."),
+      onFallback: () => {
+        const started = Date.now();
+        setNow(started);
+        setDirectSince(started);
+      },
     });
     uploadRef.current = handle;
     try {
@@ -169,11 +185,14 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
       setUploadError(describeTavusUploadError(error));
     } finally {
       setUploading(false);
+      setDirectSince(null);
     }
   };
 
   const trimmedUrl = videoUrl.trim();
-  const urlInvalid = trimmedUrl !== "" && !/^https:\/\/\S+$/i.test(trimmedUrl);
+  const urlCheck = checkTavusVideoUrl(trimmedUrl);
+  const urlInvalid = Boolean(urlCheck.error);
+  const directUpload = uploading && directSince !== null;
   const bothSources = Boolean(uploadedPath) && trimmedUrl !== "";
   const name = faceName.trim();
   const canTrain = name !== "" && !training && !uploading && !bothSources && !urlInvalid && (Boolean(uploadedPath) || trimmedUrl !== "");
@@ -277,7 +296,20 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
               <Button size="sm" variant="ghost" onClick={() => uploadRef.current?.abort()}>Annuler</Button>
             )}
           </div>
-          {(uploading || uploadedPath) && (
+          {directUpload && file && (
+            <div className="space-y-1" role="status">
+              <div
+                className="h-2 w-full animate-pulse rounded-full bg-primary/60"
+                aria-label="Envoi direct en cours"
+              />
+              <p className="text-xs text-muted-foreground">
+                Envoi direct en cours depuis {formatTavusElapsed((now - directSince!) / 1000)} : la barre ne peut pas suivre
+                l'avancement ({formatTavusVideoSize(file.size)}, environ 2 minutes par 100 Mo selon la connexion). Ne fermez pas la page
+                et ne relancez pas l'envoi. Le message « Vidéo téléversée » confirmera la fin.
+              </p>
+            </div>
+          )}
+          {!directUpload && (uploading || uploadedPath) && (
             <div className="space-y-1">
               <Progress value={progress} aria-label="Progression du téléversement" />
               <p className="text-xs text-muted-foreground">
@@ -285,7 +317,6 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
               </p>
             </div>
           )}
-          {notice && uploading && <p className="text-xs text-muted-foreground">{notice}</p>}
           {fileError && <p className="text-xs text-destructive">{fileError}</p>}
           {uploadError && <p className="text-xs text-destructive">{uploadError}</p>}
         </div>
@@ -298,7 +329,8 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
             placeholder="https://… (lien direct, valable au moins 24 h)"
             onChange={(event) => setVideoUrl(event.target.value)}
           />
-          {urlInvalid && <p className="text-xs text-destructive">Le lien doit commencer par https://.</p>}
+          {urlCheck.error && <p className="text-xs text-destructive">{urlCheck.error}</p>}
+          {urlCheck.warning && <p className="text-xs text-muted-foreground">{urlCheck.warning}</p>}
           {bothSources && (
             <p className="text-xs text-destructive">Une seule source : videz l'URL ou changez de vidéo.</p>
           )}

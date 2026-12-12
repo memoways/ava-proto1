@@ -1,3 +1,9 @@
+**Tavus, envoi de la vidéo d'un Face (12 décembre, code client, aucune migration)** : la vidéo de Max (141 Mo) arrivait
+bien dans le stockage (3 copies), mais la barre restait figée à 4 % pendant l'envoi direct (le reprenable est refusé
+depuis le 5 novembre). Barre animée avec temps écoulé et consigne « ne relancez pas » ; liens de page de lecture
+(Gumlet `watch`, YouTube, Vimeo, Drive, WeTransfer) refusés dans le champ URL. **Reste** : lancer l'entraînement depuis la
+vidéo stockée et confirmer que Tavus l'accepte (Ulrich).
+
 **Cinématiques, lot 6 : appel réel et fiches de production (12 décembre, docs, aucun code)** : ton appel de 21 h 51,
 sur la version publiée du lot 5 : 7 choix, **5 montrés** (contre 2 avant), notes 5/5, 2 perdus (réseau, et un départ
 raté inexpliqué). Fiches prêtes pour la centrale : 1 à refaire (à trancher avec Romed), 5 scènes à créer, d'abord
