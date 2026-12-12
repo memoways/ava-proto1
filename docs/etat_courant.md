@@ -1,3 +1,10 @@
+**Cinématiques, lot 2 : décrire les cinématiques (12 décembre, outil local + `sync-notion`, migration non appliquée)** :
+[brouillon](eval/cinematiques_souvenirs_brouillon.md) des 49 cinématiques (souvenirs, jour, lieu, à l'écran, émotions,
+ambiance) : 28 reliées à un souvenir, 21 ambiances, 27 lignes ⚠, cas connus justes, « Emma regard feu » douteuse.
+**Rien écrit dans « Vidéos AVA »** : relecture et report par Ulrich ou Romed. `sync-notion` lit « Jour du film »,
+« Lieu », « Ambiance » ; **migration et redéploiement en attente d'accord**. Sélection inchangée.
+[Plan](plan_cinematiques_souvenirs.md) · [reprise lot 3 : algorithme souvenir](prompt_reprise_cinematiques_souvenirs_lot_3.md).
+
 **Cinématiques, lot 1 : page Retours, l'essentiel et les actions (12 décembre, code client, aucune migration)** :
 bandeau « L'essentiel », filtre par testeur, onglets « Actions » (une carte par moment, action proposée par règle :
 4 Algorithme, 1 Décrire, 1 Refaire, 3 Créer, 4 à choisir sur les 19 retours réels) et « Analyse » (lecture seule).

@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Cinématiques : page Retours, l'essentiel et les actions)  
+> **Last Updated**: 2026-12-12 (Cinématiques : décrire ce que montre chaque vidéo)  
 
 ---
+
+## 2026-12-12 — Chaque vidéo dit quel moment elle montre
+
+Pour qu'une vidéo vienne pendant un souvenir raconté, il faut savoir quel souvenir elle montre. Un brouillon le
+propose pour les 49 cinématiques, en piochant seulement dans la liste des souvenirs de Max et d'Emma : le jour et le
+lieu viennent du souvenir, jamais d'une supposition. Les cas connus tombent juste (Max qui s'effondre, le thermos,
+Emma au téléphone) ; la vidéo du feu notée 0 « bien plus tard » reste douteuse, et c'est signalé. Pas besoin d'un
+type : sans souvenir, c'est une ambiance. Ulrich ou Romed relisent et reportent ; rien n'est écrit dans Notion.
 
 ## 2026-12-12 — Chaque retour dit quoi faire
 

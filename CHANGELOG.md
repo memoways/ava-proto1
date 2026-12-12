@@ -4,6 +4,28 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : décrire ce que montre chaque vidéo] — 2026-12-12
+
+### Added
+- `npm run eval:cinematic-memories` (`scripts/eval-judge/cinematicMemories.ts`, règles pures dans
+  `src/services/cinematicMemoryDraft.ts`) : brouillon des 49 cinématiques, souvenirs liés (format Timeline
+  `max:J-1.15`), jour du film, lieu, personnes à l'écran, émotions, et « aussi ambiance ». Le modèle choisit seulement
+  dans la liste des souvenirs de Max et d'Emma (index RAG, Base Caractères jamais modifiée) ; jour et lieu sont lus
+  dans le titre du souvenir. Chaque valeur dit sa source ; ⚠ quand elle est incertaine, quand plusieurs jours ou
+  lieux se mêlent, ou quand un testeur a parlé de la vidéo. `--dry-run` (coût), `--rerender` (sans modèle).
+- [Brouillon](docs/eval/cinematiques_souvenirs_brouillon.md) (0,065 $) : 28 cinématiques reliées à un souvenir,
+  21 ambiances, 27 lignes à vérifier. À relire par Ulrich ou Romed, qui reportent eux-mêmes dans « Vidéos AVA ».
+- `sync-notion` lit « Jour du film », « Lieu » et la case « Ambiance » vers `video_triggers.film_day`, `place`,
+  `ambiance` ; valeur vidée dans Notion = vidée en base, propriété absente = rien écrit ; jour illisible signalé.
+  Sans la migration, tout le reste se synchronise (`video_descriptions_synced: false`).
+- Migration additive `supabase/migrations/20261212150000_video_triggers_cinematic_description.sql`, **non
+  appliquée** (accord d'Ulrich, chat Lovable). Fonction **non redéployée**.
+
+### Decided
+- Pas de propriété « type » : une vidéo reliée à un souvenir ou à un jour est un souvenir, sinon une ambiance
+  abstraite ; la case « Ambiance » ne sert qu'aux vidéos qui sont les deux (`cinematicKinds`).
+- Sélection des vidéos inchangée (lot 3).
+
 ## [Cinématiques : page Retours, l'essentiel et les actions] — 2026-12-12
 
 ### Changed

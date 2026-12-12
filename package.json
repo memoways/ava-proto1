@@ -21,6 +21,7 @@
     "eval:judge": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/run.ts --",
     "eval:cinematics": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/cinematicsReplay.ts --",
     "eval:cinematic-labels": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/cinematicLabels.ts --",
+    "eval:cinematic-memories": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/cinematicMemories.ts --",
     "eval:extracts": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/extractsReplay.ts --",
     "eval:rerank-replay": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/rerankReplay.ts --",
     "eval:judge:sequences": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/sequences.ts --",
