@@ -3,9 +3,19 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Cinématiques : la vidéo choisie part avant son délai)  
+> **Last Updated**: 2026-12-12 (Cinématiques : appel réel et fiches de production)  
 
 ---
+
+## 2026-12-12 — Cinq sur sept, et la liste de ce qu'il faut tourner
+
+Ulrich a rappelé Max le soir, sur la version corrigée. Sept vidéos choisies, cinq montrées, chacune en moins de deux
+secondes : le fusil braqué, l'homme sous l'abri, la tombe de Lise, Max seul dans le noir. Toutes notées 5. Quand
+c'est la bonne cinématique au bon moment, dit-il, ça devient troublant, cinématographique. La mécanique tient ; ce qui manque
+maintenant, ce sont des images. Les retours des tests sont devenus des fiches pour la production : l'hôtel en boucle
+onirique, Peter, l'arrivée sous la neige, Max et Emma qui n'arrivent pas à se parler, et surtout la matinée devant le
+chalet, où six moments racontés par Max n'ont encore aucune image. Une seule cinématique est à refaire, et Ulrich et
+Romed ne sont pas d'accord sur elle.
 
 ## 2026-12-12 — Le lecteur attendait plus longtemps que la scène
 

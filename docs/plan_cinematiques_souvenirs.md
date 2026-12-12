@@ -189,8 +189,9 @@ Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
   avec `PRELOAD` a montré la vraie cause des vidéos perdues : le lecteur attendait plus longtemps que le délai. Corrigé
   pour tous ; écart plus court derrière « Écart plus court pendant un récit » (`RECOUNT_SPACING`, éteint partout) ;
   page Cinématiques en quatre blocs. Voir « Résultat du lot 5 » ci-dessous.
-- **Lot 6 — production** : fiches « Refaire » et « Créer » prêtes pour la centrale, une fois sa structure décidée ;
-  recette Ulrich et Romed.
+- **Lot 6 — appel réel et fiches de production** : fait le 12 décembre. Voir « Résultat du lot 6 » ci-dessous.
+  Le chantier est fini côté jeu ; la suite est un nouveau chantier, la batterie de génération
+  ([reprise lot 1](prompt_reprise_batterie_cinematiques_lot_1.md)).
 
 ## Résultat du lot 2 (12 décembre 2026)
 
@@ -297,6 +298,21 @@ Timeline » est lu comme « même jour ou jour suivant » : les références ne 
 **Page Cinématiques** : quatre blocs, « Le choix du plan » (présentation, souvenir raconté), « Le rythme du montage »
 (premier plan, écart, maximum, écart pendant un récit), « Le départ du plan » (phrase repère, préparation), « Le
 son ». Le lien d'ambiance ancien (`AMBIANCE_LINK`) reste caché, comme avant.
+
+## Résultat du lot 6 (12 décembre 2026)
+
+**Appel réel après publication** (version publiée `b149abfc`, sandbox-ulrich, session `ab50af53`, 21 h 51, Max,
+9 tours) : **7 choix, 5 montrés** en 1,2 à 1,7 s, 4 notes de 5, aucun moment manqué (avant la correction du lecteur :
+2 montrés sur 7). Deux pertes : une vidéo jamais demandée, rien reçu (`bufferedAheadS` 0, réseau) ; une avec 4 s de
+réserve mais sans image au délai (cause non établie, cas unique). `RECOUNT_SPACING` allumé sur sandbox-ulrich,
+-romed et -benoit ; à 1 tour d'écart habituel, il ne change rien sur sandbox-ulrich.
+
+**Fiches** : [cinematiques_fiches_production_20261212.md](eval/cinematiques_fiches_production_20261212.md), une
+fiche par future ligne de la centrale (structure toujours non décidée) : R1 Refaire « figés avec coup de feu » (Romed
+contre, Ulrich 5/5 : à trancher) ; C1 l'hôtel onirique (J-2) ; C2 Peter ; C3 l'arrivée sous la neige ; C4 devant le
+chalet, un plan suspendu par moment (6 souvenirs de J-1 sans cinématique, priorité la plus haute) ; C5 Max et Emma
+silencieux. Et quatre fiches « Vidéos AVA » à compléter (Décrire), dont « Emma sous la menace de Max », qui porte
+`max:J-1.13` mais reste réservée à Emma. Rien écrit dans Notion hors la tâche.
 
 ## Réponses d'Ulrich (12 décembre 2026)
 
