@@ -1,3 +1,9 @@
+**Cinématiques : plan « images-souvenirs » (12 décembre, docs, aucun code)** : la moitié des moments manqués ont
+déjà leur vidéo (choix à corriger, pas production) ; la vidéo notée 0 est notée 5 ailleurs (mauvais moment). Plan :
+chaque retour devient une action (Algorithme, Décrire, Refaire, Créer), vidéos reliées au souvenir et au jour
+qu'elles montrent, garde chronologique. [Plan](plan_cinematiques_souvenirs.md) ·
+[reprise lot 1 : page Retours](prompt_reprise_cinematiques_souvenirs_lot_1.md).
+
 **Cinématiques : vidéo choisie montrée et réglages simplifiés (12 décembre, code client, aucune migration)** : appel
 **Cinématiques : la règle du récit au passé est retirée (12 décembre, décision d'Ulrich)** : les vidéos illustrent les souvenirs racontés, plus rien ne les retient parce que la réplique parle du passé. Remplace ce qui suit sur cette règle. Aucun appel réel depuis, non publié. Suite : plan cinématiques (algorithme, retours de test, production).
 

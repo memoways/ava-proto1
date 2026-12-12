@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : plan « images-souvenirs »] — 2026-12-12
+
+### Added
+- [Plan cinématiques-souvenirs](docs/plan_cinematiques_souvenirs.md) : chaque retour donne une action (Algorithme,
+  Décrire, Refaire, Créer), algorithme « souvenir dit ↔ souvenir montré » avec garde chronologique, maquette de la
+  page Retours, lots 1 à 5. Docs seulement, aucun changement en jeu.
+
 ## [Cinématiques : le passé ne les retient plus] — 2026-12-12
 
 ### Removed

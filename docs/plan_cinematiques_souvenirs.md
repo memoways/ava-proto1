@@ -1,0 +1,187 @@
+# Cinématiques : des images-souvenirs (algorithme, mécanique, retours, production)
+
+Plan rédigé le 12 décembre 2026, approuvé par Ulrich le même jour. Remplace la suite du
+[plan justesse et notation](plan_cinematiques_justesse_notation.md) (son lot 8 est absorbé ici).
+Tâche Notion : [Cinématiques AVA](https://app.notion.com/p/43262322e5958121bbaac7df7ccc088f).
+Production : [centrale de production](https://app.notion.com/p/0a962322e59582a7b138810260a6d03f) (structure non décidée).
+
+Portée : les cinématiques (vidéos `transformed`). Les extraits du film ne changent pas.
+
+## Cap fixé par Ulrich (12 décembre 2026, non rediscuté)
+
+- Les cinématiques sont des **images-souvenirs** : elles doivent venir quand un personnage raconte le passé.
+- But : un algorithme et une mécanique fondés sur la conversation et sur ce que montrent les vidéos ; refaire presque
+  toutes les cinématiques ; en créer de nouvelles.
+- Les notes ne changent jamais le choix toutes seules.
+- La page « Retours cinématiques » doit séparer l'analyse de l'action, mettre l'essentiel en avant et dire quoi faire.
+- Les retours alimenteront plus tard la centrale de production Notion : on le prévoit, sans décider sa structure.
+
+**Déjà fait** : la règle « pas de cinématique pendant un récit au passé » et son réglage sont supprimés
+([PR 494](https://github.com/memoways/ava-proto1/pull/494), main `304666df`). Ni publié ni testé en appel depuis.
+
+## Ce que j'ai compris, avec des exemples réels
+
+Sources lues le 12 décembre 2026, en lecture seule : `cinematic_feedback` (19 lignes : 6 notes, 3 commentaires,
+10 moments manqués, toutes en direct), `experience_events` sur 14 jours, `video_triggers`, la session `e978faa1`, et
+la page Retours sur l'admin locale.
+
+**Une bonne vidéo montre le même moment de l'histoire, les mêmes personnes, le même lieu que ce qui est dit.** À
+défaut, une ambiance qui ne contredit pas la chronologie. Une mauvaise vidéo est pire qu'aucune.
+
+- « Emma regard feu avec Max » : notée **0** (session `578ae76f`, tour 3 : « c'est bien plus tard […] faut rester
+  avec la narration »), notée **5** ailleurs (`c206c164`, tour 11), au bon moment. La vidéo n'est pas mauvaise :
+  c'est le moment. Il manque la chronologie.
+
+**Beaucoup de « moments manqués » ne demandent pas de nouvelle vidéo : elle existe mais n'a pas été choisie.**
+
+| Moment (session, tour) | Ce que dit le personnage | Vidéo existante | Action |
+|---|---|---|---|
+| `c206c164`, 8 | « Je me suis… effondré » | Max s'effondre fin du film | Algorithme |
+| `578ae76f`, 4 | le thermos, dans la vieille voiture | Max avec la voiture qui s'ouvre | Algorithme |
+| `c206c164`, 4 | l'abri effondré, le corps dessous | Max regarde le mort, Max perdu devant le mort | Algorithme |
+| `c206c164`, 9 | Emma essaie d'appeler Mona | Emma cherche reception… (fiche réservée à Emma) | Décrire |
+
+**D'autres demandent une création** : l'hôtel (`c206c164` t1, `f415da1b` t1 : « onirique, qui passe en boucle les
+moments importants »), Peter (`c206c164` t3), l'arrivée de nuit sous la neige, en ambiance abstraite (`578ae76f` t1).
+
+**D'autres une reprise** : « beaucoup trop exagérée au niveau du jeu » (`e9b8233e` t22, « Max, Emma et Leo figés
+avec coup de feu »). Avis de Romed : on refait sans faire jouer les acteurs (image source et prompt).
+
+**L'appel `e978faa1`** (12 tours, aucune vidéo) : 7 tours retenus par la règle du passé (supprimée depuis), 2 vidéos
+choisies (le fusil au tour 3, « Max et Emma face à face » au tour 10) perdues au chargement (corrigé, PR 493).
+
+**Freins restants** (blocages sur 14 jours, toutes sandbox) :
+
+| Raison | Tours |
+|---|---|
+| aucune vidéo permise (espacement, personnage absent) | 204 |
+| sélecteur : rien ne correspond | 50 |
+| sélecteur : erreur | 47 |
+| sélecteur : lien trop faible | 31 |
+| réplique trop courte | 17 |
+
+Le sélecteur (`src/services/overlayVideoSelector.ts`) exige un mot concret commun à la réplique et à la vidéo et
+refuse l'ambiance ; le lien d'ambiance existe dans le code, éteint.
+
+**Les vidéos ne disent pas quel moment elles montrent.** Sur 49 cinématiques : 0 émotion, 0 enjeu, 0 « à l'écran »,
+**0 lien vers un souvenir**, durée 10 s partout (valeur par défaut). Les extraits du film, eux, ont une chronologie :
+33 sur 37 portent des références de souvenirs (`max:J-1.11`).
+
+**La page Retours aujourd'hui** : trois listes qui répètent les mêmes lignes (carnet, commentaires, notes) ; titres
+faits du début de la transcription brute ; un regroupement faux (« abri effondré » au tour 4 et « devant le chalet »
+au tour 13 comptés comme une même scène) ; aucune action possible, sauf « structurer ».
+
+### Chaque retour donne une action
+
+- **Algorithme** : la bonne vidéo existe, ou la vidéo montrée était à contresens. Le cas devient rejouable au banc.
+- **Décrire** : la vidéo existe mais sa fiche l'empêche de sortir (personnage, moment, lieu manquants).
+- **Refaire** : la vidéo sort au bon moment mais elle est ratée (jeu, cadrage, prompt). Sans faire rejouer les acteurs.
+- **Créer** : aucune vidéo ne montre ce moment.
+
+## Algorithme proposé : « souvenir dit ↔ souvenir montré »
+
+1. **Ce qui est dit** : chaque tour connaît déjà les souvenirs donnés au personnage (références `max:J-1.11`, trace
+   du tour) et leur jour (`src/services/souvenirDay.ts`). S'y ajoutent les personnes et le lieu cités.
+2. **Ce que montre la vidéo** : une fiche par cinématique, avec les souvenirs qu'elle illustre (même format que les
+   extraits), le jour du film (J-n), les personnes à l'écran, le lieu, les émotions. Saisie dans « Vidéos AVA » par
+   Ulrich ou Romed à partir d'un brouillon ; l'agent n'y écrit pas.
+3. **Trois niveaux de lien, du plus sûr au plus faible** :
+   - **Souvenir** : la vidéo illustre un souvenir donné à ce tour. Règle sans modèle, immédiate, prioritaire.
+   - **Illustration** : lien concret (lieu, action, objet), vérifié comme aujourd'hui par le sélecteur.
+   - **Ambiance** : même émotion, même lieu ou même jour, sans moment précis. Permise seulement si elle ne contredit
+     pas la chronologie.
+4. **Garde chronologique** : jamais une vidéo d'un jour plus tardif que le jour raconté (le cas « bien plus tard »).
+   Une vidéo sans jour connu n'a droit qu'au lien « illustration ».
+5. Sinon, aucune vidéo.
+
+| Réglable (admin, par environnement) | Fixe (code) |
+|---|---|
+| Première vidéo (tour) | Garde chronologique |
+| Espacement entre deux vidéos | Jamais deux fois la même vidéo dans un appel |
+| Maximum par appel | Une vidéo à la fois ; l'extrait du film passe avant |
+| Présentation (pendant / après la réponse) | Seuils de confiance du sélecteur |
+| Démarrer à la phrase repère | Les notes ne changent jamais le choix |
+| Son sous la voix, muet sur smartphone | Pas de vidéo plutôt qu'une mauvaise |
+| Lien d'ambiance oui / non | |
+
+**Mécanique** : espacement plus court quand le récit enchaîne des souvenirs liés (à mesurer, jamais changé sans le
+dire) ; préchargement du début des 2 ou 3 vidéos candidates dès que le choix commence, contre le délai de chargement.
+
+## Comment mesurer
+
+- **Banc de rejeu** (`npm run eval:cinematics`) avec, comme corpus prioritaire, les cas classés « Algorithme » par la
+  page Retours (tour, vidéo attendue ou vidéo à éviter).
+- Indicateurs, par ordre d'importance :
+  1. **contresens** (note 0, « pas à ce moment ») : viser 0 ;
+  2. **souvenirs couverts** : tours qui racontent un souvenir doté d'une cinématique et qui la reçoivent ;
+  3. moments manqués « Algorithme » retrouvés ;
+  4. note moyenne ;
+  5. délai entre le choix et l'image.
+  La variété n'est plus un objectif en soi.
+- Après chaque lot qui change le jeu : un appel réel en mode test, journal avant / après.
+
+## Maquette de la page Retours
+
+```
+Retours cinématiques              [7 j | 30 j]   [Tous testeurs ▾]
+┌ L'essentiel ──────────────────────────────────────────────────┐
+│ 19 retours · 6 notes (moy. 4,0) · 1 contresens · 10 manqués    │
+│ À traiter : 4 Algorithme · 1 Décrire · 1 Refaire · 4 Créer     │
+└───────────────────────────────────────────────────────────────┘
+[ Actions ]  [ Analyse ]                        ← deux onglets
+
+Actions : une carte = un moment, une action proposée, modifiable
+┌ ALGORITHME  Max raconte qu'il s'est effondré (c206c164, tour 8) ┐
+│ « Je me suis… effondré… »   Vidéo existante : Max s'effondre    │
+│ [Ajouter au banc]  [Changer d'action ▾]  [Traité]               │
+└─────────────────────────────────────────────────────────────────┘
+┌ DÉCRIRE  Emma appelle Mona : vidéo réservée à Emma              ┐
+│ [Ouvrir la fiche Notion]  [Traité]                              │
+└─────────────────────────────────────────────────────────────────┘
+┌ REFAIRE  Max, Emma et Leo figés : « jeu trop exagéré »          ┐
+│ À changer : jeu   [Préparer pour la production]                 │
+└─────────────────────────────────────────────────────────────────┘
+┌ CRÉER  L'hôtel, onirique (2 demandes)                           ┐
+│ Scène · personnes · lieu · jour · émotion   [Préparer]          │
+└─────────────────────────────────────────────────────────────────┘
+
+Analyse (lecture seule) : par cinématique (note, contresens, moments),
+par jour du film, raisons de blocage du journal.
+```
+
+L'action est proposée sans modèle quand c'est sûr (moment manqué avec une vidéo existante nommée → Algorithme ;
+note 0 → Algorithme ; moment manqué sans vidéo → Créer), sinon par le brouillon déjà existant, toujours validé par
+un humain. Écriture en ajout seul, comme au lot 4 du plan précédent (nouvelle ligne `source: 'admin'`, aucune
+migration). « Préparer » produit une fiche prête pour la centrale de production : export seulement.
+
+## Lots
+
+Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
+
+- **Lot 0 — règle du passé retirée** : fait (PR 494). Reste : publication et appel réel.
+- **Lot 0 bis — ce plan** : docs, tâche Notion.
+- **Lot 1 — page Retours : l'essentiel et les actions** (code client, aucune migration). Refonte de
+  `src/components/CinematicFeedbackPanel.tsx` (onglets Actions / Analyse, bandeau Essentiel), règles pures dans
+  `src/services/cinematicFeedbackBoard.ts` (action proposée, regroupement corrigé, statut « traité »), « Ajouter au
+  banc » par export vers `docs/eval/cinematiques_annotations.json`. Vérifié sur l'admin locale avec les lignes réelles.
+- **Lot 2 — décrire les cinématiques** (outil local, puis `sync-notion`) : brouillon souvenirs, jour, lieu,
+  personnes, émotions des 49 cinématiques (comme le brouillon des étiquettes, plus la chronologie), à valider par
+  Ulrich ou Romed puis à reporter dans « Vidéos AVA » ; lecture des nouveaux champs par `sync-notion`
+  (redéploiement sur accord).
+- **Lot 3 — algorithme souvenir et garde chronologique** (derrière un réglage, mesuré au banc avant / après).
+- **Lot 4 — mécanique** : préchargement, espacement pendant un récit, réglages visibles regroupés ; mesure du délai
+  et appel réel.
+- **Lot 5 — production** : fiches « Refaire » et « Créer » prêtes pour la centrale, une fois sa structure décidée ;
+  recette Ulrich et Romed.
+
+## Questions à Ulrich
+
+1. Fiches des cinématiques (souvenirs, jour du film) : je prépare un brouillon, toi ou Romed le reportez dans
+   « Vidéos AVA ». D'accord ?
+2. Ambiance (vidéo sans moment précis) : permise aussi pour qui a vu le film, ou seulement pour « pas vu » ?
+3. Page Retours : pour toi seul, ou aussi pour Romed ? (Cela change le vocabulaire des cartes Refaire et Créer.)
+
+## Limites
+
+Base Caractères et « Vidéos AVA » en lecture seule. Aucun réglage, aucune publication sans accord. Le corpus reste
+petit (19 retours) : chaque lot qui change le jeu se termine par un appel réel en mode test.
