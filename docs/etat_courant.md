@@ -2,7 +2,7 @@
 sur la version publiée du lot 5 : 7 choix, **5 montrés** (contre 2 avant), notes 5/5, 2 perdus (réseau, et un départ
 raté inexpliqué). Fiches prêtes pour la centrale : 1 à refaire (à trancher avec Romed), 5 scènes à créer, d'abord
 « devant le chalet, J-1 » (6 souvenirs sans cinématique). Rien écrit dans Notion hors la tâche. Le chantier est fini
-côté jeu. [Fiches](eval/cinematiques_fiches_production_20261212.md) · [reprise : batterie de génération, lot 1](prompt_reprise_batterie_cinematiques_lot_1.md).
+côté jeu. [Fiches](eval/cinematiques_fiches_production_20261212.md) · [reprise : plan de la batterie de génération, à construire avec Ulrich](prompt_reprise_batterie_cinematiques_lot_1.md) (sources images et extraits, prompts, services, Gumlet ; demandé le 12 décembre au soir).
 
 **Cinématiques, lot 5 : la vidéo choisie part avant son délai (12 décembre, code client, aucune migration)** : ton
 appel de 19 h 31 a perdu 5 choix sur 7 parce que le lecteur attendait 4 s d'image alors que la vidéo est abandonnée
