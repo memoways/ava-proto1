@@ -1,3 +1,11 @@
+**Cinématiques, lot 3 : souvenir raconté, garde chronologique, ambiance (12 décembre, code client, aucune migration)** :
+réglage « Montrer le souvenir raconté, dans l'ordre du récit » (`MEMORY_LINK`), **éteint partout** ; éteint, rien ne
+change. Allumé : la vidéo du souvenir raconté d'abord, sans modèle, si la réplique la reprend ; jamais une vidéo d'un
+jour plus tardif que celui raconté ; ambiance aux deux expériences si elle tient au personnage. Base vérifiée : colonnes
+du lot 2 présentes, 19 cinématiques sur 49 avec souvenirs, aucune avec jour, lieu ou ambiance. Banc : 4 choix par le
+code, tous justes ; contresens « feu » inchangé tant que sa fiche n'a pas de jour. **Pas d'appel réel, non publié.**
+[Mesures](eval/cinematiques_souvenirs_lot_3_20261212.md) · [reprise lot 4 : mécanique](prompt_reprise_cinematiques_souvenirs_lot_4.md).
+
 **Cinématiques, lot 2 : décrire les cinématiques (12 décembre, outil local + `sync-notion`, migration non appliquée)** :
 [brouillon](eval/cinematiques_souvenirs_brouillon.md) des 49 cinématiques (souvenirs, jour, lieu, à l'écran, émotions,
 ambiance) : 28 reliées à un souvenir, 21 ambiances, 27 lignes ⚠, cas connus justes, « Emma regard feu » douteuse.

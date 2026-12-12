@@ -103,6 +103,7 @@ import {
   overlaySelectionTimeoutMs,
   recentOverlayExchanges,
   selectOverlayVideo,
+  type OverlaySelection,
 } from "@/services/overlayVideoSelector";
 import { callLLMWithUsage } from "@/services/openRouterLLM";
 import { holdMicrophone, type MicHold } from "@/services/micHold";
@@ -216,6 +217,7 @@ import {
 import { createExtractTurnClaim } from "@/services/videoTurnPriority";
 import { cueStartDelayMs, cueStartsNow, scheduleCueStart } from "@/services/cueAlignedStart";
 import { planCinematicTurn } from "@/services/cinematicSelectionRules";
+import { memoryLevelOfSelection, memoryLinkJournal, memorySelectorCandidates, planMemoryCinematics, type MemoryLinkLevel } from "@/services/cinematicMemoryLink";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
 import { experiencePathFromFilmAnswer } from "@/services/experienceFrame";
@@ -2482,10 +2484,17 @@ const IndexPRD4 = () => {
             const excluded = guardedPlayable
               .filter((entry) => !entry.guard.accepted)
               .map((entry) => ({ id: entry.video.id, reason: entry.guard.blockedReason ?? "unknown" }));
+            // Cinematics-souvenirs lot 3 (« MEMORY_LINK », off by default): souvenir link first, chronological guard, ambiance bound to the character.
+            const memoryPlan = plan.memoryLink
+              ? planMemoryCinematics(localizeVideoTexts(accepted), { character: turnCharacter, sentRefs: (result.sentMemories ?? []).map((memory) => memory.ref),
+                replyText: result.maxResponse, characterName: characterDisplayName(turnCharacter) })
+              : null;
+            const memoryFields = (level: MemoryLinkLevel | null = null, refusal?: string | null) =>
+              memoryPlan ? memoryLinkJournal(memoryPlan, level, refusal) : {};
             // Lot M6: the selector and its link check read the video texts in the session language; the id maps back to `candidates`.
-            const selectorCandidates = localizeVideoTexts(accepted);
+            const selectorCandidates = memoryPlan ? memorySelectorCandidates(memoryPlan, plan.ambiance) : localizeVideoTexts(accepted);
             const ordered = orderOverlayCandidates(selectorCandidates, result.maxResponse);
-            const overlayJournal = (linkDetail?: string | null) => journalFor("overlay", ordered, excluded, linkDetail);
+            const overlayJournal = (linkDetail?: string | null) => ({ ...journalFor("overlay", ordered, excluded, linkDetail), ...memoryFields() });
             if (!accepted.length) {
               // Lot 2: a turn kept free by the backoffice rules (first video, spacing, maximum) is visible.
               const guardReasons: Record<string, number> = {};
@@ -2508,7 +2517,11 @@ const IndexPRD4 = () => {
             const selectorModel = llm.LLM_MODEL_GM;
             const timeoutMs = overlaySelectionTimeoutMs(before.remainingSpeechMs,
               OVERLAY_MIN_REMAINING_SPEECH_MS + CINEMATIC_OVERLAY_REVEAL_MS);
-            const selection = await selectOverlayVideo({
+            const souvenir = memoryPlan?.souvenir ?? null;
+            // Level « souvenir »: decided by the code, no selector call.
+            const selection: OverlaySelection = souvenir
+              ? { status: "selected", videoId: souvenir.video.id, confidence: 1, reason: `souvenir ${souvenir.ref}`, replyCue: "", videoCue: souvenir.ref, latencyMs: 0 }
+              : selectorCandidates.length ? await selectOverlayVideo({
               replyText: result.maxResponse,
               userMessage: userText,
               characterName: characterDisplayName(turnCharacter),
@@ -2527,12 +2540,19 @@ const IndexPRD4 = () => {
               signal: options.signal,
               feature_key: "prd4_overlay_video_selection",
               session_id: sid ?? undefined,
-            })).content);
+            })).content) : { status: "no_candidates", latencyMs: 0 };
             if (selection.status !== "selected") {
               logOverlaySkip(`overlay_selection_${selection.status}`, { selectionMs: selection.latencyMs, detail: selection.detail ?? null,
                 timeoutMs, model: selectorModel, ...overlayJournal(selection.status === "weak_link" ? selection.detail ?? null : null) });
               return;
             }
+            const memoryLevel = !memoryPlan ? null : souvenir ? { ok: true as const, level: "souvenir" as const } : memoryLevelOfSelection(memoryPlan, selection);
+            if (memoryLevel && "reason" in memoryLevel) {
+              logOverlaySkip("overlay_memory_link_refused", { videoId: selection.videoId, selectionMs: selection.latencyMs,
+                ...journalFor("overlay", ordered, excluded), ...memoryFields(null, memoryLevel.reason) });
+              return;
+            }
+            const levelFields = memoryLevel && "level" in memoryLevel ? memoryFields(memoryLevel.level) : {};
             const video = accepted.find((candidate) => candidate.id === selection.videoId) ?? null;
             // Bounded by the extract selection's own timeout.
             if (await extractClaim.claimed) {
@@ -2546,9 +2566,9 @@ const IndexPRD4 = () => {
               return;
             }
             reserveCinematic(video, { reason: selection.reason || null, confidence: selection.confidence,
-              orchestrationVersionId: director.versionId, source: "overlay_selector", latencyMs: selection.latencyMs,
-              extra: { replyCue: selection.replyCue, videoCue: selection.videoCue, timeoutMs, model: selectorModel,
-                ...(selection.link ? { link: selection.link } : {}), ...overlayJournal() } });
+              orchestrationVersionId: director.versionId, source: souvenir ? "memory_link" : "overlay_selector", latencyMs: selection.latencyMs,
+              extra: { replyCue: selection.replyCue, videoCue: selection.videoCue, timeoutMs, model: souvenir ? null : selectorModel,
+                ...(selection.link ? { link: selection.link } : {}), ...overlayJournal(), ...levelFields } });
             const startOverlay = () => dispatchCinematicRef.current({
               type: "decided",
               video,
@@ -2565,7 +2585,7 @@ const IndexPRD4 = () => {
             const cueAligned = videoTriggerSettingsRef.current.OVERLAY_CUE_ALIGNED === true;
             const cueDelay = (speechStartedAt: number | null, now: number) => cueStartDelayMs({ replyText: result.maxResponse,
               replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)], speechStartedAt, now });
-            if (!cueAligned || cueStartsNow(cueDelay(firstPlaybackAt, performance.now()), firstPlaybackAt)) { startOverlay(); return; }
+            if (!cueAligned || !selection.replyCue || cueStartsNow(cueDelay(firstPlaybackAt, performance.now()), firstPlaybackAt)) { startOverlay(); return; }
             const skipCueOverlay = (waitMs: number, reason = "overlay_cue_wait_lost") => {
               const late = replyStillAhead();
               if (isCurrentTurn() && late.inFlight && late.enough && cinematicRef.current.phase === "idle" && activeCharacterRef.current === turnCharacter) {

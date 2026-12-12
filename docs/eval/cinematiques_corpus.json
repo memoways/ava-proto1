@@ -1,11 +1,11 @@
 {
  "version": 1,
- "builtAt": "2026-12-11T11:23:05.559Z",
+ "builtAt": "2026-12-12T15:34:50.320Z",
  "feedback": {
-  "rows": 18,
+  "rows": 19,
   "ratings": 6,
   "comments": 3,
-  "missed": 9,
+  "missed": 10,
   "validated": 0
  },
  "sessions": [
@@ -107,6 +107,12 @@
      "videoId": "4be90e1a-b82e-494b-a98d-eddaaeeb4e20"
     }
    ]
+  },
+  {
+   "id": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "environment": "sandbox-ulrich",
+   "character": "max",
+   "plays": []
   }
  ],
  "cases": [
@@ -827,6 +833,103 @@
    "id": "e9b8233e:31",
    "sessionId": "e9b8233e-7941-40ea-9b80-f476c0adc5d2",
    "turn": 31,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "f415da1b:1",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 1,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": {
+    "missed": "any",
+    "why": "aucune lecture ajoutée : n'importe quelle vidéo pertinente",
+    "labelledBy": "default",
+    "feedbackId": "a7d842ef-1d4a-4b97-b063-e68b8e1f70a3"
+   },
+   "userExcerpt": "Bonjour Max, j'aimerais savoir si qui s'est passé, si tu peux me raconter ce qui s'est passé à l'hôtel",
+   "replyExcerpt": "À l’hôtel, il n’y avait personne. Enfin… c’est ce qu’on croyait. Anne avait son pistolet, moi le fusil, et on avançait dans la salle à manger, entre les tables dressées. Ça n’avait aucun sens. Puis, dans la cuisine, l’homme roux a commencé à parler de la nature, de ce que les gens méritaient. Anne…"
+  },
+  {
+   "id": "f415da1b:2",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 2,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "f415da1b:3",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 3,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "f415da1b:4",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 4,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "f415da1b:5",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 5,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "f415da1b:6",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 6,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "f415da1b:7",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 7,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "f415da1b:8",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 8,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "f415da1b:9",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 9,
+   "character": "max",
+   "expected": [],
+   "avoid": [],
+   "missed": null
+  },
+  {
+   "id": "f415da1b:10",
+   "sessionId": "f415da1b-91d9-4685-8a5d-4fffce928f6b",
+   "turn": 10,
    "character": "max",
    "expected": [],
    "avoid": [],

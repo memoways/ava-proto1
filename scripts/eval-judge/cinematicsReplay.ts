@@ -7,6 +7,11 @@
  * selector) and « selector » (same selector on every video of the character not played yet, rules lifted).
  * Not replayed: time left in the reply, extract priority, a cinematic still on screen.
  *
+ * Cinematics-souvenirs lot 3: `--rules souvenirs` turns `MEMORY_LINK` on in memory: the souvenirs sent on each turn are read
+ * from the conversation log (`pipeline.prompt.souvenirRefs`), the souvenir level picks without any call, the
+ * chronological guard filters the selector's candidates and its answer. « souvenirCovered » counts the turns whose
+ * souvenir has a cinematic for the character, and how many show it.
+ *
  * Lot 7: `--rules regex,strong,ambiance,rotation,ratings` turns the switches on in memory (nothing is saved);
  * `--labels <brouillon.json>` lays the draft labels over the videos read (nothing is written); `--path unseen`
  * replays the sessions as if the film had not been seen; `--spacing N` replaces the cinematic spacing.
@@ -29,7 +34,7 @@ const maxCostUsd = Number(args.get("max-cost") ?? 0.3);
 const outFile = args.get("out");
 const environment = args.get("env") ?? "sandbox-ulrich";
 const ruleNames = (args.get("rules") ?? "").split(",").map((name) => name.trim()).filter(Boolean);
-const RULES: Record<string, string> = { ambiance: "AMBIANCE_LINK" };
+const RULES: Record<string, string> = { ambiance: "AMBIANCE_LINK", souvenirs: "MEMORY_LINK" };
 const unknownRules = ruleNames.filter((name) => !RULES[name]);
 if (unknownRules.length) fail(`Réglages inconnus : ${unknownRules.join(", ")} (${Object.keys(RULES).join(", ")})`);
 const switches = Object.fromEntries(ruleNames.map((name) => [RULES[name], true]));
@@ -39,7 +44,7 @@ const pathOverride = args.get("path") as "seen" | "unseen" | undefined;
 const BENCH_TIMEOUT_MS = 15_000;
 
 const session = await openEvalSession(environment);
-const [bench, overlay, director, eligibility, selectionRules, feedbackBoard, settings, llm, { getVideoTriggersCached }, { characterDisplayName }, { experiencePathFromFilmAnswer }] = await Promise.all([
+const [bench, overlay, director, eligibility, selectionRules, feedbackBoard, settings, llm, { getVideoTriggersCached }, { characterDisplayName }, { experiencePathFromFilmAnswer }, memoryLink] = await Promise.all([
   import("@/services/cinematicsBench"),
   import("@/services/overlayVideoSelector"),
   import("@/services/experienceDirector"),
@@ -51,6 +56,7 @@ const [bench, overlay, director, eligibility, selectionRules, feedbackBoard, set
   import("@/services/videoTriggerService"),
   import("@/services/characterConversation"),
   import("@/services/experienceFrame"),
+  import("@/services/cinematicMemoryLink"),
 ]);
 type Corpus = import("@/services/cinematicsBench").BenchCorpus;
 type Case = import("@/services/cinematicsBench").BenchCase;
@@ -131,11 +137,12 @@ const title = (id: string) => videos.find((video) => video.id === id)?.title ?? 
 interface Prepared {
   item: Case;
   input: import("@/services/overlayVideoSelector").OverlaySelectionInput;
-  layers: Record<"pipeline" | "selector", { blocked: string | null; candidates: Video[] }>;
+  layers: Record<"pipeline" | "selector", { blocked: string | null; candidates: Video[]; memory: import("@/services/cinematicMemoryLink").MemoryCinematicPlan<Video> | null }>;
   stages: Array<{ videoId: string; stage: string; detail: string | null }>;
 }
 
 const prepared: Prepared[] = [];
+const coverable = new Map<string, string[]>();
 let unreadable = 0;
 for (const item of corpus.cases) {
   const history = logs.get(item.sessionId)?.log ?? [];
@@ -159,6 +166,13 @@ for (const item of corpus.cases) {
   const plan = selectionRules.planCinematicTurn({ switches, userText: exchange.userText, replyText: exchange.replyText,
     path: pathOverride ?? filmAnswers.get(item.sessionId) ?? null });
   const allowed = playable.filter((video) => guard(video).accepted);
+  const sentRefs = memoryLink.ownMemoryRefs(exchange.souvenirRefs, item.character);
+  coverable.set(item.id, eligible.filter((video) => (video.memory_refs ?? []).some((ref) => sentRefs.includes(ref))).map((video) => video.id));
+  const memoryPlan = (candidates: Video[]) => plan.memoryLink ? memoryLink.planMemoryCinematics(candidates, { character: item.character, sentRefs,
+    replyText: exchange.replyText, characterName: characterDisplayName(item.character) }) : null;
+  const pipelineMemory = memoryPlan(allowed);
+  const selectorMemory = memoryPlan(eligible);
+  const offered = (candidates: Video[], memory: ReturnType<typeof memoryPlan>) => memory ? memoryLink.memorySelectorCandidates(memory, plan.ambiance) : candidates;
   const input = {
     replyText: exchange.replyText,
     userMessage: exchange.userText,
@@ -183,9 +197,10 @@ for (const item of corpus.cases) {
       pipeline: {
         // The reason is read on a video the character could still show: the others only say « ineligible ».
         blocked: allowed.length ? null : `no_allowed_video:${eligible[0] ? guard(eligible[0]).blockedReason : "ineligible"}`,
-        candidates: allowed,
+        candidates: offered(allowed, pipelineMemory),
+        memory: pipelineMemory,
       },
-      selector: { blocked: input.candidates.length ? null : "no_candidates", candidates: input.candidates },
+      selector: { blocked: input.candidates.length ? null : "no_candidates", candidates: offered(input.candidates, selectorMemory), memory: selectorMemory },
     },
   });
 }
@@ -198,8 +213,8 @@ const callKey = (entry: Prepared, candidates: readonly Video[]) =>
 const promptChars = new Map<string, number>();
 for (const entry of prepared) {
   for (const layer of ["pipeline", "selector"] as const) {
-    const { blocked, candidates } = entry.layers[layer];
-    if (blocked) continue;
+    const { blocked, candidates, memory } = entry.layers[layer];
+    if (blocked || memory?.souvenir || !candidates.length) continue;
     promptChars.set(callKey(entry, candidates), overlay.buildOverlaySelectorMessages({ ...entry.input, candidates }).reduce((sum, message) => sum + message.content.length, 0));
   }
 }
@@ -219,8 +234,10 @@ for (let run = 0; run < runs; run += 1) {
   const answers = new Map<string, import("@/services/overlayVideoSelector").OverlaySelection>();
   for (const entry of prepared) {
     for (const layer of ["pipeline", "selector"] as const) {
-      const { blocked, candidates } = entry.layers[layer];
+      const { blocked, candidates, memory } = entry.layers[layer];
       if (blocked) { rows.push({ caseId: entry.item.id, layer, run, status: blocked, picked: null, latencyMs: null }); continue; }
+      if (memory?.souvenir) { rows.push({ caseId: entry.item.id, layer, run, status: "selected", picked: memory.souvenir.video.id, latencyMs: 0, link: "souvenir" }); continue; }
+      if (!candidates.length) { rows.push({ caseId: entry.item.id, layer, run, status: "no_candidates", picked: null, latencyMs: null }); continue; }
       const key = callKey(entry, candidates);
       let selection = answers.get(key);
       for (let attempt = 0; !selection || (selection.status === "error" && attempt < 3); attempt += 1) {
@@ -238,6 +255,12 @@ for (let run = 0; run < runs; run += 1) {
         });
       }
       answers.set(key, selection);
+      const level = memory && selection.status === "selected" ? memoryLink.memoryLevelOfSelection(memory, selection) : null;
+      if (level && "reason" in level) {
+        rows.push({ caseId: entry.item.id, layer, run, status: "memory_link_refused", picked: null, latencyMs: selection.latencyMs, detail: level.reason });
+        continue;
+      }
+      if (level) { rows.push({ caseId: entry.item.id, layer, run, status: "selected", picked: selection.status === "selected" ? selection.videoId : null, latencyMs: selection.latencyMs, link: level.level }); continue; }
       rows.push({ caseId: entry.item.id, layer, run, status: selection.status, picked: selection.status === "selected" ? selection.videoId : null, latencyMs: selection.latencyMs,
         ...("detail" in selection && selection.detail ? { detail: selection.detail } : {}),
         ...(selection.status === "selected" && selection.link ? { link: selection.link } : {}) });
@@ -252,8 +275,9 @@ const summary = {
   turns: prepared.length, unreadable, calls, inputTokens, outputTokens, costUsd,
   rules: ruleNames, labels: labelsFile ?? null, path: pathOverride ?? "session",
   settings: { enabled: triggers.ENABLED, minTurnsBeforeFirst: triggers.MIN_TURNS_BEFORE_FIRST, minTurnsBetween: triggers.MIN_TURNS_BETWEEN, maxPerSession: triggers.MAX_PER_SESSION },
-  pipeline: bench.cinematicsMeasures(corpus, rows, "pipeline"),
-  selector: bench.cinematicsMeasures(corpus, rows, "selector"),
+  pipeline: bench.cinematicsMeasures(corpus, rows, "pipeline", coverable),
+  selector: bench.cinematicsMeasures(corpus, rows, "selector", coverable),
+  souvenirTurns: [...coverable.values()].filter((ids) => ids.length).length,
 };
 // Labelled turns only: where each wanted video stops, and what was picked instead. No text is written.
 const labelled = prepared.filter((entry) => entry.item.expected.length || entry.item.avoid.length || entry.item.missed).map((entry) => ({

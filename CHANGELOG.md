@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : le souvenir raconté, dans l'ordre du récit] — 2026-12-12
+
+### Added
+- `src/services/cinematicMemoryLink.ts` : trois niveaux de lien pour les cinématiques « pendant la réponse ».
+  Souvenir (la vidéo porte un souvenir donné au personnage à ce tour et la réplique reprend un mot rare écrit par
+  l'équipe sur la vidéo ; choisie par le code, sans modèle), illustration (sélecteur actuel), ambiance (émotion
+  présente, vidéo d'ambiance du personnage, deux expériences). Garde chronologique fixe : jamais une vidéo ancrée d'un
+  jour plus tardif que celui raconté. Journal `memoryLink` sur chaque ligne de sélection.
+- Réglage par environnement `MEMORY_LINK` (« Montrer le souvenir raconté, dans l'ordre du récit », page
+  Cinématiques, éteint par défaut) ; visible dans « Comparer les environnements ».
+- Banc : `npm run eval:cinematics -- --rules souvenirs` lit les souvenirs donnés à chaque tour dans le journal de
+  l'appel et mesure « souvenirs couverts » ; corpus reconstruit (79 tours, 19 retours).
+  [Mesures avant / après](docs/eval/cinematiques_souvenirs_lot_3_20261212.md).
+
+### Unchanged
+- Réglage éteint : choix des cinématiques identique ; extraits du film et décision du Game Master inchangés.
+
 ## [Cinématiques : décrire ce que montre chaque vidéo] — 2026-12-12
 
 ### Added

@@ -64,6 +64,15 @@ describe("locateExchange", () => {
     expect(locateExchange(log, 3)).toBeNull();
   });
 
+  it("reads the souvenirs the call sent with the reply", () => {
+    const traced = [
+      { role: "user", content: "Le thermos ?" },
+      { role: "max", content: "Dans la voiture.", pipeline: { prompt: { souvenirRefs: ["max:J-4.10", "emma:J-4.09"] } } },
+    ];
+    expect(locateExchange(traced, 1)!.souvenirRefs).toEqual(["max:J-4.10", "emma:J-4.09"]);
+    expect(locateExchange(log, 1)!.souvenirRefs).toEqual([]);
+  });
+
   it("prefers the stored excerpt when the turn number does not match", () => {
     expect(locateExchange(log, 1, "Le thermos, je l’ai…")).toMatchObject({ userText: "Deux" });
     expect(locateExchange(log, 1, "Jamais dit")).toBeNull();
@@ -90,6 +99,15 @@ describe("measures", () => {
     expect(measures.missedAny.rate).toBeNull();
     expect(measures.shown).toEqual({ hits: 3, total: 4, rate: 0.75 });
     expect(measures.latencyMs).toEqual({ p50: 2000, p90: 3000, max: 3000 });
+  });
+
+  it("counts the souvenir turns that show their cinematic", () => {
+    const coverable = new Map([[corpus.cases[0].id, ["good"]], [corpus.cases[1].id, ["wanted"]]]);
+    const measures = cinematicsMeasures(corpus, [
+      { ...bench(1, "good"), link: "souvenir" }, bench(2, "bad"), bench(3, null),
+    ], "selector", coverable);
+    expect(measures.souvenirCovered).toEqual({ hits: 1, total: 2, rate: 0.5 });
+    expect(measures.souvenirLinks).toBe(1);
   });
 
   it("measures variety as distinct videos and the share of the top 3", () => {

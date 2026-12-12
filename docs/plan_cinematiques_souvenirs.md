@@ -179,9 +179,9 @@ Un lot par conversation : livré, puis arrêt et prompt de reprise du suivant.
   continue sans elles tant que la migration n'est pas appliquée. **Restent, sur accord d'Ulrich** : migration
   collée dans Lovable, redéploiement de `sync-notion` prouvé par un appel réel, création des propriétés et report
   du brouillon par Ulrich ou Romed. Voir « Résultat du lot 2 » ci-dessous.
-- **Lot 3 — algorithme souvenir, ambiance et garde chronologique** (derrière un réglage, mesuré au banc avant /
-  après). L'ambiance s'ouvre aux deux expériences (le code actuel la réserve à « pas vu » ou aux moments
-  émotionnels : `src/services/cinematicSelectionRules.ts`) et exige le lien personnage.
+- **Lot 3 — algorithme souvenir, ambiance et garde chronologique** : fait le 12 décembre, derrière le réglage
+  « Montrer le souvenir raconté, dans l'ordre du récit » (`MEMORY_LINK`, éteint partout). Règles dans
+  `src/services/cinematicMemoryLink.ts`. Voir « Résultat du lot 3 » ci-dessous.
 - **Lot 4 — mécanique** : préchargement, espacement pendant un récit, réglages visibles regroupés ; mesure du délai
   et appel réel.
 - **Lot 5 — production** : fiches « Refaire » et « Créer » prêtes pour la centrale, une fois sa structure décidée ;
@@ -210,6 +210,32 @@ le jour de son souvenir le plus ancien (`cinematicFilmDay` ; les souvenirs plus 
 
 **Ce qui n'est pas fait** : aucune écriture dans « Vidéos AVA » (ni valeurs ni propriétés), migration non
 appliquée, `sync-notion` non redéployée, sélection inchangée. Les images n'ont pas été regardées.
+
+## Résultat du lot 3 (12 décembre 2026)
+
+**Ce qui est en place, réglage allumé** (présentation « pendant la réponse » seulement) :
+
+1. **Souvenir** : une cinématique dont « Timeline » porte un souvenir donné au personnage à ce tour, **et** dont la
+   réplique reprend un mot concret écrit par l'équipe (titre, contexte, description ; mot rare dans le catalogue),
+   passe d'abord, choisie par le code, sans modèle ni attente. Ordre : rang du souvenir, puis priorité.
+2. **Illustration** : le sélecteur actuel, sur les seules vidéos qui passent la garde.
+3. **Ambiance** : permise aux deux expériences quand le personnage dit ce qu'il ressent maintenant ; seulement une
+   vidéo d'ambiance (sans souvenir ni jour, ou case « Ambiance ») qui est la sienne (nommée dans « Personnages »,
+   jamais par « all », ou un de ses souvenirs).
+
+**Garde chronologique** (fixe) : le jour raconté est celui du souvenir daté le mieux classé du personnage ; une vidéo
+ancrée d'un jour plus tardif est retirée ; ancrée sans jour, elle ne va qu'au sélecteur ; une ambiance n'a pas de jour.
+Chaque ligne du journal porte `memoryLink` (niveau choisi, jour raconté, refus). Réglage éteint : choix inchangé.
+
+**Banc** ([mesures](eval/cinematiques_souvenirs_lot_3_20261212.md), 78 tours, 19 retours) : contresens inchangé
+(2 / 2 : « Emma regard feu » n'a ni souvenir ni jour, la garde ne peut rien), souvenirs couverts 12 → 13 sur 80 dans
+la chaîne (18 → 21 au sélecteur), 4 choix faits par le code sans modèle, tous justes (Max regarde le mort, Max
+s'effondre, la voiture du thermos). Correction en cours de lot : un souvenir **donné** n'est pas toujours **raconté**
+(« Max regarde le mort » pendant le fusil) ; d'où l'exigence d'écho.
+
+**Pour que la garde serve** : remplir « Jour du film » au moins pour « Emma regard feu avec Max » et les vidéos sans
+souvenir. **Restent, sur accord d'Ulrich** : allumer le réglage sur un environnement de test, un appel en mode test,
+publication.
 
 ## Réponses d'Ulrich (12 décembre 2026)
 

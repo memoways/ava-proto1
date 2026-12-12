@@ -7,6 +7,15 @@
 
 ---
 
+## 2026-12-12 — La vidéo du souvenir raconté, jamais plus tard que le récit
+
+Quand Max raconte qu'il s'est effondré et que sa vidéo existe, le jeu peut maintenant la choisir tout seul, sans
+demander au modèle : il sait quel souvenir Max a reçu et quelle vidéo le montre. Une précaution a été ajoutée en
+route : Max reçoit trois souvenirs à chaque réplique et n'en raconte souvent qu'un ; la vidéo du mort tombait
+pendant qu'il parlait du fusil. Désormais, la réplique doit reprendre un mot de la fiche de la vidéo. Une vidéo
+datée ne passe jamais après le jour raconté. Au banc, les choix faits ainsi sont justes, mais peu nombreux ; la
+vidéo du feu jugée « bien plus tard » repasse encore, faute de jour dans sa fiche. Le réglage reste éteint.
+
 ## 2026-12-12 — Chaque vidéo dit quel moment elle montre
 
 Pour qu'une vidéo vienne pendant un souvenir raconté, il faut savoir quel souvenir elle montre. Un brouillon le

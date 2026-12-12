@@ -957,6 +957,11 @@ export interface VideoTriggerSettings {
   LIVE_TEST_MODE: boolean;
   /** Superposition : lien d'ambiance (émotion, enjeu, thème) quand aucun lien concret n'existe. */
   AMBIANCE_LINK: boolean;
+  /**
+   * Cinématiques-souvenirs, lot 3 (éteint par défaut) : la vidéo du souvenir raconté d'abord, sans modèle ; jamais une
+   * vidéo d'un jour plus tardif que celui raconté ; ambiance permise aux deux expériences si elle tient au personnage.
+   */
+  MEMORY_LINK: boolean;
 }
 
 const VIDEO_TRIGGER_STORAGE_KEY = "ava_video_trigger_settings";
@@ -974,6 +979,7 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   SMARTPHONE_PAN_START: DEFAULT_SMARTPHONE_PAN_START,
   LIVE_TEST_MODE: false,
   AMBIANCE_LINK: false,
+  MEMORY_LINK: false,
 };
 
 export function getVideoTriggerSettings(): VideoTriggerSettings {

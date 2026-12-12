@@ -129,6 +129,8 @@ export interface LogEntry {
   role: string;
   content: string;
   delivery?: { generated?: string | null } | null;
+  /** Light trace of the turn: the souvenirs sent to the character (`prompt.souvenirRefs`, souvenirs lot 1). */
+  pipeline?: { prompt?: { souvenirRefs?: string[] | null } | null } | null;
 }
 
 export interface BenchExchange {
@@ -137,6 +139,8 @@ export interface BenchExchange {
   replyText: string;
   /** Log lines up to and including this exchange. */
   history: Array<{ role: string; content: string }>;
+  /** Souvenirs sent to the character for this reply, as the call logged them (empty on older sessions). */
+  souvenirRefs: string[];
 }
 
 const flat = (text: string) => text.normalize("NFC").replace(/\s+/g, " ").trim();
@@ -150,7 +154,8 @@ export function locateExchange(log: readonly LogEntry[], turn: number, replyExce
     const replies: LogEntry[] = [];
     for (let next = index + 1; next < log.length && log[next].role !== "user"; next += 1) replies.push(log[next]);
     const replyText = replies.map((reply) => reply.delivery?.generated || reply.content || "").join(" ").trim();
-    exchanges.push({ userText: entry.content ?? "", replyText, history: log.slice(0, index + 1 + replies.length).map(({ role, content }) => ({ role, content })) });
+    const souvenirRefs = [...new Set(replies.flatMap((reply) => reply.pipeline?.prompt?.souvenirRefs ?? []))];
+    exchanges.push({ userText: entry.content ?? "", replyText, history: log.slice(0, index + 1 + replies.length).map(({ role, content }) => ({ role, content })), souvenirRefs });
   });
   const byTurn = exchanges[turn - 1] ?? null;
   if (!replyExcerpt) return byTurn?.replyText ? byTurn : null;
@@ -173,8 +178,8 @@ export interface BenchRow {
   latencyMs: number | null;
   /** Why the selector refused, when it did. */
   detail?: string;
-  /** Set when the choice is an ambiance link (lot 7). */
-  link?: "ambiance";
+  /** Set when the choice is an ambiance link (lot 7) or, with the lot 3 switch, a souvenir or an illustration. */
+  link?: "ambiance" | "souvenir" | "illustration";
 }
 
 const ratio = (hits: number, total: number) => ({ hits, total, rate: total ? hits / total : null });
@@ -193,7 +198,12 @@ export function variety(picks: readonly string[]) {
 }
 
 /** Pure: measures of one layer, over every run. */
-export function cinematicsMeasures(corpus: BenchCorpus, rows: readonly BenchRow[], layer: BenchLayer) {
+/**
+ * `coverable`: per case, the cinematics of the character that carry a souvenir sent on that turn (cinematics-souvenirs
+ * lot 3). A covered turn shows one of them.
+ */
+export function cinematicsMeasures(corpus: BenchCorpus, rows: readonly BenchRow[], layer: BenchLayer,
+  coverable: ReadonlyMap<string, readonly string[]> = new Map()) {
   const cases = new Map(corpus.cases.map((item) => [item.id, item]));
   const own = rows.filter((row) => row.layer === layer);
   const where = (keep: (item: BenchCase) => boolean) => own.filter((row) => { const item = cases.get(row.caseId); return item ? keep(item) : false; });
@@ -203,6 +213,7 @@ export function cinematicsMeasures(corpus: BenchCorpus, rows: readonly BenchRow[
   const named = where((item) => item.missed?.missed === "named");
   const any = where((item) => item.missed?.missed === "any");
   const toProduce = where((item) => item.missed?.missed === "to_produce");
+  const withSouvenir = own.filter((row) => (coverable.get(row.caseId) ?? []).length > 0);
   const latencies = own.flatMap((row) => row.latencyMs == null ? [] : [row.latencyMs]);
   const byStatus: Record<string, number> = {};
   for (const row of own) byStatus[row.status] = (byStatus[row.status] ?? 0) + 1;
@@ -211,6 +222,8 @@ export function cinematicsMeasures(corpus: BenchCorpus, rows: readonly BenchRow[
     byStatus,
     shown: ratio(own.filter((row) => row.picked).length, own.length),
     ambiance: own.filter((row) => row.link === "ambiance").length,
+    souvenirLinks: own.filter((row) => row.link === "souvenir").length,
+    souvenirCovered: ratio(withSouvenir.filter((row) => picksExpected(row, coverable.get(row.caseId)!)).length, withSouvenir.length),
     accuracy: ratio(expected.filter((row) => picksExpected(row, cases.get(row.caseId)!.expected)).length, expected.length),
     falsePositive: ratio(avoid.filter((row) => picksExpected(row, cases.get(row.caseId)!.avoid)).length, avoid.length),
     missedNamedExact: ratio(named.filter((row) => picksExpected(row, cases.get(row.caseId)!.missed!.expectedVideoIds ?? [])).length, named.length),
