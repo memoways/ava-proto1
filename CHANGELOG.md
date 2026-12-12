@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : le passé ne les retient plus] — 2026-12-12
+
+### Removed
+- La règle « pas de cinématique pendant un récit au passé » et son réglage (décision d'Ulrich) : les vidéos sont des
+  souvenirs, elles doivent venir quand le personnage raconte. Le sélecteur est consulté à chaque réplique, sous les
+  mêmes gardes (espacement, maximum, déjà montrée, lien concret).
+- Banc `eval:cinematic-recount`, devenu sans objet.
+
 ## [Cinématiques : vidéo choisie enfin montrée, réglages lisibles] — 2026-12-12
 
 ### Fixed

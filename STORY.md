@@ -3,9 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Cinématiques : vidéo perdue corrigée, réglages lisibles)  
+> **Last Updated**: 2026-12-12 (Cinématiques : le passé ne les retient plus)  
 
 ---
+
+## 2026-12-12 — Le passé ne retient plus les cinématiques
+
+Ulrich : les personnages parlent de toute façon du passé, et les vidéos sont des souvenirs ; il FAUT des cinématiques
+quand un souvenir est raconté. La règle du 6 décembre répondait à des vidéos qui tombaient à côté ; elle a bloqué
+presque tous les tours au lieu de corriger le choix de la vidéo. Elle est supprimée avec son réglage. La justesse
+(bon moment de l'histoire, personnes, lieu) passe au sélecteur et aux descriptions : plan à venir.
 
 ## 12 décembre 2026 — Aucune cinématique, et des boutons que personne ne comprend
 

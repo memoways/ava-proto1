@@ -93,20 +93,6 @@ export const frLexicon: Lexicon = {
     asksFeeling: /(?<![\p{L}])(?:(?:ça|cela)\s+(?:te|vous)\s+(?:fait|rend)(?!\s+(?:penser|dire|rire))|(?:tu\s+te|vous\s+vous)\s+(?:sens|sentez)|(?:te\s+sens-tu|vous\s+sentez-vous|ressens-tu|ressentez-vous)|(?:tu|vous)\s+(?:ressens|ressentez)|(?:ton|votre)\s+ressenti|how do you feel)(?![\p{L}])/iu,
     asksOnlyWho: /^(?:(?:[Ee]t|[Mm]ais|[Ee]uh|[Aa]lors|[Oo]k|[Dd]['’]accord|[Oo]uais|[Oo]ui)[\s,.…]+)*(?:(?:[Cc]['’]est qui|[Qq]ui est|[Qq]ui c['’]est)\s+\p{Lu}[\p{L}-]+(?:\s*,?\s*[Dd]éjà)?|\p{Lu}[\p{L}-]+\s*,?\s*c['’]est qui)[\s?.!…]*$/u,
     asksFeelingNow: /(?<![\p{L}])(?:ça|cela)\s+(?:te|vous)\s+(?:fait|rend|pèse)|(?<![\p{L}])(?:tu|vous)\s+(?:te|vous\s+)?(?:sens|sentez|ressens|ressentez|regrettes?|regrettez|as peur|avez peur)|comment\s+(?:tu|vous)\s+(?:te\s+|vous\s+)?(?:sens|sentez|vas|allez|vis|vivez)|(?:ton|votre)\s+ressenti|aujourd['’]hui|maintenant|en ce moment|how do you feel|how are you/iu,
-    past: new RegExp([
-      // passé composé / plus-que-parfait with être or avoir
-      String.raw`(?<![\p{L}])(?:j['’](?:ai|avais|étais)|(?:tu|il|elle|on)\s+(?:a|avait|était)|(?:nous|ils|elles)\s+(?:avons|avions|ont|avaient|étaient|sommes)|je\s+(?:suis|n['’]ai|l['’]ai|lui\s+ai|les\s+ai|m['’]étais))(?![\p{L}])`,
-      // imparfait (3rd and 1st person), passé simple
-      String.raw`(?<![\p{L}])(?:c['’]était|[\p{L}]{3,}(?:ait|aient|ais)(?![\p{L}])|[\p{L}]{3,}(?:èrent|a-t-il)(?![\p{L}]))`,
-      // time markers of an account
-      String.raw`il y a (?:\p{L}+|\d+) (?:jours?|nuits?|heures?|soirs?)|hier|avant-hier|ce (?:jour|soir|matin)-là|ce jour là|la veille`,
-    ].join("|"), "iu"),
-    pastFalsePositives: new RegExp([
-      // words ending like an imparfait that are no verb in the past
-      String.raw`(?<![\p{L}])(?:jamais|mauvais|parfait|désormais|portrait|retrait|extrait|attrait|souhait|bienfait|forfait|satisfait|stupéfait|palais|relais|marais|français|anglais)(?![\p{L}])`,
-      // conditional present: every « -er » verb, then the common irregular ones
-      String.raw`(?<![\p{L}])(?:[\p{L}]+erai(?:s|t|ent)|(?:voudr|pourr|devr|aur|saur|fer|ir|faudr|dir|verr|viendr|tiendr|vaudr|aimer)ai(?:s|t|ent))(?![\p{L}])`,
-    ].join("|"), "giu"),
     feelingNow: new RegExp([
       String.raw`(?<![\p{L}])je (?:me sens|ne (?:sais|peux|veux|comprends|supporte|ressens)|sais|peux|veux|voudrais|pense|crois|ressens|regrette|crains|comprends|supporte)(?![\p{L}])`,
       String.raw`(?<![\p{L}])(?:ça|cela) (?:me (?:fait|rend|hante|ronge|pèse|brûle|serre)|ne ressemble plus|ne me quitte)`,

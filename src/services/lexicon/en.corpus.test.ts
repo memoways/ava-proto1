@@ -12,7 +12,6 @@ import { extractQuestionBlock } from "@/services/extractSelection";
 import { isHesitantEnding } from "@/services/handsFreeVoice";
 import { LOCALES } from "@/services/locale/locales";
 import { resetSessionLocaleForTests, setSessionLocale } from "@/services/locale/runtime";
-import { readPastRecount } from "@/services/pastRecount";
 import { safeSentenceEnd } from "@/services/responseIntentStream";
 import { addressesInterlocutor } from "@/services/speechPace";
 import { getLexicon } from "./index";
@@ -139,11 +138,4 @@ describe("video answers", () => {
     expect(extractQuestionBlock("Does that make you think of something?")).toBeNull();
   });
 
-  it("holds the cinematics while past facts are recounted", () => {
-    const account = "I walked into the cabin that night. He was standing by the window. She told me to leave.";
-    expect(readPastRecount({ userText: "What did you see?", replyText: account })).toMatchObject({ holds: true, reason: "reply_in_past" });
-    expect(readPastRecount({ userText: "How do you feel?", replyText: account }).reason).toBe("player_asks_feeling_now");
-    const now = "I can't stop thinking about it. I'm so tired. It still hurts today.";
-    expect(readPastRecount({ userText: "Are you there?", replyText: now }).holds).toBe(false);
-  });
 });

@@ -98,10 +98,10 @@ describe("measures", () => {
   });
 
   it("names the first filter that stops an expected video", () => {
-    const open = { forCharacter: true, alreadyPlayed: false, pastRecount: false, guardReason: null, inPrompt: true };
+    const open = { forCharacter: true, alreadyPlayed: false, guardReason: null, inPrompt: true };
     expect(targetStage(open)).toBe("selector");
-    expect(targetStage({ ...open, forCharacter: false, pastRecount: true })).toBe("not_for_character");
-    expect(targetStage({ ...open, pastRecount: true, guardReason: "cinematic_cooldown" })).toBe("past_recount");
+    expect(targetStage({ ...open, forCharacter: false })).toBe("not_for_character");
+    expect(targetStage({ ...open, guardReason: "cinematic_cooldown" })).toBe("guard");
     expect(targetStage({ ...open, guardReason: "cinematic_cooldown" })).toBe("guard");
     expect(targetStage({ ...open, inPrompt: false })).toBe("outside_prompt");
   });

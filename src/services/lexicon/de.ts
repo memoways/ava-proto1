@@ -124,14 +124,6 @@ export const deLexicon: Lexicon = {
     asksFeeling: /(?<![\p{L}])(?:wie (?:fühlst du dich|fühlen sie sich|fühlt ihr euch|geht es (?:dir|ihnen|euch) (?:damit|dabei)|geht['’]s (?:dir|ihnen) (?:damit|dabei)|war das für (?:dich|sie)|ist das für (?:dich|sie))|was (?:fühlst|empfindest) du|was (?:fühlen|empfinden) sie|(?:fühlst du|fühlen sie) (?:dich|sich)|(?:macht|lässt) (?:dich|sie) das (?:traurig|wütend|fertig|kaputt|angst|nicht los)|(?:deine|ihre|eure) gefühle?)(?![\p{L}])/iu,
     asksOnlyWho: /^(?:(?:[Uu]nd|[Aa]ber|[Ää]hm|[Ää]h|[Aa]lso|[Oo]k|[Oo]kay|[Jj]a|[Mm]oment|[Nn]a|[Ww]arte)[\s,.…]+)*(?:[Ww]er (?:ist|war) (?:denn |eigentlich |nochmal )?(?!(?:Ihr|Ihre|Ihren|Sie|Du|Dein|Deine)(?![\p{L}]))\p{Lu}[\p{L}-]+(?:\s*,?\s*(?:nochmal|noch mal|nochmals|eigentlich|denn))?|\p{Lu}[\p{L}-]+\s*,?\s*wer (?:ist|war) (?:das|der|die)(?:\s*,?\s*(?:nochmal|denn))?)[\s?.!…]*$/u,
     asksFeelingNow: /(?<![\p{L}])(?:wie (?:fühlst du dich|fühlen sie sich|geht es (?:dir|ihnen|euch)|geht['’]s(?: dir| ihnen)?)|(?:fühlst du|fühlen sie) (?:dich|sich)|(?:hast du|haben sie) angst|bereust du|bereuen sie|(?:macht|lässt) (?:dich|sie) das (?:traurig|wütend|fertig|kaputt|angst|nicht los)|(?:deine|ihre) gefühle?|jetzt|heute|heutzutage|im moment|momentan)(?![\p{L}])/iu,
-    past: new RegExp([
-      // Präteritum of sein, haben, werden, modals and the verbs of an account
-      String.raw`${B}(?:war|waren|warst|wart|hatte|hatten|hattest|wurde|wurden|ging|gingen|kam|kamen|sah|sahen|sagte|sagten|stand|standen|fiel|lag|saß|rief|fuhr|lief|wusste|dachte|fand|nahm|gab|hielt|ließ|blieb|stieg|trat|schrie|hörte|machte|wollte|konnte|musste|sollte|durfte|starb|verschwand|passierte|geschah)${E}`,
-      // Perfekt: auxiliary, then a participle within a few words
-      String.raw`${B}(?:habe|hab|hat|haben|habt|hast|bin|ist|sind|seid|bist)\s+(?:[\p{L}]+\s+){0,5}?(?:ge[\p{L}]{2,}(?:t|en)|passiert|verloren|verschwunden|vergessen|bekommen|erzählt|entdeckt|erkannt|verlassen|gestorben|zerbrochen|erschossen|versucht)${E}`,
-      // time markers of an account
-      String.raw`${B}(?:gestern|vorgestern|damals|am vorabend|am abend davor|in (?:dieser|jener|der) nacht|an (?:diesem|jenem|dem) (?:tag|abend|morgen)|vor (?:\p{L}+|\d+) (?:tagen|nächten|stunden|wochen|abenden))${E}`,
-    ].join("|"), "iu"),
     feelingNow: new RegExp([
       String.raw`${B}ich (?:fühle mich|fühle|weiß nicht|kann nicht|will nicht|verstehe nicht|ertrage|weiß|kann|will|möchte|denke|glaube|bereue|vermisse|fürchte|verstehe|hoffe|wünschte|schäme mich)${E}`,
       String.raw`${B}(?:das|es) (?:macht mich|verfolgt mich|lässt mich nicht los|lastet auf mir|frisst mich auf|quält mich|zerreißt mich|tut (?:mir )?(?:noch )?weh|tut mir leid)${E}`,

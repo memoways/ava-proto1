@@ -13,7 +13,6 @@ import { extractQuestionBlock } from "@/services/extractSelection";
 import { isHesitantEnding } from "@/services/handsFreeVoice";
 import { LOCALES } from "@/services/locale/locales";
 import { resetSessionLocaleForTests, setSessionLocale } from "@/services/locale/runtime";
-import { readPastRecount } from "@/services/pastRecount";
 import { safeSentenceEnd } from "@/services/responseIntentStream";
 import { addressesInterlocutor } from "@/services/speechPace";
 import { getLexicon } from "./index";
@@ -152,13 +151,6 @@ describe("video answers", () => {
     expect(extractQuestionBlock("Hat sie das gesagt?")).toBeNull();
   });
 
-  it("holds the cinematics while past facts are recounted", () => {
-    const account = "Ich bin in jener Nacht in die Hütte gegangen. Er stand am Fenster. Sie sagte mir, ich solle gehen.";
-    expect(readPastRecount({ userText: "Was hast du gesehen?", replyText: account })).toMatchObject({ holds: true, reason: "reply_in_past" });
-    expect(readPastRecount({ userText: "Wie fühlst du dich?", replyText: account }).reason).toBe("player_asks_feeling_now");
-    const now = "Ich kann nicht aufhören, daran zu denken. Ich bin so müde. Es tut heute noch weh.";
-    expect(readPastRecount({ userText: "Bist du da?", replyText: now }).holds).toBe(false);
-  });
 });
 
 describe("the French and English rules stay apart", () => {

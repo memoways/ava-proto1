@@ -215,7 +215,6 @@ import {
 } from "@/services/extractSelection";
 import { createExtractTurnClaim } from "@/services/videoTurnPriority";
 import { cueStartDelayMs, cueStartsNow, scheduleCueStart } from "@/services/cueAlignedStart";
-import { pastRecountJournal, readPastRecount } from "@/services/pastRecount";
 import { planCinematicTurn } from "@/services/cinematicSelectionRules";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
@@ -2418,17 +2417,6 @@ const IndexPRD4 = () => {
             const journal = journalFor("game_master", eligible, excluded);
             logDirectorBlocked(guarded, ev, journal);
             if (guarded.action.type !== "cinematic" || cinematicRef.current.phase !== "idle") return;
-            const recount = readPastRecount({ userText, replyText: result.maxResponse,
-              fixFalsePositives: videoTriggerSettingsRef.current.RECOUNT_REGEX_FIX === true });
-            if (recount.holds) {
-              trackEvent("prd4_cinematic_blocked", { session_id: sessionIdRef.current, turn_id: turnId, reason: "overlay_past_recount", presentation });
-              if (sessionIdRef.current) void appendExperienceEvent({
-                sessionId: sessionIdRef.current, eventKey: `recount-hold:${turnId}`, eventType: "cinematic_blocked", turnId, turnIndex,
-                character: activeCharacterRef.current, orchestrationVersionId: ev.orchestration_version_id,
-                payload: { blockedReason: "overlay_past_recount", mechanism: "game_master", presentation, ...pastRecountJournal(recount), ...journal },
-              });
-              return;
-            }
             const cinematic = guarded.action;
             const video = videos.find((candidate) => candidate.id === cinematic.videoId && candidate.video_url) ?? null;
             if (!video) return;
@@ -2478,12 +2466,10 @@ const IndexPRD4 = () => {
                 videoId: cinematicRef.current.video.id, phase: cinematicRef.current.phase });
               return;
             }
-            // Ulrich, 6 Dec 2026: no cinematic while the character recounts past facts; they come back with how they feel now.
-            // Cinematics lot 7: what this turn allows (every switch off: the recount rule above, unchanged).
+            // Cinematics illustrate the memories being told: a reply about the past does not hold them back.
             const switches = videoTriggerSettingsRef.current;
             const plan = planCinematicTurn({ switches, userText, replyText: result.maxResponse,
               path: experiencePathFromFilmAnswer(hasSeenFilmRef.current) });
-            if (plan.held) { logOverlaySkip("overlay_past_recount", { mechanism: "overlay", ...pastRecountJournal(plan.recount) }); return; }
             const videos = await withTimeout('overlay_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
             const noLabels = { themes: [], topics: [], intentions: [] };
             const guardVideo = (video: VideoTriggerRow) => guardDirector({ labels: noLabels, nextTurnGuidance: null, memoryDelta: null,
@@ -2531,7 +2517,6 @@ const IndexPRD4 = () => {
               signal: outputController.signal,
               timeoutMs,
               ambiance: plan.ambiance,
-              strongLinkOnly: plan.strongLinkOnly,
             }, async (messages, options) => (await callLLMWithUsage(messages, {
               model: selectorModel,
               temperature: 0,
@@ -2563,7 +2548,7 @@ const IndexPRD4 = () => {
             reserveCinematic(video, { reason: selection.reason || null, confidence: selection.confidence,
               orchestrationVersionId: director.versionId, source: "overlay_selector", latencyMs: selection.latencyMs,
               extra: { replyCue: selection.replyCue, videoCue: selection.videoCue, timeoutMs, model: selectorModel,
-                ...(selection.link ? { link: selection.link } : {}), ...(plan.strongLinkOnly ? { duringAccount: true } : {}), ...overlayJournal() } });
+                ...(selection.link ? { link: selection.link } : {}), ...overlayJournal() } });
             const startOverlay = () => dispatchCinematicRef.current({
               type: "decided",
               video,

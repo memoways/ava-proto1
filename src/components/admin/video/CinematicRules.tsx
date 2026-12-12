@@ -28,7 +28,7 @@ import {
 import { CUE_ALIGNED_HINT } from "@/components/admin/video/cueHint";
 
 const EDITORIAL_KEYS: (keyof VideoTriggerSettings)[] = [
-  "MIN_TURNS_BEFORE_FIRST", "MIN_TURNS_BETWEEN", "MAX_PER_SESSION", "RECOUNT_ALLOWS_STRONG_LINK", "PRESENTATION", "OVERLAY_CUE_ALIGNED",
+  "MIN_TURNS_BEFORE_FIRST", "MIN_TURNS_BETWEEN", "MAX_PER_SESSION", "PRESENTATION", "OVERLAY_CUE_ALIGNED",
 ];
 const TECHNICAL_KEYS: (keyof VideoTriggerSettings)[] = ["OVERLAY_VIDEO_GAIN_DB", "MUTE_CINEMATICS_ON_SMARTPHONE"];
 
@@ -111,25 +111,6 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                 <NumberSetting label="Maximum par appel (0 = sans limite)" hint="Une même vidéo n'est jamais montrée deux fois dans un appel."
                   value={settings.MAX_PER_SESSION} onChange={(MAX_PER_SESSION) => update({ MAX_PER_SESSION })} />
               </div>
-
-              <fieldset className="border-0 p-0" data-testid="cinematic-recount" aria-label="Pendant que le personnage raconte le passé">
-                <p className="text-xs font-medium text-muted-foreground">Pendant que le personnage raconte le passé</p>
-                <RadioGroup
-                  value={settings.RECOUNT_ALLOWS_STRONG_LINK === true ? "exact" : "none"}
-                  onValueChange={(value) => update({ RECOUNT_ALLOWS_STRONG_LINK: value === "exact" })}
-                  disabled={!overlay}
-                  className="mt-1 gap-1"
-                >
-                  <label htmlFor="cinematic-recount-none" className="flex min-h-8 cursor-pointer items-center gap-2 text-sm">
-                    <RadioGroupItem id="cinematic-recount-none" value="none" />
-                    Aucune vidéo : on écoute le récit
-                  </label>
-                  <label htmlFor="cinematic-recount-exact" className="flex min-h-8 cursor-pointer items-center gap-2 text-sm">
-                    <RadioGroupItem id="cinematic-recount-exact" value="exact" />
-                    Une vidéo qui montre exactement ce qui est dit (joueurs qui ont vu le film)
-                  </label>
-                </RadioGroup>
-              </fieldset>
 
               <fieldset className="border-0 p-0" data-testid="cinematic-presentation" aria-label="Comment la vidéo apparaît">
                 <p className="text-xs font-medium text-muted-foreground">Comment la vidéo apparaît</p>
