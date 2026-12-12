@@ -1,0 +1,255 @@
+# Batterie de génération de cinématiques — plan
+
+Plan construit avec Ulrich le 12 décembre 2026 (lot 0, docs seulement : rien n'a été créé, généré ni déposé).
+Il décrit la chaîne de production des cinématiques, de l'image du film à la vidéo jouée en conversation, et la
+découpe en lots, un par conversation.
+
+- Tâche Notion de référence : [Cadrer une centrale de production des cinématiques dans Notion](https://app.notion.com/p/0a962322e59582a7b138810260a6d03f).
+- Tâches liées : [Création nouvelles cinématiques](https://app.notion.com/p/43262322e595809cbe1adc53aa4a6217),
+  [Cinématiques AVA](https://app.notion.com/p/43262322e5958121bbaac7df7ccc088f).
+- D'où l'on vient : [plan cinématiques-souvenirs](plan_cinematiques_souvenirs.md),
+  [fiches de production R1, C1 à C5](eval/cinematiques_fiches_production_20261212.md).
+- Reprise : [lot 1, bases et import des images](prompt_reprise_batterie_lot_1_bases_sources.md).
+
+## 1. Pourquoi
+
+Le chantier « cinématiques-souvenirs » marche côté jeu : à l'appel du 12 décembre (session `ab50af53`), 5 cinématiques
+montrées sur 7 choisies, toutes notées 5. Ulrich : quand la bonne cinématique arrive au bon moment, c'est troublant,
+cinématographique. Il faut maintenant **en produire beaucoup plus**, avec un jeu maîtrisé et des micro-narrations qui
+font sens. Avis de Romed (11 décembre) : ne pas laisser l'IA inventer un jeu (pas de pleurs non joués) ; plutôt vent,
+fumée, ralenti, zoom, avec une mise en scène et des prompts précis, validés artistiquement.
+
+## 2. Constats (12 décembre 2026, lecture seule)
+
+**Les images.** 302 PNG, 1920 × 1012, 416 Mo, numérotés 001 à 302 **dans l'ordre du film**, avec un titre descriptif
+écrit par une IA (à relire : les personnages secondaires y sont « femme âgée », « homme inconnu », « adolescente »).
+Dossier d'Ulrich :
+`~/Library/CloudStorage/Dropbox-Comptepersonnel2/MEMOProjets/AVA/Images/Images du film/Exports ciblés sans bandes`.
+Un dossier voisin « Images compressées sans bandes » contient les mêmes en JPG (97 Mo) ; il ne sert pas ici.
+Les images 209 à 261 environ montrent « devant le chalet, J-1 » : la matière de la fiche C4.
+
+**De Gumlet au jeu, tout existe.**
+- Admin › Importation vidéo appelle `import-gumlet-videos` : liste l'espace Gumlet (`GET /video/assets/list/…`), et
+  crée dans « Vidéos AVA » (base `478685a5b31e45b5bc534bcf905b9124`) la page des vidéos absentes, État
+  « A vérifier » (sans accent), avec titre, « URL Gumlet », « ID Gumlet », durée, dimensions, et des valeurs par
+  lot (Nature, Dialogue, Personnages). Aucun filtre par dossier ou étiquette.
+- `describe-video` (« Description IA »), `transcribe-video`, `update-notion-video`.
+- `sync-notion` ne copie dans `video_triggers` que les pages « En ligne » ; une page qui ne l'est plus est retirée.
+  Une cinématique est une page dont « Nature » n'est pas « Extrait du film ». Champs lus pour le choix en jeu :
+  Timeline, Jour du film, Lieu, Ambiance, À l'écran, Émotions, Enjeux, Personnages, Durée (s).
+
+**Ce qui manque.**
+- Aucune base pour les sources, les prompts, les essais.
+- **Aucun code ne dépose un fichier dans Gumlet** (seulement deux lectures ; secret `GUMLET_API_KEY`).
+- Aucun envoi vers un service de génération.
+- Aucun extrait du film découpé comme référence de jeu.
+- La page Retours n'écrit pas dans Notion : « Préparer » télécharge une fiche Markdown (`productionSheet`,
+  `src/services/cinematicFeedbackActions.ts`).
+- Une page « En ligne » est jouable partout d'un coup : pas d'étape de test.
+
+**Les services (documentation publique lue le 12 décembre ; à revérifier au moment de s'en servir).**
+
+| Service | Image → vidéo | Référence de jeu (image + extrait) | Accès | Remarques |
+|---|---|---|---|---|
+| Magnific | oui (Kling, Seedance, Veo, Wan, Runway Gen-4…) | oui : Kling 3 Motion Control (image + vidéo de 3 à 30 s) ; Seedance 2.5 en mode référence | connecteur Claude branché ; API `api.magnific.com` | forfait Plus, environ 579 000 crédits ; lien de sortie valable 30 min ; crédits de l'API peut-être séparés du forfait |
+| Higgsfield | oui (Kling, Seedance, Wan, Grok…) | oui : Genjutsu motion transfer (vidéo d'au moins 4 s + 1 à 8 images) | connecteur Claude branché ; API `api.higgsfield.ai` | solde en dollars pour l'API ; fichiers gardés 7 jours |
+| Runway en direct | oui (Gen-4) | oui : Act-Two (image ou vidéo du personnage + vidéo de référence de 3 à 30 s) | API seulement, compte à créer | le plus précis sur les expressions, selon sa documentation |
+| Grok en direct | oui | non documentée | API xAI, clé à fournir | sortie limitée à 720p ; un essai déjà montré à Romed |
+
+Tous rendent un numéro de tâche puis préviennent quand la vidéo est prête (appel de retour signé, ou interrogation).
+**Les prix par modèle n'ont pas été trouvés** : ils se chiffrent par devis avant chaque série (les deux connecteurs
+ont un outil de devis qui ne lance rien).
+
+**Gumlet.** `POST /v1/video/assets` crée une vidéo à partir d'un lien (`input`, `workspace_id`), avec `title`, `tag`,
+`folder`, `metadata` ; `GET /v1/video/assets/{id}` donne l'état jusqu'à `ready`. Un dépôt direct existe aussi
+(`/video/assets/upload`, lien signé).
+
+**Notion.** Un bouton de base ou une automatisation peut appeler une adresse externe (« Send webhook » : envoi des
+propriétés de la ligne, en-têtes personnalisés possibles). Les Notion Workers demandent un forfait Business ou
+Enterprise.
+
+## 3. Décisions d'Ulrich (12 décembre 2026)
+
+1. **Tâche de référence** : « Cadrer une centrale de production des cinématiques dans Notion ».
+2. **Trois bases** : Sources, Plans, Essais. Créées sous « Bases éditoriales AVA », à côté de « Vidéos AVA ».
+3. **Les PNG d'origine dans Notion** : un seul fichier pour regarder et pour envoyer. Dropbox reste la copie de
+   travail d'Ulrich.
+4. **Description des 302 images** : brouillon de l'agent (jour, lieu, personnes, souvenirs), relu par Ulrich ou Romed.
+5. **Extraits de référence** : découpés par Ulrich ou Romed (3 à 10 s, un plan sans coupe), stockés dans Notion
+   (base Sources), reliés à leur image, **jamais dans Gumlet** (l'import les proposerait comme vidéos du jeu).
+6. **Prompts** : brouillon de l'agent à partir de la fiche, des retours et d'un gabarit par type de plan ; rien ne
+   part tant qu'un humain n'a pas passé le plan à « Prompt validé ».
+7. **Validation en deux étapes** : l'essai est « Retenu » dans Notion par Ulrich ou Romed ; puis la vidéo passe par
+   un nouvel état **« En test »** (jouable seulement là où le mode test cinématiques est allumé) avant « En ligne ».
+8. **Lot pilote** : C4 complet, « devant le chalet, J-1 », les 6 souvenirs sans cinématique (J-1.06 à J-1.10 et
+   J-1.12), un plan suspendu chacun. **À la main avec l'agent** (connecteurs), avant d'automatiser.
+9. **Automatisation** : dans les fonctions de l'app (Edge Functions Lovable), pas de Notion Worker ni de n8n.
+10. **Services comparés au pilote** : Magnific, Higgsfield, Runway en direct, Grok en direct.
+11. **Remplacement** : le plan dit « remplace telle vidéo » ; quand la nouvelle passe « En ligne », **un humain
+    archive l'ancienne**.
+
+Choix de l'agent, acceptés avec le plan :
+- **Pilote en deux manches** : 2 plans × 4 services d'abord, puis les meilleurs services sur les 4 autres plans.
+- La vidéo rendue par un service est **copiée dans la ligne de l'essai** (fichier Notion) dès qu'elle arrive, parce
+  que les liens des services expirent ; Gumlet ne reçoit que les essais « Retenus ».
+- Les liens des nouvelles bases vers « Vidéos AVA » sont **à sens unique** : rien n'est ajouté à « Vidéos AVA ».
+
+## 4. Architecture
+
+```
+ Film (images PNG, extraits courts)          Conversations (mode test, page Retours)
+            │                                            │  Refaire / Créer
+            ▼                                            ▼
+   ① SOURCES  ───────────────►  ② PLANS  ◄──── fiches R1, C1 à C5
+   1 ligne = 1 image            1 ligne = 1 cinématique voulue
+   ou 1 extrait de référence    (souvenir, jour, intention, direction, prompt)
+                                         │  « Prompt validé » (Ulrich ou Romed)
+                                         ▼
+                                ③ ESSAIS  ── envoi ──► Magnific / Higgsfield / Runway / Grok
+                                1 ligne = 1 envoi          │ vidéo rendue
+                                (prompt figé, réglages,    ▼
+                                 coût, vidéo, notes)  ◄── fichier copié dans l'essai
+                                         │  « Retenu » (Ulrich ou Romed)
+                                         ▼
+                                ④ Gumlet (dépôt par lien)
+                                         ▼
+                                ⑤ « Vidéos AVA » : page créée et préremplie depuis le plan, État « En test »
+                                         ▼  sync-notion
+                                ⑥ Jeu : jouable en mode test seulement → note en conversation
+                                         ▼  un humain passe « En ligne » (et archive l'ancienne)
+                                ⑦ Jouable partout ; les nouveaux retours reviennent en ②
+```
+
+**Qui fait quoi.** L'agent prépare : descriptions, brouillons de prompt, envois, rangement des résultats. Ulrich et
+Romed décident : relecture des sources, « Prompt validé », notes et verdict des essais, « En ligne », archivage.
+
+**Où vit chaque information.**
+
+| Information | Où |
+|---|---|
+| L'image du film, l'extrait de référence, ce qu'ils montrent | base Sources |
+| Ce qu'on veut tourner, pourquoi, la direction, le prompt en cours, l'avancement | base Plans |
+| Ce qui a été envoyé, à qui, pour combien, la vidéo rendue, les notes | base Essais |
+| La vidéo jouée dans l'expérience et sa fiche de jeu | Gumlet et « Vidéos AVA » (inchangés) |
+| Les notes et commentaires en conversation | `cinematic_feedback`, page Retours (inchangés) |
+
+**Exemple suivi de bout en bout.** L'image 237 (« femme âgée braque un pistolet ») est une ligne de Sources, décrite
+J-1, devant le chalet, Agotha. Le plan « J-1.08 — Peter est tué par Agotha, instant suspendu » la prend comme source,
+avec la direction « visage figé, fumée et cheveux qui bougent, ralenti, jamais l'impact ». Romed valide le prompt.
+Trois essais partent (deux services, deux réglages) ; les trois vidéos reviennent dans la base Essais. Ulrich retient
+la deuxième : elle part dans Gumlet, sa page « Vidéos AVA » est créée avec Timeline `max:J-1.08`, Jour J-1, Lieu
+« devant le chalet », État « En test ». Ulrich appelle Max en sandbox, la voit au bon moment, la note 5, la passe
+« En ligne ».
+
+## 5. Les trois bases (à créer au lot 1)
+
+Emplacement : page « Bases éditoriales AVA » (`30362322e595801d8c7becae6896c79c`), workspace Gamilab.
+Les noms de propriétés peuvent être ajustés au lot 1 avant création ; la structure est décidée.
+
+### Sources cinématiques
+
+| Propriété | Type | Rôle |
+|---|---|---|
+| Titre | titre | « 237 — femme âgée braque un pistolet » (numéro + titre relu) |
+| Numéro | nombre | ordre dans le film (001 à 302) |
+| Type | choix | Image fixe / Extrait de référence |
+| Fichier | fichier | le PNG d'origine, ou l'extrait MP4 ; aussi en couverture pour la galerie |
+| Nom du fichier | texte | nom exact dans Dropbox, clé de rapprochement |
+| Image liée | relation (Sources) | pour un extrait : l'image du même plan |
+| Jour du film | choix | mêmes valeurs que « Vidéos AVA » (M-1, S-3, J-7, J-5 … J-1, aujourd'hui) |
+| Lieu | texte | tel qu'écrit dans les souvenirs (« devant le chalet ») |
+| À l'écran | choix multiple | Max, Emma, Ava, Léo, Mona, Agotha, Philippe, Peter, Anne, Karine, Louise, autre personne, animal, aucun personnage |
+| Souvenirs | texte | codes de la timeline (`max:J-1.08`) |
+| Cadre | choix | gros plan, plan moyen, plan large, insert |
+| Lumière | choix | jour, nuit, intérieur flamme, pluie, neige, brume |
+| Description IA | texte | brouillon de l'agent |
+| Relu | case | cochée par un humain après relecture |
+| Durée (s), Timecode | nombre, texte | pour les extraits |
+| Plans | relation (Plans) | où cette source sert |
+| Notes | texte | |
+
+### Plans cinématiques
+
+| Propriété | Type | Rôle |
+|---|---|---|
+| Titre | titre | « J-1.08 — Peter est tué par Agotha, instant suspendu » |
+| Action | choix | Créer / Refaire |
+| Fiche d'origine | texte | R1, C1 … C5, ou retour de conversation |
+| Type de plan | choix | Souvenir suspendu, Ambiance, Face-à-face, Portrait |
+| Souvenirs, Jour du film, Lieu, À l'écran | comme Sources | recopiés dans « Vidéos AVA » à la création de la page |
+| Intention | texte | ce que le spectateur doit ressentir |
+| Direction | texte | ce qui bouge, ce qui ne bouge pas, caméra |
+| Prompt | texte | version en cours |
+| Interdits | texte | « aucune expression nouvelle », « jamais l'impact » |
+| Durée visée, Boucle | nombre, case | |
+| Sources | relation (Sources) | image de départ et extrait de référence |
+| Retours de conversation | texte | citation, session et tour |
+| Remplace | lien | page « Vidéos AVA » à archiver quand la nouvelle est en ligne |
+| Vidéo AVA | lien | page créée pour ce plan |
+| Priorité | choix | |
+| Essais | relation (Essais) | |
+| État | statut | À préparer → Prompt à relire → Prompt validé → En génération → À juger → Retenu → En test → En ligne ; Abandonné |
+
+### Essais cinématiques
+
+| Propriété | Type | Rôle |
+|---|---|---|
+| Titre | titre | « J-1.08 — Magnific Kling MC — essai 2 » |
+| Plan | relation (Plans) | |
+| Source image, Extrait de référence | relations (Sources) | ce qui a réellement été envoyé |
+| Service | choix | Magnific, Higgsfield, Runway, Grok |
+| Modèle | texte | |
+| Mode | choix | Image seule / Image + référence de jeu / Vidéo transformée |
+| Prompt envoyé | texte | figé à l'envoi, jamais modifié ensuite |
+| Réglages | texte | durée, résolution, graine, intensité |
+| Coût, Unité | nombre, choix | crédits ou dollars |
+| Date d'envoi | date | |
+| État | statut | À envoyer, En cours, Reçu, Échec |
+| Identifiant de tâche | texte | chez le service |
+| Vidéo | fichier | copie de la vidéo rendue |
+| Durée (s) | nombre | |
+| Note Ulrich, Note Romed | nombre (0 à 5) | |
+| Verdict | choix | À juger, Retenu, À refaire, Écarté |
+| Commentaire | texte | ce qui ne va pas ; nourrit le prompt suivant |
+| Essai précédent | relation (Essais) | pour suivre les itérations |
+| ID Gumlet | texte | rempli au dépôt |
+
+## 6. Lots (un par conversation)
+
+| Lot | Livrable | Validation | Autorisations propres au lot |
+|---|---|---|---|
+| **1. Bases et import des images** | Les 3 bases créées ; 302 lignes Sources (numéro, titre, PNG) ; vues galerie et tableau | 302 lignes, 302 fichiers, numéros sans trou | Créer les bases sous « Bases éditoriales AVA », y écrire. Rien d'autre |
+| **2. Décrire les sources** | Brouillon jour, lieu, à l'écran, souvenirs, cadre sur les 302 lignes, « Relu » décoché ; J-1 (209 à 261) en premier | Relecture d'Ulrich ou Romed sur la scène pilote | Écrire dans Sources seulement ; aucun appel payant |
+| **3. Plans et prompts du pilote** | 6 plans C4 (J-1.06 à J-1.10, J-1.12) avec sources choisies, gabarit « souvenir suspendu », brouillons de prompt ; liste des extraits à découper ; point droits à confirmer avec Romed | Chaque plan passé « Prompt validé » par un humain | Écrire dans Plans ; aucune génération |
+| **4. Pilote de génération, à la main** | Manche 1 : 2 plans × 4 services ; manche 2 : les meilleurs services sur les 4 autres plans. Essais rangés, comparaison dans `docs/eval/` | Notes d'Ulrich et de Romed ; au moins un essai « Retenu » par plan ou une raison écrite | Envois payants après devis et accord par série ; comptes Runway et Grok fournis par Ulrich |
+| **5. Dépôt Gumlet et page « Vidéos AVA »** | Fonction qui dépose un essai « Retenu » dans Gumlet et crée la page préremplie depuis le plan | Une vidéo du pilote arrivée dans « Vidéos AVA », champs justes | Code, redéploiement de la fonction, création de pages dans « Vidéos AVA », sur accord |
+| **6. État « En test »** | Option « En test » ; `sync-notion` et sélection : jouable seulement en mode test | Une vidéo « En test » vue en sandbox, absente ailleurs | Option ajoutée à « Vidéos AVA », migration via Lovable, redéploiement, sur accord |
+| **7. Page Retours → production** | « Envoyer à la production » crée ou complète un plan ; la page montre l'état du plan et la version à retester | Un retour réel devenu plan, puis retesté | Code, écriture dans Plans |
+| **8. Envoi automatique** | Bouton Notion « Envoyer » → fonction → service retenu → vidéo copiée dans l'essai ; puis envoi en lot avec plafond | Un essai envoyé depuis Notion ; un lot de 5 sous plafond | Secrets des services côté serveur, redéploiement, envois payants sous plafond |
+| **9. Production en série** | C5, C1, C3, C2, portraits : plans, prompts, essais, tests | Par scène, comme le pilote | Celles des lots 3, 4 et 8 |
+
+**Fin du pilote = lots 1 à 6** : une cinématique C4 générée, retenue, jouée et notée en conversation.
+Le lot 4 peut prendre deux conversations (une par manche). Les lots 5 et 6 peuvent se préparer pendant que le lot 4
+attend les notes, mais jamais deux lots dans la même conversation.
+
+Limites communes à tous les lots : Base Caractères en lecture seule ; « Vidéos AVA » en lecture seule sauf ce que le
+lot nomme ; aucune publication ni production sans autorisation distincte ; secrets côté serveur ou par
+`agent-env`, jamais dans un prompt ni un fichier versionné ; un devis avant tout envoi payant.
+
+## 7. Risques et points ouverts
+
+- **Droits** : des images du film et les visages des acteurs partent chez des services tiers. À confirmer avec Romed
+  (et la production) avant le lot 4 ; lire les conditions d'usage de chaque service retenu.
+- **Prix inconnus** : devis obligatoire avant chaque série ; les crédits de l'API Magnific sont peut-être séparés du
+  forfait (à vérifier au lot 8, sans objet pour le pilote fait par le connecteur).
+- **Format** : sources en 1,9:1, services en 16:9. Recadrage ou bandes à vérifier dès la manche 1.
+- **Import de 302 fichiers dans Notion** : voie technique à choisir au début du lot 1 (outil Notion natif, fichier
+  par fichier, ou script avec l'API Notion et un jeton obtenu par `agent-env`).
+- **Runway et Grok en direct** : pas de connecteur. Sans compte ni clé fournis par Ulrich, ils sortent de la manche 1
+  (Runway Gen-4 et Grok restent accessibles à travers Magnific et Higgsfield, sans Act-Two).
+- **R1** (refaire « figés avec coup de feu ») : désaccord entre Ulrich (5/5) et Romed (jeu trop exagéré) ; hors
+  pilote tant qu'il n'est pas tranché.
+- **Poids de Notion** : une vidéo de 10 s par essai, des dizaines d'essais ; à surveiller, archiver les essais
+  « Écartés » si la base devient lente.
+- **Extraits de référence** : ils demandent un export depuis le montage, donc du temps d'Ulrich ou de Romed ; la
+  manche 1 compare justement « image seule » et « image + extrait » pour savoir si cet effort vaut la peine.

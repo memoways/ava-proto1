@@ -1,3 +1,10 @@
+**Cinématiques, batterie de génération, lot 0 : le plan (12 décembre, docs, aucun code)** : chaîne décidée avec
+Ulrich, de l'image du film à la vidéo jouée. Trois bases Notion à créer (Sources, Plans, Essais), prompt validé par un
+humain avant envoi, essai « Retenu » puis état « En test » avant « En ligne », pilote C4 à la main avec Magnific,
+Higgsfield, Runway et Grok, automatisation ensuite dans les fonctions de l'app. **Rien créé, rien généré, rien
+déposé.** À confirmer avant le pilote : droits (Romed), prix (devis), comptes Runway et Grok.
+[Plan](plan_batterie_cinematiques.md) · [reprise lot 1 : bases et import des 302 images](prompt_reprise_batterie_lot_1_bases_sources.md).
+
 **Tavus, envoi de la vidéo d'un Face (12 décembre, code client, aucune migration)** : la vidéo de Max (141 Mo) arrivait
 bien dans le stockage (3 copies), mais la barre restait figée à 4 % pendant l'envoi direct (le reprenable est refusé
 depuis le 5 novembre). Barre animée avec temps écoulé et consigne « ne relancez pas » ; liens de page de lecture
