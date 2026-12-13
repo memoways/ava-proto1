@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Schémas techniques et architecture : la latence (lot 5)] — 2026-12-13
+
+### Added
+- `docs/schemas/04_latence_*` : un schéma « En clair » (7 étapes) et deux schémas « Technique » (jalons mesurés,
+  pistes), Mermaid, générateur `outils/schema_04.mjs`.
+- Notion : sous-page « 4. Latence » remplie, mesures PostHog datées (06 au 13/12).
+- Reprise du lot 6 (Notion ↔ app, données et usages).
+
+### Unchanged
+- Aucun code applicatif, migration, publication ni appel LLM payant. PostHog et base Caractères en lecture seule.
+
 ## [Cinématiques : pas d'état « En test », J-1.08 jouée (lot 6)] — 2026-12-13
 
 ### Changed

@@ -1,3 +1,11 @@
+**Schémas techniques et architecture, lot 5 : la latence (13 décembre, Notion et docs, aucun code applicatif)** :
+la sous-page « 4. Latence » montre où passent les quelques secondes entre la fin de la phrase et le premier son :
+environ 4 s avec le visage animé (0,85 s de silence voulu, puis 3,2 s médianes, 80 tours de 5 appels de test du 8 au
+13/12). Petit échantillon, aucun appel de production. Vérifié sur main `0ee790fe`. Depuis l'audit, seul A1 (recherche
+pendant le silence) est livré et ne sert qu'à une partie des tours ; A2 à A7 restent ouverts.
+**À faire par Ulrich : relire les onglets « En clair » (hub, sous-pages 1 à 4).**
+[Inventaire](schemas/README.md) · [reprise lot 6 : Notion ↔ app, données et usages](prompt_reprise_schemas_lot_6.md).
+
 **Cinématiques, lot 6 (13 décembre)** : pas d'état « En test » (décision d'Ulrich : « En ligne » directement, aucune
 protection en plus). J-1.08 en ligne, « Description » complétée, vidéos synchronisées (87), jouée dans un appel
 sandbox-ulrich. Jouable partout. Aucun code, rien à publier.
@@ -9,7 +17,7 @@ applicatif)** : la sous-page « 3. Algorithmes vidéo » montre comment Ava choi
 en deux niveaux, avec un appel noté du 12/12 et un appel du 11/12. Vérifié sur main `054445fd`. Réglages lus le 13/12 :
 le choix par souvenir, la garde chronologique et le préchargement ne sont allumés que dans les bacs à sable d'Ulrich,
 Romed et Benoît, pas en production. **À faire par Ulrich : relire les onglets « En clair » (hub, sous-pages 1 à 3).**
-[Inventaire](schemas/README.md) · [reprise lot 5 : latence](prompt_reprise_schemas_lot_5.md).
+[Inventaire](schemas/README.md).
 
 **Cinématiques, lot 5 : dépôt d'un essai « Retenu » (13 décembre)** : fonction `deposit-cinematic` (admins),
 redéployée et prouvée sur J-1.08 : vidéo dans Gumlet, page « Vidéos AVA » en « A vérifier » (non jouable), liée au plan.

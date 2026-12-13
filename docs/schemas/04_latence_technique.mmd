@@ -1,0 +1,44 @@
+%% Tavus, voix au fil de l'eau : 80 tours, 5 appels, du 8 au 13/12 ; p50 / p90 en ms
+flowchart TD
+  n0["turn_decided -> transcript_final<br/>227 / 302 ms"]:::ext
+  n1["-> llm_request (préparation)<br/>884 / 1332 ms"]:::regle
+  n2["-> llm_headers<br/>654 / 919 ms"]:::ext
+  n3["-> first_token<br/>211 ms"]:::ia
+  n4["-> intent_ready (en-tête privé)<br/>193 / 477 ms"]:::ia
+  n5["-> safe_phrase -> tts_text_sent<br/>59 ms"]:::regle
+  n6["-> first_audio_chunk<br/>316 / 406 ms"]:::ext
+  n7["-> output_estimated<br/>452 / 524 ms"]:::ext
+  n0 --> n1
+  n1 --> n2
+  n2 --> n3
+  n3 --> n4
+  n4 --> n5
+  n5 --> n6
+  n6 --> n7
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+
+%% Pistes (audit du 10/12, état au 13/12)
+flowchart LR
+  a1["A1 Recherche anticipée<br/>livré : sert 19 tours sur 77"]:::regle
+  a2["A2 Écriture de passage<br/>pas fait : 0,12 s"]:::regle
+  a3["A3 Quota en parallèle<br/>pas fait : 2 × 0,06 s"]:::regle
+  a4["A4 Recherches lentes<br/>pas fait : agit sur le p90"]:::regle
+  a5["A5 Préconnexion<br/>pas fait : 1er appel seulement"]:::regle
+  a6["A6 Relevés de coût<br/>pas fait : aucun temps gagné"]:::regle
+  a7["A7 Démarrage d'appel<br/>sonnerie de 5 s inchangée"]:::regle
+  b1["B1 Silence de fin<br/>0,85 s · 0,70 s chez Ulrich"]:::humain
+  b2["B2 Anam au fil de l'eau<br/>éteint partout"]:::humain
+  b3["B3 30 candidats<br/>reclassement : 0,26 s"]:::humain
+  c1["C1 En-tête privé<br/>0,19 s (p90 0,48 s)"]:::ia
+  c2["C2 Cache de prompt<br/>gain inconnu"]:::ia
+  c3["C3 Format de la voix<br/>gain inconnu"]:::ia
+  c4["C4 Autres services<br/>nul avec la config active"]:::ia
+  inc["Incompressible chez nous<br/>modèle, voix, transcription"]:::ext
+  tav["Tavus, à part<br/>image : + 0,42 s"]:::ext
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
