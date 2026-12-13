@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinématique : l'arbre de décision</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px;transform:translateY(-4px)}.n text.s{font-size:11px;transform:translateY(-5px)}</style>
+</head>
+<body>
+<header><h1>Cinématique : l'arbre de décision</h1><span class="niveau">Technique 1/2</span><span class="aide">Sans vidéo : overlay_…</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 414" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Cinématique : l'arbre de décision">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="e0" data-b="e1" d="M154 40V45" marker-end="url(#fl)"/>
+<path class="e" data-a="e1" data-b="e2" d="M154 81V86" marker-end="url(#fl)"/>
+<path class="e" data-a="e2" data-b="e3" d="M154 122V127" marker-end="url(#fl)"/>
+<path class="e" data-a="e3" data-b="e4" d="M154 163V168" marker-end="url(#fl)"/>
+<path class="e" data-a="e4" data-b="e5" d="M154 204V209" marker-end="url(#fl)"/>
+<path class="e" data-a="e5" data-b="e6" d="M154 245V250" marker-end="url(#fl)"/>
+<path class="e" data-a="e6" data-b="e7" d="M154 286V291" marker-end="url(#fl)"/>
+<path class="e" data-a="e7" data-b="e8" d="M154 327V332" marker-end="url(#fl)"/>
+<path class="e" data-a="e8" data-b="e9" d="M154 368V373" marker-end="url(#fl)"/>
+<text class="el" x="320" y="26">_cinematic_playing</text><path class="e" data-a="e0" data-b="e0" d="M302 22H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="67">_no_allowed_video</text><path class="e" data-a="e1" data-b="e1" d="M302 63H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="101">refus notés :</text><text class="el" x="320" y="116">later_than_told</text><path class="e" data-a="e2" data-b="e2" d="M302 104H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="142">_reply_too_short</text><text class="el" x="320" y="157">_reply_over</text><path class="e" data-a="e3" data-b="e3" d="M302 145H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+
+<text class="el" x="320" y="224">pas d'écho :</text><text class="el" x="320" y="239">niveau suivant</text><path class="e" data-a="e5" data-b="e5" d="M302 227H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="265">_selection_none</text><text class="el" x="320" y="280">_selection_timeout</text><path class="e" data-a="e6" data-b="e6" d="M302 268H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="306">_low_confidence</text><text class="el" x="320" y="321">_weak_link</text><path class="e" data-a="e7" data-b="e7" d="M302 309H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="347">_extract_priority</text><text class="el" x="320" y="362">_reply_over</text><path class="e" data-a="e8" data-b="e8" d="M302 350H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="388">overlay_start_</text><text class="el" x="320" y="403">deadline</text><path class="e" data-a="e9" data-b="e9" d="M302 391H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<g class="n regle" data-k="e0"><title>1. Réplique écrite, voix en route : rien d'autre ne doit jouer</title><rect x="6" y="4" width="296" height="36" rx="8"/><text class="t" x="16" y="23">1. Réplique écrite, voix en route</text><text class="s" x="16" y="40">rien d'autre ne doit jouer</text></g>
+<g class="n regle" data-k="e1"><title>2. Gardes : fréquence, droits : tour, écart, maximum, déjà vue</title><rect x="6" y="45" width="296" height="36" rx="8"/><text class="t" x="16" y="64">2. Gardes : fréquence, droits</text><text class="s" x="16" y="81">tour, écart, maximum, déjà vue</text></g>
+<g class="n regle" data-k="e2"><title>3. Souvenirs et chronologie : seulement si MEMORY_LINK</title><rect x="6" y="86" width="296" height="36" rx="8"/><text class="t" x="16" y="105">3. Souvenirs et chronologie</text><text class="s" x="16" y="122">seulement si MEMORY_LINK</text></g>
+<g class="n regle" data-k="e3"><title>4. Assez de réplique à venir ? : au moins 2,9 s estimées</title><rect x="6" y="127" width="296" height="36" rx="8"/><text class="t" x="16" y="146">4. Assez de réplique à venir ?</text><text class="s" x="16" y="163">au moins 2,9 s estimées</text></g>
+<g class="n regle" data-k="e4"><title>5. Préparer les vidéos (PRELOAD) : 3 au plus, sans rien jouer</title><rect x="6" y="168" width="296" height="36" rx="8"/><text class="t" x="16" y="187">5. Préparer les vidéos (PRELOAD)</text><text class="s" x="16" y="204">3 au plus, sans rien jouer</text></g>
+<g class="n regle" data-k="e5"><title>6. Niveau « souvenir » (MEMORY_LINK) : même code + mot rare partagé : choisi</title><rect x="6" y="209" width="296" height="36" rx="8"/><text class="t" x="16" y="228">6. Niveau « souvenir » (MEMORY_LINK)</text><text class="s" x="16" y="245">même code + mot rare partagé : choisi</text></g>
+<g class="n ia" data-k="e6"><title>7. Sélecteur IA : 16 vidéos au plus, 120 jetons</title><rect x="6" y="250" width="296" height="36" rx="8"/><text class="t" x="16" y="269">7. Sélecteur IA</text><text class="s" x="16" y="286">16 vidéos au plus, 120 jetons</text></g>
+<g class="n regle" data-k="e7"><title>8. Contrôle du lien : confiance ≥ 0,7, mot concret partagé</title><rect x="6" y="291" width="296" height="36" rx="8"/><text class="t" x="16" y="310">8. Contrôle du lien</text><text class="s" x="16" y="327">confiance ≥ 0,7, mot concret partagé</text></g>
+<g class="n regle" data-k="e8"><title>9. Extrait prioritaire, réplique là : on revérifie tout avant d'afficher</title><rect x="6" y="332" width="296" height="36" rx="8"/><text class="t" x="16" y="351">9. Extrait prioritaire, réplique là</text><text class="s" x="16" y="368">on revérifie tout avant d'afficher</text></g>
+<g class="n regle" data-k="e9"><title>10. Phrase repère, puis démarrage : média et voix prêts en 2,5 s</title><rect x="6" y="373" width="296" height="36" rx="8"/><text class="t" x="16" y="392">10. Phrase repère, puis démarrage</text><text class="s" x="16" y="409">média et voix prêts en 2,5 s</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>054445fd</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-e0"><h2>1. Réplique écrite, voix en route</h2><p><code>IndexPRD4.tsx</code>, présentation <code>overlay</code> (réglage de tous les environnements le 13/12). Le choix part dès que le texte existe.</p><p>En présentation <code>interrupt</code> (non utilisée), c'est le maître du jeu qui propose la vidéo après la réplique.</p></div>
+<div id="info-e1"><h2>2. Gardes : fréquence, droits</h2><p><code>experienceDirector.ts</code> et <code>videoEligibility.ts</code> : version publiée qui autorise les cinématiques, média présent, pas <code>extract</code> ni <code>intro</code>, personnage, jamais deux fois.</p><ul><li><code>MIN_TURNS_BEFORE_FIRST</code> : 2 (prod et bacs à sable)</li><li><code>MIN_TURNS_BETWEEN</code> : 3 en prod, 2 chez Romed et Benoît, 1 chez Ulrich</li><li><code>MAX_PER_SESSION</code> : 0 (illimité)</li><li><code>RECOUNT_SPACING</code> : écart raccourci tant que le récit continue (éteint en prod)</li></ul></div>
+<div id="info-e2"><h2>3. Souvenirs et chronologie</h2><p><code>cinematicMemoryLink.ts</code>. Jamais une vidéo ancrée à un jour plus tardif que celui du souvenir le mieux classé. Ambiance permise si le joueur demande ce que le personnage ressent, ou si la réplique exprime une émotion présente.</p><p><code>MEMORY_LINK</code> : allumé chez Ulrich, Romed et Benoît, éteint en production.</p></div>
+<div id="info-e3"><h2>4. Assez de réplique à venir ?</h2><p>Estimation d'après le texte : 15 caractères par seconde (<code>cinematicTransition.ts</code>). Il faut 2,5 s de parole plus 0,4 s de fondu.</p></div>
+<div id="info-e4"><h2>5. Préparer les vidéos (PRELOAD)</h2><p><code>cinematicPrewarm.ts</code> : télécharge les listes et le début des flux, des souvenirs donnés au personnage puis des meilleures candidates. Allumé chez Ulrich, Romed et Benoît, éteint en production.</p></div>
+<div id="info-e5"><h2>6. Niveau « souvenir » (MEMORY_LINK)</h2><p>La cinématique porte le code d'un souvenir envoyé (ex. <code>max:J-4.10</code>) et la réplique reprend un mot concret et rare de son titre, contexte ou description. Aucun appel au modèle : on saute à l'étape 9.</p></div>
+<div id="info-e6"><h2>7. Sélecteur IA</h2><p><code>overlayVideoSelector.ts</code>, modèle du maître du jeu (<code>LLM_MODEL_GM</code>), température 0. Candidates triées par priorité puis mots partagés. Délai : parole restante moins 2,9 s, borné entre 1,2 et 5 s.</p></div>
+<div id="info-e7"><h2>8. Contrôle du lien</h2><p>Le mot cité doit être dans la réplique et ne pas être un prénom ; l'indice vidéo doit être dans ses textes. Sans mot commun, il faut 0,85. Lien d'ambiance : 0,8 et une étiquette de la vidéo.</p></div>
+<div id="info-e8"><h2>9. Extrait prioritaire, réplique là</h2><p>Attend la décision de l'extrait (<code>videoTurnPriority.ts</code>), puis revérifie la réplique, la place libre et les gardes.</p></div>
+<div id="info-e9"><h2>10. Phrase repère, puis démarrage</h2><p><code>OVERLAY_CUE_ALIGNED</code> (allumé) : départ à la phrase illustrée. Si la vidéo ou la voix manque après 2,5 s, abandon (<code>startMissing</code> dit ce qui manquait) et l'écart est rendu. Une fois visible, elle joue jusqu'au bout.</p></div>
+</div>
+</body>
+</html>
