@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comment naît une cinématique</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}</style>
+</head>
+<body>
+<header><h1>Comment naît une cinématique</h1><span class="niveau">En clair</span><span class="aide">Cliquez une étape</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 414" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Comment naît une cinématique">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="image" data-b="plan" d="M150 42H169" marker-end="url(#fl)"/>
+<path class="e" data-a="plan" data-b="prompt" d="M311 42H330" marker-end="url(#fl)"/>
+<path class="e" data-a="prompt" data-b="gen" d="M401 78V116" marker-end="url(#fl)"/>
+<path class="e" data-a="gen" data-b="essai" d="M401 188V226" marker-end="url(#fl)"/>
+<path class="e" data-a="essai" data-b="gumlet" d="M401 298V336" marker-end="url(#fl)"/><text class="el" x="408" y="321">oui</text>
+<path class="e" data-a="gumlet" data-b="test" d="M330 372H311" marker-end="url(#fl)"/>
+<path class="e" data-a="test" data-b="jeu" d="M169 372H150" marker-end="url(#fl)"/>
+<path class="e" data-a="jeu" data-b="notes" d="M79 336V298" marker-end="url(#fl)"/>
+<path class="e" data-a="notes" data-b="nouveau" d="M79 226V188" marker-end="url(#fl)"/>
+<path class="e" data-a="nouveau" data-b="plan" d="M110 116C110 96 200 100 210 78" marker-end="url(#fl)"/>
+<path class="e" data-a="essai" data-b="nouveau" d="M330 262H205C180 262 180 170 150 170" marker-end="url(#fl)" stroke-dasharray="5 4"/><text class="el" x="262" y="256" text-anchor="middle">non : on corrige</text>
+<g class="n data" data-k="image"><title>1. Image du film : une des 302 images, rangée dans Notion</title><rect x="8" y="6" width="142" height="72" rx="8"/><text class="t" x="18" y="25">1. Image du film</text><text class="s" x="18" y="42">une des 302 images,</text><text class="s" x="18" y="57">rangée dans Notion</text></g>
+<g class="n data" data-k="plan"><title>2. Le plan : ce qu'on veut voir, pour quel souvenir</title><rect x="169" y="6" width="142" height="72" rx="8"/><text class="t" x="179" y="25">2. Le plan</text><text class="s" x="179" y="42">ce qu'on veut voir,</text><text class="s" x="179" y="57">pour quel souvenir</text></g>
+<g class="n humain" data-k="prompt"><title>3. Prompt validé : une personne lit la consigne et dit oui</title><rect x="330" y="6" width="142" height="72" rx="8"/><text class="t" x="340" y="25">3. Prompt validé</text><text class="s" x="340" y="42">une personne lit la</text><text class="s" x="340" y="57">consigne et dit oui</text></g>
+<g class="n ia" data-k="gen"><title>4. Génération : une IA anime l'image (6 à 8 s)</title><rect x="330" y="116" width="142" height="72" rx="8"/><text class="t" x="340" y="135">4. Génération</text><text class="s" x="340" y="152">une IA anime</text><text class="s" x="340" y="167">l'image (6 à 8 s)</text></g>
+<g class="n humain" data-k="essai"><title>5. Essai retenu : l'équipe regarde, écoute et note</title><rect x="330" y="226" width="142" height="72" rx="8"/><text class="t" x="340" y="245">5. Essai retenu</text><text class="s" x="340" y="262">l'équipe regarde,</text><text class="s" x="340" y="277">écoute et note</text></g>
+<g class="n ext" data-k="gumlet"><title>6. Hébergeur vidéo : la vidéo retenue va chez Gumlet</title><rect x="330" y="336" width="142" height="72" rx="8"/><text class="t" x="340" y="355">6. Hébergeur vidéo</text><text class="s" x="340" y="372">la vidéo retenue</text><text class="s" x="340" y="387">va chez Gumlet</text></g>
+<g class="n humain" data-k="test"><title>7. En test, en ligne : l'équipe décide ; « En test » : à venir</title><rect x="169" y="336" width="142" height="72" rx="8"/><text class="t" x="179" y="355">7. En test, en ligne</text><text class="s" x="179" y="372">l'équipe décide ;</text><text class="s" x="179" y="387">« En test » : à venir</text></g>
+<g class="n regle" data-k="jeu"><title>8. En jeu : l'app la choisit au bon moment</title><rect x="8" y="336" width="142" height="72" rx="8"/><text class="t" x="18" y="355">8. En jeu</text><text class="s" x="18" y="372">l'app la choisit</text><text class="s" x="18" y="387">au bon moment</text></g>
+<g class="n humain" data-k="notes"><title>9. Notes : et commentaires des testeurs</title><rect x="8" y="226" width="142" height="72" rx="8"/><text class="t" x="18" y="245">9. Notes</text><text class="s" x="18" y="262">et commentaires</text><text class="s" x="18" y="277">des testeurs</text></g>
+<g class="n ia" data-k="nouveau"><title>10. Nouveau prompt : à partir de ce qui n'allait pas</title><rect x="8" y="116" width="142" height="72" rx="8"/><text class="t" x="18" y="135">10. Nouveau prompt</text><text class="s" x="18" y="152">à partir de ce qui</text><text class="s" x="18" y="167">n'allait pas</text></g>
+<text class="el" x="240" y="134" text-anchor="middle">Les cases orange sont</text>
+<text class="el" x="240" y="149" text-anchor="middle">des portes : sans un oui</text>
+<text class="el" x="240" y="164" text-anchor="middle">humain, rien n'avance.</text>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>5e623a13</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-image"><h2>1. Image du film</h2><p>Tout part d'une image du film. Les 302 images sont rangées dans Notion, dans l'ordre du film, avec ce qu'elles montrent : le jour, le lieu, les personnes, les souvenirs.</p><p>Ces descriptions sont un brouillon écrit par un agent ; une personne doit encore les relire.</p></div>
+<div id="info-plan"><h2>2. Le plan</h2><p>Un plan est une commande : quel souvenir, ce que le spectateur doit ressentir, ce qui bouge et ce qui ne bouge pas.</p><p>Il dit aussi ce qui est interdit : sourire, expression nouvelle, musique, paroles.</p></div>
+<div id="info-prompt"><h2>3. Prompt validé</h2><p>Le « prompt » est la consigne envoyée à l'IA qui fabrique la vidéo. Un agent la prépare.</p><p><b>Porte humaine</b> : rien ne part tant qu'Ulrich ou Romed n'a pas dit oui.</p></div>
+<div id="info-gen"><h2>4. Génération</h2><p>Un service de génération vidéo anime l'image : vent, fumée, lente avancée de la caméra. Le résultat revient en quelques minutes.</p><p>Chaque envoi est un « essai », avec son prix. On en lance un à la fois.</p></div>
+<div id="info-essai"><h2>5. Essai retenu</h2><p><b>Porte humaine</b> : Ulrich ou Romed regarde et écoute la vidéo, la note de 0 à 5, puis la garde ou la refuse.</p><p>Refusée : on corrige la consigne et on recommence. Certains plans sont abandonnés.</p></div>
+<div id="info-gumlet"><h2>6. Hébergeur vidéo</h2><p>Gumlet est le service qui stocke les vidéos et les diffuse pendant l'appel.</p><p>Aujourd'hui, une personne y dépose le fichier à la main, puis l'app crée sa fiche dans Notion.</p></div>
+<div id="info-test"><h2>7. En test, en ligne</h2><p><b>Porte humaine</b> : la vidéo n'entre en jeu que si une personne la passe « En ligne » dans Notion.</p><p>Une étape « En test », pour l'essayer en conversation avant de la montrer à tous, est prévue mais <b>n'existe pas encore</b>.</p></div>
+<div id="info-jeu"><h2>8. En jeu</h2><p>Pendant l'appel, des règles choisissent la cinématique qui illustre le souvenir dont le personnage parle.</p><p>Le détail de ce choix est dans la page « 3. Algorithmes vidéo ».</p></div>
+<div id="info-notes"><h2>9. Notes</h2><p>En mode test, on note chaque cinématique de 0 à 5 pendant qu'elle joue, on dicte un commentaire ou on signale un moment sans vidéo. On peut aussi le faire après l'appel.</p></div>
+<div id="info-nouveau"><h2>10. Nouveau prompt</h2><p>Les retours disent quoi refaire ou quoi créer. L'agent réécrit la consigne, une personne la valide, et la boucle repart.</p><p>Aujourd'hui, le passage des retours au plan se fait à la main.</p></div>
+</div>
+</body>
+</html>

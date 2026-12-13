@@ -78,3 +78,6 @@ Chaque lot à partir du lot 1 est livré ainsi :
 
 - Lot 0 (13 décembre 2026) : ce plan, décidé avec Ulrich. Rien écrit dans Notion. Reprise : [lot 1](prompt_reprise_schemas_lot_1.md).
 - Lot 1 (13 décembre 2026) : essai du bloc HTML (conclusion ci-dessus), gabarit et générateur dans `docs/schemas/`, schéma 0 en deux niveaux, page hub remplie (intention, légende, onglets, source Mermaid, sommaire), 8 sous-pages créées vides. Relecture « En clair » par Ulrich en attente. Reprise : [lot 2](prompt_reprise_schemas_lot_2.md).
+- Lot 2 (13 décembre 2026) : sous-page 1 remplie. Écart : le niveau « Technique » tient en deux vues (chaîne ; états)
+  au lieu d'une, pour rester lisible dans 500 px. Aucune remarque d'Ulrich reçue sur le schéma 0. Reprise :
+  [lot 3](prompt_reprise_schemas_lot_3.md).

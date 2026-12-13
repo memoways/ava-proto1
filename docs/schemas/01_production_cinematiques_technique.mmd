@@ -1,0 +1,21 @@
+flowchart LR
+  sources[("Notion · Sources")]:::data <--> plans[("Notion · Plans")]:::data
+  plans <--> essais[("Notion · Essais")]:::data
+  essais -- "Source image, Extrait" --> sources
+  agent["Agent (Claude)<br/>connecteurs"]:::ia <--> plans
+  agent <--> services["Higgsfield<br/>(Magnific, Runway, Grok : non câblés)"]:::ext
+  services --> essais
+  essais -. "essai retenu, à la main (lot 5)" .-> gumlet["Gumlet"]:::ext
+  gumlet --> imp["import-gumlet-videos<br/>au clic dans l'admin"]:::regle
+  imp --> videos[("Notion · Vidéos AVA<br/>A vérifier → En ligne")]:::data
+  videos --> sync["sync-notion<br/>« En ligne » seulement"]:::regle
+  sync --> triggers[("video_triggers")]:::data
+  triggers --> jeu["Le jeu"]:::regle
+  jeu --> feedback[("cinematic_feedback")]:::data
+  feedback --> retours["Admin · Décisions vidéo<br/>Préparer = fiche Markdown"]:::humain
+  retours -. "à la main (lot 7)" .-> plans
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a

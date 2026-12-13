@@ -25,7 +25,7 @@ export function render(s) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(s.title)}</title>
-${common}
+${common}${s.css ? `\n<style>${s.css}</style>` : ""}
 </head>
 <body>
 <header><h1>${esc(s.title)}</h1><span class="niveau">${esc(s.niveau)}</span><span class="aide">${esc(s.aide)}</span></header>
@@ -34,7 +34,7 @@ ${common}
 <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
 ${(s.groups || []).map((g) => `<rect class="grp" x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="10"/><text class="grpt" x="${g.x + 8}" y="${g.y + 13}">${esc(g.t)}</text>`).join("\n")}
 ${s.edges.map(edge).join("\n")}
-${s.nodes.map(node).join("\n")}
+${s.nodes.map(node).join("\n")}${(s.notes || []).map((t) => `\n<text class="el" x="${t.x}" y="${t.y}" text-anchor="middle">${esc(t.t)}</text>`).join("")}
 </svg>
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production des cinématiques : la chaîne</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}</style>
+</head>
+<body>
+<header><h1>Production des cinématiques : la chaîne</h1><span class="niveau">Technique 1/2</span><span class="aide">Pointillés : à la main</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 416" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Production des cinématiques : la chaîne">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="sources" data-b="plans" d="M150 36H169" marker-start="url(#fl)" marker-end="url(#fl)"/>
+<path class="e" data-a="plans" data-b="essais" d="M311 36H330" marker-start="url(#fl)" marker-end="url(#fl)"/>
+<path class="e" data-a="plans" data-b="agent" d="M200 66C200 110 175 122 150 122" marker-start="url(#fl)" marker-end="url(#fl)"/>
+<path class="e" data-a="agent" data-b="services" d="M150 140H330" marker-start="url(#fl)" marker-end="url(#fl)"/><text class="el" x="240" y="135" text-anchor="middle">envoi · vidéo rendue</text>
+<path class="e" data-a="services" data-b="essais" d="M401 92V66" marker-end="url(#fl)"/>
+<path class="e" data-a="essais" data-b="gumlet" d="M472 36H477V208H472" marker-end="url(#fl)" stroke-dasharray="5 4"/><text class="el" x="468" y="170" text-anchor="end">essai retenu</text>
+<path class="e" data-a="gumlet" data-b="import" d="M330 208H311" marker-end="url(#fl)"/>
+<path class="e" data-a="import" data-b="videos" d="M169 208H150" marker-end="url(#fl)"/>
+<path class="e" data-a="videos" data-b="sync" d="M79 238V264" marker-end="url(#fl)"/>
+<path class="e" data-a="sync" data-b="triggers" d="M150 294H169" marker-end="url(#fl)"/>
+<path class="e" data-a="triggers" data-b="jeu" d="M311 294H330" marker-end="url(#fl)"/>
+<path class="e" data-a="jeu" data-b="feedback" d="M401 324V350" marker-end="url(#fl)"/>
+<path class="e" data-a="feedback" data-b="retours" d="M330 380H311" marker-end="url(#fl)"/>
+<path class="e" data-a="retours" data-b="plans" d="M169 380H160V80H215V66" marker-end="url(#fl)" stroke-dasharray="5 4"/><text class="el" x="220" y="82">à la main</text>
+<g class="n data" data-k="sources"><title>Notion · Sources : images, extraits 302 lignes</title><rect x="8" y="6" width="142" height="60" rx="8"/><text class="t" x="18" y="25">Notion · Sources</text><text class="s" x="18" y="42">images, extraits</text><text class="s" x="18" y="57">302 lignes</text></g>
+<g class="n data" data-k="plans"><title>Notion · Plans : 1 cinématique voulue prompt, État</title><rect x="169" y="6" width="142" height="60" rx="8"/><text class="t" x="179" y="25">Notion · Plans</text><text class="s" x="179" y="42">1 cinématique voulue</text><text class="s" x="179" y="57">prompt, État</text></g>
+<g class="n data" data-k="essais"><title>Notion · Essais : 1 envoi payé vidéo, notes, verdict</title><rect x="330" y="6" width="142" height="60" rx="8"/><text class="t" x="340" y="25">Notion · Essais</text><text class="s" x="340" y="42">1 envoi payé</text><text class="s" x="340" y="57">vidéo, notes, verdict</text></g>
+<g class="n ia" data-k="agent"><title>Agent (Claude) : connecteurs Notion et Higgsfield</title><rect x="8" y="92" width="142" height="60" rx="8"/><text class="t" x="18" y="111">Agent (Claude)</text><text class="s" x="18" y="128">connecteurs Notion</text><text class="s" x="18" y="143">et Higgsfield</text></g>
+<g class="n ext" data-k="services"><title>Génération vidéo : Higgsfield utilisé Magnific à câbler</title><rect x="330" y="92" width="142" height="60" rx="8"/><text class="t" x="340" y="111">Génération vidéo</text><text class="s" x="340" y="128">Higgsfield utilisé</text><text class="s" x="340" y="143">Magnific à câbler</text></g>
+<g class="n ext" data-k="gumlet"><title>Gumlet : héberge et diffuse dépôt à la main</title><rect x="330" y="178" width="142" height="60" rx="8"/><text class="t" x="340" y="197">Gumlet</text><text class="s" x="340" y="214">héberge et diffuse</text><text class="s" x="340" y="229">dépôt à la main</text></g>
+<g class="n regle" data-k="import"><title>Import vidéo : import-gumlet-videos au clic, admin</title><rect x="169" y="178" width="142" height="60" rx="8"/><text class="t" x="179" y="197">Import vidéo</text><text class="s" x="179" y="214">import-gumlet-videos</text><text class="s" x="179" y="229">au clic, admin</text></g>
+<g class="n data" data-k="videos"><title>Notion · Vidéos AVA : fiche de jeu État « En ligne »</title><rect x="8" y="178" width="142" height="60" rx="8"/><text class="t" x="18" y="197">Notion · Vidéos AVA</text><text class="s" x="18" y="214">fiche de jeu</text><text class="s" x="18" y="229">État « En ligne »</text></g>
+<g class="n regle" data-k="sync"><title>sync-notion : lancée à la main « En ligne » seul</title><rect x="8" y="264" width="142" height="60" rx="8"/><text class="t" x="18" y="283">sync-notion</text><text class="s" x="18" y="300">lancée à la main</text><text class="s" x="18" y="315">« En ligne » seul</text></g>
+<g class="n data" data-k="triggers"><title>video_triggers : table Supabase (catalogue)</title><rect x="169" y="264" width="142" height="60" rx="8"/><text class="t" x="179" y="283">video_triggers</text><text class="s" x="179" y="300">table Supabase</text><text class="s" x="179" y="315">(catalogue)</text></g>
+<g class="n regle" data-k="jeu"><title>Le jeu : choisit et joue la cinématique</title><rect x="330" y="264" width="142" height="60" rx="8"/><text class="t" x="340" y="283">Le jeu</text><text class="s" x="340" y="300">choisit et joue</text><text class="s" x="340" y="315">la cinématique</text></g>
+<g class="n data" data-k="feedback"><title>Retours notés : cinematic_feedback notes, commentaires</title><rect x="330" y="350" width="142" height="60" rx="8"/><text class="t" x="340" y="369">Retours notés</text><text class="s" x="340" y="386">cinematic_feedback</text><text class="s" x="340" y="401">notes, commentaires</text></g>
+<g class="n humain" data-k="retours"><title>Admin · Retours : Décisions vidéo Refaire / Créer</title><rect x="169" y="350" width="142" height="60" rx="8"/><text class="t" x="179" y="369">Admin · Retours</text><text class="s" x="179" y="386">Décisions vidéo</text><text class="s" x="179" y="401">Refaire / Créer</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>5e623a13</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-sources"><h2>Notion · Sources</h2><p>Base <code>43462322e5958194bd4bf432cb1e62e9</code>. Une ligne par image ou extrait : Fichier, Numéro, Jour, Lieu, À l'écran, Souvenirs, Description IA, Relu.</p><p>Relations : « Plans » ↔ Plans « Sources » ; « Image liée » vers Sources.</p></div>
+<div id="info-plans"><h2>Notion · Plans</h2><p>Base <code>43462322e59581d4880ce3530c988597</code>. Intention, Direction, Prompt, Interdits, Image de départ, Modèle choisi, Validation, État.</p><p>Relations : « Sources » ↔ Sources ; « Essais » ↔ Essais « Plan ». « Remplace » et « Vidéo AVA » sont de simples liens URL.</p></div>
+<div id="info-essais"><h2>Notion · Essais</h2><p>Base <code>43462322e59581539d51c7c5035cf425</code>. Prompt envoyé (figé), Service, Modèle, Coût, Vidéo, Note Ulrich, Note Romed, Verdict.</p><p>« Commentaire agent » est à l'agent ; « Commentaire humain » est à Ulrich et Romed.</p><p>« Source image » et « Extrait de référence » pointent vers Sources (sens unique).</p></div>
+<div id="info-agent"><h2>Agent (Claude)</h2><p>Aucun code de l'app n'envoie de génération : un agent suit le circuit (<code>docs/plan_batterie_cinematiques.md</code>, § 6 bis), un essai à la fois.</p><ul><li>prépare l'image 16:9 et le prompt ;</li><li>envoie sur le tableau Higgsfield après le « Prompt validé » ;</li><li>contrôle la vidéo (<code>scripts/inspect_generated_video.swift</code>) et la dépose dans Essais.</li></ul><p>Le dépôt de l'image sur le tableau reste un geste humain.</p></div>
+<div id="info-services"><h2>Génération vidéo</h2><p>Utilisé à ce jour : <b>Higgsfield</b> (modèles Seedance 2.0, Grok, Kling 3.0).</p><p><b>Magnific</b> : voie prévue, pas encore ajoutée au circuit (lot 4 ter). <b>Runway</b> et <b>Grok en direct</b> : options de la base, pas de connecteur.</p><p>L'envoi automatique depuis Notion est le lot 8, non fait.</p></div>
+<div id="info-gumlet"><h2>Gumlet</h2><p>Aucun code de l'app ne dépose de fichier dans Gumlet : un humain le fait. Le dépôt automatique d'un essai « Retenu » est le lot 5, non fait.</p></div>
+<div id="info-import"><h2>Import vidéo</h2><p>Fonction <code>supabase/functions/import-gumlet-videos</code> (admin seulement), lancée depuis Admin › Importation vidéo.</p><p>Crée dans « Vidéos AVA » la page des vidéos Gumlet absentes, État « A vérifier ». Ne modifie jamais une page existante.</p></div>
+<div id="info-videos"><h2>Notion · Vidéos AVA</h2><p>Base <code>478685a5b31e45b5bc534bcf905b9124</code>. Fiche lue par le jeu : Timeline, Jour du film, Lieu, À l'écran, Émotions, Enjeux, Personnages, Durée, Ambiance.</p><p>États : A vérifier, En ligne, Archivé. Pas encore de « En test » (lot 6). Un humain remplit la fiche et la passe « En ligne ».</p></div>
+<div id="info-sync"><h2>sync-notion</h2><p>Fonction <code>supabase/functions/sync-notion</code>. Ne recopie que les pages « En ligne » dans <code>video_triggers</code> ; les autres sont retirées après une passe sans erreur d'écriture.</p><p>Une cinématique est une page dont « Nature » n'est pas « Extrait du film ».</p></div>
+<div id="info-triggers"><h2>video_triggers</h2><p>Table lue par <code>src/services/videoTriggerService.ts</code> (cache de 30 s). Champs de choix : <code>memory_refs</code>, <code>film_day</code>, <code>place</code>, <code>on_screen</code>, <code>emotions</code>, <code>stakes</code>, <code>characters</code>, <code>ambiance</code>.</p></div>
+<div id="info-jeu"><h2>Le jeu</h2><p>La sélection suit des règles (page « 3. Algorithmes vidéo »). Le « Mode test cinématiques » (<code>LIVE_TEST_MODE</code>, éteint par défaut) ajoute les notes pendant la lecture.</p></div>
+<div id="info-feedback"><h2>Retours notés</h2><p>Table <code>cinematic_feedback</code> : lignes <code>rating</code>, <code>comment</code>, <code>missed</code>, avec la session, le tour et la vidéo.</p><p>Écrite en appel, après l'appel et depuis l'admin. Rien n'y est modifié : chaque changement ajoute une ligne.</p></div>
+<div id="info-retours"><h2>Admin · Retours</h2><p>Admin › Décisions vidéo (<code>CinematicFeedbackPanel.tsx</code>) : une carte par moment, avec une action : Algorithme, Décrire, Refaire, Créer.</p><p>« Préparer » télécharge une fiche Markdown. Rien n'est écrit dans Notion : le passage vers Plans est à la main (lot 7, non fait).</p></div>
+</div>
+</body>
+</html>
