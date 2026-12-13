@@ -1,3 +1,9 @@
+**Cinématiques, batterie de génération, lot 3 : six plans du pilote C4 (13 décembre, Notion, aucun code)** :
+J-1.06 à J-1.10 et J-1.12 dans Plans, tous « Prompt à relire », sources reliées, brouillons de prompt sur le gabarit
+« souvenir suspendu ». À faire par un humain : relire et passer « Prompt validé », découper les extraits, obtenir la
+réponse de Romed sur les droits. [Plan](plan_batterie_cinematiques.md) ·
+[reprise lot 4 : pilote de génération](prompt_reprise_batterie_lot_4_pilote_generation.md).
+
 **Cinématiques, batterie de génération, lot 2 : les 302 images décrites (13 décembre, Notion, aucun code)** :
 brouillon sur chaque ligne de Sources (titre relu, jour, lieu, personnages, souvenirs, cadre, lumière, description,
 notes) ; « Relu » décoché partout, à cocher par Ulrich ou Romed. 113 lignes avec un doute écrit (Louise, Karine,

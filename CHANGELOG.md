@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : les six plans du pilote C4 et leurs brouillons de prompt (lot 3)] — 2026-12-13
+
+### Added
+- Notion Gamilab, base « Plans cinématiques » : 6 plans « souvenir suspendu » de la scène C4 (J-1.06, J-1.07,
+  J-1.08, J-1.09, J-1.10, J-1.12), tous « Prompt à relire » : sources choisies (image de départ en premier, 15 lignes
+  de Sources reliées), intention, direction, interdits, durée, brouillon de prompt en anglais, choix et doutes
+  expliqués dans chaque page. J-1.08 accepté par Ulrich avant les cinq autres.
+- `docs/plan_batterie_cinematiques.md` (« Fait au lot 3 ») : gabarit « souvenir suspendu », recadrage 1,9:1 → 16:9,
+  tableau des six plans, extraits à découper, point droits à confirmer avec Romed, proposition de manche 1
+  (J-1.08 et J-1.10).
+- `docs/prompt_reprise_batterie_lot_4_pilote_generation.md` : reprise du lot 4 (pilote de génération, à la main).
+
+### Unchanged
+- Aucun code. Aucun plan « Prompt validé ». Champs de Sources inchangés (seule la relation « Plans » s'est remplie),
+  « Relu » coché 0 ; Essais, « Vidéos AVA » et Base Caractères non modifiés. Aucune génération ni appel payant, aucun
+  dépôt Gumlet, aucune automatisation, migration ni publication. Dossier Dropbox lu seulement.
+
 ## [Cinématiques : les 302 images du film décrites en brouillon (lot 2)] — 2026-12-13
 
 ### Added
