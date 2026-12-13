@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Schémas techniques et architecture : le plan (lot 0)] — 2026-12-13
+
+### Added
+- `docs/plan_schemas_architecture_notion.md` : page hub et 8 sous-pages Notion. Contenu :
+  - schémas HTML en deux niveaux, avec leur source Mermaid ;
+  - code couleur IA, règle, humain ;
+  - découpage en 7 lots.
+- `docs/prompt_reprise_schemas_lot_1.md` : gabarit visuel, essai du bloc HTML Notion, vue d'ensemble.
+
+### Unchanged
+- Aucun code applicatif, aucune migration, aucune écriture Notion.
+
 ## [Cinématiques : fin du pilote sur Higgsfield (lot 4, manche 2)] — 2026-12-13
 
 ### Added
