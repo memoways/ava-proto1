@@ -1,0 +1,12 @@
+flowchart TD
+  parler["1. Vous parlez<br/>VOUS"]:::humain --> ecrire["2. Vos mots sont écrits<br/>IA : voix vers texte"]:::ia
+  ecrire --> fin["3. L'app voit que c'est fini<br/>RÈGLE : un court silence"]:::regle
+  fin --> souvenirs["4. Il cherche ses souvenirs<br/>IA de recherche"]:::ia
+  souvenirs --> reponse["5. Max écrit sa réponse<br/>IA, puis règles de contrôle"]:::ia
+  reponse --> voix["6. Vous l'entendez et le voyez<br/>IA : voix et visage"]:::ia
+  equipe["L'équipe écrit la fiche et les souvenirs"]:::humain -.-> souvenirs
+  reponse -.-> video["Parfois une vidéo du souvenir"]:::regle
+  voix -.-> retenir["Puis une IA note pour le tour suivant"]:::ia
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Un tour : du micro à la voix</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n.tete text.t{font-size:11px;letter-spacing:-.2px}.n.tete text{text-anchor:middle;transform:translate(22px,-3px)}.n.mini text.t{font-size:11px;font-weight:600}.n.mini text{transform:translateY(-4px)}.vie{stroke:var(--panelb);stroke-width:1.2;stroke-dasharray:3 3}.el{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.el.m-ia{fill:var(--ia)}.el.m-regle{fill:var(--regle)}.el.m-humain{fill:var(--humain)}.el.m-ext{fill:var(--fg2)}.el.m-data{fill:var(--data)}.panneau{z-index:2}</style>
+</head>
+<body>
+<header><h1>Un tour : du micro à la voix</h1><span class="niveau">Technique 1/2</span><span class="aide">Cliquez une boîte</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 408" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Un tour : du micro à la voix">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+
+<line class="vie" x1="34" y1="26" x2="34" y2="404"/>
+<line class="vie" x1="103" y1="26" x2="103" y2="404"/>
+<line class="vie" x1="171" y1="26" x2="171" y2="404"/>
+<line class="vie" x1="240" y1="26" x2="240" y2="404"/>
+<line class="vie" x1="309" y1="26" x2="309" y2="404"/>
+<line class="vie" x1="377" y1="26" x2="377" y2="404"/>
+<line class="vie" x1="446" y1="26" x2="446" y2="404"/>
+<text class="el m-humain" x="69" y="41" text-anchor="middle">son du micro</text>
+<path class="e" data-a="joueur" data-b="stt" d="M34 46H103" marker-end="url(#fl)"/>
+<text class="el m-ia" x="137" y="64" text-anchor="middle">texte au fil de l'eau</text>
+<path class="e" data-a="stt" data-b="app" d="M103 69H171" marker-end="url(#fl)"/>
+<text class="el m-data" x="206" y="87" text-anchor="middle">recherche anticipée pendant le silence</text>
+<path class="e" data-a="app" data-b="supa" d="M171 92H240" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<text class="el m-data" x="206" y="137" text-anchor="middle">phrase écrite dans la session</text>
+<path class="e" data-a="app" data-b="supa" d="M171 142H240" marker-end="url(#fl)"/>
+<text class="el m-data" x="206" y="160" text-anchor="middle">fiche, mémoire, résumé (en parallèle)</text>
+<path class="e" data-a="supa" data-b="app" d="M240 165H171" marker-end="url(#fl)"/>
+<text class="el m-ia" x="206" y="183" text-anchor="middle">4 souvenirs : Voyage, puis reclassement</text>
+<path class="e" data-a="supa" data-b="app" d="M240 188H171" marker-end="url(#fl)"/>
+<text class="el m-ia" x="240" y="233" text-anchor="middle">prompt, via proxy-llm</text>
+<path class="e" data-a="app" data-b="router" d="M171 238H309" marker-end="url(#fl)"/>
+<text class="el m-ia" x="240" y="256" text-anchor="middle">flux : intention, puis phrases</text>
+<path class="e" data-a="router" data-b="app" d="M309 261H171" marker-end="url(#fl)"/>
+<text class="el m-ia" x="274" y="306" text-anchor="middle">phrase 1, sans attendre la fin</text>
+<path class="e" data-a="app" data-b="tts" d="M171 311H377" marker-end="url(#fl)"/>
+<text class="el m-ia" x="274" y="329" text-anchor="middle">son</text>
+<path class="e" data-a="tts" data-b="app" d="M377 334H171" marker-end="url(#fl)"/>
+<text class="el m-ext" x="309" y="352" text-anchor="middle">son à animer</text>
+<path class="e" data-a="app" data-b="tavus" d="M171 357H446" marker-end="url(#fl)"/>
+<text class="el m-ext" x="240" y="375" text-anchor="middle">visage et voix</text>
+<path class="e" data-a="tavus" data-b="joueur" d="M446 380H34" marker-end="url(#fl)"/>
+<g class="n humain tete" data-k="joueur"><title>Joueur : Micro</title><rect x="2" y="2" width="65" height="24" rx="8"/><text class="t" x="12" y="21">Joueur</text></g>
+<g class="n ia tete" data-k="stt"><title>Deepgram : Voix vers texte</title><rect x="71" y="2" width="65" height="24" rx="8"/><text class="t" x="81" y="21">Deepgram</text></g>
+<g class="n regle tete" data-k="app"><title>L'app : Navigateur</title><rect x="139" y="2" width="65" height="24" rx="8"/><text class="t" x="149" y="21">L'app</text></g>
+<g class="n data tete" data-k="supa"><title>Supabase : Données et fonctions</title><rect x="208" y="2" width="65" height="24" rx="8"/><text class="t" x="218" y="21">Supabase</text></g>
+<g class="n ia tete" data-k="router"><title>OpenRouter : Modèles de texte</title><rect x="277" y="2" width="65" height="24" rx="8"/><text class="t" x="287" y="21">OpenRouter</text></g>
+<g class="n ia tete" data-k="tts"><title>ElevenLabs : ElevenLabs</title><rect x="345" y="2" width="65" height="24" rx="8"/><text class="t" x="355" y="21">ElevenLabs</text></g>
+<g class="n ext tete" data-k="tavus"><title>Tavus : Visage animé</title><rect x="414" y="2" width="65" height="24" rx="8"/><text class="t" x="424" y="21">Tavus</text></g>
+<g class="n regle mini" data-k="fin"><title>Fin de tour : silence : Fin de tour : silence</title><rect x="85" y="101" width="172" height="20" rx="8"/><text class="t" x="95" y="120">Fin de tour : silence</text></g>
+<g class="n regle mini" data-k="prompt"><title>Assemblage du prompt : Assemblage du prompt</title><rect x="85" y="197" width="172" height="20" rx="8"/><text class="t" x="95" y="216">Assemblage du prompt</text></g>
+<g class="n regle mini" data-k="gardes"><title>Garde-fous : identité, longueur : Garde-fous : identité, longueur</title><rect x="76" y="270" width="190" height="20" rx="8"/><text class="t" x="86" y="289">Garde-fous : identité, longueur</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>13fda01b</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-joueur"><h2>Joueur</h2><p>Micro ouvert (mains libres) ou bouton. En parlant pendant la réponse, le joueur peut la couper (<code>shouldBargeIn</code>, ou confirmation acoustique selon réglage).</p></div>
+<div id="info-stt"><h2>Deepgram</h2><p>Reconnaissance vocale derrière la façade <code>src/services/stt</code>. Deepgram est le réglage de production le 13/12.</p></div>
+<div id="info-app"><h2>L'app</h2><p>Le navigateur du joueur orchestre tout le tour : <code>src/pages/IndexPRD4.tsx</code> (<code>processTurn</code>) puis <code>src/services/prd4Orchestrator.ts</code>.</p></div>
+<div id="info-supa"><h2>Supabase</h2><p>Base et fonctions serveur : <code>query-rag</code> (souvenirs), <code>proxy-llm</code> (accès aux modèles, qui garde la clé), sessions et traces.</p></div>
+<div id="info-router"><h2>OpenRouter</h2><p>Donne accès aux modèles. Appel via la fonction <code>proxy-llm</code>. Réglage en production le 13/12 : <code>openai/gpt-5.6-luna</code> pour le personnage et le maître du jeu.</p></div>
+<div id="info-tts"><h2>ElevenLabs</h2><p>Synthèse de la voix (ElevenLabs en production le 13/12), en flux, par la façade <code>src/services/tts</code>.</p></div>
+<div id="info-tavus"><h2>Tavus</h2><p>Anime le visage à partir du son fourni par Ava (commande « echo », réglage <code>voiceSource: ava</code>). Il n'écrit et ne change aucune réplique. Sans avatar vidéo, la voix joue seule.</p></div>
+<div id="info-fin"><h2>Fin de tour : silence</h2><p><code>handsFreeVoice.ts</code> : silence après le dernier mot (défaut 0,9 s, plus 0,7 s si la phrase semble inachevée), réglable. L'app attend aussi que la voix se taise. Puis elle demande le texte final à Deepgram.</p></div>
+<div id="info-prompt"><h2>Assemblage du prompt</h2><p><code>prd4Orchestrator.ts</code> puis <code>maxAgent.ts</code> : fiche, souvenirs, mémoire, résumé, cadre d'expérience, consigne du maître du jeu du tour précédent, derniers échanges. La recherche anticipée sert si elle est identique à celle du tour.</p></div>
+<div id="info-gardes"><h2>Garde-fous : identité, longueur</h2><p>Chaque phrase sûre part aussitôt. Des règles limitent la longueur (crescendo) et vérifient l'identité. En échec avant la première phrase : un seul nouvel essai, puis une phrase de secours.</p></div>
+</div>
+</body>
+</html>
