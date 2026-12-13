@@ -12,7 +12,8 @@ découpe en lots, un par conversation.
 - Reprise : [lot 1, bases et import des images](prompt_reprise_batterie_lot_1_bases_sources.md) (fait le 12 décembre) ·
   [lot 2, décrire les sources](prompt_reprise_batterie_lot_2_decrire_sources.md) (fait le 13 décembre) ·
   [lot 3, plans et prompts du pilote](prompt_reprise_batterie_lot_3_plans_prompts.md) (fait le 13 décembre) ·
-  [lot 4, pilote de génération à la main](prompt_reprise_batterie_lot_4_pilote_generation.md).
+  [lot 4, pilote de génération à la main](prompt_reprise_batterie_lot_4_pilote_generation.md) (manche 1 faite le
+13 décembre ; [reprise manche 2](prompt_reprise_batterie_lot_4_manche_2.md)).
 
 ## 1. Pourquoi
 
@@ -362,6 +363,21 @@ n'est ni une question à poser ni une condition d'envoi, à aucun lot.
   sens, prévu) ; aucun autre champ de Sources touché, « Relu » coché : 0.
 - Images regardées en copies réduites locales (`sips`), aucun service externe ; aucun recadrage produit à ce lot.
 
+### Fait au lot 4, manche 1 (13 décembre 2026)
+
+Décisions d'Ulrich : droits acquis, jamais une question ; prompts validés ; son = ambiance naturelle, ni musique ni
+paroles ; jeu sobre. Génération sur ses **abonnements existants**, dans un projet permanent par service (pas de
+fal.ai ; Secret en paiement à l'usage plus tard, seulement si ça vaut la peine).
+
+- Higgsfield : tableau « AVA — Cinématiques (pilote C4) », `cc641f1e-3511-4da4-91d3-acb6714be53e`. Images 234 et
+  254 déposées par Ulrich (l'outil de dépôt du connecteur n'est pas exposé dans la session Claude Code ; génération et
+  lecture des résultats passent par le tableau). Kling 3.0, Seedance 2.0 et Grok (proposé dans Higgsfield) sur
+  J-1.08 et J-1.10 : 6 essais, 104 crédits, lignes dans Essais, deux plans « À juger ».
+- Comparaison : [`docs/eval/cinematiques_pilote_manche1_higgsfield_20261213.md`](eval/cinematiques_pilote_manche1_higgsfield_20261213.md).
+  Seedance le plus fidèle, Grok le meilleur rapport ; Kling anime trop. J-1.10 : Max avance avec les trois modèles.
+- Écarts : MiniMax non chiffrable (422), non lancé ; vidéos liées dans la page de l'essai, pas copiées dans le champ
+  « Vidéo » (pas d'outil de dépôt Notion de fichier distant) ; paroles et musique non vérifiées à l'oreille.
+
 ## 6. Lots (un par conversation)
 
 | Lot | Livrable | Validation | Autorisations propres au lot |
@@ -369,7 +385,7 @@ n'est ni une question à poser ni une condition d'envoi, à aucun lot.
 | **1. Bases et import des images** | Les 3 bases créées ; 302 lignes Sources (numéro, titre, PNG) ; vues galerie et tableau | 302 lignes, 302 fichiers, numéros sans trou | Créer les bases sous « Bases éditoriales AVA », y écrire. Rien d'autre |
 | **2. Décrire les sources** | Brouillon jour, lieu, à l'écran, souvenirs, cadre sur les 302 lignes, « Relu » décoché ; J-1 (209 à 261) en premier | Relecture d'Ulrich ou Romed sur la scène pilote | Écrire dans Sources seulement ; aucun appel payant |
 | **3. Plans et prompts du pilote** | 6 plans C4 (J-1.06 à J-1.10, J-1.12) avec sources choisies, gabarit « souvenir suspendu », brouillons de prompt ; liste des extraits à découper (droits acquis) | Les 6 plans « Prompt validé » (13 décembre, sur ordre d'Ulrich) | Écrire dans Plans ; aucune génération |
-| **4. Pilote de génération, à la main** | Manche 1 : 2 plans × 4 services ; manche 2 : les meilleurs services sur les 4 autres plans. Essais rangés, comparaison dans `docs/eval/` | Notes d'Ulrich et de Romed ; au moins un essai « Retenu » par plan ou une raison écrite | Envois payants après devis et accord par série ; comptes Runway et Grok fournis par Ulrich |
+| **4. Pilote de génération, à la main** | Manche 1 : 2 plans × 4 services ; manche 2 : les meilleurs services sur les 4 autres plans. Essais rangés, comparaison dans `docs/eval/` | Notes d'Ulrich et de Romed ; au moins un essai « Retenu » par plan ou une raison écrite | Envois sur les abonnements existants (Higgsfield, Magnific, Runway, Grok), coût noté par essai ; pas de nouveau service payant |
 | **5. Dépôt Gumlet et page « Vidéos AVA »** | Fonction qui dépose un essai « Retenu » dans Gumlet et crée la page préremplie depuis le plan | Une vidéo du pilote arrivée dans « Vidéos AVA », champs justes | Code, redéploiement de la fonction, création de pages dans « Vidéos AVA », sur accord |
 | **6. État « En test »** | Option « En test » ; `sync-notion` et sélection : jouable seulement en mode test | Une vidéo « En test » vue en sandbox, absente ailleurs | Option ajoutée à « Vidéos AVA », migration via Lovable, redéploiement, sur accord |
 | **7. Page Retours → production** | « Envoyer à la production » crée ou complète un plan ; la page montre l'état du plan et la version à retester | Un retour réel devenu plan, puis retesté | Code, écriture dans Plans |

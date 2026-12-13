@@ -7,6 +7,14 @@
 
 ---
 
+## 2026-12-13 — Les premiers instants suspendus
+
+Pour la première fois, la mort de Peter bouge à peine : un souffle, le vent dans les boucles de Léo, la caméra qui
+s'approche. Six essais, trois modèles, tous dans un même tableau Higgsfield payé par l'abonnement d'Ulrich, qui ne
+voulait pas d'un service de plus. Seedance garde le mieux l'image du film ; Grok fait presque aussi bien pour trois
+fois moins cher ; Kling, lui, fait marcher Max vers la caméra. Il a fallu qu'Ulrich glisse les deux images à la main :
+l'outil de dépôt existe chez Higgsfield, mais la session ne le voyait pas.
+
 ## 2026-12-13 — Six instants figés, prêts à être relus
 
 La matinée devant le chalet a maintenant ses six plans. Chacun part d'une image du film et ne demande presque rien

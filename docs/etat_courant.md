@@ -1,3 +1,9 @@
+**Cinématiques, lot 4 manche 1 : premiers essais (13 décembre, Higgsfield, aucun code)** : J-1.08 et J-1.10 générés
+avec Kling 3.0, Seedance 2.0 et Grok dans le tableau Higgsfield « AVA — Cinématiques (pilote C4) » (104 crédits),
+6 lignes « À juger » dans Essais. Seedance le plus fidèle, Grok le meilleur rapport. À faire par Ulrich : écouter et
+noter. [Comparaison](eval/cinematiques_pilote_manche1_higgsfield_20261213.md) ·
+[reprise manche 2](prompt_reprise_batterie_lot_4_manche_2.md).
+
 **Cinématiques, batterie de génération, lot 3 : six plans du pilote C4 (13 décembre, Notion, aucun code)** :
 J-1.06 à J-1.10 et J-1.12 dans Plans, sources reliées, prompts sur le gabarit « souvenir suspendu », passés
 « Prompt validé » sur l'ordre d'Ulrich (13 décembre) avec la règle du son : ambiance naturelle, ni musique ni paroles.

@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : premiers essais générés sur Higgsfield (lot 4, manche 1)] — 2026-12-13
+
+### Added
+- Higgsfield : tableau « AVA — Cinématiques (pilote C4) » ; J-1.08 et J-1.10 générés avec Kling 3.0, Seedance 2.0
+  et Grok (6 essais, 104 crédits). Notion : 6 lignes dans « Essais cinématiques » (À juger), deux plans « À juger ».
+- `docs/eval/cinematiques_pilote_manche1_higgsfield_20261213.md` : comparaison qualité / prix.
+- `docs/prompt_reprise_batterie_lot_4_manche_2.md` : reprise de la manche 2.
+
+### Changed
+- Droits acquis (Ulrich) : retirés comme question et condition du plan, de la reprise, de STORY et de l'état courant.
+- Les six plans passés « Prompt validé » sur ordre d'Ulrich, avec la règle du son (ambiance seule, ni musique ni
+  paroles) dans le prompt, la direction et les interdits.
+
+### Unchanged
+- Aucun code. Sources, « Vidéos AVA » et Base Caractères non modifiés. Aucun dépôt Gumlet, aucune publication.
+
 ## [Cinématiques : les six plans du pilote C4 et leurs brouillons de prompt (lot 3)] — 2026-12-13
 
 ### Added
