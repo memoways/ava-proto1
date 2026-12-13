@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : Magnific sur deux moments hors pilote (lot 4 ter)] — 2026-12-13
+
+### Added
+- Plan, § 6 bis : voie Magnific (site, image de départ, prix, récupération) et « Fait au lot 4 ter ».
+- Comparaison Magnific / Higgsfield dans `docs/eval/`, reprise du lot 5.
+- Notion : plans J-2.20 et J-5.08, deux essais Seedance 2.0 avec leur vidéo (3360 crédits Magnific).
+
+### Changed
+- Les deux essais jugés bons par Ulrich en conversation ; « À juger » dans Notion.
+
+### Unchanged
+- Aucun code applicatif, migration, dépôt Gumlet ni publication. Sources, « Vidéos AVA » et Base Caractères non
+  modifiés. Paroles et musique non vérifiées par l'agent.
+
 ## [Schémas techniques et architecture : production des cinématiques (lot 2)] — 2026-12-13
 
 ### Added

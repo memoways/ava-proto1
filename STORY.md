@@ -3,9 +3,16 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-13 (Cinématiques : le pilote devant le chalet tient, sauf le pistolet)  
+> **Last Updated**: 2026-12-13 (Cinématiques : la bougie et le chevreuil passent sur Magnific)  
 
 ---
+
+## 2026-12-13 — La bougie et le chevreuil
+
+Sortir du chalet : Max et Emma autour d'une bougie, et le chevreuil couché sous la lampe. Deux essais sur
+Magnific, deux « bons » d'Ulrich du premier coup. Au premier, la caméra s'est avancée et une petite flamme est née
+près d'une main ; au second, on lui a demandé de rester sur son trépied, et elle n'a plus bougé. Le vent et le
+souffle de l'animal s'entendent enfin. Le prix de ce détour : tout passe par le site, clic après clic.
 
 ## 2026-12-13 — Le pistolet ne vise toujours pas Emma
 
