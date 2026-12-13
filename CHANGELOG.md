@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Schémas techniques et architecture : gabarit et vue d'ensemble (lot 1)] — 2026-12-13
+
+### Added
+- `docs/schemas/` : gabarit commun (`_gabarit.html`), schéma 0 en deux niveaux (HTML autonome et Mermaid),
+  générateur (`outils/rendu.mjs`, `outils/schema_00.mjs`), inventaire `README.md`.
+- Notion, page « Schémas techniques et architecture » : intention, légende, onglets « En clair » et « Technique »,
+  toggle « Source pour les agents », sommaire ; 8 sous-pages créées vides ; page en pleine largeur.
+- `docs/prompt_reprise_schemas_lot_2.md` : production des cinématiques.
+- Captures de la page dans `docs/eval/schemas_lot1_hub_*_20261213.jpg`.
+
+### Changed
+- Plan : conclusion de l'essai du bloc HTML Notion (JavaScript actif, 500 px de haut, mode sombre suivi).
+
+### Unchanged
+- Aucun code applicatif, aucune migration, aucune publication. Base Caractères, Sources, Plans, Essais et Vidéos AVA
+  non touchées.
+
 ## [Schémas techniques et architecture : le plan (lot 0)] — 2026-12-13
 
 ### Added

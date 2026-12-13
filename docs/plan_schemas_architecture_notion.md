@@ -11,7 +11,8 @@ Décisions d'Ulrich (13 décembre 2026) :
 
 ## Ce que Notion permet (vérifié dans la spec Notion)
 - Les blocs de code ` ```mermaid ` s'affichent comme diagrammes : c'est la source lisible par les agents.
-- Un bloc HTML se crée avec `notion-create-attachment` (fichier `.html`, 200 Kio au plus), puis `<embed source="file-upload://…">` dans la page. Notion l'affiche dans un aperçu isolé. **Pas encore vérifié** : si JavaScript tourne, la largeur, le mode sombre. Un fichier versé expire au bout d'une heure s'il n'est pas placé.
+- Un bloc HTML se crée avec `notion-create-attachment` (fichier `.html`, 200 Kio au plus) ou `notion-create-file-upload` (fichier local), puis `<embed source="file-upload://…">` dans la page. Un fichier versé expire au bout d'une heure s'il n'est pas placé.
+- **Essai du 13 décembre 2026 (lot 1)** : l'aperçu est une iframe `allow-scripts allow-same-origin allow-popups`. JavaScript s'exécute ; survol CSS, clic, `details` et `:target` marchent. Largeur : celle de la colonne (≈ 510 à 720 px). **Hauteur fixe de 500 px**, le contenu ne l'agrandit pas. `prefers-color-scheme` suit le thème Notion. **Choix : schéma interactif en JavaScript**, dessiné pour tenir dans 500 px (SVG à l'échelle, fiche en surimpression au clic), avec info-bulles `<title>` sans JavaScript.
 - Les onglets (`<tabs>`), titres dépliables, colonnes et callouts servent à ranger les deux niveaux sur chaque sous-page.
 
 ## Conventions communes à tous les schémas
@@ -76,3 +77,4 @@ Chaque lot à partir du lot 1 est livré ainsi :
 ## Fait
 
 - Lot 0 (13 décembre 2026) : ce plan, décidé avec Ulrich. Rien écrit dans Notion. Reprise : [lot 1](prompt_reprise_schemas_lot_1.md).
+- Lot 1 (13 décembre 2026) : essai du bloc HTML (conclusion ci-dessus), gabarit et générateur dans `docs/schemas/`, schéma 0 en deux niveaux, page hub remplie (intention, légende, onglets, source Mermaid, sommaire), 8 sous-pages créées vides. Relecture « En clair » par Ulrich en attente. Reprise : [lot 2](prompt_reprise_schemas_lot_2.md).
