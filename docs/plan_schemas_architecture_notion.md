@@ -81,3 +81,6 @@ Chaque lot à partir du lot 1 est livré ainsi :
 - Lot 2 (13 décembre 2026) : sous-page 1 remplie. Écart : le niveau « Technique » tient en deux vues (chaîne ; états)
   au lieu d'une, pour rester lisible dans 500 px. Aucune remarque d'Ulrich reçue sur le schéma 0. Reprise :
   [lot 3](prompt_reprise_schemas_lot_3.md).
+- Lot 3 (13 décembre 2026) : sous-page 2 remplie (« En clair » en 6 étapes ; « Technique » en deux diagrammes de
+  séquence). Vérifié sur main `13fda01b`. Relecture « En clair » par Ulrich en attente. Reprise :
+  [lot 4](prompt_reprise_schemas_lot_4.md).

@@ -1,0 +1,23 @@
+sequenceDiagram
+  participant J as Joueur
+  participant A as L'app (navigateur)
+  participant B as Supabase
+  participant L as OpenRouter
+  participant P as PostHog
+  A->>J: la voix joue
+  par En parallèle de la voix
+    A->>L: choix d'une cinématique
+  and
+    A->>L: choix d'un extrait (film pas vu), prioritaire
+  end
+  Note over A: Règles vidéo (fréquence, déjà vues, phrase repère)
+  A->>J: vidéo, parfois
+  A->>B: reçu : ce qui a été entendu
+  Note over A: Le maître du jeu attend le reçu
+  A->>L: maître du jeu, 1 appel
+  L->>A: mémoire, labels, consigne du tour suivant
+  A->>B: mémoire et journal du tour
+  A->>B: résumé de session, tous les 4 tours
+  A->>B: latences, coûts, vidéos (voice_turn_events, llm_usage, experience_events)
+  A->>P: événements
+  Note over A: La consigne sert au tour suivant

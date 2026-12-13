@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Schémas techniques et architecture : un tour de conversation (lot 3)] — 2026-12-13
+
+### Added
+- `docs/schemas/02_tour_de_conversation_*` : schéma « En clair » et deux diagrammes de séquence « Technique »,
+  Mermaid, générateur `outils/schema_02.mjs`.
+- Notion : sous-page « 2. Un tour de conversation » remplie.
+- Reprise du lot 4 (algorithmes vidéo).
+
+### Changed
+- `outils/rendu.mjs` accepte du SVG libre (`raw`) ; schémas 0 et 1 inchangés.
+
+### Unchanged
+- Aucun code applicatif, migration, publication ni appel LLM payant.
+
 ## [Cinématiques : Magnific sur deux moments hors pilote (lot 4 ter)] — 2026-12-13
 
 ### Added

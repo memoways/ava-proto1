@@ -4,6 +4,13 @@ l'image en départ mais passe par son site ; 1680 crédits par essai de 6 s. Cam
 dans Gumlet ni en jeu. [Rapport](eval/cinematiques_magnific_lot4ter_20261213.md) ·
 [reprise lot 5 : dépôt Gumlet](prompt_reprise_batterie_lot_5_depot_gumlet.md).
 
+**Schémas techniques et architecture, lot 3 : un tour de conversation (13 décembre, Notion et docs, aucun code
+applicatif)** : la sous-page « 2. Un tour de conversation » a son schéma « En clair » (6 étapes), deux diagrammes de
+séquence « Technique » (du micro à la voix ; pendant la voix puis après) et la source Mermaid pour les agents. Ordre
+vérifié sur main `13fda01b` ; réglages de production lus le 13/12. **À faire par Ulrich : relire les onglets « En
+clair » (hub, sous-pages 1 et 2).** [Inventaire](schemas/README.md) · [reprise lot 4 : algorithmes
+vidéo](prompt_reprise_schemas_lot_4.md).
+
 **Schémas techniques et architecture, lot 2 : production des cinématiques (13 décembre, Notion et docs, aucun code
 applicatif)** : la sous-page « 1. Production des cinématiques » a son schéma « En clair » (la boucle en 10 étapes), deux
 schémas « Technique » (chaîne des données ; états des Plans et Essais) et la source Mermaid pour les agents. Vérifié sur

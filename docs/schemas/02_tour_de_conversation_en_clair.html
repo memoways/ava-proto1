@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ce qui se passe quand vous parlez à Max</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}@keyframes pas{0%,14%{stroke-width:5;filter:drop-shadow(0 0 4px currentColor)}18%,100%{stroke-width:1.6;filter:none}}.p1 rect{animation:pas 9s 0s infinite}.p2 rect{animation:pas 9s 1.5s infinite}.p3 rect{animation:pas 9s 3s infinite}.p4 rect{animation:pas 9s 4.5s infinite}.p5 rect{animation:pas 9s 6s infinite}.p6 rect{animation:pas 9s 7.5s infinite}.ia{color:var(--ia)}.regle{color:var(--regle)}.humain{color:var(--humain)}@media (prefers-reduced-motion:reduce){.n rect{animation:none!important}}</style>
+</head>
+<body>
+<header><h1>Ce qui se passe quand vous parlez à Max</h1><span class="niveau">En clair</span><span class="aide">Cliquez une étape</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 408" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Ce qui se passe quand vous parlez à Max">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="parler" data-b="ecrire" d="M158 56V72" marker-end="url(#fl)"/>
+<path class="e" data-a="ecrire" data-b="fin" d="M158 124V140" marker-end="url(#fl)"/>
+<path class="e" data-a="fin" data-b="souvenirs" d="M158 192V208" marker-end="url(#fl)"/>
+<path class="e" data-a="souvenirs" data-b="reponse" d="M158 260V276" marker-end="url(#fl)"/>
+<path class="e" data-a="reponse" data-b="voix" d="M158 328V344" marker-end="url(#fl)"/>
+<path class="e" data-a="equipe" data-b="souvenirs" d="M326 234H308" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="reponse" data-b="video" d="M308 312H326" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="voix" data-b="retenir" d="M308 374H326" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<g class="n humain p1" data-k="parler"><title>1. Vous parlez : au micro, avec vos mots</title><rect x="8" y="4" width="300" height="52" rx="8"/><text class="t" x="18" y="23">1. Vous parlez</text><text class="s" x="18" y="40">au micro, avec vos mots</text></g>
+<g class="n ia p2" data-k="ecrire"><title>2. Vos mots sont écrits : la voix devient du texte</title><rect x="8" y="72" width="300" height="52" rx="8"/><text class="t" x="18" y="91">2. Vos mots sont écrits</text><text class="s" x="18" y="108">la voix devient du texte</text></g>
+<g class="n regle p3" data-k="fin"><title>3. L'app voit que c'est fini : un court silence suffit</title><rect x="8" y="140" width="300" height="52" rx="8"/><text class="t" x="18" y="159">3. L'app voit que c'est fini</text><text class="s" x="18" y="176">un court silence suffit</text></g>
+<g class="n ia p4" data-k="souvenirs"><title>4. Il cherche ses souvenirs : ceux qui touchent à votre phrase</title><rect x="8" y="208" width="300" height="52" rx="8"/><text class="t" x="18" y="227">4. Il cherche ses souvenirs</text><text class="s" x="18" y="244">ceux qui touchent à votre phrase</text></g>
+<g class="n ia p5" data-k="reponse"><title>5. Max écrit sa réponse : à partir de sa fiche et d'eux</title><rect x="8" y="276" width="300" height="52" rx="8"/><text class="t" x="18" y="295">5. Max écrit sa réponse</text><text class="s" x="18" y="312">à partir de sa fiche et d'eux</text></g>
+<g class="n ia p6" data-k="voix"><title>6. Vous l'entendez et le voyez : voix de synthèse et visage animé</title><rect x="8" y="344" width="300" height="52" rx="8"/><text class="t" x="18" y="363">6. Vous l'entendez et le voyez</text><text class="s" x="18" y="380">voix de synthèse et visage animé</text></g>
+<g class="n humain" data-k="equipe"><title>L'équipe écrit : qui est Max, et ses souvenirs</title><rect x="326" y="208" width="146" height="64" rx="8"/><text class="t" x="336" y="227">L'équipe écrit</text><text class="s" x="336" y="244">qui est Max, et</text><text class="s" x="336" y="259">ses souvenirs</text></g>
+<g class="n regle" data-k="video"><title>Parfois en plus : une vidéo du souvenir raconté</title><rect x="326" y="276" width="146" height="60" rx="8"/><text class="t" x="336" y="295">Parfois en plus</text><text class="s" x="336" y="312">une vidéo du</text><text class="s" x="336" y="327">souvenir raconté</text></g>
+<g class="n ia" data-k="retenir"><title>Puis on retient : une IA note pour le tour suivant</title><rect x="326" y="344" width="146" height="64" rx="8"/><text class="t" x="336" y="363">Puis on retient</text><text class="s" x="336" y="380">une IA note pour</text><text class="s" x="336" y="395">le tour suivant</text></g>
+<text class="el" x="280" y="23" text-anchor="middle">VOUS</text>
+<text class="el" x="280" y="91" text-anchor="middle">IA</text>
+<text class="el" x="280" y="159" text-anchor="middle">RÈGLE</text>
+<text class="el" x="280" y="227" text-anchor="middle">IA</text>
+<text class="el" x="280" y="295" text-anchor="middle">IA</text>
+<text class="el" x="280" y="363" text-anchor="middle">IA</text>
+<text class="el" x="399" y="30" text-anchor="middle">Orange : une personne</text>
+<text class="el" x="399" y="48" text-anchor="middle">Violet : une IA</text>
+<text class="el" x="399" y="66" text-anchor="middle">Bleu : une règle</text>
+<text class="el" x="399" y="108" text-anchor="middle">Les cases s'allument</text>
+<text class="el" x="399" y="123" text-anchor="middle">dans l'ordre.</text>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>13fda01b</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-parler"><h2>1. Vous parlez</h2><p>Le micro reste ouvert, ou vous appuyez sur un bouton, selon le réglage. Vous pouvez aussi couper la parole à Max.</p></div>
+<div id="info-ecrire"><h2>2. Vos mots sont écrits</h2><p>Un service de reconnaissance vocale (une IA) écrit le texte pendant que vous parlez.</p></div>
+<div id="info-fin"><h2>3. L'app voit que c'est fini</h2><p><b>Une règle, pas une IA</b> : après un silence d'environ une seconde, l'app considère que vous avez terminé. Si la phrase semble inachevée (« euh », « et… »), elle attend un peu plus.</p></div>
+<div id="info-souvenirs"><h2>4. Il cherche ses souvenirs</h2><p>Une IA de recherche retrouve, parmi les souvenirs de Max écrits par l'équipe, les quelques-uns les plus proches de ce que vous venez de dire.</p></div>
+<div id="info-reponse"><h2>5. Max écrit sa réponse</h2><p>Une IA rédige la réponse. Elle reçoit le personnage (fiche écrite par l'équipe), ses souvenirs, ce qu'il sait de vous et les derniers échanges.</p><p>Des règles vérifient ensuite la longueur et le cadre.</p></div>
+<div id="info-voix"><h2>6. Vous l'entendez et le voyez</h2><p>La voix est fabriquée phrase par phrase, sans attendre la fin de la réponse, et un service vidéo anime le visage.</p></div>
+<div id="info-equipe"><h2>L'équipe écrit</h2><p><b>Humain</b> : la fiche de Max et ses souvenirs sont écrits dans Notion par l'équipe. L'IA ne les invente pas.</p></div>
+<div id="info-video"><h2>Parfois en plus</h2><p>Pendant que Max parle, des règles (et parfois une IA) peuvent montrer une cinématique ou un extrait du film. Détail : page « 3. Algorithmes vidéo ».</p></div>
+<div id="info-retenir"><h2>Puis on retient</h2><p>Après la réponse, une autre IA (le « maître du jeu ») note ce qui mérite d'être retenu sur vous et conseille Max pour la suite. Vous ne l'entendez pas.</p></div>
+</div>
+</body>
+</html>
