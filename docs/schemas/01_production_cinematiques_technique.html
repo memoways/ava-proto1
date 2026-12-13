@@ -74,10 +74,10 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 </script>
 <!-- gabarit:fin -->
-<style>.n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}</style>
+<style>.n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}svg .grpt{font-size:11px}</style>
 </head>
 <body>
-<header><h1>Production des cinématiques : la chaîne</h1><span class="niveau">Technique 1/2</span><span class="aide">Pointillés : à la main</span></header>
+<header><h1>Production des cinématiques : la chaîne</h1><span class="niveau">Technique 1/2</span><span class="aide">Cliquez une boîte</span></header>
 <div class="scene">
 <svg viewBox="0 0 480 416" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Production des cinématiques : la chaîne">
 <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
@@ -87,7 +87,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <path class="e" data-a="plans" data-b="agent" d="M200 66C200 110 175 122 150 122" marker-start="url(#fl)" marker-end="url(#fl)"/>
 <path class="e" data-a="agent" data-b="services" d="M150 140H330" marker-start="url(#fl)" marker-end="url(#fl)"/><text class="el" x="240" y="135" text-anchor="middle">envoi · vidéo rendue</text>
 <path class="e" data-a="services" data-b="essais" d="M401 92V66" marker-end="url(#fl)"/>
-<path class="e" data-a="essais" data-b="gumlet" d="M472 36H477V208H472" marker-end="url(#fl)" stroke-dasharray="5 4"/><text class="el" x="468" y="170" text-anchor="end">essai retenu</text>
+<path class="e" data-a="essais" data-b="gumlet" d="M472 36H477V208H472" marker-end="url(#fl)"/><text class="el" x="468" y="170" text-anchor="end">essai retenu</text>
 <path class="e" data-a="gumlet" data-b="import" d="M330 208H311" marker-end="url(#fl)"/>
 <path class="e" data-a="import" data-b="videos" d="M169 208H150" marker-end="url(#fl)"/>
 <path class="e" data-a="videos" data-b="sync" d="M79 238V264" marker-end="url(#fl)"/>
@@ -95,13 +95,13 @@ document.addEventListener("DOMContentLoaded",function(){
 <path class="e" data-a="triggers" data-b="jeu" d="M311 294H330" marker-end="url(#fl)"/>
 <path class="e" data-a="jeu" data-b="feedback" d="M401 324V350" marker-end="url(#fl)"/>
 <path class="e" data-a="feedback" data-b="retours" d="M330 380H311" marker-end="url(#fl)"/>
-<path class="e" data-a="retours" data-b="plans" d="M169 380H160V80H215V66" marker-end="url(#fl)" stroke-dasharray="5 4"/><text class="el" x="220" y="82">à la main</text>
+<path class="e" data-a="retours" data-b="plans" d="M169 380H160V80H215V66" marker-end="url(#fl)"/><text class="el" x="220" y="82">à la demande</text>
 <g class="n data" data-k="sources"><title>Notion · Sources : images, extraits 302 lignes</title><rect x="8" y="6" width="142" height="60" rx="8"/><text class="t" x="18" y="25">Notion · Sources</text><text class="s" x="18" y="42">images, extraits</text><text class="s" x="18" y="57">302 lignes</text></g>
 <g class="n data" data-k="plans"><title>Notion · Plans : 1 cinématique voulue prompt, État</title><rect x="169" y="6" width="142" height="60" rx="8"/><text class="t" x="179" y="25">Notion · Plans</text><text class="s" x="179" y="42">1 cinématique voulue</text><text class="s" x="179" y="57">prompt, État</text></g>
 <g class="n data" data-k="essais"><title>Notion · Essais : 1 envoi payé vidéo, notes, verdict</title><rect x="330" y="6" width="142" height="60" rx="8"/><text class="t" x="340" y="25">Notion · Essais</text><text class="s" x="340" y="42">1 envoi payé</text><text class="s" x="340" y="57">vidéo, notes, verdict</text></g>
 <g class="n ia" data-k="agent"><title>Agent (Claude) : connecteurs Notion et Higgsfield</title><rect x="8" y="92" width="142" height="60" rx="8"/><text class="t" x="18" y="111">Agent (Claude)</text><text class="s" x="18" y="128">connecteurs Notion</text><text class="s" x="18" y="143">et Higgsfield</text></g>
-<g class="n ext" data-k="services"><title>Génération vidéo : Higgsfield utilisé Magnific à câbler</title><rect x="330" y="92" width="142" height="60" rx="8"/><text class="t" x="340" y="111">Génération vidéo</text><text class="s" x="340" y="128">Higgsfield utilisé</text><text class="s" x="340" y="143">Magnific à câbler</text></g>
-<g class="n ext" data-k="gumlet"><title>Gumlet : héberge et diffuse dépôt à la main</title><rect x="330" y="178" width="142" height="60" rx="8"/><text class="t" x="340" y="197">Gumlet</text><text class="s" x="340" y="214">héberge et diffuse</text><text class="s" x="340" y="229">dépôt à la main</text></g>
+<g class="n ext" data-k="services"><title>Génération vidéo : Higgsfield et Magnific</title><rect x="330" y="92" width="142" height="60" rx="8"/><text class="t" x="340" y="111">Génération vidéo</text><text class="s" x="340" y="128">Higgsfield et</text><text class="s" x="340" y="143">Magnific</text></g>
+<g class="n ext" data-k="gumlet"><title>Gumlet : deposit-cinematic sans bouton</title><rect x="330" y="178" width="142" height="60" rx="8"/><text class="t" x="340" y="197">Gumlet</text><text class="s" x="340" y="214">deposit-cinematic</text><text class="s" x="340" y="229">sans bouton</text></g>
 <g class="n regle" data-k="import"><title>Import vidéo : import-gumlet-videos au clic, admin</title><rect x="169" y="178" width="142" height="60" rx="8"/><text class="t" x="179" y="197">Import vidéo</text><text class="s" x="179" y="214">import-gumlet-videos</text><text class="s" x="179" y="229">au clic, admin</text></g>
 <g class="n data" data-k="videos"><title>Notion · Vidéos AVA : fiche de jeu État « En ligne »</title><rect x="8" y="178" width="142" height="60" rx="8"/><text class="t" x="18" y="197">Notion · Vidéos AVA</text><text class="s" x="18" y="214">fiche de jeu</text><text class="s" x="18" y="229">État « En ligne »</text></g>
 <g class="n regle" data-k="sync"><title>sync-notion : lancée à la main « En ligne » seul</title><rect x="8" y="264" width="142" height="60" rx="8"/><text class="t" x="18" y="283">sync-notion</text><text class="s" x="18" y="300">lancée à la main</text><text class="s" x="18" y="315">« En ligne » seul</text></g>
@@ -113,21 +113,21 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>
 <div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
-<footer>Vérifié le 13/12 sur main <code>5e623a13</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<footer>Vérifié le 13/12 sur main <code>ef3c9eb5</code> · source : <code>docs/schemas/</code></footer>
 <div class="infos">
 <div id="info-sources"><h2>Notion · Sources</h2><p>Base <code>43462322e5958194bd4bf432cb1e62e9</code>. Une ligne par image ou extrait : Fichier, Numéro, Jour, Lieu, À l'écran, Souvenirs, Description IA, Relu.</p><p>Relations : « Plans » ↔ Plans « Sources » ; « Image liée » vers Sources.</p></div>
 <div id="info-plans"><h2>Notion · Plans</h2><p>Base <code>43462322e59581d4880ce3530c988597</code>. Intention, Direction, Prompt, Interdits, Image de départ, Modèle choisi, Validation, État.</p><p>Relations : « Sources » ↔ Sources ; « Essais » ↔ Essais « Plan ». « Remplace » et « Vidéo AVA » sont de simples liens URL.</p></div>
 <div id="info-essais"><h2>Notion · Essais</h2><p>Base <code>43462322e59581539d51c7c5035cf425</code>. Prompt envoyé (figé), Service, Modèle, Coût, Vidéo, Note Ulrich, Note Romed, Verdict.</p><p>« Commentaire agent » est à l'agent ; « Commentaire humain » est à Ulrich et Romed.</p><p>« Source image » et « Extrait de référence » pointent vers Sources (sens unique).</p></div>
 <div id="info-agent"><h2>Agent (Claude)</h2><p>Aucun code de l'app n'envoie de génération : un agent suit le circuit (<code>docs/plan_batterie_cinematiques.md</code>, § 6 bis), un essai à la fois.</p><ul><li>prépare l'image 16:9 et le prompt ;</li><li>envoie sur le tableau Higgsfield après le « Prompt validé » ;</li><li>contrôle la vidéo (<code>scripts/inspect_generated_video.swift</code>) et la dépose dans Essais.</li></ul><p>Le dépôt de l'image sur le tableau reste un geste humain.</p></div>
-<div id="info-services"><h2>Génération vidéo</h2><p>Utilisé à ce jour : <b>Higgsfield</b> (modèles Seedance 2.0, Grok, Kling 3.0).</p><p><b>Magnific</b> : voie prévue, pas encore ajoutée au circuit (lot 4 ter). <b>Runway</b> et <b>Grok en direct</b> : options de la base, pas de connecteur.</p><p>L'envoi automatique depuis Notion est le lot 8, non fait.</p></div>
-<div id="info-gumlet"><h2>Gumlet</h2><p>Aucun code de l'app ne dépose de fichier dans Gumlet : un humain le fait. Le dépôt automatique d'un essai « Retenu » est le lot 5, non fait.</p></div>
+<div id="info-services"><h2>Génération vidéo</h2><p>Utilisé à ce jour : <b>Higgsfield</b> (modèles Seedance 2.0, Grok, Kling 3.0).</p><p><b>Magnific</b> : aussi utilisé, en passant par son site. <b>Runway</b> et <b>Grok en direct</b> : options de la base, pas de connecteur.</p><p>L'envoi automatique depuis Notion est le lot 8, non fait.</p></div>
+<div id="info-gumlet"><h2>Gumlet</h2><p>La fonction <code>deposit-cinematic</code> (admins) envoie un essai « Retenu » à Gumlet, crée la page « Vidéos AVA » en « A vérifier » et la relie au plan. Elle se lance à la demande ; pas de bouton dans l'admin.</p></div>
 <div id="info-import"><h2>Import vidéo</h2><p>Fonction <code>supabase/functions/import-gumlet-videos</code> (admin seulement), lancée depuis Admin › Importation vidéo.</p><p>Crée dans « Vidéos AVA » la page des vidéos Gumlet absentes, État « A vérifier ». Ne modifie jamais une page existante.</p></div>
-<div id="info-videos"><h2>Notion · Vidéos AVA</h2><p>Base <code>478685a5b31e45b5bc534bcf905b9124</code>. Fiche lue par le jeu : Timeline, Jour du film, Lieu, À l'écran, Émotions, Enjeux, Personnages, Durée, Ambiance.</p><p>États : A vérifier, En ligne, Archivé. Pas encore de « En test » (lot 6). Un humain remplit la fiche et la passe « En ligne ».</p></div>
+<div id="info-videos"><h2>Notion · Vidéos AVA</h2><p>Base <code>478685a5b31e45b5bc534bcf905b9124</code>. Fiche lue par le jeu : Timeline, Jour du film, Lieu, À l'écran, Émotions, Enjeux, Personnages, Durée, Ambiance.</p><p>États : A vérifier, En ligne, Archivé. Un humain complète la fiche (la description n'est jamais inventée) et la passe « En ligne ».</p></div>
 <div id="info-sync"><h2>sync-notion</h2><p>Fonction <code>supabase/functions/sync-notion</code>. Ne recopie que les pages « En ligne » dans <code>video_triggers</code> ; les autres sont retirées après une passe sans erreur d'écriture.</p><p>Une cinématique est une page dont « Nature » n'est pas « Extrait du film ».</p></div>
 <div id="info-triggers"><h2>video_triggers</h2><p>Table lue par <code>src/services/videoTriggerService.ts</code> (cache de 30 s). Champs de choix : <code>memory_refs</code>, <code>film_day</code>, <code>place</code>, <code>on_screen</code>, <code>emotions</code>, <code>stakes</code>, <code>characters</code>, <code>ambiance</code>.</p></div>
 <div id="info-jeu"><h2>Le jeu</h2><p>La sélection suit des règles (page « 3. Algorithmes vidéo »). Le « Mode test cinématiques » (<code>LIVE_TEST_MODE</code>, éteint par défaut) ajoute les notes pendant la lecture.</p></div>
 <div id="info-feedback"><h2>Retours notés</h2><p>Table <code>cinematic_feedback</code> : lignes <code>rating</code>, <code>comment</code>, <code>missed</code>, avec la session, le tour et la vidéo.</p><p>Écrite en appel, après l'appel et depuis l'admin. Rien n'y est modifié : chaque changement ajoute une ligne.</p></div>
-<div id="info-retours"><h2>Admin · Retours</h2><p>Admin › Décisions vidéo (<code>CinematicFeedbackPanel.tsx</code>) : une carte par moment, avec une action : Algorithme, Décrire, Refaire, Créer.</p><p>« Préparer » télécharge une fiche Markdown. Rien n'est écrit dans Notion : le passage vers Plans est à la main (lot 7, non fait).</p></div>
+<div id="info-retours"><h2>Admin · Retours</h2><p>Admin › Décisions vidéo (<code>CinematicFeedbackPanel.tsx</code>) : une carte par moment, avec une action : Algorithme, Décrire, Refaire, Créer.</p><p>« Envoyer à la production » (fonction <code>cinematic-plans</code>) crée un plan « À préparer » ou ajoute le retour à un plan. La carte montre le plan et la version à retester.</p></div>
 </div>
 </body>
 </html>

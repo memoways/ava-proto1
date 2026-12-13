@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 </script>
 <!-- gabarit:fin -->
-<style>.n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}</style>
+<style>.n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}svg .grpt{font-size:11px}</style>
 </head>
 <body>
 <header><h1>Les états : Plans et Essais</h1><span class="niveau">Technique 2/2</span><span class="aide">Cliquez un état</span></header>
@@ -87,8 +87,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <path class="e" data-a="p3" data-b="p4" d="M98 150V159" marker-end="url(#fl)"/>
 <path class="e" data-a="p4" data-b="p5" d="M98 201V210" marker-end="url(#fl)"/>
 <path class="e" data-a="p5" data-b="p6" d="M98 252V261" marker-end="url(#fl)"/>
-<path class="e" data-a="p6" data-b="p7" d="M98 303V312" marker-end="url(#fl)"/>
-<path class="e" data-a="p7" data-b="p8" d="M98 354V363" marker-end="url(#fl)"/>
+<path class="e" data-a="p6" data-b="p8" d="M8 282H3V384H8" marker-end="url(#fl)"/>
 <path class="e" data-a="e1" data-b="e2" d="M397 48V57" marker-end="url(#fl)"/>
 <path class="e" data-a="e2" data-b="e3" d="M397 99V108" marker-end="url(#fl)"/>
 <path class="e" data-a="e2" data-b="echec" d="M322 78H306" marker-end="url(#fl)"/>
@@ -102,7 +101,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <g class="n ia" data-k="p4"><title>En génération : envoyé par l'agent</title><rect x="8" y="159" width="180" height="42" rx="8"/><text class="t" x="18" y="178">En génération</text><text class="s" x="18" y="195">envoyé par l'agent</text></g>
 <g class="n ia" data-k="p5"><title>À juger : vidéo reçue</title><rect x="8" y="210" width="180" height="42" rx="8"/><text class="t" x="18" y="229">À juger</text><text class="s" x="18" y="246">vidéo reçue</text></g>
 <g class="n humain" data-k="p6"><title>Retenu : verdict humain</title><rect x="8" y="261" width="180" height="42" rx="8"/><text class="t" x="18" y="280">Retenu</text><text class="s" x="18" y="297">verdict humain</text></g>
-<g class="n regle futur" data-k="p7"><title>En test : pas encore jouable</title><rect x="8" y="312" width="180" height="42" rx="8"/><text class="t" x="18" y="331">En test</text><text class="s" x="18" y="348">pas encore jouable</text></g>
+<g class="n regle futur" data-k="p7"><title>En test : non utilisé</title><rect x="8" y="312" width="180" height="42" rx="8"/><text class="t" x="18" y="331">En test</text><text class="s" x="18" y="348">non utilisé</text></g>
 <g class="n humain" data-k="p8"><title>En ligne : jouable partout</title><rect x="8" y="363" width="180" height="42" rx="8"/><text class="t" x="18" y="382">En ligne</text><text class="s" x="18" y="399">jouable partout</text></g>
 <g class="n humain" data-k="aband"><title>Abandonné : tout état</title><rect x="214" y="312" width="92" height="42" rx="8"/><text class="t" x="224" y="331">Abandonné</text><text class="s" x="224" y="348">tout état</text></g>
 <g class="n data" data-k="e1"><title>À envoyer : Essai, champ État</title><rect x="322" y="6" width="150" height="42" rx="8"/><text class="t" x="332" y="25">À envoyer</text><text class="s" x="332" y="42">Essai, champ État</text></g>
@@ -117,7 +116,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>
 <div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
-<footer>Vérifié le 13/12 sur main <code>5e623a13</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<footer>Vérifié le 13/12 sur main <code>ef3c9eb5</code> · source : <code>docs/schemas/</code></footer>
 <div class="infos">
 <div id="info-p1"><h2>À préparer</h2><p>La ligne existe avec « Modèle choisi » et « Validation » (vides : Seedance 2.0, chaque étape).</p></div>
 <div id="info-p2"><h2>Prompt à relire</h2><p>L'agent a préparé l'image et écrit le prompt à partir du gabarit, de la Direction et des Interdits.</p></div>
@@ -125,7 +124,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="info-p4"><h2>En génération</h2><p>Une ligne d'Essais est créée avec le prompt figé, puis l'envoi part.</p></div>
 <div id="info-p5"><h2>À juger</h2><p>La vidéo est contrôlée et déposée dans le champ « Vidéo » de l'essai.</p></div>
 <div id="info-p6"><h2>Retenu</h2><p>Un essai est retenu par Ulrich ou Romed.</p></div>
-<div id="info-p7"><h2>En test</h2><p>L'état existe dans Plans, mais « Vidéos AVA » et le jeu ne le connaissent pas encore (lot 6). Aujourd'hui une vidéo passe de « A vérifier » à « En ligne ».</p></div>
+<div id="info-p7"><h2>En test</h2><p>L'option existe encore dans Plans, mais l'étape a été abandonnée le 13 décembre : une vidéo passe de « A vérifier » à « En ligne ».</p></div>
 <div id="info-p8"><h2>En ligne</h2><p>Un humain passe la vidéo « En ligne » dans « Vidéos AVA » et archive celle qu'elle remplace. L'état du plan suit à la main.</p></div>
 <div id="info-aband"><h2>Abandonné</h2><p>Depuis n'importe quel état, quand le plan n'a pas de sens ou ne vaut pas la dépense.</p></div>
 <div id="info-e1"><h2>À envoyer</h2><p>Valeur par défaut d'un essai.</p></div>
@@ -133,7 +132,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="info-e3"><h2>Reçu</h2><p>Copie de la vidéo dans Notion : les liens des services expirent.</p></div>
 <div id="info-echec"><h2>Échec</h2><p>Le service n'a rien rendu d'utilisable.</p></div>
 <div id="info-v0"><h2>À juger</h2><p>Champ « Verdict », distinct de l'État. Écrit « À juger » par l'agent à la réception.</p></div>
-<div id="info-v1"><h2>Retenu</h2><p>Verdict humain : l'essai part vers Gumlet, à la main aujourd'hui.</p></div>
+<div id="info-v1"><h2>Retenu</h2><p>Verdict humain : <code>deposit-cinematic</code> peut alors envoyer l'essai à Gumlet.</p></div>
 <div id="info-v2"><h2>À refaire</h2><p>Verdict humain : le « Commentaire humain » nourrit le prompt suivant ; « Essai précédent » garde le fil.</p></div>
 <div id="info-v3"><h2>Écarté</h2><p>Verdict humain : essai refusé.</p></div>
 </div>

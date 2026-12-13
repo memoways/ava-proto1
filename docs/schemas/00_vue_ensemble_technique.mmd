@@ -1,10 +1,10 @@
-%% Schéma 0, niveau « Technique » — vérifié le 13/12 sur main c8423904
+%% Schéma 0, niveau « Technique » — vérifié le 13/12 sur main ef3c9eb5
 flowchart LR
   subgraph nav["Navigateur"]
     front["Front React<br/>IndexPRD4.tsx · prd4Orchestrator<br/>src/services/stt · src/services/tts<br/>streamingAvatar/registry · settingsService"]:::regle
   end
   subgraph cloud["Lovable Cloud (Supabase)"]
-    edge["Fonctions Edge (28)<br/>proxy-llm · query-rag · proxy-stt · proxy-tts<br/>streaming-avatar-session · sync-notion<br/>import-gumlet-videos · posthog-latency-stats"]:::regle
+    edge["Fonctions Edge (30)<br/>proxy-llm · query-rag · proxy-stt · proxy-tts<br/>streaming-avatar-session · sync-notion<br/>import-gumlet-videos · posthog-latency-stats"]:::regle
     tables[("Postgres + pgvector<br/>characters · embeddings · video_triggers<br/>sessions · traces · llm_usage · admin_settings")]:::data
   end
   openrouter["OpenRouter : LLM"]:::ia

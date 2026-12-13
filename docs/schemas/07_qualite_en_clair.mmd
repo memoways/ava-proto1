@@ -1,0 +1,24 @@
+flowchart TD
+  demande["1. Quelqu'un demande<br/>un défaut vu, une idée, un essai"]:::humain
+  agent["2. Un agent prépare<br/>sur une copie à part du code"]:::ia
+  tests["3. Des tests vérifient<br/>en local, puis sur GitHub"]:::regle
+  fusion["4. Fusion dans la version commune<br/>seulement si tout est vert"]:::regle
+  lovable["5. Lovable reprend<br/>et construit une préversion"]:::ext
+  publier["6. Publication<br/>quelqu'un appuie sur « Publier »"]:::humain
+  testeurs["7. Les testeurs jouent<br/>écoutent et notent"]:::humain
+  serveur["Aussi, à part<br/>fonctions et base"]:::regle
+  contenu["Sans publication<br/>textes et réglages"]:::data
+  demande --> agent
+  agent --> tests
+  tests --> fusion
+  fusion --> lovable
+  lovable --> publier
+  publier --> testeurs
+  fusion -.-> serveur
+  contenu -.-> testeurs
+  testeurs -.-> demande
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a

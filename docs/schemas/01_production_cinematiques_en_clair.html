@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded",function(){
 });
 </script>
 <!-- gabarit:fin -->
-<style>.n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}</style>
+<style>.n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}svg .grpt{font-size:11px}</style>
 </head>
 <body>
 <header><h1>Comment naît une cinématique</h1><span class="niveau">En clair</span><span class="aide">Cliquez une étape</span></header>
@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <g class="n ia" data-k="gen"><title>4. Génération : une IA anime l'image (6 à 8 s)</title><rect x="330" y="116" width="142" height="72" rx="8"/><text class="t" x="340" y="135">4. Génération</text><text class="s" x="340" y="152">une IA anime</text><text class="s" x="340" y="167">l'image (6 à 8 s)</text></g>
 <g class="n humain" data-k="essai"><title>5. Essai retenu : l'équipe regarde, écoute et note</title><rect x="330" y="226" width="142" height="72" rx="8"/><text class="t" x="340" y="245">5. Essai retenu</text><text class="s" x="340" y="262">l'équipe regarde,</text><text class="s" x="340" y="277">écoute et note</text></g>
 <g class="n ext" data-k="gumlet"><title>6. Hébergeur vidéo : la vidéo retenue va chez Gumlet</title><rect x="330" y="336" width="142" height="72" rx="8"/><text class="t" x="340" y="355">6. Hébergeur vidéo</text><text class="s" x="340" y="372">la vidéo retenue</text><text class="s" x="340" y="387">va chez Gumlet</text></g>
-<g class="n humain" data-k="test"><title>7. En test, en ligne : l'équipe décide ; « En test » : à venir</title><rect x="169" y="336" width="142" height="72" rx="8"/><text class="t" x="179" y="355">7. En test, en ligne</text><text class="s" x="179" y="372">l'équipe décide ;</text><text class="s" x="179" y="387">« En test » : à venir</text></g>
+<g class="n humain" data-k="test"><title>7. Mise en ligne : une personne la passe « En ligne »</title><rect x="169" y="336" width="142" height="72" rx="8"/><text class="t" x="179" y="355">7. Mise en ligne</text><text class="s" x="179" y="372">une personne la</text><text class="s" x="179" y="387">passe « En ligne »</text></g>
 <g class="n regle" data-k="jeu"><title>8. En jeu : l'app la choisit au bon moment</title><rect x="8" y="336" width="142" height="72" rx="8"/><text class="t" x="18" y="355">8. En jeu</text><text class="s" x="18" y="372">l'app la choisit</text><text class="s" x="18" y="387">au bon moment</text></g>
 <g class="n humain" data-k="notes"><title>9. Notes : et commentaires des testeurs</title><rect x="8" y="226" width="142" height="72" rx="8"/><text class="t" x="18" y="245">9. Notes</text><text class="s" x="18" y="262">et commentaires</text><text class="s" x="18" y="277">des testeurs</text></g>
 <g class="n ia" data-k="nouveau"><title>10. Nouveau prompt : à partir de ce qui n'allait pas</title><rect x="8" y="116" width="142" height="72" rx="8"/><text class="t" x="18" y="135">10. Nouveau prompt</text><text class="s" x="18" y="152">à partir de ce qui</text><text class="s" x="18" y="167">n'allait pas</text></g>
@@ -110,18 +110,18 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>
 <div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
-<footer>Vérifié le 13/12 sur main <code>5e623a13</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<footer>Vérifié le 13/12 sur main <code>ef3c9eb5</code> · source : <code>docs/schemas/</code></footer>
 <div class="infos">
 <div id="info-image"><h2>1. Image du film</h2><p>Tout part d'une image du film. Les 302 images sont rangées dans Notion, dans l'ordre du film, avec ce qu'elles montrent : le jour, le lieu, les personnes, les souvenirs.</p><p>Ces descriptions sont un brouillon écrit par un agent ; une personne doit encore les relire.</p></div>
 <div id="info-plan"><h2>2. Le plan</h2><p>Un plan est une commande : quel souvenir, ce que le spectateur doit ressentir, ce qui bouge et ce qui ne bouge pas.</p><p>Il dit aussi ce qui est interdit : sourire, expression nouvelle, musique, paroles.</p></div>
 <div id="info-prompt"><h2>3. Prompt validé</h2><p>Le « prompt » est la consigne envoyée à l'IA qui fabrique la vidéo. Un agent la prépare.</p><p><b>Porte humaine</b> : rien ne part tant qu'Ulrich ou Romed n'a pas dit oui.</p></div>
 <div id="info-gen"><h2>4. Génération</h2><p>Un service de génération vidéo anime l'image : vent, fumée, lente avancée de la caméra. Le résultat revient en quelques minutes.</p><p>Chaque envoi est un « essai », avec son prix. On en lance un à la fois.</p></div>
 <div id="info-essai"><h2>5. Essai retenu</h2><p><b>Porte humaine</b> : Ulrich ou Romed regarde et écoute la vidéo, la note de 0 à 5, puis la garde ou la refuse.</p><p>Refusée : on corrige la consigne et on recommence. Certains plans sont abandonnés.</p></div>
-<div id="info-gumlet"><h2>6. Hébergeur vidéo</h2><p>Gumlet est le service qui stocke les vidéos et les diffuse pendant l'appel.</p><p>Aujourd'hui, une personne y dépose le fichier à la main, puis l'app crée sa fiche dans Notion.</p></div>
-<div id="info-test"><h2>7. En test, en ligne</h2><p><b>Porte humaine</b> : la vidéo n'entre en jeu que si une personne la passe « En ligne » dans Notion.</p><p>Une étape « En test », pour l'essayer en conversation avant de la montrer à tous, est prévue mais <b>n'existe pas encore</b>.</p></div>
+<div id="info-gumlet"><h2>6. Hébergeur vidéo</h2><p>Gumlet est le service qui stocke les vidéos et les diffuse pendant l'appel.</p><p>L'app sait l'y déposer et créer sa fiche « à vérifier » dans Notion. Ce dépôt se lance à la demande : il n'y a pas encore de bouton dans l'admin.</p></div>
+<div id="info-test"><h2>7. Mise en ligne</h2><p><b>Porte humaine</b> : la vidéo n'entre en jeu que si une personne la passe « En ligne » dans Notion.</p><p>Il n'y a pas d'étape intermédiaire : une vidéo en ligne peut être jouée partout (choix d'Ulrich, 13 décembre).</p></div>
 <div id="info-jeu"><h2>8. En jeu</h2><p>Pendant l'appel, des règles choisissent la cinématique qui illustre le souvenir dont le personnage parle.</p><p>Le détail de ce choix est dans la page « 3. Algorithmes vidéo ».</p></div>
 <div id="info-notes"><h2>9. Notes</h2><p>En mode test, on note chaque cinématique de 0 à 5 pendant qu'elle joue, on dicte un commentaire ou on signale un moment sans vidéo. On peut aussi le faire après l'appel.</p></div>
-<div id="info-nouveau"><h2>10. Nouveau prompt</h2><p>Les retours disent quoi refaire ou quoi créer. L'agent réécrit la consigne, une personne la valide, et la boucle repart.</p><p>Aujourd'hui, le passage des retours au plan se fait à la main.</p></div>
+<div id="info-nouveau"><h2>10. Nouveau prompt</h2><p>Les retours disent quoi refaire ou quoi créer. L'agent réécrit la consigne, une personne la valide, et la boucle repart.</p><p>Dans l'admin, « Envoyer à la production » transforme un retour en plan, ou l'ajoute à un plan existant.</p></div>
 </div>
 </body>
 </html>

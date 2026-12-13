@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comment une modification arrive chez les testeurs</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px}.n text.s{font-size:11px}svg .grpt{font-size:11px}</style>
+</head>
+<body>
+<header><h1>Comment une modification arrive chez les testeurs</h1><span class="niveau">En clair</span><span class="aide">Cliquez une étape</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 390" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Comment une modification arrive chez les testeurs">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="demande" data-b="agent" d="M150 50V60" marker-end="url(#fl)"/>
+<path class="e" data-a="agent" data-b="tests" d="M150 106V116" marker-end="url(#fl)"/>
+<path class="e" data-a="tests" data-b="fusion" d="M150 162V172" marker-end="url(#fl)"/>
+<path class="e" data-a="fusion" data-b="lovable" d="M150 218V228" marker-end="url(#fl)"/>
+<path class="e" data-a="lovable" data-b="publier" d="M150 274V284" marker-end="url(#fl)"/>
+<path class="e" data-a="publier" data-b="testeurs" d="M150 330V340" marker-end="url(#fl)"/>
+<path class="e" data-a="fusion" data-b="serveur" d="M292 195H395V228" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="contenu" data-b="testeurs" d="M395 330V363H292" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="testeurs" data-b="demande" d="M8 363H2V27H8" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<g class="n humain" data-k="demande"><title>1. Quelqu'un demande : un défaut vu, une idée, un essai</title><rect x="8" y="4" width="284" height="46" rx="8"/><text class="t" x="18" y="23">1. Quelqu'un demande</text><text class="s" x="18" y="40">un défaut vu, une idée, un essai</text></g>
+<g class="n ia" data-k="agent"><title>2. Un agent prépare : sur une copie à part du code</title><rect x="8" y="60" width="284" height="46" rx="8"/><text class="t" x="18" y="79">2. Un agent prépare</text><text class="s" x="18" y="96">sur une copie à part du code</text></g>
+<g class="n regle" data-k="tests"><title>3. Des tests vérifient : en local, puis sur GitHub</title><rect x="8" y="116" width="284" height="46" rx="8"/><text class="t" x="18" y="135">3. Des tests vérifient</text><text class="s" x="18" y="152">en local, puis sur GitHub</text></g>
+<g class="n regle" data-k="fusion"><title>4. Fusion dans la version commune : seulement si tout est vert</title><rect x="8" y="172" width="284" height="46" rx="8"/><text class="t" x="18" y="191">4. Fusion dans la version commune</text><text class="s" x="18" y="208">seulement si tout est vert</text></g>
+<g class="n ext" data-k="lovable"><title>5. Lovable reprend : et construit une préversion</title><rect x="8" y="228" width="284" height="46" rx="8"/><text class="t" x="18" y="247">5. Lovable reprend</text><text class="s" x="18" y="264">et construit une préversion</text></g>
+<g class="n humain" data-k="publier"><title>6. Publication : quelqu'un appuie sur « Publier »</title><rect x="8" y="284" width="284" height="46" rx="8"/><text class="t" x="18" y="303">6. Publication</text><text class="s" x="18" y="320">quelqu'un appuie sur « Publier »</text></g>
+<g class="n humain" data-k="testeurs"><title>7. Les testeurs jouent : écoutent et notent</title><rect x="8" y="340" width="284" height="46" rx="8"/><text class="t" x="18" y="359">7. Les testeurs jouent</text><text class="s" x="18" y="376">écoutent et notent</text></g>
+<g class="n regle" data-k="serveur"><title>Aussi, à part : fonctions et base</title><rect x="318" y="228" width="154" height="46" rx="8"/><text class="t" x="328" y="247">Aussi, à part</text><text class="s" x="328" y="264">fonctions et base</text></g>
+<g class="n data" data-k="contenu"><title>Sans publication : textes et réglages</title><rect x="318" y="284" width="154" height="46" rx="8"/><text class="t" x="328" y="303">Sans publication</text><text class="s" x="328" y="320">textes et réglages</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>ef3c9eb5</code> · source : <code>docs/schemas/</code></footer>
+<div class="infos">
+<div id="info-demande"><h2>1. Quelqu'un demande</h2><p>Une remarque après un appel, une idée, une tâche. Elle vient d'Ulrich ou de l'équipe.</p></div>
+<div id="info-agent"><h2>2. Un agent prépare</h2><p>Un agent (une IA qui programme) fait le changement sur une « branche » : une copie de travail. La version utilisée ne bouge pas.</p></div>
+<div id="info-tests"><h2>3. Des tests vérifient</h2><p>Des contrôles automatiques : le code est propre, se construit, et les parcours principaux marchent dans plusieurs navigateurs (ordinateur, iPhone, iPad).</p><p>Un seul échec bloque tout.</p></div>
+<div id="info-fusion"><h2>4. Fusion dans la version commune</h2><p>Un petit programme, la « garde », vérifie que c'est bien la version testée qui est ajoutée.</p></div>
+<div id="info-lovable"><h2>5. Lovable reprend</h2><p>Lovable est le service qui fabrique et héberge le site. Il reprend la version commune automatiquement.</p></div>
+<div id="info-publier"><h2>6. Publication</h2><p><b>Porte humaine</b> : rien n'arrive en ligne sans une publication autorisée.</p></div>
+<div id="info-testeurs"><h2>7. Les testeurs jouent</h2><p>Les retours nourrissent la demande suivante. Une campagne de tests ne prouve pas que le jeu est bon à écouter : seule une personne le dit.</p></div>
+<div id="info-serveur"><h2>Aussi, à part</h2><p>Une partie du programme tourne sur un serveur. Elle ne part pas avec la publication du site : il faut la mettre en ligne séparément, puis vérifier.</p></div>
+<div id="info-contenu"><h2>Sans publication</h2><p>Les fiches de personnages, les souvenirs, les vidéos et les réglages changent sans toucher au code : ils sont dans Notion (puis synchronisés) ou dans l'admin.</p></div>
+</div>
+</body>
+</html>

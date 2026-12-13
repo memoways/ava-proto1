@@ -1,0 +1,18 @@
+flowchart TD
+  stt["Voix → texte<br/>Deepgram, en direct"]:::ia
+  rag["Souvenirs<br/>Voyage : vecteurs + rerank"]:::ia
+  chat["Réplique<br/>0,46 ct · 1er mot 1,0 s"]:::ia
+  tts["Texte → voix, visage<br/>ElevenLabs, Tavus"]:::ia
+  cine["Choix d'une cinématique<br/>0,05 ct · 1,1 s"]:::ia
+  extrait["Choix d'un extrait<br/>0,06 ct · 1,2 s"]:::ia
+  gm["Maître du jeu<br/>0,26 ct · 4,6 s, après"]:::ia
+  resume["Résumé<br/>tous les 4 tours"]:::ia
+  relance["Questionnaire : relance<br/>0,013 ct · 1,0 s"]:::ia
+  note["Note proposée<br/>0,010 ct · 0,9 s"]:::ia
+  regle["Sans IA : fin de tour, fréquence, gardes, sauvegarde<br/>le code décide ce qui est permis ; l'IA propose ou rédige"]:::regle
+
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a

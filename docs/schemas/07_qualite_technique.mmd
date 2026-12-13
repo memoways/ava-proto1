@@ -1,0 +1,19 @@
+flowchart TD
+  qual["test:quality<br/>lint, types,<br/>tests, build"]:::regle
+  deliv["test:delivery<br/>la garde et les<br/>scripts GitHub"]:::regle
+  e2eloc["test:e2e:prepush<br/>si le code de l'app<br/>est touché"]:::regle
+  qjob["Job quality<br/>HEAD contient main,<br/>delivery et quality"]:::regle
+  e2e["Job e2e, en 4 parts<br/>Chromium, Firefox, WebKit,<br/>iPhone, iPad"]:::regle
+  gate["regression-gates<br/>le seul verdict que lit la garde"]:::regle
+  garde["Garde ship-pr.mjs --merge<br/>remote unique, rien d'oublié,<br/>même HEAD, base à jour, CI verte,<br/>puis arbre et parent comparés"]:::regle
+  docs["Lot documentaire<br/>pas de CI :<br/>relecture du<br/>diff et des liens"]:::humain
+  qual --> qjob
+  e2eloc --> e2e
+  qjob --> gate
+  e2e --> gate
+  gate --> garde
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a

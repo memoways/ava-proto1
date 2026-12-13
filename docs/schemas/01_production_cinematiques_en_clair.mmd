@@ -3,8 +3,8 @@ flowchart LR
   plan --> prompt["3. Prompt validé<br/>porte humaine"]:::humain
   prompt --> gen["4. Génération<br/>une IA anime l'image"]:::ia
   gen --> essai["5. Essai retenu<br/>porte humaine"]:::humain
-  essai -- oui --> gumlet["6. Hébergeur vidéo (Gumlet)<br/>dépôt à la main"]:::ext
-  gumlet --> test["7. En test, puis en ligne<br/>porte humaine · En test à venir"]:::humain
+  essai -- oui --> gumlet["6. Hébergeur vidéo (Gumlet)<br/>dépôt à la demande"]:::ext
+  gumlet --> test["7. Mise en ligne<br/>porte humaine"]:::humain
   test --> jeu["8. En jeu<br/>l'app la choisit"]:::regle
   jeu --> notes["9. Notes et commentaires"]:::humain
   notes --> nouveau["10. Nouveau prompt"]:::ia

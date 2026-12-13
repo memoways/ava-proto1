@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Schémas techniques et architecture : qualité, IA et écriture humaine (lot 7)] — 2026-12-13
+
+### Added
+- `docs/schemas/07_qualite_*` et `08_ia_humain_*` : six schémas, Mermaid, générateurs `outils/schema_07.mjs` et
+  `schema_08.mjs`.
+- Notion : sous-pages « 7. Qualité et livraison » et « 8. IA, règles et écriture humaine » remplies.
+- `AGENTS.md` : règle d'entretien des schémas.
+
+### Changed
+- Schéma 0 : textes lisibles à la largeur Notion, 30 fonctions Edge.
+- Schéma 1 : dépôt Gumlet, « Envoyer à la production », « En test » abandonné.
+
+### Unchanged
+- Aucun code applicatif, migration, publication ni appel LLM payant. Base et base Caractères en lecture seule.
+
 ## [Schémas techniques et architecture : Notion ↔ app, données et usages (lot 6)] — 2026-12-13
 
 ### Added

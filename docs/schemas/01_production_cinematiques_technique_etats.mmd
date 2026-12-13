@@ -6,8 +6,7 @@ stateDiagram-v2
     Prompt_validé --> En_génération : agent
     En_génération --> À_juger : agent
     À_juger --> Retenu : humain
-    Retenu --> En_test : lot 6, pas encore jouable
-    En_test --> En_ligne : humain
+    Retenu --> En_ligne : humain
     En_ligne --> [*]
   }
   Plans --> Abandonné : humain, depuis tout état
