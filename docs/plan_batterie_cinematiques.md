@@ -424,6 +424,13 @@ n'y a pas d'entrée « image de départ »), `{duration, aspect_ratio: "16:9", r
 27 crédits pour 6 s, 31,5 pour 7 s. Résultat en environ 4 minutes (attente en tâche de fond, puis `canvas_read`).
 Dépôt dans Notion : envoyer le fichier avec `type=application/mp4` (`video/mp4` est refusé).
 
+**Voie Magnific** (lot 4 ter) : le connecteur n'expose ici ni dépôt d'image ni création de vidéo, tout passe par le
+site (`magnific.com/app/ai-video-generator`, projet « AVA ») dans le navigateur intégré. Le bouton Google ne s'y
+charge pas : reprendre la session par l'import des cookies `magnific.com`. Modèle Seedance 2.0, 720p, 6 s, son
+activé ; le prix (1680 crédits) s'affiche sur « Generate » une fois le prompt écrit. L'image glissée par l'humain se
+place en **référence** (`@img1`), pas en image de départ : la retirer, puis « Start » → menu → « Uploads » → l'image
+→ « Add ». Au premier envoi, Magnific fait confirmer les droits sur les contenus : **accord humain** obligatoire.
+
 **Avant d'envoyer** : relire le prompt **contre son image** (qui est de dos, de profil, à gauche, à droite ; où
 pointe l'arme) et se demander si le plan a un sens ; sinon le marquer « Abandonné » sans dépenser.
 
