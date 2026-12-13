@@ -1,0 +1,13 @@
+flowchart TD
+  e1["1. Réplique écrite (overlay)"]:::regle --> e2["2. Gardes : fréquence, droits, déjà vue"]:::regle
+  e2 --> e3["3. MEMORY_LINK : souvenirs, jamais plus tard"]:::regle
+  e3 --> e4["4. Au moins 2,9 s de réplique"]:::regle
+  e4 --> e5["5. PRELOAD : préparer 3 vidéos"]:::regle
+  e5 --> e6{"6. Niveau souvenir ?"}:::regle
+  e6 -- non --> e7["7. Sélecteur IA, 16 vidéos, 1,2 à 5 s"]:::ia
+  e7 --> e8["8. Confiance 0,7, mot concret partagé"]:::regle
+  e6 -- oui --> e9["9. Extrait prioritaire, tout revérifié"]:::regle
+  e8 --> e9
+  e9 --> e10["10. Phrase repère, média en 2,5 s"]:::regle
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb

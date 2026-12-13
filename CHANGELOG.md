@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Schémas techniques et architecture : les algorithmes vidéo (lot 4)] — 2026-12-13
+
+### Added
+- `docs/schemas/03_algorithmes_video_*` : deux schémas « En clair » et deux arbres de décision « Technique »
+  (cinématique, extrait), Mermaid, générateur `outils/schema_03.mjs`.
+- Notion : sous-page « 3. Algorithmes vidéo » remplie.
+- Reprise du lot 5 (latence).
+
+### Unchanged
+- Aucun code applicatif, migration, publication ni appel LLM payant.
+
 ## [Cinématiques : d'un essai « Retenu » à « Vidéos AVA » (lot 5)] — 2026-12-13
 
 ### Added

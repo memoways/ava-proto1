@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comment Ava choisit une cinématique</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n.ex text.t{font-size:12px;font-weight:600}.n.ex rect{stroke-dasharray:4 3}</style>
+</head>
+<body>
+<header><h1>Comment Ava choisit une cinématique</h1><span class="niveau">En clair</span><span class="aide">Cliquez une case</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 414" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Comment Ava choisit une cinématique">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="q0" data-b="q1" d="M146 72V86" marker-end="url(#fl)"/>
+<path class="e" data-a="q1" data-b="q2" d="M146 138V152" marker-end="url(#fl)"/>
+<path class="e" data-a="q2" data-b="q3" d="M146 204V218" marker-end="url(#fl)"/>
+<path class="e" data-a="q3" data-b="q4" d="M146 270V284" marker-end="url(#fl)"/>
+<path class="e" data-a="q4" data-b="q5" d="M146 336V350" marker-end="url(#fl)"/>
+<path class="e" data-a="q0" data-b="x0" d="M284 46H298" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="q1" data-b="x1" d="M284 112H298" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="q2" data-b="x2" d="M284 178H298" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="q3" data-b="x3" d="M284 244H298" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="q4" data-b="x4" d="M284 310H298" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="q5" data-b="x5" d="M284 376H298" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<g class="n regle" data-k="q0"><title>1. Est-ce le moment ? : une règle compte les tours</title><rect x="8" y="20" width="276" height="52" rx="8"/><text class="t" x="18" y="39">1. Est-ce le moment ?</text><text class="s" x="18" y="56">une règle compte les tours</text></g>
+<g class="n regle" data-k="q1"><title>2. Quelles vidéos sont permises ? : bon personnage, jamais deux fois</title><rect x="8" y="86" width="276" height="52" rx="8"/><text class="t" x="18" y="105">2. Quelles vidéos sont permises ?</text><text class="s" x="18" y="122">bon personnage, jamais deux fois</text></g>
+<g class="n ia" data-k="q2"><title>3. Laquelle montre ce qu'il dit ? : son souvenir, sinon une IA cherche</title><rect x="8" y="152" width="276" height="52" rx="8"/><text class="t" x="18" y="171">3. Laquelle montre ce qu'il dit ?</text><text class="s" x="18" y="188">son souvenir, sinon une IA cherche</text></g>
+<g class="n regle" data-k="q3"><title>4. Le lien est-il sûr ? : dans le doute, pas de vidéo</title><rect x="8" y="218" width="276" height="52" rx="8"/><text class="t" x="18" y="237">4. Le lien est-il sûr ?</text><text class="s" x="18" y="254">dans le doute, pas de vidéo</text></g>
+<g class="n regle" data-k="q4"><title>5. Est-elle prête à temps ? : 2,5 secondes pour démarrer</title><rect x="8" y="284" width="276" height="52" rx="8"/><text class="t" x="18" y="303">5. Est-elle prête à temps ?</text><text class="s" x="18" y="320">2,5 secondes pour démarrer</text></g>
+<g class="n humain" data-k="q5"><title>6. Elle joue, puis on la note : par-dessus la voix, jusqu'au bout</title><rect x="8" y="350" width="276" height="52" rx="8"/><text class="t" x="18" y="369">6. Elle joue, puis on la note</text><text class="s" x="18" y="386">par-dessus la voix, jusqu'au bout</text></g>
+<g class="n data ex" data-k="x0"><title>Tour 1 : trop tôt : Tour 1 : trop tôt tours 3, 4 : trop près</title><rect x="298" y="20" width="174" height="52" rx="8"/><text class="t" x="308" y="39">Tour 1 : trop tôt</text><text class="s" x="308" y="56">tours 3, 4 : trop près</text></g>
+<g class="n data ex" data-k="x1"><title>Tour 5 : 7 écartées : Tour 5 : 7 écartées elles montrent plus tard</title><rect x="298" y="86" width="174" height="52" rx="8"/><text class="t" x="308" y="105">Tour 5 : 7 écartées</text><text class="s" x="308" y="122">elles montrent plus tard</text></g>
+<g class="n data ex" data-k="x2"><title>Tour 5 : sans IA : Tour 5 : sans IA même souvenir reconnu</title><rect x="298" y="152" width="174" height="52" rx="8"/><text class="t" x="308" y="171">Tour 5 : sans IA</text><text class="s" x="308" y="188">même souvenir reconnu</text></g>
+<g class="n data ex" data-k="x3"><title>Tour 9 : rien : Tour 9 : rien lien trop faible</title><rect x="298" y="218" width="174" height="52" rx="8"/><text class="t" x="308" y="237">Tour 9 : rien</text><text class="s" x="308" y="254">lien trop faible</text></g>
+<g class="n data ex" data-k="x4"><title>Tours 5, 10, 11 : Tours 5, 10, 11 pas prêtes : abandon</title><rect x="298" y="284" width="174" height="52" rx="8"/><text class="t" x="308" y="303">Tours 5, 10, 11</text><text class="s" x="308" y="320">pas prêtes : abandon</text></g>
+<g class="n data ex" data-k="x5"><title>Tours 2, 6 : 5/5 : Tours 2, 6 : 5/5 tour 12 : trop tard</title><rect x="298" y="350" width="174" height="52" rx="8"/><text class="t" x="308" y="369">Tours 2, 6 : 5/5</text><text class="s" x="308" y="386">tour 12 : trop tard</text></g>
+<text class="el" x="146" y="13" text-anchor="middle">La question posée</text>
+<text class="el" x="385" y="13" text-anchor="middle">Appel réel du 12/12 (test)</text>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>054445fd</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-q0"><h2>1. Est-ce le moment ?</h2><p><b>Règle</b> : pas de cinématique au tout début, puis quelques tours sans vidéo entre deux. En production : à partir du 2e tour, puis au moins 3 tours d'écart. Ces nombres se règlent dans l'admin.</p></div>
+<div id="info-q1"><h2>2. Quelles vidéos sont permises ?</h2><p><b>Règle</b> : la vidéo doit appartenir au personnage et ne pas avoir déjà été montrée.</p><p>En test (bacs à sable), une règle de plus : jamais une image d'un jour <b>plus tard</b> que celui que Max raconte.</p></div>
+<div id="info-q2"><h2>3. Laquelle montre ce qu'il dit ?</h2><p>En test : si une vidéo porte le même souvenir que celui raconté, et que la réplique reprend un mot précis de sa description, <b>le code la choisit sans IA</b>.</p><p>Sinon (et toujours en production), une petite IA compare la réplique aux descriptions des vidéos permises.</p></div>
+<div id="info-q3"><h2>4. Le lien est-il sûr ?</h2><p><b>Règle</b> : l'IA doit citer les mots de la réplique et ce que montre la vidéo. Un prénom seul ou un thème commun ne suffisent pas. Sans lien solide, rien ne s'affiche.</p></div>
+<div id="info-q4"><h2>5. Est-elle prête à temps ?</h2><p><b>Règle</b> : si la vidéo n'est pas chargée 2,5 secondes après le choix, elle est abandonnée. Max continue comme si de rien n'était, et la vidéo reste disponible pour plus tard.</p></div>
+<div id="info-q5"><h2>6. Elle joue, puis on la note</h2><p>La vidéo remplace l'image de Max pendant qu'il parle et va jusqu'à sa fin.</p><p><b>Humain</b> : en mode test, on la note de 0 à 5. La note sert à améliorer les vidéos, jamais à changer le choix.</p></div>
+<div id="info-x0"><h2>Tour 1 : trop tôt</h2><p>Au tour 2 une vidéo est passée. Les tours 3 et 4 devaient rester libres (écart de 3 tours ce jour-là). Au tour 4, Ulrich signale une vidéo manquante.</p></div>
+<div id="info-x1"><h2>Tour 5 : 7 écartées</h2><p>Max racontait un moment d'il y a quatre jours. Sept cinématiques montrant des jours plus tardifs ont été retirées du choix.</p></div>
+<div id="info-x2"><h2>Tour 5 : sans IA</h2><p>« Max avec la voiture qui s'ouvre » porte le souvenir que Max racontait : le code la choisit seul.</p></div>
+<div id="info-x3"><h2>Tour 9 : rien</h2><p>L'IA a proposé une vidéo, mais aucun mot précis ne la reliait à la réplique. Elle a été refusée.</p></div>
+<div id="info-x4"><h2>Tours 5, 10, 11</h2><p>Trois vidéos choisies sur six n'étaient pas chargées à temps. Depuis, l'app les prépare pendant le choix (réglage actif en test, pas en production).</p></div>
+<div id="info-x5"><h2>Tours 2, 6 : 5/5</h2><p>Deux vidéos notées 5 sur 5. Au tour 12, Ulrich remarque que la vidéo arrive un tour trop tard : elle avait été abandonnée au tour précédent.</p></div>
+</div>
+</body>
+</html>

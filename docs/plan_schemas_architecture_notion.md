@@ -84,3 +84,7 @@ Chaque lot à partir du lot 1 est livré ainsi :
 - Lot 3 (13 décembre 2026) : sous-page 2 remplie (« En clair » en 6 étapes ; « Technique » en deux diagrammes de
   séquence). Vérifié sur main `13fda01b`. Relecture « En clair » par Ulrich en attente. Reprise :
   [lot 4](prompt_reprise_schemas_lot_4.md).
+- Lot 4 (13 décembre 2026) : sous-page 3 remplie. « En clair » : les six questions de la cinématique et celles de
+  l'extrait ; « Technique » : deux arbres de 10 étapes et les réglages lus le 13/12. Exemples : appel noté du 12/12
+  (cinématiques) et appel du 11/12 (extrait, sans note). Vérifié sur main `054445fd`. Relecture « En clair » par
+  Ulrich en attente. Reprise : [lot 5](prompt_reprise_schemas_lot_5.md).

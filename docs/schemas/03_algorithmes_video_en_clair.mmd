@@ -1,0 +1,9 @@
+flowchart TD
+  moment["1. Est-ce le moment ?<br/>RÈGLE : les tours"]:::regle --> permises["2. Quelles vidéos sont permises ?<br/>RÈGLE : personnage, jamais deux fois"]:::regle
+  permises --> laquelle["3. Laquelle montre ce qu'il dit ?<br/>son souvenir (en test), sinon IA"]:::ia
+  laquelle --> sur["4. Le lien est-il sûr ?<br/>RÈGLE : sinon rien"]:::regle
+  sur --> prete["5. Est-elle prête à temps ?<br/>RÈGLE : 2,5 secondes"]:::regle
+  prete --> joue["6. Elle joue, puis on la note<br/>HUMAIN : 0 à 5"]:::humain
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
