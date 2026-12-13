@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ava, vue d'ensemble : qui fait quoi</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+</head>
+<body>
+<header><h1>Ava, vue d'ensemble : qui fait quoi</h1><span class="niveau">En clair</span><span class="aide">Cliquez une boîte</span></header>
+<div class="scene">
+<svg viewBox="0 0 728 390" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Ava, vue d'ensemble : qui fait quoi">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="joueur" data-b="persos" d="M160 185H196" marker-start="url(#fl)" marker-end="url(#fl)"/><text class="el" x="178" y="145" text-anchor="middle">parle</text>
+<path class="e" data-a="persos" data-b="app" d="M346 185H382" marker-start="url(#fl)" marker-end="url(#fl)"/>
+<path class="e" data-a="app" data-b="ia" d="M532 185H568" marker-start="url(#fl)" marker-end="url(#fl)"/><text class="el" x="550" y="145" text-anchor="middle">demande</text>
+<path class="e" data-a="videos" data-b="app" d="M457 85V150" marker-end="url(#fl)"/><text class="el" x="463" y="122">choisit</text>
+<path class="e" data-a="notion" data-b="app" d="M457 285V220" marker-end="url(#fl)"/><text class="el" x="463" y="257">recopie</text>
+<path class="e" data-a="equipe" data-b="notion" d="M568 320H532" marker-end="url(#fl)"/><text class="el" x="550" y="312" text-anchor="middle">écrit</text>
+<path class="e" data-a="app" data-b="traces" d="M410 220C410 255 300 250 300 285" marker-end="url(#fl)"/><text class="el" x="340" y="252">garde</text>
+<path class="e" data-a="traces" data-b="equipe" d="M271 355V368H643V355" marker-end="url(#fl)"/><text class="el" x="457" y="383" text-anchor="middle">l'équipe écoute et note</text>
+<g class="n humain" data-k="joueur"><title>Le joueur : La personne qui appelle Max ou Emma.</title><rect x="10" y="150" width="150" height="70" rx="8"/><text class="t" x="20" y="169">Le joueur</text><text class="s" x="20" y="186">parle, écoute,</text><text class="s" x="20" y="201">regarde</text></g>
+<g class="n ia" data-k="persos"><title>Max et Emma : Les personnages du film, avec leur voix et leur visage.</title><rect x="196" y="150" width="150" height="70" rx="8"/><text class="t" x="206" y="169">Max et Emma</text><text class="s" x="206" y="186">écrits par l'équipe,</text><text class="s" x="206" y="201">joués par l'IA</text></g>
+<g class="n regle" data-k="app"><title>L'app Ava : Le chef d'orchestre : des règles écrites dans le code.</title><rect x="382" y="150" width="150" height="70" rx="8"/><text class="t" x="392" y="169">L'app Ava</text><text class="s" x="392" y="186">écoute, enchaîne,</text><text class="s" x="392" y="201">choisit les vidéos</text></g>
+<g class="n ia" data-k="ia"><title>L'IA : Comprend le joueur, retrouve les souvenirs, écrit la réplique.</title><rect x="568" y="150" width="150" height="70" rx="8"/><text class="t" x="578" y="169">L'IA</text><text class="s" x="578" y="186">comprend, retrouve,</text><text class="s" x="578" y="201">écrit la réplique</text></g>
+<g class="n ext" data-k="videos"><title>Les vidéos : Extraits du film et cinématiques, hébergés chez Gumlet.</title><rect x="382" y="15" width="150" height="70" rx="8"/><text class="t" x="392" y="34">Les vidéos</text><text class="s" x="392" y="51">extraits du film,</text><text class="s" x="392" y="66">cinématiques</text></g>
+<g class="n data" data-k="notion"><title>Notion : Là où l'équipe écrit tout le contenu éditorial.</title><rect x="382" y="285" width="150" height="70" rx="8"/><text class="t" x="392" y="304">Notion</text><text class="s" x="392" y="321">fiches, souvenirs,</text><text class="s" x="392" y="336">consignes, vidéos</text></g>
+<g class="n humain" data-k="equipe"><title>L'équipe : Memoways : écrit, valide les vidéos, écoute les appels, note.</title><rect x="568" y="285" width="150" height="70" rx="8"/><text class="t" x="578" y="304">L'équipe</text><text class="s" x="578" y="321">écrit, valide,</text><text class="s" x="578" y="336">écoute et note</text></g>
+<g class="n data" data-k="traces"><title>Les traces : Ce qu'un appel laisse : texte, durées, vidéos montrées, notes.</title><rect x="196" y="285" width="150" height="70" rx="8"/><text class="t" x="206" y="304">Les traces</text><text class="s" x="206" y="321">ce que dure, dit et</text><text class="s" x="206" y="336">montre chaque appel</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>c8423904</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-joueur"><h2>Le joueur</h2><p>La personne qui appelle Max ou Emma, en vidéo ou en voix seule. Elle parle librement, sans menu ni bouton à chaque réplique.</p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e595818ea91ef21187610e86" target="_blank" rel="noopener">2. Un tour de conversation</a></p></div>
+<div id="info-persos"><h2>Max et Emma</h2><p>Les personnages du film. L'équipe écrit qui ils sont et ce dont ils se souviennent. L'IA leur prête une voix et, pour Max, un visage animé.</p><p>Emma est pour l'instant en voix seule.</p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e59581789c94c48363855f50" target="_blank" rel="noopener">8. IA, règles et écriture humaine</a></p></div>
+<div id="info-app"><h2>L'app Ava</h2><p>Le chef d'orchestre de l'appel. Elle écoute, sait quand le joueur a fini de parler, demande la réponse à l'IA, puis la fait dire et montrer.</p><p>Le choix des vidéos suit des règles fixes, écrites dans le code et réglables dans l'admin.</p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e595818ea91ef21187610e86" target="_blank" rel="noopener">2. Un tour de conversation</a></p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e59581caa24dea94463fa626" target="_blank" rel="noopener">3. Algorithmes vidéo</a></p></div>
+<div id="info-ia"><h2>L'IA</h2><p>Plusieurs modèles d'IA travaillent à chaque tour :</p><ul><li>transcrire ce que dit le joueur ;</li><li>retrouver les souvenirs utiles du personnage ;</li><li>écrire la réplique, dans le ton du personnage ;</li><li>la dire avec la voix du personnage.</li></ul><p>Elle ne décide pas seule : l'équipe lui fixe un cadre.</p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e59581789c94c48363855f50" target="_blank" rel="noopener">8. IA, règles et écriture humaine</a></p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e595812e8f55c7cb6397d0ca" target="_blank" rel="noopener">4. Latence</a></p></div>
+<div id="info-videos"><h2>Les vidéos</h2><p>Des extraits du film et des cinématiques (courtes vidéos qui illustrent un souvenir). Elles sont stockées chez un hébergeur vidéo, Gumlet.</p><p>Les cinématiques sont produites par l'équipe avec des outils de génération vidéo, puis validées.</p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e59581f3b6b5ef00ec0321f9" target="_blank" rel="noopener">1. Production des cinématiques</a></p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e59581caa24dea94463fa626" target="_blank" rel="noopener">3. Algorithmes vidéo</a></p></div>
+<div id="info-notion"><h2>Notion</h2><p>Là où l'équipe écrit : fiches des personnages, souvenirs, consignes données à l'IA, description des vidéos.</p><p>L'app en recopie une partie pour s'en servir pendant l'appel.</p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e595810bb967d25308b26465" target="_blank" rel="noopener">5. Notion ↔ app</a></p></div>
+<div id="info-equipe"><h2>L'équipe</h2><p>L'équipe Memoways écrit les personnages et les souvenirs, valide chaque vidéo avant qu'elle n'arrive en jeu, écoute les appels et les note.</p><p>Ces notes servent à corriger les consignes, les règles et les vidéos.</p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e59581f3b6b5ef00ec0321f9" target="_blank" rel="noopener">1. Production des cinématiques</a></p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e595817db68ff8e02e972385" target="_blank" rel="noopener">7. Qualité et livraison</a></p></div>
+<div id="info-traces"><h2>Les traces</h2><p>Chaque appel laisse des traces : ce qui a été dit, les vidéos montrées, le temps de chaque étape, les notes données.</p><p>L'équipe les consulte dans l'admin pour comprendre ce qui a marché ou non.</p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e5958124a16ae1fa84a47480" target="_blank" rel="noopener">6. Données, sessions et usages</a></p><p>Pour aller plus loin : <a href="https://app.notion.com/p/43562322e595812e8f55c7cb6397d0ca" target="_blank" rel="noopener">4. Latence</a></p></div>
+</div>
+</body>
+</html>

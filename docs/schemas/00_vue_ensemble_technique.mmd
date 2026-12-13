@@ -1,0 +1,41 @@
+%% Schéma 0, niveau « Technique » — vérifié le 13/12 sur main c8423904
+flowchart LR
+  subgraph nav["Navigateur"]
+    front["Front React<br/>IndexPRD4.tsx · prd4Orchestrator<br/>src/services/stt · src/services/tts<br/>streamingAvatar/registry · settingsService"]:::regle
+  end
+  subgraph cloud["Lovable Cloud (Supabase)"]
+    edge["Fonctions Edge (28)<br/>proxy-llm · query-rag · proxy-stt · proxy-tts<br/>streaming-avatar-session · sync-notion<br/>import-gumlet-videos · posthog-latency-stats"]:::regle
+    tables[("Postgres + pgvector<br/>characters · embeddings · video_triggers<br/>sessions · traces · llm_usage · admin_settings")]:::data
+  end
+  openrouter["OpenRouter : LLM"]:::ia
+  voyage["Voyage : vecteurs, rerank"]:::ia
+  deepgram["Deepgram : STT"]:::ext
+  eleven["ElevenLabs : TTS"]:::ext
+  tavus["Tavus : avatar vidéo"]:::ext
+  gumlet["Gumlet : vidéos"]:::ext
+  posthog["PostHog : mesures"]:::ext
+  notion[("Notion Gamilab : éditorial")]:::data
+  github["GitHub + CI<br/>regression-gates · ship-pr"]:::ext
+  lovable["Lovable<br/>synchro, build, publication"]:::ext
+  front <--> edge
+  front <-- RLS --> tables
+  edge <--> tables
+  edge --> openrouter
+  edge --> voyage
+  edge -- jeton --> deepgram
+  edge --> eleven
+  edge -- session --> tavus
+  front -. WebSocket .-> deepgram
+  front -. WebRTC Daily .-> tavus
+  front -. HLS .-> gumlet
+  front -. événements .-> posthog
+  edge -- import-gumlet-videos --> gumlet
+  edge -- posthog-latency-stats --> posthog
+  notion -- sync-notion --> tables
+  github -- main --> lovable
+  lovable --> cloud
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a

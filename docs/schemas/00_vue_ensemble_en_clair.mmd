@@ -1,0 +1,23 @@
+%% Schéma 0, niveau « En clair » — vérifié le 13/12 sur main c8423904
+flowchart LR
+  joueur["Le joueur<br/>parle, écoute, regarde"]:::humain
+  persos["Max et Emma<br/>écrits par l'équipe, joués par l'IA"]:::ia
+  app["L'app Ava<br/>écoute, enchaîne, choisit les vidéos"]:::regle
+  ia["L'IA<br/>comprend, retrouve, écrit la réplique"]:::ia
+  videos["Les vidéos<br/>extraits du film, cinématiques"]:::ext
+  notion["Notion<br/>fiches, souvenirs, consignes, vidéos"]:::data
+  equipe["L'équipe<br/>écrit, valide, écoute et note"]:::humain
+  traces["Les traces<br/>ce que dure, dit et montre chaque appel"]:::data
+  joueur <-- parle --> persos
+  persos <--> app
+  app <-- demande --> ia
+  videos -- choisit --> app
+  notion -- recopie --> app
+  equipe -- écrit --> notion
+  app -- garde --> traces
+  traces -- "l'équipe écoute et note" --> equipe
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a

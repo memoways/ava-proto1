@@ -1,3 +1,11 @@
+**Schémas techniques et architecture, lot 1 : gabarit et vue d'ensemble (13 décembre, Notion et docs, aucun code
+applicatif)** : la page hub Notion a son texte d'intention, la légende des couleurs, deux onglets (« En clair » et
+« Technique ») avec chacun un schéma HTML cliquable, la source Mermaid pour les agents et le sommaire des 8 sous-pages
+(créées, vides, « à venir, lot N »). Essai : JavaScript marche dans un bloc HTML Notion, hauteur fixe de 500 px, mode
+sombre suivi ; choix d'un schéma interactif. Sources dans `docs/schemas/` (gabarit, générateur, inventaire). **À faire
+par Ulrich : relire l'onglet « En clair ».** [Inventaire](schemas/README.md) ·
+[reprise lot 2 : production des cinématiques](prompt_reprise_schemas_lot_2.md).
+
 **Schémas techniques et architecture, lot 0 : le plan (13 décembre, docs, aucun code)** : documentation visuelle
 d'Ava dans la page Notion « Schémas techniques et architecture ». Une page hub et 8 sous-pages : production des
 cinématiques, tour de conversation, algorithmes vidéo, latence, Notion ↔ app, données, livraison, IA et règles. Chaque
