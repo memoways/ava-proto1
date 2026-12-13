@@ -8,10 +8,11 @@ Seedance 2.0 dans les deux services, 6 s, 720p, son généré. Magnific : image 
 
 | Plan | Image | Crédits Magnific | Lecture agent | Verdict d'Ulrich |
 |---|---|---|---|---|
-| J-2.20 — Max et Emma à la bougie | 205 | 1680 | Visages stables, aucun sourire ; avancée de caméra trop marquée (mains et verre presque hors cadre) ; petite flamme inventée ; son environ -48,5 dB | À juger |
-| J-5.08 — le chevreuil sous la lampe | 72 | 1680 | Cadre fixe, l'animal ne se relève pas, flocons ; son environ -36 dB ; plaie un peu plus rouge | À juger |
+| J-2.20 — Max et Emma à la bougie | 205 | 1680 | Visages stables, aucun sourire ; avancée de caméra trop marquée (mains et verre presque hors cadre) ; petite flamme inventée ; son environ -48,5 dB | **Bon** (en conversation) |
+| J-5.08 — le chevreuil sous la lampe | 72 | 1680 | Cadre fixe, l'animal ne se relève pas, flocons ; son environ -36 dB ; plaie un peu plus rouge | **Bon** (en conversation) |
 
-Musique et paroles : non vérifiées à l'oreille par l'agent.
+Dans Notion, les deux essais et les deux plans restent « À juger » : « Retenu » est posé par un humain. Musique et
+paroles : non vérifiées par l'agent.
 
 ## Comparaison
 

@@ -430,6 +430,8 @@ charge pas : reprendre la session par l'import des cookies `magnific.com`. Modè
 activé ; le prix (1680 crédits) s'affiche sur « Generate » une fois le prompt écrit. L'image glissée par l'humain se
 place en **référence** (`@img1`), pas en image de départ : la retirer, puis « Start » → menu → « Uploads » → l'image
 → « Add ». Au premier envoi, Magnific fait confirmer les droits sur les contenus : **accord humain** obligatoire.
+Rendu en 4 à 8 minutes. Récupération : ouvrir la vidéo finie, lire l'adresse de l'élément `video`, télécharger, et
+**comparer la taille reçue à `content-length`** (un premier téléchargement est arrivé tronqué).
 
 **Avant d'envoyer** : relire le prompt **contre son image** (qui est de dos, de profil, à gauche, à droite ; où
 pointe l'arme) et se demander si le plan a un sens ; sinon le marquer « Abandonné » sans dépenser.
@@ -472,6 +474,15 @@ Trois essais Seedance 2.0 (81 crédits), [rapport](eval/cinematiques_pilote_manc
 - Décision d'Ulrich : finaliser la mécanique Higgsfield (ci-dessus), puis câbler Magnific et le tester sur d'autres
   images et d'autres moments (lot 4 ter).
 - Écart : ambiance entre -45 et -50 dB malgré la demande du prompt ; aucun correctif appliqué.
+
+### Fait au lot 4 ter (13 décembre 2026)
+
+Deux essais Seedance 2.0 sur Magnific (3360 crédits), [rapport](eval/cinematiques_magnific_lot4ter_20261213.md).
+
+- **J-2.20**, Max et Emma à la bougie (image 205) et **J-5.08**, le chevreuil sous la lampe (image 72) : jugés
+  « bons » par Ulrich en conversation. Dans Notion : « À juger », aucun « Retenu ».
+- Caméra « complètement fixe sur trépied » : cadre tenu. « Avancée imperceptible » : la caméra avance.
+- Son demandé « fort et proche » : environ -36 dB sur un essai, à confirmer sur une scène calme.
 
 ## 6. Lots (un par conversation)
 

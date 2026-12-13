@@ -1,3 +1,9 @@
+**Cinématiques, lot 4 ter : Magnific hors pilote (13 décembre, Notion et Magnific, aucun code applicatif)** :
+J-2.20 (bougie) et J-5.08 (chevreuil) jugés bons par Ulrich en conversation, « À juger » dans Notion. Magnific prend
+l'image en départ mais passe par son site ; 1680 crédits par essai de 6 s. Caméra « fixe sur trépied » tenue. Rien
+dans Gumlet ni en jeu. [Rapport](eval/cinematiques_magnific_lot4ter_20261213.md) ·
+[reprise lot 5 : dépôt Gumlet](prompt_reprise_batterie_lot_5_depot_gumlet.md).
+
 **Schémas techniques et architecture, lot 2 : production des cinématiques (13 décembre, Notion et docs, aucun code
 applicatif)** : la sous-page « 1. Production des cinématiques » a son schéma « En clair » (la boucle en 10 étapes), deux
 schémas « Technique » (chaîne des données ; états des Plans et Essais) et la source Mermaid pour les agents. Vérifié sur
