@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : fin du pilote sur Higgsfield (lot 4, manche 2)] — 2026-12-13
+
+### Added
+- Rapport de la manche 2 et reprise du lot 4 ter (Magnific, autres images, autres moments).
+- Plan, § 6 bis : réglage Higgsfield qui marche, relecture du prompt contre l'image, contrôle de la visée et des visages.
+- Notion : trois essais Seedance 2.0 avec leur vidéo (81 crédits).
+
+### Changed
+- J-1.07 retenu (4/5), J-1.12 jugé bon en conversation, J-1.06 à refaire plus tard.
+
+### Removed
+- J-1.09 abandonné par Ulrich : la cinématique n'a pas de sens.
+
+### Unchanged
+- Aucun code applicatif, aucune migration, aucune publication. Sources, « Vidéos AVA » et Base Caractères non modifiés.
+- Qualité : son d'ambiance entre -45 et -50 dB ; paroles et musique non vérifiées à l'oreille.
+
 ## [Cinématiques : circuit de génération de bout en bout (lot 4 bis)] — 2026-12-13
 
 ### Added

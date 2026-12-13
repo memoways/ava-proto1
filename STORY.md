@@ -3,9 +3,20 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-13 (Cinématiques : le circuit de génération tourne, le premier plan est raté)  
+> **Last Updated**: 2026-12-13 (Cinématiques : le pilote devant le chalet tient, sauf le pistolet)  
 
 ---
+
+## 2026-12-13 — Le pistolet ne vise toujours pas Emma
+
+La caméra s'est calmée, et avec elle les plans tiennent. Louise qui sort de la forêt passe au premier essai, 4 sur 5 ;
+Emma qui avance devant Max et son fusil est « bon ». J-1.06 résiste : le cadre est sage, mais l'arme ne menace
+personne et le visage d'Emma ne convainc pas. L'agent avait vérifié que rien ne bougeait, pas que le pistolet visait
+quelqu'un. Ulrich laisse ce plan pour plus tard, et en supprime un autre, Karine qui tombe sur Louise, avant qu'il ne
+coûte un crédit : il n'avait pas de sens.
+
+Reste le son, trop timide partout, et une question pour la suite : un autre service, Magnific, ferait-il mieux sur
+d'autres images et d'autres moments ?
 
 ## 2026-12-13 — La caméra a traversé Agotha
 
