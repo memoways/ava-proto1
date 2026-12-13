@@ -3,9 +3,15 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-13 (Cinématiques : la bougie et le chevreuil passent sur Magnific)  
+> **Last Updated**: 2026-12-13 (Cinématiques : une prise retenue peut rejoindre « Vidéos AVA »)  
 
 ---
+
+## 2026-12-13 — Le passage vers le jeu
+
+Une prise retenue restait dans Notion, hors du jeu. Une fonction la porte maintenant chez Gumlet et ouvre sa fiche
+« Vidéos AVA » avec ce que le plan savait déjà : le jour, le lieu, les visages, les souvenirs. Elle s'arrête au seuil :
+la fiche reste « A vérifier », et ce que les personnages sauront de la scène attend une plume humaine.
 
 ## 2026-12-13 — La bougie et le chevreuil
 
