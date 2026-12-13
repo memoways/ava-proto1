@@ -13,8 +13,6 @@
 import {
   BOARD_DECISION_KIND,
   CHANGE_AREA_LABELS,
-  MISSING_FIELDS,
-  MISSING_FIELD_LABELS,
   feedbackItems,
   isBoardDecision,
   missingWorkList,
@@ -25,7 +23,6 @@ import {
   type ChangeArea,
   type FeedbackItem,
   type FeedbackRecord,
-  type StructuredFeedback,
 } from "@/services/cinematicFeedbackBoard";
 import type { MissedAnnotation } from "@/services/cinematicsBench";
 import type { CinematicFeedbackInsert } from "@/services/cinematicLiveRating";
@@ -448,42 +445,6 @@ export function benchEntry(card: MomentCard, labelledBy: string): { id: string; 
 /** Pure: the entry as it is pasted into the annotations file (one line, like the others). */
 export function benchEntryJson(entry: { id: string; annotation: MissedAnnotation }): string {
   return `  ${JSON.stringify(entry.id)}: ${JSON.stringify(entry.annotation).replace(/":/g, "\": ").replace(/,"/g, ", \"").replace(/^\{/, "{ ").replace(/\}$/, " }")}`;
-}
-
-/**
- * Pure: a production sheet (« Préparer ») for « Refaire » and « Créer », ready for the future production desk. Export
- * only: the desk's structure is not decided (plan, lot 5).
- */
-export function productionSheet(card: MomentCard, generatedAt: Date): string {
-  const structure: StructuredFeedback | null = card.items.find((item) => item.structure)?.structure ?? null;
-  const where = `${card.sessionTitle}${card.turnIndex != null ? `, tour ${card.turnIndex}` : ""}`;
-  const lines = [
-    `# ${card.action === "create" ? "Créer" : "Refaire"} : ${cardTitle(card)}`,
-    "",
-    `- Action : ${card.action ? ACTION_LABELS[card.action] : UNDECIDED_LABEL}`,
-    `- Moment : ${where}${card.environment ? ` (${card.environment})` : ""}`,
-    `- Retour de : ${card.testers.join(", ")}`,
-  ];
-  if (card.alsoAsked.length) lines.push(`- Demandé aussi : ${card.alsoAsked.length} autre${card.alsoAsked.length > 1 ? "s" : ""} fois`);
-  if (card.replyExcerpt) lines.push(`- Ce que dit ${characterName(card.character)} : « ${card.replyExcerpt} »`);
-  if (card.userExcerpt) lines.push(`- Ce que dit le joueur : « ${card.userExcerpt} »`);
-  for (const text of card.texts) lines.push(`- Retour : « ${text} »`);
-  lines.push("");
-  if (card.action === "redo") {
-    lines.push("## À refaire", "");
-    lines.push(`- Vidéo : ${card.videoTitle ?? "à préciser"}`);
-    if (card.score != null) lines.push(`- Note : ${card.score}/5`);
-    lines.push(`- À changer : ${card.changeArea ? CHANGE_AREA_LABELS[card.changeArea] : "à préciser"}`);
-    lines.push("- Contrainte : sans faire rejouer les acteurs (image source et prompt).");
-  } else {
-    lines.push("## À créer", "");
-    for (const field of MISSING_FIELDS) {
-      lines.push(`- ${MISSING_FIELD_LABELS[field]} : ${structure?.missing[field] || "à compléter"}`);
-    }
-    lines.push("- Jour du film (J-n) : à compléter");
-  }
-  lines.push("", `Préparé le ${generatedAt.toISOString().slice(0, 10)} depuis la page « Retours cinématiques ».`);
-  return lines.join("\n");
 }
 
 // ── Analyse ────────────────────────────────────────────────────────────────

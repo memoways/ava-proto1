@@ -72,3 +72,6 @@ verify_jwt = false
 
 [functions.deposit-cinematic]
 verify_jwt = false
+
+[functions.cinematic-plans]
+verify_jwt = false

@@ -752,7 +752,7 @@ interface SessionMetaRow {
   user_id?: string | null;
 }
 
-export interface BoardVideo { id: string; title: string; characters?: string[] | null; nature?: string | null; memory_refs?: string[] | null }
+export interface BoardVideo { id: string; title: string; characters?: string[] | null; nature?: string | null; memory_refs?: string[] | null; notion_id?: string | null }
 
 /** Journal line of a turn as read for the missed-moment explanation (lot 4); JSON paths keep the read small. */
 interface MissedEventRow {
@@ -815,7 +815,7 @@ export function supabaseFeedbackBoardReader(client: typeof supabase = supabase):
     }).select("id, environment_id, started_at, name, personnage_appele, started_by_user_id, user_id").in("id", ids),
     videos: () => (client.from("video_triggers" as never) as unknown as {
       select: (columns: string) => Promise<Result<BoardVideo>>;
-    }).select("id, title, characters, nature, memory_refs"),
+    }).select("id, title, characters, nature, memory_refs, notion_id"),
     people: () => (client.from("admin_users" as never) as unknown as {
       select: (columns: string) => Promise<Result<{ user_id: string; display_name: string | null }>>;
     }).select("user_id, display_name"),

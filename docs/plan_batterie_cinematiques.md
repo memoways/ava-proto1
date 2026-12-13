@@ -514,6 +514,16 @@ Deux essais Seedance 2.0 sur Magnific (3360 crédits), [rapport](eval/cinematiqu
 - `sync-notion` redéployée le 13 décembre (accord d'Ulrich, code `0ee790fe`), vidéos resynchronisées : 87, dont 53 avec leur durée réelle et 20 avec jour du film et lieu.
   J-1.08 : 6 s, J-1, « devant le chalet ».
 
+### Fait au lot 7 (13 décembre 2026)
+
+- Page Retours : « Envoyer à la production » remplace « Préparer ». Nouveau plan (« À préparer », fiche d'origine
+  « Retour de conversation », « Remplace » pour un « Refaire ») ou retour ajouté à un plan existant.
+- Fonction `cinematic-plans` (admins) : `list` et `send`. Pas de migration, rien de nouveau dans Notion.
+- Lien carte ↔ plan : la référence « appel tour » dans « Retours de conversation ». Un moment déjà dans un plan ne
+  peut pas en ouvrir un second ; il peut compléter un autre plan existant.
+- « Version à retester » : la « Vidéo AVA » du plan est dans le catalogue du jeu (« En ligne »). La page ne change
+  pas l'« État » du plan.
+
 ## 6. Lots (un par conversation)
 
 | Lot | Livrable | Validation | Autorisations propres au lot |

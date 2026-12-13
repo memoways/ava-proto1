@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import AfterCallFeedback from "./AfterCallFeedback";
 import CinematicFeedbackPanel from "./CinematicFeedbackPanel";
 import type { FeedbackBoard, FeedbackRecord } from "@/services/cinematicFeedbackBoard";
+import type { CinematicPlan } from "../../supabase/functions/_shared/cinematicPlans";
 import { REAL_PEOPLE, REAL_ROWS, REAL_SESSIONS, REAL_VIDEOS } from "@/services/__fixtures__/cinematicFeedback20261212";
 
 beforeAll(() => {
@@ -158,5 +159,33 @@ describe("AfterCallFeedback", () => {
     fireEvent.click(screen.getByRole("button", { name: "Il en fallait une ici" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("refusé par les règles d'accès");
     expect(writer).toHaveBeenCalledWith(expect.objectContaining({ kind: "missed", video_id: null, source: "admin" }));
+  });
+});
+
+describe("« Envoyer à la production » (battery lot 7)", () => {
+  const plan = (patch: Partial<CinematicPlan> = {}): CinematicPlan => ({
+    id: "p1", url: "https://www.notion.so/p1", title: "Ambiance à l'hôtel", state: "À préparer",
+    feedback: "", videoPageId: "", videoPageUrl: "", ...patch,
+  });
+
+  it("sends a card to a new plan and then shows the plan on it", async () => {
+    const send = vi.fn(async (input: { ref: string }) => ({ status: "created" as const, plan: plan({ feedback: input.ref }) }));
+    render(<CinematicFeedbackPanel days={30} load={async () => boardOf(REAL_ROWS)} loadPlans={async () => []} send={send} />);
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Envoyer à la production" }).length).toBeGreaterThan(0));
+    const button = screen.getAllByRole("button", { name: "Envoyer à la production" })[0];
+    const card = button.closest('[data-testid="feedback-card"]') as HTMLElement;
+    fireEvent.click(button);
+    await waitFor(() => expect(within(card).getByRole("link", { name: "Ambiance à l'hôtel" })).toBeTruthy());
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ plan_id: null, ref: expect.stringMatching(/^\w{8} t\d+$/) }));
+    expect(within(card).queryByRole("button", { name: "Envoyer à la production" })).toBeNull();
+    expect(within(card).getByTestId("feedback-production").textContent).toContain("pas encore de nouvelle vidéo");
+  });
+
+  it("names the online video to test again", async () => {
+    const video = { ...REAL_VIDEOS[0], notion_id: "43562322-e595-81d0-be88-ca37ed0300bb" };
+    const row = REAL_ROWS.find((entry) => entry.kind === "missed")!;
+    const linked = plan({ feedback: `${row.session_id.slice(0, 8)} t${row.turn_index}`, videoPageId: "43562322e59581d0be88ca37ed0300bb" });
+    render(<CinematicFeedbackPanel days={30} load={async () => ({ ...boardOf(REAL_ROWS), videos: [video] })} loadPlans={async () => [linked]} />);
+    await waitFor(() => expect(screen.getAllByText(`Version à retester : « ${video.title} » (en ligne)`).length).toBeGreaterThan(0));
   });
 });

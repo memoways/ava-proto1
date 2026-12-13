@@ -14,7 +14,6 @@ import {
   parseAnnotations,
   perCinematicDecisions,
   playsFor,
-  productionSheet,
   proposeAction,
   rowsOfTesters,
   testerOf,
@@ -154,17 +153,6 @@ describe("exports", () => {
     expect(benchEntry(cardOf(cards, "b3890a00"), "Romed")).toBeNull();
   });
 
-  it("« Préparer » writes a sheet for production", () => {
-    const sheet = productionSheet(cardOf(cards, "b3890a00"), new Date("2026-12-12T10:00:00Z"));
-    expect(sheet).toMatch(/^# Refaire : Max : « Oui… mais pas tout en même temps\. »/);
-    expect(sheet).toMatch(/Retour de : Romed/);
-    expect(sheet).toMatch(/À changer : jeu/);
-    expect(sheet).toMatch(/sans faire rejouer les acteurs/);
-    const create = productionSheet(cardOf(cards, "d619eee4"), new Date("2026-12-12T10:00:00Z"));
-    expect(create).toMatch(/## À créer/);
-    expect(create).toMatch(/Demandé aussi : 1 autre fois/);
-    expect(create).toMatch(/lieu : à compléter/);
-  });
 
   it("titles a card by what the character says", () => {
     expect(cardTitle(cardOf(cards, "f9aee020"))).toBe("Max : « Je me suis… effondré. »");

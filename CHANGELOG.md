@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques, lot 7 : de la page Retours à la production] — 2026-12-13
+
+### Added
+- Page Retours : « Envoyer à la production » sur les cartes « Refaire » et « Créer » (nouveau plan ou plan existant à
+  compléter) ; chaque carte montre ses plans, leur état et la version en ligne à retester.
+- Fonction serveur `cinematic-plans` (admins) : lit « Plans cinématiques », crée un plan ou ajoute le retour à
+  « Retours de conversation ». Aucune autre écriture, aucune migration.
+
+### Removed
+- Bouton « Préparer » (fiche Markdown téléchargée).
+
 ## [Schémas techniques et architecture : la latence (lot 5)] — 2026-12-13
 
 ### Added
