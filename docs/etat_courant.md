@@ -1,3 +1,10 @@
+**Schémas techniques et architecture, lot 0 : le plan (13 décembre, docs, aucun code)** : documentation visuelle
+d'Ava dans la page Notion « Schémas techniques et architecture ». Une page hub et 8 sous-pages : production des
+cinématiques, tour de conversation, algorithmes vidéo, latence, Notion ↔ app, données, livraison, IA et règles. Chaque
+schéma en bloc HTML, en deux niveaux (« En clair » et « Technique »), avec sa source Mermaid pour les agents. Latence :
+instantané PostHog daté. **Rien écrit dans Notion.** [Plan](plan_schemas_architecture_notion.md) ·
+[reprise lot 1 : gabarit et vue d'ensemble](prompt_reprise_schemas_lot_1.md).
+
 **Cinématiques, lot 4 manche 2 : fin du pilote sur Higgsfield (13 décembre, Notion, aucun code applicatif)** :
 J-1.07, J-1.08 et J-1.10 retenus, J-1.12 jugé bon en conversation, J-1.06 à refaire plus tard, J-1.09 abandonné.
 Son d'ambiance faible. Rien n'est dans Gumlet ni en jeu. Suite demandée : Magnific sur d'autres images et moments.
