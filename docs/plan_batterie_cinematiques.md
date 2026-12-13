@@ -484,6 +484,16 @@ Deux essais Seedance 2.0 sur Magnific (3360 crédits), [rapport](eval/cinematiqu
 - Caméra « complètement fixe sur trépied » : cadre tenu. « Avancée imperceptible » : la caméra avance.
 - Son demandé « fort et proche » : environ -36 dB sur un essai, à confirmer sur une scène calme.
 
+### Fait au lot 5 (13 décembre 2026)
+
+- Fonction `deposit-cinematic` : un essai par appel, `{ "essai_id": … }`, session admin. Refuse un essai non
+  « Retenu », sans vidéo, ou dont le plan a déjà une « Vidéo AVA ».
+- Ordre : dépôt Gumlet par lien temporaire Notion → « ID Gumlet » noté dans l'essai → attente de « ready » → page
+  « Vidéos AVA » en « A vérifier » → lien « Vidéo AVA » dans le plan. Réponse `processing` : rappeler la fonction.
+- « Personnages » vient des souvenirs ; un personnage secondaire devient « autre personne » dans « À l'écran ».
+  « Description », « Thèmes », « Émotions » et « Enjeux » restent vides : rien n'est inventé.
+- Appel réel : après fusion et redéploiement ; résultat dans Notion (plan J-1.08).
+
 ## 6. Lots (un par conversation)
 
 | Lot | Livrable | Validation | Autorisations propres au lot |

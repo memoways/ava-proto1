@@ -1,3 +1,8 @@
+**Cinématiques, lot 5 : dépôt d'un essai « Retenu » (13 décembre)** : fonction `deposit-cinematic` (admins), à
+redéployer par Lovable après fusion. Preuve prévue sur J-1.08 : voir le lien « Vidéo AVA » du plan dans Notion. La page
+créée reste « A vérifier », donc non jouable ; sa « Description » est à écrire par un humain. Pas de bouton dans l'admin.
+[Plan](plan_batterie_cinematiques.md) · [reprise lot 6 : « En test »](prompt_reprise_batterie_lot_6_etat_en_test.md).
+
 **Cinématiques, lot 4 ter : Magnific hors pilote (13 décembre, Notion et Magnific, aucun code applicatif)** :
 J-2.20 (bougie) et J-5.08 (chevreuil) jugés bons par Ulrich en conversation, « À juger » dans Notion. Magnific prend
 l'image en départ mais passe par son site ; 1680 crédits par essai de 6 s. Caméra « fixe sur trépied » tenue. Rien

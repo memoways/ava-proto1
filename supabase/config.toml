@@ -69,3 +69,6 @@ verify_jwt = false
 
 [functions.redeem-test-invitation]
 verify_jwt = false
+
+[functions.deposit-cinematic]
+verify_jwt = false

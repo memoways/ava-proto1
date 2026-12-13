@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : d'un essai « Retenu » à « Vidéos AVA » (lot 5)] — 2026-12-13
+
+### Added
+- Fonction serveur `deposit-cinematic` (admins) : dépose dans Gumlet la vidéo d'un essai « Retenu » et crée sa page
+  « Vidéos AVA » depuis le plan, État « A vérifier » (non jouable). Un second appel reprend sans redéposer.
+- Règles dans `_shared/cinematicDeposit.ts`, tests, reprise du lot 6.
+
 ## [Schémas techniques et architecture : un tour de conversation (lot 3)] — 2026-12-13
 
 ### Added
