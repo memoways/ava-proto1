@@ -1,0 +1,23 @@
+sequenceDiagram
+  participant J as Joueur
+  participant S as Deepgram (STT)
+  participant A as L'app (navigateur)
+  participant B as Supabase
+  participant L as OpenRouter
+  participant T as ElevenLabs
+  participant V as Tavus
+  J->>S: son du micro
+  S->>A: texte au fil de l'eau
+  A-->>B: recherche anticipée pendant le silence (query-rag)
+  Note over A: Fin de tour = silence (handsFreeVoice.ts), puis texte final
+  A->>B: phrase écrite dans la session
+  B->>A: fiche, mémoire, résumé, réglages (en parallèle)
+  B->>A: souvenirs (Voyage, pgvector, reclassement)
+  Note over A: Assemblage du prompt
+  A->>L: prompt, via proxy-llm
+  L->>A: flux : intention, puis phrases
+  Note over A: Garde-fous : identité, longueur
+  A->>T: phrase 1, sans attendre la fin
+  T->>A: son
+  A->>V: son à animer (echo)
+  V->>J: visage et voix

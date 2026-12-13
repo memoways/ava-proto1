@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Un tour : pendant la voix, puis après</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n.tete text.t{font-size:11px;letter-spacing:-.2px}.n.tete text{text-anchor:middle;transform:translate(36px,-3px)}.n.mini text.t{font-size:11px;font-weight:600}.n.mini text{transform:translateY(-4px)}.vie{stroke:var(--panelb);stroke-width:1.2;stroke-dasharray:3 3}.el{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.el.m-ia{fill:var(--ia)}.el.m-regle{fill:var(--regle)}.el.m-humain{fill:var(--humain)}.el.m-ext{fill:var(--fg2)}.el.m-data{fill:var(--data)}.panneau{z-index:2}</style>
+</head>
+<body>
+<header><h1>Un tour : pendant la voix, puis après</h1><span class="niveau">Technique 2/2</span><span class="aide">Cliquez une boîte</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 408" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Un tour : pendant la voix, puis après">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+
+<line class="vie" x1="48" y1="26" x2="48" y2="404"/>
+<line class="vie" x1="144" y1="26" x2="144" y2="404"/>
+<line class="vie" x1="240" y1="26" x2="240" y2="404"/>
+<line class="vie" x1="336" y1="26" x2="336" y2="404"/>
+<line class="vie" x1="432" y1="26" x2="432" y2="404"/>
+<text class="el m-ext" x="96" y="41" text-anchor="middle">la voix joue</text>
+<path class="e" data-a="app" data-b="joueur" d="M144 46H48" marker-end="url(#fl)"/>
+<text class="el m-ia" x="240" y="64" text-anchor="middle">choix d'une cinématique (petit appel)</text>
+<path class="e" data-a="app" data-b="router" d="M144 69H336" marker-end="url(#fl)"/>
+<text class="el m-ia" x="240" y="87" text-anchor="middle">extrait du film, si film pas vu</text>
+<path class="e" data-a="app" data-b="router" d="M144 92H336" marker-end="url(#fl)"/>
+<text class="el m-regle" x="96" y="137" text-anchor="middle">vidéo, parfois</text>
+<path class="e" data-a="app" data-b="joueur" d="M144 142H48" marker-end="url(#fl)"/>
+<text class="el m-data" x="192" y="160" text-anchor="middle">reçu : ce qui a été entendu</text>
+<path class="e" data-a="app" data-b="supa" d="M144 165H240" marker-end="url(#fl)"/>
+<text class="el m-ia" x="240" y="210" text-anchor="middle">maître du jeu : 1 appel</text>
+<path class="e" data-a="app" data-b="router" d="M144 215H336" marker-end="url(#fl)"/>
+<text class="el m-ia" x="240" y="233" text-anchor="middle">mémoire, labels, consigne suivante</text>
+<path class="e" data-a="router" data-b="app" d="M336 238H144" marker-end="url(#fl)"/>
+<text class="el m-data" x="192" y="256" text-anchor="middle">mémoire et journal du tour</text>
+<path class="e" data-a="app" data-b="supa" d="M144 261H240" marker-end="url(#fl)"/>
+<text class="el m-ia" x="192" y="279" text-anchor="middle">résumé, tous les 4 tours</text>
+<path class="e" data-a="app" data-b="supa" d="M144 284H240" marker-end="url(#fl)"/>
+<text class="el m-data" x="192" y="302" text-anchor="middle">latences, coûts, vidéos</text>
+<path class="e" data-a="app" data-b="supa" d="M144 307H240" marker-end="url(#fl)"/>
+<text class="el m-ext" x="288" y="325" text-anchor="middle">événements</text>
+<path class="e" data-a="app" data-b="posthog" d="M144 330H432" marker-end="url(#fl)"/>
+<g class="n humain tete" data-k="joueur"><title>Joueur : Ce qu'il voit et entend</title><rect x="2" y="2" width="92" height="24" rx="8"/><text class="t" x="12" y="21">Joueur</text></g>
+<g class="n regle tete" data-k="app"><title>L'app : Navigateur</title><rect x="98" y="2" width="92" height="24" rx="8"/><text class="t" x="108" y="21">L'app</text></g>
+<g class="n data tete" data-k="supa"><title>Supabase : Données et fonctions</title><rect x="194" y="2" width="92" height="24" rx="8"/><text class="t" x="204" y="21">Supabase</text></g>
+<g class="n ia tete" data-k="router"><title>OpenRouter : Modèles de texte</title><rect x="290" y="2" width="92" height="24" rx="8"/><text class="t" x="300" y="21">OpenRouter</text></g>
+<g class="n ext tete" data-k="posthog"><title>PostHog : Mesures d'usage</title><rect x="386" y="2" width="92" height="24" rx="8"/><text class="t" x="396" y="21">PostHog</text></g>
+<g class="n regle mini" data-k="videos"><title>Règles vidéo, extrait prioritaire : Règles vidéo, extrait prioritaire</title><rect x="42" y="101" width="204" height="20" rx="8"/><text class="t" x="52" y="120">Règles vidéo, extrait prioritaire</text></g>
+<g class="n regle mini" data-k="attente"><title>Le maître du jeu attend le reçu : Le maître du jeu attend le reçu</title><rect x="46" y="174" width="196" height="20" rx="8"/><text class="t" x="56" y="193">Le maître du jeu attend le reçu</text></g>
+<g class="n regle mini" data-k="suite"><title>Au tour suivant : la consigne sert : Au tour suivant : la consigne sert</title><rect x="42" y="339" width="204" height="20" rx="8"/><text class="t" x="52" y="358">Au tour suivant : la consigne sert</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>13fda01b</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-joueur"><h2>Joueur</h2><p>Il entend la réponse et voit le visage, puis parfois une vidéo.</p></div>
+<div id="info-app"><h2>L'app</h2><p>Le navigateur du joueur orchestre tout le tour : <code>src/pages/IndexPRD4.tsx</code> (<code>processTurn</code>) puis <code>src/services/prd4Orchestrator.ts</code>.</p></div>
+<div id="info-supa"><h2>Supabase</h2><p>Base et fonctions serveur : <code>query-rag</code> (souvenirs), <code>proxy-llm</code> (accès aux modèles, qui garde la clé), sessions et traces.</p></div>
+<div id="info-router"><h2>OpenRouter</h2><p>Donne accès aux modèles. Appel via la fonction <code>proxy-llm</code>. Réglage en production le 13/12 : <code>openai/gpt-5.6-luna</code> pour le personnage et le maître du jeu.</p></div>
+<div id="info-posthog"><h2>PostHog</h2><p>Événements d'usage et de latence (sans contenu de conversation pour les jalons vocaux).</p></div>
+<div id="info-videos"><h2>Règles vidéo, extrait prioritaire</h2><p>En parallèle de la voix (présentation « par-dessus », réglage de production le 13/12) : catalogue <code>video_triggers</code>, fréquence, vidéos déjà vues, phrase repère. Une réponse trop tardive n'affiche rien. Détail : page « 3. Algorithmes vidéo ».</p></div>
+<div id="info-attente"><h2>Le maître du jeu attend le reçu</h2><p>Seul le texte réellement entendu compte. Une réplique coupée avant d'être entendue n'est ni notée par le maître du jeu ni résumée.</p></div>
+<div id="info-suite"><h2>Au tour suivant : la consigne sert</h2><p>La consigne et l'état de parole proposés par le maître du jeu sont lus au début du tour suivant, une seule fois. Selon le « mode GM » de la version publiée, la consigne est transmise, ou le maître du jeu est éteint.</p><p>Traces : <code>sessions</code>, <code>voice_turn_events</code>, <code>llm_usage</code>, <code>experience_events</code> ; trace complète (<code>conversation_turn_traces</code>) pour les sessions de diagnostic seulement.</p></div>
+</div>
+</body>
+</html>
