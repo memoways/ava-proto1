@@ -1,7 +1,9 @@
 **Cinématiques, lot 7 : page Retours → production (13 décembre)** : « Envoyer à la production » (cartes « Refaire » et
 « Créer ») crée ou complète un plan ; la carte montre le plan, son état et la version à retester. Le plan est retrouvé
-par l'appel et le tour écrits dans « Retours de conversation » (« 6c80fb87 t4 »). Fonction `cinematic-plans` à
-déployer via Lovable, preuve à faire ; application non publiée. [Plan](plan_batterie_cinematiques.md).
+par l'appel et le tour écrits dans « Retours de conversation » (« 6c80fb87 t4 »). Fonction `cinematic-plans` déployée
+via Lovable (`90cdcdbd`) et prouvée en local sur sandbox-ulrich : retour « ambiance à l'hôtel » devenu un plan « À
+préparer » ; J-1.08 affichée « Version à retester » (retest non fait). Application non publiée.
+[Plan](plan_batterie_cinematiques.md) · [reprise lot 8 : envoi automatique](prompt_reprise_batterie_lot_8_envoi_automatique.md).
 
 **Schémas techniques et architecture, lot 5 : la latence (13 décembre, Notion et docs, aucun code applicatif)** :
 la sous-page « 4. Latence » montre où passent les quelques secondes entre la fin de la phrase et le premier son :

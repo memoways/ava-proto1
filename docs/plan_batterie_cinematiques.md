@@ -523,6 +523,9 @@ Deux essais Seedance 2.0 sur Magnific (3360 crédits), [rapport](eval/cinematiqu
   peut pas en ouvrir un second ; il peut compléter un autre plan existant.
 - « Version à retester » : la « Vidéo AVA » du plan est dans le catalogue du jeu (« En ligne »). La page ne change
   pas l'« État » du plan.
+- Preuve (13/12, PR #523, fonction déployée depuis `90cdcdbd`, page locale, sandbox-ulrich) : retour `c206c164 t1`
+  « ambiance à l'hôtel » → plan « Créer », « À préparer », une seule ligne. Le moment « devant le chalet » montre ses
+  plans et la vidéo J-1.08 « à retester ». Le retest en appel reste à faire.
 
 ## 6. Lots (un par conversation)
 
