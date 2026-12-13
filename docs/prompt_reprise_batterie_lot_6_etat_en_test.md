@@ -9,6 +9,11 @@ et seulement lui**. Réponds en français simple.
 Une vidéo « En test » est jouable en sandbox quand le mode test cinématiques est allumé, et absente partout ailleurs.
 Preuve : la vidéo du lot 5 (J-1.08) vue dans un appel en sandbox, absente hors mode test.
 
+## Acquis du lot 5
+
+La page J-1.08 existe : https://app.notion.com/p/43562322e59581d0be88ca37ed0300bb (ID Gumlet
+`6b1ebd083b70eba95690eb1d`, « A vérifier », « Description » vide à la fin du lot 5).
+
 ## Étapes
 
 1. Lire sans rien écrire : la page « Vidéos AVA » de J-1.08 (lien « Vidéo AVA » du plan), `sync-notion`,
