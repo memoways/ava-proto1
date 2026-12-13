@@ -1,3 +1,10 @@
+**Schémas techniques et architecture, lot 2 : production des cinématiques (13 décembre, Notion et docs, aucun code
+applicatif)** : la sous-page « 1. Production des cinématiques » a son schéma « En clair » (la boucle en 10 étapes), deux
+schémas « Technique » (chaîne des données ; états des Plans et Essais) et la source Mermaid pour les agents. Vérifié sur
+main `5e623a13` et vu dans Notion. Le schéma dit ce qui est encore manuel : dépôt Gumlet, « En test » non jouable,
+retours vers Plans, envoi. **À faire par Ulrich : relire les onglets « En clair » (hub et sous-page 1).**
+[Inventaire](schemas/README.md) · [reprise lot 3 : un tour de conversation](prompt_reprise_schemas_lot_3.md).
+
 **Schémas techniques et architecture, lot 1 : gabarit et vue d'ensemble (13 décembre, Notion et docs, aucun code
 applicatif)** : la page hub Notion a son texte d'intention, la légende des couleurs, deux onglets (« En clair » et
 « Technique ») avec chacun un schéma HTML cliquable, la source Mermaid pour les agents et le sommaire des 8 sous-pages

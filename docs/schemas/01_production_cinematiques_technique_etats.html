@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les états : Plans et Essais</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}</style>
+</head>
+<body>
+<header><h1>Les états : Plans et Essais</h1><span class="niveau">Technique 2/2</span><span class="aide">Cliquez un état</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 414" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Les états : Plans et Essais">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+<rect class="grp" x="314" y="202" width="164" height="208" rx="10"/><text class="grpt" x="322" y="215">Verdict (humain)</text>
+<path class="e" data-a="p1" data-b="p2" d="M98 48V57" marker-end="url(#fl)"/>
+<path class="e" data-a="p2" data-b="p3" d="M98 99V108" marker-end="url(#fl)"/>
+<path class="e" data-a="p3" data-b="p4" d="M98 150V159" marker-end="url(#fl)"/>
+<path class="e" data-a="p4" data-b="p5" d="M98 201V210" marker-end="url(#fl)"/>
+<path class="e" data-a="p5" data-b="p6" d="M98 252V261" marker-end="url(#fl)"/>
+<path class="e" data-a="p6" data-b="p7" d="M98 303V312" marker-end="url(#fl)"/>
+<path class="e" data-a="p7" data-b="p8" d="M98 354V363" marker-end="url(#fl)"/>
+<path class="e" data-a="e1" data-b="e2" d="M397 48V57" marker-end="url(#fl)"/>
+<path class="e" data-a="e2" data-b="e3" d="M397 99V108" marker-end="url(#fl)"/>
+<path class="e" data-a="e2" data-b="echec" d="M322 78H306" marker-end="url(#fl)"/>
+<path class="e" data-a="e3" data-b="v0" d="M397 150V224" marker-end="url(#fl)"/>
+<path class="e" data-a="v0" data-b="v1" d="M358 266V292" marker-end="url(#fl)"/>
+<path class="e" data-a="v0" data-b="v2" d="M436 266V292" marker-end="url(#fl)"/>
+<path class="e" data-a="v0" data-b="v3" d="M397 266V360" marker-end="url(#fl)"/>
+<g class="n data" data-k="p1"><title>À préparer : plan commandé</title><rect x="8" y="6" width="180" height="42" rx="8"/><text class="t" x="18" y="25">À préparer</text><text class="s" x="18" y="42">plan commandé</text></g>
+<g class="n ia" data-k="p2"><title>Prompt à relire : écrit par l'agent</title><rect x="8" y="57" width="180" height="42" rx="8"/><text class="t" x="18" y="76">Prompt à relire</text><text class="s" x="18" y="93">écrit par l'agent</text></g>
+<g class="n humain" data-k="p3"><title>Prompt validé : oui humain</title><rect x="8" y="108" width="180" height="42" rx="8"/><text class="t" x="18" y="127">Prompt validé</text><text class="s" x="18" y="144">oui humain</text></g>
+<g class="n ia" data-k="p4"><title>En génération : envoyé par l'agent</title><rect x="8" y="159" width="180" height="42" rx="8"/><text class="t" x="18" y="178">En génération</text><text class="s" x="18" y="195">envoyé par l'agent</text></g>
+<g class="n ia" data-k="p5"><title>À juger : vidéo reçue</title><rect x="8" y="210" width="180" height="42" rx="8"/><text class="t" x="18" y="229">À juger</text><text class="s" x="18" y="246">vidéo reçue</text></g>
+<g class="n humain" data-k="p6"><title>Retenu : verdict humain</title><rect x="8" y="261" width="180" height="42" rx="8"/><text class="t" x="18" y="280">Retenu</text><text class="s" x="18" y="297">verdict humain</text></g>
+<g class="n regle futur" data-k="p7"><title>En test : pas encore jouable</title><rect x="8" y="312" width="180" height="42" rx="8"/><text class="t" x="18" y="331">En test</text><text class="s" x="18" y="348">pas encore jouable</text></g>
+<g class="n humain" data-k="p8"><title>En ligne : jouable partout</title><rect x="8" y="363" width="180" height="42" rx="8"/><text class="t" x="18" y="382">En ligne</text><text class="s" x="18" y="399">jouable partout</text></g>
+<g class="n humain" data-k="aband"><title>Abandonné : tout état</title><rect x="214" y="312" width="92" height="42" rx="8"/><text class="t" x="224" y="331">Abandonné</text><text class="s" x="224" y="348">tout état</text></g>
+<g class="n data" data-k="e1"><title>À envoyer : Essai, champ État</title><rect x="322" y="6" width="150" height="42" rx="8"/><text class="t" x="332" y="25">À envoyer</text><text class="s" x="332" y="42">Essai, champ État</text></g>
+<g class="n ia" data-k="e2"><title>En cours : chez le service</title><rect x="322" y="57" width="150" height="42" rx="8"/><text class="t" x="332" y="76">En cours</text><text class="s" x="332" y="93">chez le service</text></g>
+<g class="n data" data-k="e3"><title>Reçu : vidéo déposée</title><rect x="322" y="108" width="150" height="42" rx="8"/><text class="t" x="332" y="127">Reçu</text><text class="s" x="332" y="144">vidéo déposée</text></g>
+<g class="n ext" data-k="echec"><title>Échec : erreur</title><rect x="214" y="57" width="92" height="42" rx="8"/><text class="t" x="224" y="76">Échec</text><text class="s" x="224" y="93">erreur</text></g>
+<g class="n data" data-k="v0"><title>À juger : À juger</title><rect x="322" y="224" width="150" height="42" rx="8"/><text class="t" x="332" y="243">À juger</text></g>
+<g class="n humain" data-k="v1"><title>Retenu : Retenu</title><rect x="322" y="292" width="71" height="42" rx="8"/><text class="t" x="332" y="311">Retenu</text></g>
+<g class="n humain" data-k="v2"><title>À refaire : À refaire</title><rect x="401" y="292" width="71" height="42" rx="8"/><text class="t" x="411" y="311">À refaire</text></g>
+<g class="n humain" data-k="v3"><title>Écarté : Écarté</title><rect x="361" y="360" width="73" height="42" rx="8"/><text class="t" x="371" y="379">Écarté</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>5e623a13</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-p1"><h2>À préparer</h2><p>La ligne existe avec « Modèle choisi » et « Validation » (vides : Seedance 2.0, chaque étape).</p></div>
+<div id="info-p2"><h2>Prompt à relire</h2><p>L'agent a préparé l'image et écrit le prompt à partir du gabarit, de la Direction et des Interdits.</p></div>
+<div id="info-p3"><h2>Prompt validé</h2><p>Seul un humain (Ulrich ou Romed) fait passer ici. Condition de tout envoi.</p><p>« Validation : Automatique » est prévu plus tard, non actif.</p></div>
+<div id="info-p4"><h2>En génération</h2><p>Une ligne d'Essais est créée avec le prompt figé, puis l'envoi part.</p></div>
+<div id="info-p5"><h2>À juger</h2><p>La vidéo est contrôlée et déposée dans le champ « Vidéo » de l'essai.</p></div>
+<div id="info-p6"><h2>Retenu</h2><p>Un essai est retenu par Ulrich ou Romed.</p></div>
+<div id="info-p7"><h2>En test</h2><p>L'état existe dans Plans, mais « Vidéos AVA » et le jeu ne le connaissent pas encore (lot 6). Aujourd'hui une vidéo passe de « A vérifier » à « En ligne ».</p></div>
+<div id="info-p8"><h2>En ligne</h2><p>Un humain passe la vidéo « En ligne » dans « Vidéos AVA » et archive celle qu'elle remplace. L'état du plan suit à la main.</p></div>
+<div id="info-aband"><h2>Abandonné</h2><p>Depuis n'importe quel état, quand le plan n'a pas de sens ou ne vaut pas la dépense.</p></div>
+<div id="info-e1"><h2>À envoyer</h2><p>Valeur par défaut d'un essai.</p></div>
+<div id="info-e2"><h2>En cours</h2><p>L'identifiant de tâche du service est noté.</p></div>
+<div id="info-e3"><h2>Reçu</h2><p>Copie de la vidéo dans Notion : les liens des services expirent.</p></div>
+<div id="info-echec"><h2>Échec</h2><p>Le service n'a rien rendu d'utilisable.</p></div>
+<div id="info-v0"><h2>À juger</h2><p>Champ « Verdict », distinct de l'État. Écrit « À juger » par l'agent à la réception.</p></div>
+<div id="info-v1"><h2>Retenu</h2><p>Verdict humain : l'essai part vers Gumlet, à la main aujourd'hui.</p></div>
+<div id="info-v2"><h2>À refaire</h2><p>Verdict humain : le « Commentaire humain » nourrit le prompt suivant ; « Essai précédent » garde le fil.</p></div>
+<div id="info-v3"><h2>Écarté</h2><p>Verdict humain : essai refusé.</p></div>
+</div>
+</body>
+</html>

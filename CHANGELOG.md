@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Schémas techniques et architecture : production des cinématiques (lot 2)] — 2026-12-13
+
+### Added
+- `docs/schemas/01_production_cinematiques_*` : schéma « En clair » et deux schémas « Technique » (chaîne, états),
+  Mermaid, générateur `outils/schema_01.mjs`.
+- Notion, sous-page « 1. Production des cinématiques » : intention, onglets, source pour les agents, retour au hub.
+- `docs/prompt_reprise_schemas_lot_3.md` : un tour de conversation.
+
+### Changed
+- `outils/rendu.mjs` accepte un style propre et des textes libres par schéma (schéma 0 inchangé).
+
 ## [Schémas techniques et architecture : gabarit et vue d'ensemble (lot 1)] — 2026-12-13
 
 ### Added

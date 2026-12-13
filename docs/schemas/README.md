@@ -10,6 +10,8 @@ Plan : [plan_schemas_architecture_notion.md](../plan_schemas_architecture_notion
 - **Code couleur** : IA (LLM, embedding) violet · règle, code bleu · humain orange · service externe gris · données vert.
 - **Deux niveaux** par dimension : « En clair » (Benoît, Romed, site) et « Technique » (Ulrich, agents).
 - **Pied** : « Vérifié le JJ/MM sur main `SHA` ». Changer le SHA seulement après avoir recontrôlé les faits dans le code.
+- **Lisible** : à 510 px de large, aucun texte sous 11 px (viewBox de 480 de large, comme le schéma 1 ; le schéma 0,
+  plus large, ne le respecte pas encore).
 - **Autonome** : chaque HTML tient en un fichier, sans ressource externe. Le bloc commun (style, script) vient de
   [`_gabarit.html`](_gabarit.html), entre les marqueurs `gabarit:début` et `gabarit:fin`.
 - **Mermaid** : un `.mmd` par schéma, même contenu, recopié dans le toggle « Source pour les agents » de Notion.
@@ -31,8 +33,9 @@ Plan : [plan_schemas_architecture_notion.md](../plan_schemas_architecture_notion
 | — | Gabarit | `_gabarit.html` | — | — |
 | 0 | Vue d'ensemble, En clair | `00_vue_ensemble_en_clair.html`, `.mmd` | [hub](https://app.notion.com/p/43562322e595804e95c8e61f8cbcd33d), onglet « En clair » | idem Technique |
 | 0 | Vue d'ensemble, Technique | `00_vue_ensemble_technique.html`, `.mmd` | [hub](https://app.notion.com/p/43562322e595804e95c8e61f8cbcd33d), onglet « Technique » | `src/pages/IndexPRD4.tsx`, `src/services/prd4Orchestrator.ts`, `src/services/stt/`, `src/services/tts/`, `src/services/streamingAvatar/registry.ts`, `src/services/settingsService.ts`, `src/services/posthogService.ts`, `supabase/functions/` (28), `src/integrations/supabase/types.ts`, `.github/workflows/` |
-| 1 | Production des cinématiques | à venir, lot 2 | [1.](https://app.notion.com/p/43562322e59581f3b6b5ef00ec0321f9) | `docs/plan_batterie_cinematiques.md` |
-| 2 | Un tour de conversation | à venir, lot 3 | [2.](https://app.notion.com/p/43562322e595818ea91ef21187610e86) | `prd4Orchestrator.ts`, `streamedVoiceTurn.ts`, `gameMasterPRD4.ts` |
+| 1 | Production des cinématiques, En clair | `01_production_cinematiques_en_clair.html`, `.mmd` | [1.](https://app.notion.com/p/43562322e59581f3b6b5ef00ec0321f9), onglet « En clair » | idem Technique |
+| 1 | Production des cinématiques, Technique : chaîne et états | `01_production_cinematiques_technique.html`, `_technique_etats.html`, `.mmd` | [1.](https://app.notion.com/p/43562322e59581f3b6b5ef00ec0321f9), onglet « Technique » | `supabase/functions/import-gumlet-videos/`, `_shared/gumletImport.ts`, `sync-notion/`, `videoTriggerService.ts`, `cinematicLiveRating.ts`, `cinematicFeedbackActions.ts`, `CinematicFeedbackPanel.tsx`, `docs/plan_batterie_cinematiques.md` (§ 6 bis) |
+| 2 | Un tour de conversation | à venir, lot 3 | [2.](https://app.notion.com/p/43562322e595818ea91ef21187610e86) | `prd4Orchestrator.ts`, `streamedVoiceTurn.ts`, `src/agents/gameMasterPRD4.ts` |
 | 3 | Algorithmes vidéo | à venir, lot 4 | [3.](https://app.notion.com/p/43562322e59581caa24dea94463fa626) | `cinematicSelectionRules.ts`, `extractSelection.ts` |
 | 4 | Latence | à venir, lot 5 | [4.](https://app.notion.com/p/43562322e595812e8f55c7cb6397d0ca) | `voiceTurnTelemetryV2.ts`, PostHog |
 | 5 | Notion ↔ app | à venir, lot 6 | [5.](https://app.notion.com/p/43562322e595810bb967d25308b26465) | `supabase/functions/sync-notion/`, `settingsService.ts` |

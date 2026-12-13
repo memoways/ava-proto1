@@ -1,0 +1,26 @@
+stateDiagram-v2
+  state "Plans · État" as Plans {
+    [*] --> À_préparer
+    À_préparer --> Prompt_à_relire : agent
+    Prompt_à_relire --> Prompt_validé : humain
+    Prompt_validé --> En_génération : agent
+    En_génération --> À_juger : agent
+    À_juger --> Retenu : humain
+    Retenu --> En_test : lot 6, pas encore jouable
+    En_test --> En_ligne : humain
+    En_ligne --> [*]
+  }
+  Plans --> Abandonné : humain, depuis tout état
+  state "Essais · État" as Essais {
+    [*] --> À_envoyer
+    À_envoyer --> En_cours
+    En_cours --> Reçu
+    En_cours --> Échec
+  }
+  state "Essais · Verdict" as Verdict {
+    [*] --> V_À_juger
+    V_À_juger --> V_Retenu : humain
+    V_À_juger --> À_refaire : humain
+    V_À_juger --> Écarté : humain
+  }
+  Reçu --> Verdict
