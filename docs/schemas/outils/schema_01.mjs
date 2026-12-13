@@ -3,9 +3,9 @@ import fs from "node:fs";
 import { render } from "./rendu.mjs";
 
 const OUT = new URL("../", import.meta.url).pathname;
-const footer = 'Vérifié le 13/12 sur main <code>5e623a13</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1';
+const footer = 'Vérifié le 13/12 sur main <code>ef3c9eb5</code> · source : <code>docs/schemas/</code>';
 // viewBox de 480 de large : aucun texte sous 11 px dans une colonne Notion de 510 px.
-const css = ".n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}";
+const css = ".n text.t{font-size:12.5px}.el{font-size:11px}.futur rect{stroke-dasharray:5 4}svg .grpt{font-size:11px}";
 const base = { css, footer };
 
 // ── En clair : la boucle, 10 étapes sur le pourtour d'une grille 3 × 4 ─────
@@ -31,15 +31,15 @@ const clair = {
     step("essai", "humain", 2, 2, "5. Essai retenu", ["l'équipe regarde,", "écoute et note"],
       "<p><b>Porte humaine</b> : Ulrich ou Romed regarde et écoute la vidéo, la note de 0 à 5, puis la garde ou la refuse.</p><p>Refusée : on corrige la consigne et on recommence. Certains plans sont abandonnés.</p>"),
     step("gumlet", "ext", 2, 3, "6. Hébergeur vidéo", ["la vidéo retenue", "va chez Gumlet"],
-      "<p>Gumlet est le service qui stocke les vidéos et les diffuse pendant l'appel.</p><p>Aujourd'hui, une personne y dépose le fichier à la main, puis l'app crée sa fiche dans Notion.</p>"),
-    step("test", "humain", 1, 3, "7. En test, en ligne", ["l'équipe décide ;", "« En test » : à venir"],
-      "<p><b>Porte humaine</b> : la vidéo n'entre en jeu que si une personne la passe « En ligne » dans Notion.</p><p>Une étape « En test », pour l'essayer en conversation avant de la montrer à tous, est prévue mais <b>n'existe pas encore</b>.</p>"),
+      "<p>Gumlet est le service qui stocke les vidéos et les diffuse pendant l'appel.</p><p>L'app sait l'y déposer et créer sa fiche « à vérifier » dans Notion. Ce dépôt se lance à la demande : il n'y a pas encore de bouton dans l'admin.</p>"),
+    step("test", "humain", 1, 3, "7. Mise en ligne", ["une personne la", "passe « En ligne »"],
+      "<p><b>Porte humaine</b> : la vidéo n'entre en jeu que si une personne la passe « En ligne » dans Notion.</p><p>Il n'y a pas d'étape intermédiaire : une vidéo en ligne peut être jouée partout (choix d'Ulrich, 13 décembre).</p>"),
     step("jeu", "regle", 0, 3, "8. En jeu", ["l'app la choisit", "au bon moment"],
       "<p>Pendant l'appel, des règles choisissent la cinématique qui illustre le souvenir dont le personnage parle.</p><p>Le détail de ce choix est dans la page « 3. Algorithmes vidéo ».</p>"),
     step("notes", "humain", 0, 2, "9. Notes", ["et commentaires", "des testeurs"],
       "<p>En mode test, on note chaque cinématique de 0 à 5 pendant qu'elle joue, on dicte un commentaire ou on signale un moment sans vidéo. On peut aussi le faire après l'appel.</p>"),
     step("nouveau", "ia", 0, 1, "10. Nouveau prompt", ["à partir de ce qui", "n'allait pas"],
-      "<p>Les retours disent quoi refaire ou quoi créer. L'agent réécrit la consigne, une personne la valide, et la boucle repart.</p><p>Aujourd'hui, le passage des retours au plan se fait à la main.</p>"),
+      "<p>Les retours disent quoi refaire ou quoi créer. L'agent réécrit la consigne, une personne la valide, et la boucle repart.</p><p>Dans l'admin, « Envoyer à la production » transforme un retour en plan, ou l'ajoute à un plan existant.</p>"),
   ],
   edges: [
     { a: "image", b: "plan", d: "M150 42H169" },
@@ -69,7 +69,7 @@ const chaine = {
   ...base,
   title: "Production des cinématiques : la chaîne",
   niveau: "Technique 1/2",
-  aide: "Pointillés : à la main",
+  aide: "Cliquez une boîte",
   viewBox: "0 0 480 416",
   nodes: [
     box("sources", "data", 0, 0, "Notion · Sources", ["images, extraits", "302 lignes"],
@@ -80,14 +80,14 @@ const chaine = {
       "<p>Base <code>43462322e59581539d51c7c5035cf425</code>. Prompt envoyé (figé), Service, Modèle, Coût, Vidéo, Note Ulrich, Note Romed, Verdict.</p><p>« Commentaire agent » est à l'agent ; « Commentaire humain » est à Ulrich et Romed.</p><p>« Source image » et « Extrait de référence » pointent vers Sources (sens unique).</p>"),
     box("agent", "ia", 0, 1, "Agent (Claude)", ["connecteurs Notion", "et Higgsfield"],
       "<p>Aucun code de l'app n'envoie de génération : un agent suit le circuit (<code>docs/plan_batterie_cinematiques.md</code>, § 6 bis), un essai à la fois.</p><ul><li>prépare l'image 16:9 et le prompt ;</li><li>envoie sur le tableau Higgsfield après le « Prompt validé » ;</li><li>contrôle la vidéo (<code>scripts/inspect_generated_video.swift</code>) et la dépose dans Essais.</li></ul><p>Le dépôt de l'image sur le tableau reste un geste humain.</p>"),
-    box("services", "ext", 2, 1, "Génération vidéo", ["Higgsfield utilisé", "Magnific à câbler"],
-      "<p>Utilisé à ce jour : <b>Higgsfield</b> (modèles Seedance 2.0, Grok, Kling 3.0).</p><p><b>Magnific</b> : voie prévue, pas encore ajoutée au circuit (lot 4 ter). <b>Runway</b> et <b>Grok en direct</b> : options de la base, pas de connecteur.</p><p>L'envoi automatique depuis Notion est le lot 8, non fait.</p>"),
-    box("gumlet", "ext", 2, 2, "Gumlet", ["héberge et diffuse", "dépôt à la main"],
-      "<p>Aucun code de l'app ne dépose de fichier dans Gumlet : un humain le fait. Le dépôt automatique d'un essai « Retenu » est le lot 5, non fait.</p>"),
+    box("services", "ext", 2, 1, "Génération vidéo", ["Higgsfield et", "Magnific"],
+      "<p>Utilisé à ce jour : <b>Higgsfield</b> (modèles Seedance 2.0, Grok, Kling 3.0).</p><p><b>Magnific</b> : aussi utilisé, en passant par son site. <b>Runway</b> et <b>Grok en direct</b> : options de la base, pas de connecteur.</p><p>L'envoi automatique depuis Notion est le lot 8, non fait.</p>"),
+    box("gumlet", "ext", 2, 2, "Gumlet", ["deposit-cinematic", "sans bouton"],
+      "<p>La fonction <code>deposit-cinematic</code> (admins) envoie un essai « Retenu » à Gumlet, crée la page « Vidéos AVA » en « A vérifier » et la relie au plan. Elle se lance à la demande ; pas de bouton dans l'admin.</p>"),
     box("import", "regle", 1, 2, "Import vidéo", ["import-gumlet-videos", "au clic, admin"],
       "<p>Fonction <code>supabase/functions/import-gumlet-videos</code> (admin seulement), lancée depuis Admin › Importation vidéo.</p><p>Crée dans « Vidéos AVA » la page des vidéos Gumlet absentes, État « A vérifier ». Ne modifie jamais une page existante.</p>"),
     box("videos", "data", 0, 2, "Notion · Vidéos AVA", ["fiche de jeu", "État « En ligne »"],
-      "<p>Base <code>478685a5b31e45b5bc534bcf905b9124</code>. Fiche lue par le jeu : Timeline, Jour du film, Lieu, À l'écran, Émotions, Enjeux, Personnages, Durée, Ambiance.</p><p>États : A vérifier, En ligne, Archivé. Pas encore de « En test » (lot 6). Un humain remplit la fiche et la passe « En ligne ».</p>"),
+      "<p>Base <code>478685a5b31e45b5bc534bcf905b9124</code>. Fiche lue par le jeu : Timeline, Jour du film, Lieu, À l'écran, Émotions, Enjeux, Personnages, Durée, Ambiance.</p><p>États : A vérifier, En ligne, Archivé. Un humain complète la fiche (la description n'est jamais inventée) et la passe « En ligne ».</p>"),
     box("sync", "regle", 0, 3, "sync-notion", ["lancée à la main", "« En ligne » seul"],
       "<p>Fonction <code>supabase/functions/sync-notion</code>. Ne recopie que les pages « En ligne » dans <code>video_triggers</code> ; les autres sont retirées après une passe sans erreur d'écriture.</p><p>Une cinématique est une page dont « Nature » n'est pas « Extrait du film ».</p>"),
     box("triggers", "data", 1, 3, "video_triggers", ["table Supabase", "(catalogue)"],
@@ -97,7 +97,7 @@ const chaine = {
     box("feedback", "data", 2, 4, "Retours notés", ["cinematic_feedback", "notes, commentaires"],
       "<p>Table <code>cinematic_feedback</code> : lignes <code>rating</code>, <code>comment</code>, <code>missed</code>, avec la session, le tour et la vidéo.</p><p>Écrite en appel, après l'appel et depuis l'admin. Rien n'y est modifié : chaque changement ajoute une ligne.</p>"),
     box("retours", "humain", 1, 4, "Admin · Retours", ["Décisions vidéo", "Refaire / Créer"],
-      "<p>Admin › Décisions vidéo (<code>CinematicFeedbackPanel.tsx</code>) : une carte par moment, avec une action : Algorithme, Décrire, Refaire, Créer.</p><p>« Préparer » télécharge une fiche Markdown. Rien n'est écrit dans Notion : le passage vers Plans est à la main (lot 7, non fait).</p>"),
+      "<p>Admin › Décisions vidéo (<code>CinematicFeedbackPanel.tsx</code>) : une carte par moment, avec une action : Algorithme, Décrire, Refaire, Créer.</p><p>« Envoyer à la production » (fonction <code>cinematic-plans</code>) crée un plan « À préparer » ou ajoute le retour à un plan. La carte montre le plan et la version à retester.</p>"),
   ],
   edges: [
     { a: "sources", b: "plans", both: 1, d: "M150 36H169" },
@@ -105,7 +105,7 @@ const chaine = {
     { a: "plans", b: "agent", both: 1, d: "M200 66C200 110 175 122 150 122" },
     { a: "agent", b: "services", both: 1, d: "M150 140H330", l: "envoi · vidéo rendue", lx: 240, ly: 135, anchor: "middle" },
     { a: "services", b: "essais", d: "M401 92V66" },
-    { a: "essais", b: "gumlet", dash: 1, d: "M472 36H477V208H472", l: "essai retenu", lx: 468, ly: 170, anchor: "end" },
+    { a: "essais", b: "gumlet", d: "M472 36H477V208H472", l: "essai retenu", lx: 468, ly: 170, anchor: "end" },
     { a: "gumlet", b: "import", d: "M330 208H311" },
     { a: "import", b: "videos", d: "M169 208H150" },
     { a: "videos", b: "sync", d: "M79 238V264" },
@@ -113,7 +113,7 @@ const chaine = {
     { a: "triggers", b: "jeu", d: "M311 294H330" },
     { a: "jeu", b: "feedback", d: "M401 324V350" },
     { a: "feedback", b: "retours", d: "M330 380H311" },
-    { a: "retours", b: "plans", dash: 1, d: "M169 380H160V80H215V66", l: "à la main", lx: 220, ly: 82 },
+    { a: "retours", b: "plans", d: "M169 380H160V80H215V66", l: "à la demande", lx: 220, ly: 82 },
   ],
 };
 
@@ -135,7 +135,7 @@ const etats = {
     plan("p4", "ia", 3, "En génération", "envoyé par l'agent", "<p>Une ligne d'Essais est créée avec le prompt figé, puis l'envoi part.</p>"),
     plan("p5", "ia", 4, "À juger", "vidéo reçue", "<p>La vidéo est contrôlée et déposée dans le champ « Vidéo » de l'essai.</p>"),
     plan("p6", "humain", 5, "Retenu", "verdict humain", "<p>Un essai est retenu par Ulrich ou Romed.</p>"),
-    { ...plan("p7", "regle futur", 6, "En test", "pas encore jouable", "<p>L'état existe dans Plans, mais « Vidéos AVA » et le jeu ne le connaissent pas encore (lot 6). Aujourd'hui une vidéo passe de « A vérifier » à « En ligne ».</p>") },
+    { ...plan("p7", "regle futur", 6, "En test", "non utilisé", "<p>L'option existe encore dans Plans, mais l'étape a été abandonnée le 13 décembre : une vidéo passe de « A vérifier » à « En ligne ».</p>") },
     plan("p8", "humain", 7, "En ligne", "jouable partout", "<p>Un humain passe la vidéo « En ligne » dans « Vidéos AVA » et archive celle qu'elle remplace. L'état du plan suit à la main.</p>"),
     st("aband", "humain", 214, PY(6), 92, "Abandonné", "tout état", "<p>Depuis n'importe quel état, quand le plan n'a pas de sens ou ne vaut pas la dépense.</p>"),
     st("e1", "data", 322, PY(0), 150, "À envoyer", "Essai, champ État", "<p>Valeur par défaut d'un essai.</p>"),
@@ -143,14 +143,14 @@ const etats = {
     st("e3", "data", 322, PY(2), 150, "Reçu", "vidéo déposée", "<p>Copie de la vidéo dans Notion : les liens des services expirent.</p>"),
     st("echec", "ext", 214, PY(1), 92, "Échec", "erreur", "<p>Le service n'a rien rendu d'utilisable.</p>"),
     st("v0", "data", 322, 224, 150, "À juger", "", "<p>Champ « Verdict », distinct de l'État. Écrit « À juger » par l'agent à la réception.</p>"),
-    st("v1", "humain", 322, 292, 71, "Retenu", "", "<p>Verdict humain : l'essai part vers Gumlet, à la main aujourd'hui.</p>"),
+    st("v1", "humain", 322, 292, 71, "Retenu", "", "<p>Verdict humain : <code>deposit-cinematic</code> peut alors envoyer l'essai à Gumlet.</p>"),
     st("v2", "humain", 401, 292, 71, "À refaire", "", "<p>Verdict humain : le « Commentaire humain » nourrit le prompt suivant ; « Essai précédent » garde le fil.</p>"),
     st("v3", "humain", 361, 360, 73, "Écarté", "", "<p>Verdict humain : essai refusé.</p>"),
   ],
   groups: [{ x: 314, y: 202, w: 164, h: 208, t: "Verdict (humain)" }],
   edges: [
-    ...[0, 1, 2, 3, 4, 5].map((i) => ({ a: `p${i + 1}`, b: `p${i + 2}`, d: `M98 ${PY(i) + 42}V${PY(i + 1)}` })),
-    { a: "p7", b: "p8", d: `M98 ${PY(6) + 42}V${PY(7)}` },
+    ...[0, 1, 2, 3, 4].map((i) => ({ a: `p${i + 1}`, b: `p${i + 2}`, d: `M98 ${PY(i) + 42}V${PY(i + 1)}` })),
+    { a: "p6", b: "p8", d: `M8 ${PY(5) + 21}H3V${PY(7) + 21}H8` },
     { a: "e1", b: "e2", d: "M397 48V57" },
     { a: "e2", b: "e3", d: "M397 99V108" },
     { a: "e2", b: "echec", d: "M322 78H306" },

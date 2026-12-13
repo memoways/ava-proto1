@@ -1,3 +1,9 @@
+**Schémas techniques et architecture, lot 7, dernier (13 décembre, Notion et docs, aucun code applicatif)** : les
+sous-pages « 7. Qualité et livraison » et « 8. IA, règles et écriture humaine » sont remplies ; `AGENTS.md` dit quand
+mettre un schéma à jour ; hub et page 1 remis à jour. Vérifié sur main `ef3c9eb5`. Le plan est terminé.
+**À faire par Ulrich : relire les onglets « En clair » (hub, sous-pages 1 à 8).**
+[Inventaire](schemas/README.md) · [après relecture](prompt_reprise_schemas_lot_8.md).
+
 **Schémas techniques et architecture, lot 6 : Notion, données et usages (13 décembre, Notion et docs, aucun code
 applicatif)** : la sous-page « 5. Notion ↔ app » montre ce que l'équipe écrit dans Notion, ce que le jeu en copie
 (seulement quand on synchronise) et ce qu'il renvoie ; la sous-page « 6. Données, sessions et usages » montre ce qu'une

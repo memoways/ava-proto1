@@ -199,6 +199,17 @@ sans navigateur ni transfert de sources. Détails d'identité dans le routage ci
   doublon.
 - Le compte rendu final doit contenir un lien direct vers le plan sauvegardé.
 
+## Entretien des schémas d'architecture (obligatoire)
+
+- Avant de livrer un changement, regarder l'inventaire de
+  [`docs/schemas/README.md`](docs/schemas/README.md) : si un fichier listé change
+  un parcours, une règle, un modèle ou un réglage décrit par un schéma, mettre à
+  jour dans le même lot son générateur `outils/schema_NN.mjs`, les `.html` et les
+  `.mmd`, le SHA de pied (après recontrôle des faits) et la copie Notion.
+- Si la mise à jour ne se fait pas dans ce lot, le dire dans le compte rendu en
+  nommant le schéma devenu faux. Un changement sans effet sur les schémas ne
+  demande rien.
+
 ## Prompt de reprise à chaque clôture (obligatoire)
 
 - Lorsqu'un prochain lot est identifié, livrer son prompt autonome dans le même

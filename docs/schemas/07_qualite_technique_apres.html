@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Après la fusion : jusqu'aux testeurs</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px}.n text.s{font-size:11px}svg .grpt{font-size:11px}</style>
+</head>
+<body>
+<header><h1>Après la fusion : jusqu'aux testeurs</h1><span class="niveau">Technique 2/2</span><span class="aide">Cliquez une boîte</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 394" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Après la fusion : jusqu'aux testeurs">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="main" data-b="front" d="M240 50V64H80V78" marker-end="url(#fl)"/>
+<path class="e" data-a="main" data-b="fn" d="M240 50V78" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="main" data-b="sql" d="M240 50V64H400V78" marker-end="url(#fl)" stroke-dasharray="5 4"/>
+<path class="e" data-a="front" data-b="pub" d="M80 146V174" marker-end="url(#fl)"/>
+<path class="e" data-a="pub" data-b="preuve" d="M80 242V266" marker-end="url(#fl)"/>
+<g class="n data" data-k="main"><title>main sur GitHub : memoways/ava-proto1</title><rect x="120" y="4" width="240" height="46" rx="8"/><text class="t" x="130" y="23">main sur GitHub</text><text class="s" x="130" y="40">memoways/ava-proto1</text></g>
+<g class="n ext" data-k="front"><title>Le site : synchro Lovable, préversion</title><rect x="4" y="78" width="152" height="68" rx="8"/><text class="t" x="14" y="97">Le site</text><text class="s" x="14" y="114">synchro Lovable,</text><text class="s" x="14" y="129">préversion</text></g>
+<g class="n regle" data-k="fn"><title>Fonctions Edge : à redéployer explicitement</title><rect x="164" y="78" width="152" height="68" rx="8"/><text class="t" x="174" y="97">Fonctions Edge</text><text class="s" x="174" y="114">à redéployer</text><text class="s" x="174" y="129">explicitement</text></g>
+<g class="n data" data-k="sql"><title>Migrations SQL : à appliquer par Lovable</title><rect x="324" y="78" width="152" height="68" rx="8"/><text class="t" x="334" y="97">Migrations SQL</text><text class="s" x="334" y="114">à appliquer</text><text class="s" x="334" y="129">par Lovable</text></g>
+<g class="n humain" data-k="pub"><title>Publier : sur autorisation distincte</title><rect x="4" y="174" width="152" height="68" rx="8"/><text class="t" x="14" y="193">Publier</text><text class="s" x="14" y="210">sur autorisation</text><text class="s" x="14" y="225">distincte</text></g>
+<g class="n regle" data-k="preuve"><title>Vérifier : data-commit-sha du site publié</title><rect x="4" y="266" width="152" height="68" rx="8"/><text class="t" x="14" y="285">Vérifier</text><text class="s" x="14" y="302">data-commit-sha</text><text class="s" x="14" y="317">du site publié</text></g>
+<g class="n data" data-k="env"><title>Environnements de réglages : production et bacs à sable (Ulrich, Romed, Benoît, Julien)</title><rect x="164" y="174" width="312" height="68" rx="8"/><text class="t" x="174" y="193">Environnements de réglages</text><text class="s" x="174" y="210">production et bacs à sable (Ulrich,</text><text class="s" x="174" y="225">Romed, Benoît, Julien)</text></g>
+<g class="n ia" data-k="bancs"><title>Bancs d'essai eval:* : rejeux d'appels et juge IA, lancés à la main, payants</title><rect x="164" y="266" width="312" height="68" rx="8"/><text class="t" x="174" y="285">Bancs d'essai eval:*</text><text class="s" x="174" y="302">rejeux d'appels et juge IA,</text><text class="s" x="174" y="317">lancés à la main, payants</text></g>
+<text class="el" x="320" y="364" text-anchor="middle">Trait pointillé : une action en plus, à la demande.</text>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>ef3c9eb5</code> · source : <code>docs/schemas/</code></footer>
+<div class="infos">
+<div id="info-main"><h2>main sur GitHub</h2><p>Seule version commune. Notre branche est supprimée après vérification ; <code>prune-branches.yml</code> nettoie les branches terminées.</p></div>
+<div id="info-front"><h2>Le site</h2><p>Lovable synchronise main et construit. C'est l'unique chaîne de livraison : aucun autre hébergeur.</p></div>
+<div id="info-fn"><h2>Fonctions Edge</h2><p>Une fusion, même une publication, ne remplace pas le code d'une fonction. Il faut la redéployer par Lovable, puis le prouver par un vrai appel.</p></div>
+<div id="info-sql"><h2>Migrations SQL</h2><p>La synchro n'applique pas une migration fusionnée : le SQL est appliqué par le chat Lovable, qui ajoute sa trace dans <code>drizzle/migrations</code>.</p></div>
+<div id="info-pub"><h2>Publier</h2><p>Publication par le bouton de Lovable. Une fusion ne publie rien.</p></div>
+<div id="info-preuve"><h2>Vérifier</h2><p>Avant de dire « publié », lire l'attribut <code>data-commit-sha</code> de la page en ligne et le comparer à main.</p></div>
+<div id="info-env"><h2>Environnements de réglages</h2><p>Un même site, des réglages séparés (<code>admin_settings</code> par environnement). Changer un réglage ne demande ni fusion ni publication. Le catalogue des vidéos est commun à tous (voir la sous-page 5).</p></div>
+<div id="info-bancs"><h2>Bancs d'essai eval:*</h2><p>Scripts <code>npm run eval:*</code> (recherche de souvenirs, cinématiques, extraits, latence…) et juge IA (<code>llm-judge-manual.yml</code> : référence contre candidat, coût plafonné, jamais sur la production). Ils ne bloquent aucune PR.</p><p>Ils partagent le quota des appels en direct : en lancer pendant un test fait échouer des répliques.</p></div>
+</div>
+</body>
+</html>

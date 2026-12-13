@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qui fait quoi : l'équipe, les règles, l'IA</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px}.n text.s{font-size:11px}svg .grpt{font-size:11px}</style>
+</head>
+<body>
+<header><h1>Qui fait quoi : l'équipe, les règles, l'IA</h1><span class="niveau">En clair</span><span class="aide">Cliquez une case</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 402" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Qui fait quoi : l'équipe, les règles, l'IA">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+
+<g class="n humain" data-k="perso"><title>Les personnages : qui ils sont, leurs souvenirs</title><rect x="4" y="24" width="152" height="60" rx="8"/><text class="t" x="14" y="43">Les personnages</text><text class="s" x="14" y="60">qui ils sont, leurs</text><text class="s" x="14" y="75">souvenirs</text></g>
+<g class="n humain" data-k="consignes"><title>Les consignes : ce qu'on demande à l'IA</title><rect x="4" y="94" width="152" height="60" rx="8"/><text class="t" x="14" y="113">Les consignes</text><text class="s" x="14" y="130">ce qu'on demande</text><text class="s" x="14" y="145">à l'IA</text></g>
+<g class="n humain" data-k="videos"><title>Les vidéos : validées une par une</title><rect x="4" y="164" width="152" height="60" rx="8"/><text class="t" x="14" y="183">Les vidéos</text><text class="s" x="14" y="200">validées une par</text><text class="s" x="14" y="215">une</text></g>
+<g class="n humain" data-k="juger"><title>Écouter, noter : puis corriger</title><rect x="4" y="234" width="152" height="60" rx="8"/><text class="t" x="14" y="253">Écouter, noter</text><text class="s" x="14" y="270">puis corriger</text></g>
+<g class="n humain" data-k="publier"><title>Publier : rien ne part tout seul</title><rect x="4" y="304" width="152" height="60" rx="8"/><text class="t" x="14" y="323">Publier</text><text class="s" x="14" y="340">rien ne part</text><text class="s" x="14" y="355">tout seul</text></g>
+<g class="n ia" data-k="ecouter"><title>Écrit vos mots : la voix devient du texte</title><rect x="164" y="24" width="152" height="60" rx="8"/><text class="t" x="174" y="43">Écrit vos mots</text><text class="s" x="174" y="60">la voix devient</text><text class="s" x="174" y="75">du texte</text></g>
+<g class="n ia" data-k="chercher"><title>Trouve les : souvenirs proches de votre phrase</title><rect x="164" y="94" width="152" height="60" rx="8"/><text class="t" x="174" y="113">Trouve les</text><text class="s" x="174" y="130">souvenirs proches</text><text class="s" x="174" y="145">de votre phrase</text></g>
+<g class="n ia" data-k="repondre"><title>Écrit la réplique : dans la peau du personnage</title><rect x="164" y="164" width="152" height="60" rx="8"/><text class="t" x="174" y="183">Écrit la réplique</text><text class="s" x="174" y="200">dans la peau du</text><text class="s" x="174" y="215">personnage</text></g>
+<g class="n ia" data-k="incarner"><title>Voix et visage : de synthèse</title><rect x="164" y="234" width="152" height="60" rx="8"/><text class="t" x="174" y="253">Voix et visage</text><text class="s" x="174" y="270">de synthèse</text></g>
+<g class="n ia" data-k="retenir"><title>Retient, conseille : sans parler</title><rect x="164" y="304" width="152" height="60" rx="8"/><text class="t" x="174" y="323">Retient, conseille</text><text class="s" x="174" y="340">sans parler</text></g>
+<g class="n regle" data-k="tour"><title>Quand répondre : un silence suffit</title><rect x="324" y="24" width="152" height="60" rx="8"/><text class="t" x="334" y="43">Quand répondre</text><text class="s" x="334" y="60">un silence suffit</text></g>
+<g class="n regle" data-k="garde"><title>Longueur, identité : des limites fixes</title><rect x="324" y="94" width="152" height="60" rx="8"/><text class="t" x="334" y="113">Longueur, identité</text><text class="s" x="334" y="130">des limites fixes</text></g>
+<g class="n regle" data-k="quand"><title>Quand montrer : une vidéo</title><rect x="324" y="164" width="152" height="60" rx="8"/><text class="t" x="334" y="183">Quand montrer</text><text class="s" x="334" y="200">une vidéo</text></g>
+<g class="n regle" data-k="nepas"><title>Ne jamais couper : ni le joueur, ni le personnage</title><rect x="324" y="234" width="152" height="60" rx="8"/><text class="t" x="334" y="253">Ne jamais couper</text><text class="s" x="334" y="270">ni le joueur,</text><text class="s" x="334" y="285">ni le personnage</text></g>
+<g class="n regle" data-k="garder"><title>Ce qu'on garde : et ce qu'on efface</title><rect x="324" y="304" width="152" height="60" rx="8"/><text class="t" x="334" y="323">Ce qu'on garde</text><text class="s" x="334" y="340">et ce qu'on efface</text></g>
+<text class="el" x="80" y="15" text-anchor="middle">L'équipe écrit et décide</text>
+<text class="el" x="240" y="15" text-anchor="middle">L'IA fait</text>
+<text class="el" x="400" y="15" text-anchor="middle">Des règles fixent</text>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>ef3c9eb5</code> · source : <code>docs/schemas/</code></footer>
+<div class="infos">
+<div id="info-perso"><h2>Les personnages</h2><p>Les fiches de Max et d'Emma et leurs souvenirs sont écrits par l'équipe dans Notion.</p></div>
+<div id="info-consignes"><h2>Les consignes</h2><p>Les textes qui disent à l'IA comment répondre, et le cadre de l'expérience, viennent de l'équipe.</p></div>
+<div id="info-videos"><h2>Les vidéos</h2><p>Une IA peut animer une image ; une personne juge le résultat et décide de le mettre en jeu.</p></div>
+<div id="info-juger"><h2>Écouter, noter</h2><p>Seule une personne dit si un appel sonne juste. Ses notes servent à corriger consignes, règles et vidéos.</p></div>
+<div id="info-publier"><h2>Publier</h2><p>Le site n'est mis en ligne que sur une publication autorisée.</p></div>
+<div id="info-ecouter"><h2>Écrit vos mots</h2><p>Un service de reconnaissance vocale.</p></div>
+<div id="info-chercher"><h2>Trouve les</h2><p>Elle compare le sens de votre phrase à celui des souvenirs écrits par l'équipe. Elle n'en invente pas.</p></div>
+<div id="info-repondre"><h2>Écrit la réplique</h2><p>À partir de la fiche, des souvenirs et de ce qui s'est dit. Elle peut se tromper : c'est pour cela qu'on écoute et qu'on note.</p></div>
+<div id="info-incarner"><h2>Voix et visage</h2><p>La voix de chaque personnage, et pour Max un visage animé.</p></div>
+<div id="info-retenir"><h2>Retient, conseille</h2><p>Après chaque réponse, une IA (le « maître du jeu ») note ce qu'il faut retenir sur vous et conseille le personnage pour la suite. Personne ne le relit avant.</p></div>
+<div id="info-tour"><h2>Quand répondre</h2><p>La fin de votre phrase est décidée par une durée de silence, pas par une IA.</p></div>
+<div id="info-garde"><h2>Longueur, identité</h2><p>La longueur des répliques grandit avec la conversation, et l'identité du personnage est vérifiée.</p></div>
+<div id="info-quand"><h2>Quand montrer</h2><p>Fréquence, déjà vu, ordre des jours du film : des règles décident ; une IA n'aide qu'à choisir parmi les vidéos permises.</p></div>
+<div id="info-nepas"><h2>Ne jamais couper</h2><p>Une vidéo attend que la phrase soit finie.</p></div>
+<div id="info-garder"><h2>Ce qu'on garde</h2><p>Ce qu'un appel enregistre est fixé par le code (voir la sous-page 6).</p></div>
+</div>
+</body>
+</html>

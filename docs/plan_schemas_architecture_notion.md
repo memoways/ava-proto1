@@ -100,3 +100,9 @@ Chaque lot à partir du lot 1 est livré ainsi :
   l'écran admin et l'appel d'un bac à sable ne complètent pas un champ manquant de la même façon ; supprimer une partie
   laisse des mesures, des résumés et la copie Notion du questionnaire. Reprise :
   [lot 7](prompt_reprise_schemas_lot_7.md).
+- Lot 7, dernier (13 décembre 2026) : sous-pages 7 et 8 remplies (six schémas), règle d'entretien dans `AGENTS.md`,
+  relecture du hub et des sous-pages. Schéma 0 redessiné (aucun texte sous 11 px) et passé à 30 fonctions ; page 1
+  remise à jour après les lots cinématiques 5 à 7 (dépôt `deposit-cinematic`, « Envoyer à la production », « En test »
+  abandonné). Vérifié sur main `ef3c9eb5` ; les pages 2 à 6 gardent leur SHA, le code qu'elles décrivent n'ayant pas
+  changé. Plan terminé. Reste : relecture des onglets « En clair » par Ulrich (hub, sous-pages 1 à 8) ; correctifs
+  facultatifs : [reprise après relecture](prompt_reprise_schemas_lot_8.md).
