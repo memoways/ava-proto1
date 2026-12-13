@@ -15,21 +15,19 @@ avec la vidéo rendue copiée dans la ligne.
 
 - Lots 0 à 3 faits. Plan : section 5, « Fait au lot 3 » (gabarit, six plans, extraits, point droits).
 - Workspace Notion : Gamilab, get-self `7e1a9a09-09cb-4deb-a306-83a29b831bc2` (à vérifier avant toute écriture).
-- Plans : `collection://43462322-e595-819e-9e73-000b8bb63cad`, 6 lignes « Prompt à relire » à la fin du lot 3.
+- Plans : `collection://43462322-e595-819e-9e73-000b8bb63cad`, 6 lignes « Prompt validé » (13 décembre).
   Proposition de manche 1 : J-1.08 (`43562322e595815abb83e1885fd6935c`) et J-1.10 (`43562322e595818ea6afc981a335530f`).
 - Essais : `collection://43462322-e595-8133-ba37-000be2c03916` (vide). Sources :
   `collection://43462322-e595-8174-bc5a-000b6d1eb75b`.
 - Services : section 2 du plan (Magnific et Higgsfield par connecteur ; Runway et Grok en direct seulement avec un
   compte ou une clé fournis par Ulrich, sinon hors manche 1).
 
-## Conditions avant tout envoi (sinon : s'arrêter et le dire)
+## Conditions
 
-1. Les plans de la manche sont **« Prompt validé »** dans Notion, par Ulrich ou Romed (jamais par l'agent).
-2. La **réponse de Romed sur les droits** est écrite (date, qui, quoi) dans le plan ou sur la tâche de référence.
-3. Pour « image + extrait » : l'extrait découpé est dans Sources (Type « Extrait de référence ») ; sinon, ne
-   tester que « image seule » et le noter.
-4. **Devis** pour la série (outils de devis des connecteurs, qui ne lancent rien), montré à Ulrich, et son **accord
-   écrit pour cette série** avant d'envoyer.
+Droits acquis : jamais une question ni une condition. Les six plans sont « Prompt validé » (13 décembre). Ne
+s'arrêter que s'il manque une clé API ou un connecteur.
+1. Pour « image + extrait » : l'extrait découpé est dans Sources ; sinon, tester « image seule » et le noter.
+2. Devis par les outils des connecteurs (gratuits), noté dans la comparaison ; envoyer sans attendre.
 
 ## À faire
 
@@ -50,10 +48,9 @@ avec la vidéo rendue copiée dans la ligne.
 ## Limites
 
 Écritures Notion autorisées : lignes d'Essais, état des Plans de la manche (« En génération », « À juger »
-seulement), les relations qui en découlent, les deux tâches (reçu). **Jamais** « Prompt validé », « Retenu »,
-« En test » ni « En ligne » (c'est un humain). Aucun champ de Sources modifié, aucune modification de « Vidéos AVA »,
-Base Caractères en lecture seule (interdiction formelle). Envois payants seulement après devis et accord par série,
-dans le plafond accordé ; aucun dépôt Gumlet, aucune automatisation, aucun réglage, migration, redéploiement ni
+seulement), les relations qui en découlent, les deux tâches (reçu). **Jamais** « Retenu », « En test » ni
+« En ligne » (c'est un humain). Son des vidéos : ambiance naturelle seulement, jamais de musique ni de paroles. Aucun champ de Sources modifié, aucune modification de « Vidéos AVA »,
+Base Caractères en lecture seule (interdiction formelle). Envois payants sur les crédits des services, coût noté par essai ; aucun dépôt Gumlet, aucune automatisation, aucun réglage, migration, redéploiement ni
 publication. Dossier Dropbox en lecture seule. Secrets : jamais dans un prompt ni un fichier versionné ; clé
 éventuelle par `~/CodeProjects/_shared/scripts/agent-env` seulement ; aucun accès au Trousseau. Ne pas lancer d'eval
 qui partage le quota LLM pendant un appel d'Ulrich.

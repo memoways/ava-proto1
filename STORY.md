@@ -12,8 +12,9 @@
 La matinée devant le chalet a maintenant ses six plans. Chacun part d'une image du film et ne demande presque rien
 au service : le vent dans les cheveux, la fumée qui dérive, un souffle, la caméra qui s'approche. Les visages restent
 ceux des acteurs, exactement. Pour la mort de Peter, on ne voit ni Agotha ni le corps : on voit Max, Emma et Léo
-pétrifiés. Ulrich a lu ce plan-là avant les autres et l'a gardé tel quel. Rien n'est parti : un humain doit encore
-valider chaque prompt, et Romed doit dire si les visages du film peuvent aller chez ces services.
+pétrifiés. Ulrich a lu ce plan-là avant les autres et l'a gardé tel quel, puis a tranché : les droits sont acquis, ce
+n'est jamais une question ; les six prompts sont validés. Personne ne parle dans ces plans, aucune musique ; seulement
+le vent, l'herbe, les bruits du lieu, et un jeu aussi sobre que l'image de départ.
 
 ## 2026-12-13 — Chaque image a retrouvé son jour
 
