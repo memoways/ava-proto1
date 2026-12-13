@@ -13,8 +13,8 @@ découpe en lots, un par conversation.
   [lot 2, décrire les sources](prompt_reprise_batterie_lot_2_decrire_sources.md) (fait le 13 décembre) ·
   [lot 3, plans et prompts du pilote](prompt_reprise_batterie_lot_3_plans_prompts.md) (fait le 13 décembre) ·
   [lot 4, pilote de génération à la main](prompt_reprise_batterie_lot_4_pilote_generation.md) (manche 1 faite le
-13 décembre ; [reprise manche 2](prompt_reprise_batterie_lot_4_manche_2.md)) · lot 4 bis, circuit complet (fait le
-  13 décembre).
+13 décembre ; [reprise manche 2](prompt_reprise_batterie_lot_4_manche_2.md), faite le 13 décembre) · lot 4 bis,
+  circuit complet (fait le 13 décembre) · [lot 4 ter, Magnific](prompt_reprise_batterie_lot_4_ter_magnific.md) (à faire).
 
 ## 1. Pourquoi
 
@@ -419,6 +419,17 @@ par demi-seconde). Recadrage : `sips -c 1012 1800 source.png --out recadre.png` 
 **Commentaires** : l'agent écrit seulement dans « Commentaire agent » ; « Commentaire humain » (après les notes) est à
 Ulrich et Romed, et un agent n'y écrit que sur leur demande. Avant d'écrire un champ texte, relire la ligne.
 
+**Réglage Higgsfield qui marche** (manche 2) : modèle `seedance_2_0`, image passée en `input_images` (référence ; il
+n'y a pas d'entrée « image de départ »), `{duration, aspect_ratio: "16:9", resolution: "720p", generate_audio: true}`.
+27 crédits pour 6 s, 31,5 pour 7 s. Résultat en environ 4 minutes (attente en tâche de fond, puis `canvas_read`).
+Dépôt dans Notion : envoyer le fichier avec `type=application/mp4` (`video/mp4` est refusé).
+
+**Avant d'envoyer** : relire le prompt **contre son image** (qui est de dos, de profil, à gauche, à droite ; où
+pointe l'arme) et se demander si le plan a un sens ; sinon le marquer « Abandonné » sans dépenser.
+
+**En contrôlant** : la stabilité ne suffit pas. Vérifier aussi que l'arme vise comme sur l'image et que chaque visage
+reste crédible ; agrandir les visages en cas de doute.
+
 **Lire le son** : un coup de feu donne une pointe forte dans la première demi-seconde (au-dessus de -10 dB) ; une
 ambiance trop faible reste sous -45 dB en moyenne. Le contrôle ne reconnaît ni musique ni paroles : un humain écoute.
 
@@ -443,6 +454,18 @@ fonction serveur **seulement** si une API payée par un abonnement existant le p
   J-1.06 revient « Prompt à relire ».
 - Image déposée à la main pour J-1.06 : aucune voie de dépôt automatique trouvée.
 
+### Fait au lot 4, manche 2 (13 décembre 2026)
+
+Trois essais Seedance 2.0 (81 crédits), [rapport](eval/cinematiques_pilote_manche2_higgsfield_20261213.md).
+
+- **J-1.06** : « À refaire » (le pistolet ne pointe pas Emma, visage non crédible). Ulrich y reviendra plus tard.
+- **J-1.07** : « Retenu », 4/5. **J-1.12** : jugé « Bon » en conversation, « À juger » dans Notion.
+- **J-1.09** : « Abandonné » par Ulrich, la cinématique n'a pas de sens ; aucun essai ni remplacement.
+- **J-1.10** : essai 2 gardé ; la correction à deux images n'a pas été envoyée.
+- Décision d'Ulrich : finaliser la mécanique Higgsfield (ci-dessus), puis câbler Magnific et le tester sur d'autres
+  images et d'autres moments (lot 4 ter).
+- Écart : ambiance entre -45 et -50 dB malgré la demande du prompt ; aucun correctif appliqué.
+
 ## 6. Lots (un par conversation)
 
 | Lot | Livrable | Validation | Autorisations propres au lot |
@@ -451,6 +474,7 @@ fonction serveur **seulement** si une API payée par un abonnement existant le p
 | **2. Décrire les sources** | Brouillon jour, lieu, à l'écran, souvenirs, cadre sur les 302 lignes, « Relu » décoché ; J-1 (209 à 261) en premier | Relecture d'Ulrich ou Romed sur la scène pilote | Écrire dans Sources seulement ; aucun appel payant |
 | **3. Plans et prompts du pilote** | 6 plans C4 (J-1.06 à J-1.10, J-1.12) avec sources choisies, gabarit « souvenir suspendu », brouillons de prompt ; liste des extraits à découper (droits acquis) | Les 6 plans « Prompt validé » (13 décembre, sur ordre d'Ulrich) | Écrire dans Plans ; aucune génération |
 | **4. Pilote de génération, à la main** | Manche 1 : 2 plans × 4 services ; manche 2 : les meilleurs services sur les 4 autres plans. Essais rangés, comparaison dans `docs/eval/` | Notes d'Ulrich et de Romed ; au moins un essai « Retenu » par plan ou une raison écrite | Envois sur les abonnements existants (Higgsfield, Magnific, Runway, Grok), coût noté par essai ; pas de nouveau service payant |
+| **4 ter. Magnific, autres images et moments** | Voie Magnific ajoutée au § 6 bis ; 2 ou 3 moments hors pilote essayés ; comparaison avec Higgsfield | Choix des moments et verdicts d'Ulrich | Écrire dans Plans et Essais ; envois sur l'abonnement Magnific, un à la fois, prix donné avant |
 | **5. Dépôt Gumlet et page « Vidéos AVA »** | Fonction qui dépose un essai « Retenu » dans Gumlet et crée la page préremplie depuis le plan | Une vidéo du pilote arrivée dans « Vidéos AVA », champs justes | Code, redéploiement de la fonction, création de pages dans « Vidéos AVA », sur accord |
 | **6. État « En test »** | Option « En test » ; `sync-notion` et sélection : jouable seulement en mode test | Une vidéo « En test » vue en sandbox, absente ailleurs | Option ajoutée à « Vidéos AVA », migration via Lovable, redéploiement, sur accord |
 | **7. Page Retours → production** | « Envoyer à la production » crée ou complète un plan ; la page montre l'état du plan et la version à retester | Un retour réel devenu plan, puis retesté | Code, écriture dans Plans |

@@ -1,3 +1,9 @@
+**Cinématiques, lot 4 manche 2 : fin du pilote sur Higgsfield (13 décembre, Notion, aucun code applicatif)** :
+J-1.07, J-1.08 et J-1.10 retenus, J-1.12 jugé bon en conversation, J-1.06 à refaire plus tard, J-1.09 abandonné.
+Son d'ambiance faible. Rien n'est dans Gumlet ni en jeu. Suite demandée : Magnific sur d'autres images et moments.
+[Rapport](eval/cinematiques_pilote_manche2_higgsfield_20261213.md) ·
+[reprise](prompt_reprise_batterie_lot_4_ter_magnific.md).
+
 **Cinématiques, lot 4 bis : circuit de génération (13 décembre, Notion et Higgsfield, aucun code applicatif)** :
 une ligne de Plans commande un essai, l'agent génère, contrôle et dépose la vidéo dans Essais. J-1.06 **écarté par
 Ulrich (1/5)** : la caméra traverse Agotha. J-1.10 essai 2 « À juger » : coup de feu entendu, taches inventées sur
