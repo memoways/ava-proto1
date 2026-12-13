@@ -11,6 +11,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
   Aucun code ni migration.
 - Notion « Vidéos AVA » : « Description » de J-1.08 complétée ; vidéos synchronisées (87), J-1.08 jouée en sandbox.
 - Reprise du lot 7.
+- `sync-notion` redéployée le 13 décembre (accord d'Ulrich, code `0ee790fe`), vidéos resynchronisées : 87, dont 53 avec leur durée réelle et 20 avec jour du film et lieu.
 
 ## [Schémas techniques et architecture : les algorithmes vidéo (lot 4)] — 2026-12-13
 

@@ -15,8 +15,7 @@ l'état du plan et la version à retester. Preuve : un retour réel devenu plan.
 - **Pas d'état « En test »** et pas de protection en plus : décision d'Ulrich du 13 décembre. Ne pas le reproposer.
 - Aujourd'hui la page Retours n'écrit pas dans Notion : « Préparer » télécharge une fiche Markdown
   (`productionSheet`, `src/services/cinematicFeedbackActions.ts`).
-- La `sync-notion` en service est en retard sur `main` (durée, jour, lieu, ambiance non copiés) : à signaler, sans la
-  redéployer sans accord.
+- La `sync-notion` en service est à jour depuis le 13 décembre (durée, jour et lieu copiés).
 
 ## Étapes
 
