@@ -492,7 +492,10 @@ Deux essais Seedance 2.0 sur Magnific (3360 crédits), [rapport](eval/cinematiqu
   « Vidéos AVA » en « A vérifier » → lien « Vidéo AVA » dans le plan. Réponse `processing` : rappeler la fonction.
 - « Personnages » vient des souvenirs ; un personnage secondaire devient « autre personne » dans « À l'écran ».
   « Description », « Thèmes », « Émotions » et « Enjeux » restent vides : rien n'est inventé.
-- Appel réel : après fusion et redéploiement ; résultat dans Notion (plan J-1.08).
+- Preuve (13/12, J-1.08) : d'abord `notion_404` tant que la connexion Notion de l'application ne voyait pas les deux
+  bases cinématiques. Ensuite Gumlet est resté en traitement plus longtemps que l'attente de la fonction : deux réponses
+  `processing`, puis `done` au rappel suivant, sans second dépôt. Une seule page, « A vérifier », « Type » vide (sans
+  effet sur la sélection).
 
 ## 6. Lots (un par conversation)
 

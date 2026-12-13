@@ -1,6 +1,7 @@
-**Cinématiques, lot 5 : dépôt d'un essai « Retenu » (13 décembre)** : fonction `deposit-cinematic` (admins), à
-redéployer par Lovable après fusion. Preuve prévue sur J-1.08 : voir le lien « Vidéo AVA » du plan dans Notion. La page
-créée reste « A vérifier », donc non jouable ; sa « Description » est à écrire par un humain. Pas de bouton dans l'admin.
+**Cinématiques, lot 5 : dépôt d'un essai « Retenu » (13 décembre)** : fonction `deposit-cinematic` (admins),
+redéployée et prouvée sur J-1.08 : vidéo dans Gumlet, page « Vidéos AVA » en « A vérifier » (non jouable), liée au plan.
+Sa « Description » est à écrire par un humain. Pas de bouton dans l'admin. La connexion Notion de l'application doit
+avoir accès à « Plans » et « Essais cinématiques » (donné le 13/12).
 [Plan](plan_batterie_cinematiques.md) · [reprise lot 6 : « En test »](prompt_reprise_batterie_lot_6_etat_en_test.md).
 
 **Cinématiques, lot 4 ter : Magnific hors pilote (13 décembre, Notion et Magnific, aucun code applicatif)** :
