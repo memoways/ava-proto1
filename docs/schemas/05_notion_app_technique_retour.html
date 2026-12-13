@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De l'app vers Notion</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px}.n text.s{font-size:11px}</style>
+</head>
+<body>
+<header><h1>De l'app vers Notion</h1><span class="niveau">Technique</span><span class="aide">Cliquez une boîte</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 368" preserveAspectRatio="xMidYMin meet" role="img" aria-label="De l'app vers Notion">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="q" data-b="sq" d="M136 39H152V60H170" marker-end="url(#fl)"/>
+<path class="e" data-a="tr" data-b="sq" d="M136 97H152V76H170" marker-end="url(#fl)"/>
+<path class="e" data-a="sq" data-b="nq" d="M306 68H340" marker-end="url(#fl)"/>
+<path class="e" data-a="fb" data-b="cp" d="M136 183H170" marker-end="url(#fl)"/>
+<path class="e" data-a="cp" data-b="np" d="M306 183H340" marker-end="url(#fl)"/>
+<path class="e" data-a="es" data-b="dc" d="M136 283H170" marker-end="url(#fl)"/>
+<path class="e" data-a="dc" data-b="nv" d="M306 276H322V259H340" marker-end="url(#fl)"/>
+<path class="e" data-a="dc" data-b="gu" d="M306 292H322V317H340" marker-end="url(#fl)"/>
+<g class="n ext" data-k="q"><title>Fin de partie : Questionnaire du joueur</title><rect x="4" y="16" width="132" height="46" rx="8"/><text class="t" x="14" y="35">Fin de partie</text><text class="s" x="14" y="52">le joueur répond</text></g>
+<g class="n humain" data-k="tr"><title>Admin : lecture : Réponses écrites en une autre langue</title><rect x="4" y="74" width="132" height="46" rx="8"/><text class="t" x="14" y="93">Admin : lecture</text><text class="s" x="14" y="110">française</text></g>
+<g class="n humain" data-k="fb"><title>Admin : retour : Retour sur une vidéo</title><rect x="4" y="160" width="132" height="46" rx="8"/><text class="t" x="14" y="179">Admin : retour</text><text class="s" x="14" y="196">« à la production »</text></g>
+<g class="n ext" data-k="es"><title>Essai « Retenu » : Un essai de vidéo choisi</title><rect x="4" y="260" width="132" height="46" rx="8"/><text class="t" x="14" y="279">Essai « Retenu »</text><text class="s" x="14" y="296">agent de production</text></g>
+<g class="n regle" data-k="sq"><title>sync-questionnaire : Fonction Edge sync-questionnaire</title><rect x="170" y="45" width="136" height="46" rx="8"/><text class="t" x="180" y="64">sync-questionnaire</text><text class="s" x="180" y="81">une ligne par partie</text></g>
+<g class="n regle" data-k="cp"><title>cinematic-plans : Fonction Edge cinematic-plans</title><rect x="170" y="160" width="136" height="46" rx="8"/><text class="t" x="180" y="179">cinematic-plans</text><text class="s" x="180" y="196">admin seulement</text></g>
+<g class="n regle" data-k="dc"><title>deposit-cinematic : Fonction Edge deposit-cinematic</title><rect x="170" y="260" width="136" height="46" rx="8"/><text class="t" x="180" y="279">deposit-cinematic</text><text class="s" x="180" y="296">envoi et dépôt</text></g>
+<g class="n data" data-k="nq"><title>Questionnaire AVA : Base Notion des réponses</title><rect x="340" y="45" width="136" height="46" rx="8"/><text class="t" x="350" y="64">Questionnaire AVA</text><text class="s" x="350" y="81">base Notion</text></g>
+<g class="n data" data-k="np"><title>Plans : Base Notion des plans</title><rect x="340" y="160" width="136" height="46" rx="8"/><text class="t" x="350" y="179">Plans</text><text class="s" x="350" y="196">cinématiques</text></g>
+<g class="n data" data-k="nv"><title>Vidéos AVA : Nouvelle fiche à relire</title><rect x="340" y="236" width="136" height="46" rx="8"/><text class="t" x="350" y="255">Vidéos AVA</text><text class="s" x="350" y="272">État = A vérifier</text></g>
+<g class="n ext" data-k="gu"><title>Gumlet : Service d'hébergement</title><rect x="340" y="294" width="136" height="46" rx="8"/><text class="t" x="350" y="313">Gumlet</text><text class="s" x="350" y="330">hébergement vidéo</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>vérifié le 13/12 sur main <code>534d0921</code></footer>
+<div class="infos">
+<div id="info-q"><h2>Fin de partie</h2><p><code>sessionService.ts</code>, <code>prd4Questionnaire.ts</code>. Chemin ouvert au joueur, protégé par <code>enforceGameRequest</code>.</p></div>
+<div id="info-tr"><h2>Admin : lecture</h2><p>Action <code>french_reading</code> : ajoute la lecture française des réponses non françaises.</p></div>
+<div id="info-fb"><h2>Admin : retour</h2><p><code>cinematicPlansService.ts</code>, bouton « Envoyer à la production ».</p></div>
+<div id="info-es"><h2>Essai « Retenu »</h2><p>Ligne de la base « Essais » à l'état Retenu. Aucun bouton de l'app n'appelle ce dépôt : il est lancé par les agents ou un administrateur.</p></div>
+<div id="info-sq"><h2>sync-questionnaire</h2><p>Écrit et complète la ligne de la partie ; une ligne « Complété » n'est jamais rouverte (questionnaire conversationnel).</p></div>
+<div id="info-cp"><h2>cinematic-plans</h2><p>Lit les plans ; crée un plan, ou ajoute « Retours de conversation » à un plan existant sans toucher au reste.</p></div>
+<div id="info-dc"><h2>deposit-cinematic</h2><p>Envoie le fichier à Gumlet, crée la fiche « Vidéos AVA », note « ID Gumlet » et « Vidéo AVA » sur l'essai.</p></div>
+<div id="info-nq"><h2>Questionnaire AVA</h2><p>Contient les réponses des joueurs. Supprimer une partie dans l'app ne supprime pas cette ligne.</p></div>
+<div id="info-np"><h2>Plans</h2><p>Voir la sous-page 1 (Production des cinématiques).</p></div>
+<div id="info-nv"><h2>Vidéos AVA</h2><p>La fiche reste hors du jeu tant qu'un humain ne l'a pas passée « En ligne » puis synchronisée.</p></div>
+<div id="info-gu"><h2>Gumlet</h2><p>Héberge et diffuse les fichiers vidéo.</p></div>
+</div>
+</body>
+</html>

@@ -1,3 +1,11 @@
+**Schémas techniques et architecture, lot 6 : Notion, données et usages (13 décembre, Notion et docs, aucun code
+applicatif)** : la sous-page « 5. Notion ↔ app » montre ce que l'équipe écrit dans Notion, ce que le jeu en copie
+(seulement quand on synchronise) et ce qu'il renvoie ; la sous-page « 6. Données, sessions et usages » montre ce qu'une
+partie laisse, où on le consulte et ce que la suppression n'efface pas (mesures, résumés, copie Notion du
+questionnaire). Vérifié sur main `534d0921`.
+**À faire par Ulrich : relire les onglets « En clair » (hub, sous-pages 1 à 6).**
+[Inventaire](schemas/README.md) · [reprise lot 7 : qualité, IA et écriture humaine](prompt_reprise_schemas_lot_7.md).
+
 **Cinématiques, lot 7 : page Retours → production (13 décembre)** : « Envoyer à la production » (cartes « Refaire » et
 « Créer ») crée ou complète un plan ; la carte montre le plan, son état et la version à retester. Le plan est retrouvé
 par l'appel et le tour écrits dans « Retours de conversation » (« 6c80fb87 t4 »). Fonction `cinematic-plans` déployée

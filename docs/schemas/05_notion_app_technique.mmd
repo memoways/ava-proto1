@@ -1,0 +1,29 @@
+flowchart LR
+  bc["Base Caractères<br/>État = En cours"]:::humain
+  bv["Vidéos AVA<br/>État = En ligne"]:::humain
+  bj["LLM-as-judge<br/>corpus Max"]:::humain
+  sn["sync-notion<br/>admin seulement<br/>tout, champs seuls<br/>ou mémoire seule"]:::regle
+  se["sync-eval-items<br/>admin seulement"]:::regle
+  tc["characters<br/>commune à tous"]:::data
+  tp["character_prompts<br/>par environnement"]:::data
+  te["embeddings<br/>mémoire (RAG)"]:::data
+  tv["video_triggers<br/>commune à tous"]:::data
+  tj["eval_items<br/>corpus de test"]:::data
+  uv["update-notion-video<br/>vidéo éditée en admin"]:::regle
+  ig["import-gumlet-videos<br/>nouvelles vidéos"]:::regle
+  bc --> sn
+  bv --> sn
+  sn --> tc
+  sn --> tp
+  sn --> te
+  sn --> tv
+  bj --> se
+  se --> tj
+  uv --> bv
+  uv -.-> tv
+  ig --> bv
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a

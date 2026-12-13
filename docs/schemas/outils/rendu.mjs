@@ -47,3 +47,12 @@ ${s.nodes.map((n) => `<div id="info-${n.k}"><h2>${esc(n.t)}</h2>${n.info}</div>`
 </html>
 `;
 }
+
+// Même contenu que le bloc HTML, en Mermaid : boîtes et liaisons d'un schéma.
+export function mmd(s, direction = "TD") {
+  const txt = (v) => v.replace(/"/g, "'");
+  return `flowchart ${direction}\n`
+    + s.nodes.map((n) => `  ${n.k}["${[n.t, ...(n.s || [])].map(txt).join("<br/>")}"]:::${n.c}`).join("\n") + "\n"
+    + s.edges.map((e) => `  ${e.a} ${e.both ? "<-->" : e.dash ? "-.->" : "-->"}${e.l ? `|"${txt(e.l)}"|` : ""} ${e.b}`).join("\n") + "\n"
+    + "  classDef ia fill:#f3edff,stroke:#7c3aed\n  classDef regle fill:#eaf1ff,stroke:#2563eb\n  classDef humain fill:#fff1e7,stroke:#ea580c\n  classDef ext fill:#f1f2f4,stroke:#6b7280\n  classDef data fill:#e9f8ee,stroke:#16a34a\n";
+}

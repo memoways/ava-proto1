@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réglages par environnement : deux lectures</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px}.n text.s{font-size:11px}</style>
+</head>
+<body>
+<header><h1>Réglages par environnement : deux lectures</h1><span class="niveau">Technique</span><span class="aide">Cliquez une boîte</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 394" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Réglages par environnement : deux lectures">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="a1" data-b="a2" d="M118 72V96" marker-end="url(#fl)"/>
+<path class="e" data-a="a2" data-b="a3" d="M118 142V166" marker-end="url(#fl)"/>
+<path class="e" data-a="a3" data-b="a4" d="M118 212V252" marker-end="url(#fl)"/>
+<path class="e" data-a="b1" data-b="b2" d="M362 72V96" marker-end="url(#fl)"/><text class="el" x="370" y="88">non</text>
+<path class="e" data-a="b2" data-b="b3" d="M362 142V166" marker-end="url(#fl)"/><text class="el" x="370" y="158">non</text>
+<path class="e" data-a="b3" data-b="b4" d="M362 212V252" marker-end="url(#fl)"/>
+<path class="e" data-a="a4" data-b="ec" d="M118 298V334" marker-end="url(#fl)"/>
+<path class="e" data-a="b4" data-b="ec" d="M362 298V334" marker-end="url(#fl)"/>
+<g class="n regle" data-k="a1"><title>1. Défauts du code : Valeurs écrites dans le code</title><rect x="4" y="26" width="228" height="46" rx="8"/><text class="t" x="14" y="45">1. Défauts du code</text><text class="s" x="14" y="62">la base de départ</text></g>
+<g class="n data" data-k="a2"><title>2. puis la ligne « prod » : admin_settings, environnement prod</title><rect x="4" y="96" width="228" height="46" rx="8"/><text class="t" x="14" y="115">2. puis la ligne « prod »</text><text class="s" x="14" y="132">base commune à tous</text></g>
+<g class="n data" data-k="a3"><title>3. puis le bac à sable : Ligne sandbox</title><rect x="4" y="166" width="228" height="46" rx="8"/><text class="t" x="14" y="185">3. puis le bac à sable</text><text class="s" x="14" y="202">seulement ce qu'il change</text></g>
+<g class="n regle" data-k="a4"><title>Résultat : champ par champ : resolveSettingRows</title><rect x="4" y="252" width="228" height="46" rx="8"/><text class="t" x="14" y="271">Résultat : champ par champ</text><text class="s" x="14" y="288">environmentContext.ts</text></g>
+<g class="n data" data-k="b1"><title>Ligne du bac à sable ? : Ligne entière du bac à sable</title><rect x="248" y="26" width="228" height="46" rx="8"/><text class="t" x="258" y="45">Ligne du bac à sable ?</text><text class="s" x="258" y="62">si oui : elle seule</text></g>
+<g class="n data" data-k="b2"><title>Sinon la ligne « prod » : Ligne prod</title><rect x="248" y="96" width="228" height="46" rx="8"/><text class="t" x="258" y="115">Sinon la ligne « prod »</text><text class="s" x="258" y="132">en entier</text></g>
+<g class="n regle" data-k="b3"><title>Sinon les défauts du code : Ni l'une ni l'autre</title><rect x="248" y="166" width="228" height="46" rx="8"/><text class="t" x="258" y="185">Sinon les défauts du code</text><text class="s" x="258" y="202">aucune copie ancienne gardée</text></g>
+<g class="n regle" data-k="b4"><title>Puis les champs manquants : experienceSettings.ts</title><rect x="248" y="252" width="228" height="46" rx="8"/><text class="t" x="258" y="271">Puis les champs manquants</text><text class="s" x="258" y="288">pris dans le code, pas dans prod</text></g>
+<g class="n humain" data-k="ec"><title>Effet : l'écran admin peut afficher la valeur prod : Un champ absent d'une ligne sandbox</title><rect x="4" y="334" width="472" height="46" rx="8"/><text class="t" x="14" y="353">Effet : l'écran admin peut afficher la valeur prod</text><text class="s" x="14" y="370">et l'appel d'un bac à sable jouer le défaut du code</text></g>
+<text class="el" x="118" y="14" text-anchor="middle">Écran de l'admin</text>
+<text class="el" x="362" y="14" text-anchor="middle">Appel d'un joueur</text>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>vérifié le 13/12 sur main <code>534d0921</code></footer>
+<div class="infos">
+<div id="info-a1"><h2>1. Défauts du code</h2><p>Valent quand aucune ligne n'existe en base.</p></div>
+<div id="info-a2"><h2>2. puis la ligne « prod »</h2><p>Table <code>admin_settings</code>, clé (<code>key</code>, <code>environment_id</code>). La ligne prod sert aussi de base aux bacs à sable.</p></div>
+<div id="info-a3"><h2>3. puis le bac à sable</h2><p>Bacs à sable : ulrich, romed, benoit, julien. Seul le compte d'Ulrich peut changer d'environnement.</p></div>
+<div id="info-a4"><h2>Résultat : champ par champ</h2><p>Fusion des trois niveaux champ par champ (premier niveau de l'objet). Si la base ne répond pas : copie du navigateur, puis défauts du code. Un enregistrement refusé lève une erreur.</p></div>
+<div id="info-b1"><h2>Ligne du bac à sable ?</h2><p>Pour chaque clé, la ligne du bac à sable gagne en entier.</p></div>
+<div id="info-b2"><h2>Sinon la ligne « prod »</h2><p>Pas de ligne propre : la clé est héritée de prod.</p></div>
+<div id="info-b3"><h2>Sinon les défauts du code</h2><p>La copie du navigateur est effacée pour ne pas rejouer une vieille valeur.</p></div>
+<div id="info-b4"><h2>Puis les champs manquants</h2><p><code>hydrateExperienceSettings</code> charge les clés de jeu avant le premier appel (2,5 s d'attente au plus). Chaque lecteur complète ensuite les champs absents avec les défauts du code.</p></div>
+<div id="info-ec"><h2>Effet : l'écran admin peut afficher la valeur prod</h2><p>Cas concret : un réglage ajouté au code après le dernier enregistrement d'un bac à sable. L'écran « Comparer les environnements » signale cet écart.</p><p>Relevé du 13/12 : la ligne prod des seuils vidéo (du 08/12) n'a pas les champs les plus récents ; en production ce sont les défauts du code qui valent pour eux.</p></div>
+</div>
+</body>
+</html>

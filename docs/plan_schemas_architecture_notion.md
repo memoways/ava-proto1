@@ -93,3 +93,10 @@ Chaque lot à partir du lot 1 est livré ainsi :
   de test, aucun de production). Écart : une session de test synthétique (103 tours classés « production ») écartée
   des chiffres. Vérifié sur main `0ee790fe`. Relecture « En clair » par Ulrich en attente. Reprise :
   [lot 6](prompt_reprise_schemas_lot_6.md).
+- Lot 6 (13 décembre 2026) : sous-pages 5 et 6 remplies, huit schémas. Page 5 : Notion vers l'app, app vers Notion,
+  réglages par environnement. Page 6 : ce qu'une partie laisse, ce que la suppression efface ou laisse, statistiques,
+  plan de l'admin. Écart : « Technique » en trois vues par page au lieu d'une, pour rester lisible dans 500 px.
+  Vérifié sur main `534d0921`. Relecture « En clair » par Ulrich en attente. Constats relevés sans rien changer :
+  l'écran admin et l'appel d'un bac à sable ne complètent pas un champ manquant de la même façon ; supprimer une partie
+  laisse des mesures, des résumés et la copie Notion du questionnaire. Reprise :
+  [lot 7](prompt_reprise_schemas_lot_7.md).
