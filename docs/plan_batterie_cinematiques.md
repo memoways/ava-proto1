@@ -93,6 +93,10 @@ Enterprise.
 11. **Remplacement** : le plan dit « remplace telle vidéo » ; quand la nouvelle passe « En ligne », **un humain
     archive l'ancienne**.
 
+**Décision du 13 décembre, lot 6** : pas d'état « En test ». Ulrich passe une vidéo « En ligne » lui-même et ne veut ni
+état intermédiaire ni protection en plus. Elle remplace la fin du point 7 et l'étape « En test » du schéma ci-dessous :
+une page « A vérifier » passe directement « En ligne », puis la synchro des vidéos la rend jouable.
+
 Choix de l'agent, acceptés avec le plan :
 - **Pilote en deux manches** : 2 plans × 4 services d'abord, puis les meilleurs services sur les 4 autres plans.
 - La vidéo rendue par un service est **copiée dans la ligne de l'essai** (fichier Notion) dès qu'elle arrive, parce
@@ -497,6 +501,19 @@ Deux essais Seedance 2.0 sur Magnific (3360 crédits), [rapport](eval/cinematiqu
   `processing`, puis `done` au rappel suivant, sans second dépôt. Une seule page, « A vérifier », « Type » vide (sans
   effet sur la sélection).
 
+### Lot 6 (13 décembre 2026) : « En test » abandonné, J-1.08 jouée
+
+- Aucun code, aucune migration, aucune option Notion, aucun redéploiement (décision ci-dessus).
+- J-1.08 passée « En ligne » par Ulrich ; « Description » complétée à sa demande avec le contexte de la scène (tir de
+  Peter, mort non montrée, ce que font Max, Emma et Léo).
+- Synchro des vidéos depuis sandbox-ulrich : 87 en ligne (86 avant). Le catalogue est commun à tous les
+  environnements : J-1.08 est jouable partout, production comprise.
+- Preuve (session `9b5868ec`, sandbox-ulrich, micro simulé) : choisie par le lien souvenir `max:J-1.08` au récit du
+  tir ; premier départ annulé (`overlay_start_deadline`, média pas prêt en 2,5 s), jouée au tour suivant, plein cadre,
+  avec la barre de note du mode test.
+- Constat, non traité : la `sync-notion` en service est antérieure au code de `main` sur « Durée (s) », « Jour du
+  film », « Lieu » et « Ambiance » (87 vidéos à 10 s, aucun jour ni lieu en base). Redéploiement sur accord d'Ulrich.
+
 ## 6. Lots (un par conversation)
 
 | Lot | Livrable | Validation | Autorisations propres au lot |
@@ -507,12 +524,12 @@ Deux essais Seedance 2.0 sur Magnific (3360 crédits), [rapport](eval/cinematiqu
 | **4. Pilote de génération, à la main** | Manche 1 : 2 plans × 4 services ; manche 2 : les meilleurs services sur les 4 autres plans. Essais rangés, comparaison dans `docs/eval/` | Notes d'Ulrich et de Romed ; au moins un essai « Retenu » par plan ou une raison écrite | Envois sur les abonnements existants (Higgsfield, Magnific, Runway, Grok), coût noté par essai ; pas de nouveau service payant |
 | **4 ter. Magnific, autres images et moments** | Voie Magnific ajoutée au § 6 bis ; 2 ou 3 moments hors pilote essayés ; comparaison avec Higgsfield | Choix des moments et verdicts d'Ulrich | Écrire dans Plans et Essais ; envois sur l'abonnement Magnific, un à la fois, prix donné avant |
 | **5. Dépôt Gumlet et page « Vidéos AVA »** | Fonction qui dépose un essai « Retenu » dans Gumlet et crée la page préremplie depuis le plan | Une vidéo du pilote arrivée dans « Vidéos AVA », champs justes | Code, redéploiement de la fonction, création de pages dans « Vidéos AVA », sur accord |
-| **6. État « En test »** | Option « En test » ; `sync-notion` et sélection : jouable seulement en mode test | Une vidéo « En test » vue en sandbox, absente ailleurs | Option ajoutée à « Vidéos AVA », migration via Lovable, redéploiement, sur accord |
+| ~~**6. État « En test »**~~ (abandonné le 13 décembre) | Option « En test » ; `sync-notion` et sélection : jouable seulement en mode test | Une vidéo « En test » vue en sandbox, absente ailleurs | Option ajoutée à « Vidéos AVA », migration via Lovable, redéploiement, sur accord |
 | **7. Page Retours → production** | « Envoyer à la production » crée ou complète un plan ; la page montre l'état du plan et la version à retester | Un retour réel devenu plan, puis retesté | Code, écriture dans Plans |
 | **8. Envoi automatique** | Bouton Notion « Envoyer » → fonction → service retenu → vidéo copiée dans l'essai ; puis envoi en lot avec plafond | Un essai envoyé depuis Notion ; un lot de 5 sous plafond | Secrets des services côté serveur, redéploiement, envois payants sous plafond |
 | **9. Production en série** | C5, C1, C3, C2, portraits : plans, prompts, essais, tests | Par scène, comme le pilote | Celles des lots 3, 4 et 8 |
 
-**Fin du pilote = lots 1 à 6** : une cinématique C4 générée, retenue, jouée et notée en conversation.
+**Fin du pilote = lots 1 à 6** (atteinte le 13 décembre, sans « En test ») : une cinématique C4 générée, retenue, jouée et notée en conversation.
 Le lot 4 peut prendre deux conversations (une par manche). Les lots 5 et 6 peuvent se préparer pendant que le lot 4
 attend les notes, mais jamais deux lots dans la même conversation.
 

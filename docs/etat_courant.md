@@ -1,3 +1,8 @@
+**Cinématiques, lot 6 (13 décembre)** : pas d'état « En test » (décision d'Ulrich : « En ligne » directement, aucune
+protection en plus). J-1.08 en ligne, « Description » complétée, vidéos synchronisées (87), jouée dans un appel
+sandbox-ulrich. Jouable partout. Aucun code, rien à publier.
+[Plan](plan_batterie_cinematiques.md) · [reprise lot 7 : page Retours → production](prompt_reprise_batterie_lot_7_retours_vers_production.md).
+
 **Schémas techniques et architecture, lot 4 : les algorithmes vidéo (13 décembre, Notion et docs, aucun code
 applicatif)** : la sous-page « 3. Algorithmes vidéo » montre comment Ava choisit une cinématique et un extrait du film,
 en deux niveaux, avec un appel noté du 12/12 et un appel du 11/12. Vérifié sur main `054445fd`. Réglages lus le 13/12 :

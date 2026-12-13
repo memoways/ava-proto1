@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : pas d'état « En test », J-1.08 jouée (lot 6)] — 2026-12-13
+
+### Changed
+- Décision d'Ulrich : une vidéo passe directement « En ligne » ; l'état « En test » prévu au lot 6 est abandonné.
+  Aucun code ni migration.
+- Notion « Vidéos AVA » : « Description » de J-1.08 complétée ; vidéos synchronisées (87), J-1.08 jouée en sandbox.
+- Reprise du lot 7.
+
 ## [Schémas techniques et architecture : les algorithmes vidéo (lot 4)] — 2026-12-13
 
 ### Added
