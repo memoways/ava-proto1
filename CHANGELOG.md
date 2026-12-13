@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : les 302 images du film décrites en brouillon (lot 2)] — 2026-12-13
+
+### Added
+- Notion Gamilab, base « Sources cinématiques » : brouillon sur les 302 lignes (titre relu avec accents et
+  personnages, Jour du film, Lieu, À l'écran, Souvenirs, Cadre, Lumière, Description IA, Notes). Échantillon 209–261
+  accepté par Ulrich avant le reste. Contrôle : 302/302 remplies, « Relu » coché 0, Souvenirs sur 222 lignes,
+  113 lignes avec un doute explicite. Détail, sources pour le pilote C4 et points à trancher :
+  `docs/plan_batterie_cinematiques.md` (« Fait au lot 2 »).
+- `docs/prompt_reprise_batterie_lot_3_plans_prompts.md` : reprise du lot 3 (plans et brouillons de prompt du pilote).
+
+### Unchanged
+- Aucun code. Fichier, Numéro, Nom du fichier et Type inchangés ; « Vidéos AVA », Plans, Essais et Base Caractères
+  non modifiées. Aucune génération, aucun appel payant ni service de vision externe, aucun dépôt Gumlet, aucune
+  automatisation, migration ni publication. Dossier Dropbox lu seulement.
+
 ## [Cinématiques : les trois bases de production créées, 302 images du film importées (lot 1)] — 2026-12-12
 
 ### Added
