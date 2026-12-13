@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le plan de l'administration</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px}.n text.s{font-size:11px}</style>
+</head>
+<body>
+<header><h1>Le plan de l'administration</h1><span class="niveau">Technique</span><span class="aide">Cliquez un groupe</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 396" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Le plan de l'administration">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+
+<g class="n humain" data-k="moi"><title>Mon compte : Mode d'emploi, invitations, Comment ça marche</title><rect x="8" y="8" width="228" height="66" rx="8"/><text class="t" x="18" y="27">Mon compte</text><text class="s" x="18" y="44">Mode d'emploi, invitations,</text><text class="s" x="18" y="59">Comment ça marche</text></g>
+<g class="n data" data-k="don"><title>Données : Sessions, Questionnaires</title><rect x="244" y="8" width="228" height="66" rx="8"/><text class="t" x="254" y="27">Données</text><text class="s" x="254" y="44">Sessions, Questionnaires</text></g>
+<g class="n regle" data-k="not"><title>Contenu Notion : Sync, Vidéos, Embeddings</title><rect x="8" y="86" width="228" height="66" rx="8"/><text class="t" x="18" y="105">Contenu Notion</text><text class="s" x="18" y="122">Sync, Vidéos, Embeddings</text></g>
+<g class="n regle" data-k="per"><title>Personnages : Éditeur de personnage</title><rect x="244" y="86" width="228" height="66" rx="8"/><text class="t" x="254" y="105">Personnages</text><text class="s" x="254" y="122">Éditeur de personnage</text></g>
+<g class="n regle" data-k="conv"><title>Conversation : Orchestration, réglages des personnages, GM, voix</title><rect x="8" y="164" width="228" height="66" rx="8"/><text class="t" x="18" y="183">Conversation</text><text class="s" x="18" y="200">Orchestration, réglages</text><text class="s" x="18" y="215">des personnages, GM, voix</text></g>
+<g class="n regle" data-k="vid"><title>Vidéo : Cinématiques, Extraits, Décisions, Importation</title><rect x="244" y="164" width="228" height="66" rx="8"/><text class="t" x="254" y="183">Vidéo</text><text class="s" x="254" y="200">Cinématiques, Extraits,</text><text class="s" x="254" y="215">Décisions, Importation</text></g>
+<g class="n regle" data-k="dif"><title>Diffusion : Appareils, Langues, Comparer les environnements</title><rect x="8" y="242" width="228" height="66" rx="8"/><text class="t" x="18" y="261">Diffusion</text><text class="s" x="18" y="278">Appareils, Langues,</text><text class="s" x="18" y="293">Comparer les environnements</text></g>
+<g class="n ia" data-k="qua"><title>Qualité : Alertes, latences, RAG, juge IA, Traces Max</title><rect x="244" y="242" width="228" height="66" rx="8"/><text class="t" x="254" y="261">Qualité</text><text class="s" x="254" y="278">Alertes, latences, RAG,</text><text class="s" x="254" y="293">juge IA, Traces Max</text></g>
+<g class="n regle" data-k="tech"><title>Technique avancée : STT, RAG, LLM, TTS, avatar, consommations</title><rect x="8" y="320" width="228" height="66" rx="8"/><text class="t" x="18" y="339">Technique avancée</text><text class="s" x="18" y="356">STT, RAG, LLM, TTS, avatar,</text><text class="s" x="18" y="371">consommations</text></g>
+<g class="n ext" data-k="leg"><title>Legacy : anciens écrans</title><rect x="244" y="320" width="228" height="66" rx="8"/><text class="t" x="254" y="339">Legacy</text><text class="s" x="254" y="356">anciens écrans</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Comptages du 13/12 · vérifié le 13/12 sur main <code>534d0921</code></footer>
+<div class="infos">
+<div id="info-moi"><h2>Mon compte</h2><p>Mode d'emploi · Invitations de test · Comment ça marche.</p></div>
+<div id="info-don"><h2>Données</h2><p>Sessions (lire, exporter en Markdown, supprimer) · Questionnaires.</p></div>
+<div id="info-not"><h2>Contenu Notion</h2><p>Sync Notion · Vidéos · Embeddings (voir la sous-page 5).</p></div>
+<div id="info-per"><h2>Personnages</h2><p>Éditeur personnage.</p></div>
+<div id="info-conv"><h2>Conversation</h2><p>Orchestration · Réglages personnages · Réglages GM · Réglages des voix.</p></div>
+<div id="info-vid"><h2>Vidéo</h2><p>Cinématiques · Extraits · Décisions vidéo · Importation vidéo.</p></div>
+<div id="info-dif"><h2>Diffusion</h2><p>Appareils · Langues · Comparer les environnements.</p></div>
+<div id="info-qua"><h2>Qualité</h2><p>Alertes · Latence &amp; blocage · Latences PostHog · Laboratoire RAG · LLM as judge · Traces Max.</p></div>
+<div id="info-tech"><h2>Technique avancée</h2><p>Configs STT, RAG, LLM, TTS et Streaming Avatar · Consommation LLM, Voix, Streaming Avatar.</p></div>
+<div id="info-leg"><h2>Legacy</h2><p>Gardés pour référence.</p></div>
+</div>
+</body>
+</html>

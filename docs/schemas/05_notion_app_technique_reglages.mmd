@@ -1,0 +1,23 @@
+flowchart TD
+  a1["1. Défauts du code<br/>la base de départ"]:::regle
+  a2["2. puis la ligne « prod »<br/>base commune à tous"]:::data
+  a3["3. puis le bac à sable<br/>seulement ce qu'il change"]:::data
+  a4["Résultat : champ par champ<br/>environmentContext.ts"]:::regle
+  b1["Ligne du bac à sable ?<br/>si oui : elle seule"]:::data
+  b2["Sinon la ligne « prod »<br/>en entier"]:::data
+  b3["Sinon les défauts du code<br/>aucune copie ancienne gardée"]:::regle
+  b4["Puis les champs manquants<br/>pris dans le code, pas dans prod"]:::regle
+  ec["Effet : l'écran admin peut afficher la valeur prod<br/>et l'appel d'un bac à sable jouer le défaut du code"]:::humain
+  a1 --> a2
+  a2 --> a3
+  a3 --> a4
+  b1 -->|"non"| b2
+  b2 -->|"non"| b3
+  b3 --> b4
+  a4 --> ec
+  b4 --> ec
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a

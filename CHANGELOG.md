@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Schémas techniques et architecture : Notion ↔ app, données et usages (lot 6)] — 2026-12-13
+
+### Added
+- `docs/schemas/05_notion_app_*` et `06_donnees_*` : huit schémas, Mermaid, générateurs `outils/schema_05.mjs` et
+  `schema_06.mjs` ; `outils/rendu.mjs` sait écrire le Mermaid.
+- Notion : sous-pages « 5. Notion ↔ app » et « 6. Données, sessions et usages » remplies.
+- Reprise du lot 7 (qualité et livraison, IA et écriture humaine, règle d'entretien).
+
+### Unchanged
+- Aucun code applicatif, migration, publication ni appel LLM payant. Base, PostHog et base Caractères en lecture seule.
+
 ## [Cinématiques, lot 7 : de la page Retours à la production] — 2026-12-13
 
 ### Added

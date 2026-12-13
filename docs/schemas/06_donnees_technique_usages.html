@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Événements de statistiques (30 jours)</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px}.n text.s{font-size:11px}</style>
+</head>
+<body>
+<header><h1>Événements de statistiques (30 jours)</h1><span class="niveau">Technique</span><span class="aide">Cliquez une famille</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 388" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Événements de statistiques (30 jours)">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="ph" data-b="lat" d="M240 52V68H122V84" marker-end="url(#fl)"/>
+<path class="e" data-a="ph" data-b="tour" d="M240 52V68H358V84" marker-end="url(#fl)"/>
+<g class="n regle" data-k="ph"><title>posthogService.ts : ce qui part : Filtre avant envoi</title><rect x="90" y="6" width="300" height="46" rx="8"/><text class="t" x="100" y="25">posthogService.ts : ce qui part</text><text class="s" x="100" y="42">sans enregistrement d'écran ni clics auto</text></g>
+<g class="n ext" data-k="lat"><title>Temps de réponse : Latence</title><rect x="8" y="84" width="228" height="62" rx="8"/><text class="t" x="18" y="103">Temps de réponse</text><text class="s" x="18" y="120">ava_latency_segment 3012</text><text class="s" x="18" y="135">audio_latency 2411</text></g>
+<g class="n ext" data-k="tour"><title>Tours de parole : Le micro et la réponse</title><rect x="244" y="84" width="228" height="62" rx="8"/><text class="t" x="254" y="103">Tours de parole</text><text class="s" x="254" y="120">voice_turn_finished 1442</text><text class="s" x="254" y="135">voice_turn_started 1142</text></g>
+<g class="n ext" data-k="par"><title>Parcours : Les étapes d'une partie</title><rect x="8" y="158" width="228" height="62" rx="8"/><text class="t" x="18" y="177">Parcours</text><text class="s" x="18" y="194">prd4_phase_changed 2468</text><text class="s" x="18" y="209">prd4_onboarding_started 409</text></g>
+<g class="n ext" data-k="vid"><title>Vidéos et extraits : Ce qui est montré</title><rect x="244" y="158" width="228" height="62" rx="8"/><text class="t" x="254" y="177">Vidéos et extraits</text><text class="s" x="254" y="194">prd4_cinematic_blocked 467</text><text class="s" x="254" y="209">prd4_video_recommended 129</text></g>
+<g class="n ext" data-k="av"><title>Visage et voix : Avatar et synthèse vocale</title><rect x="8" y="232" width="228" height="62" rx="8"/><text class="t" x="18" y="251">Visage et voix</text><text class="s" x="18" y="268">…_streaming_avatar_media 1767</text><text class="s" x="18" y="283">prd4_tts_performance 710</text></g>
+<g class="n ext" data-k="web"><title>Pages et pannes : Web et erreurs</title><rect x="244" y="232" width="228" height="62" rx="8"/><text class="t" x="254" y="251">Pages et pannes</text><text class="s" x="254" y="268">$pageview 1723, $pageleave 1087</text><text class="s" x="254" y="283">voice_error 33</text></g>
+<g class="n humain" data-k="lus"><title>Qui lit ? : Usage des chiffres</title><rect x="90" y="320" width="300" height="60" rx="8"/><text class="t" x="100" y="339">Qui lit ?</text><text class="s" x="100" y="356">Admin › Latences PostHog,</text><text class="s" x="100" y="371">et l'équipe dans PostHog</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Comptages du 13/12 · vérifié le 13/12 sur main <code>534d0921</code></footer>
+<div class="infos">
+<div id="info-ph"><h2>posthogService.ts : ce qui part</h2><p>PostHog Cloud EU, projet « AVA prototype 1 ». Pas d'autocapture, pas d'enregistrement de session, mémoire seulement, aucun profil de personne. Les champs de texte (<code>content</code>, <code>text</code>, <code>transcript</code>, <code>response</code>, posture…) sont retirés. Ajoutés : environnement, contexte, campagne, testeur, appareil, langue.</p><p>Grain (<code>grainAnalytics.ts</code>) est le second outil. Le bandeau de consentement est éteint pendant les tests internes : les deux sont actifs.</p></div>
+<div id="info-lat"><h2>Temps de réponse</h2><p>Aussi <code>ava_turn_latency_summary</code> 794. Lus par « Latences PostHog » (voir la sous-page 4).</p></div>
+<div id="info-tour"><h2>Tours de parole</h2><p><code>voice_turn_gm</code> 813, <code>voice_turn_completed</code> 794, <code>prd4_turn_completed</code> 794, <code>prd4_barge_in</code> (coupures de parole) 604.</p></div>
+<div id="info-par"><h2>Parcours</h2><p><code>prd4_session_started</code> 69, <code>prd4_session_ended</code> 34, <code>conversational_questionnaire_submitted</code> 20. Aucun démarrage en prod sur 30 jours : les 69 viennent des bacs à sable.</p></div>
+<div id="info-vid"><h2>Vidéos et extraits</h2><p><code>prd4_film_answered</code> 409, <code>_video_announced</code> 127, <code>_completed</code> 121, <code>prd4_extract_blocked</code> 117, <code>_video_triggered</code> 108.</p></div>
+<div id="info-av"><h2>Visage et voix</h2><p><code>prd4_streaming_avatar_fallback</code> (repli en voix seule) 68, <code>prd4_persistence_result</code> 564.</p></div>
+<div id="info-web"><h2>Pages et pannes</h2><p>Aussi <code>$web_vitals</code> 309.</p></div>
+<div id="info-lus"><h2>Qui lit ?</h2><p>Les agents lisent aussi la base par le serveur MCP de l'app (liste des parties, usage, coûts, temps de voix).</p></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+flowchart TD
+  partie["Une partie<br/>l'appel puis le questionnaire"]:::ext
+  ses["La fiche de la partie<br/>la conversation écrite,<br/>les réponses au questionnaire"]:::data
+  mes["Les mesures<br/>temps de réponse, coûts,<br/>pannes du micro"]:::data
+  jou["Le journal du jeu<br/>vidéos montrées ou refusées,<br/>passages de Max à Emma"]:::data
+  ret["Les retours de l'équipe<br/>notes sur les vidéos,<br/>commentaires"]:::humain
+  ph["Outils de statistiques<br/>des événements, sans paroles"]:::ext
+  no["Notion<br/>copie du questionnaire"]:::ext
+  adm["L'administration<br/>lire, exporter, supprimer"]:::humain
+  partie --> ses
+  partie --> mes
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a

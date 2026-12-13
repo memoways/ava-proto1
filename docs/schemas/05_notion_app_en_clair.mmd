@@ -1,0 +1,23 @@
+flowchart TD
+  car["Fiches personnages<br/>fiches « En cours »"]:::humain
+  vid["Vidéos<br/>état « En ligne »"]:::humain
+  juge["Réponses visées<br/>pour noter l'IA"]:::humain
+  sync["Synchroniser (bouton de l'admin)<br/>rien ne bouge tant qu'on ne clique pas"]:::regle
+  base["La base de l'app<br/>une copie, rangée pour le jeu"]:::data
+  appel["Un appel avec Max ou Emma<br/>lit la copie, jamais Notion"]:::ia
+  regl["Réglages<br/>faits dans l'app"]:::humain
+  quest["Réponses du questionnaire<br/>une ligne par partie"]:::data
+  plans["Plans de vidéos à produire<br/>avec les retours reçus"]:::data
+  car --> sync
+  vid --> sync
+  juge --> sync
+  sync -->|"copie"| base
+  base --> appel
+  regl --> appel
+  appel --> quest
+  base --> plans
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280
+  classDef data fill:#e9f8ee,stroke:#16a34a
