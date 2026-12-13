@@ -1,0 +1,8 @@
+flowchart TD
+  vu["1. Le joueur a-t-il vu le film ?<br/>extraits seulement si non"]:::regle --> moment["2. Est-ce le moment ?<br/>RÈGLE : tours et type de question"]:::regle
+  moment --> souvenir["3. Quel souvenir raconte-t-il ?<br/>IA, ou aucun"]:::ia
+  souvenir --> extrait["4. A-t-on un extrait de lui ?<br/>RÈGLE : même code"]:::regle
+  extrait --> quand["5. Quand le jouer ?<br/>parlé : après ; muet : pendant"]:::regle
+  quand --> priorite["6. L'extrait passe avant la cinématique"]:::regle
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb

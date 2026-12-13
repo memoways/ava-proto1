@@ -1,0 +1,12 @@
+flowchart TD
+  e1["1. Film pas vu, extraits activés"]:::regle --> e2["2. Tour ≥ 2, écart ≥ 2"]:::regle
+  e2 --> e3["3. Ni ressenti seul ni « qui est X ? »"]:::regle
+  e3 --> e4["4. Média, personnage, transcription, jamais montré"]:::regle
+  e4 --> e5["5. memory_refs ∩ souvenirs envoyés"]:::regle
+  e5 --> e6["6. Aucune vidéo en cours"]:::regle
+  e6 --> e7["7. IA : quel souvenir est raconté ?"]:::ia
+  e7 --> e8["8. Confiance 0,7, citation exacte"]:::regle
+  e8 --> e9["9. Priorité puis ordre"]:::regle
+  e9 --> e10["10. Encore valable ? parlé après, muet pendant"]:::regle
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb

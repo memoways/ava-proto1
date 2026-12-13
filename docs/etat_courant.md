@@ -1,3 +1,10 @@
+**Schémas techniques et architecture, lot 4 : les algorithmes vidéo (13 décembre, Notion et docs, aucun code
+applicatif)** : la sous-page « 3. Algorithmes vidéo » montre comment Ava choisit une cinématique et un extrait du film,
+en deux niveaux, avec un appel noté du 12/12 et un appel du 11/12. Vérifié sur main `054445fd`. Réglages lus le 13/12 :
+le choix par souvenir, la garde chronologique et le préchargement ne sont allumés que dans les bacs à sable d'Ulrich,
+Romed et Benoît, pas en production. **À faire par Ulrich : relire les onglets « En clair » (hub, sous-pages 1 à 3).**
+[Inventaire](schemas/README.md) · [reprise lot 5 : latence](prompt_reprise_schemas_lot_5.md).
+
 **Cinématiques, lot 5 : dépôt d'un essai « Retenu » (13 décembre)** : fonction `deposit-cinematic` (admins),
 redéployée et prouvée sur J-1.08 : vidéo dans Gumlet, page « Vidéos AVA » en « A vérifier » (non jouable), liée au plan.
 Sa « Description » est à écrire par un humain. Pas de bouton dans l'admin. La connexion Notion de l'application doit

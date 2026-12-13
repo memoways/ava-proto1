@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extrait du film : l'arbre de décision</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px;transform:translateY(-4px)}.n text.s{font-size:11px;transform:translateY(-5px)}</style>
+</head>
+<body>
+<header><h1>Extrait du film : l'arbre de décision</h1><span class="niveau">Technique 2/2</span><span class="aide">Sans vidéo : extract_…</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 414" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Extrait du film : l'arbre de décision">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+<path class="e" data-a="e0" data-b="e1" d="M154 40V45" marker-end="url(#fl)"/>
+<path class="e" data-a="e1" data-b="e2" d="M154 81V86" marker-end="url(#fl)"/>
+<path class="e" data-a="e2" data-b="e3" d="M154 122V127" marker-end="url(#fl)"/>
+<path class="e" data-a="e3" data-b="e4" d="M154 163V168" marker-end="url(#fl)"/>
+<path class="e" data-a="e4" data-b="e5" d="M154 204V209" marker-end="url(#fl)"/>
+<path class="e" data-a="e5" data-b="e6" d="M154 245V250" marker-end="url(#fl)"/>
+<path class="e" data-a="e6" data-b="e7" d="M154 286V291" marker-end="url(#fl)"/>
+<path class="e" data-a="e7" data-b="e8" d="M154 327V332" marker-end="url(#fl)"/>
+<path class="e" data-a="e8" data-b="e9" d="M154 368V373" marker-end="url(#fl)"/>
+<text class="el" x="320" y="26">extracts_disabled</text><path class="e" data-a="e0" data-b="e0" d="M302 22H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="60">_first_turn</text><text class="el" x="320" y="75">_spacing</text><path class="e" data-a="e1" data-b="e1" d="M302 63H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="101">_feeling_question</text><text class="el" x="320" y="116">_identity_question</text><path class="e" data-a="e2" data-b="e2" d="M302 104H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="142">_no_usable_</text><text class="el" x="320" y="157">candidate</text><path class="e" data-a="e3" data-b="e3" d="M302 145H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="183">_no_linked_</text><text class="el" x="320" y="198">candidate</text><path class="e" data-a="e4" data-b="e4" d="M302 186H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="224">_video_overlap</text><text class="el" x="320" y="239">_reply_over</text><path class="e" data-a="e5" data-b="e5" d="M302 227H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="265">_selection_none</text><text class="el" x="320" y="280">_selection_timeout</text><path class="e" data-a="e6" data-b="e6" d="M302 268H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="306">_low_confidence</text><text class="el" x="320" y="321">_weak_link</text><path class="e" data-a="e7" data-b="e7" d="M302 309H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="347">_no_extract_</text><text class="el" x="320" y="362">for_memory</text><path class="e" data-a="e8" data-b="e8" d="M302 350H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<text class="el" x="320" y="388">_other_turn,</text><text class="el" x="320" y="403">_reply_too_short</text><path class="e" data-a="e9" data-b="e9" d="M302 391H316" marker-end="url(#fl)" stroke-dasharray="4 3"/>
+<g class="n regle" data-k="e0"><title>1. Film pas vu, extraits activés : en parallèle de la cinématique</title><rect x="6" y="4" width="296" height="36" rx="8"/><text class="t" x="16" y="23">1. Film pas vu, extraits activés</text><text class="s" x="16" y="40">en parallèle de la cinématique</text></g>
+<g class="n regle" data-k="e1"><title>2. Fréquence des extraits : tour ≥ 2, écart ≥ 2, sans maximum</title><rect x="6" y="45" width="296" height="36" rx="8"/><text class="t" x="16" y="64">2. Fréquence des extraits</text><text class="s" x="16" y="81">tour ≥ 2, écart ≥ 2, sans maximum</text></g>
+<g class="n regle" data-k="e2"><title>3. Type de question : ressenti ou « qui est X ? » : non</title><rect x="6" y="86" width="296" height="36" rx="8"/><text class="t" x="16" y="105">3. Type de question</text><text class="s" x="16" y="122">ressenti ou « qui est X ? » : non</text></g>
+<g class="n regle" data-k="e3"><title>4. Extraits utilisables : média, personnage, jamais montré</title><rect x="6" y="127" width="296" height="36" rx="8"/><text class="t" x="16" y="146">4. Extraits utilisables</text><text class="s" x="16" y="163">média, personnage, jamais montré</text></g>
+<g class="n regle" data-k="e4"><title>5. Liés à un souvenir envoyé : code exact, souvenirs de ce tour</title><rect x="6" y="168" width="296" height="36" rx="8"/><text class="t" x="16" y="187">5. Liés à un souvenir envoyé</text><text class="s" x="16" y="204">code exact, souvenirs de ce tour</text></g>
+<g class="n regle" data-k="e5"><title>6. La place est libre : aucune vidéo, réplique en cours</title><rect x="6" y="209" width="296" height="36" rx="8"/><text class="t" x="16" y="228">6. La place est libre</text><text class="s" x="16" y="245">aucune vidéo, réplique en cours</text></g>
+<g class="n ia" data-k="e6"><title>7. IA : quel souvenir est raconté ? : elle ne voit aucune vidéo</title><rect x="6" y="250" width="296" height="36" rx="8"/><text class="t" x="16" y="269">7. IA : quel souvenir est raconté ?</text><text class="s" x="16" y="286">elle ne voit aucune vidéo</text></g>
+<g class="n regle" data-k="e7"><title>8. Contrôle de la réponse : confiance ≥ 0,7, citation exacte</title><rect x="6" y="291" width="296" height="36" rx="8"/><text class="t" x="16" y="310">8. Contrôle de la réponse</text><text class="s" x="16" y="327">confiance ≥ 0,7, citation exacte</text></g>
+<g class="n regle" data-k="e8"><title>9. Choix de la vidéo : priorité, puis ordre du catalogue</title><rect x="6" y="332" width="296" height="36" rx="8"/><text class="t" x="16" y="351">9. Choix de la vidéo</text><text class="s" x="16" y="368">priorité, puis ordre du catalogue</text></g>
+<g class="n regle" data-k="e9"><title>10. Encore valable ? Puis jouer : parlé : après ; muet : par-dessus</title><rect x="6" y="373" width="296" height="36" rx="8"/><text class="t" x="16" y="392">10. Encore valable ? Puis jouer</text><text class="s" x="16" y="409">parlé : après ; muet : par-dessus</text></g>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Vérifié le 13/12 sur main <code>054445fd</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<div class="infos">
+<div id="info-e0"><h2>1. Film pas vu, extraits activés</h2><p><code>extractSelection.ts</code>, réglages <code>ava_extract_settings</code>. Chemin <code>unseen</code> seulement ; « film vu » ne laisse aucune ligne dans le journal.</p></div>
+<div id="info-e1"><h2>2. Fréquence des extraits</h2><p>Compteurs propres aux extraits : <code>MIN_TURNS_BEFORE_FIRST</code> 2, <code>MIN_TURNS_BETWEEN</code> 2, <code>MAX_PER_SESSION</code> 0 (mêmes valeurs partout le 13/12).</p></div>
+<div id="info-e2"><h2>3. Type de question</h2><p>Expressions du lexique, avant tout appel au modèle. Une question qui demande aussi de raconter garde les extraits.</p></div>
+<div id="info-e3"><h2>4. Extraits utilisables</h2><p>Transcription fiable : muet, ou parlé avec transcription vérifiée par une personne (<code>REQUIRE_VERIFIED_TRANSCRIPT</code>, allumé sauf chez Ulrich).</p></div>
+<div id="info-e4"><h2>5. Liés à un souvenir envoyé</h2><p>Colonne <code>video_triggers.memory_refs</code> (« Timeline » dans Notion). Aucun mot partagé ni paraphrase ne remplace le code. Si aucune candidate : pas d'appel au modèle.</p></div>
+<div id="info-e5"><h2>6. La place est libre</h2><p>Une vidéo déjà à l'écran ou en attente bloque le tour.</p></div>
+<div id="info-e6"><h2>7. IA : quel souvenir est raconté ?</h2><p>Modèle du maître du jeu, température 0, 400 jetons. Elle reçoit les souvenirs numérotés, sans code ni vidéo. Délai : parole restante, entre 1,5 et 5 s (3,5 s si inconnue).</p></div>
+<div id="info-e7"><h2>8. Contrôle de la réponse</h2><p>La citation doit faire au moins 8 caractères et figurer dans la réplique.</p></div>
+<div id="info-e8"><h2>9. Choix de la vidéo</h2><p>Code seul : parmi les candidates portant ce souvenir, le plus petit numéro de priorité.</p></div>
+<div id="info-e9"><h2>10. Encore valable ? Puis jouer</h2><p>Même tour, même personnage, réplique en cours. Parlé ou case « Après la réplique » : après la voix. Muet : par-dessus, à la phrase repère (<code>PLACEMENT: cue</code>), média prêt en 4 s.</p></div>
+</div>
+</body>
+</html>
