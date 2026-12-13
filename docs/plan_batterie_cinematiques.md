@@ -13,7 +13,8 @@ découpe en lots, un par conversation.
   [lot 2, décrire les sources](prompt_reprise_batterie_lot_2_decrire_sources.md) (fait le 13 décembre) ·
   [lot 3, plans et prompts du pilote](prompt_reprise_batterie_lot_3_plans_prompts.md) (fait le 13 décembre) ·
   [lot 4, pilote de génération à la main](prompt_reprise_batterie_lot_4_pilote_generation.md) (manche 1 faite le
-13 décembre ; [reprise manche 2](prompt_reprise_batterie_lot_4_manche_2.md)).
+13 décembre ; [reprise manche 2](prompt_reprise_batterie_lot_4_manche_2.md)) · lot 4 bis, circuit complet (fait le
+  13 décembre).
 
 ## 1. Pourquoi
 
@@ -187,6 +188,9 @@ Les noms de propriétés peuvent être ajustés au lot 1 avant création ; la st
 | Interdits | texte | « aucune expression nouvelle », « jamais l'impact » |
 | Durée visée, Boucle | nombre, case | |
 | Sources | relation (Sources) | image de départ et extrait de référence |
+| Image de départ | nombre | numéro de l'image de Sources envoyée en premier (ajouté au lot 4 bis) |
+| Modèle choisi | choix | Higgsfield · Seedance 2.0 (par défaut, aussi si vide), · Grok (moins cher), · Kling 3.0 (en dernier) (lot 4 bis) |
+| Validation | choix | Chaque étape (par défaut, aussi si vide) / Automatique (plus tard) (lot 4 bis) |
 | Retours de conversation | texte | citation, session et tour |
 | Remplace | lien | page « Vidéos AVA » à archiver quand la nouvelle est en ligne |
 | Vidéo AVA | lien | page créée pour ce plan |
@@ -300,27 +304,37 @@ Prompt court en anglais, toujours dans cet ordre (les crochets se remplacent par
 Suspended memory. Start exactly from the provided frame and keep it unchanged: same composition, faces,
 clothes and [light]. One frozen instant [moment, in neutral words, no names]: [who is where, as seen in the
 frame]. Only subtle motion: [wind in hair / scarf, smoke drifting, one slow breath, grass and fir trees swaying,
-faint mist]. Faces keep exactly the expressions of the frame. Camera: [very slow push-in | nearly static |
-very slow lateral tracking], extreme slow-motion feel. No new expression, no tears, no mouth movement, no added
-person, [no gun firing / no body / no blood / no impact], no cut, no text. [5-8] seconds, 16:9, photorealistic,
-cinematic film grain. Nobody speaks: no dialogue, no lip movement. Audio: natural ambient sound only (wind,
-grass, distant birds, subtle foley); no music, no voice.
+faint mist]. Acting: [who] is aghast, frightened, panicked, overwhelmed, at the end of their strength, held
+exactly as in the frame, sober, nothing invented. Nobody ever smiles: no smile, no smirk, no relief, no
+satisfaction. [Who stays exactly in place]. Camera: [very slow push-in | nearly static | very slow lateral
+tracking], extreme slow-motion feel. Nobody speaks: no dialogue, no lip movement. Audio: [one loud, distinct
+gunshot heard in the first half second, its echo fading, then] clear, well audible natural ambience only (wind,
+grass, distant birds, fabric foley); no music, no voice. Clothes stay clean, no stain appears. No new
+expression, no tears, no added person, [no muzzle flash / no body / no blood / no impact], no cut, no text.
+[5-8] seconds, 16:9, photorealistic, cinematic film grain.
 ```
 
 - **Image de départ telle quelle** : l'image de Sources, recadrée seulement. Jamais de nom de personnage dans le
   prompt (les services ne les connaissent pas ; on décrit ce qu'on voit).
+- **Jeu** (critères d'Ulrich, 13 décembre) : tous effarés, effrayés, paniqués, dépassés, « au bout de leur vie » ;
+  **jamais un sourire** (ni rictus, ni soulagement, ni air satisfait). Sobre, fidèle à l'image, rien d'inventé.
 - **Mouvements permis** : vent (cheveux, écharpe, herbe, sapins), fumée, brume, un souffle, au plus un clignement ;
-  caméra : poussée très lente (environ 5 % sur la durée), plan quasi fixe, ou léger travelling ; sensation de ralenti.
-- **Interdits** : aucune nouvelle expression (ni larmes, ni cri, ni parole), aucun personnage ajouté, jamais l'impact
-  ni le sang ni le corps, pas de coupe, pas de texte. Pour un plan avec arme : « le coup ne part pas ».
+  caméra **presque immobile, avancée imperceptible au plus** (verdict d'Ulrich, 13 décembre, sur J-1.06 : jamais un
+  mouvement rapide ou violent) ; un moment suspendu, en flottement, comme en boucle.
+- **Sobriété** (même verdict) : ne jamais surdramatiser ; chaque visage reste celui de l'image, reconnaissable ; une
+  arme reste pointée exactement comme sur l'image.
+- **Cadre** (lecture agent de J-1.06, 13 décembre) : le sujet et ce qui le menace restent dans l'image du début à la
+  fin. Avec un avant-plan (personne de dos, arme), **caméra fixe** : « poussée par-dessus l'épaule » est à proscrire,
+  le modèle traverse l'avant-plan et le plan perd son sujet.
+- **Interdits** : sourire, expression nouvelle (larmes, cri, parole), personnage qui se déplace, tache sur les
+  vêtements, visage méconnaissable, personnage ajouté, impact, sang ou corps ajouté, coupe, texte.
+- **Son** : **le coup de feu s'entend** quand le plan en contient un (entendu, pas montré) ; ambiance naturelle
+  nette, pas trop faible ; **jamais de musique ni de paroles**.
 - **Durée** : 5 à 8 s (6 s par défaut, 7 s quand la fumée doit avoir le temps de dériver). Case « Boucle » cochée.
-- **Son** (règle d'Ulrich, 13 décembre) : ambiance naturelle bienvenue (vent, herbe, nature, bruitages) ;
-  **jamais de musique, jamais de paroles** : personne ne parle, aucun mouvement de lèvres. Jeu le plus sobre possible,
-  aligné sur l'image de départ, rien d'inventé.
 - **Format** : les sources font 1920 × 1012 (1,9:1). Recadrer en 1800 × 1012 (16:9) en retirant 120 px au total
   (60 px de chaque côté par défaut, ou d'un seul côté quand un personnage touche le bord), puis agrandir en
   1920 × 1080. Pas de bandes noires : le jeu montre les cinématiques plein cadre. Le recadrage de chaque plan est écrit
-  dans sa ligne ; la copie recadrée se fait au lot 4, juste avant l'envoi.
+  dans sa ligne ; la copie recadrée se fait juste avant l'envoi.
 
 #### Les six plans
 
@@ -376,7 +390,58 @@ fal.ai ; Secret en paiement à l'usage plus tard, seulement si ça vaut la peine
 - Comparaison : [`docs/eval/cinematiques_pilote_manche1_higgsfield_20261213.md`](eval/cinematiques_pilote_manche1_higgsfield_20261213.md).
   Seedance le plus fidèle, Grok le meilleur rapport ; Kling anime trop. J-1.10 : Max avance avec les trois modèles.
 - Écarts : MiniMax non chiffrable (422), non lancé ; vidéos liées dans la page de l'essai, pas copiées dans le champ
-  « Vidéo » (pas d'outil de dépôt Notion de fichier distant) ; paroles et musique non vérifiées à l'oreille.
+  « Vidéo » (corrigé ensuite : les six vidéos sont dans le champ « Vidéo ») ; paroles et musique non vérifiées à
+  l'oreille.
+- Verdict d'Ulrich (13 décembre) : retenus J-1.08 Seedance (4/5) et J-1.10 Grok (4/5) ; classement Seedance, Grok,
+  Kling ; Kling J-1.10 écarté (sourire de Max après le tir).
+
+## 6 bis. Le circuit de génération (lot 4 bis)
+
+Une ligne de Plans est une commande. Le circuit se suit dans cet ordre, **un seul essai à la fois**.
+
+| Étape | Qui | Ce qui se passe | État écrit |
+|---|---|---|---|
+| 1. Commander | humain | « Modèle choisi » et « Validation » sur la ligne (vides : Seedance 2.0, chaque étape) | À préparer |
+| 2. Image | agent | Trouver « Image de départ » dans Sources, la regarder, en faire la copie 16:9 | |
+| 3. Prompt | agent | Gabarit + Direction + Interdits, écrit dans « Prompt » | Plan « Prompt à relire » |
+| 4. Relire | **humain** | Lire, corriger ou dire oui | Plan « Prompt validé » |
+| 5. Déposer | humain (un geste) | Glisser l'image 16:9 sur le tableau Higgsfield, si elle n'y est pas | |
+| 6. Envoyer | agent | Nœud sur le tableau, prix (`canvas_run`, `confirm=false`), ligne d'Essais avec prompt figé, envoi | Essai « En cours », Plan « En génération » |
+| 7. Recevoir | agent | `canvas_read` avec résultats, téléchargement, contrôle de la planche de 12 images et du son, dépôt dans « Vidéo » | Essai « Reçu », Verdict « À juger », Plan « À juger » |
+| 8. Juger | **humain** | Regarder, écouter, noter, « Retenu » ou « À refaire » ; « Commentaire humain » nourrit le prompt suivant | humain seulement |
+
+**Outils de l'agent** : connecteur Notion Gamilab (dépôt de la vidéo : `create-file-upload`, puis un envoi
+`multipart` du fichier, puis le champ « Vidéo ») ; connecteur Higgsfield, tableau
+`cc641f1e-3511-4da4-91d3-acb6714be53e` ; `scripts/inspect_generated_video.swift` (planche de 12 images, niveau du son
+par demi-seconde). Recadrage : `sips -c 1012 1800 source.png --out recadre.png` puis
+`sips -z 1080 1920 -s format jpeg recadre.png --out plan.jpg`.
+
+**Commentaires** : l'agent écrit seulement dans « Commentaire agent » ; « Commentaire humain » (après les notes) est à
+Ulrich et Romed, et un agent n'y écrit que sur leur demande. Avant d'écrire un champ texte, relire la ligne.
+
+**Lire le son** : un coup de feu donne une pointe forte dans la première demi-seconde (au-dessus de -10 dB) ; une
+ambiance trop faible reste sous -45 dB en moyenne. Le contrôle ne reconnaît ni musique ni paroles : un humain écoute.
+
+**Ce qui devient automatique plus tard** : le mode « Automatique » saute l'étape 4 (avec un plafond de crédits, à
+décider) ; l'étape 5 disparaît dès que l'outil de dépôt d'image est exposé ; les étapes 6 et 7 peuvent passer dans une
+fonction serveur **seulement** si une API payée par un abonnement existant le permet. Aujourd'hui ce n'est pas le cas
+(l'API Higgsfield a son propre solde en dollars, constat du 12 décembre) : **rien à déployer**.
+
+### Fait au lot 4 bis (13 décembre 2026)
+
+- Plans : champs « Image de départ », « Modèle choisi », « Validation » ; six prompts réécrits avec les critères
+  d'Ulrich ; J-1.07, J-1.09 et J-1.12 revenus « Prompt à relire ». Essais : « Prompt envoyé » rempli sur la manche 1.
+- Circuit tourné pour de vrai, un essai après l'autre, vidéo déposée dans « Vidéo » sans geste humain.
+- **J-1.06** (Seedance, 27 crédits) : **Écarté par Ulrich (1/5)**. Lecture agent : la caméra traverse Agotha, le
+  pistolet et elle sortent du cadre à mi-durée ; ambiance trop faible (environ -48 dB). Le contrôle à trois images
+  avait laissé passer le premier défaut : remplacé par la planche de 12 images.
+- **J-1.10** (Seedance essai 2, 31,5 crédits) : « À juger ». Coup de feu entendu, aucun sourire ; taches brunes
+  inventées sur le pull de Max (propre dans le film, image 256), fusil qui descend.
+- **Commentaire d'Ulrich écrasé** : l'agent avait rempli le champ unique « Commentaire ». Corrigé : deux champs,
+  « Commentaire agent » et « Commentaire humain », ses textes reportés dans le second (J-1.06, J-1.10 Kling et Grok).
+  Ses consignes (mouvement imperceptible, sobriété, visages reconnaissables) sont dans le gabarit et les six prompts ;
+  J-1.06 revient « Prompt à relire ».
+- Image déposée à la main pour J-1.06 : aucune voie de dépôt automatique trouvée.
 
 ## 6. Lots (un par conversation)
 

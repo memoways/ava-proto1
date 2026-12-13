@@ -4,6 +4,27 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques : circuit de génération de bout en bout (lot 4 bis)] — 2026-12-13
+
+### Added
+- Notion « Plans cinématiques » : « Image de départ », « Modèle choisi », « Validation ».
+- Notion « Essais cinématiques » : « Commentaire humain » (Ulrich, Romed) séparé de « Commentaire agent ».
+- Plan, § 6 bis : le circuit (qui fait quoi, qui valide, ce qui deviendra automatique).
+- `scripts/inspect_generated_video.swift` : planche de 12 images et niveau du son d'une vidéo générée.
+- Deux essais Seedance 2.0 (J-1.06, J-1.10), vidéos déposées dans le champ « Vidéo » par l'agent (58,5 crédits).
+
+### Changed
+- Gabarit et six prompts : jeu effaré, jamais un sourire, coup de feu entendu, aucune tache, cadre tenu.
+- Comparaison de la manche 1 : verdict d'Ulrich et champ « Vidéo ».
+- Prompts : mouvement de caméra imperceptible, moment sobre en flottement, visages reconnaissables.
+
+### Fixed
+- Le champ de commentaire unique laissait l'agent écraser le texte d'un humain.
+
+### Unchanged
+- Aucun code applicatif, aucune migration, aucune publication. Sources, « Vidéos AVA » et Base Caractères non modifiés.
+- Qualité : J-1.06 écarté par Ulrich (1/5) ; J-1.10 essai 2 a des taches inventées. Rien n'est « Retenu » à ce lot.
+
 ## [Cinématiques : premiers essais générés sur Higgsfield (lot 4, manche 1)] — 2026-12-13
 
 ### Added

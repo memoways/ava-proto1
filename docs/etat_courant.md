@@ -1,3 +1,10 @@
+**Cinématiques, lot 4 bis : circuit de génération (13 décembre, Notion et Higgsfield, aucun code applicatif)** :
+une ligne de Plans commande un essai, l'agent génère, contrôle et dépose la vidéo dans Essais. J-1.06 **écarté par
+Ulrich (1/5)** : la caméra traverse Agotha. J-1.10 essai 2 « À juger » : coup de feu entendu, taches inventées sur
+Max. Consignes d'Ulrich appliquées aux six prompts (mouvement
+imperceptible, sobriété) ; commentaires humains dans un champ à part. À faire par Ulrich : relire le prompt de J-1.06. [Circuit](plan_batterie_cinematiques.md) ·
+[reprise](prompt_reprise_batterie_lot_4_manche_2.md).
+
 **Cinématiques, lot 4 manche 1 : premiers essais (13 décembre, Higgsfield, aucun code)** : J-1.08 et J-1.10 générés
 avec Kling 3.0, Seedance 2.0 et Grok dans le tableau Higgsfield « AVA — Cinématiques (pilote C4) » (104 crédits),
 6 lignes « À juger » dans Essais. Seedance le plus fidèle, Grok le meilleur rapport. À faire par Ulrich : écouter et
