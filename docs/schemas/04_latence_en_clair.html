@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pourquoi Max met quelques secondes à répondre</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.bar text{font-size:11.5px;fill:var(--fg);font-weight:650}</style>
+</head>
+<body>
+<header><h1>Pourquoi Max met quelques secondes à répondre</h1><span class="niveau">En clair</span><span class="aide">Cliquez une étape</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 400" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Pourquoi Max met quelques secondes à répondre">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+
+<g class="bar"><title>1. L'app attend votre silence : 0,85 s</title><rect x="8" y="24" width="102.6" height="30" rx="3" style="fill:var(--regle-bg);stroke:var(--regle);stroke-width:1.5"/><text x="59.3" y="43" text-anchor="middle">1</text></g><g class="bar"><title>2. Vos derniers mots sont écrits : 0,23 s</title><rect x="110.6" y="24" width="27.4" height="30" rx="3" style="fill:var(--ia-bg);stroke:var(--ia);stroke-width:1.5"/><text x="124.3" y="43" text-anchor="middle">2</text></g><g class="bar"><title>3. Max cherche ses souvenirs : 0,88 s</title><rect x="138" y="24" width="106.7" height="30" rx="3" style="fill:var(--ia-bg);stroke:var(--ia);stroke-width:1.5"/><text x="191.35" y="43" text-anchor="middle">3</text></g><g class="bar"><title>4. L'IA commence à répondre : 0,86 s</title><rect x="244.7" y="24" width="104.4" height="30" rx="3" style="fill:var(--ia-bg);stroke:var(--ia);stroke-width:1.5"/><text x="296.9" y="43" text-anchor="middle">4</text></g><g class="bar"><title>5. Une première phrase est prête : 0,25 s</title><rect x="349.1" y="24" width="30.2" height="30" rx="3" style="fill:var(--ia-bg);stroke:var(--ia);stroke-width:1.5"/><text x="364.20000000000005" y="43" text-anchor="middle">5</text></g><g class="bar"><title>6. La voix est fabriquée : 0,32 s</title><rect x="379.3" y="24" width="38.1" height="30" rx="3" style="fill:var(--ext-bg);stroke:var(--ext);stroke-width:1.5"/><text x="398.35" y="43" text-anchor="middle">6</text></g><g class="bar"><title>7. Le visage s'anime : 0,45 s</title><rect x="417.4" y="24" width="54.6" height="30" rx="3" style="fill:var(--ext-bg);stroke:var(--ext);stroke-width:1.5"/><text x="444.7" y="43" text-anchor="middle">7</text></g>
+<g class="n regle" data-k="e0"><title>1. L'app attend votre silence : 0,85 s. réglable : risque de vous couper</title><rect x="8" y="70" width="464" height="43" rx="8"/><text class="t" x="18" y="89">1. L'app attend votre silence</text><text class="s" x="18" y="106">réglable : risque de vous couper</text></g>
+<g class="n ia" data-k="e1"><title>2. Vos derniers mots sont écrits : 0,23 s. presque rien à gagner</title><rect x="8" y="117" width="464" height="43" rx="8"/><text class="t" x="18" y="136">2. Vos derniers mots sont écrits</text><text class="s" x="18" y="153">presque rien à gagner</text></g>
+<g class="n ia" data-k="e2"><title>3. Max cherche ses souvenirs : 0,88 s. à gagner : chercher pendant le silence</title><rect x="8" y="164" width="464" height="43" rx="8"/><text class="t" x="18" y="183">3. Max cherche ses souvenirs</text><text class="s" x="18" y="200">à gagner : chercher pendant le silence</text></g>
+<g class="n ia" data-k="e3"><title>4. L'IA commence à répondre : 0,86 s. surtout chez le fournisseur</title><rect x="8" y="211" width="464" height="43" rx="8"/><text class="t" x="18" y="230">4. L'IA commence à répondre</text><text class="s" x="18" y="247">surtout chez le fournisseur</text></g>
+<g class="n ia" data-k="e4"><title>5. Une première phrase est prête : 0,25 s. à gagner, mais cela touche au texte</title><rect x="8" y="258" width="464" height="43" rx="8"/><text class="t" x="18" y="277">5. Une première phrase est prête</text><text class="s" x="18" y="294">à gagner, mais cela touche au texte</text></g>
+<g class="n ext" data-k="e5"><title>6. La voix est fabriquée : 0,32 s. dépend du service de voix</title><rect x="8" y="305" width="464" height="43" rx="8"/><text class="t" x="18" y="324">6. La voix est fabriquée</text><text class="s" x="18" y="341">dépend du service de voix</text></g>
+<g class="n ext" data-k="e6"><title>7. Le visage s'anime : 0,45 s. propre à l'avatar vidéo (Tavus)</title><rect x="8" y="352" width="464" height="43" rx="8"/><text class="t" x="18" y="371">7. Le visage s'anime</text><text class="s" x="18" y="388">propre à l'avatar vidéo (Tavus)</text></g>
+<text class="el" x="240" y="15" text-anchor="middle">De la fin de votre phrase au premier son : environ 4 s</text>
+<text class="el" x="442" y="89" text-anchor="middle">0,85 s</text>
+<text class="el" x="442" y="136" text-anchor="middle">0,23 s</text>
+<text class="el" x="442" y="183" text-anchor="middle">0,88 s</text>
+<text class="el" x="442" y="230" text-anchor="middle">0,86 s</text>
+<text class="el" x="442" y="277" text-anchor="middle">0,25 s</text>
+<text class="el" x="442" y="324" text-anchor="middle">0,32 s</text>
+<text class="el" x="442" y="371" text-anchor="middle">0,45 s</text>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Mesures PostHog du 06 au 13/12 · vérifié le 13/12 sur main <code>0ee790fe</code></footer>
+<div class="infos">
+<div id="info-e0"><h2>1. L'app attend votre silence</h2><p>Pour savoir que vous avez fini, l'app attend un silence : <b>0,85 s</b> (réglage, pas une mesure). Si la phrase semble inachevée, 0,65 s de plus.</p><p><b>Peut-on gagner ?</b> Oui, en raccourcissant ce silence, mais on risque de vous couper la parole. Ulrich essaie 0,70 s dans son bac à sable.</p></div>
+<div id="info-e1"><h2>2. Vos derniers mots sont écrits</h2><p>Le service de reconnaissance vocale termine le texte.</p><p><b>Peut-on gagner ?</b> Très peu.</p></div>
+<div id="info-e2"><h2>3. Max cherche ses souvenirs</h2><p>L'app retrouve les souvenirs proches de votre phrase et enregistre l'état de l'appel.</p><p><b>Peut-on gagner ?</b> Oui. La recherche peut partir pendant que l'app attend votre silence. C'est codé, mais cela ne réussit qu'environ 1 fois sur 4. Quand cela réussit, l'étape tombe à 0,26 s.</p></div>
+<div id="info-e3"><h2>4. L'IA commence à répondre</h2><p>La demande part vers le modèle de langage, qui commence à écrire.</p><p><b>Peut-on gagner ?</b> Peu. L'essentiel se passe chez le fournisseur du modèle. Un début de demande réutilisé d'un tour à l'autre pourrait aider : à tester.</p></div>
+<div id="info-e4"><h2>5. Une première phrase est prête</h2><p>Max écrit d'abord une ligne d'intention, jamais dite, puis sa réplique. On attend une première phrase complète.</p><p><b>Peut-on gagner ?</b> Environ 0,2 s, mais il faut changer ce que l'IA écrit, donc vérifier que la qualité ne baisse pas.</p></div>
+<div id="info-e5"><h2>6. La voix est fabriquée</h2><p>Le service de voix (ElevenLabs) reçoit la phrase et renvoie le premier morceau de son.</p><p><b>Peut-on gagner ?</b> Peu, et toute modification de la voix se juge à l'oreille.</p></div>
+<div id="info-e6"><h2>7. Le visage s'anime</h2><p>Le service vidéo (Tavus) met l'image en mouvement avec le son.</p><p><b>Peut-on gagner ?</b> Pas chez nous. En voix seule, cette attente n'existe presque pas (0,03 s).</p></div>
+</div>
+</body>
+</html>

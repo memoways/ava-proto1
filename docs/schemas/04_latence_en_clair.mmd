@@ -1,0 +1,18 @@
+flowchart TD
+  n0["1. L'app attend votre silence : 0,85 s<br/>réglable : risque de vous couper"]:::regle
+  n1["2. Vos derniers mots sont écrits : 0,23 s<br/>presque rien à gagner"]:::ia
+  n2["3. Max cherche ses souvenirs : 0,88 s<br/>à gagner : chercher pendant le silence"]:::ia
+  n3["4. L'IA commence à répondre : 0,86 s<br/>surtout chez le fournisseur"]:::ia
+  n4["5. Une première phrase est prête : 0,25 s<br/>à gagner, mais cela touche au texte"]:::ia
+  n5["6. La voix est fabriquée : 0,32 s<br/>dépend du service de voix"]:::ext
+  n6["7. Le visage s'anime : 0,45 s<br/>propre à l'avatar vidéo (Tavus)"]:::ext
+  n0 --> n1
+  n1 --> n2
+  n2 --> n3
+  n3 --> n4
+  n4 --> n5
+  n5 --> n6
+  classDef ia fill:#f3edff,stroke:#7c3aed
+  classDef regle fill:#eaf1ff,stroke:#2563eb
+  classDef humain fill:#fff1e7,stroke:#ea580c
+  classDef ext fill:#f1f2f4,stroke:#6b7280

@@ -88,3 +88,8 @@ Chaque lot à partir du lot 1 est livré ainsi :
   l'extrait ; « Technique » : deux arbres de 10 étapes et les réglages lus le 13/12. Exemples : appel noté du 12/12
   (cinématiques) et appel du 11/12 (extrait, sans note). Vérifié sur main `054445fd`. Relecture « En clair » par
   Ulrich en attente. Reprise : [lot 5](prompt_reprise_schemas_lot_5.md).
+- Lot 5 (13 décembre 2026) : sous-page 4 remplie. « En clair » : une barre en 7 étapes, environ 4 s ; « Technique » :
+  jalons médians et p90, sous-étapes et pistes de l'audit (seul A1 livré). Échantillon petit (80 tours Tavus, 5 appels
+  de test, aucun de production). Écart : une session de test synthétique (103 tours classés « production ») écartée
+  des chiffres. Vérifié sur main `0ee790fe`. Relecture « En clair » par Ulrich en attente. Reprise :
+  [lot 6](prompt_reprise_schemas_lot_6.md).

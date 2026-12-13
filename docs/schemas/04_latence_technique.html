@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latence d'un tour : les jalons</title>
+<!-- gabarit:début (copié tel quel depuis docs/schemas/_gabarit.html, version 1) -->
+<style>
+:root{color-scheme:light dark;
+--fg:#1f2328;--fg2:#59636e;--bg:#ffffff;--line:#8c959f;--panel:#f6f8fa;--panelb:#d0d7de;
+--ia:#7c3aed;--ia-bg:#f3edff;--regle:#2563eb;--regle-bg:#eaf1ff;--humain:#ea580c;--humain-bg:#fff1e7;
+--ext:#6b7280;--ext-bg:#f1f2f4;--data:#16a34a;--data-bg:#e9f8ee}
+@media (prefers-color-scheme:dark){:root{
+--fg:#e6e6e6;--fg2:#a0a0a0;--bg:#191919;--line:#7a7a7a;--panel:#252525;--panelb:#3a3a3a;
+--ia:#a78bfa;--ia-bg:#2a2140;--regle:#60a5fa;--regle-bg:#1b2a40;--humain:#fb923c;--humain-bg:#3a2516;
+--ext:#a1a1aa;--ext-bg:#2a2a2d;--data:#4ade80;--data-bg:#17301f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+header h1{font-size:14px;margin:0;font-weight:650}
+header .niveau{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--panelb);color:var(--fg2)}
+header .aide{font-size:11px;color:var(--fg2);margin-left:auto}
+.scene{position:relative;flex:1;min-height:0;margin-top:4px}
+.scene svg{width:100%;height:100%;display:block}
+.n{cursor:pointer;outline:none}
+.n rect{stroke-width:1.6;rx:8;transition:stroke-width .15s,filter .15s}
+.n text{fill:var(--fg);font-size:12.5px;pointer-events:none}
+.n text.t{font-weight:650;font-size:13.5px}
+.n text.s{fill:var(--fg2);font-size:11.5px}
+.n:hover rect,.n:focus rect,.n.on rect{stroke-width:3}
+.ia rect{fill:var(--ia-bg);stroke:var(--ia)} .regle rect{fill:var(--regle-bg);stroke:var(--regle)}
+.humain rect{fill:var(--humain-bg);stroke:var(--humain)} .ext rect{fill:var(--ext-bg);stroke:var(--ext)}
+.data rect{fill:var(--data-bg);stroke:var(--data)}
+.e{fill:none;stroke:var(--line);stroke-width:1.4;transition:stroke .15s,stroke-width .15s}
+.e.on{stroke:var(--fg);stroke-width:2.4}
+.el{fill:var(--fg2);font-size:10.5px}
+svg .grp{fill:none;stroke:var(--panelb);stroke-dasharray:4 3;rx:10}
+svg .grpt{fill:var(--fg2);font-size:10.5px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--fg2);margin-top:3px}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid var(--c);background:var(--cb)}
+.l-ia{--c:var(--ia);--cb:var(--ia-bg)} .l-regle{--c:var(--regle);--cb:var(--regle-bg)} .l-humain{--c:var(--humain);--cb:var(--humain-bg)}
+.l-ext{--c:var(--ext);--cb:var(--ext-bg)} .l-data{--c:var(--data);--cb:var(--data-bg)}
+footer{font-size:10.5px;color:var(--fg2);margin-top:2px}
+footer code{font-size:10.5px}
+.infos{display:none}
+.panneau{position:absolute;left:6px;right:6px;bottom:6px;max-height:62%;overflow:auto;background:var(--panel);border:1px solid var(--panelb);border-left:4px solid var(--c,var(--line));border-radius:8px;padding:8px 30px 8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:12.5px}
+.panneau[hidden]{display:none}
+.panneau h2{font-size:13.5px;margin:0 0 3px}
+.panneau p{margin:3px 0}
+.panneau ul{margin:3px 0;padding-left:18px}
+.panneau code{font-size:11.5px}
+.panneau .x{position:absolute;top:4px;right:6px;border:0;background:none;color:var(--fg2);font-size:18px;cursor:pointer;line-height:1}
+.panneau a{color:var(--regle)}
+.panneau.ia{--c:var(--ia)} .panneau.regle{--c:var(--regle)} .panneau.humain{--c:var(--humain)} .panneau.ext{--c:var(--ext)} .panneau.data{--c:var(--data)}
+</style>
+<script>
+/* Gabarit v1 : un clic (ou Entrée) sur une boîte .n[data-k] ouvre sa fiche #info-<clé>;
+   le survol met en avant la boîte et ses flèches (.e[data-a|data-b]). Sans JavaScript,
+   chaque boîte garde son info-bulle <title>. */
+document.addEventListener("DOMContentLoaded",function(){
+  var p=document.querySelector(".panneau"),c=p&&p.querySelector(".contenu");if(!p)return;
+  function liens(k,on){document.querySelectorAll('.e[data-a="'+k+'"],.e[data-b="'+k+'"]').forEach(function(e){e.classList.toggle("on",on)})}
+  function ouvrir(n){var k=n.getAttribute("data-k"),src=document.getElementById("info-"+k);if(!src)return;
+    document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)});
+    n.classList.add("on");liens(k,true);c.innerHTML=src.innerHTML;p.className="panneau "+(n.getAttribute("class").replace(/\bn\b|\bon\b/g,"").trim());p.hidden=false}
+  document.querySelectorAll(".n[data-k]").forEach(function(n){
+    n.setAttribute("tabindex","0");n.setAttribute("role","button");
+    n.addEventListener("click",function(){ouvrir(n)});
+    n.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ouvrir(n)}});
+    n.addEventListener("mouseenter",function(){liens(n.getAttribute("data-k"),true)});
+    n.addEventListener("mouseleave",function(){if(!n.classList.contains("on"))liens(n.getAttribute("data-k"),false)})});
+  p.querySelector(".x").addEventListener("click",function(){p.hidden=true;document.querySelectorAll(".n.on").forEach(function(x){x.classList.remove("on");liens(x.getAttribute("data-k"),false)})});
+});
+</script>
+<!-- gabarit:fin -->
+<style>.el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.bar text{font-size:11.5px;fill:var(--fg);font-weight:650}.n text.t{font-size:11.5px;font-weight:600}</style>
+</head>
+<body>
+<header><h1>Latence d'un tour : les jalons</h1><span class="niveau">Technique</span><span class="aide">Cliquez un jalon</span></header>
+<div class="scene">
+<svg viewBox="0 0 480 400" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Latence d'un tour : les jalons">
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+
+
+<g class="bar"><title>turn_decided -&gt; transcript_final : p50 227 ms, p90 302 ms</title><rect x="204.0" y="47" width="14.3" height="20" rx="3" style="fill:var(--ext-bg);stroke:var(--ext);stroke-width:1.5"/></g><g class="bar"><title>-&gt; llm_request (préparation) : p50 884 ms, p90 1332 ms</title><rect x="218.3" y="87" width="55.7" height="20" rx="3" style="fill:var(--regle-bg);stroke:var(--regle);stroke-width:1.5"/></g><g class="bar"><title>-&gt; llm_headers : p50 654 ms, p90 919 ms</title><rect x="274.0" y="127" width="41.2" height="20" rx="3" style="fill:var(--ext-bg);stroke:var(--ext);stroke-width:1.5"/></g><g class="bar"><title>-&gt; first_token : p50 211 ms</title><rect x="315.2" y="167" width="13.3" height="20" rx="3" style="fill:var(--ia-bg);stroke:var(--ia);stroke-width:1.5"/></g><g class="bar"><title>-&gt; intent_ready (en-tête privé) : p50 193 ms, p90 477 ms</title><rect x="328.5" y="207" width="12.2" height="20" rx="3" style="fill:var(--ia-bg);stroke:var(--ia);stroke-width:1.5"/></g><g class="bar"><title>-&gt; safe_phrase -&gt; tts_text_sent : p50 59 ms</title><rect x="340.6" y="247" width="3.7" height="20" rx="3" style="fill:var(--regle-bg);stroke:var(--regle);stroke-width:1.5"/></g><g class="bar"><title>-&gt; first_audio_chunk : p50 316 ms, p90 406 ms</title><rect x="344.4" y="287" width="19.9" height="20" rx="3" style="fill:var(--ext-bg);stroke:var(--ext);stroke-width:1.5"/></g><g class="bar"><title>-&gt; output_estimated : p50 452 ms, p90 524 ms</title><rect x="364.3" y="327" width="28.5" height="20" rx="3" style="fill:var(--ext-bg);stroke:var(--ext);stroke-width:1.5"/></g>
+<g class="n ext" data-k="j0"><title>turn_decided → transcript_final : turn_decided → transcript_final</title><rect x="4" y="40" width="194" height="34" rx="8"/><text class="t" x="14" y="59">turn_decided → transcript_final</text></g>
+<g class="n regle" data-k="j1"><title>→ llm_request (préparation) : → llm_request (préparation)</title><rect x="4" y="80" width="194" height="34" rx="8"/><text class="t" x="14" y="99">→ llm_request (préparation)</text></g>
+<g class="n ext" data-k="j2"><title>→ llm_headers : → llm_headers</title><rect x="4" y="120" width="194" height="34" rx="8"/><text class="t" x="14" y="139">→ llm_headers</text></g>
+<g class="n ia" data-k="j3"><title>→ first_token : → first_token</title><rect x="4" y="160" width="194" height="34" rx="8"/><text class="t" x="14" y="179">→ first_token</text></g>
+<g class="n ia" data-k="j4"><title>→ intent_ready (en-tête privé) : → intent_ready (en-tête privé)</title><rect x="4" y="200" width="194" height="34" rx="8"/><text class="t" x="14" y="219">→ intent_ready (en-tête privé)</text></g>
+<g class="n regle" data-k="j5"><title>→ safe_phrase → tts_text_sent : → safe_phrase → tts_text_sent</title><rect x="4" y="240" width="194" height="34" rx="8"/><text class="t" x="14" y="259">→ safe_phrase → tts_text_sent</text></g>
+<g class="n ext" data-k="j6"><title>→ first_audio_chunk : → first_audio_chunk</title><rect x="4" y="280" width="194" height="34" rx="8"/><text class="t" x="14" y="299">→ first_audio_chunk</text></g>
+<g class="n ext" data-k="j7"><title>→ output_estimated : → output_estimated</title><rect x="4" y="320" width="194" height="34" rx="8"/><text class="t" x="14" y="339">→ output_estimated</text></g>
+<text class="el" x="240" y="12" text-anchor="middle">Tavus, voix au fil de l'eau : 80 tours finis, 5 appels, du 8 au 13/12</text>
+<text class="el" x="101" y="30" text-anchor="middle">Jalon (voice_turn_finished)</text>
+<text class="el" x="441" y="30" text-anchor="middle">p50 / p90 ms</text>
+<text class="el" x="441" y="61" text-anchor="middle">227 / 302</text>
+<text class="el" x="441" y="101" text-anchor="middle">884 / 1332</text>
+<text class="el" x="441" y="141" text-anchor="middle">654 / 919</text>
+<text class="el" x="441" y="181" text-anchor="middle">211</text>
+<text class="el" x="441" y="221" text-anchor="middle">193 / 477</text>
+<text class="el" x="441" y="261" text-anchor="middle">59</text>
+<text class="el" x="441" y="301" text-anchor="middle">316 / 406</text>
+<text class="el" x="441" y="341" text-anchor="middle">452 / 524</text>
+<text class="el" x="240" y="374" text-anchor="middle">Total turn_decided → output_estimated : 3,20 s (p90 4,34 s)</text>
+<text class="el" x="240" y="392" text-anchor="middle">Voix seule (43 tours) : 2,89 s · Anam, réponse entière (45 tours) : 3,57 s</text>
+</svg>
+<div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
+</div>
+<div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
+<footer>Mesures PostHog du 06 au 13/12 · vérifié le 13/12 sur main <code>0ee790fe</code></footer>
+<div class="infos">
+<div id="info-j0"><h2>turn_decided → transcript_final</h2><p>Finalisation de la transcription (Deepgram). En voix seule : 227 ms (p90 324).</p></div>
+<div id="info-j1"><h2>→ llm_request (préparation)</h2><p>Médianes sur 123 tours en flux (Tavus et voix seule) :</p><ul><li><code>character_rag</code> 734 (p90 1116) : vecteur 189 (p90 561), reclassement 259 (p90 449), recherche 78, profil 65, quota 55</li><li><code>pre_turn_handoff_own_write</code> 124 (p90 232)</li><li><code>character_prompt_build</code> 11</li></ul><p>En voix seule : 957 ms (p90 1303).</p></div>
+<div id="info-j2"><h2>→ llm_headers</h2><p>Demande au modèle → premiers octets. Dont fournisseur (<code>upstream_headers</code>) 525 ms (p90 902). En voix seule : 703 ms (p90 1225).</p></div>
+<div id="info-j3"><h2>→ first_token</h2><p>Premiers octets → premier mot généré. En voix seule : 213 ms.</p></div>
+<div id="info-j4"><h2>→ intent_ready (en-tête privé)</h2><p>La ligne JSON privée que Max écrit avant de parler (<code>responseIntentStream.ts</code>). En voix seule : 227 ms (p90 464).</p></div>
+<div id="info-j5"><h2>→ safe_phrase → tts_text_sent</h2><p>Première phrase sûre (57 ms) puis envoi à la voix (2 ms). En voix seule : 92 ms.</p></div>
+<div id="info-j6"><h2>→ first_audio_chunk</h2><p>Voix ElevenLabs <code>eleven_v4_turbo</code> : premier morceau audio. En voix seule : 303 ms (p90 356).</p></div>
+<div id="info-j7"><h2>→ output_estimated</h2><p>Attente de l'image Tavus. En voix seule : 33 ms (p90 59).</p></div>
+</div>
+</body>
+</html>
