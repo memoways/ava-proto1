@@ -3,9 +3,22 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-13 (Cinématiques : les six plans du pilote écrits)  
+> **Last Updated**: 2026-12-13 (Cinématiques : le circuit de génération tourne, le premier plan est raté)  
 
 ---
+
+## 2026-12-13 — La caméra a traversé Agotha
+
+La chaîne fonctionne enfin d'un bout à l'autre : une ligne dans Notion, un prompt relu, un seul essai, la vidéo qui
+revient se ranger toute seule à sa place. Et le premier plan passé par elle est raté. Sur J-1.06, la caméra devait
+s'avancer doucement par-dessus l'épaule d'Agotha ; elle lui est passée au travers, et au bout de trois secondes il
+n'y avait plus ni Agotha ni pistolet, seulement Emma. « Catastrophique », a dit Ulrich : 1 sur 5. L'agent avait
+regardé trois images et n'avait rien vu ; il en regarde désormais douze. Sur J-1.10, le coup de feu s'entend enfin et
+personne ne sourit, mais des taches sont apparues sur le pull de Max, qui est propre dans le film.
+
+Ulrich avait écrit son verdict, et l'agent l'a effacé en remplissant le même champ. Il y a maintenant deux cases, une
+pour la machine, une pour les humains. Sa consigne, elle, vaut pour tous les plans : un mouvement imperceptible, un
+moment qui flotte comme en boucle, des visages qu'on reconnaît, et surtout pas de dramatisation en plus.
 
 ## 2026-12-13 — Les premiers instants suspendus
 

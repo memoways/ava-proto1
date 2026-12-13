@@ -3,7 +3,7 @@
 Lot 4 de [la batterie](../plan_batterie_cinematiques.md). Six essais, deux plans, trois modèles, tous dans le même
 tableau Higgsfield « AVA — Cinématiques (pilote C4) »
 (`https://higgsfield.ai/canvas/cc641f1e-3511-4da4-91d3-acb6714be53e`), payés sur l'abonnement Higgsfield. Les lignes
-sont dans la base Notion « Essais cinématiques », Verdict « À juger ».
+sont dans la base Notion « Essais cinématiques », **vidéo dans le champ « Vidéo »** de chaque ligne.
 
 ## Méthode
 
@@ -36,6 +36,22 @@ Total : 104 crédits. MiniMax 2.3 non lancé : Higgsfield n'a pas su le chiffrer
 - J-1.10 casse avec les trois modèles au même endroit : Max, fusil en main, avance. Le prompt doit le figer
   explicitement (« the man with the shotgun stays exactly in place, does not step forward ») et bannir toute tache sur
   les vêtements.
+
+## Verdict d'Ulrich (13 décembre)
+
+| Plan | Modèle | Note | Verdict | Remarque |
+|---|---|---|---|---|
+| J-1.08 | Seedance 2.0 | 4/5 | Retenu | |
+| J-1.10 | Grok | 4/5 | Retenu | il manque le coup de feu |
+| J-1.08 | Grok | 3/5 | À juger | |
+| J-1.10 | Seedance 2.0 | 3/5 | À juger | |
+| J-1.08 | Kling 3.0 | 2/5 | À juger | |
+| J-1.10 | Kling 3.0 | 1/5 | Écarté | Max a l'air content d'avoir tiré |
+
+Classement : Seedance, puis Grok, puis Kling.
+
+Mesure du son ajoutée au lot 4 bis (`scripts/inspect_generated_video.swift`) : J-1.10 Grok reste vers -50 à
+-59 dB, sans pointe (pas de coup de feu, comme entendu) ; J-1.10 Seedance monte à -16 dB en moyenne.
 
 ## Proposition pour la suite
 
