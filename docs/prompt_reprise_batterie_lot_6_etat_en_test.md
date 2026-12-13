@@ -1,5 +1,7 @@
 # Reprise — batterie de cinématiques, lot 6 : l'état « En test »
 
+> **Fait le 13 décembre, autrement** : « En test » abandonné sur décision d'Ulrich. Voir « Lot 6 » dans le plan.
+
 Lis `docs/plan_batterie_cinematiques.md` (§ 2, § 4, « Fait au lot 5 » et la ligne 6 du § 6) dans
 `~/CodeProjects/memoways/ava-proto1` (main à jour ; vérifier `git status`, branches et PR ouvertes). Réalise **le lot 6,
 et seulement lui**. Réponds en français simple.

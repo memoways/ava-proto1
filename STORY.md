@@ -13,6 +13,12 @@ Une prise retenue restait dans Notion, hors du jeu. Une fonction la porte mainte
 « Vidéos AVA » avec ce que le plan savait déjà : le jour, le lieu, les visages, les souvenirs. Elle s'arrête au seuil :
 la fiche reste « A vérifier », et ce que les personnages sauront de la scène attend une plume humaine.
 
+## 2026-12-13 — Les trois mains sur la bouche
+
+J-1.08 joue dans un appel : Max raconte le tir sur Peter, et l'image arrive, trois visages figés devant le chalet.
+Ulrich l'avait mise en ligne lui-même et a refusé l'antichambre qu'on lui proposait : pas d'état « En test », pas de
+serrure de plus. La vidéo porte maintenant ce qu'elle ne montre pas, la mort de Peter.
+
 ## 2026-12-13 — La bougie et le chevreuil
 
 Sortir du chalet : Max et Emma autour d'une bougie, et le chevreuil couché sous la lampe. Deux essais sur

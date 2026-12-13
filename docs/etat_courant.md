@@ -1,3 +1,8 @@
+**Cinématiques, lot 6 (13 décembre)** : pas d'état « En test » (décision d'Ulrich : « En ligne » directement, aucune
+protection en plus). J-1.08 en ligne, « Description » complétée, vidéos synchronisées (87), jouée dans un appel
+sandbox-ulrich. Jouable partout. Aucun code, rien à publier.
+[Plan](plan_batterie_cinematiques.md) · [reprise lot 7 : page Retours → production](prompt_reprise_batterie_lot_7_retours_vers_production.md).
+
 **Cinématiques, lot 5 : dépôt d'un essai « Retenu » (13 décembre)** : fonction `deposit-cinematic` (admins),
 redéployée et prouvée sur J-1.08 : vidéo dans Gumlet, page « Vidéos AVA » en « A vérifier » (non jouable), liée au plan.
 Sa « Description » est à écrire par un humain. Pas de bouton dans l'admin. La connexion Notion de l'application doit
