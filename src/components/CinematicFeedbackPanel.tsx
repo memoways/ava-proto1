@@ -52,7 +52,6 @@ import {
   momentCards,
   parseAnnotations,
   perCinematicDecisions,
-  productionSheet,
   rowsOfTesters,
   testerOf,
   testerRows,
@@ -60,6 +59,13 @@ import {
   type FeedbackAction,
   type MomentCard,
 } from "@/services/cinematicFeedbackActions";
+import { loadCinematicPlans, sendToProduction } from "@/services/cinematicPlansService";
+import {
+  compactId,
+  mentionsMoment,
+  momentRef,
+  type CinematicPlan,
+} from "../../supabase/functions/_shared/cinematicPlans";
 
 const ANNOTATIONS = parseAnnotations(annotationsText);
 const ANNOTATIONS_FILE = "docs/eval/cinematiques_annotations.json";
@@ -186,11 +192,68 @@ function Bar({ label, count, total }: { label: string; count: number; total: num
   );
 }
 
+const NEW_PLAN = "new";
+
+/**
+ * Battery lot 7: the plans of a moment (state, version to test again) and « Envoyer à la production » on « Créer » and
+ * « Refaire ». A plan is found again by the call and turn written in its « Retours de conversation ».
+ */
+function ProductionBlock({ card, plans, videos, busy, onSend }: {
+  card: MomentCard;
+  plans: readonly CinematicPlan[];
+  videos: ReadonlyMap<string, string>;
+  busy: boolean;
+  onSend: (planId: string | null) => void;
+}) {
+  const [target, setTarget] = useState(NEW_PLAN);
+  const ref = momentRef(card.sessionId, card.turnIndex, card.anchorId);
+  const linked = plans.filter((plan) => mentionsMoment(plan.feedback, ref));
+  const others = plans.filter((plan) => !linked.includes(plan));
+  const sendable = card.action === "redo" || card.action === "create";
+  // Once a moment has a plan, only another existing plan may receive it: « Nouveau plan » would be a duplicate.
+  const chosen = others.some((plan) => plan.id === target) ? target : linked.length ? "" : NEW_PLAN;
+  if (!linked.length && !sendable) return null;
+  return (
+    <div className="space-y-1 text-xs" data-testid="feedback-production">
+      {linked.map((plan) => {
+        const online = plan.videoPageId ? videos.get(plan.videoPageId) : undefined;
+        return (
+          <p key={plan.id}>
+            <span className="font-medium">Plan :</span>{" "}
+            <a className="underline" href={plan.url} target="_blank" rel="noreferrer">{plan.title}</a>
+            {" · "}{plan.state || "sans état"}
+            {" · "}
+            {online
+              ? <strong>Version à retester : « {online} » (en ligne)</strong>
+              : plan.videoPageId
+                ? <a className="underline" href={plan.videoPageUrl} target="_blank" rel="noreferrer">nouvelle vidéo déposée, pas encore en ligne</a>
+                : "pas encore de nouvelle vidéo"}
+          </p>
+        );
+      })}
+      {sendable && others.length + (linked.length ? 0 : 1) > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={chosen} onValueChange={setTarget} disabled={busy}>
+            <SelectTrigger className="h-8 w-72" aria-label="Plan à créer ou compléter"><SelectValue placeholder="Ajouter à un autre plan" /></SelectTrigger>
+            <SelectContent>
+              {!linked.length && <SelectItem value={NEW_PLAN}>Nouveau plan</SelectItem>}
+              {others.map((plan) => <SelectItem key={plan.id} value={plan.id}>Compléter : {plan.title}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Button size="sm" variant="outline" disabled={busy || !chosen} onClick={() => onSend(chosen === NEW_PLAN ? null : chosen)}>
+            Envoyer à la production
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Admin › Décisions vidéo › Retours cinématiques (cinematics-as-memories plan, lot 1): « L'essentiel » first, then one
  * card per moment with the action to take (Algorithme, Décrire, Refaire, Créer), and a read-only « Analyse ». Choices
- * and « Traité » append `source: 'admin'` rows; nothing changes which video plays, nothing is written to Notion.
- * « Ajouter au banc » and « Préparer » only export.
+ * and « Traité » append `source: 'admin'` rows; nothing changes which video plays. « Envoyer à la production » is the
+ * only write to Notion (« Plans cinématiques »); « Ajouter au banc » only exports.
  */
 /** Lot 4: does the missing cinematic exist (set aside, and why) or is it to be made. */
 function MissedWhy({ explanation }: { explanation: MissedExplanation | null }) {
@@ -212,6 +275,8 @@ export default function CinematicFeedbackPanel({
   generate = generateStructuredDrafts,
   load = loadFeedbackBoard,
   labeller = "page Retours cinématiques",
+  loadPlans = loadCinematicPlans,
+  send = sendToProduction,
 }: {
   days: number;
   reloadKey?: number;
@@ -222,7 +287,11 @@ export default function CinematicFeedbackPanel({
   load?: typeof loadFeedbackBoard;
   /** Name written as `labelledBy` in a bench entry. */
   labeller?: string;
+  loadPlans?: typeof loadCinematicPlans;
+  send?: typeof sendToProduction;
 }) {
+  const [plans, setPlans] = useState<CinematicPlan[] | null>(null);
+  const [plansError, setPlansError] = useState<string | null>(null);
   const [board, setBoard] = useState<FeedbackBoard | null>(null);
   const [loading, setLoading] = useState(true);
   const [localReload, setLocalReload] = useState(0);
@@ -245,6 +314,19 @@ export default function CinematicFeedbackPanel({
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [days, reloadKey, localReload, load]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPlans()
+      .then((next) => { if (!cancelled) { setPlans(next); setPlansError(null); } })
+      .catch((error: unknown) => { if (!cancelled) setPlansError(error instanceof Error ? error.message : "lecture impossible"); });
+    return () => { cancelled = true; };
+  }, [reloadKey, loadPlans]);
+
+  /** « Vidéos AVA » page → title of the video the game can play (only « En ligne » videos are synced). */
+  const videosByPage = useMemo(() => new Map((board?.videos ?? [])
+    .filter((video) => video.notion_id)
+    .map((video) => [compactId(video.notion_id as string), video.title] as [string, string])), [board]);
 
   const context = useMemo(() => ({
     sessions: board?.sessions ?? new Map(),
@@ -290,6 +372,30 @@ export default function CinematicFeedbackPanel({
       setLocalReload((key) => key + 1);
     } catch (error) {
       setMessage({ ok: false, text: `Non enregistré : ${error instanceof Error ? error.message : "erreur"}` });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendCard = async (card: MomentCard, planId: string | null) => {
+    setBusy(true);
+    setMessage(null);
+    const shown = board?.videos?.find((video) => video.id === card.videoId);
+    try {
+      const result = await send({
+        plan_id: planId,
+        action: card.action === "redo" ? "Refaire" : "Créer",
+        ref: momentRef(card.sessionId, card.turnIndex, card.anchorId),
+        testers: card.testers,
+        texts: card.texts,
+        video_title: card.videoTitle ?? "",
+        replaces_page_id: shown?.notion_id ?? "",
+      });
+      setPlans((current) => [...(current ?? []).filter((plan) => plan.id !== result.plan.id), result.plan]);
+      const done = { created: "Plan créé", completed: "Retour ajouté au plan", already: "Ce moment était déjà dans le plan" }[result.status];
+      setMessage({ ok: true, text: `${done} : « ${result.plan.title} ».` });
+    } catch (error) {
+      setMessage({ ok: false, text: `Non envoyé : ${error instanceof Error ? error.message : "erreur"}` });
     } finally {
       setBusy(false);
     }
@@ -390,6 +496,8 @@ export default function CinematicFeedbackPanel({
         </p>
       </section>
 
+      {plansError && <p className="text-xs text-amber-700 dark:text-amber-300" data-testid="cinematic-plans-error">Plans de production illisibles : {plansError}</p>}
+
       {message && <p role={message.ok ? "status" : "alert"} className={message.ok ? "text-sm text-emerald-700 dark:text-emerald-300" : "text-sm text-destructive"}>{message.text}</p>}
 
       <Tabs defaultValue="actions">
@@ -462,13 +570,8 @@ export default function CinematicFeedbackPanel({
                     {entry && (
                       <Button size="sm" variant="outline" disabled={busy} onClick={() => void addToBench(card)}>Ajouter au banc</Button>
                     )}
-                    {(card.action === "redo" || card.action === "create") && (
-                      <Button size="sm" variant="outline" disabled={busy}
-                        onClick={() => download(`fiche-${card.action === "create" ? "creer" : "refaire"}-${card.anchorId.slice(0, 8)}.md`, "text/markdown;charset=utf-8", productionSheet(card, new Date()))}>
-                        Préparer
-                      </Button>
-                    )}
                   </div>
+                  {plans && <ProductionBlock card={card} plans={plans} videos={videosByPage} busy={busy} onSend={(planId) => void sendCard(card, planId)} />}
                   {card.items.filter((item) => item.text).map((item) => {
                     const draft = drafts.get(item.original.id);
                     return (

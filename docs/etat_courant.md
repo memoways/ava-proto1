@@ -1,3 +1,8 @@
+**Cinématiques, lot 7 : page Retours → production (13 décembre)** : « Envoyer à la production » (cartes « Refaire » et
+« Créer ») crée ou complète un plan ; la carte montre le plan, son état et la version à retester. Le plan est retrouvé
+par l'appel et le tour écrits dans « Retours de conversation » (« 6c80fb87 t4 »). Fonction `cinematic-plans` à
+déployer via Lovable, preuve à faire ; application non publiée. [Plan](plan_batterie_cinematiques.md).
+
 **Schémas techniques et architecture, lot 5 : la latence (13 décembre, Notion et docs, aucun code applicatif)** :
 la sous-page « 4. Latence » montre où passent les quelques secondes entre la fin de la phrase et le premier son :
 environ 4 s avec le visage animé (0,85 s de silence voulu, puis 3,2 s médianes, 80 tours de 5 appels de test du 8 au
