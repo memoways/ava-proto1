@@ -3,9 +3,17 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-13 (Cinématiques : les 302 images du film décrites en brouillon)  
+> **Last Updated**: 2026-12-13 (Cinématiques : les six plans du pilote écrits)  
 
 ---
+
+## 2026-12-13 — Six instants figés, prêts à être relus
+
+La matinée devant le chalet a maintenant ses six plans. Chacun part d'une image du film et ne demande presque rien
+au service : le vent dans les cheveux, la fumée qui dérive, un souffle, la caméra qui s'approche. Les visages restent
+ceux des acteurs, exactement. Pour la mort de Peter, on ne voit ni Agotha ni le corps : on voit Max, Emma et Léo
+pétrifiés. Ulrich a lu ce plan-là avant les autres et l'a gardé tel quel. Rien n'est parti : un humain doit encore
+valider chaque prompt, et Romed doit dire si les visages du film peuvent aller chez ces services.
 
 ## 2026-12-13 — Chaque image a retrouvé son jour
 

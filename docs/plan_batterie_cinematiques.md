@@ -11,7 +11,8 @@ découpe en lots, un par conversation.
   [fiches de production R1, C1 à C5](eval/cinematiques_fiches_production_20261212.md).
 - Reprise : [lot 1, bases et import des images](prompt_reprise_batterie_lot_1_bases_sources.md) (fait le 12 décembre) ·
   [lot 2, décrire les sources](prompt_reprise_batterie_lot_2_decrire_sources.md) (fait le 13 décembre) ·
-  [lot 3, plans et prompts du pilote](prompt_reprise_batterie_lot_3_plans_prompts.md).
+  [lot 3, plans et prompts du pilote](prompt_reprise_batterie_lot_3_plans_prompts.md) (fait le 13 décembre) ·
+  [lot 4, pilote de génération à la main](prompt_reprise_batterie_lot_4_pilote_generation.md).
 
 ## 1. Pourquoi
 
@@ -282,6 +283,91 @@ Points à trancher par un humain (détail dans les Notes de chaque ligne) :
 
 Écarts : description faite en 5 blocs parallèles (1–56, 57–117, 118–163, 164–208, 262–302) avec une fiche commune de
 repères ; le découpage prévu « par blocs de jours » est respecté dans le résultat. Aucun autre écart.
+
+### Fait au lot 3 (13 décembre 2026)
+
+Six lignes créées dans Plans, toutes **« Prompt à relire »** : aucun plan n'est « Prompt validé » (c'est un humain).
+J-1.08 montré à Ulrich en premier et accepté sans correction (« Oui, continue »), puis les cinq autres sur ce modèle.
+Chaque ligne explique, dans le corps de la page, le choix des sources, les doutes, le recadrage et l'extrait à découper.
+
+#### Gabarit « souvenir suspendu »
+
+Prompt court en anglais, toujours dans cet ordre (les crochets se remplacent par plan) :
+
+```
+Suspended memory. Start exactly from the provided frame and keep it unchanged: same composition, faces,
+clothes and [light]. One frozen instant [moment, in neutral words, no names]: [who is where, as seen in the
+frame]. Only subtle motion: [wind in hair / scarf, smoke drifting, one slow breath, grass and fir trees swaying,
+faint mist]. Faces keep exactly the expressions of the frame. Camera: [very slow push-in | nearly static |
+very slow lateral tracking], extreme slow-motion feel. No new expression, no tears, no mouth movement, no added
+person, [no gun firing / no body / no blood / no impact], no cut, no text. [5-8] seconds, 16:9, photorealistic,
+cinematic film grain.
+```
+
+- **Image de départ telle quelle** : l'image de Sources, recadrée seulement. Jamais de nom de personnage dans le
+  prompt (les services ne les connaissent pas ; on décrit ce qu'on voit).
+- **Mouvements permis** : vent (cheveux, écharpe, herbe, sapins), fumée, brume, un souffle, au plus un clignement ;
+  caméra : poussée très lente (environ 5 % sur la durée), plan quasi fixe, ou léger travelling ; sensation de ralenti.
+- **Interdits** : aucune nouvelle expression (ni larmes, ni cri, ni parole), aucun personnage ajouté, jamais l'impact
+  ni le sang ni le corps, pas de coupe, pas de texte. Pour un plan avec arme : « le coup ne part pas ».
+- **Durée** : 5 à 8 s (6 s par défaut, 7 s quand la fumée doit avoir le temps de dériver). Case « Boucle » cochée.
+- **Son** : muet ; un son étouffé se décidera au montage, pas dans le service.
+- **Format** : les sources font 1920 × 1012 (1,9:1). Recadrer en 1800 × 1012 (16:9) en retirant 120 px au total
+  (60 px de chaque côté par défaut, ou d'un seul côté quand un personnage touche le bord), puis agrandir en
+  1920 × 1080. Pas de bandes noires : le jeu montre les cinématiques plein cadre. Le recadrage de chaque plan est écrit
+  dans sa ligne ; la copie recadrée se fait au lot 4, juste avant l'envoi.
+
+#### Les six plans
+
+| Plan | Notion | Image de départ | Autres sources | Durée | Priorité | Doute principal |
+|---|---|---|---|---|---|---|
+| J-1.06 — Agotha pointe un pistolet sur Emma | [`43562322e595816aad20ff4dbcf487ac`](https://app.notion.com/p/43562322e595816aad20ff4dbcf487ac) | 221 | 225, 227 | 6 s | Haute | côté Emma c'est `emma:J-1.03` (les numéros des deux timelines diffèrent à J-1) |
+| J-1.07 — Ava est perdue, Louise sort de la forêt | [`43562322e5958199ade7c9f1702c1b47`](https://app.notion.com/p/43562322e5958199ade7c9f1702c1b47) | 229 | 232 | 6 s | Moyenne | Louise à confirmer ; aucune image de Peter et Anne qui arrivent |
+| J-1.08 — Peter est tué par Agotha | [`43562322e595815abb83e1885fd6935c`](https://app.notion.com/p/43562322e595815abb83e1885fd6935c) | 234 | 246, 239 (référence) | 6 s | Haute | 239 montre Peter mort : jamais envoyée seule sans Romed |
+| J-1.09 — Karine tombe sur Louise | [`43562322e595817280b1e9d54753b9b0`](https://app.notion.com/p/43562322e595817280b1e9d54753b9b0) | 242 | 241, 243 (référence) | 6 s | Moyenne | aucune image codée J-1.09 ; 243 montre du sang |
+| J-1.10 — Agotha et Philippe meurent | [`43562322e595818ea6afc981a335530f`](https://app.notion.com/p/43562322e595818ea6afc981a335530f) | 254 | 256, 247 (référence) | 7 s | Haute | doublon possible avec R1 (même plan du film) |
+| J-1.12 — Ava dit vrai : Emma recule, puis avance | [`43562322e595813e8961e5c9a91a957b`](https://app.notion.com/p/43562322e595813e8961e5c9a91a957b) | 271 | — | 6 s | Moyenne | une seule image ; recadrage décalé (120 px à gauche) ; travelling risqué |
+
+Proposition pour la manche 1 du lot 4 : **J-1.08 et J-1.10**. L'un n'a que des visages et du vent, l'autre de la
+fumée : à eux deux, ils testent les deux cas du gabarit. Les autres attendent la manche 2.
+
+#### Extraits à découper (Ulrich ou Romed)
+
+Un plan du film sans coupe, 3 à 10 s, exporté du montage, rangé dans Sources (Type « Extrait de référence »,
+« Image liée » vers l'image voisine), **jamais dans Gumlet**. Début et fin approximatifs, à trouver au montage.
+
+| Souvenir | Image voisine | Début → fin (approximatif) | Ce que l'extrait doit montrer du jeu |
+|---|---|---|---|
+| J-1.06 | 221 | Agotha de dos tend l'arme → fin du plan, avant le contrechamp sur Max (222) | le souffle et le regard d'Emma sous la menace, bras écartés |
+| J-1.07 | 229 | Louise entre dans le cadre, Léo derrière → fin du plan | le regard inquiet de Louise, Léo qui arrive flou |
+| J-1.08 | 234–235 | quelques images avant que Max porte les mains au visage → fin du plan | le vrai choc des trois : mains, souffle, immobilité |
+| J-1.09 | 242 | Louise se retourne → avant qu'elle regarde ses mains (243) | la stupeur de Louise, sans le sang |
+| J-1.10 | 254–257 | coup de feu → la fumée se dissipe | la dérive de la fumée, les mains levées d'Emma |
+| J-1.12 | 271 | le pas en arrière d'Emma → son pas en avant | le vrai geste du souvenir (recul puis avance) ; l'extrait le plus utile du pilote |
+
+#### Point droits à confirmer avec Romed (avant le lot 4)
+
+À poser à Romed (et, s'il le juge utile, à la production), par Ulrich ; l'agent n'a rien envoyé :
+
+1. Peut-on envoyer **des images du film** (PNG d'origine, recadrés) et **de courts extraits** à des services de
+   génération tiers (Magnific, Higgsfield, Runway, Grok), hébergés hors de Suisse, pour un usage interne de
+   prototype ?
+2. Les **visages des acteurs** (Max, Emma, Léo, Louise, Agotha, Anne, Peter) peuvent-ils être animés, même sans
+   expression nouvelle ? Faut-il l'accord des comédiens ou de leurs agents ?
+3. Les vidéos rendues peuvent-elles être **jouées dans l'expérience AVA** (sandbox d'abord, puis en ligne) ?
+4. Des images exclues d'office ? (239 et 243 sont déjà gardées en référence seulement : corps et sang.)
+5. Condition à respecter chez les services : refuser l'usage des fichiers pour entraîner leurs modèles quand c'est
+   possible, supprimer les fichiers après l'essai (Higgsfield les garde 7 jours, Magnific donne un lien de 30 min).
+
+Tant que la réponse n'est pas écrite (date, qui, quoi), le lot 4 n'envoie rien.
+
+Écarts :
+- **J-1.08 part de 234, pas de 237** (exemple de la section 4) : au lot 2, 237 s'est révélée un geste d'énervement
+  d'Agotha, pas le tir ; 234 montre la mort du côté de Max, sans arme ni corps.
+- **J-1.09** n'a aucune image codée dans Sources : 242 est un choix probable, à valider avant « Prompt validé ».
+- Les relations Plans → Sources ont rempli la colonne « Plans » de 15 lignes de Sources (effet de la relation à double
+  sens, prévu) ; aucun autre champ de Sources touché, « Relu » coché : 0.
+- Images regardées en copies réduites locales (`sips`), aucun service externe ; aucun recadrage produit à ce lot.
 
 ## 6. Lots (un par conversation)
 
