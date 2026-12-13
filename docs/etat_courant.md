@@ -1,3 +1,9 @@
+**Cinématiques, batterie de génération, lot 2 : les 302 images décrites (13 décembre, Notion, aucun code)** :
+brouillon sur chaque ligne de Sources (titre relu, jour, lieu, personnages, souvenirs, cadre, lumière, description,
+notes) ; « Relu » décoché partout, à cocher par Ulrich ou Romed. 113 lignes avec un doute écrit (Louise, Karine,
+ordre du film contre jour des souvenirs). Sources du pilote C4 repérées, J-1.12 n'a qu'une image (271).
+[Plan](plan_batterie_cinematiques.md) · [reprise lot 3 : plans et prompts du pilote](prompt_reprise_batterie_lot_3_plans_prompts.md).
+
 **Cinématiques, batterie de génération, lot 1 : bases et images (12 décembre, Notion, aucun code)** : trois bases
 créées dans Gamilab (Sources, Plans, Essais) avec relations et vues ; **302 images** importées dans Sources (PNG
 d'origine, numéros 1 à 302, « Relu » décoché). Bases rangées sous « Bases éditoriales AVA » à la main (l'API refuse ce

@@ -3,9 +3,19 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-12 (Cinématiques : bases de production et 302 images importées)  
+> **Last Updated**: 2026-12-13 (Cinématiques : les 302 images du film décrites en brouillon)  
 
 ---
+
+## 2026-12-13 — Chaque image a retrouvé son jour
+
+Les 302 images ont maintenant un nom. Dans les titres, « une femme âgée braque un pistolet » est devenue Agotha, et
+« Léo et Ava s'enlacent » est devenu Emma qui serre Ava. Chaque ligne dit le jour du film, le lieu, qui est à l'écran
+et, quand c'est clair, le souvenir de Max ou d'Emma qu'elle montre. Ulrich a vu les cinquante-trois images de la
+matinée devant le chalet avant que l'agent n'attaque le reste. Les doutes sont écrits, pas devinés : Louise et Karine
+restent « à confirmer ». Plusieurs plans arrivent plus tôt dans le film que dans les souvenirs, comme Ava à la
+lanterne ou le chevreuil dans le chalet. Pour le pilote, presque tout est là ; seul le pas d'Emma vers Ava (J-1.12)
+tient sur une seule image.
 
 ## 2026-12-12 — Trois cents images rangées dans l'ordre du film
 

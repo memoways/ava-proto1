@@ -10,7 +10,8 @@ découpe en lots, un par conversation.
 - D'où l'on vient : [plan cinématiques-souvenirs](plan_cinematiques_souvenirs.md),
   [fiches de production R1, C1 à C5](eval/cinematiques_fiches_production_20261212.md).
 - Reprise : [lot 1, bases et import des images](prompt_reprise_batterie_lot_1_bases_sources.md) (fait le 12 décembre) ·
-  [lot 2, décrire les sources](prompt_reprise_batterie_lot_2_decrire_sources.md).
+  [lot 2, décrire les sources](prompt_reprise_batterie_lot_2_decrire_sources.md) (fait le 13 décembre) ·
+  [lot 3, plans et prompts du pilote](prompt_reprise_batterie_lot_3_plans_prompts.md).
 
 ## 1. Pourquoi
 
@@ -242,6 +243,45 @@ Essais. Aucune propriété ajoutée à « Vidéos AVA ».
   « Image fixe » partout, « Relu » décoché partout, Description vide partout ; nom de fichier et titre concordants sur
   les 302 lignes ; 5 lignes ouvertes (17, 98, 156, 237, 301), fichier au bon nom ; 17 et 237 téléchargées depuis
   Notion : identiques octet pour octet au PNG de Dropbox (même empreinte MD5). Couverture vue par Ulrich sur l'essai.
+
+### Fait au lot 2 (13 décembre 2026)
+
+Brouillon écrit sur les **302 lignes** de Sources : titre relu, Jour du film, Lieu, À l'écran, Souvenirs, Cadre,
+Lumière, Description IA, Notes. « Relu » décoché partout ; Fichier, Numéro, Nom du fichier et Type inchangés.
+Échantillon 209 à 261 montré à Ulrich et accepté sans correction (« Oui, continue »), puis les 249 autres par blocs.
+
+- **Sources des repères** : timeline de Max et d'Emma tirée de `src/agents/__fixtures__/speechSandbox20261109.json`
+  (version du 9 novembre, concordante avec la fiche C4 du 12 décembre), fiches de production du 12 décembre.
+  Base Caractères **non lue** (aucune écriture). Images regardées en copies réduites locales (outil `sips`, aucun service
+  externe).
+- **Découpage par jour (ordre du film)** : 1–117 J-5 (station-service, route, pneu, homme à la casquette, arrivée sous
+  la neige, chevreuil, première nuit) ; 118–154 J-4 (vieille voiture, jumelles, thermos, grange, soirée, Max dehors la
+  nuit) ; 155–195 J-3 (forêt avec Ava, l'inconnu tenu au fusil puis attaché à l'abri, grange du chalet voisin avec Anne
+  et Louise, nuit et Philippe) ; 196–208 J-2 (voiture avec Anne, cuisine de l'hôtel, nuit de l'aveu) ; 209–302 J-1.
+- **Contrôle (13 décembre)** : 302 lignes, 302 numéros ; Description IA, Jour, Lieu, À l'écran, Cadre et Lumière
+  remplis sur 302 ; titre « N — … » sur 302 ; « Relu » coché : 0 ; Souvenirs remplis sur 222 ; Notes sur 243 (dont
+  corrections du titre d'origine) ; **113 lignes avec un doute explicite** dans Notes (« à confirmer », « hypothèse »,
+  « incertain »…).
+- **Sources pour le pilote C4** : J-1.06 → 221 (et 217–226 autour) ; J-1.07 → 229 ; J-1.08 → 234, 235, 238, 239 ;
+  J-1.09 → 241–243 probables, sans code ; J-1.10 → 247–258 ; J-1.12 → 271 (une seule image, Emma qui s'avance).
+  Suite de J-1 aussi décrite : J-1.11 (262–270), J-1.13 (272–280), J-1.14 (281–286), étreinte (287–292), chevreuil
+  et barre de céréales (293–302). Aucune image après la caresse du chevreuil.
+
+Points à trancher par un humain (détail dans les Notes de chaque ligne) :
+- **Identités** : Louise et Karine (partout « à confirmer ») ; 201, homme armé à l'hôtel, peut-être Peter ; 193,
+  homme au chapeau à la porte, Philippe supposé ; 144 et 146, Emma devant le feu avec Max ou Léo ; 40, 142, 216
+  (Max ou Léo).
+- **Ordre du film ≠ jour des souvenirs** : 101–104 et 115–117 (Ava à la lanterne, chevreuil dans le chalet) placés à
+  J-5 par l'ordre du film, alors que les souvenirs les mettent à J-4 (lanterne) et J-3 (cauchemar) ; 53, Léo déballe un
+  fusil dès J-5 (souvenirs : J-3) ; 204–208, aveu sur Mona (J-2) ou aveu de la mort de l'homme (J-3) ;
+  J-3.01 à J-3.04 de Max sans image.
+- **Apparence** : Max en polaire bleue au début (pull zippé gris à J-1) ; Ava en doudoune grise, cheveux longs à
+  J-1 (rien ne montre qu'elle est devenue un garçon) ; l'animal de 293–302 ressemble plutôt à un daim ou une biche
+  (titré « jeune chevreuil ») ; la barre de céréales d'Ava a un emballage rouge (cf. max:J-1.03 et J-1.05).
+- **Séries montées serré** (254–258 R1, 289–290 intercalés dans l'étreinte) : code de souvenir par l'ordre des plans.
+
+Écarts : description faite en 5 blocs parallèles (1–56, 57–117, 118–163, 164–208, 262–302) avec une fiche commune de
+repères ; le découpage prévu « par blocs de jours » est respecté dans le résultat. Aucun autre écart.
 
 ## 6. Lots (un par conversation)
 
