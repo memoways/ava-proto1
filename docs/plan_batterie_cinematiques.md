@@ -511,8 +511,8 @@ Deux essais Seedance 2.0 sur Magnific (3360 crédits), [rapport](eval/cinematiqu
 - Preuve (session `9b5868ec`, sandbox-ulrich, micro simulé) : choisie par le lien souvenir `max:J-1.08` au récit du
   tir ; premier départ annulé (`overlay_start_deadline`, média pas prêt en 2,5 s), jouée au tour suivant, plein cadre,
   avec la barre de note du mode test.
-- Constat, non traité : la `sync-notion` en service est antérieure au code de `main` sur « Durée (s) », « Jour du
-  film », « Lieu » et « Ambiance » (87 vidéos à 10 s, aucun jour ni lieu en base). Redéploiement sur accord d'Ulrich.
+- `sync-notion` redéployée le 13 décembre (accord d'Ulrich, code `0ee790fe`), vidéos resynchronisées : 87, dont 53 avec leur durée réelle et 20 avec jour du film et lieu.
+  J-1.08 : 6 s, J-1, « devant le chalet ».
 
 ## 6. Lots (un par conversation)
 

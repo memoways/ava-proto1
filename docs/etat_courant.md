@@ -1,6 +1,7 @@
 **Cinématiques, lot 6 (13 décembre)** : pas d'état « En test » (décision d'Ulrich : « En ligne » directement, aucune
 protection en plus). J-1.08 en ligne, « Description » complétée, vidéos synchronisées (87), jouée dans un appel
 sandbox-ulrich. Jouable partout. Aucun code, rien à publier.
+Puis `sync-notion` redéployée le 13 décembre (accord d'Ulrich, code `0ee790fe`), vidéos resynchronisées : 87, dont 53 avec leur durée réelle et 20 avec jour du film et lieu.
 [Plan](plan_batterie_cinematiques.md) · [reprise lot 7 : page Retours → production](prompt_reprise_batterie_lot_7_retours_vers_production.md).
 
 **Schémas techniques et architecture, lot 4 : les algorithmes vidéo (13 décembre, Notion et docs, aucun code
