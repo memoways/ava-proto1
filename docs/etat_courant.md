@@ -1,7 +1,13 @@
+**Cinématiques, lot 4 manche 1 : premiers essais (13 décembre, Higgsfield, aucun code)** : J-1.08 et J-1.10 générés
+avec Kling 3.0, Seedance 2.0 et Grok dans le tableau Higgsfield « AVA — Cinématiques (pilote C4) » (104 crédits),
+6 lignes « À juger » dans Essais. Seedance le plus fidèle, Grok le meilleur rapport. À faire par Ulrich : écouter et
+noter. [Comparaison](eval/cinematiques_pilote_manche1_higgsfield_20261213.md) ·
+[reprise manche 2](prompt_reprise_batterie_lot_4_manche_2.md).
+
 **Cinématiques, batterie de génération, lot 3 : six plans du pilote C4 (13 décembre, Notion, aucun code)** :
-J-1.06 à J-1.10 et J-1.12 dans Plans, tous « Prompt à relire », sources reliées, brouillons de prompt sur le gabarit
-« souvenir suspendu ». À faire par un humain : relire et passer « Prompt validé », découper les extraits, obtenir la
-réponse de Romed sur les droits. [Plan](plan_batterie_cinematiques.md) ·
+J-1.06 à J-1.10 et J-1.12 dans Plans, sources reliées, prompts sur le gabarit « souvenir suspendu », passés
+« Prompt validé » sur l'ordre d'Ulrich (13 décembre) avec la règle du son : ambiance naturelle, ni musique ni paroles.
+Droits acquis : jamais une question. Génération en attente d'une voie d'envoi (outils vidéo absents de la session). [Plan](plan_batterie_cinematiques.md) ·
 [reprise lot 4 : pilote de génération](prompt_reprise_batterie_lot_4_pilote_generation.md).
 
 **Cinématiques, batterie de génération, lot 2 : les 302 images décrites (13 décembre, Notion, aucun code)** :
@@ -20,7 +26,7 @@ titre dépliable). Rien généré, rien déposé, « Vidéos AVA » intacte. [Pl
 Ulrich, de l'image du film à la vidéo jouée. Trois bases Notion à créer (Sources, Plans, Essais), prompt validé par un
 humain avant envoi, essai « Retenu » puis état « En test » avant « En ligne », pilote C4 à la main avec Magnific,
 Higgsfield, Runway et Grok, automatisation ensuite dans les fonctions de l'app. **Rien créé, rien généré, rien
-déposé.** À confirmer avant le pilote : droits (Romed), prix (devis), comptes Runway et Grok.
+déposé.** Droits acquis (Ulrich, 13 décembre). À confirmer avant le pilote : comptes Runway et Grok.
 [Plan](plan_batterie_cinematiques.md) · [reprise lot 1 : bases et import des 302 images](prompt_reprise_batterie_lot_1_bases_sources.md).
 
 **Tavus, envoi de la vidéo d'un Face (12 décembre, code client, aucune migration)** : la vidéo de Max (141 Mo) arrivait

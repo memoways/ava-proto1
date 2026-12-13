@@ -12,7 +12,8 @@ découpe en lots, un par conversation.
 - Reprise : [lot 1, bases et import des images](prompt_reprise_batterie_lot_1_bases_sources.md) (fait le 12 décembre) ·
   [lot 2, décrire les sources](prompt_reprise_batterie_lot_2_decrire_sources.md) (fait le 13 décembre) ·
   [lot 3, plans et prompts du pilote](prompt_reprise_batterie_lot_3_plans_prompts.md) (fait le 13 décembre) ·
-  [lot 4, pilote de génération à la main](prompt_reprise_batterie_lot_4_pilote_generation.md).
+  [lot 4, pilote de génération à la main](prompt_reprise_batterie_lot_4_pilote_generation.md) (manche 1 faite le
+13 décembre ; [reprise manche 2](prompt_reprise_batterie_lot_4_manche_2.md)).
 
 ## 1. Pourquoi
 
@@ -286,7 +287,8 @@ repères ; le découpage prévu « par blocs de jours » est respecté dans le r
 
 ### Fait au lot 3 (13 décembre 2026)
 
-Six lignes créées dans Plans, toutes **« Prompt à relire »** : aucun plan n'est « Prompt validé » (c'est un humain).
+Six lignes créées dans Plans, d'abord « Prompt à relire » ; puis, sur l'ordre d'Ulrich (« c'est validé, vas-y »),
+règle du son ajoutée et les six passés **« Prompt validé »** le 13 décembre.
 J-1.08 montré à Ulrich en premier et accepté sans correction (« Oui, continue »), puis les cinq autres sur ce modèle.
 Chaque ligne explique, dans le corps de la page, le choix des sources, les doutes, le recadrage et l'extrait à découper.
 
@@ -301,7 +303,8 @@ frame]. Only subtle motion: [wind in hair / scarf, smoke drifting, one slow brea
 faint mist]. Faces keep exactly the expressions of the frame. Camera: [very slow push-in | nearly static |
 very slow lateral tracking], extreme slow-motion feel. No new expression, no tears, no mouth movement, no added
 person, [no gun firing / no body / no blood / no impact], no cut, no text. [5-8] seconds, 16:9, photorealistic,
-cinematic film grain.
+cinematic film grain. Nobody speaks: no dialogue, no lip movement. Audio: natural ambient sound only (wind,
+grass, distant birds, subtle foley); no music, no voice.
 ```
 
 - **Image de départ telle quelle** : l'image de Sources, recadrée seulement. Jamais de nom de personnage dans le
@@ -311,7 +314,9 @@ cinematic film grain.
 - **Interdits** : aucune nouvelle expression (ni larmes, ni cri, ni parole), aucun personnage ajouté, jamais l'impact
   ni le sang ni le corps, pas de coupe, pas de texte. Pour un plan avec arme : « le coup ne part pas ».
 - **Durée** : 5 à 8 s (6 s par défaut, 7 s quand la fumée doit avoir le temps de dériver). Case « Boucle » cochée.
-- **Son** : muet ; un son étouffé se décidera au montage, pas dans le service.
+- **Son** (règle d'Ulrich, 13 décembre) : ambiance naturelle bienvenue (vent, herbe, nature, bruitages) ;
+  **jamais de musique, jamais de paroles** : personne ne parle, aucun mouvement de lèvres. Jeu le plus sobre possible,
+  aligné sur l'image de départ, rien d'inventé.
 - **Format** : les sources font 1920 × 1012 (1,9:1). Recadrer en 1800 × 1012 (16:9) en retirant 120 px au total
   (60 px de chaque côté par défaut, ou d'un seul côté quand un personnage touche le bord), puis agrandir en
   1920 × 1080. Pas de bandes noires : le jeu montre les cinématiques plein cadre. Le recadrage de chaque plan est écrit
@@ -345,21 +350,10 @@ Un plan du film sans coupe, 3 à 10 s, exporté du montage, rangé dans Sources 
 | J-1.10 | 254–257 | coup de feu → la fumée se dissipe | la dérive de la fumée, les mains levées d'Emma |
 | J-1.12 | 271 | le pas en arrière d'Emma → son pas en avant | le vrai geste du souvenir (recul puis avance) ; l'extrait le plus utile du pilote |
 
-#### Point droits à confirmer avec Romed (avant le lot 4)
+#### Droits
 
-À poser à Romed (et, s'il le juge utile, à la production), par Ulrich ; l'agent n'a rien envoyé :
-
-1. Peut-on envoyer **des images du film** (PNG d'origine, recadrés) et **de courts extraits** à des services de
-   génération tiers (Magnific, Higgsfield, Runway, Grok), hébergés hors de Suisse, pour un usage interne de
-   prototype ?
-2. Les **visages des acteurs** (Max, Emma, Léo, Louise, Agotha, Anne, Peter) peuvent-ils être animés, même sans
-   expression nouvelle ? Faut-il l'accord des comédiens ou de leurs agents ?
-3. Les vidéos rendues peuvent-elles être **jouées dans l'expérience AVA** (sandbox d'abord, puis en ligne) ?
-4. Des images exclues d'office ? (239 et 243 sont déjà gardées en référence seulement : corps et sang.)
-5. Condition à respecter chez les services : refuser l'usage des fichiers pour entraîner leurs modèles quand c'est
-   possible, supprimer les fichiers après l'essai (Higgsfield les garde 7 jours, Magnific donne un lien de 30 min).
-
-Tant que la réponse n'est pas écrite (date, qui, quoi), le lot 4 n'envoie rien.
+**Acquis** (Ulrich, 13 décembre 2026) : images du film, visages des acteurs et envoi aux services sont couverts. Ce
+n'est ni une question à poser ni une condition d'envoi, à aucun lot.
 
 Écarts :
 - **J-1.08 part de 234, pas de 237** (exemple de la section 4) : au lot 2, 237 s'est révélée un geste d'énervement
@@ -369,14 +363,29 @@ Tant que la réponse n'est pas écrite (date, qui, quoi), le lot 4 n'envoie rien
   sens, prévu) ; aucun autre champ de Sources touché, « Relu » coché : 0.
 - Images regardées en copies réduites locales (`sips`), aucun service externe ; aucun recadrage produit à ce lot.
 
+### Fait au lot 4, manche 1 (13 décembre 2026)
+
+Décisions d'Ulrich : droits acquis, jamais une question ; prompts validés ; son = ambiance naturelle, ni musique ni
+paroles ; jeu sobre. Génération sur ses **abonnements existants**, dans un projet permanent par service (pas de
+fal.ai ; Secret en paiement à l'usage plus tard, seulement si ça vaut la peine).
+
+- Higgsfield : tableau « AVA — Cinématiques (pilote C4) », `cc641f1e-3511-4da4-91d3-acb6714be53e`. Images 234 et
+  254 déposées par Ulrich (l'outil de dépôt du connecteur n'est pas exposé dans la session Claude Code ; génération et
+  lecture des résultats passent par le tableau). Kling 3.0, Seedance 2.0 et Grok (proposé dans Higgsfield) sur
+  J-1.08 et J-1.10 : 6 essais, 104 crédits, lignes dans Essais, deux plans « À juger ».
+- Comparaison : [`docs/eval/cinematiques_pilote_manche1_higgsfield_20261213.md`](eval/cinematiques_pilote_manche1_higgsfield_20261213.md).
+  Seedance le plus fidèle, Grok le meilleur rapport ; Kling anime trop. J-1.10 : Max avance avec les trois modèles.
+- Écarts : MiniMax non chiffrable (422), non lancé ; vidéos liées dans la page de l'essai, pas copiées dans le champ
+  « Vidéo » (pas d'outil de dépôt Notion de fichier distant) ; paroles et musique non vérifiées à l'oreille.
+
 ## 6. Lots (un par conversation)
 
 | Lot | Livrable | Validation | Autorisations propres au lot |
 |---|---|---|---|
 | **1. Bases et import des images** | Les 3 bases créées ; 302 lignes Sources (numéro, titre, PNG) ; vues galerie et tableau | 302 lignes, 302 fichiers, numéros sans trou | Créer les bases sous « Bases éditoriales AVA », y écrire. Rien d'autre |
 | **2. Décrire les sources** | Brouillon jour, lieu, à l'écran, souvenirs, cadre sur les 302 lignes, « Relu » décoché ; J-1 (209 à 261) en premier | Relecture d'Ulrich ou Romed sur la scène pilote | Écrire dans Sources seulement ; aucun appel payant |
-| **3. Plans et prompts du pilote** | 6 plans C4 (J-1.06 à J-1.10, J-1.12) avec sources choisies, gabarit « souvenir suspendu », brouillons de prompt ; liste des extraits à découper ; point droits à confirmer avec Romed | Chaque plan passé « Prompt validé » par un humain | Écrire dans Plans ; aucune génération |
-| **4. Pilote de génération, à la main** | Manche 1 : 2 plans × 4 services ; manche 2 : les meilleurs services sur les 4 autres plans. Essais rangés, comparaison dans `docs/eval/` | Notes d'Ulrich et de Romed ; au moins un essai « Retenu » par plan ou une raison écrite | Envois payants après devis et accord par série ; comptes Runway et Grok fournis par Ulrich |
+| **3. Plans et prompts du pilote** | 6 plans C4 (J-1.06 à J-1.10, J-1.12) avec sources choisies, gabarit « souvenir suspendu », brouillons de prompt ; liste des extraits à découper (droits acquis) | Les 6 plans « Prompt validé » (13 décembre, sur ordre d'Ulrich) | Écrire dans Plans ; aucune génération |
+| **4. Pilote de génération, à la main** | Manche 1 : 2 plans × 4 services ; manche 2 : les meilleurs services sur les 4 autres plans. Essais rangés, comparaison dans `docs/eval/` | Notes d'Ulrich et de Romed ; au moins un essai « Retenu » par plan ou une raison écrite | Envois sur les abonnements existants (Higgsfield, Magnific, Runway, Grok), coût noté par essai ; pas de nouveau service payant |
 | **5. Dépôt Gumlet et page « Vidéos AVA »** | Fonction qui dépose un essai « Retenu » dans Gumlet et crée la page préremplie depuis le plan | Une vidéo du pilote arrivée dans « Vidéos AVA », champs justes | Code, redéploiement de la fonction, création de pages dans « Vidéos AVA », sur accord |
 | **6. État « En test »** | Option « En test » ; `sync-notion` et sélection : jouable seulement en mode test | Une vidéo « En test » vue en sandbox, absente ailleurs | Option ajoutée à « Vidéos AVA », migration via Lovable, redéploiement, sur accord |
 | **7. Page Retours → production** | « Envoyer à la production » crée ou complète un plan ; la page montre l'état du plan et la version à retester | Un retour réel devenu plan, puis retesté | Code, écriture dans Plans |
@@ -393,8 +402,7 @@ lot nomme ; aucune publication ni production sans autorisation distincte ; secre
 
 ## 7. Risques et points ouverts
 
-- **Droits** : des images du film et les visages des acteurs partent chez des services tiers. À confirmer avec Romed
-  (et la production) avant le lot 4 ; lire les conditions d'usage de chaque service retenu.
+- **Droits** : acquis (Ulrich, 13 décembre 2026). Ne jamais en faire une question ni une condition.
 - **Prix inconnus** : devis obligatoire avant chaque série ; les crédits de l'API Magnific sont peut-être séparés du
   forfait (à vérifier au lot 8, sans objet pour le pilote fait par le connecteur).
 - **Format** : sources en 1,9:1, services en 16:9. Recadrage ou bandes à vérifier dès la manche 1.
