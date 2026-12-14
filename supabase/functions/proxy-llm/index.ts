@@ -2,6 +2,7 @@ import { createMonotonicSpans } from "../_shared/monotonicSpans.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { requireAdmin } from "../_shared/adminAuth.ts";
+import { besideQuota } from "../_shared/quotaOverlap.ts";
 import { buildOpenRouterPayload } from "./payload.ts";
 import { PROXY_LLM_MAX_MESSAGE_CHARS, PROXY_LLM_MAX_MESSAGES } from "../_shared/proxyLlmLimits.ts";
 
@@ -85,8 +86,12 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
-  const denied = await spans.run("control_quota", () => enforceGameRequest(req, "proxy-llm", corsHeaders), (response) => response !== null);
-  if (denied) return denied;
+  // Lot 3 (A3): the quota check starts now and the chat completion below starts
+  // beside it. Every other path waits for the quota first, exactly as before.
+  const quota = spans.run("control_quota", () => enforceGameRequest(req, "proxy-llm", corsHeaders), (response) => response !== null);
+  quota.catch(() => undefined);
+  // A refusal always wins over any other answer (400, 500, ...), as before.
+  const afterQuota = async (response: Response) => (await quota) ?? response;
 
   try {
     const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
@@ -97,12 +102,16 @@ serve(async (req) => {
     const body: LLMRequest = await req.json();
 
     if (body.diagnostic_trace === true) {
+      const denied = await quota;
+      if (denied) return denied;
       const adminAuth = await requireAdmin(req, corsHeaders);
       if (!adminAuth.ok) return adminAuth.response!;
     }
 
     // ===== GENERATION COST LOOKUP =====
     if (body._action === "get_generation_cost" && body.generation_id) {
+      const denied = await quota;
+      if (denied) return denied;
       console.log(`[proxy-llm] Looking up generation cost for: ${body.generation_id}`);
       const genRes = await fetch(`${OPENROUTER_GENERATION_URL}?id=${body.generation_id}`, {
         headers: {
@@ -155,39 +164,39 @@ serve(async (req) => {
       'x-ai/', 'mistralai/', 'deepseek/',
     ];
     if (typeof model !== 'string' || !ALLOWED_MODEL_PREFIXES.some((p) => model.startsWith(p))) {
-      return new Response(
+      return afterQuota(new Response(
         JSON.stringify({ error: `Model not allowed: ${model}` }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      ));
     }
     if (!Array.isArray(body.messages) || body.messages.length === 0) {
-      return new Response(
+      return afterQuota(new Response(
         JSON.stringify({ error: 'messages must be a non-empty array' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      ));
     }
     if (body.messages.length > PROXY_LLM_MAX_MESSAGES) {
-      return new Response(
+      return afterQuota(new Response(
         JSON.stringify({ error: 'messages array too large' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      ));
     }
     const totalChars = body.messages.reduce((s, m) => s + (typeof m?.content === 'string' ? m.content.length : 0), 0);
     if (totalChars > PROXY_LLM_MAX_MESSAGE_CHARS) {
-      return new Response(
+      return afterQuota(new Response(
         JSON.stringify({ error: 'messages payload too large' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      ));
     }
     if (typeof max_tokens !== 'number' || max_tokens > 4000 || max_tokens < 1) {
-      return new Response(
+      return afterQuota(new Response(
         JSON.stringify({ error: 'max_tokens out of range (1-4000)' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      );
+      ));
     }
 
     const upstreamStartedAt = performance.now();
-    const response = await spans.run("upstream_headers", () => fetchWithTimeout(OPENROUTER_URL, {
+    const upstream = await besideQuota(quota, (signal) => spans.run("upstream_headers", () => fetchWithTimeout(OPENROUTER_URL, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
@@ -196,7 +205,7 @@ serve(async (req) => {
         'X-Title': 'AVA Prototype 1',
       },
       body: JSON.stringify(upstreamBody),
-      signal: req.signal,
+      signal,
     }, timeoutMs)).catch((error) => {
       if (error instanceof DOMException && error.name === "AbortError") {
         return new Response(
@@ -206,7 +215,9 @@ serve(async (req) => {
         );
       }
       throw error;
-    });
+    }), { parentSignal: req.signal, label: "proxy-llm" });
+    if (upstream.denied) return upstream.denied;
+    const response = upstream.value;
     const upstreamLatencyMs = Math.round(performance.now() - upstreamStartedAt);
 
     if (!response.ok) {
@@ -290,6 +301,8 @@ serve(async (req) => {
     });
 
   } catch (error: unknown) {
+    const denied = await quota.catch(() => null);
+    if (denied) return denied;
     console.error('Error in proxy-llm:', error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return new Response(

@@ -4,6 +4,29 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence : quota à côté du fournisseur, recherche côté serveur (lot 3)] — 2026-12-14
+
+### Changed
+- `proxy-llm`, `proxy-tts`, `query-rag` : le contrôle de quota part en même temps que l'appel à OpenRouter,
+  ElevenLabs ou Voyage (vecteur). Rien ne sort avant l'accord du quota ; un refus coupe l'appel, abandonne ce qui a
+  été reçu et rend le refus (429/401/503) comme avant, avant toute autre réponse. Recherche de coût, mode diagnostic
+  et liste des modèles de voix restent en série.
+- `query-rag` : un seul client par processus, profil de recherche gardé 2 minutes (jamais en cas d'échec), délais
+  maximaux sur Voyage (vecteur 4,4 s, reclassement 4,8 s après l'arrivée, sous le budget de 5 s des appelants) avec
+  les replis d'aujourd'hui.
+- `docs/audit_latence_2026-12-10.md` : mesure du lot 2 (pas d'appel valable), section « Lot 3 ».
+- `docs/prompt_reprise_latence_conversationnelle_lot_5.md` : réécrit pour le lot 4 de l'audit (silence de fin de
+  parole, B1).
+
+### Added
+- `supabase/functions/_shared/quotaOverlap.ts`, `supabase/functions/_shared/ragServerTiming.ts`,
+  `src/services/quotaOverlap.test.ts`.
+
+### Unchanged
+- Aucune migration, aucun réglage, prompt, modèle ni code client du tour. Mêmes souvenirs à texte égal. Coût du
+  modèle relevé comme avant. Contrepartie acceptée : sur un refus, l'appel payant déjà parti depuis environ 55 ms
+  est coupé ; une ligne `[quota-overlap]` le signale dans les journaux.
+
 ## [Latence : écriture de l'état de passage en parallèle (lot 2)] — 2026-12-14
 
 ### Changed
