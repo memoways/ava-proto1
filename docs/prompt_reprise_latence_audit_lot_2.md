@@ -11,13 +11,20 @@ lot 3.
 **Règle de démarrage** : diagnostiquer, expliquer le mécanisme à
 Ulrich en langage simple avec un exemple, puis coder après son accord.
 
+## État au 14 décembre 2026 (lot 1f)
+
+- Lots 1b à 1f faits et fusionnés (`git log origin/main --oneline -8`). La recherche anticipée sert 15 tours sur 19
+  sur un appel réel (lot 1e). Le ralentissement des 12-13 décembre ne vient pas du code (lot 1f) : un appel local du
+  14 décembre retrouve 115 ms pour `pre_turn_handoff_own_write`. La mesure de départ ci-dessous reste valable.
+- Comparer seulement des appels faits sans banc ni transfert de vidéos en parallèle ; écarter les appels locaux
+  marqués dans l'audit (`05cbcbe5`, `378d5fdf`).
+- Le bloc `if (sid) { … }` commence maintenant vers la ligne 2024 de `src/pages/IndexPRD4.tsx`.
+
 ## État vérifié (10 décembre 2026)
 
 - Lot 1 fusionné sur `origin/main` : `src/services/souvenirPrefetch.ts`, `buildSouvenirSearch` et
   `buildLiveSouvenirSearch` dans `src/services/prd4Orchestrator.ts`. Vérifier : `git log origin/main --oneline -6`.
-- **Le lot 1 est mesuré** (audit, « Résultat du lot 1 ») : la recherche anticipée ne sert que 3 tours sur 29 ; le lot
-  1b ([prompt](prompt_reprise_latence_audit_lot_1b.md)) passe avant ce lot. Vérifier dans l'audit que le lot 1b est
-  fait ; sinon le dire à Ulrich avant de commencer.
+- Le lot 1 et ses suites 1b à 1f sont faits (voir l'état au 14 décembre ci-dessus).
 - Mesure de départ du lot 2 : `pre_turn_handoff_own_write` 108 ms en médiane (p90 168 ms), 221 ms sur
   `sandbox-benoit` (p90 367 ms).
 - Aujourd'hui, `processTurn` attend dans l'ordre : l'écriture précédente, la lecture de l'état, puis sa propre
@@ -83,5 +90,5 @@ recherche côté serveur, candidats A3 et A4, redéploiement des fonctions via L
 `docs/prompt_reprise_latence_audit_lot_3.md`, précédé de son explication en langage simple (ce qu'il fait,
 pourquoi, quand, avant de le lancer, comment), avec cette même obligation.
 
-**Première action** : `git fetch --prune && git status`, lire l'audit (résultats des lots 1 et 1b), puis le bloc
+**Première action** : `git fetch --prune && git status`, lire l'audit (résultats des lots 1 à 1f), puis le bloc
 `if (sid) { … }` de `processTurn`.

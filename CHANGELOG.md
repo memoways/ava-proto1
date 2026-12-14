@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence : cause du ralentissement du 11 décembre (lot 1f)] — 2026-12-14
+
+### Changed
+- `docs/audit_latence_2026-12-10.md` : appel local `378d5fdf` sur `origin/main` (lot 1d compris), à écarter des
+  mesures. Tous les allers-retours du navigateur reviennent aux valeurs d'avant le 11 décembre : le lot 1d est hors de
+  cause, rien à corriger dans le code. Aucun banc côté serveur pendant les appels lents ; cause probable : connexion ou
+  navigateur occupés pendant les appels des 12-13 décembre. Conseil pour les appels de mesure.
+- `docs/prompt_reprise_latence_audit_lot_2.md` : état au 14 décembre.
+
+### Unchanged
+- Aucun code, réglage, migration ni publication. Lecture seule de la base via Lovable.
+
 ## [Latence : mesure du lot 1d (lot 1e)] — 2026-12-14
 
 ### Changed
