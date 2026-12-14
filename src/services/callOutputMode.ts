@@ -19,7 +19,9 @@ export type OutputModeReason =
   | "character_voice_only"
   | "character_no_video"
   | "device_smartphone"
-  | "device_settings";
+  | "device_settings"
+  /** Soleure lot 1: no video place for this device (not a declared station, or stations full). */
+  | "seat_voice";
 
 export interface CallOutputModeInput {
   startingCharacter: string;

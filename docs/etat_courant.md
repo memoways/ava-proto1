@@ -1,3 +1,11 @@
+**Soleure, lot 1 : places simultanées et stations vidéo (14 décembre, code + SQL, désactivé par défaut)** : le serveur
+compte les conversations par environnement (2 vidéo + 10 voix réglables dans Conversation › Orchestration). La vidéo
+va seulement aux stations déclarées par un lien `?station=…` ; 3e vidéo → voix ; 11e voix → « La ligne de [personnage]
+est occupée ». Place libérée en fin d'appel ou 90 s sans nouvelle. Refus comptés pour le lot 2.
+**À faire : appliquer la migration `20261214120000_conversation_seats.sql` par le chat Lovable, puis essayer sur
+`sandbox-ulrich` (2 stations + voix) avant toute activation en production, avec l'accord d'Ulrich.**
+[Plan](plan_soleure_places_stations.md) · [reprise lot 2 : budget et mesure](prompt_reprise_soleure_lot_2.md).
+
 **Latence, lot 4 : silence compté depuis la fin réelle de la voix (14 décembre, code client, aucune migration)** :
 nouveau réglage mains libres `endOfSpeechFrom` (absent = comme avant). Sur `voice`, le silence avant la réponse se
 compte dès que la voix du joueur s'arrête, et non plus après le dernier mot affiché (environ 0,5 s plus tard) ; une
