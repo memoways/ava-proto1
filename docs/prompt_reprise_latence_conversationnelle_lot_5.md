@@ -1,52 +1,80 @@
-# Prompt de reprise — Latence conversationnelle, lot 5 (fin de parole plus courte, essai)
+# Prompt de reprise — Latence, audit du 10 décembre, lot 4 (silence de fin de parole, B1)
 
-À copier dans un nouveau chat Ava. Plan : [plan_latence_conversationnelle_llm_tts.md](plan_latence_conversationnelle_llm_tts.md), sections « Lot 4 » (résultat) et « Lot 5 ». Tâche Notion : [Réduire la latence conversationnelle AVA](https://app.notion.com/p/18662322e59582878b6381b14558d632) (Gamilab).
+À copier dans un nouveau chat Ava. Constat et chiffres : [audit_latence_2026-12-10.md](audit_latence_2026-12-10.md),
+candidat B1, « Silence réel avant la décision » (lot 1e), « Lot 2 » et « Lot 3 ». Ancien plan :
+[plan_latence_conversationnelle_llm_tts.md](plan_latence_conversationnelle_llm_tts.md), section « Lot 5 ».
+Tâche Notion : [Réduire la latence conversationnelle AVA](https://app.notion.com/p/18662322e59582878b6381b14558d632)
+(Gamilab).
 
-**Objectif** : raccourcir le délai entre la fin de la phrase du joueur et la décision du tour, en mains libres, sans couper davantage la parole du joueur. Essai sandbox, derrière le réglage admin existant. Ce lot seulement ; ne pas commencer le bilan final.
+**Objectif** : raccourcir l'attente entre la fin de la phrase du joueur et la décision du tour, en mains libres,
+**sans couper davantage le joueur**. Constat du lot 1e : 35 % des tentatives sont interrompues (tour lancé pendant que
+le joueur parle encore), 43 sur 74 décidées avant 850 ms de vrai silence, parce que le délai court depuis le dernier
+mot reconnu et non depuis la fin réelle de la voix. Ce lot seulement : ne pas commencer C1, B2, A7 ni A5.
 
-**Précondition (à vérifier en premier)** : le lot 4 est fusionné sur origin/main (`git log origin/main --grep "latency lot 4"`), et la mesure du lot 4 est écrite dans le plan (par sortie, au moins 10 tours interrupteur activé et 10 désactivé, lus dans `voice_turn_events` via `metadata_json.output_stream.mode`). Si la mesure du lot 4 manque, ne rien coder : dire à Ulrich quelle mesure manque (une seule action), puis s'arrêter. Le choix du défaut du lot 4 (passer `VOICE_STREAMED_LLM` ou `anam.streamedLlm` à vrai) reste la décision d'Ulrich et n'est pas fait dans ce lot.
+**Règle de démarrage** : diagnostiquer, expliquer le mécanisme à Ulrich en langage simple avec un exemple, puis coder
+après son accord. Le réglage du silence (`endOfSpeechMs`) est une décision d'Ulrich : proposer, ne pas changer seul.
 
-## État vérifié (27 novembre 2026, fin du lot 4)
+## État au 14 décembre 2026 (fin du lot 3)
 
-- Lot 4 livré : interrupteurs `VOICE_STREAMED_LLM` (Réglages › Game Master, voix seule hors Gradium progressif) et `anam.streamedLlm` (Réglages › Avatar vidéo › Anam), défaut faux. Puits commun `src/services/streamedOutputSink.ts`. Télémétrie `output_stream` (`output`, `mode`, `llm_transport`). Vérifier le SHA de fusion avec `git log origin/main`.
-- Lot 3 mesuré : appel du personnage 1,23 s en médiane (routage `sort: latency`), premier son voix seule 2,88 s depuis le transcript final.
-- Fin de parole : `VOICE_HANDS_FREE.endOfSpeechMs` (défaut 900 ms, bornes 300-3 000, `src/services/handsFreeVoice.ts`), plus `hesitationExtraMs` (700 ms) sur une fin hésitante. Réglé dans Réglages › Game Master (mains libres).
-- Deepgram : la finalisation (`Finalize`) peut attendre jusqu'à environ 1,5 s avant le transcript final (à mesurer : jalons `flush_sent`, `flush_acknowledged`, `transcript_final` de `voice_turn_events`).
-- Un bloc de parole = un tour (24 novembre) : si le personnage n'a encore rien dit, une parole qui suit continue le message du joueur au lieu d'ouvrir un tour.
+- Lots 1 à 3 de l'audit faits et fusionnés (`git log origin/main --oneline -8`). Lot 3 : quota à côté du
+  fournisseur dans `proxy-llm`, `proxy-tts`, `query-rag` ; profil de recherche gardé 2 minutes ; délais Voyage.
+- **Mesure réelle des lots 2 et 3 pas encore faite.** Chercher un appel d'Ulrich (≥ 10 tours mains libres, voix
+  seule, `sandbox-ulrich`, sans banc ni transfert de vidéos : aucune ligne `cinematic_feedback` pour la session). S'il
+  existe, l'écrire d'abord dans l'audit (sections « Lot 2 » et « Lot 3 », critères qui y sont décrits) ; sinon le dire
+  et continuer. Écarter `05cbcbe5`, `378d5fdf` (locaux) et `102516b4` (transferts).
+- Réglages actifs (identiques partout depuis le 8 décembre) : silence 850 ms, +650 ms sur une fin hésitante,
+  interruption acoustique confirmée à 3 mots. `voice_end` est enregistré depuis le lot 1d.
 
 ## Sources à lire
 
-- Plan, section « Lot 5 ».
-- `src/services/handsFreeVoice.ts` (`endOfSpeechMs`, `hesitationExtraMs`, détection de fin hésitante).
-- La façade `src/services/stt` (seule entrée STT) et le fournisseur Deepgram, pour l'attente `Finalize` ; `src/services/stt/finalization.ts`.
-- Dans `src/pages/IndexPRD4.tsx`, la décision de fin de tour en mains libres et la continuation d'un tour sans réplique.
-- Invariants mains libres, interruption et passage de personnage en fin d'AGENTS.md.
+- `src/services/handsFreeVoice.ts` : seule place de la décision de fin de tour (`endOfSpeechMs`,
+  `hesitationExtraMs`, fin hésitante).
+- La façade `src/services/stt` (seule entrée STT), `src/services/stt/finalization.ts`.
+- Dans `src/pages/IndexPRD4.tsx`, la décision en mains libres, la recherche anticipée pendant le silence (lot 1d) et la
+  continuation d'un bloc de parole.
+- Invariants mains libres, interruption, passage de personnage en fin d'`AGENTS.md`.
 
 ## Périmètre
 
-1. Mesurer d'abord, sans changer de réglage : sur les 7 derniers jours de `sandbox-ulrich`, médianes de `turn_decided` → `transcript_final` et de `flush_sent` → `flush_acknowledged`, nombre de tours re-décidés ou annulés (signature « annulation 1,1-1,5 s après la décision »).
-2. Essai sandbox : `endOfSpeechMs` à 600-700 ms sur `sandbox-ulrich` seulement, puis mesure. Si l'attente `Finalize` domine, proposer (sans l'activer en production) une borne plus courte derrière un réglage, défaut inchangé.
-3. Télémétrie au besoin : délai de décision et cause d'une annulation, dans `voice_turn_events` (JSON, sans migration).
+1. Mesurer d'abord, en lecture seule (MCP Lovable, `voice_turn_events`) : silence réel `-milestones.voice_end` avant
+   la décision, tours interrompus parce que le joueur parlait encore, répartition par environnement, sur les appels
+   valables depuis le 12 décembre.
+2. Proposer à Ulrich, avec un exemple : compter le silence depuis la fin réelle de la voix plutôt que depuis le dernier
+   mot reconnu, puis seulement ensuite essayer 600-700 ms sur `sandbox-ulrich`. Toute nouvelle borne derrière un
+   réglage, absent = comportement actuel.
+3. Télémétrie au besoin (JSON de `voice_turn_events`, sans migration).
 
-**Hors périmètre** : LLM, routage, TTS, sorties vidéo (lot 4 terminé), cache, production.
+**Hors périmètre** : modèle, prompt, voix, sorties vidéo, Edge Functions, production.
 
 ## Invariants et limites d'autorisation
 
-- Sandbox uniquement. La production n'est pas publiée. Aucune migration attendue ; si une colonne est nécessaire, elle passe par Lovable et reste additive.
-- Base Caractères Notion en lecture seule. Gami DigiDouble exclu.
-- Interruption, passage de personnage, cinématiques et continuation d'un bloc de parole inchangés.
-- Appels payants bornés et annoncés ; Ulrich lance et écoute les runs. Limite serveur : 3 ouvertures de salle avatar par 10 minutes.
+- Décision de fin de tour dans `handsFreeVoice.ts` seulement. Interruption, passage de personnage, cinématiques,
+  continuation d'un bloc de parole et post-tour du Game Master inchangés.
+- Sandbox uniquement ; aucun réglage de production changé ; aucune publication en production sans autorisation
+  distincte d'Ulrich. Aucune migration.
+- Base Caractères Notion en lecture seule. Gami DigiDouble exclu. Aucun animal affiché.
 
 ## Validations
 
-- Mesure : au moins 20 tours mains libres avec le réglage court, comparés aux 7 jours précédents. Adoption seulement si les coupures ressenties et les tours annulés n'augmentent pas (écoute d'Ulrich).
-- Tests sur toute borne ou tout réglage ajouté (absent = comportement actuel).
-- `npm run typecheck`, lint, `npm run test:quality` et `npm run test:delivery` verts avant le push. CI de la PR verte, avec `regression-gates`. Si `PeriodCostLines.test.tsx` échoue localement sur « 1'500 », c'est la locale ICU de Node ; la CI fait foi.
+- Tests sur toute borne ou tout réglage ajouté. `npm run test:quality`, `npm run test:delivery`,
+  `npm run test:e2e:prepush` (`src/` touché).
+- Adoption seulement si, sur ≥ 20 tours mains libres comparés aux appels valables précédents, les tours interrompus
+  n'augmentent pas et Ulrich ne ressent pas de coupure (écoute d'Ulrich).
 
 ## Livraison
 
-Branche de lot depuis main à jour, commit, push, PR, CI complète sur la PR, puis fusion par `~/CodeProjects/_shared/scripts/github-delivery-exec node .github/scripts/ship-pr.mjs --pr N --head SHA --merge`. Vérifier sur origin/main (arbre et parent), supprimer notre branche, synchroniser en local et sur Lovable. Mettre à jour `docs/etat_courant.md`, le CHANGELOG et le plan (section lot 5 : mesures, statut).
+Branche du lot depuis main à jour, même nom en local que la tête de la PR. Résultat écrit dans
+`docs/audit_latence_2026-12-10.md` (section « Lot 4 »), `docs/etat_courant.md`, `CHANGELOG.md`. Commit, push, PR,
+CI complète (`regression-gates` vert), fusion par
+`~/CodeProjects/_shared/scripts/github-delivery-exec node .github/scripts/ship-pr.mjs --pr N --head SHA --merge`.
+Vérifier `origin/main`, la synchronisation Lovable, nettoyer la branche du lot. Mettre à jour la tâche Notion latence
+(Gamilab).
 
-**Première action exécutable** : vérifier la précondition (fusion du lot 4, mesure du lot 4 dans le plan). Si elle est remplie, lancer la mesure en lecture du point 1 via le MCP Lovable (requête sur `voice_turn_events`).
+## Clôture
 
-**Clôture obligatoire** : avant le push, écrire `docs/prompt_reprise_latence_conversationnelle_bilan.md` (bilan final, section « Bilan final » du plan). Il contient l'état vérifié, les sources, le périmètre, les invariants, les validations, la livraison, la première action exécutable et cette même obligation de clôture. Donner le lien direct dans le compte rendu. Ne pas lancer le bilan final.
+Un lot, puis stop. Livrer dans le compte rendu le prompt de reprise du lot suivant (C1, B2, A7 ou A5, au choix
+d'Ulrich, ou le bilan si plus rien), précédé de son explication en langage simple (ce qu'il fait, pourquoi et enjeu,
+quand, avant de le lancer, comment), avec cette même obligation.
+
+**Première action** : `git fetch --prune && git status`, chercher l'appel de mesure des lots 2 et 3, puis lire
+`handsFreeVoice.ts`.

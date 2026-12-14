@@ -160,7 +160,7 @@ A1 et A2 ensemble : la préparation avant le modèle passerait d'environ 1,0 s �
    (voir « Résultat du lot 1 »). Lot 1b avant le lot 2.
 2. Lot 2 : A2, écriture de l'état de passage en parallèle. **Codé le 14 décembre, mesure réelle à faire**
    (voir « Lot 2 »).
-3. Lot 3 : A3 et A4, fonctions serveur (redéploiement Lovable).
+3. Lot 3 : A3 et A4, fonctions serveur (redéploiement Lovable). **Codé le 14 décembre** (voir « Lot 3 »).
 4. Lot 4 : B1, silence de fin de parole (prompt existant : `prompt_reprise_latence_conversationnelle_lot_5.md`).
 5. Ensuite, sur décision : C1, B2, A7, A5.
 
@@ -529,6 +529,65 @@ Exemple : « Max, tu te souviens de la ferme ? ». Le modèle démarre pendant l
   ni transfert de vidéos. Critère : `pre_turn_handoff_wait` ne contient plus `pre_turn_handoff_own_write` ; médiane
   `llm_request - transcript_final` comparée au lot 1e. Gain attendu : environ 0,11 s.
 - Recette humaine : un changement de personnage (Max vers Emma) joué en réel.
+
+### Mesure réelle (relue le 14 décembre, au lot 3)
+
+Pas encore d'appel valable. Le seul appel après la fusion, `102516b4` (14 décembre, 09:12 UTC, `sandbox-ulrich`,
+Tavus), est écarté : 16 notes du mode test cinématiques (transferts de vidéos) et 13 tours terminés seulement.
+Il montre quand même que le lot 2 est en ligne : `pre_turn_handoff_wait` vaut 0 ms en médiane (365 et 277 ms sur les
+appels du 13 décembre), `pre_turn_handoff_own_write` (118 ms) est mesuré à part, aucune phrase n'a attendu la porte
+(`pre_turn_handoff_delivery_hold` absent). La mesure chiffrée reste à faire.
+
+## Lot 3 : quota à côté du fournisseur, recherche côté serveur (14 décembre 2026, Edge Functions, aucune migration)
+
+Accord d'Ulrich le 14 décembre sur l'option A : le quota part à côté de l'appel payant, recherche comprise.
+
+### Ce qui change
+
+Avant : `proxy-llm`, `proxy-tts` et `query-rag` attendaient la réponse du quota (environ 55 ms) avant d'appeler
+OpenRouter, ElevenLabs ou Voyage.
+
+Maintenant (`supabase/functions/_shared/quotaOverlap.ts`, `besideQuota`) :
+
+- Le contrôle de quota et l'appel au fournisseur partent en même temps. Rien ne sort de la fonction avant que le
+  quota ait dit oui. Le quota répond presque toujours avant le fournisseur (55 ms contre 480 ms pour le modèle).
+- Refus (429), identité refusée (401) ou service de quota indisponible (503) : l'appel au fournisseur est coupé, la
+  réponse déjà reçue est abandonnée, la fonction rend le refus tel qu'avant. Un refus passe toujours avant une autre
+  réponse (400, 500).
+- Restent en série, comme avant : la recherche de coût (`get_generation_cost`), le mode diagnostic (admin) et la liste
+  des modèles de voix.
+- **Contrepartie acceptée par Ulrich** : sur un refus, l'appel payant est déjà parti depuis environ 55 ms. OpenRouter
+  arrête la facturation d'un flux coupé chez la plupart des fournisseurs ; quelques jetons ou caractères peuvent rester
+  facturés sans être enregistrés. Chaque cas laisse une ligne `[quota-overlap] … aborted after quota refusal` dans
+  les journaux de la fonction.
+- `query-rag` : un seul client par processus chaud, profil de recherche gardé 2 minutes (une lecture en échec n'est
+  jamais gardée), calcul du vecteur à côté du quota.
+- Délais maximaux sur Voyage, qui n'en avait aucun : vecteur coupé 4,4 s après l'arrivée de la demande (même erreur
+  qu'un échec Voyage aujourd'hui), reclassement coupé à 4,8 s (ordre de la recherche simple, comme un reclassement
+  en échec aujourd'hui). Le budget le plus long d'un appelant est 5 s (`ragService`, 3,5 s dans un tour) : seule une
+  réponse que plus personne n'attendait est touchée. Mêmes souvenirs à texte égal.
+
+Exemple : « Max, tu te souviens de la ferme ? ». La recherche calcule son vecteur dès l'arrivée de la demande, Max
+commence à réfléchir 55 ms plus tôt, et chaque phrase de sa voix part 55 ms plus tôt chez ElevenLabs.
+
+Limite : après un changement de profil de recherche (réindexation), un processus chaud peut garder l'ancien profil
+jusqu'à 2 minutes.
+
+### Mesures attendues
+
+- `proxy-llm` : `upstream_headers` commence vers 0 ms au lieu de 57 ms, en même temps que `control_quota`.
+- `query-rag` : `embedding` commence vers 0 ms au lieu de 55 ms ; `rag_profile` proche de 0 ms sur un processus chaud.
+- `proxy-tts` n'a pas de segments serveur : `tts_text_sent → first_audio_chunk` côté navigateur (308 ms avant).
+- Gain attendu : environ 0,05 s sur la préparation quand la recherche n'a pas été anticipée, 0,06 s sur le modèle,
+  0,06 s sur chaque phrase de voix.
+
+### Preuve
+
+- `src/services/quotaOverlap.test.ts` : appel lancé avant la réponse du quota ; **refus pendant un appel en cours :
+  appel coupé, 429 rendu, rien livré** ; refus après les en-têtes : flux du fournisseur abandonné ; quota en erreur :
+  appel coupé ; départ du navigateur : appel coupé ; profil gardé puis relu, échec jamais gardé ; délais ; dans les
+  trois fonctions, aucun `await` du quota avant le fournisseur, refus prioritaire, chemins en série conservés.
+- Redéploiement via Lovable et appel réel : voir la clôture du lot (CHANGELOG, `etat_courant.md`).
 
 ## Garde-fous
 

@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { besideQuota } from "../_shared/quotaOverlap.ts";
 import { buildElevenLabsModelParts } from "../_shared/elevenLabsModels.ts";
 import { edgeLanguageCode } from "../_shared/locales.ts";
 
@@ -34,8 +35,10 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
-  const denied = await enforceGameRequest(req, "proxy-tts", corsHeaders);
-  if (denied) return denied;
+  // Lot 3 (A3): the quota check runs beside the ElevenLabs request below.
+  // Every other path waits for the quota first, and a refusal always wins.
+  const quota = enforceGameRequest(req, "proxy-tts", corsHeaders);
+  quota.catch(() => undefined);
 
   try {
     const ELEVENLABS_API_KEY = Deno.env.get('ELEVENLABS_API_KEY');
@@ -46,6 +49,8 @@ serve(async (req) => {
     const body: TTSRequest = await req.json();
 
     if (body.action === 'list_models') {
+      const denied = await quota;
+      if (denied) return denied;
       const listed = await fetch('https://api.elevenlabs.io/v1/models', { headers: { 'xi-api-key': ELEVENLABS_API_KEY } });
       const raw = await listed.text();
       if (!listed.ok) {
@@ -97,10 +102,11 @@ serve(async (req) => {
 
     console.log(`[proxy-tts] model=${modelId} voice=${voiceId} lang=${languageCode} norm=${applyTextNormalization} stab=${voiceSettings.stability} sim=${voiceSettings.similarity_boost} style=${voiceSettings.style} speed=${voiceSettings.speed} fmt=${outputFormat} lat=${parts.query.optimize_streaming_latency ?? 'omitted'} seed=${body.seed ?? "none"} stitch=${Object.keys(stitching).join('+') || 'none'} text=${parts.text.length}chars${parts.truncated ? '(truncated)' : ''}`);
 
-    const response = await fetch(
+    const upstream = await besideQuota(quota, (signal) => fetch(
       `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/stream?${queryString}`,
       {
         method: 'POST',
+        signal,
         headers: {
           'xi-api-key': ELEVENLABS_API_KEY,
           'Content-Type': 'application/json',
@@ -115,7 +121,9 @@ serve(async (req) => {
           ...stitching,
         }),
       }
-    );
+    ), { parentSignal: req.signal, label: "proxy-tts" });
+    if (upstream.denied) return upstream.denied;
+    const response = upstream.value;
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -139,6 +147,8 @@ serve(async (req) => {
     });
 
   } catch (error: unknown) {
+    const denied = await quota.catch(() => null);
+    if (denied) return denied;
     console.error('[proxy-tts] Error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return new Response(

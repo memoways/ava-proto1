@@ -2,6 +2,8 @@ import { createMonotonicSpans } from "../_shared/monotonicSpans.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { besideQuota } from "../_shared/quotaOverlap.ts";
+import { createTtlCache, deadlineSignal, RAG_EMBEDDING_DEADLINE_MS, RAG_PROFILE_CACHE_MS, RAG_RERANK_DEADLINE_MS } from "../_shared/ragServerTiming.ts";
 import {
   getRagEmbeddingProfile,
   isRagEmbeddingProfileId,
@@ -42,9 +44,10 @@ interface RagDatabaseMatch {
   rerank_score?: number;
 }
 
-async function embedOpenAI(text: string, apiKey: string, profile: RagEmbeddingProfile): Promise<number[]> {
+async function embedOpenAI(text: string, apiKey: string, profile: RagEmbeddingProfile, signal?: AbortSignal): Promise<number[]> {
   const r = await fetch(`${OPENAI_API_URL}/embeddings`, {
     method: 'POST',
+    signal,
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model: profile.queryModel, input: text }),
   });
@@ -53,9 +56,10 @@ async function embedOpenAI(text: string, apiKey: string, profile: RagEmbeddingPr
   return d.data[0].embedding;
 }
 
-async function embedVoyageQuery(text: string, apiKey: string, profile: RagEmbeddingProfile): Promise<number[]> {
+async function embedVoyageQuery(text: string, apiKey: string, profile: RagEmbeddingProfile, signal?: AbortSignal): Promise<number[]> {
   const r = await fetch(`${VOYAGE_API_URL}/${profile.endpoint}`, {
     method: 'POST',
+    signal,
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(profile.endpoint === "contextualizedembeddings"
       ? {
@@ -96,9 +100,11 @@ async function rerankVoyage(
   topK: number,
   model: "rerank-3" | "rerank-3-lite" | "rerank-2.5" | "rerank-2.5-lite",
   truncation: boolean,
+  signal?: AbortSignal,
 ): Promise<Array<{ index: number; relevance_score: number }>> {
   const r = await fetch(`${VOYAGE_API_URL}/rerank`, {
     method: 'POST',
+    signal,
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ model, query, documents, top_k: topK, truncation }),
   });
@@ -107,41 +113,52 @@ async function rerankVoyage(
   return d.data || [];
 }
 
+// Lot 3 (A4): one service client per warm worker, and the active profile kept a
+// few minutes. A failed read is never cached, so the next request reads again.
+let serviceClient: ReturnType<typeof createClient> | null = null;
+function getServiceClient() {
+  serviceClient ??= createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  return serviceClient;
+}
+const activeProfileCache = createTtlCache<{ data: { active_profile: unknown } | null; error: { message: string } | null }>(RAG_PROFILE_CACHE_MS);
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  const requestStartedAt = performance.now();
   const spans = createMonotonicSpans();
-  // The active-profile read is independent of the quota check (both ~60 ms), so
-  // start it now and let them overlap. A denied request simply discards it.
-  const activeProfileRead = spans.run("rag_profile", async () => createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-  ).from("rag_index_state").select("active_profile").eq("id", true).maybeSingle());
+  // The active-profile read is independent of the quota check, so it starts now.
+  // A denied request simply discards it.
+  const activeProfileRead = spans.run("rag_profile", () => activeProfileCache.get(async () => {
+    const read = await getServiceClient().from("rag_index_state").select("active_profile").eq("id", true).maybeSingle();
+    return { value: { data: read.data, error: read.error }, cacheable: !read.error && read.data !== null };
+  }), (read) => Boolean(read.error));
   activeProfileRead.catch(() => undefined);
-  const denied = await spans.run("control_quota", () => enforceGameRequest(req, "query-rag", corsHeaders), (response) => response !== null);
-  if (denied) return denied;
+  // Lot 3 (A4): the quota check runs beside the query embedding below. Every
+  // answer waits for it, and a refusal always wins (429, nothing returned).
+  const quota = spans.run("control_quota", () => enforceGameRequest(req, "query-rag", corsHeaders), (response) => response !== null);
+  quota.catch(() => undefined);
+  const afterQuota = async (response: Response) => (await quota) ?? response;
 
   const startedAt = performance.now();
   try {
     const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
     const VOYAGE_API_KEY = Deno.env.get('VOYAGE_API_KEY');
-    const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const supabase = getServiceClient();
 
     const body: RAGRequest = await req.json();
     const userQuery = (body.query || body.user_message || "").trim();
     if (!userQuery) {
-      return new Response(JSON.stringify({ error: 'Query is required' }), {
+      return afterQuota(new Response(JSON.stringify({ error: 'Query is required' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      }));
     }
     const characterId = typeof body.character_id === "string" && UUID.test(body.character_id)
       ? body.character_id
       : null;
     if (!characterId) {
-      return new Response(JSON.stringify({ error: "A valid character_id is required" }), {
+      return afterQuota(new Response(JSON.stringify({ error: "A valid character_id is required" }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      }));
     }
     if (body.character_context && (
       body.character_context.characterId !== characterId
@@ -149,9 +166,9 @@ serve(async (req) => {
       || !body.character_context.environmentId
       || !body.character_context.promptUpdatedAt
     )) {
-      return new Response(JSON.stringify({ error: "character_context attribution mismatch" }), {
+      return afterQuota(new Response(JSON.stringify({ error: "character_context attribution mismatch" }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      }));
     }
 
     // Combine recent context for better semantic match (only when no rewritten query was supplied)
@@ -182,9 +199,22 @@ serve(async (req) => {
     // 1. Embed query with chosen provider
     let matches: RagDatabaseMatch[] = [];
     const providerUsed = provider;
+    // Past this point the client would have given up anyway: answer with the
+    // same error as a failed embedding instead of waiting on Voyage.
+    const embedOutcome = await besideQuota(quota, (signal) => {
+      const deadline = deadlineSignal(signal, requestStartedAt + RAG_EMBEDDING_DEADLINE_MS - performance.now());
+      const run = provider === "voyage"
+        ? (VOYAGE_API_KEY
+          ? spans.run("embedding", () => embedVoyageQuery(searchInput, VOYAGE_API_KEY, profile, deadline.signal))
+          : Promise.reject(new Error("VOYAGE_API_KEY not configured")))
+        : (OPENAI_API_KEY
+          ? spans.run("embedding", () => embedOpenAI(searchInput, OPENAI_API_KEY, profile, deadline.signal))
+          : Promise.reject(new Error("OPENAI_API_KEY not configured")));
+      return run.finally(deadline.clear);
+    }, { parentSignal: req.signal, label: "query-rag" });
+    if (embedOutcome.denied) return embedOutcome.denied;
+    const emb = embedOutcome.value;
     if (provider === "voyage") {
-      if (!VOYAGE_API_KEY) throw new Error("VOYAGE_API_KEY not configured");
-      const emb = await spans.run("embedding", () => embedVoyageQuery(searchInput, VOYAGE_API_KEY, profile));
       const { data, error } = await spans.run("vector_search", () => supabase.rpc('match_embeddings_voyage', {
         query_embedding: JSON.stringify(emb),
         match_count: useRerank ? retrieveK : matchCount,
@@ -195,8 +225,6 @@ serve(async (req) => {
       if (error) throw new Error(`pgvector(voyage) error: ${error.message}`);
       matches = data || [];
     } else {
-      if (!OPENAI_API_KEY) throw new Error("OPENAI_API_KEY not configured");
-      const emb = await spans.run("embedding", () => embedOpenAI(searchInput, OPENAI_API_KEY, profile));
       const { data, error } = await spans.run("vector_search", () => supabase.rpc('match_embeddings_scoped', {
         query_embedding: JSON.stringify(emb),
         match_count: useRerank ? retrieveK : matchCount,
@@ -240,7 +268,11 @@ serve(async (req) => {
     if (useRerank && matches.length > 0) {
       try {
         const docs = matches.map((m) => m.content);
-        const reranked = await spans.run("rerank", () => rerankVoyage(rerankQuery, docs, VOYAGE_API_KEY!, matchCount, rerankModel, rerankTruncation));
+        // A rerank still running when the client would give up falls back to the
+        // vector order, exactly like a failed rerank today.
+        const deadline = deadlineSignal(req.signal, requestStartedAt + RAG_RERANK_DEADLINE_MS - performance.now());
+        const reranked = await spans.run("rerank", () => rerankVoyage(rerankQuery, docs, VOYAGE_API_KEY!, matchCount, rerankModel, rerankTruncation, deadline.signal))
+          .finally(deadline.clear);
         // Map indices back to matches and attach rerank_score
         matches = reranked.map((r) => ({
           ...matches[r.index],
@@ -283,6 +315,8 @@ serve(async (req) => {
     }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
   } catch (error: unknown) {
+    const denied = await quota.catch(() => null);
+    if (denied) return denied;
     console.error('[query-rag] Error:', error);
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return new Response(JSON.stringify({ error: errorMessage, _ava_observability: spans.snapshot() }), {

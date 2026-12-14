@@ -1,3 +1,12 @@
+**Latence, lot 3 : quota à côté du fournisseur, recherche côté serveur (14 décembre, Edge Functions)** : le contrôle
+de quota (≈ 55 ms) ne passe plus avant le modèle, la voix et le vecteur de recherche ; un refus coupe l'appel et rend
+toujours 429, rien livré. Recherche : profil gardé 2 minutes, un seul client, délais maximaux sur Voyage (mêmes
+souvenirs). Redéploiement via Lovable des trois fonctions après fusion, preuve par appel réel : voir le compte rendu
+du lot. Mesure du lot 2 : pas encore d'appel valable (`102516b4` écarté, transferts de vidéos).
+**À faire par Ulrich : un appel de mesure ≥ 10 tours mains libres, voix seule, `sandbox-ulrich`, sans banc ni
+transfert de vidéos (mesure les lots 2 et 3 ensemble).**
+[Audit](audit_latence_2026-12-10.md) · [reprise lot 4 : silence de fin de parole](prompt_reprise_latence_conversationnelle_lot_5.md).
+
 **Latence, lot 2 : écriture de l'état de passage en parallèle (14 décembre, code client)** : au début d'un tour, le
 modèle n'attend plus l'enregistrement de l'état de passage (≈ 0,11 s, 0,22 s chez Benoît). Une porte retient tout
 son, texte à l'avatar, reçu et transfert jusqu'à ce que cet enregistrement ait réussi ; un refus arrête le tour sans
