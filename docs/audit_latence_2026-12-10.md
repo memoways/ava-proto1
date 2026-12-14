@@ -158,7 +158,8 @@ A1 et A2 ensemble : la préparation avant le modèle passerait d'environ 1,0 s �
 1. **Lot 1 : A1**, recherche de souvenirs pendant le silence. Le plus gros gain, sans effet sur la qualité.
    **Codé et publié le 10 décembre ; mesuré : gain réel quand la recherche sert, mais elle sert 3 tours sur 29**
    (voir « Résultat du lot 1 »). Lot 1b avant le lot 2.
-2. Lot 2 : A2, écriture de l'état de passage en parallèle.
+2. Lot 2 : A2, écriture de l'état de passage en parallèle. **Codé le 14 décembre, mesure réelle à faire**
+   (voir « Lot 2 »).
 3. Lot 3 : A3 et A4, fonctions serveur (redéploiement Lovable).
 4. Lot 4 : B1, silence de fin de parole (prompt existant : `prompt_reprise_latence_conversationnelle_lot_5.md`).
 5. Ensuite, sur décision : C1, B2, A7, A5.
@@ -486,6 +487,48 @@ critère, qui se mesure sur un appel réel.
 Pour un appel de mesure : aucun banc, aucun téléchargement ni dépôt (vidéos, sauvegarde en ligne) pendant l'appel,
 navigateur sans autre onglet lourd. Le prochain appel réel d'Ulrich dans ces conditions dira si le premier son médian
 descend vers 2,4 s, comme l'estimation du lot 1e le laisse attendre.
+
+## Lot 2 : écriture de l'état de passage en parallèle (14 décembre 2026, code client, aucune migration)
+
+### Ce qui change
+
+Avant : au début d'un tour, `processTurn` attendait l'écriture précédente, lisait l'état de passage, **puis attendait
+sa propre écriture** (108 ms en médiane, 221 ms sur `sandbox-benoit`) avant d'appeler le modèle.
+
+Maintenant (`src/pages/IndexPRD4.tsx`, bloc `if (sid) { … }`) :
+
+- L'attente de l'écriture précédente et la lecture restent en série : l'ordre des écritures ne change pas.
+- La propre écriture du tour part, puis le modèle est appelé tout de suite.
+- Une porte (`src/services/handoffDeliveryGate.ts`) retient tout ce que le modèle produit (intention, phrases, fin)
+  tant que l'écriture n'a pas réussi, puis le livre dans l'ordre. La réponse non diffusée (livraison en bloc), les
+  reçus, les cinématiques et le transfert vers un autre personnage viennent après `await handoffGate.ready`.
+- Écriture refusée (`HandoffConflictError`) ou en échec : le tour est arrêté (`handoff-write-failed`), le modèle
+  aussi, rien n'est entendu, et le joueur voit le même message d'erreur qu'avant. Un tour qui se termine avant la
+  fin de l'écriture ne livre jamais ce qu'il retenait.
+
+Exemple : « Max, tu te souviens de la ferme ? ». Le modèle démarre pendant l'écriture ; il met plus d'une demi-seconde
+à écrire sa première phrase, l'écriture est presque toujours finie avant, la porte est donc déjà ouverte.
+
+### Mesures
+
+- `pre_turn_handoff_wait` couvre seulement l'attente avant le modèle (écriture précédente et lecture).
+- `pre_turn_handoff_own_write` est mesuré à part, hors du chemin du modèle (statut `failed` si l'écriture échoue).
+- Nouveau : `pre_turn_handoff_delivery_hold`, temps pendant lequel une phrase prête a attendu l'écriture. Attendu :
+  absent sur presque tous les tours.
+
+### Preuve
+
+- Test `src/services/handoffDeliveryGate.test.ts` : livraison retenue puis dans l'ordre ; refus = rien livré ;
+  tour terminé = rien livré ; dans la page, le modèle est appelé sans attendre la propre écriture et la livraison
+  en bloc attend la porte.
+- Tests de passage existants verts (`handoffCoordinator`, `sessionHandoffWrite`).
+
+### À faire (Ulrich)
+
+- Mesure réelle sur `sandbox-ulrich` après publication de la preview : ≥ 10 tours mains libres, voix seule, sans banc
+  ni transfert de vidéos. Critère : `pre_turn_handoff_wait` ne contient plus `pre_turn_handoff_own_write` ; médiane
+  `llm_request - transcript_final` comparée au lot 1e. Gain attendu : environ 0,11 s.
+- Recette humaine : un changement de personnage (Max vers Emma) joué en réel.
 
 ## Garde-fous
 
