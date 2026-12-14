@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Campagne : relevé des défauts, lot 2] — 2026-12-14
+
+### Changed
+- `docs/eval/campagne_decembre_defauts.md` : premier appel de campagne relevé (`a09519cf`, 15 répliques), tableaux en
+  comptes seuls, relecture des signaux du juge (un faux positif) et lecture provisoire.
+- `docs/plan_banc_conversation.md` : résultat du relevé lot 2.
+
+### Added
+- Reprise du lot 3 (appels suivants de la campagne).
+
+### Unchanged
+- Aucun code, réglage, migration ni publication. Juge des faits : 0,163 $ réels.
+
 ## [Schémas techniques et architecture : qualité, IA et écriture humaine (lot 7)] — 2026-12-13
 
 ### Added

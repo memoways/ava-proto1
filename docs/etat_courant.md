@@ -1,3 +1,9 @@
+**Campagne : relevé des défauts, lot 2 (14 décembre, docs, aucun code)** : un seul appel de campagne depuis le
+11 décembre (`a09519cf`, sandbox-benoit, 15 répliques), jugé pour 0,163 $ réels. Points de suspension 11 fois sur 15,
+puis tics d'ouverture et de relance ; faits tenus (le seul « fait contredit » est un faux positif lié à l'ouverture
+« cellule de soutien »). Synthèse et lecture provisoire remplies ; rien corrigé dans le jeu.
+[Synthèse](eval/campagne_decembre_defauts.md) · [reprise lot 3, après de nouveaux tests](prompt_reprise_campagne_defauts_lot_3.md).
+
 **Schémas techniques et architecture, lot 7, dernier (13 décembre, Notion et docs, aucun code applicatif)** : les
 sous-pages « 7. Qualité et livraison » et « 8. IA, règles et écriture humaine » sont remplies ; `AGENTS.md` dit quand
 mettre un schéma à jour ; hub et page 1 remis à jour. Vérifié sur main `ef3c9eb5`. Le plan est terminé.

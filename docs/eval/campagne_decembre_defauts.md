@@ -37,15 +37,46 @@ du registre n'est jugé que contre la fiche. Les tics sont écrits pour le fran�
 
 ## Appels de la campagne
 
+Relevé du 14 décembre (lot 2) : un seul appel depuis le 11 décembre dans sandbox-benoit (liste sans seuil de
+répliques, même résultat). Juge : annoncé 0,245 $, réel 0,163 $.
+
 | Appel | Date (UTC) | Environnement | Langue | Répliques | Jugées | Défauts | Coût réel |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| `a09519cf` | 2026-12-11 14:21 | sandbox-benoit | fr | 15 | 15 | 31 | 0.163 $ |
 
 ## Défauts cumulés
 
 | Défaut | Fois | Appels touchés | Pour 10 répliques |
 |---|---|---|---|
-| | | | |
+| Tic : Points de suspension | 11 | 1/1 | 7.3 |
+| Tic : Approbation en tête | 4 | 1/1 | 2.7 |
+| Tic : Relance réflexe | 4 | 1/1 | 2.7 |
+| Tic : Accusé de réception | 3 | 1/1 | 2.0 |
+| Tic : Aveu d'impuissance en fin | 3 | 1/1 | 2.0 |
+| Tic : Récitation du canon | 2 | 1/1 | 1.3 |
+| Fait contredit (registre ou fiche) | 1 | 1/1 | 0.7 |
+| Fait concret inventé (signalé par le juge) | 1 | 1/1 | 0.7 |
+| Phrase déjà dite dans l'appel | 1 | 1/1 | 0.7 |
+| Tic : Gabarit d'accroche « Et… je ne sais pas » | 1 | 1/1 | 0.7 |
+
+Relecture des signaux du juge et des répétitions (contre la fiche et le code, 14 décembre) :
+
+- **Fait contredit, tour 1 (Max) : faux positif.** Le juge reproche « la cellule de soutien » (fiche : « cellule de
+  bénévoles ») et une vérification de l'appelant. Or l'app envoie elle-même ce texte pendant les premiers échanges
+  (`OPENING_PHASE_CONTEXT`, gardé quand le cadre bénévole est éteint) ; le juge ne le reçoit pas. À attendre dans
+  chaque appel : à lire comme du bruit, pas comme un défaut du personnage.
+- **Fait inventé, tour 4 (Max)** : un détail de geste (le bras d'Emma) absent de la fiche, sans la contredire.
+  Invérifiable sans le film ; mineur.
+- **Phrase déjà dite, tour 16 (Emma)** : le joueur a demandé de répéter. Voulu, pas un défaut.
+- Aucune prémisse fausse acceptée.
+
+## Lecture provisoire (14 décembre, un seul appel)
+
+- Les points de suspension dominent : 11 répliques sur 15, chez Max et chez Emma.
+- Viennent ensuite des tics d'ouverture et de relance (approbation en tête, relance réflexe, accusé de réception).
+- Les faits tiennent : le seul fait contredit est un faux positif, un seul détail inventé, mineur.
+- Un appel ne suffit pas pour un classement : rien à conclure avant d'autres tests.
+- Données de rejeu toujours incomplètes : mémoire approchée sur 5 tours, résumé absent sur 6 tours.
 
 ## Lecture (à écrire le 27 décembre)
 

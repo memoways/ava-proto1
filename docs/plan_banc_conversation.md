@@ -265,3 +265,9 @@ juge 5, phrase déjà dite 1, relance réflexe 1, fait contredit 1 (fiche : Pete
 provisions »). Données manquantes pour un rejeu fidèle : aucune ligne de `conversation_turn_traces` (le rejeu ne s'en
 sert pas), mémoire « approchée » sur 6 répliques sur 12, résumé de session absent aux tours 5 à 8 de `127dcdc9`
 (seul le dernier est gardé). Rien corrigé.
+
+Relevé lot 2 (14 décembre) : un seul appel de campagne depuis le 11 décembre (`a09519cf`, sandbox-benoit, fr,
+15 répliques) ; juge annoncé 0,245 $, **réel 0,163 $**. Points de suspension 11 fois, puis tics d'ouverture et de
+relance ; le seul fait contredit est un faux positif (le juge ne connaît pas l'ouverture « cellule de soutien » envoyée
+par l'app), un détail inventé mineur. Synthèse dans [campagne_decembre_defauts.md](eval/campagne_decembre_defauts.md).
+Outil inchangé.
