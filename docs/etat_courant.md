@@ -1,3 +1,10 @@
+**Latence, lot 1f : le ralentissement ne vient pas du code (14 décembre, docs, aucun code)** : un appel local sur
+`origin/main` (lot 1d compris), machine chargée en processeur, retrouve tous les allers-retours d'avant (Deepgram
+192 ms, état de passage 115 ms, modèle hors fournisseur 184 ms, voix 306 ms). Le lot 1d est mis hors de cause ; aucun
+banc côté serveur pendant les appels lents. Cause probable, non prouvée : connexion ou navigateur occupés pendant les
+appels des 12-13 décembre (transferts de vidéos). Conseil : aucun banc ni transfert pendant un appel de mesure.
+[Audit](audit_latence_2026-12-10.md) · [reprise lot 2 : état de passage en parallèle](prompt_reprise_latence_audit_lot_2.md).
+
 **Latence, lot 1e : le lot 1d mesuré (14 décembre, docs, aucun code)** : la recherche anticipée de souvenirs sert
 enfin, 15 fois sur 19 (critère > 50 % atteint, 9 % avant) et retire environ 0,7 s de préparation. Mais le premier son
 médian reste à 2,99 s (critère 2,45 s) : depuis le 11 décembre après-midi, tous les allers-retours du navigateur ont

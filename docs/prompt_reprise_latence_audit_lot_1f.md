@@ -43,3 +43,5 @@ Livraison : commit, push, PR, CI, fusion par la garde, sans demander. Mettre à 
 Clôture : un lot puis stop ; donner le prompt de reprise du lot suivant, précédé de son explication simple (ce qu'il
 fait, pourquoi et enjeu, quand, avant de le lancer, comment), avec cette même obligation.
 ```
+
+**Fait le 14 décembre 2026** : le code est hors de cause (audit, « Lot 1f »). Suite : [lot 2](prompt_reprise_latence_audit_lot_2.md).

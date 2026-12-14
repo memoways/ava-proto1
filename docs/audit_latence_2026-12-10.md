@@ -387,6 +387,8 @@ Une tentative sans segment de recherche (17 sur 74) n'est pas allée jusqu'à la
 
 ### Ralentissement apparu le 11 décembre après-midi (cause non tranchée)
 
+**Lot 1f (14 décembre) : pas le code.** Voir « Lot 1f » plus bas.
+
 Depuis l'appel local du 11 décembre à 16:36 UTC, **tous les allers-retours du navigateur ont ralenti**, quel que soit
 le cas de la recherche et dès le premier tour d'un appel. Le travail côté serveur, lui, ne change pas : le
 fournisseur du modèle répond même un peu plus vite (466 ms contre 499 ms).
@@ -439,6 +441,52 @@ Aucun appel d'un autre environnement après le 11 décembre 14:22 UTC : la mesur
 Ensuite, dans l'ordre déjà prévu : lot 2 (écriture de l'état de passage en parallèle, 0,1 à 0,2 s), puis les tours
 décidés trop tôt (35 % interrompus), à traiter avec la durée du silence (B1) car ils touchent la fin de tour.
 
+## Lot 1f : le ralentissement ne vient pas du code (14 décembre 2026, aucun code)
+
+### Essai
+
+Appel local `378d5fdf` (**à écarter des mesures**), 14 décembre 07:48-07:53 UTC : version `origin/main` `4e43131d`
+(lot 1d compris, la même que le site publié), `npm run dev` dans le panneau navigateur de Claude, Max en voix seule,
+mains libres, `sandbox-ulrich`. Voix seule et mode test éteint réglés dans la mémoire du navigateur seulement, aucun
+réglage changé en base ; le serveur a remis l'affichage du mode test, aucune note donnée. Micro simulé : douze
+phrases de synthèse (`say`, voix Thomas) sur un bruit léger. 15 tentatives, 12 terminées.
+
+Machine **pas au repos** : redémarrée une heure avant, sauvegarde Time Machine en cours, charge moyenne 55 à 86 pour
+10 cœurs, processeur occupé à 50-70 %. Réseau calme : 4 ms vers Supabase. Aucun banc `eval` ni transfert.
+
+### Résultat
+
+| Aller-retour depuis le navigateur | Avant (3-11 déc.) | Après (11-13 déc.) | Essai du 14 déc. (médiane) |
+|---|---|---|---|
+| Accusé de fin de phrase Deepgram | 206 ms | 298 ms | **192 ms** (15 sur 15 entre 184 et 204) |
+| Écriture de l'état de passage | 112 ms | 318 ms | **115 ms** (un tour isolé à 2,9 s) |
+| Modèle : temps hors fournisseur | 120 à 240 ms | 400 à 580 ms | **184 ms** |
+| Voix : texte envoyé → premier morceau audio | 302 ms | 454 ms | **306 ms** |
+
+**Tous les allers-retours sont revenus aux valeurs d'avant, avec le lot 1d et sur une machine chargée.** L'hypothèse 1
+(effet du lot 1d dans la page) est écartée : l'essai sans le lot 1d (étape 2 du lot) n'avait plus d'objet et n'a pas
+été fait. Rien n'est à corriger dans le code.
+
+Ce que l'essai dit aussi :
+
+- **Un processeur occupé ne suffit pas** à reproduire le ralentissement : la charge de ce matin était forte, les
+  valeurs sont normales.
+- **Aucun banc côté serveur pendant les appels lents** : `llm_usage` ne montre aucune requête d'un autre appel ni de
+  banc (`eval_*`) pendant les sept appels lents du 12 et 13 décembre. Les bancs du 11 décembre (`eval_cinematic_selection`,
+  13:27 UTC) tombaient pendant un appel encore rapide.
+- Reste ce qui ne se voit pas dans la base : **la connexion ou le navigateur d'Ulrich pendant ces appels**, sur le
+  site publié (générations, téléchargements et dépôts de cinématiques les 12 et 13 décembre). Une connexion montante
+  saturée allonge tous les allers-retours, Deepgram compris, ce qui correspond à la mesure. **Probable, non prouvé.**
+
+Recherche anticipée pendant l'essai : 3 sur 15 (voix de synthèse, serveur de développement), sans valeur pour le
+critère, qui se mesure sur un appel réel.
+
+### Conseil
+
+Pour un appel de mesure : aucun banc, aucun téléchargement ni dépôt (vidéos, sauvegarde en ligne) pendant l'appel,
+navigateur sans autre onglet lourd. Le prochain appel réel d'Ulrich dans ces conditions dira si le premier son médian
+descend vers 2,4 s, comme l'estimation du lot 1e le laisse attendre.
+
 ## Garde-fous
 
 - Un gain n'est annoncé que mesuré : médiane sur ≥ 10 tours comparables, avant et après, même environnement.
@@ -463,5 +511,8 @@ Toutes sur `public.voice_turn_events`, `event_name = 'voice_turn_finished'`,
 - Lot 1e : temps hors serveur = `llm_headers - llm_request` moins le segment serveur `upstream_headers` ;
   silence réel = `-milestones.voice_end` ; recherche par segment `souvenir_prefetch_*` ; mode test par la présence de
   lignes `cinematic_feedback` pour la session.
+- Lot 1f : les mêmes allers-retours en médiane par session (`percentile_cont(0.5)`, groupés par `session_id`,
+  `environment_id`, `output_stream.output`) ; autres appels du modèle pendant un appel : `public.llm_usage` entre la
+  première et la dernière tentative, `session_id` différent.
 - Réglages : `public.admin_settings`, clés `ava_gameplay_settings`, `ava_llm_settings`, `ava_tts_settings`,
   `ava_tts_active_provider`, `ava_output_settings`, `ava_streaming_avatar_settings`.
