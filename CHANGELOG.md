@@ -4,6 +4,27 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence : silence compté depuis la fin réelle de la voix (lot 4)] — 2026-12-14
+
+### Added
+- Réglage `VOICE_HANDS_FREE.endOfSpeechFrom` (`words` par défaut, `voice`) et règle unique de fin de tour
+  `endOfTurnStep` dans `src/services/handsFreeVoice.ts`. Sur `voice`, le silence se compte depuis la fin réelle de la
+  voix (détecteur local) ; une pause plus courte ne lance jamais le tour ; repli sur `words` sans détecteur ou sans
+  voix entendue derrière les derniers mots ; garde de 4 s contre le bruit conservée.
+- Télémétrie `end_of_speech = { from, needed_ms, forced }` dans `voice_turn_events` (JSON, sans migration).
+- Admin, réglages de test mains libres : « Silence compté depuis » ; ligne dans la comparaison d'environnements.
+
+### Changed
+- `src/pages/IndexPRD4.tsx` : la décision de fin de tour passe par `endOfTurnStep` ; comportement identique tant que le
+  réglage est absent.
+- `docs/audit_latence_2026-12-10.md` : mesure réelle des lots 2 et 3 (appel `05587ec8`, premier son médian 2,17 s
+  après la décision), section « Lot 4 ».
+- Nouveau prompt `docs/prompt_reprise_latence_audit_lot_5.md`.
+
+### Unchanged
+- Interruption, passage de personnage, cinématiques, continuation d'un bloc de parole, post-tour du Game Master.
+  Aucun réglage de production, aucune migration.
+
 ## [Latence : quota à côté du fournisseur, recherche côté serveur (lot 3)] — 2026-12-14
 
 ### Changed

@@ -274,7 +274,7 @@ import {
 } from "@/services/characterIdentityGuard";
 import { appendExperienceEvent, validateDirectorDecision, type GuardedDirectorDecision } from "@/services/experienceDirector";
 import type { ExperienceDirectorDecisionV1, PRD4PostTurnEvaluation, RuntimeCharacter } from "@/types";
-import { createAcousticInterruptionController, recognizedWordsChanged, withoutRejectedPrefix, endOfSpeechDelayMs, normalizeHandsFreeSettings, shouldBargeIn, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
+import { createAcousticInterruptionController, recognizedWordsChanged, withoutRejectedPrefix, endOfSpeechDelayMs, endOfTurnStep, normalizeHandsFreeSettings, shouldBargeIn, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
 import { createMicRecoveryPolicy, isMicSilentlyDead, MIC_WATCHDOG_STRIKES } from "@/services/handsFreeRecovery";
 import { DEFAULT_CALL_FAREWELL_PHRASES, directorMayEndAfter, normalizeCallFarewellPhrases } from '@/services/callFarewell';
 import { callStateFromHistory, selectIsAbruptCallLeave } from '@/services/callState';
@@ -287,9 +287,6 @@ import {
   sliceConversationForCharacter,
   tagSpokenWith,
 } from "@/services/characterConversation";
-
-/** Longest extra wait for the player to stop audibly speaking before the turn is closed. */
-const END_OF_SPEECH_VOICE_HOLD_MAX_MS = 4_000;
 
 
 /** Microphone kept open this long after a cinematic, while hands-free capture reopens it. */
@@ -403,7 +400,9 @@ const IndexPRD4 = () => {
   const lastCharacterTextRef = useRef("");
   const streamedVoiceRef = useRef<ReturnType<typeof prepareStreamedVoiceTurn> | null>(null);
   const acousticRef = useRef<ReturnType<typeof createAcousticInterruptionController> | null>(null);
-  const voiceHoldStartRef = useRef(0);
+  /** When the recognized words of the open utterance last changed (end-of-turn rule). */
+  const handsFreeWordsAtRef = useRef(0);
+  const handsFreeWordsTextRef = useRef("");
   const detectorRef = useRef<Awaited<ReturnType<typeof createLocalSpeechDetector>>>(null);
   const acousticVoiceRef = useRef(false);
   const lastTranscriptRef = useRef("");
@@ -3545,17 +3544,18 @@ const IndexPRD4 = () => {
     const stt = sttRef.current;
     if (!stt || handsFreeFinalizingRef.current || isProcessingRef.current || handsFreeBlockedRef.current
       || cinematicHoldsInput(cinematicRef.current)) return;
-    // The player is still audibly speaking although recognition went quiet (provider lag):
-    // never cut the turn mid-sentence. Bounded so persistent noise cannot hold the turn.
-    if (acousticVoiceRef.current) {
-      const now = performance.now();
-      if (!voiceHoldStartRef.current) voiceHoldStartRef.current = now;
-      if (now - voiceHoldStartRef.current < END_OF_SPEECH_VOICE_HOLD_MAX_MS) {
-        handsFreeTimerRef.current = window.setTimeout(() => void finalizeHandsFreeUtterance(), 100);
-        return;
-      }
+    // The rule lives in handsFreeVoice.ts: a voice still heard never ends the turn (bounded against noise),
+    // and with `endOfSpeechFrom: "voice"` the silence counts from the real end of the voice.
+    const step = endOfTurnStep({
+      now: performance.now(), text: handsFreeWordsTextRef.current, settings: handsFreeSettingsRef.current,
+      detector: detectorRef.current !== null, voiceActive: acousticVoiceRef.current,
+      voiceEndAt: lastVoicedAtRef.current - SPEECH_HANGOVER_MS, wordsAt: handsFreeWordsAtRef.current,
+    });
+    if ("waitMs" in step) {
+      handsFreeTimerRef.current = window.setTimeout(() => void finalizeHandsFreeUtterance(), step.waitMs);
+      return;
     }
-    voiceHoldStartRef.current = 0;
+    inputTelemetryRef.current?.endOfSpeech({ from: step.from, needed_ms: step.neededMs, forced: step.forced });
     // Measure only: when the player's voice stopped, if the detector heard it for this turn.
     if (Number.isFinite(lastVoicedAtRef.current)) {
       inputTelemetryRef.current?.observe("voice_end", lastVoicedAtRef.current - SPEECH_HANGOVER_MS);
@@ -3640,7 +3640,11 @@ const IndexPRD4 = () => {
     }
     if (handsFreeTimerRef.current) window.clearTimeout(handsFreeTimerRef.current);
     const endDelayMs = endOfSpeechDelayMs(text, settings);
-    handsFreeTimerRef.current = window.setTimeout(() => void finalizeHandsFreeUtterance(), endDelayMs);
+    const wordsAt = performance.now();
+    handsFreeWordsAtRef.current = wordsAt; handsFreeWordsTextRef.current = text;
+    const step = endOfTurnStep({ now: wordsAt, text, settings, detector: detectorRef.current !== null,
+      voiceActive: acousticVoiceRef.current, voiceEndAt: lastVoicedAtRef.current - SPEECH_HANGOVER_MS, wordsAt });
+    handsFreeTimerRef.current = window.setTimeout(() => void finalizeHandsFreeUtterance(), "waitMs" in step ? step.waitMs : 0);
     if (finalizing) return;
     // The detector and the service settle the phrase on silence: nothing is searched on a provisional text.
     if (detectorRef.current && sttRef.current?.requestPhraseSoFar) { souvenirPrefetchRef.current?.note("voice_active"); return; }
