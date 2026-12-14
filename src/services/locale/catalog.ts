@@ -345,6 +345,8 @@ export const UI_CATALOG = {
   "notice.callTimeUnknownText": { fr: "Le temps de cet appel ne peut pas être vérifié.", screen: NOTICE_SCREEN, file: PAGE },
   "notice.characterUnavailableTitle": { fr: "Personnage indisponible", screen: NOTICE_SCREEN, file: PAGE },
   "notice.resumeSheetText": { fr: "Sa fiche ou son attribution n’est pas complète. La reprise a été arrêtée pour protéger son identité.", screen: NOTICE_SCREEN, file: PAGE },
+  "notice.characterBusyTitle": { fr: "La ligne de {name} est occupée", screen: NOTICE_SCREEN, file: PAGE, note: NAME },
+  "notice.characterBusyText": { fr: "Réessaie dans quelques minutes.", screen: NOTICE_SCREEN, file: PAGE },
   "notice.callBusyTitle": { fr: "Appel temporairement indisponible", screen: NOTICE_SCREEN, file: PAGE },
   "notice.sessionNotOpenedText": { fr: "La session n’a pas pu être ouverte. Réessaie dans un instant.", screen: NOTICE_SCREEN, file: PAGE },
   "notice.noDialogueText": { fr: "Sa fiche ou son attribution n’est pas complète. Aucun dialogue ne sera généré.", screen: NOTICE_SCREEN, file: PAGE },

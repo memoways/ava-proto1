@@ -174,6 +174,8 @@ import CallingMaxScreen from "@/components/prd4/CallingMaxScreen";
 import ConversationScreen from "@/components/prd4/ConversationScreen";
 import { conversationLayoutFor, touchFirstFor } from "@/services/callOutputMode";
 import { resolveCallVideo } from "@/services/callVideoRouting";
+import type { OutputModeReason } from "@/services/callOutputMode";
+import { acquireConversationSeat, releaseConversationSeat, seatCallMode, SeatsFullError } from "@/services/conversationSeats";
 import { avatarConnectBudgetMs } from "@/services/streamingAvatar/settings";
 import { getDeviceClass } from "@/services/deviceClass";
 import { effectiveSmartphoneVideoMode, smartphonePanStartFrom } from "@/services/videoFraming";
@@ -704,6 +706,8 @@ const IndexPRD4 = () => {
     dispatchCinematicRef.current({ type: "cancel" }, "experience_cleanup");
     cinematicPlayerRef.current?.stop();
     callPreparationRef.current = null;
+    // Soleure lot 1: the call is over or reset, its seat goes back to the pool.
+    void releaseConversationSeat("call_end");
     if (micRecoveryTimerRef.current) window.clearTimeout(micRecoveryTimerRef.current);
     micRecoveryTimerRef.current = null;
     inputTelemetryRef.current?.finish('cancelled'); inputTelemetryRef.current = null;
@@ -1082,7 +1086,7 @@ const IndexPRD4 = () => {
     // nothing set opens exactly the same room as before.
     const sessionLocale = getSessionLocale();
     const localeServices = getLocaleServices();
-    const { mode: outputMode, reason: outputModeReason, avatar: avatarSettings, localeAvatar } = resolveCallVideo({
+    const { mode: resolvedMode, reason: resolvedReason, avatar: avatarSettings, localeAvatar } = resolveCallVideo({
       character: startingCharacter,
       configuredMode: outputSettings.mode,
       deviceClass,
@@ -1090,7 +1094,7 @@ const IndexPRD4 = () => {
       avatar: configuredAvatarSettings,
       locale: { code: sessionLocale, services: localeServices },
     });
-    if (outputMode === "streaming_avatar" && localeAvatar?.voice === "fallback") {
+    if (resolvedMode === "streaming_avatar" && localeAvatar?.voice === "fallback") {
       console.warn(`[PRD4] ${avatarSettings.activeProvider} has no avatar voice set for "${sessionLocale}": voice fallback`);
     }
     outputSettingsRef.current = outputSettings;
@@ -1108,8 +1112,8 @@ const IndexPRD4 = () => {
 
     avatarRoomCharacterRef.current = startingCharacter;
     setAvatarRoomCharacter(startingCharacter);
-    setConversationLayout(conversationLayoutFor(deviceClass, outputMode));
-    callModeRef.current = { mode: outputMode === "streaming_avatar" ? "streaming_avatar" : "tts", avatarFallback: false };
+    setConversationLayout(conversationLayoutFor(deviceClass, resolvedMode));
+    callModeRef.current = { mode: resolvedMode === "streaming_avatar" ? "streaming_avatar" : "tts", avatarFallback: false };
     rescueLifetimeRef.current = new AbortController();
     const pinnedGameplay = getGameplaySettings();
     incrementalOutputEnabledRef.current = pinnedGameplay.VOICE_INCREMENTAL_OUTPUT === true;
@@ -1130,13 +1134,30 @@ const IndexPRD4 = () => {
       startingCharacter,
       {
         diagnostic_trace_enabled: diagnosticTraceEnabled,
-        output_mode: outputMode,
+        output_mode: resolvedMode,
         streaming_avatar_provider:
-          outputMode === "streaming_avatar" ? avatarSettings.activeProvider : null,
+          resolvedMode === "streaming_avatar" ? avatarSettings.activeProvider : null,
         resume_expires_at: new Date(technicalExpiry).toISOString(),
         active_character: startingCharacter,
       } as never,
     );
+    // Soleure lot 1: the server seat decides video (declared station), voice, or busy. Limits off
+    // or a failed check: the call goes on exactly as resolved above.
+    const seat = await acquireConversationSeat(sid, resolvedMode === "streaming_avatar");
+    const seatMode = seatCallMode(seat, resolvedMode);
+    if (seatMode.busy) {
+      void endPRD4Session(sid, 'seats_full', [], 0);
+      trackEvent("prd4_seat_refused", { session_id: sid, character: startingCharacter, reason: seat.reason, occupancy: seat.occupancy });
+      throw new SeatsFullError(startingCharacter);
+    }
+    const outputMode = seatMode.mode;
+    const outputModeReason: OutputModeReason = outputMode === resolvedMode ? resolvedReason : "seat_voice";
+    if (outputMode !== resolvedMode) {
+      setConversationLayout(conversationLayoutFor(deviceClass, outputMode));
+      callModeRef.current = { mode: "tts", avatarFallback: false };
+      void updatePRD4StreamingAvatar(sid, { output_mode: "tts", streaming_avatar_provider: null,
+        streaming_avatar_fallback_reason: `seat_${seat.reason}` });
+    }
     void withTimeout("session_effective_settings_profiles", recordProfiles, 10_000)
       .catch(() => [null, null] as Awaited<typeof recordProfiles>)
       .then((profiles) => recordPRD4EffectiveSettings(sid, buildSessionEffectiveSettings({
@@ -1149,7 +1170,11 @@ const IndexPRD4 = () => {
         now: recordStartedAt,
       })))
       .catch((error) => console.warn("[PRD4] effective settings not recorded", error));
-    if (!current()) { void endPRD4Session(sid, 'abandoned_before_answer', [], 0); return; }
+    if (!current()) {
+      void releaseConversationSeat("abandoned_before_answer");
+      void endPRD4Session(sid, 'abandoned_before_answer', [], 0);
+      return;
+    }
     sessionIdRef.current = sid;
     setTechnicalExpiresAt(technicalExpiry);
     identifyUser(sid, { experience: "prd4", character: startingCharacter });
@@ -1484,6 +1509,21 @@ const IndexPRD4 = () => {
       if (!isCurrent()) return;
       const message = error instanceof Error ? error.message : String(error);
       console.warn("[PRD4] call preparation unavailable:", error);
+      if (error instanceof SeatsFullError) {
+        // Every voice place is taken: the character is « busy », back to the choice.
+        toast({
+          title: sessionUiText("notice.characterBusyTitle", { name: characterDisplayName(error.character as RuntimeCharacter) }),
+          description: sessionUiText("notice.characterBusyText"),
+          variant: "destructive",
+        });
+        callPreparationRef.current = null;
+        gridSelectionLockRef.current = false;
+        gridCallRef.current = false;
+        endedRef.current = true;
+        setPhase("character_select");
+        initialGreetingRef.current = null;
+        return;
+      }
       if (!sessionIdRef.current) {
         toast({
           title: sessionUiText("notice.callBusyTitle"),

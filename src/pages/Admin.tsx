@@ -43,6 +43,7 @@ import SandboxGuideTab from "@/components/admin/SandboxGuideTab";
 import TestInvitationsTab from "@/components/admin/TestInvitationsTab";
 import ExperienceArchitectureTab from "@/components/ExperienceArchitectureTab";
 import DevicesTab from "@/components/admin/DevicesTab";
+import ConcurrencyLimitsPanel from "@/components/admin/ConcurrencyLimitsPanel";
 import LocalesTab from "@/components/admin/LocalesTab";
 import EnvironmentComparisonTab from "@/components/admin/EnvironmentComparisonTab";
 import { Switch } from "@/components/ui/switch";
@@ -647,6 +648,7 @@ export default function Admin() {
           </TabsContent>
 
           <TabsContent value="gamemaster">
+            {activeTab === "gamemaster" && <ConcurrencyLimitsPanel />}
             <GameMasterConfigTab />
           </TabsContent>
 

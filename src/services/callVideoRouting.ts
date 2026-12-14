@@ -111,6 +111,7 @@ const NEXT_CALL_REASONS: Record<Exclude<OutputModeReason, "character_link">, str
   character_voice_only: "sans service vidéo propre, seul Max suit le réglage global",
   device_smartphone: "car le smartphone reste en voix",
   device_settings: "car cet appareil est réglé sur voix",
+  seat_voice: "car aucune place vidéo n'est libre pour cet appareil",
 };
 
 /** One line for the admin screens: what the next call of this character will open. */

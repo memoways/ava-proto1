@@ -4,6 +4,31 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Soleure : places simultanées et stations vidéo (lot 1)] — 2026-12-14
+
+### Added
+- Migration `20261214120000_conversation_seats.sql` : tables privées `conversation_seats` (une place par session,
+  bail) et `conversation_admissions` (chaque décision, refus compris) ; fonctions `acquire_conversation_seat`,
+  `heartbeat_conversation_seat`, `release_conversation_seat`, `admin_conversation_occupancy`. Décision atomique par
+  environnement : vidéo pour une station déclarée s'il reste une place vidéo, sinon voix, sinon « occupé ».
+- `src/services/conversationSeats.ts` : réglage `concurrency_limits` (admins seulement), code de station
+  (`?station=CODE`, gardé par la tablette, empreinte SHA-256 en base), place tenue par un battement de 20 s.
+- Back-office, Conversation › Orchestration : panneau « Places simultanées et stations vidéo » (activer, places,
+  bail, démarrages par station, stations et liens, occupation en direct, décisions du jour).
+- Textes joueur `notice.characterBusyTitle` (« La ligne de {name} est occupée ») et `notice.characterBusyText`.
+- Plan `docs/plan_soleure_places_stations.md`, prompt `docs/prompt_reprise_soleure_lot_2.md`.
+
+### Changed
+- `consume_game_rate_limit` : quand les limites sont actives, `streaming-avatar-start` exige une place vidéo et donne
+  aux stations leur propre quota (30 par 10 min par défaut, 3 pour les autres). Reste de la fonction inchangé.
+- `src/pages/IndexPRD4.tsx` : la place est demandée après la création de la session ; voix accordée → appel en voix
+  (raison `seat_voice`) ; rien d'accordé → session close `seats_full`, message « occupé », retour au choix. La place
+  est rendue à chaque fin ou remise à zéro d'appel.
+
+### Unchanged
+- Limites désactivées par défaut : sans réglage, aucun appel ne change. Une fonction SQL absente ou en erreur laisse
+  l'appel partir comme avant. Aucune Edge Function modifiée ; aucun réglage de production écrit.
+
 ## [Latence : silence compté depuis la fin réelle de la voix (lot 4)] — 2026-12-14
 
 ### Added

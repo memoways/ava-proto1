@@ -257,6 +257,8 @@ fusionné décrits ci-dessus, sans seconde campagne complète sur main.
 
 - A correct password for a valid test invitation replaces the browser's previous access grant (`redeem_external_test_invitation`, one grant per anonymous browser); single-use binding, validity period and revocation still refuse — why: on 4 Dec 2026 a grant kept from a revoked link refused every new link's correct password.
 
+- Conversation seats (`src/services/conversationSeats.ts`, Soleure lot 1) are decided only by the server (`acquire_conversation_seat`, one lock per environment): video only for a declared station (`?station=` code, SHA-256 in `concurrency_limits`, admin-only key) with a video place left, else voice, else busy; the browser never decides. Off by default; a failed seat check never blocks a call; a running conversation is never cut; `streaming-avatar-start` needs a video seat only while limits are on — why: Soleure needs 2 video + 10 voice without risking the call when the counter fails.
+
 <!-- LOVABLE:BEGIN -->
 - Admin Markdown exports use a pure report formatter and a separate authorized paginated reader/download helper, with explicit missing-diagnostic warnings and no full prompt traces — why: exports remain testable and private without changing the conversation pipeline or conflating latency sources.
 <!-- LOVABLE:END -->
