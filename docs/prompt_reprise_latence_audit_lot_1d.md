@@ -1,5 +1,7 @@
 # Prompt de reprise : latence, lot 1d (phrase complète dès l'arrêt de la voix)
 
+**Fait le 11 décembre 2026 (PR 490).** Ne pas relancer : suite au [lot 1f](prompt_reprise_latence_audit_lot_1f.md).
+
 À lancer seulement après accord d'Ulrich sur la proposition de l'audit (« Mesure du lot 1b »).
 
 ```

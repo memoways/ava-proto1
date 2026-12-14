@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence : mesure du lot 1d (lot 1e)] — 2026-12-14
+
+### Changed
+- `docs/audit_latence_2026-12-10.md` : mesure du lot 1d sur cinq appels voix seule du 12 décembre. Reprise de la
+  recherche anticipée 15 sur 19 sans mode test (critère atteint) ; premier son médian 2,99 s (critère manqué) à cause
+  d'un ralentissement de tous les allers-retours du navigateur depuis le 11 décembre après-midi ; 35 % des tours
+  décidés trop tôt. Proposition : lot 1f pour départager la cause.
+
+### Added
+- `docs/prompt_reprise_latence_audit_lot_1f.md`.
+
+### Unchanged
+- Aucun code, réglage, migration ni publication. Lecture seule de la base via Lovable.
+
 ## [Campagne : relevé des défauts, lot 2] — 2026-12-14
 
 ### Changed

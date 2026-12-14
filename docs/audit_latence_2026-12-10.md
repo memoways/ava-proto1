@@ -352,7 +352,92 @@ d'avance, une seule recherche par tour.
 - Quand la phrase complète n'apporte aucun mot nouveau, le délai n'est pas réarmé et l'avance est plus courte (cas
   de l'appel local).
 
-**Mesure réelle : à faire** ([reprise lot 1e](prompt_reprise_latence_audit_lot_1e.md)).
+**Mesure réelle : faite au lot 1e** (section suivante).
+
+## Mesure du lot 1d (lot 1e, 14 décembre 2026, aucun code)
+
+Lecture seule de `voice_turn_events` (`voice_turn_finished`) et `cinematic_feedback` via Lovable. Le site publié
+porte `ef3c9eb5`, après le lot 1d. Aucun code de la reconnaissance, de la fin de tour ni de la recherche n'a changé
+depuis le lot 1d (les changements suivants de `IndexPRD4.tsx` touchent la vidéo).
+
+### Appels retenus
+
+Cinq appels voix seule, Max, mains libres, `sandbox-ulrich`, le 12 décembre. Deux sans note du mode test
+cinématiques : `e978faa1` (celui du prompt, 11:11 UTC) et `cae3d835` (17:32 UTC). Trois avec des notes du mode test
+(`6c80fb87`, `3e99cccb`, `ab50af53`) : comptés à part. Les trois appels Tavus du 13 décembre ne servent qu'à la
+recherche de la cause plus bas. L'appel local du 11 décembre (`05cbcbe5`, micro simulé) est écarté.
+
+| Groupe | Tentatives (terminées) | A servi | Avance médiane | Premier son médian | p90 |
+|---|---|---|---|---|---|
+| Sans mode test (`e978faa1`, `cae3d835`) | 22 (13) | **15 sur 19** | 858 ms | **2,99 s** | 3,45 s |
+| Mode test allumé (3 appels) | 52 (33) | 21 sur 38 | 1 264 ms | 3,52 s | 4,95 s |
+| Les cinq | 74 (46) | 36 sur 57 | 1 153 ms | 3,36 s | 4,65 s |
+
+Une tentative sans segment de recherche (17 sur 74) n'est pas allée jusqu'à la recherche.
+
+### Résultat contre le critère
+
+- Reprise : **15 sur 19 (79 %) sans mode test, 36 sur 57 (63 %) sur les cinq appels.** Critère (plus de 50 %)
+  **atteint** ; 9 % au lot 1b. Raisons des autres, sur les cinq appels : `voice_active` 15, `text_changed` 4,
+  `mismatch_words` 2.
+- Quand elle sert, la recherche ne coûte plus que 5 à 120 ms au tour, contre 810 ms sinon : **le gain de
+  préparation prévu, environ 0,7 s, est obtenu.**
+- Premier son médian : **2,99 s sans mode test** (référence 2,85 s, critère 2,45 s). **Manqué.** Le gain est mangé
+  par un ralentissement apparu en même temps, décrit ci-dessous.
+
+### Ralentissement apparu le 11 décembre après-midi (cause non tranchée)
+
+Depuis l'appel local du 11 décembre à 16:36 UTC, **tous les allers-retours du navigateur ont ralenti**, quel que soit
+le cas de la recherche et dès le premier tour d'un appel. Le travail côté serveur, lui, ne change pas : le
+fournisseur du modèle répond même un peu plus vite (466 ms contre 499 ms).
+
+| Aller-retour depuis le navigateur (`sandbox-ulrich`) | Avant (417 tentatives, 3-11 déc.) | Après (98, 11-13 déc.) |
+|---|---|---|
+| Accusé de fin de phrase Deepgram | 206 ms | 298 ms |
+| Écriture de l'état de passage (base) | 112 ms | 318 ms |
+| Recherche de souvenirs : temps hors serveur | 120 ms | 181 ms |
+| Modèle : temps hors fournisseur (demande → premiers octets, moins le fournisseur) | 120 à 240 ms | 400 à 580 ms |
+| Voix : texte envoyé → premier morceau audio | 302 ms | 454 ms |
+
+Effet sur un tour terminé, voix seule : de la demande au modèle jusqu'au premier son, 1,53 s avant contre 2,12 s le
+12 décembre (+0,59 s). À ce surcoût près, les tours où la recherche a servi seraient autour de 2,4 s, au niveau du
+critère. C'est une estimation.
+
+Le dernier appel normal est celui de `sandbox-benoit` (11 décembre, 14:22 UTC). Entre lui et le premier appel lent,
+seuls le lot 1d (#490) et le partage de quota des bancs (#491) ont été fusionnés ; #491 n'installe aucune attente dans
+l'app. Deux hypothèses, à départager par un essai :
+
+1. **La page** : un effet du lot 1d sur le fil principal du navigateur ou sur la connexion. Rien de lourd n'est
+   visible à la lecture du code (une demande `Finalize` par arrêt de la voix).
+2. **La machine ou la connexion d'Ulrich chargée pendant les appels** : les bancs `eval:*` tournent en parallèle sur le
+   même ordinateur depuis le 11 décembre, et les 12-13 décembre ont vu des générations, téléchargements et dépôts de
+   cinématiques. Un réseau ou un processeur occupé ralentit tous les allers-retours de façon constante, Deepgram
+   compris, ce qui correspond à la mesure. Le 14 décembre, machine au repos, le réseau est rapide (8 ms vers Supabase).
+
+Aucun appel d'un autre environnement après le 11 décembre 14:22 UTC : la mesure ne peut pas les départager.
+
+### Silence réel avant la décision (fin de voix enregistrée sur 73 tentatives sur 74)
+
+- Silence entre la fin de la voix et la décision : médiane **1,11 s sur les tours terminés**, 0,23 s sur les tours
+  interrompus. Les 850 ms du réglage se comptent après le dernier mot reconnu, pas après la voix : d'où les écarts.
+- **43 tentatives sur 74 décidées avant 850 ms de vrai silence, dont 14 avant 200 ms.**
+- **26 tentatives sur 74 (35 %) interrompues**, souvent parce que le joueur parlait encore (silence médian 0,23 s) :
+  un tour lancé trop tôt, puis repris. C'est aussi la cause des `voice_active` (15 cas) : le tour est décidé avant que
+  200 ms de silence aient été vues.
+
+### Proposition (à valider, rien de codé)
+
+**Lot 1f : départager les deux hypothèses avant tout nouveau gain.** C'est le gain le plus sûr qui reste : environ
+0,3 à 0,5 s sur chaque tour, sans toucher aux mots, à la voix ni à la fin de tour.
+
+1. Machine au repos (aucun banc, aucun téléchargement), un court appel local en voix seule sur la version publiée,
+   micro simulé, phrases de synthèse : lire les mêmes allers-retours. Revenus aux valeurs d'avant : cause = machine
+   chargée, rien à corriger dans le code ; l'écrire et le dire.
+2. Sinon, même minute, même machine : la même version sans le lot 1d, en local seulement. Si l'écart disparaît, chercher
+   la ligne fautive et la corriger dans le même lot, sans perdre la reprise de la recherche.
+
+Ensuite, dans l'ordre déjà prévu : lot 2 (écriture de l'état de passage en parallèle, 0,1 à 0,2 s), puis les tours
+décidés trop tôt (35 % interrompus), à traiter avec la durée du silence (B1) car ils touchent la fin de tour.
 
 ## Garde-fous
 
@@ -375,5 +460,8 @@ Toutes sur `public.voice_turn_events`, `event_name = 'voice_turn_finished'`,
 - Sous-étapes : durée (`end_ms - start_ms`) de chaque élément de `metadata_json->'server'[].spans`, par nom, tours
   en mode `feed`.
 - Finalisation : `flush_acknowledged - flush_sent`.
+- Lot 1e : temps hors serveur = `llm_headers - llm_request` moins le segment serveur `upstream_headers` ;
+  silence réel = `-milestones.voice_end` ; recherche par segment `souvenir_prefetch_*` ; mode test par la présence de
+  lignes `cinematic_feedback` pour la session.
 - Réglages : `public.admin_settings`, clés `ava_gameplay_settings`, `ava_llm_settings`, `ava_tts_settings`,
   `ava_tts_active_provider`, `ava_output_settings`, `ava_streaming_avatar_settings`.
