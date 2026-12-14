@@ -1,5 +1,7 @@
 # Prompt de reprise : latence, lot 1e (mesurer le lot 1d en réel)
 
+**Fait le 14 décembre 2026.** Ne pas relancer : suite au [lot 1f](prompt_reprise_latence_audit_lot_1f.md).
+
 À lancer après publication dans Lovable et au moins 15 tours en mains libres, voix seule, sur `sandbox-ulrich`,
 « Mode test cinématiques » éteint.
 

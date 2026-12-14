@@ -1,3 +1,10 @@
+**Latence, lot 1e : le lot 1d mesuré (14 décembre, docs, aucun code)** : la recherche anticipée de souvenirs sert
+enfin, 15 fois sur 19 (critère > 50 % atteint, 9 % avant) et retire environ 0,7 s de préparation. Mais le premier son
+médian reste à 2,99 s (critère 2,45 s) : depuis le 11 décembre après-midi, tous les allers-retours du navigateur ont
+ralenti de 0,1 à 0,35 s chacun, serveurs inchangés. Cause non tranchée : lot 1d dans la page, ou machine chargée
+(bancs, vidéos) pendant les appels. Constat aussi : 35 % des tours lancés trop tôt puis repris.
+[Audit](audit_latence_2026-12-10.md) · [reprise lot 1f : départager, machine au repos](prompt_reprise_latence_audit_lot_1f.md).
+
 **Campagne : relevé des défauts, lot 2 (14 décembre, docs, aucun code)** : un seul appel de campagne depuis le
 11 décembre (`a09519cf`, sandbox-benoit, 15 répliques), jugé pour 0,163 $ réels. Points de suspension 11 fois sur 15,
 puis tics d'ouverture et de relance ; faits tenus (le seul « fait contredit » est un faux positif lié à l'ouverture
@@ -204,7 +211,7 @@ tourne depuis un checkout plus ancien n'est pas freiné. Un grand rejeu est plus
 **Latence, lot 1d : phrase complète dès l'arrêt de la voix (11 décembre, code client, aucune migration)** : la
 recherche de souvenirs part sur la phrase demandée à Deepgram quand la voix s'arrête. Essai en voix de synthèse et un
 appel local à micro simulé : elle sert, avec 0,4 à 0,5 s d'avance dans l'appel. **Gain réel pas encore mesuré** ;
-publication à vérifier. [Audit](audit_latence_2026-12-10.md) · [reprise : mesure](prompt_reprise_latence_audit_lot_1e.md).
+publié, mesuré au lot 1e. [Audit](audit_latence_2026-12-10.md) · [reprise : mesure](prompt_reprise_latence_audit_lot_1e.md).
 
 **Latence, lot 1c : mesure faite (11 décembre, docs, aucun code)** : la recherche anticipée n'a servi que 9 fois sur
 98 ; premier son médian 2,92 s, objectif manqué. Cause principale : elle part sur un texte provisoire incomplet.
