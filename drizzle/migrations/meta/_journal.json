@@ -281,6 +281,13 @@
       "when": 1797086405312,
       "tag": "0039_video_triggers_film_day_place_ambiance",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797261656542,
+      "tag": "0040_conversation_seats",
+      "breakpoints": true
     }
   ]
 }

@@ -2094,6 +2094,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      acquire_conversation_seat: {
+        Args: {
+          p_session_id: string
+          p_station_code?: string
+          p_wants_video: boolean
+        }
+        Returns: Json
+      }
+      admin_conversation_occupancy: {
+        Args: { p_environment_id: string }
+        Returns: Json
+      }
       consume_game_rate_limit: {
         Args: { p_bucket: string; p_session_id?: string }
         Returns: Json
@@ -2157,6 +2169,10 @@ export type Database = {
           version_id: string
           version_number: number
         }[]
+      }
+      heartbeat_conversation_seat: {
+        Args: { p_session_id: string }
+        Returns: Json
       }
       match_embeddings: {
         Args: {
@@ -2250,6 +2266,10 @@ export type Database = {
           invitation_id: string
           tester_label: string
         }[]
+      }
+      release_conversation_seat: {
+        Args: { p_reason?: string; p_session_id: string }
+        Returns: undefined
       }
       replace_character_embeddings: {
         Args: {
