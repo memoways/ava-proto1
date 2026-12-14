@@ -34,7 +34,8 @@ import { advanceHandoffTurn, parseHandoffState, type HandoffState } from '@/serv
 import { readHandoffSnapshot, writeHandoffSnapshot, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
 import { heardPrefix, type ResponseDeliveryReceipt } from "@/services/responseDelivery";
 import { cutStreamedReceipt, heardBeforeFailure } from "@/services/cutStreamedReply";
-import { buildLiveSouvenirSearch, processPRD4Turn, streamPRD4Turn } from "@/services/prd4Orchestrator";
+import { buildLiveSouvenirSearch, processPRD4Turn, streamPRD4Turn, type PRD4StreamEvent } from "@/services/prd4Orchestrator";
+import { createHandoffDeliveryGate, HANDOFF_WRITE_FAILED, type HandoffDeliveryGate } from "@/services/handoffDeliveryGate";
 import { createSouvenirPrefetcher, createVoiceStopTrigger, startAfterSilence, SOUVENIR_PREFETCH_STABLE_MS, type SouvenirPrefetcher } from "@/services/souvenirPrefetch";
 import { EMPTY_SHEET_COMPRESSION, getSheetCompressionSettings, sheetCompressionFor, type SheetCompressionSettings } from "@/services/characterSheetCompression";
 import {
@@ -1939,6 +1940,7 @@ const IndexPRD4 = () => {
       if (detectorRef.current) telemetry.captureDsp(detectorRef.current.dsp);
       const finishAborted = () => telemetry.finish(
         turnController.signal.reason === "player-barge-in" ? "interrupted"
+          : turnController.signal.reason === HANDOFF_WRITE_FAILED ? "failed"
           : /deadline/.test(String(turnController.signal.reason)) ? "timeout" : "cancelled",
       );
       turnController.signal.addEventListener("abort", finishAborted, { once: true });
@@ -1986,6 +1988,10 @@ const IndexPRD4 = () => {
       let turnHandoffState: HandoffState | null = null;
       let turnHandoffSnapshot: HandoffSnapshot | null = null;
       let handoffLease: ReturnType<HandoffCoordinator['bind']> | null = null;
+      /** Latency lot 2: the turn's own handoff write, run beside the model; every delivery waits for it. */
+      let handoffGate: HandoffDeliveryGate<PRD4StreamEvent, HandoffSnapshot> | null = null;
+      let handoffWriteFailure: unknown = null;
+      const handoffStreamTarget = { forward: (_event: PRD4StreamEvent) => {} };
       let responseMessage: ConversationMessage | null = null;
       /** Speech lot 11: keeps what a failing model already handed to the voice. */
       let recordFailedReply: (() => void) | null = null;
@@ -2038,19 +2044,39 @@ const IndexPRD4 = () => {
             if (isCurrentTurn()) handoffSnapshotRef.current = saved;
             return saved;
           });
+          // The next write (next turn, call close, transfer) still waits for this one: order is kept.
           handoffWriteRef.current = write;
-          turnHandoffSnapshot = await write.finally(() => { if (handoffWriteRef.current === write) handoffWriteRef.current = null; });
-          // Lots T1/T2: total wait plus its three parts (previous write still pending, snapshot read, own write).
-          // Measured on c293829f: the slow turns waited for the previous GM post-turn (see analyse_latence_tavus_20261119.md).
+          const handoffSpan = (name: string, from: number, to: number, status: 'ok' | 'failed' = 'ok') => ({ name,
+            start_ms: Math.max(0, from - handoffWaitStartedAt), end_ms: Math.max(0, to - handoffWaitStartedAt), status });
+          // Latency lot 2: the write runs beside the model; the gate holds every delivery until it succeeded.
+          // A failed or refused write stops the turn before anything is heard, as when it was awaited here.
+          const ownWrite = write.finally(() => { if (handoffWriteRef.current === write) handoffWriteRef.current = null; })
+            .then(saved => {
+              turnHandoffSnapshot = saved;
+              return saved;
+            }, error => {
+              handoffWriteFailure = error;
+              if (isCurrentTurn()) turnController.abort(HANDOFF_WRITE_FAILED);
+              throw error;
+            });
+          ownWrite.catch(() => undefined);
+          const gate = createHandoffDeliveryGate<PRD4StreamEvent, HandoffSnapshot>(ownWrite, event => handoffStreamTarget.forward(event));
+          handoffGate = gate;
+          // Lots T1/T2: the wait before the model (previous write still pending, snapshot read). Measured on
+          // c293829f: the slow turns waited for the previous GM post-turn (see analyse_latence_tavus_20261119.md).
           const handoffWaitEndedAt = performance.now();
-          const handoffSpan = (name: string, from: number, to: number) => ({ name, start_ms: Math.max(0, from - handoffWaitStartedAt),
-            end_ms: Math.max(0, to - handoffWaitStartedAt), status: 'ok' as const });
           telemetry.server({ request_id: `${turnId}:handoff-wait`, clock: 'client_monotonic', client_origin_at: handoffWaitStartedAt,
             spans: [handoffSpan('pre_turn_handoff_wait', handoffWaitStartedAt, handoffWaitEndedAt),
               handoffSpan('pre_turn_handoff_prior_write', handoffWaitStartedAt, handoffPriorWriteEndedAt),
-              handoffSpan('pre_turn_handoff_read', handoffPriorWriteEndedAt, handoffReadEndedAt),
-              handoffSpan('pre_turn_handoff_own_write', handoffReadEndedAt, handoffWaitEndedAt)] });
-          if (!isCurrentTurn()) return;
+              handoffSpan('pre_turn_handoff_read', handoffPriorWriteEndedAt, handoffReadEndedAt)] });
+          // The own write, out of the model's path, and how long a ready reply waited for it (lot 2).
+          void gate.ready.then(() => 'ok' as const, () => 'failed' as const).then(status => {
+            const writeEndedAt = performance.now();
+            const held = gate.heldMs();
+            telemetry.server({ request_id: `${turnId}:handoff-write`, clock: 'client_monotonic', client_origin_at: handoffWaitStartedAt,
+              spans: [handoffSpan('pre_turn_handoff_own_write', handoffReadEndedAt, writeEndedAt, status),
+                ...(held === null ? [] : [handoffSpan('pre_turn_handoff_delivery_hold', writeEndedAt - held, writeEndedAt)])] });
+          });
         }
         const turnCharacterContext = activeCharacterContextRef.current;
         if (!turnCharacterContext || turnCharacterContext.characterKey !== activeCharacterRef.current) {
@@ -2233,14 +2259,19 @@ const IndexPRD4 = () => {
         const recordCutReply = () => recordUnfinishedReply(false);
         recordFailedReply = () => recordUnfinishedReply(true);
         if (cutSink) turnController.signal.addEventListener("abort", recordCutReply, { once: true });
+        const deliverStreamEvent = (event: PRD4StreamEvent) => {
+          streamSink?.onEvent(event);
+          if (isCurrentTurn() && event.type === 'segment') {
+            lastCharacterTextRef.current += ` ${event.text}`;
+          }
+        };
+        handoffStreamTarget.forward = deliverStreamEvent;
         const result = streamSink
-          ? await streamPRD4Turn(turnInput, event => {
-              streamSink.onEvent(event);
-              if (isCurrentTurn() && event.type === 'segment') {
-                lastCharacterTextRef.current += ` ${event.text}`;
-              }
-            }, streamSink.delivery)
+          ? await streamPRD4Turn(turnInput, event => handoffGate ? handoffGate.push(event) : deliverStreamEvent(event),
+              streamSink.delivery)
           : await processPRD4Turn(turnInput);
+        // Latency lot 2: nothing of this turn is delivered (batch render, receipt, transfer) before its handoff write.
+        if (handoffGate) await handoffGate.ready;
         // The model finished: from here the receipt of the whole reply is written after its voice.
         turnController.signal.removeEventListener("abort", recordCutReply);
 
@@ -3082,9 +3113,10 @@ const IndexPRD4 = () => {
         }
 
       } catch (err) {
-        telemetry.finish(turnController.signal.aborted ? "cancelled" : "failed");
-        if (turnController.signal.aborted || activeTurnSequenceRef.current !== turnSequence) return;
-        console.error("[PRD4] turn failed:", err);
+        const handoffWriteFailed = turnController.signal.reason === HANDOFF_WRITE_FAILED;
+        telemetry.finish(turnController.signal.aborted && !handoffWriteFailed ? "cancelled" : "failed");
+        if ((turnController.signal.aborted && !handoffWriteFailed) || activeTurnSequenceRef.current !== turnSequence) return;
+        console.error("[PRD4] turn failed:", handoffWriteFailed ? handoffWriteFailure : err);
         // Speech lot 11: a model failing after the voice started leaves its receipt, like a cut (lot 10).
         if (!streamGenerationComplete) recordFailedReply?.();
         const diagnosticFailure = diagnosticTraceEnabledRef.current && !streamedVoice && !responseReceipt;
@@ -3109,6 +3141,7 @@ const IndexPRD4 = () => {
           variant: "destructive",
         });
       } finally {
+        handoffGate?.dispose();
         resolveHandoffDelivery(responseReceipt);
         if (streamedVoiceRef.current === streamedVoice) { streamedVoiceRef.current = null; acousticRef.current?.reset(); }
         streamedVoice?.cancel('turn-cleanup');

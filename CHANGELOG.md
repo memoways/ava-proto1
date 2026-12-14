@@ -4,6 +4,25 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Latence : écriture de l'état de passage en parallèle (lot 2)] — 2026-12-14
+
+### Changed
+- `src/pages/IndexPRD4.tsx` : au début d'un tour, la propre écriture de l'état de passage part en parallèle de
+  l'appel au modèle. L'écriture précédente et la lecture restent attendues avant (ordre des écritures inchangé).
+  Toute livraison (phrases diffusées, réponse en bloc, reçus, transfert) attend que l'écriture ait réussi ; un refus
+  ou un échec arrête le tour (`handoff-write-failed`) sans rien faire entendre.
+- Télémétrie : `pre_turn_handoff_wait` couvre l'attente avant le modèle ; `pre_turn_handoff_own_write` est mesuré à
+  part ; nouveau segment `pre_turn_handoff_delivery_hold`.
+- `docs/audit_latence_2026-12-10.md`, `docs/etat_courant.md` : section « Lot 2 ».
+
+### Added
+- `src/services/handoffDeliveryGate.ts` et son test.
+- `docs/prompt_reprise_latence_audit_lot_3.md`.
+
+### Unchanged
+- Aucune Edge Function, migration, réglage ni publication. Contenu de l'état de passage, prompt et souvenirs
+  inchangés ; post-tour du Game Master et décision de fin de tour (`handsFreeVoice.ts`) inchangés.
+
 ## [Latence : cause du ralentissement du 11 décembre (lot 1f)] — 2026-12-14
 
 ### Changed

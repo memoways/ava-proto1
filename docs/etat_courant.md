@@ -1,3 +1,10 @@
+**Latence, lot 2 : écriture de l'état de passage en parallèle (14 décembre, code client)** : au début d'un tour, le
+modèle n'attend plus l'enregistrement de l'état de passage (≈ 0,11 s, 0,22 s chez Benoît). Une porte retient tout
+son, texte à l'avatar, reçu et transfert jusqu'à ce que cet enregistrement ait réussi ; un refus arrête le tour sans
+rien faire entendre. Aucune Edge Function, migration ni réglage. **À faire par Ulrich : appel de mesure ≥ 10 tours
+sur `sandbox-ulrich` (sans banc ni transfert), puis un passage Max → Emma en réel.**
+[Audit](audit_latence_2026-12-10.md) · [reprise lot 3 : quota en parallèle et recherche côté serveur](prompt_reprise_latence_audit_lot_3.md).
+
 **Latence, lot 1f : le ralentissement ne vient pas du code (14 décembre, docs, aucun code)** : un appel local sur
 `origin/main` (lot 1d compris), machine chargée en processeur, retrouve tous les allers-retours d'avant (Deepgram
 192 ms, état de passage 115 ms, modèle hors fournisseur 184 ms, voix 306 ms). Le lot 1d est mis hors de cause ; aucun
