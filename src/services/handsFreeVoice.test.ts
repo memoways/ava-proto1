@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  END_OF_SPEECH_VOICE_HOLD_MAX_MS,
   endOfSpeechDelayMs,
+  endOfTurnStep,
   isHesitantEnding,
   normalizeHandsFreeSettings,
   shouldBargeIn,
@@ -43,5 +45,64 @@ describe("softInterruptMs (interruption douce)", () => {
     expect(normalizeHandsFreeSettings({ softInterruptMs: 99999 }).softInterruptMs).toBe(5000);
     expect(normalizeHandsFreeSettings({ softInterruptMs: -5 }).softInterruptMs).toBe(0);
     expect(normalizeHandsFreeSettings({ softInterruptMs: "x" as unknown as number }).softInterruptMs).toBe(0);
+  });
+});
+
+describe("endOfTurnStep (fin de tour, lot 4 de l'audit de latence)", () => {
+  const words = normalizeHandsFreeSettings({ enabled: true, endOfSpeechMs: 850, hesitationExtraMs: 650 });
+  const voice = normalizeHandsFreeSettings({ enabled: true, endOfSpeechMs: 850, hesitationExtraMs: 650, endOfSpeechFrom: "voice" });
+  const base = { text: "Max, tu te souviens de la ferme ?", detector: true, voiceActive: false };
+
+  it("keeps the current rule when the setting is absent", () => {
+    expect(normalizeHandsFreeSettings(undefined).endOfSpeechFrom).toBe("words");
+    expect(normalizeHandsFreeSettings({ endOfSpeechFrom: "other" as never }).endOfSpeechFrom).toBe("words");
+    // Words arrived 400 ms after the voice stopped: the silence still counts from the words.
+    expect(endOfTurnStep({ ...base, settings: words, now: 1_000, wordsAt: 1_000, voiceEndAt: 600 })).toEqual({ decide: false, waitMs: 850 });
+    expect(endOfTurnStep({ ...base, settings: words, now: 1_850, wordsAt: 1_000, voiceEndAt: 600 }))
+      .toEqual({ decide: true, from: "words", forced: false, neededMs: 850 });
+  });
+
+  it("words rule: a voice still heard holds, and the turn starts as soon as the voice stops", () => {
+    expect(endOfTurnStep({ ...base, settings: words, now: 1_850, wordsAt: 1_000, voiceEndAt: 1_800, voiceActive: true }))
+      .toEqual({ decide: false, waitMs: 100 });
+    // Old behaviour kept: 200 ms after the voice stops, the turn is decided.
+    expect(endOfTurnStep({ ...base, settings: words, now: 2_200, wordsAt: 1_000, voiceEndAt: 2_000 }).decide).toBe(true);
+  });
+
+  it("voice rule: counts the silence from the real end of the voice", () => {
+    // Example: the voice stops at 600, the last words show up at 1 000. Decision at 600 + 850 = 1 450, not 1 850.
+    expect(endOfTurnStep({ ...base, settings: voice, now: 1_000, wordsAt: 1_000, voiceEndAt: 600 })).toEqual({ decide: false, waitMs: 450 });
+    expect(endOfTurnStep({ ...base, settings: voice, now: 1_450, wordsAt: 1_000, voiceEndAt: 600 }))
+      .toEqual({ decide: true, from: "voice", forced: false, neededMs: 850 });
+  });
+
+  it("voice rule: a short pause inside a sentence never starts the turn", () => {
+    // Words quiet for 2 s, the voice stopped only 250 ms ago: wait for the full silence.
+    expect(endOfTurnStep({ ...base, settings: voice, now: 3_000, wordsAt: 1_000, voiceEndAt: 2_750 })).toEqual({ decide: false, waitMs: 600 });
+    expect(endOfTurnStep({ ...base, settings: voice, now: 3_000, wordsAt: 1_000, voiceEndAt: 2_900, voiceActive: true }))
+      .toEqual({ decide: false, waitMs: 100 });
+  });
+
+  it("voice rule: waits longer on a hesitant ending", () => {
+    expect(endOfTurnStep({ ...base, text: "Je pense que", settings: voice, now: 1_450, wordsAt: 1_000, voiceEndAt: 600 }))
+      .toEqual({ decide: false, waitMs: 650 });
+  });
+
+  it("voice rule: falls back to the words when the detector did not hear the voice behind them", () => {
+    const noDetector = { ...base, detector: false, settings: voice, now: 1_450, wordsAt: 1_000, voiceEndAt: 600 };
+    expect(endOfTurnStep(noDetector)).toEqual({ decide: false, waitMs: 400 });
+    const neverHeard = { ...base, settings: voice, now: 1_000, wordsAt: 1_000, voiceEndAt: Number.NEGATIVE_INFINITY };
+    expect(endOfTurnStep(neverHeard)).toEqual({ decide: false, waitMs: 850 });
+    // A voice heard long before these words (echo, earlier sentence) is not their voice.
+    const stale = { ...base, settings: voice, now: 10_000, wordsAt: 10_000, voiceEndAt: 5_000 };
+    expect(endOfTurnStep(stale)).toEqual({ decide: false, waitMs: 850 });
+  });
+
+  it("both rules: persistent noise cannot hold the turn forever", () => {
+    for (const settings of [words, voice]) {
+      const now = 1_000 + 850 + END_OF_SPEECH_VOICE_HOLD_MAX_MS;
+      expect(endOfTurnStep({ ...base, settings, now, wordsAt: 1_000, voiceEndAt: now, voiceActive: true }))
+        .toMatchObject({ decide: true, forced: true });
+    }
   });
 });

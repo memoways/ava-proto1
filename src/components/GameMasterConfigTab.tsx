@@ -295,7 +295,7 @@ export default function GameMasterConfigTab() {
             </div>
             <Slider value={[voice.endOfSpeechMs]} min={END_OF_SPEECH_MIN_MS} max={END_OF_SPEECH_MAX_MS} step={50}
               onValueChange={([value]) => setVoice({ endOfSpeechMs: value })} aria-label="Silence avant la réponse" />
-            <p className="text-xs text-muted-foreground">Compté après le dernier mot reconnu. Conseillé : 700–1000 ms. Sous 500 ms, le personnage coupe souvent les gens qui respirent entre deux phrases.</p>
+            <p className="text-xs text-muted-foreground">Compté après le dernier mot reconnu, ou après la fin réelle de la voix (réglage de test « Silence compté depuis »). Conseillé : 700–1000 ms. Sous 500 ms, le personnage coupe souvent les gens qui respirent entre deux phrases.</p>
           </div>
 
           <div className="space-y-2">
@@ -351,6 +351,15 @@ export default function GameMasterConfigTab() {
               <option value="text">Paroles reconnues</option><option value="acoustic_confirmed">Voix candidate puis parole confirmée</option>
             </select>
             <p className="text-xs text-muted-foreground">« Voix candidate » coupe le personnage dès qu’une voix est entendue puis confirmée, seulement avec la voix Gradium pendant la génération et l’annulation d’écho ; sinon Ava attend des paroles reconnues.</p>
+          </div>
+
+          <div className={voice.enabled ? "space-y-2" : "pointer-events-none space-y-2 opacity-50"}>
+            <label htmlFor="end-of-speech-from" className="text-sm">Silence compté depuis<TestSettingState state="en mesure" /></label>
+            <select id="end-of-speech-from" className="block rounded-md border bg-background p-2 text-sm" value={voice.endOfSpeechFrom ?? "words"}
+              onChange={event => setVoice({ endOfSpeechFrom: event.target.value === "voice" ? "voice" : "words" })}>
+              <option value="words">Le dernier mot reconnu (actuel)</option><option value="voice">La fin réelle de la voix</option>
+            </select>
+            <p className="text-xs text-muted-foreground">« La fin réelle de la voix » : le « Silence avant la réponse » se compte dès que la voix du joueur s’arrête, et non plus quand ses derniers mots s’affichent, environ 0,4 s plus tard. Une courte pause au milieu d’une phrase ne lance plus le tour. Repli automatique sur le dernier mot reconnu si le micro n’entend pas la voix. Pris en compte à la phrase suivante.</p>
           </div>
 
           <div className={voice.enabled ? "space-y-2" : "pointer-events-none space-y-2 opacity-50"}>

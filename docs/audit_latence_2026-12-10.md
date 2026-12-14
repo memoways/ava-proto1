@@ -161,7 +161,8 @@ A1 et A2 ensemble : la préparation avant le modèle passerait d'environ 1,0 s �
 2. Lot 2 : A2, écriture de l'état de passage en parallèle. **Codé le 14 décembre, mesure réelle à faire**
    (voir « Lot 2 »).
 3. Lot 3 : A3 et A4, fonctions serveur (redéploiement Lovable). **Codé le 14 décembre** (voir « Lot 3 »).
-4. Lot 4 : B1, silence de fin de parole (prompt existant : `prompt_reprise_latence_conversationnelle_lot_5.md`).
+4. Lot 4 : B1, silence de fin de parole. **Codé le 14 décembre** (silence compté depuis la voix, 850 ms sur
+   `sandbox-ulrich`, voir « Lot 4 »).
 5. Ensuite, sur décision : C1, B2, A7, A5.
 
 Cible réaliste après les lots 1 à 3, voix seule : premier son vers 1,9 à 2,1 s après la décision (2,80 s
@@ -538,6 +539,24 @@ Il montre quand même que le lot 2 est en ligne : `pre_turn_handoff_wait` vaut 0
 appels du 13 décembre), `pre_turn_handoff_own_write` (118 ms) est mesuré à part, aucune phrase n'a attendu la porte
 (`pre_turn_handoff_delivery_hold` absent). La mesure chiffrée reste à faire.
 
+**Mesure du 14 décembre (au lot 4), appel `05587ec8`** : 10:33-10:38 UTC, `sandbox-ulrich`, Max, voix seule
+(ElevenLabs), mains libres, 17 tentatives dont 14 terminées, aucune note du mode test cinématiques. Valable pour les
+lots 2 et 3, comparé aux deux appels sans mode test du lot 1e (`e978faa1`, `cae3d835`, 12 décembre) :
+
+| Médiane, tours terminés | 12 décembre | 14 décembre |
+|---|---|---|
+| Décision → premier son | 2,98 à 3,00 s | **2,17 s** |
+| Fin de phrase reconnue → premier son (p90) | 2,63 à 2,71 s (2,84 à 2,96 s) | **1,97 s** (2,65 s) |
+| Fin de phrase reconnue → demande au modèle | 0,56 à 0,65 s | 0,51 s |
+| Modèle : demande → premiers octets | 0,90 à 1,00 s | 0,50 s |
+| Voix : texte envoyé → premier morceau audio | 0,44 à 0,46 s | 0,24 s |
+| Accusé de fin de phrase Deepgram | 284 à 292 ms | 189 ms |
+
+**Critère du lot 1 (premier son 2,45 s après la décision) atteint.** Le gain dépasse ce que les lots 2 et 3 peuvent
+apporter seuls (environ 0,2 s) : les allers-retours du navigateur sont revenus aux valeurs d'avant le 11 décembre
+(Deepgram 189 ms), ce qui confirme le lot 1f (connexion chargée pendant les appels lents). La part de chaque lot
+ne se sépare pas sur un appel.
+
 ## Lot 3 : quota à côté du fournisseur, recherche côté serveur (14 décembre 2026, Edge Functions, aucune migration)
 
 Accord d'Ulrich le 14 décembre sur l'option A : le quota part à côté de l'appel payant, recherche comprise.
@@ -588,6 +607,73 @@ jusqu'à 2 minutes.
   appel coupé ; départ du navigateur : appel coupé ; profil gardé puis relu, échec jamais gardé ; délais ; dans les
   trois fonctions, aucun `await` du quota avant le fournisseur, refus prioritaire, chemins en série conservés.
 - Redéploiement via Lovable et appel réel : voir la clôture du lot (CHANGELOG, `etat_courant.md`).
+
+### Mesure réelle (14 décembre, appel `05587ec8`)
+
+Voir le tableau de « Lot 2 » : modèle 0,50 s de la demande aux premiers octets (0,90 à 1,00 s le 12 décembre), voix
+0,24 s jusqu'au premier morceau (0,44 à 0,46 s). Le lot 3 n'y est qu'une petite part (environ 0,06 s par appel) ; le
+reste vient de la connexion revenue normale.
+
+## Lot 4 : silence compté depuis la fin réelle de la voix (14 décembre 2026, code client, aucune migration)
+
+Accord d'Ulrich le 14 décembre : **850 ms comptées depuis la fin de la voix**, essayées sur `sandbox-ulrich`.
+
+### Diagnostic (appels mains libres depuis le 12 décembre, hors `05cbcbe5`, `378d5fdf`, `102516b4`)
+
+| Environnement | Appels | Tentatives | Interrompues | Silence réel médian, terminées | Silence réel médian, interrompues |
+|---|---|---|---|---|---|
+| `sandbox-ulrich` | 9 | 112 | 39 (35 %) | 1,21 s | 0,23 s |
+| `sandbox-romed` | 1 | 55 | 29 (53 %) | 1,36 s | 0,28 s |
+
+Appel `05587ec8` seul : 3 interrompues sur 17, silence réel 1,21 s sur presque chaque tour terminé.
+
+**Réglage lu le 14 décembre** : `sandbox-ulrich` est à **700 ms** depuis le 12 décembre 11:30 UTC (les autres
+environnements, production comprise, à 850 ms). Les 1,21 s de vrai silence viennent donc de 700 ms comptées après le
+dernier mot reconnu, qui s'affiche environ 0,5 s après la fin de la voix.
+
+Deux défauts, une cause : le compteur part du dernier mot affiché.
+
+1. **Fin de phrase : attente trop longue.** Exemple : « Max, tu te souviens de la ferme ? », puis silence. Le dernier
+   mot s'affiche environ 0,5 s plus tard, le compteur démarre seulement alors.
+2. **Pause au milieu d'une phrase : tour lancé trop tôt.** Exemple : « Je me souviens… (pause) …de la grange ».
+   Aucun mot nouveau pendant la durée du compteur alors que la voix continue : la garde retenait la décision
+   tant que la voix était entendue, puis la lâchait **dès** l'arrêt de la voix, après environ 0,25 s de silence.
+   Le joueur reprend, le tour est interrompu.
+
+### Ce qui change
+
+- `src/services/handsFreeVoice.ts` : nouveau réglage `VOICE_HANDS_FREE.endOfSpeechFrom` (`words` par défaut, absent =
+  comportement d'avant ; `voice`), et une seule règle de fin de tour, `endOfTurnStep`, appelée par la page.
+  - `words` : identique à avant (compteur depuis le dernier mot, voix entendue = attente, au plus 4 s).
+  - `voice` : le silence (`endOfSpeechMs`, plus l'attente d'hésitation) se compte depuis la fin réelle de la voix
+    entendue par le détecteur local. Une pause plus courte ne lance jamais le tour. Même garde contre le bruit : au
+    plus 4 s de voix entendue après le délai compté depuis les mots.
+  - Repli sur `words` si le détecteur ne tourne pas, n'a rien entendu, ou si la voix entendue s'est arrêtée plus de
+    1,5 s avant les derniers mots (écho, phrase précédente).
+- `src/pages/IndexPRD4.tsx` : retient l'heure et le texte des derniers mots, demande la décision à
+  `endOfTurnStep` (au premier mot et à chaque relance), sans autre changement (recherche anticipée, continuation d'un
+  bloc de parole, interruption, passage de personnage inchangés).
+- Télémétrie (`voice_turn_events`, JSON, sans migration) : `end_of_speech = { from, needed_ms, forced }` sur chaque
+  tentative décidée en mains libres.
+- Admin, réglages de test mains libres : « Silence compté depuis » (dernier mot reconnu / fin réelle de la voix) ;
+  comparaison d'environnements : ligne « Silence compté depuis ».
+
+Attendu sur `sandbox-ulrich` (estimation) : décision vers 0,85 s de vrai silence au lieu de 1,21 s, soit environ
+**0,35 s de moins par tour**, et moins de tours interrompus.
+
+### Preuve
+
+- `src/services/handsFreeVoice.test.ts` : réglage absent = règle d'avant ; exemple chiffré (voix arrêtée à 600, mots à
+  1 000 : décision à 1 450 au lieu de 1 850) ; pause courte jamais décidée ; hésitation ; repli sans détecteur, sans
+  voix entendue ou avec une voix trop ancienne ; garde contre le bruit dans les deux règles.
+- `npm run test:quality`, `npm run test:delivery`, `npm run test:e2e:prepush` verts.
+
+### À mesurer (adoption)
+
+Sur ≥ 20 tours mains libres, `sandbox-ulrich`, voix seule, sans banc ni transfert : `end_of_speech.from = 'voice'`
+sur presque toutes les tentatives ; silence réel `-milestones.voice_end` vers 0,85 s ; part des tentatives
+interrompues sous 35 % (référence ci-dessus) ; Ulrich ne se sent pas coupé. Sinon, revenir à `words` dans l'admin.
+Rien n'est changé ailleurs ni en production.
 
 ## Garde-fous
 

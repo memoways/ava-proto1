@@ -101,6 +101,11 @@ export interface VoiceTurnV2 {
    * The first spoken phrase is `durations.origin_to_output_estimated_ms`.
    */
   output_stream?: OutputStreamObservation;
+  /**
+   * Latency audit lot 4: how the hands-free turn was decided. `from: "voice"` counts the silence from the real
+   * end of the voice, `words` from the last recognized words; `forced` = noise guard elapsed with voice heard.
+   */
+  end_of_speech?: { from: "voice" | "words"; needed_ms: number; forced: boolean };
   /** Why the microphone did not start (name and message only, no audio, no content). */
   capture_error?: { kind: string; name: string; message: string };
 }
@@ -186,6 +191,7 @@ export function createVoiceTurnV2(
         llm_transport: stream.mode === "feed" || stream.mode === "gradium_incremental" ? "sse" : "http_batch" };
     },
     captureError(error: NonNullable<VoiceTurnV2["capture_error"]>) { if (!finished) value.capture_error = { ...error }; },
+    endOfSpeech(decision: NonNullable<VoiceTurnV2["end_of_speech"]>) { if (!finished) value.end_of_speech = { ...decision }; },
     setOrigin(at: number, origin: VoiceTurnV2["latency_origin"]) {
       if (finished || !Number.isFinite(at)) return;
       const shift = Math.round(originAt - at);

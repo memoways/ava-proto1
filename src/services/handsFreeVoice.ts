@@ -8,8 +8,14 @@ import { getLexicon } from "@/services/lexicon";
 export interface HandsFreeVoiceSettings {
   /** Micro ouvert en continu : aucun bouton à presser pour parler ou finir. */
   enabled: boolean;
-  /** Silence après le dernier mot reconnu avant que le personnage réponde. */
+  /** Silence avant que le personnage réponde, compté selon `endOfSpeechFrom`. */
   endOfSpeechMs: number;
+  /**
+   * D'où se compte ce silence. `words` (défaut, absent) : après le dernier mot reconnu, comme avant.
+   * `voice` : après la fin réelle de la voix entendue par le détecteur local ; repli sur `words` si le
+   * détecteur n'a pas entendu la voix qui a produit les derniers mots.
+   */
+  endOfSpeechFrom?: "words" | "voice";
   /** Attente supplémentaire quand la phrase semble inachevée (« euh », « et… », virgule). */
   hesitationExtraMs: number;
   /** Le joueur peut couper la parole au personnage en parlant. */
@@ -25,6 +31,12 @@ export interface HandsFreeVoiceSettings {
 }
 
 export const SOFT_INTERRUPT_MAX_MS = 5_000;
+/** An audible voice holds the decision at most this long after the words silence elapsed (noise guard). */
+export const END_OF_SPEECH_VOICE_HOLD_MAX_MS = 4_000;
+/** Recheck interval while the voice is still heard. */
+export const END_OF_SPEECH_VOICE_POLL_MS = 100;
+/** Voice that stopped this long before the latest words is still the voice behind them (recognition lag). */
+export const VOICE_BEHIND_WORDS_MAX_MS = 1_500;
 
 export const END_OF_SPEECH_MIN_MS = 300;
 export const END_OF_SPEECH_MAX_MS = 3_000;
@@ -35,6 +47,7 @@ export const BARGE_IN_MIN_WORDS_MAX = 6;
 export const HANDS_FREE_DEFAULTS: HandsFreeVoiceSettings = {
   enabled: false,
   endOfSpeechMs: 900,
+  endOfSpeechFrom: "words",
   hesitationExtraMs: 700,
   bargeInEnabled: true,
   bargeInMinWords: 2,
@@ -53,6 +66,7 @@ export function normalizeHandsFreeSettings(raw: Partial<HandsFreeVoiceSettings> 
   return {
     enabled: value.enabled === true,
     endOfSpeechMs: clamp(value.endOfSpeechMs, END_OF_SPEECH_MIN_MS, END_OF_SPEECH_MAX_MS, HANDS_FREE_DEFAULTS.endOfSpeechMs),
+    endOfSpeechFrom: value.endOfSpeechFrom === "voice" ? "voice" : "words",
     hesitationExtraMs: clamp(value.hesitationExtraMs, 0, HESITATION_EXTRA_MAX_MS, HANDS_FREE_DEFAULTS.hesitationExtraMs),
     bargeInEnabled: value.bargeInEnabled !== false,
     bargeInMinWords: clamp(value.bargeInMinWords, BARGE_IN_MIN_WORDS_MIN, BARGE_IN_MIN_WORDS_MAX, HANDS_FREE_DEFAULTS.bargeInMinWords),
@@ -87,6 +101,50 @@ export function isHesitantEnding(text: string): boolean {
 /** Délai de silence à attendre avant de considérer que le joueur a fini de parler. */
 export function endOfSpeechDelayMs(text: string, settings: HandsFreeVoiceSettings): number {
   return settings.endOfSpeechMs + (isHesitantEnding(text) ? settings.hesitationExtraMs : 0);
+}
+
+export interface EndOfTurnInput {
+  now: number;
+  /** Words recognized so far (hesitant endings wait longer). */
+  text: string;
+  settings: HandsFreeVoiceSettings;
+  /** The local voice detector is running for this capture. */
+  detector: boolean;
+  /** The detector hears the player's voice right now. */
+  voiceActive: boolean;
+  /** When the player's voice last stopped; -Infinity when not heard since the last decision. */
+  voiceEndAt: number;
+  /** When the recognized words last changed. */
+  wordsAt: number;
+}
+
+export type EndOfTurnStep =
+  | { decide: true; from: "voice" | "words"; forced: boolean; neededMs: number }
+  | { decide: false; waitMs: number };
+
+/**
+ * Seule règle de fin de tour en mains libres : décider maintenant, ou dans combien de temps revoir la question.
+ *
+ * `words` (défaut) : le silence se compte depuis le dernier mot reconnu ; une voix encore entendue retient la
+ * décision, au plus `END_OF_SPEECH_VOICE_HOLD_MAX_MS`, et la décision part dès que la voix s'arrête.
+ * `voice` : le silence se compte depuis la fin réelle de la voix. Une pause plus courte que ce silence ne
+ * lance jamais le tour ; la même garde contre le bruit s'applique.
+ */
+export function endOfTurnStep(input: EndOfTurnInput): EndOfTurnStep {
+  const { now, settings } = input;
+  const neededMs = endOfSpeechDelayMs(input.text, settings);
+  const sinceWords = now - input.wordsAt;
+  const fromVoice = settings.endOfSpeechFrom === "voice" && input.detector
+    && Number.isFinite(input.voiceEndAt) && input.voiceEndAt >= input.wordsAt - VOICE_BEHIND_WORDS_MAX_MS;
+  const from = fromVoice ? "voice" : "words";
+  if (input.voiceActive) {
+    if (sinceWords >= neededMs + END_OF_SPEECH_VOICE_HOLD_MAX_MS) return { decide: true, from, forced: true, neededMs };
+    if (!fromVoice && sinceWords < neededMs) return { decide: false, waitMs: Math.ceil(neededMs - sinceWords) };
+    return { decide: false, waitMs: END_OF_SPEECH_VOICE_POLL_MS };
+  }
+  const silence = fromVoice ? now - input.voiceEndAt : sinceWords;
+  if (silence >= neededMs) return { decide: true, from, forced: false, neededMs };
+  return { decide: false, waitMs: Math.max(1, Math.ceil(neededMs - silence)) };
 }
 
 /**

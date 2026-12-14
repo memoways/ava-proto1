@@ -1,3 +1,12 @@
+**Latence, lot 4 : silence compté depuis la fin réelle de la voix (14 décembre, code client, aucune migration)** :
+nouveau réglage mains libres `endOfSpeechFrom` (absent = comme avant). Sur `voice`, le silence avant la réponse se
+compte dès que la voix du joueur s'arrête, et non plus après le dernier mot affiché (environ 0,5 s plus tard) ; une
+courte pause au milieu d'une phrase ne lance plus le tour. Choix d'Ulrich : 850 ms depuis la voix, sur
+`sandbox-ulrich` seulement (était 700 ms depuis les mots). Mesure des lots 2 et 3 faite (appel `05587ec8`) : premier
+son médian **2,17 s** après la décision (2,99 s le 12 décembre), critère de 2,45 s atteint.
+**À faire par Ulrich : un appel ≥ 20 tours mains libres, voix seule, `sandbox-ulrich`, puis dire si tu te sens coupé.**
+[Audit](audit_latence_2026-12-10.md) · [reprise lot 5 : mesure du lot 4, puis C1, B2, A7 ou A5](prompt_reprise_latence_audit_lot_5.md).
+
 **Latence, lot 3 : quota à côté du fournisseur, recherche côté serveur (14 décembre, Edge Functions)** : le contrôle
 de quota (≈ 55 ms) ne passe plus avant le modèle, la voix et le vecteur de recherche ; un refus coupe l'appel et rend
 toujours 429, rien livré. Recherche : profil gardé 2 minutes, un seul client, délais maximaux sur Voyage (mêmes
