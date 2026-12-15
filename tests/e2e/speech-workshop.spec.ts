@@ -208,7 +208,8 @@ test('AP4 : atelier par intention, puis banc AP2 replié et comparaisons retrouv
  await expect(page.getByRole('link', { name: /Ouvrir l’atelier de test texte vers voix/ })).toBeVisible();
  await expect(page.getByRole('button', { name: /Écouter|Tester/ })).toHaveCount(0);
  await expect(page.getByText('A3 — Réglages fidèles et auditions')).toHaveCount(0);
- await expect(page.getByLabel('Voice ID Max Fish Audio')).toHaveValue('max-fish-fixture');
- await expect(page.getByLabel('Voice ID Max Gradium')).toHaveValue('max-fixture');
+ // Voice IDs are typed once, for every environment, in Personnages › Identifiants: TTS config only points there.
+ await expect(page.getByTestId('voice-ids-moved')).toContainText('Personnages → Identifiants');
+ await expect(page.getByLabel('Voice ID Max Fish Audio')).toHaveCount(0);
  expect(audioCalls).toBe(7);
 });
