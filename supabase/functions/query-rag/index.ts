@@ -113,11 +113,42 @@ async function rerankVoyage(
   return d.data || [];
 }
 
+type MatchEmbeddingsFunction = {
+  Args: {
+    query_embedding: string;
+    match_count?: number;
+    match_threshold?: number;
+    p_character_id?: string;
+    p_embedding_profile?: string;
+  };
+  Returns: RagDatabaseMatch[];
+};
+
+// Edge Functions deploy without src/integrations/supabase/types.ts. Declare only
+// the table and RPCs used here so supabase-js can check their arguments locally.
+type QueryRagDatabase = {
+  public: {
+    Tables: {
+      rag_index_state: {
+        Row: { id: boolean; active_profile: unknown };
+        Insert: { id: boolean; active_profile?: unknown };
+        Update: { id?: boolean; active_profile?: unknown };
+        Relationships: [];
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      match_embeddings_scoped: MatchEmbeddingsFunction;
+      match_embeddings_voyage: MatchEmbeddingsFunction;
+    };
+  };
+};
+
 // Lot 3 (A4): one service client per warm worker, and the active profile kept a
 // few minutes. A failed read is never cached, so the next request reads again.
-let serviceClient: ReturnType<typeof createClient> | null = null;
+let serviceClient: ReturnType<typeof createClient<QueryRagDatabase>> | null = null;
 function getServiceClient() {
-  serviceClient ??= createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  serviceClient ??= createClient<QueryRagDatabase>(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   return serviceClient;
 }
 const activeProfileCache = createTtlCache<{ data: { active_profile: unknown } | null; error: { message: string } | null }>(RAG_PROFILE_CACHE_MS);
