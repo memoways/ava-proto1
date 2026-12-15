@@ -28,6 +28,7 @@ import { LOCALE_SERVICES_KEY, primeLocaleServicesFromLocal } from "@/services/lo
 import { resetSTTSettingsCache } from "@/services/stt/settings";
 import { resetSTTProviderSettingsCache } from "@/services/stt/providerSettings";
 import { resetSTTDictionaryCache } from "@/services/stt/dictionary";
+import { withSharedAvatarIdentity } from "@/services/streamingAvatar/avatarIdentity";
 import { trackEvent } from "@/services/posthogService";
 
 /** Every admin setting read during a call (LLM, voice, avatar, STT, gameplay, prompt controls). */
@@ -112,7 +113,14 @@ export function resolveExperienceSettingRows(
     }
     // Same choice as every single-key load (own environment, else production), without a
     // defaults merge: each getter merges its own defaults when it reads the local copy.
-    values.set(key, chosen.value);
+    const prodRow = keyRows.find((row) => row.environment_id === "prod");
+    // Which avatar each character wears is shared: production holds it, a sandbox row does not.
+    values.set(
+      key,
+      key === "ava_streaming_avatar_settings" && own && prodRow
+        ? withSharedAvatarIdentity(own.value, prodRow.value)
+        : chosen.value,
+    );
     (own ? environmentKeys : inheritedFromProd).push(key);
     if (chosen.updated_at && (!settingsUpdatedAt || chosen.updated_at > settingsUpdatedAt)) {
       settingsUpdatedAt = chosen.updated_at;

@@ -1,4 +1,17 @@
-import { loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting } from "@/services/environmentContext";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  getActiveEnvironment,
+  loadEnvironmentSetting,
+  readEnvironmentStorage,
+  saveEnvironmentSetting,
+  writeEnvironmentStorage,
+} from "@/services/environmentContext";
+import {
+  applyAvatarIdentity,
+  extractAvatarIdentity,
+  stripAvatarIdentity,
+  withSharedAvatarIdentity,
+} from "./avatarIdentity";
 import {
   boundedInteger,
   HEYGEN_ENCODINGS,
@@ -142,16 +155,64 @@ export function getStreamingAvatarSettings(): StreamingAvatarSettings {
   );
 }
 
+async function loadProdStreamingAvatarValue(): Promise<unknown | null> {
+  const { data, error } = await supabase
+    .from("admin_settings" as never)
+    .select("value")
+    .eq("key", STREAMING_AVATAR_SETTINGS_KEY)
+    .eq("environment_id", "prod")
+    .maybeSingle();
+  if (error) throw error;
+  return (data as { value?: unknown } | null)?.value ?? null;
+}
+
+/**
+ * Which avatar each character wears is shared: the production row holds it, every environment
+ * reads it (see `avatarIdentity.ts`). Behaviour settings stay per environment.
+ */
 export async function loadStreamingAvatarSettingsFromDB(): Promise<StreamingAvatarSettings> {
-  return normalizeStreamingAvatarSettings(
-    await loadSetting(STREAMING_AVATAR_SETTINGS_KEY, streamingAvatarDefaults),
-  );
+  const environmentId = getActiveEnvironment();
+  const own = await loadSetting(STREAMING_AVATAR_SETTINGS_KEY, streamingAvatarDefaults);
+  if (environmentId === "prod") return normalizeStreamingAvatarSettings(own);
+  try {
+    const prod = await loadProdStreamingAvatarValue();
+    if (!prod) return normalizeStreamingAvatarSettings(own);
+    const shared = normalizeStreamingAvatarSettings(
+      withSharedAvatarIdentity(own, prod) as Partial<StreamingAvatarSettings>,
+    );
+    writeEnvironmentStorage(STREAMING_AVATAR_SETTINGS_KEY, JSON.stringify(shared), environmentId);
+    return shared;
+  } catch (error) {
+    console.warn("[Settings] shared avatar identity not read:", error);
+    return normalizeStreamingAvatarSettings(own);
+  }
 }
 
 export async function saveStreamingAvatarSettingsToDB(
   value: StreamingAvatarSettings,
 ): Promise<void> {
-  await saveSetting(STREAMING_AVATAR_SETTINGS_KEY, normalizeStreamingAvatarSettings(value));
+  const normalized = normalizeStreamingAvatarSettings(value);
+  const environmentId = getActiveEnvironment();
+  if (environmentId === "prod") {
+    await saveSetting(STREAMING_AVATAR_SETTINGS_KEY, normalized);
+    return;
+  }
+  // Identity goes to the production row (shared by all), behaviour to this sandbox only.
+  const prod = await loadProdStreamingAvatarValue();
+  const { error } = await supabase
+    .from("admin_settings" as never)
+    .upsert(
+      {
+        key: STREAMING_AVATAR_SETTINGS_KEY,
+        environment_id: "prod",
+        value: applyAvatarIdentity(prod ?? {}, extractAvatarIdentity(normalized)),
+        updated_at: new Date().toISOString(),
+      } as never,
+      { onConflict: "key,environment_id" },
+    );
+  if (error) throw error;
+  await saveSetting(STREAMING_AVATAR_SETTINGS_KEY, stripAvatarIdentity(normalized));
+  writeEnvironmentStorage(STREAMING_AVATAR_SETTINGS_KEY, JSON.stringify(normalized), environmentId);
 }
 
 /**

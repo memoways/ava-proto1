@@ -1,3 +1,11 @@
+**Avatars : un seul choix par personnage, pour tous les environnements (15 décembre, code client, aucune migration)** :
+Face, PAL, Avatar, Agent, Persona, voix et service vidéo de chaque personnage se lisent dans la ligne **production** de
+`ava_streaming_avatar_settings` ; une ligne sandbox ne les porte plus (ignorés à la lecture, retirés à
+l'enregistrement ; enregistrer depuis une sandbox les écrit en production). Délais, qualité, émotions, langues et
+fournisseur général restent par environnement. Production alignée à la demande d'Ulrich sur sandbox-ulrich (Max
+`r543586120d6`, Face général `r4037ff64966`, Emma sans vidéo) ; ancienne ligne dans `backup.avatar_identity_20261215`
+(Max `rf2b29dd86d7`). L'écran « Comparer les environnements » lit encore les lignes brutes : écarts d'avatar sans effet.
+
 **Soleure : écran « ligne occupée » (15 décembre, code + SQL)** : quand toutes les places sont prises, un écran dédié
 donne l'attente estimée (compte à rebours) et prévient dès qu'une ligne se libère, sans réservation. Corrige aussi le
 second appel d'une même expérience, qui n'était pas compté. Essais d'Ulrich sur `sandbox-ulrich` : voix sans station,
