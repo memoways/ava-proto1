@@ -2106,6 +2106,10 @@ export type Database = {
         Args: { p_environment_id: string }
         Returns: Json
       }
+      admin_festival_report: {
+        Args: { p_environment_id: string }
+        Returns: Json
+      }
       consume_game_rate_limit: {
         Args: { p_bucket: string; p_session_id?: string }
         Returns: Json
@@ -2282,6 +2286,17 @@ export type Database = {
           p_records: Json
         }
         Returns: number
+      }
+      report_conversation_usage: {
+        Args: {
+          p_kind: string
+          p_model: string
+          p_provider: string
+          p_seconds: number
+          p_segment_id: string
+          p_session_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
