@@ -137,6 +137,12 @@ export function CharacterIdentifiersPanel() {
       </p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
+      <TavusFaceTrainer
+        characters={settings.tavus.characters}
+        characterLabels={Object.fromEntries(VOICE_CHARACTERS.map(({ key, label }) => [key, label]))}
+        onAssign={(character, faceId) => setSettings((current) => withCharacterServiceId(current, character, "tavus", "faceId", faceId))}
+      />
+
       <div className="space-y-3">
         {VOICE_CHARACTERS.map(({ key, label }) => {
           const profile = profiles.find((candidate) => candidate.character_key === key);
@@ -208,12 +214,6 @@ export function CharacterIdentifiersPanel() {
           );
         })}
       </div>
-
-      <TavusFaceTrainer
-        characters={settings.tavus.characters}
-        characterLabels={Object.fromEntries(VOICE_CHARACTERS.map(({ key, label }) => [key, label]))}
-        onAssign={(character, faceId) => setSettings((current) => withCharacterServiceId(current, character, "tavus", "faceId", faceId))}
-      />
 
       <div className="flex items-center gap-3">
         <SaveButton size="default" dirty={ready && dirty} saving={saving} disabled={problems.length > 0} label="Enregistrer les identifiants" onClick={() => void save()} />

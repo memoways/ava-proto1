@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Tavus : upload de vidéo en évidence] — 2026-12-15
+
+### Fixed
+- Personnages › Identifiants : le bloc **« Entraîner un nouveau personnage vidéo (Tavus) »** (téléverser une vidéo ou
+  coller une URL, lancer l'entraînement Phoenix-4.5 après confirmation, suivre les Faces, les attribuer) n'est plus
+  replié en bas de l'écran : il est ouvert et placé juste sous l'en-tête. Il avait disparu de Streaming Avatar Config au
+  lot « identifiants centraux » (#539) et restait caché dans un volet. Aucune migration, aucun Edge à redéployer.
+
 ## [Soleure : vue « Festival », budget et mesure (lot 2)] — 2026-12-15
 
 ### Added
