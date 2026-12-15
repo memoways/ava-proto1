@@ -36,7 +36,7 @@ describe("Admin navigation invariants", () => {
     const tabs = (id: string) => TAB_GROUPS.find((group) => group.id === id)?.tabs.map((tab) => tab.id);
     expect(tabs("conversation")).toEqual(["gamemaster", "character-runtime", "gm-settings", "speech-workshop"]);
     expect(tabs("video")).toEqual(["video-triggers", "extracts", "video-decisions", "video-import"]);
-    expect(tabs("diffusion")).toEqual(["devices", "locales", "compare-environments"]);
+    expect(tabs("diffusion")).toEqual(["devices", "festival", "locales", "compare-environments"]);
     expect(tabs("experience")).toBeUndefined();
     expect(TAB_GROUPS.find((group) => group.id === "quality")?.tabs.map((tab) => tab.id)).toEqual([
       "alerts",

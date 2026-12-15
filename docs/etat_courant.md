@@ -1,3 +1,11 @@
+**Soleure, lot 2 : vue « Festival », budget et mesure (15 décembre, code + SQL)** : écran **Diffusion › Festival** avec
+places en direct, consommation par jour et en cumul, coût estimé face à une enveloppe (alertes à 50, 80, 100 %), plafond
+de minutes vidéo par jour, coupe-circuit « Voix partout » et export CSV. La garde est décidée par le serveur et ne coupe
+jamais une conversation en cours. Réglage `festival_budget` propre à chaque environnement ; rien n'est réglé. Minutes
+Deepgram mesurées à partir de la publication du site.
+**Migration `20261215160000_festival_budget.sql` à appliquer par le chat Lovable (voir le compte rendu), puis publier.**
+[Plan](plan_soleure_budget_mesure.md) · [reprise lot 3 : essai réel à 12](prompt_reprise_soleure_lot_3.md).
+
 **Personnages : identifiants centraux par service, lot 1 (15 décembre, code client, aucune migration)** : écran
 **Personnages › Identifiants** (Max, Emma, Ava, Léo, tirés du registre) : Face Tavus, avatar et voix Anam / HeyGen, agent
 LemonSlice, persona Nuance et Voice ID Gradium / Fish / ElevenLabs / Inworld / Cartesia sont saisis **une seule fois** et lus

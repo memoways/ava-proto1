@@ -147,11 +147,15 @@ export function stationLink(origin: string, code: string): string {
 
 export type SeatReason =
   | "limits_off" | "station" | "not_station" | "video_full" | "voice" | "voice_full"
-  | "already_seated" | "unavailable";
+  | "already_seated" | "unavailable"
+  // Festival guard (lot 2): video closed by the switch, the daily cap or the envelope.
+  | "voice_everywhere" | "video_daily_cap" | "budget_reached";
 
 export interface SeatDecision {
   /** False when limits are off or the server could not be asked: nothing was taken. */
   enforced: boolean;
+  /** False when no seat was taken: limits off, or video closed by the festival guard while they are off. */
+  seated: boolean;
   granted: "video" | "voice" | null;
   reason: SeatReason;
   leaseSeconds: number;
@@ -167,7 +171,7 @@ export function parseSeatDecision(raw: unknown, wantsVideo: boolean): SeatDecisi
   const value = raw && typeof raw === "object" ? raw as Record<string, unknown> : null;
   const granted = value?.granted === "video" || value?.granted === "voice" ? value.granted : null;
   if (!value || (value.enforced !== true && value.enforced !== false)) {
-    return { enforced: false, granted: wantsVideo ? "video" : "voice", reason: "unavailable",
+    return { enforced: false, seated: false, granted: wantsVideo ? "video" : "voice", reason: "unavailable",
       leaseSeconds: concurrencyLimitsDefaults.leaseSeconds, stationId: null, retryAfterSeconds: 0, occupancy: null };
   }
   const occupancy = value.occupancy && typeof value.occupancy === "object"
@@ -175,6 +179,7 @@ export function parseSeatDecision(raw: unknown, wantsVideo: boolean): SeatDecisi
     : null;
   return {
     enforced: value.enforced === true,
+    seated: value.enforced === true && granted !== null && value.seated !== false,
     granted: value.enforced === true ? granted : (wantsVideo ? "video" : "voice"),
     reason: (typeof value.reason === "string" ? value.reason : "unavailable") as SeatReason,
     leaseSeconds: bounded(value.leaseSeconds, BOUNDS.leaseSeconds, concurrencyLimitsDefaults.leaseSeconds),
@@ -242,7 +247,7 @@ export async function acquireConversationSeat(
     console.warn("[seats] seat check unavailable, call goes on as before", error);
     decision = parseSeatDecision(null, wantsVideo);
   }
-  if (decision.enforced && decision.granted) {
+  if (decision.seated) {
     const timer = setInterval(() => {
       void Promise.resolve(rpc("heartbeat_conversation_seat", { p_session_id: sessionId }))
         .then(({ data }) => {

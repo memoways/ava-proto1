@@ -91,3 +91,26 @@ describe("withCanonicalCharacterNames", () => {
     expect(wrapped.externalSessionId).toBe("s1");
   });
 });
+
+describe("meterVideoMinutes", () => {
+  const output = (prepare: () => Promise<void>) => ({ mode: "streaming_avatar", provider: "fake", prepare, dispose: vi.fn(async () => {}) }) as never;
+
+  it("counts from the connection to the hang-up", async () => {
+    const { meterVideoMinutes } = await import("./registry");
+    const meter = { start: vi.fn(), stop: vi.fn() };
+    const metered = meterVideoMinutes(output(async () => {}), meter);
+    await metered.prepare({ sessionId: "s1" } as never);
+    expect(meter.start).toHaveBeenCalledWith("s1");
+    expect(meter.stop).not.toHaveBeenCalled();
+    await metered.dispose();
+    expect(meter.stop).toHaveBeenCalledOnce();
+  });
+
+  it("stops counting when the connection fails, and keeps the error", async () => {
+    const { meterVideoMinutes } = await import("./registry");
+    const meter = { start: vi.fn(), stop: vi.fn() };
+    const metered = meterVideoMinutes(output(async () => { throw new Error("refused"); }), meter);
+    await expect(metered.prepare({ sessionId: "s1" } as never)).rejects.toThrow("refused");
+    expect(meter.stop).toHaveBeenCalledOnce();
+  });
+});

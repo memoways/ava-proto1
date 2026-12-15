@@ -176,6 +176,7 @@ import ConversationScreen from "@/components/prd4/ConversationScreen";
 import { conversationLayoutFor, touchFirstFor } from "@/services/callOutputMode";
 import { resolveCallVideo } from "@/services/callVideoRouting";
 import type { OutputModeReason } from "@/services/callOutputMode";
+import { setUsageSession } from "@/services/usageMeter";
 import { acquireConversationSeat, checkConversationLine, releaseConversationSeat, seatCallMode, SeatsFullError } from "@/services/conversationSeats";
 import { avatarConnectBudgetMs } from "@/services/streamingAvatar/settings";
 import { getDeviceClass } from "@/services/deviceClass";
@@ -1180,6 +1181,7 @@ const IndexPRD4 = () => {
       return;
     }
     sessionIdRef.current = sid;
+    setUsageSession(sid);
     setTechnicalExpiresAt(technicalExpiry);
     identifyUser(sid, { experience: "prd4", character: startingCharacter });
     trackEvent("prd4_session_started", {
@@ -1403,6 +1405,7 @@ const IndexPRD4 = () => {
       || !responseClaimsForeignIdentity(message.content, inferSpokenWith(messages, index, session.active_character))
     );
     sessionIdRef.current = session.id;
+    setUsageSession(session.id);
     setTechnicalExpiresAt(Date.parse(session.resume_expires_at));
     diagnosticTraceEnabledRef.current = session.diagnostic_trace_enabled;
     conversationRef.current = safeConversationLog;
@@ -4294,6 +4297,7 @@ const IndexPRD4 = () => {
     setUserSubtitle("");
     setMaxSubtitle("");
     sessionIdRef.current = null;
+    setUsageSession(null);
     conversationRef.current = [];
     turnLatenciesRef.current = [];
     sessionDurationRef.current = 0;

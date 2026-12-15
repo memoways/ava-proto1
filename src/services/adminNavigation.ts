@@ -40,6 +40,7 @@ export const TAB_GROUPS: AdminTabGroup[] = [
   ] },
   { id: "diffusion", path: "diffusion", label: "📡 Diffusion", description: "Sur quels appareils, en quelles langues, dans quel environnement.", tabs: [
     { id: "devices", path: "appareils", label: "Appareils", description: "Moteur et voix joués sur chaque appareil." },
+    { id: "festival", path: "festival", label: "Festival", description: "Places, consommation, budget et coupe-circuit vidéo." },
     { id: "locales", path: "langues", label: "Langues", description: "Langues proposées, traductions et publication." },
     { id: "compare-environments", path: "comparer-environnements", label: "Comparer les environnements", description: "Écarts entre bacs à sable et production, en lecture seule." },
   ] },

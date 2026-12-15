@@ -14,6 +14,7 @@ import {
 import { getDictionaryTerms } from "./stt/dictionary";
 import { mergeDictionaryTerms } from "./locale/services";
 import type { STTLanguageRequest } from "./stt/types";
+import { createUsageMeter, type UsageMeter } from "./usageMeter";
 import { getSTTProviderSettings } from "./stt/providerSettings";
 
 
@@ -126,6 +127,9 @@ export async function getDeepgramToken(): Promise<DeepgramConfig> {
 /** A search `Finalize` unanswered after this is given up (answers measured at 215-315 ms). */
 export const PHRASE_ANSWER_TIMEOUT_MS = 600;
 
+/** Longest audio one recorder chunk (150 ms asked) is counted for. */
+const MAX_CHUNK_MS = 500;
+
 type TranscriptCallback = (text: string, isFinal: boolean) => void;
 type STTErrorCallback = (error: Error, context?: Record<string, unknown> | import("./browserCapabilities").BrowserDiagnostics) => void;
 type STTTelemetryContext = { session_id?: string | null; turn_id?: string | null; turn_index?: number | null };
@@ -175,6 +179,9 @@ export class DeepgramSTT {
   /** Session language from the STT façade (lot M2); absent: STT Config as before. */
   private languageRequest: STTLanguageRequest | undefined;
   private initialStream?: MediaStream | Promise<MediaStream>;
+  /** Audio sent to Deepgram, which bills it by duration. */
+  private meter: UsageMeter | null = null;
+  private lastChunkAt = 0;
 
   /** Disable automatic silence-based finalization. Caller must invoke `flush()` to end an utterance. */
   setManualMode(manual: boolean) {
@@ -523,6 +530,10 @@ export class DeepgramSTT {
 
     this.mediaRecorder.ondataavailable = (event) => {
       if (this._paused) return;
+      // Time since the previous chunk, bounded: a pause between two chunks is not audio.
+      const now = performance.now();
+      if (event.data.size > 0) this.meter?.add(Math.min(now - this.lastChunkAt, MAX_CHUNK_MS));
+      this.lastChunkAt = now;
       if (this.capturePaused) {
         if (this.flushAudio.length >= 20) { this.onError?.(new Error("Deepgram pending capture exceeded 3 seconds")); return; }
         this.flushAudio.push(event.data); return;
@@ -534,6 +545,12 @@ export class DeepgramSTT {
     };
 
     // Smaller timeslice = lower latency for the interim results loop.
+    this.meter?.stop();
+    this.meter = createUsageMeter({
+      kind: "transcription", provider: "deepgram", model: this.config?.model ?? DEEPGRAM_DEFAULT_MODEL,
+      sessionId: this.getTelemetryContext?.().session_id ?? null,
+    });
+    this.lastChunkAt = performance.now();
     this.mediaRecorder.start(150);
     observeVoice(this.onVoiceObservation, "capture_started");
     observeVoice(this.onVoiceObservation, "capture_ready");
@@ -541,6 +558,7 @@ export class DeepgramSTT {
 
   stop() {
     this.generation++; this.phraseAskedAt = null; this.flushAudio = []; this.capturePaused = false;
+    this.meter?.stop(); this.meter = null;
     if (this.keepAliveTimer) clearInterval(this.keepAliveTimer);
     this.keepAliveTimer = null;
     if (this.mediaRecorder) this.mediaRecorder.ondataavailable = null;

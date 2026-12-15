@@ -33,6 +33,9 @@ const REASON_LABELS: Record<string, string> = {
   not_station: "vidéo demandée hors station, passée en voix",
   video_full: "station sans place vidéo, passée en voix",
   voice: "voix",
+  voice_everywhere: "voix partout, passée en voix",
+  video_daily_cap: "plafond vidéo du jour, passée en voix",
+  budget_reached: "enveloppe atteinte, passée en voix",
   voice_full: "refusés : complet",
 };
 

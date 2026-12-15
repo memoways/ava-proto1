@@ -44,6 +44,7 @@ import SandboxGuideTab from "@/components/admin/SandboxGuideTab";
 import TestInvitationsTab from "@/components/admin/TestInvitationsTab";
 import ExperienceArchitectureTab from "@/components/ExperienceArchitectureTab";
 import DevicesTab from "@/components/admin/DevicesTab";
+import FestivalTab from "@/components/admin/FestivalTab";
 import ConcurrencyLimitsPanel from "@/components/admin/ConcurrencyLimitsPanel";
 import LocalesTab from "@/components/admin/LocalesTab";
 import EnvironmentComparisonTab from "@/components/admin/EnvironmentComparisonTab";
@@ -667,6 +668,10 @@ export default function Admin() {
 
           <TabsContent value="devices">
             {activeTab === "devices" && <DevicesTab />}
+          </TabsContent>
+
+          <TabsContent value="festival">
+            {activeTab === "festival" && <FestivalTab />}
           </TabsContent>
 
           <TabsContent value="locales">
