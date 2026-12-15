@@ -29,6 +29,7 @@ import { resetSTTSettingsCache } from "@/services/stt/settings";
 import { resetSTTProviderSettingsCache } from "@/services/stt/providerSettings";
 import { resetSTTDictionaryCache } from "@/services/stt/dictionary";
 import { withSharedAvatarIdentity } from "@/services/streamingAvatar/avatarIdentity";
+import { CHARACTER_VOICES_KEY } from "@/services/tts/characterVoices";
 import { trackEvent } from "@/services/posthogService";
 
 /** Every admin setting read during a call (LLM, voice, avatar, STT, gameplay, prompt controls). */
@@ -115,10 +116,13 @@ export function resolveExperienceSettingRows(
     // defaults merge: each getter merges its own defaults when it reads the local copy.
     const prodRow = keyRows.find((row) => row.environment_id === "prod");
     // Which avatar each character wears is shared: production holds it, a sandbox row does not.
+    // Character voice IDs are shared too: a sandbox row is ignored while production has one.
     values.set(
       key,
       key === "ava_streaming_avatar_settings" && own && prodRow
         ? withSharedAvatarIdentity(own.value, prodRow.value)
+        : key === CHARACTER_VOICES_KEY && prodRow
+        ? prodRow.value
         : chosen.value,
     );
     (own ? environmentKeys : inheritedFromProd).push(key);

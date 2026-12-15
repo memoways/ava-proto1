@@ -13,6 +13,17 @@ import {
   withSharedAvatarIdentity,
 } from "./avatarIdentity";
 import {
+  effectiveCharacterIds,
+  fillLinkIds,
+  fillTavusFaces,
+  normalizeCharacterIds,
+  stripLinkIds,
+  stripTavusFaces,
+  withCharacterId,
+  type CharacterServiceIds,
+  type VideoIdService,
+} from "./characterIds";
+import {
   boundedInteger,
   HEYGEN_ENCODINGS,
   HEYGEN_QUALITIES,
@@ -100,7 +111,7 @@ export const streamingAvatarDefaults: StreamingAvatarSettings = {
     // Ava's own voice by default: the PAL voice reads French badly (6 November 2026).
     voiceSource: "ava",
     streamedLlm: false,
-    characters: { max: {}, emma: {} },
+    characters: Object.fromEntries(TAVUS_AVATAR_CHARACTERS.map((key) => [key, {}])),
   },
   // Sad speaking style and closed idling attitude, like the Tavus emotions; IDs set in the admin.
   anam: normalizeAnamSettings(undefined),
@@ -108,6 +119,7 @@ export const streamingAvatarDefaults: StreamingAvatarSettings = {
   lemonslice: normalizeLemonSliceSettings(undefined),
   nuance: normalizeNuanceSettings(undefined),
   characterLinks: {},
+  characterIds: {},
 };
 
 function readLocal<T>(key: string, defaults: T): T {
@@ -194,7 +206,8 @@ export async function saveStreamingAvatarSettingsToDB(
   const normalized = normalizeStreamingAvatarSettings(value);
   const environmentId = getActiveEnvironment();
   if (environmentId === "prod") {
-    await saveSetting(STREAMING_AVATAR_SETTINGS_KEY, normalized);
+    // The IDs live in `characterIds` only; the links and Faces are filled again on every read.
+    await saveSetting(STREAMING_AVATAR_SETTINGS_KEY, withoutDerivedIds(normalized));
     return;
   }
   // Identity goes to the production row (shared by all), behaviour to this sandbox only.
@@ -215,6 +228,15 @@ export async function saveStreamingAvatarSettingsToDB(
   writeEnvironmentStorage(STREAMING_AVATAR_SETTINGS_KEY, JSON.stringify(normalized), environmentId);
 }
 
+/** Settings as stored in the production row: IDs only in `characterIds`, never repeated in the links or Faces. */
+function withoutDerivedIds(settings: StreamingAvatarSettings): Record<string, unknown> {
+  return {
+    ...settings,
+    tavus: { ...settings.tavus, characters: stripTavusFaces(settings.tavus.characters) },
+    characterLinks: stripLinkIds(settings.characterLinks),
+  };
+}
+
 /**
  * Tolerant normalization: older JSON (Tavus `language: "French"`, HeyGen without voice settings,
  * no `anam`, `lemonslice` or `nuance` block) is read without loss; unknown or out of bounds values return to their default.
@@ -226,6 +248,8 @@ export function normalizeStreamingAvatarSettings(
   const heygen = asRecord(raw.heygen);
   const tavus = asRecord(raw.tavus);
   const b = STREAMING_AVATAR_BOUNDS;
+  // Central IDs first: the links and the per-character Faces below are filled from them.
+  const characterIds = effectiveCharacterIds(raw);
   const heygenDefaults = streamingAvatarDefaults.heygen;
   const tavusDefaults = streamingAvatarDefaults.tavus;
   return {
@@ -272,12 +296,13 @@ export function normalizeStreamingAvatarSettings(
         ? tavus.voiceSource
         : tavusDefaults.voiceSource,
       streamedLlm: tavus.streamedLlm === true,
-      characters: normalizeTavusCharacters(tavus.characters),
+      characters: normalizeTavusCharacters(fillTavusFaces(tavus.characters, characterIds)),
     },
     anam: normalizeAnamSettings(raw.anam),
     lemonslice: normalizeLemonSliceSettings(raw.lemonslice),
     nuance: normalizeNuanceSettings(raw.nuance),
-    characterLinks: normalizeCharacterVideoLinks(raw.characterLinks),
+    characterLinks: normalizeCharacterVideoLinks(fillLinkIds(raw.characterLinks, characterIds)),
+    characterIds,
   };
 }
 
@@ -474,6 +499,47 @@ export function withCharacterVideoChoice(
     characterLinks,
     tavus: { ...settings.tavus, characters: { ...settings.tavus.characters, [characterKey]: choice.tavus } },
   };
+}
+
+/**
+ * The central IDs replaced as a whole (the « Identifiants » screen is the only caller). The links
+ * and Faces are refilled at once, so the new values are what every reader sees.
+ */
+export function withAllCharacterIds(
+  settings: StreamingAvatarSettings,
+  characterIds: CharacterServiceIds,
+): StreamingAvatarSettings {
+  return normalizeStreamingAvatarSettings({
+    ...settings,
+    characterIds,
+    characterLinks: fillLinkIds(settings.characterLinks, characterIds) as StreamingAvatarSettings["characterLinks"],
+    tavus: { ...settings.tavus, characters: fillTavusFaces(settings.tavus.characters, characterIds) as StreamingAvatarSettings["tavus"]["characters"] },
+  });
+}
+
+/** One ID of one character at one service. */
+export function withCharacterServiceId(
+  settings: StreamingAvatarSettings,
+  characterKey: string,
+  service: VideoIdService,
+  field: string,
+  value: string,
+): StreamingAvatarSettings {
+  return withAllCharacterIds(settings, withCharacterId(settings.characterIds, characterKey, service, field, value));
+}
+
+/**
+ * Saves the central IDs over the stored settings read just before (production row), then rereads
+ * them: a different readback is reported, never assumed saved.
+ */
+export async function saveCharacterIdsToDB(characterIds: CharacterServiceIds): Promise<StreamingAvatarSettings> {
+  const stored = await loadStreamingAvatarSettingsFromDB();
+  await saveStreamingAvatarSettingsToDB(withAllCharacterIds(stored, characterIds));
+  const confirmed = await loadStreamingAvatarSettingsFromDB();
+  if (JSON.stringify(confirmed.characterIds) !== JSON.stringify(normalizeCharacterIds(characterIds))) {
+    throw new Error("Relecture différente : identifiants non confirmés. Rechargez la page.");
+  }
+  return confirmed;
 }
 
 /** Rewrites one character only, over the stored settings read just before. */

@@ -240,3 +240,34 @@ Deux décisions restent à Ulrich : l’appareil réglé sur « avatar » face a
 ### 9.6 Avis
 
 On peut coder ce lot **après** avoir intégré 9.1 à 9.4 dans les sections 2 à 7 (ou en les laissant ici comme règles qui priment). Aucune autre question ouverte pour Ulrich.
+
+## 10. Identifiants centraux par personnage et par service (lot 1, 15 décembre 2026)
+
+Décision d'Ulrich (15 décembre) : **l'identifiant d'un personnage chez un service se saisit une seule fois, à un seul
+endroit, et vaut pour toutes les sandbox et la production**. Ce qui reste libre par environnement : **quel service** un
+personnage utilise (Romed essaie Anam, la production reste sur Tavus), les deux pointant sur les mêmes identifiants.
+Cela corrige la PR 537, qui avait aussi rendu commun le service vidéo choisi.
+
+| Quoi | Où | Par environnement ? |
+|---|---|---|
+| Face Tavus, avatar et voix Anam / HeyGen, agent ou image LemonSlice, persona Nuance, par personnage | `characterIds.<personnage>.<service>.<champ>`, ligne **production** de `ava_streaming_avatar_settings` | Non, commun |
+| Voice ID par fournisseur (Gradium, Fish, ElevenLabs, Inworld, Cartesia), par personnage | ligne **production** de `ava_tts_character_voices` | Non, commun (une ligne sandbox est ignorée) |
+| Service vidéo choisi par personnage (`tavus`, `anam`…, ou « Pas de vidéo ») | `characterLinks.<personnage>.provider` | **Oui** |
+| Fournisseur de voix du personnage | `character_runtime_profiles.tts_provider` | **Oui** |
+| Comportement du service (expressivité Nuance, émotions Tavus), délais, qualité, langues | lignes de l'environnement | Oui |
+
+Écran : **Personnages › Identifiants** ([CharacterIdentifiersPanel](../src/components/admin/CharacterIdentifiersPanel.tsx)),
+un état par personnage (« ✓ complet » ou « ⚠ manque : … »), une sauvegarde. Les liens (`characterLinks`) et le Face
+(`tavus.characters.<clé>.faceId`) sont **remplis à la lecture** depuis `characterIds` et retirés à l'écriture : aucun autre
+écran ne les modifie (Réglages personnages › Vidéo choisit le service et les lit en lecture seule).
+
+Garde de publication ([characterReadiness.ts](../src/services/characterReadiness.ts)) : contrôles « Avatar vidéo »
+(service avec ses identifiants, ou « Pas de vidéo » explicite ; aucun choix = manque) et « Voix du fournisseur » (la voix
+du fournisseur choisi existe dans le catalogue partagé ; la copie du profil ne compte pas). Dans Orchestration, un
+personnage inactif ne s'active pas tant qu'un contrôle manque ; contrôles illisibles = activation fermée.
+
+Lecture d'anciennes lignes : sans `characterIds`, les identifiants sont repris du lien du service choisi et du Face de
+`tavus.characters` ; le premier enregistrement écrit `characterIds` et retire les copies.
+
+Hors lot : fiches Notion d'Ava et Léo, voix et visages à générer, activation d'Ava ou Léo, et leur présence dans
+Orchestration (suite : [prompt de reprise du lot 2](prompt_reprise_personnages_ids_lot_2.md)).

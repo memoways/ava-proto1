@@ -5,12 +5,12 @@ import type { CharacterVideoChoice } from "@/services/streamingAvatar/settings";
 import type { OutputMode } from "@/services/streamingAvatar/types";
 import { CharacterVideoLinkEditor, characterVideoSummary } from "./CharacterVideoLinkEditor";
 
-function show(characterKey: string, choice: CharacterVideoChoice, configuredMode: OutputMode = "streaming_avatar") {
+function show(characterKey: string, choice: CharacterVideoChoice, configuredMode: OutputMode = "streaming_avatar", characterIds = streamingAvatarDefaults.characterIds) {
   render(
     <CharacterVideoLinkEditor
       characterKey={characterKey}
       characterName={characterKey === "max" ? "Max" : "Emma"}
-      settings={streamingAvatarDefaults}
+      settings={{ ...streamingAvatarDefaults, characterIds }}
       choice={choice}
       onChange={vi.fn()}
       configuredMode={configuredMode}
@@ -19,9 +19,10 @@ function show(characterKey: string, choice: CharacterVideoChoice, configuredMode
 }
 
 describe("CharacterVideoLinkEditor", () => {
-  it("warns that Emma's empty Anam fields would take Max's face and voice", () => {
+  it("says which central ID Emma's Anam link still lacks, and where to enter it", () => {
     show("emma", { link: { provider: "anam" }, tavus: {} });
-    expect(screen.getByRole("alert").textContent).toContain("Avatar ID, Voice ID vidéo");
+    expect(screen.getByRole("alert").textContent).toContain("manque Avatar ID");
+    expect(screen.getByRole("link", { name: /Identifiants/ })).toBeTruthy();
   });
 
   it("warns about Emma's missing Tavus face", () => {
@@ -29,10 +30,16 @@ describe("CharacterVideoLinkEditor", () => {
     expect(screen.getByRole("alert").textContent).toContain("Face ID");
   });
 
-  it("stays quiet once the fields are filled, and for Max", () => {
-    show("emma", { link: { provider: "anam", avatarId: "a", voiceId: "v" }, tavus: {} });
-    show("max", { link: { provider: "anam" }, tavus: {} });
+  it("stays quiet once the central IDs are filled", () => {
+    show("emma", { link: { provider: "anam" }, tavus: {} }, "streaming_avatar", { emma: { anam: { avatarId: "a", voiceId: "v" } } });
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows the central IDs read-only: an ID is never typed in the character settings", () => {
+    show("emma", { link: { provider: "anam" }, tavus: {} }, "streaming_avatar", { emma: { anam: { avatarId: "a1" } } });
+    const field = screen.getByLabelText("Avatar ID Emma") as HTMLInputElement;
+    expect(field.value).toBe("a1");
+    expect(field.readOnly).toBe(true);
   });
 
   it("says what Max's next call gives under the global switch", () => {

@@ -38,6 +38,7 @@ import {
 import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import { loadCharacterPublicationGaps } from "@/services/characterReadiness";
 import { SpeechPaceFields } from "@/components/SpeechPaceFields";
 import { normalizeSpeechPace } from "@/services/speechPace";
 
@@ -54,6 +55,8 @@ export default function GameMasterConfigTab() {
   const [savedGameplay, setSavedGameplay] = useState(gameplay);
   const [profiles, setProfiles] = useState<CharacterRuntimeProfile[]>([]);
   const [savedActivation, setSavedActivation] = useState<Record<string, boolean>>({});
+  /** What each character lacks to be activated (`null`: checks unreadable). Switching on stays closed meanwhile. */
+  const [gaps, setGaps] = useState<Record<string, string[] | null>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const confirmLeave = useConfirmLeave();
@@ -75,6 +78,7 @@ export default function GameMasterConfigTab() {
       setSavedGameplay(nextGameplay);
       setProfiles(sortedProfiles);
       setSavedActivation(Object.fromEntries(supportedProfiles.map((profile) => [profile.id, profile.enabled])));
+      void loadCharacterPublicationGaps(sortedProfiles).then(setGaps);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Chargement de l’orchestration impossible");
     } finally {
@@ -400,8 +404,20 @@ export default function GameMasterConfigTab() {
                       ? "Disponible à l’entrée et comme retour de conversation"
                       : "Disponible à l’entrée et comme destination de passage"}
                   </p>
+                {(() => {
+                  const missing = gaps[profile.character_key];
+                  const blocked = !profile.enabled && (missing === undefined || missing === null || missing.length > 0);
+                  return blocked ? (
+                    <p className="text-xs text-amber-300/90" data-testid={`activation-gap-${profile.character_key}`}>
+                      {missing === undefined ? "Vérification en cours…" : missing === null
+                        ? "Contrôles illisibles : activation fermée."
+                        : `Manque : ${missing.join(", ")}`}
+                    </p>
+                  ) : null;
+                })()}
                 </div>
                 <Switch
+                  disabled={!profile.enabled && !(gaps[profile.character_key]?.length === 0)}
                   checked={profile.enabled}
                   onCheckedChange={(checked) => setProfiles((current) => current.map((candidate) =>
                     candidate.id === profile.id ? { ...candidate, enabled: checked } : candidate

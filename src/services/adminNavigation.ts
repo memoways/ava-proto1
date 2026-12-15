@@ -24,6 +24,7 @@ export const TAB_GROUPS: AdminTabGroup[] = [
   ] },
   { id: "characters", path: "personnages", label: "🎭 Personnages", description: "Fiches des personnages.", tabs: [
     { id: "character-editor", path: "editeur", label: "Éditeur personnage", description: "Lire et modifier la fiche d'un personnage." },
+    { id: "character-ids", path: "identifiants", label: "Identifiants", description: "Face, avatar, agent, persona et voix de chaque personnage, saisis une seule fois pour tous les environnements." },
   ] },
   { id: "conversation", path: "conversation", label: "💬 Conversation", description: "Comment le personnage parle et se conduit.", tabs: [
     { id: "gamemaster", path: "orchestration", label: "Orchestration", description: "Configuration du directeur qui analyse chaque tour." },

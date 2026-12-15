@@ -4,6 +4,33 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Personnages : identifiants centraux par service, lot 1] — 2026-12-15
+
+### Added
+- Écran **Personnages › Identifiants** : une ligne par personnage du registre (Max, Emma, Ava, Léo) avec, repliés, ses
+  identifiants **par service vidéo** (Tavus Face, Anam avatar + voix, HeyGen avatar + voix, LemonSlice agent ou image,
+  Nuance persona) et **par fournisseur de voix** (Gradium, Fish, ElevenLabs, Inworld, Cartesia). Un état par ligne
+  (« ✓ complet » ou « ⚠ manque : … »), une seule sauvegarde, entraîneur de Face Tavus repris pour attribuer un Face sans
+  le copier. Les identifiants valent pour **tous les environnements, production comprise** (ligne production de
+  `ava_streaming_avatar_settings.characterIds` et de `ava_tts_character_voices`).
+- Garde de publication : `readiness()` (déplacée dans `characterReadiness.ts`) compte « Avatar vidéo » (service choisi avec
+  ses identifiants, ou « Pas de vidéo » explicite) et « Voix du fournisseur » (présente dans le catalogue partagé). Dans
+  Orchestration, un personnage inactif ne s'active pas tant qu'un contrôle manque ; la ligne dit quoi.
+
+### Changed
+- Le **service vidéo** de chaque personnage redevient propre à chaque environnement (Romed essaie Anam, la production
+  reste sur Tavus), mais il pointe sur les identifiants centraux : ils ne se saisissent plus nulle part ailleurs
+  (Réglages personnages et Streaming Avatar Config les affichent en lecture seule). Corrige la partie « service vidéo
+  commun » du lot précédent.
+- Les voix du catalogue sont communes (ligne production lue par tous ; une ligne sandbox est ignorée) ; le jeu lit la voix du
+  fournisseur de son profil dans ce catalogue, avec la copie du profil en repli.
+- Toutes les listes de personnages (voix, blocs Tavus) dérivent du registre `AVA_CHARACTER_REGISTRY`.
+- Ancien panneau « Voix des personnages » de Technique › Configuration TTS retiré (remplacé par un lien).
+
+### Migration de lecture (sans SQL)
+- Une ligne sans `characterIds` est lue depuis ses anciens emplacements (lien du service choisi, Face de `tavus.characters`) ;
+  le premier enregistrement écrit `characterIds` et retire les copies.
+
 ## [Avatars : un seul choix par personnage, pour tous les environnements] — 2026-12-15
 
 ### Changed

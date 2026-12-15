@@ -31,6 +31,9 @@ export const AVA_CHARACTER_REGISTRY = createCharacterRegistry([
   { key: "leo", displayName: "Léo", availability: "unavailable" },
 ] as const);
 
+/** Every registered character key, in registry order (`max`, `emma`, `ava`, `leo`). */
+export const AVA_CHARACTER_KEYS: readonly string[] = AVA_CHARACTER_REGISTRY.entries.map((entry) => entry.key);
+
 export function registeredCharacter<Key extends string>(
   registry: CharacterRegistry<Key>,
   rawKey: unknown,

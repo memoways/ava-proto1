@@ -173,7 +173,7 @@ describe("LemonSlice settings normalization", () => {
 describe("Tavus Echo tag and per-character settings (lot 1)", () => {
   it("defaults to dejected with empty Max and Emma overrides", () => {
     expect(streamingAvatarDefaults.tavus.echoEmotion).toBe("dejected");
-    expect(normalize({}).tavus.characters).toEqual({ max: {}, emma: {} });
+    expect(normalize({}).tavus.characters).toEqual({ max: {}, emma: {}, ava: {}, leo: {} });
   });
 
   it("derives the Echo tag from the speaking emotion for settings saved before lot 1", () => {
@@ -207,7 +207,7 @@ describe("Tavus Echo tag and per-character settings (lot 1)", () => {
     expect(value.leo).toEqual({ faceId: "r-leo" });
     expect(value.broken).toEqual({});
     expect(value).not.toHaveProperty("Bad Key");
-    expect(normalize({ tavus: { characters: [1] } }).tavus.characters).toEqual({ max: {}, emma: {} });
+    expect(normalize({ tavus: { characters: [1] } }).tavus.characters).toEqual({ max: {}, emma: {}, ava: {}, leo: {} });
   });
 
   it("resolves a character: each set override wins, the rest stays global", () => {
@@ -255,7 +255,7 @@ describe("Tavus voice source (Ava audio or PAL voice)", () => {
     }).tavus;
     expect(legacy.voiceSource).toBe("ava");
     expect(legacy).toMatchObject({ replicaId: "r", personaId: "pipecat0", echoEmotion: "dejected" });
-    expect(legacy.characters).toEqual({ max: {}, emma: {} });
+    expect(legacy.characters).toEqual({ max: {}, emma: {}, ava: {}, leo: {} });
   });
 
   it("keeps a saved global source and per-character overrides, drops unknown values", () => {
