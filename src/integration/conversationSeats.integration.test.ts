@@ -12,6 +12,8 @@ const migration = await readFile(new URL("../../supabase/migrations/202612141200
 
 const lineStatusMigration = await readFile(new URL("../../supabase/migrations/20261215100000_conversation_line_status.sql", import.meta.url), "utf8");
 
+const festivalMigration = await readFile(new URL("../../supabase/migrations/20261215160000_festival_budget.sql", import.meta.url), "utf8");
+
 /** Player n owns session n (uuids built from the index). */
 const player = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const session = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -76,16 +78,20 @@ describe("conversation seats (Soleure lot 1)", () => {
         as $$ select candidate is not null and exists (select 1 from public.admin_users where user_id = candidate) $$;
       grant execute on function private.is_admin_member(uuid) to authenticated, service_role;
       create table public.admin_settings (key text, environment_id text, value jsonb, primary key (key, environment_id));
-      create table public.sessions (id uuid primary key, user_id uuid, started_at timestamptz, environment_id text not null);
+      create table public.sessions (id uuid primary key, user_id uuid, started_at timestamptz, environment_id text not null,
+        ended_at timestamptz, duration_seconds integer, first_max_response_at timestamptz, streaming_avatar_first_frame_ms integer);
+      create table public.audio_latencies (environment_id text, direction text, created_at timestamptz default now(), tts_text_len integer, metadata_json jsonb);
+      create table public.llm_usage (session_id uuid, created_at timestamptz default now(), cost_usd numeric, status text);
       create table private.game_rate_limits (user_id uuid, bucket text, window_started_at timestamptz,
         request_count integer, primary key (user_id, bucket));
     `);
     for (let n = 1; n <= 20; n++) {
-      await db.query("insert into public.sessions values ($1, $2, now(), 'prod')", [session(n), player(n)]);
+      await db.query("insert into public.sessions (id, user_id, started_at, environment_id) values ($1, $2, now(), 'prod')", [session(n), player(n)]);
     }
-    await db.query("insert into public.sessions values ($1, $2, now(), 'sandbox-ulrich')", [session(99), player(99)]);
+    await db.query("insert into public.sessions (id, user_id, started_at, environment_id) values ($1, $2, now(), 'sandbox-ulrich')", [session(99), player(99)]);
     await db.exec(migration);
     await db.exec(lineStatusMigration);
+    await db.exec(festivalMigration);
   }, 30_000);
   afterAll(async () => { await db?.close(); });
   beforeEach(async () => {

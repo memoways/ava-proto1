@@ -1,10 +1,12 @@
 import { normalizeCharacterNames } from "@/services/characterNames";
+import { startConnectionMeter } from "@/services/usageMeter";
 import { LocalTTSOutput } from "./localTtsOutput";
 import { AvatarVideoRecorder, observeVideoCallbacks, observeVideoOutput, type VideoRecorderOptions } from "./videoDiagnostics";
 import type {
   OutputMode,
   ResponseOutput,
   ResponseOutputCallbacks,
+  ResponseOutputPrepareContext,
   ResponseOutputTurnContext,
   StreamingAvatarProviderId,
   StreamingAvatarSettings,
@@ -98,8 +100,39 @@ export async function createResponseOutput(
     model: () => output?.model,
     source: () => output?.videoStatsSource?.(),
   });
-  output = await avatarProviders[provider](context.avatarSettings, observeVideoCallbacks(context.callbacks ?? {}, recorder));
-  return observeVideoOutput(withCanonicalCharacterNames(output), recorder);
+  let meter: { stop(): void } | null = null;
+  const stopMeter = () => { meter?.stop(); meter = null; };
+  const callbacks = context.callbacks ?? {};
+  output = await avatarProviders[provider](context.avatarSettings, observeVideoCallbacks({
+    ...callbacks,
+    onDisconnected: (reason) => { stopMeter(); callbacks.onDisconnected?.(reason); },
+  }, recorder));
+  return meterVideoMinutes(observeVideoOutput(withCanonicalCharacterNames(output), recorder), {
+    start: (sessionId) => { stopMeter(); meter = startConnectionMeter({ kind: "video", provider, sessionId }); },
+    stop: stopMeter,
+  });
+}
+
+/** Counts the minutes the provider streams: from the connection to its end (hang-up, loss, failure). */
+export function meterVideoMinutes(output: ResponseOutput, meter: { start(sessionId: string): void; stop(): void }): ResponseOutput {
+  return new Proxy(output, {
+    get(target, prop) {
+      if (prop === "prepare") {
+        return async (context: ResponseOutputPrepareContext) => {
+          meter.start(context.sessionId);
+          try {
+            await target.prepare(context);
+          } catch (error) {
+            meter.stop();
+            throw error;
+          }
+        };
+      }
+      if (prop === "dispose") return () => { meter.stop(); return target.dispose(); };
+      const value = Reflect.get(target, prop, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
 }
 
 /** Video settings asked of the active service, for the diagnostic (technical values only). */

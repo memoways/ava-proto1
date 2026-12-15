@@ -3,9 +3,15 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-15 (Personnages : identifiants saisis une seule fois)  
+> **Last Updated**: 2026-12-15 (Soleure : la vue « Festival »)  
 
 ---
+
+## 2026-12-15 — Savoir ce que coûte une journée de festival
+
+À Soleure, personne ne pourra ouvrir cinq consoles pour savoir si l'argent tient jusqu'au soir. Un écran « Festival »
+réunit les places en direct, les conversations, les refus et le coût estimé face à l'enveloppe. Si la vidéo coûte trop,
+les nouveaux appels passent en voix, à la main ou au plafond ; une conversation commencée va toujours à son terme.
 
 ## 2026-12-15 — Un identifiant, une seule fois
 

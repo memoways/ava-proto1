@@ -4,6 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Soleure : vue « Festival », budget et mesure (lot 2)] — 2026-12-15
+
+### Added
+- Back-office **Diffusion › Festival** : places en direct (bail expiré exclu), conversations vidéo et voix, refus, passages
+  de vidéo en voix, minutes vidéo, crédits voix, coût du modèle et minutes de transcription, par jour (heure de Zurich) et
+  en cumul ; coût estimé face à une enveloppe saisie, alertes à 50, 80 et 100 % ; export CSV pour le bilan.
+- Garde vidéo, décidée par le serveur dans `acquire_conversation_seat` : « Voix partout », plafond de minutes vidéo par
+  jour, ou 100 % de l'enveloppe → les nouveaux appels partent en voix, limites de places allumées ou non.
+- Mesure : `src/services/usageMeter.ts` envoie toutes les 15 s la durée de chaque flux vidéo et Deepgram
+  (`report_conversation_usage`, bornée à la durée de la session).
+- Migration `20261215160000_festival_budget.sql` : table privée `conversation_usage`, fonctions `private.festival_*`,
+  `admin_festival_report`. Réglage `festival_budget`, propre à chaque environnement.
+- Plan `docs/plan_soleure_budget_mesure.md`, prompt `docs/prompt_reprise_soleure_lot_3.md`.
+
+### Unchanged
+- Sans réglage, aucun appel ne change. Une conversation en cours n'est jamais coupée. Une panne du calcul laisse partir
+  l'appel. Aucune Edge Function modifiée ; aucun réglage de production écrit.
+
 ## [Personnages : identifiants centraux par service, lot 1] — 2026-12-15
 
 ### Added

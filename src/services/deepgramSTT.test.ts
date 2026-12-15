@@ -4,6 +4,8 @@ const authenticatedFunctionFetch = vi.hoisted(() => vi.fn());
 
 vi.mock("./latencyTelemetry", () => ({ recordAudioLatency: vi.fn() }));
 vi.mock("./gameAuth", () => ({ authenticatedFunctionFetch }));
+const usage = vi.hoisted(() => ({ create: vi.fn(), add: vi.fn(), stop: vi.fn() }));
+vi.mock("./usageMeter", () => ({ createUsageMeter: usage.create.mockReturnValue(usage) }));
 
 import {
   buildDeepgramWebSocketUrl,
@@ -51,6 +53,31 @@ describe("Deepgram token diagnostics", () => {
       expect(startRecording).toHaveBeenCalledWith(150);
     } finally { stt.stop(); }
     expect(stopTrack).toHaveBeenCalledOnce();
+  });
+
+  it("measures the audio sent, never a pause between two chunks", async () => {
+    authenticatedFunctionFetch.mockResolvedValue(new Response(JSON.stringify({ key: "temporary-jwt" })));
+    let socket: { readyState: number; onopen?: () => void } | undefined;
+    let recorder: { ondataavailable?: ((event: { data: Blob }) => void) | null } | undefined;
+    const keepSocket = (instance: typeof socket) => { socket = instance; };
+    const keepRecorder = (instance: object) => { recorder = instance; };
+    vi.stubGlobal("WebSocket", class { static OPEN = 1; readyState = 0; constructor() { keepSocket(this); } send() {} close() {} });
+    vi.stubGlobal("MediaRecorder", class { static isTypeSupported() { return true; } state = "recording"; constructor() { keepRecorder(this); } start() {} stop() {} });
+    const now = vi.spyOn(performance, "now").mockReturnValue(1_000);
+    usage.add.mockClear(); usage.stop.mockClear();
+    const stt = new DeepgramSTT(vi.fn(), { initialStream: { getTracks: () => [] } as unknown as MediaStream });
+    try {
+      await stt.start();
+      socket!.readyState = 1;
+      socket!.onopen!();
+      const chunk = (at: number, text = "x") => { now.mockReturnValue(at); recorder!.ondataavailable!({ data: new Blob([text]) }); };
+      chunk(1_150);
+      chunk(1_300);
+      chunk(61_300);
+      chunk(61_450, "");
+      expect(usage.add.mock.calls.map(([ms]) => ms)).toEqual([150, 150, 500]);
+    } finally { stt.stop(); now.mockRestore(); }
+    expect(usage.stop).toHaveBeenCalledOnce();
   });
 
   it("turns an upstream grant permission failure into an actionable message", async () => {
