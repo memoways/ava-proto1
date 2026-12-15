@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Tavus : seulement les Faces créés par le compte] — 2026-12-15
+
+### Fixed
+- Back-office, Streaming Avatar Config, bloc Tavus : la liste des Faces ne montre plus les avatars de stock de Tavus,
+  seulement ceux créés par le compte. La sonde `tavus-catalog` de `streaming-avatar-session` demande
+  `face_type=user` (100 au plus) ; avant, elle lisait les 25 premiers Faces, tous de stock, et les Faces de Max
+  n'apparaissaient pas. Edge Function à redéployer.
+
 ## [Soleure : places simultanées et stations vidéo (lot 1)] — 2026-12-14
 
 ### Added

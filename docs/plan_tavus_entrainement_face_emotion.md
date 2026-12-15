@@ -193,7 +193,7 @@ Livré (front seul, aucune migration, Edge Function inchangée, aucun appel d'é
 - Dépendance `tus-js-client` 4.3.1 (justification au CHANGELOG) ; `package-lock.json` mis à jour.
 - Tests : voir CHANGELOG ; aucune requête réseau, aucun entraînement.
 
-Limites connues : la liste vient de `GET /v2/faces?limit=25` (limite 25 Faces, ordre rendu par Tavus ; la sonde fait aussi les lectures
+Limites connues : la liste vient de `GET /v2/faces?face_type=user&limit=100` depuis le 15 décembre 2026 (Faces créés par le compte seulement ; avant, `limit=25` sans filtre ne montrait que des Faces de stock ; la sonde fait aussi les lectures
 PAL/personas/replicas, lecture seule) ; la taille d'objet maximale de Lovable Cloud reste à éprouver en recette
 (repli URL prêt) ; `bun.lock` / `bun.lockb` non régénérés.
 

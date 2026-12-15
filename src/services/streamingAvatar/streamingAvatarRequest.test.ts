@@ -16,6 +16,7 @@ import {
   safeTavusFaceName,
   safeTavusTrainingVideoUrl,
   stripAnamCueTags,
+  TAVUS_CUSTOM_FACES_PATH,
   summarizeTavusPalVoice,
   withAnamCue,
   buildNuanceSessionTokenRequest,
@@ -523,7 +524,14 @@ describe("Tavus Face response", () => {
     expect(list.map((face) => [face.faceId, face.stage])).toEqual([["a1", "preview"], ["a2", "training"]]);
     expect(normalizeTavusFaceList([{ face_id: "b1" }]).map((face) => face.faceId)).toEqual(["b1"]);
     expect(normalizeTavusFaceList("nope")).toEqual([]);
-    expect(normalizeTavusFaceList({ data: Array.from({ length: 40 }, (_, i) => ({ face_id: `f${i}` })) })).toHaveLength(25);
+    expect(normalizeTavusFaceList({ data: Array.from({ length: 120 }, (_, i) => ({ face_id: `f${i}` })) })).toHaveLength(100);
+  });
+
+  it("asks Tavus for the custom Faces only, never the stock ones", () => {
+    const query = new URLSearchParams(TAVUS_CUSTOM_FACES_PATH.split("?")[1]);
+    expect(TAVUS_CUSTOM_FACES_PATH.startsWith("faces?")).toBe(true);
+    expect(query.get("face_type")).toBe("user");
+    expect(query.get("limit")).toBe("100");
   });
 
   it("removes links from any relayed Tavus text", () => {

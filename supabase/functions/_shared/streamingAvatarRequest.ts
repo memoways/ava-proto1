@@ -526,8 +526,16 @@ export function normalizeTavusFace(value: unknown): NormalizedTavusFace {
   };
 }
 
+/** Most Faces read in one call; also the cap of the normalized list. */
+export const TAVUS_FACE_LIST_LIMIT = 100;
+/**
+ * Custom Faces of the account only. Without `face_type`, Tavus returns its stock Faces first,
+ * which hid ours beyond the first page.
+ */
+export const TAVUS_CUSTOM_FACES_PATH = `faces?face_type=user&limit=${TAVUS_FACE_LIST_LIMIT}`;
+
 /** `GET /v2/faces` response (`data` array, or a bare array) to normalized Faces. */
-export function normalizeTavusFaceList(value: unknown, limit = 25): NormalizedTavusFace[] {
+export function normalizeTavusFaceList(value: unknown, limit = TAVUS_FACE_LIST_LIMIT): NormalizedTavusFace[] {
   const raw = asRecord(value);
   const list = Array.isArray(value)
     ? value
