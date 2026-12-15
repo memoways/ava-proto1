@@ -186,8 +186,8 @@ export async function getTavusFaceStatus(faceId: string): Promise<TavusFace> {
 }
 
 /**
- * Admin only: the Faces of the Tavus account with their status, read-only. Uses the existing
- * `tavus-catalog` probe (one GET, no write), so no Edge change is needed.
+ * Admin only: the custom Faces of the Tavus account (never the stock ones) with their status,
+ * read-only, through the `tavus-catalog` probe, which applies the filter.
  */
 export async function listTavusFaces(): Promise<TavusFace[]> {
   const response = await authenticatedFunctionFetch(`${ENDPOINT}?probe=tavus-catalog`, {

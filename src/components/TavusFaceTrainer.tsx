@@ -347,7 +347,7 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
 
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-medium">Faces du compte Tavus</p>
+            <p className="text-sm font-medium">Faces créés sur votre compte Tavus</p>
             <Button size="sm" variant="outline" onClick={refreshFaces} disabled={loadingFaces}>
               {loadingFaces ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
               Rafraîchir
@@ -356,7 +356,7 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
           {polling && <p className="text-xs text-muted-foreground">Suivi automatique toutes les 30 s tant qu'un entraînement est en cours.</p>}
           {listError && <p className="text-xs text-destructive">{listError}</p>}
           {!listError && !loadingFaces && faces.length === 0 && (
-            <p className="text-xs text-muted-foreground">Aucun Face renvoyé par Tavus.</p>
+            <p className="text-xs text-muted-foreground">Aucun Face créé sur votre compte Tavus.</p>
           )}
           <ul className="space-y-2">
             {faces.map((face) => {

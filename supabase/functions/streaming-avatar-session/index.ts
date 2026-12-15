@@ -20,6 +20,7 @@ import {
   normalizeTavusFaceList,
   parseTavusTrainingStoragePath,
   redactTavusText,
+  TAVUS_CUSTOM_FACES_PATH,
   safeDailyRoomUrl,
   safeLemonSliceWebSocketAddress,
   safeProviderId,
@@ -86,7 +87,7 @@ serve(async (req) => {
         }
       };
       const withoutText = ({ status, body }: { status: number; body: string }) => ({ status, body });
-      const faces = await fetchList("faces?limit=25");
+      const faces = await fetchList(TAVUS_CUSTOM_FACES_PATH);
       let faceStatuses: ReturnType<typeof normalizeTavusFaceList> = [];
       try {
         faceStatuses = normalizeTavusFaceList(JSON.parse(faces.text));

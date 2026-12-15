@@ -1,3 +1,8 @@
+**Tavus : liste limitée aux Faces créés par le compte (15 décembre, Edge Function + libellé)** : Streaming Avatar
+Config ne montre plus les avatars de stock ; la sonde `tavus-catalog` demande `face_type=user` (avant : 25 premiers
+Faces, tous de stock). Redéploiement de `streaming-avatar-session` via Lovable : voir le compte rendu du lot.
+[Plan](plan_tavus_entrainement_face_emotion.md).
+
 **Soleure, lot 1 : places simultanées et stations vidéo (14 décembre, code + SQL, désactivé par défaut)** : le serveur
 compte les conversations par environnement (2 vidéo + 10 voix réglables dans Conversation › Orchestration). La vidéo
 va seulement aux stations déclarées par un lien `?station=…` ; 3e vidéo → voix ; 11e voix → « La ligne de [personnage]
