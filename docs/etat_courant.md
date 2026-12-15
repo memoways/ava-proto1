@@ -1,3 +1,9 @@
+**HeyGen LiveAvatar : SDK 0.0.23 (15 décembre, code client, aucune migration)** : mise à jour demandée par HeyGen avant le
+déploiement de Chrome 160 (semaine du 5 janvier 2027) ; en 0.0.21 ou moins l'avatar peut devenir invisible et muet.
+`voiceChat` passe à `{ autoStart: false, defaultMuted: true }` : le SDK ne sollicite plus jamais le micro. Aucun
+redéploiement Edge. **À faire par Ulrich : une conversation HeyGen sur `sandbox-ulrich` (image, voix, pas de demande de
+micro) avant tout usage en production.** [Plan](plan_heygen_liveavatar_mise_a_jour.md).
+
 **Tavus : liste limitée aux Faces créés par le compte (15 décembre, Edge Function + libellé)** : Streaming Avatar
 Config ne montre plus les avatars de stock ; la sonde `tavus-catalog` demande `face_type=user` (avant : 25 premiers
 Faces, tous de stock). Redéploiement de `streaming-avatar-session` via Lovable : voir le compte rendu du lot.

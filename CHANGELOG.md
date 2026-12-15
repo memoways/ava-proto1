@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [HeyGen LiveAvatar : SDK 0.0.23 avant Chrome 160] — 2026-12-15
+
+### Changed
+- `@heygen/liveavatar-web-sdk` 0.0.19 → 0.0.23. HeyGen demande cette version (au plus tard le 5 janvier 2027) : Chrome 160
+  change le traitement des pistes WebRTC, et le SDK 0.0.21 ou plus ancien peut laisser l'avatar sans image ni son.
+  Le SDK embarque `livekit-client` 2.26.3 (avant 2.15.7) ; la copie propre de `@nuancelabs/js-sdk` disparaît, Nuance
+  utilise la même.
+- `providers/heygen.ts` : `voiceChat: { autoStart: false, defaultMuted: true }`. La session ne demande plus du tout le
+  micro (il reste réservé au STT d'Ava) ; `defaultMuted` reste en seconde garde.
+
 ## [Tavus : seulement les Faces créés par le compte] — 2026-12-15
 
 ### Fixed
