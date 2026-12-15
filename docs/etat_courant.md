@@ -1,3 +1,7 @@
+**Tavus : upload de vidéo remis en évidence (15 décembre, code client, aucune migration)** : l'entraînement d'un nouveau
+Face à partir d'une vidéo téléversée est dans **Personnages › Identifiants**, en haut, toujours ouvert (il était replié
+en bas depuis #539). Rien d'autre ne change.
+
 **Soleure, lot 2 : vue « Festival », budget et mesure (15 décembre, code + SQL)** : écran **Diffusion › Festival** avec
 places en direct, consommation par jour et en cumul, coût estimé face à une enveloppe (alertes à 50, 80, 100 %), plafond
 de minutes vidéo par jour, coupe-circuit « Voix partout » et export CSV. La garde est décidée par le serveur et ne coupe

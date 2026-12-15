@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronRight, Loader2, RefreshCw, Upload } from "lucide-react";
+import { Loader2, RefreshCw, Upload } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
@@ -63,7 +62,6 @@ const errorText = (error: unknown) => (error instanceof Error ? error.message : 
  */
 export default function TavusFaceTrainer({ characters, characterLabels, onAssign }: Props) {
   const characterKeys = Object.keys(characterLabels);
-  const [open, setOpen] = useState(false);
   const [targetKey, setTargetKey] = useState(characterKeys[0] ?? "max");
   const targetLabel = characterLabels[targetKey] ?? targetKey;
 
@@ -122,14 +120,14 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
   }, []);
 
   useEffect(() => {
-    if (open && !loadedRef.current) {
+    if (!loadedRef.current) {
       loadedRef.current = true;
       void refreshFaces();
     }
-  }, [open, refreshFaces]);
+  }, [refreshFaces]);
 
-  // Polling every 30 s, only while the block is open and a Face is still training.
-  const polling = open && hasTavusFaceInProgress(faces);
+  // Polling every 30 s, only while a Face is still training.
+  const polling = hasTavusFaceInProgress(faces);
   useEffect(() => {
     if (!polling) return;
     const timer = window.setInterval(() => {
@@ -227,13 +225,14 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
   };
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="space-y-3 rounded-md border p-3">
-      <CollapsibleTrigger className="group flex w-full items-center gap-2 text-left">
-        <ChevronRight className="h-4 w-4 transition-transform group-data-[state=open]:rotate-90" />
-        <span className="text-sm font-medium">Entraîner un Face (vidéo)</span>
-        <span className="text-xs text-muted-foreground">Phoenix-4.5 · aperçu en minutes, affinage en quelques heures</span>
-      </CollapsibleTrigger>
-      <CollapsibleContent className="space-y-4">
+    <section data-testid="tavus-face-trainer" className="space-y-4 rounded-md border-2 border-primary/30 p-4">
+      <div className="space-y-1">
+        <h3 className="text-base font-semibold">🎬 Entraîner un nouveau personnage vidéo (Tavus)</h3>
+        <p className="text-xs text-muted-foreground">
+          Téléversez une vidéo du personnage : Tavus en fait un Face Phoenix-4.5 (aperçu en minutes, affinage en quelques heures), que vous attribuez ensuite à Max, Emma, Ava ou Léo.
+        </p>
+      </div>
+      <div className="space-y-4">
         <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
           <li>mp4 ou webm, 1080p minimum, 25 images/s minimum, 750 Mo au maximum.</li>
           <li>30 s en parlant, puis 30 s immobile, lèvres fermées, regard caméra ; visage sérieux, sans sourire.</li>
@@ -394,7 +393,7 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
             })}
           </ul>
         </div>
-      </CollapsibleContent>
+      </div>
 
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>
@@ -411,6 +410,6 @@ export default function TavusFaceTrainer({ characters, characterLabels, onAssign
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Collapsible>
+    </section>
   );
 }

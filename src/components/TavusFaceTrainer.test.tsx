@@ -46,7 +46,7 @@ function renderTrainer(onAssign = vi.fn(), characters = {}) {
   return onAssign;
 }
 
-const openBlock = () => fireEvent.click(screen.getByText("Entraîner un Face (vidéo)"));
+const openBlock = () => undefined; // the block is always open: nothing to click
 
 describe("TavusFaceTrainer", () => {
   beforeEach(() => {
@@ -55,9 +55,11 @@ describe("TavusFaceTrainer", () => {
   });
   afterEach(cleanup);
 
-  it("starts nothing and reads nothing from Tavus until the block is opened", () => {
+  it("is shown open, lists the Faces at once and starts no training by itself", async () => {
     renderTrainer();
-    expect(mocks.listTavusFaces).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: /Entraîner un nouveau personnage vidéo/ })).toBeInTheDocument();
+    expect(screen.getByLabelText("Vidéo d'entraînement")).toBeInTheDocument();
+    await waitFor(() => expect(mocks.listTavusFaces).toHaveBeenCalledTimes(1));
     expect(mocks.trainTavusFace).not.toHaveBeenCalled();
   });
 
