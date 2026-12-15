@@ -1,13 +1,17 @@
 /**
- * Frozen reference check (structural work S2, lot 3) — pure, read-only.
+ * Reference check (structural work S2, lot 3) — pure, read-only.
  *
  * Compares every `ava_*` setting, character profile, character sheet and published orchestration of each
- * environment with the SHA-256 reference of sandbox-ulrich frozen on 2026-12-08. The reference holds
- * fingerprints only (public repository): a difference is detected, the former value is not known here.
+ * environment with a reference made of SHA-256 fingerprints. The screen takes it live from sandbox-ulrich
+ * (`referenceFromEnvironment`, decision of 2026-12-15); the snapshot frozen on 2026-12-08 stays in docs/
+ * as an archive in the same format.
  *
  * Format and sources: docs/plan_configuration_commune.md (§ Lot 3).
  */
 import { ENVIRONMENT_IDS, resolveSettingRows, type EnvironmentId } from "@/services/environmentContext";
+
+/** The environment the others must follow (Ulrich, 2026-12-15). */
+export const REFERENCE_ENVIRONMENT: EnvironmentId = "sandbox-ulrich";
 
 export interface FrozenReference {
   environment: string;
@@ -160,24 +164,79 @@ function columns(row: Record<string, unknown> | undefined): Map<string, unknown>
   );
 }
 
-function settingGroups(input: ReferenceInput, reference: FrozenReference): Promise<ReferenceGroup>[] {
+function comparedSettingRows(input: ReferenceInput): ReferenceInput["settings"] {
   const excluded = new Set<string>(EXCLUDED_SETTING_KEYS);
-  const rows = input.settings.filter((row) => row.key.startsWith("ava_") && !excluded.has(row.key));
+  return input.settings.filter((row) => row.key.startsWith("ava_") && !excluded.has(row.key));
+}
+
+function settingLeaves(rows: ReferenceInput["settings"], key: string, environmentId: EnvironmentId): EnvironmentLeaves {
+  const keyRows = rows.filter((row) => row.key === key);
+  // Same rule as the app: production ← sandbox, top-level field by field, no code default here.
+  const objects = keyRows.filter((row) => isRecord(row.value)) as unknown as Array<{ environment_id: EnvironmentId; value: Record<string, unknown> }>;
+  const resolved = resolveSettingRows(objects, environmentId, {} as Record<string, unknown>);
+  const leaves = flattenLeaves(resolved);
+  if (leaves.size === 0) {
+    const scalar = keyRows.find((row) => row.environment_id === environmentId) ?? keyRows.find((row) => row.environment_id === "prod");
+    if (scalar && !isRecord(scalar.value)) leaves.set("(valeur)", scalar.value);
+  }
+  return { leaves };
+}
+
+function profileLeaves(input: ReferenceInput, key: string, environmentId: EnvironmentId): EnvironmentLeaves {
+  return { leaves: columns(input.profiles.find((row) => row.environment_id === environmentId && row.character_key === key)) };
+}
+
+function promptLeaves(input: ReferenceInput, id: string, environmentId: EnvironmentId): EnvironmentLeaves {
+  const rows = input.prompts.filter((row) => row.character_id === id);
+  const own = rows.find((row) => row.environment_id === environmentId);
+  // Same rule as the call: the environment's whole copy, otherwise the production one.
+  const row = own ?? rows.find((candidate) => candidate.environment_id === "prod");
+  return { leaves: columns(row), inherited: !own && !!row };
+}
+
+function publishedVersion(input: ReferenceInput, environmentId: EnvironmentId) {
+  return input.versions
+    .filter((candidate) => candidate.environment_id === environmentId)
+    .sort((a, b) => b.version_number - a.version_number)[0];
+}
+
+async function fingerprints(leaves: Map<string, unknown>): Promise<Record<string, string>> {
+  return Object.fromEntries(await Promise.all([...leaves].map(async ([path, value]) => [path, await fingerprint(value)] as const)));
+}
+
+/** The reference taken from what an environment holds right now (sandbox-ulrich on the screen). */
+export async function referenceFromEnvironment(
+  input: ReferenceInput,
+  environmentId: EnvironmentId,
+  takenAt: string,
+): Promise<FrozenReference> {
+  const rows = comparedSettingRows(input);
+  const entries = async <T>(keys: Iterable<string>, read: (key: string) => Promise<T>): Promise<Record<string, T>> =>
+    Object.fromEntries(await Promise.all([...new Set(keys)].map(async (key) => [key, await read(key)] as const)));
+  const version = publishedVersion(input, environmentId);
+  return {
+    environment: environmentId,
+    taken_at: takenAt,
+    admin_settings: await entries(rows.map((row) => row.key), async (key) => ({
+      source: environmentId, fields: await fingerprints(settingLeaves(rows, key, environmentId).leaves),
+    })),
+    character_runtime_profiles: await entries(input.profiles.map((row) => String(row.character_key)),
+      (key) => fingerprints(profileLeaves(input, key, environmentId).leaves)),
+    character_prompts: await entries(input.prompts.map((row) => String(row.character_id)),
+      (id) => fingerprints(promptLeaves(input, id, environmentId).leaves)),
+    orchestration: {
+      version_number: version?.version_number ?? 0,
+      config: await fingerprints(flattenLeaves(version?.config)),
+      prompt: await fingerprint(version?.prompt),
+    },
+  };
+}
+
+function settingGroups(input: ReferenceInput, reference: FrozenReference): Promise<ReferenceGroup>[] {
+  const rows = comparedSettingRows(input);
   const keys = [...new Set([...Object.keys(reference.admin_settings), ...rows.map((row) => row.key)])].sort();
-  return keys.map((key) => {
-    const keyRows = rows.filter((row) => row.key === key);
-    return buildGroup(`setting:${key}`, key, reference.admin_settings[key]?.fields ?? {}, perEnvironment((environmentId) => {
-      // Same rule as the app: production ← sandbox, top-level field by field, no code default here.
-      const objects = keyRows.filter((row) => isRecord(row.value)) as unknown as Array<{ environment_id: EnvironmentId; value: Record<string, unknown> }>;
-      const resolved = resolveSettingRows(objects, environmentId, {} as Record<string, unknown>);
-      const leaves = flattenLeaves(resolved);
-      if (leaves.size === 0) {
-        const scalar = keyRows.find((row) => row.environment_id === environmentId) ?? keyRows.find((row) => row.environment_id === "prod");
-        if (scalar && !isRecord(scalar.value)) leaves.set("(valeur)", scalar.value);
-      }
-      return { leaves };
-    }));
-  });
+  return keys.map((key) => buildGroup(`setting:${key}`, key, reference.admin_settings[key]?.fields ?? {},
+    perEnvironment((environmentId) => settingLeaves(rows, key, environmentId))));
 }
 
 function profileGroups(input: ReferenceInput, reference: FrozenReference): Promise<ReferenceGroup>[] {
@@ -189,9 +248,7 @@ function profileGroups(input: ReferenceInput, reference: FrozenReference): Promi
     `profile:${key}`,
     `Personnage ${key}`,
     reference.character_runtime_profiles[key] ?? {},
-    perEnvironment((environmentId) => ({
-      leaves: columns(input.profiles.find((row) => row.environment_id === environmentId && row.character_key === key)),
-    })),
+    perEnvironment((environmentId) => profileLeaves(input, key, environmentId)),
   ));
 }
 
@@ -205,13 +262,7 @@ function promptGroups(input: ReferenceInput, reference: FrozenReference): Promis
     `prompt:${id}`,
     `Fiche ${name(id)}`,
     reference.character_prompts[id] ?? {},
-    perEnvironment((environmentId) => {
-      const rows = input.prompts.filter((row) => row.character_id === id);
-      const own = rows.find((row) => row.environment_id === environmentId);
-      // Same rule as the call: the environment's whole copy, otherwise the production one.
-      const row = own ?? rows.find((candidate) => candidate.environment_id === "prod");
-      return { leaves: columns(row), inherited: !own && !!row };
-    }),
+    perEnvironment((environmentId) => promptLeaves(input, id, environmentId)),
   ));
 }
 
@@ -219,9 +270,7 @@ function orchestrationGroup(input: ReferenceInput, reference: FrozenReference): 
   const expected: Record<string, string> = { prompt: reference.orchestration.prompt };
   for (const [path, hash] of Object.entries(reference.orchestration.config)) expected[`config.${path}`] = hash;
   return buildGroup("orchestration", "Orchestration publiée", expected, perEnvironment((environmentId) => {
-    const version = input.versions
-      .filter((candidate) => candidate.environment_id === environmentId)
-      .sort((a, b) => b.version_number - a.version_number)[0];
+    const version = publishedVersion(input, environmentId);
     if (!version) return { leaves: new Map() };
     const leaves = flattenLeaves(version.config, "config");
     leaves.set("prompt", version.prompt);

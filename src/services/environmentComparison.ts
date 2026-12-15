@@ -6,7 +6,7 @@
  * the environment's published orchestration version), and classifies each field: identical everywhere,
  * different, or a decided exception. Fields once left apart by nature (voice/avatar output, device,
  * language, evaluation base) are compared like the others since the S2-2 alignment. The full field by
- * field check against the frozen reference is in environmentReference.ts. Nothing here writes anything.
+ * field check against the reference (sandbox-ulrich) is in environmentReference.ts. Nothing here writes anything.
  *
  * Inventory and sources: docs/plan_configuration_commune.md.
  */
@@ -25,6 +25,7 @@ import { deviceServicesDefaults } from "@/services/deviceServices";
 import { defaultLocaleSettings } from "@/services/locale/settings";
 import { DEFAULT_SHEET_COMPRESSION } from "@/agents/sheetCompression";
 import { normalizeSheetCompressionSettings } from "@/services/characterSheetCompression";
+import type { ReferenceReport } from "@/services/environmentReference";
 import { EMPTY_SPEECH_PERFORMANCE } from "@/services/tts/speechPerformanceSettings";
 
 /** What a field is about; every nature is compared. */
@@ -410,4 +411,41 @@ export function sortForDisplay(comparisons: readonly FieldComparison[]): FieldCo
 /** Environments the read returned nothing for: an RLS-blocked SELECT gives zero rows without an error. */
 export function unreadableEnvironments(coverage: readonly EnvironmentReadCoverage[]): EnvironmentId[] {
   return coverage.filter((entry) => entry.settingRows === 0 && entry.publishedVersion === null).map((entry) => entry.environmentId);
+}
+
+/** Group and path of a field in the reference report (environmentReference.ts). */
+export function referenceLocation(source: FieldSource): [groupId: string, path: string] {
+  return source.kind === "setting"
+    ? [`setting:${source.key}`, source.path.join(".")]
+    : ["orchestration", `config.${source.path.join(".")}`];
+}
+
+export interface EnvironmentGaps {
+  /** Settings the player sees or hears differently, with both values. */
+  visible: Array<{ id: string; label: string; effect: string; wanted: string; actual: string }>;
+  /** Every other field off the reference, counted per group. */
+  technical: Array<{ title: string; count: number }>;
+}
+
+/** What separates an environment from the one to follow. Decided exceptions are left out of both lists. */
+export function environmentGaps(
+  fields: readonly FieldComparison[],
+  report: ReferenceReport,
+  environmentId: EnvironmentId,
+  referenceId: EnvironmentId,
+): EnvironmentGaps {
+  const visible = fields.filter(({ field }) => !field.exception).flatMap(({ field, values }) => {
+    const wanted = values.find((entry) => entry.environmentId === referenceId);
+    const actual = values.find((entry) => entry.environmentId === environmentId);
+    if (!wanted || !actual || stableStringify(wanted.value) === stableStringify(actual.value)) return [];
+    return [{ id: field.id, label: field.label, effect: field.effect, wanted: wanted.display, actual: actual.display }];
+  });
+  const named = fields.map(({ field }) => referenceLocation(field.source));
+  const technical = report.groups.flatMap((group) => {
+    const count = group.rows.filter((row) => !row.exception
+      && row.cells.some((cell) => cell.environmentId === environmentId && cell.status !== "same")
+      && !named.some(([groupId, path]) => groupId === group.id && (row.path === path || row.path.startsWith(`${path}.`)))).length;
+    return count > 0 ? [{ title: group.title, count }] : [];
+  });
+  return { visible, technical };
 }

@@ -4,6 +4,25 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Comparer les environnements : pourquoi la vidéo ne sort pas] — 2026-12-15
+
+### Added
+- Diffusion › Comparer les environnements, **« La vidéo sort-elle ? »** : par environnement, les réglages qui coupent la
+  vidéo (règle de l'appel `resolveCallVideo`, identifiants centraux, limites de places, Festival) avec un lien vers
+  l'onglet à corriger, puis les 8 dernières parties avec la raison en français et quoi faire.
+- **« Qui ne suit pas la sandbox d'Ulrich ? »** : les écarts vus par le joueur en phrases (valeur d'Ulrich, valeur de
+  l'environnement, effet), les autres champs comptés par groupe.
+
+### Changed
+- La référence est `sandbox-ulrich` **lue en direct**, et non plus le fichier figé du 8 décembre (gardé dans
+  `docs/reference_environnements/` comme archive). Les anciennes copies d'identifiants d'avatar dans les lignes sandbox,
+  ignorées par l'appel, ne comptent plus comme des écarts. Les tableaux complets sont repliés en bas.
+
+### Found, not changed
+- Sandbox de Benoît : ses réglages de Max sont bons. Deux règles du code envoient l'appel en voix, partout : le 2e appel
+  d'une même partie (`grid_call`) et plus de 3 démarrages vidéo par 10 minutes et par compte.
+  Correction : `docs/prompt_reprise_video_2e_appel.md`.
+
 ## [Tavus : upload de vidéo en évidence] — 2026-12-15
 
 ### Fixed
