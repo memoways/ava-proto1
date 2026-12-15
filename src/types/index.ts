@@ -26,6 +26,7 @@ export type ExperiencePhase =
   | "volunteer_briefing"
   | "character_select"
   | "calling_max"
+  | "line_busy"
   | "posture_capture"
   | "transition_max"
   | "conversation_max"

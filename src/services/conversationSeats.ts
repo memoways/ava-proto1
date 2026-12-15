@@ -156,15 +156,19 @@ export interface SeatDecision {
   reason: SeatReason;
   leaseSeconds: number;
   stationId: string | null;
+  /** When refused: estimated wait in seconds (an upper bound), else 0. */
+  retryAfterSeconds: number;
   occupancy: { video: number; voice: number; videoMax: number; voiceMax: number } | null;
 }
+
+const RETRY_BOUNDS = [0, 3600] as const;
 
 export function parseSeatDecision(raw: unknown, wantsVideo: boolean): SeatDecision {
   const value = raw && typeof raw === "object" ? raw as Record<string, unknown> : null;
   const granted = value?.granted === "video" || value?.granted === "voice" ? value.granted : null;
   if (!value || (value.enforced !== true && value.enforced !== false)) {
     return { enforced: false, granted: wantsVideo ? "video" : "voice", reason: "unavailable",
-      leaseSeconds: concurrencyLimitsDefaults.leaseSeconds, stationId: null, occupancy: null };
+      leaseSeconds: concurrencyLimitsDefaults.leaseSeconds, stationId: null, retryAfterSeconds: 0, occupancy: null };
   }
   const occupancy = value.occupancy && typeof value.occupancy === "object"
     ? value.occupancy as SeatDecision["occupancy"]
@@ -175,6 +179,7 @@ export function parseSeatDecision(raw: unknown, wantsVideo: boolean): SeatDecisi
     reason: (typeof value.reason === "string" ? value.reason : "unavailable") as SeatReason,
     leaseSeconds: bounded(value.leaseSeconds, BOUNDS.leaseSeconds, concurrencyLimitsDefaults.leaseSeconds),
     stationId: typeof value.stationId === "string" ? value.stationId : null,
+    retryAfterSeconds: bounded(value.retryAfter, RETRY_BOUNDS, 0),
     occupancy,
   };
 }
@@ -191,7 +196,7 @@ export function seatCallMode(decision: SeatDecision, wanted: OutputMode): { mode
 
 /** Thrown by the call setup when every voice place is taken. */
 export class SeatsFullError extends Error {
-  constructor(readonly character: string) {
+  constructor(readonly character: string, readonly sessionId: string, readonly retryAfterSeconds: number) {
     super("conversation seats full");
     this.name = "SeatsFullError";
   }
@@ -262,6 +267,30 @@ export async function releaseConversationSeat(reason = "ended", options: { rpc?:
     await (options.rpc ?? defaultRpc)("release_conversation_seat", { p_session_id: current.sessionId, p_reason: reason });
   } catch (error) {
     console.warn("[seats] release failed; the seat expires with its lease", error);
+  }
+}
+
+export interface LineStatus {
+  free: boolean;
+  /** Estimated wait while busy (an upper bound: a conversation can end earlier). */
+  retryAfterSeconds: number;
+}
+
+/** Is a line free again? Reserves nothing. `null` when the server could not say. */
+export async function checkConversationLine(
+  sessionId: string,
+  options: { stationCode?: string | null; rpc?: SeatRpc } = {},
+): Promise<LineStatus | null> {
+  try {
+    const { data, error } = await (options.rpc ?? defaultRpc)("conversation_line_status", {
+      p_session_id: sessionId,
+      p_station_code: options.stationCode === undefined ? readStationCode() : options.stationCode,
+    });
+    const value = data as { free?: unknown; retryAfter?: unknown } | null;
+    if (error || typeof value?.free !== "boolean") return null;
+    return { free: value.free, retryAfterSeconds: bounded(value.retryAfter, RETRY_BOUNDS, 0) };
+  } catch {
+    return null;
   }
 }
 

@@ -171,11 +171,12 @@ import FilmQuestionScreen from "@/components/prd4/FilmQuestionScreen";
 import TransitionScreen from "@/components/prd4/TransitionScreen";
 import CharacterSelectScreen from "@/components/prd4/CharacterSelectScreen";
 import CallingMaxScreen from "@/components/prd4/CallingMaxScreen";
+import LineBusyScreen from "@/components/prd4/LineBusyScreen";
 import ConversationScreen from "@/components/prd4/ConversationScreen";
 import { conversationLayoutFor, touchFirstFor } from "@/services/callOutputMode";
 import { resolveCallVideo } from "@/services/callVideoRouting";
 import type { OutputModeReason } from "@/services/callOutputMode";
-import { acquireConversationSeat, releaseConversationSeat, seatCallMode, SeatsFullError } from "@/services/conversationSeats";
+import { acquireConversationSeat, checkConversationLine, releaseConversationSeat, seatCallMode, SeatsFullError } from "@/services/conversationSeats";
 import { avatarConnectBudgetMs } from "@/services/streamingAvatar/settings";
 import { getDeviceClass } from "@/services/deviceClass";
 import { effectiveSmartphoneVideoMode, smartphonePanStartFrom } from "@/services/videoFraming";
@@ -449,6 +450,9 @@ const IndexPRD4 = () => {
   const openingCommitRef = useRef<Promise<HandoffSnapshot> | null>(null);
   const gridCallRef = useRef(false);
   const gridSelectionLockRef = useRef(false);
+  /** Refused call shown by the « ligne occupée » screen, and the profile to call again with. */
+  const [busyLine, setBusyLine] = useState<{ sessionId: string; retryAfterSeconds: number } | null>(null);
+  const selectedProfileRef = useRef<CharacterRuntimeReadiness | null>(null);
   const closeWriteRef = useRef<Promise<void> | null>(null);
   const [callSaveIssue, setCallSaveIssue] = useState<string | null>(null);
   // Mirrored synchronously: the call shortcut reads it right after the close write settles, before any re-render.
@@ -1148,7 +1152,7 @@ const IndexPRD4 = () => {
     if (seatMode.busy) {
       void endPRD4Session(sid, 'seats_full', [], 0);
       trackEvent("prd4_seat_refused", { session_id: sid, character: startingCharacter, reason: seat.reason, occupancy: seat.occupancy });
-      throw new SeatsFullError(startingCharacter);
+      throw new SeatsFullError(startingCharacter, sid, seat.retryAfterSeconds);
     }
     const outputMode = seatMode.mode;
     const outputModeReason: OutputModeReason = outputMode === resolvedMode ? resolvedReason : "seat_voice";
@@ -1298,6 +1302,7 @@ const IndexPRD4 = () => {
     startingCharacterRef.current = character;
     activeCharacterRef.current = character;
     activeCharacterContextRef.current = null;
+    selectedProfileRef.current = profile;
     selectedEncounterFrameRef.current = profile?.situationSummary ?? null;
     setActivePortraitUrl(profile?.portraitUrl ?? null);
     setSelectedCharacter(character);
@@ -1510,17 +1515,13 @@ const IndexPRD4 = () => {
       const message = error instanceof Error ? error.message : String(error);
       console.warn("[PRD4] call preparation unavailable:", error);
       if (error instanceof SeatsFullError) {
-        // Every voice place is taken: the character is « busy », back to the choice.
-        toast({
-          title: sessionUiText("notice.characterBusyTitle", { name: characterDisplayName(error.character as RuntimeCharacter) }),
-          description: sessionUiText("notice.characterBusyText"),
-          variant: "destructive",
-        });
+        // Every voice place is taken: the waiting screen says when to call again.
         callPreparationRef.current = null;
         gridSelectionLockRef.current = false;
         gridCallRef.current = false;
         endedRef.current = true;
-        setPhase("character_select");
+        setBusyLine({ sessionId: error.sessionId, retryAfterSeconds: error.retryAfterSeconds });
+        setPhase("line_busy");
         initialGreetingRef.current = null;
         return;
       }
@@ -4040,6 +4041,17 @@ const IndexPRD4 = () => {
         || runtime.versionId !== snapshot.orchestration_version_id) throw new Error(sessionUiText("notice.characterNotInExperience"));
       if (!time?.paused || readPendingCallClose(sid)) throw new HandoffConflictError();
       if (time.remainingSeconds <= 0) { void finalizeAndEnd('timeout_configured_duration'); return; }
+      // Hanging up gave the seat back: a second call of the same experience asks for one again.
+      const seat = await acquireConversationSeat(sid, false);
+      if (!current()) { void releaseConversationSeat("abandoned_before_answer"); return; }
+      if (seatCallMode(seat, "tts").busy) {
+        trackEvent("prd4_seat_refused", { session_id: sid, character: target, reason: seat.reason, occupancy: seat.occupancy });
+        endedRef.current = true;
+        gridCallRef.current = false;
+        setBusyLine({ sessionId: sid, retryAfterSeconds: seat.retryAfterSeconds });
+        setPhase("line_busy");
+        return;
+      }
       await activateTTSFallback('grid_call');
       if (!current()) return;
       const call = newCall(time.configuredDurationSeconds, time.remainingSeconds);
@@ -4431,6 +4443,19 @@ const IndexPRD4 = () => {
       break;
     case "calling_max":
       screen = <CallingMaxScreen character={startingCharacterRef.current} situation={selectedEncounterFrameRef.current} portraitUrl={activePortraitUrl} onAnswered={handleAnswered} onHangUp={gridCallRef.current ? handleHangUp : undefined} />;
+      break;
+    case "line_busy":
+      screen = busyLine ? (
+        <LineBusyScreen
+          key={busyLine.sessionId}
+          character={startingCharacterRef.current}
+          portraitUrl={activePortraitUrl}
+          retryAfterSeconds={busyLine.retryAfterSeconds}
+          checkLine={() => checkConversationLine(busyLine.sessionId)}
+          onCall={() => handleSelectCharacter(startingCharacterRef.current, selectedProfileRef.current)}
+          onBack={() => setPhase("character_select")}
+        />
+      ) : null;
       break;
     case "conversation_max":
       screen = (
