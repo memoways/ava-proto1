@@ -288,6 +288,13 @@
       "when": 1797261656542,
       "tag": "0040_conversation_seats",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797325128220,
+      "tag": "0041_conversation_line_status",
+      "breakpoints": true
     }
   ]
 }

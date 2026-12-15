@@ -2110,6 +2110,10 @@ export type Database = {
         Args: { p_bucket: string; p_session_id?: string }
         Returns: Json
       }
+      conversation_line_status: {
+        Args: { p_session_id: string; p_station_code?: string }
+        Returns: Json
+      }
       get_character_runtime_readiness: {
         Args: { p_character_key: string }
         Returns: {
