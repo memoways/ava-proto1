@@ -302,6 +302,13 @@
       "when": 1797345123478,
       "tag": "0042_festival_budget",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797373448905,
+      "tag": "0043_team_avatar_start_quota",
+      "breakpoints": true
     }
   ]
 }
