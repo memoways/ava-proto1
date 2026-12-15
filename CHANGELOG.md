@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Avatars : un seul choix par personnage, pour tous les environnements] — 2026-12-15
+
+### Changed
+- Face / PAL / Avatar / Agent / Persona / voix et service vidéo de chaque personnage (`characterLinks`) se lisent dans la
+  ligne **production** de `ava_streaming_avatar_settings`, pour tous les environnements ; une ligne sandbox ne les
+  porte plus (ignorés à la lecture, retirés à l'enregistrement). Enregistrer depuis une sandbox écrit l'identité en
+  production. Délais, qualité, émotions, langues et fournisseur général restent propres à chaque environnement.
+  `avatarIdentity.ts` + tests ; bandeau dans Streaming Avatar Config.
+- Constat avant changement : production et Julien jouaient Max avec `rf2b29dd86d7`, Ulrich/Romed/Benoît avec `r543586120d6`.
+
 ## [Soleure : écran « ligne occupée » avec attente estimée] — 2026-12-15
 
 ### Added

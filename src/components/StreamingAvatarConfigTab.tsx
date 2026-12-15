@@ -178,6 +178,13 @@ export default function StreamingAvatarConfigTab() {
         <a className="underline" href={adminTabPath("devices")}>Diffusion › Appareils</a>.
       </p>
 
+      <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" data-testid="shared-avatar-identity-note">
+        <strong>Avatars communs à tous les environnements, production comprise.</strong> Les identifiants (Face, PAL, Avatar,
+        Agent, Persona, voix) et le service vidéo de chaque personnage se choisissent une seule fois : « Enregistrer » les
+        publie partout, sans rien recopier par sandbox. Fournisseur général, délais, qualité, émotions et langues restent
+        propres à chaque environnement.
+      </p>
+
       <div className="grid gap-3 md:grid-cols-2">
         {(["heygen", "tavus", "anam", "lemonslice", "nuance"] as const).map((provider) => {
           const active = settings.activeProvider === provider;
