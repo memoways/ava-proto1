@@ -33,6 +33,7 @@ describe("EnvironmentComparisonTab", () => {
           id: "s1", environment_id: "sandbox-benoit", started_at: "2026-12-14T21:08:08Z", active_character: "max",
           output_mode: "streaming_avatar", streaming_avatar_provider: "tavus", streaming_avatar_session_id: "x",
           streaming_avatar_first_frame_ms: 5700, streaming_avatar_fallback_reason: "grid_call",
+          calls: [],
         }],
       }],
       emptyTables: [],
@@ -54,7 +55,7 @@ describe("EnvironmentComparisonTab", () => {
     const video = within(container.querySelector('[data-environment-video="sandbox-benoit"]') as HTMLElement);
     expect(video.getByText("⚠ 1 réglage à voir")).toBeTruthy();
     expect(video.getByText("1 partie sur 1 finie sans vidéo")).toBeTruthy();
-    expect(video.getByText(/2e appel de la partie : toujours en voix/)).toBeTruthy();
+    expect(video.getByText(/2e appel d'une partie jouée avant la vidéo à chaque appel/)).toBeTruthy();
     expect(video.getByRole("link", { name: /Max/ }).getAttribute("href")).toContain("s1");
 
     // The reference never compares to itself; the others show both values.

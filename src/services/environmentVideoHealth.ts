@@ -6,6 +6,7 @@
  *   (`resolveCallVideo`), so the screen cannot disagree with the game;
  * - `describeVideoOutcome`: what really happened in a recorded call, in plain French.
  */
+import type { CallVideoEvent } from "@/services/callVideoRecord";
 import { resolveCallVideo } from "@/services/callVideoRouting";
 import { AVA_CHARACTER_KEYS, displayNameForCharacter } from "@/services/characterRegistry";
 import { normalizeConcurrencyLimits } from "@/services/conversationSeats";
@@ -25,8 +26,9 @@ import { CHARACTER_VOICES_KEY, type CharacterVoiceCatalogue } from "@/services/t
 /** Keys outside `ava_*` that can send a call to voice. */
 export const VIDEO_GUARD_KEYS = ["concurrency_limits", "festival_budget"] as const;
 
-/** Same numbers as `consume_game_rate_limit` (bucket `streaming-avatar-start`). */
+/** Same numbers as `consume_game_rate_limit` (bucket `streaming-avatar-start`): a player, a named member of the team. */
 export const VIDEO_STARTS_LIMIT = 3;
+export const VIDEO_STARTS_TEAM_LIMIT = 30;
 export const VIDEO_STARTS_WINDOW_MINUTES = 10;
 
 interface Row { key: string; environment_id: string; value: unknown }
@@ -168,6 +170,8 @@ export interface RecordedCall {
   streaming_avatar_session_id: string | null;
   streaming_avatar_first_frame_ms: number | null;
   streaming_avatar_fallback_reason: string | null;
+  /** One entry per call, in order. Empty or absent before 15 December 2026: only the columns above remain. */
+  calls?: CallVideoEvent[];
 }
 
 export interface VideoOutcome {
@@ -185,10 +189,37 @@ const SEAT_REASONS: Record<string, string> = {
   seat_budget_reached: "L'enveloppe du festival était atteinte (Diffusion › Festival).",
 };
 
+/** « 1. Emma : vidéo en 5,2 s · 2. Max : voix », or null when the experience had a single recorded call. */
+export function describeCallList(call: RecordedCall): string | null {
+  const calls = call.calls ?? [];
+  if (calls.length < 2) return null;
+  return calls.map((entry, index) => {
+    const name = entry.character ? displayNameForCharacter(entry.character) : "Personnage";
+    return `${index + 1}. ${name} : ${describeCallEvent(entry)}`;
+  }).join(" · ");
+}
+
+const seconds = (ms: number) => (ms / 1000).toFixed(1).replace(".", ",");
+
+function describeCallEvent({ status, firstFrameMs, reason }: CallVideoEvent): string {
+  if (status === "shown") return firstFrameMs === null ? "vidéo" : `vidéo en ${seconds(firstFrameMs)} s`;
+  if (status === "failed") return `échec vidéo (${reason ?? "sans motif"})`;
+  return status === "voice" ? "voix" : "raccroché avant l'image";
+}
+
+/** The last call of the experience. The session columns describe its latest video call only. */
 export function describeVideoOutcome(call: RecordedCall): VideoOutcome {
-  const reason = call.streaming_avatar_fallback_reason;
+  const last = call.calls?.at(-1);
+  if (last?.status === "voice") {
+    return {
+      status: "voice",
+      text: (last.reason && SEAT_REASONS[last.reason]) ?? "Appel en voix, comme le demandent les réglages.",
+      todo: null,
+    };
+  }
+  const reason = last?.status === "failed" ? last.reason : call.streaming_avatar_fallback_reason;
   const name = call.active_character ? displayNameForCharacter(call.active_character) : "Le personnage";
-  const firstFrame = call.streaming_avatar_first_frame_ms;
+  const firstFrame = last ? last.firstFrameMs : call.streaming_avatar_first_frame_ms;
 
   if (reason === "grid_call") {
     // The second call overwrites the reason of the first: its image time or its missing video session remain.
@@ -199,15 +230,22 @@ export function describeVideoOutcome(call: RecordedCall): VideoOutcome {
         : "";
     return {
       status: "voice",
-      text: `2e appel de la partie : toujours en voix, quels que soient les réglages.${first}`,
-      todo: `Pour voir sa vidéo : commencer une nouvelle partie et appeler ${name} en premier.`,
+      text: `2e appel d'une partie jouée avant la vidéo à chaque appel : il partait toujours en voix.${first}`,
+      todo: `Refaire l'essai avec la version actuelle : ${name} a maintenant sa vidéo aussi au 2e appel.`,
     };
   }
   if (reason && /rate limit exceeded/i.test(reason)) {
     return {
       status: "failed",
-      text: `Trop de démarrages vidéo : ${VIDEO_STARTS_LIMIT} au maximum par ${VIDEO_STARTS_WINDOW_MINUTES} minutes et par compte, toutes sandbox confondues.`,
+      text: `Trop de démarrages vidéo : ${VIDEO_STARTS_LIMIT} au maximum par ${VIDEO_STARTS_WINDOW_MINUTES} minutes pour un joueur, ${VIDEO_STARTS_TEAM_LIMIT} pour un membre de l'équipe, toutes sandbox confondues.`,
       todo: `Attendre ${VIDEO_STARTS_WINDOW_MINUTES} minutes, puis rappeler. Les réglages ne sont pas en cause.`,
+    };
+  }
+  if (reason && /previous[_ ](room|avatar)|already bound/i.test(reason)) {
+    return {
+      status: "failed",
+      text: "La salle vidéo de l'appel précédent n'était pas encore fermée : une seule à la fois, cet appel est parti en voix.",
+      todo: "Rappeler après quelques secondes ; si le message revient, le service vidéo est en cause.",
     };
   }
   if (reason?.startsWith("seat_")) {
@@ -232,7 +270,7 @@ export function describeVideoOutcome(call: RecordedCall): VideoOutcome {
     return { status: "voice", text: "Appel en voix, comme le demandent les réglages.", todo: null };
   }
   if (firstFrame !== null) {
-    return { status: "shown", text: `Vidéo affichée en ${(firstFrame / 1000).toFixed(1).replace(".", ",")} s.`, todo: null };
+    return { status: "shown", text: `Vidéo affichée en ${seconds(firstFrame)} s.`, todo: null };
   }
   return { status: "voice", text: "Raccroché avant la première image, aucun refus enregistré.", todo: null };
 }

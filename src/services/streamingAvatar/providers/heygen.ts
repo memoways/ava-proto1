@@ -78,6 +78,16 @@ export class HeyGenStreamingAvatarOutput implements ResponseOutput {
       signal: context.signal,
     });
     if (started.provider !== "heygen") throw new Error("Unexpected avatar provider response");
+    if (this.disposed) {
+      // Hung up while the session was created: end it, never open a room nobody would close.
+      await endAvatarSession({
+        provider: "heygen",
+        sessionId: context.sessionId,
+        externalSessionId: started.externalSessionId,
+        sessionToken: started.sessionToken,
+      }).catch(() => {});
+      throw new Error("HeyGen session was disposed during connection");
+    }
     this.token = started.sessionToken;
     this._externalSessionId = started.externalSessionId;
 

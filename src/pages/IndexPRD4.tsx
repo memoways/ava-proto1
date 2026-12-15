@@ -137,6 +137,7 @@ import {
   getOutputSettings,
   getStreamingAvatarSettings,
   LocalTTSOutput,
+  type OutputMode,
   type OutputSettings,
   type ResponseOutput,
   type ResponseOutputResult,
@@ -175,9 +176,11 @@ import LineBusyScreen from "@/components/prd4/LineBusyScreen";
 import ConversationScreen from "@/components/prd4/ConversationScreen";
 import { conversationLayoutFor, touchFirstFor } from "@/services/callOutputMode";
 import { resolveCallVideo } from "@/services/callVideoRouting";
+import { createCallRoomGate } from "@/services/callRoomGate";
+import { startCallVideoRecord, type CallVideoRecord } from "@/services/callVideoRecord";
 import type { OutputModeReason } from "@/services/callOutputMode";
 import { setUsageSession } from "@/services/usageMeter";
-import { acquireConversationSeat, checkConversationLine, releaseConversationSeat, seatCallMode, SeatsFullError } from "@/services/conversationSeats";
+import { acquireConversationSeat, checkConversationLine, releaseConversationSeat, seatCallMode, SeatsFullError, type SeatDecision } from "@/services/conversationSeats";
 import { avatarConnectBudgetMs } from "@/services/streamingAvatar/settings";
 import { getDeviceClass } from "@/services/deviceClass";
 import { effectiveSmartphoneVideoMode, smartphonePanStartFrom } from "@/services/videoFraming";
@@ -460,6 +463,10 @@ const IndexPRD4 = () => {
   const callSaveIssueRef = useRef<string | null>(null);
   const updateCallSaveIssue = useCallback((issue: string | null) => { callSaveIssueRef.current = issue; setCallSaveIssue(issue); }, []);
   const callPreparationRef = useRef<Promise<void> | null>(null);
+  /** Call placed from the grid: its room opens while it rings. `expired`: the call went on without it. */
+  const gridPreparationRef = useRef<{ ready: Promise<void>; seat: Promise<SeatDecision> | null; busy: SeatDecision | null; expired: boolean } | null>(null);
+  const roomGateRef = useRef(createCallRoomGate());
+  const callVideoRecordRef = useRef<CallVideoRecord | null>(null);
   const expectedAvatarTextRef = useRef(new Map<string, string>());
   const avatarConnectStartedAtRef = useRef<number | null>(null);
   const avatarFirstFrameAtRef = useRef<number | null>(null);
@@ -711,6 +718,9 @@ const IndexPRD4 = () => {
     dispatchCinematicRef.current({ type: "cancel" }, "experience_cleanup");
     cinematicPlayerRef.current?.stop();
     callPreparationRef.current = null;
+    gridPreparationRef.current = null;
+    callVideoRecordRef.current?.settle("abandoned");
+    callVideoRecordRef.current = null;
     // Soleure lot 1: the call is over or reset, its seat goes back to the pool.
     void releaseConversationSeat("call_end");
     if (micRecoveryTimerRef.current) window.clearTimeout(micRecoveryTimerRef.current);
@@ -745,7 +755,7 @@ const IndexPRD4 = () => {
     try { responseOutputRef.current?.interrupt(); } catch { /* ignore */ }
     const output = responseOutputRef.current;
     responseOutputRef.current = null;
-    if (output) void output.dispose();
+    if (output) roomGateRef.current.track(output.dispose());
     setStreamingAvatarActive(false);
     setStreamingAvatarState("inactive");
     setAvatarVideoFit("cover");
@@ -874,7 +884,11 @@ const IndexPRD4 = () => {
     const previous = responseOutputRef.current;
     if (previous?.mode === "tts") return previous;
     responseOutputRef.current = null;
-    await previous?.dispose().catch(() => {});
+    if (previous) {
+      const closing = previous.dispose();
+      roomGateRef.current.track(closing);
+      await closing.catch(() => {});
+    }
     if (endedRef.current || callGenerationRef.current !== generation) throw new DOMException('Call closed', 'AbortError');
     const fallback = new LocalTTSOutput();
     if (sessionIdRef.current) await fallback.prepare({ sessionId: sessionIdRef.current });
@@ -882,6 +896,7 @@ const IndexPRD4 = () => {
     responseOutputRef.current = fallback;
     if (callModeRef.current.mode === "streaming_avatar") callModeRef.current = { ...callModeRef.current, avatarFallback: true };
     setStreamingAvatarState("failed");
+    callVideoRecordRef.current?.settle("failed", { reason });
     const sid = sessionIdRef.current;
     if (sid) {
       void updatePRD4StreamingAvatar(sid, {
@@ -1060,25 +1075,8 @@ const IndexPRD4 = () => {
     }
   }, [activateTTSFallback, setAudioState]);
 
-  const prepareCall = useCallback(async () => {
-    const generation = callGenerationRef.current;
-    const current = () => callGenerationRef.current === generation && !endedRef.current;
-    // Speech states may be edited between two calls of the same page.
-    void loadSpeechPerformanceSettings();
-    avatarConnectStartedAtRef.current = null;
-    avatarFirstFrameAtRef.current = null;
-    avatarFirstSpeechAtRef.current = null;
-    const startingCharacter = startingCharacterRef.current;
-    // Bounded wait for the database settings; past it the call goes on with the local copy
-    // or the code defaults, and the fallback is reported (never silent).
-    const settingsState = await ensureExperienceSettings({ sessionContext: "prepare_call" });
-    // Read once per call: a level changed in the back-office applies from the next call.
-    sheetCompressionRef.current = getSheetCompressionSettings();
-    // Character profiles for the session record: requested now, never awaited before the call.
-    const recordProfiles = Promise.all([
-      getCharacterRuntimeProfile("max").catch(() => null),
-      getCharacterRuntimeProfile("emma").catch(() => null),
-    ]);
+  /** Video or voice for a call of this character, by the stored settings. Same rule for every call of the experience. */
+  const resolveCallOutput = useCallback(async (character: RuntimeCharacter) => {
     const outputSettings = getOutputSettings();
     const configuredAvatarSettings = getStreamingAvatarSettings();
     const deviceServices = await deviceServicesReady();
@@ -1091,19 +1089,151 @@ const IndexPRD4 = () => {
     // nothing set opens exactly the same room as before.
     const sessionLocale = getSessionLocale();
     const localeServices = getLocaleServices();
-    const { mode: resolvedMode, reason: resolvedReason, avatar: avatarSettings, localeAvatar } = resolveCallVideo({
-      character: startingCharacter,
+    const decision = resolveCallVideo({
+      character,
       configuredMode: outputSettings.mode,
       deviceClass,
       deviceServices: deviceSettings,
       avatar: configuredAvatarSettings,
       locale: { code: sessionLocale, services: localeServices },
     });
-    if (resolvedMode === "streaming_avatar" && localeAvatar?.voice === "fallback") {
-      console.warn(`[PRD4] ${avatarSettings.activeProvider} has no avatar voice set for "${sessionLocale}": voice fallback`);
+    if (decision.mode === "streaming_avatar" && decision.localeAvatar?.voice === "fallback") {
+      console.warn(`[PRD4] ${decision.avatar.activeProvider} has no avatar voice set for "${sessionLocale}": voice fallback`);
     }
     outputSettingsRef.current = outputSettings;
-    avatarSettingsRef.current = avatarSettings;
+    avatarSettingsRef.current = decision.avatar;
+    return { ...decision, outputSettings, configuredAvatarSettings, deviceClass, deviceSettings, sessionLocale, localeServices };
+  }, []);
+
+  /** Opens the output of one call: its video room, with a voice fallback, or the voice. */
+  const openCallOutput = useCallback(async ({ sid, character, mode, avatarSettings, voiceReason, roomsClosed, current }: {
+    sid: string;
+    character: RuntimeCharacter;
+    mode: OutputMode;
+    avatarSettings: StreamingAvatarSettings;
+    /** Why a voice call is in voice, for the record. */
+    voiceReason: string;
+    /** False when a room of an earlier call may still be open. */
+    roomsClosed: Promise<boolean>;
+    current: () => boolean;
+  }) => {
+    const record = startCallVideoRecord({ sessionId: sid, character,
+      provider: mode === "streaming_avatar" ? avatarSettings.activeProvider : null });
+    callVideoRecordRef.current = record;
+    avatarConnectStartedAtRef.current = null;
+    avatarFirstFrameAtRef.current = null;
+    avatarFirstSpeechAtRef.current = null;
+    if (mode === "tts") record.settle("voice", { reason: voiceReason });
+    else if (!await roomsClosed) {
+      if (current()) await activateTTSFallback("previous_room_open");
+      return;
+    }
+    if (!current()) return;
+    const output = await createResponseOutput({
+      mode,
+      avatarSettings,
+      callbacks: {
+        onConnectionStateChange: value => { if (current()) setStreamingAvatarState(value); },
+        onMediaDiagnostics: diagnostics => trackEvent("prd4_streaming_avatar_media", {
+          session_id: sid, provider: avatarSettings.activeProvider, ...diagnostics,
+        }),
+        onStreamReady: () => {
+          if (!current()) return;
+          avatarFirstFrameAtRef.current = performance.now();
+          setStreamingAvatarState("ready");
+          const connectStart = avatarConnectStartedAtRef.current;
+          const firstFrameMs = connectStart
+            ? Math.round(avatarFirstFrameAtRef.current - connectStart)
+            : null;
+          void updatePRD4StreamingAvatar(sid, {
+            streaming_avatar_first_frame_ms: firstFrameMs,
+          });
+          record.settle("shown", { firstFrameMs });
+        },
+        onDisconnected: (reason) => {
+          if (!current()) return;
+          setStreamingAvatarState("disconnected");
+          void activateTTSFallback(reason || "provider_disconnected");
+        },
+        onSpeakStart: () => {
+          if (!current()) return;
+          setStreamingAvatarState("speaking");
+          setAudioState("max_speaking");
+          if (avatarFirstSpeechAtRef.current === null) {
+            avatarFirstSpeechAtRef.current = performance.now();
+            const connectStart = avatarConnectStartedAtRef.current;
+            void updatePRD4StreamingAvatar(sid, {
+              streaming_avatar_first_speech_ms: connectStart
+                ? Math.round(avatarFirstSpeechAtRef.current - connectStart)
+                : null,
+            });
+          }
+        },
+        onSpeakEnd: () => { if (current()) setStreamingAvatarState("ready"); },
+        onTranscript: (text, turnId) => {
+          if (!current()) return;
+          const expected = turnId ? expectedAvatarTextRef.current.get(turnId) : undefined;
+          if (expected !== undefined && text !== expected) {
+            trackEvent("prd4_streaming_avatar_transcript_mismatch", {
+              session_id: sid,
+              turn_id: turnId,
+              provider: avatarSettings.activeProvider,
+              expected_length: expected.length,
+              actual_length: text.length,
+            });
+          }
+        },
+      },
+    });
+    if (!current()) { await output.dispose().catch(() => {}); return; }
+    responseOutputRef.current = output;
+    setStreamingAvatarActive(output.mode === "streaming_avatar");
+    setAvatarVideoFit(output.videoFit ?? "cover");
+    if (output.mode === "streaming_avatar") avatarConnectStartedAtRef.current = performance.now();
+    try {
+      await output.prepare({ sessionId: sid, characterKey: character });
+      // A timeout/disconnect may have installed the TTS fallback while the
+      // provider was still finishing its connection in the background.
+      if (responseOutputRef.current !== output) {
+        await output.dispose().catch(() => {});
+        return;
+      }
+      if (output.mode === "streaming_avatar") {
+        const connectMs = avatarConnectStartedAtRef.current
+          ? Math.round(performance.now() - avatarConnectStartedAtRef.current)
+          : null;
+        void updatePRD4StreamingAvatar(sid, {
+          streaming_avatar_session_id: output.externalSessionId,
+          streaming_avatar_connect_ms: connectMs,
+        });
+      }
+    } catch (error) {
+      // Le repli TTS ne doit pas désactiver la trace diagnostique : la session
+      // reste traçable, seul le rendu de sortie change.
+      if (!current()) return;
+      await activateTTSFallback(error instanceof Error ? error.message : String(error));
+    }
+  }, [activateTTSFallback, setAudioState]);
+
+  const prepareCall = useCallback(async () => {
+    const generation = callGenerationRef.current;
+    const current = () => callGenerationRef.current === generation && !endedRef.current;
+    const roomsClosed = roomGateRef.current.settled();
+    // Speech states may be edited between two calls of the same page.
+    void loadSpeechPerformanceSettings();
+    const startingCharacter = startingCharacterRef.current;
+    // Bounded wait for the database settings; past it the call goes on with the local copy
+    // or the code defaults, and the fallback is reported (never silent).
+    const settingsState = await ensureExperienceSettings({ sessionContext: "prepare_call" });
+    // Read once per call: a level changed in the back-office applies from the next call.
+    sheetCompressionRef.current = getSheetCompressionSettings();
+    // Character profiles for the session record: requested now, never awaited before the call.
+    const recordProfiles = Promise.all([
+      getCharacterRuntimeProfile("max").catch(() => null),
+      getCharacterRuntimeProfile("emma").catch(() => null),
+    ]);
+    const { outputSettings, configuredAvatarSettings, deviceClass, deviceSettings, sessionLocale, localeServices,
+      mode: resolvedMode, reason: resolvedReason, avatar: avatarSettings, localeAvatar } = await resolveCallOutput(startingCharacter);
 
     let diagnosticTraceEnabled = false;
     if (diagnosticTraceRequestedRef.current) {
@@ -1205,96 +1335,62 @@ const IndexPRD4 = () => {
       onboarding_started_at: startedAt ? new Date(startedAt).toISOString() : null,
     });
 
-    const output = await createResponseOutput({
-      mode: outputMode,
-      avatarSettings,
-      callbacks: {
-        onConnectionStateChange: value => { if (current()) setStreamingAvatarState(value); },
-        onMediaDiagnostics: diagnostics => trackEvent("prd4_streaming_avatar_media", {
-          session_id: sid, provider: avatarSettings.activeProvider, ...diagnostics,
-        }),
-        onStreamReady: () => {
-          if (!current()) return;
-          avatarFirstFrameAtRef.current = performance.now();
-          setStreamingAvatarState("ready");
-          const connectStart = avatarConnectStartedAtRef.current;
-          const firstFrameMs = connectStart
-            ? Math.round(avatarFirstFrameAtRef.current - connectStart)
-            : null;
-          void updatePRD4StreamingAvatar(sid, {
-            streaming_avatar_first_frame_ms: firstFrameMs,
-          });
-        },
-        onDisconnected: (reason) => {
-          if (!current()) return;
-          setStreamingAvatarState("disconnected");
-          void activateTTSFallback(reason || "provider_disconnected");
-        },
-        onSpeakStart: () => {
-          if (!current()) return;
-          setStreamingAvatarState("speaking");
-          setAudioState("max_speaking");
-          if (avatarFirstSpeechAtRef.current === null) {
-            avatarFirstSpeechAtRef.current = performance.now();
-            const connectStart = avatarConnectStartedAtRef.current;
-            void updatePRD4StreamingAvatar(sid, {
-              streaming_avatar_first_speech_ms: connectStart
-                ? Math.round(avatarFirstSpeechAtRef.current - connectStart)
-                : null,
-            });
-          }
-        },
-        onSpeakEnd: () => { if (current()) setStreamingAvatarState("ready"); },
-        onTranscript: (text, turnId) => {
-          if (!current()) return;
-          const expected = turnId ? expectedAvatarTextRef.current.get(turnId) : undefined;
-          if (expected !== undefined && text !== expected) {
-            trackEvent("prd4_streaming_avatar_transcript_mismatch", {
-              session_id: sid,
-              turn_id: turnId,
-              provider: avatarSettings.activeProvider,
-              expected_length: expected.length,
-              actual_length: text.length,
-            });
-          }
-        },
-      },
-    });
-    if (!current()) { await output.dispose(); return; }
-    responseOutputRef.current = output;
-    setStreamingAvatarActive(output.mode === "streaming_avatar");
-    setAvatarVideoFit(output.videoFit ?? "cover");
-    if (output.mode === "streaming_avatar") avatarConnectStartedAtRef.current = performance.now();
-    try {
-      await output.prepare({ sessionId: sid, characterKey: startingCharacter });
-      // A timeout/disconnect may have installed the TTS fallback while the
-      // provider was still finishing its connection in the background.
-      if (responseOutputRef.current !== output) {
-        await output.dispose().catch(() => {});
-        return;
-      }
-      if (output.mode === "streaming_avatar") {
-        const connectMs = avatarConnectStartedAtRef.current
-          ? Math.round(performance.now() - avatarConnectStartedAtRef.current)
-          : null;
-        void updatePRD4StreamingAvatar(sid, {
-          streaming_avatar_session_id: output.externalSessionId,
-          streaming_avatar_connect_ms: connectMs,
-        });
-      }
-    } catch (error) {
-      // Le repli TTS ne doit pas désactiver la trace diagnostique : la session
-      // reste traçable, seul le rendu de sortie change.
-      if (!current()) return;
-      await activateTTSFallback(error instanceof Error ? error.message : String(error));
-    }
+    await openCallOutput({ sid, character: startingCharacter, mode: outputMode, avatarSettings, roomsClosed, current,
+      voiceReason: outputMode === resolvedMode ? resolvedReason : `seat_${seat.reason}` });
   }, [
-    activateTTSFallback,
-    setAudioState,
+    openCallOutput,
+    resolveCallOutput,
     state.hasSeenFilm,
     state.teaserSeen,
     state.userRoleProfile,
   ]);
+
+  /**
+   * Second call and later ones of the same experience (grid or call shortcut): same video rule as the
+   * first call, in the same session. The previous room is closed before this one opens.
+   */
+  const startGridPreparation = useCallback(() => {
+    const ticket: NonNullable<typeof gridPreparationRef.current> = { ready: Promise.resolve(), seat: null, busy: null, expired: false };
+    const generation = callGenerationRef.current;
+    const sid = sessionIdRef.current;
+    const character = startingCharacterRef.current;
+    const roomsClosed = roomGateRef.current.settled();
+    const live = () => callGenerationRef.current === generation && !endedRef.current && sessionIdRef.current === sid;
+    const current = () => live() && !ticket.expired;
+    const prepare = async () => {
+      if (!sid) return;
+      // Also waits for an abandoned preparation, so it never gives back the seat of this call.
+      await roomsClosed;
+      if (!current()) return;
+      const call = await resolveCallOutput(character);
+      if (!current()) return;
+      // Hanging up gave the seat back: each call of the same experience asks for one again.
+      ticket.seat = acquireConversationSeat(sid, call.mode === "streaming_avatar");
+      const seat = await ticket.seat;
+      if (!live()) { await releaseConversationSeat("abandoned_before_answer"); return; }
+      if (ticket.expired) return;
+      const { mode, busy } = seatCallMode(seat, call.mode);
+      if (busy) { ticket.busy = seat; return; }
+      avatarRoomCharacterRef.current = character;
+      setAvatarRoomCharacter(character);
+      setConversationLayout(conversationLayoutFor(call.deviceClass, mode));
+      if (mode === "streaming_avatar") {
+        callModeRef.current = { mode, avatarFallback: callModeRef.current.mode === mode && callModeRef.current.avatarFallback };
+        // The session columns describe its latest video call. The provider is written by the server with the new
+        // room: it still needs the previous one to close it.
+        await updatePRD4StreamingAvatar(sid, { output_mode: mode, streaming_avatar_connect_ms: null,
+          streaming_avatar_first_frame_ms: null, streaming_avatar_first_speech_ms: null, streaming_avatar_fallback_reason: null });
+        if (!current()) return;
+      }
+      await openCallOutput({ sid, character, mode, avatarSettings: call.avatar, roomsClosed, current,
+        voiceReason: mode === call.mode ? call.reason : `seat_${seat.reason}` });
+    };
+    ticket.ready = prepare();
+    ticket.ready.catch((error) => console.error("[PRD4] grid call preparation failed", error));
+    roomGateRef.current.track(ticket.ready);
+    gridPreparationRef.current = ticket;
+    return ticket;
+  }, [openCallOutput, resolveCallOutput]);
 
   const handleSelectCharacter = useCallback((character: RuntimeCharacter, profile: CharacterRuntimeReadiness | null) => {
     if (gridSelectionLockRef.current || closeWriteRef.current || callSaveIssueRef.current) return;
@@ -1309,12 +1405,13 @@ const IndexPRD4 = () => {
     setActivePortraitUrl(profile?.portraitUrl ?? null);
     setSelectedCharacter(character);
     setPhase("calling_max");
-    if (gridCallRef.current) return;
+    if (gridCallRef.current) { startGridPreparation(); return; }
     callPreparationRef.current = prepareCall().catch((error) => {
       console.error("[PRD4] call preparation failed", error);
       throw error;
     });
-  }, [prepareCall, setPhase, setSelectedCharacter]);
+    roomGateRef.current.track(callPreparationRef.current);
+  }, [prepareCall, setPhase, setSelectedCharacter, startGridPreparation]);
 
   // Video and extract rules (back-office) live in refs: every path that opens a session in this page, new or
   // resumed, must load them, or extracts stay off and cinematics are never laid over the reply. Never awaited.
@@ -4034,6 +4131,31 @@ const IndexPRD4 = () => {
       && activeTurnSequenceRef.current === sequence && sessionIdRef.current === sid;
     let committed = false;
     try {
+      const ticket = gridPreparationRef.current ?? startGridPreparation();
+      try {
+        await withTimeout("grid_call_room", ticket.ready,
+          Math.max(avatarSettingsRef.current.fallbackTimeoutMs, avatarConnectBudgetMs(avatarSettingsRef.current)));
+      } catch (error) {
+        if (!current()) return;
+        // Too slow: the call goes on in voice, a room still opening closes by itself.
+        ticket.expired = true;
+        const seat = await (ticket.seat ?? acquireConversationSeat(sid, false));
+        if (!current()) { if (!ticket.seat) void releaseConversationSeat("abandoned_before_answer"); return; }
+        if (seatCallMode(seat, "tts").busy) ticket.busy = seat;
+        else {
+          callVideoRecordRef.current ??= startCallVideoRecord({ sessionId: sid, character: target, provider: null });
+          await activateTTSFallback(error instanceof Error ? error.message : String(error));
+        }
+      }
+      if (!current()) return;
+      if (ticket.busy) {
+        trackEvent("prd4_seat_refused", { session_id: sid, character: target, reason: ticket.busy.reason, occupancy: ticket.busy.occupancy });
+        endedRef.current = true;
+        gridCallRef.current = false;
+        setBusyLine({ sessionId: sid, retryAfterSeconds: ticket.busy.retryAfterSeconds });
+        setPhase("line_busy");
+        return;
+      }
       const [snapshot, profile, runtime] = await withTimeout('grid_call', Promise.all([
         readHandoffSnapshot(sid), getCharacterRuntimeProfile(target), fetchPinnedDirectorRuntime(sid),
       ]), HANDOFF_DEPENDENCY_TIMEOUT_MS);
@@ -4044,19 +4166,6 @@ const IndexPRD4 = () => {
         || runtime.versionId !== snapshot.orchestration_version_id) throw new Error(sessionUiText("notice.characterNotInExperience"));
       if (!time?.paused || readPendingCallClose(sid)) throw new HandoffConflictError();
       if (time.remainingSeconds <= 0) { void finalizeAndEnd('timeout_configured_duration'); return; }
-      // Hanging up gave the seat back: a second call of the same experience asks for one again.
-      const seat = await acquireConversationSeat(sid, false);
-      if (!current()) { void releaseConversationSeat("abandoned_before_answer"); return; }
-      if (seatCallMode(seat, "tts").busy) {
-        trackEvent("prd4_seat_refused", { session_id: sid, character: target, reason: seat.reason, occupancy: seat.occupancy });
-        endedRef.current = true;
-        gridCallRef.current = false;
-        setBusyLine({ sessionId: sid, retryAfterSeconds: seat.retryAfterSeconds });
-        setPhase("line_busy");
-        return;
-      }
-      await activateTTSFallback('grid_call');
-      if (!current()) return;
       const call = newCall(time.configuredDurationSeconds, time.remainingSeconds);
       if (getSessionLocale() !== DEFAULT_LOCALE) await loadCharacterLines();
       if (!current()) return;
@@ -4080,7 +4189,9 @@ const IndexPRD4 = () => {
       setActivePortraitUrl(profile.portraitUrl); setSelectedCharacter(target);
       gmCarryOverRef.current = gmCarryOverReducer(gmCarryOverRef.current, { type: 'call_opened' }); pendingPostVideoContextRef.current = null;
       addMessage(opening); setUserSubtitle(''); setMaxSubtitle(text);
-      setPhase('conversation_max'); setAudioState('max_speaking');
+      // Committed now: the live avatar needs its <video> element before its first line.
+      flushSync(() => setPhase('conversation_max'));
+      setAudioState(responseOutputRef.current?.mode === 'streaming_avatar' ? 'max_thinking' : 'max_speaking');
       timerRef.current.reset(time.remainingSeconds); timerRef.current.start();
       void appendExperienceEvent({ sessionId: sid, eventKey: `call-opened:${call.id}`, eventType: 'call_opened',
         character: target, orchestrationVersionId: saved.orchestration_version_id,

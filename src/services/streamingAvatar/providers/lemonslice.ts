@@ -101,6 +101,15 @@ export class LemonSliceStreamingAvatarOutput implements ResponseOutput {
       signal: context.signal,
     });
     if (started.provider !== "lemonslice") throw new Error("Unexpected avatar provider response");
+    if (this.disposed) {
+      // Hung up while the room was created: end it, never join a room nobody would close.
+      await endAvatarSession({
+        provider: "lemonslice",
+        sessionId: context.sessionId,
+        externalSessionId: started.externalSessionId,
+      }).catch(() => {});
+      throw new Error("LemonSlice session was disposed during connection");
+    }
     this._externalSessionId = started.externalSessionId;
     this.sampleRate = started.audioSampleRate === 24_000 ? 24_000 : 16_000;
 

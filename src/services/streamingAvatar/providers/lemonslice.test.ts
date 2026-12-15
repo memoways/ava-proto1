@@ -75,6 +75,15 @@ describe("LemonSlice audio-bridge lifecycle", () => {
     await vi.advanceTimersByTimeAsync(0);
   }
 
+  it("hung up while the room is created: ends it and never joins", async () => {
+    const output = new LemonSliceStreamingAvatarOutput(settings, {}, 1000, 1000);
+    const prepared = expect(output.prepare({ sessionId: "ava" })).rejects.toThrow(/disposed/);
+    await output.dispose();
+    await prepared;
+    expect(fake.call.join).not.toHaveBeenCalled();
+    expect(fake.end).toHaveBeenCalledWith(expect.objectContaining({ provider: "lemonslice", externalSessionId: "ls-session" }));
+  });
+
   it("joins the room receive-only and never asks for the microphone", async () => {
     const getUserMedia = vi.fn();
     vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });

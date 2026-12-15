@@ -95,6 +95,8 @@ export class NuanceStreamingAvatarOutput implements ResponseOutput {
     if (context.signal?.aborted) throw new DOMException("Avatar preparation aborted", "AbortError");
 
     const { createNuanceConversation } = await import("@nuancelabs/js-sdk");
+    // Hung up meanwhile: the unused token expires by itself, no conversation is created.
+    if (this.disposed) throw new Error("Nuance session was disposed during connection");
     const conversation = createNuanceConversation({
       token: async () => started.sessionToken,
       mediaDevices: { cameraEnabled: false },

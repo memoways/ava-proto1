@@ -115,6 +115,28 @@ describe("held seat", () => {
     ]);
   });
 
+  it("a late release lands before the next call of the same experience asks for its seat", async () => {
+    const order: string[] = [];
+    let finishRelease!: () => void;
+    const rpc = vi.fn(async (name: string) => {
+      order.push(name);
+      if (name === "release_conversation_seat") {
+        await new Promise<void>((resolve) => { finishRelease = resolve; });
+        order.push("released");
+        return { data: null, error: null };
+      }
+      return { data: enforced("video"), error: null };
+    });
+    await acquireConversationSeat("s-1", true, { rpc, stationCode: null });
+    const release = releaseConversationSeat("call_end", { rpc });
+    const second = acquireConversationSeat("s-1", true, { rpc, stationCode: null });
+    await vi.advanceTimersByTimeAsync(0);
+    finishRelease();
+    await Promise.all([release, second]);
+    expect(order).toEqual(["acquire_conversation_seat", "release_conversation_seat", "released", "acquire_conversation_seat"]);
+    expect(heldSeatSessionId()).toBe("s-1");
+  });
+
   it("a server error never blocks the call and holds nothing", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const rpc = vi.fn(async () => ({ data: null, error: { message: "function does not exist" } }));

@@ -125,6 +125,14 @@ describe("Anam text-mode lifecycle", () => {
     return output;
   }
 
+  it("hung up while the token is issued: opens no stream", async () => {
+    const output = anam({}, {});
+    const prepared = expect(output.prepare({ sessionId: "ava" })).rejects.toThrow(/disposed/);
+    await output.dispose();
+    await prepared;
+    expect(fake.client.stream).not.toHaveBeenCalled();
+  });
+
   it("never opens or publishes the microphone", async () => {
     const output = await ready();
     expect(startAvatarSession).toHaveBeenCalledWith(expect.objectContaining({ provider: "anam", anam: settings }));

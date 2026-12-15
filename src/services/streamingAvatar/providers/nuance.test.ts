@@ -71,6 +71,14 @@ describe("Nuance Live output", () => {
     fake.conversation.sendInterfaceEvent.mockImplementation(defaultSend);
   });
 
+  it("hung up while the session is created: opens no conversation", async () => {
+    const output = new NuanceStreamingAvatarOutput(settings, {}, 1_000, 1_000);
+    const prepared = expect(output.prepare({ sessionId })).rejects.toThrow(/disposed/);
+    await output.dispose();
+    await prepared;
+    expect(fake.createNuanceConversation).not.toHaveBeenCalled();
+  });
+
   it("sends Ava's line as an instruction and mutes what the persona hears", async () => {
     const output = new NuanceStreamingAvatarOutput(settings, {}, 1_000, 1_000);
     await output.prepare({ sessionId });

@@ -170,6 +170,8 @@ export class AnamStreamingAvatarOutput implements ResponseOutput {
       signal: context.signal,
     });
     if (started.provider !== "anam") throw new Error("Unexpected avatar provider response");
+    // Hung up while the token was issued: never open a stream nobody would close.
+    if (this.disposed) throw new Error("Anam session was disposed during connection");
     this._externalSessionId = started.externalSessionId;
     const client = createClient(started.sessionToken, {
       // Ava keeps its microphone and STT: the SDK never asks for nor publishes input audio.
