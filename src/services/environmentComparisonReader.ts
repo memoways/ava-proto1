@@ -6,6 +6,7 @@
  * anyone else gets zero rows without an error, which the screen reports through `unreadableEnvironments`.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { CALL_VIDEO_EVENT, parseCallVideoEvent, type CallVideoEvent } from "@/services/callVideoRecord";
 import { ENVIRONMENT_IDS, type EnvironmentId } from "@/services/environmentContext";
 import {
   compareEnvironments,
@@ -54,7 +55,21 @@ async function readRecentCalls(environmentId: EnvironmentId): Promise<{ environm
     .order("started_at", { ascending: false })
     .limit(CALLS_PER_ENVIRONMENT);
   if (error) throw new Error(`sessions: ${error.message}`);
-  return { environmentId, calls: (data ?? []) as unknown as RecordedCall[] };
+  const calls = (data ?? []) as unknown as RecordedCall[];
+  if (calls.length === 0) return { environmentId, calls };
+  const events = await supabase
+    .from("experience_events" as never)
+    .select("session_id, character_key, payload, created_at")
+    .eq("event_type", CALL_VIDEO_EVENT)
+    .in("session_id", calls.map((call) => call.id))
+    .order("created_at", { ascending: true });
+  if (events.error) throw new Error(`experience_events: ${events.error.message}`);
+  const bySession = new Map<string, CallVideoEvent[]>();
+  for (const row of (events.data ?? []) as unknown as Array<{ session_id: string; character_key: unknown; payload: unknown }>) {
+    const event = parseCallVideoEvent(row);
+    if (event) bySession.set(row.session_id, [...(bySession.get(row.session_id) ?? []), event]);
+  }
+  return { environmentId, calls: calls.map((call) => ({ ...call, calls: bySession.get(call.id) ?? [] })) };
 }
 
 export async function readEnvironmentComparison(): Promise<EnvironmentComparisonRead> {

@@ -228,7 +228,7 @@ Deux décisions restent à Ulrich : l’appareil réglé sur « avatar » face a
 - Max lié à Nuance, appareil avec fournisseur HeyGen fixé : Nuance (le personnage gagne).
 - Appel ouvert par Emma en vidéo, passage vers Max : repli voix, aucune réplique de Max dans la salle d’Emma.
 - Appel ouvert par Max en vidéo, passage vers Emma : repli voix (comportement d’aujourd’hui conservé).
-- Appel depuis la grille : repli voix, inchangé.
+- Appel depuis la grille : repli voix. **Remplacé le 15 décembre** : vidéo du personnage appelé ([plan](plan_video_2e_appel.md)).
 - `describeEffectiveVoice` ([effectiveVoice.ts](../src/services/effectiveVoice.ts)) suit la même résolution : aujourd’hui il prend `deviceServices.avatarProvider ?? avatar.activeProvider` et la persona Nuance globale ; il doit lire le lien.
 
 ### 9.5 Points à vérifier pendant le développement

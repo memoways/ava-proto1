@@ -5,8 +5,10 @@ import { displayNameForCharacter } from "@/services/characterRegistry";
 import type { EnvironmentComparisonRead } from "@/services/environmentComparisonReader";
 import { ENVIRONMENTS } from "@/services/environmentContext";
 import {
+  describeCallList,
   describeVideoOutcome,
   VIDEO_STARTS_LIMIT,
+  VIDEO_STARTS_TEAM_LIMIT,
   VIDEO_STARTS_WINDOW_MINUTES,
   type VideoOutcome,
   type WarningLevel,
@@ -44,10 +46,11 @@ export function EnvironmentVideoCard({ warnings, calls }: {
         </CardDescription>
         <ul className="list-disc space-y-1 pl-5 pt-2 text-sm">
           <li>
-            <strong>2e appel d'une même partie : toujours en voix.</strong> Seul le premier personnage appelé a sa vidéo.
+            <strong>Chaque appel d'une partie a sa vidéo, une seule salle à la fois.</strong> Changer de
+            personnage pendant un appel continue en voix.
           </li>
           <li>
-            <strong>{VIDEO_STARTS_LIMIT} démarrages vidéo par {VIDEO_STARTS_WINDOW_MINUTES} minutes et par compte.</strong>{" "}
+            <strong>{VIDEO_STARTS_LIMIT} démarrages vidéo par {VIDEO_STARTS_WINDOW_MINUTES} minutes pour un joueur, {VIDEO_STARTS_TEAM_LIMIT} pour un membre de l'équipe.</strong>{" "}
             Au-delà, l'appel part en voix (les stations déclarées ont leur propre limite).
           </li>
         </ul>
@@ -92,6 +95,7 @@ export function EnvironmentVideoCard({ warnings, calls }: {
                         </a>
                         <Badge variant={STATUS[outcome.status].variant} className="mr-2">{STATUS[outcome.status].label}</Badge>
                         {outcome.text}
+                        {describeCallList(call) && <div>{describeCallList(call)}</div>}
                         {outcome.todo && <div className="text-muted-foreground">→ {outcome.todo}</div>}
                       </li>
                     ))}

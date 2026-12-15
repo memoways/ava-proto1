@@ -4,6 +4,26 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Vidéo à chaque appel d'une partie, quota de l'équipe] — 2026-12-15
+
+### Changed
+- Le 2e appel d'une même partie, et les suivants, ouvrent la vidéo du personnage appelé, par la même règle que le premier.
+  La salle précédente est fermée avant, par le navigateur puis par le serveur ; si elle ne se ferme pas, l'appel part en
+  voix. Le changement de personnage pendant un appel reste en voix.
+- Démarrages vidéo par 10 minutes : 30 pour un membre de l'équipe, 3 pour un joueur (inchangé). Fermer une salle n'est
+  plus limité à 12 fois par 10 minutes, mais 120 : migration `20261215230000_team_avatar_start_quota.sql`.
+- Comparer les environnements : textes des deux règles, et liste des appels de chaque partie.
+
+### Added
+- Un événement `call_video` par appel : la raison du premier appel n'est plus écrasée par celle du deuxième.
+
+### Fixed
+- Raccrocher pendant la connexion ne laisse plus de salle ouverte (HeyGen, LemonSlice, Anam, Nuance).
+- Une place libérée en retard ne libère plus celle de l'appel suivant.
+
+À faire par Lovable avec l'accord d'Ulrich : migration et redéploiement de `streaming-avatar-session`.
+[Plan](docs/plan_video_2e_appel.md).
+
 ## [Comparer les environnements : pourquoi la vidéo ne sort pas] — 2026-12-15
 
 ### Added

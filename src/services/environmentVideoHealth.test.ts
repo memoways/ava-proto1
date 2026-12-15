@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findAdminTab } from "./adminNavigation";
 import {
+  describeCallList,
   describeVideoOutcome,
   effectiveAvatar,
   videoWarnings,
@@ -77,10 +78,30 @@ describe("describeVideoOutcome", () => {
   it("explains a second call in the same experience (Benoît, 14 Dec)", () => {
     const outcome = describeVideoOutcome(call({ streaming_avatar_fallback_reason: "grid_call", streaming_avatar_first_frame_ms: 5700 }));
     expect(outcome.status).toBe("voice");
-    expect(outcome.todo).toContain("appeler Max en premier");
+    expect(outcome.todo).toContain("Max a maintenant sa vidéo aussi au 2e appel");
     expect(outcome.text).toContain("Le premier appel, lui, avait sa vidéo.");
     expect(describeVideoOutcome(call({ streaming_avatar_fallback_reason: "grid_call", streaming_avatar_session_id: null })).text)
       .toContain("Le premier appel n'a pas ouvert de vidéo");
+  });
+
+  it("reads the last call from its own record and lists every call of the experience", () => {
+    const emma = { character: "emma", status: "shown", provider: "tavus", firstFrameMs: 5200, reason: null } as const;
+    const refused = { character: "max", status: "failed", provider: "tavus", firstFrameMs: null, reason: "Rate limit exceeded" } as const;
+    const game = call({ calls: [emma, refused], streaming_avatar_fallback_reason: "Rate limit exceeded" });
+    expect(describeVideoOutcome(game)).toMatchObject({ status: "failed" });
+    expect(describeVideoOutcome(game).text).toContain("3 au maximum par 10 minutes pour un joueur, 30 pour un membre de l'équipe");
+    expect(describeCallList(game)).toBe("1. Emma : vidéo en 5,2 s · 2. Max : échec vidéo (Rate limit exceeded)");
+    // A voice call after a video call: the columns still describe the video call.
+    const voice = { character: "max", status: "voice", provider: null, firstFrameMs: null, reason: "character_no_video" } as const;
+    expect(describeVideoOutcome(call({ calls: [emma, voice], streaming_avatar_first_frame_ms: 5200 })).status).toBe("voice");
+    expect(describeVideoOutcome(call({ calls: [refused, emma] }))).toMatchObject({ status: "shown", text: "Vidéo affichée en 5,2 s." });
+    expect(describeCallList(call({ calls: [emma] }))).toBeNull();
+  });
+
+  it("explains a previous room still open", () => {
+    for (const reason of ["previous_room_open", "The previous avatar session is still open", "An avatar session is already bound to this Ava session"]) {
+      expect(describeVideoOutcome(call({ streaming_avatar_fallback_reason: reason })).text).toContain("appel précédent");
+    }
   });
 
   it("separates the start quota, a seat rule, a cut and a shown video", () => {

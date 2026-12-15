@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { requireAdmin } from "../_shared/adminAuth.ts";
+import { type BoundAvatarSession, closePreviousAvatarSession } from "../_shared/previousAvatarSession.ts";
 import {
   buildAnamSessionTokenRequest,
   buildDailyMeetingTokenRequest,
@@ -232,8 +233,15 @@ serve(async (req) => {
 
   try {
     if (body.action === "start") {
-      if (await hasExternalSession(req, body.sessionId!)) {
-        return jsonError("An avatar session is already bound to this Ava session", 409);
+      // A later call of the same experience: one video room at a time, the previous one closes first.
+      const previous = await boundExternalSession(req, body.sessionId!);
+      if (previous) {
+        try {
+          await closePrevious(previous, body.sessionId!);
+        } catch (error) {
+          console.error("[streaming-avatar-session] previous session not closed", error);
+          return jsonError("The previous avatar session is still open", 409);
+        }
       }
       const response = body.provider === "heygen"
         ? await startHeyGen(body.config ?? {})
@@ -256,6 +264,7 @@ serve(async (req) => {
           body.sessionId!,
           body.provider as Provider,
           started.externalSessionId,
+          previous?.externalSessionId ?? null,
         );
       } catch (error) {
         if (body.provider === "heygen") {
@@ -324,22 +333,30 @@ function callerClient(req: Request) {
   });
 }
 
+/**
+ * Binds only if the session still holds what was read before the start: of two simultaneous
+ * starts one wins, the other one is ended by the caller.
+ */
 async function bindExternalSession(
   req: Request,
   sessionId: string,
   provider: Provider,
   externalSessionId: string,
+  previousExternalSessionId: string | null,
 ): Promise<void> {
-  const { data, error } = await callerClient(req)
+  const update = callerClient(req)
     .from("sessions")
     .update({
       output_mode: "streaming_avatar",
       streaming_avatar_provider: provider,
       streaming_avatar_session_id: externalSessionId,
     })
-    .eq("id", sessionId)
+    .eq("id", sessionId);
+  const { data, error } = await (previousExternalSessionId
+    ? update.eq("streaming_avatar_session_id", previousExternalSessionId)
+    : update.is("streaming_avatar_session_id", null))
     .select("id")
-    .single();
+    .maybeSingle();
   if (error || !data) throw new Error("Unable to bind the provider session to Ava");
 }
 
@@ -360,15 +377,33 @@ async function ownsExternalSession(
   return Boolean(data);
 }
 
-async function hasExternalSession(req: Request, sessionId: string): Promise<boolean> {
+async function boundExternalSession(req: Request, sessionId: string): Promise<BoundAvatarSession | null> {
   const { data, error } = await callerClient(req)
     .from("sessions")
-    .select("streaming_avatar_session_id")
+    .select("streaming_avatar_provider, streaming_avatar_session_id")
     .eq("id", sessionId)
     .single();
   if (error) throw new Error("Unable to inspect the Ava session");
-  return typeof data?.streaming_avatar_session_id === "string"
-    && data.streaming_avatar_session_id.length > 0;
+  const externalSessionId = safeString(data?.streaming_avatar_session_id);
+  return externalSessionId
+    ? { provider: safeString(data?.streaming_avatar_provider), externalSessionId }
+    : null;
+}
+
+function closePrevious(previous: BoundAvatarSession, avaSessionId: string): Promise<void> {
+  return closePreviousAvatarSession(previous, {
+    fetch,
+    tavusApiKey: Deno.env.get("TAVUS_API_KEY"),
+    terminateLemonSlice: async (externalSessionId) => {
+      const apiKey = Deno.env.get("LEMONSLICE_API_KEY");
+      if (apiKey) await terminateLemonSlice(apiKey, externalSessionId);
+    },
+    deleteLemonSliceRoom: async () => {
+      const dailyKey = Deno.env.get("DAILY_API_KEY");
+      if (!dailyKey) throw new Error("Daily is not configured");
+      await deleteDailyRoom(dailyKey, lemonSliceRoomName(avaSessionId));
+    },
+  });
 }
 
 async function startHeyGen(config: Record<string, unknown>): Promise<Response> {

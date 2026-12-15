@@ -217,6 +217,8 @@ const defaultRpc: SeatRpc = (name, args) => supabase.rpc(name as never, args as 
 
 let held: { sessionId: string; timer: ReturnType<typeof setInterval> | null } | null = null;
 
+let releasing: Promise<void> | null = null;
+
 /** Heartbeat period: a third of the lease, at most 20 s. */
 export function heartbeatPeriodMs(leaseSeconds: number): number {
   return Math.min(20_000, Math.max(5_000, Math.floor((leaseSeconds * 1000) / 3)));
@@ -232,6 +234,8 @@ export async function acquireConversationSeat(
   options: { stationCode?: string | null; rpc?: SeatRpc } = {},
 ): Promise<SeatDecision> {
   const rpc = options.rpc ?? defaultRpc;
+  // A hang-up releases without waiting: its release must land before the next call of the same session asks.
+  await releasing;
   if (held && held.sessionId !== sessionId) await releaseConversationSeat("next_call", { rpc });
   const stationCode = options.stationCode === undefined ? readStationCode() : options.stationCode;
   let decision: SeatDecision;
@@ -268,11 +272,16 @@ export async function releaseConversationSeat(reason = "ended", options: { rpc?:
   held = null;
   if (!current) return;
   if (current.timer) clearInterval(current.timer);
-  try {
-    await (options.rpc ?? defaultRpc)("release_conversation_seat", { p_session_id: current.sessionId, p_reason: reason });
-  } catch (error) {
-    console.warn("[seats] release failed; the seat expires with its lease", error);
-  }
+  const release = (async () => {
+    try {
+      await (options.rpc ?? defaultRpc)("release_conversation_seat", { p_session_id: current.sessionId, p_reason: reason });
+    } catch (error) {
+      console.warn("[seats] release failed; the seat expires with its lease", error);
+    }
+  })();
+  releasing = release;
+  await release;
+  if (releasing === release) releasing = null;
 }
 
 export interface LineStatus {

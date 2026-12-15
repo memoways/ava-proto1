@@ -118,7 +118,7 @@ async function installNetworkFakes(
   const characterCalls: string[] = [];
   const sessionUpdates: unknown[] = [];
   let sessionInsertCount = 0;
-  const experienceEvents: Array<{ event_type: string; event_key: string; turn_index?: number; payload: Record<string, unknown> }> = [];
+  const experienceEvents: Array<{ event_type: string; event_key: string; character_key?: string | null; turn_index?: number; payload: Record<string, unknown> }> = [];
   const voiceEvents: Array<Record<string, unknown>> = [];
   const gmFilmContexts: string[] = [];
   let sessionMemory: Record<string, unknown> = {};
@@ -2898,6 +2898,49 @@ test('écran téléphone : appel vocal sans avatar, raccourci Emma puis raccroch
   expect(avatarRequests).toEqual([]);
   await expect(page.locator('video[aria-label^="Flux vidéo"]')).toHaveCount(0);
   await expect(page.getByText('Connexion vidéo…')).toHaveCount(0);
+});
+
+test("2e appel en vidéo : Emma, Max, Max — une demande de salle par appel, l'échec du 2e appel laisse la voix", async ({ page }) => {
+  test.setTimeout(120_000);
+  // Emma's room fails, Max's hits the quota, then Max's fails again: every call goes on in voice, with its own reason.
+  const refusals = [
+    { status: 502, error: 'Provider unavailable' },
+    { status: 429, error: 'Rate limit exceeded' },
+    { status: 502, error: 'Provider unavailable again' },
+  ];
+  const starts: string[] = [];
+  const fakes = await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true, outputMode: 'streaming_avatar',
+    extraSettings: { ava_streaming_avatar_settings: { activeProvider: 'tavus',
+      characterLinks: { emma: { provider: 'tavus' }, max: { provider: 'tavus' } },
+      characterIds: { emma: { tavus: { faceId: 'face-emma', palId: 'pal-emma' } }, max: { tavus: { faceId: 'face-max', palId: 'pal-max' } } } } } });
+  await page.route('**/functions/v1/streaming-avatar-session**', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fallback();
+    const body = route.request().postDataJSON() as { action: string; sessionId: string };
+    if (body.action !== 'start') return route.fulfill({ json: { ok: true } });
+    const refusal = refusals[starts.length] ?? refusals[0];
+    starts.push(body.sessionId);
+    return route.fulfill({ status: refusal.status, json: { error: refusal.error },
+      headers: { 'access-control-allow-origin': '*' } });
+  });
+  const calls = () => fakes.getExperienceEvents().filter((event) => event.event_type === 'call_video');
+  await startCharacterConversation(page, 'Emma');
+  await expect.poll(() => calls().length).toBe(1);
+  for (const [index, character] of (['Max', 'Max'] as const).entries()) {
+    await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
+    await page.getByRole('button', { name: `Appeler ${character}`, exact: true }).click();
+    await expect(page.getByRole('img', { name: `Portrait d’${character}` })).toBeVisible({ timeout: 20_000 });
+    await expect.poll(() => calls().length).toBe(index + 2);
+    await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled({ timeout: 20_000 });
+  }
+  expect(starts).toHaveLength(3);
+  expect(new Set(starts).size).toBe(1);
+  expect(fakes.getSessionInsertCount()).toBe(1);
+  expect(calls().map((event) => [event.character_key, (event.payload as { status: string }).status, (event.payload as { reason: string }).reason])).toEqual([
+    ['emma', 'failed', expect.stringContaining('Provider unavailable')],
+    ['max', 'failed', expect.stringContaining('Rate limit exceeded')],
+    ['max', 'failed', expect.stringContaining('Provider unavailable again')],
+  ]);
+  expect(String(fakes.getSessionRow().streaming_avatar_fallback_reason)).toContain('Provider unavailable again');
 });
 
 // Screen plan, lot 3 — device projects (`iphone`, `ipad`, WebKit) run only the
