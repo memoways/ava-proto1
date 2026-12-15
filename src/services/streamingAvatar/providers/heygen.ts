@@ -83,8 +83,10 @@ export class HeyGenStreamingAvatarOutput implements ResponseOutput {
 
     // Explicitly disable the SDK voice-chat path: Ava's microphone belongs only
     // to its own STT pipeline and must never be published to LiveAvatar.
+    // `autoStart: false` (SDK >= 0.0.23) keeps the session from even asking for
+    // the microphone; `defaultMuted` stays as a second guard.
     const session = new LiveAvatarSession(this.token, {
-      voiceChat: { defaultMuted: true },
+      voiceChat: { autoStart: false, defaultMuted: true },
     });
     this.session = session;
     this.bindEvents(session);

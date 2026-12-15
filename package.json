@@ -59,7 +59,7 @@
     "@daily-co/daily-js": "^0.91.0",
     "@grainql/analytics-web": "^3.4.0",
     "@hcaptcha/react-hcaptcha": "^2.0.2",
-    "@heygen/liveavatar-web-sdk": "^0.0.19",
+    "@heygen/liveavatar-web-sdk": "^0.0.23",
     "@hookform/resolvers": "^3.10.0",
     "@lovable.dev/mcp-js": "3.0.5",
     "@nuancelabs/js-sdk": "0.40.0",
