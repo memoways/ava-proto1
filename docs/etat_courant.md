@@ -1,4 +1,17 @@
-**Avatars : un seul choix par personnage, pour tous les environnements (15 décembre, code client, aucune migration)** :
+**Personnages : identifiants centraux par service, lot 1 (15 décembre, code client, aucune migration)** : écran
+**Personnages › Identifiants** (Max, Emma, Ava, Léo, tirés du registre) : Face Tavus, avatar et voix Anam / HeyGen, agent
+LemonSlice, persona Nuance et Voice ID Gradium / Fish / ElevenLabs / Inworld / Cartesia sont saisis **une seule fois** et lus
+par toutes les sandbox et la production (`characterIds` dans la ligne production de `ava_streaming_avatar_settings` ; voix :
+ligne production de `ava_tts_character_voices`, une ligne sandbox est ignorée). Chaque environnement choisit seulement **quel
+service** un personnage utilise (Réglages personnages › Vidéo), ce service lit les identifiants centraux, lecture seule
+ailleurs. « Avatar vidéo » et « Voix du fournisseur » entrent dans les contrôles de publication ; un personnage inactif ne
+s'active pas dans Orchestration tant qu'il manque quelque chose. **À faire par Ulrich : saisir Face d'Emma, voix et
+identifiants d'Ava et Léo dans l'écran, après publication.** Lu avant le lot : voix de Max et Emma identiques dans les
+5 environnements ; Emma sur Anam chez Julien (`e9d42cb2…`) à ressaisir en central, Emma sur Tavus chez Benoît sans Face.
+[Plan](plan_avatar_video_par_personnage.md) · [reprise lot 2 : Ava et Léo activables](prompt_reprise_personnages_ids_lot_2.md).
+
+**Avatars : un seul choix par personnage, pour tous les environnements (15 décembre, code client, aucune migration ; le
+service vidéo redevient par environnement au lot « identifiants centraux », ci-dessus)** :
 Face, PAL, Avatar, Agent, Persona, voix et service vidéo de chaque personnage se lisent dans la ligne **production** de
 `ava_streaming_avatar_settings` ; une ligne sandbox ne les porte plus (ignorés à la lecture, retirés à
 l'enregistrement ; enregistrer depuis une sandbox les écrit en production). Délais, qualité, émotions, langues et

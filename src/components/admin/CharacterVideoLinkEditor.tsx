@@ -1,6 +1,8 @@
 import { TavusCharacterFields } from "@/components/StreamingAvatarConfigTab";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { characterIdentifierStatus } from "@/services/characterIdentifiers";
+import { VIDEO_ID_FIELDS, VIDEO_ID_FIELD_LABELS, idsOf, type VideoIdService } from "@/services/streamingAvatar/characterIds";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { adminTabPath } from "@/services/adminNavigation";
 import { describeNextCall } from "@/services/callVideoRouting";
@@ -14,7 +16,6 @@ import {
 import type { CharacterVideoLink, OutputMode, StreamingAvatarSettings } from "@/services/streamingAvatar/types";
 import {
   NUANCE_DRIVE_MODES,
-  NUANCE_PERSONAS,
   SELECTABLE_STREAMING_AVATAR_PROVIDERS,
   type NuanceDriveMode,
 } from "../../../supabase/functions/_shared/streamingAvatarRequest";
@@ -25,21 +26,6 @@ const DRIVE_LABELS: Record<NuanceDriveMode, string> = {
   verbatim: "Texte d’Ava",
   native: "Conversation Nuance",
 };
-
-/** Fields left empty follow the global settings, which carry Max's face and voice. */
-function inheritedFields({ link, tavus }: CharacterVideoChoice): string[] {
-  switch (link?.provider) {
-    case "anam":
-    case "heygen":
-      return [...(link.avatarId ? [] : ["Avatar ID"]), ...(link.voiceId ? [] : ["Voice ID vidéo"])];
-    case "tavus":
-      return tavus.faceId ? [] : ["Face ID"];
-    case "lemonslice":
-      return link.agentId || link.agentImageUrl ? [] : ["Agent ID ou image"];
-    default:
-      return [];
-  }
-}
 
 /** One line for the folded « Vidéo » block. */
 export function characterVideoSummary({ link, tavus }: CharacterVideoChoice): string {
@@ -81,26 +67,35 @@ export function CharacterVideoLinkEditor({ characterKey, characterName, settings
     deviceServices: getDeviceServices().desktop,
     avatar: withCharacterVideoChoice(settings, characterKey, choice),
   });
-  const inherited = characterKey === "max" ? [] : inheritedFields(choice);
-  const setLink = (next: CharacterVideoLink | null) => onChange({ ...choice, link: next });
+  /** A new service comes with the central IDs of this character; they are never typed here. */
+  const setLink = (next: CharacterVideoLink | null) => onChange({
+    ...choice,
+    link: next && next.provider !== "none"
+      ? { ...next, ...idsOf(settings.characterIds, characterKey, next.provider) } as CharacterVideoLink
+      : next,
+  });
+  const status = characterIdentifierStatus({
+    character: characterKey,
+    videoProvider: link?.provider,
+    characterIds: settings.characterIds,
+    ttsProvider: "none",
+    voices: {},
+  }).video;
+  const centralIds = (service: VideoIdService) => {
+    const ids = idsOf(settings.characterIds, characterKey, service);
+    return VIDEO_ID_FIELDS[service].map((field) => (
+      <div key={field} className="space-y-1">
+        <Label className="text-xs">{VIDEO_ID_FIELD_LABELS[field] ?? field}</Label>
+        <Input aria-label={`${VIDEO_ID_FIELD_LABELS[field] ?? field} ${characterName}`} value={ids[field] ?? ""} placeholder="non défini" readOnly disabled />
+      </div>
+    ));
+  };
   /** An emptied field is removed so the character follows the global value again. */
   const patch = (field: string, value: string | number | undefined) => {
     const next: Record<string, unknown> = { ...link, [field]: value };
     if (value === undefined || value === "") delete next[field];
     setLink(next as unknown as CharacterVideoLink);
   };
-  const textField = (label: string, field: string, value: string | undefined, global: string) => (
-    <div className="space-y-1">
-      <Label className="text-xs">{label}</Label>
-      <Input
-        aria-label={`${label} ${characterName}`}
-        value={value ?? ""}
-        placeholder={global ? `Global (${global})` : "Réglage global (vide)"}
-        onChange={(event) => patch(field, event.target.value)}
-      />
-    </div>
-  );
-
   return (
     <div className="space-y-2 rounded border p-2">
       <label className="text-xs font-medium">Service vidéo</label>
@@ -120,16 +115,7 @@ export function CharacterVideoLinkEditor({ characterKey, characterName, settings
 
       {link?.provider === "nuance" && (
         <div className="grid gap-2 md:grid-cols-3">
-          <div className="space-y-1">
-            <Label className="text-xs">Persona</Label>
-            <Select value={link.personaId ?? GLOBAL} onValueChange={(value) => patch("personaId", value === GLOBAL ? undefined : value)}>
-              <SelectTrigger aria-label={`Persona ${characterName}`}><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value={GLOBAL}>Global ({settings.nuance.personaId})</SelectItem>
-                {NUANCE_PERSONAS.map((persona) => <SelectItem key={persona} value={persona}>{persona}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
+          {centralIds("nuance")}
           <div className="space-y-1">
             <Label className="text-xs">Expressivité (0 à 2)</Label>
             <Input
@@ -160,23 +146,8 @@ export function CharacterVideoLinkEditor({ characterKey, characterName, settings
           </p>
         </div>
       )}
-      {link?.provider === "heygen" && (
-        <div className="grid gap-2 md:grid-cols-2">
-          {textField("Avatar ID", "avatarId", link.avatarId, settings.heygen.avatarId)}
-          {textField("Voice ID vidéo", "voiceId", link.voiceId, settings.heygen.voiceId)}
-        </div>
-      )}
-      {link?.provider === "anam" && (
-        <div className="grid gap-2 md:grid-cols-2">
-          {textField("Avatar ID", "avatarId", link.avatarId, settings.anam.avatarId)}
-          {textField("Voice ID vidéo", "voiceId", link.voiceId, settings.anam.voiceId)}
-        </div>
-      )}
-      {link?.provider === "lemonslice" && (
-        <div className="grid gap-2 md:grid-cols-2">
-          {textField("Agent ID", "agentId", link.agentId, settings.lemonslice.agentId)}
-          {textField("Image (URL https)", "agentImageUrl", link.agentImageUrl, settings.lemonslice.agentImageUrl)}
-        </div>
+      {link && link.provider !== "none" && link.provider !== "nuance" && link.provider !== "tavus" && (
+        <div className="grid gap-2 md:grid-cols-2">{centralIds(link.provider)}</div>
       )}
       {link?.provider === "tavus" && (
         <TavusCharacterFields
@@ -187,9 +158,10 @@ export function CharacterVideoLinkEditor({ characterKey, characterName, settings
         />
       )}
 
-      {inherited.length > 0 && (
-        <p role="alert" className="text-xs text-amber-300/90">
-          Encore vide : {inherited.join(", ")}. {characterName} prendrait alors le réglage global, celui de Max.
+      {link && link.provider !== "none" && (
+        <p className={`text-xs ${status.ok ? "text-muted-foreground" : "text-amber-300/90"}`} role={status.ok ? undefined : "alert"}>
+          Identifiants communs à tous les environnements : {status.ok ? "présents" : status.hint}.{" "}
+          <a className="underline" href={adminTabPath("character-ids")}>Personnages → Identifiants</a>
         </p>
       )}
 

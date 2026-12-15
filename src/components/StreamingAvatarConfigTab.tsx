@@ -82,9 +82,7 @@ import {
   type TavusEmotion,
   type TavusVoiceSource,
 } from "@/services/streamingAvatar";
-import { assignTavusFace } from "@/services/streamingAvatar/tavusFaceAdmin";
 import StreamingAvatarTestPanel from "@/components/StreamingAvatarTestPanel";
-import TavusFaceTrainer from "@/components/TavusFaceTrainer";
 import { adminTabPath } from "@/services/adminNavigation";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
@@ -179,10 +177,11 @@ export default function StreamingAvatarConfigTab() {
       </p>
 
       <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" data-testid="shared-avatar-identity-note">
-        <strong>Avatars communs à tous les environnements, production comprise.</strong> Les identifiants (Face, PAL, Avatar,
-        Agent, Persona, voix) et le service vidéo de chaque personnage se choisissent une seule fois : « Enregistrer » les
-        publie partout, sans rien recopier par sandbox. Fournisseur général, délais, qualité, émotions et langues restent
-        propres à chaque environnement.
+        <strong>Ici : fournisseur et délais, propres à chaque environnement.</strong> Les identifiants de chaque personnage
+        (Face, avatar, agent, persona, voix) se saisissent une seule fois dans{" "}
+        <a className="underline" href={adminTabPath("character-ids")}>Personnages → Identifiants</a> et valent pour toutes les
+        sandbox et la production. Le service vidéo de chaque personnage se choisit dans{" "}
+        <a className="underline" href={adminTabPath("character-runtime")}>Réglages personnages</a>.
       </p>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -509,11 +508,6 @@ function TavusFields({
           </p>
         </div>
         <TavusCharacterOverrides value={value} onChange={(characters) => patch({ characters })} />
-        <TavusFaceTrainer
-          characters={value.characters}
-          characterLabels={TAVUS_CHARACTER_LABELS}
-          onAssign={(characterKey, faceId) => patch({ characters: assignTavusFace(value.characters, characterKey, faceId) })}
-        />
         <Advanced>
           <div className="grid gap-4 md:grid-cols-2">
             <NumberField label="Fermeture si personne ne rejoint (s)" hint="10 à 3 600 ; défaut 120." bounds={b.tavusAbsentTimeoutSeconds} value={value.participantAbsentTimeoutSeconds} onChange={(participantAbsentTimeoutSeconds) => patch({ participantAbsentTimeoutSeconds })} />
@@ -579,11 +573,15 @@ export function TavusCharacterFields({
   return (
     <div className="grid gap-4 rounded-md border p-3 md:grid-cols-2">
       <p className="text-sm font-medium md:col-span-2">{title}</p>
-      <TextField
-        label="Face ID"
-        value={override.faceId ?? ""}
-        onChange={(faceId) => patch({ faceId: faceId.trim() || undefined })}
-      />
+      <div className="space-y-1">
+        <Label>Face ID</Label>
+        <p className="min-h-9 break-all rounded border px-2 py-2 text-xs" data-testid="tavus-face-readonly">
+          {override.faceId || "non défini"}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Saisi une seule fois dans <a className="underline" href={adminTabPath("character-ids")}>Personnages → Identifiants</a>.
+        </p>
+      </div>
       <div className="space-y-2">
         <Label>Source de la voix</Label>
         <Select

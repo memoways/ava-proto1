@@ -19,6 +19,7 @@ import STTConfigTab from "@/components/STTConfigTab";
 import GameMasterConfigTab from "@/components/GameMasterConfigTab";
 import GameMasterSettingsTab from "@/components/GameMasterSettingsTab";
 import CharacterRuntimeSettingsTab from "@/components/CharacterRuntimeSettingsTab";
+import { CharacterIdentifiersPanel } from "@/components/admin/CharacterIdentifiersPanel";
 import CharacterEditorTab from "@/components/CharacterEditorTab";
 import VideoTriggersEditor from "@/components/VideoTriggersEditor";
 import VideoDecisionsTab from "@/components/VideoDecisionsTab";
@@ -635,6 +636,10 @@ export default function Admin() {
           {/* ==================== CHARACTER EDITOR ==================== */}
           <TabsContent value="character-editor">
             <CharacterEditorTab />
+          </TabsContent>
+
+          <TabsContent value="character-ids">
+            {activeTab === "character-ids" && <CharacterIdentifiersPanel />}
           </TabsContent>
 
           {/* ==================== QUESTIONNAIRES ==================== */}

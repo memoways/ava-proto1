@@ -12,6 +12,8 @@ import { initialGreetingLines } from '@/services/characterConversationContinuity
 import { getActiveEnvironment } from '@/services/environmentContext';
 import { adminTabPath } from '@/services/adminNavigation';
 import { characterVoice, loadCharacterVoicesFromDB, seedFromProfiles, type CharacterVoiceCatalogue } from '@/services/tts/characterVoices';
+import { characterIdentifierStatus } from '@/services/characterIdentifiers';
+import { readiness } from '@/services/characterReadiness';
 import type { TTSProviderId } from '@/services/tts/types';
 import { EffectiveVoiceBlock, useVoiceProfiles } from '@/components/admin/EffectiveVoiceSummary';
 import { DEVICE_CLASSES } from '@/services/deviceClass';
@@ -55,65 +57,6 @@ import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 
 const KEY_ORDER = ["max", "emma", "ava", "leo"];
 
-function readiness(
-  profile: CharacterRuntimeProfile,
-  auto: CharacterAutoReadiness | undefined,
-): Array<{ label: string; ok: boolean; hint: string }> {
-  const chunks = auto?.ragChunks ?? 0;
-  return [
-    {
-      label: "Fiche Notion",
-      ok: Boolean(auto?.characterId),
-      hint: auto?.characterId
-        ? `Fiche « ${auto.characterName} » synchronisée`
-        : "Aucune fiche « En cours » trouvée dans Contenu Notion → Sync Notion",
-    },
-    {
-      label: "Prompt compilé",
-      ok: Boolean(auto?.hasPrompt),
-      hint: auto?.hasPrompt
-        ? "Prompt présent dans Personnages"
-        : "Lancer une synchronisation Notion pour générer le prompt du personnage",
-    },
-    {
-      label: "Corpus RAG isolé",
-      ok: chunks > 0,
-      hint: chunks > 0 ? `${chunks} chunk(s) indexé(s)` : "Aucun chunk indexé pour ce personnage (onglet Embeddings)",
-    },
-    {
-      label: "Portrait",
-      ok: Boolean(profile.portrait_url),
-      hint: profile.portrait_url ? "Portrait défini" : "Téléverser un portrait ci-dessous",
-    },
-    {
-      label: "Phrase d’ouverture",
-      ok: Boolean(profile.opening_line),
-      hint: profile.opening_line ? "Phrase définie" : "Saisir la première réplique du personnage",
-    },
-    {
-      label: "Provider et voix TTS",
-      ok: Boolean(profile.tts_provider && profile.tts_voice_id),
-      hint: profile.tts_provider && profile.tts_voice_id
-        ? `${profile.tts_provider} · ${profile.tts_voice_id}`
-        : "Choisir le provider ; le Voice ID vient de Technique → Configuration TTS",
-    },
-    {
-      label: "Tests qualitatifs",
-      ok: profile.qualitative_tests_validated,
-      hint: profile.qualitative_tests_validated
-        ? "Conversation de validation effectuée"
-        : "Tester le ton, l'ouverture et les réponses avant activation",
-    },
-    {
-      label: "Isolation des connaissances",
-      ok: profile.knowledge_isolation_validated,
-      hint: profile.knowledge_isolation_validated
-        ? "Absence de fuite entre personnages validée"
-        : "Vérifier que le personnage ne récupère pas les faits privés d'un autre corpus",
-    },
-  ];
-}
-
 /** One line for the folded « Audio » block: provider and voice in use. */
 function audioSummary(profile: CharacterRuntimeProfile, voiceId: string | null | undefined): string {
   const provider = TTS_PROVIDER_LIST.find((entry) => entry.id === profile.tts_provider)?.label ?? profile.tts_provider;
@@ -136,6 +79,8 @@ export default function CharacterRuntimeSettingsTab() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [uploadingPortrait, setUploadingPortrait] = useState<string | null>(null);
   const [voices, setVoices] = useState<CharacterVoiceCatalogue>({});
+  /** The shared catalogue as stored, with no prefill from a profile: what the publication checks read. */
+  const [sharedVoices, setSharedVoices] = useState<CharacterVoiceCatalogue>({});
   const [avatarSettings, setAvatarSettings] = useState(getStreamingAvatarSettings);
   /** Unsaved video choices; a character without one is not rewritten on save. */
   const [videoDrafts, setVideoDrafts] = useState<Record<string, CharacterVideoChoice>>({});
@@ -175,7 +120,9 @@ export default function CharacterRuntimeSettingsTab() {
       setProfiles(nextProfiles);
       setSavedProfiles(nextProfiles);
       // Same prefill as TTS Config: a voice the game already uses counts until the catalogue has one.
-      setVoices(seedFromProfiles(await loadCharacterVoicesFromDB(), nextProfiles));
+      const stored = await loadCharacterVoicesFromDB();
+      setSharedVoices(stored);
+      setVoices(seedFromProfiles(stored, nextProfiles));
       setAvatarSettings(await loadStreamingAvatarSettingsFromDB());
       setVideoDrafts({});
       setCompressionDrafts({});
@@ -300,10 +247,16 @@ export default function CharacterRuntimeSettingsTab() {
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         {profiles.map((profile) => {
           const auto = autoReadiness[profile.display_name];
-          const checks = readiness(profile, auto);
+          const videoChoice = videoDrafts[profile.character_key] ?? characterVideoChoice(avatarSettings, profile.character_key);
+          const checks = readiness(profile, auto, characterIdentifierStatus({
+            character: profile.character_key,
+            videoProvider: videoChoice.link?.provider,
+            characterIds: avatarSettings.characterIds,
+            ttsProvider: profile.tts_provider,
+            voices: sharedVoices,
+          }));
           const blockers = checks.filter((check) => !check.ok);
           const ready = blockers.length === 0;
-          const videoChoice = videoDrafts[profile.character_key] ?? characterVideoChoice(avatarSettings, profile.character_key);
           const greetings = profile.character_key === 'max' || profile.character_key === 'emma'
             ? initialGreetingLines(profile.character_key, profile.opening_line, getActiveEnvironment()) : [];
           const saved = savedProfiles.find((candidate) => candidate.id === profile.id);
@@ -391,12 +344,12 @@ export default function CharacterRuntimeSettingsTab() {
                 </div>
                 {(() => {
                   const catalogued = characterVoice(voices, profile.character_key, profile.tts_provider as TTSProviderId | null);
-                  if (profile.tts_provider && !catalogued) return <p className="text-xs text-amber-300/90">Ajoutez l’ID de {profile.display_name} pour ce fournisseur dans <a className="underline" href={adminTabPath("voice")}>Technique → Configuration TTS</a>.{profile.tts_voice_id ? ` Le jeu garde pour l’instant ${profile.tts_voice_id}.` : ""}</p>;
-                  if (catalogued && profile.tts_voice_id && catalogued !== profile.tts_voice_id) return <p className="text-xs text-amber-300/90">Le jeu utilise encore {profile.tts_voice_id} ; enregistrer le profil applique l’ID de la configuration TTS.</p>;
+                  if (profile.tts_provider && !catalogued) return <p className="text-xs text-amber-300/90">Ajoutez l’ID de {profile.display_name} pour ce fournisseur dans <a className="underline" href={adminTabPath("character-ids")}>Personnages → Identifiants</a>.{profile.tts_voice_id ? ` Le jeu garde pour l’instant ${profile.tts_voice_id}.` : ""}</p>;
+                  if (catalogued && profile.tts_voice_id && catalogued !== profile.tts_voice_id) return <p className="text-xs text-amber-300/90">Le jeu utilise encore {profile.tts_voice_id} ; enregistrer le profil applique l’ID de « Identifiants ».</p>;
                   return null;
                 })()}
                 <p className="text-xs text-muted-foreground">
-                  Voice ID repris de <a className="underline" href={adminTabPath("voice")}>Technique → Configuration TTS</a>.{" "}
+                  Voice ID repris de <a className="underline" href={adminTabPath("character-ids")}>Personnages → Identifiants</a>, commun à tous les environnements.{" "}
                   <InfoHint text="Selon le fournisseur choisi : aucune copie à la main. Les réglages fins Gradium se règlent aussi dans TTS Config." />
                 </p>
 

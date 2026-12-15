@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const store = vi.hoisted(() => ({ value: undefined as unknown, saved: [] as unknown[], tamper: false }));
-vi.mock('../environmentContext', async original => ({
- ...await original<typeof import('../environmentContext')>(),
- loadEnvironmentSetting: vi.fn(async (_key: string, defaults: unknown) => store.tamper ? { max: { fish: 'other' } } : store.value ?? defaults),
- saveEnvironmentSetting: vi.fn(async (key: string, value: unknown) => { store.saved.push([key, value]); store.value = structuredClone(value); }),
+const store = vi.hoisted(() => ({ prod: undefined as unknown, upserts: [] as unknown[], tamper: false }));
+vi.mock('@/integrations/supabase/client', () => ({
+ supabase: { from: () => ({
+  select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: store.tamper ? { value: { max: { fish: 'other' } } } : store.prod === undefined ? null : { value: store.prod }, error: null }) }) }) }),
+  upsert: async (row: { value: unknown; environment_id: string }) => { store.upserts.push(row); store.prod = structuredClone(row.value); return { error: null }; },
+ }) },
 }));
-import { CHARACTER_VOICES_KEY, characterVoice, mergeVoiceCatalogues, profilesToSync, saveCharacterVoices, seedFromProfiles, voiceIdError } from './characterVoices';
+import { CHARACTER_VOICES_KEY, VOICE_CHARACTERS, characterVoice, loadCharacterVoicesFromDB, profilesToSync, saveCharacterVoices, seedFromProfiles, voiceIdError } from './characterVoices';
 
 const profiles = [
  { id: 'p-max', character_key: 'max', tts_provider: 'gradium', tts_voice_id: 'max-old' },
@@ -13,21 +14,24 @@ const profiles = [
  { id: 'p-leo', character_key: 'leo', tts_provider: null, tts_voice_id: null },
 ];
 describe('AP4-bis — one voice catalogue for four characters and five providers', () => {
- beforeEach(() => { Object.assign(store, { value: undefined, saved: [], tamper: false }); });
- it('saves trimmed IDs outside runtime fields, rereads them and refuses a different readback', async () => {
+ beforeEach(() => { Object.assign(store, { prod: undefined, upserts: [], tamper: false }); });
+ it('lists the four registered characters, derived from the registry', () => {
+  expect(VOICE_CHARACTERS.map(c => c.key)).toEqual(['max', 'emma', 'ava', 'leo']);
+ });
+ it('saves trimmed IDs into the production row, rereads them and refuses a different readback', async () => {
   const saved = await saveCharacterVoices({ max: { gradium: ' max-new ', fish: '' }, ava: { cartesia: 'ava-c' }, unknown: { fish: 'x' } });
   expect(saved).toEqual({ max: { gradium: 'max-new' }, ava: { cartesia: 'ava-c' } });
-  expect(store.saved).toEqual([[CHARACTER_VOICES_KEY, saved]]);
+  expect(store.upserts).toEqual([expect.objectContaining({ key: CHARACTER_VOICES_KEY, environment_id: 'prod', value: saved })]);
   store.tamper = true;
   await expect(saveCharacterVoices({ max: { fish: 'max-fish' } })).rejects.toThrow('Relecture différente');
  });
- it('inherits shared IDs per character and provider; a sandbox ID overrides only its own slot', () => {
-  expect(mergeVoiceCatalogues({ max: { gradium: 'g', fish: 'f' }, emma: { fish: 'e' } }, { max: { fish: 'sandbox' } }))
-   .toEqual({ max: { gradium: 'g', fish: 'sandbox' }, emma: { fish: 'e' } });
+ it('reads the production row only: the same IDs for every environment', async () => {
+  store.prod = { max: { fish: 'shared' } };
+  expect(await loadCharacterVoicesFromDB()).toEqual({ max: { fish: 'shared' } });
  });
  it('rejects IDs with spaces or too long before writing', async () => {
   expect(voiceIdError('abc def')).toMatch(/espace/); expect(voiceIdError('x'.repeat(201))).toMatch(/trop long/); expect(voiceIdError('')).toBeNull();
-  await expect(saveCharacterVoices({ max: { fish: 'a b' } })).rejects.toThrow(/espace/); expect(store.saved).toHaveLength(0);
+  await expect(saveCharacterVoices({ max: { fish: 'a b' } })).rejects.toThrow(/espace/); expect(store.upserts).toHaveLength(0);
  });
  it('keeps voices already used by the game, and lists only profiles whose voice must follow the catalogue', () => {
   const seeded = seedFromProfiles({ max: { gradium: 'max-new' } }, profiles);

@@ -2,6 +2,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { ensureGameAuth } from "@/services/gameAuth";
 import type { ExperienceDirectorConfig } from "@/types";
 import { getActiveEnvironment } from "@/services/environmentContext";
+import { characterVoice, getCharacterVoices } from "@/services/tts/characterVoices";
+import type { TTSProviderId } from "@/services/tts/types";
 import { normalizeExperienceFrameConfig } from "@/services/experienceFrame";
 import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
 import { normalizeRugosite } from "@/services/speechRugosity";
@@ -395,6 +397,10 @@ export interface CharacterRuntimeReadiness {
   situationSummary: string | null;
 }
 
+function sharedVoiceOr(character: string, provider: string | null, fallback: string | null): string | null {
+  return characterVoice(getCharacterVoices(), character, provider as TTSProviderId | null) ?? fallback;
+}
+
 export async function getCharacterRuntimeReadiness(character: "max" | "emma"): Promise<CharacterRuntimeReadiness | null> {
   const { data, error } = await supabase.rpc("get_character_runtime_readiness_for_environment" as never, {
     p_character_key: character,
@@ -419,7 +425,12 @@ export async function getCharacterRuntimeReadiness(character: "max" | "emma"): P
     openingLine: typeof row.opening_line === "string" ? row.opening_line : null,
     portraitUrl: typeof row.portrait_url === "string" ? row.portrait_url : null,
     ttsProvider: typeof row.tts_provider === "string" ? row.tts_provider : null,
-    ttsVoiceId: typeof row.tts_voice_id === "string" ? row.tts_voice_id : null,
+    // The voice ID of the chosen provider is the shared one (« Identifiants »); the profile's copy is the fallback.
+    ttsVoiceId: sharedVoiceOr(
+      row.character_key as string,
+      typeof row.tts_provider === "string" ? row.tts_provider : null,
+      typeof row.tts_voice_id === "string" ? row.tts_voice_id : null,
+    ),
     situationSummary: typeof row.situation_summary === "string" ? row.situation_summary : null,
   };
 }

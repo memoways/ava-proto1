@@ -1,4 +1,6 @@
+import { AVA_CHARACTER_KEYS } from "../characterRegistry";
 import type { AvatarLineFeed } from "./avatarAudioBridge";
+import type { CharacterServiceIds } from "./characterIds";
 import type {
   AnamAvatarSettings,
   HeyGenEncoding,
@@ -101,8 +103,8 @@ export type TavusEchoEmotion = (typeof TAVUS_ECHO_EMOTIONS)[number];
 export const TAVUS_VOICE_SOURCES = ["ava", "tavus"] as const;
 export type TavusVoiceSource = (typeof TAVUS_VOICE_SOURCES)[number];
 
-/** Characters that get a per-character Tavus block in the admin. */
-export const TAVUS_AVATAR_CHARACTERS = ["max", "emma"] as const;
+/** Characters that get a per-character Tavus block in the admin: all the registered ones. */
+export const TAVUS_AVATAR_CHARACTERS: readonly string[] = AVA_CHARACTER_KEYS;
 
 /** Per-character overrides; an absent or empty field falls back to the global value. */
 export interface TavusCharacterOverride {
@@ -180,8 +182,17 @@ export interface StreamingAvatarSettings {
   anam: AnamAvatarSettings;
   lemonslice: LemonSliceAvatarSettings;
   nuance: NuanceAvatarSettings;
-  /** Keyed by character (`max`, `emma`, later `leo`, `ava`); no entry = global rule. */
+  /**
+   * Which video service each character uses in THIS environment (`provider`, plus its own
+   * behaviour such as Nuance expressiveness); no entry = global rule. The IDs of the link are
+   * filled from `characterIds` and never typed here.
+   */
   characterLinks: Record<string, CharacterVideoLink>;
+  /**
+   * Every character's IDs at every video service, entered once and held by the production row
+   * (see `avatarIdentity.ts`): `characterIds.max.tavus.faceId`, `characterIds.emma.anam.avatarId`…
+   */
+  characterIds: CharacterServiceIds;
 }
 
 export interface ResponseOutputPrepareContext {

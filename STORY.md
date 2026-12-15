@@ -3,9 +3,18 @@
 > **Status**: 🟡 In Progress  
 > **Creator**: Ulrich Fischer / Memoways  
 > **Started**: 2026-03-07  
-> **Last Updated**: 2026-12-13 (Cinématiques : une prise retenue peut rejoindre « Vidéos AVA »)  
+> **Last Updated**: 2026-12-15 (Personnages : identifiants saisis une seule fois)  
 
 ---
+
+## 2026-12-15 — Un identifiant, une seule fois
+
+Pour changer le visage ou la voix d'un personnage, il fallait recopier le même identifiant dans plusieurs écrans et
+plusieurs environnements. Un écran « Personnages › Identifiants » les réunit : chaque personnage y a ses identifiants
+pour chaque service vidéo et chaque voix, saisis une fois et lus par toutes les sandbox et la production. Chaque
+environnement garde la liberté de choisir quel service il utilise (Romed essaie Anam, la production reste sur Tavus),
+mais tous pointent sur les mêmes identifiants. Ava et Léo y figurent déjà, avec ce qui leur manque ; ils restent grisés
+dans le jeu tant qu'ils ne sont pas activés.
 
 ## 2026-12-13 — Le passage vers le jeu
 

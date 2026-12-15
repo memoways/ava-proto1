@@ -47,7 +47,6 @@ import {
 import { listCharacterRuntimeProfiles } from "@/services/experienceOrchestration";
 import { PROVIDER_ACTING_SUPPORT } from "@/services/tts/performanceIntent";
 import { elevenLabsCapabilities, normalizeElevenLabsModelId, supportsElevenLabsAudioTags } from "../../supabase/functions/_shared/elevenLabsModels";
-import CharacterVoicesPanel from "@/components/CharacterVoicesPanel";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { AdminPanelHeader } from "@/components/admin/layout/AdminPanelHeader";
 import { AdminSection } from "@/components/admin/layout/AdminSection";
@@ -341,10 +340,13 @@ export default function TTSConfigTab() {
       {/* Engine choice per device and character: Diffusion › Appareils (per-device settings plan, decision 3). */}
       <p className="text-sm text-muted-foreground" data-testid="tts-devices-link">
         Le moteur joué sur chaque appareil se règle dans <a className="underline" href={adminTabPath("devices")}>Diffusion › Appareils</a>.{" "}
-        <InfoHint text="Moteur de chaque personnage par appareil, moteur de repli et ligne « Joué : … ». Ici : le catalogue des voix et les réglages fins de chaque moteur." />
+        <InfoHint text="Moteur de chaque personnage par appareil, moteur de repli et ligne « Joué : … ». Ici : les réglages fins de chaque moteur." />
       </p>
 
-      <CharacterVoicesPanel />
+      <p className="rounded-md border bg-muted/30 p-3 text-sm" data-testid="voice-ids-moved">
+        Les Voice ID de chaque personnage se saisissent une seule fois, pour tous les environnements, dans{" "}
+        <a className="underline" href={adminTabPath("character-ids")}>Personnages → Identifiants</a>.
+      </p>
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <AdminSection title="🎙️ ElevenLabs" testId="tts-elevenlabs">
