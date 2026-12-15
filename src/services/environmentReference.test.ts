@@ -5,6 +5,7 @@ import {
   fingerprint,
   flattenLeaves,
   isOffReference,
+  referenceFromEnvironment,
   type FrozenReference,
   type ReferenceInput,
 } from "./environmentReference";
@@ -116,5 +117,21 @@ describe("environment reference — comparison", () => {
       + Object.keys(frozen.character_prompts).length + 1,
     );
     expect(report.fieldCount).toBeGreaterThan(500);
+  });
+});
+
+describe("live reference", () => {
+  it("has no gap with itself, and follows the environment when it changes", async () => {
+    const input = aligned();
+    const same = await compareWithReference(input, await referenceFromEnvironment(input, "sandbox-ulrich", "now"));
+    expect(Object.values(anomalies(same)).every((count) => count === 0)).toBe(true);
+
+    input.settings = [...input.settings, {
+      key: "ava_llm_settings", environment_id: "sandbox-ulrich", value: { LLM_MAX_TOKENS: 360, LLM_MODEL: "m" },
+    }];
+    const moved = anomalies(await compareWithReference(input, await referenceFromEnvironment(input, "sandbox-ulrich", "now")));
+    expect(moved["sandbox-ulrich"]).toBe(0);
+    expect(moved["sandbox-benoit"]).toBe(1);
+    expect(moved.prod).toBe(1);
   });
 });

@@ -9,13 +9,15 @@ import { ENVIRONMENTS } from "@/services/environmentContext";
 import {
   NATURE_LABELS,
   PROVENANCE_LABELS,
+  referenceLocation,
   sortForDisplay,
   unreadableEnvironments,
-  type ComparedFieldDefinition,
   type FieldClassification,
   type FieldComparison,
 } from "@/services/environmentComparison";
 import { isOffReference, type ReferenceGroup, type ReferenceReport } from "@/services/environmentReference";
+import { EnvironmentGapsCard } from "@/components/admin/EnvironmentGapsCard";
+import { EnvironmentVideoCard } from "@/components/admin/EnvironmentVideoCard";
 import { readEnvironmentComparison, type EnvironmentComparisonRead } from "@/services/environmentComparisonReader";
 
 const CLASSIFICATION_LABELS: Record<FieldClassification, string> = {
@@ -41,7 +43,8 @@ function formatDate(value: string | null): string {
 
 /**
  * Admin › Diffusion › Comparer les environnements (S2 lots 1 and 3). Read-only: no write button, no save,
- * nothing changes a setting. Every value off the frozen reference is red.
+ * nothing changes a setting. Top to bottom: what cuts the video and the latest calls, the gaps with
+ * sandbox-ulrich in plain words, then the full technical tables (folded). Off the reference is red.
  */
 export default function EnvironmentComparisonTab() {
   const [read, setRead] = useState<EnvironmentComparisonRead | null>(null);
@@ -75,10 +78,9 @@ export default function EnvironmentComparisonTab() {
           <div className="space-y-1.5">
             <CardTitle>Comparer les environnements</CardTitle>
             <CardDescription>
-              Lecture seule. Pour la production et chaque sandbox : la valeur qui s'applique, d'où elle vient (défaut du
-              code, production, la sandbox elle-même ou la version d'orchestration publiée), et si elle diffère. En
-              rouge : tout ce qui n'est plus égal à la référence figée (sandbox-ulrich, 8 décembre), Ulrich compris. Rien ici
-              ne modifie un réglage : pour changer une valeur, ouvrir l'onglet du réglage dans l'environnement voulu.
+              Lecture seule : rien ici ne modifie un réglage. La sandbox d'Ulrich fait référence, telle qu'elle est
+              maintenant : les autres doivent la suivre. En haut, ce qui empêche une vidéo de sortir et les derniers
+              appels ; ensuite, ce qui diffère de la référence ; en bas, les tableaux techniques complets.
             </CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={load} disabled={loading} aria-label="Relire les réglages">
@@ -90,23 +92,9 @@ export default function EnvironmentComparisonTab() {
           {read && (
             <p className="text-muted-foreground">
               Lu le {formatDate(read.readAt)} · dernier réglage modifié le {formatDate(read.latestUpdate)} ·{" "}
-              <strong className="text-foreground">{counts.different}</strong> différent{counts.different > 1 ? "s" : ""},{" "}
-              <strong className="text-foreground">{counts.identical}</strong> identiques,{" "}
-              <strong className="text-foreground">{counts.exception}</strong> exception{counts.exception > 1 ? "s" : ""}{" "}
-              voulue{counts.exception > 1 ? "s" : ""} parmi les réglages vus ou entendus.
+              <strong className="text-foreground">{counts.identical}</strong> réglages identiques partout sur {sorted.length}.
             </p>
           )}
-          <p className="text-muted-foreground">
-            ⚠ signale un champ absent de la ligne de la sandbox mais présent en production : l'écran applique la règle
-            commune (production ← sandbox), mais la copie locale de l'appel garde la ligne de la sandbox entière et y lit
-            le défaut du code (valeur indiquée).
-          </p>
-          <p className="text-muted-foreground">
-            Traductions : un seul jeu pour tous les environnements (table commune), rien à comparer. Seule l'ouverture
-            d'une langue est propre à chaque environnement (<span className="font-mono">ava_locale_settings</span>).
-            Non comparés : secrets, mot de passe public, facturation, historiques, atelier de test texte vers voix, sessions,
-            télémétrie, invitations.
-          </p>
         </CardContent>
       </Card>
 
@@ -140,40 +128,58 @@ export default function EnvironmentComparisonTab() {
         </Alert>
       )}
 
-      {read && <ReferenceCard report={read.reference} />}
+      {read && <EnvironmentVideoCard warnings={read.videoWarnings} calls={read.recentCalls} />}
+      {read && <EnvironmentGapsCard fields={read.comparison.fields} report={read.reference} />}
 
       {read && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Réglages vus ou entendus par le joueur</CardTitle>
-            <CardDescription>Valeur qui s'applique (défaut du code compris) et différences entre environnements.</CardDescription>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="min-w-[220px]">Réglage</TableHead>
-                    <TableHead className="min-w-[110px]">Statut</TableHead>
-                    {environments.map((coverage) => (
-                      <TableHead key={coverage.environmentId} className="min-w-[150px]">
-                        <div>{environmentLabel(coverage.environmentId)}</div>
-                        <div className="text-xs font-normal text-muted-foreground">
-                          orchestration {coverage.publishedVersion === null ? "non publiée" : `n° ${coverage.publishedVersion}`}
-                        </div>
-                      </TableHead>
+        <details className="space-y-4">
+          <summary className="cursor-pointer text-sm font-medium">Tableaux techniques complets</summary>
+          <div className="space-y-2 pt-2 text-sm">
+            <p className="text-muted-foreground">
+              ⚠ signale un champ absent de la ligne de la sandbox mais présent en production : l'écran applique la règle
+              commune (production ← sandbox), mais la copie locale de l'appel garde la ligne de la sandbox entière et y lit
+              le défaut du code (valeur indiquée).
+            </p>
+            <p className="text-muted-foreground">
+              Traductions : un seul jeu pour tous les environnements (table commune), rien à comparer. Seule l'ouverture
+              d'une langue est propre à chaque environnement (<span className="font-mono">ava_locale_settings</span>).
+              Non comparés : secrets, mot de passe public, facturation, historiques, atelier de test texte vers voix, sessions,
+              télémétrie, invitations.
+            </p>
+          </div>
+          <ReferenceCard report={read.reference} />
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Réglages vus ou entendus par le joueur</CardTitle>
+              <CardDescription>Valeur qui s'applique (défaut du code compris) et différences entre environnements.</CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="min-w-[220px]">Réglage</TableHead>
+                      <TableHead className="min-w-[110px]">Statut</TableHead>
+                      {environments.map((coverage) => (
+                        <TableHead key={coverage.environmentId} className="min-w-[150px]">
+                          <div>{environmentLabel(coverage.environmentId)}</div>
+                          <div className="text-xs font-normal text-muted-foreground">
+                            orchestration {coverage.publishedVersion === null ? "non publiée" : `n° ${coverage.publishedVersion}`}
+                          </div>
+                        </TableHead>
+                      ))}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {sorted.map((comparison) => (
+                      <ComparisonRow key={comparison.field.id} comparison={comparison} reference={read.reference} />
                     ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sorted.map((comparison) => (
-                    <ComparisonRow key={comparison.field.id} comparison={comparison} reference={read.reference} />
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        </details>
       )}
 
       {loading && !read && (
@@ -183,12 +189,6 @@ export default function EnvironmentComparisonTab() {
       )}
     </div>
   );
-}
-
-function referenceLocation(source: ComparedFieldDefinition["source"]): [string, string] {
-  return source.kind === "setting"
-    ? [`setting:${source.key}`, source.path.join(".")]
-    : ["orchestration", `config.${source.path.join(".")}`];
 }
 
 function ReferenceCard({ report }: { report: ReferenceReport }) {
@@ -204,10 +204,10 @@ function ReferenceCard({ report }: { report: ReferenceReport }) {
   return (
     <Card data-testid="reference-check">
       <CardHeader>
-        <CardTitle className="text-base">Écarts à la référence figée du {formatDate(report.takenAt)}</CardTitle>
+        <CardTitle className="text-base">Écarts à la sandbox d'Ulrich, champ par champ</CardTitle>
         <CardDescription>
           {report.fieldCount} champs comparés : réglages <span className="font-mono">ava_*</span>, personnages, copies des
-          fiches, orchestration publiée. La référence ne garde que des empreintes : l'ancienne valeur n'est pas affichée.
+          fiches, orchestration publiée.
           Exceptions voulues (état émotionnel, questions complémentaires) : montrées, jamais comptées.
         </CardDescription>
         <div className="flex flex-wrap gap-2 pt-2">
@@ -322,7 +322,7 @@ function ComparisonRow({ comparison, reference }: { comparison: FieldComparison;
           data-off-reference={off || undefined}
         >
           <div className="break-words">{entry.display}</div>
-          {off && <div className="text-xs font-medium">différent de la référence</div>}
+          {off && <div className="text-xs font-medium">différent d'Ulrich</div>}
           <div className="text-xs text-muted-foreground">
             {PROVENANCE_LABELS[entry.provenance]}
             {entry.provenance === "published-version" && entry.versionNumber !== null ? ` n° ${entry.versionNumber}` : ""}

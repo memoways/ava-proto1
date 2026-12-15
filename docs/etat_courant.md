@@ -1,3 +1,10 @@
+**Comparer les environnements : pourquoi la vidéo ne sort pas (15 décembre, code client, aucune migration)** : l'écran
+Diffusion › Comparer les environnements dit, par sandbox, quel réglage coupe la vidéo et pourquoi chacune des 8 dernières
+parties a fini en vidéo, en voix ou en échec ; les écarts sont écrits en phrases face à `sandbox-ulrich` **lue en direct**
+(nouvelle référence, décision d'Ulrich). Constat chez Benoît : réglages de Max corrects ; la vidéo manque parce que le
+**2e appel d'une même partie est toujours en voix** et que le serveur limite à **3 démarrages vidéo par 10 minutes et par
+compte**. Ces deux règles ne sont pas encore changées. [Reprise : vidéo au 2e appel](prompt_reprise_video_2e_appel.md).
+
 **Tavus : upload de vidéo remis en évidence (15 décembre, code client, aucune migration)** : l'entraînement d'un nouveau
 Face à partir d'une vidéo téléversée est dans **Personnages › Identifiants**, en haut, toujours ouvert (il était replié
 en bas depuis #539). Rien d'autre ne change.
