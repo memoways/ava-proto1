@@ -10,6 +10,8 @@ const STATION_CODE_B = "station-code-bbbbbbbbbbbbbbbb";
 const sha = (code: string) => createHash("sha256").update(code, "utf8").digest("hex");
 const migration = await readFile(new URL("../../supabase/migrations/20261214120000_conversation_seats.sql", import.meta.url), "utf8");
 
+const lineStatusMigration = await readFile(new URL("../../supabase/migrations/20261215100000_conversation_line_status.sql", import.meta.url), "utf8");
+
 /** Player n owns session n (uuids built from the index). */
 const player = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const session = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -19,6 +21,7 @@ interface Decision {
   granted: "video" | "voice" | null;
   reason: string;
   stationId?: string | null;
+  retryAfter?: number;
   occupancy?: { video: number; voice: number; videoMax: number; voiceMax: number };
 }
 
@@ -82,6 +85,7 @@ describe("conversation seats (Soleure lot 1)", () => {
     }
     await db.query("insert into public.sessions values ($1, $2, now(), 'sandbox-ulrich')", [session(99), player(99)]);
     await db.exec(migration);
+    await db.exec(lineStatusMigration);
   }, 30_000);
   afterAll(async () => { await db?.close(); });
   beforeEach(async () => {
@@ -179,5 +183,48 @@ describe("conversation seats (Soleure lot 1)", () => {
     expect(await start(3)).toMatchObject({ allowed: false, reason: "no_video_seat" });
     await acquire(4, true, STATION_CODE_A);
     for (let i = 0; i < 10; i++) expect(await start(4)).toMatchObject({ allowed: true, limit: 30 });
+  });
+
+  async function lineStatus(n: number, station: string | null = null) {
+    await login(player(n));
+    return (await db.query<{ s: { free: boolean; retryAfter: number } }>(
+      "select public.conversation_line_status($1, $2) as s", [session(n), station])).rows[0].s;
+  }
+
+  it("estimates the wait from the oldest voice call and the duration of the experience", async () => {
+    await setLimits({ ...festival, voiceMax: 2 });
+    await asRoot(() => db.query(`insert into public.admin_settings values ('ava_gameplay_settings', 'prod', '{"TIMEOUT_SECONDS": 600}')`));
+    await acquire(1, false);
+    await acquire(2, false);
+    await asRoot(() => db.query("update private.conversation_seats set acquired_at = now() - interval '400 seconds' where session_id = $1", [session(1)]));
+    const refused = await acquire(3, false);
+    expect(refused.granted).toBeNull();
+    expect(refused.retryAfter).toBeGreaterThan(190);
+    expect(refused.retryAfter).toBeLessThanOrEqual(200);
+    const busy = await lineStatus(3);
+    expect(busy.free).toBe(false);
+    expect(busy.retryAfter).toBeLessThanOrEqual(200);
+    // A station still has a video place.
+    expect((await lineStatus(3, STATION_CODE_A)).free).toBe(true);
+    await login(player(2));
+    await db.query("select public.release_conversation_seat($1, 'hangup')", [session(2)]);
+    expect(await lineStatus(3)).toEqual({ free: true, retryAfter: 0 });
+    // Looking reserves nothing, and only the owner of the session can look.
+    expect((await acquire(4, false)).granted).toBe("voice");
+    await login(player(5));
+    await expect(db.query("select public.conversation_line_status($1, null)", [session(3)])).rejects.toThrow(/ownership/);
+    await asRoot(() => db.query("delete from public.admin_settings where key = 'ava_gameplay_settings'"));
+  });
+
+  it("a second call of the same session takes a seat again, or is refused", async () => {
+    await setLimits({ ...festival, voiceMax: 1 });
+    await acquire(1, false);
+    await db.query("select public.release_conversation_seat($1, 'hangup')", [session(1)]);
+    expect(await acquire(1, false)).toMatchObject({ granted: "voice", occupancy: { voice: 1 } });
+    expect((await acquire(2, false)).granted).toBeNull();
+    await login(player(1));
+    await db.query("select public.release_conversation_seat($1, 'hangup')", [session(1)]);
+    expect((await acquire(2, false)).granted).toBe("voice");
+    expect((await acquire(1, false)).granted).toBeNull();
   });
 });

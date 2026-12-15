@@ -1,3 +1,10 @@
+**Soleure : écran « ligne occupée » (15 décembre, code + SQL)** : quand toutes les places sont prises, un écran dédié
+donne l'attente estimée (compte à rebours) et prévient dès qu'une ligne se libère, sans réservation. Corrige aussi le
+second appel d'une même expérience, qui n'était pas compté. Essais d'Ulrich sur `sandbox-ulrich` : voix sans station,
+vidéo avec station et refus, tous confirmés dans le journal. Limites éteintes en production.
+**Migration `20261215100000_conversation_line_status.sql` à appliquer par le chat Lovable (voir le compte rendu).**
+[Plan](plan_soleure_ligne_occupee.md).
+
 **HeyGen LiveAvatar : SDK 0.0.23 (15 décembre, code client, aucune migration)** : mise à jour demandée par HeyGen avant le
 déploiement de Chrome 160 (semaine du 5 janvier 2027) ; en 0.0.21 ou moins l'avatar peut devenir invisible et muet.
 `voiceChat` passe à `{ autoStart: false, defaultMuted: true }` : le SDK ne sollicite plus jamais le micro. Aucun

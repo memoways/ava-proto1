@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Soleure : écran « ligne occupée » avec attente estimée] — 2026-12-15
+
+### Added
+- `LineBusyScreen` (phase `line_busy`) remplace la notification rouge quand toutes les places sont prises : portrait,
+  « Max est déjà en ligne », compte à rebours, rappel que la place n'est pas réservée. Dès qu'une ligne se libère,
+  l'écran propose « Appeler Max ». Pas de file d'attente. 11 textes `busy.*` au catalogue (à traduire).
+- Migration `20261215100000_conversation_line_status.sql` : attente estimée (la plus ancienne conversation voix + durée
+  de l'expérience) et `conversation_line_status`, lecture seule, interrogée toutes les 8 s par l'écran.
+
+### Fixed
+- Un second appel dans la même expérience (raccrocher, puis appeler un autre personnage) ne reprenait pas de place et
+  échappait à la limite. Il en redemande une ; la place rendue est réutilisée.
+
 ## [HeyGen LiveAvatar : SDK 0.0.23 avant Chrome 160] — 2026-12-15
 
 ### Changed

@@ -39,6 +39,7 @@ const BRIEFING = "src/components/prd4/VolunteerBriefingScreen.tsx";
 const BRIEFING_CARDS = "src/services/volunteerBriefing.ts";
 const CHARACTERS = "src/components/prd4/CharacterSelectScreen.tsx";
 const CALLING = "src/components/prd4/CallingMaxScreen.tsx";
+const LINE_BUSY = "src/components/prd4/LineBusyScreen.tsx";
 const CONVERSATION = "src/components/prd4/ConversationScreen.tsx";
 const QUESTIONNAIRE = "src/components/prd4/QuestionnaireScreenPRD4.tsx";
 const THANKS = "src/components/ThanksScreen.tsx";
@@ -182,6 +183,18 @@ export const UI_CATALOG = {
     file: CALLING,
   },
   "calling.micHintTouch": { fr: "Quand ce sera à toi de parler, touche le bouton micro en bas de l’écran.", screen: "Appel", file: CALLING },
+
+  "busy.title": { fr: "{name} est déjà en ligne", screen: "Ligne occupée", file: LINE_BUSY, note: NAME },
+  "busy.text": { fr: "Une autre personne est en conversation en ce moment. Rappelle un peu plus tard !", screen: "Ligne occupée", file: LINE_BUSY },
+  "busy.countdownLabel": { fr: "La ligne devrait se libérer dans environ", screen: "Ligne occupée", file: LINE_BUSY },
+  "busy.soon": { fr: "La ligne devrait se libérer d’un instant à l’autre.", screen: "Ligne occupée", file: LINE_BUSY },
+  "busy.early": { fr: "Ça peut aller plus vite : garde cet écran ouvert, il te prévient dès que la ligne est libre.", screen: "Ligne occupée", file: LINE_BUSY },
+  "busy.notReserved": { fr: "La place n’est pas réservée : la première personne qui appelle l’obtient.", screen: "Ligne occupée", file: LINE_BUSY },
+  "busy.freeTitle": { fr: "La ligne est libre !", screen: "Ligne occupée", file: LINE_BUSY },
+  "busy.freeText": { fr: "C’est le moment d’appeler, avant quelqu’un d’autre.", screen: "Ligne occupée", file: LINE_BUSY },
+  "busy.call": { fr: "Appeler {name}", screen: "Ligne occupée", file: LINE_BUSY, note: NAME },
+  "busy.retry": { fr: "Réessayer d’appeler {name}", screen: "Ligne occupée", file: LINE_BUSY, note: NAME },
+  "busy.back": { fr: "Revenir aux personnages", screen: "Ligne occupée", file: LINE_BUSY },
 
   "conversation.callCharacter": { fr: "Appeler {name}", screen: CONVERSATION_SCREEN, file: CONVERSATION, note: "Raccourci vers un autre personnage. " + NAME },
   "conversation.shortcut": { fr: "Raccourci", screen: CONVERSATION_SCREEN, file: CONVERSATION },
@@ -345,8 +358,6 @@ export const UI_CATALOG = {
   "notice.callTimeUnknownText": { fr: "Le temps de cet appel ne peut pas être vérifié.", screen: NOTICE_SCREEN, file: PAGE },
   "notice.characterUnavailableTitle": { fr: "Personnage indisponible", screen: NOTICE_SCREEN, file: PAGE },
   "notice.resumeSheetText": { fr: "Sa fiche ou son attribution n’est pas complète. La reprise a été arrêtée pour protéger son identité.", screen: NOTICE_SCREEN, file: PAGE },
-  "notice.characterBusyTitle": { fr: "La ligne de {name} est occupée", screen: NOTICE_SCREEN, file: PAGE, note: NAME },
-  "notice.characterBusyText": { fr: "Réessaie dans quelques minutes.", screen: NOTICE_SCREEN, file: PAGE },
   "notice.callBusyTitle": { fr: "Appel temporairement indisponible", screen: NOTICE_SCREEN, file: PAGE },
   "notice.sessionNotOpenedText": { fr: "La session n’a pas pu être ouverte. Réessaie dans un instant.", screen: NOTICE_SCREEN, file: PAGE },
   "notice.noDialogueText": { fr: "Sa fiche ou son attribution n’est pas complète. Aucun dialogue ne sera généré.", screen: NOTICE_SCREEN, file: PAGE },
