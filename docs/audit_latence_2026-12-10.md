@@ -347,6 +347,9 @@ Vérification d'intégration : un appel local avec Emma (voix seule, micro simul
 UTC, **à écarter des mesures**) : la recherche anticipée a servi sur les 2 tours enregistrés, avec 521 et 417 ms
 d'avance, une seule recherche par tour.
 
+> **16 décembre 2026 : délai porté de 200 à 480 ms.** À 200 ms, la demande coupait la phrase avant un dernier mot court, qui
+> était perdu ; l'essai ci-dessus ne contenait pas ce cas. [Constat](constat_fins_de_phrases_coupees.md).
+
 ### Limites connues
 
 - La première recherche d'une prise de parole peut partir sur une pause au milieu de la phrase ; si le joueur

@@ -162,6 +162,30 @@ export function shouldBargeIn(heardText: string, characterText: string, settings
   return echoed / heard.length < 0.8;
 }
 
+/**
+ * The player finishes the sentence whose turn was closed during a pause, while nothing of the reply was heard
+ * yet. One real word is enough, unlike an interruption: the reply in preparation answers half a sentence.
+ * The local detector must have heard the voice since the decision, so a noise taken for a word restarts nothing.
+ */
+export function continuesUnheardTurn(input: {
+  heardText: string; settings: HandsFreeVoiceSettings; replyHeard: boolean; voiceSinceDecision: boolean;
+}): boolean {
+  const { settings } = input;
+  if (!settings.enabled || !settings.bargeInEnabled || input.replyHeard || !input.voiceSinceDecision) return false;
+  const { hesitantLastWords } = getLexicon().speech;
+  // Letters of every script: listening is open to all languages.
+  const heard = input.heardText.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return heard.some((word) => !hesitantLastWords.has(word));
+}
+
+/** Words refused as an interruption belong to the next sentence only if it follows them this closely. */
+export const REJECTED_WORDS_KEEP_MS = 2_500;
+
+/** What to remove from the front of a new sentence: words refused long before it, never a sentence in progress. */
+export function staleRejectedWords(rejected: { text: string; at: number } | null, now: number): string {
+  return rejected && now - rejected.at > REJECTED_WORDS_KEEP_MS ? rejected.text : "";
+}
+
 export function recognizedWordsChanged(previous: string, next: string): boolean {
   return words(previous).join(" ") !== words(next).join(" ");
 }

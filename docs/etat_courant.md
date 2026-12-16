@@ -1,11 +1,17 @@
+**Derniers mots du joueur perdus, lot 2 (16 décembre, code client, aucune migration, aucune Edge Function)** : cause isolée
+sur un appel réel puis au banc. L'app faisait figer la phrase par Deepgram 200 ms après la voix (recherche anticipée des
+souvenirs, #490) : un dernier mot court après une petite pause revenait vide. Demande repoussée à 480 ms, mot déjà affiché
+gardé, fin de phrase d'un seul mot recollée à son tour tant que rien de la réponse n'est entendu. Dernier mot correct :
+55 → 63 sur 72 (fr, en, de). Réponse environ 0,25 s plus tard. Silence et interruption inchangés. **À publier, puis à écouter
+par Ulrich.** [Constat](constat_fins_de_phrases_coupees.md) · [reprise lot 3](prompt_reprise_fins_de_phrases_lot_3.md).
+
 **Comprendre toutes les langues, parler pendant les cinématiques (16 décembre, code client, aucune migration, aucune Edge
 Function)** : le joueur parle la langue qu'il veut, dans toutes les parties ; le personnage répond toujours, texte et voix,
 dans la langue choisie au départ. Remplace le verrou de la PR 546, message de refus retiré. Pendant une cinématique
 superposée, un point vert dit au joueur qu'il peut parler et ses mots s'affichent tout de suite, ordinateur et téléphone.
 Mesure Deepgram : anglais presque intact, allemand un peu abîmé, français 94 → 87 % de mots retrouvés et fins reportées
 4 → 17 %, surtout sur « Ouais » et « D'accord ». Le mode « interrompre » n'est utilisé par aucun environnement : pas modifié.
-À publier, puis à écouter par Ulrich. [Constat](constat_fins_de_phrases_coupees.md) ·
-[reprise : le reste de phrase collé au tour suivant](prompt_reprise_fins_de_phrases_lot_2.md).
+Publié (`8f427689`). [Constat](constat_fins_de_phrases_coupees.md).
 
 **Campagne : relevé des défauts, lot 3 (16 décembre, docs, aucun code)** : trois appels cumulés, 70 répliques. Points de
 suspension 43 fois, puis aveu d'impuissance et approbation en tête. Deux vraies contradictions de faits ; la plupart des

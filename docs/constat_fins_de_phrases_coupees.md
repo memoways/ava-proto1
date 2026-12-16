@@ -2,7 +2,8 @@
 
 Signalé par Ulrich après un long appel (`1386d7bb`, sandbox-ulrich, 16 décembre, fr, 20 répliques) : souvent, les deux ou
 trois derniers mots du joueur manquent, ou arrivent avec la phrase suivante, et la réponse du personnage est faussée.
-Diagnostic du matin ; **la première cause est corrigée depuis le 16 décembre** (voir « Suite »), la seconde ne l'est pas.
+Diagnostic du matin ; **la langue devinée a été traitée le jour même** (voir « Suite »), les mots perdus et les fins
+reportées au lot 2 (fin du document).
 
 ## En bref
 
@@ -40,7 +41,7 @@ le code réel de l'app (`DeepgramSTT`, détecteur de voix, règle de fin de tour
 - **Ce que `fr` n'améliore pas** : les deux derniers mots attendus manquent ou sont mal compris aussi souvent (21 passages
   sur 120 en `fr`, 23 sur 144 en `multi`). Ce sont surtout des prénoms (Louise, Ava, Anne) mal reconnus.
 - La recherche anticipée des souvenirs (envoi `Finalize` à 200 ms, lot 1d) n'a pas d'effet constant : écartée comme cause
-  principale.
+  principale. **Corrigé au lot 2 : c'est bien elle qui perd les derniers mots courts.**
 - `fr` avec la règle « mots » n'a pas été essayé. La règle « voix » coupe moins en `multi`, sur peu de passages.
 
 Limites : voix de synthèse et pauses ajoutées à la main. L'essai compare des réglages ; il ne dit pas à quelle fréquence le
@@ -95,9 +96,61 @@ encore lu).
 Limites : voix de synthèse, pauses ajoutées à la main, un seul modèle (`nova-3`). Coût Deepgram non mesuré, estimé à environ
 0,50 $.
 
+## Lot 2 : les derniers mots perdus, cause isolée et corrigée (16 décembre)
+
+Appel réel d'Ulrich sur la version publiée `8f427689` (`d92ee9bd`, 13:22 UTC, 17 répliques). Un nom final n'est arrivé
+nulle part, ni dans sa phrase ni dans la suivante. Même perte deux fois le matin (`251eb583`). Ce n'est pas une fin
+reportée : le mot est **perdu**.
+
+### Trois mécanismes distincts, reproduits sur le banc
+
+1. **Mot perdu : l'app coupait la phrase elle-même.** Depuis le 11 décembre (#490), elle demandait à Deepgram de figer la
+   phrase 200 ms après chaque arrêt de la voix, pour chercher les souvenirs en avance. La petite pause avant un dernier mot
+   court suffisait : ce mot, seul et sans contexte, revenait vide. L'essai du matin avait écarté cette piste parce
+   qu'aucune de ses phrases ne finissait par un mot isolé.
+2. **Mot affiché puis effacé** : la réponse finale de Deepgram est parfois plus courte que le texte déjà montré au joueur.
+3. **Fin reportée** : la pause dépasse le silence réglé, le tour se ferme. La suite n'était recollée que si elle comptait
+   assez de mots pour une interruption (3) ; un ou deux mots restaient en attente et précédaient la phrase suivante.
+
+### Corrections
+
+1. La demande part après 480 ms au lieu de 200 (`PHRASE_ASK_SILENCE_MS`).
+2. Si la réponse finale ne fait que raccourcir le texte montré, le texte montré est gardé (`keepShownEnding`) ; une vraie
+   correction de Deepgram l'emporte.
+3. Tant que rien de la réponse n'a été entendu, un seul vrai mot, avec une voix confirmée par le détecteur, revient à sa
+   phrase (`continuesUnheardTurn`) et la réponse repart sur la phrase entière. Si la réponse a commencé, un mot refusé
+   depuis plus de 2,5 s n'est plus collé devant la phrase suivante (`staleRejectedWords`).
+
+La durée du silence et le nombre de mots pour interrompre Max n'ont pas changé.
+
+### Mesure
+
+Huit phrases par langue finissant par un mot court après une pause de 260 à 450 ms, trois voix de synthèse, vrai Deepgram.
+Essai croisé, ancien et nouveau délai mélangés dans la même série, 144 passages :
+
+| Dernier mot correct | 200 ms | 480 ms |
+|---|---|---|
+| français | 15 sur 24 | 18 sur 24 |
+| anglais | 21 sur 24 | 24 sur 24 |
+| allemand | 19 sur 24 | 21 sur 24 |
+| **total** | **55 sur 72** | **63 sur 72** |
+
+- Code final, 144 autres passages : 121 corrects (84 %), contre 56 sur 72 (78 %) avant. Sans aucune demande anticipée :
+  64 sur 72. Il reste surtout des mots **mal compris** (« armes » / « arbres »), et quelques mots encore absents.
+- Fins reportées sur le banc : inchangées (3 contre 4 sur 18), ce qui est attendu : le recollage vit dans la page. La suite
+  arrive environ 1,15 s après la décision ; dans l'appel d'Ulrich, Max commence à parler après 1,4 à 3 s.
+- Appel local avec Max (`568c3b6e`, voix seule, micro simulé, **à écarter des mesures**) : phrase coupée par 1 s de pause
+  redevenue une seule réplique ; un « D'accord » dit pendant la réponse n'est plus collé à la question suivante.
+- **Prix** : l'avance de la recherche de souvenirs passe d'environ 0,55 à 0,3 s ; la réponse peut donc commencer environ
+  0,25 s plus tard. Deux recherches anticipées sur trois ont servi dans l'appel local.
+
+Limites : voix de synthèse ; seul un appel réel dira ce qu'un joueur ressent. Une pause de plus de 600 ms environ avant le
+dernier mot peut encore le faire perdre. Une fin dite quand Max parle déjà devient une nouvelle phrase ou reste sans
+réponse si elle est trop courte pour l'interrompre. Deepgram : environ 1 $, estimé, non mesuré.
+
 ## Reste à corriger
 
-1. Reste d'une phrase : la recoller à son tour si la réponse n'a pas commencé, sinon ne pas la coller devant la suivante.
-2. Prénoms mal reconnus en fin de phrase.
+1. Prénoms et mots mal compris en fin de phrase.
+2. « Ouais » et « D'accord » mal compris en début de phrase quand toutes les langues sont écoutées.
 
-3. « Ouais » et « D'accord » mal compris en début de phrase quand toutes les langues sont écoutées. [Reprise](prompt_reprise_fins_de_phrases_lot_2.md).
+[Reprise lot 3, après publication et un appel réel](prompt_reprise_fins_de_phrases_lot_3.md).

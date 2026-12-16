@@ -281,7 +281,7 @@ import {
 } from "@/services/characterIdentityGuard";
 import { appendExperienceEvent, validateDirectorDecision, type GuardedDirectorDecision } from "@/services/experienceDirector";
 import type { ExperienceDirectorDecisionV1, PRD4PostTurnEvaluation, RuntimeCharacter } from "@/types";
-import { createAcousticInterruptionController, recognizedWordsChanged, withoutRejectedPrefix, endOfSpeechDelayMs, endOfTurnStep, normalizeHandsFreeSettings, shouldBargeIn, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
+import { createAcousticInterruptionController, continuesUnheardTurn, staleRejectedWords, recognizedWordsChanged, withoutRejectedPrefix, endOfSpeechDelayMs, endOfTurnStep, normalizeHandsFreeSettings, shouldBargeIn, type HandsFreeVoiceSettings } from "@/services/handsFreeVoice";
 import { createMicRecoveryPolicy, isMicSilentlyDead, MIC_WATCHDOG_STRIKES } from "@/services/handsFreeRecovery";
 import { DEFAULT_CALL_FAREWELL_PHRASES, directorMayEndAfter, normalizeCallFarewellPhrases } from '@/services/callFarewell';
 import { callStateFromHistory, selectIsAbruptCallLeave } from '@/services/callState';
@@ -414,6 +414,8 @@ const IndexPRD4 = () => {
   const acousticVoiceRef = useRef(false);
   const lastTranscriptRef = useRef("");
   const discardedPrefixRef = useRef("");
+  /** Words heard during the character's turn and refused as an interruption. */
+  const rejectedWordsRef = useRef<{ text: string; at: number } | null>(null);
   const confirmedTextRef = useRef("");
   const activeVoiceTelemetryRef = useRef<ReturnType<typeof createVoiceTurnV2> | null>(null);
   // From the frozen device class: smartphones get the voice call screen, unless
@@ -1839,13 +1841,13 @@ const IndexPRD4 = () => {
       handsFreeTimerRef.current = null;
       stopSouvenirPrefetchRef.current();
       acousticRef.current?.reset(); acousticVoiceRef.current = false;
-      lastTranscriptRef.current = ""; discardedPrefixRef.current = "";
+      lastTranscriptRef.current = ""; discardedPrefixRef.current = ""; rejectedWordsRef.current = null;
       if (!isProcessingRef.current) finishInputTelemetry("cancelled");
       setUserSubtitle("");
     }
     if (heldBefore && !heldAfter) {
       // Listening reopens on a clean transcript; nothing said during the hold counts.
-      lastTranscriptRef.current = ""; discardedPrefixRef.current = "";
+      lastTranscriptRef.current = ""; discardedPrefixRef.current = ""; rejectedWordsRef.current = null;
       setUserSubtitle("");
       if (handsFreeListeningRef.current && !handsFreeFinalizingRef.current && !isProcessingRef.current) sttRef.current?.resume();
     }
@@ -3327,7 +3329,7 @@ const IndexPRD4 = () => {
     stopSouvenirPrefetchRef.current();
     detectorRef.current?.stop(); detectorRef.current = null;
     acousticRef.current?.reset(); acousticVoiceRef.current = false;
-    lastTranscriptRef.current = ""; discardedPrefixRef.current = "";
+    lastTranscriptRef.current = ""; discardedPrefixRef.current = ""; rejectedWordsRef.current = null;
     const stt = sttRef.current;
     sttRef.current = null;
     try { stt?.stop(); } catch { /* ignore */ }
@@ -3555,7 +3557,7 @@ const IndexPRD4 = () => {
       handsFreeTimerRef.current = null;
       stopSouvenirPrefetchRef.current();
       acousticRef.current?.reset(); acousticVoiceRef.current = false;
-      discardedPrefixRef.current = ""; lastTranscriptRef.current = "";
+      discardedPrefixRef.current = ""; lastTranscriptRef.current = ""; rejectedWordsRef.current = null;
       if (handsFreeListeningRef.current) {
         handsFreeNeedsRearmRef.current = true;
         teardownSTT();
@@ -3751,23 +3753,43 @@ const IndexPRD4 = () => {
     if (isFinal) {
       if (isProcessingRef.current) return;
       text = withoutRejectedPrefix(text, discardedPrefixRef.current);
-      lastTranscriptRef.current = ""; discardedPrefixRef.current = "";
+      lastTranscriptRef.current = ""; discardedPrefixRef.current = ""; rejectedWordsRef.current = null;
       if (!text.trim()) return;
       endLatencySegment(sttLatencySegmentRef.current); sttLatencySegmentRef.current = null;
       setUserSubtitle(text); void processTurn(text); return;
     }
     const changed = recognizedWordsChanged(lastTranscriptRef.current, text);
     if (isProcessingRef.current) {
+      const newWords = withoutRejectedPrefix(text, lastTranscriptRef.current);
+      // The end of the sentence just answered, before any of the reply was heard: it goes back to its turn.
+      const continues = changed && continuesUnheardTurn({ heardText: newWords, settings,
+        replyHeard: audioStateRef.current !== "max_thinking" || conversationRef.current.at(-1)?.role !== "user",
+        voiceSinceDecision: Number.isFinite(lastVoicedAtRef.current) });
+      const refused = () => {
+        if (changed) rejectedWordsRef.current = { text, at: performance.now() };
+        lastTranscriptRef.current = text;
+      };
       const acoustic = settings.interruptionStrategy === "acoustic_confirmed" && detectorRef.current && streamedVoiceRef.current?.reversibleOutput;
-      if (acoustic) {
-        if (!acousticRef.current?.transcript(text, performance.now())) { lastTranscriptRef.current = text; return; }
+      if (continues) {
+        acousticRef.current?.reset();
+        interruptCharacter();
+      } else if (acoustic) {
+        if (!acousticRef.current?.transcript(text, performance.now())) { refused(); return; }
         discardedPrefixRef.current = text.endsWith(confirmedTextRef.current) ? text.slice(0, text.length - confirmedTextRef.current.length) : "";
         text = confirmedTextRef.current;
       } else {
-        if (!shouldBargeIn(text, lastCharacterTextRef.current, settings)) { lastTranscriptRef.current = text; return; }
+        if (!shouldBargeIn(text, lastCharacterTextRef.current, settings)) { refused(); return; }
         interruptCharacter();
       }
-    } else text = withoutRejectedPrefix(text, discardedPrefixRef.current);
+      rejectedWordsRef.current = null;
+    } else {
+      // A new sentence after the reply: words refused well before it are not its beginning.
+      if (changed) {
+        discardedPrefixRef.current ||= staleRejectedWords(rejectedWordsRef.current, performance.now());
+        rejectedWordsRef.current = null;
+      }
+      text = withoutRejectedPrefix(text, discardedPrefixRef.current);
+    }
     lastTranscriptRef.current = rawText;
     if (text.trim()) souvenirPrefetchTextRef.current = text;
     if (!changed || !text.trim()) return;
