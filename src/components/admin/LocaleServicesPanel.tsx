@@ -181,14 +181,14 @@ export default function LocaleServicesPanel() {
               <Input
                 id="locale-stt-code"
                 value={entry.stt.languageCode}
-                placeholder={defaultCodeHint}
+                placeholder={locale}
                 onChange={(event) => edit((current) => ({ ...current, stt: { ...current.stt, languageCode: event.target.value } }))}
               />
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Code vide : {locale === DEFAULT_LOCALE ? "le réglage du fournisseur (Deepgram : détection fr, en, de)" : `« ${locale} », la langue étant fixe pour la session`}.
-            « multi » demande la détection. Un fournisseur qui ne sert pas la langue (Gamilab hors français) passe à Deepgram.
+            La reconnaissance vocale écoute toujours la langue choisie au départ, jamais une autre. Code vide : « {locale} ».
+            Seule une variante régionale de cette langue est acceptée (« en-GB ») ; tout autre code est ignoré. Un fournisseur qui ne sert pas la langue (Gamilab hors français) passe à Deepgram.
           </p>
           <div className="space-y-1.5">
             <Label htmlFor="locale-stt-dictionary">Noms propres ajoutés au dictionnaire (un par ligne)</Label>

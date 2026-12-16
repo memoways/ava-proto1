@@ -18,26 +18,26 @@ function runtime(code: LocaleRuntime["code"], stt: Partial<LocaleRuntime["stt"]>
 afterEach(() => { vi.unstubAllGlobals(); authenticatedFunctionFetch.mockReset(); });
 
 describe("STT request of the session language", () => {
-  it("French without settings changes nothing (no request at all)", () => {
+  it("sends the language chosen at the start to every provider, French included", () => {
     expect(getLocaleRuntime().code).toBe("fr");
     for (const provider of ["deepgram", "assemblyai", "openai_whisper", "gradium", "gamilab"] as const) {
-      expect(sttLanguageRequest(runtime("fr"), provider)).toBeUndefined();
+      expect(sttLanguageRequest(runtime("fr"), provider).code).toBe("fr");
+      expect(sttLanguageRequest(runtime("en"), provider)).toEqual({ locale: "en", code: "en", model: null, extraTerms: [] });
+      expect(sttLanguageRequest(runtime("de"), provider).code).toBe("de");
     }
   });
 
-  it("another language sends its own code, fixed for the session", () => {
-    expect(sttLanguageRequest(runtime("en"), "deepgram")).toEqual({ locale: "en", code: "en", model: null, extraTerms: [] });
-    expect(sttLanguageRequest(runtime("de"), "openai_whisper")?.code).toBe("de");
+  it("no setting can ask for detection or another language; a regional form is kept", () => {
+    for (const languageCode of ["multi", "auto", "any", "en", "en-US", "xx"]) {
+      expect(sttLanguageRequest(runtime("fr", { languageCode }), "deepgram").code).toBe("fr");
+    }
+    expect(sttLanguageRequest(runtime("en", { languageCode: "en-GB" }), "deepgram").code).toBe("en-GB");
   });
 
-  it("explicit code, detection per provider, model of the language's own provider, extra terms", () => {
-    expect(sttLanguageRequest(runtime("en", { languageCode: "en-GB" }), "deepgram")?.code).toBe("en-GB");
-    expect(sttLanguageRequest(runtime("en", { languageCode: "multi" }), "deepgram")?.code).toBe("multi");
-    expect(sttLanguageRequest(runtime("en", { languageCode: "multi" }), "openai_whisper")?.code).toBe("auto");
-    expect(sttLanguageRequest(runtime("en", { languageCode: "multi" }), "gradium")?.code).toBe("any");
-    expect(sttLanguageRequest(runtime("de", { provider: "deepgram", model: "nova-3-general" }), "deepgram")?.model).toBe("nova-3-general");
-    expect(sttLanguageRequest(runtime("de", { provider: "assemblyai", model: "x" }), "deepgram")?.model).toBeNull();
-    expect(sttLanguageRequest(runtime("fr", { dictionary: ["Agotha"] }), "deepgram")).toEqual({ locale: "fr", code: null, model: null, extraTerms: ["Agotha"] });
+  it("keeps the model of the language's own provider and its extra terms", () => {
+    expect(sttLanguageRequest(runtime("de", { provider: "deepgram", model: "nova-3-general" }), "deepgram").model).toBe("nova-3-general");
+    expect(sttLanguageRequest(runtime("de", { provider: "assemblyai", model: "x" }), "deepgram").model).toBeNull();
+    expect(sttLanguageRequest(runtime("fr", { dictionary: ["Agotha"] }), "deepgram")).toEqual({ locale: "fr", code: "fr", model: null, extraTerms: ["Agotha"] });
   });
 
   it("provider: the language's own, else STT Config; Gamilab outside French falls back to Deepgram", () => {
@@ -46,17 +46,16 @@ describe("STT request of the session language", () => {
     expect(sttProviderForLocale(runtime("de", { provider: "openai_whisper" }), "deepgram")).toEqual({ requested: "openai_whisper", provider: "openai_whisper" });
   });
 
-  it("AssemblyAI: default multilingual model, only the language's model and detection are added", () => {
+  it("AssemblyAI: only the language's model is added, never detection", () => {
     expect(assemblyAILanguageParams(undefined)).toEqual({});
     expect(assemblyAILanguageParams({ locale: "de", code: "de", model: null, extraTerms: [] })).toEqual({});
-    expect(assemblyAILanguageParams({ locale: "de", code: "multi", model: "universal-3-6-pro", extraTerms: [] }))
-      .toEqual({ speech_model: "universal-3-6-pro", language_detection: "true" });
+    expect(assemblyAILanguageParams({ locale: "de", code: "de", model: "universal-3-6-pro", extraTerms: [] })).toEqual({ speech_model: "universal-3-6-pro" });
   });
 });
 
 describe("Deepgram stream URL per language", () => {
-  async function openedUrl(language: STTLanguageRequest | undefined) {
-    authenticatedFunctionFetch.mockResolvedValue(new Response(JSON.stringify({ key: "jwt" })));
+  async function openedUrl(language: STTLanguageRequest) {
+    authenticatedFunctionFetch.mockResolvedValue(new Response(JSON.stringify({ key: "jwt", language: "multi" })));
     const urls: string[] = [];
     class TestSocket { static OPEN = 1; readyState = 0; constructor(url: string) { urls.push(url); } close() {} }
     class TestRecorder { static isTypeSupported() { return true; } state = "inactive"; start() {} stop() {} }
@@ -67,10 +66,11 @@ describe("Deepgram stream URL per language", () => {
     return new URL(urls[0]);
   }
 
-  it("French: multi with the French, English and German hints, as before", async () => {
-    const url = await openedUrl(undefined);
-    expect(url.searchParams.get("language")).toBe("multi");
-    expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
+  it("French session: language=fr, no detection, whatever an older setting or the token says", async () => {
+    localStorage.setItem("ava_stt_provider_settings", JSON.stringify({ deepgram: { language: "multi" } }));
+    const url = await openedUrl({ locale: "fr", code: "fr", model: null, extraTerms: [] });
+    expect(url.searchParams.get("language")).toBe("fr");
+    expect(url.searchParams.getAll("language_hint")).toEqual([]);
   });
 
   it("English session: language=en, no hints, language's terms added", async () => {

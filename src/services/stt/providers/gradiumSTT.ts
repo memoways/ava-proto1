@@ -4,7 +4,7 @@ import { recordAudioLatency } from "@/services/latencyTelemetry";
 import type { STTCreateOptions, STTLanguageRequest, STTSession, TranscriptCallback } from "../types";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 import { waitForCondition } from "../finalization";
-import { getSTTProviderSettings } from "../providerSettings";
+import { DEFAULT_LOCALE } from "@/services/locale";
 import { createPcmCapture, pcmBase64 } from "../pcmCapture";
 
 const SUPABASE_PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID;
@@ -49,9 +49,9 @@ export class GradiumSTT implements STTSession {
   private initialStream?: MediaStream | Promise<MediaStream>;
   private languageRequest: STTLanguageRequest | undefined;
 
-  /** Session language code (lot M2), else the STT Config setting. */
+  /** Session language code (lot M2). */
   private requestLanguage(): string {
-    return this.languageRequest?.code || getSTTProviderSettings("gradium").language;
+    return this.languageRequest?.code || DEFAULT_LOCALE;
   }
   private textParts: string[] = [];
 

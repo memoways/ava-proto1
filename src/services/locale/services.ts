@@ -23,7 +23,7 @@ import { DEVICE_CLASSES, type DeviceClass } from "../deviceClass";
 import { loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting } from "../environmentContext";
 import type { STTProviderId } from "../stt/types";
 import type { TTSProviderId } from "../tts/types";
-import { DEFAULT_LOCALE, LOCALES, isLocale, type Locale } from "./locales";
+import { DEFAULT_LOCALE, LOCALES, isLocale, parseLocaleTag, type Locale } from "./locales";
 import { emptyLocaleAvatar, normalizeLocaleAvatar, type LocaleAvatarSettings } from "./avatars";
 
 export const LOCALE_SERVICES_KEY = "ava_locale_services";
@@ -34,15 +34,12 @@ export const LOCALE_TTS_ENGINES: readonly TTSProviderId[] = ["elevenlabs", "grad
 export type LocaleVoiceCharacter = "max" | "emma";
 export const LOCALE_VOICE_CHARACTERS: readonly LocaleVoiceCharacter[] = ["max", "emma"];
 
-/** STT code that asks the provider to detect the language (Deepgram `multi`, Whisper/Gradium `auto`). */
-export const STT_DETECT_LANGUAGE = "multi";
-
 export interface LocaleSTTServices {
   /** `null`: the STT Config provider. */
   provider: STTProviderId | null;
   /** Empty: the provider's model of STT Config. */
   model: string;
-  /** Empty: French keeps the provider setting; another language sends its own code. `multi`: detection. */
+  /** Empty: the language itself. Else a regional form of it (`en-GB`); anything else is ignored (`languageLock.ts`). */
   languageCode: string;
   /** Proper nouns added to the shared dictionary for this language. */
   dictionary: string[];
@@ -242,21 +239,19 @@ export function resetLocaleServicesCacheForTests(): void {
 // ---------------- Resolution (pure) ----------------
 
 /**
- * Language code sent to a speech engine or STT provider. Explicit code of the
- * language first; else French keeps the provider's own setting (unchanged
- * requests), another language sends its own code.
+ * Language code a voice engine receives: the code written for the language, else
+ * the engine's own setting in French, else the session language. Detection or the
+ * code of another language always gives the session language (`languageLock.ts`).
+ * An empty engine setting, or one that is not a language (Gradium rewrite rules), is kept.
  */
 export function serviceLanguageCode(locale: Locale, explicit: string, providerSetting: string): string {
-  if (explicit) return explicit;
-  return locale === DEFAULT_LOCALE ? providerSetting : locale;
+  const code = explicit || (locale === DEFAULT_LOCALE ? providerSetting ?? "" : locale);
+  const named = parseLocaleTag(code);
+  return /^(auto|multi|any)$/i.test(code.trim()) || (named && named !== locale) ? locale : code;
 }
 
-/**
- * Inworld: `AUTO` (detection from the text) stays unless the language names its
- * own code; an explicit Inworld code follows the general rule.
- */
+/** Inworld: same rule; its default setting `AUTO` would detect the language from the text. */
 export function inworldLanguage(setting: string, locale: Locale, explicit: string): string {
-  if (!explicit && setting.trim().toUpperCase() === "AUTO") return setting;
   return serviceLanguageCode(locale, explicit, setting);
 }
 

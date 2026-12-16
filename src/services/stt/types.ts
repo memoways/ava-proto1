@@ -71,8 +71,8 @@ export interface STTCreateOptions {
   /** Optional microphone stream request started synchronously from the user gesture. */
   initialStream?: MediaStream | Promise<MediaStream>;
   /**
-   * Session language, set by the façade only (multilingual lot M2). Absent:
-   * every provider sends exactly its STT Config settings (French as before).
+   * Session language, always set by the façade (multilingual lot M2). Fixed for
+   * the session: a provider never detects the language.
    */
   language?: STTLanguageRequest;
 }
@@ -80,8 +80,8 @@ export interface STTCreateOptions {
 export interface STTLanguageRequest {
   /** Session language code (`fr`, `en`, …), for telemetry. */
   locale: string;
-  /** Code sent to the provider; `null` keeps the provider setting. Detection: `multi` (Deepgram, AssemblyAI) or `auto`. */
-  code: string | null;
+  /** Single language code sent to the provider (the session language or a regional form of it). */
+  code: string;
   /** Model of the language for this provider; `null` keeps the provider setting. */
   model: string | null;
   /** Proper nouns of the language added to the shared dictionary. */

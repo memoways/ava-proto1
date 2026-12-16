@@ -51,8 +51,8 @@ export async function resolveRuntimeSTTProvider(providerId?: STTProviderId): Pro
 /**
  * The only way the experience opens an STT session. Reads the session language
  * (`src/services/locale/`): its provider, model, language code and extra proper
- * nouns go to the provider through `opts.language`. French with no language
- * setting sends exactly the STT Config requests.
+ * nouns go to the provider through `opts.language`. The provider listens in that
+ * language only: it never detects another one.
  */
 export async function createConfiguredSTT(
   onTranscript: TranscriptCallback,
@@ -71,8 +71,7 @@ export async function createConfiguredSTT(
   }
   const requested = forLocale.requested;
   const provider = await resolveRuntimeSTTProvider(forLocale.provider);
-  const language = sttLanguageRequest(runtime, provider);
-  const sessionOpts: STTCreateOptions | undefined = language ? { ...opts, language } : opts;
+  const sessionOpts: STTCreateOptions = { ...opts, language: sttLanguageRequest(runtime, provider) };
   let session: STTSession;
   const transcript: TranscriptCallback = (text, final) => {
     if (final) {

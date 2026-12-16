@@ -76,7 +76,8 @@ describe("TTS per session language (lot M2)", () => {
     expect(withLocaleRewriteRules(settings)).toBe(settings);
     setSessionLocale("en");
     expect(withLocaleRewriteRules(settings).rewriteRules).toBe("en");
-    expect(inworldLanguage("AUTO", "en", "")).toBe("AUTO");
+    expect(inworldLanguage("AUTO", "en", "")).toBe("en");
+    expect(inworldLanguage("AUTO", "fr", "")).toBe("fr");
     expect(inworldLanguage("AUTO", "en", "en-US")).toBe("en-US");
     expect(inworldLanguage("fr-FR", "fr", "")).toBe("fr-FR");
     expect(inworldLanguage("fr-FR", "de", "")).toBe("de");

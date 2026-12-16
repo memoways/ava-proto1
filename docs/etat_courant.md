@@ -1,8 +1,9 @@
-**Fins de phrases du joueur coupées : diagnostic (16 décembre, docs, aucun code)** : défaut confirmé dans l'appel d'Ulrich
-`1386d7bb` et dans deux appels de campagne. Cause la mieux établie : en français, l'app demande à Deepgram de deviner la
-langue (`multi`), même si le réglage dit « fr ». Essai sur voix de synthèse : fin reportée au tour suivant 17 % des
-passages, 6 % avec `fr`. Seconde cause : tour clos pendant une pause, en anglais aussi. **Rien n'est corrigé ; à décider par
-Ulrich.** [Constat](constat_fins_de_phrases_coupees.md) · [reprise lot 1](prompt_reprise_fins_de_phrases_lot_1.md).
+**Langue de la partie verrouillée (16 décembre, code client, aucune migration)** : reconnaissance vocale et voix suivent à
+l'aveugle la langue choisie à l'accueil, partout et pour toutes les langues ; plus de détection. Le joueur parle une autre
+langue : le personnage ne répond pas, un message propose de recommencer. Essai : aucune fausse alerte en français, message
+12 fois sur 15 pour l'anglais ; moins fiable en partie anglaise. C'était la première cause des **fins de phrases coupées** ;
+la seconde (tour clos pendant une pause) reste. À écouter par Ulrich. [Constat](constat_fins_de_phrases_coupees.md) ·
+[reprise lot 2, après un appel réel](prompt_reprise_fins_de_phrases_lot_2.md).
 
 **Campagne : relevé des défauts, lot 3 (16 décembre, docs, aucun code)** : trois appels cumulés, 70 répliques. Points de
 suspension 43 fois, puis aveu d'impuissance et approbation en tête. Deux vraies contradictions de faits ; la plupart des
