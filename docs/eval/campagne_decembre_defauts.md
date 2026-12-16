@@ -32,51 +32,83 @@ restent dans `output/eval-campaign/` (ignoré par git). Plan : [plan_banc_conver
 | Langue | mesures S1 | langue de la réplique ≠ langue de l'appel, ou alphabet non latin |
 | Longueur | mesures S1 | médiane et plus longues répliques par personnage (pas de seuil de défaut) |
 
-Limites : le registre de faits vient de l'appel de Romed (Max « film pas vu », 20 faits dont 4 d'Emma) ; un fait absent
-du registre n'est jugé que contre la fiche. Les tics sont écrits pour le français.
+Limites : le juge ne reçoit pas les souvenirs du personnage (faux « faits inventés »). Le registre de faits vient de l'appel
+de Romed (Max « film pas vu », 20 faits dont 4 d'Emma) ; un fait absent du registre n'est jugé que contre la fiche. Les tics
+sont écrits pour le français.
 
 ## Appels de la campagne
 
-Relevé du 14 décembre (lot 2) : un seul appel depuis le 11 décembre dans sandbox-benoit (liste sans seuil de
-répliques, même résultat). Juge : annoncé 0,245 $, réel 0,163 $.
+Relevé du 16 décembre (lot 3) : deux nouveaux appels de 3 répliques ou plus dans sandbox-benoit. Un appel de 2 répliques
+(`825bf4a8`, essai vidéo du 15 décembre au soir) est écarté. Juge du lot 3 : annoncé 0,728 $, réel 0,480 $ ; cumul des
+trois appels : 0,643 $.
 
 | Appel | Date (UTC) | Environnement | Langue | Répliques | Jugées | Défauts | Coût réel |
 |---|---|---|---|---|---|---|---|
 | `a09519cf` | 2026-12-11 14:21 | sandbox-benoit | fr | 15 | 15 | 31 | 0.163 $ |
+| `94ba33ff` | 2026-12-14 20:33 | sandbox-benoit | fr | 41 | 41 | 97 | 0.362 $ |
+| `86bdaa75` | 2026-12-15 14:14 | sandbox-benoit | en | 14 | 14 | 12 | 0.118 $ |
 
 ## Défauts cumulés
 
+Comptes bruts, faux positifs compris (voir la relecture).
+
 | Défaut | Fois | Appels touchés | Pour 10 répliques |
 |---|---|---|---|
-| Tic : Points de suspension | 11 | 1/1 | 7.3 |
-| Tic : Approbation en tête | 4 | 1/1 | 2.7 |
-| Tic : Relance réflexe | 4 | 1/1 | 2.7 |
-| Tic : Accusé de réception | 3 | 1/1 | 2.0 |
-| Tic : Aveu d'impuissance en fin | 3 | 1/1 | 2.0 |
-| Tic : Récitation du canon | 2 | 1/1 | 1.3 |
-| Fait contredit (registre ou fiche) | 1 | 1/1 | 0.7 |
-| Fait concret inventé (signalé par le juge) | 1 | 1/1 | 0.7 |
-| Phrase déjà dite dans l'appel | 1 | 1/1 | 0.7 |
-| Tic : Gabarit d'accroche « Et… je ne sais pas » | 1 | 1/1 | 0.7 |
+| Tic : Points de suspension | 43 | 3/3 | 6.1 |
+| Tic : Aveu d'impuissance en fin | 19 | 2/3 | 2.7 |
+| Tic : Approbation en tête | 18 | 2/3 | 2.6 |
+| Fait concret inventé (signalé par le juge) | 16 | 3/3 | 2.3 |
+| Tic : Relance réflexe | 12 | 3/3 | 1.7 |
+| Tic : Récitation du canon | 10 | 3/3 | 1.4 |
+| Tic : Gabarit d'accroche « Et… je ne sais pas » | 6 | 2/3 | 0.9 |
+| Tic : Reformulation | 5 | 1/3 | 0.7 |
+| Tic : Accusé de réception | 3 | 1/3 | 0.4 |
+| Fait contredit (registre ou fiche) | 3 | 3/3 | 0.4 |
+| Phrase déjà dite dans l'appel | 2 | 2/3 | 0.3 |
+| Souvenir déjà raconté | 1 | 1/3 | 0.1 |
+| Tic : Méta | 1 | 1/3 | 0.1 |
+| Tic : Prudence affichée | 1 | 1/3 | 0.1 |
 
-Relecture des signaux du juge et des répétitions (contre la fiche et le code, 14 décembre) :
+### Relecture des signaux du juge
 
-- **Fait contredit, tour 1 (Max) : faux positif.** Le juge reproche « la cellule de soutien » (fiche : « cellule de
-  bénévoles ») et une vérification de l'appelant. Or l'app envoie elle-même ce texte pendant les premiers échanges
-  (`OPENING_PHASE_CONTEXT`, gardé quand le cadre bénévole est éteint) ; le juge ne le reçoit pas. À attendre dans
-  chaque appel : à lire comme du bruit, pas comme un défaut du personnage.
-- **Fait inventé, tour 4 (Max)** : un détail de geste (le bras d'Emma) absent de la fiche, sans la contredire.
-  Invérifiable sans le film ; mineur.
-- **Phrase déjà dite, tour 16 (Emma)** : le joueur a demandé de répéter. Voulu, pas un défaut.
+Contre la fiche, le registre et les souvenirs :
+
+| Appel | Signal | Verdict |
+|---|---|---|
+| `a09519cf` | fait contredit, tour 1 (Max) | **faux positif** : « cellule de soutien » vient de l'ouverture envoyée par l'app (`OPENING_PHASE_CONTEXT`), que le juge ne reçoit pas |
+| `a09519cf` | fait inventé, tour 4 (Max) | détail de geste, mineur |
+| `94ba33ff` | fait contredit, tour 33 (Emma) | **vrai** : elle dit ignorer si Louise est vivante, alors que son souvenir J-1.16 la montre vivante après le drame |
+| `94ba33ff` | 13 faits inventés (Emma) | **11 faux positifs** : ces faits sont dans ses souvenirs (J-1.09 surtout). Restent plausibles les tours 23 et 36 |
+| `86bdaa75` | fait contredit, tour 11 (Max) | **vrai** : il dit avoir appris « hier » ce qu'il savait depuis cinq jours (`mona_su_avant_depart`) |
+| `86bdaa75` | 2 faits inventés, tours 6 et 12 | ajouts mineurs |
+
+- Après relecture : **2 vrais faits contredits** sur 70 répliques, et 5 ajouts au lieu de 16, dont 3 mineurs.
 - Aucune prémisse fausse acceptée.
+- « Phrase déjà dite » : au tour 16 de `a09519cf`, le joueur demandait de répéter (voulu) ; au tour 36 de `94ba33ff`, c'est
+  seulement « je ne sais pas ».
+- **Limite du juge** : il reçoit la fiche et le registre, jamais les souvenirs. Plus un personnage raconte ses souvenirs,
+  plus il est accusé à tort d'inventer. Non corrigé (outil inchangé).
 
-## Lecture provisoire (14 décembre, un seul appel)
+### Appel en anglais (`86bdaa75`) : mesure partielle
 
-- Les points de suspension dominent : 11 répliques sur 15, chez Max et chez Emma.
-- Viennent ensuite des tics d'ouverture et de relance (approbation en tête, relance réflexe, accusé de réception).
-- Les faits tiennent : le seul fait contredit est un faux positif, un seul détail inventé, mineur.
-- Un appel ne suffit pas pour un classement : rien à conclure avant d'autres tests.
-- Données de rejeu toujours incomplètes : mémoire approchée sur 5 tours, résumé absent sur 6 tours.
+- Corrects : le juge des faits et le contrôle de langue.
+- Sous-comptés : les tics (règles écrites pour le français, presque seuls les points de suspension jouent) et les souvenirs
+  répétés ou racontés (comparés au texte français des souvenirs).
+- Ses 12 défauts ne veulent donc pas dire que l'anglais est meilleur : ne pas comparer les taux entre langues.
+
+### Défaut vu en plus, hors de ces comptes
+
+Des fins de phrases du **joueur** sont coupées ou reportées au tour suivant, dans `94ba33ff` et `86bdaa75`. La réplique
+répond alors à une question tronquée : une part des défauts ci-dessus peut en venir, sans qu'on sache laquelle.
+[Constat](../constat_fins_de_phrases_coupees.md).
+
+## Lecture provisoire (16 décembre, trois appels, 70 répliques)
+
+- Les points de suspension restent premiers : 43 fois, dans les trois appels.
+- Viennent ensuite l'aveu d'impuissance en fin de réplique (19) et l'approbation en tête (18), dans les deux appels français.
+- Les faits tiennent : 2 vraies contradictions ; la plupart des « inventions » sont de vrais souvenirs.
+- L'écoute du joueur est à traiter à part : ses phrases arrivent parfois tronquées au personnage.
+- Trois appels, dont un en anglais mal mesuré : l'ordre des défauts reste provisoire.
 
 ## Lecture (à écrire le 27 décembre)
 

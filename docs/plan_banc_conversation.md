@@ -271,3 +271,8 @@ Relevé lot 2 (14 décembre) : un seul appel de campagne depuis le 11 décembre 
 relance ; le seul fait contredit est un faux positif (le juge ne connaît pas l'ouverture « cellule de soutien » envoyée
 par l'app), un détail inventé mineur. Synthèse dans [campagne_decembre_defauts.md](eval/campagne_decembre_defauts.md).
 Outil inchangé.
+
+Relevé lot 3 (16 décembre) : deux nouveaux appels (`94ba33ff`, fr, 41 répliques ; `86bdaa75`, en, 14) ; juge annoncé
+0,728 $, **réel 0,480 $**. Deux vraies contradictions de faits ; 11 des 13 « faits inventés » de `94ba33ff` sont de vrais
+souvenirs, que le juge ne reçoit pas. En anglais, tics et souvenirs répétés sont sous-comptés. Outil inchangé ; donner les
+souvenirs au juge reste facultatif, sur demande. [Reprise lot 4](prompt_reprise_campagne_defauts_lot_4.md).
