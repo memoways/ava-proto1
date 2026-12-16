@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Campagne : relevé des défauts, lot 3, et fins de phrases coupées] — 2026-12-16
+
+### Added
+- `docs/constat_fins_de_phrases_coupees.md` : pourquoi les derniers mots du joueur manquent ou arrivent au tour suivant
+  (langue devinée au lieu du français, tour clos pendant une pause), essai contrôlé et correction proposée.
+- Reprises : fins de phrases lot 1, campagne lot 4.
+
+### Changed
+- `docs/eval/campagne_decembre_defauts.md` : deux nouveaux appels (`94ba33ff`, `86bdaa75`), tableaux cumulés, relecture des
+  signaux du juge, limites en anglais, lecture provisoire.
+- `docs/plan_banc_conversation.md` : résultat du relevé lot 3.
+
+### Unchanged
+- Aucun code, réglage, migration ni publication. Juge des faits : 0,480 $ réels.
+
 ## [Plus de bloc noir sur le personnage en vidéo] — 2026-12-16
 
 ### Fixed

@@ -1,3 +1,15 @@
+**Fins de phrases du joueur coupées : diagnostic (16 décembre, docs, aucun code)** : défaut confirmé dans l'appel d'Ulrich
+`1386d7bb` et dans deux appels de campagne. Cause la mieux établie : en français, l'app demande à Deepgram de deviner la
+langue (`multi`), même si le réglage dit « fr ». Essai sur voix de synthèse : fin reportée au tour suivant 17 % des
+passages, 6 % avec `fr`. Seconde cause : tour clos pendant une pause, en anglais aussi. **Rien n'est corrigé ; à décider par
+Ulrich.** [Constat](constat_fins_de_phrases_coupees.md) · [reprise lot 1](prompt_reprise_fins_de_phrases_lot_1.md).
+
+**Campagne : relevé des défauts, lot 3 (16 décembre, docs, aucun code)** : trois appels cumulés, 70 répliques. Points de
+suspension 43 fois, puis aveu d'impuissance et approbation en tête. Deux vraies contradictions de faits ; la plupart des
+« faits inventés » sont de vrais souvenirs que le juge ne reçoit pas. L'anglais est mesuré en partie seulement. Juge :
+0,480 $ réels. [Synthèse](eval/campagne_decembre_defauts.md) ·
+[reprise lot 4, après de nouveaux tests](prompt_reprise_campagne_defauts_lot_4.md).
+
 **Bloc noir sur la vidéo (16 décembre, code client, aucune migration)** : essai Max/Tavus, centre de l'image noir au
 début de l'appel. Une telle image n'est plus affichée (`videoFrameGuard`), le portrait reste à la place. Origine probable
 côté fournisseur (Face `r543586120d6`, « Max — 2026 12 15 »), non reproduite ; à surveiller après publication.
