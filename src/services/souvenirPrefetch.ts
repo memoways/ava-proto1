@@ -11,6 +11,12 @@ import type { SouvenirPrefetchReason } from "@/services/voiceTurnTelemetryV2";
 export const SOUVENIR_PREFETCH_STABLE_MS = 300;
 /** The voice must also have been quiet this long: a search on half a sentence would spend the allowance. */
 export const SOUVENIR_PREFETCH_SILENCE_MS = 200;
+/**
+ * Quiet time before Deepgram is asked to settle the phrase (480 ms here is about 600 ms after the voice ends).
+ * Settling splits the recognition: asked at 200 ms, it fell in the small pause before a last short word, which
+ * was then heard alone and often came back empty (`docs/constat_fins_de_phrases_coupees.md`). Do not shorten it.
+ */
+export const PHRASE_ASK_SILENCE_MS = 480;
 const SILENCE_POLL_MS = 50;
 /** Early searches thrown away per spoken block before the turn; bounds the paid calls (two each with fusion). */
 export const SOUVENIR_PREFETCH_MAX_DISCARDED = 1;
@@ -53,7 +59,7 @@ export function createVoiceStopTrigger(ask: () => void) {
   return {
     signal(voiced: boolean, at: number) {
       if (voiced) { lastVoicedAt = at; return; }
-      if (lastVoicedAt === null || at - lastVoicedAt < SOUVENIR_PREFETCH_SILENCE_MS) return;
+      if (lastVoicedAt === null || at - lastVoicedAt < PHRASE_ASK_SILENCE_MS) return;
       lastVoicedAt = null;
       ask();
     },

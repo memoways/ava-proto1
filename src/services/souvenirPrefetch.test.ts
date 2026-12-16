@@ -157,13 +157,13 @@ describe("voice stop trigger", () => {
     const trigger = createVoiceStopTrigger(ask);
     trigger.signal(false, 0); // silence before any voice
     trigger.signal(true, 100);
-    trigger.signal(false, 299);
+    trigger.signal(false, 579); // a small pause before the last word must not split the sentence
     expect(ask).not.toHaveBeenCalled();
-    trigger.signal(false, 300);
+    trigger.signal(false, 580);
     trigger.signal(false, 900);
     expect(ask).toHaveBeenCalledTimes(1);
     trigger.signal(true, 1_000); // the player goes on
-    trigger.signal(false, 1_200);
+    trigger.signal(false, 1_480);
     expect(ask).toHaveBeenCalledTimes(2);
   });
 });

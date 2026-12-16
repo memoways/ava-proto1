@@ -19,6 +19,17 @@ export function combineTranscriptParts(finalized: string, interim: string): stri
   return `${stable} ${live}`;
 }
 
+const spokenWords = (text: string) => text.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/**
+ * The settled text of a turn sometimes drops the last words already recognised and shown to the player.
+ * When it is only the beginning of what was shown, what was shown is kept; a real correction wins.
+ */
+export function keepShownEnding(settled: string, shown: string): string {
+  const kept = spokenWords(settled), seen = spokenWords(shown);
+  return seen.length > kept.length && kept.every((word, i) => word === seen[i]) ? normalizeTranscript(shown) : settled;
+}
+
 /** Prefer the richest running/final candidate when both represent a full turn. */
 export function pickMostCompleteTranscript(...candidates: string[]): string {
   return candidates

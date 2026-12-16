@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   END_OF_SPEECH_VOICE_HOLD_MAX_MS,
   endOfSpeechDelayMs,
+  continuesUnheardTurn,
   endOfTurnStep,
+  staleRejectedWords,
+  withoutRejectedPrefix,
   isHesitantEnding,
   normalizeHandsFreeSettings,
   shouldBargeIn,
@@ -104,5 +107,30 @@ describe("endOfTurnStep (fin de tour, lot 4 de l'audit de latence)", () => {
       expect(endOfTurnStep({ ...base, settings, now, wordsAt: 1_000, voiceEndAt: now, voiceActive: true }))
         .toMatchObject({ decide: true, forced: true });
     }
+  });
+});
+
+describe("end of a sentence said after its turn was closed", () => {
+  const settings = normalizeHandsFreeSettings({ enabled: true, bargeInMinWords: 3 });
+  const base = { heardText: "chalet", settings, replyHeard: false, voiceSinceDecision: true };
+
+  it("gives one late word back to its turn while nothing of the reply was heard", () => {
+    expect(continuesUnheardTurn(base)).toBe(true);
+    expect(continuesUnheardTurn({ ...base, heardText: "Wald?" })).toBe(true);
+  });
+
+  it("restarts nothing once the reply is heard, without a voice, or on a hesitation alone", () => {
+    expect(continuesUnheardTurn({ ...base, replyHeard: true })).toBe(false);
+    expect(continuesUnheardTurn({ ...base, voiceSinceDecision: false })).toBe(false);
+    expect(continuesUnheardTurn({ ...base, heardText: "euh…" })).toBe(false);
+    expect(continuesUnheardTurn({ ...base, heardText: " ? " })).toBe(false);
+    expect(continuesUnheardTurn({ ...base, settings: { ...settings, bargeInEnabled: false } })).toBe(false);
+  });
+
+  it("does not put words refused long before in front of the next sentence", () => {
+    const rejected = { text: "D'accord.", at: 1_000 };
+    expect(staleRejectedWords(rejected, 2_000)).toBe(""); // the same sentence goes on
+    expect(withoutRejectedPrefix("D'accord. Et le chien ?", staleRejectedWords(rejected, 6_000))).toBe("Et le chien ?");
+    expect(staleRejectedWords(null, 6_000)).toBe("");
   });
 });

@@ -4,7 +4,7 @@ import { recordAudioLatency } from "./latencyTelemetry";
 import { createTimeoutSignal, withTimeout } from "./asyncUtils";
 import { getBrowserDiagnostics, selectMediaRecorderMimeType } from "./browserCapabilities";
 import { authenticatedFunctionFetch } from "./gameAuth";
-import { STALE_TAIL_WINDOW_MS, classifyAfterAbandonedFlush, combineTranscriptParts, requestLatestRecorderData, waitForCondition } from "./stt/finalization";
+import { STALE_TAIL_WINDOW_MS, classifyAfterAbandonedFlush, combineTranscriptParts, keepShownEnding, requestLatestRecorderData, waitForCondition } from "./stt/finalization";
 import {
   DEEPGRAM_DEFAULT_LANGUAGE,
   DEEPGRAM_DEFAULT_MODEL,
@@ -154,6 +154,8 @@ export class DeepgramSTT {
   private silenceTimer: ReturnType<typeof setTimeout> | null = null;
   private fullTranscript = "";
   private latestInterimTranscript = "";
+  /** Words shown to the player just before the turn's `Finalize` answer replaced them. */
+  private shownBeforeSettling = "";
   private finalizeAcknowledgedAt = Number.NEGATIVE_INFINITY;
   /** Until this time, results are the late tail of a turn already sent: dropped, never carried over. */
   private staleTailUntil = 0;
@@ -278,6 +280,7 @@ export class DeepgramSTT {
     this.capturePaused = true;
 
     const finalizeSentAt = performance.now();
+    this.shownBeforeSettling = "";
     this.finalizeAcknowledgedAt = Number.NEGATIVE_INFINITY;
     if (this.ws?.readyState === WebSocket.OPEN) {
       try { this.ws.send(JSON.stringify({ type: "Finalize" })); observeVoice(this.onVoiceObservation, "flush_sent"); } catch { /* fallback below */ }
@@ -295,7 +298,8 @@ export class DeepgramSTT {
       debugLogger.log({ service: "stt", level: "warn", direction: "in", label: "STT flush not acknowledged: late tail will be dropped" });
     }
 
-    const finalText = combineTranscriptParts(this.fullTranscript, this.latestInterimTranscript);
+    const finalText = keepShownEnding(
+      combineTranscriptParts(this.fullTranscript, this.latestInterimTranscript), this.shownBeforeSettling);
     this.fullTranscript = "";
     this.latestInterimTranscript = "";
     if (!finalText) return;
@@ -417,6 +421,7 @@ export class DeepgramSTT {
         else if (data.from_finalize && !this.flushPromise) return;
         else if (data.from_finalize) {
           this.finalizeAcknowledgedAt = performance.now();
+          this.shownBeforeSettling = combineTranscriptParts(this.fullTranscript, this.latestInterimTranscript);
           observeVoice(this.onVoiceObservation, "flush_acknowledged");
         }
         const transcript = data.channel?.alternatives?.[0]?.transcript || '';

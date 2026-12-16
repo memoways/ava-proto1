@@ -277,4 +277,20 @@ describe("Deepgram phrase on demand (memory search only)", () => {
     expect(heard.at(-1)).toEqual(["Tu habitais où ?", true]);
     stt.stop();
   });
+
+  it("keeps the last words the player saw when the settled text only drops them", async () => {
+    const { stt, ws, heard } = await open();
+    ws.results("Et pourquoi il y avait toutes ces armes");
+    const flush = stt.flush(); await vi.advanceTimersByTimeAsync(50);
+    ws.results("Et pourquoi il y avait toutes ces", { is_final: true, from_finalize: true });
+    await vi.advanceTimersByTimeAsync(50); await flush;
+    expect(heard.at(-1)).toEqual(["Et pourquoi il y avait toutes ces armes", true]);
+    stt.resume();
+    ws.results("Et le chien");
+    const next = stt.flush(); await vi.advanceTimersByTimeAsync(50);
+    ws.results("Et le chat ?", { is_final: true, from_finalize: true }); // a real correction wins
+    await vi.advanceTimersByTimeAsync(50); await next;
+    expect(heard.at(-1)).toEqual(["Et le chat ?", true]);
+    stt.stop();
+  });
 });

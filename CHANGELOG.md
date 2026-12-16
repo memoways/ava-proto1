@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Derniers mots du joueur perdus ou reportés] — 2026-12-16
+
+### Fixed
+- Dernier mot court perdu après une petite pause : la demande de phrase à Deepgram, qui sert à chercher les souvenirs en
+  avance, part après 480 ms de silence au lieu de 200 et ne coupe plus la phrase du joueur.
+- Un mot déjà affiché ne disparaît plus quand la réponse finale de Deepgram ne fait que raccourcir la phrase.
+- La fin d'une phrase, même d'un seul mot, revient à sa phrase tant que rien de la réponse n'a été entendu.
+- Un mot dit pendant que le personnage parlait n'est plus collé devant la phrase suivante, plus de 2,5 s après.
+
+### Limits
+- La réponse peut commencer environ 0,25 s plus tard. Durée du silence et réglages d'interruption inchangés.
+- Mesure sur voix de synthèse : `docs/constat_fins_de_phrases_coupees.md`.
+
 ## [Comprendre toutes les langues, parler pendant les cinématiques] — 2026-12-16
 
 ### Changed
