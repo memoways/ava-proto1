@@ -4,6 +4,27 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Comprendre toutes les langues, parler pendant les cinématiques] — 2026-12-16
+
+### Changed
+- Le joueur parle la langue qu'il veut dans toutes les parties : Deepgram écoute en `multi` avec les indices `fr, en, de`.
+  Remplace le verrou de la reconnaissance livré le même jour (ci-dessous). La voix et la réponse restent dans la langue
+  choisie à l'accueil, figée au clic sur « Commencer ».
+- La consigne de langue de réponse est donnée aussi en français : le personnage comprend toute langue et répond en français,
+  même si on lui demande d'en changer. Aucune fiche Notion modifiée.
+- Admin › Langues : le code de langue vide veut dire « toutes les langues » ; `fr` ou `en-GB` limite l'écoute.
+
+### Added
+- Pendant une cinématique superposée : un point vert et « À l'écoute » / « Clique pour parler » dès que le personnage s'est tu,
+  puis les mots du joueur affichés au fur et à mesure, sur ordinateur et téléphone.
+
+### Removed
+- Message « Cette partie se joue en… » et événement `prd4_language_lock_shown`.
+
+### Limits
+- Écouter toutes les langues abîme les petits mots français du début (« Ouais », « D'accord ») :
+  `docs/constat_fins_de_phrases_coupees.md`.
+
 ## [Langue de la partie verrouillée] — 2026-12-16
 
 ### Changed

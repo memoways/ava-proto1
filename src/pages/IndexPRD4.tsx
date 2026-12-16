@@ -147,8 +147,6 @@ import {
 
 import WelcomeScreen from "@/components/prd4/WelcomeScreen";
 import {
-  createUnheardVoice,
-  foreignLocaleOf,
   getLocaleServices,
   getLocaleSettings,
   DEFAULT_LOCALE,
@@ -163,7 +161,6 @@ import {
   rememberLocaleChoice,
   resolveLocaleVoice,
   resolveSessionLocale,
-  restartUrl,
   setSessionLocale,
   teaserVideoUrl,
   UiTextProvider,
@@ -177,7 +174,6 @@ import CharacterSelectScreen from "@/components/prd4/CharacterSelectScreen";
 import CallingMaxScreen from "@/components/prd4/CallingMaxScreen";
 import LineBusyScreen from "@/components/prd4/LineBusyScreen";
 import ConversationScreen from "@/components/prd4/ConversationScreen";
-import { LanguageLockNotice } from "@/components/prd4/LanguageLockNotice";
 import { conversationLayoutFor, touchFirstFor } from "@/services/callOutputMode";
 import { resolveCallVideo } from "@/services/callVideoRouting";
 import { createCallRoomGate } from "@/services/callRoomGate";
@@ -350,12 +346,6 @@ const IndexPRD4 = () => {
   const [localeOptions, setLocaleOptions] = useState<Locale[]>(() => [getSessionLocale()]);
   const [selectedLocale, setSelectedLocale] = useState<Locale>(() => getSessionLocale());
   const localePickedRef = useRef(false);
-  // The player spoke another language (or nothing recognisable): the notice says the game keeps its own.
-  const [languageLock, setLanguageLock] = useState<{ heard: Locale | null } | null>(null);
-  const showLanguageLockRef = useRef<(heard: Locale | null) => void>(() => {});
-  const unheardVoiceRef = useRef<ReturnType<typeof createUnheardVoice> | null>(null);
-  if (!unheardVoiceRef.current) unheardVoiceRef.current = createUnheardVoice(() => showLanguageLockRef.current(null));
-  const pttOpenedAtRef = useRef<number | null>(null);
   const [technicalExpiresAt, setTechnicalExpiresAt] = useState<number | null>(null);
   const [resumeLoading, setResumeLoading] = useState(true);
   const [privacyPreferences, setPrivacyPreferences] = useState<PrivacyPreferences | null>(() => getPrivacyPreferences());
@@ -3343,24 +3333,6 @@ const IndexPRD4 = () => {
     try { stt?.stop(); } catch { /* ignore */ }
   }, [finishInputTelemetry]);
 
-  showLanguageLockRef.current = (heard) => {
-    setLanguageLock({ heard });
-    trackEvent("prd4_language_lock_shown", { session_id: sessionIdRef.current, session_locale: getSessionLocale(), heard_locale: heard ?? "unknown" });
-  };
-
-  useEffect(() => {
-    if (state.phase !== "conversation_max") setLanguageLock(null);
-  }, [state.phase]);
-
-  /** A sentence in another language never reaches the character: the game keeps the language chosen at the start. */
-  const refuseForeignSpeech = useCallback((text: string): boolean => {
-    const heard = foreignLocaleOf(text, getSessionLocale());
-    if (!heard) { setLanguageLock(null); return false; }
-    setUserSubtitle("");
-    showLanguageLockRef.current(heard);
-    return true;
-  }, []);
-
   const createSTT = useCallback(async (initialStream?: Promise<MediaStream>) => {
     teardownSTT(true);
     const captureSequence = activeTurnSequenceRef.current;
@@ -3373,12 +3345,10 @@ const IndexPRD4 = () => {
           return;
         }
         setUserSubtitle(text);
-        if (text.trim()) unheardVoiceRef.current?.words();
         if (isFinal && text.trim()) {
           endLatencySegment(sttLatencySegmentRef.current);
           sttLatencySegmentRef.current = null;
           stt.pause();
-          if (refuseForeignSpeech(text)) return; // the release handler closes this turn
           void processTurn(text);
         }
       },
@@ -3459,7 +3429,7 @@ const IndexPRD4 = () => {
     }, { once: true }));
     stt.setManualMode(true); // toggle-to-talk: pas de silence auto-finalize
     return stt;
-  }, [endLatencySegment, finishInputTelemetry, incrementPttError, processTurn, refuseForeignSpeech, setAudioState, teardownSTT]);
+  }, [endLatencySegment, finishInputTelemetry, incrementPttError, processTurn, setAudioState, teardownSTT]);
 
   const handlePTTPress = useCallback(async () => {
     if (endedRef.current || openingPendingRef.current || cinematicHoldsInput(cinematicRef.current)) return;
@@ -3507,8 +3477,6 @@ const IndexPRD4 = () => {
       await createSTT(initialStream);
       preloadRescueRef.current(activeCharacterRef.current, activeVoiceIdRef.current ?? undefined, activeTTSProviderIdRef.current ?? undefined);
       setAudioState("user_speaking");
-      unheardVoiceRef.current?.skip();
-      pttOpenedAtRef.current = performance.now();
     } catch (err) {
       void initialStream?.then((stream) => stream.getTracks().forEach((track) => track.stop())).catch(() => {});
       if (err instanceof Error && err.name === "StaleCaptureError") return;
@@ -3565,8 +3533,6 @@ const IndexPRD4 = () => {
         endLatencySegment(sttLatencySegmentRef.current);
         sttLatencySegmentRef.current = null;
         if (!isProcessingRef.current) {
-          const closedAt = performance.now();
-          if (pttOpenedAtRef.current !== null) unheardVoiceRef.current?.held((turnInputReadyAtRef.current ?? closedAt) - pttOpenedAtRef.current, closedAt);
           finishInputTelemetry("no_audio");
           turnInputReadyAtRef.current = null;
           turnLatencyOriginRef.current = "transcript_final";
@@ -3781,7 +3747,6 @@ const IndexPRD4 = () => {
     if (!rawText.trim() || handsFreeBlockedRef.current || cinematicHoldsInput(cinematicRef.current)) return;
     // Le micro livre de la parole : le budget de reprise automatique est rendu.
     micRecoveryRef.current.reset(); micGaveUpRef.current = false;
-    unheardVoiceRef.current?.words();
     let text = rawText;
     if (isFinal) {
       if (isProcessingRef.current) return;
@@ -3789,7 +3754,6 @@ const IndexPRD4 = () => {
       lastTranscriptRef.current = ""; discardedPrefixRef.current = "";
       if (!text.trim()) return;
       endLatencySegment(sttLatencySegmentRef.current); sttLatencySegmentRef.current = null;
-      if (refuseForeignSpeech(text)) return; // the finalisation reopens the microphone
       setUserSubtitle(text); void processTurn(text); return;
     }
     const changed = recognizedWordsChanged(lastTranscriptRef.current, text);
@@ -3902,9 +3866,6 @@ const IndexPRD4 = () => {
           acousticVoiceRef.current = voiced;
           if (voiced) lastVoicedAtRef.current = at;
           voiceStopRef.current?.signal(voiced, at);
-          // Only the player's own turn counts: never the character's voice, never a closed connection.
-          if (isProcessingRef.current || !stt.isActive) unheardVoiceRef.current?.skip();
-          else unheardVoiceRef.current?.voice(voiced, at);
           if (handsFreeSettingsRef.current.interruptionStrategy !== "acoustic_confirmed") return;
           const output = handsFreeSettingsRef.current.bargeInEnabled && isProcessingRef.current ? streamedVoiceRef.current?.reversibleOutput ?? null : null;
           acousticRef.current?.signal(voiced, at, output, lastTranscriptRef.current);
@@ -4645,16 +4606,6 @@ const IndexPRD4 = () => {
               cinematicAnnounced={cinematicAnnounced}
               onIgnoreCinematic={() => dispatchCinematicRef.current({ type: "skip" })}
               cinematicOverlay={cinematicOverlayVisible(cinematic)}
-            />
-          ) : null}
-          {languageLock ? (
-            <LanguageLockNotice
-              sessionLocale={getSessionLocale()}
-              heard={languageLock.heard}
-              openLocales={localeOptions}
-              characterName={characterDisplayName(state.selectedCharacter)}
-              onRestart={(locale) => { rememberLocaleChoice(locale); window.location.assign(restartUrl(window.location.href, locale)); }}
-              onClose={() => setLanguageLock(null)}
             />
           ) : null}
           <LatencyOverlay enabled={latencyOverlayEnabled} segments={latencySegments} currentTurn={latencyCurrentTurn} />

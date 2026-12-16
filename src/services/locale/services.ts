@@ -39,7 +39,7 @@ export interface LocaleSTTServices {
   provider: STTProviderId | null;
   /** Empty: the provider's model of STT Config. */
   model: string;
-  /** Empty: the language itself. Else a regional form of it (`en-GB`); anything else is ignored (`languageLock.ts`). */
+  /** Empty: any language is understood. The language itself or a regional form (`en-GB`) limits the listening to it; anything else is ignored. */
   languageCode: string;
   /** Proper nouns added to the shared dictionary for this language. */
   dictionary: string[];
@@ -241,7 +241,8 @@ export function resetLocaleServicesCacheForTests(): void {
 /**
  * Language code a voice engine receives: the code written for the language, else
  * the engine's own setting in French, else the session language. Detection or the
- * code of another language always gives the session language (`languageLock.ts`).
+ * code of another language always gives the session language: the voice
+ * always keeps the language chosen at the start, whatever the player speaks.
  * An empty engine setting, or one that is not a language (Gradium rewrite rules), is kept.
  */
 export function serviceLanguageCode(locale: Locale, explicit: string, providerSetting: string): string {

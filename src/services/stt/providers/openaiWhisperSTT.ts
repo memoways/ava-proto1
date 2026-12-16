@@ -155,7 +155,7 @@ export class OpenAIWhisperSTT implements STTSession {
     }
   }
 
-  /** Session language code (lot M2). */
+  /** Code of the façade (`auto`: any language). */
   private requestLanguage(): string {
     return this.languageRequest?.code || DEFAULT_LOCALE;
   }

@@ -51,8 +51,8 @@ export async function resolveRuntimeSTTProvider(providerId?: STTProviderId): Pro
 /**
  * The only way the experience opens an STT session. Reads the session language
  * (`src/services/locale/`): its provider, model, language code and extra proper
- * nouns go to the provider through `opts.language`. The provider listens in that
- * language only: it never detects another one.
+ * nouns go to the provider through `opts.language`. The provider is asked to
+ * understand any language: only the reply keeps the session language.
  */
 export async function createConfiguredSTT(
   onTranscript: TranscriptCallback,

@@ -181,14 +181,14 @@ export default function LocaleServicesPanel() {
               <Input
                 id="locale-stt-code"
                 value={entry.stt.languageCode}
-                placeholder={locale}
+                placeholder="toutes les langues"
                 onChange={(event) => edit((current) => ({ ...current, stt: { ...current.stt, languageCode: event.target.value } }))}
               />
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            La reconnaissance vocale écoute toujours la langue choisie au départ, jamais une autre. Code vide : « {locale} ».
-            Seule une variante régionale de cette langue est acceptée (« en-GB ») ; tout autre code est ignoré. Un fournisseur qui ne sert pas la langue (Gamilab hors français) passe à Deepgram.
+            Code vide : le joueur parle la langue qu'il veut et le personnage le comprend ; il répond toujours dans la langue choisie au départ.
+            Écrire « {locale} » limite l'écoute à cette seule langue ; un autre code est ignoré. Un fournisseur qui ne sert pas la langue (Gamilab hors français) passe à Deepgram.
           </p>
           <div className="space-y-1.5">
             <Label htmlFor="locale-stt-dictionary">Noms propres ajoutés au dictionnaire (un par ligne)</Label>

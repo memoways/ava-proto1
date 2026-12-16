@@ -147,6 +147,7 @@ describe("assemblage traçable du prompt de Max", () => {
       "session_summary",
       "gm_guidance",
       "rag_context",
+      "language_contract",
     ]);
     expect(result.promptTrace?.baseSource.kind).toBe("compiled");
     expect(result.promptTrace?.budget?.variant).toBe("compact_v1");

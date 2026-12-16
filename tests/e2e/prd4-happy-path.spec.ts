@@ -1141,7 +1141,7 @@ async function recordVoiceRequests(page: Page) {
   return { ttsBodies, sttUrls };
 }
 
-test("langue M2 : une session en envoie l'anglais au STT et au TTS", async ({ page }) => {
+test("langue M2 : une session en écoute toutes les langues et parle anglais", async ({ page }) => {
   await installNetworkFakes(page, HANDOFF_TURNS, { ttsSuccess: true, characterOpenings: true,
     extraSettings: { ava_locale_settings: { en: "public" } } });
   const voice = await recordVoiceRequests(page);
@@ -1152,63 +1152,31 @@ test("langue M2 : une session en envoie l'anglais au STT et au TTS", async ({ pa
   const urls = await voice.sttUrls();
   expect(urls.length).toBeGreaterThan(0);
   for (const url of urls) {
-    expect(url.searchParams.get("language")).toBe("en");
-    expect(url.searchParams.getAll("language_hint")).toEqual([]);
+    expect(url.searchParams.get("language")).toBe("multi");
+    expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
   }
 });
 
-test("une session fr écoute et parle en français seulement, sans détection de langue", async ({ page }) => {
-  await installNetworkFakes(page, HANDOFF_TURNS, { ttsSuccess: true, characterOpenings: true });
-  const voice = await recordVoiceRequests(page);
-  await startCharacterConversation(page, "Max");
-  await sendHandoffTurn(page, HANDOFF_TURNS[0]);
-  await expect.poll(() => voice.ttsBodies.length).toBeGreaterThan(0);
-  expect(new Set(voice.ttsBodies.map(body => body.languageCode))).toEqual(new Set(["fr"]));
-  const urls = await voice.sttUrls();
-  expect(urls.length).toBeGreaterThan(0);
-  for (const url of urls) {
-    expect(url.searchParams.get("language")).toBe("fr");
-    expect(url.searchParams.getAll("language_hint")).toEqual([]);
-  }
-});
-
-test("une phrase en anglais en partie française : message, personnage muet, puis nouvelle partie en anglais", async ({ page }) => {
-  await installNetworkFakes(page, ["Do you speak English? I don't understand you.", HANDOFF_TURNS[0]], { ttsSuccess: true, characterOpenings: true,
+test("partie française : une phrase en anglais est comprise et la réponse reste en français", async ({ page }) => {
+  const english = "Do you speak English? I don't understand you.";
+  await installNetworkFakes(page, [english], { ttsSuccess: true, characterOpenings: true,
     extraSettings: { ava_locale_settings: { en: "public" } } });
   const voice = await recordVoiceRequests(page);
   await startCharacterConversation(page, "Max", "/?lang=fr");
   await waitForOpeningPlayed(page);
   const spoken = voice.ttsBodies.length;
-  const speak = async () => {
-    await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
-    await expect(page.getByRole("button", { name: "Arrêter l'enregistrement" })).toBeEnabled();
-    await page.waitForTimeout(400);
-    await page.getByRole("button", { name: "Arrêter l'enregistrement" }).press("Enter");
-  };
-  await speak();
-  const notice = page.getByTestId("language-lock");
-  await expect(notice).toContainText("Cette partie se joue en français. Max ne comprend pas d’autre langue.");
-  await expect(notice).toContainText("This game is played in French.");
-  if (process.env.LANGUAGE_LOCK_SHOT) await page.screenshot({ path: process.env.LANGUAGE_LOCK_SHOT.replace("%", test.info().project.name) });
-  expect(voice.ttsBodies).toHaveLength(spoken);
-  // Continuing in French works at once.
-  await notice.getByRole("button", { name: "Continuer" }).click();
-  await expect(notice).toHaveCount(0);
-  await speak();
-  await expect.poll(() => voice.ttsBodies.length).toBeGreaterThan(spoken);
-});
-
-test("le message de langue recommence la partie dans l'autre langue", async ({ page }) => {
-  await installNetworkFakes(page, ["Do you speak English? I don't understand you."], { ttsSuccess: true, characterOpenings: true,
-    extraSettings: { ava_locale_settings: { en: "public" } } });
-  await startCharacterConversation(page, "Max", "/?lang=fr");
-  await waitForOpeningPlayed(page);
   await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
-  await page.waitForTimeout(400);
+  await expect(page.getByText(english, { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Arrêter l'enregistrement" }).press("Enter");
-  await page.getByTestId("language-lock").getByRole("button", { name: "Start again in English" }).click();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("radio", { name: "English" })).toHaveAttribute("aria-checked", "true");
+  await expect.poll(() => voice.ttsBodies.length).toBeGreaterThan(spoken);
+  expect(new Set(voice.ttsBodies.map(body => body.languageCode))).toEqual(new Set(["fr"]));
+  const urls = await voice.sttUrls();
+  expect(urls.length).toBeGreaterThan(0);
+  for (const url of urls) {
+    expect(url.searchParams.get("language")).toBe("multi");
+    expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
+  }
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 });
 
 /** Serves interface translations (lot M3b) as the player read returns them. */
@@ -1359,7 +1327,7 @@ test.describe("langue M10 : parcours anglais complet, services simulés", () => 
     expect(voice.ttsBodies.some(body => JSON.stringify(body).includes("Allô, ici Max."))).toBe(false);
     const urls = await voice.sttUrls();
     expect(urls.length).toBeGreaterThan(0);
-    for (const url of urls) expect(url.searchParams.get("language")).toBe("en");
+    for (const url of urls) expect(url.searchParams.get("language")).toBe("multi");
     expect(scopes).toContain("eq.character");
 
     // End of the call, end of the experience, questionnaire, thanks.
@@ -1444,7 +1412,7 @@ test.describe("langue M9b : parcours allemand complet, services simulés", () =>
     expect(voice.ttsBodies.some(body => JSON.stringify(body).includes("Allô, ici Max."))).toBe(false);
     const urls = await voice.sttUrls();
     expect(urls.length).toBeGreaterThan(0);
-    for (const url of urls) expect(url.searchParams.get("language")).toBe("de");
+    for (const url of urls) expect(url.searchParams.get("language")).toBe("multi");
     expect(scopes).toContain("eq.character");
 
     // End of the call, then the spoken questionnaire: « Sie » on every one of its screens.
@@ -1476,7 +1444,7 @@ test.describe("langue M9b : parcours allemand complet, services simulés", () =>
       await next.click();
     }
     // The microphone was opened in German, once per question, never in French.
-    for (const url of await voice.sttUrls()) expect(url.searchParams.get("language")).toBe("de");
+    for (const url of await voice.sttUrls()) expect(url.searchParams.get("language")).toBe("multi");
 
     // Review (« Sie »), then thanks, then the restart returns to the German welcome.
     await page.getByRole("button", { name: german["voiceQuestionnaire.seeSummary"], exact: true }).click();
@@ -1844,9 +1812,16 @@ const endCinematicVideo = (page: Page) => page.locator("video[aria-label='Video 
 });
 const overlayRoot = (page: Page) => page.locator("[data-cinematic-overlay=true]");
 
+/** Local review captures only: a light image behind the text, the hardest case to read. */
+async function shootOverlay(page: Page, step: string) {
+  if (!process.env.OVERLAY_SPEECH_SHOT) return;
+  await page.addStyleTag({ content: "video[aria-label='Video player'] { background: linear-gradient(160deg, #dfe9f2, #f7efe0 55%, #b9c7a8) !important; }" });
+  await page.screenshot({ path: `${process.env.OVERLAY_SPEECH_SHOT}-${step}.png` });
+}
+
 /** PTT turns 1–3; the third reply lasts `replyMs` and is the one the GM illustrates. */
-async function speakThreeTurns(page: Page, transcripts: string[], replyMs: number) {
-  await startCharacterConversation(page, "Max");
+async function speakThreeTurns(page: Page, transcripts: string[], replyMs: number, path?: string) {
+  await startCharacterConversation(page, "Max", path);
   for (let turn = 1; turn <= 3; turn += 1) {
     await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled({ timeout: 10_000 });
     await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
@@ -1864,7 +1839,7 @@ async function speakThreeTurns(page: Page, transcripts: string[], replyMs: numbe
 
 test("superposition : la vidéo remplace Max pendant sa réponse, son atténué, sans couper ni retenir la parole", async ({ page }) => {
   test.setTimeout(60_000);
-  const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Montre-moi le souvenir familial."];
+  const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Montre-moi le souvenir familial.", "Et Ava, tu la connais ?"];
   const longReply = "Je me souviens de ce dimanche au bord du lac, le vent soufflait fort, les bateaux rentraient au port et la lumière tombait doucement sur l'eau.";
   const fakes = await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true,
     characterReplies: [undefined, undefined, longReply] as unknown as string[], extraSettings: OVERLAY_SETTINGS });
@@ -1892,11 +1867,24 @@ test("superposition : la vidéo remplace Max pendant sa réponse, son atténué,
   expect(await nativeVideoPlaying(page)).toBe(true);
   expect((await audioState(page)).paused).toBe(0);
 
+  // The player may speak over the video: a discreet sign, then the words at once.
+  await expect(page.getByTestId("can-speak")).toBeVisible();
+  await expect(page.getByTestId("player-words")).toHaveCount(0);
+  await shootOverlay(page, "desktop-can-speak");
+  await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
+  await expect(page.getByTestId("player-words")).toContainText("Et Ava, tu la connais ?");
+  await expect(page.getByTestId("player-words")).toBeVisible();
+  expect(await veilPhase(page)).toBe("overlay_showing");
+  expect(await nativeVideoPlaying(page)).toBe(true);
+  await shootOverlay(page, "desktop-words");
+
   // The video ends on its own: soft fade, then back to Max.
   await endCinematicVideo(page);
   await expect(overlayRoot(page)).toHaveCount(0, { timeout: 10_000 });
   await expect.poll(() => veilPhase(page), { timeout: 5_000 }).toBe("idle");
-  await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled();
+  // The sentence is still being said: the end of the video cut nothing.
+  await expect(page.getByRole("button", { name: "Arrêter l'enregistrement" })).toBeVisible();
+  await expect(page.getByTestId("player-words")).toContainText("Et Ava, tu la connais ?");
 
   const events = fakes.getExperienceEvents();
   // Chosen on the reply text by the dedicated selector, never by the post-reply GM.
@@ -1912,6 +1900,30 @@ test("superposition : la vidéo remplace Max pendant sa réponse, son atténué,
   expect(Number(completed?.payload.visibleMs)).toBeGreaterThan(0);
   expect(Number(completed?.payload.afterReplyMs)).toBeGreaterThanOrEqual(0);
   expect(events.filter((event) => event.event_type === "cinematic_played")).toHaveLength(1);
+});
+
+test.describe("superposition sur téléphone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("le joueur voit qu'il peut parler, puis ses mots, pendant la vidéo", async ({ page }) => {
+    test.setTimeout(60_000);
+    const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Montre-moi le souvenir familial.", "Et Ava, tu la connais ?"];
+    const longReply = "Je me souviens de ce dimanche au bord du lac, le vent soufflait fort, les bateaux rentraient au port et la lumière tombait doucement sur l'eau.";
+    await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true,
+      characterReplies: [undefined, undefined, longReply] as unknown as string[], extraSettings: OVERLAY_SETTINGS });
+    await speakThreeTurns(page, transcripts, 5_000, "/?ecran=telephone");
+    await expect(page.locator('[data-layout="call"]')).toBeVisible();
+    await expect(overlayRoot(page)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId("can-speak")).toHaveCount(0);
+    await expect(page.getByTestId("can-speak")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId("player-words")).toHaveCount(0);
+    await shootOverlay(page, "phone-can-speak");
+    await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
+    await expect(page.getByTestId("player-words")).toContainText("Et Ava, tu la connais ?");
+    await expect(page.getByTestId("player-words")).toBeVisible();
+    expect(await veilPhase(page)).toBe("overlay_showing");
+    await shootOverlay(page, "phone-words");
+  });
 });
 
 test("superposition : réponse trop courte — pas de vidéo, la réponse reste normale et la vidéo reste disponible", async ({ page }) => {

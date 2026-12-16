@@ -63,7 +63,8 @@ interface Props {
   /**
    * Overlay cinematic visible: the character's image (photo, avatar stream, call portrait)
    * fades out and the screen turns transparent over the video; the avatar media stays
-   * mounted so its voice goes on, and every control stays usable.
+   * mounted so its voice goes on, and every control stays usable. Only what the player is
+   * saying is written over the image, and the status line becomes a readable capsule.
    */
   cinematicOverlay?: boolean;
 }
@@ -142,6 +143,19 @@ const ConversationScreen = ({
   const displayedUser = recording || audioState === "mic_starting" || audioState === "user_finalizing"
     ? userSubtitle
     : lastUserText;
+
+  // Over a cinematic, only the sentence being said (until the character answers it), never an older one.
+  const speakingNow = recording || audioState === "user_finalizing" || audioState === "max_thinking";
+  const shownUser = cinematicOverlay && !speakingNow ? "" : displayedUser;
+  // Over a bright image, plain text is unreadable: a dark capsule carries it.
+  const overImage = "rounded-2xl bg-black/55 px-4 py-2 text-white backdrop-blur-sm";
+  const canSpeak = cinematicOverlay && !openingPending && !inputHeld
+    && (recording || (audioState === "idle" && (!handsFree || handsFreeListening)));
+  const statusClass = cn("min-h-[1.25rem] text-xs uppercase tracking-[0.18em]",
+    cinematicOverlay ? `${overImage} flex items-center gap-2 rounded-full py-1.5` : "text-muted-foreground/80");
+  const canSpeakDot = canSpeak
+    ? <span aria-hidden="true" data-testid="can-speak" className={cn("h-2 w-2 shrink-0 animate-pulse rounded-full motion-reduce:animate-none", recording ? "bg-primary" : "bg-emerald-400")} />
+    : null;
 
   // Anti-flash : on garde en permanence la dernière image du flux dans un canvas.
   // Si le flux hoquette (waiting/stalled) ou se coupe, on fige cette image au lieu
@@ -281,7 +295,8 @@ const ConversationScreen = ({
   const talkControls = (
     <>
     {/* Status helper line */}
-    <p role="status" aria-live="polite" hidden={handsFree} className="min-h-[1.25rem] text-xs uppercase tracking-[0.18em] text-muted-foreground/80">
+    <p role="status" aria-live="polite" hidden={handsFree} className={cn(statusClass, handsFree && cinematicOverlay && "hidden")}>
+      {!handsFree && canSpeakDot}
       {audioState === "idle" && (openingPending ? uiText("conversation.wait") : touchTargets ? uiText("conversation.tapToTalk") : uiText("conversation.clickToTalk"))}
       {audioState === "mic_starting" && uiText("conversation.micStarting")}
       {audioState === "user_speaking" && (touchTargets ? uiText("conversation.recordingTap") : uiText("conversation.recordingClick"))}
@@ -292,7 +307,8 @@ const ConversationScreen = ({
 
     {handsFree ? (
       <>
-        <p role="status" aria-live="polite" className="min-h-[1.25rem] text-xs uppercase tracking-[0.18em] text-muted-foreground/80">
+        <p role="status" aria-live="polite" className={statusClass}>
+          {canSpeakDot}
           {!handsFreeListening && (audioState === "idle" || audioState === "user_speaking") && (openingPending ? uiText("conversation.wait") : uiText("conversation.handsFreeHint"))}
           {audioState === "mic_starting" && uiText("conversation.micStarting")}
           {handsFreeListening && audioState === "idle" && uiText("conversation.listening")}
@@ -394,14 +410,14 @@ const ConversationScreen = ({
               cinematicOverlay && "opacity-0",
             )}
           />
-          {/* Cinematic overlay: nothing is written over the image (name, status, subtitles). */}
+          {/* Cinematic overlay: only the player's current words are written over the image. */}
           <h1 className={cn("font-serif text-3xl text-foreground", cinematicOverlay && "invisible")}>{displayName}</h1>
           <p data-testid="call-status" aria-live="polite" className={cn("text-xs uppercase tracking-[0.18em] text-muted-foreground", cinematicOverlay && "invisible")}>
             {callStatus}
           </p>
-          {displayedUser && (
-            <p className={cn("mt-4 max-w-sm text-base italic leading-snug text-foreground/90", cinematicOverlay && "invisible")} aria-live="polite">
-              {uiText("conversation.playerQuote", { text: displayedUser })}
+          {shownUser && (
+            <p data-testid="player-words" className={cn("mt-4 max-w-sm text-base italic leading-snug", cinematicOverlay ? overImage : "text-foreground/90")} aria-live="polite">
+              {uiText("conversation.playerQuote", { text: shownUser })}
             </p>
           )}
         </main>
@@ -524,12 +540,13 @@ const ConversationScreen = ({
       <section className="relative z-10 px-4 pb-6 md:px-8 md:pb-8 tablet:pb-10">
         <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-3 tablet:gap-4">
 
-          {displayedUser && (
+          {shownUser && (
             <p
-              className={cn("text-center text-base italic leading-snug text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] md:text-lg", cinematicOverlay && "invisible")}
+              data-testid="player-words"
+              className={cn("text-center text-base italic leading-snug md:text-lg", cinematicOverlay ? overImage : "text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]")}
               aria-live="polite"
             >
-              {uiText("conversation.playerQuote", { text: displayedUser })}
+              {uiText("conversation.playerQuote", { text: shownUser })}
             </p>
           )}
 

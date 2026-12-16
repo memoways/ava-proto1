@@ -56,37 +56,48 @@ défaut touche un vrai joueur. Seul un appel réel le dira. Coût Deepgram non m
   entendu pendant que le personnage réfléchit ou parle, et non accepté comme interruption, reste aussi en mémoire et
   précède la phrase suivante (non isolé par un essai).
 
-## Suite : la langue choisie au départ est verrouillée (16 décembre)
+## Suite : comprendre toutes les langues, répondre dans celle du départ (16 décembre)
 
-Décision d'Ulrich : la langue est un choix initial, tout le système la suit à l'aveugle, pour toutes les langues et tous les
-environnements. On n'en change pas en cours de partie.
+Le matin, la reconnaissance a été verrouillée sur la langue choisie (PR 546). Après un appel réel, Ulrich a décidé le
+contraire pour l'écoute : le joueur parle la langue qu'il veut, dans toutes les parties ; le personnage répond toujours, texte
+et voix, dans la langue choisie au départ. Le message de refus est retiré. Deepgram reçoit `multi` avec les indices
+`fr, en, de` dans toutes les parties ; la consigne de langue de réponse vaut maintenant aussi en français.
 
-- Reconnaissance vocale et voix reçoivent toujours le code de la langue choisie. Aucun réglage ne peut plus demander une
-  détection ou une autre langue ; seule une variante régionale (`en-GB`) est acceptée. Exceptions : AssemblyAI et Fish
-  n'acceptent pas de code de langue (la reconnaissance vocale utilisée aujourd'hui est Deepgram).
-- Le joueur parle une autre langue : le personnage ne répond pas, un message dit que la partie se joue en français, qu'il
-  ne comprend pas d'autre langue et qu'il faut recommencer ; un bouton par autre langue ouverte relance l'accueil.
-- Le message sort de deux façons (`src/services/locale/languageLock.ts`) : au moins trois mots reconnus d'une autre langue et
-  aucun de la langue de la partie ; ou une voix sans aucun mot reconnu (1,8 s d'un coup, ou deux fois de suite 0,6 s).
+### Ce que cela coûte, mesuré sur le vrai Deepgram
 
-Essai sur le vrai Deepgram, voix de synthèse, deux phrases par passage :
+Huit phrases de test par langue, trois voix de synthèse, mêmes pauses, code réel de l'app, règle « voix », 360 passages sans
+erreur. La demande étant la même dans les trois parties, la ligne « anglais » vaut aussi pour de l'anglais en partie française.
 
-| Partie | Le joueur parle | Passages | Message affiché |
-|---|---|---|---|
-| française | français | 18 | 0 (aucune fausse alerte) |
-| française | anglais | 15 | 12 |
-| française | allemand | 6 | 4 |
-| française | espagnol | 2 | 1 |
-| anglaise | anglais | 15 | 1 (fausse alerte) |
-| anglaise | français | 18 | 2 |
-| anglaise | allemand | 6 | 2 |
+| Le joueur parle | Écoute | Passages | Mots retrouvés | Fin reportée au tour suivant | Phrase très abîmée (moins de 80 % des mots) |
+|---|---|---|---|---|---|
+| français | `fr` seul | 48 | 94 % | 2 (4 %) | 5 |
+| **français** | **toutes les langues** | 48 | **87 %** | **8 (17 %)** | **9** |
+| anglais | `en` seul | 48 | 99 % | 6 (13 %) | 0 |
+| **anglais** | **toutes les langues** | 48 | **97 %** | **6 (13 %)** | **3** |
+| allemand | `de` seul | 48 | 96 % | 6 (13 %) | 2 |
+| **allemand** | **toutes les langues** | 48 | **90 %** | **8 (17 %)** | **5** |
 
-**Limite connue** : en partie anglaise, Deepgram transforme souvent le français ou l'allemand en mots anglais sans suite ; le
-message sort alors rarement et le personnage répond à ces mots. La langue, elle, ne change jamais.
+- **Anglais** : presque aucune perte. **Allemand** : perte modérée, surtout avec une des trois voix.
+- **Français : c'est la langue la plus abîmée**, et presque toujours au même endroit, les petits mots du début : « Ouais »
+  devient « Where » ou « We're », « D'accord » un mot en arabe, en hébreu ou en russe (6 passages sur 48, aucun avec `fr`
+  seul). Les 8 fins reportées sont toutes sur ces deux phrases. Les phrases qui commencent autrement sont bien comprises.
+- Ne donner qu'un seul indice (la langue de la partie) ne corrige rien en français (24 passages : 86 %, 4 fins reportées).
+- Une fin reportée arrive aussi avec une seule langue : c'est la seconde cause (tour clos pendant une pause), inchangée.
+
+### La réponse reste-t-elle dans la langue du départ ?
+
+32 questions posées à Max et Emma par la vraie chaîne (parties `fr`, `en`, `de` ; questions en français, anglais, allemand,
+espagnol, dont « réponds-moi en anglais »). 29 réponses du modèle, **29 dans la langue de la partie**, dès le premier mot ;
+3 délais dépassés (phrase de secours du code, non comptée). Défaut vu : quand on lui demande de changer de langue, le
+personnage explique souvent qu'il répond en français, ce qui sort un peu du récit. Coût : 0,093 $ au moins (7 appels sans prix
+encore lu).
+
+Limites : voix de synthèse, pauses ajoutées à la main, un seul modèle (`nova-3`). Coût Deepgram non mesuré, estimé à environ
+0,50 $.
 
 ## Reste à corriger
 
 1. Reste d'une phrase : la recoller à son tour si la réponse n'a pas commencé, sinon ne pas la coller devant la suivante.
 2. Prénoms mal reconnus en fin de phrase.
 
-D'abord un appel réel d'Ulrich, pour mesurer ce que le verrou change. [Reprise](prompt_reprise_fins_de_phrases_lot_2.md).
+3. « Ouais » et « D'accord » mal compris en début de phrase quand toutes les langues sont écoutées. [Reprise](prompt_reprise_fins_de_phrases_lot_2.md).

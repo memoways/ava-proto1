@@ -8,6 +8,7 @@ import { STALE_TAIL_WINDOW_MS, classifyAfterAbandonedFlush, combineTranscriptPar
 import {
   DEEPGRAM_DEFAULT_LANGUAGE,
   DEEPGRAM_DEFAULT_MODEL,
+  DEEPGRAM_INPUT_LANGUAGE_HINTS,
   resolveDeepgramLanguage,
 } from "../../supabase/functions/_shared/deepgramDefaults";
 import { getDictionaryTerms } from "./stt/dictionary";
@@ -85,6 +86,9 @@ export function buildDeepgramWebSocketUrl(
     .filter(Boolean)
     .slice(0, 100);
   for (const term of keyterms) params.append("keyterm", term);
+  if (language === DEEPGRAM_DEFAULT_LANGUAGE) {
+    for (const hint of DEEPGRAM_INPUT_LANGUAGE_HINTS) params.append("language_hint", hint);
+  }
   return `wss://api.deepgram.com/v1/listen?${params.toString()}`;
 }
 

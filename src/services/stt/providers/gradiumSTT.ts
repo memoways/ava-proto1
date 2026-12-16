@@ -49,7 +49,7 @@ export class GradiumSTT implements STTSession {
   private initialStream?: MediaStream | Promise<MediaStream>;
   private languageRequest: STTLanguageRequest | undefined;
 
-  /** Session language code (lot M2). */
+  /** Code of the façade (`any`: any language). */
   private requestLanguage(): string {
     return this.languageRequest?.code || DEFAULT_LOCALE;
   }
