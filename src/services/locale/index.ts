@@ -1,6 +1,7 @@
 export * from "./locales";
 export * from "./resolve";
 export * from "./runtime";
+export * from "./languageLock";
 export * from "./settings";
 export * from "./services";
 export * from "./catalog";

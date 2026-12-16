@@ -474,11 +474,11 @@ export default function TTSConfigTab() {
           </Group>
           <SettingsFold title="Réglages experts" summary="langue, modèles tts-1" testId="tts-inworld-expert">
             <label className="space-y-1 text-sm">
-              <span className="font-medium text-muted-foreground">Langue (BCP-47 ou AUTO)</span>
+              <span className="font-medium text-muted-foreground">Variante de langue (BCP-47)</span>
               <input value={iwSettings.language}
                 onChange={(e) => updateIw({ language: e.target.value.trim() || "AUTO" })}
                 className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="AUTO, fr-FR, en-US..." />
-              <span className="block text-xs text-muted-foreground/60">tts-2 uniquement. Legacy : ignoré.</span>
+              <span className="block text-xs text-muted-foreground/60">La langue est celle choisie par le joueur au départ : AUTO ou une autre langue ne la changent pas. tts-2 uniquement.</span>
             </label>
             <SliderRow label="Temperature (legacy tts-1 uniquement)" value={iwSettings.temperature} min={0} max={2} step={0.05}
               onChange={(v) => updateIw({ temperature: v })}

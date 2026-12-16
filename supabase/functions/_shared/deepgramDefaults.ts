@@ -3,22 +3,15 @@ import { DEFAULT_LOCALE } from "./locales.ts";
 
 export const DEEPGRAM_DEFAULT_MODEL = "nova-3";
 /**
- * Nova-3 multilingual. French, English and German are hinted; Deepgram still
- * transcribes another supported language if it hears one.
+ * One language per stream, never detection: the language is the player's choice
+ * on the welcome screen, fixed for the whole session (Ulrich, 16 December 2026).
  */
-export const DEEPGRAM_DEFAULT_LANGUAGE = "multi";
-export const DEEPGRAM_INPUT_LANGUAGE_HINTS = [DEFAULT_LOCALE, "en", "de"] as const;
+export const DEEPGRAM_DEFAULT_LANGUAGE: string = DEFAULT_LOCALE;
 
-const LEGACY_FRENCH_ONLY = new Set([DEFAULT_LOCALE, `${DEFAULT_LOCALE}-fr`]);
+const DETECTION = new Set(["multi", "auto"]);
 
-/**
- * The historical French-only values become automatic detection among
- * French, English and German. Any other explicit code is kept as a single language.
- */
+/** A single language code. Detection values, still stored by older settings or secrets, give the default language. */
 export function resolveDeepgramLanguage(value: unknown): string {
   const text = typeof value === "string" ? value.trim() : "";
-  if (!text || text.toLowerCase() === "multi" || LEGACY_FRENCH_ONLY.has(text.toLowerCase())) {
-    return DEEPGRAM_DEFAULT_LANGUAGE;
-  }
-  return text;
+  return !text || DETECTION.has(text.toLowerCase()) ? DEEPGRAM_DEFAULT_LANGUAGE : text;
 }

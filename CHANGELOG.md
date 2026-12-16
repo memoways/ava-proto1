@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Langue de la partie verrouillée] — 2026-12-16
+
+### Changed
+- La langue choisie à l'accueil est suivie à l'aveugle par la reconnaissance vocale et la voix, dans toutes les langues et
+  tous les environnements. Le français n'est plus envoyé à Deepgram en détection automatique (`multi`), Inworld ne reçoit
+  plus `AUTO`. `multi`, `auto` ou le code d'une autre langue dans un réglage sont ignorés ; `en-GB` reste possible.
+- Admin : le champ « language » disparaît des réglages STT ; textes de « Langues » et de « TTS Config » à jour.
+
+### Added
+- Message à l'écran quand le joueur parle une autre langue : la partie garde la sienne, le personnage ne comprend pas, il
+  faut recommencer ; un bouton par autre langue ouverte. La phrase n'est pas envoyée au personnage. Événement
+  `prd4_language_lock_shown`.
+
+### Limits
+- En partie anglaise, une autre langue est souvent transcrite en mots anglais : le message sort rarement.
+
 ## [Campagne : relevé des défauts, lot 3, et fins de phrases coupées] — 2026-12-16
 
 ### Added

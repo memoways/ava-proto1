@@ -1,6 +1,6 @@
 /**
  * Per-provider STT API settings. Each provider has its own knob set (model,
- * language, endpointing, etc.) exposed through the admin STT Config tab and
+ * endpointing, etc.; never the language, fixed by the session) exposed through the admin STT Config tab and
  * consumed by the runtime STT client/proxy.
  *
  * Stored in `admin_settings.value` under key `ava_stt_provider_settings` as a
@@ -8,16 +8,13 @@
  * `localStorage` for zero-flash reads.
  */
 
-import { resolveDeepgramLanguage } from "../../../supabase/functions/_shared/deepgramDefaults";
 import type { STTProviderId } from "./types";
-import { DEFAULT_LOCALE } from "@/services/locale/locales";
 import { loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting, writeEnvironmentStorage } from "@/services/environmentContext";
 
 // ---------------- Types ----------------
 
 export interface DeepgramProviderSettings {
   model: string; // "nova-3" | "nova-2" | "nova-2-general" | free text
-  language: string; // "multi" (fr, en, de) | "en-US" | other single code
   smartFormat: boolean;
   punctuate: boolean;
   interimResults: boolean;
@@ -38,13 +35,10 @@ export interface AssemblyAIProviderSettings {
 
 export interface OpenAIWhisperProviderSettings {
   model: string; // "whisper-1" | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe"
-  language: string; // a language code (fr, en, …) or "auto"
   temperature: number; // 0..1
 }
 
-export interface GradiumProviderSettings {
-  language: string; // a language code (fr, en, …) or "auto"
-}
+export type GradiumProviderSettings = Record<string, never>;
 
 export type GamilabProviderSettings = Record<string, never>;
 
@@ -61,7 +55,6 @@ export interface STTProviderSettingsMap {
 export const DEFAULT_STT_PROVIDER_SETTINGS: STTProviderSettingsMap = {
   deepgram: {
     model: "nova-3",
-    language: "multi",
     smartFormat: true,
     punctuate: true,
     interimResults: true,
@@ -78,12 +71,9 @@ export const DEFAULT_STT_PROVIDER_SETTINGS: STTProviderSettingsMap = {
   },
   openai_whisper: {
     model: "whisper-1",
-    language: DEFAULT_LOCALE,
     temperature: 0.0,
   },
-  gradium: {
-    language: DEFAULT_LOCALE,
-  },
+  gradium: {},
   gamilab: {},
 };
 
@@ -97,11 +87,7 @@ let loadPromise: Promise<STTProviderSettingsMap> | null = null;
 function merge(input: unknown): STTProviderSettingsMap {
   const src = (input && typeof input === "object" ? input : {}) as Partial<STTProviderSettingsMap>;
   return {
-    deepgram: {
-      ...DEFAULT_STT_PROVIDER_SETTINGS.deepgram,
-      ...(src.deepgram ?? {}),
-      language: resolveDeepgramLanguage(src.deepgram?.language ?? DEFAULT_STT_PROVIDER_SETTINGS.deepgram.language),
-    },
+    deepgram: { ...DEFAULT_STT_PROVIDER_SETTINGS.deepgram, ...(src.deepgram ?? {}) },
     assemblyai: { ...DEFAULT_STT_PROVIDER_SETTINGS.assemblyai, ...(src.assemblyai ?? {}) },
     openai_whisper: { ...DEFAULT_STT_PROVIDER_SETTINGS.openai_whisper, ...(src.openai_whisper ?? {}) },
     gradium: { ...DEFAULT_STT_PROVIDER_SETTINGS.gradium, ...(src.gradium ?? {}) },

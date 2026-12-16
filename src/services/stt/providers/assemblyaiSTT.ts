@@ -18,15 +18,11 @@ const TOKEN_ENDPOINT = `https://${SUPABASE_PROJECT_ID}.supabase.co/functions/v1/
  * Connection parameters for the session language (lot M2). Without a language
  * request nothing is added (requests stay as before). AssemblyAI documentation
  * (30 November 2026): the default streaming model serves 32 languages (en, fr,
- * de, es included) without a code; `language_detection=true` reports the
- * language heard. Only the language's model and detection are sent.
+ * de, es included) and takes no language code: the session language cannot be
+ * imposed on this provider. Only the language's model is sent.
  */
 export function assemblyAILanguageParams(request: STTLanguageRequest | undefined): Record<string, string> {
-  if (!request) return {};
-  const params: Record<string, string> = {};
-  if (request.model) params.speech_model = request.model;
-  if (request.code?.toLowerCase() === "multi") params.language_detection = "true";
-  return params;
+  return request?.model ? { speech_model: request.model } : {};
 }
 
 /**

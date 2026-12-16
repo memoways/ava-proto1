@@ -79,7 +79,10 @@ describe("ava_locale_services normalization", () => {
 describe("language code sent to a provider", () => {
   it("keeps the provider setting in French and sends the session language otherwise", () => {
     expect(serviceLanguageCode("fr", "", "fr")).toBe("fr");
-    expect(serviceLanguageCode("fr", "", "auto")).toBe("auto");
+    expect(serviceLanguageCode("fr", "", "auto")).toBe("fr");
+    expect(serviceLanguageCode("fr", "en", "fr")).toBe("fr");
+    expect(serviceLanguageCode("fr", "", "fr-CA")).toBe("fr-CA");
+    expect(serviceLanguageCode("fr", "", "")).toBe("");
     expect(serviceLanguageCode("en", "", "fr")).toBe("en");
     expect(serviceLanguageCode("de", "de-DE", "fr")).toBe("de-DE");
   });

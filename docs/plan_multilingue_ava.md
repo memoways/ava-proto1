@@ -237,17 +237,17 @@ Livré sur la branche du lot, main de départ `aa53e390`.
   même, sinon la voix par défaut du moteur. **Repli** = cette chaîne : sans voix de la langue, la voix
   française du personnage lit le code de langue reçu.
 - **Code de langue** (`serviceLanguageCode`) : code explicite de la langue ; sinon le français garde le
-  réglage du fournisseur (requêtes identiques), une autre langue envoie son propre code — la langue
-  est fixe pour la session. `multi` demande la détection (Deepgram `multi`, AssemblyAI
-  `language_detection`, Whisper `auto`, Gradium `any`).
+  réglage du fournisseur, une autre langue envoie son propre code — la langue est fixe pour la
+  session. **Depuis le 16 décembre 2026 (décision d'Ulrich), plus aucune détection** : `multi`, `auto`,
+  `any` ou le code d'une autre langue donnent la langue choisie au départ (`languageLock.ts`).
 - **STT** : `LocaleRuntime` porte `stt` et `tts`. La façade `createConfiguredSTT` est seule à lire la
   langue et passe `STTCreateOptions.language` (code, modèle, noms propres) ; sans réglage en français,
   aucun champ n'est passé. Un fournisseur qui ne sert pas la langue (Gamilab hors français) passe à
-  Deepgram, signalé comme repli. **Décision Deepgram** : en français, `multi` avec indices `fr, en, de`
-  (inchangé) ; dans une autre langue, code explicite (`en`, `de`), la langue étant fixe. À mesurer à la
-  recette (noms propres) ; « multi » reste réglable par langue pour comparer.
-- **TTS** : ElevenLabs `language_code`, Cartesia `language`, Inworld `language` (`AUTO` conservé sauf
-  code explicite), Gradium `rewrite_rules` ; Fish lit le texte tel quel. Nettoyage : « Ahva »
+  Deepgram, signalé comme repli. **Décision Deepgram** : toujours le code de la langue choisie (`fr`, `en`,
+  `de`), ou sa variante régionale (`en-GB`). Remplace, depuis le 16 décembre 2026, le `multi` avec
+  indices `fr, en, de` du français ([constat](constat_fins_de_phrases_coupees.md)).
+- **TTS** : ElevenLabs `language_code`, Cartesia `language`, Inworld `language` (langue de la
+  session, plus de `AUTO` depuis le 16 décembre), Gradium `rewrite_rules` ; Fish lit le texte tel quel. Nettoyage : « Ahva »
   (ElevenLabs v3/v4), `IA` → « I A », `RAG` → « rague » seulement en français ; prononciations de la
   langue appliquées en dernier (mot entier ; une forme parlée qui contient encore le mot écrit est
   refusée, le texte étant préparé plusieurs fois). Cache des phrases d'accueil indexé par langue.

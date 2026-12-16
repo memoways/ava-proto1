@@ -1157,7 +1157,7 @@ test("langue M2 : une session en envoie l'anglais au STT et au TTS", async ({ pa
   }
 });
 
-test("langue M2 : une session fr envoie les mêmes requêtes qu'avant", async ({ page }) => {
+test("une session fr écoute et parle en français seulement, sans détection de langue", async ({ page }) => {
   await installNetworkFakes(page, HANDOFF_TURNS, { ttsSuccess: true, characterOpenings: true });
   const voice = await recordVoiceRequests(page);
   await startCharacterConversation(page, "Max");
@@ -1167,9 +1167,48 @@ test("langue M2 : une session fr envoie les mêmes requêtes qu'avant", async ({
   const urls = await voice.sttUrls();
   expect(urls.length).toBeGreaterThan(0);
   for (const url of urls) {
-    expect(url.searchParams.get("language")).toBe("multi");
-    expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
+    expect(url.searchParams.get("language")).toBe("fr");
+    expect(url.searchParams.getAll("language_hint")).toEqual([]);
   }
+});
+
+test("une phrase en anglais en partie française : message, personnage muet, puis nouvelle partie en anglais", async ({ page }) => {
+  await installNetworkFakes(page, ["Do you speak English? I don't understand you.", HANDOFF_TURNS[0]], { ttsSuccess: true, characterOpenings: true,
+    extraSettings: { ava_locale_settings: { en: "public" } } });
+  const voice = await recordVoiceRequests(page);
+  await startCharacterConversation(page, "Max", "/?lang=fr");
+  await waitForOpeningPlayed(page);
+  const spoken = voice.ttsBodies.length;
+  const speak = async () => {
+    await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
+    await expect(page.getByRole("button", { name: "Arrêter l'enregistrement" })).toBeEnabled();
+    await page.waitForTimeout(400);
+    await page.getByRole("button", { name: "Arrêter l'enregistrement" }).press("Enter");
+  };
+  await speak();
+  const notice = page.getByTestId("language-lock");
+  await expect(notice).toContainText("Cette partie se joue en français. Max ne comprend pas d’autre langue.");
+  await expect(notice).toContainText("This game is played in French.");
+  if (process.env.LANGUAGE_LOCK_SHOT) await page.screenshot({ path: process.env.LANGUAGE_LOCK_SHOT.replace("%", test.info().project.name) });
+  expect(voice.ttsBodies).toHaveLength(spoken);
+  // Continuing in French works at once.
+  await notice.getByRole("button", { name: "Continuer" }).click();
+  await expect(notice).toHaveCount(0);
+  await speak();
+  await expect.poll(() => voice.ttsBodies.length).toBeGreaterThan(spoken);
+});
+
+test("le message de langue recommence la partie dans l'autre langue", async ({ page }) => {
+  await installNetworkFakes(page, ["Do you speak English? I don't understand you."], { ttsSuccess: true, characterOpenings: true,
+    extraSettings: { ava_locale_settings: { en: "public" } } });
+  await startCharacterConversation(page, "Max", "/?lang=fr");
+  await waitForOpeningPlayed(page);
+  await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
+  await page.waitForTimeout(400);
+  await page.getByRole("button", { name: "Arrêter l'enregistrement" }).press("Enter");
+  await page.getByTestId("language-lock").getByRole("button", { name: "Start again in English" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("radio", { name: "English" })).toHaveAttribute("aria-checked", "true");
 });
 
 /** Serves interface translations (lot M3b) as the player read returns them. */

@@ -155,9 +155,9 @@ export class OpenAIWhisperSTT implements STTSession {
     }
   }
 
-  /** Session language code (lot M2), else the STT Config setting, else French. */
+  /** Session language code (lot M2). */
   private requestLanguage(): string {
-    return this.languageRequest?.code || getSTTProviderSettings("openai_whisper").language || DEFAULT_LOCALE;
+    return this.languageRequest?.code || DEFAULT_LOCALE;
   }
 
   private requestModel(): string {
