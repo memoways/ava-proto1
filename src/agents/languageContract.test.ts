@@ -26,7 +26,7 @@ vi.mock("@/services/characterPromptService", async () => {
 
 import { resetSessionLocaleForTests, setSessionLocale } from "@/services/locale/runtime";
 import { LOCALES } from "@/services/locale/locales";
-import { applyLanguageContract, buildLanguageContract, LANGUAGE_CONTRACT_KEY } from "./languageContract";
+import { buildLanguageContract, LANGUAGE_CONTRACT_KEY } from "./languageContract";
 import { buildMaxSystemPrompt } from "./maxAgent";
 
 const input = { conversationHistory: [], userMessage: "Where is she?", ragContext: "Souvenir : la plage." };
@@ -36,13 +36,15 @@ const english = LOCALES[1];
 afterEach(() => resetSessionLocaleForTests());
 
 describe("language contract", () => {
-  it.each(variants)("leaves the French %s prompt without any contract", async (variant) => {
+  it.each(variants)("French %s prompt: understands any language, always answers in French", async (variant) => {
     const implicit = await buildMaxSystemPrompt(input, "Max", undefined, variant);
     const explicit = await buildMaxSystemPrompt({ ...input, locale: LOCALES[0] }, "Max", undefined, variant);
     expect(explicit).toEqual(implicit);
     expect(implicit.finalSystemPrompt).toContain("à la première personne, en français");
-    expect(implicit.finalSystemPrompt).not.toContain("LANGUE DE LA CONVERSATION");
-    expect(applyLanguageContract(implicit, LOCALES[0])).toBe(implicit);
+    expect(implicit.finalSystemPrompt.endsWith(buildLanguageContract(LOCALES[0]))).toBe(true);
+    expect(implicit.finalSystemPrompt).toContain("n'importe quelle langue : tu le comprends. Toi, tu réponds toujours en français, dès le premier mot");
+    expect(implicit.finalSystemPrompt).not.toContain("aucun mot français");
+    expect(implicit.budget?.totalSystemChars).toBe(implicit.finalSystemPrompt.length);
   });
 
   it.each(variants)("makes the %s prompt answer in the session language and keeps the French facts", async (variant) => {
@@ -54,7 +56,8 @@ describe("language contract", () => {
     expect(trace.finalSystemPrompt.endsWith(buildLanguageContract(english))).toBe(true);
     // Everything but the language rule is the French prompt, character for character.
     expect(trace.finalSystemPrompt.replace(`\n\n${buildLanguageContract(english)}`, "")
-      .replace("à la première personne, en anglais", "à la première personne, en français")).toBe(french.finalSystemPrompt);
+      .replace("à la première personne, en anglais", "à la première personne, en français")).toBe(french.finalSystemPrompt.replace(`\n\n${buildLanguageContract(LOCALES[0])}`, ""));
+    expect(trace.finalSystemPrompt).toContain("tu réponds toujours en anglais");
     expect(trace.technicalRules).toContain("en anglais");
     expect(trace.injectedSections.at(-1)?.key).toBe(LANGUAGE_CONTRACT_KEY);
     expect(trace.budget?.totalSystemChars).toBe(trace.finalSystemPrompt.length);

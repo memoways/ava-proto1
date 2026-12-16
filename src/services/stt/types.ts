@@ -71,8 +71,8 @@ export interface STTCreateOptions {
   /** Optional microphone stream request started synchronously from the user gesture. */
   initialStream?: MediaStream | Promise<MediaStream>;
   /**
-   * Session language, always set by the façade (multilingual lot M2). Fixed for
-   * the session: a provider never detects the language.
+   * Session language, always set by the façade (multilingual lot M2). The player may
+   * speak any language: the code asks the provider to detect it.
    */
   language?: STTLanguageRequest;
 }
@@ -80,7 +80,7 @@ export interface STTCreateOptions {
 export interface STTLanguageRequest {
   /** Session language code (`fr`, `en`, …), for telemetry. */
   locale: string;
-  /** Single language code sent to the provider (the session language or a regional form of it). */
+  /** Code sent to the provider: its detection (`multi`, `auto`, `any`), or one language when the admin limits it. */
   code: string;
   /** Model of the language for this provider; `null` keeps the provider setting. */
   model: string | null;

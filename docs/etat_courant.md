@@ -1,9 +1,11 @@
-**Langue de la partie verrouillée (16 décembre, code client, aucune migration)** : reconnaissance vocale et voix suivent à
-l'aveugle la langue choisie à l'accueil, partout et pour toutes les langues ; plus de détection. Le joueur parle une autre
-langue : le personnage ne répond pas, un message propose de recommencer. Essai : aucune fausse alerte en français, message
-12 fois sur 15 pour l'anglais ; moins fiable en partie anglaise. C'était la première cause des **fins de phrases coupées** ;
-la seconde (tour clos pendant une pause) reste. À écouter par Ulrich. [Constat](constat_fins_de_phrases_coupees.md) ·
-[reprise lot 2, après un appel réel](prompt_reprise_fins_de_phrases_lot_2.md).
+**Comprendre toutes les langues, parler pendant les cinématiques (16 décembre, code client, aucune migration, aucune Edge
+Function)** : le joueur parle la langue qu'il veut, dans toutes les parties ; le personnage répond toujours, texte et voix,
+dans la langue choisie au départ. Remplace le verrou de la PR 546, message de refus retiré. Pendant une cinématique
+superposée, un point vert dit au joueur qu'il peut parler et ses mots s'affichent tout de suite, ordinateur et téléphone.
+Mesure Deepgram : anglais presque intact, allemand un peu abîmé, français 94 → 87 % de mots retrouvés et fins reportées
+4 → 17 %, surtout sur « Ouais » et « D'accord ». Le mode « interrompre » n'est utilisé par aucun environnement : pas modifié.
+À publier, puis à écouter par Ulrich. [Constat](constat_fins_de_phrases_coupees.md) ·
+[reprise : le reste de phrase collé au tour suivant](prompt_reprise_fins_de_phrases_lot_2.md).
 
 **Campagne : relevé des défauts, lot 3 (16 décembre, docs, aucun code)** : trois appels cumulés, 70 répliques. Points de
 suspension 43 fois, puis aveu d'impuissance et approbation en tête. Deux vraies contradictions de faits ; la plupart des

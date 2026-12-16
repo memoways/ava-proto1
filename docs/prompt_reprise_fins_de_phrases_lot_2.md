@@ -1,6 +1,6 @@
 # Prompt de reprise — Fins de phrases coupées, lot 2 (le reste de phrase collé au tour suivant)
 
-À coller dans une nouvelle conversation, après un appel réel d'Ulrich fait avec la langue verrouillée. Un seul lot, puis stop.
+À coller dans une nouvelle conversation. Un seul lot, puis stop.
 
 ---
 
@@ -13,20 +13,25 @@ commits de main, le début du CHANGELOG, puis docs/constat_fins_de_phrases_coupe
 Objectif : quand le joueur fait une pause au milieu d'une phrase, la fin ne doit plus partir au début de la phrase suivante.
 
 État vérifié le 16 décembre 2026 :
-- La langue de la partie est verrouillée (src/services/locale/languageLock.ts) : Deepgram reçoit toujours la langue choisie.
-  Sur voix de synthèse, la fin était reportée 20 fois sur 120 avec la détection, 7 sur 120 en français.
+- Décision d'Ulrich : le joueur parle la langue qu'il veut dans toutes les parties (Deepgram `multi`, indices fr, en, de,
+  src/services/stt/localeRequest.ts) ; le personnage répond toujours dans la langue choisie au départ. Ne pas revenir dessus.
+- Mesure du 16 décembre, voix de synthèse, règle « voix », 48 passages par ligne, fin reportée au tour suivant : français
+  8 (2 en `fr` seul), anglais 6 (6 en `en` seul), allemand 8 (6 en `de` seul). En français, les 8 cas viennent de « Ouais,
+  peut-être. [pause] … » et « D'accord. [pause] … » ; en anglais et en allemand, surtout des mêmes phrases.
 - Cause restante, lue dans le code et non isolée par un essai : le tour est clos pendant une pause (endOfTurnStep,
   src/services/handsFreeVoice.ts), puis l'audio retenu est rejoué dans le tour suivant (src/services/deepgramSTT.ts) ; un mot
   entendu pendant que le personnage réfléchit ou parle, et refusé comme interruption, précède aussi la phrase suivante.
 - continueCancelledPlayerTurn recolle déjà une phrase reprise avant que la réponse ait commencé.
-- Banc local, s'il existe encore : output/eval-campaign/stt-bench/ et lang-bench/ (ignorés par git). Limite du relais :
+- Banc local, s'il existe encore : output/eval-campaign/stt-bench/ (ignoré par git ; bench.js, fr1..8, en1..8, de1..8 × trois
+  voix ; `groups(listes, 8)` dans la page locale). Limite du relais :
   30 jetons par 60 s et par compte, partagée avec les appels réels d'Ulrich.
 
 Périmètre :
-1. Vérifier que le site publié contient le verrou (data-commit-sha), puis relire le dernier appel d'Ulrich : fins reportées,
-   mots étrangers, prénoms, « Non » dit seul, événements prd4_language_lock_shown. Si le défaut a disparu, le dire et s'arrêter.
-2. Sinon, reproduire le report sur le banc, puis corriger : recoller la fin à son tour si la réponse n'a pas commencé ; sinon
-   ne pas la coller devant la phrase suivante. Tests, et même mesure avant et après.
+1. Relire le dernier appel d'Ulrich s'il est postérieur à la publication (data-commit-sha) : fins reportées, petits mots mal
+   compris, prénoms. Sans nouvel appel, partir du banc, qui reproduit déjà le défaut.
+2. Corriger : recoller la fin à son tour si la réponse n'a pas commencé ; sinon
+   ne pas la coller devant la phrase suivante. Tests, et même mesure
+   avant et après, dans les trois langues.
 3. Ne pas changer la durée du silence ni les réglages d'interruption sans l'accord d'Ulrich.
 
 Limites : aucune migration sauf nécessité expliquée et acceptée ; Edge Function redéployée par Lovable seulement avec l'accord

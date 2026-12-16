@@ -104,7 +104,7 @@ describe("Deepgram token diagnostics", () => {
     await expect(getDeepgramToken()).resolves.toEqual({
       key: "temporary-jwt",
       model: "nova-3",
-      language: "fr",
+      language: "multi",
     });
   });
 
@@ -120,10 +120,12 @@ describe("Deepgram token diagnostics", () => {
     expect(url.searchParams.getAll("keyterm")).toEqual([]);
   });
 
-  it("never asks for detection, even from an older setting", () => {
-    const url = new URL(buildDeepgramWebSocketUrl({ model: "nova-3", language: "multi" }));
-    expect(url.searchParams.get("language")).toBe("fr");
-    expect(url.searchParams.getAll("language_hint")).toEqual([]);
+  it("hears every language with the three hints, also when nothing is set", () => {
+    for (const language of ["multi", "auto", ""]) {
+      const url = new URL(buildDeepgramWebSocketUrl({ model: "nova-3", language }));
+      expect(url.searchParams.get("language")).toBe("multi");
+      expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
+    }
   });
 
   it("keeps an explicit single language and does not add hints", () => {

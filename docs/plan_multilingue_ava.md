@@ -238,14 +238,15 @@ Livré sur la branche du lot, main de départ `aa53e390`.
   française du personnage lit le code de langue reçu.
 - **Code de langue** (`serviceLanguageCode`) : code explicite de la langue ; sinon le français garde le
   réglage du fournisseur, une autre langue envoie son propre code — la langue est fixe pour la
-  session. **Depuis le 16 décembre 2026 (décision d'Ulrich), plus aucune détection** : `multi`, `auto`,
-  `any` ou le code d'une autre langue donnent la langue choisie au départ (`languageLock.ts`).
+  session : `auto`, `any` ou le code d'une autre langue donnent la langue choisie au départ.
 - **STT** : `LocaleRuntime` porte `stt` et `tts`. La façade `createConfiguredSTT` est seule à lire la
   langue et passe `STTCreateOptions.language` (code, modèle, noms propres) ; sans réglage en français,
   aucun champ n'est passé. Un fournisseur qui ne sert pas la langue (Gamilab hors français) passe à
-  Deepgram, signalé comme repli. **Décision Deepgram** : toujours le code de la langue choisie (`fr`, `en`,
-  `de`), ou sa variante régionale (`en-GB`). Remplace, depuis le 16 décembre 2026, le `multi` avec
-  indices `fr, en, de` du français ([constat](constat_fins_de_phrases_coupees.md)).
+  Deepgram, signalé comme repli. **Décision Deepgram** (Ulrich, 16 décembre 2026,
+  après un appel réel) : `multi` avec les indices `fr, en, de` dans **toutes** les parties ; le joueur parle la langue
+  qu'il veut, le personnage répond toujours dans la langue choisie au départ. Seul un code de la langue de la partie
+  (`fr`, `en-GB`) écrit dans « Langues » limite l'écoute. Remplace le verrou livré le matin même (PR 546) ;
+  prix mesuré : [constat](constat_fins_de_phrases_coupees.md).
 - **TTS** : ElevenLabs `language_code`, Cartesia `language`, Inworld `language` (langue de la
   session, plus de `AUTO` depuis le 16 décembre), Gradium `rewrite_rules` ; Fish lit le texte tel quel. Nettoyage : « Ahva »
   (ElevenLabs v3/v4), `IA` → « I A », `RAG` → « rague » seulement en français ; prononciations de la
@@ -263,8 +264,8 @@ Livré sur la branche du lot, main de départ `aa53e390`.
   `supabase/functions/_shared/locales.ts` devient la seconde source autorisée. Restent newsletter (M3)
   et avatars (M7).
 - **Non-régression** : aucune attente de test existante modifiée, sauf la forme de `getLocaleRuntime()`
-  dans le test du module. E2E : session `en` → `language=en` vers Deepgram sans indices et
-  `languageCode: en` vers ElevenLabs ; session `fr` → `multi` + `fr, en, de` et `fr`, comme avant.
+  dans le test du module. E2E : toute session → `multi` + `fr, en, de` vers Deepgram (depuis le
+  16 décembre) et le code de la partie (`en`, `fr`) vers ElevenLabs.
 - **Reste** : migration M1 non appliquée (lue le 30 novembre par le MCP Lovable : `sessions.locale`
   absente) ; synchro Lovable et redéploiement des Edge Functions ; essai réel en sandbox ; écoute
   d'Ulrich (voix clonée multilingue contre voix native, Max et Emma, EN et DE) et relevé STT sur les
