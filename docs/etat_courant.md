@@ -1,3 +1,7 @@
+**Bloc noir sur la vidéo (16 décembre, code client, aucune migration)** : essai Max/Tavus, centre de l'image noir au
+début de l'appel. Une telle image n'est plus affichée (`videoFrameGuard`), le portrait reste à la place. Origine probable
+côté fournisseur (Face `r543586120d6`, « Max — 2026 12 15 »), non reproduite ; à surveiller après publication.
+
 **Vidéo à chaque appel d'une partie, quota de l'équipe (15 décembre, code + SQL + Edge Function)** : le 2e appel d'une
 partie ouvre maintenant la vidéo du personnage appelé, par la même règle que le premier ; la salle précédente est fermée
 avant, jamais deux ouvertes. Le changement de personnage pendant un appel reste en voix. Démarrages vidéo par 10 minutes :

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { StreamingAvatarConnectionState } from "@/services/streamingAvatar";
 import { sliceConversationForCharacter } from "@/services/characterConversation";
 import { useUiText } from "@/services/locale/uiText";
+import { videoShowsBlackHole } from "@/services/streamingAvatar/videoFrameGuard";
 
 interface Props {
   /**
@@ -150,6 +151,8 @@ const ConversationScreen = ({
   // freezes the last frame instead of flashing the portrait.
   const [videoShown, setVideoShown] = useState(false);
   const [hasFrozenFrame, setHasFrozenFrame] = useState(false);
+  // A frame with a black block over the character is never shown (see videoFrameGuard).
+  const [blackFrame, setBlackFrame] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -158,7 +161,11 @@ const ConversationScreen = ({
     attachAvatarMedia?.(element);
   }, [attachAvatarMedia]);
 
-  const handleVideoLive = useCallback(() => setVideoLive(true), []);
+  // Checked before the video is first revealed, so that a bad first frame never flashes.
+  const handleVideoLive = useCallback(() => {
+    setBlackFrame(videoShowsBlackHole(videoRef.current));
+    setVideoLive(true);
+  }, []);
   const handleVideoStall = useCallback(() => setVideoLive(false), []);
 
   const streamLost =
@@ -177,13 +184,14 @@ const ConversationScreen = ({
   useEffect(() => {
     if (!streamingAvatarActive) {
       setHasFrozenFrame(false);
+      setBlackFrame(false);
       return;
     }
     let raf = 0;
     let last = 0;
     const capture = (time: number) => {
       raf = requestAnimationFrame(capture);
-      if (time - last < 500) return;
+      if (time - last < 200) return;
       last = time;
       const video = videoRef.current;
       const canvas = canvasRef.current;
@@ -192,6 +200,9 @@ const ConversationScreen = ({
         canvas.width = Math.min(video.videoWidth, 640);
         canvas.height = Math.round(canvas.width * video.videoHeight / video.videoWidth);
       }
+      const bad = videoShowsBlackHole(video);
+      setBlackFrame(bad);
+      if (bad) return; // the frozen copy keeps the last sound frame
       const context = canvas.getContext("2d");
       if (!context) return;
       try {
@@ -206,7 +217,7 @@ const ConversationScreen = ({
   }, [streamingAvatarActive]);
 
   const warming = streamingAvatarState === "warming";
-  const videoVisible = streamingAvatarActive && !streamLost && !warming && (videoLive || videoShown);
+  const videoVisible = streamingAvatarActive && !streamLost && !warming && !blackFrame && (videoLive || videoShown);
   const frozenVisible = streamingAvatarActive && hasFrozenFrame && !videoVisible && !warming;
   useEffect(() => {
     if (videoVisible) setVideoShown(true);
@@ -282,7 +293,7 @@ const ConversationScreen = ({
     {handsFree ? (
       <>
         <p role="status" aria-live="polite" className="min-h-[1.25rem] text-xs uppercase tracking-[0.18em] text-muted-foreground/80">
-          {!handsFreeListening && audioState !== "mic_starting" && (openingPending ? uiText("conversation.wait") : uiText("conversation.handsFreeHint"))}
+          {!handsFreeListening && (audioState === "idle" || audioState === "user_speaking") && (openingPending ? uiText("conversation.wait") : uiText("conversation.handsFreeHint"))}
           {audioState === "mic_starting" && uiText("conversation.micStarting")}
           {handsFreeListening && audioState === "idle" && uiText("conversation.listening")}
           {handsFreeListening && audioState === "user_speaking" && uiText("conversation.hearing")}

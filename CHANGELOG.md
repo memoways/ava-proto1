@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Plus de bloc noir sur le personnage en vidéo] — 2026-12-16
+
+### Fixed
+- Essai du 16 décembre (Max, Tavus, `sandbox-ulrich`) : un bloc noir couvrait Max au début de l'appel, la pièce restant
+  visible de chaque côté. L'écran d'appel examine désormais les images reçues (environ 5 fois par seconde) : une image au
+  centre noir n'est plus montrée, le portrait (ou la dernière bonne image) reste affiché jusqu'à une image saine.
+  L'origine probable est l'image envoyée par le fournisseur ; elle n'a pas été reproduite.
+- Mains libres : « Active le micro, puis parle librement » ne se colle plus à « Max répond… » / « Max réfléchit… ».
+
 ## [Vidéo à chaque appel d'une partie, quota de l'équipe] — 2026-12-15
 
 ### Changed

@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ConversationScreen from "./ConversationScreen";
+import { videoShowsBlackHole } from "@/services/streamingAvatar/videoFrameGuard";
+
+vi.mock("@/services/streamingAvatar/videoFrameGuard", () => ({ videoShowsBlackHole: vi.fn(() => false) }));
 
 const baseProps = {
   audioState: "idle" as const,
@@ -42,6 +45,17 @@ describe("ConversationScreen streaming avatar", () => {
     expect(screen.queryByText("Le texte exact envoyé au fournisseur.")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Terminer/i })).toBeInTheDocument();
+  });
+
+  it("keeps the portrait instead of a frame with a black block over the character", () => {
+    vi.mocked(videoShowsBlackHole).mockReturnValueOnce(true);
+    render(<ConversationScreen {...baseProps} streamingAvatarActive streamingAvatarState="ready" attachAvatarMedia={vi.fn()} />);
+    const video = screen.getByLabelText("Flux vidéo en direct de Max");
+    fireEvent.loadedData(video);
+    expect(video).toHaveClass("opacity-0");
+    // A sound frame brings the video back.
+    fireEvent.playing(video);
+    expect(video).toHaveClass("opacity-100");
   });
 
   it("shows the whole LemonSlice frame instead of cropping it to the screen", () => {
