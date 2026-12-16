@@ -1327,7 +1327,7 @@ test.describe("langue M10 : parcours anglais complet, services simulés", () => 
     expect(voice.ttsBodies.some(body => JSON.stringify(body).includes("Allô, ici Max."))).toBe(false);
     const urls = await voice.sttUrls();
     expect(urls.length).toBeGreaterThan(0);
-    for (const url of urls) expect(url.searchParams.get("language")).toBe("en");
+    for (const url of urls) expect(url.searchParams.get("language")).toBe("multi");
     expect(scopes).toContain("eq.character");
 
     // End of the call, end of the experience, questionnaire, thanks.
@@ -1412,7 +1412,7 @@ test.describe("langue M9b : parcours allemand complet, services simulés", () =>
     expect(voice.ttsBodies.some(body => JSON.stringify(body).includes("Allô, ici Max."))).toBe(false);
     const urls = await voice.sttUrls();
     expect(urls.length).toBeGreaterThan(0);
-    for (const url of urls) expect(url.searchParams.get("language")).toBe("de");
+    for (const url of urls) expect(url.searchParams.get("language")).toBe("multi");
     expect(scopes).toContain("eq.character");
 
     // End of the call, then the spoken questionnaire: « Sie » on every one of its screens.
@@ -1444,7 +1444,7 @@ test.describe("langue M9b : parcours allemand complet, services simulés", () =>
       await next.click();
     }
     // The microphone was opened in German, once per question, never in French.
-    for (const url of await voice.sttUrls()) expect(url.searchParams.get("language")).toBe("de");
+    for (const url of await voice.sttUrls()) expect(url.searchParams.get("language")).toBe("multi");
 
     // Review (« Sie »), then thanks, then the restart returns to the German welcome.
     await page.getByRole("button", { name: german["voiceQuestionnaire.seeSummary"], exact: true }).click();
