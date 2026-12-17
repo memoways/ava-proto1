@@ -6,11 +6,7 @@ import {
   normalizeExternalTestCode,
   sha256Hex,
 } from "../_shared/externalTestInvitationCore.ts";
-
-const ALLOWED_ORIGINS = new Set([
-  "https://proto1.parle-a-ava.com",
-  "https://ava-proto1.lovable.app",
-]);
+import { DEFAULT_PUBLIC_ORIGIN, PUBLIC_ORIGINS } from "../_shared/publicOrigins.ts";
 
 interface AccessContext {
   invitationId: string;
@@ -22,12 +18,12 @@ interface AccessContext {
 
 function headersFor(req: Request): Record<string, string> {
   const origin = req.headers.get("origin") ?? "";
-  const allowed = ALLOWED_ORIGINS.has(origin)
+  const allowed = PUBLIC_ORIGINS.has(origin)
     || /^https:\/\/[^/]+\.lovableproject\.com$/.test(origin)
     || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(origin)
     || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
   return {
-    "Access-Control-Allow-Origin": allowed ? origin : "https://proto1.parle-a-ava.com",
+    "Access-Control-Allow-Origin": allowed ? origin : DEFAULT_PUBLIC_ORIGIN,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Cache-Control": "no-store",

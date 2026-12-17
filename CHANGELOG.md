@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Préparer la nouvelle adresse publique] — 2026-12-17
+
+### Changed
+- Le mot de passe d'entrée et les invitations acceptent `www.experience.ou-est-ava.com` et `experience.ou-est-ava.com`, en
+  plus de l'adresse actuelle. Une seule liste pour les trois fonctions serveur.
+
+### Limits
+- Sans effet avant le redéploiement des trois fonctions. Domaine, DNS et redirection restent à faire :
+  `docs/plan_changement_adresse_publique.md`.
+
 ## [« D'accord » mal compris] — 2026-12-17
 
 ### Fixed
