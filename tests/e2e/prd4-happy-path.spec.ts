@@ -2037,7 +2037,7 @@ test("moment raconté : la cinématique du moment, puis l'extrait du moment suiv
   const replies = ["Hier soir, Léo est tombé dans la neige devant le chalet, et je suis resté debout près de lui sans pouvoir bouger.",
     "Ce dimanche au bord du lac, le vent soufflait fort, les bateaux rentraient au port et la lumière tombait doucement sur l'eau."];
   const fakes = await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true, characterReplies: [undefined, undefined, ...replies] as unknown as string[],
-    extraSettings: { ava_video_trigger_settings: { ...OVERLAY_SETTINGS.ava_video_trigger_settings, TOLD_MOMENT: true },
+    extraSettings: { ava_video_trigger_settings: { ...OVERLAY_SETTINGS.ava_video_trigger_settings, TOLD_MOMENT: true, LIVE_TEST_MODE: true },
       ava_extract_settings: { ENABLED: true, MIN_TURNS_BEFORE_FIRST: 2, MIN_TURNS_BETWEEN: 2, PLACEMENT: "during" } },
     videoFields: { title: "Léo dans la neige", memory_refs: ["max:J-1.02"] },
     secondVideoFields: { id: extractId, title: "Dimanche au lac", nature: "extract", dialogue: "silent", memory_refs: ["max:J-1.01"] } });
@@ -2065,6 +2065,11 @@ test("moment raconté : la cinématique du moment, puis l'extrait du moment suiv
   expect(recommended()[1]).toMatchObject({ videoId: extractId, source: "extract_selector", presentation: "overlay", waitedForScreenMs: expect.any(Number) });
   await expect.poll(() => fakes.getExperienceEvents().filter((event) => event.event_type === "cinematic_played").length, { timeout: 10_000 }).toBe(2);
   await expect(overlayRoot(page)).toBeVisible();
+  // Test mode (lot 3): the extract is rated with one tap, like a cinematic, and nothing moves.
+  const written = page.waitForRequest((request) => request.method() === "POST" && request.url().includes("/rest/v1/cinematic_feedback"));
+  await page.getByRole("radiogroup", { name: /Noter cet extrait du film/ }).getByRole("radio", { name: /^4 :/ }).click();
+  expect((await written).postDataJSON()).toMatchObject({ video_id: extractId, source: "live", kind: "rating", score: 4, structured: { presentation: "overlay", nature: "extract" } });
+  expect(await veilPhase(page)).toBe("overlay_showing");
   // The voice was never cut nor held.
   expect((await audioState(page)).paused).toBe(0);
   expect((await audioState(page)).ended).toBe(endedBefore);

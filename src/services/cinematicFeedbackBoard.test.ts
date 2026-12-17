@@ -17,6 +17,7 @@ import {
   parseStructuredDraft,
   productionMarkdown,
   showingRatings,
+  splitExtractRows,
   toCsv,
   type FeedbackRecord,
   type StructuredFeedback,
@@ -51,6 +52,18 @@ function structure(patch: Partial<StructuredFeedback> = {}): StructuredFeedback 
 const titles = new Map([["v1", "Max sous l'abri"], ["v2", "Emma au chalet"], ["v3", "La voiture"]]);
 
 describe("ratings", () => {
+  it("keeps film extracts apart from cinematics, by catalogue or by the row itself", () => {
+    const rows = [
+      row({ video_id: "v1", score: 5 }),
+      row({ video_id: "v2", score: 1, source: "admin" }),
+      row({ video_id: "gone", score: 0, structured: { presentation: "overlay", nature: "extract" } as never }),
+      row({ kind: "missed", video_id: null }),
+    ];
+    const split = splitExtractRows(rows, [{ id: "v1", nature: "transformed" }, { id: "v2", nature: "extract" }]);
+    expect(split.extracts.map((entry) => entry.video_id)).toEqual(["v2", "gone"]);
+    expect(split.cinematics.map((entry) => entry.video_id)).toEqual(["v1", null]);
+  });
+
   it("keeps one score per session and video, the latest wins, live or after the call", () => {
     const rows = [
       row({ video_id: "v1", score: 5, created_at: "2026-12-11T06:00:00Z" }),

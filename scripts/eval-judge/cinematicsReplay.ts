@@ -84,8 +84,10 @@ async function loadLogs(ids: readonly string[]): Promise<Map<string, { environme
 }
 
 async function buildCorpus(): Promise<Corpus> {
-  const rows = await read<import("@/services/cinematicFeedbackBoard").FeedbackRecord>(
+  const all = await read<import("@/services/cinematicFeedbackBoard").FeedbackRecord>(
     db.from("cinematic_feedback").select(feedbackBoard.FEEDBACK_COLUMNS).order("created_at"), "cinematic_feedback");
+  // This bench replays the cinematics only: a rated film extract is neither expected nor to avoid here.
+  const rows = feedbackBoard.splitExtractRows(all, await getVideoTriggersCached()).cinematics;
   const ids = [...new Set(rows.map((row) => row.session_id))];
   const logs = await loadLogs(ids);
   const events = await read<{ session_id: string; turn_index: number; turn_id: string | null; event_type: string; character_key: string | null; payload: Record<string, unknown> }>(

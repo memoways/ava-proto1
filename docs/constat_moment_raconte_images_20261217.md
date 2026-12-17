@@ -173,3 +173,62 @@ La note d'un tour sans image n'existe pas, et celle des vidéos de remplacement 
 Le modèle était lent pendant le rejeu (1,85 s en médiane, une réponse sur dix au-delà de 8,7 s), contre environ 1 s pendant l'appel.
 
 Suite : [prompt de reprise, lot 3](prompt_reprise_moment_raconte_lot_3.md).
+
+## Lot 3 — noter les extraits, une phrase par vidéo (17 décembre 2026)
+
+### L'appel réel `12d11035` (Max, film pas vu, réglage allumé, 23 tours, lot 2 publié `575fabde`)
+
+- **5 cinématiques notées 5, 4, 4, 5, 5 : moyenne 4,6**, contre 1,0 dans l'appel `c729cb8f`. Quatre montrent le moment raconté ;
+  une est générale (tour 7, rien n'était raconté).
+- **3 extraits**, aux tours 2, 9 et 13. Ils ne pouvaient pas encore être notés.
+- **15 tours sans image.** 10 fois le moment est reconnu mais n'a rien à montrer ; 1 fois il n'est pas reconnu (tour 6) ; les autres
+  sont des tours interrompus, le premier tour ou une vidéo déjà à l'écran. Aucune citation refusée.
+- Retour d'Ulrich : les images tombent au bon moment, mais **il manque encore des extraits pour certains moments**.
+
+### Ce qui manque, d'après cet appel
+
+| Souvenir de Max | Moment | Tours sans image |
+|---|---|---|
+| **J-1.02** | Anne comprend qu'il lui a caché la mort, la dispute devant le corps | 11, 12, 18, 19, 20 |
+| J-2.05 | L'arrivée à l'hôtel désert | 10, 11 |
+| J-3.18 | Dans la cuisine, il dit à Anne ne pas avoir retrouvé Peter | 12, 19 |
+| J-1.17 | Anne demande à être ramenée | 15 |
+| J-2.09 | Peter retrouvé vivant derrière une porte | 16 |
+| J-1.01 | Il emmène Peter et Anne à l'abri | 17 |
+
+Aucune vidéo n'est reliée à ces six souvenirs. Au tour 23, la vidéo du moment avait déjà été montrée. **C'est un manque de
+contenu, pas de mécanique** : une phrase de plus dans une fiche n'y changera rien. J-1.02 vient en premier, cinq tours sur dix.
+
+### Noter un extrait
+
+En mode test, un extrait du film se note de 0 à 5 comme une cinématique, sans migration. Sa lecture et la conversation ne changent
+pas. L'admin compte les extraits à part : leur moyenne ne se mélange jamais à celle des cinématiques.
+
+### Une phrase par vidéo : ce que le rejeu mesure
+
+46 phrases proposées : [tableau à relire](propositions_textes_videos.md). Rien n'est écrit dans Notion.
+
+Rejeu des 91 notes de cinématiques (aucun extrait n'était encore noté) et des 23 tours de l'appel `12d11035`. Chaque réplique est
+posée trois fois au modèle, règle du lot 2 : fiches d'aujourd'hui, fiches complétées par les phrases, puis fiches d'aujourd'hui une
+seconde fois. Ce troisième passage est le **témoin** : il montre ce que le modèle change tout seul d'un essai à l'autre.
+
+| Vidéos notées | Nombre | Gardées : aujourd'hui / **phrases** / témoin | Aucune image : aujourd'hui / **phrases** / témoin |
+|---|---|---|---|
+| mauvaises (0 ou 1) | 27 | 1 / **2** / 0 | 14 / **12** / 17 |
+| moyennes (2 ou 3) | 14 | 2 / **3** / 3 | 9 / **7** / 9 |
+| bonnes (4 ou 5) | 50 | 12 / **12** / 12 | 24 / **25** / 23 |
+
+- **Les phrases n'apportent rien de mesurable.** Mêmes bonnes vidéos gardées (12), une mauvaise de plus, deux ou trois tours sans
+  image de moins : c'est l'ordre de grandeur du hasard. Sur les 114 répliques, la vidéo change 30 fois avec les phrases et 20 fois
+  avec le témoin.
+- **Extraits : 13 aujourd'hui, 9 avec les phrases, 10 au témoin.** Pas de gain.
+- **Une perte nette sur l'appel**, au tour 2 : avec les phrases, le modèle croit Max dans le présent et l'extrait « Ava annonce
+  qu'elle est un garçon » ne vient plus. Le témoin le garde.
+- La description automatique de l'image suffit donc en général à reconnaître le moment ; ce qui manque, ce sont des vidéos pour les
+  moments racontés (tableau plus haut).
+- Vitesse inchangée : 2,1 s en médiane. Coût du rejeu : 369 appels au modèle, 0,32 $.
+
+**Conseil** : ne pas recopier ces phrases en bloc. Garder au cas par cas celles qui corrigent une fiche fausse (la dernière colonne
+du tableau), et mettre l'effort sur les vidéos qui manquent, J-1.02 d'abord.
+
+Suite : [prompt de reprise, lot 4](prompt_reprise_moment_raconte_lot_4.md).

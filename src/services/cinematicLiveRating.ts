@@ -1,7 +1,7 @@
 /**
  * Live rating of a cinematic in « Mode test cinématiques » (cinematics plan, lot 2).
  *
- * A tester taps one of six scores while a cinematic is on screen. Each tap is one row appended to
+ * A tester taps one of six scores while a cinematic or a film extract is on screen (extracts: told moment, lot 3). Each tap is one row appended to
  * `cinematic_feedback`; the latest row for a showing wins when the admin reads them back. Nothing here
  * reaches the character, the Game Master or `conversation_log`: the rating only leaves through `writer`.
  */
@@ -30,18 +30,20 @@ export function isCinematicRatingScore(value: unknown): value is CinematicRating
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 5;
 }
 
-/** The cinematic a tester can rate right now; null when nothing may be rated. */
+/** The video a tester can rate right now; null when nothing may be rated. */
 export interface LiveRatingTarget {
   /** One showing of one video: the key under which the latest score wins. */
   showingKey: string;
   videoId: string;
+  /** Extracts and cinematics are rated the same way but never averaged together. */
+  nature: "cinematic" | "extract";
   presentation: "overlay" | "interrupt";
   turnIndex: number | null;
   turnId: string | null;
 }
 
 /**
- * Pure: a cinematic (never a film extract) that is on screen and still playing. Overlay: `overlay_showing`
+ * Pure: a cinematic or a film extract that is on screen and still playing. Overlay: `overlay_showing`
  * only (not while waiting, not while fading out). Interrupt: the video is playing. Test mode off: never.
  */
 export function liveRatingTarget(input: {
@@ -53,7 +55,6 @@ export function liveRatingTarget(input: {
   if (!input.testMode || !input.sessionId) return null;
   const state = input.cinematic;
   if (state.phase === "idle") return null;
-  if (state.video.nature === "extract") return null;
   let presentation: LiveRatingTarget["presentation"];
   if (state.phase === "overlay_showing") presentation = "overlay";
   else if (state.phase === "playing" && cinematicInterruptRunning(state)) presentation = "interrupt";
@@ -63,6 +64,7 @@ export function liveRatingTarget(input: {
   return {
     showingKey: `${input.sessionId}:${turnIndex ?? "na"}:${state.video.id}`,
     videoId: state.video.id,
+    nature: state.video.nature === "extract" ? "extract" : "cinematic",
     presentation,
     turnIndex,
     turnId,
@@ -123,7 +125,7 @@ export function buildLiveRating(input: {
     reply_excerpt: excerpts.reply,
     user_excerpt: excerpts.user,
     comment_text: null,
-    structured: { presentation: input.target.presentation },
+    structured: { presentation: input.target.presentation, ...(input.target.nature === "extract" ? { nature: "extract" } : {}) },
   };
 }
 

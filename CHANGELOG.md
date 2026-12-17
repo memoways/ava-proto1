@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [L'image suit le moment raconté, lot 3] — 2026-12-17
+
+### Added
+- Mode test : un extrait du film se note de 0 à 5 pendant sa lecture, comme une cinématique. L'admin compte les extraits à part ;
+  leur moyenne ne se mélange pas à celle des cinématiques. Lecture de l'extrait et conversation inchangées.
+- `toldMomentReplay.ts --proposals` : rejoue chaque réplique avec les fiches d'aujourd'hui, les fiches complétées, et un témoin.
+- 46 phrases proposées pour les vidéos sans texte (`docs/propositions_textes_videos.md`), rien écrit dans Notion.
+
+### Limits
+- Rejeu : les phrases n'apportent rien de mesurable (vidéo changée 30 fois sur 114, 20 fois pour le témoin) et font perdre un
+  extrait sur un tour. Les tours sans image viennent surtout de moments qui n'ont aucune vidéo.
+
 ## [L'image suit le moment raconté, lot 2] — 2026-12-17
 
 ### Changed

@@ -31,6 +31,7 @@ import {
   missingWorkCsv,
   missingWorkList,
   productionMarkdown,
+  splitExtractRows,
   supabaseAdminFeedbackWriter,
   type AdminFeedbackWriter,
   type FeedbackBoard,
@@ -339,8 +340,11 @@ export default function CinematicFeedbackPanel({
   const testers = useMemo(() => [...new Set(testerRows(allRows).map((row) => testerOf(row, context)))].sort((a, b) => a.localeCompare(b, "fr")), [allRows, context]);
   const rows = useMemo(() => rowsOfTesters(allRows, tester === "all" ? null : new Set([tester]), context), [allRows, tester, context]);
   const cards = useMemo(() => momentCards(rows, context), [rows, context]);
-  const summary = useMemo(() => essentials(rows, cards), [rows, cards]);
-  const cinematics = useMemo(() => cinematicWorkList(rows, context.titles), [rows, context]);
+  const split = useMemo(() => splitExtractRows(rows, board?.catalog ?? []), [rows, board]);
+  const summary = useMemo(() => essentials(split.cinematics, cards), [split, cards]);
+  const extractSummary = useMemo(() => essentials(split.extracts, []), [split]);
+  const cinematics = useMemo(() => cinematicWorkList(split.cinematics, context.titles), [split, context]);
+  const extracts = useMemo(() => cinematicWorkList(split.extracts, context.titles), [split, context]);
   const missing = useMemo(() => missingWorkList(rows), [rows]);
   const decisionsByVideo = useMemo(() => perCinematicDecisions(decisionTurns), [decisionTurns]);
   const blocks = useMemo(() => cinematicBlockReasons(decisionTurns), [decisionTurns]);
@@ -484,6 +488,12 @@ export default function CinematicFeedbackPanel({
           {" · "}<strong className={summary.wrongMoment ? "text-destructive" : ""}>{summary.wrongMoment}</strong> au mauvais moment (note 0)
           {" · "}<strong>{summary.missed}</strong> moment{summary.missed > 1 ? "s" : ""} manqué{summary.missed > 1 ? "s" : ""}
         </p>
+        {extractSummary.ratings > 0 && (
+          <p className="mt-1 text-sm" data-testid="feedback-extract-summary">
+            Extraits du film, comptés à part : <strong>{extractSummary.ratings}</strong> note{extractSummary.ratings > 1 ? "s" : ""} (moyenne {average(extractSummary.average)}/5)
+            {" · "}<strong className={extractSummary.wrongMoment ? "text-destructive" : ""}>{extractSummary.wrongMoment}</strong> au mauvais moment (note 0)
+          </p>
+        )}
         <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
           <span>À traiter :</span>
           {FEEDBACK_ACTIONS.map((action) => (
@@ -639,6 +649,26 @@ export default function CinematicFeedbackPanel({
               </tbody>
             </table>
           </div>
+
+          {extracts.length > 0 && (
+            <div className="overflow-x-auto rounded-lg border" data-testid="extract-work-list">
+              <table className="w-full text-xs">
+                <thead className="bg-muted/50 text-left">
+                  <tr><th className="p-2">Extrait du film</th><th className="p-2">Moyenne</th><th className="p-2">Notes</th><th className="p-2">Mauvais moment</th></tr>
+                </thead>
+                <tbody>
+                  {extracts.map((row) => (
+                    <tr key={row.videoId} className="border-t align-top">
+                      <td className="p-2 font-medium">{row.title}</td>
+                      <td className="p-2 tabular-nums">{average(row.average)}</td>
+                      <td className="p-2 tabular-nums">{row.ratings}</td>
+                      <td className={`p-2 tabular-nums ${row.zeros ? "text-destructive" : ""}`}>{row.zeros}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           <div className="space-y-2" data-testid="cinematic-block-reasons">
             <h4 className="text-sm font-medium">Pourquoi des répliques restent sans cinématique</h4>

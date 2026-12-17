@@ -49,14 +49,22 @@ describe("liveRatingTarget", () => {
 
   it("offers a rating while an overlay cinematic is on screen and while an interrupt cinematic plays", () => {
     expect(liveRatingTarget({ testMode: true, sessionId: "s1", cinematic: overlayShowing(), meta })).toEqual({
-      showingKey: "s1:4:vid-1", videoId: "vid-1", presentation: "overlay", turnIndex: 4, turnId: "turn-4",
+      showingKey: "s1:4:vid-1", videoId: "vid-1", nature: "cinematic", presentation: "overlay", turnIndex: 4, turnId: "turn-4",
     });
     expect(interruptPlaying().phase).toBe("playing");
     expect(liveRatingTarget({ testMode: true, sessionId: "s1", cinematic: interruptPlaying(), meta })?.presentation).toBe("interrupt");
   });
 
-  it("offers nothing for a film extract, before the video shows, while it fades out, or without a session", () => {
-    expect(liveRatingTarget({ testMode: true, sessionId: "s1", cinematic: overlayShowing(extract), meta })).toBeNull();
+  it("offers a rating for a film extract too, marked as such in the row it writes", () => {
+    const target = liveRatingTarget({ testMode: true, sessionId: "s1", cinematic: overlayShowing(extract), meta })!;
+    expect(target).toMatchObject({ videoId: "ext-1", nature: "extract", presentation: "overlay" });
+    expect(buildLiveRating({ sessionId: "s1", target, score: 4, positionMs: 900, log }).structured).toEqual({ presentation: "overlay", nature: "extract" });
+    const other = liveRatingTarget({ testMode: true, sessionId: "s1", cinematic: overlayShowing(), meta })!;
+    expect(buildLiveRating({ sessionId: "s1", target: other, score: 4, positionMs: 900, log }).structured).toEqual({ presentation: "overlay" });
+    expect(liveRatingTarget({ testMode: false, sessionId: "s1", cinematic: overlayShowing(extract), meta })).toBeNull();
+  });
+
+  it("offers nothing before the video shows, while it fades out, or without a session", () => {
     const waiting = run([{ type: "decided", video: cinematic, at: 0, conversationBusy: true, playerSpeaking: false, presentation: "overlay", replySpeaking: true, playsToEnd: true }]);
     expect(waiting.phase).toBe("overlay_waiting");
     expect(liveRatingTarget({ testMode: true, sessionId: "s1", cinematic: waiting, meta })).toBeNull();

@@ -203,6 +203,16 @@ export function showingRatings(rows: readonly FeedbackRecord[]): Map<string, Sho
   return latest;
 }
 
+/**
+ * Pure: the rows about a film extract apart from the others, so the two averages never mix. Known from the catalogue (an
+ * after-the-call rating carries no nature) or from the row itself (a live rating of a video since removed).
+ */
+export function splitExtractRows(rows: readonly FeedbackRecord[], catalog: readonly Pick<BoardVideo, "id" | "nature">[]): { cinematics: FeedbackRecord[]; extracts: FeedbackRecord[] } {
+  const extractIds = new Set(catalog.filter((video) => video.nature === "extract").map((video) => video.id));
+  const isExtract = (row: FeedbackRecord) => Boolean(row.video_id) && (extractIds.has(row.video_id!) || row.structured?.nature === "extract");
+  return { cinematics: rows.filter((row) => !isExtract(row)), extracts: rows.filter(isExtract) };
+}
+
 /** Latest after-the-call rating per session × video (for the journal line). */
 export function latestAdminRatings(rows: readonly FeedbackRecord[]): Map<string, ShowingRating> {
   return showingRatings(rows.filter((row) => row.source === "admin"));

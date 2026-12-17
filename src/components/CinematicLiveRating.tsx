@@ -8,8 +8,10 @@ import {
 interface CinematicLiveRatingProps {
   /** Test mode on: the banner shows during the whole call. */
   active: boolean;
-  /** A cinematic can be rated now: the six pastilles show. */
+  /** A video can be rated now: the six pastilles show. */
   rating: boolean;
+  /** The video on screen is a film extract. */
+  extract?: boolean;
   /** Highlighted pastille: the last score given for this showing. */
   selected: CinematicRatingScore | null;
   onRate: (score: CinematicRatingScore) => void;
@@ -20,10 +22,10 @@ interface CinematicLiveRatingProps {
 
 /**
  * « Mode test cinématiques » in game (cinematics lot 2): a discreet banner, and six pastilles while a cinematic
- * plays. Top centre, below the corner buttons: on a phone the 16:9 video sits in the middle band, so the pastilles
+ * or a film extract plays. Top centre, below the corner buttons: on a phone the 16:9 video sits in the middle band, so the pastilles
  * stay on the black bar above it. One tap, no confirmation, no waiting; a new tap replaces the previous score.
  */
-export function CinematicLiveRating({ active, rating, selected, onRate, onComment, commentOpen = false }: CinematicLiveRatingProps) {
+export function CinematicLiveRating({ active, rating, extract = false, selected, onRate, onComment, commentOpen = false }: CinematicLiveRatingProps) {
   if (!active) return null;
   return (
     <div
@@ -48,7 +50,7 @@ export function CinematicLiveRating({ active, rating, selected, onRate, onCommen
       {rating ? (
         <div
           role="radiogroup"
-          aria-label="Noter cette cinématique, de 0 contresens à 5 renforce vraiment le moment"
+          aria-label={`Noter ${extract ? "cet extrait du film" : "cette cinématique"}, de 0 contresens à 5 renforce vraiment le moment`}
           data-testid="cinematic-live-rating"
           className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-border/20 bg-black/55 p-1 backdrop-blur-sm"
         >

@@ -1,3 +1,12 @@
+**L'image suit le moment raconté, lot 3 (17 décembre, code client, aucune migration, aucune Edge Function)** : lot 2 publié
+(`575fabde`) et noté par Ulrich sur l'appel `12d11035` : 5 cinématiques notées 5, 4, 4, 5, 5 (moyenne 4,6, contre 1,0 à l'appel
+précédent), 3 extraits, 15 tours sans image dont 10 où le moment raconté n'a aucune vidéo (J-1.02 cinq fois). En mode test, un
+extrait du film se note maintenant de 0 à 5, compté à part des cinématiques. 46 phrases proposées pour les vidéos sans texte,
+rien écrit dans Notion ; rejeu avec témoin : **aucun gain mesurable**, et l'extrait « Ava annonce » perdu sur un tour. Ce qui
+manque, ce sont des vidéos pour les moments racontés. **À publier avec l'accord d'Ulrich.**
+[Constat et mesures](constat_moment_raconte_images_20261217.md) · [phrases proposées](propositions_textes_videos.md) ·
+[reprise lot 4](prompt_reprise_moment_raconte_lot_4.md).
+
 **L'image suit le moment raconté, lot 2 (17 décembre, code client, aucune migration, aucune Edge Function)** : réglage allumé, un
 moment raconté sans extrait ni cinématique à montrer laisse le personnage à l'écran : plus d'image générale, ambiance comprise.
 Même choix quand la reconnaissance échoue. Appel réel `c729cb8f` : 4 extraits en 20 tours, mais 5 images générales notées 0, 0, 0,

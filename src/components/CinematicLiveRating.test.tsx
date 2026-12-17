@@ -23,4 +23,11 @@ describe("CinematicLiveRating", () => {
     fireEvent.click(screen.getByRole("radio", { name: "0 : contresens" }));
     expect(onRate).toHaveBeenCalledWith(0);
   });
+
+  it("names what is rated: a cinematic or a film extract", () => {
+    const { rerender } = render(<CinematicLiveRating active rating selected={null} onRate={() => {}} />);
+    expect(screen.getByRole("radiogroup").getAttribute("aria-label")).toMatch(/^Noter cette cinématique/);
+    rerender(<CinematicLiveRating active rating extract selected={null} onRate={() => {}} />);
+    expect(screen.getByRole("radiogroup").getAttribute("aria-label")).toMatch(/^Noter cet extrait du film/);
+  });
 });

@@ -3703,7 +3703,9 @@ const IndexPRD4 = () => {
   const openComment = useCallback(() => {
     const sid = sessionIdRef.current;
     if (!sid || commentRef.current || endedRef.current || phaseRef.current !== "conversation_max") return;
-    const onScreen = liveRatingTarget({ testMode: true, sessionId: sid, cinematic: cinematicRef.current, meta: cinematicMetaRef.current });
+    const rated = liveRatingTarget({ testMode: true, sessionId: sid, cinematic: cinematicRef.current, meta: cinematicMetaRef.current });
+    // Comments stay about cinematics: a film extract is only rated.
+    const onScreen = rated?.nature === "cinematic" ? rated : null;
     const context = commentContext({
       sessionId: sid,
       log: conversationRef.current,
@@ -4807,7 +4809,7 @@ const IndexPRD4 = () => {
   const ratingTarget = testModeShown
     ? liveRatingTarget({ testMode: true, sessionId: sessionIdRef.current, cinematic, meta: cinematicMetaRef.current })
     : null;
-  if (ratingTarget && turnCinematicRef.current?.videoId !== ratingTarget.videoId) {
+  if (ratingTarget?.nature === "cinematic" && turnCinematicRef.current?.videoId !== ratingTarget.videoId) {
     // Kept for a comment given after the cinematic ended, in the same turn (lot 3).
     turnCinematicRef.current = { turnIndex: ratingTarget.turnIndex, videoId: ratingTarget.videoId, positionMs: null };
   }
@@ -4853,6 +4855,7 @@ const IndexPRD4 = () => {
       <CinematicLiveRating
         active={testModeShown}
         rating={ratingTarget != null}
+        extract={ratingTarget?.nature === "extract"}
         selected={liveRatingRef.current.scoreFor(ratingTarget?.showingKey)}
         onRate={rateCinematic}
         onComment={openComment}
