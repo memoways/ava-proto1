@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [L'image suit le moment raconté, lot 2] — 2026-12-17
+
+### Changed
+- Réglage allumé : quand le personnage raconte un moment qui n'a ni extrait ni cinématique à montrer, aucune image générale ne
+  vient, ambiance comprise. Si rien n'est raconté, les images générales gardent leurs règles. Réglage éteint : rien ne change.
+- Si le moment n'est pas reconnu (doute, réponse trop lente, erreur), aucune image générale non plus.
+
+### Fixed
+- Un moment bien reconnu n'est plus rejeté parce que le modèle a sauté des mots dans sa citation. Une citation inventée ou
+  modifiée reste refusée ; elle est maintenant écrite dans le journal des décisions vidéo.
+
+### Limits
+- Rejeu sur 86 notes, lot 1 → lot 2 : mauvaises vidéos gardées 8 → 1, mais bonnes 17 → 9 et tours sans image 12 → 48. Qualité à
+  juger sur un nouvel appel réel noté.
+
 ## [L'image suit le moment raconté, lot 1] — 2026-12-17
 
 ### Added

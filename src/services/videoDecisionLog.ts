@@ -80,6 +80,8 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   extract_wait_other_turn: "l'extrait attendait la fin de la cinématique, le joueur a repris la parole avant",
   extract_wait_player_speaking: "l'extrait attendait la fin de la cinématique, le joueur parlait",
   overlay_memory_link_refused: "vidéo d'un autre moment que celui raconté",
+  overlay_told_moment_no_image: "moment raconté sans image à montrer : pas d'image générale",
+  overlay_told_moment_unknown: "moment raconté non reconnu : pas d'image générale",
   extract_reply_over: "réplique déjà terminée",
   extract_selection_none: "aucun extrait ne convient",
   extract_selection_low_confidence: "confiance trop faible",
@@ -246,11 +248,11 @@ const TOLD_STATUS_LABELS: Record<string, string> = {
 
 /** « L'image suit le moment raconté »: which moment the reply told, how long the answer took, whether the extract waited. */
 export function toldMomentLine(payload: Record<string, unknown>): string | null {
-  const told = payload.toldMoment as { status?: unknown; refs?: unknown; ms?: unknown; illustrated?: unknown } | null | undefined;
+  const told = payload.toldMoment as { status?: unknown; refs?: unknown; ms?: unknown; illustrated?: unknown; rejectedCue?: unknown } | null | undefined;
   if (!told || typeof told !== "object" || typeof told.status !== "string") return null;
   const refs = Array.isArray(told.refs) ? told.refs.filter((ref): ref is string => typeof ref === "string") : [];
   const answer = told.status === "told" ? `${refs.join(", ")}${told.illustrated === false ? " (sans vidéo)" : ""}` : TOLD_STATUS_LABELS[told.status] ?? told.status;
-  const parts = [`Moment raconté : ${answer}`];
+  const parts = [`Moment raconté : ${answer}${typeof told.rejectedCue === "string" ? ` (« ${told.rejectedCue} »)` : ""}`];
   if (typeof told.ms === "number") parts.push(seconds(told.ms));
   if (typeof payload.waitedForScreenMs === "number") parts.push(`a attendu la fin de la cinématique ${seconds(payload.waitedForScreenMs)}`);
   return parts.join(" · ");

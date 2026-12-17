@@ -127,7 +127,7 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                 />
                 Montrer le souvenir raconté, dans l'ordre du récit
               </label>
-              <label htmlFor="cinematic-told-moment" className="flex min-h-10 items-center gap-3 text-sm" title="Pendant la réponse seulement. Allumé : extraits et cinématiques suivent le moment que le personnage raconte. D'abord l'extrait de ce moment (film pas vu, extrait pas encore montré), sinon sa cinématique, sinon aucune vidéo d'un moment précis ; les ambiances gardent leurs règles. Si une cinématique est à l'écran, l'extrait attend sa fin. Remplace le réglage du dessus. Éteint : choix actuel.">
+              <label htmlFor="cinematic-told-moment" className="flex min-h-10 items-center gap-3 text-sm" title="Pendant la réponse seulement. Allumé : extraits et cinématiques suivent le moment que le personnage raconte. D'abord l'extrait de ce moment (film pas vu, extrait pas encore montré), sinon sa cinématique, sinon aucune image. Si rien n'est raconté, les images générales et les ambiances gardent leurs règles. Si une cinématique est à l'écran, l'extrait attend sa fin. Remplace le réglage du dessus. Éteint : choix actuel.">
                 <Switch
                   id="cinematic-told-moment"
                   data-testid="cinematic-told-moment"

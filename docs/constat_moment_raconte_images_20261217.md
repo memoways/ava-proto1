@@ -117,3 +117,59 @@ Médiane 2,29 s avant, 2,11 s après ; décision en moins de 3,5 s : 72 % avant,
 
 **Rien n'est prouvé sur la qualité** : il faut un appel réel noté, réglage allumé.
 Suite : [prompt de reprise, lot 2](prompt_reprise_moment_raconte_lot_2.md).
+
+## Lot 2 — plus d'image générale pendant un récit (17 décembre 2026)
+
+Règle approuvée par Ulrich : quand un moment précis est raconté et n'a ni extrait ni cinématique à montrer, **aucune image
+générale ne vient**, ambiance comprise. Quand rien n'est raconté, les images générales et les ambiances gardent leurs règles.
+Réglage éteint, rien ne change.
+
+### L'appel réel `c729cb8f` (Max, film pas vu, réglage allumé, 20 tours)
+
+- 4 extraits, aux tours 4, 11, 14 et 20 (un seul, au dernier tour, dans l'appel `91d34773`).
+- 5 cinématiques notées : **0, 0, 0, 5, 0** (tours 2, 6, 8, 10, 13). Toutes générales, sans souvenir ni jour.
+- Aux tours 6, 8, 10 et 13, le moment était **bien reconnu**, mais sans vidéo à montrer : l'app prenait alors une image générale.
+- Au tour 2, le moment était reconnu aussi, mais sa citation a été refusée : l'extrait de l'hôtel est venu deux tours trop tard.
+
+### Pourquoi la citation du tour 2 était refusée
+
+Tour rejoué 16 fois : le bon moment à chaque fois, citation refusée 4 fois. Le modèle **abrège** : il recopie le début d'une
+phrase, saute un passage et continue plus loin. Aucun mot n'est inventé, mais les mots ne se suivent pas dans la réplique.
+
+Correction : un seul passage sauté est admis, si les deux côtés sont mot pour mot dans la réplique, dans le même ordre, avec au
+moins cinq mots de suite d'un côté. Seul ce côté est gardé. Un mot changé, ajouté ou déplacé reste refusé, et la citation refusée
+est maintenant écrite dans le journal. Après correction : 8 essais sur 8 acceptés, dont 2 que l'ancienne lecture refusait.
+
+### Quand la reconnaissance échoue
+
+Décision : **pas d'image générale non plus** (doute, citation refusée, réponse trop lente ou illisible, erreur). Raison : sur les
+réponses lisibles des 86 notes, un moment est raconté environ 9 fois sur 10. Dans le doute, une image générale tomberait donc
+presque toujours sur un récit. Ce choix repose sur peu de cas : 7 échecs, dont 5 réponses trop lentes ce soir-là.
+
+### Rejeu (86 notes relues sur 87, mêmes réponses du modèle pour les lots 1 et 2)
+
+| Vidéos montrées en appel | Nombre | Gardées : éteint / lot 1 / **lot 2** | Remplacées : éteint / lot 1 / **lot 2** | Aucune image : éteint / lot 1 / **lot 2** |
+|---|---|---|---|---|
+| mauvaises (0 ou 1) | 27 | 19 / 8 / **1** | 6 / 15 / **11** | 2 / 4 / **15** |
+| moyennes (2 ou 3) | 14 | 9 / 4 / **2** | 2 / 8 / **3** | 3 / 2 / **9** |
+| bonnes (4 ou 5) | 45 | 36 / 17 / **9** | 6 / 22 / **12** | 3 / 6 / **24** |
+
+- Mauvaises vidéos gardées : 8 au lot 1, **1 au lot 2**.
+- **Le prix : 8 bonnes vidéos perdues de plus** (17 gardées au lot 1, 9 au lot 2), et **48 tours notés sur 86 sans image, au
+  lieu de 12**.
+- Moyenne des vidéos gardées : 3,17 éteint, 3,24 au lot 1, **4,08 au lot 2, sur 12 notes seulement**.
+- Les images générales retirées pendant un récit et déjà notées : 15 notes, moyenne 2,47, autant de bonnes que de mauvaises (7 et 7).
+- Une citation de plus a été acceptée après ce rejeu (un mauvais cas passe de « aucune image » à « remplacée »).
+
+### Rejeu de l'appel `c729cb8f`
+
+Les quatre images notées 0 disparaissent ; celle notée 5 (tour 10) aussi. L'extrait de l'hôtel devient possible dès le tour 2.
+Aux tours 5 à 9, 12, 13 et 15 à 19, un moment est raconté et l'écran reste sur Max. Tours sans image : 7 sur 20 au lot 1, 13 au
+lot 2. Le rejeu juge chaque tour seul : ni l'écart entre deux vidéos ni la règle du premier tour n'y sont appliqués.
+
+### Ce que cela ne prouve pas
+
+La note d'un tour sans image n'existe pas, et celle des vidéos de remplacement est inconnue. Il faut un nouvel appel réel noté.
+Le modèle était lent pendant le rejeu (1,85 s en médiane, une réponse sur dix au-delà de 8,7 s), contre environ 1 s pendant l'appel.
+
+Suite : [prompt de reprise, lot 3](prompt_reprise_moment_raconte_lot_3.md).
