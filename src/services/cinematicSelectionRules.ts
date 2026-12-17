@@ -8,13 +8,23 @@
  *  - `MEMORY_LINK` (off, cinematics-souvenirs lot 3): souvenir link first, chronological guard, and an ambiance allowed
  *    on both paths when the character feels something now (`src/services/cinematicMemoryLink.ts`). It replaces the
  *    `AMBIANCE_LINK` rule while on.
+ *  - `TOLD_MOMENT` (off, 17 Dec 2026): extracts and cinematics follow the moment the reply tells (`toldMoment.ts`), in overlay
+ *    presentation only. It replaces `MEMORY_LINK` while on, with the same ambiance rule.
  */
 import { getLexicon } from "@/services/lexicon";
+import { cinematicPresentationFrom } from "@/services/cinematicTransition";
 import type { ExperiencePath } from "@/services/experienceFrame";
 
 export interface CinematicSelectionSwitches {
   AMBIANCE_LINK?: boolean;
   MEMORY_LINK?: boolean;
+  TOLD_MOMENT?: boolean;
+  PRESENTATION?: unknown;
+}
+
+/** One choice for extracts and cinematics, from the moment told: only where the video is laid over the reply. */
+export function toldMomentActive(switches: CinematicSelectionSwitches): boolean {
+  return switches.TOLD_MOMENT === true && cinematicPresentationFrom(switches.PRESENTATION) === "overlay";
 }
 
 export interface CinematicTurnPlan {
@@ -22,6 +32,8 @@ export interface CinematicTurnPlan {
   ambiance: boolean;
   /** Souvenir link, chronological guard and character-bound ambiance (lot 3). */
   memoryLink: boolean;
+  /** The moment told decides (`toldMoment.ts`); absent while the switch is off. */
+  toldMoment?: true;
 }
 
 export function planCinematicTurn(input: {
@@ -32,6 +44,7 @@ export function planCinematicTurn(input: {
 }): CinematicTurnPlan {
   const { asksFeelingNow, feelingNow } = getLexicon().video;
   const emotional = asksFeelingNow.test(input.userText) || feelingNow.test(input.replyText);
+  if (toldMomentActive(input.switches)) return { ambiance: emotional, memoryLink: false, toldMoment: true };
   if (input.switches.MEMORY_LINK === true) return { ambiance: emotional, memoryLink: true };
   return { ambiance: input.switches.AMBIANCE_LINK === true && (input.path === "unseen" || emotional), memoryLink: false };
 }

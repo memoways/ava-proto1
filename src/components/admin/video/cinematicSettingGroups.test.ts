@@ -27,5 +27,6 @@ describe("cinematic setting groups", () => {
     expect(videoTriggerDefaults.RECOUNT_SPACING).toBe(false);
     expect(videoTriggerDefaults.MEMORY_LINK).toBe(false);
     expect(videoTriggerDefaults.PRELOAD).toBe(false);
+    expect(videoTriggerDefaults.TOLD_MOMENT).toBe(false);
   });
 });

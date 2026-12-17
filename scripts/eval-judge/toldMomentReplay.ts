@@ -1,103 +1,179 @@
 /**
- * Cinematics timing, diagnosis of 17 Dec 2026: would « which moment is being told? » have avoided the badly placed
- * videos? Asks the model, for past turns, which souvenirs (two at most) the reply tells among every souvenir that carries a
- * video (not only the three sent to the character), then compares with what was shown and rated. Read-only, paid model calls.
+ * « L'image suit le moment raconté »: replays the rated cinematics (and one whole call) before and after `TOLD_MOMENT`.
  *
- *   npx vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/toldMomentReplay.ts -- --out report.json [--since 2026-12-12] [--full 91d34773-…] [--only note|appel] [--candidates all] [--dry-run]
+ *  - before: the overlay rules in force (souvenir sent + shared word, then the selector), as set in the environment;
+ *  - after: the shipped rule (`src/services/toldMoment.ts`): the moment told, its extract (« pas vu »), its cinematic, else an
+ *    unanchored cinematic chosen by the same selector.
+ * Each replay starts from the videos already played before the turn. Good videos lost (rated 4-5, no longer chosen) are counted
+ * on both sides: the selector alone does not always pick again what it picked in the call. Read-only, paid model calls.
  *
- * --candidates all offers every souvenir of the character, with or without a video: a moment that has no image can then be
- * named as such instead of being forced onto the nearest one that has.
+ *   npx vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/toldMomentReplay.ts -- --out report.json [--since 2026-12-12] [--full 91d34773] [--texts player|sheets|admin] [--only note|appel] [--skip-before] [--dry-run]
  *
- * The report holds conversation excerpts: keep it out of the repository.
+ * --texts: what describes a moment. `player` (shipped): video sheets + souvenirs sent this turn; `sheets`: video sheets only;
+ * `admin`: souvenir texts of the RAG index, which a player's browser cannot read (reference only).
+ * Not replayed: spacing, time left in the reply, a video still on screen. The report holds conversation excerpts: keep it out of the repository.
  */
 import { writeFileSync } from "node:fs";
-import { fail, log, openEvalSession, readArgs } from "./session";
+import { fail, log, openEvalSession, readArgs, uuidRange } from "./session";
 
 const args = readArgs(process.argv.slice(2));
 const out = args.get("out") ?? fail("--out est requis.");
 const since = args.get("since") ?? "2026-12-12";
-const full = args.get("full");
-const everySouvenir = args.get("candidates") === "all";
+const fullPrefix = args.get("full");
+const texts = (args.get("texts") ?? "player") as "player" | "sheets" | "admin";
+const only = args.get("only");
 const session = await openEvalSession(args.get("env") ?? "sandbox-ulrich");
-const [{ getVideoTriggersCached }, { getLLMSettings }, { callLLMWithUsage }, { loadMemoryTexts }, { videoAvailableForCharacter }] = await Promise.all([
+const [{ getVideoTriggersCached }, settings, { callLLMWithUsage }, { loadMemoryTexts }, eligibility, told, link, overlay, rules, extracts, bench, { experiencePathFromFilmAnswer }, { characterDisplayName }] = await Promise.all([
   import("@/services/videoTriggerService"), import("@/services/settingsService"), import("@/services/openRouterLLM"),
-  import("@/services/memoryTexts"), import("@/services/videoEligibility"),
+  import("@/services/memoryTexts"), import("@/services/videoEligibility"), import("@/services/toldMoment"), import("@/services/cinematicMemoryLink"),
+  import("@/services/overlayVideoSelector"), import("@/services/cinematicSelectionRules"), import("@/services/extractSelection"),
+  import("@/services/cinematicsBench"), import("@/services/experienceFrame"), import("@/services/characterConversation"),
 ]);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = session.supabase as any;
+async function read<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const { data, error } = await query;
+  if (error) fail(error.message);
+  return (data ?? []) as T[];
+}
 // The model quota is shared with live calls: a replay during a call would cut the character's replies.
-const live = await db.from("voice_turn_events").select("id").gte("created_at", new Date(Date.now() - 5 * 60_000).toISOString()).limit(1);
-if (live.error || live.data?.length) fail(live.error?.message ?? "Un appel a eu lieu il y a moins de 5 minutes : rejeu refusé.");
+async function refuseDuringCall() {
+  const live = await read(db.from("voice_turn_events").select("id").gte("created_at", new Date(Date.now() - 5 * 60_000).toISOString()).limit(1));
+  if (live.length) fail("Un appel a eu lieu il y a moins de 5 minutes : rejeu arrêté.");
+}
+await refuseDuringCall();
+
 const videos = await getVideoTriggersCached();
-const texts = await loadMemoryTexts();
-if (texts.status !== "ready") fail(`Souvenirs illisibles : ${texts.status}`);
-const model = getLLMSettings().LLM_MODEL_GM;
+const memoryTexts = await loadMemoryTexts();
+if (memoryTexts.status !== "ready") fail(`Souvenirs illisibles : ${memoryTexts.status}`);
+const souvenirText = (ref: string) => (memoryTexts.byRef.get(ref) ?? []).map((part) => `${part.title} — ${part.body}`).join(" ");
+const model = settings.getLLMSettings().LLM_MODEL_GM;
+const triggers = settings.getVideoTriggerSettings();
 
-const { data: ratings, error } = await db.from("cinematic_feedback").select("session_id,video_id,turn_index,score,created_at").eq("kind", "rating").gte("created_at", since).order("created_at");
-if (error) fail(error.message);
-const last = new Map<string, { session_id: string; video_id: string; turn_index: number; score: number }>();
-for (const r of ratings) if (r.score != null) last.set(`${r.session_id}|${r.video_id}`, r);
-const sessions = new Map<string, { active_character: string; conversation_log: Array<Record<string, unknown>> }>();
-for (const id of new Set([...[...last.values()].map((r) => r.session_id), ...(full ? [full] : [])])) {
-  const read = await db.from("sessions").select("active_character,conversation_log").eq("id", id).single();
-  if (read.error) fail(read.error.message);
-  sessions.set(id, read.data);
+type Rating = { session_id: string; video_id: string; turn_index: number; score: number | null };
+const last = new Map<string, Rating>();
+for (const row of await read<Rating>(db.from("cinematic_feedback").select("session_id,video_id,turn_index,score,created_at").eq("kind", "rating").gte("created_at", since).order("created_at")))
+  if (row.score != null) last.set(`${row.session_id}|${row.video_id}`, row);
+let full: string | null = null;
+if (fullPrefix) {
+  const range = uuidRange(fullPrefix) ?? fail("--full : identifiant de session invalide.");
+  full = (await read<{ id: string }>(db.from("sessions").select("id").gte("id", range[0]).lte("id", range[1])))[0]?.id ?? fail("Session introuvable.");
+}
+type Entry = { role: string; content: string; delivery?: { turnIndex?: number; character?: string }; pipeline?: { prompt?: { souvenirRefs?: string[] } } };
+const ids = [...new Set([...[...last.values()].map((row) => row.session_id), ...(full ? [full] : [])])];
+const sessions = new Map((await read<{ id: string; active_character: string; has_seen_film: string | null; conversation_log: Entry[] }>(
+  db.from("sessions").select("id,active_character,has_seen_film,conversation_log").in("id", ids))).map((row) => [row.id, row]));
+const events = await read<{ session_id: string; turn_index: number; turn_id: string | null; event_type: string; payload: Record<string, unknown> }>(
+  db.from("experience_events").select("session_id,turn_index,turn_id,event_type,payload").in("session_id", ids).in("event_type", ["cinematic_recommended", "cinematic_blocked"]).order("turn_index"));
+const cancelled = new Set(events.filter((event) => event.payload.blockedReason === "transition_cancelled").map((event) => event.turn_id));
+const playsOf = (id: string) => events.filter((event) => event.session_id === id && event.event_type === "cinematic_recommended" && !cancelled.has(event.turn_id) && typeof event.payload.videoId === "string")
+  .map((event) => ({ turn: event.turn_index, videoId: event.payload.videoId as string }));
+
+function turnOf(id: string, index: number) {
+  const row = sessions.get(id);
+  const entries = row?.conversation_log ?? [];
+  const at = entries.findIndex((entry) => entry.role !== "user" && entry.delivery?.turnIndex === index);
+  if (!row || at < 0) return null;
+  const character = entries[at].delivery?.character ?? row.active_character;
+  return { user: entries.slice(0, at).reverse().find((entry) => entry.role === "user")?.content ?? "", reply: entries[at].content ?? "", character,
+    sentRefs: link.ownMemoryRefs(entries[at].pipeline?.prompt?.souvenirRefs, character), history: entries.slice(0, at + 1), path: experiencePathFromFilmAnswer(row.has_seen_film) };
+}
+type Turn = NonNullable<ReturnType<typeof turnOf>>;
+const usage = { calls: 0, input: 0, output: 0 };
+const ask = (max_tokens: number, feature_key: string) => async (messages: Array<{ role: "system" | "user" | "assistant"; content: string }>, options: { signal?: AbortSignal; timeoutMs: number }) => {
+  const answer = await callLLMWithUsage(messages, { model, temperature: 0, max_tokens, reasoning: false, disableReasoning: true, timeoutMs: options.timeoutMs, signal: options.signal, feature_key });
+  usage.calls += 1; usage.input += answer.usage?.prompt_tokens ?? 0; usage.output += answer.usage?.completion_tokens ?? 0;
+  return answer.content;
+};
+/** Generous: quality is measured here; the latency of each answer is reported. */
+const TIMEOUT_MS = 15_000;
+/**
+ * The shared bench limit (30 calls a minute) waits inside the call, so inside its timeout: the first replay of 17 Dec counted that
+ * wait as a slow model. Calls leave at least this far apart, before the clock starts. One replay at a time.
+ */
+const PACE_MS = 2_200;
+let lastCallAt = 0;
+async function pace() {
+  const wait = lastCallAt + PACE_MS - Date.now();
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  lastCallAt = Date.now();
+}
+const title = (id: string | null | undefined) => videos.find((video) => video.id === id)?.title ?? null;
+const withoutRefs = (list: typeof videos) => list.filter((video) => Boolean(video.video_url));
+
+async function select(turn: Turn, candidates: typeof videos, ambiance: boolean) {
+  if (candidates.length) await pace();
+  return overlay.selectOverlayVideo({ replyText: turn.reply, userMessage: turn.user, characterName: characterDisplayName(turn.character), candidates, ambiance,
+    recentExchanges: overlay.recentOverlayExchanges(turn.history, { userMessage: turn.user, replyText: turn.reply }), timeoutMs: TIMEOUT_MS }, ask(overlay.OVERLAY_SELECTOR_MAX_TOKENS, "eval_cinematic_selection"));
+}
+async function before(turn: Turn, allowed: typeof videos) {
+  const plan = rules.planCinematicTurn({ switches: { ...triggers, TOLD_MOMENT: false } as never, userText: turn.user, replyText: turn.reply, path: turn.path });
+  if (!plan.memoryLink) { const choice = await select(turn, allowed, plan.ambiance); return { videoId: choice.status === "selected" ? choice.videoId : null, level: "selector", ms: choice.latencyMs }; }
+  const memory = link.planMemoryCinematics(allowed, { character: turn.character, sentRefs: turn.sentRefs, replyText: turn.reply, characterName: characterDisplayName(turn.character) });
+  if (memory.souvenir) return { videoId: memory.souvenir.video.id, level: "souvenir", ms: 0 };
+  const choice = await select(turn, link.memorySelectorCandidates(memory, plan.ambiance), plan.ambiance);
+  if (choice.status !== "selected") return { videoId: null, level: choice.status, ms: choice.latencyMs };
+  const level = link.memoryLevelOfSelection(memory, choice);
+  return "level" in level ? { videoId: choice.videoId, level: level.level, ms: choice.latencyMs } : { videoId: null, level: level.reason, ms: choice.latencyMs };
+}
+function momentsOf(turn: Turn) {
+  const sent = turn.sentRefs.map((ref) => ({ ref, text: souvenirText(ref) })).filter((memory) => memory.text);
+  if (texts === "sheets") return told.storyMoments(videos, turn.character);
+  if (texts === "player") return told.storyMoments(videos, turn.character, sent);
+  return told.storyMoments(videos, turn.character).map((moment) => ({ ...moment, text: moment.refs.map((ref) => souvenirText(ref).slice(0, 480)).join(" / ") }));
+}
+async function after(turn: Turn, allowed: typeof videos, shown: string[]) {
+  await pace();
+  const moment = await told.identifyToldMoment({ replyText: turn.reply, userMessage: turn.user, characterName: characterDisplayName(turn.character), moments: momentsOf(turn), timeoutMs: TIMEOUT_MS }, ask(told.TOLD_MOMENT_MAX_TOKENS, "eval_told_moment"));
+  const base = { told: moment.status, refs: told.toldRefs(moment), cue: moment.status === "told" ? moment.replyCue : null, confidence: moment.status === "told" ? moment.confidence : null, detail: "detail" in moment ? moment.detail ?? null : null, ms: moment.latencyMs };
+  const usable = turn.path === "unseen" && !extracts.extractQuestionBlock(turn.user)
+    ? videos.filter((video) => extracts.extractUsability(video, { character: turn.character, shownVideoIds: shown, requireVerifiedTranscript: true }) === "usable") : [];
+  const extract = told.toldExtract(moment, usable);
+  if (extract) return { ...base, videoId: extract.video.id, level: "extract" };
+  const cinematic = told.toldCinematic(moment, allowed);
+  if (cinematic) return { ...base, videoId: cinematic.video.id, level: "moment" };
+  const plan = rules.planCinematicTurn({ switches: { MEMORY_LINK: true }, userText: turn.user, replyText: turn.reply, path: turn.path });
+  const choice = await select(turn, told.toldAmbianceCandidates(allowed, turn.character, plan.ambiance), plan.ambiance);
+  const video = choice.status === "selected" ? videos.find((entry) => entry.id === choice.videoId) : null;
+  const level = video && choice.status === "selected" ? told.toldAmbianceLevel(video, turn.character, choice.link) : null;
+  return { ...base, videoId: level?.ok ? video!.id : null, level: level ? ("level" in level ? level.level : level.reason) : choice.status, selectorMs: choice.latencyMs };
 }
 
-type Turn = { user: string; reply: string; character: string };
-function turnOf(id: string, index: number): Turn | null {
-  const entries = sessions.get(id)!.conversation_log;
-  const at = entries.findIndex((e) => e.role !== "user" && (e.delivery as { turnIndex?: number } | undefined)?.turnIndex === index);
-  if (at < 0) return null;
-  const user = entries.slice(0, at).reverse().find((e) => e.role === "user");
-  return { user: String(user?.content ?? ""), reply: String(entries[at].content ?? ""), character: String((entries[at].delivery as { character?: string }).character ?? sessions.get(id)!.active_character) };
-}
-
-// No example code in the expected format: the model copied it (« s1 ») as its answer.
-const PROMPT = `Tu identifies quel moment de l'histoire un personnage est en train de raconter dans sa réplique.
-Règles :
-- Choisis le moment de la liste dont la réplique raconte les faits (même lieu, mêmes personnes, mêmes actions). La question du joueur aide à comprendre.
-- Un même objet (le fusil), un même lieu, un même prénom ou un même thème ne suffisent pas : ce doit être le même événement.
-- Si la réplique raconte plusieurs moments, donne-en deux au plus, le plus détaillé d'abord.
-- Retourne une liste vide si elle ne raconte aucun événement (état présent, émotion, opinion, question) ou un événement absent de la liste.
-Réponds uniquement en JSON : {"replyCue": "mots exacts de la réplique", "moments": [codes recopiés entre crochets], "confidence": 0..1}`;
-
-async function told(turn: Turn) {
-  const prefix = `${turn.character}:`;
-  const refs = everySouvenir ? [...texts.byRef.keys()].filter((r) => r.startsWith(prefix)).sort() : [...new Set(videos.filter((v) => videoAvailableForCharacter(v, turn.character)).flatMap((v) => v.memory_refs ?? []).filter((r) => r.startsWith(prefix)))].sort();
-  const list = refs.map((ref) => `[${ref.slice(prefix.length)}] ${(texts.byRef.get(ref) ?? []).map((p) => `${p.title} — ${p.body}`).join(" ").replace(/\s+/g, " ").replace(/^SOUVENIR .*? — /, "").replace(/Point de vue : \S+ /, "").slice(0, 480)}`);
-  const started = performance.now();
-  const answer = await callLLMWithUsage([{ role: "system", content: PROMPT }, { role: "user", content: `MOMENTS DE ${turn.character.toUpperCase()} :\n${list.join("\n")}\n\nJOUEUR : « ${turn.user.slice(0, 300)} »\nRÉPLIQUE : « ${turn.reply.slice(0, 1000)} »\n\nRetourne le JSON.` }],
-    { model, temperature: 0, max_tokens: 400, reasoning: false, disableReasoning: true, timeoutMs: 15_000, feature_key: "eval_told_moment" });
-  const ms = Math.round(performance.now() - started);
-  try {
-    const parsed = JSON.parse(answer.content.match(/\{[\s\S]*\}/)![0]);
-    const named = (Array.isArray(parsed.moments) ? parsed.moments : []).map((code: unknown) => `${prefix}${String(code).replace(/[[\]]/g, "").trim()}`);
-    return { refs: named.filter((ref: string) => refs.includes(ref)).slice(0, 2) as string[], unknown: named.filter((ref: string) => !refs.includes(ref)) as string[], confidence: parsed.confidence ?? null, cue: parsed.replyCue ?? null, ms };
-  } catch { return { refs: [] as string[], unknown: [] as string[], confidence: null, cue: "illisible", ms }; }
-}
-const carrying = (refs: string[], character: string) => videos.filter((v) => videoAvailableForCharacter(v, character) && refs.some((ref) => (v.memory_refs ?? []).includes(ref))).map((v) => `${v.nature}:${v.title}`);
-
-const jobs: Array<{ kind: string; id: string; index: number; score: number | null; shown: string | null; shownRefs: string[]; anchored: boolean | null }> = [];
-for (const r of last.values()) {
-  const video = videos.find((v) => v.id === r.video_id);
-  if (video) jobs.push({ kind: "note", id: r.session_id, index: r.turn_index, score: r.score, shown: video.title, shownRefs: video.memory_refs ?? [], anchored: Boolean(video.memory_refs?.length) });
-}
-if (full) for (const e of sessions.get(full)!.conversation_log) {
-  const index = (e.delivery as { turnIndex?: number } | undefined)?.turnIndex;
-  if (index) jobs.push({ kind: "appel", id: full, index, score: null, shown: null, shownRefs: [], anchored: null });
-}
-log(`${jobs.length} répliques · modèle ${model}`);
-const only = args.get("only");
-if (only) jobs.splice(0, jobs.length, ...jobs.filter((job) => job.kind === only));
+interface Job { kind: "note" | "appel"; id: string; index: number; score: number | null; shown: string | null }
+const jobs: Job[] = [
+  ...[...last.values()].filter((row) => title(row.video_id)).map((row): Job => ({ kind: "note", id: row.session_id, index: row.turn_index, score: row.score, shown: row.video_id })),
+  ...(full ? sessions.get(full)!.conversation_log.flatMap((entry): Job[] => entry.role !== "user" && entry.delivery?.turnIndex ? [{ kind: "appel", id: full!, index: entry.delivery.turnIndex, score: null, shown: null }] : []) : []),
+].filter((job) => !only || job.kind === only);
+log(`${jobs.length} répliques · modèle ${model} · textes ${texts}`);
 if (args.has("dry-run")) { await session.close(); process.exit(0); }
-const rows: unknown[] = [];
+
+type Row = Job & { before: Awaited<ReturnType<typeof before>> | null; after: Awaited<ReturnType<typeof after>> } & Record<string, unknown>;
+const rows: Row[] = [];
+let missing = 0;
 for (const job of jobs) {
+  if (rows.length % 20 === 19) await refuseDuringCall();
   const turn = turnOf(job.id, job.index);
-  if (!turn) { rows.push({ ...job, missing: true }); continue; }
-  const result = await told(turn);
-  rows.push({ ...job, ...turn, told: result, carrying: carrying(result.refs, turn.character), same: result.refs.length ? result.refs.some((ref) => job.shownRefs.includes(ref)) : null });
+  if (!turn) { missing += 1; continue; }
+  const shown = playsOf(job.id).filter((play) => play.turn < job.index && play.videoId !== job.shown).map((play) => play.videoId);
+  const allowed = eligibility.selectEligibleVideos(withoutRefs(videos), { currentCharacter: turn.character as "max" | "emma", playedVideoIds: shown }).filter((video) => eligibility.videoNature(video) !== "extract");
+  const was = args.has("skip-before") ? null : await before(turn, allowed);
+  const is = await after(turn, allowed, shown);
+  rows.push({ ...job, path: turn.path, user: turn.user, reply: turn.reply, sentRefs: turn.sentRefs, shownTitle: title(job.shown), before: was, beforeTitle: title(was?.videoId), after: is, afterTitle: title(is.videoId) });
   writeFileSync(out, JSON.stringify(rows, null, 1));
 }
-log(`✓ ${rows.length}`);
+
+const rated = rows.filter((row) => row.kind === "note");
+const side = (pick: (row: Row) => { videoId: string | null; level: string } | null, group: Row[]) => {
+  const count = { same: 0, other: 0, none: 0 };
+  const levels: Record<string, number> = {};
+  for (const row of group) { const choice = pick(row); if (!choice) continue; count[choice.videoId === row.shown ? "same" : choice.videoId ? "other" : "none"] += 1; if (choice.videoId) levels[choice.level] = (levels[choice.level] ?? 0) + 1; }
+  return { ...count, levels };
+};
+const groups: Array<[string, (score: number) => boolean]> = [["0-1", (s) => s <= 1], ["2-3", (s) => s === 2 || s === 3], ["4-5", (s) => s >= 4]];
+const ms = (values: number[]) => ({ median: bench.percentile(values, 0.5), p90: bench.percentile(values, 0.9) });
+const summary = { texts, rated: rated.length, missing, ...usage,
+  byScore: Object.fromEntries(groups.map(([name, test]) => { const group = rated.filter((row) => test(row.score!)); return [name, { turns: group.length, before: side((row) => row.before, group), after: side((row) => row.after, group) }]; })),
+  toldMs: ms(rows.map((row) => row.after.ms)), beforeMs: ms(rows.flatMap((row) => row.before && row.before.ms ? [row.before.ms] : [])),
+  call: rows.filter((row) => row.kind === "appel").map((row) => ({ turn: row.index, before: row.beforeTitle, told: row.after.refs, status: row.after.told, after: row.afterTitle, level: row.after.level })) };
+process.stdout.write(`${JSON.stringify(summary, null, 1)}\n`);
 await session.close();

@@ -88,6 +88,7 @@ import {
   cinematicOverlayVisible,
   cinematicPhaseDurationMs,
   cinematicPresentationFrom,
+  type CinematicPresentation,
   cinematicShowsVideo,
   estimatedRemainingSpeechMs,
   overlayHasTimeToShow,
@@ -224,11 +225,16 @@ import {
   extractUsability,
   selectExtract,
   selectExtractCandidates,
+  type ExtractSelection,
   type ExtractVideo,
 } from "@/services/extractSelection";
-import { createExtractTurnClaim } from "@/services/videoTurnPriority";
+import { createExtractTurnClaim, extractMayWaitForScreen, waitedExtractStart } from "@/services/videoTurnPriority";
+import {
+  identifyToldMoment, storyMoments, TOLD_MOMENT_MAX_TOKENS, toldAmbianceCandidates, toldAmbianceLevel, toldCinematic, toldExtractSelection,
+  toldMomentDay, toldMomentJournal, toldRefs, type ToldMoment,
+} from "@/services/toldMoment";
 import { cueStartDelayMs, cueStartsNow, scheduleCueStart } from "@/services/cueAlignedStart";
-import { planCinematicTurn } from "@/services/cinematicSelectionRules";
+import { planCinematicTurn, toldMomentActive } from "@/services/cinematicSelectionRules";
 import { memoryLevelOfSelection, memoryLinkJournal, memorySelectorCandidates, planMemoryCinematics, type MemoryLinkLevel } from "@/services/cinematicMemoryLink";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
 import { buildPostVideoContext, formatWatchedVideos, rememberWatchedVideo, watchedVideoFrom, type WatchedVideo } from "@/services/watchedVideoMemory";
@@ -525,6 +531,8 @@ const IndexPRD4 = () => {
   const extractSettingsRef = useRef<ExtractSettings>(extractDefaults);
   const lastExtractTurnRef = useRef<number>(-Infinity);
   const extractMetaRef = useRef<{ videoId: string; question: string; previousLastExtractTurn: number } | null>(null);
+  // « Il attend la fin » (`TOLD_MOMENT`): the extract waiting for the cinematic on screen; called once the screen is free.
+  const waitingExtractRef = useRef<((inCall: boolean) => void) | null>(null);
   const pendingPostVideoContextRef = useRef<string | null>(null);
   // Lot 5 : vidéos vues pendant la page de jeu, dans l'ordre (ni GM ni personnage ne les oublient).
   const watchedVideosRef = useRef<WatchedVideo[]>([]);
@@ -1997,6 +2005,11 @@ const IndexPRD4 = () => {
     if (overlayOutsideCall) dispatchCinematicRef.current({ type: "cancel" }, "call_left");
   }, [overlayOutsideCall]);
 
+  // « Il attend la fin »: the cinematic has left the screen, the waiting extract starts or is dropped by its own checks.
+  useEffect(() => {
+    if (cinematic.phase === "idle") waitingExtractRef.current?.(state.phase === "conversation_max");
+  }, [cinematic, state.phase]);
+
   // The reply has really ended (no turn in flight, nobody speaking): a waiting cinematic starts.
   useEffect(() => {
     if (cinematic.phase !== "pending" || state.audioState !== "idle") return;
@@ -2329,7 +2342,7 @@ const IndexPRD4 = () => {
           // written; their cinematics are warmed now, so the one the souvenir level picks starts without a cold load.
           onMemoriesSent: (refs: string[]) => {
             const rules = videoTriggerSettingsRef.current;
-            if (rules.PRELOAD !== true || rules.MEMORY_LINK !== true || cinematicPresentationFrom(rules.PRESENTATION) !== "overlay") return;
+            if (rules.PRELOAD !== true || (rules.MEMORY_LINK !== true && rules.TOLD_MOMENT !== true) || cinematicPresentationFrom(rules.PRESENTATION) !== "overlay") return;
             if (!isCurrentTurn() || cinematicRef.current.phase !== "idle") return;
             const last = Number.isFinite(lastVideoTurnRef.current) ? lastVideoTurnRef.current : null;
             const own = ownMemoryRefs(refs, turnCharacter);
@@ -2527,7 +2540,36 @@ const IndexPRD4 = () => {
           if (avatarPlaybackAt != null) onPlaybackStart();
         }
         // Cinematics-souvenirs lot 5 (« RECOUNT_SPACING », off by default): the day told this turn, for the shorter spacing.
-        const turnToldDay = toldDay(ownMemoryRefs((result.sentMemories ?? []).map((memory) => memory.ref), turnCharacter));
+        // « L'image suit le moment raconté » (« TOLD_MOMENT », off by default): the day is that of the moment told. Until it is
+        // known, the spacing is read at its shortest (same stretch of story), then checked again with the real day.
+        const toldMomentOn = toldMomentActive(videoTriggerSettingsRef.current);
+        let turnToldDay = toldMomentOn ? lastVideoDayRef.current
+          : toldDay(ownMemoryRefs((result.sentMemories ?? []).map((memory) => memory.ref), turnCharacter));
+        // One question to the model for the whole turn, shared by the extract and the cinematic, asked only when one may play.
+        let toldMomentAsked: Promise<ToldMoment> | null = null;
+        const askToldMoment = () => toldMomentAsked ??= (async () => {
+          const videos = await withTimeout('told_moment_videos', getVideoTriggersCached(), HANDOFF_DEPENDENCY_TIMEOUT_MS).catch(() => []);
+          const told = await identifyToldMoment({
+            replyText: result.maxResponse,
+            userMessage: userText,
+            characterName: characterDisplayName(turnCharacter),
+            moments: storyMoments(localizeVideoTexts(videos), turnCharacter, result.sentMemories ?? []),
+            signal: outputController.signal,
+            timeoutMs: extractSelectionTimeoutMs(estimatedRemainingSpeechMs(result.maxResponse, firstPlaybackAt, performance.now())),
+          }, async (messages, options) => (await callLLMWithUsage(messages, {
+            model: getLLMSettings().LLM_MODEL_GM,
+            temperature: 0,
+            max_tokens: TOLD_MOMENT_MAX_TOKENS,
+            reasoning: false,
+            disableReasoning: true,
+            timeoutMs: options.timeoutMs,
+            signal: options.signal,
+            feature_key: "prd4_told_moment",
+            session_id: sessionIdRef.current ?? undefined,
+          })).content);
+          turnToldDay = toldMomentDay(told);
+          return told;
+        })();
         const guardDirector = (decision: ExperienceDirectorDecisionV1,
           director: { config: PRD4PostTurnEvaluation["orchestration_config"]; versionId: string | null | undefined },
           videos: VideoTriggerRow[]) => {
@@ -2708,10 +2750,18 @@ const IndexPRD4 = () => {
             const memoryFields = (level: MemoryLinkLevel | null = null, refusal?: string | null) =>
               memoryPlan ? memoryLinkJournal(memoryPlan, level, refusal) : {};
             // Lot M6: the selector and its link check read the video texts in the session language; the id maps back to `candidates`.
-            const selectorCandidates = memoryPlan ? memorySelectorCandidates(memoryPlan, plan.ambiance) : localizeVideoTexts(accepted);
+            // « TOLD_MOMENT »: the selector only keeps the videos of no precise moment, and the ambiances.
+            const selectorCandidates = plan.toldMoment ? toldAmbianceCandidates(localizeVideoTexts(accepted), turnCharacter, plan.ambiance)
+              : memoryPlan ? memorySelectorCandidates(memoryPlan, plan.ambiance) : localizeVideoTexts(accepted);
             const ordered = orderOverlayCandidates(selectorCandidates, result.maxResponse);
-            const overlayJournal = (linkDetail?: string | null) => ({ ...journalFor("overlay", ordered, excluded, linkDetail), ...memoryFields() });
-            if (!accepted.length) {
+            let told: ToldMoment | null = null;
+            let toldPick: { video: VideoTriggerRow; ref: string } | null = null;
+            const toldFields = (level: string | null = null, refusal?: string | null) => told ? { ...toldMomentJournal(told, toldPick?.ref),
+              memoryLink: { level, toldDay: toldMomentDay(told), ...(refusal ? { refusal } : {}),
+                refs: [...new Set([...toldRefs(told), ...ownMemoryRefs((result.sentMemories ?? []).map((memory) => memory.ref), turnCharacter)])].slice(0, 8) } } : {};
+            const overlayJournal = (linkDetail?: string | null) => ({
+              ...journalFor("overlay", toldPick ? [toldPick.video, ...ordered] : ordered, excluded, linkDetail), ...memoryFields(), ...toldFields() });
+            const logNoAllowedVideo = () => {
               // Lot 2: a turn kept free by the backoffice rules (first video, spacing, maximum) is visible.
               const guardReasons: Record<string, number> = {};
               for (const entry of excluded) guardReasons[entry.reason] = (guardReasons[entry.reason] ?? 0) + 1;
@@ -2723,8 +2773,8 @@ const IndexPRD4 = () => {
                   maxPerSession: rules.MAX_PER_SESSION, lastVideoTurn: Number.isFinite(lastVideoTurnRef.current) ? lastVideoTurnRef.current : null,
                   played: triggeredVideoIdsRef.current.length,
                   ...recountSpacingJournal(rules, { previous: lastVideoDayRef.current, current: turnToldDay }) }, ...overlayJournal() });
-              return;
-            }
+            };
+            if (!accepted.length) { logNoAllowedVideo(); return; }
             const before = replyStillAhead();
             if (!before.inFlight || !before.enough) {
               logOverlaySkip(before.inFlight ? "overlay_reply_too_short" : "overlay_reply_over", { remainingSpeechMs: before.remainingSpeechMs, ...overlayJournal() });
@@ -2735,16 +2785,7 @@ const IndexPRD4 = () => {
             const timeoutMs = overlaySelectionTimeoutMs(before.remainingSpeechMs,
               OVERLAY_MIN_REMAINING_SPEECH_MS + CINEMATIC_OVERLAY_REVEAL_MS);
             const souvenir = memoryPlan?.souvenir ?? null;
-            // Lot 4 (« PRELOAD »): the souvenir chosen, else the selector's best candidates, start warming while it thinks.
-            if (videoTriggerSettingsRef.current.PRELOAD === true) {
-              const byId = new Map(accepted.map((video) => [video.id, video]));
-              const warmList = souvenir ? [souvenir.video] : ordered.map((candidate) => byId.get(candidate.id)).filter((video): video is VideoTriggerRow => Boolean(video));
-              cinematicPrewarmRef.current.warm(turnId, warmList, "candidates");
-            }
-            // Level « souvenir »: decided by the code, no selector call.
-            const selection: OverlaySelection = souvenir
-              ? { status: "selected", videoId: souvenir.video.id, confidence: 1, reason: `souvenir ${souvenir.ref}`, replyCue: "", videoCue: souvenir.ref, latencyMs: 0 }
-              : selectorCandidates.length ? await selectOverlayVideo({
+            const askSelector = () => selectOverlayVideo({
               replyText: result.maxResponse,
               userMessage: userText,
               characterName: characterDisplayName(turnCharacter),
@@ -2763,7 +2804,31 @@ const IndexPRD4 = () => {
               signal: options.signal,
               feature_key: "prd4_overlay_video_selection",
               session_id: sid ?? undefined,
-            })).content) : { status: "no_candidates", latencyMs: 0 };
+            })).content);
+            // « TOLD_MOMENT »: both questions leave together, so a reply telling no moment is not decided later than before.
+            let selectorRun: Promise<OverlaySelection> | null = null;
+            if (plan.toldMoment) {
+              selectorRun = selectorCandidates.length ? askSelector() : null;
+              told = await askToldMoment();
+              // The day told is known now: the spacing is read again.
+              for (const entry of accepted.filter((video) => !allowed(video))) excluded.push({ id: entry.id, reason: guardVideo(entry).blockedReason ?? "unknown" });
+              const stillAllowed = accepted.filter(allowed);
+              if (!stillAllowed.length) { logNoAllowedVideo(); return; }
+              toldPick = toldCinematic(told, stillAllowed);
+            }
+            // Lot 4 (« PRELOAD »): the souvenir chosen, else the selector's best candidates, start warming while it thinks.
+            if (videoTriggerSettingsRef.current.PRELOAD === true) {
+              const byId = new Map(accepted.map((video) => [video.id, video]));
+              const warmList = toldPick ? [toldPick.video] : souvenir ? [souvenir.video] : ordered.map((candidate) => byId.get(candidate.id)).filter((video): video is VideoTriggerRow => Boolean(video));
+              cinematicPrewarmRef.current.warm(turnId, warmList, "candidates");
+            }
+            // Level « souvenir »: decided by the code, no selector call.
+            const selection: OverlaySelection = toldPick && told?.status === "told"
+              ? { status: "selected", videoId: toldPick.video.id, confidence: told.confidence, reason: `moment ${toldPick.ref}`, replyCue: told.replyCue,
+                videoCue: toldPick.ref, latencyMs: told.latencyMs }
+              : souvenir
+              ? { status: "selected", videoId: souvenir.video.id, confidence: 1, reason: `souvenir ${souvenir.ref}`, replyCue: "", videoCue: souvenir.ref, latencyMs: 0 }
+              : selectorCandidates.length ? await (selectorRun ?? askSelector()) : { status: "no_candidates", latencyMs: 0 };
             if (selection.status !== "selected") {
               logOverlaySkip(`overlay_selection_${selection.status}`, { selectionMs: selection.latencyMs, detail: selection.detail ?? null,
                 timeoutMs, model: selectorModel, ...overlayJournal(selection.status === "weak_link" ? selection.detail ?? null : null) });
@@ -2775,8 +2840,15 @@ const IndexPRD4 = () => {
                 ...journalFor("overlay", ordered, excluded), ...memoryFields(null, memoryLevel.reason) });
               return;
             }
-            const levelFields = memoryLevel && "level" in memoryLevel ? memoryFields(memoryLevel.level) : {};
             const video = accepted.find((candidate) => candidate.id === selection.videoId) ?? null;
+            const toldLevel = !plan.toldMoment || toldPick || !video ? null : toldAmbianceLevel(video, turnCharacter, selection.link);
+            if (toldLevel && "reason" in toldLevel) {
+              logOverlaySkip("overlay_memory_link_refused", { videoId: selection.videoId, selectionMs: selection.latencyMs,
+                ...journalFor("overlay", ordered, excluded), ...toldFields(null, toldLevel.reason) });
+              return;
+            }
+            const levelFields = plan.toldMoment ? toldFields(toldPick ? "moment" : toldLevel && "level" in toldLevel ? toldLevel.level : null)
+              : memoryLevel && "level" in memoryLevel ? memoryFields(memoryLevel.level) : {};
             // Bounded by the extract selection's own timeout.
             if (await extractClaim.claimed) {
               logOverlaySkip("overlay_extract_priority", { videoId: selection.videoId, selectionMs: selection.latencyMs, ...overlayJournal() });
@@ -2789,7 +2861,7 @@ const IndexPRD4 = () => {
               return;
             }
             reserveCinematic(video, { reason: selection.reason || null, confidence: selection.confidence,
-              orchestrationVersionId: director.versionId, source: souvenir ? "memory_link" : "overlay_selector", latencyMs: selection.latencyMs,
+              orchestrationVersionId: director.versionId, source: toldPick ? "told_moment" : souvenir ? "memory_link" : "overlay_selector", latencyMs: selection.latencyMs,
               extra: { replyCue: selection.replyCue, videoCue: selection.videoCue, timeoutMs, model: souvenir ? null : selectorModel,
                 ...(selection.link ? { link: selection.link } : {}), ...overlayJournal(), ...levelFields } });
             const startOverlay = () => dispatchCinematicRef.current({
@@ -2863,10 +2935,13 @@ const IndexPRD4 = () => {
           // Lot 18: one souvenir, one code. Only the souvenirs sent to the called character for this very reply.
           const memories = extractMemoriesInPlay(result.sentMemories, turnCharacter);
           const memoryRefs = memories.map((memory) => memory.ref);
-          const memoryFields = (offered: readonly ExtractVideo[], told?: string | null, videoId?: string | null) => extractMemoryJournal({
+          // « TOLD_MOMENT »: every moment of the character that has an extract is in play, sent this turn or not.
+          const linkRefs = toldMomentOn ? ownMemoryRefs(videos.flatMap((video) => video.memory_refs ?? []), turnCharacter) : memoryRefs;
+          let toldMoment: ToldMoment | null = null;
+          const memoryFields = (offered: readonly ExtractVideo[], told?: string | null, videoId?: string | null) => ({ ...extractMemoryJournal({
             refsInPlay: memoryRefs, told, videoId,
-            linked: offered.map((video) => ({ id: video.id, refs: extractSharedMemoryRefs(video, memoryRefs) })),
-          });
+            linked: offered.map((video) => ({ id: video.id, refs: extractSharedMemoryRefs(video, linkRefs) })),
+          }), ...(toldMoment ? toldMomentJournal(toldMoment, told) : {}) });
           // Lot M6: candidates, ranking, selection and link check read the texts in the session language;
           // the chosen extract is played and told to the character from its own (French) row.
           const selectorVideos = localizeVideoTexts(videos) as ExtractVideo[];
@@ -2877,7 +2952,7 @@ const IndexPRD4 = () => {
             settings: extractSettingsRef.current,
             userTurn: turnIndex,
             lastExtractTurn: Number.isFinite(lastExtractTurnRef.current) ? lastExtractTurnRef.current : null,
-            memoryRefs,
+            memoryRefs: linkRefs,
             userMessage: userText,
           });
           const extractExcluded = (videos as ExtractVideo[]).flatMap((video) => {
@@ -2888,7 +2963,7 @@ const IndexPRD4 = () => {
             });
             if (usability === "not_extract") return [];
             if (usability !== "usable") return [{ id: video.id, reason: usability }];
-            return extractSharedMemoryRefs(video, memoryRefs).length ? [] : [{ id: video.id, reason: "no_memory_link" }];
+            return extractSharedMemoryRefs(video, linkRefs).length ? [] : [{ id: video.id, reason: "no_memory_link" }];
           });
           if ("reason" in gate) {
             // Silent for paths and settings that simply do not apply; visible when usable extracts exist but are held back.
@@ -2899,13 +2974,18 @@ const IndexPRD4 = () => {
           }
           const extractJournal = (told?: string | null, videoId?: string | null) => ({
             ...journalFor("extract", gate.candidates, extractExcluded), ...memoryFields(gate.candidates, told, videoId) });
-          if (cinematicRef.current.phase !== "idle") { logExtractSkip("extract_video_overlap", extractJournal()); return; }
+          // « Il attend la fin » (Ulrich, 17 Dec 2026): a cinematic on screen no longer loses the extract, it starts once the screen is free.
+          const mayWait = () => toldMomentOn && extractMayWaitForScreen(cinematicRef.current);
+          if (cinematicRef.current.phase !== "idle" && !mayWait()) { logExtractSkip("extract_video_overlap", extractJournal()); return; }
           const before = replyAhead();
           if (!before.inFlight) { logExtractSkip("extract_reply_over", { remainingSpeechMs: before.remainingSpeechMs, ...extractJournal() }); return; }
           const llm = getLLMSettings();
           const selectorModel = llm.LLM_MODEL_GM;
           const timeoutMs = extractSelectionTimeoutMs(before.remainingSpeechMs);
-          const selection = await selectExtract({
+          if (toldMomentOn) toldMoment = await askToldMoment();
+          const selection: ExtractSelection = toldMoment
+            ? toldExtractSelection(toldMoment, gate.candidates, extractSettingsRef.current.PLACEMENT)
+            : await selectExtract({
             replyText: result.maxResponse,
             userMessage: userText,
             characterName: characterDisplayName(turnCharacter),
@@ -2937,81 +3017,113 @@ const IndexPRD4 = () => {
             turnIsCurrent: isCurrentTurn(),
             replyInFlight: after.inFlight,
             sameCharacter: activeCharacterRef.current === turnCharacter,
-            transitionIdle: cinematicRef.current.phase === "idle",
+            transitionIdle: cinematicRef.current.phase === "idle" || mayWait(),
             alreadyShown: triggeredVideoIdsRef.current.includes(video.id),
-            enoughSpeechForOverlay: overlayHasTimeToShow(after.remainingSpeechMs),
+            enoughSpeechForOverlay: mayWait() || overlayHasTimeToShow(after.remainingSpeechMs),
             presentation: selection.presentation,
           });
           if (!video || blocked) {
             logExtractSkip(blocked ?? "extract_unknown_video", { videoId: selection.videoId, selectionMs: selection.latencyMs, remainingSpeechMs: after.remainingSpeechMs, ...extractJournal(selection.memoryRef, selection.videoId) });
             return;
           }
-          // Reserved at decision time: never offered twice, counted for the extracts' own spacing.
-          extractMetaRef.current = { videoId: video.id, question: userText, previousLastExtractTurn: lastExtractTurnRef.current };
-          cinematicMetaRef.current = { turnId, turnIndex, reason: selection.reason || null, confidence: selection.confidence,
-            orchestrationVersionId: director.versionId ?? null, previousLastVideoTurn: lastVideoTurnRef.current,
-            previousLastVideoDay: lastVideoDayRef.current };
-          triggeredVideoIdsRef.current = [...triggeredVideoIdsRef.current, video.id];
-          lastExtractTurnRef.current = turnIndex;
-          trackEvent("prd4_video_recommended", { session_id: sid, turn_id: turnId, video_id: video.id, confidence: selection.confidence,
-            presentation: selection.presentation, source: "extract_selector" });
-          if (sid) void appendExperienceEvent({
-            sessionId: sid,
-            eventKey: `cinematic-recommended:${turnId}`,
-            eventType: "cinematic_recommended",
-            turnId,
-            turnIndex,
-            character: activeCharacterRef.current,
-            orchestrationVersionId: director.versionId,
-            payload: { videoId: video.id, reason: selection.reason, confidence: selection.confidence, presentation: selection.presentation,
-              source: "extract_selector", dialogue: video.dialogue ?? null, selectionMs: selection.latencyMs,
-              replyCue: selection.replyCue, timeoutMs, model: selectorModel,
-              ...(video.after_reply ? { afterReplyBox: true } : {}),
-              ...extractJournal(selection.memoryRef, video.id) },
-          });
-          const startExtract = () => dispatchCinematicRef.current({
-            type: "decided",
-            video: video as unknown as VideoTriggerRow,
-            at: performance.now(),
-            presentation: extractPresentation(video, extractSettingsRef.current.PLACEMENT),
-            replySpeaking: audioStateRef.current === "max_speaking",
-            conversationBusy: true,
-            playerSpeaking: false,
-          });
-          // Lot 11, « À la phrase repère »: taken now, held by the reservation above, dispatched once the cue sentence is
-          // said (lot 14: end of the sentence, never before the voice), checked again when the time comes.
-          const cueAligned = extractSettingsRef.current.PLACEMENT === "cue" && selection.presentation === "overlay";
-          const cueDelay = (speechStartedAt: number | null, now: number) => cueStartDelayMs({ replyText: result.maxResponse,
-            replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)], speechStartedAt, now });
-          if (!cueAligned || cueStartsNow(cueDelay(firstPlaybackAt, performance.now()), firstPlaybackAt)) {
-            startExtract();
-            extractClaim.settle(true);
-            return;
-          }
-          extractClaim.settle(true);
-          const skipCueExtract = (waitMs: number, voiceTimedOut = false) => {
-            const late = replyAhead();
-            const lateBlocked = extractDecisionBlockedReason({
-              turnIsCurrent: isCurrentTurn(),
-              replyInFlight: late.inFlight,
-              sameCharacter: activeCharacterRef.current === turnCharacter,
-              transitionIdle: cinematicRef.current.phase === "idle",
-              alreadyShown: false,
-              enoughSpeechForOverlay: overlayHasTimeToShow(late.remainingSpeechMs),
-              presentation: "overlay",
+          const takeExtract = (shownAs: CinematicPresentation, waitedForScreenMs: number | null = null) => {
+            // Reserved at decision time: never offered twice, counted for the extracts' own spacing.
+            extractMetaRef.current = { videoId: video.id, question: userText, previousLastExtractTurn: lastExtractTurnRef.current };
+            cinematicMetaRef.current = { turnId, turnIndex, reason: selection.reason || null, confidence: selection.confidence,
+              orchestrationVersionId: director.versionId ?? null, previousLastVideoTurn: lastVideoTurnRef.current,
+              previousLastVideoDay: lastVideoDayRef.current };
+            triggeredVideoIdsRef.current = [...triggeredVideoIdsRef.current, video.id];
+            lastExtractTurnRef.current = turnIndex;
+            trackEvent("prd4_video_recommended", { session_id: sid, turn_id: turnId, video_id: video.id, confidence: selection.confidence,
+              presentation: shownAs, source: "extract_selector" });
+            if (sid) void appendExperienceEvent({
+              sessionId: sid,
+              eventKey: `cinematic-recommended:${turnId}`,
+              eventType: "cinematic_recommended",
+              turnId,
+              turnIndex,
+              character: activeCharacterRef.current,
+              orchestrationVersionId: director.versionId,
+              payload: { videoId: video.id, reason: selection.reason, confidence: selection.confidence, presentation: shownAs,
+                source: "extract_selector", dialogue: video.dialogue ?? null, selectionMs: selection.latencyMs,
+                replyCue: selection.replyCue, timeoutMs, model: selectorModel,
+                ...(video.after_reply ? { afterReplyBox: true } : {}),
+                ...(waitedForScreenMs != null ? { waitedForScreenMs } : {}),
+                ...extractJournal(selection.memoryRef, video.id) },
             });
-            if (!lateBlocked && firstPlaybackAt != null) { startExtract(); return; }
-            // Never shown: the extract may be offered again, its spacing is given back.
-            triggeredVideoIdsRef.current = triggeredVideoIdsRef.current.filter((id) => id !== video.id);
-            if (extractMetaRef.current?.videoId === video.id) {
-              lastExtractTurnRef.current = extractMetaRef.current.previousLastExtractTurn;
-              extractMetaRef.current = null;
+            const startExtract = () => dispatchCinematicRef.current({
+              type: "decided",
+              video: video as unknown as VideoTriggerRow,
+              at: performance.now(),
+              presentation: shownAs,
+              replySpeaking: audioStateRef.current === "max_speaking",
+              // After a wait, the reply may be over: the extract then starts at once.
+              conversationBusy: waitedForScreenMs == null || isProcessingRef.current,
+              playerSpeaking: false,
+            });
+            // Lot 11, « À la phrase repère »: taken now, held by the reservation above, dispatched once the cue sentence is
+            // said (lot 14: end of the sentence, never before the voice), checked again when the time comes.
+            const cueAligned = extractSettingsRef.current.PLACEMENT === "cue" && shownAs === "overlay";
+            const cueDelay = (speechStartedAt: number | null, now: number) => cueStartDelayMs({ replyText: result.maxResponse,
+              replyCue: selection.replyCue, extraNames: [characterDisplayName(turnCharacter)], speechStartedAt, now });
+            if (!cueAligned || cueStartsNow(cueDelay(firstPlaybackAt, performance.now()), firstPlaybackAt)) {
+              startExtract();
+              extractClaim.settle(true);
+              return;
             }
-            const skipReason = voiceTimedOut && !lateBlocked ? "extract_voice_not_audible" : lateBlocked ?? "extract_cue_wait_lost";
-            logExtractSkip(skipReason, { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...extractJournal(selection.memoryRef, video.id) });
+            extractClaim.settle(true);
+            const skipCueExtract = (waitMs: number, voiceTimedOut = false) => {
+              const late = replyAhead();
+              const lateBlocked = extractDecisionBlockedReason({
+                turnIsCurrent: isCurrentTurn(),
+                replyInFlight: late.inFlight,
+                sameCharacter: activeCharacterRef.current === turnCharacter,
+                transitionIdle: cinematicRef.current.phase === "idle",
+                alreadyShown: false,
+                enoughSpeechForOverlay: overlayHasTimeToShow(late.remainingSpeechMs),
+                presentation: "overlay",
+              });
+              if (!lateBlocked && firstPlaybackAt != null) { startExtract(); return; }
+              // Never shown: the extract may be offered again, its spacing is given back.
+              triggeredVideoIdsRef.current = triggeredVideoIdsRef.current.filter((id) => id !== video.id);
+              if (extractMetaRef.current?.videoId === video.id) {
+                lastExtractTurnRef.current = extractMetaRef.current.previousLastExtractTurn;
+                extractMetaRef.current = null;
+              }
+              const skipReason = voiceTimedOut && !lateBlocked ? "extract_voice_not_audible" : lateBlocked ?? "extract_cue_wait_lost";
+              logExtractSkip(skipReason, { videoId: video.id, waitedForCueMs: waitMs, remainingSpeechMs: late.remainingSpeechMs, ...extractJournal(selection.memoryRef, video.id) });
+            };
+            scheduleCueStart({ delayMs: cueDelay, speechStartedAt: () => firstPlaybackAt, now: () => performance.now(),
+              fire: (waitMs) => skipCueExtract(waitMs), onVoiceTimeout: (waitMs) => skipCueExtract(waitMs, true) });
           };
-          scheduleCueStart({ delayMs: cueDelay, speechStartedAt: () => firstPlaybackAt, now: () => performance.now(),
-            fire: (waitMs) => skipCueExtract(waitMs), onVoiceTimeout: (waitMs) => skipCueExtract(waitMs, true) });
+          if (cinematicRef.current.phase === "idle") { takeExtract(selection.presentation); return; }
+          // Nothing is reserved while it waits: a dropped extract stays available, and the cinematic on screen keeps its own journal.
+          extractClaim.settle(true);
+          const heldAt = performance.now();
+          const release = (inCall: boolean) => {
+            if (waitingExtractRef.current === release) waitingExtractRef.current = null;
+            const late = replyAhead();
+            const audio = audioStateRef.current;
+            const waitedMs = Math.round(performance.now() - heldAt);
+            const start = waitedExtractStart({
+              turnIsCurrent: inCall && isCurrentTurn() && !outputController.signal.aborted,
+              sameCharacter: activeCharacterRef.current === turnCharacter,
+              playerSpeaking: audio === "user_speaking" || audio === "user_finalizing" || handsFreeTimerRef.current !== null
+                || handsFreeFinalizingRef.current || acousticVoiceRef.current,
+              screenFree: cinematicRef.current.phase === "idle",
+              alreadyShown: triggeredVideoIdsRef.current.includes(video.id),
+              enoughReplyLeft: late.inFlight && overlayHasTimeToShow(late.remainingSpeechMs),
+              presentation: selection.presentation,
+            });
+            if ("blocked" in start) {
+              logExtractSkip(start.blocked, { videoId: video.id, waitedForScreenMs: waitedMs, ...extractJournal(selection.memoryRef, video.id) });
+              return;
+            }
+            takeExtract(start.presentation, waitedMs);
+          };
+          // An older extract still waiting belongs to a past turn: its own checks drop it.
+          waitingExtractRef.current?.(true);
+          waitingExtractRef.current = release;
         })().catch((extractError) => console.warn("[PRD4] extract selection ignored:", extractError))
           .finally(() => extractClaim.settle(false));
 
