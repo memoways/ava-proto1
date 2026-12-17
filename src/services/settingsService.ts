@@ -964,6 +964,12 @@ export interface VideoTriggerSettings {
    */
   MEMORY_LINK: boolean;
   /**
+   * « L'image suit le moment raconté » (17 décembre 2026, éteint par défaut, superposition seulement) : un seul choix pour
+   * les extraits et les cinématiques, d'après le moment que la réplique raconte (`toldMoment.ts`). Extrait d'abord (film pas
+   * vu), sinon cinématique du moment, sinon aucune vidéo d'un moment précis. Allumé, remplace `MEMORY_LINK`.
+   */
+  TOLD_MOMENT: boolean;
+  /**
    * Cinématiques-souvenirs, lot 4 (éteint par défaut) : pendant le choix, prépare le début des vidéos candidates
    * (souvenirs donnés au personnage, puis les 3 meilleures du sélecteur) sans rien jouer. Éteint : comportement actuel.
    */
@@ -994,6 +1000,7 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   LIVE_TEST_MODE: false,
   AMBIANCE_LINK: false,
   MEMORY_LINK: false,
+  TOLD_MOMENT: false,
   PRELOAD: false,
   RECOUNT_SPACING: false,
   MIN_TURNS_BETWEEN_RECOUNT: DEFAULT_MIN_TURNS_BETWEEN_RECOUNT,

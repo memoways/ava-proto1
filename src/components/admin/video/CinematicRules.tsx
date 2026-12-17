@@ -122,10 +122,20 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                   id="cinematic-memory-link"
                   data-testid="cinematic-memory-link"
                   checked={settings.MEMORY_LINK === true}
-                  disabled={!overlay}
+                  disabled={!overlay || settings.TOLD_MOMENT === true}
                   onCheckedChange={(MEMORY_LINK) => update({ MEMORY_LINK })}
                 />
                 Montrer le souvenir raconté, dans l'ordre du récit
+              </label>
+              <label htmlFor="cinematic-told-moment" className="flex min-h-10 items-center gap-3 text-sm" title="Pendant la réponse seulement. Allumé : extraits et cinématiques suivent le moment que le personnage raconte. D'abord l'extrait de ce moment (film pas vu, extrait pas encore montré), sinon sa cinématique, sinon aucune vidéo d'un moment précis ; les ambiances gardent leurs règles. Si une cinématique est à l'écran, l'extrait attend sa fin. Remplace le réglage du dessus. Éteint : choix actuel.">
+                <Switch
+                  id="cinematic-told-moment"
+                  data-testid="cinematic-told-moment"
+                  checked={settings.TOLD_MOMENT === true}
+                  disabled={!overlay}
+                  onCheckedChange={(TOLD_MOMENT) => update({ TOLD_MOMENT })}
+                />
+                L'image suit le moment raconté (extraits et cinématiques)
               </label>
             </AdminSection>
 

@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [L'image suit le moment raconté, lot 1] — 2026-12-17
+
+### Added
+- Réglage « L'image suit le moment raconté », par environnement, **éteint par défaut**. Extraits et cinématiques suivent le moment
+  que le personnage raconte : extrait d'abord (film pas vu), sinon cinématique du moment, sinon aucune vidéo d'un moment
+  précis. Un mot commun ne décide plus. Les ambiances gardent leurs règles.
+- Un extrait choisi pendant une cinématique attend sa fin au lieu d'être perdu ; il est rendu si le joueur parle avant.
+- Journal des décisions vidéo : le moment reconnu, le temps de réponse et l'attente de l'extrait.
+
+### Limits
+- Rejeu sur 81 notes : 17 mauvaises vidéos sur 23 écartées, mais 30 bonnes sur 44 aussi. Qualité à juger sur un appel réel noté.
+- 46 des 53 vidéos reliées à un souvenir n'ont aucun texte écrit dans Notion : le modèle reconnaît moins bien leur moment.
+
 ## [Mesure des souvenirs, constat sur les images] — 2026-12-17
 
 ### Added

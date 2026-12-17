@@ -77,6 +77,9 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   extract_no_linked_candidate: "aucun extrait relié à un souvenir en jeu",
   no_memory_link: "sans lien avec un souvenir en jeu",
   extract_video_overlap: "une vidéo est déjà en cours",
+  extract_wait_other_turn: "l'extrait attendait la fin de la cinématique, le joueur a repris la parole avant",
+  extract_wait_player_speaking: "l'extrait attendait la fin de la cinématique, le joueur parlait",
+  overlay_memory_link_refused: "vidéo d'un autre moment que celui raconté",
   extract_reply_over: "réplique déjà terminée",
   extract_selection_none: "aucun extrait ne convient",
   extract_selection_low_confidence: "confiance trop faible",
@@ -229,6 +232,28 @@ export function afterReplyJournalLine(payload: Record<string, unknown>, played: 
   return played
     ? "Jouée après la réplique : case « Après la réplique » de la vidéo"
     : "Case « Après la réplique » cochée : prévue après la réplique";
+}
+
+const TOLD_STATUS_LABELS: Record<string, string> = {
+  none: "aucun moment raconté",
+  no_candidates: "aucun moment à proposer",
+  timeout: "réponse trop lente",
+  low_confidence: "pas assez sûr",
+  weak_link: "citation introuvable dans la réplique",
+  invalid: "réponse illisible",
+  error: "erreur du modèle",
+};
+
+/** « L'image suit le moment raconté »: which moment the reply told, how long the answer took, whether the extract waited. */
+export function toldMomentLine(payload: Record<string, unknown>): string | null {
+  const told = payload.toldMoment as { status?: unknown; refs?: unknown; ms?: unknown; illustrated?: unknown } | null | undefined;
+  if (!told || typeof told !== "object" || typeof told.status !== "string") return null;
+  const refs = Array.isArray(told.refs) ? told.refs.filter((ref): ref is string => typeof ref === "string") : [];
+  const answer = told.status === "told" ? `${refs.join(", ")}${told.illustrated === false ? " (sans vidéo)" : ""}` : TOLD_STATUS_LABELS[told.status] ?? told.status;
+  const parts = [`Moment raconté : ${answer}`];
+  if (typeof told.ms === "number") parts.push(seconds(told.ms));
+  if (typeof payload.waitedForScreenMs === "number") parts.push(`a attendu la fin de la cinématique ${seconds(payload.waitedForScreenMs)}`);
+  return parts.join(" · ");
 }
 
 /** One French line for the admin tab, or null for events written without these fields. */
@@ -476,7 +501,7 @@ export function inferMechanism(payload: Payload): VideoMechanism | "unknown" {
   const explicit = asString(payload.mechanism);
   if (explicit === "overlay" || explicit === "extract" || explicit === "game_master") return explicit;
   const source = asString(payload.source);
-  if (source === "overlay_selector" || source === "memory_link") return "overlay";
+  if (source === "overlay_selector" || source === "memory_link" || source === "told_moment") return "overlay";
   if (source === "extract_selector") return "extract";
   if (source === "game_master") return "game_master";
   const reason = asString(payload.blockedReason) ?? "";
@@ -714,7 +739,7 @@ export function groupBySession(
         : decisionReasonLabel(reason, linkDetail, richest, bucket.turnIndex) + startMissingSuffix(bucket.payloads),
       videoId: bucket.videoId,
       videoTitle: bucket.videoId ? (titles.get(bucket.videoId) ?? bucket.videoId) : null,
-      memoryLine: memoryJournalLine(richest),
+      memoryLine: toldMomentLine(richest) ?? memoryJournalLine(richest),
       afterReplyLine: afterReplyJournalLine(richest, bucket.played),
       quote: quoteFrom(richest),
       confidence,

@@ -70,6 +70,8 @@ interface NetworkFakeOptions {
   overlaySelection?: { videoId: string | null; delayMs?: number };
   /** Fields laid over the fake video row (e.g. a film extract). */
   videoFields?: Record<string, unknown>;
+  /** A second video row, the first one with these fields. */
+  secondVideoFields?: Record<string, unknown>;
 }
 
 function json(route: Route, body: unknown, status = 200) {
@@ -97,6 +99,7 @@ async function installNetworkFakes(
   const syncQuestionnaireBodies: Array<Record<string, unknown>> = [];
   let gmPostTurnCount = 0;
   let overlaySelectionCount = 0;
+  let toldMomentCount = 0;
   let ragCallCount = 0;
   let summaryCallCount = 0;
   let summaryLastTurn = 0;
@@ -474,7 +477,7 @@ async function installNetworkFakes(
       }]);
     }
     if (table === "video_triggers") {
-      return json(route, options.triggerVideoAtLabel ? [{
+      const row = {
         id: "44444444-4444-4444-8444-444444444444",
         notion_id: null,
         title: "Famille E2E",
@@ -488,7 +491,8 @@ async function installNetworkFakes(
         post_video_context: "Le souvenir familial vient d'être montré.",
         updated_at: new Date().toISOString(),
         ...options.videoFields,
-      }] : []);
+      };
+      return json(route, options.triggerVideoAtLabel ? [row, ...(options.secondVideoFields ? [{ ...row, ...options.secondVideoFields }] : [])] : []);
     }
     if (table === "admin_users") {
       return json(route, options.diagnosticAdmin ? {
@@ -684,6 +688,17 @@ async function installNetworkFakes(
           usage: { prompt_tokens: 10, completion_tokens: 8, total_tokens: 18 },
         });
       }
+      // « L'image suit le moment raconté »: moments are listed by reference, J-1.01 (lake) then J-1.02 (chalet).
+      if (system.includes("Tu identifies quel moment")) {
+        toldMomentCount += 1;
+        const spoken = (payload.messages?.find((message) => message.role === "user")?.content ?? "").split("RÉPLIQUE DE ")[1] ?? "";
+        const told = spoken.includes("bord du lac") ? ["m1", "bord du lac"] : spoken.includes("devant le chalet") ? ["m2", "devant le chalet"] : null;
+        return json(route, {
+          id: "told-moment", model: "e2e-model",
+          choices: [{ message: { content: JSON.stringify({ replyCue: told?.[1] ?? "", moments: told ? [told[0]] : [], confidence: 0.9 }) }, finish_reason: "stop" }],
+          usage: { prompt_tokens: 10, completion_tokens: 8, total_tokens: 18 },
+        });
+      }
       if (system.includes("Tu identifies LE souvenir")) {
         return json(route, {
           id: "extract-selection", model: "e2e-model",
@@ -814,6 +829,7 @@ async function installNetworkFakes(
     getMaxTurnCount: () => maxTurnCount,
     getGmPostTurnCount: () => gmPostTurnCount,
     getOverlaySelectionCount: () => overlaySelectionCount,
+    getToldMomentCount: () => toldMomentCount,
     getSessionRow: () => sessionRow,
     changeSessionRow: (patch: Record<string, unknown>) => Object.assign(sessionRow, patch),
     getMaxMessageCounts: () => maxMessageCounts,
@@ -2010,6 +2026,48 @@ test("extrait coché « Après la réplique » : joué après la voix, micro ret
   await skipVideo.click();
   await expect.poll(() => veilPhase(page), { timeout: 5_000 }).toBe("idle");
   await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled();
+});
+
+// « L'image suit le moment raconté » (TOLD_MOMENT): the cinematic of the moment told, then the extract of the next moment,
+// chosen while that cinematic is still on screen: it waits for its end (Ulrich, 17 December 2026).
+test("moment raconté : la cinématique du moment, puis l'extrait du moment suivant attend sa fin", async ({ page }) => {
+  test.setTimeout(90_000);
+  const extractId = "45454545-4545-4545-8545-454545454545";
+  const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Que s'est-il passé dehors ?", "Et avant, vous étiez où ?"];
+  const replies = ["Hier soir, Léo est tombé dans la neige devant le chalet, et je suis resté debout près de lui sans pouvoir bouger.",
+    "Ce dimanche au bord du lac, le vent soufflait fort, les bateaux rentraient au port et la lumière tombait doucement sur l'eau."];
+  const fakes = await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true, characterReplies: [undefined, undefined, ...replies] as unknown as string[],
+    extraSettings: { ava_video_trigger_settings: { ...OVERLAY_SETTINGS.ava_video_trigger_settings, TOLD_MOMENT: true },
+      ava_extract_settings: { ENABLED: true, MIN_TURNS_BEFORE_FIRST: 2, MIN_TURNS_BETWEEN: 2, PLACEMENT: "during" } },
+    videoFields: { title: "Léo dans la neige", memory_refs: ["max:J-1.02"] },
+    secondVideoFields: { id: extractId, title: "Dimanche au lac", nature: "extract", dialogue: "silent", memory_refs: ["max:J-1.01"] } });
+  await speakThreeTurns(page, transcripts, 5_000);
+  await expect(overlayRoot(page)).toBeVisible({ timeout: 10_000 });
+  const recommended = () => fakes.getExperienceEvents().filter((event) => event.event_type === "cinematic_recommended").map((event) => event.payload);
+  expect(recommended()).toMatchObject([{ videoId: CINEMATIC_E2E_VIDEO_ID, source: "told_moment", toldMoment: { status: "told", refs: ["max:J-1.02"] } }]);
+
+  // The player speaks over the cinematic; the next reply tells the moment of the extract.
+  await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled({ timeout: 10_000 });
+  await page.evaluate(() => { (window as Window & { __e2eLongAudioMs?: number }).__e2eLongAudioMs = 12_000; });
+  const endedBefore = (await audioState(page)).ended;
+  await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
+  await expect(page.getByTestId("player-words")).toContainText(transcripts[3]);
+  await page.getByRole("button", { name: "Arrêter l'enregistrement" }).click();
+  await expect.poll(() => fakes.getToldMomentCount(), { timeout: 10_000 }).toBeGreaterThanOrEqual(2);
+  await page.waitForTimeout(1_000);
+  // The cinematic keeps the screen, the extract is neither shown nor lost.
+  expect(await veilPhase(page)).toBe("overlay_showing");
+  expect(recommended()).toHaveLength(1);
+  expect(fakes.getExperienceEvents().some((event) => event.payload.blockedReason === "extract_video_overlap")).toBe(false);
+
+  await endCinematicVideo(page);
+  await expect.poll(() => recommended().length, { timeout: 10_000 }).toBe(2);
+  expect(recommended()[1]).toMatchObject({ videoId: extractId, source: "extract_selector", presentation: "overlay", waitedForScreenMs: expect.any(Number) });
+  await expect.poll(() => fakes.getExperienceEvents().filter((event) => event.event_type === "cinematic_played").length, { timeout: 10_000 }).toBe(2);
+  await expect(overlayRoot(page)).toBeVisible();
+  // The voice was never cut nor held.
+  expect((await audioState(page)).paused).toBe(0);
+  expect((await audioState(page)).ended).toBe(endedBefore);
 });
 
 // Lot 20 — a resumed session (reload, then « Reprendre ») plays the back-office video and extract rules.

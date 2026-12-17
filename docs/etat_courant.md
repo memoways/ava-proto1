@@ -1,7 +1,15 @@
+**L'image suit le moment raconté, lot 1 (17 décembre, code client, aucune migration, aucune Edge Function)** : réglage
+`TOLD_MOMENT` par environnement, **éteint partout**. Une question au modèle par réplique dit quel moment est raconté : son
+extrait d'abord (film pas vu), sinon sa cinématique, sinon aucune vidéo d'un moment précis. Un extrait choisi pendant une
+cinématique attend sa fin (choix d'Ulrich). Rejeu sur 81 notes : 17 mauvaises vidéos sur 23 disparaissent, mais 30 bonnes sur
+44 aussi ; pas plus lent ; qualité non prouvée. Frein trouvé : 46 des 53 vidéos reliées à un souvenir n'ont aucun texte écrit,
+dont les 33 extraits. **À publier puis à allumer sur `sandbox-ulrich` avec l'accord d'Ulrich, et à noter en appel réel.**
+[Constat et mesures](constat_moment_raconte_images_20261217.md) · [reprise lot 2](prompt_reprise_moment_raconte_lot_2.md).
+
 **Images qui ne suivent pas le récit, constat (17 décembre, aucun code du jeu)** : appel réel « pas vu » : un seul extrait, au
 dernier tour, et 6 cinématiques sur 8 notées 0. Cause : l'app part des souvenirs envoyés au personnage et d'un mot commun, pas
 de ce qu'il raconte ; aucun extrait n'existe pour la fusillade (J-1.06 à J-1.10) ni pour J-1.14. Rejeu sur 81 notes : vidéo du
-moment raconté 4,23 de moyenne, vidéo d'un autre moment 3,07. **Piste à valider par Ulrich : l'image suit le moment raconté.**
+moment raconté 4,23 de moyenne, vidéo d'un autre moment 3,07. Piste approuvée, codée au lot 1 ci-dessus.
 [Constat](constat_moment_raconte_images_20261217.md) · [reprise lot 1](prompt_reprise_moment_raconte_lot_1.md).
 
 **Latence, lot 7 (17 décembre, aucun code du jeu)** : lot 6 confirmé en réel (recherche perdue après une pause : 4 réponses sur
