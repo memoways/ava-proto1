@@ -1,17 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
-
-const ALLOWED_ORIGINS = new Set([
-  "https://proto1.parle-a-ava.com",
-  "https://ava-proto1.lovable.app",
-]);
+import { DEFAULT_PUBLIC_ORIGIN, PUBLIC_ORIGINS } from "../_shared/publicOrigins.ts";
 
 function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("origin") ?? "";
-  const allowedOrigin = ALLOWED_ORIGINS.has(origin)
+  const allowedOrigin = PUBLIC_ORIGINS.has(origin)
     || /^https:\/\/[^/]+\.lovableproject\.com$/.test(origin)
     || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(origin)
     ? origin
-    : "https://proto1.parle-a-ava.com";
+    : DEFAULT_PUBLIC_ORIGIN;
   return {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
