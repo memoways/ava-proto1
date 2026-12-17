@@ -148,9 +148,66 @@ Limites : voix de synthèse ; seul un appel réel dira ce qu'un joueur ressent. 
 dernier mot peut encore le faire perdre. Une fin dite quand Max parle déjà devient une nouvelle phrase ou reste sans
 réponse si elle est trop courte pour l'interrompre. Deepgram : environ 1 $, estimé, non mesuré.
 
+## Lot 3 : l'appel réel d'après, et les mots donnés en indice (17 décembre)
+
+### L'appel
+
+Appel d'Ulrich (`f8419587`, sandbox-ulrich, 17 décembre, 06:44 UTC, voix seule, fr, 12 phrases, 4 min 10) sur la version
+publiée `64d41427`, vérifiée sur les deux adresses. Avis d'Ulrich : bonne fluidité, coupé une seule fois malgré ses
+hésitations.
+
+- **Fins de phrases** : trois phrases dites avec des pauses ont été recollées, deux fois chacune (six reprises). Aucune n'a
+  été perdue entre deux tours.
+- **Coupé une fois** : « Et en fait, » a reçu une réponse après 1,5 s de silence ; la suite est devenue une nouvelle phrase.
+- **Mot final absent une fois, sans doute** : une phrase s'arrête sur « la transformation de ». Le personnage a compris. Le
+  son n'étant pas enregistré, on ne peut pas dire si le mot a été dit puis perdu.
+- **Mal compris** : « chalet » devenu « chaleur ». Un « Right. » est peut-être un mot français ou un bruit : c'est le seul
+  recollage ou tour douteux. « Ouais » et « D'accord » suivis d'une phrase ont été bien compris (4 sur 4).
+- **Attente** : premier son 2,4 s (médiane, 12 réponses) après la décision, soit environ 3,3 s après la fin de la voix.
+  L'extrême est 4,4 s, sur la phrase en allemand. Plus grosse part : la recherche de souvenirs, prête 0,9 s après la
+  décision (médiane, 9 réponses complètes). [Lot latence suivant](prompt_reprise_latence_audit_lot_6.md).
+
+### Les indices
+
+Le dictionnaire (Admin › STT) est envoyé à Deepgram avec chaque appel. La liste en ligne a 15 mots ; **« Louise » n'y est
+pas**. Vrai Deepgram, code réel, `multi`, phrases écrites pour l'essai, voix de synthèse, listes mélangées dans chaque série.
+
+| Prénoms reconnus (série 1, trois voix) | Sans indice | Liste en ligne | + « Louise », « chalet » |
+|---|---|---|---|
+| français | 9 sur 24 | 17 sur 24 | 20 sur 24 |
+| anglais | 13 sur 24 | 19 sur 24 | 20 sur 24 |
+| allemand | 5 sur 24 | 14 sur 24 | 17 sur 24 |
+| **total** | **27 sur 72** | **50 sur 72** | **57 sur 72** |
+
+- **« Louise »**, seul prénom ajouté : 10 → 15 sur 18 ; avec trois autres voix, 15 → 19 sur 36 (22 avec « chalet » en plus).
+  Gain réel mais modeste et variable, faible en allemand. Une fois, « louer » est devenu « Louise ».
+- **« chalet »** : 4 → 5 sur 9, non prouvé. Non retenu.
+
+| Début correct (français, huit voix) | Sans l'indice | « D'accord » | « D'accord » et « Ouais » |
+|---|---|---|---|
+| « D'accord », seul ou en début de phrase (série 4) | 8 sur 16 | **12 sur 16** | 13 sur 16 |
+| « D'accord » (série 3) | 7 sur 24 | non essayé | 20 sur 24 |
+| « Ouais » (séries 3 et 4 ; série 4 seule pour la 2e colonne) | 6 sur 40 | 0 sur 16 | 13 sur 40 |
+| « Oui » seul (série 4, une ou deux voix manquantes) | 2 sur 6 | 4 sur 7 | 1 sur 7 |
+| Mots retrouvés, phrases ordinaires | 121 sur 132 | 121 sur 132 | 116 sur 132 |
+
+- **« D'accord » : retenu.** Dit seul, il devenait « That's all » ou un mot persan. Aucun faux « D'accord » relevé sur
+  45 mots pièges (« That's all », « Wait », « Weiß nicht », « Pourquoi »…).
+- **« Ouais » : écarté.** Gain faible, et « Oui » comme les phrases ordinaires s'abîment.
+
+### Ce qui change
+
+1. « D'accord » est toujours donné en indice quand toutes les langues sont écoutées (`MULTI_REPLY_KEYTERMS`).
+2. « Louise » entre dans la liste par défaut du code. **La liste en ligne, qui prime, reste à compléter** (Admin › STT).
+
+**Contrôle du code final** (116 passages, ancien et nouveau mélangés) : « D'accord » 5 → **16 sur 24** ; « Louise » 12 → 13
+sur 18 ; « Oui » 4 → 6 sur 8 ; « Oui, bien sûr » 8 sur 8 des deux côtés.
+
+Limites : voix de synthèse, petites séries ; un mot très court dit seul reste fragile (« Ouais », « Oui », « Non »).
+Une série de 300 passages a été en partie rejouée : une demande de jeton expirée avait fait échouer 237 passages, défaut du
+banc. Deepgram : environ 1 600 passages, un peu plus de 3 h d'écoute, soit environ 2 $, estimé, non mesuré.
+
 ## Reste à corriger
 
-1. Prénoms et mots mal compris en fin de phrase.
-2. « Ouais » et « D'accord » mal compris en début de phrase quand toutes les langues sont écoutées.
-
-[Reprise lot 3, après publication et un appel réel](prompt_reprise_fins_de_phrases_lot_3.md).
+1. « Ouais » dit seul ou suivi d'un mot très court, en écoute de toutes les langues : pas de remède trouvé par les indices.
+2. Une pause de plus de 1,5 s au milieu d'une phrase donne encore la parole au personnage : choix de réglage, pas un défaut.

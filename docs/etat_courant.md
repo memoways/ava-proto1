@@ -1,9 +1,16 @@
+**Mots mal compris, lot 3 (17 décembre, code client, aucune migration, aucune Edge Function)** : appel réel d'Ulrich sur le
+lot 2 publié : trois phrases hésitantes recollées, une seule coupure, dynamique jugée bonne. Au banc, « D'accord » donné en
+indice à Deepgram passe de 5 à 16 débuts corrects sur 24 ; « Ouais » essayé et écarté (abîme « Oui »). « Louise » manque
+dans la liste en ligne (Admin › STT) : 10 → 15 sur 18 au premier essai, gain plus faible ensuite. **À publier ; « Louise » à
+ajouter en ligne avec l'accord d'Ulrich.** [Constat](constat_fins_de_phrases_coupees.md) ·
+[suite : latence, attente des souvenirs](prompt_reprise_latence_audit_lot_6.md).
+
 **Derniers mots du joueur perdus, lot 2 (16 décembre, code client, aucune migration, aucune Edge Function)** : cause isolée
 sur un appel réel puis au banc. L'app faisait figer la phrase par Deepgram 200 ms après la voix (recherche anticipée des
 souvenirs, #490) : un dernier mot court après une petite pause revenait vide. Demande repoussée à 480 ms, mot déjà affiché
 gardé, fin de phrase d'un seul mot recollée à son tour tant que rien de la réponse n'est entendu. Dernier mot correct :
-55 → 63 sur 72 (fr, en, de). Réponse environ 0,25 s plus tard. Silence et interruption inchangés. **À publier, puis à écouter
-par Ulrich.** [Constat](constat_fins_de_phrases_coupees.md) · [reprise lot 3](prompt_reprise_fins_de_phrases_lot_3.md).
+55 → 63 sur 72 (fr, en, de). Réponse environ 0,25 s plus tard. Silence et interruption inchangés. Publié (`64d41427`), écouté
+par Ulrich. [Constat](constat_fins_de_phrases_coupees.md) · [reprise lot 3](prompt_reprise_fins_de_phrases_lot_3.md).
 
 **Comprendre toutes les langues, parler pendant les cinématiques (16 décembre, code client, aucune migration, aucune Edge
 Function)** : le joueur parle la langue qu'il veut, dans toutes les parties ; le personnage répond toujours, texte et voix,

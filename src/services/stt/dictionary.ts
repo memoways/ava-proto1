@@ -30,6 +30,7 @@ export const DEFAULT_STT_DICTIONARY_TERMS: string[] = [
   "Agotha",
   "Philippe",
   "Karine",
+  "Louise",
 ];
 
 export interface STTDictionary {
