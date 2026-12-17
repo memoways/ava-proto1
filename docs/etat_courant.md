@@ -1,9 +1,19 @@
+**Images qui ne suivent pas le récit, constat (17 décembre, aucun code du jeu)** : appel réel « pas vu » : un seul extrait, au
+dernier tour, et 6 cinématiques sur 8 notées 0. Cause : l'app part des souvenirs envoyés au personnage et d'un mot commun, pas
+de ce qu'il raconte ; aucun extrait n'existe pour la fusillade (J-1.06 à J-1.10) ni pour J-1.14. Rejeu sur 81 notes : vidéo du
+moment raconté 4,23 de moyenne, vidéo d'un autre moment 3,07. **Piste à valider par Ulrich : l'image suit le moment raconté.**
+[Constat](constat_moment_raconte_images_20261217.md) · [reprise lot 1](prompt_reprise_moment_raconte_lot_1.md).
+
+**Latence, lot 7 (17 décembre, aucun code du jeu)** : lot 6 confirmé en réel (recherche perdue après une pause : 4 réponses sur
+9 → 0 sur 14 ; premier son le plus lent 4,38 → 2,75 s). Lenteurs de Voyage : ni connexion endormie ni notre code ; rien à
+corriger. [Audit](audit_latence_2026-12-10.md).
+
 **Latence, lot 6 : attente des souvenirs (17 décembre, code client, aucune migration, aucune Edge Function)** : quand le
 joueur faisait une pause puis continuait, la recherche anticipée était jetée et l'app s'interdisait d'en relancer une
 (20 réponses sur 77 sur `sandbox-ulrich`). Elle peut maintenant repartir (3 recherches jetées au plus). Au banc, phrases avec
 pause : servie 13 fois sur 32 → 34 sur 34, souvenirs prêts 0,70 → 0,46 s après la décision, presque sans recherche en plus.
-Silence, interruption et demande à 480 ms inchangés. **À publier, puis mesurer sur un appel réel.**
-[Audit](audit_latence_2026-12-10.md) · [reprise lot 7](prompt_reprise_latence_audit_lot_7.md).
+Silence, interruption et demande à 480 ms inchangés. Publié (`8faea367`), mesuré au lot 7.
+[Audit](audit_latence_2026-12-10.md).
 
 **Nouvelle adresse publique, préparation (17 décembre, trois Edge Functions, aucune migration)** : passage prévu de
 `proto1.parle-a-ava.com` à `www.experience.ou-est-ava.com`, avec redirection. `verify-public-access`,

@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Mesure des souvenirs, constat sur les images] — 2026-12-17
+
+### Added
+- Deux bancs hors appel : `ragTiming.ts` (temps de la recherche de souvenirs) et `toldMomentReplay.ts` (quel moment la réplique
+  raconte, comparé aux notes des vidéos). Aucun changement dans le jeu.
+
+### Docs
+- Lot 6 confirmé sur un appel réel ; lenteurs de Voyage hors de notre code.
+- Constat : extraits trop rares et cinématiques hors sujet, `docs/constat_moment_raconte_images_20261217.md`. Piste à valider.
+
 ## [Souvenirs prêts plus tôt après une pause] — 2026-12-17
 
 ### Changed
