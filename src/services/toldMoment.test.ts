@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ExtractVideo } from "./extractSelection";
 import type { MemoryLinkVideo } from "./cinematicMemoryLink";
 import {
-  buildToldMomentMessages, identifyToldMoment, parseToldMoment, storyMoments, toldAmbianceCandidates, toldAmbianceLevel, toldCinematic,
+  buildToldMomentMessages, generalImageAllowed, identifyToldMoment, parseToldMoment, quotedPassage, storyMoments, toldAmbianceCandidates, toldAmbianceLevel, toldCinematic,
   toldExtractSelection, toldMomentDay, toldMomentJournal, type MomentVideo, type ToldMoment,
 } from "./toldMoment";
 import { planCinematicTurn, toldMomentActive } from "./cinematicSelectionRules";
@@ -57,6 +57,24 @@ describe("reading the answer", () => {
     expect(parseToldMoment("rien", moments, reply).status).toBe("invalid");
   });
 
+  it("accepts a quote shortened in the middle and keeps only a passage said in one go", () => {
+    const long = "Il y a deux jours, à l’hôtel, un homme parlait de la nature. Anne a saisi une poêle. L'autre a levé son arme ; je ne l'ai pas poussé tout de suite.";
+    expect(quotedPassage("Il y a deux jours, à l'hôtel, Anne a saisi une poêle", long)).toBe("Il y a deux jours, à l'hôtel");
+    expect(quotedPassage("À l'hôtel, un homme parlait de la nature", long)).toBe("À l'hôtel, un homme parlait de la nature");
+    expect(quotedPassage("à l'hôtel… Anne a saisi une poêle", long)).toBe("Anne a saisi une poêle");
+    expect(quotedPassage("Léo a su quoi faire et il a posé la main", "Léo, lui, a su quoi faire, et il a posé la main sur le fusil.")).toBe("a su quoi faire et il a posé la main");
+    const parsed = parseToldMoment(JSON.stringify({ moments: ["m1"], confidence: 1, replyCue: "Je suis sorti avec le fusil, et il était là" }), moments, reply);
+    expect(parsed).toMatchObject({ status: "told", replyCue: "avec le fusil, et il était là" });
+  });
+
+  it("still refuses an invented, changed, reordered or twice shortened quote, and reports it", () => {
+    const long = "Il y a deux jours, à l'hôtel, un homme parlait de la nature. Anne a saisi une poêle. L'autre a levé son arme ; je ne l'ai pas poussé tout de suite.";
+    expect(quotedPassage("Ava venait de sortir de la forêt", "Elle venait de sortir de la forêt, et personne ne savait.")).toBeNull();
+    for (const cue of ["Il y a deux jours, à l'hôtel, Anne a pris un couteau", "Anne a saisi une poêle à l'hôtel, un homme parlait", "je l'ai poussé tout de suite",
+      "Il y a deux jours, un homme parlait, l'autre a levé son arme", "Anne a saisi son arme", "poêle"]) expect(quotedPassage(cue, long), cue).toBeNull();
+    expect(answer({ moments: ["m1"], confidence: 0.9, replyCue: "la voiture bleue" })).toEqual({ status: "weak_link", detail: "cue_not_in_reply", rejectedCue: "la voiture bleue" });
+  });
+
   it("is one bounded call: a slow or failing model means no moment, and nothing is asked without any video", async () => {
     vi.useFakeTimers();
     const input = { replyText: reply, userMessage: "", characterName: "Max", moments, timeoutMs: 1_000 };
@@ -92,6 +110,15 @@ describe("the video of the moment told", () => {
   });
 });
 
+describe("no general image over a story", () => {
+  it("lets a general image come only when nothing is told", () => {
+    expect(generalImageAllowed({ status: "none", latencyMs: 5 })).toBe(true);
+    expect(generalImageAllowed({ status: "no_candidates", latencyMs: 0 })).toBe(true);
+    expect(generalImageAllowed(told([["max:J-1.13"]]))).toBe(false);
+    for (const status of ["low_confidence", "weak_link", "invalid", "timeout", "error"] as const) expect(generalImageAllowed({ status, latencyMs: 5 }), status).toBe(false);
+  });
+});
+
 describe("ambiance keeps its rules", () => {
   it("offers the videos of no precise moment, and the ticked ones only on a present emotion", () => {
     expect(toldAmbianceCandidates([collapse, hotel, fog, rifleExtract], "max", false).map((entry) => entry.id)).toEqual(["fog"]);
@@ -122,5 +149,7 @@ describe("switch and journal", () => {
     expect(toldMomentLine({ ...fields, waitedForScreenMs: 3_200 })).toBe("Moment raconté : max:J-1.13 · 0,9 s · a attendu la fin de la cinématique 3,2 s");
     expect(toldMomentLine(toldMomentJournal({ status: "none", latencyMs: 1_000 }))).toBe("Moment raconté : aucun moment raconté · 1,0 s");
     expect(toldMomentLine({})).toBeNull();
+    const refused = toldMomentJournal({ status: "weak_link", detail: "cue_not_in_reply", rejectedCue: "la voiture bleue", latencyMs: 1_000 });
+    expect(toldMomentLine(refused)).toBe("Moment raconté : citation introuvable dans la réplique (« la voiture bleue ») · 1,0 s");
   });
 });

@@ -966,7 +966,7 @@ export interface VideoTriggerSettings {
   /**
    * « L'image suit le moment raconté » (17 décembre 2026, éteint par défaut, superposition seulement) : un seul choix pour
    * les extraits et les cinématiques, d'après le moment que la réplique raconte (`toldMoment.ts`). Extrait d'abord (film pas
-   * vu), sinon cinématique du moment, sinon aucune vidéo d'un moment précis. Allumé, remplace `MEMORY_LINK`.
+   * vu), sinon cinématique du moment, sinon aucune image ; si rien n'est raconté, images générales et ambiances. Allumé, remplace `MEMORY_LINK`.
    */
   TOLD_MOMENT: boolean;
   /**

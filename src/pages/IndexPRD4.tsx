@@ -230,7 +230,7 @@ import {
 } from "@/services/extractSelection";
 import { createExtractTurnClaim, extractMayWaitForScreen, waitedExtractStart } from "@/services/videoTurnPriority";
 import {
-  identifyToldMoment, storyMoments, TOLD_MOMENT_MAX_TOKENS, toldAmbianceCandidates, toldAmbianceLevel, toldCinematic, toldExtractSelection,
+  generalImageAllowed, identifyToldMoment, storyMoments, TOLD_MOMENT_MAX_TOKENS, toldAmbianceCandidates, toldAmbianceLevel, toldCinematic, toldExtractSelection,
   toldMomentDay, toldMomentJournal, toldRefs, type ToldMoment,
 } from "@/services/toldMoment";
 import { cueStartDelayMs, cueStartsNow, scheduleCueStart } from "@/services/cueAlignedStart";
@@ -2815,6 +2815,12 @@ const IndexPRD4 = () => {
               const stillAllowed = accepted.filter(allowed);
               if (!stillAllowed.length) { logNoAllowedVideo(); return; }
               toldPick = toldCinematic(told, stillAllowed);
+              // Lot 2: a moment told without any image to show, or a recognition that failed, brings no general image.
+              if (!toldPick && !generalImageAllowed(told)) {
+                logOverlaySkip(await extractClaim.claimed ? "overlay_extract_priority" : told.status === "told" ? "overlay_told_moment_no_image" : "overlay_told_moment_unknown",
+                  { selectionMs: told.latencyMs, ...overlayJournal() });
+                return;
+              }
             }
             // Lot 4 (« PRELOAD »): the souvenir chosen, else the selector's best candidates, start warming while it thinks.
             if (videoTriggerSettingsRef.current.PRELOAD === true) {

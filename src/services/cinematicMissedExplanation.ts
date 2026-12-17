@@ -82,6 +82,12 @@ function choiceLine(turn: readonly MissedTurnEvent[], next: readonly MissedTurnE
   if (reason.startsWith("overlay_selection_") || reason === "overlay_memory_link_refused") {
     return { kind: "set_aside", line: "Le choix automatique n'a trouvé aucune cinématique assez proche de ce que disait le personnage." };
   }
+  if (reason === "overlay_told_moment_no_image") {
+    return { kind: "set_aside", line: "Le moment raconté n'avait aucune vidéo à montrer, et une image générale ne vient pas pendant un récit." };
+  }
+  if (reason === "overlay_told_moment_unknown") {
+    return { kind: "set_aside", line: "L'app n'a pas su reconnaître le moment raconté : dans le doute, aucune image générale." };
+  }
   if (reason === "overlay_cinematic_playing") return { kind: "set_aside", line: "La cinématique précédente jouait encore." };
   if (reason === "overlay_reply_too_short" || reason === "overlay_reply_over") {
     return { kind: "set_aside", line: "La réplique était trop courte pour montrer une vidéo." };

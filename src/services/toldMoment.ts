@@ -6,8 +6,11 @@
  * most), among every moment of the character that has a video, or none. The code then chooses the video:
  *  1. « film pas vu » and an extract of that moment not shown yet: the extract;
  *  2. otherwise the cinematic of that moment;
- *  3. no moment told: no video anchored to a moment. Cinematics without souvenir or day keep their own rules, as does an
+ *  3. a moment told that has neither to show: no video at all (lot 2, Ulrich, 17 Dec 2026: general images shown over a told
+ *     moment were rated 2.58 on average, five out of six wrong in call c729cb8f);
+ *  4. no moment told: no video anchored to a moment. Cinematics without souvenir or day keep their own rules, as does an
  *     ambiance link (`toldAmbianceCandidates`).
+ * When the recognition fails, nobody knows whether a moment is being told: no general image either (`generalImageAllowed`).
  * A shared word never decides, and the day of the story is the day of the moment told.
  *
  * The souvenir texts of the RAG index are readable by admins only, so a moment is described by what a player's browser
@@ -33,6 +36,8 @@ const REPLY_MAX_CHARS = 1_000;
 const USER_MAX_CHARS = 300;
 const CUE_MAX_CHARS = 120;
 const CUE_MIN_CHARS = 8;
+/** A quote the model shortened: one passage skipped at most, and at least this many words in a row of the reply on one side. */
+const CUE_PASSAGE_MIN_WORDS = 5;
 
 export type MomentVideo = Pick<VideoTriggerRow, "id" | "title" | "nature" | "characters" | "video_url" | "memory_refs" | "priority">
   & Partial<Pick<VideoTriggerRow, "context" | "description" | "ai_description" | "transcription">> & { place?: string | null };
@@ -108,14 +113,38 @@ Retourne le JSON.` },
 
 export type ToldMoment =
   | { status: "told"; moments: StoryMoment[]; confidence: number; replyCue: string; latencyMs: number }
-  | { status: "none" | "low_confidence" | "weak_link" | "invalid" | "timeout" | "error" | "no_candidates"; latencyMs: number; detail?: string };
+  | { status: "none" | "low_confidence" | "weak_link" | "invalid" | "timeout" | "error" | "no_candidates"; latencyMs: number; detail?: string; rejectedCue?: string };
 
 const comparable = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/**
+ * The passage of the reply the model quoted, or null. Asked for a short quote, the model sometimes skips words in the middle
+ * (« À l'hôtel, [...] Anne a saisi une poêle », call c729cb8f, turn 2): accepted when both sides are word for word in the reply,
+ * in the same order, and only the longer side is kept, so the quote returned was always really said in one go. A changed, added
+ * or moved word, or a second skip, still refuses it.
+ */
+export function quotedPassage(cue: string, replyText: string): string | null {
+  const quote = comparable(cue.replace(/…$/, ""));
+  if (quote.length < CUE_MIN_CHARS) return null;
+  if (comparable(replyText).includes(quote)) return cue;
+  const reply = ` ${comparable(replyText)} `;
+  const text = cue.normalize("NFC");
+  const words = [...text.matchAll(/[\p{L}\p{N}\p{M}]+/gu)];
+  const piece = (from: number, to: number) => text.slice(words[from].index, words[to - 1].index! + words[to - 1][0].length);
+  for (let cut = words.length - 1; cut >= 1; cut -= 1) {
+    if (Math.max(cut, words.length - cut) < CUE_PASSAGE_MIN_WORDS) continue;
+    const start = ` ${comparable(piece(0, cut))} `;
+    const at = reply.indexOf(start);
+    if (at < 0 || !reply.includes(` ${comparable(piece(cut, words.length))} `, at + start.length - 1)) continue;
+    return cut >= words.length - cut ? piece(0, cut) : piece(cut, words.length);
+  }
+  return null;
+}
 
 /** Strict reading: listed moments only, enough confidence, and a quote that really is in the reply. */
 export function parseToldMoment(raw: string, moments: readonly StoryMoment[], replyText: string):
   | { status: "told"; moments: StoryMoment[]; confidence: number; replyCue: string }
-  | { status: "none" | "low_confidence" | "weak_link" | "invalid"; detail?: string } {
+  | { status: "none" | "low_confidence" | "weak_link" | "invalid"; detail?: string; rejectedCue?: string } {
   const match = raw.match(/\{[\s\S]*\}/);
   if (!match) return { status: "invalid", detail: "no_json" };
   let value: { moments?: unknown; confidence?: unknown; replyCue?: unknown };
@@ -127,9 +156,9 @@ export function parseToldMoment(raw: string, moments: readonly StoryMoment[], re
   if (!named.length) return { status: "invalid", detail: "unknown_moment" };
   const confidence = typeof value.confidence === "number" && Number.isFinite(value.confidence) ? Math.min(1, Math.max(0, value.confidence)) : 0;
   if (confidence < OVERLAY_MIN_CONFIDENCE) return { status: "low_confidence", detail: String(confidence) };
-  const replyCue = typeof value.replyCue === "string" ? capVideoText(value.replyCue, CUE_MAX_CHARS) : "";
-  const cue = comparable(replyCue.replace(/…$/, ""));
-  if (cue.length < CUE_MIN_CHARS || !comparable(replyText).includes(cue)) return { status: "weak_link", detail: "cue_not_in_reply" };
+  const answered = typeof value.replyCue === "string" ? capVideoText(value.replyCue, CUE_MAX_CHARS) : "";
+  const replyCue = quotedPassage(answered, replyText);
+  if (!replyCue) return { status: "weak_link", detail: "cue_not_in_reply", rejectedCue: answered };
   return { status: "told", moments: named, confidence, replyCue };
 }
 
@@ -197,6 +226,16 @@ export function toldCinematic<T extends MemoryLinkVideo>(told: ToldMoment, allow
 }
 
 /**
+ * May a general image (no souvenir nor day, or an ambiance) come when the moment told gave no video? Only when the model
+ * answered that nothing is being told, or when there was no moment to ask about. A moment told without any image to show, and
+ * a recognition that failed (doubt, refused quote, unreadable or late answer, error), keep the character on screen: a wrong
+ * video is worse than none.
+ */
+export function generalImageAllowed(told: ToldMoment): boolean {
+  return told.status === "none" || told.status === "no_candidates";
+}
+
+/**
  * Cinematics that need no moment told: those without souvenir nor day (concrete link, as before), plus, when the character
  * feels something now, the ones ticked « Ambiance » that belong to it. A moment's video is never in the list otherwise.
  */
@@ -217,9 +256,10 @@ export function toldAmbianceLevel(video: MemoryLinkVideo, character: string, lin
   return kinds.includes("souvenir") ? { ok: false, reason: "moment_not_told" } : { ok: true, level: "illustration" };
 }
 
-/** Compact journal, references only. */
+/** Compact journal: references only, plus the quote when it was refused (nothing else explains the refusal afterwards). */
 export function toldMomentJournal(told: ToldMoment, videoRef?: string | null): Record<string, unknown> {
   return { toldMoment: { status: told.status, refs: toldRefs(told), day: toldMomentDay(told), ms: told.latencyMs,
     ...(told.status === "told" ? { confidence: told.confidence, illustrated: told.moments.some((moment) => moment.illustrated) } : told.detail ? { detail: told.detail } : {}),
+    ...("rejectedCue" in told && told.rejectedCue ? { rejectedCue: told.rejectedCue } : {}),
     ...(videoRef ? { videoRef } : {}) } };
 }

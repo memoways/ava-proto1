@@ -1,10 +1,18 @@
+**L'image suit le moment raconté, lot 2 (17 décembre, code client, aucune migration, aucune Edge Function)** : réglage allumé, un
+moment raconté sans extrait ni cinématique à montrer laisse le personnage à l'écran : plus d'image générale, ambiance comprise.
+Même choix quand la reconnaissance échoue. Appel réel `c729cb8f` : 4 extraits en 20 tours, mais 5 images générales notées 0, 0, 0,
+5, 0. Citation du tour 2 refusée parce que le modèle saute des mots : corrigé, rien d'inventé n'est accepté. Rejeu sur 86 notes,
+lot 1 → lot 2 : mauvaises vidéos gardées 8 → 1, bonnes 17 → 9, tours sans image 12 → 48. Allumé sur `sandbox-ulrich` seulement.
+**À publier avec l'accord d'Ulrich, puis à noter en appel réel.**
+[Constat et mesures](constat_moment_raconte_images_20261217.md) · [reprise lot 3](prompt_reprise_moment_raconte_lot_3.md).
+
 **L'image suit le moment raconté, lot 1 (17 décembre, code client, aucune migration, aucune Edge Function)** : réglage
 `TOLD_MOMENT` par environnement, **éteint partout**. Une question au modèle par réplique dit quel moment est raconté : son
 extrait d'abord (film pas vu), sinon sa cinématique, sinon aucune vidéo d'un moment précis. Un extrait choisi pendant une
 cinématique attend sa fin (choix d'Ulrich). Rejeu sur 81 notes : 17 mauvaises vidéos sur 23 disparaissent, mais 30 bonnes sur
 44 aussi ; pas plus lent ; qualité non prouvée. Frein trouvé : 46 des 53 vidéos reliées à un souvenir n'ont aucun texte écrit,
-dont les 33 extraits. **À publier puis à allumer sur `sandbox-ulrich` avec l'accord d'Ulrich, et à noter en appel réel.**
-[Constat et mesures](constat_moment_raconte_images_20261217.md) · [reprise lot 2](prompt_reprise_moment_raconte_lot_2.md).
+dont les 33 extraits. Publié (`fe1ad83f`), allumé sur `sandbox-ulrich` seulement, noté en appel réel : voir le lot 2.
+[Constat et mesures](constat_moment_raconte_images_20261217.md).
 
 **Images qui ne suivent pas le récit, constat (17 décembre, aucun code du jeu)** : appel réel « pas vu » : un seul extrait, au
 dernier tour, et 6 cinématiques sur 8 notées 0. Cause : l'app part des souvenirs envoyés au personnage et d'un mot commun, pas
