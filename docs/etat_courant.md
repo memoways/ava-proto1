@@ -1,3 +1,10 @@
+**Latence, lot 6 : attente des souvenirs (17 décembre, code client, aucune migration, aucune Edge Function)** : quand le
+joueur faisait une pause puis continuait, la recherche anticipée était jetée et l'app s'interdisait d'en relancer une
+(20 réponses sur 77 sur `sandbox-ulrich`). Elle peut maintenant repartir (3 recherches jetées au plus). Au banc, phrases avec
+pause : servie 13 fois sur 32 → 34 sur 34, souvenirs prêts 0,70 → 0,46 s après la décision, presque sans recherche en plus.
+Silence, interruption et demande à 480 ms inchangés. **À publier, puis mesurer sur un appel réel.**
+[Audit](audit_latence_2026-12-10.md) · [reprise lot 7](prompt_reprise_latence_audit_lot_7.md).
+
 **Mots mal compris, lot 3 (17 décembre, code client, aucune migration, aucune Edge Function)** : appel réel d'Ulrich sur le
 lot 2 publié : trois phrases hésitantes recollées, une seule coupure, dynamique jugée bonne. Au banc, « D'accord » donné en
 indice à Deepgram passe de 5 à 16 débuts corrects sur 24 ; « Ouais » essayé et écarté (abîme « Oui »). « Louise » manque

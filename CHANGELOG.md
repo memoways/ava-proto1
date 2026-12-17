@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Souvenirs prêts plus tôt après une pause] — 2026-12-17
+
+### Changed
+- Quand le joueur fait une pause puis continue, la recherche anticipée des souvenirs repart sur la phrase complète ; avant,
+  elle attendait la fin du tour. Au banc (voix de synthèse), souvenirs prêts 0,70 → 0,46 s après la décision pour ces phrases.
+
+### Limits
+- Aucun changement pour les phrases dites sans pause. Durée du silence, interruption et demande à 480 ms inchangées.
+- Gain à confirmer sur un appel réel : `docs/audit_latence_2026-12-10.md`, lot 6.
+
 ## [« D'accord » mal compris] — 2026-12-17
 
 ### Fixed

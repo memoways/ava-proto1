@@ -678,6 +678,66 @@ sur presque toutes les tentatives ; silence réel `-milestones.voice_end` vers 0
 interrompues sous 35 % (référence ci-dessus) ; Ulrich ne se sent pas coupé. Sinon, revenir à `words` dans l'admin.
 Rien n'est changé ailleurs ni en production.
 
+## Lot 6 : relancer la recherche après une pause (17 décembre 2026, code client, aucune migration)
+
+Accord d'Ulrich le 17 décembre, après diagnostic.
+
+### Où passe l'attente des souvenirs
+
+Lecture seule de `voice_turn_events`. Appel `f8419587` (9 réponses complètes) : souvenirs prêts 0,90 s après la décision.
+
+- La recherche complète dure environ 1 s vue du navigateur. Deux recherches partent ensemble, la plus lente compte.
+- Elle part environ 0,26 s avant le moment où le tour en a besoin : 480 ms de silence, puis 0,16 s de réponse de Deepgram.
+- Voyage répond en deux temps bien séparés : vecteur 0,19 s ou 0,62 s, reclassement 0,25 s ou 0,58 s. Dans cet appel le cas
+  lent est fréquent (5 vecteurs et 8 reclassements sur 17) ; le 16 décembre, 18 et 13 sur 140. **Cause non établie.**
+
+Pourquoi elle ne servait pas, réponses complètes depuis le 14 décembre, hors essais locaux :
+
+| Silence compté depuis | Réponses | A servi | Le joueur a repris après une pause | Décidé trop tôt (`voice_active`) | Autre |
+|---|---|---|---|---|---|
+| la voix (`sandbox-ulrich`) | 77 | 52 (68 %) | **20 (26 %)** | 3 | 2 |
+| les mots (autres sandbox) | 101 | 47 (47 %) | 11 (11 %) | **32 (32 %)** | 11 |
+
+Quand le joueur fait une pause puis continue, la première recherche est jetée. **La limite du lot 1 (une recherche jetée par
+prise de parole) interdisait d'en relancer une.** Exemple : « Max, tu te souviens… (pause) …de la ferme ? » : la recherche
+sur « Max, tu te souviens » était jetée, la bonne ne partait qu'après la décision.
+
+### Ce qui change
+
+`SOUVENIR_PREFETCH_MAX_DISCARDED` passe de 1 à 3 (`src/services/souvenirPrefetch.ts`). Rien d'autre : même demande à
+Deepgram à 480 ms, même silence, même interruption, même comparaison au caractère près avant de servir un souvenir.
+
+### Mesure (vrai Deepgram, vraie recherche de souvenirs de Max)
+
+Phrases écrites pour l'essai, avec une ou deux pauses, fr, en, de, plusieurs voix de synthèse. Ancien et nouveau mélangés au
+hasard, 96 passages ; on compte ceux dont la phrase entière est restée dans le tour.
+
+| Phrases avec pause | Ancien (32) | Nouveau (34) |
+|---|---|---|
+| Recherche anticipée utilisée | 13 | **34** |
+| Souvenirs prêts après la décision, médiane | 0,70 s | **0,46 s** |
+| Recherches par phrase | 1,59 | 1,62 |
+
+- **Presque aucune recherche en plus** : celle qui est relancée remplace celle que le tour faisait après coup.
+- **Phrases sans pause : aucun changement attendu.** Le gain touche environ une réponse sur quatre sur `sandbox-ulrich` ;
+  la médiane d'un appel bougera donc peu, ce sont les réponses les plus lentes qui raccourcissent.
+- **Mêmes souvenirs** : une recherche anticipée ne sert que pour la même question. Refaite à l'identique, la recherche rend
+  les mêmes souvenirs 14 fois sur 16 (variation du service) ; au banc, 44 sur 48 avec le nouveau code, 46 sur 48 avec l'ancien.
+
+### Essayé et écarté
+
+Chercher dès 200 ms de silence sur les mots affichés, sans attendre Deepgram. Deepgram n'affiche un texte qu'environ une fois
+par seconde. Sur tout texte affiché : deux fois plus de recherches. Sur les seules phrases qui semblent finies : 0,07 à 0,09 s
+de plus en moyenne sur la première série (96 passages), mais 0,01 à 0,02 s sur des phrases et des voix nouvelles
+(76 passages). Trop peu pour toucher la page.
+
+Limites : voix de synthèse. Une série a été jetée (le navigateur ralentissait les minuteries de la page cachée) ; le banc a
+maintenant une horloge à part. Coût non mesuré : environ 400 passages Deepgram, estimé à moins de 1 $, et environ
+1 400 appels à la recherche de souvenirs (Voyage).
+
+**Mesure réelle : à faire** au prochain appel d'Ulrich sur la version publiée. Attendu : `souvenir_prefetch_why_text_changed`
+presque absent.
+
 ## Garde-fous
 
 - Un gain n'est annoncé que mesuré : médiane sur ≥ 10 tours comparables, avant et après, même environnement.

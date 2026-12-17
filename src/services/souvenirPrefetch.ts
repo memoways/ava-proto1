@@ -18,8 +18,12 @@ export const SOUVENIR_PREFETCH_SILENCE_MS = 200;
  */
 export const PHRASE_ASK_SILENCE_MS = 480;
 const SILENCE_POLL_MS = 50;
-/** Early searches thrown away per spoken block before the turn; bounds the paid calls (two each with fusion). */
-export const SOUVENIR_PREFETCH_MAX_DISCARDED = 1;
+/**
+ * Early searches thrown away per spoken block before the turn; bounds the paid calls (two each with fusion).
+ * One was not enough: a player who paused then went on never got a second early search (latency lot 6,
+ * `docs/audit_latence_2026-12-10.md`). Two pauses leave one for the finished sentence.
+ */
+export const SOUVENIR_PREFETCH_MAX_DISCARDED = 3;
 
 export type SouvenirPrefetchStatus = "used" | "redone" | "absent";
 
