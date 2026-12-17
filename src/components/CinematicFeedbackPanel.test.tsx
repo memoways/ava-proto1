@@ -72,6 +72,17 @@ describe("CinematicFeedbackPanel", () => {
     expect(JSON.stringify(REAL_ROWS)).toBe(snapshot);
   });
 
+  it("counts the ratings of film extracts apart from the cinematics", async () => {
+    const extract = { ...REAL_ROWS[0], id: "x1", turn_index: 3, video_id: "ext-1", source: "live", kind: "rating", score: 1, comment_text: null,
+      structured: { presentation: "overlay", nature: "extract" }, created_at: "2026-12-12T10:00:00Z" } as unknown as FeedbackRecord;
+    const board = boardOf([...REAL_ROWS, extract]);
+    board.titles.set("ext-1", "Pneu crevé");
+    render(<CinematicFeedbackPanel days={30} writer={vi.fn()} generate={vi.fn()} load={async () => board} />);
+    const essentials = await screen.findByTestId("feedback-essentials");
+    expect(essentials.textContent).toMatch(/6 notes \(moyenne 4,0\/5\)/);
+    expect(screen.getByTestId("feedback-extract-summary").textContent).toMatch(/comptés à part : 1 note \(moyenne 1,0\/5\)/);
+  });
+
   it("filters by tester", async () => {
     render(<CinematicFeedbackPanel days={30} writer={vi.fn()} generate={vi.fn()} load={async () => boardOf(REAL_ROWS)} />);
     await screen.findByTestId("feedback-essentials");

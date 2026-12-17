@@ -235,7 +235,7 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                 onCheckedChange={(LIVE_TEST_MODE) => update({ LIVE_TEST_MODE })}
               />
               Mode test cinématiques (note en direct)
-              <InfoHint text="Pour tester les cinématiques en connaissance de cause : un bandeau le rappelle en jeu, et six pastilles 0 à 5 permettent de noter chaque cinématique pendant qu'elle joue (0 contresens, 1 gratuite, 2 faible, 3 acceptable, 4 juste, 5 renforce vraiment le moment). La note va dans le journal, jamais au personnage. Éteint par défaut, réglé pour cet environnement." />
+              <InfoHint text="Pour tester les cinématiques en connaissance de cause : un bandeau le rappelle en jeu, et six pastilles 0 à 5 permettent de noter chaque cinématique et chaque extrait du film pendant sa lecture (0 contresens, 1 gratuite, 2 faible, 3 acceptable, 4 juste, 5 renforce vraiment le moment). La note va dans le journal, jamais au personnage. Éteint par défaut, réglé pour cet environnement." />
             </label>
             <fieldset className="border-0 p-0" data-testid="smartphone-video-mode" aria-label="Présentation sur smartphone">
               <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2">

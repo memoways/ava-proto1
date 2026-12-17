@@ -953,7 +953,7 @@ export interface VideoTriggerSettings {
   SMARTPHONE_PAN_START: number;
   /**
    * Mode test cinématiques (chantier cinématiques, lot 2, éteint par défaut) : bandeau discret en jeu et note 0 à 5
-   * en direct pendant chaque cinématique, enregistrée dans `cinematic_feedback`. Rien n'est envoyé au personnage.
+   * en direct pendant chaque cinématique et chaque extrait du film, enregistrée dans `cinematic_feedback`. Rien n'est envoyé au personnage.
    */
   LIVE_TEST_MODE: boolean;
   /** Superposition : lien d'ambiance (émotion, enjeu, thème) quand aucun lien concret n'existe. */
