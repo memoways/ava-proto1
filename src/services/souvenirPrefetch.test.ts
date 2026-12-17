@@ -122,15 +122,29 @@ describe("souvenir prefetch", () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps one early search at a time and throws away at most one per spoken block", async () => {
+  it("searches again after each pause of the player, and the finished sentence is served early", async () => {
     const run = vi.fn(async (asked: SouvenirSearch) => found(asked.question));
     const prefetch = createSouvenirPrefetcher(run);
-    expect(prefetch.start(search("Je"), "s1")).toBe(true);
-    expect(prefetch.start(search("Je"), "s1")).toBe(false); // same search already running
-    prefetch.cancel(); // the player went on
-    expect(prefetch.start(search("Je voulais te demander"), "s1")).toBe(false);
-    expect(run).toHaveBeenCalledTimes(1);
-    expect((await prefetch.take(search("Je voulais te demander"), "s1")).status).toBe("redone");
+    for (const pause of ["Max,", "Max, tu te souviens"]) {
+      expect(prefetch.start(search(pause), "s1")).toBe(true);
+      expect(prefetch.start(search(pause), "s1")).toBe(false); // same search already running
+      prefetch.cancel("text_changed"); // the player went on
+    }
+    expect(prefetch.start(search("Max, tu te souviens de la ferme ?"), "s1")).toBe(true);
+    expect(await prefetch.take(search("Max, tu te souviens de la ferme ?"), "s1"))
+      .toMatchObject({ status: "used", result: found("Max, tu te souviens de la ferme ?") });
+    expect(run).toHaveBeenCalledTimes(3);
+  });
+
+  it("throws away at most three early searches per spoken block", async () => {
+    const run = vi.fn(async (asked: SouvenirSearch) => found(asked.question));
+    const prefetch = createSouvenirPrefetcher(run);
+    for (const text of ["a", "b", "c"]) {
+      expect(prefetch.start(search(text), "s1")).toBe(true);
+      prefetch.cancel("text_changed");
+    }
+    expect(prefetch.start(search("d"), "s1")).toBe(false);
+    expect(await prefetch.take(search("d"), "s1")).toMatchObject({ status: "redone", reason: "text_changed" });
     // The next block has its allowance back.
     expect(prefetch.start(search("Autre chose"), "s1")).toBe(true);
     prefetch.reset();
