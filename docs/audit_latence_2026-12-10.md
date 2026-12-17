@@ -735,8 +735,53 @@ Limites : voix de synthèse. Une série a été jetée (le navigateur ralentissa
 maintenant une horloge à part. Coût non mesuré : environ 400 passages Deepgram, estimé à moins de 1 $, et environ
 1 400 appels à la recherche de souvenirs (Voyage).
 
-**Mesure réelle : à faire** au prochain appel d'Ulrich sur la version publiée. Attendu : `souvenir_prefetch_why_text_changed`
-presque absent.
+**Mesure réelle : faite**, voir « Lot 7 ».
+
+## Lot 7 : mesure réelle du lot 6, lenteurs de Voyage (17 décembre, aucun code du jeu)
+
+### Le lot 6 en réel
+
+Appels d'Ulrich sur `sandbox-ulrich`, voix seule, mains libres, réponses complètes, temps comptés après la décision :
+
+| | Avant, `f8419587` (9 réponses) | Après, `91d34773` (14 réponses, site `8faea367`) |
+|---|---|---|
+| Recherche perdue après une pause (`why_text_changed`) | 4 | **0** |
+| Recherche anticipée utilisée | 5 | **12** |
+| Souvenirs prêts, médiane | 0,90 s | 0,87 s |
+| Contexte prêt après plus de 1 s | 4 | **1** |
+| Premier son, médiane | 2,27 s | 2,10 s |
+| Premier son, le plus lent | 4,38 s | **2,75 s** |
+
+Le défaut visé a disparu et les réponses les plus lentes ont raccourci ; la médiane bouge peu, comme prévu. Un seul appel de
+chaque côté : une part de l'écart peut venir du modèle. Avis d'Ulrich : les pauses marchaient bien la plupart du temps.
+
+### Voyage : d'où viennent les lenteurs
+
+521 vraies recherches depuis le 14 décembre, puis 140 recherches hors appel (`scripts/eval-judge/ragTiming.ts`), rythmes
+mélangés. Lent = 430 ms ou plus.
+
+| Rythme hors appel | Recherches | Vecteur lent | Reclassement lent |
+|---|---|---|---|
+| l'une après l'autre, sans repos | 56 | 11 | 9 |
+| deux en même temps | 56 | 10 | 7 |
+| après 20 s de repos | 21 | 3 | 6 |
+| après 60 s de repos | 7 | 2 | 3 |
+| **Total** | 140 | **26 (19 %)** | **25 (18 %)** |
+
+- **Ce n'est pas une connexion endormie** : sans aucun repos, le cas lent revient aussi souvent.
+- **Ce n'est pas la seule ouverture de connexion** : le profil a été relu 140 fois sur 140, signe d'un processus neuf à chaque
+  recherche ; pourtant 4 sur 5 sont rapides.
+- **Les deux étapes sont lentes indépendamment** : les deux à la fois 5 fois sur 140 (10 sur 521 en réel).
+- Le retard est presque fixe, environ + 0,43 s pour le vecteur et + 0,32 s pour le reclassement. Cela ressemble à une requête
+  servie par un chemin plus long, chez Voyage ou sur la route. **Non prouvé** : nos temps ne séparent pas les deux.
+
+**Conclusion : rien à corriger dans notre code.** Seul contournement vu : envoyer une deuxième demande identique après 0,3 s
+sans réponse et garder la première arrivée. Gain estimé : 0,1 à 0,15 s, sur une étape lente sur cinq, et souvent caché par la
+recherche anticipée ; il faudrait modifier `query-rag`. **Pas proposé.** Lecture refaisable si les lenteurs deviennent plus
+fréquentes (11 à 12 % en réel depuis le 14 décembre).
+
+Suite choisie pour le prochain lot : les images, pas la latence
+([constat](constat_moment_raconte_images_20261217.md)).
 
 ## Garde-fous
 
