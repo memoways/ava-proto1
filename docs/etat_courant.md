@@ -5,6 +5,12 @@ pause : servie 13 fois sur 32 → 34 sur 34, souvenirs prêts 0,70 → 0,46 s ap
 Silence, interruption et demande à 480 ms inchangés. **À publier, puis mesurer sur un appel réel.**
 [Audit](audit_latence_2026-12-10.md) · [reprise lot 7](prompt_reprise_latence_audit_lot_7.md).
 
+**Nouvelle adresse publique, préparation (17 décembre, trois Edge Functions, aucune migration)** : passage prévu de
+`proto1.parle-a-ava.com` à `www.experience.ou-est-ava.com`, avec redirection. `verify-public-access`,
+`redeem-test-invitation` et `manage-test-invitations` acceptent les deux adresses. **À redéployer par Lovable avant de
+brancher le domaine.** [Plan et ordre de bascule](plan_changement_adresse_publique.md) ·
+[reprise lot 2](prompt_reprise_adresse_publique_lot_2.md).
+
 **Mots mal compris, lot 3 (17 décembre, code client, aucune migration, aucune Edge Function)** : appel réel d'Ulrich sur le
 lot 2 publié : trois phrases hésitantes recollées, une seule coupure, dynamique jugée bonne. Au banc, « D'accord » donné en
 indice à Deepgram passe de 5 à 16 débuts corrects sur 24 ; « Ouais » essayé et écarté (abîme « Oui »). « Louise » manque
