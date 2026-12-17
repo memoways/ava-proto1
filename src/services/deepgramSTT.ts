@@ -58,6 +58,13 @@ export interface DeepgramUrlOverrides {
   language?: string;
 }
 
+/**
+ * Short replies Deepgram takes for another language while it listens to all of them ("D'accord" alone came back as
+ * "That's all" or in Persian). Measured on 17 December 2026: docs/constat_fins_de_phrases_coupees.md, lot 3.
+ * "Ouais" was tried and left out: it barely improved and damaged "Oui" and ordinary sentences.
+ */
+const MULTI_REPLY_KEYTERMS = ["D'accord"] as const;
+
 export function buildDeepgramWebSocketUrl(
   config: Pick<DeepgramConfig, "model" | "language">,
   options?: DeepgramUrlOverrides,
@@ -81,11 +88,10 @@ export function buildDeepgramWebSocketUrl(
   // Deepgram Nova-3 supports `keyterm` (prompting). The param may repeat; each
   // value is URL-encoded automatically by URLSearchParams. Cap at 100 (upstream
   // hard limit) and skip empties to avoid a 400.
-  const keyterms = (options?.keyterms ?? [])
+  const keyterms = [...(language === DEEPGRAM_DEFAULT_LANGUAGE ? MULTI_REPLY_KEYTERMS : []), ...(options?.keyterms ?? [])]
     .map((t) => (typeof t === "string" ? t.trim() : ""))
-    .filter(Boolean)
-    .slice(0, 100);
-  for (const term of keyterms) params.append("keyterm", term);
+    .filter(Boolean);
+  for (const term of [...new Set(keyterms)].slice(0, 100)) params.append("keyterm", term);
   if (language === DEEPGRAM_DEFAULT_LANGUAGE) {
     for (const hint of DEEPGRAM_INPUT_LANGUAGE_HINTS) params.append("language_hint", hint);
   }

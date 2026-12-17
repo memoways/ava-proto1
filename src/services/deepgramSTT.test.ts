@@ -134,6 +134,15 @@ describe("Deepgram token diagnostics", () => {
     expect(url.searchParams.getAll("language_hint")).toEqual([]);
   });
 
+  it("hints \"D'accord\" while every language is heard, once and within the 100-term limit", () => {
+    const keytermsFor = (language: string, keyterms?: string[]) =>
+      new URL(buildDeepgramWebSocketUrl({ model: "nova-3", language }, { keyterms })).searchParams.getAll("keyterm");
+    expect(keytermsFor("multi")).toEqual(["D'accord"]);
+    expect(keytermsFor("multi", ["Louise", "D'accord"])).toEqual(["D'accord", "Louise"]);
+    expect(keytermsFor("multi", Array.from({ length: 150 }, (_, i) => `term${i}`))).toHaveLength(100);
+    expect(keytermsFor("en-GB", ["Louise"])).toEqual(["Louise"]);
+  });
+
   it("appends each dictionary term as a repeated keyterm query param", () => {
     const url = new URL(
       buildDeepgramWebSocketUrl(

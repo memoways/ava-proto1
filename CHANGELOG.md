@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [« D'accord » mal compris] — 2026-12-17
+
+### Fixed
+- « D'accord » dit seul ou en début de phrase n'est plus si souvent pris pour de l'anglais ou du persan : le mot est donné
+  en indice à Deepgram quand toutes les langues sont écoutées (5 → 16 sur 24 au banc, voix de synthèse).
+
+### Changed
+- « Louise » entre dans la liste de mots par défaut. La liste enregistrée en ligne (Admin › STT) prime et reste à compléter.
+
+### Limits
+- « Ouais » dit seul reste souvent mal compris ; l'indice a été essayé et écarté, il abîmait « Oui ».
+
 ## [Derniers mots du joueur perdus ou reportés] — 2026-12-16
 
 ### Fixed
