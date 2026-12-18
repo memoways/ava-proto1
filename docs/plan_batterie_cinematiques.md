@@ -542,6 +542,22 @@ Plan « J-1.13 — Max pointe le fusil, souvenir suspendu (comparatif modèles) 
   `dnznrvs05pmza.cloudfront.net` et `api.notion.com` ajoutés à l'environnement cloud le 18/12).
 - Manche 2 proposée : les trois meilleurs × variantes B, C, D, plus 10 s. À valider, devis avant envoi.
 
+### Fait : comparatif de modèles Magnific sur l'image 175 (18 décembre 2026)
+
+Plan « J-3.12 — L'homme attaché, moment suspendu (Magnific) », 6 modèles lancés **par l'API Magnific** depuis le Space
+« Image 175 — moment suspendu (comparatif modèles) », 10 s, 16:9. [Rapport](eval/cinematiques_175_magnific_20261218.md).
+
+- **Voie Magnific par l'API** (remplace « tout passe par le site » du lot 4 ter) : le connecteur expose maintenant
+  `spaces_state`, `simulate_spaces` (devis exact par nœud), `spaces_run` (mode `singular`, un nœud à la fois),
+  `spaces_wait`, `creations_get` (adresses signées de téléchargement) et `video_generate`. Devis annoncé, **lancement
+  après l'accord d'Ulrich sur le total** ; pas de mode Relax par l'API. Hôte `pikaso.cdnpk.net` ajouté à
+  l'environnement cloud pour télécharger.
+- **Résultat** : 4 640 crédits. Seedance 2.5 (brouillon), Seedance 2.0 Fast et H3 Max / Turbo : 11/14 ; Seedance 2.0 Mini
+  6/14 (recompose le plan, ne boucle pas) ; Kling 2.5 refusé par le filtre (0 crédit). Aucun ne fait vraiment la brume ;
+  H3 laisse une vapeur au bout du canon.
+- **Brouillon Seedance 2.5** : finalisable en HD jusqu'au 1er janvier 2027 (`video_finalize_draft`), sinon à régénérer.
+- Notion : une ligne Plans, six lignes Essais (5 « Reçu », 1 « Échec »), toutes « À juger », vidéos brutes et ralenties ×2.
+
 ## 6. Lots (un par conversation)
 
 | Lot | Livrable | Validation | Autorisations propres au lot |

@@ -1,3 +1,11 @@
+**Cinématiques : comparatif de modèles Magnific sur l'image 175 (18 décembre, Notion et Magnific par l'API, aucun code
+applicatif)** : 6 modèles lancés depuis le Space, 10 s, même prompt « moment suspendu » (J-3.12, l'homme attaché au poteau),
+4 640 crédits Magnific. **Seedance 2.5 (brouillon), Seedance 2.0 Fast, MiniMax H3 Max et Turbo : 11/14**, boucle sans saut ;
+Seedance 2.0 Mini 6/14 (recompose le plan) ; Kling 2.5 refusé par le filtre, sans coût. Aucun ne fait vraiment la brume, et H3
+laisse une vapeur au bout du canon. Vidéos brutes et ralenties ×2 dans « Essais cinématiques », toutes « À juger ». **À faire par
+Ulrich : juger les vidéos ; finaliser le brouillon Seedance 2.5 avant le 1er janvier si on le garde.**
+[Rapport](eval/cinematiques_175_magnific_20261218.md) · [plan](plan_batterie_cinematiques.md).
+
 **Cinématiques : comparatif de modèles sur l'image 278, manche 1 (18 décembre, Notion et Runway, aucun code
 applicatif)** : 10 modèles, même prompt « souvenir suspendu » (J-1.13, Max pointe le fusil), 833 crédits Runway.
 Meilleurs : **Seedance 2.5 et 2.6 (12/12), MiniMax H3 Max (11/12, 30 crédits)**, boucle sans saut avec 278 en image
