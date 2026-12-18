@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques, comparatif de modèles Magnific sur l'image 175] — 2026-12-18
+
+### Added
+- Rapport `docs/eval/cinematiques_175_magnific_20261218.md` : 6 modèles vidéo Magnific sur l'image 175 (Space, 10 s), grille sur
+  14 points (brume ajoutée), boucle, fidélité, mouvement et son mesurés, comparaison Runway/Magnific pour Seedance 2.5 et
+  H3 Max, bande de visages agrandis.
+- Plan de batterie : section « Fait : comparatif de modèles Magnific sur l'image 175 », voie Magnific par l'API.
+
+### Limits
+- Aucun code applicatif. Tous les essais restent « À juger » dans Notion ; Kling 2.5 refusé par le filtre du fournisseur.
+
 ## [Cinématiques, comparatif de modèles sur l'image 278, manche 1] — 2026-12-18
 
 ### Added
