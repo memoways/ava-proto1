@@ -23,6 +23,7 @@ import {
   normalizeScore,
   TOTAL_STEPS,
 } from "./conversationalQuestionnaire";
+import { VIDEO_QUESTIONS_DIMENSION, type VideoQuestion } from "./questionnaireVideoQuestions";
 import { sessionUiText } from "./locale/uiText";
 import type { UiTextLookup } from "./locale/translations";
 import { UI_CATALOG, type UiTextKey } from "./locale/catalog";
@@ -32,6 +33,7 @@ export type FlowStep =
   | "answer"
   | "follow_up_pending"
   | "follow_up"
+  | "video_question"
   | "score_pending"
   | "score"
   | "wrap_up_choices"
@@ -60,6 +62,8 @@ export interface FlowState {
   choices: ConversationalQuickChoices;
   /** Dimensions for which a follow-up was already requested (answered or not): never twice. */
   followUpRequested: ConversationalDimensionKey[];
+  /** Questions on the videos seen, asked in their step in place of the follow-up; empty = none. */
+  videoPlan: readonly VideoQuestion[];
   /** Score shown for confirmation, never applied silently. */
   proposedScore: ConversationalScore;
   /** Where the proposal comes from: the participant's own words, or the model. */
@@ -135,7 +139,7 @@ export function stepTitle(state: FlowState, uiText: UiTextLookup = sessionUiText
   return playerDimensionLabel(currentDimension(state), uiText);
 }
 
-export function startFlow(questions: Record<ConversationalDimensionKey, string>): FlowState {
+export function startFlow(questions: Record<ConversationalDimensionKey, string>, videoPlan: readonly VideoQuestion[] = []): FlowState {
   const dimensions = {} as Record<ConversationalDimensionKey, DimensionAnswer>;
   for (const key of CONVERSATIONAL_DIMENSIONS) dimensions[key] = emptyDimensionAnswer(questions[key]);
   return {
@@ -144,6 +148,7 @@ export function startFlow(questions: Record<ConversationalDimensionKey, string>)
     dimensions,
     choices: emptyQuickChoices(),
     followUpRequested: [],
+    videoPlan,
     proposedScore: null,
     proposedSource: null,
   };
@@ -190,9 +195,39 @@ export function submitAnswer(state: FlowState, text: string): FlowState {
   if (!answer) return state;
   const key = currentDimension(state);
   const dimensions = patch(state, key, { answer });
+  if (key === VIDEO_QUESTIONS_DIMENSION && state.videoPlan.length) return askVideoQuestion(state, dimensions, 0);
   if (canRequestFollowUp(state)) {
     return { ...state, dimensions, step: "follow_up_pending", followUpRequested: [...state.followUpRequested, key] };
   }
+  return toScore(state, dimensions);
+}
+
+/** Shows one planned question; only a question really shown is recorded. */
+function askVideoQuestion(state: FlowState, dimensions: FlowState["dimensions"], rank: number): FlowState {
+  const key = currentDimension(state);
+  const { videoId, reason, question } = state.videoPlan[rank];
+  const asked = [...(dimensions[key].video_questions ?? []), { video_id: videoId, reason, question, answer: "" }];
+  return { ...state, step: "video_question", dimensions: { ...dimensions, [key]: { ...dimensions[key], video_questions: asked } } };
+}
+
+/** The video question on screen, with its rank; null outside that step. */
+export function currentVideoQuestion(state: FlowState): { question: string; rank: number; total: number } | null {
+  if (state.step !== "video_question") return null;
+  const asked = state.dimensions[currentDimension(state)].video_questions ?? [];
+  const last = asked[asked.length - 1];
+  return last ? { question: last.question, rank: asked.length, total: state.videoPlan.length } : null;
+}
+
+/** Answer to the video question on screen (empty = « Passer »), then the next one, then the score. */
+export function submitVideoAnswer(state: FlowState, text: string): FlowState {
+  if (state.step !== "video_question") return state;
+  const key = currentDimension(state);
+  const asked = state.dimensions[key].video_questions ?? [];
+  const dimensions = patch(state, key, {
+    video_questions: asked.map((item, index) => (index === asked.length - 1 ? { ...item, answer: text.trim() } : item)),
+  });
+  if (asked.length < state.videoPlan.length) return askVideoQuestion(state, dimensions, asked.length);
+  // The score stays that of the step: it is read on the main answer, never on a comment about one video.
   return toScore(state, dimensions);
 }
 

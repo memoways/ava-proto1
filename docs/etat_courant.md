@@ -1,3 +1,9 @@
+**Questionnaire contextuel, lot 1 : questions sur les vidéos vues (18 décembre, code client, aucune migration, aucune Edge
+Function)** : curseur 0 à 4 par environnement (Admin › Données › Questionnaires › Questions), **défaut 1 partout**. Les questions
+viennent à l'étape « Immersion et émotion », à la place de la relance : d'abord les vidéos les plus douteuses de l'appel, puis une
+ou deux qui semblent avoir marché. Aucune vidéo vue : aucune question sur les vidéos. Aucun titre montré. **À publier avec l'accord
+d'Ulrich.** [Plan et limites](plan_questionnaire_contextuel.md) · [reprise lot 2](prompt_reprise_questionnaire_contextuel_lot_2.md).
+
 **L'image suit le moment raconté, lot 4 (18 décembre, code client, aucune migration, aucune Edge Function)** : lot 3 publié
 (`5323ceac`), appel réel `ff0b5f3d` (film pas vu, 25 tours) : 6 cinématiques (moyenne 3,5) et 5 extraits, dont 3 restés sans note
 faute de temps. Trois ajouts : en mode test, une vidéo non notée **se note après coup**, une fois la conversation revenue ; réglage

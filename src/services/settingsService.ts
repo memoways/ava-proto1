@@ -625,8 +625,11 @@ export interface QuestionnaireQuestionsSettings {
   complementary: Record<ConversationalDimensionKey, string[]>;
   /** An answer of at most this many words may get a complementary question; 0 = never. */
   shortAnswerMaxWords: number;
+  /** Questions about videos really seen, at most (contextual lot 1); 0 = none. */
+  videoQuestions: number;
 }
 
+export const MAX_VIDEO_QUESTIONS = 4;
 export const MAX_SHORT_ANSWER_WORDS = 50;
 export const MAX_COMPLEMENTARY_PER_DIMENSION = 20;
 
@@ -635,6 +638,8 @@ export function defaultQuestionnaireQuestionsSettings(): QuestionnaireQuestionsS
     questions: baseDimensionQuestions(),
     complementary: Object.fromEntries(CONVERSATIONAL_DIMENSIONS.map((key) => [key, [] as string[]])) as Record<ConversationalDimensionKey, string[]>,
     shortAnswerMaxWords: 8,
+    // One takes the place of the step's follow-up: the questionnaire is no longer than before.
+    videoQuestions: 1,
   };
 }
 
@@ -656,6 +661,10 @@ export function mergeQuestionnaireQuestionsSettings(
   merged.shortAnswerMaxWords = typeof words === "number" && Number.isInteger(words) && words >= 0 && words <= MAX_SHORT_ANSWER_WORDS
     ? words
     : base.shortAnswerMaxWords;
+  const videos = value?.videoQuestions;
+  merged.videoQuestions = typeof videos === "number" && Number.isInteger(videos) && videos >= 0 && videos <= MAX_VIDEO_QUESTIONS
+    ? videos
+    : base.videoQuestions;
   return merged;
 }
 

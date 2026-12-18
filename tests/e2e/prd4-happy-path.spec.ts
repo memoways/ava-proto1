@@ -2440,6 +2440,45 @@ for (const followUp of ["Qu'est-ce qui accrochait, exactement ?", "fail"] as con
   });
 }
 
+test("questionnaire : la vidéo vue est demandée à l'étape d'immersion, à la place de la relance, sans son titre", async ({ page }) => {
+  test.setTimeout(90_000);
+  const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Montre-moi le souvenir familial."];
+  const longReply = "Je me souviens de ce dimanche au bord du lac, le vent soufflait fort, les bateaux rentraient au port et la lumière tombait doucement sur l'eau.";
+  const fakes = await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true,
+    characterReplies: [undefined, undefined, longReply] as unknown as string[],
+    conversationalQuestionnaire: { followUp: null }, extraSettings: OVERLAY_SETTINGS,
+    videoFields: { title: "Max découvre le secret", ai_description: "Un homme marche dans la neige.", on_screen: ["Max"] } });
+  await speakThreeTurns(page, transcripts, 3_000);
+  await expect(overlayRoot(page)).toBeVisible({ timeout: 10_000 });
+  await endCinematicVideo(page);
+  await expect(overlayRoot(page)).toHaveCount(0, { timeout: 10_000 });
+  await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
+  await page.getByRole("button", { name: "Terminer et répondre au questionnaire", exact: true }).click();
+  await page.getByRole("button", { name: "Je réponds", exact: true }).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await cutQuestionnaireMic(page);
+  for (let i = 0; i < 4; i += 1) {
+    await page.getByLabel("Votre réponse", { exact: true }).fill(`Réponse ${i + 1}, parce que c'était clair.`);
+    await submitQuestionnaireAnswer(page, "Votre réponse");
+    if (i === 3) {
+      await expect(page.getByRole("heading", { name: /pendant la conversation : Max, dans la neige\. Qu'en avez-vous pensé/ })).toBeVisible();
+      await expect(page.getByText("Max découvre le secret")).toHaveCount(0);
+      await page.screenshot({ path: "output/playwright/questionnaire-video-vue.png", fullPage: true });
+      await page.getByLabel("Votre réponse à cette question").fill("Elle est arrivée trop tôt.");
+      await submitQuestionnaireAnswer(page, "Votre réponse à cette question");
+    }
+    await page.getByRole("button", { name: "Je préfère ne pas noter" }).click();
+    await page.getByRole("button", { name: "Question suivante", exact: true }).click();
+  }
+  // The question really asked reaches Notion through the existing follow-up, no new field to read.
+  await expect.poll(() => JSON.stringify(fakes.getSyncQuestionnaireBodies().at(-1) ?? null)).toContain("Elle est arrivée trop tôt.");
+  const last = fakes.getSyncQuestionnaireBodies().at(-1) as { questionnaire: { dimensions: { immersion: unknown } } };
+  expect(last.questionnaire.dimensions.immersion).toMatchObject({
+    follow_up: { question: expect.stringContaining("Max, dans la neige"), answer: "Elle est arrivée trop tôt." },
+    video_questions: [{ video_id: CINEMATIC_E2E_VIDEO_ID, reason: "doubtful" }],
+  });
+});
+
 test("une réponse vocale plus longue que le watchdog est lue jusqu'au bout", async ({ page }) => {
   // Three sentences: a first exchange is capped there (speech crescendo).
   const longResponse = "D'accord, je vais reprendre calmement. La tension à la maison est palpable. Emma et moi ne nous parlons presque plus, et Léo comme Ava restent profondément affectés, et j'essaie de les protéger sans toujours savoir si je fais les bons choix.";

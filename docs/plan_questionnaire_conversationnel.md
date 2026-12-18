@@ -561,3 +561,6 @@ et idées, propositions, tout retour. [Reprise lot 7 ter](prompt_reprise_questio
   Sans code : reformuler la question dans l'onglet (« Si des vidéos sont apparues… »).
 - **Non traité, sur demande seulement** : information essentielle éditable, envoi de la synthèse par email, « Points à
   couvrir » de la tâche Notion. Publication : aucune faite par l'agent.
+
+Suite (18 décembre 2026) : questions liées à ce que le joueur a vécu, dont le constat « vidéos intercalaires » ci-dessus, traité :
+[plan_questionnaire_contextuel.md](plan_questionnaire_contextuel.md).

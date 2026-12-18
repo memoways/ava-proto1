@@ -16,10 +16,12 @@ import {
   loadQuestionnaireQuestionsSettingsFromDB,
   MAX_COMPLEMENTARY_PER_DIMENSION,
   MAX_SHORT_ANSWER_WORDS,
+  MAX_VIDEO_QUESTIONS,
   mergeQuestionnaireQuestionsSettings,
   saveQuestionnaireQuestionsSettingsToDB,
   type QuestionnaireQuestionsSettings,
 } from "@/services/settingsService";
+import { VIDEO_QUESTIONS_DIMENSION, workedShare } from "@/services/questionnaireVideoQuestions";
 import type { ConversationalDimensionKey } from "@/types";
 
 /** Text as typed: complementary questions one per line, normalised only on save. */
@@ -27,6 +29,16 @@ interface Draft {
   questions: Record<ConversationalDimensionKey, string>;
   complementary: Record<ConversationalDimensionKey, string>;
   words: string;
+  videoQuestions: number;
+}
+
+/** What the chosen number adds to the questionnaire, in the author's words. */
+function videoQuestionsEffect(count: number): string {
+  if (count === 0) return "Aucune question sur une vidéo précise. La relance habituelle reste.";
+  if (count === 1) return "1 question, sur la vidéo la plus douteuse. Elle prend la place de la relance : au plus une question en plus, comme avant.";
+  const worked = workedShare(count);
+  const doubtful = count - worked;
+  return `${count} questions au plus : ${doubtful} sur ${doubtful > 1 ? "les vidéos les plus douteuses" : "la vidéo la plus douteuse"}, ${worked} sur ${worked > 1 ? "celles qui semblent" : "celle qui semble"} avoir le mieux marché. Jusqu'à ${count - 1} question${count > 2 ? "s" : ""} de plus qu'avec une seule.`;
 }
 
 function toDraft(settings: QuestionnaireQuestionsSettings): Draft {
@@ -36,6 +48,7 @@ function toDraft(settings: QuestionnaireQuestionsSettings): Draft {
       CONVERSATIONAL_DIMENSIONS.map((key) => [key, settings.complementary[key].join("\n")]),
     ) as Draft["complementary"],
     words: String(settings.shortAnswerMaxWords),
+    videoQuestions: settings.videoQuestions,
   };
 }
 
@@ -47,6 +60,7 @@ function fromDraft(draft: Draft): QuestionnaireQuestionsSettings {
       CONVERSATIONAL_DIMENSIONS.map((key) => [key, draft.complementary[key].split("\n")]),
     ) as QuestionnaireQuestionsSettings["complementary"],
     shortAnswerMaxWords: words,
+    videoQuestions: draft.videoQuestions,
   });
 }
 
@@ -104,7 +118,8 @@ export default function QuestionnaireQuestionsEditor() {
           <p>
             Une question complémentaire n'est pas une relance : elle peut partir quand la réponse est courte. Le modèle
             choisit dans votre liste (ou rien) et le texte est envoyé tel quel. Si l'information essentielle de l'étape
-            manque, la relance habituelle passe avant. Au plus une question en plus par étape.
+            manque, la relance habituelle passe avant. Au plus une question en plus par étape, sauf pour
+            les vidéos vues (curseur ci-dessous).
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -132,6 +147,32 @@ export default function QuestionnaireQuestionsEditor() {
           onChange={(event) => setDraft({ ...draft, words: event.target.value })}
         />
         <span className="text-sm text-muted-foreground">mots (0 = jamais de complémentaire)</span>
+      </div>
+
+      <div className="max-w-2xl space-y-3 rounded-lg border p-4" data-testid="questionnaire-video-questions">
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor="questionnaire-video-questions">Questions sur les vidéos vues</Label>
+          <span className="font-mono text-lg text-foreground">{draft.videoQuestions}</span>
+        </div>
+        <input
+          id="questionnaire-video-questions"
+          type="range"
+          min={0}
+          max={MAX_VIDEO_QUESTIONS}
+          step={1}
+          className="h-6 w-full cursor-pointer accent-primary"
+          value={draft.videoQuestions}
+          onChange={(event) => setDraft({ ...draft, videoQuestions: Number(event.target.value) })}
+        />
+        <div className="flex justify-between px-1.5 text-xs text-muted-foreground" aria-hidden>
+          {Array.from({ length: MAX_VIDEO_QUESTIONS + 1 }, (_, value) => <span key={value}>{value}</span>)}
+        </div>
+        <p className="text-sm text-foreground" role="status">{videoQuestionsEffect(draft.videoQuestions)}</p>
+        <p className="text-sm text-muted-foreground">
+          Posées à l'étape « {DIMENSION_LABELS[VIDEO_QUESTIONS_DIMENSION]} », seulement sur des vidéos vraiment vues ; chacune peut être
+          passée. Une vidéo est douteuse si elle a reçu une mauvaise note en mode test, si elle a été coupée avant la fin
+          ou si l'app hésitait en la choisissant. Sans vidéo vue, vos questions qui parlent de vidéos ne sont pas posées non plus.
+        </p>
       </div>
 
       {CONVERSATIONAL_DIMENSIONS.map((key, index) => (

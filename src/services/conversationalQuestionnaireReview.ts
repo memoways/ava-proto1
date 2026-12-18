@@ -23,10 +23,12 @@ import {
   normalizeQuickChoices,
   normalizeScore,
   TOTAL_STEPS,
+  withVideoFollowUp,
 } from "./conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "./conversationalQuestionnaireFlow";
 
-export type EditableField = "answer" | "follow_up";
+/** A number: the rank of a question about a video seen. */
+export type EditableField = "answer" | "follow_up" | number;
 
 export interface ReviewState {
   /** Dimensions as captured during the conversation, kept to detect edits. */
@@ -42,7 +44,11 @@ function clone(dimensions: Record<ConversationalDimensionKey, DimensionAnswer>) 
   const copy = {} as Record<ConversationalDimensionKey, DimensionAnswer>;
   for (const key of CONVERSATIONAL_DIMENSIONS) {
     const d = dimensions[key];
-    copy[key] = { ...d, follow_up: d.follow_up ? { ...d.follow_up } : null };
+    copy[key] = {
+      ...d,
+      follow_up: d.follow_up ? { ...d.follow_up } : null,
+      ...(d.video_questions ? { video_questions: d.video_questions.map((item) => ({ ...item })) } : {}),
+    };
   }
   return copy;
 }
@@ -75,6 +81,10 @@ export function editDimensionText(
   const current = state.dimensions[key];
   let next: DimensionAnswer;
   if (field === "answer") next = { ...current, answer: text };
+  else if (typeof field === "number") {
+    if (!current.video_questions?.[field]) return state;
+    next = { ...current, video_questions: current.video_questions.map((item, index) => (index === field ? { ...item, answer: text } : item)) };
+  }
   else {
     if (!current.follow_up) return state;
     next = { ...current, follow_up: { ...current.follow_up, answer: text } };
@@ -108,6 +118,7 @@ export function isEditedByUser(state: ReviewState): boolean {
     const b = state.dimensions[key];
     return norm(a.answer) !== norm(b.answer)
       || norm(a.follow_up?.answer) !== norm(b.follow_up?.answer)
+      || (a.video_questions ?? []).some((item, index) => norm(item.answer) !== norm(b.video_questions?.[index]?.answer))
       || a.score !== b.score;
   });
 }
@@ -150,11 +161,12 @@ export function buildFinalQuestionnaire(
   const dimensions = {} as Record<ConversationalDimensionKey, DimensionAnswer>;
   for (const key of CONVERSATIONAL_DIMENSIONS) {
     const d = state.dimensions[key];
-    dimensions[key] = {
+    dimensions[key] = withVideoFollowUp({
       ...d,
       answer: norm(d.answer),
       follow_up: d.follow_up ? { question: d.follow_up.question, answer: norm(d.follow_up.answer) } : null,
-    };
+      ...(d.video_questions ? { video_questions: d.video_questions.map((item) => ({ ...item, answer: norm(item.answer) })) } : {}),
+    });
   }
   const email = state.email.trim();
   return {

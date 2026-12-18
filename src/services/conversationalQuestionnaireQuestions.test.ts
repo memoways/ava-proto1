@@ -53,6 +53,27 @@ describe("réglage des questions (v2 lot 8)", () => {
   });
 });
 
+describe("questions sur les vidéos vues (contextuel, lot 1)", () => {
+  const merge = (videoQuestions: unknown) =>
+    mergeQuestionnaireQuestionsSettings(defaultQuestionnaireQuestionsSettings(), { videoQuestions } as never).videoQuestions;
+
+  it("une par défaut, de 0 à 4, une valeur invalide garde le défaut", () => {
+    expect([0, 1, 2, 3, 4].map(merge)).toEqual([0, 1, 2, 3, 4]);
+    expect([undefined, "3", -1, 5, 1.5, null].map(merge)).toEqual([1, 1, 1, 1, 1, 1]);
+  });
+
+  it("aucune vidéo vue : ni suggestion au modèle, ni relance du modèle sur une vidéo", async () => {
+    const characters: FollowUpRequest = { ...request, dimension: "characters" };
+    const seen: FollowUpRequest = { ...characters, context: { ...context, cinematics: [{ id: "v1", partial: false }] } };
+    const text = (value: FollowUpRequest) => buildFollowUpMessages("P", value).map((message) => message.content).join("\n");
+    expect(text(characters)).not.toContain("scènes du film");
+    expect(text(seen)).toContain("scènes du film");
+    const llm = vi.fn(async () => '{"follow_up": "Que pensez-vous des vidéos ?"}');
+    expect(await requestFollowUp(characters, { llm, prompt: "P", timeoutMs: 1000 })).toBeNull();
+    expect(await requestFollowUp(seen, { llm, prompt: "P", timeoutMs: 1000 })).toBe("Que pensez-vous des vidéos ?");
+  });
+});
+
 describe("questions complémentaires (v2 lot 8)", () => {
   it("n'offre la liste qu'à une réponse courte", () => {
     expect(countWords("Euh, oui — voilà !")).toBe(3);

@@ -8,6 +8,7 @@ import {
   canRequestFollowUp,
   confirmScore,
   currentDimension,
+  currentVideoQuestion,
   detectSpokenScore,
   progressValueText,
   proposableScore,
@@ -17,6 +18,7 @@ import {
   submitAnswer,
   submitFollowUpAnswer,
   submitProfile,
+  submitVideoAnswer,
   submitWrapUpChoices,
   validatedStepCount,
   type FlowState,
@@ -210,5 +212,46 @@ describe("questionnaire mode setting", () => {
     expect(normalizeQuestionnaireMode("anything")).toBe("prd4");
     expect(normalizeQuestionnaireMode(true)).toBe("prd4");
     expect(normalizeQuestionnaireMode("conversational")).toBe("conversational");
+  });
+});
+
+describe("questions about the videos seen", () => {
+  const videoPlan = [
+    { videoId: "v1", question: "Vidéo 1 ?", reason: "doubtful" as const },
+    { videoId: "v2", question: "Vidéo 2 ?", reason: "worked" as const },
+  ];
+  const atImmersion = (plan: typeof videoPlan) => {
+    let state = submitProfile(startFlow(questions, plan), { age: "26–35", familiarity: "Parfois" });
+    while (currentDimension(state) !== "immersion") state = runDimension(state, "Réponse", 3);
+    return state;
+  };
+
+  it("take the place of the follow-up, one after the other, and only those shown are recorded", () => {
+    let state = submitAnswer(atImmersion(videoPlan), "Touchant, parce que sombre.");
+    expect(state.step).toBe("video_question");
+    expect(currentVideoQuestion(state)).toEqual({ question: "Vidéo 1 ?", rank: 1, total: 2 });
+    expect(state.dimensions.immersion.video_questions).toHaveLength(1);
+    state = submitVideoAnswer(state, " Trop longue. ");
+    expect(currentVideoQuestion(state)).toEqual({ question: "Vidéo 2 ?", rank: 2, total: 2 });
+    state = submitVideoAnswer(state, "");
+    expect(state.step).not.toBe("video_question");
+    expect(state.step).not.toBe("follow_up_pending");
+    expect(state.followUpRequested).not.toContain("immersion");
+    expect(state.dimensions.immersion.video_questions).toEqual([
+      { video_id: "v1", reason: "doubtful", question: "Vidéo 1 ?", answer: "Trop longue." },
+      { video_id: "v2", reason: "worked", question: "Vidéo 2 ?", answer: "" },
+    ]);
+    expect(state.dimensions.immersion.follow_up).toBeNull();
+  });
+
+  it("change nothing in the step when no video is planned", () => {
+    const state = submitAnswer(atImmersion([]), "Touchant.");
+    expect(state.step).toBe("follow_up_pending");
+    expect(state.dimensions.immersion.video_questions).toBeUndefined();
+  });
+
+  it("leave the other steps with their follow-up", () => {
+    const state = submitAnswer(submitProfile(startFlow(questions, videoPlan), { age: null, familiarity: null }), "Bien.");
+    expect(state.step).toBe("follow_up_pending");
   });
 });

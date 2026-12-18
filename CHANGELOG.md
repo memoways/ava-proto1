@@ -4,6 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaire contextuel, lot 1] — 2026-12-18
+
+### Added
+- Questions sur les vidéos réellement vues, extraits et cinématiques, à l'étape « Immersion et émotion ». Curseur de 0 à 4 par
+  environnement, 1 par défaut. Les vidéos les plus douteuses d'abord ; à partir de 2, une ou deux qui semblent avoir marché.
+- Textes en français, anglais, allemand et espagnol, sans titre ni élément de l'histoire.
+- `dimensions.immersion.video_questions` garde la question posée, la réponse, la vidéo et la raison du choix.
+
+### Changed
+- La première question vidéo prend la place de la relance d'immersion. Les questions générales de l'onglet sur les vidéos laissent
+  la place aux questions adaptées.
+
+### Fixed
+- Aucune vidéo vue : plus aucune question sur les vidéos, ni de la liste de l'onglet, ni du modèle.
+
+### Limits
+- Les notes des appels passés ne servent pas au choix : elles sont réservées aux admins.
+
 ## [L'image suit le moment raconté, lot 4] — 2026-12-18
 
 ### Added
