@@ -527,6 +527,21 @@ Deux essais Seedance 2.0 sur Magnific (3360 crédits), [rapport](eval/cinematiqu
   « ambiance à l'hôtel » → plan « Créer », « À préparer », une seule ligne. Le moment « devant le chalet » montre ses
   plans et la vidéo J-1.08 « à retester ». Le retest en appel reste à faire.
 
+### Fait : comparatif de modèles sur l'image 278, manche 1 (18 décembre 2026)
+
+Plan « J-1.13 — Max pointe le fusil, souvenir suspendu (comparatif modèles) », 10 essais Runway, même prompt A,
+833 crédits. [Rapport](eval/cinematiques_278_comparatif_modeles_20261218.md).
+
+- **Service** : Runway, ajouté avec l'accord d'Ulrich (Higgsfield : image absente du tableau ; Magnific : pas de
+  génération par le connecteur). Dépôt de l'image : `init_upload`, PUT S3, `complete_upload` ; devis `estimate_cost`.
+- **Meilleurs** : Seedance 2.5 et 2.6 (12/12), MiniMax H3 Max (11/12, 30 crédits). Image de fin = 278 : boucle sans
+  saut chez eux. Veo 3.1 et Kling 4.5 amplifient le micro-jeu en sanglot ; Gen-4.5 tire ; Gemini bloqué par son filtre.
+- **Ralenti ×2** gratuit en local (`minterpolate` puis `setpts=2*PTS`, `atempo=0.5`), joint à la ligne Essais à côté
+  de la vidéo brute. Saut de boucle mesuré par SSIM dernière/première image, et par le pic d'écart entre images.
+- **Vidéos dans Notion** : `notion-create-file-upload`, puis POST multipart depuis le conteneur (hôtes
+  `dnznrvs05pmza.cloudfront.net` et `api.notion.com` ajoutés à l'environnement cloud le 18/12).
+- Manche 2 proposée : les trois meilleurs × variantes B, C, D, plus 10 s. À valider, devis avant envoi.
+
 ## 6. Lots (un par conversation)
 
 | Lot | Livrable | Validation | Autorisations propres au lot |

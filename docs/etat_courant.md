@@ -1,3 +1,10 @@
+**Cinématiques : comparatif de modèles sur l'image 278, manche 1 (18 décembre, Notion et Runway, aucun code
+applicatif)** : 10 modèles, même prompt « souvenir suspendu » (J-1.13, Max pointe le fusil), 833 crédits Runway.
+Meilleurs : **Seedance 2.5 et 2.6 (12/12), MiniMax H3 Max (11/12, 30 crédits)**, boucle sans saut avec 278 en image
+de fin. Vidéos brutes et ralenties ×2 dans « Essais cinématiques », toutes « À juger ». **À faire par Ulrich : juger les
+vidéos et valider la manche 2.** [Rapport](eval/cinematiques_278_comparatif_modeles_20261218.md) ·
+[reprise manche 2](prompt_reprise_batterie_278_manche_2.md).
+
 **Questionnaire contextuel, lot 1 : questions sur les vidéos vues (18 décembre, code client, aucune migration, aucune Edge
 Function)** : curseur 0 à 4 par environnement (Admin › Données › Questionnaires › Questions), **défaut 1 partout**. Les questions
 viennent à l'étape « Immersion et émotion », à la place de la relance : d'abord les vidéos les plus douteuses de l'appel, puis une

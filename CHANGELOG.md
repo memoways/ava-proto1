@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques, comparatif de modèles sur l'image 278, manche 1] — 2026-12-18
+
+### Added
+- Rapport `docs/eval/cinematiques_278_comparatif_modeles_20261218.md` : 10 modèles vidéo Runway sur l'image 278, même
+  prompt, grille de lecture sur 12 points, boucle et son mesurés, leçons pour le prompt et manche 2 proposée.
+- Plan de batterie : section « Fait : comparatif de modèles sur l'image 278 ».
+
+### Limits
+- Aucun code applicatif. Tous les essais restent « À juger » dans Notion.
+
 ## [Questionnaire contextuel, lot 1] — 2026-12-18
 
 ### Added
