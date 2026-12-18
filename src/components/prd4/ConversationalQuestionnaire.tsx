@@ -48,6 +48,7 @@ import {
   applyInferredScore,
   confirmScore,
   currentDimension,
+  currentVideoQuestion,
   isPending,
   currentStepNumber,
   progressValueText,
@@ -58,6 +59,7 @@ import {
   submitAnswer,
   submitFollowUpAnswer,
   submitProfile,
+  submitVideoAnswer,
   submitWrapUpChoices,
   validatedStepCount,
   type FlowState,
@@ -65,6 +67,7 @@ import {
   type ScoreSource,
 } from "@/services/conversationalQuestionnaireFlow";
 import { complementaryCandidates, type FollowUpRequest } from "@/services/conversationalFollowUp";
+import type { VideoQuestion } from "@/services/questionnaireVideoQuestions";
 import type { QuestionnaireQuestionsSettings } from "@/services/settingsService";
 import type { ScoreInferenceRequest } from "@/services/conversationalScoreInference";
 import { isTouchLayout, questionnaireLayoutFor, type QuestionnaireLayout } from "@/services/conversationalQuestionnaireLayout";
@@ -78,6 +81,8 @@ interface Props {
   questions: Record<ConversationalDimensionKey, string>;
   /** Back-office complementary questions; absent = follow-ups only. */
   complementary?: Pick<QuestionnaireQuestionsSettings, "complementary" | "shortAnswerMaxWords">;
+  /** Questions about the videos seen (`planVideoQuestions`); absent = none. */
+  videoQuestions?: readonly VideoQuestion[];
   sessionContext: ConversationalSessionContext;
   /** Resolves to a follow-up question or null (none, failure, timeout). */
   requestFollowUp: (request: FollowUpRequest, signal: AbortSignal) => Promise<string | null>;
@@ -440,9 +445,9 @@ function WrapUpChoicesStep({ layout, mic, onSubmit }: { layout: QuestionnaireLay
 
 const noScore = async () => null;
 
-const ConversationalQuestionnaire = ({ questions, complementary, sessionContext, requestFollowUp, requestScore = noScore, onSave, onProgress, onSkip, submitting }: Props) => {
+const ConversationalQuestionnaire = ({ questions, complementary, videoQuestions, sessionContext, requestFollowUp, requestScore = noScore, onSave, onProgress, onSkip, submitting }: Props) => {
   const uiText = useUiText();
-  const [state, setState] = useState<FlowState>(() => startFlow(questions));
+  const [state, setState] = useState<FlowState>(() => startFlow(questions, videoQuestions));
   /** Set by « D'accord » on the welcome screen: the row is created from then on. */
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const progressRef = useRef(onProgress);
@@ -469,7 +474,10 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
   const touch = isTouchLayout(layout);
   const quickStep = state.step === "profile" || state.step === "wrap_up_choices";
   const sideBySide = layout === "desktop" && state.step !== "review" && !quickStep;
-  const answering = state.step === "answer" || state.step === "follow_up";
+  const answering = state.step === "answer" || state.step === "follow_up" || state.step === "video_question";
+  const video = currentVideoQuestion(state);
+  // Two video questions follow each other in the same step: the rank tells them apart.
+  const videoRank = video?.rank ?? 0;
   // The microphone is the participant's choice: nothing opens until « Activer le micro ».
   const [micChosen, setMicChosen] = useState(false);
   const wantListening = !!startedAt && answering && micChosen && !editing && !mic.off;
@@ -479,9 +487,9 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
   useEffect(() => {
     if (wantListening) void listen();
     else void finish();
-  }, [wantListening, state.index, state.step, listen, finish]);
+  }, [wantListening, state.index, state.step, videoRank, listen, finish]);
 
-  useEffect(() => { setEditing(false); }, [state.index, state.step]);
+  useEffect(() => { setEditing(false); }, [state.index, state.step, videoRank]);
 
   // The review is typed: the microphone is released.
   useEffect(() => {
@@ -534,7 +542,7 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
     if (typeof document === "undefined") return;
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-  }, [state.index, state.step]);
+  }, [state.index, state.step, videoRank]);
 
   /** « Question suivante » / « Passer »: keeps the last words, then validates. */
   const advance = async (submit: (current: FlowState, text: string) => FlowState, { skip = false } = {}) => {
@@ -613,7 +621,8 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
 
   // Follow-up first and prominent; the original question and what was already
   // said stay one tap away underneath, never above the new question.
-  const hasFollowUp = (state.step === "follow_up" || state.step === "score") && !!dimension.follow_up;
+  const extraQuestion = video?.question
+    ?? (state.step === "follow_up" || state.step === "score" ? dimension.follow_up?.question : undefined);
   const previous = (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">{dimension.question}</p>
@@ -631,11 +640,11 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
   };
   const context = quickStep ? (
     <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">{QUICK_TITLES[state.step]}</h2>
-  ) : hasFollowUp ? (
+  ) : extraQuestion ? (
     <div className="space-y-4">
       <div className="space-y-1 rounded-md border border-primary bg-primary/10 p-4" data-testid="questionnaire-follow-up">
-        <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary">{uiText("voiceQuestionnaire.followUpTag")}</p>
-        <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">{dimension.follow_up!.question}</h2>
+        <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary">{uiText("voiceQuestionnaire.followUpTag")}{video && video.total > 1 ? ` ${video.rank}/${video.total}` : ""}</p>
+        <h2 className="font-serif text-xl leading-snug text-foreground tablet:text-2xl">{extraQuestion}</h2>
       </div>
       <details className="rounded-md border border-border p-3">
         <summary className="min-h-6 cursor-pointer text-sm text-muted-foreground">{uiText("voiceQuestionnaire.reviewPrevious")}</summary>
@@ -660,6 +669,7 @@ const ConversationalQuestionnaire = ({ questions, complementary, sessionContext,
         </>
       )}
       {state.step === "follow_up" && dimension.follow_up && answerInput(`follow-up-${key}`, uiText("voiceQuestionnaire.followUpAnswerLabel"), submitFollowUpAnswer, true)}
+      {video && answerInput(`video-${video.rank}`, uiText("voiceQuestionnaire.followUpAnswerLabel"), submitVideoAnswer, true)}
       {state.step === "score" && (
         <ScoreStep
           key={key}

@@ -193,6 +193,7 @@ import { buildSessionEffectiveSettings } from "@/services/sessionEffectiveSettin
 import QuestionnaireScreenPRD4 from "@/components/prd4/QuestionnaireScreenPRD4";
 import ConversationalQuestionnaire from "@/components/prd4/ConversationalQuestionnaire";
 import { buildSessionContext } from "@/services/conversationalQuestionnaire";
+import { planVideoQuestions, questionsForSeenVideos, type SeenVideo, type VideoQuestion } from "@/services/questionnaireVideoQuestions";
 import { requestQuestionnaireFollowUp } from "@/services/conversationalFollowUpClient";
 import { requestQuestionnaireScore } from "@/services/conversationalScoreInferenceClient";
 import ThanksScreen from "@/components/ThanksScreen";
@@ -1905,7 +1906,7 @@ const IndexPRD4 = () => {
       // Seen alongside the reply: remembered (partially when cut), no post-video bridge needed.
       if (outcome !== "error") {
         watchedVideosRef.current = rememberWatchedVideo(watchedVideosRef.current,
-          watchedVideoFrom(video, meta?.turnIndex ?? null, partial));
+          { ...watchedVideoFrom(video, meta?.turnIndex ?? null, partial), confidence: meta?.confidence ?? null });
       }
       if (extractMetaRef.current?.videoId === video.id) extractMetaRef.current = null;
       const now = performance.now();
@@ -4484,7 +4485,7 @@ const IndexPRD4 = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase]);
   // Back-office questions, read once at the opening (cached or default ones when the database is slow).
-  const [conversationalQuestions, setConversationalQuestions] = useState<QuestionnaireQuestionsSettings | null>(null);
+  const [conversationalQuestions, setConversationalQuestions] = useState<(QuestionnaireQuestionsSettings & { videoPlan: VideoQuestion[] }) | null>(null);
   useEffect(() => {
     setConversationalQuestions(null);
     if (!conversationalContext) return;
@@ -4494,8 +4495,25 @@ const IndexPRD4 = () => {
       // Non-French session: the questions are shown in its language (lot M8); French is untouched.
       .then(async (settings) => {
         const locale = getSessionLocale();
-        if (locale !== DEFAULT_LOCALE) await loadQuestionnaireLines(locale);
-        return localizeQuestionnaireQuestions(settings, locale);
+        const sid = conversationalContext.session_id;
+        // Same list as `session_context.cinematics`: film extracts and cinematics, each once.
+        const seen: SeenVideo[] = watchedVideosRef.current.map((video) => ({
+          id: video.id,
+          partial: conversationalContext.cinematics.find((entry) => entry.id === video.id)?.partial ?? video.partial,
+          confidence: video.confidence ?? null,
+          rating: liveRatingRef.current.scoreFor(`${sid}:${video.turn ?? "na"}:${video.id}`),
+        }));
+        const [facts] = await Promise.all([
+          // Slow or unreadable catalogue: the videos are named by their place in the call only.
+          seen.length && settings.videoQuestions
+            ? withTimeout("questionnaire videos", getVideoTriggersCached(), 2000).catch(() => [])
+            : Promise.resolve([]),
+          locale !== DEFAULT_LOCALE ? loadQuestionnaireLines(locale) : Promise.resolve(),
+        ]);
+        return {
+          ...localizeQuestionnaireQuestions(questionsForSeenVideos(settings, seen.length), locale),
+          videoPlan: planVideoQuestions({ count: settings.videoQuestions, seen, facts, locale }),
+        };
       })
       .then((settings) => { if (active) setConversationalQuestions(settings); });
     return () => { active = false; };
@@ -4600,8 +4618,9 @@ const IndexPRD4 = () => {
         : buildPostVideoContext(activeVideo);
       // Passée en cours de lecture : vue en partie, gardée et marquée comme telle.
       watchedVideosRef.current = rememberWatchedVideo(watchedVideosRef.current,
-        watchedVideoFrom(activeVideo, cinematicMetaRef.current?.turnIndex ?? null, skipped,
-          extractMeta && activeVideo.dialogue === "spoken" ? { transcription: activeVideo.transcription } : undefined));
+        { ...watchedVideoFrom(activeVideo, cinematicMetaRef.current?.turnIndex ?? null, skipped,
+          extractMeta && activeVideo.dialogue === "spoken" ? { transcription: activeVideo.transcription } : undefined),
+          confidence: cinematicMetaRef.current?.confidence ?? null });
     }
     if (extractMetaRef.current?.videoId === activeVideo.id) extractMetaRef.current = null;
     const visibleMs = transition.startedAt == null ? null : Math.round(performance.now() - transition.startedAt);
@@ -4766,6 +4785,7 @@ const IndexPRD4 = () => {
         <ConversationalQuestionnaire
           questions={conversationalQuestions.questions}
           complementary={conversationalQuestions}
+          videoQuestions={conversationalQuestions.videoPlan}
           sessionContext={conversationalContext}
           requestFollowUp={requestQuestionnaireFollowUp}
           requestScore={(request, signal) => requestQuestionnaireScore(request, conversationalContext.session_id, signal)}

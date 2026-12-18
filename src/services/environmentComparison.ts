@@ -14,6 +14,7 @@ import { ENVIRONMENT_IDS, resolveSettingRows, type EnvironmentId } from "@/servi
 import { EXPERIENCE_SETTING_KEYS } from "@/services/experienceSettings";
 import { DEFAULT_DIRECTOR_CONFIG, normalizeDirectorConfig } from "@/services/experienceOrchestration";
 import {
+  defaultQuestionnaireQuestionsSettings,
   extractDefaults,
   getDefaultGameplaySettings,
   getDefaultLLMSettings,
@@ -279,6 +280,7 @@ export function comparedFields(): ComparedFieldDefinition[] {
     { id: "questionnaire.show", domain: "Questionnaire", label: "Questionnaire après l'expérience", effect: "le joueur répond à des questions", nature: "experience", source: setting("ava_gameplay_settings", "SHOW_QUESTIONNAIRE"), defaultValue: gameplay.SHOW_QUESTIONNAIRE },
     { id: "questionnaire.mode", domain: "Questionnaire", label: "Forme du questionnaire", effect: "formulaire ou conversation", nature: "experience", source: setting("ava_gameplay_settings", "QUESTIONNAIRE_MODE"), defaultValue: gameplay.QUESTIONNAIRE_MODE },
     { id: "questionnaire.complementary", domain: "Questionnaire", label: "Questions complémentaires", effect: "questions posées en plus", nature: "experience", source: setting("ava_questionnaire_questions", "complementary"), defaultValue: null, format: formatComplementaryQuestions, exception: true },
+    { id: "questionnaire.videoQuestions", domain: "Questionnaire", label: "Questions sur les vidéos vues", effect: "nombre au plus, à la place de la relance d'immersion", nature: "experience", source: setting("ava_questionnaire_questions", "videoQuestions"), defaultValue: defaultQuestionnaireQuestionsSettings().videoQuestions, exception: true },
 
     // Appareils
     ...(["smartphone", "tablet", "desktop"] as const).map((device): ComparedFieldDefinition => ({

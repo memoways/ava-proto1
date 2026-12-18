@@ -52,4 +52,20 @@ describe("QuestionnaireQuestionsEditor", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Enregistrer" })).toBeEnabled());
     expect(main[0]).toHaveValue("Nouvelle");
   });
+
+  it("sets how many questions are asked about the videos seen, and says what it adds", async () => {
+    render(<QuestionnaireQuestionsEditor />);
+    const slider = await screen.findByRole("slider", { name: "Questions sur les vidéos vues" });
+    expect(slider).toHaveValue("1");
+    expect(slider).toHaveAttribute("min", "0");
+    expect(slider).toHaveAttribute("max", "4");
+    expect(screen.getByText(/Elle prend la place de la relance/)).toBeInTheDocument();
+    fireEvent.change(slider, { target: { value: "0" } });
+    expect(screen.getByText(/Aucune question sur une vidéo précise/)).toBeInTheDocument();
+    fireEvent.change(slider, { target: { value: "3" } });
+    expect(screen.getByText(/3 questions au plus : 2 sur les vidéos les plus douteuses, 1 sur celle qui semble avoir le mieux marché/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await waitFor(() => expect(store.save).toHaveBeenCalledOnce());
+    expect(store.save.mock.calls[0][1].videoQuestions).toBe(3);
+  });
 });

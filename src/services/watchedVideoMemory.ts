@@ -36,6 +36,8 @@ export interface WatchedVideo {
   partial: boolean;
   /** Spoken film extract really heard (never set for a partial one): the gist of what was said. */
   said?: string;
+  /** How sure the choice was (0–1): read by the final questionnaire only, never sent to a character or the GM. */
+  confidence?: number | null;
 }
 
 type VideoText = Pick<VideoTriggerRow, "context" | "post_video_context" | "description" | "ai_description">;

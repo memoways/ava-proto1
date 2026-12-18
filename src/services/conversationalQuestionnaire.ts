@@ -75,12 +75,15 @@ export const COVERAGE_POINTS: Record<ConversationalDimensionKey, readonly string
   wrap_up: ["ce qui a plu ou déplu"],
 };
 
+/** Only when a video was seen. */
+export const FILM_SCENES_ASPECT = "scènes du film";
+
 /**
  * Other aspects of a step, never a reason for a follow-up on their own: only
  * a source of wording when an essential point is missing (v2 lot 4).
  */
 export const SECONDARY_ASPECTS: Partial<Record<ConversationalDimensionKey, readonly string[]>> = {
-  characters: ["rythme de la conversation", "scènes du film", "impression de découvrir quelque chose ou de tourner en rond"],
+  characters: ["rythme de la conversation", FILM_SCENES_ASPECT, "impression de découvrir quelque chose ou de tourner en rond"],
   wrap_up: ["la chose à corriger en priorité"],
 };
 
@@ -218,6 +221,18 @@ export function emptyDimensionAnswer(question: string): DimensionAnswer {
   };
 }
 
+/**
+ * The video questions as one follow-up, the shape every reader already knows: the first answered question and its
+ * answer, then « Relance — … » for the others. None answered: the first question, unanswered.
+ */
+export function withVideoFollowUp(d: DimensionAnswer): DimensionAnswer {
+  if (!d.video_questions?.length) return d;
+  const answered = d.video_questions.filter((item) => item.answer.trim());
+  const [first, ...others] = answered.length ? answered : d.video_questions.slice(0, 1);
+  const answer = [first.answer.trim(), ...others.map((item) => `Relance — ${item.question}\n${item.answer.trim()}`)].join("\n\n");
+  return { ...d, follow_up: { question: first.question, answer } };
+}
+
 /** Returns the list of problems; an empty list means the payload can be stored. */
 export function validateConversationalQuestionnaire(data: QuestionnaireConversationalData): string[] {
   const errors: string[] = [];
@@ -277,7 +292,9 @@ export function buildProgressQuestionnaire(
     status: "in_progress",
     started_at: startedAt,
     last_step: lastValidatedStep(lastStep),
-    dimensions,
+    dimensions: Object.fromEntries(
+      CONVERSATIONAL_DIMENSIONS.map((key) => [key, withVideoFollowUp(dimensions[key])]),
+    ) as Record<ConversationalDimensionKey, DimensionAnswer>,
     choices,
     session_context: context,
   };

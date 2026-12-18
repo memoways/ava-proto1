@@ -34,6 +34,7 @@ import {
   isValidEmail,
   reviewBlockers,
   startReview,
+  type EditableField,
   type ReviewState,
 } from "@/services/conversationalQuestionnaireReview";
 import ConversationalRadar from "@/components/questionnaire/ConversationalRadar";
@@ -118,7 +119,7 @@ function DimensionCard({
 }: {
   dimensionKey: ConversationalDimensionKey;
   dimension: DimensionAnswer;
-  onEdit: (field: "answer" | "follow_up", text: string) => void;
+  onEdit: (field: EditableField, text: string) => void;
   onScore: (score: ConversationalScore) => void;
   /** Phone: start as a summary line; one tap opens the editor. */
   folded?: boolean;
@@ -172,6 +173,18 @@ function DimensionCard({
           />
         </div>
       )}
+      {dimension.video_questions?.map((item, index) => (
+        <div key={item.video_id} className="space-y-1">
+          <p className="text-xs text-muted-foreground">{item.question}</p>
+          <textarea
+            className={textareaClass}
+            value={item.answer}
+            onChange={(e) => onEdit(index, e.target.value)}
+            placeholder={uiText("voiceReview.detailPlaceholder")}
+            aria-label={`${uiText("voiceReview.detailLabel", { label })} ${index + 1}`}
+          />
+        </div>
+      ))}
       <ScoreEditor dimensionKey={dimensionKey} score={dimension.score} onChange={onScore} />
     </article>
   );

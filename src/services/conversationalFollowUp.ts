@@ -13,7 +13,8 @@
  * them, sent word for word. A missing essential information keeps priority.
  */
 import type { ConversationalDimensionKey, ConversationalSessionContext } from "@/types";
-import { COVERAGE_POINTS, SECONDARY_ASPECTS } from "./conversationalQuestionnaire";
+import { COVERAGE_POINTS, FILM_SCENES_ASPECT, SECONDARY_ASPECTS } from "./conversationalQuestionnaire";
+import { followUpAboutUnseenVideo } from "./questionnaireVideoQuestions";
 import { DIMENSION_LABELS } from "./conversationalQuestionnaireFlow";
 import { DEFAULT_LOCALE, LOCALE_NATIVE_NAMES, type Locale } from "./locale/locales";
 
@@ -85,7 +86,8 @@ export function describeContextForFollowUp(context: ConversationalSessionContext
 export function buildFollowUpMessages(prompt: string, request: FollowUpRequest): FollowUpMessage[] {
   const facts = describeContextForFollowUp(request.context);
   const points = COVERAGE_POINTS[request.dimension] ?? [];
-  const secondary = SECONDARY_ASPECTS[request.dimension] ?? [];
+  // No video seen: nothing in the prompt suggests asking about film scenes.
+  const secondary = (SECONDARY_ASPECTS[request.dimension] ?? []).filter((aspect) => aspect !== FILM_SCENES_ASPECT || request.context.cinematics.length > 0);
   const complementary = request.complementary ?? [];
   const user = [
     `Étape : ${DIMENSION_LABELS[request.dimension]}`,
@@ -180,7 +182,8 @@ export async function requestFollowUp(
       signal: deps.signal,
       model: deps.model || undefined,
     });
-    return parseFollowUpResponse(raw, request.complementary, request.locale);
+    const question = parseFollowUpResponse(raw, request.complementary, request.locale);
+    return question && followUpAboutUnseenVideo(question, request.dimension, request.context) ? null : question;
   } catch (error) {
     console.warn("[Conversational questionnaire] follow-up unavailable:", error);
     return null;

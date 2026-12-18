@@ -147,3 +147,36 @@ describe("questionnaire layout per device", () => {
     expect(isTouchLayout("desktop")).toBe(false);
   });
 });
+
+describe("questions about the videos seen", () => {
+  const withVideos = (answers: string[]) => {
+    const dimensions = dims([4, 4, 4, 4, 4, 4]);
+    dimensions.immersion.video_questions = answers.map((answer, i) => ({
+      video_id: `v${i + 1}`, reason: i ? "worked" as const : "doubtful" as const, question: `Vidéo ${i + 1} ?`, answer,
+    }));
+    return dimensions;
+  };
+  const build = (answers: string[]) => buildFinalQuestionnaire({ ...startReview(withVideos(answers)), consent: true }, context(), now)!;
+
+  it("stores the questions really asked, readable by the existing follow-up readers", () => {
+    const data = build(["Trop longue.", "Très belle."]);
+    expect(validateConversationalQuestionnaire(data)).toEqual([]);
+    expect(data.dimensions.immersion.video_questions).toHaveLength(2);
+    expect(data.dimensions.immersion.follow_up).toEqual({ question: "Vidéo 1 ?", answer: "Trop longue.\n\nRelance — Vidéo 2 ?\nTrès belle." });
+  });
+
+  it("starts the flat text with the first answered question, and keeps an unanswered one traceable", () => {
+    expect(build(["", "Très belle."]).dimensions.immersion.follow_up).toEqual({ question: "Vidéo 2 ?", answer: "Très belle." });
+    expect(build(["", ""]).dimensions.immersion.follow_up).toEqual({ question: "Vidéo 1 ?", answer: "" });
+  });
+
+  it("lets each answer be corrected in the review, without touching the captured one", () => {
+    const review = startReview(withVideos(["Trop longue.", "Très belle."]));
+    const edited = editDimensionText(review, "immersion", 1, "Belle, mais sombre.");
+    expect(isEditedByUser(review)).toBe(false);
+    expect(isEditedByUser(edited)).toBe(true);
+    expect(review.dimensions.immersion.video_questions![1].answer).toBe("Très belle.");
+    expect(buildFinalQuestionnaire({ ...edited, consent: true }, context(), now)!.dimensions.immersion.follow_up!.answer).toContain("Belle, mais sombre.");
+    expect(editDimensionText(review, "immersion", 7, "x")).toBe(review);
+  });
+});

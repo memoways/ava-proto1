@@ -71,7 +71,7 @@ const BOOKKEEPING_COLUMNS = new Set(["id", "environment_id", "created_at", "upda
 
 export function isReferenceException(groupId: string, path: string): boolean {
   if (groupId.startsWith("profile:")) return path === "state_profile";
-  if (groupId === "setting:ava_questionnaire_questions") return path === "complementary" || path.startsWith("complementary.");
+  if (groupId === "setting:ava_questionnaire_questions") return path === "videoQuestions" || path === "complementary" || path.startsWith("complementary.");
   return false;
 }
 

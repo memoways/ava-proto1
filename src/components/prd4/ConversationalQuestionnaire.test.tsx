@@ -120,6 +120,40 @@ describe("ConversationalQuestionnaire", () => {
     expect(requestFollowUp.mock.calls.map(([request]) => request.complementary)).toEqual([list, []]);
   });
 
+  it("asks the planned video questions in the immersion step instead of the follow-up, « Passer » included", async () => {
+    const requestFollowUp = vi.fn().mockResolvedValue(null);
+    const onSave = vi.fn<(data: QuestionnaireConversationalData) => void>();
+    const videoQuestions = [
+      { videoId: "v1", question: "La vidéo dans la neige ?", reason: "doubtful" as const },
+      { videoId: "v2", question: "La vidéo sous la pluie ?", reason: "worked" as const },
+    ];
+    render(<ConversationalQuestionnaire questions={questions} videoQuestions={videoQuestions} sessionContext={context} requestFollowUp={requestFollowUp} onSave={onSave} />);
+    accept({ writing: true });
+    for (let i = 0; i < STEPS; i += 1) {
+      await answer(`Réponse ${i + 1}`);
+      if (i === 3) {
+        expect(screen.getByRole("heading", { name: "La vidéo dans la neige ?" })).toBeInTheDocument();
+        expect(screen.getByText(/1\/2/)).toBeInTheDocument();
+        fireEvent.change(screen.getByLabelText("Votre réponse à cette question"), { target: { value: "Trop longue." } });
+        fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+        expect(await screen.findByRole("heading", { name: "La vidéo sous la pluie ?" })).toBeInTheDocument();
+        // The first answer does not stay in the field of the second question.
+        expect(screen.getByLabelText("Votre réponse à cette question")).toHaveValue("");
+        fireEvent.click(screen.getByRole("button", { name: /^Passer/ }));
+      }
+      fireEvent.click(await screen.findByRole("button", { name: "Je préfère ne pas noter" }));
+      fireEvent.click(screen.getByRole("button", { name: "Question suivante" }));
+    }
+    expect(requestFollowUp.mock.calls.map(([request]) => request.dimension)).not.toContain("immersion");
+    expect(requestFollowUp).toHaveBeenCalledTimes(STEPS - 1);
+    finishQuickChoices();
+    fireEvent.click(screen.getByRole("button", { name: "Valider et envoyer" }));
+    expect(onSave).toHaveBeenCalledOnce();
+    const { immersion } = onSave.mock.calls[0][0].dimensions;
+    expect(immersion.video_questions?.map((item) => [item.video_id, item.answer])).toEqual([["v1", "Trop longue."], ["v2", ""]]);
+    expect(immersion.follow_up).toEqual({ question: "La vidéo dans la neige ?", answer: "Trop longue." });
+  });
+
   it("runs steps 0–6 by keyboard, skips a failed follow-up and validates and sends the edited summary", async () => {
     const requestFollowUp = vi.fn().mockRejectedValue(new Error("proxy-llm down"));
     const onSave = vi.fn<(data: QuestionnaireConversationalData) => void>();

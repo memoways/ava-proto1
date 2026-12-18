@@ -632,6 +632,11 @@ export interface DimensionAnswer {
   /** Validated transcript of the answer. */
   answer: string;
   follow_up: { question: string; answer: string } | null;
+  /**
+   * Questions really asked about videos seen (contextual lot 1), in order. When stored, `follow_up` also carries them
+   * (`withVideoFollowUp`), so the admin, the exports and Notion read them without a new column.
+   */
+  video_questions?: Array<{ video_id: string; reason: "doubtful" | "worked"; question: string; answer: string }>;
   score: ConversationalScore;
   /**
    * How the validated score was given: tapped, a spoken score confirmed, the
