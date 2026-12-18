@@ -20,6 +20,8 @@ place de la relance ; aucune question sur les vidéos si aucune n'a été vue ; 
    questions vidéo posées, réponses utiles ou vagues, « Passer ». Corriger seulement un défaut prouvé.
 2. Lister les moments d'un appel déjà connus du navigateur ou de session_context (changement de personnage, réplique coupée, silence
    long, réponse lente, sujet), et dire pour chacun s'il permet une question claire, sans inventer et sans révéler l'histoire.
+   Le passage direct entre personnages a été supprimé le 2 décembre : réévaluer ce moment. Citer des paroles de l'appel demande
+   d'abord de vérifier la page Confidentialité.
 3. Expliquer à Ulrich le mécanisme proposé, avec un exemple par moment, et lui faire choisir avant de coder.
 4. Coder le choix retenu : la question prend la place d'une relance, elle ne s'ajoute pas ; nombre réglable dans le même onglet ;
    six thématiques, notes et radar inchangés ; question réellement posée enregistrée sans nouvelle colonne ; fr, en, de.
