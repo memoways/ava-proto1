@@ -234,6 +234,7 @@ import {
   toldMomentDay, toldMomentJournal, toldRefs, type ToldMoment,
 } from "@/services/toldMoment";
 import { cueStartDelayMs, cueStartsNow, scheduleCueStart } from "@/services/cueAlignedStart";
+import { shownByNature, unseenBalanceBlock } from "@/services/unseenCinematicBalance";
 import { planCinematicTurn, toldMomentActive } from "@/services/cinematicSelectionRules";
 import { memoryLevelOfSelection, memoryLinkJournal, memorySelectorCandidates, planMemoryCinematics, type MemoryLinkLevel } from "@/services/cinematicMemoryLink";
 import { extractMemoryJournal, videoDecisionJournal } from "@/services/videoDecisionLog";
@@ -2336,6 +2337,10 @@ const IndexPRD4 = () => {
             if (streamingOutput?.mode === 'streaming_avatar') expectedAvatarTextRef.current.set(turnId, response);
           }, turnController.signal);
         }
+        // « Film pas vu : les extraits d'abord » (`UNSEEN_BALANCE`, off by default): read from the videos shown so far.
+        const balanceBlock = (videos: VideoTriggerRow[]) => unseenBalanceBlock(videoTriggerSettingsRef.current, {
+          path: experiencePathFromFilmAnswer(hasSeenFilmRef.current), extractsEnabled: extractSettingsRef.current.ENABLED, userTurn: turnIndex,
+          ...shownByNature(videos, triggeredVideoIdsRef.current), lastCinematicTurn: lastVideoTurnRef.current, lastExtractTurn: lastExtractTurnRef.current });
         const turnInput = {
           onSpeechRuntimeReady: (value: { rugosite: number; states: string[] }) => { speechRuntimeForVoice = value; },
           // Lot 4 (« PRELOAD », off by default): the souvenirs given to the character are known before the reply is
@@ -2352,7 +2357,7 @@ const IndexPRD4 = () => {
               minBeforeFirst: rules.MIN_TURNS_BEFORE_FIRST })) return;
             if (!own.length) return;
             void getVideoTriggersCached().then((videos) => {
-              if (!isCurrentTurn()) return;
+              if (!isCurrentTurn() || balanceBlock(videos)) return;
               cinematicPrewarmRef.current.warm(turnId, memoryPrewarmCandidates(videos, { ownRefs: own, played: triggeredVideoIdsRef.current }), "memories");
             }).catch(() => { /* warming is optional */ });
           },
@@ -2593,6 +2598,7 @@ const IndexPRD4 = () => {
             maximumVideosPerSession: settings.MAX_PER_SESSION,
             cinematicsEnabled: directorConfig?.editor.allowCinematics ?? true,
             resultIsCurrent: isCurrentTurn(),
+            balanceBlock: balanceBlock(videos),
           });
         };
         const journalFor = (
@@ -3704,12 +3710,10 @@ const IndexPRD4 = () => {
     const sid = sessionIdRef.current;
     if (!sid || commentRef.current || endedRef.current || phaseRef.current !== "conversation_max") return;
     const rated = liveRatingTarget({ testMode: true, sessionId: sid, cinematic: cinematicRef.current, meta: cinematicMetaRef.current });
-    // Comments stay about cinematics: a film extract is only rated.
-    const onScreen = rated?.nature === "cinematic" ? rated : null;
     const context = commentContext({
       sessionId: sid,
       log: conversationRef.current,
-      onScreen: onScreen ? { videoId: onScreen.videoId, turnIndex: onScreen.turnIndex, turnId: onScreen.turnId,
+      onScreen: rated ? { videoId: rated.videoId, extract: rated.nature === "extract", turnIndex: rated.turnIndex, turnId: rated.turnId,
         positionMs: cinematicPlayerRef.current?.getCurrentTimeMs() ?? null } : null,
       turnCinematic: turnCinematicRef.current,
     });
@@ -4809,12 +4813,20 @@ const IndexPRD4 = () => {
   const ratingTarget = testModeShown
     ? liveRatingTarget({ testMode: true, sessionId: sessionIdRef.current, cinematic, meta: cinematicMetaRef.current })
     : null;
-  if (ratingTarget?.nature === "cinematic" && turnCinematicRef.current?.videoId !== ratingTarget.videoId) {
-    // Kept for a comment given after the cinematic ended, in the same turn (lot 3).
-    turnCinematicRef.current = { turnIndex: ratingTarget.turnIndex, videoId: ratingTarget.videoId, positionMs: null };
+  if (ratingTarget && turnCinematicRef.current?.videoId !== ratingTarget.videoId) {
+    // Kept for a comment given after the video ended, in the same turn (lot 3).
+    turnCinematicRef.current = { turnIndex: ratingTarget.turnIndex, videoId: ratingTarget.videoId, extract: ratingTarget.nature === "extract", positionMs: null };
   }
+  // Told moment lot 4: a video that left the screen without a score can still be rated, the last one first.
+  if (ratingTarget && cinematic.phase !== "idle") liveRatingRef.current.noteShowing(ratingTarget, cinematic.video.title);
+  const pendingRatings = testModeShown && !ratingTarget ? liveRatingRef.current.pending(sessionIdRef.current) : [];
+  const lateRating = pendingRatings[0] ?? null;
   const rateCinematic = (score: CinematicRatingScore) => {
     const sid = sessionIdRef.current;
+    if (sid && lateRating) {
+      if (liveRatingRef.current.rateLate({ sessionId: sid, target: lateRating.target, score, log: state.conversationLog })) setLiveRatingTick((tick) => tick + 1);
+      return;
+    }
     if (!sid || !ratingTarget) return;
     // Read at tap time: the current target guards a tap that lands after the video ended.
     const current = liveRatingTarget({ testMode: cinematicTestMode, sessionId: sid, cinematic: cinematicRef.current, meta: cinematicMetaRef.current });
@@ -4860,6 +4872,8 @@ const IndexPRD4 = () => {
         onRate={rateCinematic}
         onComment={openComment}
         commentOpen={commentActive}
+        late={lateRating ? { title: lateRating.title, extract: lateRating.target.nature === "extract", others: pendingRatings.length - 1 } : null}
+        onDismissLate={lateRating ? () => { liveRatingRef.current.dismiss(lateRating.target.showingKey); setLiveRatingTick((tick) => tick + 1); } : undefined}
       />
       {testModeShown && comment ? (
         <CinematicCommentPanel
@@ -4869,6 +4883,7 @@ const IndexPRD4 = () => {
           partial={commentDictation.partial}
           error={commentDictation.error}
           hasVideo={Boolean(comment.context.videoId)}
+          extract={comment.context.extract === true}
           onChoice={(choice) => setComment((current) => current ? { ...current, choice } : current)}
           onText={(text) => setComment((current) => current ? { ...current, text } : current)}
           onSave={() => void saveCurrentComment()}

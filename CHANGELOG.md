@@ -4,6 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [L'image suit le moment raconté, lot 4] — 2026-12-18
+
+### Added
+- Mode test : une cinématique ou un extrait resté sans note se note après coup, une fois la vidéo finie. La dernière vidéo vient
+  d'abord, puis les précédentes ; « × » l'écarte. La note porte les phrases du tour de la vidéo, et la marque `late`.
+- Réglage « Film pas vu : les extraits d'abord » (`UNSEEN_BALANCE`, par environnement, éteint partout) : nombre de cinématiques
+  d'avance permises sur les extraits (1) et tours à laisser après toute vidéo, extrait compris (2).
+- Admin, retours cinématiques, « Analyse » : liste « Moments racontés sans image », triée par nombre de tours, copiable en
+  Markdown ou en CSV. Lecture seule, seul le titre du souvenir est montré.
+
+### Changed
+- Un commentaire dicté pendant un extrait du film est rattaché à cet extrait. Avant, il partait en « il en manquait une ici ».
+
+### Limits
+- Le nouveau réglage retire des cinématiques ; il n'ajoute pas d'extraits. Leur nombre dépend de leur propre écart et des extraits
+  disponibles.
+- Une vidéo non notée au moment de raccrocher ne se note plus dans l'appel ; l'admin le permet.
+
 ## [L'image suit le moment raconté, lot 3] — 2026-12-17
 
 ### Added

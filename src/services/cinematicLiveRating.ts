@@ -1,7 +1,8 @@
 /**
  * Live rating of a cinematic in « Mode test cinématiques » (cinematics plan, lot 2).
  *
- * A tester taps one of six scores while a cinematic or a film extract is on screen (extracts: told moment, lot 3). Each tap is one row appended to
+ * A tester taps one of six scores while a cinematic or a film extract is on screen (extracts: told moment, lot 3), or back in
+ * the conversation when there was no time (lot 4: the videos not rated yet stay offered, the last one first). Each tap is one row appended to
  * `cinematic_feedback`; the latest row for a showing wins when the admin reads them back. Nothing here
  * reaches the character, the Game Master or `conversation_log`: the rating only leaves through `writer`.
  */
@@ -105,14 +106,25 @@ export function feedbackExcerpts(log: readonly { role: string; content: string }
   return { reply, user };
 }
 
+/** The exchange of one turn (a rating given later must not carry the sentences said since); the last one when the turn is unknown. */
+export function turnExcerpts(log: readonly { role: string; content: string }[], turnIndex: number | null): { reply: string | null; user: string | null } {
+  let turn = 0;
+  const start = turnIndex == null ? -1 : log.findIndex((entry) => entry.role === "user" && ++turn === turnIndex);
+  if (start < 0) return feedbackExcerpts(log);
+  const next = log.findIndex((entry, index) => index > start && entry.role === "user");
+  return feedbackExcerpts(log.slice(start, next < 0 ? undefined : next));
+}
+
 export function buildLiveRating(input: {
   sessionId: string;
   target: LiveRatingTarget;
   score: CinematicRatingScore;
   positionMs: number | null;
   log: readonly { role: string; content: string }[];
+  /** Given once the video had left the screen. */
+  late?: boolean;
 }): CinematicFeedbackInsert {
-  const excerpts = feedbackExcerpts(input.log);
+  const excerpts = input.late ? turnExcerpts(input.log, input.target.turnIndex) : feedbackExcerpts(input.log);
   return {
     session_id: input.sessionId,
     turn_index: input.target.turnIndex,
@@ -125,7 +137,8 @@ export function buildLiveRating(input: {
     reply_excerpt: excerpts.reply,
     user_excerpt: excerpts.user,
     comment_text: null,
-    structured: { presentation: input.target.presentation, ...(input.target.nature === "extract" ? { nature: "extract" } : {}) },
+    structured: { presentation: input.target.presentation, ...(input.target.nature === "extract" ? { nature: "extract" } : {}),
+      ...(input.late ? { late: true } : {}) },
   };
 }
 
@@ -137,13 +150,37 @@ export const supabaseFeedbackWriter: FeedbackWriter = async (row) => {
   if (error) console.warn("[cinematic_feedback] write failed:", error.message);
 };
 
+/** A video already shown that the tester has not rated. */
+export interface PendingRating { target: LiveRatingTarget; title: string }
+
 /**
  * Remembers the score shown for each showing (the highlighted pastille) and writes each tap.
- * A tap after the showing ended is ignored: the score is modifiable until the end of the video only.
+ * `rate` ignores a tap that lands after the showing ended: it was meant for the video on screen. A video that left the
+ * screen without a score stays in `pending` until it is rated (`rateLate`) or set aside (`dismiss`).
  */
 export function createLiveRatingRecorder(writer: FeedbackWriter = supabaseFeedbackWriter) {
   const scores = new Map<string, CinematicRatingScore>();
+  const showings = new Map<string, PendingRating>();
+  const dismissed = new Set<string>();
   return {
+    noteShowing(target: LiveRatingTarget, title: string): void {
+      if (!showings.has(target.showingKey)) showings.set(target.showingKey, { target, title });
+    },
+    /** Videos of this call without a score, the last shown first. */
+    pending(sessionId: string | null): PendingRating[] {
+      if (!sessionId) return [];
+      return [...showings].filter(([key]) => key.startsWith(`${sessionId}:`) && !scores.has(key) && !dismissed.has(key)).map(([, showing]) => showing).reverse();
+    },
+    dismiss(showingKey: string): void {
+      dismissed.add(showingKey);
+    },
+    rateLate(input: { sessionId: string; target: LiveRatingTarget; score: CinematicRatingScore; log: readonly { role: string; content: string }[] }): CinematicFeedbackInsert | null {
+      if (!showings.has(input.target.showingKey) || !isCinematicRatingScore(input.score)) return null;
+      scores.set(input.target.showingKey, input.score);
+      const row = buildLiveRating({ ...input, positionMs: null, late: true });
+      void writer(row).catch(() => {});
+      return row;
+    },
     scoreFor(showingKey: string | null | undefined): CinematicRatingScore | null {
       return showingKey ? scores.get(showingKey) ?? null : null;
     },

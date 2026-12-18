@@ -2070,6 +2070,14 @@ test("moment raconté : la cinématique du moment, puis l'extrait du moment suiv
   await page.getByRole("radiogroup", { name: /Noter cet extrait du film/ }).getByRole("radio", { name: /^4 :/ }).click();
   expect((await written).postDataJSON()).toMatchObject({ video_id: extractId, source: "live", kind: "rating", score: 4, structured: { presentation: "overlay", nature: "extract" } });
   expect(await veilPhase(page)).toBe("overlay_showing");
+  // Lot 4: the cinematic of the turn before had no score; once the screen is free it can still get one, then the bar leaves.
+  await expect(page.getByTestId("cinematic-late-title")).toHaveCount(0);
+  await endCinematicVideo(page);
+  await expect(page.getByTestId("cinematic-late-title")).toHaveText("Cinématique d'avant : « Léo dans la neige »", { timeout: 10_000 });
+  const late = page.waitForRequest((request) => request.method() === "POST" && request.url().includes("/rest/v1/cinematic_feedback"));
+  await page.getByRole("radiogroup", { name: /Noter après coup la cinématique « Léo dans la neige »/ }).getByRole("radio", { name: /^2 :/ }).click();
+  expect((await late).postDataJSON()).toMatchObject({ video_id: CINEMATIC_E2E_VIDEO_ID, source: "live", kind: "rating", score: 2, video_position_ms: null, structured: { late: true } });
+  await expect(page.getByTestId("cinematic-live-rating")).toHaveCount(0);
   // The voice was never cut nor held.
   expect((await audioState(page)).paused).toBe(0);
   expect((await audioState(page)).ended).toBe(endedBefore);

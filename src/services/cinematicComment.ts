@@ -39,6 +39,8 @@ export interface CommentContext {
   turnId: string | null;
   /** A cinematic on screen (or the one shown during this turn); null on a turn without video. */
   videoId: string | null;
+  /** The video is a film extract (told moment, lot 4: extracts are commented like cinematics). */
+  extract?: boolean;
   videoPositionMs: number | null;
   replyExcerpt: string | null;
   userExcerpt: string | null;
@@ -76,6 +78,7 @@ export function defaultCommentChoice(context: Pick<CommentContext, "videoId">): 
 export interface TurnCinematic {
   turnIndex: number | null;
   videoId: string;
+  extract?: boolean;
   positionMs: number | null;
 }
 
@@ -86,7 +89,7 @@ export interface TurnCinematic {
 export function commentContext(input: {
   sessionId: string;
   log: readonly { role: string; content: string }[];
-  onScreen: { videoId: string; positionMs: number | null; turnIndex: number | null; turnId: string | null } | null;
+  onScreen: { videoId: string; extract?: boolean; positionMs: number | null; turnIndex: number | null; turnId: string | null } | null;
   turnCinematic: TurnCinematic | null;
 }): CommentContext {
   const userTurns = input.log.filter((entry) => entry.role === "user").length;
@@ -100,6 +103,7 @@ export function commentContext(input: {
     turnIndex,
     turnId,
     videoId: video?.videoId ?? null,
+    ...(video?.extract ? { extract: true } : {}),
     videoPositionMs: video?.positionMs == null || !Number.isFinite(video.positionMs) ? null : Math.max(0, Math.round(video.positionMs)),
     replyExcerpt: excerpts.reply,
     userExcerpt: excerpts.user,
@@ -128,6 +132,7 @@ export function buildCommentRow(input: { context: CommentContext; choice: Commen
     structured: {
       kind: input.choice,
       ...(input.choice === "this_cinematic" && !videoId ? { no_video: true } : {}),
+      ...(videoId && input.context.extract ? { nature: "extract" } : {}),
       ...(input.interruptedBy ? { interrupted_by: input.interruptedBy } : {}),
     },
   };
@@ -168,7 +173,7 @@ export function liveCommentLine(row: CinematicCommentRow): string | null {
     ? COMMENT_CHOICE_LABELS.missed_here
     : kind === "off_topic"
       ? COMMENT_CHOICE_LABELS.off_topic
-      : row.video_id ? "Commentaire sur la cinématique" : "Commentaire sur le tour";
+      : row.video_id ? (row.structured?.nature === "extract" ? "Commentaire sur l'extrait" : "Commentaire sur la cinématique") : "Commentaire sur le tour";
   return `${label} : « ${text} »`;
 }
 

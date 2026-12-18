@@ -232,3 +232,56 @@ seconde fois. Ce troisième passage est le **témoin** : il montre ce que le mod
 du tableau), et mettre l'effort sur les vidéos qui manquent, J-1.02 d'abord.
 
 Suite : [prompt de reprise, lot 4](prompt_reprise_moment_raconte_lot_4.md).
+
+## Lot 4 — noter après coup, les extraits d'abord, ce qui manque (18 décembre 2026)
+
+### L'appel réel `ff0b5f3d` (Max, film pas vu, 25 tours, lot 3 publié `5323ceac`)
+
+- **6 cinématiques**, tours 3, 13, 15, 19, 21, 25, notées 4, 5, 0, 4, 4, 4 : moyenne 3,5.
+- **5 extraits**, tours 10, 12, 17, 20, 23. Deux notés, 3 et 4 ; **trois sans note**, faute de temps pendant la lecture.
+- Les deux commentaires d'Ulrich sur des extraits ont été enregistrés comme « il en manquait une ici » : un commentaire ignorait
+  les extraits. Corrigé.
+- Retour d'Ulrich : trop de cinématiques, pas assez d'extraits, et elles arrivent trop tôt.
+
+### Noter après coup
+
+Une vidéo finie sans note garde ses pastilles, avec son titre (« Extrait d'avant : … »). La dernière vue vient d'abord, puis les
+précédentes. Une vidéo à l'écran passe toujours en premier. « × » écarte la vidéo. Aucun effet sur la conversation.
+
+### Les extraits d'abord (`UNSEEN_BALANCE`, éteint partout)
+
+Parcours « film pas vu » seulement, si les extraits sont actifs. Deux limites, réglables dans « Le rythme du montage » :
+
+1. **Cinématiques d'avance sur les extraits : 1.** Une seule avant le premier extrait, puis une de plus par extrait montré.
+2. **Tours après une vidéo, extrait compris : 2.** Au moins un tour sans cinématique après chaque vidéo.
+
+Rejeu sur les trois appels « film pas vu » où le moment raconté était allumé (vidéos vraiment montrées, aucun appel au modèle) :
+
+| Appel | Cinématiques : avant → après | Extraits | Tours des cinématiques gardées |
+|---|---|---|---|
+| `c729cb8f` (20 tours) | 6 → **3** | 4 | 2, 6, 13 |
+| `12d11035` (23 tours) | 5 → **3** | 3 | 5, 7, 21 |
+| `ff0b5f3d` (25 tours) | 6 → **4** | 5 | 3, 15, 19, 25 |
+| **Total** | **17 → 10** | **12** | |
+
+Limites de ce rejeu : il retire des cinématiques, il ne dit pas celles qui seraient venues plus tard à leur place. Sur `ff0b5f3d`, il
+retire aussi deux bonnes cinématiques (notées 5 et 4) et garde celle notée 0 : la règle change le rythme, pas la qualité du choix.
+
+**Plus d'extraits** : un seul extrait existant a été retenu par l'écart entre extraits (J-4.17, tour 24). Passer cet écart de 2 à 1
+(réglage existant) en ajouterait donc très peu. Ce sont surtout les extraits eux-mêmes qui manquent.
+
+### Moments racontés sans image : la liste, sur les trois appels
+
+| Souvenir de Max | Titre | Tours | Vidéo |
+|---|---|---|---|
+| **J-1.02** | Anne comprend que tu avais caché la mort, et la dispute | 5 | à créer |
+| **J-3.13** | Dans la grange du chalet voisin : un coup de feu | 4 | à créer |
+| J-2.05 | L'hôtel désert : le pistolet d'Anne, la cuisine | 2 | à créer |
+| J-3.06 | Dans le chalet voisin : un pull féminin, et un homme devant chez vous | 2 | à créer |
+| J-3.18 | Dans la cuisine, tu dis à Anne que tu n'as pas retrouvé Peter | 2 | à créer |
+| J-3.27 | Philippe te demande la clé de la grange | 2 | à créer |
+
+18 autres souvenirs, une fois chacun : 8 sans vidéo, 8 dont la vidéo avait déjà été montrée dans l'appel, 2 dont la vidéo existe mais
+était retenue par les réglages (J-1.14, J-4.17). Liste complète et à jour dans l'admin.
+
+Suite : [prompt de reprise, lot 5](prompt_reprise_moment_raconte_lot_5.md).

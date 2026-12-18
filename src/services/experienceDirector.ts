@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { UnseenBalanceBlock } from "@/services/unseenCinematicBalance";
 import type {
   DirectorAction,
   ExperienceDirectorDecisionV1,
@@ -12,6 +13,7 @@ export type DirectorBlockReason =
   | "cinematic_already_played"
   | "cinematic_cooldown"
   | "cinematic_limit_reached"
+  | UnseenBalanceBlock
   | "ineligible"
   | "unsupported_action";
 
@@ -30,6 +32,8 @@ export interface DirectorGuardContext {
   maximumVideosPerSession: number;
   cinematicsEnabled: boolean;
   resultIsCurrent: boolean;
+  /** « Film pas vu : les extraits d'abord » holds the cinematics this turn. */
+  balanceBlock?: UnseenBalanceBlock | null;
 }
 
 export interface GuardedDirectorDecision extends ExperienceDirectorDecisionV1 {
@@ -76,6 +80,7 @@ export function validateDirectorDecision(
       context.maximumVideosPerSession > 0
       && context.playedVideoIds.length >= context.maximumVideosPerSession
     ) return blocked("cinematic_limit_reached");
+    if (context.balanceBlock) return blocked(context.balanceBlock);
     return accepted();
   }
 

@@ -16,6 +16,8 @@ interface CinematicCommentPanelProps {
   partial: string;
   error: string | null;
   hasVideo: boolean;
+  /** The video commented is a film extract. */
+  extract?: boolean;
   onChoice: (choice: CommentChoice) => void;
   onText: (text: string) => void;
   onSave: () => void;
@@ -60,7 +62,7 @@ export function CinematicCommentPanel(props: CinematicCommentPanelProps) {
                 choice === value ? "bg-amber-300 text-black" : "bg-white/10 text-white/80 hover:bg-white/20",
               )}
             >
-              {COMMENT_CHOICE_LABELS[value]}
+              {value === "this_cinematic" && hasVideo && props.extract ? "Cet extrait" : COMMENT_CHOICE_LABELS[value]}
               {value === "this_cinematic" && !hasVideo ? " (aucune ici)" : ""}
             </button>
           ))}

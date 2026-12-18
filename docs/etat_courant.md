@@ -1,3 +1,11 @@
+**L'image suit le moment raconté, lot 4 (18 décembre, code client, aucune migration, aucune Edge Function)** : lot 3 publié
+(`5323ceac`), appel réel `ff0b5f3d` (film pas vu, 25 tours) : 6 cinématiques (moyenne 3,5) et 5 extraits, dont 3 restés sans note
+faute de temps. Trois ajouts : en mode test, une vidéo non notée **se note après coup**, une fois la conversation revenue ; réglage
+`UNSEEN_BALANCE` « Film pas vu : les extraits d'abord », **éteint partout** (rejeu sur 3 appels : 17 cinématiques → 10, extraits
+inchangés à 12) ; admin › Décisions vidéo › Retours cinématiques › Analyse : liste « **Moments racontés sans image** », copiable.
+**À publier, puis à allumer sur `sandbox-ulrich`, avec l'accord d'Ulrich.**
+[Constat et mesures](constat_moment_raconte_images_20261217.md) · [reprise lot 5](prompt_reprise_moment_raconte_lot_5.md).
+
 **L'image suit le moment raconté, lot 3 (17 décembre, code client, aucune migration, aucune Edge Function)** : lot 2 publié
 (`575fabde`) et noté par Ulrich sur l'appel `12d11035` : 5 cinématiques notées 5, 4, 4, 5, 5 (moyenne 4,6, contre 1,0 à l'appel
 précédent), 3 extraits, 15 tours sans image dont 10 où le moment raconté n'a aucune vidéo (J-1.02 cinq fois). En mode test, un

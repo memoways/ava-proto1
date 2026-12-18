@@ -18,6 +18,7 @@ import { GM_MIN_MAX_TOKENS } from "@/services/gameMasterContract";
 import { baseDimensionQuestions, CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
 import type { ConversationalDimensionKey } from "@/types";
 import { DEFAULT_MIN_TURNS_BETWEEN_RECOUNT } from "@/services/cinematicRecountSpacing";
+import { DEFAULT_UNSEEN_CINEMATICS_AHEAD, DEFAULT_UNSEEN_MIN_TURNS_AFTER_VIDEO } from "@/services/unseenCinematicBalance";
 import { ELEVENLABS_EXPRESSIVE_MODEL, ELEVENLABS_MODEL_CAPABILITIES, normalizeElevenLabsModelId } from "../../supabase/functions/_shared/elevenLabsModels";
 import {
   deleteEnvironmentSetting,
@@ -982,6 +983,15 @@ export interface VideoTriggerSettings {
   RECOUNT_SPACING: boolean;
   /** Écart pendant un récit, en tours (jamais plus long que `MIN_TURNS_BETWEEN`). */
   MIN_TURNS_BETWEEN_RECOUNT: number;
+  /**
+   * « Film pas vu : les extraits d'abord » (18 décembre 2026, éteint par défaut) : limite les cinématiques de ce parcours
+   * d'après les extraits déjà montrés (`unseenCinematicBalance.ts`). Ne change ni le choix des vidéos ni le parcours « film vu ».
+   */
+  UNSEEN_BALANCE: boolean;
+  /** Cinématiques d'avance permises sur les extraits déjà montrés (1 = une avant le premier extrait). */
+  UNSEEN_CINEMATICS_AHEAD: number;
+  /** Écart avant une cinématique, en tours, après toute vidéo (extrait ou cinématique). */
+  UNSEEN_MIN_TURNS_AFTER_VIDEO: number;
 }
 
 const VIDEO_TRIGGER_STORAGE_KEY = "ava_video_trigger_settings";
@@ -1004,6 +1014,9 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   PRELOAD: false,
   RECOUNT_SPACING: false,
   MIN_TURNS_BETWEEN_RECOUNT: DEFAULT_MIN_TURNS_BETWEEN_RECOUNT,
+  UNSEEN_BALANCE: false,
+  UNSEEN_CINEMATICS_AHEAD: DEFAULT_UNSEEN_CINEMATICS_AHEAD,
+  UNSEEN_MIN_TURNS_AFTER_VIDEO: DEFAULT_UNSEEN_MIN_TURNS_AFTER_VIDEO,
 };
 
 export function getVideoTriggerSettings(): VideoTriggerSettings {
