@@ -1,5 +1,6 @@
-import { explainMissedMoment, type MissedExplanation } from "@/services/cinematicMissedExplanation";
+import { explainMissedMoment, type MissedCatalogVideo, type MissedExplanation } from "@/services/cinematicMissedExplanation";
 import { useEffect, useMemo, useState } from "react";
+import ToldMomentMissingList from "@/components/ToldMomentMissingList";
 import annotationsText from "../../docs/eval/cinematiques_annotations.json?raw";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -68,6 +69,7 @@ import {
   type CinematicPlan,
 } from "../../supabase/functions/_shared/cinematicPlans";
 
+const NO_CATALOG: MissedCatalogVideo[] = [];
 const ANNOTATIONS = parseAnnotations(annotationsText);
 const ANNOTATIONS_FILE = "docs/eval/cinematiques_annotations.json";
 
@@ -681,6 +683,8 @@ export default function CinematicFeedbackPanel({
                 </>
               )}
           </div>
+
+          <ToldMomentMissingList days={days} reloadKey={reloadKey} catalog={board?.catalog ?? NO_CATALOG} />
 
           <div className="space-y-2" data-testid="missing-work-list">
             <h4 className="text-sm font-medium">Scènes demandées</h4>

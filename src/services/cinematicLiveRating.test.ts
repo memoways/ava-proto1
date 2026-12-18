@@ -13,6 +13,7 @@ import {
   latestLiveRatings,
   liveRatingLine,
   liveRatingTarget,
+  turnExcerpts,
   type CinematicFeedbackInsert,
   type CinematicFeedbackRow,
 } from "./cinematicLiveRating";
@@ -131,6 +132,42 @@ describe("live rating recorder", () => {
     // In the page, the rating only goes to the recorder, never to the turn pipeline.
     expect(page.match(/liveRatingRef\.current\.rate\(/g)).toHaveLength(1);
     expect(page).not.toMatch(/addMessage\([^)]*rating/i);
+  });
+});
+
+describe("late rating (told moment lot 4)", () => {
+  const at = (video: Video, turnIndex: number, sessionId = "s1") =>
+    liveRatingTarget({ testMode: true, sessionId, cinematic: overlayShowing(video), meta: { turnIndex, turnId: `turn-${turnIndex}` } })!;
+
+  it("keeps the videos without a score, the last shown first, for this call only", () => {
+    const recorder = createLiveRatingRecorder(async () => {});
+    const [first, second, third] = [at(cinematic, 2), at(extract, 4), at({ id: "vid-3" }, 6)];
+    recorder.noteShowing(first, "Première");
+    recorder.noteShowing(second, "Extrait");
+    recorder.noteShowing(second, "Extrait");
+    recorder.noteShowing(third, "Troisième");
+    recorder.noteShowing(at(cinematic, 1, "s2"), "Autre appel");
+    recorder.rate({ sessionId: "s1", target: third, current: third, score: 3, positionMs: 0, log });
+    expect(recorder.pending("s1").map((entry) => entry.title)).toEqual(["Extrait", "Première"]);
+    recorder.dismiss(second.showingKey);
+    expect(recorder.pending("s1").map((entry) => entry.title)).toEqual(["Première"]);
+    expect(recorder.pending(null)).toEqual([]);
+  });
+
+  it("writes the score with the sentences of the video's turn, marked as late", () => {
+    const written: CinematicFeedbackInsert[] = [];
+    const recorder = createLiveRatingRecorder(async (row) => { written.push(row); });
+    const target = at(extract, 1);
+    const longer = [{ role: "max", content: "Bonsoir." }, ...log, { role: "user", content: "Et après ?" }, { role: "max", content: "Plus rien." }];
+    expect(recorder.rateLate({ sessionId: "s1", target, score: 4, log: longer })).toBeNull();
+    recorder.noteShowing(target, "Extrait");
+    recorder.rateLate({ sessionId: "s1", target, score: 4, log: longer });
+    expect(written).toEqual([expect.objectContaining({ video_id: "ext-1", turn_index: 1, score: 4, source: "live", kind: "rating", video_position_ms: null,
+      user_excerpt: "Tu as eu peur ce soir-là ?", reply_excerpt: "Il y avait déjà eu les coups de feu. On était figés.",
+      structured: { presentation: "overlay", nature: "extract", late: true } })]);
+    expect(recorder.pending("s1")).toEqual([]);
+    expect(turnExcerpts(longer, 2)).toEqual({ user: "Et après ?", reply: "Plus rien." });
+    expect(turnExcerpts(longer, null).user).toBe("Et après ?");
   });
 });
 

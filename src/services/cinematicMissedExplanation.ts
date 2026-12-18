@@ -70,6 +70,8 @@ function choiceLine(turn: readonly MissedTurnEvent[], next: readonly MissedTurnE
     if ((reasons.cinematic_limit_reached ?? 0) > 0 || reason === "cinematic_limit_reached") {
       return { kind: "set_aside", line: "Le nombre maximum de cinématiques de l'appel était atteint." };
     }
+    if ((reasons.unseen_extracts_first ?? 0) > 0) return { kind: "set_aside", line: "Film pas vu : les cinématiques attendaient qu'un extrait de plus soit montré." };
+    if ((reasons.unseen_after_video ?? 0) > 0) return { kind: "set_aside", line: "Film pas vu : trop près de la vidéo précédente." };
     if ((reasons.cinematic_cooldown ?? 0) > 0 || reason === "cinematic_cooldown") {
       const last = blocked.rules?.lastVideoTurn;
       const between = blocked.rules?.minTurnsBetween;

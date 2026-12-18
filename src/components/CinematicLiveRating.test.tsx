@@ -30,4 +30,22 @@ describe("CinematicLiveRating", () => {
     rerender(<CinematicLiveRating active rating extract selected={null} onRate={() => {}} />);
     expect(screen.getByRole("radiogroup").getAttribute("aria-label")).toMatch(/^Noter cet extrait du film/);
   });
+
+  it("keeps the pastilles after the video, with its title, and lets it be set aside", () => {
+    const onRate = vi.fn();
+    const onDismissLate = vi.fn();
+    const props = { active: true, selected: null, onRate, onDismissLate, late: { title: "Dimanche au lac", extract: true, others: 1 } };
+    const { rerender } = render(<CinematicLiveRating {...props} rating={false} />);
+    expect(screen.getByTestId("cinematic-late-title")).toHaveTextContent("Extrait d'avant : « Dimanche au lac » · encore 1 à noter");
+    expect(screen.getByRole("radiogroup").getAttribute("aria-label")).toMatch(/^Noter après coup l'extrait « Dimanche au lac »/);
+    fireEvent.click(screen.getByRole("radio", { name: /^4 :/ }));
+    expect(onRate).toHaveBeenCalledWith(4);
+    fireEvent.click(screen.getByRole("button", { name: "Ne pas noter cette vidéo" }));
+    expect(onDismissLate).toHaveBeenCalledTimes(1);
+    // A video on screen comes first; an open comment hides the late bar.
+    rerender(<CinematicLiveRating {...props} rating />);
+    expect(screen.queryByTestId("cinematic-late-title")).toBeNull();
+    rerender(<CinematicLiveRating {...props} rating={false} commentOpen />);
+    expect(screen.queryByTestId("cinematic-live-rating")).toBeNull();
+  });
 });

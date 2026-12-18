@@ -43,6 +43,8 @@ export const BLOCKED_REASON_LABELS: Record<string, string> = {
   cinematic_unavailable: "vidéo indisponible",
   cinematic_already_played: "déjà jouée",
   cinematic_limit_reached: "maximum de vidéos atteint",
+  unseen_extracts_first: "film pas vu : les extraits d'abord",
+  unseen_after_video: "film pas vu : trop près de la vidéo précédente",
   ineligible: "hors parcours ou personnage",
   invalid_configuration: "configuration non publiée",
   late_result: "décision trop tardive",

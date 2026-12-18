@@ -38,6 +38,17 @@ describe("conversationMicHold", () => {
   });
 });
 
+describe("comment on a film extract (told moment lot 4)", () => {
+  it("attaches it to the extract on screen and reads it back as such", () => {
+    const onExtract = commentContext({ sessionId: "s1", log, turnCinematic: null,
+      onScreen: { videoId: "x1", extract: true, turnIndex: 1, turnId: "s1:1", positionMs: 900 } });
+    expect(onExtract).toMatchObject({ videoId: "x1", extract: true });
+    const row = buildCommentRow({ context: onExtract, choice: "this_cinematic", text: "Pas le bon moment" });
+    expect(row).toMatchObject({ video_id: "x1", kind: "comment", structured: { nature: "extract" } });
+    expect(buildCommentRow({ context, choice: "this_cinematic", text: "Bien" }).structured).not.toHaveProperty("nature");
+  });
+});
+
 describe("replyBusy", () => {
   it("waits while a sentence is finalized or the character thinks or speaks", () => {
     expect(replyBusy("user_finalizing")).toBe(true);

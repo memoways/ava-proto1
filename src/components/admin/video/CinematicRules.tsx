@@ -174,6 +174,25 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                   />
                 </label>
               </div>
+              <div className="space-y-2">
+                <label htmlFor="cinematic-unseen-balance" className="flex min-h-10 items-center gap-3 text-sm" title="Parcours « film pas vu » seulement, si les extraits sont actifs. Allumé : les cinématiques ne prennent jamais trop d'avance sur les extraits déjà montrés, et laissent un écart après toute vidéo, extrait compris. Le choix des vidéos ne change pas. Éteint : les réglages du dessus, comme avant.">
+                  <Switch
+                    id="cinematic-unseen-balance"
+                    data-testid="cinematic-unseen-balance"
+                    checked={settings.UNSEEN_BALANCE === true}
+                    onCheckedChange={(UNSEEN_BALANCE) => update({ UNSEEN_BALANCE })}
+                  />
+                  Film pas vu : les extraits d'abord
+                </label>
+                {settings.UNSEEN_BALANCE === true ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    <NumberSetting label="Cinématiques d'avance sur les extraits" hint="1 = une seule avant le premier extrait, puis une de plus par extrait montré. 0 = aucune avant le premier extrait."
+                      value={settings.UNSEEN_CINEMATICS_AHEAD} onChange={(UNSEEN_CINEMATICS_AHEAD) => update({ UNSEEN_CINEMATICS_AHEAD })} />
+                    <NumberSetting label="Tours après une vidéo, extrait compris" hint="Ex. 2 = un tour sans cinématique après chaque extrait ou cinématique."
+                      value={settings.UNSEEN_MIN_TURNS_AFTER_VIDEO} onChange={(UNSEEN_MIN_TURNS_AFTER_VIDEO) => update({ UNSEEN_MIN_TURNS_AFTER_VIDEO })} />
+                  </div>
+                ) : null}
+              </div>
             </AdminSection>
 
             <AdminSection title={group("start").title} description={group("start").description} modified={modified(cinematicGroupKeys("start"))} testId="cinematic-start">

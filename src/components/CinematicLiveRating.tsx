@@ -18,15 +18,22 @@ interface CinematicLiveRatingProps {
   /** Lot 3: opens the voice comment; absent, no button. Hidden while a comment is open. */
   onComment?: () => void;
   commentOpen?: boolean;
+  /** No video on screen: the last one shown without a score, still to rate. */
+  late?: { title: string; extract: boolean; others: number } | null;
+  onDismissLate?: () => void;
 }
 
 /**
  * « Mode test cinématiques » in game (cinematics lot 2): a discreet banner, and six pastilles while a cinematic
  * or a film extract plays. Top centre, below the corner buttons: on a phone the 16:9 video sits in the middle band, so the pastilles
  * stay on the black bar above it. One tap, no confirmation, no waiting; a new tap replaces the previous score.
+ * Told moment lot 4: without time to rate during the video, the pastilles stay afterwards with its title.
  */
-export function CinematicLiveRating({ active, rating, extract = false, selected, onRate, onComment, commentOpen = false }: CinematicLiveRatingProps) {
+export function CinematicLiveRating({ active, rating, extract = false, selected, onRate, onComment, commentOpen = false, late = null, onDismissLate }: CinematicLiveRatingProps) {
   if (!active) return null;
+  const lateShown = !rating && !commentOpen && late ? late : null;
+  const label = lateShown ? `Noter après coup ${lateShown.extract ? "l'extrait" : "la cinématique"} « ${lateShown.title} »`
+    : `Noter ${extract ? "cet extrait du film" : "cette cinématique"}`;
   return (
     <div
       data-testid="cinematic-test-mode"
@@ -47,10 +54,16 @@ export function CinematicLiveRating({ active, rating, extract = false, selected,
           </button>
         ) : null}
       </div>
-      {rating ? (
+      {lateShown ? (
+        <p data-testid="cinematic-late-title" className="max-w-full truncate rounded-full bg-black/55 px-3 py-0.5 text-xs text-amber-100 backdrop-blur-sm">
+          {lateShown.extract ? "Extrait" : "Cinématique"} d'avant : « {lateShown.title} »{lateShown.others > 0 ? ` · encore ${lateShown.others} à noter` : ""}
+        </p>
+      ) : null}
+      {rating || lateShown ? (
+        <div className="flex items-center gap-1.5">
         <div
           role="radiogroup"
-          aria-label={`Noter ${extract ? "cet extrait du film" : "cette cinématique"}, de 0 contresens à 5 renforce vraiment le moment`}
+          aria-label={`${label}, de 0 contresens à 5 renforce vraiment le moment`}
           data-testid="cinematic-live-rating"
           className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-border/20 bg-black/55 p-1 backdrop-blur-sm"
         >
@@ -75,6 +88,19 @@ export function CinematicLiveRating({ active, rating, extract = false, selected,
               {score}
             </button>
           ))}
+        </div>
+        {lateShown && onDismissLate ? (
+          <button
+            type="button"
+            data-testid="cinematic-late-dismiss"
+            aria-label="Ne pas noter cette vidéo"
+            title="Ne pas noter cette vidéo"
+            onClick={onDismissLate}
+            className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white/80 backdrop-blur-sm hover:bg-black/75"
+          >
+            ×
+          </button>
+        ) : null}
         </div>
       ) : null}
     </div>
