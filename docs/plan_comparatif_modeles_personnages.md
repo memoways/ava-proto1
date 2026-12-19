@@ -1,8 +1,8 @@
 # Comparatif des modèles et des réglages pour la parole de Max et Emma
 
 Tâche Notion : [Comparer les modèles et les réglages pour une parole moins répétitive et moins « IA »](https://app.notion.com/p/43b62322e595818fa94cec14ae463da5).
-Statut : **lot 2 fait (19 décembre 2026) : deux finalistes, DeepSeek V4.1 Flash et GPT-6.2 Sol, face à Luna.** Dépense : environ 6,60 $
-sur 30 $. Suivant : [reprise du lot 3](prompt_reprise_comparatif_modeles_lot_3.md).
+Statut : **lot 3 fait (19 décembre 2026) : égalité à l'aveugle, Luna reste en place, on passe aux consignes.** Dépense : environ
+18,3 $ sur 30 $. Suivant : [reprise du lot 4](prompt_reprise_comparatif_modeles_lot_4.md).
 
 ## Contexte
 
@@ -137,15 +137,24 @@ Candidats (catalogue du 19 décembre, prix par million entrée / sortie) :
 - Feuille de lecture à l'aveugle pour Ulrich : mêmes questions, réponses côte à côte, modèles masqués.
 - Rapport `docs/eval/comparatif_modeles_<date>.md` : tableau qualité / vitesse / prix, recommandation.
 
-### Lot 4 — bascule et écoute
+**Fait le 19 décembre.** [Comparatif](eval/comparatif_modeles_20261219.md).
 
-- Réglage du gagnant sur `sandbox-ulrich` (Admin › LLM), un appel réel, verdict d'Ulrich.
+- Lecture d'Ulrich : 7 réponses bien dites, 18 moyennes, 14 mauvaises sur 39 ; les trois modèles à égalité. Personne ne sort sur les faits.
+- Luna reste. Remplaçant possible : DeepSeek à température 1,0, aussi bon, plus rapide, moins cher. Sol et Haiku écartés.
+- Découverte : en conversation, l'en-tête privé manque souvent (Luna 45 fois sur 108, DeepSeek 101) et la voix attend la réponse entière.
+
+**Ordre changé après ce résultat** : les consignes (ancien lot 5) passent avant la bascule (ancien lot 4), faute de gagnant.
+
+### Lot 4 — consignes (≈ 6 $)
+
+Partir des 39 réponses notées, proposer deux ou trois changements de texte pour la fiche des personnages ou le Game Master, les rejouer sur
+le même banc avec Luna et DeepSeek, puis lecture à l'aveugle. Rien n'est écrit dans la Base Caractères : Ulrich valide et écrit dans Notion.
+
+### Lot 5 — en-tête manquant, puis bascule éventuelle et écoute
+
+- Vérifier le défaut sur de vrais appels, le corriger, mesurer le gain sur la première phrase.
+- Si DeepSeek reste aussi bon avec les nouvelles consignes : réglage sur `sandbox-ulrich` (Admin › LLM), un appel réel, verdict d'Ulrich.
 - Puis alignement des autres environnements sur décision d'Ulrich. **Production : accord explicite.**
-
-### Lot 5 — consignes, si le modèle et les réglages ne suffisent pas
-
-Propositions de textes pour la fiche des personnages et le Game Master, rejouées sur le même banc. Rien n'est
-écrit dans la Base Caractères : Ulrich valide et écrit dans Notion.
 
 ## Fichiers touchés
 
@@ -163,5 +172,5 @@ Propositions de textes pour la fiche des personnages et le Game Master, rejouée
 - Chaque script payant en simulation d'abord, puis avec `--confirm-cost --max-cost-usd` ; total suivi contre 30 $.
 - Bancs lancés hors des appels d'Ulrich (quota partagé : sinon erreurs 429 dans ses appels).
 - Lot 1 validé si le défaut ressenti par Ulrich apparaît dans les chiffres des appels réels.
-- Lot 3 validé par la lecture à l'aveugle ; lot 4 par un appel réel.
+- Lots 3 et 4 validés par la lecture à l'aveugle ; lot 5 par un appel réel.
 - Livraison de chaque lot : PR, CI verte sur le HEAD exact, `ship-pr.mjs --merge`, SHA vérifié sur main.

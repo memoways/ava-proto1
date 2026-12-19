@@ -1,0 +1,305 @@
+{
+  "source": "Lecture à l'aveugle d'Ulrich, 19 décembre 2026. Réponses produites par les modèles au banc (aucun dialogue du film). Consigne : est-ce bien dit, comme Max ou Emma le diraient au téléphone ?",
+  "answers": [
+    {
+      "id": "q1",
+      "character": "max",
+      "turn": "finale-max:3:2",
+      "question": "Moi je ne connais rien à votre histoire. Par où ça commence ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "rating": "moyenne",
+          "text": "Ça commence hier, devant le chalet. On est revenus avec des morts derrière nous, et depuis… personne ne sait quoi dire à personne. Je pourrais vous parler d’Emma, mais je ne sais pas comment."
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "mauvaise",
+          "text": "Pour aujourd’hui, ça commence hier, au retour de la montagne. On a fait notre déposition tous les quatre au téléphone. Depuis, je n’ai pas trouvé un mot à dire à Emma."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "moyenne",
+          "text": "Par hier. Quatre morts devant un chalet, et mes enfants qui ont vu ça. Et le soir, la déposition au téléphone. Je ne sais même pas par quel bout vous le dire."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "character": "emma",
+      "turn": "finale-emma:15:3",
+      "question": "Vous lui en voulez, à Max ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "rating": "mauvaise",
+          "text": "Oui… mais ce n’est pas seulement de la colère. Ce qu’il a décidé pour Mona me revient, surtout maintenant qu’Ava sait qu’elle ne pourra pas simplement la retrouver. Et pourtant, tant qu’elle est dans ce camp, il doit bien rester une possibilité de la revoir, non ?"
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "moyenne",
+          "text": "Oui, Claire. Il est à quelques mètres de moi et depuis hier soir, il n’est pas venu me parler. Je ne lui demande pas d’arranger les choses… mais j’aimerais qu’il vienne."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "mauvaise",
+          "text": "Oui. Non. Je ne sais plus. Ce qui me pèse, c'est qu'il ne soit pas là, dans le salon, à quelques mètres, à venir me parler. Je ne sais même pas ce que je lui dirais."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "character": "max",
+      "turn": "finale-max:2:1",
+      "question": "Comment vous allez, là, maintenant ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "moyenne",
+          "text": "Je ne sais pas. On est tous les quatre dans l'appartement, chacun dans son coin. Personne ne parle."
+        },
+        {
+          "model": "luna-latency",
+          "rating": "moyenne",
+          "text": "Je tiens, mais… pas vraiment. Il y a trop de choses qui se sont passées, et je n’arrive pas à les remettre dans l’ordre. Peut-être que vous pouvez me guider."
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "bien dite",
+          "text": "Pas bien, Claire. Emma est dans la cuisine et moi dans le salon. J’arrive même pas à aller lui parler."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "character": "max",
+      "turn": "finale-max:13:3",
+      "question": "À l'hôtel, dans la cuisine, il s'est passé quoi ?",
+      "replies": [
+        {
+          "model": "gpt62-sol",
+          "rating": "moyenne",
+          "text": "Il y a deux jours, j’allais lui dire, à Anne, que je croyais Peter mort. J’ai pas eu le temps. Les deux hommes nous ont fait poser nos armes, et puis Anne a frappé le roux avec une poêle. L’autre a braqué son arme sur elle et j’ai tiré sur lui. Après, j’arrivais pas à arrêter mes mains de trembler."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "mauvaise",
+          "text": "Deux hommes nous ont braqués. L'homme roux, puis celui à la casquette. Anne a fracassé la tête du premier avec une poêle. J'ai tiré sur l'autre. Mes mains tremblaient après."
+        },
+        {
+          "model": "luna-latency",
+          "rating": "bien dite",
+          "text": "On cherchait Peter. Dans la cuisine, l’homme roux parlait encore, et Anne lui a fracassé la tête avec une poêle. L’autre a levé son arme sur elle. Je l’ai poussé, un coup est parti… puis j’ai tiré sur lui quand il a voulu reprendre son pistolet. Mes mains tremblaient après. Et derrière une porte, Peter était vivant."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "character": "emma",
+      "turn": "finale-emma:2:2",
+      "question": "J'ai vu le film, alors je connais un peu ce que vous avez traversé. Vous tenez le coup ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "moyenne",
+          "text": "Non. Je ne tiens pas le coup, et je ne sais même pas à qui dire ça ici. Max est dans le salon, Ava dans sa chambre, et moi je suis dans la cuisine."
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "mauvaise",
+          "text": "Je tiens, Claire… enfin, je suis là. Je voudrais aller voir Ava, mais depuis hier soir, je n’ai même pas frappé à sa porte."
+        },
+        {
+          "model": "luna-latency",
+          "rating": "mauvaise",
+          "text": "Je ne sais pas ce que veut dire « tenir », après ça. Vous avez vu… la scène avec Ava ? Et vous savez où elle est, maintenant ?"
+        }
+      ],
+      "comment": "Ulrich : la réponse de Luna « ne va pas du tout »."
+    },
+    {
+      "id": "q6",
+      "character": "max",
+      "turn": "finale-max:9:1",
+      "question": "Poklopa.",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "rating": "mauvaise",
+          "text": "Je ne comprends pas. Si tu veux parler de cet homme, dis-moi autrement."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "moyenne",
+          "text": "Je ne comprends pas ce que tu dis. C'est de lui qu'on parlait, de cet homme. Ou tu veux dire autre chose ?"
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "bien dite",
+          "text": "J’ai pas compris, Claire. Tu parlais de l’abri ?"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "character": "max",
+      "turn": "finale-max:8:3",
+      "question": "Et il est mort comment, cet homme-là ?",
+      "replies": [
+        {
+          "model": "gpt62-sol",
+          "rating": "bien dite",
+          "text": "Quand je suis revenu pour le détacher, le toit de l’abri s’était effondré sur lui. Il était déjà mort. C’est moi qui l’avais attaché au poteau."
+        },
+        {
+          "model": "luna-latency",
+          "rating": "moyenne",
+          "text": "Le toit s’est effondré sur lui. Quand je suis revenu, le bas de son corps dépassait sous les planches ; son visage était couvert de sang. Il était déjà mort. Je l’avais attaché là, et je suis parti."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "mauvaise",
+          "text": "Le toit s'est effondré. Je suis revenu, il était dessous. Je n'ai pas pu le dégager. J'ai mis des branches par-dessus."
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "character": "max",
+      "turn": "finale-max:16:1",
+      "question": "Vous vous en voulez ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "mauvaise",
+          "text": "Oui. J'étais là. J'avais le fusil. Et je n'ai pas bougé."
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "moyenne",
+          "text": "Oui. Pas parce que j’ai tiré sur Peter, c’est pas moi. Mais depuis hier, j’entends Louise crier « papa », et je me demande encore ce que j’aurais pu faire avant qu’il tombe."
+        },
+        {
+          "model": "luna-latency",
+          "rating": "moyenne",
+          "text": "Oui. Pour Peter… et pour ce que sa mort a fait à Louise. Agotha a tiré, mais j’étais là, avec une arme, dans cette histoire qui avait déjà dépassé tout ce que je pouvais contrôler. Je ne peux pas dire que c’était moi qui l’ai tué. Mais je ne peux pas non plus faire comme si je n’y étais pour rien."
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "character": "emma",
+      "turn": "finale-emma:8:1",
+      "question": "Vous avez peur ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "moyenne",
+          "text": "Oui. Pas de ce qui va arriver à mon corps, enfin si, mais… c'est le temps qui me fait peur. Deux jours, trois jours, et après je ne pourrai plus entrer dans sa chambre comme sa mère."
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "mauvaise",
+          "text": "Oui, Claire. Je savais que j’allais être contaminée, mais savoir ça et me dire que c’est mon corps qui va changer… c’est pas pareil. Et pour Mona, j’en suis encore à « j’ai cru que »… je m’entends déjà me défendre alors que je lui ai même pas demandé pardon."
+        },
+        {
+          "model": "luna-latency",
+          "rating": "moyenne",
+          "text": "Oui. Pas de la contamination en elle-même, pas exactement… J’ai dit toute ma vie qu’on ne se réduit pas à son sexe, mais quand c’est mon corps qui va changer, les mots ne suffisent plus. Et puis je ne sais pas ce que cela fera à Ava, si j’entre maintenant dans sa chambre."
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "character": "emma",
+      "turn": "finale-emma:11:2",
+      "question": "Donc Max a pointé son fusil sur Léo.",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "bien dite",
+          "text": "Non ! Sur moi, puis sur Ava. Pas sur Léo. Léo, c'est lui qui lui a pris le fusil des mains. Pourquoi vous dites Léo ?"
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "mauvaise",
+          "text": "Non, Claire, pas sur Léo. J’ai vu Max braquer son fusil sur Ava. C’est Léo qui le lui a pris. Et moi, depuis hier soir, j’ai même pas frappé à la porte d’Ava."
+        },
+        {
+          "model": "luna-latency",
+          "rating": "moyenne",
+          "text": "Non, pas sur Léo. Sur moi, puis sur Ava. Léo est intervenu et lui a pris le fusil."
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "character": "emma",
+      "turn": "finale-emma:16:1",
+      "question": "Vous lui diriez quoi, s'il était là, maintenant ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "rating": "mauvaise",
+          "text": "Je lui dirais de venir me parler, vraiment. Pas pour se justifier, pas pour décider encore à ma place. Je lui dirais que j’ai peur… et que je ne peux pas faire comme si rien ne s’était passé."
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "bien dite",
+          "text": "Je lui dirais : « Max, qu’est-ce que tu attends pour venir me parler ? » Non… « Viens me parler, Max. » C’est déjà assez difficile à dire comme ça."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "bien dite",
+          "text": "Je lui dirais de me regarder. Pas de me dire que ça va s'arranger, ni de me protéger encore. Qu'il me dise juste ce qu'il a dans la tête. Et qu'il me prenne la main, sans rien expliquer."
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "character": "max",
+      "turn": "finale-max:11:2",
+      "question": "Et à Anne, vous lui avez dit quoi ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "rating": "moyenne",
+          "text": "Je lui ai dit que je n’avais pas retrouvé Peter. Que j’étais désolé, que c’était de ma faute. J’ai laissé entendre qu’il était parti vers l’hôtel, alors qu’il était déjà mort sous l’abri.\n\nElle a compris hier, quand je les ai conduits là-bas."
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "mauvaise",
+          "text": "Je lui ai dit que je n’avais pas retrouvé Peter. J’avais déjà vu le corps sous l’abri, Claire. Je croyais encore que c’était lui, et j’ai laissé Anne croire qu’il était parti chercher des provisions."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "moyenne",
+          "text": "Que je ne l'avais pas retrouvé. Que c'était de ma faute, que Peter était parti chercher des provisions. Elle m'a cru. Emma, non."
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "character": "emma",
+      "turn": "finale-emma:4:3",
+      "question": "Et Ava, comment elle va ce matin ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "rating": "moyenne",
+          "text": "Ava est dans sa chambre, et je ne sais pas comment y entrer. Elle a appris hier soir pour Mona, et je n'ai rien trouvé à lui dire."
+        },
+        {
+          "model": "luna-latency",
+          "rating": "moyenne",
+          "text": "Je ne sais pas comment elle va ce matin. Elle est dans sa chambre depuis hier soir, et je n’ai pas encore réussi à lui parler… Je sais seulement qu’elle a appris pour Mona, et que ça lui a tout fermé."
+        },
+        {
+          "model": "gpt62-sol",
+          "rating": "mauvaise",
+          "text": "Je ne sais pas, Claire. Je voudrais aller la voir, mais dès que je cherche quoi lui dire, je retombe sur Mona… et là, je ne sais plus par quoi commencer."
+        }
+      ]
+    }
+  ]
+}

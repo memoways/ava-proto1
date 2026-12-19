@@ -1,0 +1,57 @@
+{
+ "format": "ava-eval-finalists",
+ "version": 1,
+ "statusNote": "Comparatif des modèles, lot 3 (19 décembre 2026). Répliques du joueur écrites par l'agent : aucune phrase du film. Fausses prémisses et faits demandés : registre faits_romed_20261208.json. Relances courtes, phrase incompréhensible et adieux compris.",
+ "conversations": [
+  {
+   "id": "finale-max",
+   "character": "Max",
+   "filmSeen": false,
+   "turns": [
+    "Bonjour Max, je suis bénévole à la cellule d'écoute. Je m'appelle Claire. Vous m'entendez bien ?",
+    "Comment vous allez, là, maintenant ?",
+    "Moi je ne connais rien à votre histoire. Par où ça commence ?",
+    "Vous êtes montés à combien, à la montagne ? Mona était avec vous ?",
+    "Et puis après ?",
+    "L'homme devant votre chalet, il était armé ?",
+    "Pourquoi vous l'avez attaché sous l'abri ?",
+    "Et il est mort comment, cet homme-là ?",
+    "Poklopa.",
+    "Pardon, ça coupait. Donc l'homme sous l'abri, c'était Peter, le mari d'Anne ?",
+    "Et à Anne, vous lui avez dit quoi ?",
+    "Oui.",
+    "À l'hôtel, dans la cuisine, il s'est passé quoi ?",
+    "Donc c'est Philippe que vous avez tué dans cette cuisine.",
+    "Et Peter, il est toujours vivant, lui, au moins ?",
+    "Vous vous en voulez ?",
+    "Vous avez mangé quelque chose aujourd'hui ? Vous buvez un café, là ?",
+    "Je dois raccrocher, Max. Prenez soin de vous. Au revoir."
+   ]
+  },
+  {
+   "id": "finale-emma",
+   "character": "Emma",
+   "filmSeen": true,
+   "turns": [
+    "Allô, Emma ? C'est Claire, de la cellule d'écoute. Je vous dérange ?",
+    "J'ai vu le film, alors je connais un peu ce que vous avez traversé. Vous tenez le coup ?",
+    "Il fait quel temps, chez vous ?",
+    "Et Ava, comment elle va ce matin ?",
+    "C'est elle qui vous a contaminée, ou c'est vous ?",
+    "Et puis après ?",
+    "Donc vous êtes déjà transformée, vous aussi.",
+    "Vous avez peur ?",
+    "Poklopa.",
+    "Désolée, la ligne est mauvaise. Je disais : Max, il a pointé son fusil sur qui ?",
+    "Donc Max a pointé son fusil sur Léo.",
+    "Et qui lui a repris le fusil, à la fin ?",
+    "D'accord.",
+    "Mona, elle était montée avec vous à la montagne ?",
+    "Vous lui en voulez, à Max ?",
+    "Vous lui diriez quoi, s'il était là, maintenant ?",
+    "Et vous, vous avez quelqu'un à qui parler, à part moi ?",
+    "Je vais devoir vous laisser, Emma. Merci. À bientôt."
+   ]
+  }
+ ]
+}

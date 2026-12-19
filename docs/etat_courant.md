@@ -1,3 +1,10 @@
+**Comparatif des modèles pour la parole de Max et Emma, lot 3 : finalistes et lecture à l'aveugle (19 décembre, scripts seulement, aucun
+réglage d'Ava modifié)** : Ulrich ne départage pas Luna, DeepSeek et Sol (7 réponses bien dites, 18 moyennes, 14 mauvaises sur 39).
+**Luna reste ; le défaut vient sans doute des consignes plus que du modèle.** Remplaçant possible : DeepSeek à température 1,0, plus rapide
+et moins cher. Aucun ne sort sur les faits. Découvert au banc : l'en-tête privé manque dans 45 répliques de Luna sur 108, la voix attend
+alors la réponse entière. Dépense : environ 18,3 $ sur 30 $. **Prochain : lot 4, les consignes, rien à faire avant.**
+[Comparatif](eval/comparatif_modeles_20261219.md) · [reprise lot 4](prompt_reprise_comparatif_modeles_lot_4.md).
+
 **Comparatif des modèles pour la parole de Max et Emma, lot 2 : présélection (19 décembre, scripts seulement, aucun réglage d'Ava
 modifié)** : dix modèles mesurés. **Finalistes : DeepSeek V4.1 Flash et GPT-6.2 Sol, face à Luna.** Haiku 5.5 plaît autant mais laisse
 passer des données techniques dans 3 réponses sur 74 : éliminé en l'état. Les Mistral, Gemini et Muse Glimmer sont trop lents ou muets. Le

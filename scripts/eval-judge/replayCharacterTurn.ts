@@ -10,6 +10,7 @@
 import type { ConversationMessage, ExperienceDirectorConfig, GmInjectedToCharacter } from "@/types";
 import type { ConversationMemoryV1 } from "@/types/conversationMemory";
 import type { RAGMatch } from "@/services/ragService";
+import type { BenchFile, BenchScenario } from "@/services/conversationBench";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { bookCharacterTurn, codeSha, log } from "./session";
@@ -31,6 +32,22 @@ export interface FrozenCharacterTurn {
   recentSpeechStates: Array<string | null>;
   summary: { summary: string; lastTurn: number } | null;
   env: string;
+}
+
+/** A scenario of `benchScenarios.json` as the turn to replay (conversation bench, finalists bench). */
+export function frozenFromScenario(scenario: BenchScenario, configs: BenchFile["configs"], env: string): FrozenCharacterTurn {
+  const config = scenario.directorVersionId ? configs[scenario.directorVersionId] ?? null : null;
+  return {
+    character: scenario.character, turn: scenario.source.turn, history: scenario.history, userMessage: scenario.userMessage,
+    hasSeenFilm: scenario.session.hasSeenFilm, userPostureRaw: scenario.session.userPostureRaw,
+    timeElapsedSeconds: scenario.timeElapsedSeconds, injected: scenario.injected, characterStateUsed: scenario.characterStateUsed,
+    memory: scenario.memory,
+    matches: (scenario.souvenirs ?? []).map((souvenir) => ({
+      id: souvenir.id, content: souvenir.content, source_table: souvenir.source_table, source_id: souvenir.source_id, character_id: souvenir.character_id, similarity: 1,
+    }) as RAGMatch),
+    director: config ? { versionId: scenario.directorVersionId, config } : null,
+    snapshot: scenario.session.speechRuntime, recentSpeechStates: scenario.recentSpeechStates, summary: scenario.summary, env,
+  };
 }
 
 export interface ReplayedCharacterReply {
