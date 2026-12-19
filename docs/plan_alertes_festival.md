@@ -56,8 +56,11 @@ erreurs n'étaient pas datées avant ce lot.
 5. Fait le 19 décembre : déclenchement sur erreur (`0045`), sans minuterie, fonction redéployée. Une vérification dure environ 3 ms.
 6. Fait le 19 décembre : panne simulée sur `sandbox-ulrich` (lignes écrites dans le journal, puis effacées). Deux erreurs : rien.
    Troisième : un message en 1,5 s. Deux de plus : aucun autre. Réussite après 5 min : un message de fin.
-7. À faire : messages détaillés, soit la migration `20261219180000_incident_alert_context.sql`, puis la fonction à redéployer, puis la publication.
-8. À faire : nouvel essai sur `sandbox-ulrich`, puis la production.
+7. Fait le 19 décembre : messages détaillés en ligne (`0046`), fonction redéployée, 401 sans jeton.
+8. Fait le 19 décembre : deuxième panne simulée sur `sandbox-ulrich`. Message 🔴 détaillé en 2 s, jugé clair par Ulrich, prompt copié
+   en entier ; un message ✅, aucune répétition ; lignes d'essai effacées.
+9. À faire : `20261219190000_incident_context_close_calls.sql`. Sans elle, le message de fin peut sous-estimer la gravité passée.
+10. À faire, décision d'Ulrich : allumer la production dans Admin › Qualité › Alertes.
 
 ## Contenu d'un message
 

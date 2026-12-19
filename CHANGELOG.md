@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Alertes de panne festival, gravité du message de fin] — 2026-12-19
+
+- Le message de fin comptait aussi les appels démarrés après la panne : il pouvait annoncer une gravité plus basse que le message de
+  début. Migration `20261219190000_incident_context_close_calls.sql`, à mettre en ligne avec l'accord d'Ulrich.
+- Messages détaillés en ligne (`0046`). Deuxième panne simulée sur sandbox-ulrich : message clair, prompt copié en entier, une fin,
+  aucune répétition. Lignes d'essai effacées.
+
 ## [Alertes de panne festival, messages qui disent quoi faire] — 2026-12-19
 
 Demande d'Ulrich : un message qui annonce seulement la panne ne permet pas d'agir.

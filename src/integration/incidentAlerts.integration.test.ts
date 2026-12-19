@@ -13,6 +13,7 @@ const detection = await sqlFile("20261219120000_incident_alerts");
 // PGlite has no pg_net: `net.http_post` is replaced below.
 const onEvent = (await sqlFile("20261219170000_incident_alerts_on_event")).replace("CREATE EXTENSION IF NOT EXISTS pg_net;", "");
 const withContext = await sqlFile("20261219180000_incident_alert_context");
+const closeCalls = await sqlFile("20261219190000_incident_context_close_calls");
 const session = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 describe("festival outage alerts (lot 1)", () => {
@@ -85,6 +86,7 @@ describe("festival outage alerts (lot 1)", () => {
     await db.exec(onEvent); // replayable
     await db.exec(withContext);
     await db.exec(withContext);
+    await db.exec(closeCalls);
   }, 30_000);
   afterAll(async () => { await db?.close(); });
   beforeEach(async () => {
@@ -189,6 +191,15 @@ describe("festival outage alerts (lot 1)", () => {
       details: [{ count: 3, source: "prd4_chat", model: "maker/model", code: null, message: "HTTP 404: model gone" }],
     });
     expect(Date.now() - Date.parse(message.context!.lastOkAt!)).toBeGreaterThan(590_000);
+  });
+
+  it("does not count the calls started after the outage in its end message", async () => {
+    for (const s of [30, 20, 10]) await llm(1, s, "HTTP 503: down");
+    expect((await deliver())[0].context!.activeCalls).toBe(1);
+    await later(6);
+    for (const n of [2, 3]) await reply(n, 2, "completed");
+    await llm(2, 1, null);
+    expect(await deliver()).toMatchObject([{ phase: "close", calls: 1, context: { activeCalls: 1 } }]);
   });
 
   it("keeps the memory apart from the speech, for the alert and for its end", async () => {

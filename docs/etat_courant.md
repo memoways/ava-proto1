@@ -19,8 +19,8 @@ quand un service tombe, quand un personnage reste muet ou quand la vidéo coupe,
 environnement dans Admin › Qualité › Alertes. Rejoué sur 30 jours : 6 alertes, toutes sur un vrai incident. En ligne le 19 décembre :
 tables, fonction, bot, déclenchement à l'arrivée d'une erreur (sans minuterie). Panne simulée sur sandbox-ulrich : un message de
 début, aucune répétition, un message de fin. Allumé sur les sandbox Ulrich, Romed et Benoît, éteint en production. Messages
-détaillés dans le dépôt : gravité de 1 à 5, action, cause probable, prompt de debug à copier. **Restent, avec l'accord d'Ulrich :
-la migration `20261219180000`, la fonction à redéployer, la publication, un nouvel essai, puis la production.**
+détaillés en ligne et jugés clairs par Ulrich : gravité de 1 à 5, action, cause probable, prompt de debug à copier. **Restent, avec
+l'accord d'Ulrich : la petite migration `20261219190000` (gravité du message de fin), puis allumer la production.**
 [Plan et limites](plan_alertes_festival.md) · [reprise mise en service](prompt_reprise_alertes_festival_mise_en_service.md).
 
 **Cinématiques : comparatif de modèles sur l'image 278, manche 1 (18 décembre, Notion et Runway, aucun code
