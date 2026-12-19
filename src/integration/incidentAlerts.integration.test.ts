@@ -8,7 +8,10 @@ import type { IncidentMessage } from "../../supabase/functions/_shared/incidentA
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 const ADMIN = "11111111-1111-4111-8111-111111111111";
-const migration = await readFile(new URL("../../supabase/migrations/20261219120000_incident_alerts.sql", import.meta.url), "utf8");
+const sqlFile = (name: string) => readFile(new URL(`../../supabase/migrations/${name}.sql`, import.meta.url), "utf8");
+const detection = await sqlFile("20261219120000_incident_alerts");
+// PGlite has no pg_net: `net.http_post` is replaced below.
+const onEvent = (await sqlFile("20261219170000_incident_alerts_on_event")).replace("CREATE EXTENSION IF NOT EXISTS pg_net;", "");
 const session = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 describe("festival outage alerts (lot 1)", () => {
@@ -19,7 +22,6 @@ describe("festival outage alerts (lot 1)", () => {
     await db.query("delete from public.admin_settings where key = 'incident_alerts' and environment_id = $1", [environment]);
     if (value) await db.query("insert into public.admin_settings values ('incident_alerts', $1, $2)", [environment, JSON.stringify(value)]);
   };
-  const tick = () => db.exec("select private.incident_alert_tick()");
   const posts = () => one<number>("select count(*)::int as v from net.calls");
   const token = () => one<string>("select token as v from private.incident_alert_runner");
   const claim = async () => one<IncidentMessage[]>("select public.claim_incident_alerts($1) as v", [await token()]);
@@ -77,8 +79,9 @@ describe("festival outage alerts (lot 1)", () => {
       create table public.voice_turn_events (id uuid default gen_random_uuid(), session_id uuid, environment_id text, event_name text,
         severity text, metadata_json jsonb, created_at timestamptz);
     `);
-    await db.exec(migration);
-    await db.exec(migration); // replayable
+    await db.exec(detection);
+    await db.exec(onEvent);
+    await db.exec(onEvent); // replayable
   }, 30_000);
   afterAll(async () => { await db?.close(); });
   beforeEach(async () => {
@@ -102,32 +105,30 @@ describe("festival outage alerts (lot 1)", () => {
     }
     await settings({ enabled: false });
     for (const s of [30, 20, 10]) await llm(1, s, "HTTP 502: down");
-    await tick();
     expect(await posts()).toBe(0);
+    expect(await one("select count(*)::int as v from private.incident_alerts")).toBe(0);
   });
 
   it("sends one message for an outage, then one when a reply succeeds and five minutes are quiet", async () => {
     await llm(1, 90, "HTTP 404: no longer available");
     await llm(2, 60, "LLM error: 502");
-    await tick();
     expect(await posts()).toBe(0); // two errors: nothing
     await llm(2, 20, "LLM request openai/gpt-5.6-luna timed out after 12000ms");
-    await tick();
     expect(await posts()).toBe(1);
     const [opened] = await deliver();
     expect(opened).toMatchObject({ phase: "open", kind: "service", subject: "llm", environment: "Production", calls: 2 });
 
     await llm(1, 5, "HTTP 502: down");
-    await tick();
     expect(await deliver()).toEqual([]); // still the same outage
 
     await later(6);
-    await tick();
     expect(await deliver()).toEqual([]); // quiet, but no call succeeded
+    const before = await posts();
     await llm(3, 1, null);
-    await tick();
+    expect(await posts()).toBe(before + 1);
     expect(await deliver()).toMatchObject([{ phase: "close", subject: "llm" }]);
-    await tick();
+    await llm(3, 1, null);
+    expect(await posts()).toBe(before + 1);
     expect(await deliver()).toEqual([]);
   });
 
@@ -148,7 +149,6 @@ describe("festival outage alerts (lot 1)", () => {
       await problem(1, s, "stt", "The request is not allowed by the user agent or the platform in the current context");
       await problem(1, s, "llm", "summarize failed");
     }
-    await tick();
     expect(await one("select count(*)::int as v from private.incident_alerts")).toBe(0);
   });
 
@@ -158,22 +158,18 @@ describe("festival outage alerts (lot 1)", () => {
       await voice(1, s, "quota", "quota exceeded");
       await problem(2, s, "stt", "Deepgram indisponible : la clé doit avoir la permission Member.");
     }
-    await tick();
     expect((await claim()).map((message) => message.subject).sort()).toEqual(["rate_limit", "stt", "tts"]);
   });
 
   it("finds a mute character: three failed replies in a row, not three spread out, nor a refused microphone", async () => {
     for (const [s, status] of [[90, "failed"], [80, "failed"], [70, "completed"], [60, "failed"], [50, "failed"]] as const) await reply(1, s, status);
     for (const s of [40, 30, 20]) await reply(2, s, "failed", { capture_error: { kind: "denied" } });
-    await tick();
     expect(await claim()).toEqual([]);
     await reply(1, 40, "failed");
-    await reply(1, 30, "completed"); // recovered between two runs of the timer: still reported
-    await tick();
+    await reply(1, 30, "completed"); // recovered at once: still reported
     expect(await deliver()).toMatchObject([{ kind: "muted", calls: 1, mutedReplies: 3 }]);
     await later(6);
     await reply(3, 1, "completed");
-    await tick();
     expect(await deliver()).toMatchObject([{ phase: "close", kind: "muted" }]);
   });
 
@@ -183,41 +179,52 @@ describe("festival outage alerts (lot 1)", () => {
     await problem(2, 40, "video", "Rate limit exceeded");
     await problem(3, 40, "video", "previous_room_open");
     await problem(4, 40, "video", "Tavus speech interrupted");
-    await tick();
     expect(await claim()).toEqual([]);
     await problem(2, 10, "video", "connection_closed");
-    await tick();
     expect(await deliver()).toMatchObject([{ kind: "video", calls: 2 }]);
     // Closed by a real image, the older losses still in the ten minute window do not open it again.
     await later(6);
     await db.query("update public.sessions set started_at = now(), streaming_avatar_first_frame_ms = 900 where id = $1", [session(4)]);
-    await tick();
+    await reply(4, 1, "completed");
     expect(await deliver()).toMatchObject([{ phase: "close", kind: "video" }]);
-    await tick();
     expect(await deliver()).toEqual([]);
   });
 
   it("alerts again for a new outage after an hour without any call", async () => {
     const outage = async () => { for (const s of [30, 20, 10]) await llm(1, s, "HTTP 503: down"); };
     await outage();
-    await tick();
     expect(await deliver()).toHaveLength(1);
     await later(61);
-    await tick();
-    expect(await one("select outcome as v from private.incident_alerts")).toBe("expired");
-    expect(await deliver()).toEqual([]);
     await outage();
-    await tick();
+    expect(await one("select outcome as v from private.incident_alerts order by id limit 1")).toBe("expired");
     expect(await deliver()).toMatchObject([{ phase: "open" }]);
+  });
+
+  it("separates two outages when a call worked in between, even if nobody played at the end of the first", async () => {
+    const outage = async () => { for (const s of [30, 20, 10]) await llm(1, s, "HTTP 503: down"); };
+    await outage();
+    expect(await deliver()).toHaveLength(1);
+    await later(2);
+    await llm(2, 1, null); // works again, but too early to say so
+    expect(await deliver()).toEqual([]);
+    await later(20);
+    await outage();
+    expect((await deliver()).map((message) => message.phase)).toEqual(["close", "open"]);
+  });
+
+  it("stays asleep on ordinary lines", async () => {
+    for (let n = 0; n < 5; n++) { await llm(1, 1, null); await voice(1, 1, "ok"); await reply(1, 1, "completed"); }
+    expect(await one("select last_tick_at as v from private.incident_alert_runner")).toBeNull();
   });
 
   it("retries when Telegram is down, never hands the same message twice at once, gives up after 30 minutes", async () => {
     for (const s of [30, 20, 10]) await llm(1, s, "HTTP 503: down");
-    await tick();
     expect(await claim()).toHaveLength(1);
     expect(await claim()).toHaveLength(0);
     await later(1);
-    await tick();
+    const before = await posts();
+    await llm(2, 1, null); // any line of a call offers the message again
+    expect(await posts()).toBe(before + 1);
     expect(await claim()).toHaveLength(1);
     await later(31);
     expect(await claim()).toHaveLength(0);
@@ -225,19 +232,18 @@ describe("festival outage alerts (lot 1)", () => {
 
   it("closes silently when alerts are switched off", async () => {
     for (const s of [30, 20, 10]) await llm(1, s, "HTTP 503: down");
-    await tick();
     await settings({ enabled: false });
-    await tick();
+    await llm(1, 1, "HTTP 503: down");
     expect(await one("select outcome as v from private.incident_alerts")).toBe("disabled");
     expect(await claim()).toEqual([]);
   });
 
   it("records a failed call to the function without raising", async () => {
-    for (const s of [30, 20, 10]) await llm(1, s, "HTTP 503: down");
     await db.exec("alter table net.calls rename to gone");
-    await tick();
+    for (const s of [30, 20, 10]) await llm(1, s, "HTTP 503: down");
     await db.exec("alter table net.gone rename to calls");
-    expect(await one("select last_error as v from private.incident_alert_runner")).toContain("envoi");
+    expect(await one("select count(*)::int as v from public.llm_usage")).toBe(3); // the journal is written all the same
+    expect(await one("select last_error as v from private.incident_alert_runner")).toContain("prod");
     expect(await one("select last_tick_at is not null as v from private.incident_alert_runner")).toBe(true);
   });
 
@@ -249,6 +255,6 @@ describe("festival outage alerts (lot 1)", () => {
     await expect(db.query("select public.admin_incident_alerts('prod')")).rejects.toThrow(/admin role required/);
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [ADMIN]);
     const report = await one<IncidentReport>("select public.admin_incident_alerts('prod') as v");
-    expect(report).toEqual({ settings: { ...incidentDefaults, enabled: true }, lastTickAt: null, lastError: null, incidents: [] });
+    expect(report).toEqual({ settings: { ...incidentDefaults, enabled: true }, watching: true, lastError: null, incidents: [] });
   });
 });

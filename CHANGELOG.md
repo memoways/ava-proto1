@@ -21,6 +21,19 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - `proxy-llm` à redéployer par Lovable, sur accord d'Ulrich ; les pénalités n'ont pas encore été essayées en réel.
 - Le juge donne presque toujours 2 sur 5 : à contrôler et à étalonner avant de classer des modèles.
 
+## [Alertes de panne festival, sans minuterie] — 2026-12-19
+
+### Changed
+- La base vérifie les pannes quand un appel écrit une erreur, plus chaque minute : aucun passage à vide, donc aucun coût de surveillance.
+- Le message de fin part au premier appel qui remarche après 5 minutes sans erreur.
+- `incident-alerts` fait trois essais quand Telegram ne répond pas.
+
+### Removed
+- `20261219120100_incident_alerts_schedule.sql`, jamais appliquée : Lovable facture chaque passage d'une tâche programmée.
+
+### Limits
+- À appliquer : `20261219170000_incident_alerts_on_event.sql`, la fonction à redéployer, la publication.
+
 ## [Comparatif des modèles pour la parole, lot 0] — 2026-12-19
 
 ### Added

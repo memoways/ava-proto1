@@ -34,7 +34,7 @@ describe("incident-alerts", () => {
     mocks.auth.mockResolvedValue({ ok: true });
     mocks.rpc.mockImplementation(async (name: string) => ({ data: name === "claim_incident_alerts" ? [message()] : null, error: null }));
   });
-  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); mocks.rpc.mockReset(); mocks.auth.mockReset(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); mocks.rpc.mockReset(); mocks.auth.mockReset(); });
 
   it("sends what is due, then marks it", async () => {
     const response = await post({ action: "run" }, { "x-incident-token": "t" });
@@ -44,11 +44,23 @@ describe("incident-alerts", () => {
   });
 
   it("leaves the message due when Telegram is down, and never shows the bot code", async () => {
+    vi.useFakeTimers();
     network.mockRejectedValue(new Error(`connect https://api.telegram.org/bot${BOT}/sendMessage`));
-    const response = await post({ action: "run" }, { "x-incident-token": "t" });
-    expect(await response.json()).toEqual({ sent: 0 });
+    const pending = post({ action: "run" }, { "x-incident-token": "t" });
+    await vi.advanceTimersByTimeAsync(13_000);
+    expect(await (await pending).json()).toEqual({ sent: 0 });
+    expect(network).toHaveBeenCalledTimes(3);
     expect(mocks.rpc).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(logged.mock.calls)).not.toContain(BOT);
+  });
+
+  it("sends once when Telegram comes back on the second try", async () => {
+    vi.useFakeTimers();
+    network.mockRejectedValueOnce(new Error("down"));
+    const pending = post({ action: "run" }, { "x-incident-token": "t" });
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(await (await pending).json()).toEqual({ sent: 1 });
+    expect(network).toHaveBeenCalledTimes(2);
   });
 
   it("refuses a missing or wrong token, and an unknown action", async () => {

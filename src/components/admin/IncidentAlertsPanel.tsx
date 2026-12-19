@@ -13,7 +13,7 @@ import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import {
-  INCIDENT_BOUNDS, clampIncidentNumber, incidentDefaults, loadIncidentReport, saveIncidentSettings, sendTestAlert, timerIsRunning,
+  INCIDENT_BOUNDS, clampIncidentNumber, incidentDefaults, loadIncidentReport, saveIncidentSettings, sendTestAlert,
   type Incident, type IncidentNumberKey, type IncidentReport, type IncidentSettings,
 } from "@/services/incidentAlerts";
 
@@ -112,7 +112,7 @@ export default function IncidentAlertsPanel() {
       <CardHeader>
         <CardTitle className="text-base">Alertes Telegram</CardTitle>
         <CardDescription>
-          Un message quand une panne commence, un autre quand tout remarche. Environnement : <strong>{environmentLabel}</strong>.
+          Un message quand une panne commence, un autre au premier appel qui remarche. Environnement : <strong>{environmentLabel}</strong>.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -124,9 +124,9 @@ export default function IncidentAlertsPanel() {
         {!report && !error && <Loader2 className="h-4 w-4 animate-spin" aria-label="Chargement" />}
         {report && (
           <>
-            {report.settings.enabled && !timerIsRunning(report.lastTickAt) && (
+            {report.settings.enabled && !report.watching && (
               <p role="alert" className="text-sm font-medium text-destructive">
-                La surveillance ne tourne pas : aucune alerte ne partira.{report.lastTickAt && ` Dernier passage : ${moment(report.lastTickAt)}.`}
+                La surveillance n'est pas installée : aucune alerte ne partira.
               </p>
             )}
             {report.lastError && <p role="alert" className="text-sm text-destructive">Dernière erreur de la surveillance : {report.lastError}</p>}
