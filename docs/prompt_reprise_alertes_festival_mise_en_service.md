@@ -11,19 +11,15 @@ Dépôt : /Users/ulrich/CodeProjects/memoways/ava-proto1, remote https://github.
 Lire CLAUDE.md, AGENTS.md, docs/etat_courant.md, git status, les six derniers commits, docs/plan_alertes_festival.md et la tâche
 Notion Gamilab https://app.notion.com/p/39515ea2014640bb81bbca4fbe551494.
 
-État au 19 décembre 2026 : en ligne, tables (0044), déclenchement sur erreur sans minuterie (0045), fonction incident-alerts, bot
-Telegram et secrets. Panne simulée réussie sur sandbox-ulrich : un début, aucune répétition, une fin. Alertes allumées sur
-sandbox-ulrich, sandbox-romed et sandbox-benoit, éteintes en production. Messages détaillés (gravité, action, cause, prompt) dans le
-dépôt. Vérifier en lecture seule ce qui est déjà en ligne : la fonction private.incident_context existe-t-elle ?
+État au 19 décembre 2026 : tout est en ligne, sans minuterie (0044, 0045, 0046, fonction incident-alerts, bot Telegram). Deux pannes
+simulées réussies sur sandbox-ulrich ; Ulrich juge le message clair et copie le prompt. Alertes allumées sur sandbox-ulrich,
+sandbox-romed et sandbox-benoit, éteintes en production.
 
 À faire, chaque étape avec l'accord d'Ulrich et une preuve avant la suivante :
-1. Faire appliquer par le chat Lovable supabase/migrations/20261219180000_incident_alert_context.sql, tel quel, puis redéployer la
-   seule fonction incident-alerts. Preuve : fonction présente et fermée à anon et authenticated, 401 sans jeton.
-2. Publication, puis data-commit-sha lu sur la page publiée.
-3. Nouvel essai sur sandbox-ulrich, sans toucher à la production : trois fausses erreurs dans llm_usage rattachées à une ancienne
-   session, puis une fausse réussite plus de cinq minutes après ; effacer ces lignes et la panne d'essai par leur identifiant.
-   Ulrich confirme que le message se lit bien et que le prompt se copie. Puis proposer la production.
-4. Mettre à jour docs/plan_alertes_festival.md, etat_courant, CHANGELOG et la tâche Notion.
+1. Faire appliquer par le chat Lovable supabase/migrations/20261219190000_incident_context_close_calls.sql, tel quel, si
+   private.incident_context contient encore « AND now() ». Aucune fonction à redéployer.
+2. Proposer la production : Ulrich l'allume lui-même dans Admin › Qualité › Alertes, environnement Production.
+3. Mettre à jour docs/plan_alertes_festival.md, etat_courant, CHANGELOG et la tâche Notion.
 
 Limites : aucun appel payant sans annonce du coût ; silence, interruption et demande à 480 ms inchangés ; Base Caractères Notion en
 lecture seule ; aucun accès au Trousseau ; PR 24 préservée ; Gami DigiDouble exclu ; aucun nom ni parole de testeur versionné.
