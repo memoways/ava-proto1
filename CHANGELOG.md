@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Comparatif des modèles pour la parole, lot 5] — 2026-12-19
+
+### Fixed
+- En-tête privé oublié par le personnage dans une vraie réponse sur quatre (267 sur 1079) : l'état de la voix était perdu. La requête se termine maintenant par un court rappel de format dès que le personnage a déjà parlé. Au banc : 72 sur 72, contre 40.
+
+### Added
+- `docs/eval/entete_prive_20261219.md` : mesure sur les vrais appels, cause, avant et après.
+- `eval:finalists --stream` : chronomètre la première phrase ; `modèle@header=none|history` rejoue la requête sans le rappel, ou avec les en-têtes passés.
+
+### Limits
+- Pas encore publié ni mesuré sur de vrais appels. Vérifié avec Luna seulement.
+
 ## [Dépendances locales en retard (HeyGen)] — 2026-12-19
 
 ### Added

@@ -132,7 +132,7 @@ export async function streamLLM(
   const debugId = debugLogger.logFetch("llm", `Stream ${model}`, `${SUPABASE_URL}/functions/v1/proxy-llm`, {
     model, temperature: options?.temperature, max_tokens: options?.max_tokens, messages_count: messages.length,
     first_system: messages[0]?.content?.slice(0, 100) + "…",
-    last_user: messages[messages.length - 1]?.content?.slice(0, 200),
+    last_user: [...messages].reverse().find((message) => message.role === "user")?.content?.slice(0, 200),
   });
 
   const controller = new AbortController();

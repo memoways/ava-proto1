@@ -28,7 +28,7 @@ vi.mock("@/services/characterPromptService", () => ({
 import { loadCharacterPrompt } from "@/services/characterPromptService";
 import { getGameplaySettings, getLLMSettings } from "@/services/settingsService";
 import { callLLMWithUsage, streamLLM } from "@/services/openRouterLLM";
-import { ResponseIntentParser, SPEECH_BOUNDARY } from "@/services/responseIntentStream";
+import { PRIVATE_HEADER_REMINDER, ResponseIntentParser, SPEECH_BOUNDARY } from "@/services/responseIntentStream";
 import { CHARACTER_NO_TRANSFER_INSTRUCTIONS } from "@/services/characterConversation";
 import type { CharacterExecutionContext } from "@/services/characterIdentityGuard";
 import { buildMaxSystemPrompt, simulateMaxResponse } from "./maxAgent";
@@ -159,6 +159,16 @@ describe('présent canonique dans la requête effective', () => {
     });
   });
 
+  it('ne rappelle pas l’en-tête privé avant la première réplique ni dans la reprise sans protocole', async () => {
+    const said = [{ role: 'max' as const, content: 'Allô.', timestamp: 1 }];
+    for (const [history, recoverySpeechOnly] of [[[], false], [said, true]] as const) {
+      vi.mocked(callLLMWithUsage).mockResolvedValueOnce({ content: 'Je suis à la maison.', usage: null, generationId: null, model: 'openai/gpt-5.6-luna', latencyMs: 1, diagnosticTrace: null, finishReason: 'stop' });
+      await simulateMaxResponse({ conversationHistory: [...history], userMessage: 'Où êtes-vous ?', speechStateHistory: [] },
+        { characterContext: contexts.max, recoverySpeechOnly });
+      expect(vi.mocked(callLLMWithUsage).mock.calls.at(-1)![0].at(-1)).toEqual({ role: 'user', content: 'Où êtes-vous ?' });
+    }
+  });
+
   it.each([false, true])('conserve chaque fiche lors d’un rappel Emma → Max → Emma, stream=%s', async streaming => {
     for (const character of ['emma', 'max', 'emma'] as const) {
       const context = contexts[character];
@@ -181,7 +191,9 @@ describe('présent canonique dans la requête effective', () => {
       expect(messages[0].content).toContain('Cet appel reprend dans la même expérience.');
       expect(messages[1].content).toBe(history[0].content);
       expect(messages[2].content).toBe(history[1].content);
-      expect(messages.at(-1)!.content).toBe(current);
+      expect(messages[3]).toEqual({ role: 'user', content: current });
+      // Past replies are shown without their private header: a spoken-protocol request ends with the reminder.
+      expect(messages.slice(4)).toEqual(streaming ? [{ role: 'system', content: PRIVATE_HEADER_REMINDER }] : []);
       expect(result.promptTrace?.finalSystemPrompt).toBe(messages[0].content);
     }
   });

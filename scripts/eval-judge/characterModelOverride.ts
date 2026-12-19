@@ -7,7 +7,8 @@
  * reach a model that would obey it. An arm may add its own sampling settings instead.
  * No setting is read or written here.
  */
-import { BENCH_CANDIDATES, type BenchCandidate } from "@/services/llmLatencyBench";
+import { BENCH_CANDIDATES, measureLlmStream, type BenchCandidate, type SpeechParser } from "@/services/llmLatencyBench";
+import { PRIVATE_HEADER_REMINDER } from "@/services/responseIntentStream";
 
 const SAMPLING = ["temperature", "top_p", "frequency_penalty", "presence_penalty"] as const;
 export type ArmSampling = Partial<Record<typeof SAMPLING[number], number>>;
@@ -15,8 +16,15 @@ export type ArmSampling = Partial<Record<typeof SAMPLING[number], number>>;
 export interface TextChange { from: string; to: string; /** Absent from some turns (a requested account has its own wording). */ optional?: boolean }
 /** Speech instructions tried in memory: variant → character → passages replaced in the prompt (lot 4). */
 export type TextVariants = Record<string, Record<"max" | "emma", TextChange[]>>;
-export interface CharacterArm { id: string; candidate: BenchCandidate; sampling: ArmSampling; texts?: TextVariants[string] }
-export interface CharacterCall { raw: string | null; finishReason: string; ms: number; provider: string | null; costUsd: number }
+/**
+ * Private header trials (lot 5), against the live request and its final reminder: `none` removes the reminder (before
+ * the fix); `history` also gives the character its past replies with their private header, as the model wrote them.
+ */
+export type HeaderTrial = "history" | "none";
+/** Stands for the header of a past reply that had none. */
+const NEUTRAL_HEADER = '{"goal":"Répondre à ce qui est demandé","points":[]}';
+export interface CharacterArm { id: string; candidate: BenchCandidate; sampling: ArmSampling; texts?: TextVariants[string]; header?: HeaderTrial; /** Delivered reply → the header it came with. */ headers?: Map<string, string> }
+export interface CharacterCall { raw: string | null; finishReason: string; ms: number; /** First phrase ready for the voice; the whole reply when the private header is missing. */ firstMs?: number | null; provider: string | null; costUsd: number }
 export interface OverrideTally { calls: number; rewritten: number; costUsd: number; /** Upstream stop reasons of the character's replies (« length »: cut by the token limit). */ finishReasons: Record<string, number>; reasoningTokens: number }
 
 /** Shorter system prompts belong to other calls of the turn, never to the character. */
@@ -44,16 +52,27 @@ export function parseArm(spec: string, variants: TextVariants = {}): CharacterAr
   let candidate = found;
   const sampling: ArmSampling = {};
   let texts: CharacterArm["texts"];
+  let header: HeaderTrial | undefined;
   for (const pair of settings.split(",").filter(Boolean)) {
     const [key, value] = pair.split("=");
     if (key === "effort" && value === "default") { const { reasoningEffort: _effort, ...rest } = candidate; candidate = rest; continue; }
     if (key === "host" && value) { candidate = { ...candidate, provider: { only: value.split("|") } }; continue; }
     if (key === "texts" && variants[value]) { texts = variants[value]; continue; }
+    if (key === "header" && (value === "history" || value === "none")) { header = value; continue; }
     const known = SAMPLING.find((item) => item === key);
     if (!known || !value || !Number.isFinite(Number(value))) throw new Error(`Réglage illisible : ${pair}`);
     sampling[known] = Number(value);
   }
-  return { id: spec.trim(), candidate, sampling, ...(texts ? { texts } : {}) };
+  return { id: spec.trim(), candidate, sampling, ...(texts ? { texts } : {}), ...(header ? { header, headers: new Map() } : {}) };
+}
+
+/** The messages of a header trial; the rest of the request is untouched. */
+export function applyHeaderTrial(messages: NonNullable<CharacterBody["messages"]>, arm: Pick<CharacterArm, "header" | "headers">): NonNullable<CharacterBody["messages"]> {
+  if (!arm.header) return messages;
+  const bare = messages.filter((message) => message.content !== PRIVATE_HEADER_REMINDER);
+  if (arm.header === "none") return bare;
+  return bare.map((message) => (message.role === "assistant"
+    ? { ...message, content: `${arm.headers?.get(message.content) ?? NEUTRAL_HEADER}\n<speech>\n${message.content}` } : message));
 }
 
 /** The rewritten body, or null when the request is not the character's. */
@@ -75,7 +94,9 @@ export function rewriteCharacterBody(body: CharacterBody, liveModel: string, can
 }
 
 /** `played` may change between two turns: settings are then compared in alternation, inside one run. */
-export function overrideCharacterModel(played: BenchCandidate | (() => CharacterArm), liveModel: string, onCall?: (call: CharacterCall) => void): OverrideTally {
+export function overrideCharacterModel(played: BenchCandidate | (() => CharacterArm), liveModel: string, onCall?: (call: CharacterCall) => void,
+  /** Streams the character's request to time its first phrase, then hands the whole answer to the chain as a batch one. */
+  createParser?: (onSegment: () => void) => SpeechParser): OverrideTally {
   const tally: OverrideTally = { calls: 0, rewritten: 0, costUsd: 0, finishReasons: {}, reasoningTokens: 0 };
   const baseFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -83,11 +104,36 @@ export function overrideCharacterModel(played: BenchCandidate | (() => Character
     if (!url.endsWith("/functions/v1/proxy-llm") || typeof init?.body !== "string") return baseFetch(input, init);
     const arm: Omit<CharacterArm, "id"> = typeof played === "function" ? played() : { candidate: played, sampling: {} };
     const rewritten = rewriteCharacterBody(JSON.parse(init.body) as CharacterBody, liveModel, arm.candidate, arm.sampling, arm.texts);
+    if (rewritten?.messages) rewritten.messages = applyHeaderTrial(rewritten.messages, arm);
     const startedAt = performance.now();
-    const response = await baseFetch(input, rewritten ? { ...init, body: JSON.stringify(rewritten) } : init);
+    let firstMs: number | null = null;
+    let response = await baseFetch(input, rewritten ? { ...init, body: JSON.stringify(createParser ? { ...rewritten, stream: true } : rewritten) } : init);
+    if (rewritten && createParser && response.ok && response.body) {
+      let raw = "";
+      let failure: unknown = null;
+      const metrics = await measureLlmStream({
+        body: response.body, startedAt, headersAt: performance.now(), now: () => performance.now(),
+        createParser: (onSegment) => {
+          const parser = createParser(onSegment);
+          return {
+            // The whole text is kept even when the game's reader refuses it, as the live chain does.
+            push(chunk) { raw += chunk; if (failure) return; try { parser.push(chunk); } catch (error) { failure = error; } },
+            finish(normal) { if (failure) throw failure; return parser.finish(normal); },
+            get intent() { return parser.intent; },
+          };
+        },
+      });
+      if (metrics.error) throw new Error(metrics.error);
+      firstMs = metrics.firstSentenceMs ?? metrics.totalMs;
+      response = new Response(JSON.stringify({
+        provider: metrics.provider, model: metrics.resolvedModel,
+        choices: [{ finish_reason: metrics.finishReason, message: { role: "assistant", content: raw } }],
+        usage: { prompt_tokens: metrics.usage?.promptTokens, completion_tokens: metrics.usage?.completionTokens, cost: metrics.usage?.costUsd ?? undefined,
+          completion_tokens_details: { reasoning_tokens: metrics.usage?.reasoningTokens ?? undefined } },
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
     tally.calls += 1;
     if (rewritten) tally.rewritten += 1;
-    // Batch answers only: the bench never streams.
     const data = response.ok ? await response.clone().json().catch(() => null) as {
       provider?: unknown; usage?: { cost?: unknown; completion_tokens_details?: { reasoning_tokens?: unknown } };
       choices?: Array<{ finish_reason?: unknown; message?: { content?: unknown } }>;
@@ -100,7 +146,7 @@ export function overrideCharacterModel(played: BenchCandidate | (() => Character
       const reasoning = data?.usage?.completion_tokens_details?.reasoning_tokens;
       if (typeof reasoning === "number") tally.reasoningTokens += reasoning;
       const content = data?.choices?.[0]?.message?.content;
-      onCall?.({ raw: typeof content === "string" ? content : null, finishReason: reason, ms: Math.round(performance.now() - startedAt), provider: typeof data?.provider === "string" ? data.provider : null, costUsd });
+      onCall?.({ raw: typeof content === "string" ? content : null, finishReason: reason, ms: Math.round(performance.now() - startedAt), firstMs, provider: typeof data?.provider === "string" ? data.provider : null, costUsd });
     }
     return response;
   }) as typeof fetch;

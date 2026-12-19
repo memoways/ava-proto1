@@ -52,6 +52,13 @@ export function buildResponseStreamContract(maxTokens: number, variant: Response
   return `\n# FORMAT DE SORTIE IMPÉRATIF\nDans cette même réponse, écris d'abord une seule ligne JSON {"goal":"objectif privé","points":[],"parole":"état"}. Garde cet en-tête privé compact : ${intent}. Objectif ≤240 caractères, chaque point ≤160 caractères. Ce sont des intentions de communication, pas un raisonnement détaillé. "parole" : le nom exact d'un état de « Tes états de parole » que tu joues dans cette réponse (≤40 caractères) ; omets-le si aucun ne convient. Puis écris le marqueur <speech> seul sur une ligne entre le JSON et ton discours in character, avec de vrais retours à la ligne. Ne ferme jamais <speech> : aucun marqueur de fermeture, même en fin de réponse. Termine directement après les mots prononcés. ${length} Le budget total de ${budget} tokens inclut le JSON et la parole : ne consomme pas la place de la parole avec l'intention. ${wording.scope} ${wording.delivery} Si tu poses une question à ton interlocuteur, ta réplique s'arrête dessus : rien après, tu le laisses répondre. Une réponse nette reste possible. Aucun markdown, aucune autre métadonnée, aucun tag dans le discours. ${CHARACTER_NAME_RULE.slice(2)} Tu les écris et tu les prononces toujours exactement ainsi. L'intention est privée, jamais entendue. Une intention ou une continuation privée n'est jamais une confidence déjà entendue. Respecte les mêmes limites de confidences et le canon.\n`;
 }
 
+/**
+ * Sent after the player's message as soon as the character has already spoken (19 Dec 2026, model comparison lot 5):
+ * its past replies are shown without their private header, so the model imitates them and drops it (1 real reply in 4,
+ * 1 in 3 late in a call). The voice then waits for the whole reply and the speech state is lost.
+ */
+export const PRIVATE_HEADER_REMINDER = 'Rappel de format, jamais prononcé : commence par la ligne JSON privée {"goal":"…","points":[],"parole":"…"}, puis <speech> seul sur une ligne, puis ta réplique. Tes répliques précédentes sont affichées sans cet en-tête : écris-le quand même.';
+
 export function normalizeResponseIntent(value: unknown): ResponseIntent | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;

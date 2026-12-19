@@ -4,6 +4,7 @@
  *   npm run eval:finalists -- --mode replies --arms "luna-latency;deepseek-41-flash@temperature=0.7" --passes 5   (simulation, free)
  *   npm run eval:finalists -- --mode calls --arms … --passes 3 --confirm-cost --max-cost-usd 3
  *   npm run eval:finalists -- --mode calls --conversations FILE --texts FILE --arms "luna-latency;luna-latency@texts=NAME"   (lot 4: other instructions, in memory)
+ *   npm run eval:finalists -- --mode calls --stream --arms "luna-latency@header=none;luna-latency"   (lot 5: private header and first phrase)
  *   npm run eval:finalists -- --mode facts  --journal a.jsonl,b.jsonl --confirm-cost --max-cost-usd 4
  *   npm run eval:finalists -- --mode verify --facts output/eval-judge/finalists-facts-….json [--answers FILE]     (free: flagged sentences to check)
  *   npm run eval:finalists -- --mode pairs  --journal a.jsonl --reference luna-latency --confirm-cost --max-cost-usd 2
@@ -107,7 +108,9 @@ async function main(): Promise<void> {
   for (const name of ["Max", "Emma"] as const) contexts.set(name === "Max" ? "max" : "emma", (await pipeline.resolveEvalCharacterContext(name)).characterContext);
   let current = arms[0];
   let calls: CharacterCall[] = [];
-  const tally = overrideCharacterModel(() => current, getLLMSettings().LLM_MODEL, (call) => calls.push(call));
+  let playing: RuntimeCharacter = "max";
+  const tally = overrideCharacterModel(() => current, getLLMSettings().LLM_MODEL, (call) => calls.push(call),
+    args.has("stream") ? (onSegment) => new ResponseIntentParser(contexts.get(playing)!, () => {}, onSegment) : undefined);
 
   let checkedAt = 0;
   const waitForLiveCall = async () => {
@@ -122,10 +125,11 @@ async function main(): Promise<void> {
   let stop = false;
   process.on("SIGINT", () => { if (stop) process.exit(130); stop = true; log("\n⏸ Arrêt demandé."); });
 
-  const play = async (arm: CharacterArm, base: Omit<FinalistReply, "arm" | "text" | "error" | "formatError" | "calls" | "ms" | "provider" | "costUsd">, turn: () => Promise<{ text: string; error: string | null }>): Promise<string> => {
+  const play = async (arm: CharacterArm, base: Omit<FinalistReply, "arm" | "text" | "error" | "formatError" | "calls" | "ms" | "firstMs" | "provider" | "costUsd">, turn: () => Promise<{ text: string; error: string | null }>): Promise<string> => {
     await waitForLiveCall();
     if (tally.costUsd + cost(arm) > cap) { stop = true; log(`✖ Plafond atteint (${tally.costUsd.toFixed(3)} $) : arrêt.`); return ""; }
     current = arm;
+    playing = base.character;
     calls = [];
     const before = tally.costUsd;
     const result = await turn();
@@ -138,10 +142,12 @@ async function main(): Promise<void> {
       parser.push(first.raw);
       parser.finish(first.finishReason === "stop");
     } catch (error) { formatError = message(error); }
-    const reply: FinalistReply = { arm: arm.id, ...base, text: result.text, error: result.error, formatError, calls: calls.length, ms: first.ms, provider: first.provider, costUsd: tally.costUsd - before };
+    const reply: FinalistReply = { arm: arm.id, ...base, text: result.text, error: result.error, formatError, calls: calls.length, ms: first.ms, firstMs: first.firstMs ?? null, provider: first.provider, costUsd: tally.costUsd - before };
     // The refused answer is kept next to the reply, to see what would have reached the voice.
     appendFileSync(journal, `${JSON.stringify(formatError ? { ...reply, raw: first.raw } : reply)}\n`, "utf8");
     log(`  ${base.item} p${base.pass} t${base.turn} · ${arm.id} · ${(first.ms / 1000).toFixed(1)} s${formatError ? ` · ✖ format : ${formatError}` : ""}${result.error ? ` · ✖ ${result.error}` : ""} · ${tally.costUsd.toFixed(3)} $`);
+    const marker = first.raw?.indexOf("<speech>") ?? -1;
+    if (marker > 0 && result.text) arm.headers?.set(result.text, first.raw!.slice(0, marker).trim());
     return result.text;
   };
   /** Turning order: no arm always speaks first. */
@@ -215,6 +221,9 @@ function report(replies: FinalistReply[], args: Map<string, string>): void {
     line("Tours en secours", (row) => String(row.own.filter((reply) => reply.error).length)),
     line("Réponse entière, médiane", (row) => seconds(percentile(row.ms, 0.5))),
     line("Réponse entière, 9 sur 10 sous", (row) => seconds(percentile(row.ms, 0.9))),
+    line("En-tête privé présent", (row) => share({ count: row.own.filter((reply) => !/response intent/i.test(reply.formatError ?? "")).length, total: row.own.length })),
+    line("Première phrase, médiane", (row) => seconds(percentile(row.own.flatMap((reply) => reply.firstMs ?? []), 0.5))),
+    line("Première phrase, 9 sur 10 sous", (row) => seconds(percentile(row.own.flatMap((reply) => reply.firstMs ?? []), 0.9))),
     line("Même question : mots différents", (row) => distance(row.spread.distance)),
     line("Même question : même début", (row) => share(row.spread.sameStart)),
     line("Même question : 5 mots de suite repris", (row) => share(row.spread.sharedRun)),
