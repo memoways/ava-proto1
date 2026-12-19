@@ -17,9 +17,10 @@ aussi mais acceptent `top_p` et les pénalités de répétition, que `proxy-llm`
 **Alertes de panne festival, lot 1 (19 décembre, deux migrations, une Edge Function nouvelle, code client)** : un message Telegram
 quand un service tombe, quand un personnage reste muet ou quand la vidéo coupe, un autre quand tout remarche. Réglages par
 environnement dans Admin › Qualité › Alertes. Rejoué sur 30 jours : 6 alertes, toutes sur un vrai incident. En ligne le 19 décembre :
-tables, fonction, bot, message d'essai reçu. **Minuterie abandonnée** (1 440 passages par jour, payants) : la base réagit à
-l'arrivée d'une erreur. Allumé sur les sandbox Ulrich, Romed et Benoît, éteint en production. **Restent, avec l'accord d'Ulrich :
-la migration du déclenchement, la fonction à redéployer, la publication et la panne d'essai. Aucune alerte ne part avant.**
+tables, fonction, bot, déclenchement à l'arrivée d'une erreur (sans minuterie). Panne simulée sur sandbox-ulrich : un message de
+début, aucune répétition, un message de fin. Allumé sur les sandbox Ulrich, Romed et Benoît, éteint en production. Messages
+détaillés dans le dépôt : gravité de 1 à 5, action, cause probable, prompt de debug à copier. **Restent, avec l'accord d'Ulrich :
+la migration `20261219180000`, la fonction à redéployer, la publication, un nouvel essai, puis la production.**
 [Plan et limites](plan_alertes_festival.md) · [reprise mise en service](prompt_reprise_alertes_festival_mise_en_service.md).
 
 **Cinématiques : comparatif de modèles sur l'image 278, manche 1 (18 décembre, Notion et Runway, aucun code
