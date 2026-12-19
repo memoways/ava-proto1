@@ -1,10 +1,11 @@
-**Comparatif des modèles pour la parole de Max et Emma, lot 1 : point de départ mesuré (19 décembre, scripts, code serveur non
+**Comparatif des modèles pour la parole de Max et Emma, lot 1 : point de départ mesuré (19 décembre, scripts, `proxy-llm`
 redéployé)** : 78 appels en français depuis le 1er décembre, toutes sandbox. **34 % des répliques de Max et 26 % de celles d'Emma
 redisent mot pour mot un de leurs cinq appels précédents** ; 11 % et 15 % dans l'appel ; mots de Max et d'Emma proches à 82 %. Juge du
 naturel écrit : environ 2 sur 5 partout, pas encore fiable. Mistral 5 refuse aussi `top_p` ; Mistral Large 4 réfléchit 7,5 s sans
-parler. Dépense : 0,33 $ sur 30 $. Aucun réglage d'Ava modifié. **À faire par Ulrich : noter dix répliques, autoriser le
-redéploiement de `proxy-llm`.** [Plan et résultats](plan_comparatif_modeles_personnages.md) ·
-[dix répliques](eval/controle_juge_naturel_20261219.md) · [reprise lot 2](prompt_reprise_comparatif_modeles_lot_2.md).
+parler. Dépense : 0,44 $ sur 30 $. Aucun réglage d'Ava modifié. Dix répliques notées par Ulrich : le juge est d'accord sur 8, trop
+sévère sur 2. `proxy-llm` redéployé et vérifié par de vrais appels ; **Mistral 5 refuse aussi les pénalités de répétition**. **Prochain :
+lot 2, rien à faire avant.** [Plan et résultats](plan_comparatif_modeles_personnages.md) ·
+[dix répliques notées](eval/controle_juge_naturel_20261219.json) · [reprise lot 2](prompt_reprise_comparatif_modeles_lot_2.md).
 
 **Comparatif des modèles pour la parole de Max et Emma, lot 0 : cadrage (19 décembre, docs et Notion, aucun code)** :
 Ulrich trouve les conversations répétitives et trop « IA ». Batterie en cinq lots pour choisir modèle et réglages :
