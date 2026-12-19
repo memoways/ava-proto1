@@ -79,10 +79,20 @@ production refusée par les scripts.
   personnage comparé à lui-même). Lot validé.
 - Juge (`eval:naturalness`) : 2,1 pour Max, 2,0 pour Emma sur 5, stable, mais presque tout à 2. **À contrôler et à étalonner avant
   de classer des modèles.**
+- Contrôle par Ulrich (19 décembre) : **accord sur 8 répliques sur 10**, juste au seuil. Les deux écarts (5 et 10) vont dans le même
+  sens : le juge dit « mauvais » (« trop littéraire », « chute grave ») là où Ulrich trouve la réplique naturelle. Il est trop sévère
+  sur les fins hésitantes de Max. L'étalonnage reste à faire au lot 2.
 - Candidats essayés une fois chacun sur le proxy en ligne. Répondent : Luna, Haiku 5.5, Gemini 3.7 Flash, DeepSeek, GPT-6.2 Sol,
   Gemini Helium. Attendent le redéploiement : Mistral 5 Flash et Nano, Muse Glimmer.
 - **Écart avec ce plan, sur preuve** : Mistral 5 refuse aussi `top_p` (« controlled by reasoning_effort »). Le proxy retire donc les
-  deux ; pour ces modèles, il reste les pénalités de répétition, pas encore essayées en réel.
+  deux.
+- **`proxy-llm` redéployé le 19 décembre** par Lovable depuis `7142b960`, avec l'accord d'Ulrich. Un vrai appel chacun : Luna comme
+  avant, Mistral 5 Flash et Nano et Muse Glimmer répondent, en-tête privé valide.
+- **Mistral 5 n'a aucun réglage de tirage** : `frequency_penalty` et `presence_penalty` sont aussi refusées (400, « controlled by
+  reasoning_effort »), et la réflexion est obligatoire (291 et 452 jetons en effort `low`). Ne jamais lui envoyer ces réglages : le
+  proxy les laisse encore passer. Sans levier de variété, ces deux modèles ne valent que par leur comportement par défaut.
+- Pénalités **acceptées** (200, un appel chacun, effet non mesuré) : Muse Glimmer, Gemini 3.7 Flash, DeepSeek, Haiku 5.5, GPT-6.2 Sol,
+  Gemini Helium. Dépense du chantier : environ 0,44 $ sur 30 $.
 - **Mistral Large 4** refuse de couper sa réflexion : en effort `low`, deux essais, 700 jetons de réflexion, 7,5 s et aucune parole.
   Proposé à l'élimination.
 - `meta/` ajouté à la liste des modèles autorisés de `proxy-llm`, sans quoi Muse Glimmer est refusé.
@@ -94,8 +104,8 @@ Candidats (catalogue du 19 décembre, prix par million entrée / sortie) :
 | Modèle | Prix | Température |
 |---|---|---|
 | `openai/gpt-5.6-luna` + routage latence (référence) | 0,20 / 1,20 | non |
-| `mistralai/mistral-5-flash` (17 déc.) | 0,08 / 0,24 | non ; pénalités seulement |
-| `mistralai/mistral-5-nano` (17 déc.) | 0,04 / 0,12 | non ; pénalités seulement |
+| `mistralai/mistral-5-flash` (17 déc.) | 0,08 / 0,24 | non, aucun réglage |
+| `mistralai/mistral-5-nano` (17 déc.) | 0,04 / 0,12 | non, aucun réglage |
 | `mistralai/mistral-large-4-0` (muet au lot 1) | 0,70 / 2,10 | oui |
 | `google/gemini-3.7-flash` | 0,75 / 3,75 | oui |
 | `meta/muse-glimmer-1.5` (18 déc.) | 0,30 / 1,20 | oui |

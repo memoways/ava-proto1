@@ -18,8 +18,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - `eval:tics` ne compte plus que les appels en français par défaut (`--locale all` pour tous).
 
 ### Limits
-- `proxy-llm` à redéployer par Lovable, sur accord d'Ulrich ; les pénalités n'ont pas encore été essayées en réel.
-- Le juge donne presque toujours 2 sur 5 : à contrôler et à étalonner avant de classer des modèles.
+- `proxy-llm` redéployé et vérifié le 19 décembre. Mistral 5 refuse aussi les pénalités ; six autres candidats les acceptent, effet non mesuré.
+- Le juge donne presque toujours 2 sur 5 ; d'accord avec Ulrich sur 8 répliques sur 10, à étalonner avant de classer des modèles.
 
 ## [Alertes de panne festival, sans minuterie] — 2026-12-19
 

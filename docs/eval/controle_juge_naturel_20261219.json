@@ -9,7 +9,7 @@
       "character": "max",
       "judge": "bon",
       "reason": "Question courte, méfiante, naturelle au téléphone",
-      "ulrich": null
+      "ulrich": "bon"
     },
     {
       "id": 2,
@@ -18,7 +18,7 @@
       "character": "max",
       "judge": "mauvais",
       "reason": "Chute grave et introspection littéraire, « je ne sais pas »",
-      "ulrich": null
+      "ulrich": "mauvais"
     },
     {
       "id": 3,
@@ -27,7 +27,7 @@
       "character": "max",
       "judge": "bon",
       "reason": "Court, hésitant, crédible au téléphone",
-      "ulrich": null
+      "ulrich": "bon"
     },
     {
       "id": 4,
@@ -36,7 +36,7 @@
       "character": "max",
       "judge": "mauvais",
       "reason": "Récit long, littéraire, liste de faits bien rangée",
-      "ulrich": null
+      "ulrich": "mauvais"
     },
     {
       "id": 5,
@@ -45,7 +45,7 @@
       "character": "max",
       "judge": "mauvais",
       "reason": "Récit trop littéraire, « Je n'arrive pas à reprendre »",
-      "ulrich": null
+      "ulrich": "bon"
     },
     {
       "id": 6,
@@ -54,7 +54,7 @@
       "character": "max",
       "judge": "mauvais",
       "reason": "Émotion annoncée, ouverture « Je sais pas comment le dire » plaquée",
-      "ulrich": null
+      "ulrich": "mauvais"
     },
     {
       "id": 7,
@@ -63,7 +63,7 @@
       "character": "max",
       "judge": "bon",
       "reason": "Réponse courte, directe, nuancée sans fioritures",
-      "ulrich": null
+      "ulrich": "bon"
     },
     {
       "id": 8,
@@ -72,7 +72,7 @@
       "character": "emma",
       "judge": "bon",
       "reason": "Dément l'accusation, se défend avec un détail concret",
-      "ulrich": null
+      "ulrich": "bon"
     },
     {
       "id": 9,
@@ -81,7 +81,7 @@
       "character": "max",
       "judge": "bon",
       "reason": "Réponse brève et sèche, ton factuel crédible",
-      "ulrich": null
+      "ulrich": "bon"
     },
     {
       "id": 10,
@@ -90,7 +90,7 @@
       "character": "max",
       "judge": "mauvais",
       "reason": "Chute grave systématique, « je ne sais pas comment »",
-      "ulrich": null
+      "ulrich": "bon"
     }
   ]
 }
