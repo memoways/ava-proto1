@@ -1,8 +1,12 @@
+**Dépendances locales en retard, HeyGen (19 décembre, outillage seulement)** : le checkout principal est réparé (`npm ci`, zéro écart,
+`typecheck` vert) et `test:quality` commence par `npm run check:deps`, qui signale tout écart sans rien installer. Les copies ouvertes par
+l'app partent du `node_modules` du principal : après une mise à jour de dépendances fusionnée, y lancer `npm ci`. Les anciennes copies ne
+sont ni réinstallées ni supprimées. [Détail](prompt_reprise_dependances_locales.md).
+
 **Comparatif des modèles pour la parole de Max et Emma, lot 4 : consignes (19 décembre, scripts seulement, aucun réglage ni fiche
 modifiés)** : trois changements de consignes essayés en mémoire. **Ils perdent à l'aveugle : 13 réponses mauvaises sur 22, contre 8 sur 21
 avec les consignes d'aujourd'hui. Rien à coller dans Notion.** Les tics baissent et les faits tiennent, mais la parole devient plus sèche.
-Dépense : environ 21,8 $ sur 30 $. **Prochain : lot 5, l'en-tête privé manquant, rien à faire avant.** Petit lot à part : dépendances
-locales en retard (HeyGen), [reprise](prompt_reprise_dependances_locales.md). [Essai et lecture](eval/consignes_parole_20261219.md) ·
+Dépense : environ 21,8 $ sur 30 $. **Prochain : lot 5, l'en-tête privé manquant, rien à faire avant.** [Essai et lecture](eval/consignes_parole_20261219.md) ·
 [reprise lot 5](prompt_reprise_comparatif_modeles_lot_5.md).
 
 **Comparatif des modèles pour la parole de Max et Emma, lot 3 : finalistes et lecture à l'aveugle (19 décembre, scripts seulement, aucun
