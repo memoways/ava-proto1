@@ -5,7 +5,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/adminAuth.ts";
-import { incidentText, sendTelegram, type IncidentMessage } from "../_shared/incidentAlerts.ts";
+import { incidentTelegram, sendTelegram, type IncidentMessage } from "../_shared/incidentAlerts.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -41,11 +41,12 @@ serve(async (req) => {
 
     let sent = 0;
     for (const message of data as IncidentMessage[]) {
-      let result = await sendTelegram(telegram, incidentText(message));
+      const content = incidentTelegram(message);
+      let result = await sendTelegram(telegram, content);
       for (const delay of RETRY_DELAYS_MS) {
         if (result.ok === true || result.reason !== 'unreachable') break;
         await new Promise((resolve) => setTimeout(resolve, delay));
-        result = await sendTelegram(telegram, incidentText(message));
+        result = await sendTelegram(telegram, content);
       }
       if (result.ok === false) {
         // Not marked: the next journal line offers it again after 50 seconds, for 30 minutes.
