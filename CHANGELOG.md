@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Alertes de panne festival, sans minuterie] — 2026-12-19
+
+### Changed
+- La base vérifie les pannes quand un appel écrit une erreur, plus chaque minute : aucun passage à vide, donc aucun coût de surveillance.
+- Le message de fin part au premier appel qui remarche après 5 minutes sans erreur.
+- `incident-alerts` fait trois essais quand Telegram ne répond pas.
+
+### Removed
+- `20261219120100_incident_alerts_schedule.sql`, jamais appliquée : Lovable facture chaque passage d'une tâche programmée.
+
+### Limits
+- À appliquer : `20261219170000_incident_alerts_on_event.sql`, la fonction à redéployer, la publication.
+
 ## [Comparatif des modèles pour la parole, lot 0] — 2026-12-19
 
 ### Added

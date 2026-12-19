@@ -5,7 +5,12 @@ Tâche Notion : https://app.notion.com/p/39515ea2014640bb81bbca4fbe551494. Canal
 
 ## Ce que fait le lot 1
 
-Chaque minute, la base relit les journaux techniques de chaque environnement allumé et ouvre ou ferme une panne.
+Quand un appel écrit une erreur dans les journaux, la base vérifie l'environnement de cet appel, ouvre ou ferme une panne et demande
+l'envoi du message. Entre deux erreurs, rien ne tourne.
+
+**Pas de minuterie (choix d'Ulrich, 19 décembre 2026).** La première version passait chaque minute, soit 1 440 fois par jour. Lovable
+compte chaque passage d'une tâche programmée en crédits et garde alors la base active. Ulrich ne veut payer que le message envoyé.
+La minuterie n'a jamais été installée.
 
 | Alerte | Déclenchement par défaut | Message |
 |---|---|---|
@@ -15,8 +20,9 @@ Chaque minute, la base relit les journaux techniques de chaque environnement all
 
 - Services distingués : modèle, limite de requêtes, voix, transcription.
 - Un message au début, un à la fin. La fin demande un vrai succès et 5 minutes sans erreur.
+- Le message de fin part au premier appel qui remarche après ces 5 minutes. Personne ne joue : il attend l'appel suivant.
 - Une heure sans erreur ni succès : la panne se ferme sans message, pour que la suivante alerte de nouveau.
-- Telegram injoignable : nouvel essai chaque minute pendant 30 minutes. Un message peut arriver deux fois si la base ne répond pas
+- Telegram injoignable : trois essais en 13 secondes, puis un nouvel essai à chaque ligne d'appel, pendant 30 minutes. Un message peut arriver deux fois si la base ne répond pas
   juste après l'envoi.
 - Ne comptent pas : erreur isolée, réplique interrompue, contenu refusé par le modèle, micro refusé, passage en voix prévu, limite
   de démarrages vidéo, bancs de mesure.
@@ -28,12 +34,12 @@ sur la production. Les trois types d'alerte sont fixés dans le code ; les nombr
 ## Pièces
 
 - `supabase/migrations/20261219120000_incident_alerts.sql` : détection, état, accès.
-- `supabase/migrations/20261219120100_incident_alerts_schedule.sql` : minuterie (`pg_cron`, `pg_net`).
+- `supabase/migrations/20261219170000_incident_alerts_on_event.sql` : déclenchement à l'arrivée d'une erreur (`pg_net` pour l'envoi).
 - `supabase/functions/incident-alerts` : envoi Telegram. Secrets `TELEGRAM_BOT_TOKEN` et `TELEGRAM_ALERT_CHAT_ID`.
 - `IndexPRD4.tsx` : deux traces ajoutées dans `voice_error_events`, `stt` et `video`.
-- `IncidentAlertsPanel.tsx` : réglages, message d'essai, dernières pannes, avertissement si la minuterie ne tourne pas.
+- `IncidentAlertsPanel.tsx` : réglages, message d'essai, dernières pannes, avertissement si la surveillance n'est pas installée.
 
-Arrêt complet : `SELECT cron.unschedule('incident-alerts');`
+Arrêt complet : `DROP FUNCTION private.incident_alert_on_event() CASCADE;`
 
 ## Vérifié avant livraison
 
@@ -43,16 +49,17 @@ erreurs n'étaient pas datées avant ce lot.
 
 ## Mise en service (accord d'Ulrich à chaque étape)
 
-1. Migration de détection, par le chat Lovable.
-2. Déploiement de la fonction `incident-alerts`.
-3. Bot Telegram créé par Ulrich ; les deux secrets saisis par lui dans Lovable.
-4. Publication du site, puis message d'essai depuis l'admin.
-5. Migration de la minuterie.
-6. Allumage sur `sandbox-ulrich`, puis en production.
+1. Fait le 19 décembre : migration de détection, par le chat Lovable (`0044`).
+2. Fait le 19 décembre : fonction `incident-alerts` déployée, 401 sans jeton. À redéployer avec les nouveaux essais d'envoi.
+3. Fait le 19 décembre : bot créé par Ulrich, deux secrets saisis par lui.
+4. Fait le 19 décembre : message d'essai reçu depuis l'admin.
+5. À faire : migration du déclenchement, puis publication.
+6. À faire : panne d'essai sur `sandbox-ulrich`, puis en production.
 
 ## Limites
 
 - Lovable ou la base entièrement en panne : aucune alerte. Il faut une surveillance extérieure.
+- Une panne repérée reste « en cours » dans l'admin tant que personne ne rejoue.
 - Aucun appel en cours : aucune panne visible, puisque la détection part des erreurs d'appels.
 - Un joueur dont le réseau est coupé n'envoie plus ses traces.
 

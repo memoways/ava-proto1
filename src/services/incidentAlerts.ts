@@ -1,6 +1,6 @@
 /**
  * Telegram alerts when a service is down (festival, lot 1). Plan: docs/plan_alertes_festival.md.
- * The server detects and sends (`private.incident_alert_tick`, Edge Function `incident-alerts`);
+ * The server detects and sends (`private.incident_alert_check`, Edge Function `incident-alerts`);
  * this module reads the state, saves the thresholds and asks for a test message.
  */
 import { supabase } from "@/integrations/supabase/client";
@@ -42,8 +42,8 @@ export interface Incident {
 
 export interface IncidentReport {
   settings: IncidentSettings;
-  /** Last run of the server timer; null when it never ran. */
-  lastTickAt: string | null;
+  /** The server checks each journal line; false when that is not installed. */
+  watching: boolean;
   lastError: string | null;
   incidents: Incident[];
 }
@@ -69,11 +69,6 @@ export async function saveIncidentSettings(environmentId: string, settings: Inci
 export function clampIncidentNumber(key: IncidentNumberKey, value: number): number {
   const [min, max] = INCIDENT_BOUNDS[key];
   return Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : incidentDefaults[key];
-}
-
-/** The timer runs every minute: three minutes of silence mean that nothing watches. */
-export function timerIsRunning(lastTickAt: string | null, now = Date.now()): boolean {
-  return lastTickAt !== null && now - Date.parse(lastTickAt) < 3 * 60_000;
 }
 
 const TEST_FAILURES: Record<string, string> = {

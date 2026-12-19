@@ -18,7 +18,7 @@ import { incidentDefaults } from "@/services/incidentAlerts";
 import IncidentAlertsPanel from "./IncidentAlertsPanel";
 
 const report = (settings: Partial<IncidentSettings> = {}, extra: Partial<IncidentReport> = {}): IncidentReport =>
-  ({ settings: { ...incidentDefaults, ...settings }, lastTickAt: new Date().toISOString(), lastError: null, incidents: [], ...extra });
+  ({ settings: { ...incidentDefaults, ...settings }, watching: true, lastError: null, incidents: [], ...extra });
 
 describe("Telegram alerts panel", () => {
   afterEach(() => { cleanup(); vi.resetAllMocks(); });
@@ -37,9 +37,9 @@ describe("Telegram alerts panel", () => {
   });
 
   it("warns when alerts are on but nothing watches", async () => {
-    load.mockResolvedValue(report({ enabled: true }, { lastTickAt: null }));
+    load.mockResolvedValue(report({ enabled: true }, { watching: false }));
     render(<IncidentAlertsPanel />);
-    expect((await screen.findByRole("alert")).textContent).toContain("La surveillance ne tourne pas");
+    expect((await screen.findByRole("alert")).textContent).toContain("La surveillance n'est pas installée");
   });
 
   it("shows why a test message did not leave", async () => {
