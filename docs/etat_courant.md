@@ -1,3 +1,10 @@
+**Comparatif des modèles pour la parole de Max et Emma, lot 5 : en-tête privé manquant (19 décembre, code client, aucune migration,
+aucune Edge Function)** : sur 1079 vraies réponses de Luna, **267 (25 %) arrivaient sans l'en-tête qui donne l'état de la voix**, jusqu'à
+36 % en fin d'appel. Cause : le modèle imite ses répliques passées, renvoyées sans en-tête. Correction : un court rappel de format en fin de
+requête. Au banc, 72 en-têtes sur 72 contre 40 ; première phrase 1,20 s contre 1,26 s ; faits inchangés. **À publier avec l'accord
+d'Ulrich, puis à mesurer en vrais appels.** Dépense : environ 24,4 $ sur 30 $. **Suite possible : lot 6, partir de répliques d'Ulrich.**
+[Mesure et correction](eval/entete_prive_20261219.md) · [reprise lot 6](prompt_reprise_comparatif_modeles_lot_6.md).
+
 **Dépendances locales en retard, HeyGen (19 décembre, outillage seulement)** : le checkout principal est réparé (`npm ci`, zéro écart,
 `typecheck` vert) et `test:quality` commence par `npm run check:deps`, qui signale tout écart sans rien installer. Les copies ouvertes par
 l'app partent du `node_modules` du principal : après une mise à jour de dépendances fusionnée, y lancer `npm ci`. Les anciennes copies ne

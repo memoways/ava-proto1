@@ -27,6 +27,8 @@ export interface FinalistReply {
   calls: number;
   /** Duration of the first character call, whole reply. */
   ms: number | null;
+  /** First phrase ready for the voice (streamed bench only). */
+  firstMs?: number | null;
   provider: string | null;
   costUsd: number;
 }

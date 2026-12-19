@@ -2,7 +2,7 @@ import { WATCHED_VIDEOS_SECTION_TITLE } from "@/services/watchedVideoMemory";
 import { CHARACTER_TIME_CUE_PHASES, CHARACTER_TIME_CUE_SUFFIX, CHARACTER_TIME_CUE_THRESHOLDS } from "@/services/characterTimeCues";
 import { trimRagContextToWholeSouvenirs } from "@/services/ragService";
 import { describeReplyLimit, type ReplyLimit } from "@/services/speechPace";
-import { buildResponseStreamContract, ResponseIntentParser, validateRecoverySpeech, type ResponseIntent, type ResponseStreamContractVariant } from "@/services/responseIntentStream";
+import { buildResponseStreamContract, PRIVATE_HEADER_REMINDER, ResponseIntentParser, validateRecoverySpeech, type ResponseIntent, type ResponseStreamContractVariant } from "@/services/responseIntentStream";
 import { formatPrivateDeliveryContext } from "@/services/responseDelivery";
 import { callLLM, callLLMWithUsage, LLMProxyRequestError, streamLLM, type LLMUsage } from "@/services/openRouterLLM";
 import { debugLogger } from "@/services/debugLogger";
@@ -366,6 +366,8 @@ export async function simulateMaxResponse(
       content: msg.content,
     })),
     { role: "user", content: input.userMessage },
+    ...(privateProtocol && input.conversationHistory.some((msg) => msg.role !== "user")
+      ? [{ role: "system" as const, content: PRIVATE_HEADER_REMINDER }] : []),
   ];
 
   const model = opts?.llmOverrides?.model ?? llm.LLM_MODEL;
