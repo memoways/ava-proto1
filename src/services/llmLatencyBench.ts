@@ -76,6 +76,23 @@ export const BENCH_CANDIDATES: BenchCandidate[] = [
     price: { input: 0.15, output: 0.6, cachedInput: 0.015 } },
   { id: "mistral-medium", label: "Mistral Medium 3.5", model: "mistralai/mistral-medium-3-5", transport: "proxy",
     price: { input: 1.5, output: 7.5 } },
+  // Speech comparison, lot 1: catalogue of 19 December 2026. Where thinking is mandatory, the lowest effort served.
+  { id: "mistral-5-flash", reasoningEffort: "low", label: "Mistral 5 Flash", model: "mistralai/mistral-5-flash", transport: "proxy",
+    price: { input: 0.084, output: 0.24, cachedInput: 0.01 }, note: "réflexion obligatoire (effort low) ; ni température ni top_p" },
+  { id: "mistral-5-nano", reasoningEffort: "low", label: "Mistral 5 Nano", model: "mistralai/mistral-5-nano", transport: "proxy",
+    price: { input: 0.042, output: 0.12, cachedInput: 0.005 }, note: "réflexion obligatoire (effort low) ; ni température ni top_p" },
+  { id: "mistral-large-4", reasoningEffort: "low", label: "Mistral Large 4", model: "mistralai/mistral-large-4-0", transport: "proxy",
+    price: { input: 0.7, output: 2.1, cachedInput: 0.07 }, note: "Mistral refuse l'effort none : en low, 700 jetons de réflexion et aucune parole (19 décembre)" },
+  { id: "gemini-37-flash", reasoningEffort: "low", label: "Gemini 3.7 Flash", model: "google/gemini-3.7-flash", transport: "proxy",
+    price: { input: 0.75, output: 3.75, cachedInput: 0.075 }, note: "réflexion obligatoire (effort low)" },
+  { id: "muse-glimmer-15", reasoningEffort: "low", label: "Meta Muse Glimmer 1.5", model: "meta/muse-glimmer-1.5", transport: "proxy",
+    price: { input: 0.3, output: 1.2, cachedInput: 0.04 }, note: "réflexion obligatoire (effort low)" },
+  { id: "deepseek-41-flash", reasoningEffort: "none", label: "DeepSeek V4.1 Flash 1214", model: "deepseek/deepseek-v4.1-flash-1214", transport: "proxy",
+    price: { input: 0.15, output: 0.6, cachedInput: 0.003 } },
+  { id: "gpt62-sol", reasoningEffort: "low", label: "GPT-6.2 Sol", model: "openai/gpt-6.2-sol", transport: "proxy",
+    price: { input: 2, output: 10, cachedInput: 0.1 }, note: "réflexion obligatoire (effort low) ; pas de température" },
+  { id: "gemini-helium", reasoningEffort: "minimal", label: "Gemini Helium", model: "google/gemini-helium", transport: "proxy",
+    price: { input: 1.5, output: 7.5, cachedInput: 0.075 }, note: "réflexion obligatoire (effort minimal)" },
   // Outside OpenRouter: overhead measure only, never an integration (keys in .env.eval.local).
   { id: "direct-cerebras-oss", label: "gpt-oss-120b · Cerebras en direct", model: "openai/gpt-oss-120b", transport: "direct",
     direct: { url: "https://api.cerebras.ai/v1/chat/completions", keyEnv: "CEREBRAS_API_KEY", model: "gpt-oss-120b",
@@ -87,8 +104,16 @@ export const BENCH_CANDIDATES: BenchCandidate[] = [
     price: { input: 0.05, output: 0.25 } },
 ];
 
-/** Candidates of the first run: everything reachable through proxy-llm. */
-export const DEFAULT_BENCH_CANDIDATE_IDS = BENCH_CANDIDATES.filter((c) => c.transport === "proxy").map((c) => c.id);
+/** Ten candidates of the Max and Emma speech comparison (docs/plan_comparatif_modeles_personnages.md), Luna as reference. */
+export const SPEECH_COMPARISON_CANDIDATE_IDS = [
+  "luna-latency", "mistral-5-flash", "mistral-5-nano", "mistral-large-4", "gemini-37-flash",
+  "muse-glimmer-15", "deepseek-41-flash", "haiku-55", "gpt62-sol", "gemini-helium",
+];
+
+/** Candidates of the first run (November bench): everything reachable through proxy-llm but the speech comparison ones. */
+export const DEFAULT_BENCH_CANDIDATE_IDS = BENCH_CANDIDATES
+  .filter((c) => c.transport === "proxy" && (c.id === "luna-latency" || c.id === "haiku-55" || !SPEECH_COMPARISON_CANDIDATE_IDS.includes(c.id)))
+  .map((c) => c.id);
 
 export function selectBenchCandidates(ids: string[] | null): { candidates: BenchCandidate[]; unknown: string[] } {
   const wanted = ids?.length ? ids : DEFAULT_BENCH_CANDIDATE_IDS;
@@ -99,6 +124,9 @@ export function selectBenchCandidates(ids: string[] | null): { candidates: Bench
 export interface BenchSampling {
   temperature?: number;
   top_p?: number;
+  /** Repetition penalties, for models that accept them (dropped by proxy-llm otherwise). */
+  frequency_penalty?: number;
+  presence_penalty?: number;
   max_tokens: number;
 }
 
@@ -110,6 +138,8 @@ export function buildProxyBenchBody(messages: BenchMessage[], candidate: BenchCa
     model: candidate.model,
     ...(sampling.temperature !== undefined ? { temperature: sampling.temperature } : {}),
     ...(sampling.top_p !== undefined ? { top_p: sampling.top_p } : {}),
+    ...(sampling.frequency_penalty !== undefined ? { frequency_penalty: sampling.frequency_penalty } : {}),
+    ...(sampling.presence_penalty !== undefined ? { presence_penalty: sampling.presence_penalty } : {}),
     max_tokens: sampling.max_tokens,
     timeout_ms: timeoutMs,
     reasoning: false,

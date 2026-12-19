@@ -35,6 +35,8 @@ export const OPENROUTER_CATALOGUE_SNAPSHOT: readonly string[] = [
 
 /** Models whose OpenRouter endpoint rejects `temperature` (400). */
 const NO_SAMPLING = /^openai\/gpt-5(?:\.6-|-mini)/i;
+/** Mistral 5 Flash / Nano refuse `temperature` too, but always think: no effort to turn off. */
+const NO_TEMPERATURE = /^mistralai\/mistral-5-/i;
 
 /**
  * Direct (Edge Function → OpenRouter) request fields that depend on the model:
@@ -43,6 +45,7 @@ const NO_SAMPLING = /^openai\/gpt-5(?:\.6-|-mini)/i;
  */
 export function modelRequestOptions(model: string, temperature: number): Record<string, unknown> {
   if (NO_SAMPLING.test(model)) return { reasoning: { effort: "none", exclude: true } };
+  if (NO_TEMPERATURE.test(model)) return {};
   if (/^google\/gemini-2\.5-flash/i.test(model)) return { temperature, reasoning: { enabled: false, exclude: true } };
   return { temperature };
 }

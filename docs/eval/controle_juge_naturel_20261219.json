@@ -1,0 +1,96 @@
+{
+  "version": "2026-12-19.1",
+  "model": "anthropic/claude-sonnet-5.5",
+  "replies": [
+    {
+      "id": 1,
+      "session": "bbfbf228-159a-40c2-b7a8-a0feb78c32e8",
+      "reply": 15,
+      "character": "max",
+      "judge": "bon",
+      "reason": "Question courte, méfiante, naturelle au téléphone",
+      "ulrich": null
+    },
+    {
+      "id": 2,
+      "session": "bbfbf228-159a-40c2-b7a8-a0feb78c32e8",
+      "reply": 18,
+      "character": "max",
+      "judge": "mauvais",
+      "reason": "Chute grave et introspection littéraire, « je ne sais pas »",
+      "ulrich": null
+    },
+    {
+      "id": 3,
+      "session": "a09519cf-6aec-4cbf-9ec3-2fc44ad52145",
+      "reply": 3,
+      "character": "max",
+      "judge": "bon",
+      "reason": "Court, hésitant, crédible au téléphone",
+      "ulrich": null
+    },
+    {
+      "id": 4,
+      "session": "a09519cf-6aec-4cbf-9ec3-2fc44ad52145",
+      "reply": 4,
+      "character": "max",
+      "judge": "mauvais",
+      "reason": "Récit long, littéraire, liste de faits bien rangée",
+      "ulrich": null
+    },
+    {
+      "id": 5,
+      "session": "3146f3d3-a2c3-404f-a9ae-46a1aeba03ad",
+      "reply": 3,
+      "character": "max",
+      "judge": "mauvais",
+      "reason": "Récit trop littéraire, « Je n'arrive pas à reprendre »",
+      "ulrich": null
+    },
+    {
+      "id": 6,
+      "session": "cbc35fb1-98ca-473a-bdb9-10f2042d4364",
+      "reply": 17,
+      "character": "max",
+      "judge": "mauvais",
+      "reason": "Émotion annoncée, ouverture « Je sais pas comment le dire » plaquée",
+      "ulrich": null
+    },
+    {
+      "id": 7,
+      "session": "cbc35fb1-98ca-473a-bdb9-10f2042d4364",
+      "reply": 24,
+      "character": "max",
+      "judge": "bon",
+      "reason": "Réponse courte, directe, nuancée sans fioritures",
+      "ulrich": null
+    },
+    {
+      "id": 8,
+      "session": "3146f3d3-a2c3-404f-a9ae-46a1aeba03ad",
+      "reply": 10,
+      "character": "emma",
+      "judge": "bon",
+      "reason": "Dément l'accusation, se défend avec un détail concret",
+      "ulrich": null
+    },
+    {
+      "id": 9,
+      "session": "c53cee99-e453-4f32-8354-9181583c164c",
+      "reply": 20,
+      "character": "max",
+      "judge": "bon",
+      "reason": "Réponse brève et sèche, ton factuel crédible",
+      "ulrich": null
+    },
+    {
+      "id": 10,
+      "session": "c53cee99-e453-4f32-8354-9181583c164c",
+      "reply": 30,
+      "character": "max",
+      "judge": "mauvais",
+      "reason": "Chute grave systématique, « je ne sais pas comment »",
+      "ulrich": null
+    }
+  ]
+}

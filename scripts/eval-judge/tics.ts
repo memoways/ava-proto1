@@ -8,6 +8,9 @@
  *
  * Mode « appels »: reads `sessions` (read-only, sandboxes only), heard text, and
  * counts the tics of every reply with `src/services/replyTics.ts`; openings apart.
+ * The same calls give the variety measures (`src/services/conversationVariety.ts`:
+ * repetition inside and across calls, closeness of the two voices, « IA » formulas),
+ * written to docs/eval/variete_<date>_appels.md; scripted lines of the app are left out.
  * Each call gets the sheet level it most likely played (saved setting, else the
  * default of that time), flagged uncertain when the setting history is unknown.
  *
@@ -24,12 +27,14 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fail, log, openEvalSession, readArgs } from "./session";
+import { scriptedLineTexts } from "./scriptedLines";
 import {
   aggregateTics,
   compareTicsSummaries,
   extractCallLines,
   formatTicsReport,
   measureCallLines,
+  normalizeTicText,
   REPLY_TICS_VERSION,
   attributeSheetLevel,
   type CallLine,
@@ -38,11 +43,13 @@ import {
   type TicsSummary,
 } from "@/services/replyTics";
 import { formatLengthReport } from "@/services/replyLength";
+import { formatVarietyReport, measureVariety, type ConversationVariety, type VarietyCall } from "@/services/conversationVariety";
 import type { ConversationMessage, RuntimeCharacter } from "@/types";
 
 const USAGE = `npm run eval:tics -- [options]
   --mode appels|controle     défaut appels
-  --envs a,b,c               sandboxes (défaut sandbox-ulrich ; prod refusé)
+  --envs a,b,c|all           sandboxes (défaut sandbox-ulrich ; all = toutes ; prod refusé)
+  --locale fr|all            langue des appels (défaut fr : les règles sont écrites pour le français)
   --since DATE --until DATE  période des appels (started_at, UTC ; défaut depuis 2026-11-19)
   --character all|max|emma   personnages comptés (défaut all)
   --from-raw FICHIER         recompte une sortie brute déjà enregistrée, sans base
@@ -56,6 +63,7 @@ const USAGE = `npm run eval:tics -- [options]
   --baseline FICHIER         compare avec une mesure brute précédente
   --out DOSSIER              sorties brutes (défaut output/eval-judge)
   --report FICHIER|none      résumé Markdown (défaut docs/eval/tics_<date>_<mode>.md)
+  --variety-report FICHIER|none  mode appels : mesures de variété (défaut docs/eval/variete_<date>_appels.md)
   --label TEXTE              libellé de la mesure dans le résumé`;
 
 const SHEET_LEVEL_LABELS: Record<string, string> = { current: "Actuel", guidelines: "Consignes entières", full: "Fiche entière" };
@@ -72,6 +80,7 @@ interface RawMeasure {
   sheetLevels: string[];
   summary: TicsSummary;
   lines: MeasuredLine[];
+  variety?: ConversationVariety;
 }
 
 interface ControlQuestion { id: number; character: RuntimeCharacter; env: string; session: string; turn: number; question: string }
@@ -82,6 +91,7 @@ interface SessionRow {
   started_at: string;
   conversation_log: unknown;
   has_seen_film?: string | null;
+  locale?: string | null;
 }
 
 const isoDay = () => new Date().toISOString().slice(0, 10);
@@ -110,19 +120,19 @@ function remeasure(lines: MeasuredLine[]): MeasuredLine[] {
 
 // ------------------------------------------------------------------ calls
 
-async function readCalls(envs: string[], since: string, until: string | null): Promise<{ rows: SessionRow[]; settings: Map<string, SheetSettingRow[]> }> {
+async function readCalls(envs: string[], since: string, until: string | null, locale: string): Promise<{ rows: SessionRow[]; settings: Map<string, SheetSettingRow[]> }> {
   const rows: SessionRow[] = [];
   const settings = new Map<string, SheetSettingRow[]>();
   for (const env of envs) {
     if (env === "prod") fail("Production refusée.");
     const session = await openEvalSession(env);
     let query = session.supabase.from("sessions")
-      .select("id, environment_id, started_at, conversation_log, has_seen_film")
+      .select("id, environment_id, started_at, conversation_log, has_seen_film, locale")
       .eq("environment_id", env).gte("started_at", since).order("started_at");
     if (until) query = query.lte("started_at", until);
     const { data, error } = await query;
     if (error) fail(`${env} : lecture des sessions refusée (${error.message})`);
-    rows.push(...((data ?? []) as SessionRow[]));
+    rows.push(...((data ?? []) as SessionRow[]).filter((row) => locale === "all" || (row.locale ?? "fr") === locale));
     const { data: setting } = await session.supabase.from("admin_settings")
       .select("environment_id, value, updated_at").eq("key", "ava_character_sheet_compression").in("environment_id", [env, "prod"]);
     settings.set(env, (setting ?? []) as SheetSettingRow[]);
@@ -151,6 +161,21 @@ function measureRows(rows: SessionRow[], settings: Map<string, SheetSettingRow[]
     return measured;
   });
   return { lines: character === "all" ? lines : lines.filter((line) => line.character === character), uncertain };
+}
+
+/** Calls of the variety measures: the model's words only, so scripted lines of the app are left out. */
+async function varietyCalls(lines: MeasuredLine[], rows: SessionRow[]): Promise<{ calls: VarietyCall[]; scripted: number }> {
+  const scriptedTexts = await scriptedLineTexts();
+  const startedAt = new Map(rows.map((row) => [row.id, Date.parse(row.started_at)]));
+  const calls = new Map<string, VarietyCall>();
+  let scripted = 0;
+  for (const line of lines) {
+    if (line.kind === "reply" && scriptedTexts.has(normalizeTicText(line.text))) { scripted += 1; continue; }
+    const call = calls.get(line.session) ?? { env: line.env, session: line.session, startedAt: startedAt.get(line.session) ?? line.timestamp, lines: [] };
+    call.lines.push(line);
+    calls.set(line.session, call);
+  }
+  return { calls: [...calls.values()], scripted };
 }
 
 function sheetLevelSummary(lines: MeasuredLine[]): string[] {
@@ -317,6 +342,7 @@ async function main(): Promise<void> {
   let costUsd: number | null = null;
   let sheetLevels: string[];
   let dryRun = false;
+  let callRows: SessionRow[] = [];
 
   const fromRaw = args.get("from-raw");
   if (fromRaw) {
@@ -328,17 +354,23 @@ async function main(): Promise<void> {
     sheetLevels = raw.sheetLevels;
     corpus = [`Recompte de \`${fromRaw}\` (règles ${raw.version} → ${REPLY_TICS_VERSION}).`];
   } else if (mode === "appels") {
-    const envs = (args.get("envs") ?? "sandbox-ulrich").split(",").map((value) => value.trim()).filter(Boolean);
+    const { ENVIRONMENTS } = await import("@/services/environmentContext");
+    const envsArg = args.get("envs") ?? "sandbox-ulrich";
+    const envs: string[] = envsArg === "all"
+      ? ENVIRONMENTS.filter((env) => env.type === "sandbox").map((env) => env.id)
+      : envsArg.split(",").map((value) => value.trim()).filter(Boolean);
+    const locale = args.get("locale") ?? "fr";
     const since = args.get("since") ?? "2026-11-19";
     const until = args.get("until") ?? null;
     const character = args.get("character") ?? "all";
     if (!["all", "max", "emma"].includes(character)) fail(`--character inconnu : ${character}`);
-    const { rows, settings } = await readCalls(envs, since, until);
+    const { rows, settings } = await readCalls(envs, since, until, locale);
+    callRows = rows;
     const measured = measureRows(rows, settings, character);
     lines = measured.lines;
-    params = { envs, since, until, character, sessions: rows.length };
+    params = { envs, since, until, locale, character, sessions: rows.length };
     corpus = [
-      `Appels : ${envs.map((env) => `\`${env}\``).join(", ")}, du ${since} au ${until ?? "dernier appel"} (started_at, UTC) ; ${rows.length} sessions lues. Production non lue.`,
+      `Appels : ${envs.map((env) => `\`${env}\``).join(", ")}, du ${since} au ${until ?? "dernier appel"} (started_at, UTC) ; ${rows.length} sessions${locale === "all" ? "" : ` en « ${locale} »`} lues. Production non lue.`,
       "Texte réellement entendu (la partie coupée d'une réplique interrompue est retirée) ; une ouverture (ligne sans question avant, ou début d'appel) est comptée à part.",
     ];
     sheetLevels = sheetLevelSummary(lines);
@@ -375,7 +407,14 @@ async function main(): Promise<void> {
     comparison = { label: `\`${baselineArg}\`${baseline.label ? ` (${baseline.label})` : ""}`, ...compared };
   }
 
-  const raw: RawMeasure = { mode, version: REPLY_TICS_VERSION, capturedAt: new Date().toISOString(), label, params, costUsd, sheetLevels, summary, lines };
+  let variety: ConversationVariety | undefined;
+  let scripted = 0;
+  if (mode === "appels") {
+    const built = await varietyCalls(lines, callRows);
+    variety = measureVariety(built.calls);
+    scripted = built.scripted;
+  }
+  const raw: RawMeasure = { mode, version: REPLY_TICS_VERSION, capturedAt: new Date().toISOString(), label, params, costUsd, sheetLevels, summary, lines, ...(variety ? { variety } : {}) };
   const rawFile = path.join(outDir, `tics-${stamp}-${mode}.json`);
   writeJson(rawFile, raw);
   log(`✓ Sortie brute : ${path.relative(process.cwd(), rawFile)}`);
@@ -394,6 +433,18 @@ async function main(): Promise<void> {
     mkdirSync(path.dirname(target), { recursive: true });
     writeFileSync(target, report, "utf8");
     log(`✓ Résumé : ${path.relative(process.cwd(), target)}`);
+  }
+  const varietyArg = args.get("variety-report");
+  if (variety && varietyArg !== "none") {
+    const varietyReport = formatVarietyReport({
+      title: `Variété des conversations — appels réels${label ? ` (${label})` : ""}`, date: isoDay(), variety,
+      corpus: [...corpus, `Répliques fixes de l'application retirées : ${scripted}. Sortie brute : \`${path.relative(process.cwd(), rawFile)}\` (non versionnée).`],
+    });
+    process.stdout.write(`\n${varietyReport}`);
+    const target = path.resolve(process.cwd(), varietyArg ?? `docs/eval/variete_${isoDay().replace(/-/g, "")}_appels.md`);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, varietyReport, "utf8");
+    log(`✓ Variété : ${path.relative(process.cwd(), target)}`);
   }
 }
 

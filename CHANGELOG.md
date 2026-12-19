@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Comparatif des modèles pour la parole, lot 1] — 2026-12-19
+
+### Added
+- `src/services/conversationVariety.ts` : redites dans l'appel et d'un appel à l'autre, proximité des voix de Max et Emma, formules
+  « IA » de la Bible. `eval:tics` les mesure en mode « appels » (`--envs all`, `--locale`, rapport `docs/eval/variete_<date>_appels.md`).
+- `eval:naturalness` : juge du naturel sur la conversation entière, quatre notes sur 5, et feuille de contrôle de dix répliques.
+- `proxy-llm` : `frequency_penalty` et `presence_penalty` facultatives, bornées à [-2, 2] ; modèles `meta/` autorisés.
+- Huit candidats ajoutés au banc `eval:llm-latency`, liste `SPEECH_COMPARISON_CANDIDATE_IDS`.
+
+### Changed
+- Mistral 5 : `temperature` et `top_p` ne sont plus envoyés (refusés par le fournisseur). Les appels d'Ava gardent le même payload.
+- `eval:tics` ne compte plus que les appels en français par défaut (`--locale all` pour tous).
+
+### Limits
+- `proxy-llm` à redéployer par Lovable, sur accord d'Ulrich ; les pénalités n'ont pas encore été essayées en réel.
+- Le juge donne presque toujours 2 sur 5 : à contrôler et à étalonner avant de classer des modèles.
+
 ## [Comparatif des modèles pour la parole, lot 0] — 2026-12-19
 
 ### Added

@@ -13,7 +13,9 @@ import {
   percentile,
   readStreamUsage,
   sectionAt,
+  DEFAULT_BENCH_CANDIDATE_IDS,
   selectBenchCandidates,
+  SPEECH_COMPARISON_CANDIDATE_IDS,
   summarizeCandidate,
   type BenchCallRecord,
   type BenchCandidate,
@@ -194,6 +196,21 @@ describe("requêtes du banc", () => {
   it("signale les candidats inconnus et prend par défaut tous ceux du proxy", () => {
     expect(selectBenchCandidates(["luna", "nope"]).unknown).toEqual(["nope"]);
     expect(selectBenchCandidates(null).candidates.every((c) => c.transport === "proxy")).toBe(true);
+  });
+
+  it("garde le banc de novembre par défaut et nomme les dix candidats du comparatif de la parole", () => {
+    expect(DEFAULT_BENCH_CANDIDATE_IDS).toHaveLength(13);
+    expect(DEFAULT_BENCH_CANDIDATE_IDS).not.toContain("mistral-5-flash");
+    const { candidates, unknown } = selectBenchCandidates(SPEECH_COMPARISON_CANDIDATE_IDS);
+    expect(unknown).toEqual([]);
+    expect(candidates).toHaveLength(10);
+  });
+
+  it("ajoute les pénalités au corps du banc seulement si elles sont demandées", () => {
+    const large = BENCH_CANDIDATES.find((c) => c.id === "mistral-large-4")!;
+    expect(buildProxyBenchBody(messages, large, { max_tokens: 360 }, 18_000)).not.toHaveProperty("frequency_penalty");
+    expect(buildProxyBenchBody(messages, large, { max_tokens: 360, frequency_penalty: 0.4, presence_penalty: 0 }, 18_000))
+      .toMatchObject({ frequency_penalty: 0.4, presence_penalty: 0 });
   });
 });
 

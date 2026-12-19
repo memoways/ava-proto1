@@ -128,3 +128,46 @@ describe("sortie structurée facultative (note du questionnaire, v2 lot 2)", () 
     }
   });
 });
+
+describe("pénalités de répétition facultatives (comparatif des modèles, lot 1)", () => {
+  const messages = [{ role: "user" as const, content: "Bonjour" }];
+
+  it("laisse le payload des appels d'Ava identique, champ par champ", () => {
+    // Body of `streamLLM` for a character reply, then the exact upstream body before this lot.
+    expect(buildOpenRouterPayload({
+      messages, stream: true, model: "openai/gpt-5.6-luna", max_tokens: 360, reasoning: false, provider: { sort: "latency" },
+    }).upstreamBody).toEqual({
+      model: "openai/gpt-5.6-luna", messages, max_tokens: 360, stream: true, usage: { include: true },
+      reasoning: { effort: "none", exclude: true }, provider: { sort: "latency" },
+    });
+    expect(buildOpenRouterPayload({ messages, stream: false, model: "google/gemini-3.5-flash-lite", temperature: 0.3, top_p: 0.9, max_tokens: 200 }).upstreamBody).toEqual({
+      model: "google/gemini-3.5-flash-lite", messages, max_tokens: 200, stream: false, usage: { include: true }, temperature: 0.3, top_p: 0.9,
+    });
+  });
+
+  it("transmet les pénalités demandées, bornées à [-2, 2]", () => {
+    expect(buildOpenRouterPayload({ model: "mistralai/mistral-large-4-0", frequency_penalty: 0.4, presence_penalty: 0 }).upstreamBody)
+      .toMatchObject({ frequency_penalty: 0.4, presence_penalty: 0 });
+    expect(buildOpenRouterPayload({ model: "mistralai/mistral-large-4-0", frequency_penalty: 9, presence_penalty: -9 }).upstreamBody)
+      .toMatchObject({ frequency_penalty: 2, presence_penalty: -2 });
+  });
+
+  it("écarte une valeur invalide et un modèle sans réglage d'échantillonnage", () => {
+    const invalid = buildOpenRouterPayload({ model: "mistralai/mistral-large-4-0", frequency_penalty: "0.4", presence_penalty: Number.NaN }).upstreamBody;
+    const luna = buildOpenRouterPayload({ model: "openai/gpt-5.6-luna", frequency_penalty: 0.4, presence_penalty: 0.4 }).upstreamBody;
+    for (const body of [invalid, luna]) {
+      expect(body).not.toHaveProperty("frequency_penalty");
+      expect(body).not.toHaveProperty("presence_penalty");
+    }
+  });
+
+  it("retire température et top_p de Mistral 5 (refusés en 400), pas les pénalités", () => {
+    for (const model of ["mistralai/mistral-5-flash", "mistralai/mistral-5-nano"]) {
+      const { upstreamBody } = buildOpenRouterPayload({ model, temperature: 1.2, top_p: 0.8, frequency_penalty: 0.5 });
+      expect(upstreamBody).not.toHaveProperty("temperature");
+      expect(upstreamBody).not.toHaveProperty("top_p");
+      expect(upstreamBody).toMatchObject({ frequency_penalty: 0.5 });
+    }
+    expect(buildOpenRouterPayload({ model: "mistralai/mistral-large-4-0", temperature: 1.2 }).upstreamBody).toMatchObject({ temperature: 1.2 });
+  });
+});
