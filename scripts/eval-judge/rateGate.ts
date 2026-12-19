@@ -78,3 +78,22 @@ export function createBenchRateGate(options: {
     }
   };
 }
+
+/**
+ * Lets a bench take its slots before a character turn starts: the live chain counts everything
+ * after that, gate included, in the character's own time limit (8 s, then 2.9 s for the retry).
+ * On 19 Dec 2026 four parallel benches lost more than half of their replies that way.
+ */
+export function withAdvanceBooking(gate: (signal?: AbortSignal) => Promise<void>) {
+  let booked = 0;
+  return {
+    /** Waits until `slots` calls can leave at once. */
+    book: async (slots: number): Promise<void> => {
+      while (booked < slots) { await gate(); booked += 1; }
+    },
+    gate: async (signal?: AbortSignal): Promise<void> => {
+      if (booked > 0) { booked -= 1; return; }
+      await gate(signal);
+    },
+  };
+}

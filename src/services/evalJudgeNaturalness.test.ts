@@ -33,6 +33,16 @@ describe("evalJudgeNaturalness", () => {
     expect(verdict.replies).toEqual([{ reply: 1, good: true, reason: "sec" }]);
   });
 
+  it("asks a verdict on given replies and reads it apart", () => {
+    expect(buildNaturalnessJudgePrompt(both)).not.toContain("verdicts");
+    expect(buildNaturalnessJudgePrompt(both, [2])).toContain("ton avis sur R2 :");
+    const verdict = parseNaturalnessJudgeResponse(JSON.stringify({
+      scores: { max: notes, emma: notes }, verdicts: [{ reply: "R2", good: true, reason: "sec" }, { reply: "R1", good: "oui" }, { reply: "R9", good: false }],
+    }), both)!;
+    expect(verdict.focus).toEqual([{ reply: 2, good: true, reason: "sec" }]);
+    expect(verdict.replies).toEqual([]);
+  });
+
   it("refuses an unreadable or incomplete answer instead of scoring 0", () => {
     expect(parseNaturalnessJudgeResponse("désolé", both)).toBeNull();
     expect(parseNaturalnessJudgeResponse(JSON.stringify({ scores: { max: notes } }), both)).toBeNull();

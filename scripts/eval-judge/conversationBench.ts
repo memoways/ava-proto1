@@ -51,6 +51,8 @@ const USAGE = `npm run eval:bench -- [options]
   --no-judge                sans juge (mesures seules)
   --judge-model MODÈLE      modèle du juge (défaut celui du juge LLM d'Ava)
   --baseline FICHIER.json   passage précédent à comparer (avant / après)
+  --candidate ID            joue le personnage avec un autre modèle (liste : eval:llm-latency -- --list), en mémoire,
+                            réglages de tirage par défaut du proxy ; la réplique d'origine n'est pas rejugée
   --label TEXTE             nom du passage (défaut SHA du code)
   --inputs-only             relève seulement les entrées du prompt de chaque scénario, sans appeler le modèle
                             (gratuit ; preuve d'identité avant / après, chantier S4)
@@ -69,6 +71,8 @@ const COST_PER_REPLY_USD = 0.0042 * 1.15;
 const COST_PER_JUDGE_USD = 0.015;
 /** The judge reasons before answering (~360 tokens on 7 December): 400 cut the JSON on a third of the calls. */
 const JUDGE_MAX_TOKENS = 1_200;
+/** Character prompt with the full sheet on 19 December, for a candidate's announced cost. */
+const CANDIDATE_TOKENS = { input: 18_000, output: 400 };
 const DEFAULT_FILE = "scripts/eval-judge/benchScenarios.json";
 const SOUVENIR_CODE = /\b[JS]-\d+\.\d+\b/;
 
@@ -190,11 +194,18 @@ async function main(): Promise<void> {
   if (rejudge && !confirm) fail("--rejudge-missing exige --confirm-cost et --max-cost-usd.");
   let spentRejudge = 0;
 
+  const { estimateCallCostUsd, selectBenchCandidates } = await import("@/services/llmLatencyBench");
+  const candidateArg = args.get("candidate");
+  const candidate = candidateArg ? selectBenchCandidates([candidateArg]).candidates[0] ?? fail(`Candidat inconnu : ${candidateArg}`) : null;
+  if (candidate && candidate.transport !== "proxy") fail("--candidate : proxy-llm seulement.");
+  const costPerReply = candidate ? estimateCallCostUsd(candidate.price, CANDIDATE_TOKENS.input, CANDIDATE_TOKENS.output) : COST_PER_REPLY_USD;
+  const judgeOrigin = judgeOn && !candidate;
+
   const replies = scenarios.length * repeats;
   const judgeCalls = rejudge
     ? rejudge.scenarios.flatMap((item) => [item.origin, ...item.runs]).filter((reply) => !reply.judge && !reply.error && reply.text.trim()).length
-    : judgeOn ? replies + scenarios.length : 0;
-  const estimate = Number(((rejudge ? 0 : replies * COST_PER_REPLY_USD) + judgeCalls * COST_PER_JUDGE_USD).toFixed(4));
+    : judgeOn ? replies + (judgeOrigin ? scenarios.length : 0) : 0;
+  const estimate = Number(((rejudge ? 0 : replies * costPerReply) + judgeCalls * COST_PER_JUDGE_USD).toFixed(4));
   log(`• ${scenarios.length} scénario(s) × ${repeats} passage(s) · ${judgeCalls} appel(s) du juge · coût annoncé ≈ ${estimate.toFixed(3)} $${cap !== null ? ` · plafond ${cap.toFixed(2)} $` : ""}`);
   if (!dryRun && estimate > cap!) fail(`Estimation ${estimate.toFixed(3)} $ au-dessus du plafond ${cap!.toFixed(2)} $.`, 2);
 
@@ -208,6 +219,7 @@ async function main(): Promise<void> {
   ]);
   const judgeModel = judgeOn ? args.get("judge-model") ?? pipeline.EVAL_DEFAULT_JUDGE_MODEL : null;
   const llm = getLLMSettings();
+  const tally = candidate ? (await import("./characterModelOverride")).overrideCharacterModel(candidate, llm.LLM_MODEL) : null;
   const contexts = new Map<string, Awaited<ReturnType<typeof pipeline.resolveEvalCharacterContext>>>();
   for (const character of new Set(scenarios.map((scenario) => scenario.character))) {
     contexts.set(character, await pipeline.resolveEvalCharacterContext(character === "max" ? "Max" : "Emma"));
@@ -216,7 +228,8 @@ async function main(): Promise<void> {
   const otherEnvs = [...new Set(scenarios.map((scenario) => scenario.source.env).filter((source) => source !== env))];
   const differences = [
     `Code : celui de ce checkout (\`${codeSha() ?? "?"}\`), c'est ce qui est mesuré.`,
-    `Modèle du personnage : ${llm.LLM_MODEL}, température ${llm.LLM_TEMPERATURE}, plafond ${llm.LLM_MAX_TOKENS} jetons (réglages actuels de ${env}).`,
+    candidate ? `Modèle du personnage remplacé en mémoire : ${candidate.model}${candidate.reasoningEffort ? `, réflexion ${candidate.reasoningEffort}` : ""}, réglages de tirage par défaut du proxy, plafond ${llm.LLM_MAX_TOKENS} jetons.`
+      : `Modèle du personnage : ${llm.LLM_MODEL}, température ${llm.LLM_TEMPERATURE}, plafond ${llm.LLM_MAX_TOKENS} jetons (réglages actuels de ${env}).`,
     "Réglages de jeu (rythme de parole, recherche, niveau de fiche) : valeurs actuelles de l'environnement de rejeu, pas celles de l'appel.",
     `Fiches : ${sheetChanged} scénario(s) sur ${scenarios.length} ont été enregistrés avec une autre version de fiche que l'actuelle.`,
     otherEnvs.length ? `Scénarios venus de ${otherEnvs.join(", ")} rejoués sur ${env} (entrées figées identiques, réglages de ${env}).` : "",
@@ -280,7 +293,7 @@ async function main(): Promise<void> {
     if (stop) break;
     const originText = scenario.original.heard || scenario.original.generated;
     const origin: BenchReply = { text: originText, error: null, measure: measureBenchReply(originText, scenario), judge: null };
-    if (!dryRun && judgeModel) {
+    if (!dryRun && judgeModel && judgeOrigin) {
       if (spent + COST_PER_JUDGE_USD > cap!) { stop = true; break; }
       origin.judge = await judge(scenario, originText);
       spent += COST_PER_JUDGE_USD;
@@ -305,7 +318,7 @@ async function main(): Promise<void> {
       continue;
     }
     for (let pass = 1; pass <= repeats && !dryRun && !stop; pass += 1) {
-      const step = COST_PER_REPLY_USD + (judgeModel ? COST_PER_JUDGE_USD : 0);
+      const step = costPerReply + (judgeModel ? COST_PER_JUDGE_USD : 0);
       if (spent + step > cap!) { stop = true; log(`✖ Plafond estimé atteint (${spent.toFixed(3)} $) : arrêt.`); break; }
       const reply = await replayCharacterTurn(frozen, contexts.get(scenario.character)!.characterContext);
       const verdict = reply.error ? null : await judge(scenario, reply.text);
@@ -324,7 +337,12 @@ async function main(): Promise<void> {
   }
 
   let costUsd: number | null = null;
-  if (!dryRun) {
+  if (tally && !dryRun) {
+    // Own tally: several candidates can run side by side, llm_usage would mix them.
+    costUsd = tally.costUsd;
+    differences.push(`Appels du personnage : ${tally.rewritten}, fins ${JSON.stringify(tally.finishReasons)}, ${tally.reasoningTokens} jetons de réflexion.`);
+    if (!tally.rewritten) fail("Aucun appel du personnage n'a été redirigé vers le candidat : mesure nulle.");
+  } else if (!dryRun) {
     const readActual = async () => {
       const { data, error: usageError } = await supabase.from("llm_usage").select("cost_usd,status")
         .gte("created_at", startedAt).in("feature_key", [...EVAL_COST_FEATURE_KEYS]).is("session_id", null);

@@ -1,10 +1,11 @@
 /**
- * Model comparison, lot 1 — a judge that only rates how natural the speech is.
+ * Model comparison, lots 1 and 2 — a judge that only rates how natural the speech is.
  *
  * It reads a whole conversation, never an isolated reply: repetition, surprise and
  * the difference between the two characters only show over time. Facts are left to
  * the factuality judge (`evalJudgeFactuality.ts`). It also sorts the replies it
  * finds good or bad, so that Ulrich's own verdicts can check it before it is trusted.
+ * Lot 2: calibrated on those verdicts and on the film's own dialogues (`naturalnessCalibration.ts`).
  *
  * Pure module: the network call is made by `scripts/eval-judge/naturalness.ts`.
  */
@@ -12,7 +13,7 @@ import type { RuntimeCharacter } from "@/types";
 import { clampScore } from "./evalJudgePipeline";
 import type { CallLine } from "./replyTics";
 
-export const NATURALNESS_JUDGE_VERSION = "2026-12-19.1";
+export const NATURALNESS_JUDGE_VERSION = "2026-12-19.2";
 
 export const NATURALNESS_CRITERIA = ["sounds_human", "surprises", "own_viewpoint", "distinct_voice"] as const;
 export type NaturalnessCriterion = (typeof NATURALNESS_CRITERIA)[number];
@@ -34,6 +35,8 @@ export interface NaturalnessVerdict {
   scores: Partial<Record<RuntimeCharacter, NaturalnessScores>>;
   /** Clearest good and bad replies, by number in the transcript. */
   replies: ReplyVerdict[];
+  /** Verdicts on the replies the caller asked about, missing ones left out. */
+  focus: ReplyVerdict[];
   rationale: string;
   raw: string;
 }
@@ -57,7 +60,7 @@ export function buildNaturalnessTranscript(lines: CallLine[]): NaturalnessTransc
   return { text: out.join("\n"), characters, replies };
 }
 
-export function buildNaturalnessJudgePrompt(transcript: NaturalnessTranscript): string {
+export function buildNaturalnessJudgePrompt(transcript: NaturalnessTranscript, focus: number[] = []): string {
   const both = transcript.characters.length === 2;
   const shape = transcript.characters.map((who) =>
     `"${who}": {"sounds_human": 0-5, "surprises": 0-5, "own_viewpoint": 0-5, "distinct_voice": ${both ? "0-5" : "null"}}`).join(", ");
@@ -68,22 +71,24 @@ Les paroles du joueur viennent d'une transcription automatique : ses fautes et s
 ## CONVERSATION
 ${transcript.text}
 
-## NOTES, DE 0 À 5, PAR PERSONNAGE
-- sounds_human : on croit entendre une personne au téléphone. Baisse la note pour les phrases trop propres ou littéraires, les chutes graves systématiques, « je ne sais pas comment… » en refrain, le « oui » qui approuve tout, la question du joueur reprise avant de répondre, l'émotion annoncée plutôt qu'entendue.
-- surprises : la réponse n'était pas celle qu'on attendait, tout en restant juste pour la situation : un détail concret, un refus, une humeur, un silence, une question mal venue. Une idée, une image ou une tournure déjà entendue dans l'appel fait baisser la note.
-- own_viewpoint : le personnage a un avis, un parti pris, une mauvaise foi, une façon à lui de voir les autres. Un récit neutre ou équilibré, que n'importe qui pourrait faire, vaut 2 au plus.
-- distinct_voice : ${both ? "noms masqués, saurait-on qui parle ? Mots, rythme, humeur, façon d'esquiver ou de s'adresser au joueur. Les deux personnages qui parlent pareil valent 2 au plus, pour l'un comme pour l'autre." : "null, un seul personnage parle."}
+## NOTES, DE 0 À 5, PAR PERSONNAGE (demi-points permis)
+- sounds_human : on croit entendre une personne au téléphone, avec des mots de tous les jours. HÉSITER EST HUMAIN : une phrase en suspens, un « je ne sais pas » ou un « je n'y arrive pas » dit à propos, après une question difficile, n'est PAS un défaut, même en fin de réplique. Un récit que le joueur a demandé n'en est pas un non plus, s'il garde un détail vu ou entendu et bute quelque part. Ce qui fait machine : la même chute qui revient d'une réplique à l'autre ; des phrases équilibrées où le personnage analyse ce qu'il ressent ou tire la leçon de ce qu'il vit ; un récit qui énumère tout dans l'ordre, sans accroc ; la question du joueur reprise avant de répondre ; le « oui » qui approuve tout.
+- surprises : la réponse n'était pas celle qu'on attendait, tout en restant juste : un détail concret, un refus, une humeur, une question mal venue. Une idée, une image ou une tournure déjà entendue dans l'appel fait baisser la note.
+- own_viewpoint : le personnage a un avis, un parti pris, une mauvaise foi, une façon à lui de voir les autres. Un récit neutre, que n'importe qui pourrait faire, fait baisser la note.
+- distinct_voice : ${both ? "noms masqués, saurait-on qui parle ? Mots, rythme, humeur, façon d'esquiver ou de s'adresser à l'autre." : "null, un seul personnage parle."}
 
-Échelle : 5 = un bon acteur avec un bon texte ; 4 = naturel, un ou deux faux pas ; 3 = acceptable, on sent la machine par moments ; 2 = on la sent souvent ; 1 = presque toujours ; 0 = jamais crédible. Utilise toute l'échelle. La longueur et le vocabulaire riche ne sont pas des qualités.
+Échelle : 5 = dialogue de film joué juste ; 4 = naturel, un ou deux faux pas ; 3 = crédible, on sent la machine par moments ; 2 = on la sent dans la moitié des répliques ; 1 = presque toujours ; 0 = jamais crédible. Note chaque critère pour lui-même, sans viser une moyenne. Ni la longueur, ni la brièveté, ni le vocabulaire riche ne sont des qualités en soi.
 
 ## RÉPLIQUES
-Choisis jusqu'à 4 répliques nettement bonnes et jusqu'à 4 nettement mauvaises, par leur numéro, sur leur seule façon de parler. N'en invente pas pour remplir.
+Choisis jusqu'à 4 répliques nettement bonnes et jusqu'à 4 nettement mauvaises, par leur numéro, sur leur seule façon de parler. N'en invente pas pour remplir.${focus.length ? `
+Donne aussi, dans « verdicts », ton avis sur ${focus.map((reply) => `R${reply}`).join(", ")} : cette réplique, lue à sa place dans l'appel, passe-t-elle pour la parole d'une vraie personne ?` : ""}
 
 Retourne UNIQUEMENT un JSON :
 {
   "scores": {${shape}},
   "good": [{"reply": "R1", "reason": "10 mots au plus"}],
-  "bad": [{"reply": "R2", "reason": "10 mots au plus"}],
+  "bad": [{"reply": "R2", "reason": "10 mots au plus"}],${focus.length ? `
+  "verdicts": [{"reply": "R${focus[0]}", "good": true ou false, "reason": "10 mots au plus"}],` : ""}
   "rationale": "3 phrases au plus, cite des répliques"
 }`;
 }
@@ -110,18 +115,27 @@ export function parseNaturalnessJudgeResponse(raw: string, transcript: Naturalne
   }
   const replies = new Map<number, ReplyVerdict>();
   const contested = new Set<number>();
+  const numberOf = (item: Record<string, unknown>) => {
+    const reply = Number(String(item?.reply ?? "").replace(/^\D*/, ""));
+    return Number.isInteger(reply) && reply >= 1 && reply <= transcript.replies.length ? reply : null;
+  };
+  const reasonOf = (item: Record<string, unknown>) => (typeof item.reason === "string" ? item.reason.slice(0, 160) : "");
   for (const [key, good] of [["good", true], ["bad", false]] as const) {
     for (const item of Array.isArray(parsed[key]) ? parsed[key] as Array<Record<string, unknown>> : []) {
-      const reply = Number(String(item?.reply ?? "").replace(/^\D*/, ""));
-      if (!Number.isInteger(reply) || reply < 1 || reply > transcript.replies.length) continue;
+      const reply = numberOf(item);
+      if (reply === null) continue;
       // The same reply listed as good and bad says nothing.
       if (replies.has(reply) && replies.get(reply)!.good !== good) { contested.add(reply); continue; }
-      replies.set(reply, { reply, good, reason: typeof item.reason === "string" ? item.reason.slice(0, 160) : "" });
+      replies.set(reply, { reply, good, reason: reasonOf(item) });
     }
   }
   return {
     scores, raw,
     replies: [...replies.values()].filter((item) => !contested.has(item.reply)),
+    focus: (Array.isArray(parsed.verdicts) ? parsed.verdicts as Array<Record<string, unknown>> : []).flatMap((item) => {
+      const reply = numberOf(item);
+      return reply !== null && typeof item.good === "boolean" ? [{ reply, good: item.good, reason: reasonOf(item) }] : [];
+    }),
     rationale: typeof parsed.rationale === "string" ? parsed.rationale.slice(0, 800) : "",
   };
 }
