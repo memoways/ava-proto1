@@ -1,5 +1,5 @@
 // Sends the festival alerts to Telegram.
-// `run`: called by the database timer with its own token, only when a message is due.
+// `run`: called by the database with its own token, only when a message is due.
 // `test`: admin button, sends one test message.
 // Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_ALERT_CHAT_ID.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -11,6 +11,9 @@ const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+// No timer comes back later: a short Telegram failure is retried here. Under the 50 seconds of a claim.
+const RETRY_DELAYS_MS = [3_000, 10_000];
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -38,9 +41,14 @@ serve(async (req) => {
 
     let sent = 0;
     for (const message of data as IncidentMessage[]) {
-      const result = await sendTelegram(telegram, incidentText(message));
+      let result = await sendTelegram(telegram, incidentText(message));
+      for (const delay of RETRY_DELAYS_MS) {
+        if (result.ok === true || result.reason !== 'unreachable') break;
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        result = await sendTelegram(telegram, incidentText(message));
+      }
       if (result.ok === false) {
-        // Not marked: the timer offers it again after a minute, for 30 minutes.
+        // Not marked: the next journal line offers it again after 50 seconds, for 30 minutes.
         console.error('[incident-alerts] not sent', message.id, result.reason);
         continue;
       }
