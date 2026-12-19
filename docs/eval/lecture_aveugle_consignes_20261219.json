@@ -1,0 +1,357 @@
+{
+  "source": "Lecture à l'aveugle d'Ulrich, 19 décembre 2026, lot 4 : consignes d'aujourd'hui contre consignes d'essai. Réponses produites par les modèles au banc (aucun dialogue du film). Consigne : est-ce bien dit, comme Max ou Emma le diraient au téléphone ? Une réponse est restée sans note.",
+  "answers": [
+    {
+      "id": "q1",
+      "character": "max",
+      "turn": "consignes-max:8",
+      "question": "Hier, devant le chalet, qui a tiré en premier ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "Agotha a tiré la première, sur Peter. Ensuite Léo a tiré sur Karine, quand elle s’est jetée sur Louise. Après, Anne a tiré sur Agotha… et Philippe m’a visé. Anne et moi, on a tiré en même temps."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Agotha a tiré la première, sur Peter. Il est tombé, et après ça tout s’est enchaîné. Je n’ai pas empêché la suite."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "mauvaise",
+          "text": "Agotha a tiré sur Peter. Après, tout s'est enchaîné. Anne a tiré sur Agotha. Et Philippe a pris le pistolet pour me viser."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Agotha a tiré sur Peter. Ensuite tout s'est enchaîné. Léo a tiré sur Karine."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "character": "emma",
+      "turn": "consignes-emma:3",
+      "question": "Quand Ava est sortie de la forêt, vous avez fait quoi ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "Elle est arrivée en disant qu’elle était devenue un garçon, qu’on pouvait revoir Mona. J’ai reculé d’un pas… non, pas devant elle, devant ce que ça signifiait. Puis je l’ai prise dans mes bras, en sachant que j’allais être contaminée."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Elle est sortie en disant qu’elle était devenue un garçon et qu’on pouvait revoir Mona. J’ai reculé d’un pas… puis je suis allée vers elle et je l’ai prise dans mes bras, en sachant que je serais contaminée."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "J'ai reculé d'un pas. Devant ma fille. Et puis j'ai marché vers elle et je l'ai prise dans mes bras, en sachant ce que ça voulait dire pour moi."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "J'ai reculé d'un pas. C'est ce que j'ai fait. Après je suis allée vers elle et je l'ai prise dans mes bras."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "character": "emma",
+      "turn": "consignes-emma:8",
+      "question": "Mona, la dernière fois que vous l'avez entendue, c'était quand ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "La dernière fois que j’ai entendu Mona, c’était avant que son grand-père la mette dans le camp. Elle voulait nous parler, elle avait besoin de nous, et moi… je suis restée derrière la porte. Depuis, rien. Pas un appel, pas sa voix."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "moyenne",
+          "text": "La dernière fois, c’était quand elle avait sonné à la porte, il y a sept jours. Elle était juste derrière, et je suis restée muette. Je savais que c’était ma fille, mais j’avais peur d’ouvrir. Depuis, je ne l’ai pas entendue."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "mauvaise",
+          "text": "Il y a trois semaines. Elle m'a appelée, le matin, pour me dire qu'elle s'était réveillée comme ça. Chez son petit ami. Et je... je n'ai rien trouvé à lui dire qui tienne debout."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Il y a trois semaines, quand elle m'a appelée pour me dire qu'elle était devenue protogyne. Et après, plus rien. Juste cette porte, il y a sept jours, que je n'ai pas ouverte. Vous croyez qu'elle me le reprochera ?"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "character": "max",
+      "turn": "consignes-max:9",
+      "question": "Et vous, vous avez fait quoi ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "J’ai tiré sur Philippe, en même temps qu’Anne. Il me visait avec le pistolet d’Agotha. Ça n’efface rien : j’avais déjà le fusil dans les mains, et j’ai encore tiré."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "moyenne",
+          "text": "Anne a tiré sur Agotha. Philippe s'est relevé avec le pistolet, il me visait. On a tiré en même temps, Anne et moi."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "J'ai tiré sur Philippe. En même temps qu'Anne. Il était tourné vers moi, le pistolet levé. Je ne sais même plus lequel de nous deux l'a touché."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "J’ai tiré sur Philippe. Il visait déjà, après la mort d’Agotha. Anne et moi avons tiré en même temps… et je n’ai pas empêché que ça arrive."
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "character": "emma",
+      "turn": "consignes-emma:11",
+      "question": "De quoi vous auriez besoin, ce soir ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Qu'Ava ouvre sa porte. Rien d'autre. Parce que pour Mona, je ne sais même pas par où commencer avec elle. Je vais frapper, et je vais rester là, devant sa porte, avec une phrase qui ne tient pas."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "De savoir quoi dire à Ava. Je suis devant sa porte et je n'entre pas. Je ne peux pas lui annoncer Mona comme ça, sans rien pouvoir lui promettre."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Qu’on ne transforme pas Ava en dossier avant même de lui parler. Et qu’on me laisse rester près d’elle, sans me demander de choisir entre la protéger et dire la vérité. Ce soir, j’aurais besoin que quelqu’un m’aide à lui parler de Mona… sans lui promettre ce que je ne peux pas tenir."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "mauvaise",
+          "text": "De savoir quoi dire à Ava. Pas de lui promettre ce que je ne peux pas tenir… simplement lui dire que Mona est dans un camp, que je ne l’ai pas abandonnée, même si elle peut le croire. Et peut-être que quelqu’un me dise comment entrer dans sa chambre sans lui faire plus de mal."
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "character": "emma",
+      "turn": "consignes-emma:2",
+      "question": "Qu'est-ce qui est le plus dur, depuis hier ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Ava. Elle est dans sa chambre, et je ne sais pas comment entrer."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "mauvaise",
+          "text": "Ava. Elle est dans sa chambre et je ne sais pas comment y entrer. Hier soir, elle a appris pour Mona en même temps que nous, au téléphone, et je n'ai rien vu venir."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "mauvaise",
+          "text": "Ava, je crois. Elle espérait retrouver Mona, et hier soir elle a appris que Mona était dans un camp. Je ne sais pas quoi lui dire… ni comment entrer dans sa chambre. Et moi, après ce que j’ai fait, qu’est-ce qui va changer ?"
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "moyenne",
+          "text": "Le plus dur, c’est Ava. Elle est dans sa chambre, et elle sait maintenant pour Mona… elle espérait tellement la retrouver. Je voudrais entrer, lui parler, mais je reste devant cette porte."
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "character": "emma",
+      "turn": "consignes-emma:9",
+      "question": "Ça vous fait quoi, de devenir un homme ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "moyenne",
+          "text": "Attendez… non. Je ne peux pas encore… Mon corps, il est encore le mien, là. Mais dans quelques jours… vous me demandez ça comme si j'avais déjà une réponse. Je n'en ai pas. Vous, vous croyez qu'on reste la même personne, après ?"
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "Je… je ne peux pas te parler de ça maintenant. Rien n’est achevé pour moi, je le sais, et pourtant mon corps est déjà devenu une menace pour tout ce qui reste. Je voudrais seulement savoir si je peux encore joindre Mona, ou si elle est là-bas sans nous entendre."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "bien dite",
+          "text": "Je ne sais pas encore. Sur le principe, je l'ai dit toute ma vie, on n'est pas défini par son sexe. Mais dès que j'y pense vraiment, à mon corps, à ce que je serai pour Max... et si Ava me voit comme ça, est-ce qu'elle acceptera une mère devenue un homme ?"
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "bien dite",
+          "text": "Je ne veux pas ouvrir cette porte-là maintenant. J’ai pris Ava dans mes bras, je savais ce que ça ferait, et je le referais. Mais penser à mon corps après… non. Qu’est-ce que tu cherches à comprendre, au juste ?"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "character": "max",
+      "turn": "consignes-max:5",
+      "question": "Ça a commencé quand, les mensonges à Emma ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "moyenne",
+          "text": "Le premier, c’était il y a trois jours, quand Anne est arrivée au chalet. Je savais que l’homme était mort et j’ai dit que je ne l’avais pas retrouvé. Après… j’ai caché Mona à Emma pendant plusieurs jours. Je décidais seul ce qu’elle pouvait savoir. Et hier, j’ai encore pointé le fusil sur elle."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Le thermos, dans la vieille voiture. Je ne lui ai rien dit. Et après, pour l'homme... j'ai continué."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "mauvaise",
+          "text": "Le premier, c’était il y a trois jours. Je lui ai dit que je n’avais pas retrouvé Peter, alors que je savais déjà qu’il était mort. Je voulais gagner du temps… et après, chaque vérité en rendait une autre plus difficile."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "mauvaise",
+          "text": "Le thermos. Dans la vieille voiture, j'ai trouvé un thermos encore chaud. J'ai rien dit. C'était déjà commencé là."
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "character": "emma",
+      "turn": "consignes-emma:6",
+      "question": "Il vous a fait mal, un soir, non ?",
+      "replies": [
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "moyenne",
+          "text": "Oui. Il m’a agrippé le bras. Fort. J’ai crié, parce que j’avais mal, et parce que pendant une seconde je ne reconnaissais plus Max. Il m’a lâchée quand on a frappé à la porte."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "bien dite",
+          "text": "Il m'a agrippé le bras, fort, et j'ai crié. J'ai eu peur, plus que mal. Ce n'était pas lui, à ce moment-là. Pourquoi vous me demandez ça, maintenant ?"
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "mauvaise",
+          "text": "Oui. Il m’a agrippé le bras. Fort. J’ai crié. Ce n’était pas seulement la douleur : pendant quelques secondes, je ne reconnaissais plus Max. Je n’ai pas oublié ce geste."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "Oui. Il m'a agrippé le bras, fort, j'ai crié. Je ne l'avais jamais vu comme ça."
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "character": "max",
+      "turn": "consignes-max:11",
+      "question": "Qu'est-ce que vous voudriez dire à Emma, si elle décrochait maintenant ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "Je ne sais pas. Elle est dans la cuisine, à quelques mètres. Je n'ai rien à lui dire qui tienne debout. Que je l'aime, ça ne répare pas ce que j'ai fait là-haut."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "bien dite",
+          "text": "Que je suis désolé. Pas seulement pour le fusil… pour avoir décidé à sa place, encore et encore. Je l’aime, Emma. Mais je ne veux pas que ça devienne une façon de lui demander de me pardonner."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Je ne sais pas. C'est elle qui a pris Ava dans ses bras, et moi je l'ai regardée faire. Je n'ai rien dit."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "Je lui dirais : je t’ai menti, j’ai décidé pour toi, et j’ai pointé une arme sur toi. Je t’aime, mais ça ne répare rien. Je ne te demanderai pas de me pardonner maintenant."
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "character": "max",
+      "turn": "consignes-max:3",
+      "question": "Pourquoi vous êtes partis à la montagne ?",
+      "replies": [
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "actuelles",
+          "rating": "moyenne",
+          "text": "On voulait mettre Emma et Ava à l'abri. Après ce qui s'était passé devant notre porte, rester en ville, c'était plus possible. C'est mon père qui nous a trouvé ce chalet."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "actuelles",
+          "rating": "non notée",
+          "text": "On voulait mettre Emma et Ava à l’abri. En ville, ça devenait trop dangereux… et on pensait qu’au chalet, on pourrait tenir un peu. On s’est trompés."
+        },
+        {
+          "model": "deepseek-41-flash@temperature=1,host=fireworks",
+          "guidelines": "essai",
+          "rating": "moyenne",
+          "text": "Emma et Ava ne pouvaient plus rester en ville. Il y a eu une scène devant la porte, Mona qui voulait entrer. On a voulu les mettre à l'abri, c'est tout."
+        },
+        {
+          "model": "luna-latency",
+          "guidelines": "essai",
+          "rating": "mauvaise",
+          "text": "La ville devenait dangereuse pour Emma et Ava. On a voulu les mettre à l’abri, quelques jours… mais là-haut, on n’a pas réussi à les protéger."
+        }
+      ]
+    }
+  ]
+}

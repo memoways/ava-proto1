@@ -17,6 +17,8 @@ export interface FinalistReply {
   pass: number;
   turn: number;
   question: string;
+  /** What the Game Master told the character before this turn (whole conversations only). */
+  guidance?: string | null;
   text: string;
   /** The turn fell back to a rescue line. */
   error: string | null;

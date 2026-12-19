@@ -3,6 +3,7 @@
  *
  *   npm run eval:finalists -- --mode replies --arms "luna-latency;deepseek-41-flash@temperature=0.7" --passes 5   (simulation, free)
  *   npm run eval:finalists -- --mode calls --arms … --passes 3 --confirm-cost --max-cost-usd 3
+ *   npm run eval:finalists -- --mode calls --conversations FILE --texts FILE --arms "luna-latency;luna-latency@texts=NAME"   (lot 4: other instructions, in memory)
  *   npm run eval:finalists -- --mode facts  --journal a.jsonl,b.jsonl --confirm-cost --max-cost-usd 4
  *   npm run eval:finalists -- --mode verify --facts output/eval-judge/finalists-facts-….json [--answers FILE]     (free: flagged sentences to check)
  *   npm run eval:finalists -- --mode pairs  --journal a.jsonl --reference luna-latency --confirm-cost --max-cost-usd 2
@@ -22,7 +23,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import path from "node:path";
 import { bookCharacterTurn, fail, log, openEvalSession, readArgs } from "./session";
 import { frozenFromScenario, replayCharacterTurn } from "./replayCharacterTurn";
-import { overrideCharacterModel, parseArm, type CharacterArm, type CharacterCall } from "./characterModelOverride";
+import { overrideCharacterModel, parseArm, type CharacterArm, type CharacterCall, type TextVariants } from "./characterModelOverride";
 import { pairCost, readPairs } from "./naturalnessJudge";
 import { estimateCallCostUsd } from "@/services/llmLatencyBench";
 import { buildFactsJudgePrompt, parseFactsJudge, sheetTextForJudge, shuffledLabels, type FactsFile } from "@/services/factsBench";
@@ -43,6 +44,8 @@ const FACTS_CALL_USD = 0.07;
 const LIVE_WINDOW_MS = 180_000;
 const read = <T>(file: string) => JSON.parse(readFileSync(path.resolve(process.cwd(), file), "utf8")) as T;
 const keyOf = (reply: Pick<FinalistReply, "arm" | "item" | "pass" | "turn">) => `${reply.arm}|${reply.item}|${reply.pass}|${reply.turn}`;
+/** Conversation ids start with these; everything else is one frozen question. */
+const inCall = (reply: Pick<FinalistReply, "item">) => /^(finale|consignes)-/.test(reply.item);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const share = (value: { count: number; total: number }) => (value.total ? `${value.count}/${value.total} (${((100 * value.count) / value.total).toFixed(1).replace(".", ",")} %)` : "–");
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 300);
@@ -64,7 +67,8 @@ async function main(): Promise<void> {
   const label = (args.get("label") ?? mode).replace(/[^a-z0-9._-]+/gi, "-");
   const env = args.get("env") ?? "sandbox-ulrich";
   mkdirSync(OUT, { recursive: true });
-  const corpus = read<{ conversations: Conversation[] }>("docs/eval/conversations_finalistes_v1.json").conversations;
+  const corpus = read<{ conversations: Conversation[] }>(args.get("conversations") ?? "docs/eval/conversations_finalistes_v1.json").conversations;
+  const variants = args.has("texts") ? read<TextVariants>(args.get("texts")!) : {};
 
   if (mode === "report") { report(readJournals(args.get("journal"), args.get("arms")), args); return; }
   if (mode === "blind") { blind(readJournals(args.get("journal")), args, corpus, label); return; }
@@ -73,7 +77,7 @@ async function main(): Promise<void> {
   if (mode === "pairs") { await judgePairs(readJournals(args.get("journal"), args.get("arms")), args, corpus, { env, paid, cap, label }); return; }
   if (mode !== "replies" && mode !== "calls") fail(`--mode inconnu : ${mode}`);
 
-  const arms = (args.get("arms") ?? "").split(";").map((value) => value.trim()).filter(Boolean).map(parseArm);
+  const arms = (args.get("arms") ?? "").split(";").map((value) => value.trim()).filter(Boolean).map((spec) => parseArm(spec, variants));
   if (!arms.length) fail("--arms obligatoire (candidats séparés par « ; »).");
   const passes = args.has("pass") ? [Number(args.get("pass"))] : Array.from({ length: Number(args.get("passes") ?? 1) }, (_, index) => index + 1);
   if (!passes.length || passes.some((pass) => !Number.isInteger(pass) || pass < 1)) fail("--pass ou --passes : entier positif.");
@@ -165,7 +169,8 @@ async function main(): Promise<void> {
           if (stop) break;
           const state = states.get(arm.id)!;
           let trace: import("@/services/evalJudgeSequence").SequenceTurnTrace | null = null;
-          const text = await play(arm, { item: conversation.id, character, pass, turn: index + 1, question }, async () => {
+          const guidance = state.gmGuidance;
+          const text = await play(arm, { guidance, item: conversation.id, character, pass, turn: index + 1, question }, async () => {
             try {
               trace = await runner.withRateLimitRetry(async () => {
                 await bookCharacterTurn();
@@ -195,8 +200,8 @@ function report(replies: FinalistReply[], args: Map<string, string>): void {
   const arms = [...new Set(replies.map((reply) => reply.arm))];
   const rows = arms.map((arm) => {
     const own = replies.filter((reply) => reply.arm === arm);
-    const calls = own.filter((reply) => reply.item.startsWith("finale-"));
-    const single = own.filter((reply) => !reply.item.startsWith("finale-"));
+    const calls = own.filter((reply) => inCall(reply));
+    const single = own.filter((reply) => !inCall(reply));
     const ms = own.filter((reply) => !reply.error).flatMap((reply) => (reply.ms === null ? [] : [reply.ms]));
     const judged = calls.map((reply) => verdicts.get(keyOf(reply)) ?? { ...reply, verdict: null });
     return { arm, own, spread: measureSpread(single), callSpread: measureSpread(calls), repetition: measureRepetition(calls), ms, judged };

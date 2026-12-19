@@ -1,8 +1,8 @@
 # Comparatif des modèles et des réglages pour la parole de Max et Emma
 
 Tâche Notion : [Comparer les modèles et les réglages pour une parole moins répétitive et moins « IA »](https://app.notion.com/p/43b62322e595818fa94cec14ae463da5).
-Statut : **lot 3 fait (19 décembre 2026) : égalité à l'aveugle, Luna reste en place, on passe aux consignes.** Dépense : environ
-18,3 $ sur 30 $. Suivant : [reprise du lot 4](prompt_reprise_comparatif_modeles_lot_4.md).
+Statut : **lot 4 fait (19 décembre 2026) : les nouvelles consignes perdent à l'aveugle, rien ne change dans Notion.** Dépense : environ
+21,8 $ sur 30 $. Suivant : [reprise du lot 5](prompt_reprise_comparatif_modeles_lot_5.md).
 
 ## Contexte
 
@@ -150,10 +150,23 @@ Candidats (catalogue du 19 décembre, prix par million entrée / sortie) :
 Partir des 39 réponses notées, proposer deux ou trois changements de texte pour la fiche des personnages ou le Game Master, les rejouer sur
 le même banc avec Luna et DeepSeek, puis lecture à l'aveugle. Rien n'est écrit dans la Base Caractères : Ulrich valide et écrit dans Notion.
 
-### Lot 5 — en-tête manquant, puis bascule éventuelle et écoute
+**Fait le 19 décembre.** [Essai et lecture](eval/consignes_parole_20261219.md).
 
-- Vérifier le défaut sur de vrais appels, le corriger, mesurer le gain sur la première phrase.
-- Si DeepSeek reste aussi bon avec les nouvelles consignes : réglage sur `sandbox-ulrich` (Admin › LLM), un appel réel, verdict d'Ulrich.
+- Trois changements de fiche essayés en mémoire : 13 mauvaises sur 22, contre 8 sur 21 aujourd'hui. Les tics baissent, la parole ne s'améliore pas.
+- Les faits tiennent (6 contradictions sur 96, contre 10 sur 95). Rien à coller dans Notion.
+
+### Lot 5 — en-tête manquant (≈ 3 $)
+
+- Vérifier le défaut sur de vrais appels, le corriger s'il y est fréquent, mesurer le gain sur la première phrase.
+
+### Lot 6 — partir de la parole d'Ulrich (proposé, non décidé)
+
+- Ulrich dit ou réécrit quelques répliques comme Max ou Emma les diraient. Elles servent de modèle, à la place de nouvelles règles, puis
+  passent par le même banc et la même lecture à l'aveugle.
+
+### Plus tard — bascule éventuelle et écoute
+
+- Seulement si un autre modèle gagne : réglage sur `sandbox-ulrich` (Admin › LLM), un appel réel, verdict d'Ulrich.
 - Puis alignement des autres environnements sur décision d'Ulrich. **Production : accord explicite.**
 
 ## Fichiers touchés
@@ -172,5 +185,5 @@ le même banc avec Luna et DeepSeek, puis lecture à l'aveugle. Rien n'est écri
 - Chaque script payant en simulation d'abord, puis avec `--confirm-cost --max-cost-usd` ; total suivi contre 30 $.
 - Bancs lancés hors des appels d'Ulrich (quota partagé : sinon erreurs 429 dans ses appels).
 - Lot 1 validé si le défaut ressenti par Ulrich apparaît dans les chiffres des appels réels.
-- Lots 3 et 4 validés par la lecture à l'aveugle ; lot 5 par un appel réel.
+- Lots 3 et 4 tranchés par la lecture à l'aveugle ; lot 5 par les vrais appels.
 - Livraison de chaque lot : PR, CI verte sur le HEAD exact, `ship-pr.mjs --merge`, SHA vérifié sur main.

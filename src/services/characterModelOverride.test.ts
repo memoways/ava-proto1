@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BENCH_CANDIDATES } from "./llmLatencyBench";
-import { parseArm, rewriteCharacterBody } from "../../scripts/eval-judge/characterModelOverride";
+import { applyTextChanges, parseArm, rewriteCharacterBody } from "../../scripts/eval-judge/characterModelOverride";
 
 const find = (id: string) => BENCH_CANDIDATES.find((candidate) => candidate.id === id)!;
 const system = `# IDENTITÉ ACTIVE\n${"x".repeat(20_000)}`;
@@ -32,5 +32,23 @@ describe("characterModelOverride", () => {
     expect(parseArm("deepseek-41-flash@host=fireworks|together").candidate.provider).toEqual({ only: ["fireworks", "together"] });
     expect(() => parseArm("haiku-55@temprature=1")).toThrow();
     expect(() => parseArm("inconnu")).toThrow();
+  });
+
+  it("plays other instructions for the right character, in memory, and leaves the conversation as it was", () => {
+    const variants = { essai: { max: [{ from: "ancien Max", to: "nouveau $& Max" }], emma: [{ from: "ancien Emma", to: "nouveau Emma" }] } };
+    const arm = parseArm("luna-latency@texts=essai", variants);
+    const asked = { role: "user", content: "ancien Emma" };
+    const prompt = (key: string) => `${system} character_key=${key}; ancien Max, ancien Emma`;
+    const sent = (key: string) => rewriteCharacterBody({ ...body, messages: [{ role: "system", content: prompt(key) }, asked] }, body.model, arm.candidate, arm.sampling, arm.texts)!.messages!;
+    expect(sent("max")[0].content).toBe(prompt("max").replace("ancien Max", () => "nouveau $& Max"));
+    expect(sent("emma")[0].content).toBe(prompt("emma").replace("ancien Emma", "nouveau Emma"));
+    expect(sent("emma")[1]).toEqual(asked);
+    expect(() => parseArm("luna-latency@texts=inconnu", variants)).toThrow();
+  });
+
+  it("stops when a passage is missing or ambiguous, unless it is marked optional", () => {
+    expect(() => applyTextChanges("un texte", [{ from: "absent", to: "x" }])).toThrow(/0 fois/);
+    expect(() => applyTextChanges("deux deux", [{ from: "deux", to: "x" }])).toThrow(/2 fois/);
+    expect(applyTextChanges("un texte", [{ from: "absent", to: "x", optional: true }])).toBe("un texte");
   });
 });

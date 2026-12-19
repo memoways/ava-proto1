@@ -1,0 +1,45 @@
+{
+ "format": "ava-eval-finalists",
+ "version": 1,
+ "statusNote": "Comparatif des modèles, lot 4 (19 décembre 2026) : questions neuves, écrites avant de voir la moindre réponse aux nouvelles consignes. Répliques du joueur écrites par l'agent : aucune phrase du film.",
+ "conversations": [
+  {
+   "id": "consignes-max",
+   "character": "Max",
+   "filmSeen": false,
+   "turns": [
+    "Bonsoir, c'est Claire, de la cellule d'écoute. Je parle bien à Max ?",
+    "Qui est avec vous, là, dans l'appartement ?",
+    "Pourquoi vous êtes partis à la montagne ?",
+    "Vous aviez une arme, vous, là-haut ?",
+    "Ça a commencé quand, les mensonges à Emma ?",
+    "Elle l'a pris comment ?",
+    "Et votre père, dans tout ça ?",
+    "Hier, devant le chalet, qui a tiré en premier ?",
+    "Et vous, vous avez fait quoi ?",
+    "Léo, il a quel âge ? Comment il va ?",
+    "Qu'est-ce que vous voudriez dire à Emma, si elle décrochait maintenant ?",
+    "Merci, Max. Je vous rappelle. Bonne soirée."
+   ]
+  },
+  {
+   "id": "consignes-emma",
+   "character": "Emma",
+   "filmSeen": true,
+   "turns": [
+    "Bonsoir Emma, c'est Claire, de la cellule d'écoute. J'ai vu le film.",
+    "Qu'est-ce qui est le plus dur, depuis hier ?",
+    "Quand Ava est sortie de la forêt, vous avez fait quoi ?",
+    "Vous regrettez de l'avoir prise dans vos bras ?",
+    "Max vous avait menti, avant ça ?",
+    "Il vous a fait mal, un soir, non ?",
+    "Et Léo, vous lui avez parlé de ce qu'il a fait ?",
+    "Mona, la dernière fois que vous l'avez entendue, c'était quand ?",
+    "Ça vous fait quoi, de devenir un homme ?",
+    "Si la police rappelle demain, vous leur dites quoi ?",
+    "De quoi vous auriez besoin, ce soir ?",
+    "Je vous laisse, Emma. Bon courage."
+   ]
+  }
+ ]
+}
