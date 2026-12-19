@@ -12,6 +12,8 @@ const sqlFile = (name: string) => readFile(new URL(`../../supabase/migrations/${
 const detection = await sqlFile("20261219120000_incident_alerts");
 // PGlite has no pg_net: `net.http_post` is replaced below.
 const onEvent = (await sqlFile("20261219170000_incident_alerts_on_event")).replace("CREATE EXTENSION IF NOT EXISTS pg_net;", "");
+const withContext = await sqlFile("20261219180000_incident_alert_context");
+const closeCalls = await sqlFile("20261219190000_incident_context_close_calls");
 const session = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 describe("festival outage alerts (lot 1)", () => {
@@ -73,15 +75,18 @@ describe("festival outage alerts (lot 1)", () => {
       create table public.admin_settings (key text, environment_id text, value jsonb, primary key (key, environment_id));
       create table public.sessions (id uuid primary key, environment_id text not null, started_at timestamptz,
         streaming_avatar_first_frame_ms integer, streaming_avatar_fallback_reason text);
-      create table public.llm_usage (session_id uuid, feature_key text, status text, error_message text, created_at timestamptz);
+      create table public.llm_usage (session_id uuid, feature_key text, status text, error_message text, created_at timestamptz, model text);
       create table public.audio_latencies (session_id uuid, environment_id text, direction text, created_at timestamptz, metadata_json jsonb);
-      create table public.voice_error_events (session_id uuid, environment_id text, component text, error_message text, created_at timestamptz);
+      create table public.voice_error_events (session_id uuid, environment_id text, component text, error_message text, created_at timestamptz, provider text);
       create table public.voice_turn_events (id uuid default gen_random_uuid(), session_id uuid, environment_id text, event_name text,
         severity text, metadata_json jsonb, created_at timestamptz);
     `);
     await db.exec(detection);
     await db.exec(onEvent);
     await db.exec(onEvent); // replayable
+    await db.exec(withContext);
+    await db.exec(withContext);
+    await db.exec(closeCalls);
   }, 30_000);
   afterAll(async () => { await db?.close(); });
   beforeEach(async () => {
@@ -171,6 +176,58 @@ describe("festival outage alerts (lot 1)", () => {
     await later(6);
     await reply(3, 1, "completed");
     expect(await deliver()).toMatchObject([{ phase: "close", kind: "muted" }]);
+  });
+
+  it("gives the message the facts of the outage: grouped errors, calls, sessions, last success", async () => {
+    await llm(3, 600, null);
+    await reply(3, 100, "completed");
+    for (const s of [40, 30, 20]) await llm(1, s, "HTTP 404: model gone");
+    await llm(1, 10, "HTTP 503: down", "prd4_gm_post_turn");
+    await db.exec("update public.llm_usage set model = 'maker/model'");
+    const [message] = await claim();
+    expect(message).toMatchObject({ subject: "llm", environmentId: "prod", calls: 1 });
+    expect(message.context).toMatchObject({
+      errors: 3, sessions: [session(1)], activeCalls: 2, otherOpen: [],
+      details: [{ count: 3, source: "prd4_chat", model: "maker/model", code: null, message: "HTTP 404: model gone" }],
+    });
+    expect(Date.now() - Date.parse(message.context!.lastOkAt!)).toBeGreaterThan(590_000);
+  });
+
+  it("does not count the calls started after the outage in its end message", async () => {
+    for (const s of [30, 20, 10]) await llm(1, s, "HTTP 503: down");
+    expect((await deliver())[0].context!.activeCalls).toBe(1);
+    await later(6);
+    for (const n of [2, 3]) await reply(n, 2, "completed");
+    await llm(2, 1, null);
+    expect(await deliver()).toMatchObject([{ phase: "close", calls: 1, context: { activeCalls: 1 } }]);
+  });
+
+  it("keeps the memory apart from the speech, for the alert and for its end", async () => {
+    for (const s of [30, 20, 10]) await llm(1, s, "HTTP 502: down", "prd4_gm_post_turn");
+    expect(await deliver()).toMatchObject([{ phase: "open", subject: "llm_side" }]);
+    await later(6);
+    await llm(1, 1, null); // the speech works: says nothing of the memory
+    expect(await deliver()).toEqual([]);
+    await llm(1, 1, null, "prd4_gm_post_turn");
+    expect(await deliver()).toMatchObject([{ phase: "close", subject: "llm_side" }]);
+  });
+
+  it("says where a mute call stops, and which service lost the voice, the ears or the image", async () => {
+    const milestones = { transcript_final: 200, first_token: null, tts_text_sent: null };
+    for (const s of [40, 30, 20]) await reply(1, s, "failed", { milestones, output_stream: { output: "tavus" } });
+    for (const s of [30, 20, 10]) {
+      await voice(2, s, "server", "upstream 503");
+      await problem(2, s, "stt", "socket closed");
+    }
+    await problem(1, 10, "video", "daily_error");
+    await problem(2, 10, "video", "daily_error");
+    await db.exec("update public.voice_error_events set provider = 'svc'");
+    const facts = Object.fromEntries((await claim()).map((message) => [message.kind === "service" ? message.subject : message.kind, message.context!]));
+    expect(facts.muted.details).toMatchObject([{ source: "llm", model: "tavus" }]);
+    expect(facts.tts.details).toMatchObject([{ count: 3, message: "upstream 503" }]);
+    expect(facts.stt.details).toMatchObject([{ count: 3, source: "svc", message: "socket closed" }]);
+    expect(facts.video.details).toMatchObject([{ count: 2, source: "svc", message: "daily_error" }]);
+    expect(facts.video.otherOpen.sort()).toEqual(["stt", "tts"]);
   });
 
   it("counts calls that lose their video, not two losses of one call, nor our own start limit", async () => {

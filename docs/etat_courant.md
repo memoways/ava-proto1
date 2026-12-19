@@ -14,13 +14,14 @@ qualité d'abord, première phrase en 1,3 s au plus, 30 $ au total, lecture à l
 aussi mais acceptent `top_p` et les pénalités de répétition, que `proxy-llm` ne transmet pas encore. **Rien n'est mesuré.**
 [Plan](plan_comparatif_modeles_personnages.md) · [reprise lot 1](prompt_reprise_comparatif_modeles_lot_1.md).
 
-**Alertes de panne festival, lot 1 (19 décembre, deux migrations, une Edge Function nouvelle, code client)** : un message Telegram
+**Alertes de panne festival, lot 1 (19 décembre, quatre migrations, une Edge Function nouvelle, code client)** : un message Telegram
 quand un service tombe, quand un personnage reste muet ou quand la vidéo coupe, un autre quand tout remarche. Réglages par
 environnement dans Admin › Qualité › Alertes. Rejoué sur 30 jours : 6 alertes, toutes sur un vrai incident. En ligne le 19 décembre :
-tables, fonction, bot, message d'essai reçu. **Minuterie abandonnée** (1 440 passages par jour, payants) : la base réagit à
-l'arrivée d'une erreur. Allumé sur les sandbox Ulrich, Romed et Benoît, éteint en production. **Restent, avec l'accord d'Ulrich :
-la migration du déclenchement, la fonction à redéployer, la publication et la panne d'essai. Aucune alerte ne part avant.**
-[Plan et limites](plan_alertes_festival.md) · [reprise mise en service](prompt_reprise_alertes_festival_mise_en_service.md).
+tables, fonction, bot, déclenchement à l'arrivée d'une erreur (sans minuterie). Panne simulée sur sandbox-ulrich : un message de
+début, aucune répétition, un message de fin. Allumé en production et sur les sandbox Ulrich, Romed et Benoît. Messages
+détaillés en ligne et jugés clairs par Ulrich : gravité de 1 à 5, action, cause probable, prompt de debug à copier. Lot terminé. Une panne
+totale de Lovable ou de la base reste invisible : c'est le lot 2.
+[Plan et limites](plan_alertes_festival.md) · [reprise lot 2](prompt_reprise_alertes_festival_lot_2.md).
 
 **Cinématiques : comparatif de modèles sur l'image 278, manche 1 (18 décembre, Notion et Runway, aucun code
 applicatif)** : 10 modèles, même prompt « souvenir suspendu » (J-1.13, Max pointe le fusil), 833 crédits Runway.

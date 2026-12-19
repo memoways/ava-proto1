@@ -50,11 +50,36 @@ erreurs n'étaient pas datées avant ce lot.
 ## Mise en service (accord d'Ulrich à chaque étape)
 
 1. Fait le 19 décembre : migration de détection, par le chat Lovable (`0044`).
-2. Fait le 19 décembre : fonction `incident-alerts` déployée, 401 sans jeton. À redéployer avec les nouveaux essais d'envoi.
+2. Fait le 19 décembre : fonction `incident-alerts` déployée, 401 sans jeton.
 3. Fait le 19 décembre : bot créé par Ulrich, deux secrets saisis par lui.
 4. Fait le 19 décembre : message d'essai reçu depuis l'admin.
-5. À faire : migration du déclenchement, puis publication.
-6. À faire : panne d'essai sur `sandbox-ulrich`, puis en production.
+5. Fait le 19 décembre : déclenchement sur erreur (`0045`), sans minuterie, fonction redéployée. Une vérification dure environ 3 ms.
+6. Fait le 19 décembre : panne simulée sur `sandbox-ulrich` (lignes écrites dans le journal, puis effacées). Deux erreurs : rien.
+   Troisième : un message en 1,5 s. Deux de plus : aucun autre. Réussite après 5 min : un message de fin.
+7. Fait le 19 décembre : messages détaillés en ligne (`0046`), fonction redéployée, 401 sans jeton.
+8. Fait le 19 décembre : deuxième panne simulée sur `sandbox-ulrich`. Message 🔴 détaillé en 2 s, jugé clair par Ulrich, prompt copié
+   en entier ; un message ✅, aucune répétition ; lignes d'essai effacées.
+9. Fait le 19 décembre : gravité du message de fin corrigée (`0047`). Sur la panne du 2 décembre : 1 appel en cours compté, au lieu de 18.
+10. Fait le 19 décembre, accord d'Ulrich : production allumée, mêmes seuils que les sandbox. Extinction : Admin › Qualité › Alertes.
+
+Pas encore observé : une alerte née d'un vrai appel en panne. Les essais ont écrit les erreurs directement dans le journal.
+
+## Contenu d'un message
+
+Demande d'Ulrich du 19 décembre : le message doit dire quoi faire. Il contient la gravité de 1 à 5, ce que vit le joueur, l'action,
+la cause probable, les faits (erreurs, appels touchés, dernier succès) et un prompt de debug à copier d'un toucher.
+
+| Gravité | Sens | Exemples |
+|---|---|---|
+| 5 | plus aucun appel ne marche | modèle, voix ou transcription en panne dans tous les appels en cours |
+| 4 | des appels sont bloqués | la même panne, d'autres appels marchent encore |
+| 3 | un appel est abîmé | un seul appel muet, un joueur freiné par notre limite |
+| 2 | gênant, l'appel continue | vidéo coupée, mémoire ou choix des images en panne |
+| 1 | à suivre | message de fin |
+
+L'analyse suit des règles fixes (`supabase/functions/_shared/incidentDiagnosis.ts`), sans appel à un modèle : gratuite, et elle marche
+aussi quand c'est le modèle qui est en panne. C'est une supposition, à vérifier avec le prompt. Les erreurs citées sont nettoyées
+(clés, adresses, comptes) ; aucun nom ni parole de joueur. La mémoire et les images (`llm_side`) ont leur propre alerte.
 
 ## Limites
 

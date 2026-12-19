@@ -28,7 +28,7 @@ const FIELDS: Array<{ key: IncidentNumberKey; label: string; help: string }> = [
 ];
 
 const SUBJECTS: Record<string, string> = {
-  llm: "Modèle en panne", rate_limit: "Limite de requêtes atteinte", tts: "Voix en panne", stt: "Transcription en panne",
+  llm: "Modèle en panne", llm_side: "Mémoire et images en panne", rate_limit: "Limite de requêtes atteinte", tts: "Voix en panne", stt: "Transcription en panne",
 };
 
 function incidentTitle(incident: Incident): string {
