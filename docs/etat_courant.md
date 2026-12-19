@@ -1,3 +1,10 @@
+**Comparatif des modèles pour la parole de Max et Emma, lot 4 : consignes (19 décembre, scripts seulement, aucun réglage ni fiche
+modifiés)** : trois changements de consignes essayés en mémoire. **Ils perdent à l'aveugle : 13 réponses mauvaises sur 22, contre 8 sur 21
+avec les consignes d'aujourd'hui. Rien à coller dans Notion.** Les tics baissent et les faits tiennent, mais la parole devient plus sèche.
+Dépense : environ 21,8 $ sur 30 $. **Prochain : lot 5, l'en-tête privé manquant, rien à faire avant.** Petit lot à part : dépendances
+locales en retard (HeyGen), [reprise](prompt_reprise_dependances_locales.md). [Essai et lecture](eval/consignes_parole_20261219.md) ·
+[reprise lot 5](prompt_reprise_comparatif_modeles_lot_5.md).
+
 **Comparatif des modèles pour la parole de Max et Emma, lot 3 : finalistes et lecture à l'aveugle (19 décembre, scripts seulement, aucun
 réglage d'Ava modifié)** : Ulrich ne départage pas Luna, DeepSeek et Sol (7 réponses bien dites, 18 moyennes, 14 mauvaises sur 39).
 **Luna reste ; le défaut vient sans doute des consignes plus que du modèle.** Remplaçant possible : DeepSeek à température 1,0, plus rapide

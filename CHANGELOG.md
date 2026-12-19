@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Comparatif des modèles pour la parole, lot 4] — 2026-12-19
+
+### Added
+- `docs/eval/consignes_parole_20261219.md` et `lecture_aveugle_consignes_20261219.json` : trois changements de consignes, 43 réponses notées à l'aveugle par Ulrich.
+- `eval:finalists` : `--texts FICHIER` avec `modèle@texts=NOM` rejoue des consignes modifiées en mémoire ; `--conversations FICHIER` joue d'autres conversations.
+- `docs/prompt_reprise_dependances_locales.md` : reprise du petit lot sur les dépendances locales en retard (HeyGen).
+
+### Decided
+- Nouvelles consignes écartées : 13 réponses mauvaises sur 22, contre 8 sur 21 aujourd'hui. Aucune fiche, aucun réglage modifié.
+
 ## [Comparatif des modèles pour la parole, lot 3] — 2026-12-19
 
 ### Added
