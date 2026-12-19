@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Dépendances locales en retard (HeyGen)] — 2026-12-19
+
+### Added
+- `npm run check:deps`, au début de `test:quality` : compare les paquets installés à `package-lock.json`, sans réseau, nomme les écarts et la commande à lancer. Il n'installe rien.
+- AGENTS.md : `npm ci` dans le checkout canonique après la fusion d'une mise à jour de dépendances.
+
+### Fixed
+- Checkout principal : `npm ci` a ramené à la version verrouillée `@heygen/liveavatar-web-sdk` (0.0.19 → 0.0.23), `livekit-client` et `@livekit/protocol` ; `typecheck` y repasse. Aucune version montée, aucun code d'Ava modifié.
+
 ## [Comparatif des modèles pour la parole, lot 4] — 2026-12-19
 
 ### Added

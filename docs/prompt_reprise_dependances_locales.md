@@ -1,5 +1,16 @@
 # Reprise : dépendances locales en retard (HeyGen), petit lot
 
+**Lot réalisé le 19 décembre 2026, rien à relancer.** Résultat :
+- Checkout principal : trois écarts avant, zéro après `npm ci` ; `package.json` et `package-lock.json` inchangés ; `typecheck` vert.
+- Hypothèse confirmée sur la copie ouverte par l'app pour ce lot, avant réparation : `node_modules` daté du 25 novembre comme celui du
+  principal (dossier distinct), mêmes trois écarts. Le mécanisme de copie lui-même n'est pas documenté.
+- Contrôle ajouté : `scripts/check-local-deps.mjs` (`npm run check:deps`), testé par `test:delivery`.
+- Anciennes copies, laissées telles quelles : 311 ont le SDK 0.0.19, 22 le 0.0.23. Avant de reprendre du travail dans l'une d'elles,
+  la mettre à jour puis y lancer `npm ci`.
+- `bun.lockb` (janvier 2025) : signalé, non supprimé.
+
+Ce qui suit est le brief d'origine.
+
 Projet Ava (dépôt memoways/ava-proto1). Répare les dépendances locales en retard et empêche que cela revienne, et seulement ce lot.
 
 À lire d'abord : CLAUDE.md, AGENTS.md (« Dossier unique », « Livraison »), `docs/etat_courant.md`.

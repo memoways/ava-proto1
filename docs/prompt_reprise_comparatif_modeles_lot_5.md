@@ -9,7 +9,7 @@ Tâche Notion `43b62322e595818fa94cec14ae463da5` (workspace Gamilab `7e1a9a09-09
 
 État vérifié le 19 décembre 2026 : lot 4 réalisé, les nouvelles consignes ont perdu à l'aveugle (13 mauvaises sur 22, contre 8 sur 21
 aujourd'hui). Rien n'a changé dans Notion ni dans les réglages. Luna reste en place. Dépense du chantier : environ 21,8 $ sur 30 $. Pars de
-main à jour, sur une branche du lot.
+main à jour, sur une branche du lot. Au départ, `npm run check:deps` doit rester muet ; sinon lancer `npm ci` avant tout.
 
 Le défaut : chaque réponse doit commencer par un court en-tête privé qui donne l'état de la voix. Au banc, en conversation, Luna l'oublie
 dans 63 répliques sur 156 et DeepSeek dans 142 sur 156. La voix attend alors la réponse entière. Jamais vérifié sur de vrais appels.

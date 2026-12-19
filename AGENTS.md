@@ -76,6 +76,10 @@ Le seul dépôt distant est `https://github.com/memoways/ava-proto1`.
 - À la fin du lot, le travail va sur GitHub par la branche et la PR. Le dossier
   visible du projet reste le checkout canonique.
 
+Après la fusion d'une mise à jour de dépendances, lancer `npm ci` dans le
+checkout canonique : les copies ouvertes par l'app partent de son `node_modules`.
+`npm run check:deps` (début de `test:quality`) signale un écart sans rien installer.
+
 ## Démarrage et contexte courant
 
 Lire `docs/etat_courant.md`, `git status`, les six derniers commits de
