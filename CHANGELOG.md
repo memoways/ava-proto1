@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Comparatif des modèles pour la parole, lot 0] — 2026-12-19
+
+### Added
+- `docs/plan_comparatif_modeles_personnages.md` : batterie en cinq lots pour choisir le modèle et les réglages de Max et
+  Emma (variété, naturel, faits, vitesse, prix), dix candidats du catalogue OpenRouter du 19 décembre.
+- `docs/prompt_reprise_comparatif_modeles_lot_1.md`.
+
+### Limits
+- Aucun code, aucune mesure. Luna ignore la température ; les pénalités de répétition ne passent pas encore par `proxy-llm`.
+
 ## [Alertes de panne festival, lot 1] — 2026-12-19
 
 ### Added

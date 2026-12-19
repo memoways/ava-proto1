@@ -1,3 +1,10 @@
+**Comparatif des modèles pour la parole de Max et Emma, lot 0 : cadrage (19 décembre, docs et Notion, aucun code)** :
+Ulrich trouve les conversations répétitives et trop « IA ». Batterie en cinq lots pour choisir modèle et réglages :
+qualité d'abord, première phrase en 1,3 s au plus, 30 $ au total, lecture à l'aveugle puis appel réel. Constats :
+**Luna ignore la température** (le réglage 1,4 n'a aucun effet) ; les Mistral 5 Flash et Nano (17 décembre) la refusent
+aussi mais acceptent `top_p` et les pénalités de répétition, que `proxy-llm` ne transmet pas encore. **Rien n'est mesuré.**
+[Plan](plan_comparatif_modeles_personnages.md) · [reprise lot 1](prompt_reprise_comparatif_modeles_lot_1.md).
+
 **Alertes de panne festival, lot 1 (19 décembre, deux migrations, une Edge Function nouvelle, code client)** : un message Telegram
 quand un service tombe, quand un personnage reste muet ou quand la vidéo coupe, un autre quand tout remarche. Réglages par
 environnement dans Admin › Qualité › Alertes, **éteint partout**. Rejoué sur 30 jours : 6 alertes, toutes sur un vrai incident.
