@@ -309,6 +309,13 @@
       "when": 1797373448905,
       "tag": "0043_team_avatar_start_quota",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797681185958,
+      "tag": "0044_incident_alerts",
+      "breakpoints": true
     }
   ]
 }

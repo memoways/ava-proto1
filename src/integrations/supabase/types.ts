@@ -2110,6 +2110,11 @@ export type Database = {
         Args: { p_environment_id: string }
         Returns: Json
       }
+      admin_incident_alerts: {
+        Args: { p_environment_id: string }
+        Returns: Json
+      }
+      claim_incident_alerts: { Args: { p_token: string }; Returns: Json }
       consume_game_rate_limit: {
         Args: { p_bucket: string; p_session_id?: string }
         Returns: Json
@@ -2181,6 +2186,10 @@ export type Database = {
       heartbeat_conversation_seat: {
         Args: { p_session_id: string }
         Returns: Json
+      }
+      mark_incident_alert_sent: {
+        Args: { p_id: number; p_phase: string; p_token: string }
+        Returns: undefined
       }
       match_embeddings: {
         Args: {
