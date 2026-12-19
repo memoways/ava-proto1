@@ -21,7 +21,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { codeSha, fail, log, openEvalSession, readArgs, uuidRange } from "./session";
-import { captureCharacterInputs, replayCharacterTurn, writeCapturedInputs, type CapturedInputs } from "./replayCharacterTurn";
+import { captureCharacterInputs, frozenFromScenario, replayCharacterTurn, writeCapturedInputs, type CapturedInputs } from "./replayCharacterTurn";
 import {
   BENCH_KINDS,
   CONVERSATION_BENCH_VERSION,
@@ -41,7 +41,6 @@ import {
   type BenchSouvenir,
 } from "@/services/conversationBench";
 import { buildReplayTurns, type RecordedCall, type RecordedSummary } from "@/services/callReplay";
-import type { RAGMatch } from "@/services/ragService";
 
 const USAGE = `npm run eval:bench -- [options]
   --file FICHIER            scénarios (défaut scripts/eval-judge/benchScenarios.json)
@@ -299,18 +298,8 @@ async function main(): Promise<void> {
       spent += COST_PER_JUDGE_USD;
     }
     const result: BenchScenarioResult = { id: scenario.id, kind: scenario.kind, character: scenario.character, question: scenario.userMessage, origin, runs: [] };
-    const matches: RAGMatch[] = (scenario.souvenirs ?? []).map((souvenir) => ({
-      id: souvenir.id, content: souvenir.content, source_table: souvenir.source_table, source_id: souvenir.source_id, character_id: souvenir.character_id, similarity: 1,
-    }) as RAGMatch);
-    const config = scenario.directorVersionId ? bench.configs[scenario.directorVersionId] ?? null : null;
-    log(`  ${scenario.id} · ${scenario.character} · ${matches.length} souvenir(s)`);
-    const frozen = {
-      character: scenario.character, turn: scenario.source.turn, history: scenario.history, userMessage: scenario.userMessage,
-      hasSeenFilm: scenario.session.hasSeenFilm, userPostureRaw: scenario.session.userPostureRaw,
-      timeElapsedSeconds: scenario.timeElapsedSeconds, injected: scenario.injected, characterStateUsed: scenario.characterStateUsed,
-      memory: scenario.memory, matches, director: config ? { versionId: scenario.directorVersionId, config } : null,
-      snapshot: scenario.session.speechRuntime, recentSpeechStates: scenario.recentSpeechStates, summary: scenario.summary, env,
-    };
+    const frozen = frozenFromScenario(scenario, bench.configs, env);
+    log(`  ${scenario.id} · ${scenario.character} · ${frozen.matches.length} souvenir(s)`);
     if (inputsOnly) {
       const captureResult = await captureCharacterInputs(frozen, contexts.get(scenario.character)!.characterContext);
       captured.push({ key: scenario.id, ...captureResult });

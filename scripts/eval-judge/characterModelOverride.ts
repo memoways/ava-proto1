@@ -1,29 +1,55 @@
 /**
- * Model comparison, lot 2 — plays the character with another model, in memory only.
+ * Model comparison, lots 2 and 3 — plays the character with another model, in memory only.
  *
  * The live chain builds its request as usual; only the character's own request to `proxy-llm`
- * is rewritten on its way out (model, reasoning effort, provider preference). Temperature,
- * `top_p` and penalties are removed: every model plays with the proxy's defaults, and the
- * live temperature (1.4, ignored by Luna) never reaches a model that would obey it.
+ * is rewritten on its way out (model, reasoning effort, provider preference). The live
+ * temperature, `top_p` and penalties are always removed: 1.4 is ignored by Luna and must never
+ * reach a model that would obey it. An arm may add its own sampling settings instead.
  * No setting is read or written here.
  */
-import type { BenchCandidate } from "@/services/llmLatencyBench";
+import { BENCH_CANDIDATES, type BenchCandidate } from "@/services/llmLatencyBench";
 
+const SAMPLING = ["temperature", "top_p", "frequency_penalty", "presence_penalty"] as const;
+export type ArmSampling = Partial<Record<typeof SAMPLING[number], number>>;
+/** A candidate and the settings it plays with: « deepseek-41-flash@temperature=0.7,presence_penalty=0.3 ». */
+export interface CharacterArm { id: string; candidate: BenchCandidate; sampling: ArmSampling }
+export interface CharacterCall { raw: string | null; finishReason: string; ms: number; provider: string | null; costUsd: number }
 export interface OverrideTally { calls: number; rewritten: number; costUsd: number; /** Upstream stop reasons of the character's replies (« length »: cut by the token limit). */ finishReasons: Record<string, number>; reasoningTokens: number }
 
 /** Shorter system prompts belong to other calls of the turn, never to the character. */
 const MIN_CHARACTER_SYSTEM_CHARS = 10_000;
-const SAMPLING = ["temperature", "top_p", "frequency_penalty", "presence_penalty"];
+/** In every character prompt, its retry included, never in the Game Master's, which plays the same model and stays untouched. */
+const CHARACTER_MARKER = "# IDENTITÉ ACTIVE";
 
 type CharacterBody = Record<string, unknown> & { model?: string; messages?: Array<{ role: string; content: string }> };
 
+/** `effort=default` leaves the reasoning effort to the provider; `host=a|b` allows only these hosts. Throws on anything it does not know. */
+export function parseArm(spec: string): CharacterArm {
+  const [name, settings = ""] = spec.trim().split("@");
+  const found = BENCH_CANDIDATES.find((candidate) => candidate.id === name && candidate.transport === "proxy");
+  if (!found) throw new Error(`Candidat inconnu : ${name}`);
+  let candidate = found;
+  const sampling: ArmSampling = {};
+  for (const pair of settings.split(",").filter(Boolean)) {
+    const [key, value] = pair.split("=");
+    if (key === "effort" && value === "default") { const { reasoningEffort: _effort, ...rest } = candidate; candidate = rest; continue; }
+    if (key === "host" && value) { candidate = { ...candidate, provider: { only: value.split("|") } }; continue; }
+    const known = SAMPLING.find((item) => item === key);
+    if (!known || !value || !Number.isFinite(Number(value))) throw new Error(`Réglage illisible : ${pair}`);
+    sampling[known] = Number(value);
+  }
+  return { id: spec.trim(), candidate, sampling };
+}
+
 /** The rewritten body, or null when the request is not the character's. */
-export function rewriteCharacterBody(body: CharacterBody, liveModel: string, candidate: BenchCandidate): CharacterBody | null {
+export function rewriteCharacterBody(body: CharacterBody, liveModel: string, candidate: BenchCandidate, sampling: ArmSampling = {}): CharacterBody | null {
   const system = body.messages?.[0];
-  if (body.model !== liveModel || system?.role !== "system" || system.content.length < MIN_CHARACTER_SYSTEM_CHARS) return null;
+  if (body.model !== liveModel || system?.role !== "system" || system.content.length < MIN_CHARACTER_SYSTEM_CHARS
+    || !system.content.includes(CHARACTER_MARKER)) return null;
   const { provider: _provider, reasoning_effort: _effort, disable_reasoning: _disabled, ...rest } = body;
   return {
-    ...Object.fromEntries(Object.entries(rest).filter(([key]) => !SAMPLING.includes(key))),
+    ...Object.fromEntries(Object.entries(rest).filter(([key]) => !(SAMPLING as readonly string[]).includes(key))),
+    ...sampling,
     model: candidate.model, reasoning: false,
     ...(candidate.disableReasoning ? { disable_reasoning: true } : {}),
     ...(candidate.reasoningEffort ? { reasoning_effort: candidate.reasoningEffort } : {}),
@@ -31,24 +57,33 @@ export function rewriteCharacterBody(body: CharacterBody, liveModel: string, can
   };
 }
 
-export function overrideCharacterModel(candidate: BenchCandidate, liveModel: string): OverrideTally {
+/** `played` may change between two turns: settings are then compared in alternation, inside one run. */
+export function overrideCharacterModel(played: BenchCandidate | (() => CharacterArm), liveModel: string, onCall?: (call: CharacterCall) => void): OverrideTally {
   const tally: OverrideTally = { calls: 0, rewritten: 0, costUsd: 0, finishReasons: {}, reasoningTokens: 0 };
   const baseFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (!url.endsWith("/functions/v1/proxy-llm") || typeof init?.body !== "string") return baseFetch(input, init);
-    const rewritten = rewriteCharacterBody(JSON.parse(init.body) as CharacterBody, liveModel, candidate);
+    const arm = typeof played === "function" ? played() : { candidate: played, sampling: {} };
+    const rewritten = rewriteCharacterBody(JSON.parse(init.body) as CharacterBody, liveModel, arm.candidate, arm.sampling);
+    const startedAt = performance.now();
     const response = await baseFetch(input, rewritten ? { ...init, body: JSON.stringify(rewritten) } : init);
     tally.calls += 1;
     if (rewritten) tally.rewritten += 1;
     // Batch answers only: the bench never streams.
-    const data = response.ok ? await response.clone().json().catch(() => null) as { usage?: { cost?: unknown; completion_tokens_details?: { reasoning_tokens?: unknown } }; choices?: Array<{ finish_reason?: unknown }> } | null : null;
-    if (typeof data?.usage?.cost === "number") tally.costUsd += data.usage.cost;
+    const data = response.ok ? await response.clone().json().catch(() => null) as {
+      provider?: unknown; usage?: { cost?: unknown; completion_tokens_details?: { reasoning_tokens?: unknown } };
+      choices?: Array<{ finish_reason?: unknown; message?: { content?: unknown } }>;
+    } | null : null;
+    const costUsd = typeof data?.usage?.cost === "number" ? data.usage.cost : 0;
+    tally.costUsd += costUsd;
     if (rewritten) {
       const reason = response.ok ? String(data?.choices?.[0]?.finish_reason ?? "?") : `HTTP ${response.status}`;
       tally.finishReasons[reason] = (tally.finishReasons[reason] ?? 0) + 1;
       const reasoning = data?.usage?.completion_tokens_details?.reasoning_tokens;
       if (typeof reasoning === "number") tally.reasoningTokens += reasoning;
+      const content = data?.choices?.[0]?.message?.content;
+      onCall?.({ raw: typeof content === "string" ? content : null, finishReason: reason, ms: Math.round(performance.now() - startedAt), provider: typeof data?.provider === "string" ? data.provider : null, costUsd });
     }
     return response;
   }) as typeof fetch;
