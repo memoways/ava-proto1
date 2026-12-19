@@ -59,8 +59,10 @@ erreurs n'étaient pas datées avant ce lot.
 7. Fait le 19 décembre : messages détaillés en ligne (`0046`), fonction redéployée, 401 sans jeton.
 8. Fait le 19 décembre : deuxième panne simulée sur `sandbox-ulrich`. Message 🔴 détaillé en 2 s, jugé clair par Ulrich, prompt copié
    en entier ; un message ✅, aucune répétition ; lignes d'essai effacées.
-9. À faire : `20261219190000_incident_context_close_calls.sql`. Sans elle, le message de fin peut sous-estimer la gravité passée.
-10. À faire, décision d'Ulrich : allumer la production dans Admin › Qualité › Alertes.
+9. Fait le 19 décembre : gravité du message de fin corrigée (`0047`). Sur la panne du 2 décembre : 1 appel en cours compté, au lieu de 18.
+10. Fait le 19 décembre, accord d'Ulrich : production allumée, mêmes seuils que les sandbox. Extinction : Admin › Qualité › Alertes.
+
+Pas encore observé : une alerte née d'un vrai appel en panne. Les essais ont écrit les erreurs directement dans le journal.
 
 ## Contenu d'un message
 

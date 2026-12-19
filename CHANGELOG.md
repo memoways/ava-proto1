@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Alertes de panne festival, production allumée] — 2026-12-19
+
+- Accord d'Ulrich : alertes allumées en production, mêmes seuils que les sandbox. Fin de la mise en service du lot 1.
+- Migration du message de fin en ligne (`0047`). Suite : surveillance extérieure du site et de la base (lot 2).
+
 ## [Alertes de panne festival, gravité du message de fin] — 2026-12-19
 
 - Le message de fin comptait aussi les appels démarrés après la panne : il pouvait annoncer une gravité plus basse que le message de
