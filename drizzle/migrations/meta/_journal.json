@@ -330,6 +330,13 @@
       "when": 1797688976749,
       "tag": "0046_incident_alert_context",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797691546272,
+      "tag": "0047_incident_context_close_calls",
+      "breakpoints": true
     }
   ]
 }
