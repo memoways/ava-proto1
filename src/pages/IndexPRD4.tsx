@@ -115,6 +115,7 @@ import {
   createVoiceTurnId,
   recordVoiceTurnCompleted,
   recordVoiceTurnV2,
+  recordVoiceError,
 } from "@/services/voiceTelemetry";
 import { useTimer } from "@/hooks/useTimer";
 import { joinDictation, useDictation } from "@/hooks/useDictation";
@@ -916,6 +917,9 @@ const IndexPRD4 = () => {
       void updatePRD4StreamingAvatar(sid, {
         streaming_avatar_fallback_reason: reason.slice(0, 500),
       });
+      // Timestamped trace for the outage alerts: the session column only keeps the reason.
+      recordVoiceError({ session_id: sid, component: "video", provider: avatarSettingsRef.current.activeProvider,
+        error_type: "video_lost", error_message: reason, recoverable: true, fallback_used: "voice" });
     }
     trackEvent("prd4_streaming_avatar_fallback", {
       session_id: sid,
@@ -3482,6 +3486,8 @@ const IndexPRD4 = () => {
       {
         onError: (err) => handleVoiceInputError(inputTelemetryRef, captureTelemetry, sttRef.current === stt, () => {
           console.error("[PRD4 STT]", err);
+          if (sessionIdRef.current) recordVoiceError({ session_id: sessionIdRef.current, component: "stt",
+            provider: getConfiguredSTTServiceInfo().serviceName, error_type: "stt_error", error_message: err.message, recoverable: true });
           const wasHandsFree = handsFreeListeningRef.current;
           acousticRef.current?.sttFailed(performance.now());
           handsFreeListeningRef.current = false; setHandsFreeListening(false);

@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Alertes de panne festival, lot 1] — 2026-12-19
+
+### Added
+- Message Telegram au début et à la fin d'une panne : service (modèle, limite de requêtes, voix, transcription), personnage muet, vidéo
+  coupée. Détection chaque minute dans la base, envoi par la nouvelle Edge Function `incident-alerts`.
+- Admin › Qualité › Alertes : interrupteur et seuils par environnement, message d'essai, dernières pannes, avertissement si la
+  surveillance ne tourne pas. Éteint partout par défaut.
+- Les erreurs de transcription et les pertes de vidéo laissent une trace datée dans `voice_error_events`.
+
+### Limits
+- À mettre en service : deux migrations, la fonction, deux secrets Telegram, la publication, l'allumage.
+- Une panne totale de Lovable reste invisible : surveillance extérieure prévue dans un autre lot.
+
 ## [Cinématiques, comparatif de modèles sur l'image 278, manche 1] — 2026-12-18
 
 ### Added
