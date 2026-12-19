@@ -46,6 +46,7 @@ import ExperienceArchitectureTab from "@/components/ExperienceArchitectureTab";
 import DevicesTab from "@/components/admin/DevicesTab";
 import FestivalTab from "@/components/admin/FestivalTab";
 import ConcurrencyLimitsPanel from "@/components/admin/ConcurrencyLimitsPanel";
+import IncidentAlertsPanel from "@/components/admin/IncidentAlertsPanel";
 import LocalesTab from "@/components/admin/LocalesTab";
 import EnvironmentComparisonTab from "@/components/admin/EnvironmentComparisonTab";
 import { Switch } from "@/components/ui/switch";
@@ -714,6 +715,7 @@ export default function Admin() {
             <LatencyBlockingTab />
           </TabsContent>
           <TabsContent value="alerts">
+            {activeTab === "alerts" && <IncidentAlertsPanel />}
             <AlertsTab />
           </TabsContent>
           <TabsContent value="latency-telemetry">

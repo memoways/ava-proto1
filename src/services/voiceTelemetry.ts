@@ -121,7 +121,7 @@ export interface VoiceErrorRecord {
   session_id?: string | null;
   turn_id?: string | null;
   turn_index?: number | null;
-  component: "stt" | "tts" | "audio_playback" | "llm" | "rag" | "gm" | "browser" | "orchestrator";
+  component: "stt" | "tts" | "video" | "audio_playback" | "llm" | "rag" | "gm" | "browser" | "orchestrator";
   provider?: string | null;
   error_type: string;
   error_message?: string;

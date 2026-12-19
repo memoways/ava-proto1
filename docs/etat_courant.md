@@ -1,3 +1,9 @@
+**Alertes de panne festival, lot 1 (19 décembre, deux migrations, une Edge Function nouvelle, code client)** : un message Telegram
+quand un service tombe, quand un personnage reste muet ou quand la vidéo coupe, un autre quand tout remarche. Réglages par
+environnement dans Admin › Qualité › Alertes, **éteint partout**. Rejoué sur 30 jours : 6 alertes, toutes sur un vrai incident.
+**Rien n'est en ligne : migrations, fonction, bot Telegram, publication et allumage attendent l'accord d'Ulrich.**
+[Plan et limites](plan_alertes_festival.md) · [reprise mise en service](prompt_reprise_alertes_festival_mise_en_service.md).
+
 **Cinématiques : comparatif de modèles sur l'image 278, manche 1 (18 décembre, Notion et Runway, aucun code
 applicatif)** : 10 modèles, même prompt « souvenir suspendu » (J-1.13, Max pointe le fusil), 833 crédits Runway.
 Meilleurs : **Seedance 2.5 et 2.6 (12/12), MiniMax H3 Max (11/12, 30 crédits)**, boucle sans saut avec 278 en image
