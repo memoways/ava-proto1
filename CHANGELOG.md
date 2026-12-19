@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Comparatif des modèles pour la parole, lot 2] — 2026-12-19
+
+### Added
+- `docs/eval/preselection_modeles_20261219.md` : dix modèles mesurés, deux finalistes (DeepSeek V4.1 Flash, GPT-6.2 Sol) face à Luna.
+- `eval:bench --candidate ID` : rejoue les scénarios avec un autre modèle, en mémoire, sans toucher aux réglages.
+- `eval:speech-quality` : compare deux par deux les réponses des candidats à celles du témoin.
+- `eval:naturalness:calibrate` : contrôle du juge sur les verdicts d'Ulrich et sur les dialogues du film (jamais recopiés).
+
+### Changed
+- Juge du naturel : l'hésitation n'est plus une faute, plafonds automatiques retirés (consigne `2026-12-19.2`).
+
+### Fixed
+- Bancs qui rejouent un tour : l'attente sous la limite de débit ne compte plus dans le temps de réponse du personnage.
+
+### Limits
+- Le juge manque son contrôle sur le film (68 % pour 70 %) : indice seulement. Les faits et les conversations entières restent à mesurer (lot 3).
+
 ## [Alertes de panne festival, production allumée] — 2026-12-19
 
 - Accord d'Ulrich : alertes allumées en production, mêmes seuils que les sandbox. Fin de la mise en service du lot 1.

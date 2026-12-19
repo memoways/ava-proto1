@@ -1,8 +1,8 @@
 # Comparatif des modèles et des réglages pour la parole de Max et Emma
 
 Tâche Notion : [Comparer les modèles et les réglages pour une parole moins répétitive et moins « IA »](https://app.notion.com/p/43b62322e595818fa94cec14ae463da5).
-Statut : **lot 1 fait (19 décembre 2026) : point de départ mesuré, juge écrit, proxy prêt mais pas redéployé.** Dépense : 0,33 $ sur
-30 $. Suivant : [reprise du lot 2](prompt_reprise_comparatif_modeles_lot_2.md).
+Statut : **lot 2 fait (19 décembre 2026) : deux finalistes, DeepSeek V4.1 Flash et GPT-6.2 Sol, face à Luna.** Dépense : environ 6,60 $
+sur 30 $. Suivant : [reprise du lot 3](prompt_reprise_comparatif_modeles_lot_3.md).
 
 ## Contexte
 
@@ -118,6 +118,14 @@ Candidats (catalogue du 19 décembre, prix par million entrée / sortie) :
    de 1,3 s, en-tête privé valide sous 97 %, réponses vides.
 2. Qualité sur les restants : scénarios figés (`eval:bench`) et juge du naturel, réglages par défaut. Restent
    3 finalistes au plus, Luna toujours gardée comme témoin.
+
+**Fait le 19 décembre.** [Présélection](eval/preselection_modeles_20261219.md).
+
+- Finalistes : DeepSeek V4.1 Flash et GPT-6.2 Sol, préférés à Luna par le juge deux fois sur trois. Témoin : Luna.
+- Éliminés : les trois Mistral, Gemini 3.7 Flash, Gemini Helium et Muse Glimmer (trop lents, deux Mistral souvent muets) ; Haiku 5.5 (71
+  réponses propres sur 74, seuil 97 %), à revérifier au début du lot 3.
+- **Le juge n'est pas encore fiable** : 90 % d'accord avec Ulrich deux par deux, mais 68 % sur le film (seuil 70 %). Il n'a éliminé personne.
+- Aucun modèle n'a nettement moins de formules « IA » que Luna : indice que les consignes comptent beaucoup (lot 5).
 
 ### Lot 3 — finalistes et réglages (≈ 13 $)
 
