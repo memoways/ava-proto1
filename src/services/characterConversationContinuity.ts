@@ -78,7 +78,7 @@ export function characterRegister(character: RuntimeCharacter, history: Conversa
   return 'vous';
 }
 
-const recoveryLinesInformal: Record<RuntimeCharacter, readonly string[]> = {
+export const recoveryLinesInformal: Record<RuntimeCharacter, readonly string[]> = {
   max: [
     'Un instant. Reprends les derniers mots.',
     'Je t’ai perdu un moment. Redisons ça simplement.',
@@ -163,7 +163,7 @@ const recallLines: Record<RuntimeCharacter, readonly string[]> = {
   emma: ['Oui, c’est de nouveau Emma. Je vous écoute.', 'Me revoilà… On peut reprendre.'],
 };
 
-const recallLinesInformal: Record<RuntimeCharacter, readonly string[]> = {
+export const recallLinesInformal: Record<RuntimeCharacter, readonly string[]> = {
   max: ['Oui, c’est de nouveau Max. Je t’écoute.', 'Me revoilà. On en était où ?'],
   emma: ['Oui, c’est de nouveau Emma. Je t’écoute.', 'Me revoilà… On peut reprendre.'],
 };

@@ -27,7 +27,28 @@ export interface OpenRouterPayloadInput {
    * `json_schema` passes (`sanitizeResponseFormat`); absent for every other caller.
    */
   response_format?: unknown;
+  /**
+   * Opt-in repetition penalties (model comparison, lot 1): clamped to [-2, 2], dropped for
+   * models without sampling settings; absent for every Ava caller, so their payload is unchanged.
+   */
+  frequency_penalty?: unknown;
+  presence_penalty?: unknown;
 }
+
+/** OpenAI-compatible range of the repetition penalties. */
+const MAX_PENALTY = 2;
+
+/** A finite number clamped to the accepted range; undefined for anything else. */
+export function sanitizePenalty(raw: unknown): number | undefined {
+  if (typeof raw !== "number" || !Number.isFinite(raw)) return undefined;
+  return Math.min(MAX_PENALTY, Math.max(-MAX_PENALTY, raw));
+}
+
+/**
+ * Mistral 5 Flash / Nano: no `temperature`, and `top_p` is « controlled by reasoning_effort »
+ * (400 on anything but 1, measured on 19 December 2026). The catalogue lists both penalties.
+ */
+const REASONING_SETS_SAMPLING = /^mistralai\/mistral-5-/i;
 
 const SCHEMA_NAME = /^[a-z0-9_-]{1,64}$/i;
 const MAX_SCHEMA_CHARS = 4000;
@@ -78,9 +99,10 @@ export function buildOpenRouterPayload(body: OpenRouterPayloadInput) {
   // gpt-5-mini et la famille gpt-5.6 rejettent temperature/top_p (400 OpenRouter).
   const supportsSamplingParameters =
     !/^openai\/gpt-5-mini(?:$|[-:])/i.test(model) && !/^openai\/gpt-5\.6-/i.test(model);
-  const temperature = supportsSamplingParameters ? (body.temperature ?? 0.8) : undefined;
+  const acceptsSampling = supportsSamplingParameters && !REASONING_SETS_SAMPLING.test(model);
+  const temperature = acceptsSampling ? (body.temperature ?? 0.8) : undefined;
   const max_tokens = body.max_tokens ?? 500;
-  const top_p = supportsSamplingParameters ? (body.top_p ?? 0.95) : undefined;
+  const top_p = acceptsSampling ? (body.top_p ?? 0.95) : undefined;
   const stream = body.stream ?? true;
   const isReasoningModel =
     /^openai\/(gpt-5|o1|o3|o4)/.test(model) ||
@@ -98,6 +120,12 @@ export function buildOpenRouterPayload(body: OpenRouterPayloadInput) {
   };
   if (temperature !== undefined) upstreamBody.temperature = temperature;
   if (top_p !== undefined) upstreamBody.top_p = top_p;
+  if (supportsSamplingParameters) {
+    for (const key of ["frequency_penalty", "presence_penalty"] as const) {
+      const penalty = sanitizePenalty(body[key]);
+      if (penalty !== undefined) upstreamBody[key] = penalty;
+    }
+  }
   if (reasoningRequested) {
     upstreamBody.reasoning = { enabled: true, exclude: false };
   } else if (isReasoningModel) {

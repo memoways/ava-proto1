@@ -64,7 +64,7 @@ export function splitTicSentences(text: string): string[] {
 /** Letter runs (« l'abri » gives « l », « abri »): content words and question overlap. */
 const words = (normalized: string) => normalized.split(/[^a-z0-9]+/).filter(Boolean);
 /** Written words (« j'ai » is one word): length and repeated runs. */
-const spokenWords = (normalized: string) => normalized.split(" ")
+export const spokenWords = (normalized: string) => normalized.split(" ")
   .map((word) => word.replace(/^[^a-z0-9']+|[^a-z0-9']+$/g, "")).filter((word) => /[a-z0-9]/.test(word));
 
 // --------------------------------------------------------------- rules
@@ -143,7 +143,7 @@ function contentWords(normalized: string): string[] {
 /** Admission formulas removed before looking for repeated 5-word runs. */
 const AVEU_GLOBAL = new RegExp(AVEU.source, "g");
 
-function ngrams(text: string, size: number): Set<string> {
+export function ngrams(text: string, size: number): Set<string> {
   const out = new Set<string>();
   // "|" marks a removed formula: no run crosses it.
   const runs = normalizeTicText(text).replace(AVEU_GLOBAL, " | ").split("|").map((run) => spokenWords(run));

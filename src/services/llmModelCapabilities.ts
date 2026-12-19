@@ -5,6 +5,8 @@
 const MODELS_WITHOUT_SAMPLING = [
   /^openai\/gpt-5-mini(?:$|[-:])/,
   /^openai\/gpt-5\.6-/,
+  // Mistral 5 Flash / Nano : `temperature` absente, `top_p` refusé sauf 1 (mesuré le 19 décembre 2026).
+  /^mistralai\/mistral-5-/,
 ];
 
 export function supportsSamplingParameters(model: string): boolean {

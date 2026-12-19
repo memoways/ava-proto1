@@ -1,8 +1,8 @@
 # Comparatif des modèles et des réglages pour la parole de Max et Emma
 
 Tâche Notion : [Comparer les modèles et les réglages pour une parole moins répétitive et moins « IA »](https://app.notion.com/p/43b62322e595818fa94cec14ae463da5).
-Statut : **lot 0 fait (19 décembre 2026) : cadrage, aucune mesure, aucun code.** Suivant :
-[reprise du lot 1](prompt_reprise_comparatif_modeles_lot_1.md).
+Statut : **lot 1 fait (19 décembre 2026) : point de départ mesuré, juge écrit, proxy prêt mais pas redéployé.** Dépense : 0,33 $ sur
+30 $. Suivant : [reprise du lot 2](prompt_reprise_comparatif_modeles_lot_2.md).
 
 ## Contexte
 
@@ -71,6 +71,22 @@ production refusée par les scripts.
   **Edge Function à faire redéployer par Lovable, sur accord d'Ulrich.**
 - Catalogue : ajouter les candidats à `BENCH_CANDIDATES` (`src/services/llmLatencyBench.ts`).
 
+**Fait le 19 décembre.** [Variété](eval/variete_20261219_appels.md) · [naturel](eval/naturel_20261219_appels.md) ·
+[dix répliques à noter](eval/controle_juge_naturel_20261219.md).
+
+- Le défaut est visible, surtout d'un appel à l'autre : 34 % des répliques de Max et 26 % de celles d'Emma redisent 5 mots de suite
+  d'un de leurs cinq appels précédents ; 11 % et 15 % dans l'appel. Les mots de Max et d'Emma sont proches à 82 % (87 % pour un même
+  personnage comparé à lui-même). Lot validé.
+- Juge (`eval:naturalness`) : 2,1 pour Max, 2,0 pour Emma sur 5, stable, mais presque tout à 2. **À contrôler et à étalonner avant
+  de classer des modèles.**
+- Candidats essayés une fois chacun sur le proxy en ligne. Répondent : Luna, Haiku 5.5, Gemini 3.7 Flash, DeepSeek, GPT-6.2 Sol,
+  Gemini Helium. Attendent le redéploiement : Mistral 5 Flash et Nano, Muse Glimmer.
+- **Écart avec ce plan, sur preuve** : Mistral 5 refuse aussi `top_p` (« controlled by reasoning_effort »). Le proxy retire donc les
+  deux ; pour ces modèles, il reste les pénalités de répétition, pas encore essayées en réel.
+- **Mistral Large 4** refuse de couper sa réflexion : en effort `low`, deux essais, 700 jetons de réflexion, 7,5 s et aucune parole.
+  Proposé à l'élimination.
+- `meta/` ajouté à la liste des modèles autorisés de `proxy-llm`, sans quoi Muse Glimmer est refusé.
+
 ### Lot 2 — présélection (≈ 10 $)
 
 Candidats (catalogue du 19 décembre, prix par million entrée / sortie) :
@@ -78,9 +94,9 @@ Candidats (catalogue du 19 décembre, prix par million entrée / sortie) :
 | Modèle | Prix | Température |
 |---|---|---|
 | `openai/gpt-5.6-luna` + routage latence (référence) | 0,20 / 1,20 | non |
-| `mistralai/mistral-5-flash` (17 déc.) | 0,08 / 0,24 | non, `top_p` et pénalités |
-| `mistralai/mistral-5-nano` (17 déc.) | 0,04 / 0,12 | non, `top_p` et pénalités |
-| `mistralai/mistral-large-4-0` | 0,70 / 2,10 | oui |
+| `mistralai/mistral-5-flash` (17 déc.) | 0,08 / 0,24 | non ; pénalités seulement |
+| `mistralai/mistral-5-nano` (17 déc.) | 0,04 / 0,12 | non ; pénalités seulement |
+| `mistralai/mistral-large-4-0` (muet au lot 1) | 0,70 / 2,10 | oui |
 | `google/gemini-3.7-flash` | 0,75 / 3,75 | oui |
 | `meta/muse-glimmer-1.5` (18 déc.) | 0,30 / 1,20 | oui |
 | `deepseek/deepseek-v4.1-flash-1214` | 0,15 / 0,60 | oui |

@@ -162,6 +162,8 @@ serve(async (req) => {
     const ALLOWED_MODEL_PREFIXES = [
       'google/', 'qwen/', 'anthropic/', 'openai/', 'meta-llama/',
       'x-ai/', 'mistralai/', 'deepseek/',
+      // Model comparison of the characters' speech (bench only, December 2026).
+      'meta/',
     ];
     if (typeof model !== 'string' || !ALLOWED_MODEL_PREFIXES.some((p) => model.startsWith(p))) {
       return afterQuota(new Response(
