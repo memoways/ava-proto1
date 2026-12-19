@@ -1,3 +1,10 @@
+**Comparatif des modèles pour la parole de Max et Emma, lot 2 : présélection (19 décembre, scripts seulement, aucun réglage d'Ava
+modifié)** : dix modèles mesurés. **Finalistes : DeepSeek V4.1 Flash et GPT-6.2 Sol, face à Luna.** Haiku 5.5 plaît autant mais laisse
+passer des données techniques dans 3 réponses sur 74 : éliminé en l'état. Les Mistral, Gemini et Muse Glimmer sont trop lents ou muets. Le
+juge retrouve les choix d'Ulrich (90 %) mais manque son contrôle sur le film (68 % pour 70 %) : indice, pas verdict. Dépense : environ
+6,60 $ sur 30 $. **Prochain : lot 3, rien à faire avant.** [Présélection](eval/preselection_modeles_20261219.md) ·
+[reprise lot 3](prompt_reprise_comparatif_modeles_lot_3.md).
+
 **Comparatif des modèles pour la parole de Max et Emma, lot 1 : point de départ mesuré (19 décembre, scripts, `proxy-llm`
 redéployé)** : 78 appels en français depuis le 1er décembre, toutes sandbox. **34 % des répliques de Max et 26 % de celles d'Emma
 redisent mot pour mot un de leurs cinq appels précédents** ; 11 % et 15 % dans l'appel ; mots de Max et d'Emma proches à 82 %. Juge du

@@ -9,14 +9,17 @@ import path from "node:path";
 import { createMemoryStorage, guardAdminSettingsWrites } from "@/services/evalJudgeNodeRuntime";
 import type { EnvironmentId } from "@/services/environmentContext";
 import { setProxyLlmGate } from "@/services/proxyLlmGate";
-import { createBenchRateGate } from "./rateGate";
+import { createBenchRateGate, withAdvanceBooking } from "./rateGate";
 
 // Must run before any app module creates the Supabase client.
 Object.assign(globalThis, { localStorage: createMemoryStorage(), sessionStorage: createMemoryStorage() });
 const settingsGuard = guardAdminSettingsWrites(globalThis.fetch.bind(globalThis));
 for (const level of ["log", "info", "debug"] as const) console[level] = (...args: unknown[]) => console.error(...args);
 globalThis.fetch = settingsGuard.fetch;
-setProxyLlmGate(createBenchRateGate({ log: (message) => process.stderr.write(`${message}\n`) }));
+const booking = withAdvanceBooking(createBenchRateGate({ log: (message) => process.stderr.write(`${message}\n`) }));
+setProxyLlmGate(booking.gate);
+/** To await right before a character turn: its call and its retry then never wait inside the turn's time limit. */
+export const bookCharacterTurn = () => booking.book(2);
 
 export function log(message: string): void {
   process.stderr.write(`${message}\n`);

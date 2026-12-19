@@ -43,6 +43,8 @@
     "eval:llm-latency": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/llmLatency.ts --",
     "eval:tics": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/tics.ts --",
     "eval:naturalness": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/naturalness.ts --",
+    "eval:naturalness:calibrate": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/naturalnessCalibrate.ts --",
+    "eval:speech-quality": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/speechQuality.ts --",
     "eval:questionnaire-score": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/questionnaireScore.ts --",
     "eval:questionnaire-followup": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/questionnaireFollowUp.ts --",
     "eval:media": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/mediaBench.ts --",

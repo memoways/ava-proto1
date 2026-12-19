@@ -12,7 +12,7 @@ import type { ConversationMemoryV1 } from "@/types/conversationMemory";
 import type { RAGMatch } from "@/services/ragService";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { codeSha, log } from "./session";
+import { bookCharacterTurn, codeSha, log } from "./session";
 
 export interface FrozenCharacterTurn {
   character: "max" | "emma";
@@ -111,7 +111,9 @@ export async function replayCharacterTurn(turn: FrozenCharacterTurn, characterCo
   let injectedMatches: boolean | null = null;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const result = await processPRD4Turn(await turnInput(turn, characterContext, undefined, variant));
+      const input = await turnInput(turn, characterContext, undefined, variant);
+      await bookCharacterTurn();
+      const result = await processPRD4Turn(input);
       result.labelPromise.catch(() => {});
       const post = await result.postTurnPromise.catch(() => null);
       if (post?.injected) injectedMatches = JSON.stringify(post.injected) === JSON.stringify(turn.injected);

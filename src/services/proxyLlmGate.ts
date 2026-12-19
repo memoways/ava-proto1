@@ -1,8 +1,9 @@
 /**
  * Optional wait before each `proxy-llm` request. The app sets none: only the
  * headless benches do, so that they leave quota to the live calls of the same
- * account (`scripts/eval-judge/rateGate.ts`). Awaited before any timeout or
- * latency clock starts, so the wait is never counted as model time.
+ * account (`scripts/eval-judge/rateGate.ts`). Awaited before the request's own
+ * timeout and latency clock. The orchestrator's limit on a character turn does
+ * include it: benches book their slots before the turn (`bookCharacterTurn`).
  */
 export type ProxyLlmGate = (signal?: AbortSignal) => Promise<void>;
 

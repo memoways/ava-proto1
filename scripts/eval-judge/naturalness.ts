@@ -14,20 +14,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fail, log, openEvalSession, readArgs } from "./session";
+import { judgePromptCost, readNaturalness } from "./naturalnessJudge";
 import { scriptedLineTexts } from "./scriptedLines";
 import { extractCallLines, normalizeTicText, type CallLine } from "@/services/replyTics";
 import {
   buildNaturalnessJudgePrompt, buildNaturalnessTranscript, NATURALNESS_CRITERIA, NATURALNESS_JUDGE_VERSION, NATURALNESS_LABELS,
-  parseNaturalnessJudgeResponse, summarizeNaturalness, type NaturalnessTranscript, type NaturalnessVerdict,
+  summarizeNaturalness, type NaturalnessTranscript, type NaturalnessVerdict,
 } from "@/services/evalJudgeNaturalness";
 import type { ConversationMessage, RuntimeCharacter } from "@/types";
 
-const CHARS_PER_TOKEN = 3.6;
-/** Claude Sonnet 5.5 on OpenRouter (19 December 2026), USD per token. */
-const PRICE = { input: 2 / 1e6, output: 10 / 1e6 };
-/** Notes, reasons and the thinking the model cannot turn off. */
-const OUTPUT_TOKENS_ESTIMATE = 1500;
-const MAX_TOKENS = 4000;
 const CONTROL_REPLIES = 10;
 const NAMES: Record<RuntimeCharacter, string> = { max: "Max", emma: "Emma" };
 
@@ -102,18 +97,16 @@ async function main(): Promise<void> {
   calls.sort((a, b) => b.transcript.characters.length - a.transcript.characters.length || b.startedAt.localeCompare(a.startedAt));
   const chosen = calls.slice(0, wanted);
   if (!chosen.length) fail("Aucun appel assez long.");
-  const { EVAL_DEFAULT_JUDGE_MODEL, EVAL_FEATURE_KEY } = await import("@/services/evalJudgePipeline");
+  const { EVAL_DEFAULT_JUDGE_MODEL } = await import("@/services/evalJudgePipeline");
   const model = args.get("judge") ?? EVAL_DEFAULT_JUDGE_MODEL;
   const prompts = new Map(chosen.map((call) => [call.session, buildNaturalnessJudgePrompt(call.transcript)]));
-  const costOf = (session: string) => (prompts.get(session)!.length / CHARS_PER_TOKEN) * PRICE.input + OUTPUT_TOKENS_ESTIMATE * PRICE.output;
+  const costOf = (session: string) => judgePromptCost(prompts.get(session)!);
   const estimate = repeats * chosen.reduce((sum, call) => sum + costOf(call.session), 0);
   for (const call of chosen) log(`  ${call.session.slice(0, 8)} ${call.env} ${call.startedAt.slice(0, 10)} · ${call.transcript.replies.length} répliques · ${call.transcript.characters.map((who) => NAMES[who]).join(" + ")}`);
   log(`• ${chosen.length} appels sur ${calls.length} × ${repeats} passages · juge ${model} · coût annoncé ≈ ${estimate.toFixed(2)} $${cap ? ` · plafond ${cap} $` : ""}`);
   if (!paid) { log("✓ Dry-run (défaut) : aucun appel parti. Appels réels : --confirm-cost --max-cost-usd X"); return; }
   if (estimate > cap!) fail("Estimation au-dessus du plafond.", 2);
 
-  const { callLLMWithUsage } = await import("@/services/openRouterLLM");
-  const { withRateLimitRetry } = await import("@/services/evalJudgeRunner");
   const session = await openEvalSession(envs[0]);
   const judged: Judged[] = [];
   let spent = 0;
@@ -121,20 +114,10 @@ async function main(): Promise<void> {
   for (let pass = 1; pass <= repeats; pass += 1) {
     for (const call of chosen) {
       if (spent + costOf(call.session) > cap!) { log(`✖ Plafond atteint (${spent.toFixed(3)} $) : arrêt.`); pass = repeats; break; }
-      try {
-        const result = await withRateLimitRetry(() => callLLMWithUsage([{ role: "user", content: prompts.get(call.session)! }], {
-          model, max_tokens: MAX_TOKENS, reasoning: false, reasoningEffort: "low", feature_key: EVAL_FEATURE_KEY, timeoutMs: 60_000,
-        }), new AbortController().signal, {});
-        const reported = (result.usage as { cost?: unknown } | null)?.cost;
-        const costUsd = typeof reported === "number" ? reported : costOf(call.session);
-        spent += costUsd;
-        const verdict = parseNaturalnessJudgeResponse(result.content, call.transcript);
-        judged.push({ call, pass, verdict, costUsd, ...(verdict ? {} : { error: `illisible (${result.finishReason ?? "?"})` }) });
-        log(`  p${pass} ${call.session.slice(0, 8)} · ${verdict ? JSON.stringify(verdict.scores) : "illisible"} · ${costUsd.toFixed(4)} $`);
-      } catch (error) {
-        judged.push({ call, pass, verdict: null, costUsd: 0, error: error instanceof Error ? error.message.slice(0, 300) : String(error) });
-        log(`  ✖ p${pass} ${call.session.slice(0, 8)} · ${judged.at(-1)!.error}`);
-      }
+      const reading = await readNaturalness(call.transcript, model);
+      spent += reading.costUsd;
+      judged.push({ call, pass, ...reading });
+      log(`  ${reading.verdict ? "" : "✖ "}p${pass} ${call.session.slice(0, 8)} · ${reading.verdict ? JSON.stringify(reading.verdict.scores) : reading.error} · ${reading.costUsd.toFixed(4)} $`);
     }
   }
   await session.close();
@@ -159,7 +142,7 @@ async function main(): Promise<void> {
     `- Date : ${day} · juge \`${model}\` · consigne \`${NATURALNESS_JUDGE_VERSION}\` (src/services/evalJudgeNaturalness.ts).`,
     `- ${chosen.length} appels en français depuis le ${since} (${envs.map((env) => `\`${env}\``).join(", ")}), ${repeats} passages, conversation entière ; appels avec les deux personnages d'abord, puis les plus récents. Production non lue.`,
     `- Lectures utilisables : ${readable.length} sur ${judged.length}. Coût mesuré : ${spent.toFixed(2)} $.`,
-    "- **Juge pas encore contrôlé** : ses notes ne valent rien avant comparaison avec les dix verdicts d'Ulrich.", "",
+    "- Contrôle du juge : dix verdicts d'Ulrich et dialogues du film (`scripts/eval-judge/naturalnessCalibrate.ts`).", "",
     "| Note sur 5 | Max | Emma |", "|---|---|---|",
     ...NATURALNESS_CRITERIA.map((key) => `| ${NATURALNESS_LABELS[key]} | ${summary.map((row) => score(row.means[key])).join(" | ")} |`),
     `| **Moyenne** | ${summary.map((row) => score(row.score)).join(" | ")} |`,
