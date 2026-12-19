@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Comparatif des modèles pour la parole, lot 3] — 2026-12-19
+
+### Added
+- `docs/eval/comparatif_modeles_20261219.md` : Luna, DeepSeek V4.1 Flash et GPT-6.2 Sol comparés sur qualité, faits, vitesse et prix.
+- `docs/eval/lecture_aveugle_20261219.json` : 39 réponses notées à l'aveugle par Ulrich.
+- `eval:finalists` : même question répétée, conversations entières, contrôle et relecture des faits, écran de lecture à l'aveugle.
+- Bancs : `modèle@temperature=1,host=fireworks` rejoue un réglage ou un hébergeur en mémoire, sans toucher aux réglages d'Ava.
+
+### Decided
+- Luna reste en place : égalité à l'aveugle. Les consignes passent avant tout changement de modèle. Haiku 5.5 et Sol écartés.
+
+### Limits
+- En-tête privé souvent absent en conversation (Luna 45 sur 108) : mesuré au banc, pas encore sur de vrais appels, non corrigé.
+
 ## [Comparatif des modèles pour la parole, lot 2] — 2026-12-19
 
 ### Added
