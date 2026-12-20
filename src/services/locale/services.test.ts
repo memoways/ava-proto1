@@ -63,6 +63,7 @@ describe("ava_locale_services normalization", () => {
   it("accepts language codes, detection and regional tags only", () => {
     expect(normalizeServiceLanguageCode("multi")).toBe("multi");
     expect(normalizeServiceLanguageCode("AUTO")).toBe("auto");
+    expect(normalizeServiceLanguageCode("Any")).toBe("any");
     expect(normalizeServiceLanguageCode("de_CH")).toBe("de-CH");
     expect(normalizeServiceLanguageCode("deutsch")).toBe("");
   });

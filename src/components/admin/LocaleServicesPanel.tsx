@@ -181,14 +181,15 @@ export default function LocaleServicesPanel() {
               <Input
                 id="locale-stt-code"
                 value={entry.stt.languageCode}
-                placeholder="toutes les langues"
+                placeholder={`${locale} seul`}
                 onChange={(event) => edit((current) => ({ ...current, stt: { ...current.stt, languageCode: event.target.value } }))}
               />
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Code vide : le joueur parle la langue qu'il veut et le personnage le comprend ; il répond toujours dans la langue choisie au départ.
-            Écrire « {locale} » limite l'écoute à cette seule langue ; un autre code est ignoré. Un fournisseur qui ne sert pas la langue (Gamilab hors français) passe à Deepgram.
+            Code vide : l'écoute ne comprend que la langue choisie au départ (« {locale} »). Une variante régionale (« en-GB ») est acceptée ; un autre code est ignoré.
+            « multi » fait deviner la langue du joueur, au prix de mots perdus, surtout en français (« Ouais », « D'accord »). Le personnage répond toujours dans la langue choisie.
+            Un fournisseur qui ne sert pas la langue (Gamilab hors français) passe à Deepgram.
           </p>
           <div className="space-y-1.5">
             <Label htmlFor="locale-stt-dictionary">Noms propres ajoutés au dictionnaire (un par ligne)</Label>

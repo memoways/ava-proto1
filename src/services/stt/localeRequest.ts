@@ -5,11 +5,12 @@
  *
  * - Provider: the language's own, else STT Config; a provider that does not
  *   serve the language falls back to Deepgram (reported as a fallback).
- * - Code: the provider's detection, in every session: the player may speak any
- *   language and is understood; only the reply and the voice keep the session
- *   language (Ulrich, 16 December 2026). One explicit exception, the language's
- *   admin code: the session language or a regional form of it (`en-GB`) limits
- *   the listening to it; any other code is ignored.
+ * - Code: the session language, in every session (Ulrich, 20 December 2026,
+ *   after the December tests: detection lost words in French, 87 % against
+ *   94 %, and wrote some in Arabic or Hebrew). The language's admin code may
+ *   name a regional form of it (`en-GB`), or ask for the provider's detection
+ *   (`multi`, `auto`, `any`); any other code is ignored. The reply and the voice
+ *   always keep the session language.
  */
 import { DEFAULT_LOCALE, LOCALES, parseLocaleTag, type Locale, type LocaleRuntime } from "@/services/locale";
 import type { STTLanguageRequest, STTProviderId } from "./types";
@@ -27,7 +28,7 @@ export const STT_LOCALE_SUPPORT: Record<STTProviderId, readonly Locale[]> = {
   gamilab: [DEFAULT_LOCALE],
 };
 
-/** How each provider is asked to understand any language (Gradium documents `any`); Gamilab only serves French. */
+/** How each provider is asked to understand any language (Gradium documents `any`); Gamilab only serves French. Only on the admin's request. */
 const DETECTION_CODE: Record<STTProviderId, string> = {
   deepgram: "multi",
   assemblyai: "multi",
@@ -46,11 +47,21 @@ export function sttProviderForLocale(runtime: LocaleRuntime, configured: STTProv
   return { requested, provider: sttServesLocale(requested, runtime.code) ? requested : "deepgram" };
 }
 
+/** Admin codes that ask for the provider's detection instead of the session language (any case). */
+const DETECTION_REQUEST = /^(multi|auto|any)$/i;
+
+/** Code sent to the provider: the session language, its regional form, or detection on the admin's request. */
+function sttLanguageCode(locale: Locale, adminCode: string, provider: STTProviderId): string {
+  const code = adminCode.trim();
+  if (DETECTION_REQUEST.test(code)) return DETECTION_CODE[provider];
+  return /^[a-z]{2}(?:-[a-z0-9]{2,8})?$/i.test(code) && parseLocaleTag(code) === locale ? code : locale;
+}
+
 export function sttLanguageRequest(runtime: LocaleRuntime, provider: STTProviderId): STTLanguageRequest {
   const { code: locale, stt } = runtime;
   return {
     locale,
-    code: parseLocaleTag(stt.languageCode) === locale ? stt.languageCode : DETECTION_CODE[provider],
+    code: sttLanguageCode(locale, stt.languageCode ?? "", provider),
     model: stt.provider === provider && stt.model ? stt.model : null,
     extraTerms: [...stt.dictionary],
   };

@@ -18,30 +18,39 @@ function runtime(code: LocaleRuntime["code"], stt: Partial<LocaleRuntime["stt"]>
 afterEach(() => { vi.unstubAllGlobals(); authenticatedFunctionFetch.mockReset(); });
 
 describe("STT request of the session language", () => {
-  it("listens to every language in every game, with the provider's own detection code", () => {
+  it("listens to the session language only, with every provider", () => {
     expect(getLocaleRuntime().code).toBe("fr");
-    const detection = { deepgram: "multi", assemblyai: "multi", openai_whisper: "auto", gradium: "any" } as const;
-    for (const [provider, code] of Object.entries(detection) as [keyof typeof detection, string][]) {
+    for (const provider of ["deepgram", "assemblyai", "openai_whisper", "gradium"] as const) {
       for (const locale of ["fr", "en", "de"] as const) {
-        expect(sttLanguageRequest(runtime(locale), provider)).toEqual({ locale, code, model: null, extraTerms: [] });
+        expect(sttLanguageRequest(runtime(locale), provider)).toEqual({ locale, code: locale, model: null, extraTerms: [] });
       }
     }
-    // Gamilab only knows French.
     expect(sttLanguageRequest(runtime("fr"), "gamilab").code).toBe("fr");
   });
 
-  it("the admin code limits listening to the game's language, never to another one", () => {
-    for (const languageCode of ["multi", "auto", "any", "en", "en-US", "xx"]) {
-      expect(sttLanguageRequest(runtime("fr", { languageCode }), "deepgram").code).toBe("multi");
+  it("admin code: regional form of the session language kept, another language ignored", () => {
+    for (const languageCode of ["", "  ", "en", "en-US", "xx", "fr-"]) {
+      expect(sttLanguageRequest(runtime("fr", { languageCode }), "deepgram").code).toBe("fr");
     }
     expect(sttLanguageRequest(runtime("fr", { languageCode: "fr" }), "deepgram").code).toBe("fr");
     expect(sttLanguageRequest(runtime("en", { languageCode: "en-GB" }), "deepgram").code).toBe("en-GB");
+    expect(sttLanguageRequest(runtime("de", { languageCode: "de-CH" }), "openai_whisper").code).toBe("de-CH");
+  });
+
+  it("admin code multi, auto or any (any case): the provider's own detection", () => {
+    const detection = { deepgram: "multi", assemblyai: "multi", openai_whisper: "auto", gradium: "any", gamilab: "fr" } as const;
+    for (const languageCode of ["multi", "AUTO", "Any"]) {
+      for (const [provider, code] of Object.entries(detection) as [keyof typeof detection, string][]) {
+        expect(sttLanguageRequest(runtime("fr", { languageCode }), provider).code).toBe(code);
+      }
+      expect(sttLanguageRequest(runtime("de", { languageCode }), "deepgram").code).toBe("multi");
+    }
   });
 
   it("keeps the model of the language's own provider and its extra terms", () => {
     expect(sttLanguageRequest(runtime("de", { provider: "deepgram", model: "nova-3-general" }), "deepgram").model).toBe("nova-3-general");
     expect(sttLanguageRequest(runtime("de", { provider: "assemblyai", model: "x" }), "deepgram").model).toBeNull();
-    expect(sttLanguageRequest(runtime("fr", { dictionary: ["Agotha"] }), "deepgram")).toEqual({ locale: "fr", code: "multi", model: null, extraTerms: ["Agotha"] });
+    expect(sttLanguageRequest(runtime("fr", { dictionary: ["Agotha"] }), "deepgram")).toEqual({ locale: "fr", code: "fr", model: null, extraTerms: ["Agotha"] });
   });
 
   it("provider: the language's own, else STT Config; Gamilab outside French falls back to Deepgram", () => {
@@ -70,11 +79,19 @@ describe("Deepgram stream URL per language", () => {
     return new URL(urls[0]);
   }
 
-  it.each(["fr", "en", "de"] as const)("%s session: every language is heard, with the three hints and the game's terms", async (locale) => {
+  it.each(["fr", "en", "de"] as const)("%s session: only the game's language is heard, without hints, with the game's terms", async (locale) => {
     const url = await openedUrl({ ...sttLanguageRequest(runtime(locale), "deepgram"), extraTerms: ["Agotha"] });
+    expect(url.searchParams.get("language")).toBe(locale);
+    expect(url.searchParams.getAll("language_hint")).toEqual([]);
+    expect(url.searchParams.getAll("keyterm")).toContain("Agotha");
+    expect(url.searchParams.getAll("keyterm")).not.toContain("D'accord");
+  });
+
+  it("detection asked by the admin: multi with the three hints and « D'accord »", async () => {
+    const url = await openedUrl(sttLanguageRequest(runtime("fr", { languageCode: "multi" }), "deepgram"));
     expect(url.searchParams.get("language")).toBe("multi");
     expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
-    expect(url.searchParams.getAll("keyterm")).toContain("Agotha");
+    expect(url.searchParams.getAll("keyterm")).toContain("D'accord");
   });
 
   it("a single language set by the team is sent alone, without hints", async () => {

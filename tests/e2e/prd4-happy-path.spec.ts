@@ -1163,7 +1163,7 @@ async function recordVoiceRequests(page: Page) {
   return { ttsBodies, sttUrls };
 }
 
-test("langue M2 : une session en écoute toutes les langues et parle anglais", async ({ page }) => {
+test("langue M2 : une session en anglais écoute l'anglais seul et parle anglais", async ({ page }) => {
   await installNetworkFakes(page, HANDOFF_TURNS, { ttsSuccess: true, characterOpenings: true,
     extraSettings: { ava_locale_settings: { en: "public" } } });
   const voice = await recordVoiceRequests(page);
@@ -1174,12 +1174,12 @@ test("langue M2 : une session en écoute toutes les langues et parle anglais", a
   const urls = await voice.sttUrls();
   expect(urls.length).toBeGreaterThan(0);
   for (const url of urls) {
-    expect(url.searchParams.get("language")).toBe("multi");
-    expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
+    expect(url.searchParams.get("language")).toBe("en");
+    expect(url.searchParams.getAll("language_hint")).toEqual([]);
   }
 });
 
-test("partie française : une phrase en anglais est comprise et la réponse reste en français", async ({ page }) => {
+test("partie française : écoute en français, et une phrase transcrite en anglais reçoit une réponse en français", async ({ page }) => {
   const english = "Do you speak English? I don't understand you.";
   await installNetworkFakes(page, [english], { ttsSuccess: true, characterOpenings: true,
     extraSettings: { ava_locale_settings: { en: "public" } } });
@@ -1195,8 +1195,8 @@ test("partie française : une phrase en anglais est comprise et la réponse rest
   const urls = await voice.sttUrls();
   expect(urls.length).toBeGreaterThan(0);
   for (const url of urls) {
-    expect(url.searchParams.get("language")).toBe("multi");
-    expect(url.searchParams.getAll("language_hint")).toEqual(["fr", "en", "de"]);
+    expect(url.searchParams.get("language")).toBe("fr");
+    expect(url.searchParams.getAll("language_hint")).toEqual([]);
   }
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 });
@@ -1349,7 +1349,7 @@ test.describe("langue M10 : parcours anglais complet, services simulés", () => 
     expect(voice.ttsBodies.some(body => JSON.stringify(body).includes("Allô, ici Max."))).toBe(false);
     const urls = await voice.sttUrls();
     expect(urls.length).toBeGreaterThan(0);
-    for (const url of urls) expect(url.searchParams.get("language")).toBe("multi");
+    for (const url of urls) expect(url.searchParams.get("language")).toBe("en");
     expect(scopes).toContain("eq.character");
 
     // End of the call, end of the experience, questionnaire, thanks.
@@ -1434,7 +1434,7 @@ test.describe("langue M9b : parcours allemand complet, services simulés", () =>
     expect(voice.ttsBodies.some(body => JSON.stringify(body).includes("Allô, ici Max."))).toBe(false);
     const urls = await voice.sttUrls();
     expect(urls.length).toBeGreaterThan(0);
-    for (const url of urls) expect(url.searchParams.get("language")).toBe("multi");
+    for (const url of urls) expect(url.searchParams.get("language")).toBe("de");
     expect(scopes).toContain("eq.character");
 
     // End of the call, then the spoken questionnaire: « Sie » on every one of its screens.
@@ -1466,7 +1466,7 @@ test.describe("langue M9b : parcours allemand complet, services simulés", () =>
       await next.click();
     }
     // The microphone was opened in German, once per question, never in French.
-    for (const url of await voice.sttUrls()) expect(url.searchParams.get("language")).toBe("multi");
+    for (const url of await voice.sttUrls()) expect(url.searchParams.get("language")).toBe("de");
 
     // Review (« Sie »), then thanks, then the restart returns to the German welcome.
     await page.getByRole("button", { name: german["voiceQuestionnaire.seeSummary"], exact: true }).click();

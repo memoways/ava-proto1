@@ -1,3 +1,11 @@
+**Écoute dans la langue de la session, lot 1 (20 décembre, code client, aucune migration ni Edge Function)** : chaque partie écoute
+sa propre langue (`fr`, `en`, `de`), dans l'appel et le questionnaire, au lieu de deviner la langue (`multi`, depuis le 16 décembre).
+Raison (décision d'Ulrich après les tests) : en français, 94 % des mots retrouvés en `fr` contre 87 % en `multi`, et des mots écrits en
+arabe ou en hébreu. Le personnage répond toujours dans la langue de la partie ; aucun refus. `multi`, `auto` ou `any` dans Admin ›
+Expérience › Langues rend la détection, sans code. Réglages lus : code vide dans les cinq environnements, production comprise, qui
+changera donc aussi à la publication. **Reste : publication Lovable, essai réel sur sandbox (« Ouais », « D'accord », langue `fr` dans
+Admin › Sessions), recette d'Ulrich puis de Benoît (26 décembre). Mesure au banc non rejouée.** [Constat](constat_fins_de_phrases_coupees.md).
+
 **Micro ouvert d'office, lot 1 (20 décembre, code client, une migration de données, aucune Edge Function)** : en mains libres, le
 micro de l'appel s'ouvre seul une fois l'accueil du personnage enregistré et dit, s'il n'est retenu par aucune vidéo ni commentaire.
 Un seul essai par appel ; coupé par le joueur, il reste coupé jusqu'à la fin de l'appel ; un nouvel appel le rouvre. Micro coupé :
