@@ -217,7 +217,7 @@ banc. Deepgram : environ 1 600 passages, un peu plus de 3 h d'écoute, soit envi
 
 Après les tests de décembre (hébreu dans un questionnaire le 16, arabe le 14), Ulrich décide que chaque partie écoute sa
 propre langue : `fr`, `en` ou `de`, dans l'appel et le questionnaire. Le personnage répond toujours dans cette langue ; une
-phrase dans une autre langue n'est jamais refusée, elle est transcrite comme l'écoute le permet. Dans Admin › Expérience ›
+phrase dans une autre langue n'est jamais refusée, elle est transcrite comme l'écoute le permet. Dans Admin › Diffusion ›
 Langues, `multi` (ou `auto`, `any`) rend la détection, avec les indices `fr, en, de` et « D'accord » ; aucun environnement
 ne l'avait au 20 décembre (code vide partout : prod, sandbox Ulrich, Romed, Benoît, Julien).
 

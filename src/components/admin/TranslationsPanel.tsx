@@ -14,6 +14,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -224,7 +225,7 @@ export default function TranslationsPanel({ onRowsChange }: { onRowsChange?: (ro
       const drafted = (Object.entries(result.drafts) as [UiTextKey, string][])
         .map(([key, value]) => draftRow({ key, locale, value, origin: "llm" }));
       await saveTranslationDrafts(drafted);
-      toast.success(`${drafted.length} brouillon(s) LLM enregistré(s)${result.rejected.length ? `, ${result.rejected.length} refusé(s)` : ""}`);
+      toast.success(`${drafted.length} brouillon(s) IA enregistré(s)${result.rejected.length ? `, ${result.rejected.length} refusé(s)` : ""}`);
       await reload();
     } catch (error) {
       toastSaveError(error);
@@ -276,21 +277,18 @@ export default function TranslationsPanel({ onRowsChange }: { onRowsChange?: (ro
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><BookText className="h-5 w-5" /> Traductions</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <BookText className="h-5 w-5" /> Textes des écrans{" "}
+          <InfoHint text="Le français (à gauche) ne se modifie pas ici. Chaque traduction passe par « Brouillon », « Relu », « Validé » ; elle devient « Périmée » si le français change. Les joueurs ne lisent que les textes validés (et relus, pour les testeurs invités) ; sinon le français s'affiche. Modifier un texte validé le repasse en brouillon partout. Export CSV ou JSON pour un relecteur ; l'import n'écrit que des brouillons." />
+        </CardTitle>
         <CardDescription>
-          Textes de l'interface joueur. <strong>Une traduction vaut pour toutes les sandboxes et la production</strong> : elle
-          se modifie depuis n'importe laquelle. Le français (à gauche) vient du code et ne se modifie pas ici. Chaque
-          traduction passe par « Brouillon » → « Relu » → « Validé » ; elle devient « Périmée » si le français change. Les
-          joueurs ne lisent que les textes validés (et relus, pour les testeurs invités) ; sinon le français s'affiche.
-          Modifier un texte validé le repasse en brouillon, partout, jusqu'à sa nouvelle validation. Export CSV/JSON pour un
-          relecteur (clé, écran, français, traduction, statut) ; l'import n'écrit que des brouillons.
+          Ce que le joueur lit à l'écran. <strong>Une traduction vaut pour toutes les sandboxes et la production</strong>.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {tableMissing ? (
           <p className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm" role="status">
-            La table des traductions communes n'existe pas encore dans cette base : migration du lot M3c à faire appliquer par le
-            chat Lovable (<code>docs/prompt_lovable_translations_m3c.md</code>).
+            Les traductions sont introuvables dans cette base : prévenir l'équipe technique.
           </p>
         ) : null}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -341,7 +339,7 @@ export default function TranslationsPanel({ onRowsChange }: { onRowsChange?: (ro
             onClick={() => setConfirmDrafts(true)}
           >
             {busy === "llm" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-            Brouillons LLM ({missingKeys.length} manquants, coût estimé {formatUsd(estimate.costUsd)})
+            Brouillons IA ({missingKeys.length} manquants, coût estimé {formatUsd(estimate.costUsd)})
           </Button>
           <Button variant="outline" size="sm" disabled={loading || busy !== null} onClick={() => exportFile("csv")}>
             <Download className="mr-2 h-4 w-4" /> Exporter CSV
@@ -437,7 +435,7 @@ export default function TranslationsPanel({ onRowsChange }: { onRowsChange?: (ro
                   <div className="flex flex-wrap gap-1">
                     {stateBadge(line)}
                     {line.stale ? <Badge variant="destructive">Périmé</Badge> : null}
-                    {line.row?.origin === "llm" && line.state === "draft" ? <Badge variant="outline">LLM</Badge> : null}
+                    {line.row?.origin === "llm" && line.state === "draft" ? <Badge variant="outline">IA</Badge> : null}
                   </div>
                   <div className="flex gap-1">
                     <Button size="sm" variant="ghost" disabled={!canReview || busy !== null} onClick={() => void changeStatus([line.row!], "reviewed")}>

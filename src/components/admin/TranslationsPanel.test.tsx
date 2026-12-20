@@ -46,7 +46,7 @@ describe("TranslationsPanel (Diffusion › Langues, part 3)", () => {
     expect(within(resume).getByText("Valider").closest("button")).toBeDisabled();
     expect(screen.getByTestId("translations-counts").textContent).toMatch(/1 validés, 0 relus, 1 brouillons, \d+ manquants, 1 périmés/);
     // Whole catalogue (lot M3b), in batches: still a few cents at most.
-    expect(screen.getByText(/Brouillons LLM \(\d+ manquants, coût estimé (< 0,01|0,0\d) \$\)/).closest("button")).toBeEnabled();
+    expect(screen.getByText(/Brouillons IA \(\d+ manquants, coût estimé (< 0,01|0,0\d) \$\)/).closest("button")).toBeEnabled();
   });
 
   it("saves an edited text as a draft with its French source", async () => {
@@ -76,7 +76,7 @@ describe("TranslationsPanel (Diffusion › Langues, part 3)", () => {
   it("says the migration is missing instead of failing", async () => {
     service.load.mockRejectedValue({ code: "PGRST205", message: "Could not find the table 'public.translations_global' in the schema cache" });
     render(<TranslationsPanel />);
-    expect(await screen.findByRole("status")).toHaveTextContent("migration du lot M3c");
+    expect(await screen.findByRole("status")).toHaveTextContent("Les traductions sont introuvables dans cette base");
   });
 
   it("says a translation holds for every environment", async () => {

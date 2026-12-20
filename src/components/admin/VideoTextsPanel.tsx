@@ -8,6 +8,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
@@ -123,7 +124,7 @@ export default function VideoTextsPanel() {
       return value ? [videoTextRow({ video: line.video, field: line.field, french: line.french, locale, value, origin: "llm" })] : [];
     });
     await saveTranslationDrafts(written);
-    toast.success(`${written.length} brouillon(s) LLM enregistré(s)`);
+    toast.success(`${written.length} brouillon(s) IA enregistré(s)`);
   });
 
   const changeStatus = (row: TranslationRow, status: "reviewed" | "validated") => run(async () => {
@@ -136,13 +137,13 @@ export default function VideoTextsPanel() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Clapperboard className="h-5 w-5" /> Textes des vidéos</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Clapperboard className="h-5 w-5" /> Textes des vidéos{" "}
+          <InfoHint text="Titre, contexte, description, description IA, transcription d'un extrait parlé. Dans une partie dans cette langue, le lien entre la réplique et la vidéo se cherche dans ces traductions. La vidéo, l'admin, Notion et ce que le personnage apprend après la vidéo restent en français. Un texte réécrit dans Notion perd sa traduction et réapparaît ici comme manquant." />
+        </CardTitle>
         <CardDescription>
-          Ce que les sélecteurs de cinématiques et d'extraits lisent d'une vidéo : titre, Contexte, description, description IA,
-          transcription d'un extrait parlé. Dans une session dans cette langue, le lien entre la réplique et la vidéo se cherche
-          dans ces traductions. <strong>Un texte validé est lu en production dès sa validation</strong>, dans toutes les sandboxes
-          aussi. Rien ici n'est montré au joueur ; la vidéo, l'admin, Notion et ce que le personnage apprend après la vidéo restent
-          en français. Un texte réécrit dans Notion n'a plus de traduction : il réapparaît ici comme manquant.
+          Ce que le jeu lit d'une vidéo pour choisir quand la montrer ; jamais montré au joueur. <strong>Un texte validé sert aussitôt,
+          production comprise.</strong>
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -210,7 +211,7 @@ export default function VideoTextsPanel() {
           <AlertDialogHeader>
             <AlertDialogTitle>Générer {missing.length} brouillon(s) ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Un appel LLM pour « {selected?.title} », coût estimé {formatUsd(estimate.costUsd)}. Les brouillons ne sont lus par aucun
+              Un appel à l'IA pour « {selected?.title} », coût estimé {formatUsd(estimate.costUsd)}. Les brouillons ne sont lus par aucun
               sélecteur en production tant que vous ne les validez pas.
             </AlertDialogDescription>
           </AlertDialogHeader>

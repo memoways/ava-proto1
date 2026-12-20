@@ -194,6 +194,9 @@ des données simulées, pas sur l'admin connectée. Captures : [captures/admin_l
 Sessions, Décisions vidéo, Qualité, Technique avancée, Données : application du gabarit et des principes,
 panneau par panneau, sans nouvelle fonction.
 
+Diffusion › Langues, remise à plat le 20 décembre 2026 : [plan_admin_langues_lisible.md](plan_admin_langues_lisible.md)
+(suite : Diffusion › Appareils).
+
 ## Vérification par lot
 
 - `npm run lint`, `npm run test`, tests de navigation admin (`Admin.navigation.test.ts`) verts.

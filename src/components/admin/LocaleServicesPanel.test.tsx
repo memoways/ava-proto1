@@ -21,7 +21,7 @@ vi.mock("@/services/locale/services", async (original) => {
 import { saveLocaleServicesToDB } from "@/services/locale/services";
 import LocaleServicesPanel from "./LocaleServicesPanel";
 
-describe("Diffusion › Langues › Services par langue", () => {
+describe("Diffusion › Langues › Écoute et voix", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("shows what English plays, takes a language voice and saves the codes, dictionary and pronunciations", async () => {
@@ -34,7 +34,18 @@ describe("Diffusion › Langues › Services par langue", () => {
     await waitFor(() => expect(screen.getByTestId("effective-voice-desktop-max")).toHaveTextContent("(langue)"));
     fireEvent.change(screen.getByLabelText("Noms propres ajoutés au dictionnaire (un par ligne)"), { target: { value: "Agotha\nProtogyne" } });
     fireEvent.change(screen.getByLabelText("Prononciations (une par ligne : écrit = prononcé)"), { target: { value: "Léo = Lay-o" } });
-    fireEvent.change(screen.getByLabelText("Code de langue", { selector: "#locale-stt-code" }), { target: { value: "en-GB" } });
+    // One visible listening field, empty by default, its effect said in plain words under it.
+    const listened = screen.getByLabelText(/Langue écoutée/, { selector: "#locale-stt-code" });
+    expect(listened).toHaveValue("");
+    expect(listened).not.toHaveAttribute("placeholder");
+    expect(screen.getByTestId("locale-listening-effect")).toHaveTextContent("Le jeu comprend seulement l'anglais.");
+    fireEvent.change(listened, { target: { value: "multi" } });
+    expect(screen.getByTestId("locale-listening-effect")).toHaveTextContent("Le jeu devine la langue du joueur ; il comprend moins bien, surtout en français.");
+    fireEvent.change(listened, { target: { value: "en-GB" } });
+
+    // The folded sections count what differs from « nothing set ».
+    expect(screen.getByTestId("locale-services-voice-modified")).toHaveTextContent("2 réglages modifiés");
+    expect(screen.getByTestId("locale-services-listening-fine-modified")).toHaveTextContent("1 réglage modifié");
 
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     await waitFor(() => expect(saveLocaleServicesToDB).toHaveBeenCalledTimes(1));

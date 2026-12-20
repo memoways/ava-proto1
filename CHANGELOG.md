@@ -4,11 +4,28 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin › Diffusion › Langues claire, lot 1] — 2026-12-20
+
+### Changed
+- La page Langues suit quatre questions, dans l'ordre : quelles langues sont ouvertes (carte « Langues », une phrase et une ligne d'état « Anglais : sandbox · 336 textes à valider »), une langue peut-elle devenir publique (dépliée), quels textes restent à traduire (quatre sections repliées, état sur la ligne repliée), comment le jeu écoute-t-il et parle-t-il (dépliée). La synchro des lèvres Anam passe en « Expert », repliée.
+- « Services par langue » devient « Écoute » : un seul champ visible, « Langue écoutée », vide par défaut, sans exemple grisé, avec l'effet écrit dessous selon la valeur (vide : « Le jeu comprend seulement l'anglais. » ; `multi` : « Le jeu devine la langue du joueur ; il comprend moins bien, surtout en français. »). L'effet est lu de la règle d'écoute elle-même. Service, modèle et dictionnaire dans « Réglages fins de l'écoute » ; « Voix du personnage », « Avatar » et « Par appareil » repliés, avec le nombre de réglages modifiés.
+- Textes : mentions de lot retirées (« personnages au lot M4 », « leurs textes arrivent au lot M4 », « avant M1 », alerte « migration du lot M3c » : la table des traductions existe, 1 152 lignes lues le 20 décembre), état de chantier retiré (« en attendant la décision d'Ulrich »), jargon remplacé (STT, TTS, « STT Config », « hérite », « rewrite rules », « LLM » → « IA »), codes de langue retirés des libellés. Les longues explications passent dans l'aide « ? ».
+
+### Added
+- `src/services/localeServicesSummary.ts` : effet de « Langue écoutée » et compte des réglages modifiés, pour l'affichage seulement.
+- Test de la page : aucun texte visible ne contient « lot M », « STT Config » ni « hérite ».
+
+### Fixed
+- Chemin « Admin › Expérience › Langues » corrigé en « Admin › Diffusion › Langues » dans l'entrée « Écoute dans la langue de la session, lot 1 », l'état courant et le constat des fins de phrases.
+
+### Limits
+- Aucune donnée changée : mêmes clés, valeurs, URL et identifiants de champs. Recette humaine (Ulrich, puis Romed et Benoît) non faite. Non publié.
+
 ## [Écoute dans la langue de la session, lot 1] — 2026-12-20
 
 ### Changed
 - La reconnaissance vocale écoute la langue de la partie (`fr`, `en` ou `de`), dans l'appel et dans le questionnaire, au lieu de deviner la langue (`multi`). Décision d'Ulrich après les tests de décembre : en français, la détection perdait des mots (87 % retrouvés contre 94 %) et en écrivait certains en arabe ou en hébreu. Le personnage répond toujours dans la langue de la partie ; aucun message de refus.
-- Admin › Expérience › Langues, code STT : vide = langue de la partie ; variante régionale (`en-GB`) gardée ; `multi`, `auto` ou `any` (casse libre) = détection du fournisseur (Deepgram `multi` avec les indices `fr, en, de` et « D'accord ») ; tout autre code ignoré. Texte d'aide et exemple du champ réécrits.
+- Admin › Diffusion › Langues, code STT : vide = langue de la partie ; variante régionale (`en-GB`) gardée ; `multi`, `auto` ou `any` (casse libre) = détection du fournisseur (Deepgram `multi` avec les indices `fr, en, de` et « D'accord ») ; tout autre code ignoré. Texte d'aide et exemple du champ réécrits.
 
 ### Limits
 - Réglages lus le 20 décembre : code vide partout (prod, sandbox Ulrich, Romed, Benoît, Julien) ; la publication fait donc écouter la langue de la partie partout, production comprise. Aucun réglage modifié. Aucune migration ni Edge Function à redéployer (seul un commentaire de `deepgramDefaults.ts` change).
