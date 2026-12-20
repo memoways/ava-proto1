@@ -1,3 +1,10 @@
+**Questionnaires admin : liste nommée, synchro Notion, bugs de session (20 décembre, code client et une nouvelle Edge Function
+`questionnaire-notion-index`, aucune migration)** : la liste des réponses porte le nom de la personne et le contexte utile ; NPS, Trust et
+Feedback retirés ; toute la ligne ouvre un détail plus large avec les bugs de la session (pannes, replis, répliques lentes) et un texte à
+copier pour le diagnostic. Notion fait foi : une réponse dont la ligne Notion est supprimée est masquée, jamais effacée. Constaté avant le
+lot : 13 réponses dans l'app et 13 lignes Notion, mais 10 seulement en commun. **Reste : déploiement de la fonction par Lovable ; avant
+cela, la page dit « Notion non lu » et montre tout.**
+
 **Répliques de référence, lot 1 : mise en place (20 décembre, documentation et Notion seulement, rien dans l'app)** : Romed et Ulrich vont
 dire eux-mêmes comment Max et Emma répondent, au lieu de noter des réponses d'IA. Tâche, table des situations (12 actives, 2 en réserve)
 et table des répliques, vide, créées dans Notion. **En attente : lot 2, Romed et Ulrich disent et valident les répliques.** Ensuite, essai

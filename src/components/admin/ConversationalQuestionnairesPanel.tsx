@@ -18,6 +18,7 @@ import {
   aggregateConversational,
   DEVICE_LABELS,
   filterByDevice,
+  meaningfulText,
   filterByLocale,
   type ConversationalRow,
   type DeviceFilter,
@@ -125,42 +126,53 @@ export function ConversationalQuestionnairesPanel({ rows }: { rows: Conversation
       )}
 
       {aggregate.total > 0 && (
-        <div className="space-y-2">
-          <h4 className="text-sm font-medium">Verbatims</h4>
-          {CONVERSATIONAL_DIMENSIONS.map((key) => (
-            <details key={key} className="rounded-md border p-2">
-              <summary className="cursor-pointer text-sm">
-                {DIMENSION_LABELS[key]} <span className="text-muted-foreground">({aggregate.verbatims[key].length})</span>
+        <div className="space-y-3" data-testid="verbatims">
+          <h4 className="text-sm font-medium">Verbatims <span className="font-normal text-muted-foreground">(seulement les réponses écrites ou dites)</span></h4>
+          {CONVERSATIONAL_DIMENSIONS.filter((key) => aggregate.verbatims[key].length > 0).map((key) => (
+            <details key={key} open className="rounded-md border p-3" data-testid={`verbatims-${key}`}>
+              <summary className="cursor-pointer text-sm font-medium">
+                {DIMENSION_LABELS[key]}{" "}
+                <span className="font-normal text-muted-foreground">
+                  ({aggregate.verbatims[key].length}{aggregate.dimensions[key].mean === null ? "" : ` · moyenne ${aggregate.dimensions[key].mean!.toFixed(1)}/5`})
+                </span>
               </summary>
-              <ul className="mt-2 space-y-2">
+              <ul className="mt-3 gap-3 sm:columns-2 xl:columns-3">
                 {aggregate.verbatims[key].map((v) => (
-                  <li key={v.sessionId} className="rounded bg-muted/20 p-2 text-sm">
-                    <p className="text-xs text-muted-foreground">
-                      {v.label} · {v.device ? DEVICE_LABELS[v.device] : "appareil inconnu"}{isLocale(v.locale) && v.locale !== DEFAULT_LOCALE ? ` · ${LOCALE_ADMIN_NAMES[v.locale]}` : ""} · {v.score === null ? "non évalué" : `${v.score}/5`}
+                  <li key={v.sessionId} className="mb-3 flex break-inside-avoid flex-col gap-2 rounded-lg border bg-muted/20 p-3">
+                    <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                      <span className="font-semibold text-foreground">{v.label}</span>
+                      <span>{v.device ? DEVICE_LABELS[v.device] : "appareil inconnu"}</span>
+                      {isLocale(v.locale) && v.locale !== DEFAULT_LOCALE ? <span>{LOCALE_ADMIN_NAMES[v.locale]}</span> : null}
+                      <span className="ml-auto rounded bg-background px-1.5 py-0.5 font-medium text-foreground tabular-nums">{v.score === null ? "non noté" : `${v.score}/5`}</span>
                     </p>
-                    {v.answer && <p className="italic">{v.answer}</p>}
+                    {v.answer && <VerbatimText text={v.answer} />}
                     {v.followUp?.answer && (
-                      <p className="mt-1"><span className="text-xs text-muted-foreground">{v.followUp.question} </span><span className="italic">{v.followUp.answer}</span></p>
+                      <div className="border-l-2 pl-2">
+                        <p className="text-xs text-muted-foreground">{v.followUp.question}</p>
+                        <VerbatimText text={v.followUp.answer} />
+                      </div>
                     )}
-                    {v.comment && <p className="mt-1 text-xs">Note : <span className="italic">{v.comment}</span></p>}
+                    {v.comment && <p className="text-sm text-muted-foreground">Sur la note : {v.comment}</p>}
                   </li>
                 ))}
               </ul>
             </details>
           ))}
-          <details className="rounded-md border p-2" data-testid="aggregate-global-opinion">
-            <summary className="cursor-pointer text-sm">
-              {GLOBAL_OPINION_LABEL} <span className="text-muted-foreground">({aggregate.opinions.length})</span>
-            </summary>
-            <ul className="mt-2 space-y-2">
-              {aggregate.opinions.map((o) => (
-                <li key={o.sessionId} className="rounded bg-muted/20 p-2 text-sm">
-                  <p className="text-xs text-muted-foreground">{o.label} · {o.device ? DEVICE_LABELS[o.device] : "appareil inconnu"}</p>
-                  <p className="italic">{o.text}</p>
-                </li>
-              ))}
-            </ul>
-          </details>
+          {aggregate.opinions.length > 0 && (
+            <details open className="rounded-md border p-3" data-testid="aggregate-global-opinion">
+              <summary className="cursor-pointer text-sm font-medium">
+                {GLOBAL_OPINION_LABEL} <span className="font-normal text-muted-foreground">({aggregate.opinions.length})</span>
+              </summary>
+              <ul className="mt-3 gap-3 sm:columns-2 xl:columns-3">
+                {aggregate.opinions.map((o) => (
+                  <li key={o.sessionId} className="mb-3 flex break-inside-avoid flex-col gap-2 rounded-lg border bg-muted/20 p-3">
+                    <p className="text-xs text-muted-foreground"><span className="font-semibold text-foreground">{o.label}</span> · {o.device ? DEVICE_LABELS[o.device] : "appareil inconnu"}</p>
+                    <VerbatimText text={o.text} />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       )}
     </section>
@@ -230,33 +242,54 @@ export function ConversationalQuestionnaireDetail({ data, locale, sessionId: row
           <span className="text-xs text-muted-foreground">Les réponses restent dans la langue de la personne ; la traduction est une aide de lecture.</span>
         </div>
       ) : null}
-      <ConversationalRadar values={values} title="Notes par dimension" />
+      <div className="grid gap-4 md:grid-cols-[minmax(0,280px)_1fr]">
+        <ConversationalRadar values={values} title="Notes par dimension" />
+        {data.summary?.text?.trim() ? (
+          <div className="self-start rounded-lg border bg-muted/20 p-3" data-testid="detail-summary">
+            <p className="text-xs text-muted-foreground">Synthèse {data.summary.edited_by_user ? "corrigée" : "validée"} par la personne</p>
+            <p className="mt-1 max-w-prose text-[15px] leading-relaxed">{data.summary.text.trim()}</p>
+          </div>
+        ) : null}
+      </div>
       {CONVERSATIONAL_DIMENSIONS.map((key) => {
         const d = data.dimensions[key];
         if (!d) return null;
+        const answer = meaningfulText(d.answer);
+        const followAnswer = meaningfulText(d.follow_up?.answer);
+        const comment = meaningfulText(d.score_comment);
+        // Nothing said and nothing rated: no empty block.
+        if (!answer && !followAnswer && !comment && d.score === null) return null;
         return (
-          <div key={key} className="border-t pt-2">
-            <p className="text-sm font-medium">{DIMENSION_LABELS[key]} — {d.score === null ? "non évalué" : `${d.score}/5`}</p>
-            <p className="text-xs text-muted-foreground">{d.question}</p>
-            <FrenchLine french={french} id={`dimensions.${key}.question`} />
-            {d.answer && <p className="text-sm italic">{d.answer}</p>}
-            <FrenchLine french={french} id={`dimensions.${key}.answer`} />
-            {d.follow_up && (
+          <div key={key} className="rounded-lg border p-3" data-testid={`detail-${key}`}>
+            <p className="flex items-baseline justify-between gap-2 text-sm font-semibold">
+              <span>{DIMENSION_LABELS[key]}</span>
+              <span className="tabular-nums">{d.score === null ? "non noté" : `${d.score}/5`}</span>
+            </p>
+            {answer && (
               <>
-                <p className="mt-1 text-sm"><span className="text-xs text-muted-foreground">{d.follow_up.question} </span><span className="italic">{d.follow_up.answer || "—"}</span></p>
-                <FrenchLine french={french} id={`dimensions.${key}.follow_up.question`} />
-                <FrenchLine french={french} id={`dimensions.${key}.follow_up.answer`} />
+                <p className="mt-1 text-xs text-muted-foreground">{d.question}</p>
+                <FrenchLine french={french} id={`dimensions.${key}.question`} />
+                <p className="mt-1 max-w-prose text-[15px] leading-relaxed">« {answer} »</p>
+                <FrenchLine french={french} id={`dimensions.${key}.answer`} />
               </>
             )}
-            {d.score_comment && <p className="mt-1 text-xs">Commentaire : <span className="italic">{d.score_comment}</span></p>}
+            {d.follow_up && followAnswer && (
+              <div className="mt-2 border-l-2 pl-2">
+                <p className="text-xs text-muted-foreground">{d.follow_up.question}</p>
+                <FrenchLine french={french} id={`dimensions.${key}.follow_up.question`} />
+                <p className="max-w-prose text-[15px] leading-relaxed">« {followAnswer} »</p>
+                <FrenchLine french={french} id={`dimensions.${key}.follow_up.answer`} />
+              </div>
+            )}
+            {comment && <p className="mt-2 text-sm text-muted-foreground">Sur la note : {comment}</p>}
             <FrenchLine french={french} id={`dimensions.${key}.score_comment`} />
           </div>
         );
       })}
-      {globalOpinionText(data.choices) && (
+      {meaningfulText(globalOpinionText(data.choices)) && (
         <div className="border-t pt-2">
           <p className="text-sm font-medium">{GLOBAL_OPINION_LABEL}</p>
-          <p className="text-sm italic">{globalOpinionText(data.choices)}</p>
+          <p className="max-w-prose text-[15px] leading-relaxed">« {globalOpinionText(data.choices)} »</p>
           <FrenchLine french={french} id="choices.opinion" />
         </div>
       )}
@@ -282,6 +315,28 @@ export function ConversationalQuestionnaireDetail({ data, locale, sessionId: row
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+const VERBATIM_CLAMP_CHARS = 420;
+
+/** Verbatim en carte : les réponses longues sont repliées pour garder les colonnes lisibles. */
+function VerbatimText({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > VERBATIM_CLAMP_CHARS;
+  return (
+    <div>
+      <p className={`text-[15px] leading-relaxed ${long && !open ? "line-clamp-[9]" : ""}`}>« {text} »</p>
+      {long && (
+        <button
+          type="button"
+          className="mt-1 text-xs font-medium text-primary underline-offset-2 hover:underline"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? "Replier" : "Lire la suite"}
+        </button>
+      )}
     </div>
   );
 }

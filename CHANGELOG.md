@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Questionnaires admin : liste nommée, Notion, bugs de session] — 2026-12-20
+
+### Changed
+- Admin › Données › Questionnaires › Réponses : chaque ligne porte le nom de la personne (Notion, sinon le nom de testeur, sinon l'e-mail), la date, l'appareil, la langue, le mode, la durée, les répliques, la note et les bugs. NPS, Immersion, Trust et Feedback quittent la liste. Toute la ligne ouvre le détail, plus large.
+- Détail : nom, contexte de la session (durée, répliques, mode, temps de réponse, personnages, fin, film, mains libres, erreurs micro), réponses à gauche, bugs de la session à droite.
+- Verbatims : seules les étapes avec des mots ; cartes nommées en colonnes ; réponses longues repliées (« Lire la suite ») ; « - » et réponses vides masqués.
+
+### Added
+- Edge Function `questionnaire-notion-index` (admin, lecture seule) : lit la base Notion « Questionnaire AVA » à chaque ouverture et à « Rafraîchir ». Notion fait foi : une réponse dont la ligne Notion a été supprimée est masquée, jamais effacée (« Voir aussi les absents de Notion ») ; les lignes Notion sans réponse dans l'app sont listées.
+- Bugs de la session, lus dans les traces existantes : pannes (modèle, voix, réplique en échec), replis (avatar, metteur en scène, micro) et répliques lentes. Bouton « Copier pour diagnostic » et lien vers le pipeline des répliques.
+
+### Limits
+- Tant que Lovable n'a pas déployé `questionnaire-notion-index`, la page affiche « Notion non lu » et montre toutes les réponses.
+
 ## [Appel bloqué par « Cette offre a changé »] — 2026-12-20
 
 ### Fixed
