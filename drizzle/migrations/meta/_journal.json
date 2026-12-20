@@ -337,6 +337,13 @@
       "when": 1797691546272,
       "tag": "0047_incident_context_close_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797798472110,
+      "tag": "0048_translations_mic_muted",
+      "breakpoints": true
     }
   ]
 }
