@@ -80,6 +80,12 @@ export function filterByLocale(rows: readonly ConversationalRow[], locale: Local
   return locale === "all" ? [...rows] : rows.filter((row) => row.locale === locale);
 }
 
+/** « - », « . », « … »: typed to skip a step, not an answer. */
+export function meaningfulText(value: string | null | undefined): string {
+  const text = (value ?? "").trim();
+  return /[\p{L}\p{N}]/u.test(text) ? text : "";
+}
+
 export function aggregateConversational(rows: readonly ConversationalRow[]): ConversationalAggregate {
   const dimensions = {} as Record<ConversationalDimensionKey, DimensionAggregate>;
   const verbatims = {} as Record<ConversationalDimensionKey, Verbatim[]>;
@@ -93,9 +99,9 @@ export function aggregateConversational(rows: readonly ConversationalRow[]): Con
       const score = normalizeScore(dimension?.score);
       if (score === null) notRated += 1;
       else { sum += score; rated += 1; }
-      const answer = dimension?.answer?.trim() ?? "";
-      const followAnswer = dimension?.follow_up?.answer?.trim() ?? "";
-      const comment = dimension?.score_comment?.trim() || null;
+      const answer = meaningfulText(dimension?.answer);
+      const followAnswer = meaningfulText(dimension?.follow_up?.answer);
+      const comment = meaningfulText(dimension?.score_comment) || null;
       if (answer || followAnswer || comment) {
         verbatims[key].push({
           sessionId: row.sessionId,
@@ -112,7 +118,7 @@ export function aggregateConversational(rows: readonly ConversationalRow[]): Con
     dimensions[key] = { mean: rated ? Math.round((sum / rated) * 10) / 10 : null, rated, notRated };
   }
   const opinions = rows.flatMap((row) => {
-    const text = globalOpinionText(row.data.choices);
+    const text = meaningfulText(globalOpinionText(row.data.choices));
     return text ? [{ sessionId: row.sessionId, label: row.label, device: row.data.session_context?.device_class, text }] : [];
   });
   return { total: rows.length, dimensions, verbatims, opinions };

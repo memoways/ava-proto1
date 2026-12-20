@@ -78,3 +78,6 @@ verify_jwt = false
 
 [functions.incident-alerts]
 verify_jwt = false
+
+[functions.questionnaire-notion-index]
+verify_jwt = false
