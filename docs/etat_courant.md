@@ -5,6 +5,8 @@ arabe ou en hébreu. Le personnage répond toujours dans la langue de la partie 
 Expérience › Langues rend la détection, sans code. Réglages lus : code vide dans les cinq environnements, production comprise, qui
 changera donc aussi à la publication. **Reste : publication Lovable, essai réel sur sandbox (« Ouais », « D'accord », langue `fr` dans
 Admin › Sessions), recette d'Ulrich puis de Benoît (26 décembre). Mesure au banc non rejouée.** [Constat](constat_fins_de_phrases_coupees.md).
+Après livraison, Ulrich trouve la page Admin › Diffusion › Langues incompréhensible : [reprise de la remise à plat de la page](prompt_reprise_admin_langues_lot_1.md),
+à lancer sur sa demande.
 
 **Micro ouvert d'office, lot 1 (20 décembre, code client, une migration de données, aucune Edge Function)** : en mains libres, le
 micro de l'appel s'ouvre seul une fois l'accueil du personnage enregistré et dit, s'il n'est retenu par aucune vidéo ni commentaire.
