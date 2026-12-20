@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fins de réplique parasites] — 2026-12-20
+
+### Fixed
+- Max et Emma ne prononcent plus le mot parasite que le modèle ajoute parfois après la dernière phrase (« …l’approcher. unerquicklich… », « …la retrouver._RGCTX… », « …sans chercher. geschniegelt… », « …sur elle. qa… »). Le filtre du 3 décembre ne retirait qu'un mot collé au point. Il retire maintenant aussi un mot en minuscule après un point et une espace, ou un « mot » avec un tiret bas, s'il termine la réplique. Les répliques en « Je… », « Mais... » et le marqueur `[END_CALL]` restent intacts.
+- La réponse sans en-tête privé passe aussi par ce filtre.
+
+### Documentation
+- `docs/plan_fins_de_replique_parasites.md` : constat (9 cas sur 3398 réponses, 5 en décembre), chemin vers la voix, vérification sur l'historique réel (9 retirés, 0 réplique légitime touchée).
+
+### Limits
+- Actif seulement après publication Lovable ; non écouté.
+
 ## [Questionnaires admin : liste nommée, Notion, bugs de session] — 2026-12-20
 
 ### Changed
