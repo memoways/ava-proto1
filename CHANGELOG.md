@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Écoute dans la langue de la session, lot 1] — 2026-12-20
+
+### Changed
+- La reconnaissance vocale écoute la langue de la partie (`fr`, `en` ou `de`), dans l'appel et dans le questionnaire, au lieu de deviner la langue (`multi`). Décision d'Ulrich après les tests de décembre : en français, la détection perdait des mots (87 % retrouvés contre 94 %) et en écrivait certains en arabe ou en hébreu. Le personnage répond toujours dans la langue de la partie ; aucun message de refus.
+- Admin › Expérience › Langues, code STT : vide = langue de la partie ; variante régionale (`en-GB`) gardée ; `multi`, `auto` ou `any` (casse libre) = détection du fournisseur (Deepgram `multi` avec les indices `fr, en, de` et « D'accord ») ; tout autre code ignoré. Texte d'aide et exemple du champ réécrits.
+
+### Limits
+- Réglages lus le 20 décembre : code vide partout (prod, sandbox Ulrich, Romed, Benoît, Julien) ; la publication fait donc écouter la langue de la partie partout, production comprise. Aucun réglage modifié. Aucune migration ni Edge Function à redéployer (seul un commentaire de `deepgramDefaults.ts` change).
+- Mesure de contrôle au banc non rejouée (banc absent du dépôt, Deepgram inaccessible depuis le fil). Non publié, non essayé en appel réel.
+
 ## [Micro ouvert d'office, lot 1] — 2026-12-20
 
 ### Changed

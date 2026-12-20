@@ -96,7 +96,7 @@ function text(value: unknown, max = 80): string {
 export function normalizeServiceLanguageCode(value: unknown): string {
   const code = text(value, 16);
   if (!code) return "";
-  if (/^(multi|auto)$/i.test(code)) return code.toLowerCase();
+  if (/^(multi|auto|any)$/i.test(code)) return code.toLowerCase();
   return /^[a-z]{2}(?:[-_][a-z0-9]{2,8})?$/i.test(code) ? code.replace("_", "-") : "";
 }
 

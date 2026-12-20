@@ -2,7 +2,8 @@
 
 Signalé par Ulrich après un long appel (`1386d7bb`, sandbox-ulrich, 16 décembre, fr, 20 répliques) : souvent, les deux ou
 trois derniers mots du joueur manquent, ou arrivent avec la phrase suivante, et la réponse du personnage est faussée.
-Diagnostic du matin ; **la langue devinée a été traitée le jour même** (voir « Suite »), les mots perdus et les fins
+Diagnostic du matin ; **la langue devinée a été traitée le jour même** (voir « Suite »), puis **abandonnée le 20 décembre**
+(voir « Retour à la langue de la session »), les mots perdus et les fins
 reportées au lot 2 (fin du document).
 
 ## En bref
@@ -211,3 +212,17 @@ banc. Deepgram : environ 1 600 passages, un peu plus de 3 h d'écoute, soit envi
 
 1. « Ouais » dit seul ou suivi d'un mot très court, en écoute de toutes les langues : pas de remède trouvé par les indices.
 2. Une pause de plus de 1,5 s au milieu d'une phrase donne encore la parole au personnage : choix de réglage, pas un défaut.
+
+## Retour à la langue de la session (20 décembre)
+
+Après les tests de décembre (hébreu dans un questionnaire le 16, arabe le 14), Ulrich décide que chaque partie écoute sa
+propre langue : `fr`, `en` ou `de`, dans l'appel et le questionnaire. Le personnage répond toujours dans cette langue ; une
+phrase dans une autre langue n'est jamais refusée, elle est transcrite comme l'écoute le permet. Dans Admin › Expérience ›
+Langues, `multi` (ou `auto`, `any`) rend la détection, avec les indices `fr, en, de` et « D'accord » ; aucun environnement
+ne l'avait au 20 décembre (code vide partout : prod, sandbox Ulrich, Romed, Benoît, Julien).
+
+Effet attendu, d'après le tableau « Ce que cela coûte » : français 87 → 94 % des mots, fins reportées 17 → 4 %, plus de mot
+écrit dans une autre langue. **Mesure de contrôle non rejouée** : le banc n'est pas dans le dépôt et le fil de livraison
+n'avait pas accès à Deepgram. À vérifier en appel réel (« Ouais », « D'accord » en début de phrase).
+
+Le point 1 de « Reste à corriger » ne vaut plus qu'en détection ; « Ouais » seul reste à écouter en `fr`.
