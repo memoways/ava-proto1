@@ -1,5 +1,7 @@
 # Reprise : comparatif des modèles pour la parole de Max et Emma, lot 6 (partir de la parole d'Ulrich)
 
+**Remplacé le 20 décembre 2026 : ne pas lancer.** Suite : [Répliques de référence](plan_repliques_de_reference.md).
+
 Projet Ava (dépôt memoways/ava-proto1). Réalise le lot 6 du comparatif (partir de répliques dites par Ulrich), et seulement ce lot.
 Tâche Notion `43b62322e595818fa94cec14ae463da5` (workspace Gamilab `7e1a9a09-09cb-4deb-a306-83a29b831bc2`, à vérifier par get-self).
 

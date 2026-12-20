@@ -70,7 +70,7 @@ Anglais, 20 échanges par version : 12 réponses jugées natives sur 19 avec le 
 
 ## Limites
 
-- **Pas encore mesuré sur de vrais appels après correction** : il faut d'abord publier, sur accord d'Ulrich.
+- **Pas encore mesuré sur de vrais appels après correction** : en ligne depuis le 19 décembre, 22:16 UTC (`8e30677b`).
 - La qualité de la parole n'a pas été relue par Ulrich. Les réponses sont plus courtes de 3 mots environ ; ce peut être du hasard.
 - Allemand non mesuré. Deux appels écrits d'avance, trois passages au total.
 - Le rappel est un message `system` placé en dernier. Vérifié avec Luna seulement : un autre modèle peut le refuser, à contrôler avant

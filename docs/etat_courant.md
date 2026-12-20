@@ -1,9 +1,14 @@
+**Répliques de référence, lot 1 : mise en place (20 décembre, documentation et Notion seulement, rien dans l'app)** : Romed et Ulrich vont
+dire eux-mêmes comment Max et Emma répondent, au lieu de noter des réponses d'IA. Tâche, table des situations (12 actives, 2 en réserve)
+et table des répliques, vide, créées dans Notion. **En attente : lot 2, Romed et Ulrich disent et valident les répliques.** Ensuite, essai
+au banc avant tout branchement. [Plan](plan_repliques_de_reference.md) · [reprise lot 3](prompt_reprise_repliques_de_reference_lot_3.md).
+
 **Comparatif des modèles pour la parole de Max et Emma, lot 5 : en-tête privé manquant (19 décembre, code client, aucune migration,
 aucune Edge Function)** : sur 1079 vraies réponses de Luna, **267 (25 %) arrivaient sans l'en-tête qui donne l'état de la voix**, jusqu'à
 36 % en fin d'appel. Cause : le modèle imite ses répliques passées, renvoyées sans en-tête. Correction : un court rappel de format en fin de
-requête. Au banc, 72 en-têtes sur 72 contre 40 ; première phrase 1,20 s contre 1,26 s ; faits inchangés. **À publier avec l'accord
-d'Ulrich, puis à mesurer en vrais appels.** Dépense : environ 24,4 $ sur 30 $. **Suite possible : lot 6, partir de répliques d'Ulrich.**
-[Mesure et correction](eval/entete_prive_20261219.md) · [reprise lot 6](prompt_reprise_comparatif_modeles_lot_6.md).
+requête. Au banc, 72 en-têtes sur 72 contre 40 ; première phrase 1,20 s contre 1,26 s ; faits inchangés. **En ligne depuis
+le 19 décembre, 22:16 UTC ; reste à mesurer en vrais appels.** Dépense : environ 24,4 $ sur 30 $. Comparatif clos.
+[Mesure et correction](eval/entete_prive_20261219.md).
 
 **Dépendances locales en retard, HeyGen (19 décembre, outillage seulement)** : le checkout principal est réparé (`npm ci`, zéro écart,
 `typecheck` vert) et `test:quality` commence par `npm run check:deps`, qui signale tout écart sans rien installer. Les copies ouvertes par

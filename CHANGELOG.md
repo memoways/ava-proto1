@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Répliques de référence, lot 1] — 2026-12-20
+
+### Documentation
+- `docs/plan_repliques_de_reference.md` : Romed et Ulrich disent des répliques modèles dans une base Notion dédiée ; essai au banc avant tout branchement. Reprise du lot 3 prête. Aucune réplique dans le dépôt, qui est public.
+- Comparatif des modèles clos ; son lot 6 est remplacé. Correction du lot 5 notée en ligne (19 décembre, `8e30677b`).
+
 ## [Comparatif des modèles pour la parole, lot 5] — 2026-12-19
 
 ### Fixed
@@ -14,7 +20,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - `eval:finalists --stream` : chronomètre la première phrase ; `modèle@header=none|history` rejoue la requête sans le rappel, ou avec les en-têtes passés.
 
 ### Limits
-- Pas encore publié ni mesuré sur de vrais appels. Vérifié avec Luna seulement.
+- Publié le 19 décembre ; pas encore mesuré sur de vrais appels. Vérifié avec Luna seulement.
 
 ## [Dépendances locales en retard (HeyGen)] — 2026-12-19
 

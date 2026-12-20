@@ -1,8 +1,8 @@
 # Comparatif des modèles et des réglages pour la parole de Max et Emma
 
 Tâche Notion : [Comparer les modèles et les réglages pour une parole moins répétitive et moins « IA »](https://app.notion.com/p/43b62322e595818fa94cec14ae463da5).
-Statut : **lot 5 fait (19 décembre 2026) : en-tête privé absent d'une vraie réponse sur quatre, corrigé au banc, à publier sur accord
-d'Ulrich.** Dépense : environ 24,4 $ sur 30 $. Suivant : [reprise du lot 6](prompt_reprise_comparatif_modeles_lot_6.md).
+Statut : **clos le 20 décembre 2026, lots 0 à 5 faits.** Ni le modèle ni les consignes ne rendent la parole plus crédible : l'objectif passe
+au chantier [Répliques de référence](plan_repliques_de_reference.md). Correction du lot 5 en ligne. Dépense : environ 24,4 $ sur 30 $.
 
 ## Contexte
 
@@ -164,9 +164,11 @@ le même banc avec Luna et DeepSeek, puis lecture à l'aveugle. Rien n'est écri
 - Vrais appels : 267 réponses de Luna sur 1079 sans en-tête (25 %), de 4 % aux deux premiers tours à 36 % après le vingtième.
 - Cause confirmée : le modèle imite ses répliques passées, renvoyées sans en-tête. Un rappel de format en fin de requête suffit.
 - Au banc : 72 en-têtes sur 72, contre 40. Première phrase 1,20 s contre 1,26 s : petit gain. L'état de la voix n'est plus perdu.
-- Reste : publier sur accord d'Ulrich, puis relancer la mesure sur de vrais appels (première étape du lot 6).
+- En ligne le 19 décembre à 22:16 UTC (`8e30677b`). Reste la mesure sur de vrais appels, reprise par le nouveau chantier.
 
-### Lot 6 — partir de la parole d'Ulrich (proposé, non décidé)
+### Lot 6 — remplacé par [Répliques de référence](plan_repliques_de_reference.md)
+
+Idée de départ :
 
 - Ulrich dit ou réécrit quelques répliques comme Max ou Emma les diraient. Elles servent de modèle, à la place de nouvelles règles, puis
   passent par le même banc et la même lecture à l'aveugle.
