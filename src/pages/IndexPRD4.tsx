@@ -31,7 +31,7 @@ import { prepareStreamedVoiceTurn } from "@/services/streamedVoiceTurn";
 import { persistDeliveryReceipt } from "@/services/sessionConversationMemory";
 import { getActiveProviderId } from "@/services/tts/providerSettings";
 import { advanceHandoffTurn, parseHandoffState, type HandoffState } from '@/services/characterHandoffState';
-import { readHandoffSnapshot, writeHandoffSnapshot, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
+import { readHandoffSnapshot, writeHandoffSnapshot, writeOwnHandoffSnapshot, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
 import { heardPrefix, type ResponseDeliveryReceipt } from "@/services/responseDelivery";
 import { cutStreamedReceipt, heardBeforeFailure } from "@/services/cutStreamedReply";
 import { buildLiveSouvenirSearch, processPRD4Turn, streamPRD4Turn, type PRD4StreamEvent } from "@/services/prd4Orchestrator";
@@ -2203,8 +2203,9 @@ const IndexPRD4 = () => {
           turnHandoffState.sourceCallId ??= sourceCallId(expected);
           handoffLease = handoffCoordinatorRef.current.bind(sid, turnHandoffState.sourceCallId, turnCharacter,
             expected.orchestration_version_id, turnHandoffState.revision);
-          const write = writeHandoffSnapshot(expected, turnHandoffState, undefined, conversationRef.current).then(saved => {
-            if (isCurrentTurn()) handoffSnapshotRef.current = saved;
+          const write = writeOwnHandoffSnapshot(expected, turnHandoffState, conversationRef.current).then(saved => {
+            // Kept even when the turn was abandoned meanwhile: the row has changed, the next turn must start from it.
+            if (sessionIdRef.current === sid && callGenerationRef.current === owningCallGeneration) handoffSnapshotRef.current = saved;
             return saved;
           });
           // The next write (next turn, call close, transfer) still waits for this one: order is kept.
@@ -4146,8 +4147,8 @@ const IndexPRD4 = () => {
     }
     if (!canApplyPendingClose(expected, pending)) throw new HandoffConflictError();
     const history = closedCallHistory(conversationRef.current, pending);
-    const saved = await writeHandoffSnapshot(expected,
-      freshCallState(expected, expected.active_character, pending.callId), undefined, history);
+    const saved = await writeOwnHandoffSnapshot(expected,
+      freshCallState(expected, expected.active_character, pending.callId), history);
     if (generation !== callGenerationRef.current || sid !== sessionIdRef.current) return;
     handoffSnapshotRef.current = saved;
     conversationRef.current = history;

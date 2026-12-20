@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { ensureGameAuth } from './gameAuth';
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
 import type { Json } from '@/integrations/supabase/types';
-import type { HandoffState } from './characterHandoffState';
+import { parseHandoffState, type HandoffState } from './characterHandoffState';
 
 export interface HandoffSnapshot {
   id: string;
@@ -44,10 +44,14 @@ export function matchesHandoffWrite(actual: HandoffSnapshot, expected: HandoffSn
     && JSON.stringify(orderedJson(actual.pending_handoff)) === JSON.stringify(orderedJson(next));
 }
 
+/** Revisions this page has sent: a row still carrying one of them was not touched by another window. */
+const ownRevisions = new Set<string>();
+
 /** One conditional UPDATE. No read-then-write emulation; a zero-row success is a conflict. */
 export async function writeHandoffSnapshot(expected: HandoffSnapshot, next: HandoffState,
   target?: RuntimeCharacter, conversation?: ConversationMessage[], signal?: AbortSignal, gridTarget?: RuntimeCharacter): Promise<HandoffSnapshot> {
   await ensureGameAuth();
+  ownRevisions.add(next.revision);
   let query = supabase.from('sessions').update({ pending_handoff: next as unknown as Json,
     ...(gridTarget ? { active_character: gridTarget, personnage_appele: gridTarget } : {}),
     ...(conversation ? { conversation_log: JSON.parse(JSON.stringify(conversation)) as Json } : {}),
@@ -73,4 +77,23 @@ export async function writeHandoffSnapshot(expected: HandoffSnapshot, next: Hand
     ...(gridTarget ? { active_character: gridTarget } : {}),
     ...(conversation ? { conversation_log: conversation } : {}),
     ...(target ? { active_character: target, handoff_count: expected.handoff_count + 1 } : {}) };
+}
+
+/**
+ * The write of a new turn or of a call close. A turn abandoned or timed out may still have reached the database
+ * while the page kept the older snapshot: every later write was then refused and the call stayed stuck. When the
+ * stored revision is one this page sent, write once more over it; another window's revision stays a conflict.
+ */
+export async function writeOwnHandoffSnapshot(expected: HandoffSnapshot, next: HandoffState,
+  conversation: ConversationMessage[]): Promise<HandoffSnapshot> {
+  try {
+    return await writeHandoffSnapshot(expected, next, undefined, conversation);
+  } catch (error) {
+    if (!(error instanceof HandoffConflictError)) throw error;
+    const actual = await readHandoffSnapshot(expected.id).catch(() => null);
+    const revision = parseHandoffState(actual?.pending_handoff)?.revision;
+    if (!actual || !revision || !ownRevisions.has(revision) || actual.active_character !== expected.active_character
+      || actual.handoff_count !== expected.handoff_count || actual.orchestration_version_id !== expected.orchestration_version_id) throw error;
+    return writeHandoffSnapshot(actual, next, undefined, conversation);
+  }
 }

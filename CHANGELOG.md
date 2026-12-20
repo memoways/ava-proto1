@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Appel bloqué par « Cette offre a changé »] — 2026-12-20
+
+### Fixed
+- Une phrase dite puis abandonnée (ou une sauvegarde trop lente) pouvait bloquer tout le reste de l'appel : la base avait changé, la page gardait l'ancienne version, et chaque phrase suivante était refusée. La page garde maintenant la version écrite même si le tour est abandonné, et le tour suivant ou la clôture d'appel se rattrapent quand la base porte une écriture de cette page. Une écriture venue d'une autre fenêtre reste refusée.
+- Constaté sur l'appel d'Emma du 20 décembre : dixième phrase enregistrée sans réponse, puis refus. La notation des extraits et cinématiques n'écrit pas dans la session.
+
 ## [Répliques de référence, lot 1] — 2026-12-20
 
 ### Documentation

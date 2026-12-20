@@ -8,7 +8,7 @@ vi.mock('@/integrations/supabase/client', async () => {
   return { supabase: createClient('https://handoff.invalid', 'public-test-key', {
     auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: io.fetch } }) };
 });
-import { writeHandoffSnapshot, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
+import { writeHandoffSnapshot, writeOwnHandoffSnapshot, HandoffConflictError, type HandoffSnapshot } from '@/services/sessionHandoff';
 import { advanceHandoffTurn, revokeHandoff } from '@/services/characterHandoffState';
 
 const db = new PGlite();
@@ -23,6 +23,10 @@ describe('Postgres JSONB CAS through the actual Supabase REST filter builder', (
       const q = url.searchParams;
       expect(q.get('id')).toBe('eq.session');
       expect(q.get('ended_at')).toBe('is.null');
+      if ((options.method ?? 'GET') === 'GET') {
+        const { rows } = await db.query('select id,active_character,orchestration_version_id,handoff_count,pending_handoff,conversation_log from sessions');
+        return new Response(JSON.stringify(rows[0]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
       const patch = JSON.parse(String(options.body));
       const old = q.get('pending_handoff')!;
       const { rows } = await db.query(`update sessions set pending_handoff=$1::jsonb,
@@ -65,6 +69,22 @@ describe('Postgres JSONB CAS through the actual Supabase REST filter builder', (
     const row = (await db.query<{ conversation_log: unknown; pending_handoff: unknown }>('select conversation_log,pending_handoff from sessions')).rows[0];
     expect(row.conversation_log).toEqual(t5);
     expect(row.pending_handoff).toEqual(newer);
+  });
+  it('the next turn goes on when this page lost track of its own last write', async () => {
+    const state = advanceHandoffTurn(null, context);
+    const saved = await writeHandoffSnapshot(initial, state);
+    // Turn 5 is written, but abandoned before the page kept the new snapshot.
+    await writeHandoffSnapshot(saved, advanceHandoffTurn(state, { ...context, turnId: 'session:5', turnIndex: 5 }));
+    const log = [{ role: 'user' as const, content: 'T6', timestamp: 6 }];
+    const next = advanceHandoffTurn(state, { ...context, turnId: 'session:6', turnIndex: 6 });
+    await writeOwnHandoffSnapshot(saved, next, log);
+    expect((await db.query('select pending_handoff,conversation_log from sessions')).rows).toEqual([{ pending_handoff: next, conversation_log: log }]);
+  });
+  it('a write from another window is still refused', async () => {
+    const state = advanceHandoffTurn(null, context);
+    const saved = await writeHandoffSnapshot(initial, state);
+    await db.query('update sessions set pending_handoff=$1::jsonb', [JSON.stringify({ ...state, revision: 'other-window' })]);
+    await expect(writeOwnHandoffSnapshot(saved, revokeHandoff(state), [])).rejects.toBeInstanceOf(HandoffConflictError);
   });
   it.each(["ended_at=now()", "orchestration_version_id='v7'", "active_character='max'", 'handoff_count=1'])(
     'refuses an outdated snapshot after %s', async change => {
