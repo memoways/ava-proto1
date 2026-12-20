@@ -216,6 +216,11 @@ sans navigateur ni transfert de sources. Détails d'identité dans le routage ci
 
 ## Prompt de reprise à chaque clôture (obligatoire)
 
+- **Prompt d'abord, jamais de développement dans le même fil** (Ulrich, 20 décembre 2026) : toute demande
+  d'implémentation reçue dans un fil (y compris la réponse d'Ulrich à une question de décision) produit
+  d'abord le prompt de reprise du lot, sans toucher au code. Ulrich le colle dans un nouveau chat. Un fil
+  lancé par un prompt de reprise réalise ce seul lot puis s'arrête après avoir livré le prompt suivant.
+
 - Lorsqu'un prochain lot est identifié, livrer son prompt autonome dans le même
   tour que la clôture : `docs/prompt_reprise_<sujet>_lot_<id>.md`.
 - Le prompt contient l'état vérifié, les sources, le périmètre, les invariants,

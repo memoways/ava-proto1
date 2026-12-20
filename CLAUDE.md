@@ -4,9 +4,17 @@ Lire `AGENTS.md` (contrat commun), `docs/etat_courant.md`, `git status`, les six
 commits récents de main et le début du CHANGELOG. STORY, README et les grands
 plans se consultent uniquement pour le domaine touché, pas en entier à chaque reprise.
 
+## Prompt d'abord, jamais de développement dans le même fil (règle absolue)
+
+Une demande d'Ulrich (correction, lot, décision tranchée) se traite **d'abord par un prompt de reprise**
+`docs/prompt_reprise_<sujet>_lot_<id>.md`, livré avec son lien. **Ne pas développer dans le même fil** :
+Ulrich colle lui-même le prompt dans un nouveau chat. Un fil lancé par un prompt de reprise réalise ce seul
+lot, livre le prompt du lot suivant, puis s'arrête. Une réponse à une question (« langue de la session »)
+n'autorise pas à coder. Ulrich, 20 décembre 2026. Détail : AGENTS.
+
 ## Livraison
 
-**Aller au bout sans rien demander** : commit, push, PR, CI, mise à jour sur main,
+**Aller au bout sans rien demander** (pour le lot lancé par un prompt de reprise) : commit, push, PR, CI, mise à jour sur main,
 fusion par la garde, nettoyage — autorisation permanente d'Ulrich (3 novembre 2026),
 qui prime sur le réflexe « demander avant commit/push ». Pas de bouton de
 validation, pas d'offre d'Auto-fix ; garde lancée en arrière-plan. Détail : AGENTS.
