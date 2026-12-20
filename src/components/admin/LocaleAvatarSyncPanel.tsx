@@ -3,6 +3,7 @@ import { RefreshCw, Video } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
 import {
   AVATAR_SYNC_TOLERANCE_MS,
@@ -20,7 +21,7 @@ function signed(ms: number | null): string {
 }
 
 function localeName(locale: AvatarSyncLocaleSummary["locale"]): string {
-  return locale === UNKNOWN_LOCALE ? "Sans langue (avant M1)" : `${LOCALE_ADMIN_NAMES[locale]} (${locale})`;
+  return locale === UNKNOWN_LOCALE ? "Sans langue (parties anciennes)" : `${LOCALE_ADMIN_NAMES[locale]} (${locale})`;
 }
 
 /**
@@ -55,17 +56,18 @@ export default function LocaleAvatarSyncPanel() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Video className="h-5 w-5" /> Synchro labiale par langue (Anam)</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Video className="h-5 w-5" /> Synchro des lèvres par langue (Anam){" "}
+          <InfoHint text={`Écart médian : + image en avance, − voix en avance. « Dans ±${AVATAR_SYNC_TOLERANCE_MS} ms » sert à comparer les langues, ce n'est pas un seuil de perception : l'essai sur ordinateur et iPad tranche.`} />
+        </CardTitle>
         <CardDescription>
-          Mesures <code>avatar_av_sync</code> des {ROW_LIMIT} dernières répliques de cet environnement, par langue de session.
-          Écart médian : + image en avance, − voix en avance. « Dans ±{AVATAR_SYNC_TOLERANCE_MS} ms » est un repère pour
-          comparer les langues, pas un seuil de perception : la recette sur ordinateur et iPad tranche.
+          Écart entre la voix et les lèvres sur les {ROW_LIMIT} dernières répliques de cet environnement, par langue de la partie.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span data-testid="locale-avatar-sync-status">
-            {state === "loading" ? "Chargement…" : state === "error" ? "Mesures indisponibles (droits admin ou table voice_turn_events)." : `${rowCount} réplique(s) lue(s).`}
+            {state === "loading" ? "Chargement…" : state === "error" ? "Mesures indisponibles (droits admin ou mesures absentes)." : `${rowCount} réplique(s) lue(s).`}
           </span>
           <Button size="sm" variant="outline" onClick={() => void load()} disabled={state === "loading"}>
             <RefreshCw className="mr-1 h-3 w-3" /> Relire

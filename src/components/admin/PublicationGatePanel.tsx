@@ -13,6 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   LOCALE_ADMIN_NAMES,
@@ -109,7 +110,7 @@ export default function PublicationGatePanel({ reports, loading, onReload, onFin
     if (!report) return;
     const result = await generateMissingDrafts(report);
     const rest = result.unanswered ? `, ${result.unanswered} sans réponse utilisable (toujours manquants)` : "";
-    toast.success(`${result.saved} brouillon(s) LLM enregistré(s)${rest}.`);
+    toast.success(`${result.saved} brouillon(s) IA enregistré(s)${rest}.`);
   });
 
   const validateAll = () => run(async () => {
@@ -123,12 +124,12 @@ export default function PublicationGatePanel({ reports, loading, onReload, onFin
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5" /> Porte de publication — bilan par portée</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <ShieldCheck className="h-5 w-5" /> Bilan avant publication{" "}
+          <InfoHint text="Recalculé à chaque ouverture depuis les textes des écrans, les répliques des personnages, les questions réglées dans cet environnement, les textes des vidéos et les traductions. Le bilan seul ne modifie rien ; les deux boutons « Terminer » écrivent des brouillons ou valident, après confirmation." />
+        </CardTitle>
         <CardDescription>
-          Ce que la porte dirait aujourd'hui, recalculé depuis le catalogue des écrans, les répliques des personnages, les
-          questions réglées dans cet environnement, les textes des vidéos et les traductions communes. <strong>Seuls les
-          écrans bloquent « Publique »</strong> ; les autres portées sont signalées sans bloquer, en attendant la décision
-          d'Ulrich. Rien n'est modifié ici.
+          <strong>Seuls les textes des écrans bloquent « Publique »</strong> ; les autres sont signalés sans bloquer.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -214,7 +215,7 @@ export default function PublicationGatePanel({ reports, loading, onReload, onFin
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm === "drafts"
-                ? `${plan?.calls ?? 0} appel(s) LLM, coût estimé ${formatUsd(plan?.costUsd ?? 0)}, toutes portées. Les brouillons ne sont lus par aucun joueur tant qu'ils ne sont pas validés.`
+                ? `${plan?.calls ?? 0} appel(s) à l'IA, coût estimé ${formatUsd(plan?.costUsd ?? 0)}, toutes portées. Les brouillons ne sont lus par aucun joueur tant qu'ils ne sont pas validés.`
                 : "Tous les brouillons et textes relus à jour, toutes portées. Une traduction validée est lue aussitôt partout où la langue est ouverte : par les testeurs dans les sandboxes et, si la langue y est « Publique », par le public en production."}
             </AlertDialogDescription>
           </AlertDialogHeader>

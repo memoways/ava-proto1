@@ -8,6 +8,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
@@ -102,7 +103,7 @@ export default function CharacterLinesPanel() {
   const generate = () => run(async () => {
     const drafts = await generateLineDrafts(missing, CHARACTERS.find((item) => item.key === character)!.name, locale);
     await saveTranslationDrafts([...drafts].map(([french, value]) => characterLineRow({ character, french, locale, value, origin: "llm" })));
-    toast.success(`${drafts.size} brouillon(s) LLM enregistré(s)`);
+    toast.success(`${drafts.size} brouillon(s) IA enregistré(s)`);
   });
 
   const changeStatus = (row: TranslationRow, status: "reviewed" | "validated") => run(async () => {
@@ -115,11 +116,13 @@ export default function CharacterLinesPanel() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><MessageSquareQuote className="h-5 w-5" /> Répliques scriptées des personnages</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <MessageSquareQuote className="h-5 w-5" /> Répliques scriptées des personnages{" "}
+          <InfoHint text="Sans traduction, la phrase française est dite et signalée. La réplique d'ouverture listée est celle de l'environnement affiché." />
+        </CardTitle>
         <CardDescription>
-          Phrases dites sans passer par le modèle : décrochage, rappel, secours en cas de panne. <strong>Une réplique validée est
-          dite en production dès sa validation</strong>, dans toutes les sandboxes aussi. Sans traduction, la phrase française est
-          dite et signalée. La réplique d'ouverture listée est celle de l'environnement affiché.
+          Phrases écrites d'avance : décrochage, rappel, secours en cas de panne. <strong>Une réplique validée est dite aussitôt,
+          production comprise.</strong>
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -176,7 +179,7 @@ export default function CharacterLinesPanel() {
           <AlertDialogHeader>
             <AlertDialogTitle>Générer {missing.length} brouillon(s) ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Un appel LLM, coût estimé {formatUsd(estimate.costUsd)}. Les brouillons ne sont dits à aucun joueur tant que vous
+              Un appel à l'IA, coût estimé {formatUsd(estimate.costUsd)}. Les brouillons ne sont dits à aucun joueur tant que vous
               ne les validez pas.
             </AlertDialogDescription>
           </AlertDialogHeader>

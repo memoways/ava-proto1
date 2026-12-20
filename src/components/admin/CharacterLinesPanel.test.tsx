@@ -26,9 +26,9 @@ describe("Diffusion › Langues › scripted lines", () => {
   it("lists the French lines, warns about production and shows the cost before any call or write", async () => {
     render(<CharacterLinesPanel />);
     await waitFor(() => expect(screen.getByText("Reprenez, je vous écoute.")).toBeTruthy());
-    expect(screen.getByText(/dite en production dès sa validation/)).toBeTruthy();
+    expect(screen.getByText(/Une réplique validée est dite aussitôt,\s+production comprise/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Brouillons des répliques .*coût estimé/ }));
-    expect(screen.getByText(/Un appel LLM, coût estimé/)).toBeTruthy();
+    expect(screen.getByText(/Un appel à l'IA, coût estimé/)).toBeTruthy();
     expect(generateLineDrafts).not.toHaveBeenCalled();
     expect(upsert).not.toHaveBeenCalled();
   });

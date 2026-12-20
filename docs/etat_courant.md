@@ -1,8 +1,15 @@
+**Admin › Diffusion › Langues claire, lot 1 (20 décembre, code client, aucune migration ni Edge Function)** : la page suit quatre
+questions (langues ouvertes, publication, textes à traduire, écoute et voix) ; « Écoute » n'a plus qu'un champ visible, « Langue
+écoutée », vide par défaut, avec son effet écrit dessous ; le reste est replié avec le nombre de réglages modifiés. Mentions de lot,
+état de chantier et jargon retirés. Aucune donnée changée. **Reste : publication Lovable sur accord d'Ulrich, relecture sur
+sandbox-ulrich, recette d'Ulrich puis de Romed et Benoît (comprendre la page sans aide).** [Plan et inventaire](plan_admin_langues_lisible.md) ·
+[reprise : Appareils](prompt_reprise_admin_appareils_lot_1.md).
+
 **Écoute dans la langue de la session, lot 1 (20 décembre, code client, aucune migration ni Edge Function)** : chaque partie écoute
 sa propre langue (`fr`, `en`, `de`), dans l'appel et le questionnaire, au lieu de deviner la langue (`multi`, depuis le 16 décembre).
 Raison (décision d'Ulrich après les tests) : en français, 94 % des mots retrouvés en `fr` contre 87 % en `multi`, et des mots écrits en
 arabe ou en hébreu. Le personnage répond toujours dans la langue de la partie ; aucun refus. `multi`, `auto` ou `any` dans Admin ›
-Expérience › Langues rend la détection, sans code. Réglages lus : code vide dans les cinq environnements, production comprise, qui
+Diffusion › Langues rend la détection, sans code. Réglages lus : code vide dans les cinq environnements, production comprise, qui
 changera donc aussi à la publication. **Reste : publication Lovable, essai réel sur sandbox (« Ouais », « D'accord », langue `fr` dans
 Admin › Sessions), recette d'Ulrich puis de Benoît (26 décembre). Mesure au banc non rejouée.** [Constat](constat_fins_de_phrases_coupees.md).
 

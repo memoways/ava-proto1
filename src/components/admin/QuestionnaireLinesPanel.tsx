@@ -8,6 +8,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
@@ -96,7 +97,7 @@ export default function QuestionnaireLinesPanel() {
   const generate = () => run(async () => {
     const drafts = await generateQuestionnaireDrafts(missing, locale);
     await saveTranslationDrafts([...drafts].map(([french, value]) => questionnaireLineRow({ french, locale, value, origin: "llm" })));
-    toast.success(`${drafts.size} brouillon(s) LLM enregistré(s)`);
+    toast.success(`${drafts.size} brouillon(s) IA enregistré(s)`);
   });
 
   const changeStatus = (row: TranslationRow, status: "reviewed" | "validated") => run(async () => {
@@ -109,12 +110,12 @@ export default function QuestionnaireLinesPanel() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><ListChecks className="h-5 w-5" /> Questions du questionnaire à la voix</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <ListChecks className="h-5 w-5" /> Questions du questionnaire à la voix{" "}
+          <InfoHint text="Sans traduction, la question française est posée et signalée. Une question réécrite en français perd sa traduction et réapparaît ici comme manquante. Les titres, boutons et consentements du questionnaire sont avec les textes des écrans." />
+        </CardTitle>
         <CardDescription>
-          Les six questions et les questions complémentaires écrites dans Données › Questionnaires. <strong>Une question
-          validée est posée en production dès sa validation</strong>, dans toutes les sandboxes aussi. Sans traduction, la question
-          française est posée et signalée. Une question réécrite en français n'a plus de traduction : elle réapparaît ici comme manquante.
-          Les textes fixes du questionnaire (titres, boutons, consentements) sont dans le catalogue de l'interface, plus haut.
+          Les questions écrites dans Données › Questionnaires. <strong>Une question validée est posée aussitôt, production comprise.</strong>
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -165,7 +166,7 @@ export default function QuestionnaireLinesPanel() {
           <AlertDialogHeader>
             <AlertDialogTitle>Générer {missing.length} brouillon(s) ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Un appel LLM, coût estimé {formatUsd(estimate.costUsd)}. Les brouillons ne sont posés à aucun joueur tant que vous
+              Un appel à l'IA, coût estimé {formatUsd(estimate.costUsd)}. Les brouillons ne sont posés à aucun joueur tant que vous
               ne les validez pas.
             </AlertDialogDescription>
           </AlertDialogHeader>
