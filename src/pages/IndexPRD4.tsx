@@ -202,6 +202,7 @@ import { requestGamiwaysNews } from "@/services/newsletterSubscribe";
 import GumletVideoPlayer, { type GumletVideoPlayerHandle } from "@/components/GumletVideoPlayer";
 import CinematicLiveRating from "@/components/CinematicLiveRating";
 import CinematicCommentPanel from "@/components/CinematicCommentPanel";
+import { EMPTY_AUTO_OPEN_MEMORY, noteMicCutByPlayer, noteMicOpened, shouldAutoOpenMic, type MicOpenTrigger } from "@/services/autoOpenMic";
 import { buildCommentRow, COMMENT_REPLY_SETTLE_MS, commentContext, conversationMicHold, defaultCommentChoice, replyBusy, saveComment, type CommentChoice, type CommentContext, type CommentPhase, type TurnCinematic } from "@/services/cinematicComment";
 import { createLiveRatingRecorder, liveRatingTarget, type CinematicRatingScore } from "@/services/cinematicLiveRating";
 import {
@@ -385,6 +386,13 @@ const IndexPRD4 = () => {
   const setOpeningPending = useCallback((pending: boolean) => {
     openingPendingRef.current = pending;
     setOpeningPendingState(pending);
+  }, []);
+  // Micro ouvert d'office (C1, lot 1): the call whose greeting has been said, and the per-call memory
+  // (automatic attempt made, microphone cut by the player). `docs/plan_micro_ouvert_d_office.md`.
+  const [greetingDoneCallId, setGreetingDoneCallId] = useState<string | null>(null);
+  const autoOpenMemoryRef = useRef(EMPTY_AUTO_OPEN_MEMORY);
+  const markGreetingDone = useCallback(() => {
+    setGreetingDoneCallId(currentCall(conversationRef.current)?.callStart?.id ?? null);
   }, []);
   const handsFreeTimerRef = useRef<number | null>(null);
   // Latency audit A1: souvenir search started during the end-of-speech silence. It decides nothing.
@@ -747,6 +755,7 @@ const IndexPRD4 = () => {
     initialGreetingRef.current?.abort('experience-cleanup');
     initialGreetingRef.current = null;
     setOpeningPending(false);
+    setGreetingDoneCallId(null);
     detectorRef.current?.stop(); detectorRef.current = null;
     acousticRef.current?.reset(); acousticVoiceRef.current = false;
     streamedVoiceRef.current = null; rescueLifetimeRef.current.abort(); rescueRef.current.clear(); handsFreeNeedsRearmRef.current = false;
@@ -1799,11 +1808,13 @@ const IndexPRD4 = () => {
     if (!isCurrent()) return;
 
     setAudioState("idle");
+    markGreetingDone();
   }, [
     activateTTSFallback,
     addMessage,
     cleanupAudio,
     loadSessionVideoSettings,
+    markGreetingDone,
     prepareCall,
     renderResponseText,
     setAudioState,
@@ -1814,14 +1825,14 @@ const IndexPRD4 = () => {
   ]);
 
 
-  const beginInputTelemetry = useCallback((mode: "push_to_talk" | "hands_free") => {
+  const beginInputTelemetry = useCallback((mode: "push_to_talk" | "hands_free", micOpen?: MicOpenTrigger) => {
     inputTelemetryRef.current?.finish("cancelled");
     const turnIndex = conversationRef.current.filter((message) => message.role === "user").length + 1;
     const runtime = getRuntimeContext();
     const telemetry = createVoiceTurnV2({
       session_id: sessionIdRef.current, turn_id: createVoiceTurnId(sessionIdRef.current, turnIndex), turn_index: turnIndex,
       character: activeCharacterRef.current, environment_id: runtime.environmentId, context_type: runtime.contextType,
-      input_mode: mode, latency_origin: "capture_start",
+      input_mode: mode, latency_origin: "capture_start", ...(micOpen ? { mic_open: micOpen } : {}),
     }, performance.now(), recordVoiceTurnV2);
     inputTelemetryRef.current = telemetry;
     return telemetry;
@@ -3984,7 +3995,9 @@ const IndexPRD4 = () => {
     startSouvenirPrefetchRef.current();
   };
 
-  const handleToggleHandsFree = useCallback(async () => {
+  // `trigger`: who opens the microphone (telemetry only). The button passes "player", the automatic opening
+  // "auto"; every re-opening after a video, a comment or a lost microphone keeps the default "rearm".
+  const handleToggleHandsFree = useCallback(async (trigger: MicOpenTrigger = "rearm") => {
     if (endedRef.current || openingPendingRef.current) return;
     if (handsFreeListeningRef.current) {
       handsFreeNeedsRearmRef.current = false;
@@ -4000,7 +4013,9 @@ const IndexPRD4 = () => {
     }
     let initialStream: Promise<MediaStream> | undefined;
     handsFreeStartingRef.current = true;
-    beginInputTelemetry("hands_free");
+    // One automatic attempt per call: any opening, failed or not, counts as it.
+    autoOpenMemoryRef.current = noteMicOpened(autoOpenMemoryRef.current, currentCall(conversationRef.current)?.callStart?.id ?? null);
+    beginInputTelemetry("hands_free", trigger);
     try {
       initialStream = navigator.mediaDevices?.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -4043,7 +4058,7 @@ const IndexPRD4 = () => {
       preloadRescueRef.current(activeCharacterRef.current, activeVoiceIdRef.current ?? undefined, activeTTSProviderIdRef.current ?? undefined);
       setHandsFreeListening(true);
       if (!isProcessingRef.current) setAudioState("idle");
-      trackEvent("prd4_hands_free_started", { session_id: sessionIdRef.current, ...handsFreeSettingsRef.current });
+      trackEvent("prd4_hands_free_started", { session_id: sessionIdRef.current, trigger, ...handsFreeSettingsRef.current });
     } catch (err) {
       void initialStream?.then((stream) => stream.getTracks().forEach((track) => track.stop())).catch(() => {});
       if (err instanceof Error && err.name === "StaleCaptureError") {
@@ -4059,7 +4074,7 @@ const IndexPRD4 = () => {
       const micError = describeMicStartError(err);
       inputTelemetryRef.current?.captureError({ kind: micError.kind, name: micError.name, message: micError.message });
       finishInputTelemetry("failed");
-      trackEvent("prd4_mic_start_failed", { session_id: sessionIdRef.current, mode: "hands_free", kind: micError.kind, error_name: micError.name });
+      trackEvent("prd4_mic_start_failed", { session_id: sessionIdRef.current, mode: "hands_free", trigger, kind: micError.kind, error_name: micError.name });
       console.warn("[PRD4] hands-free start failed:", err);
       handsFreeListeningRef.current = false;
       setHandsFreeListening(false);
@@ -4076,7 +4091,22 @@ const IndexPRD4 = () => {
     }
   }, [beginInputTelemetry, createSTT, finishInputTelemetry, incrementPttError, setAudioState, teardownSTT]);
 
-  rearmHandsFreeRef.current = handleToggleHandsFree;
+  rearmHandsFreeRef.current = () => handleToggleHandsFree("rearm");
+
+  // Micro ouvert d'office (C1, lot 1): once per call, after the greeting, when nothing holds the microphone.
+  useEffect(() => {
+    const inCall = state.phase === "conversation_max" && !endedRef.current;
+    const held = conversationMicHold({ videoPlaying: Boolean(activeVideo), inConversation: state.phase === "conversation_max", commentOpen: commentActive }).blocked
+      || cinematicHoldsInput(cinematic);
+    if (!shouldAutoOpenMic({
+      handsFree: handsFreeEnabled, inCall, callId: currentCall(conversationRef.current)?.callStart?.id ?? null,
+      openingPending, greetingDoneCallId, held,
+      listeningOrStarting: handsFreeListening || handsFreeListeningRef.current || handsFreeStartingRef.current || handsFreeNeedsRearmRef.current,
+      memory: autoOpenMemoryRef.current,
+    })) return;
+    micRecoveryRef.current.reset(); micGaveUpRef.current = false;
+    void handleToggleHandsFree("auto");
+  }, [activeVideo, cinematic, commentActive, greetingDoneCallId, handleToggleHandsFree, handsFreeEnabled, handsFreeListening, openingPending, state.phase]);
 
   scheduleMicRecoveryRef.current = (reason: string) => {
     if (endedRef.current) return false;
@@ -4362,11 +4392,13 @@ const IndexPRD4 = () => {
       handoffSnapshotRef.current = await writeHandoffSnapshot(saved, next, undefined, history, controller.signal);
       if (!current()) return;
       setAudioState('idle');
+      markGreetingDone();
       if (output.status !== 'played') toast({ title: sessionUiText("notice.voiceTitle"), description: sessionUiText("notice.callOpenText"), variant: 'destructive' });
     } catch (error) {
       if (!current()) return;
       if (committed) {
         setAudioState('idle');
+        markGreetingDone();
         toast({ title: sessionUiText("notice.openSaveCheckTitle"), description: sessionUiText("notice.reloadBeforeText"), variant: 'destructive' });
       } else {
         openingCommitRef.current = null;
@@ -4763,7 +4795,12 @@ const IndexPRD4 = () => {
               handsFree={handsFreeEnabled}
               handsFreeListening={handsFreeListening}
               openingPending={openingPending}
-              onToggleHandsFree={() => { micRecoveryRef.current.reset(); micGaveUpRef.current = false; void handleToggleHandsFree(); }}
+              onToggleHandsFree={() => {
+                micRecoveryRef.current.reset(); micGaveUpRef.current = false;
+                // The player's own cut holds until the next call.
+                if (handsFreeListeningRef.current) autoOpenMemoryRef.current = noteMicCutByPlayer(autoOpenMemoryRef.current, currentCall(conversationRef.current)?.callStart?.id ?? null);
+                void handleToggleHandsFree("player");
+              }}
               onHangUp={handleHangUp}
               streamingAvatarActive={streamingAvatarActive}
               streamingAvatarState={streamingAvatarState}

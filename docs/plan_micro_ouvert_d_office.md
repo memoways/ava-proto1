@@ -1,6 +1,7 @@
 # Micro ouvert d'office — plan et prompt du lot 1 (C1 des tests de décembre)
 
-**État : plan proposé le 20 décembre 2026, à valider par Ulrich. Aucun code écrit.**
+**État : plan validé par Ulrich le 20 décembre 2026 (décisions 1A et 2A), lot 1 réalisé (voir « Exécution »).
+Non publié ; pas essayé en usage réel.**
 Tâche Notion : <https://app.notion.com/p/43c62322e5958119ad5cc7c55e56ed9d> (point C1).
 Origine : [prompt de reprise du lot 1](https://github.com/memoways/ava-proto1/blob/claude/affectionate-mccarthy-ugvs6k/docs/prompt_reprise_micro_ouvert_lot_1.md) (PR memoways/ava-proto1#578, non fusionnée).
 
@@ -33,7 +34,7 @@ Origine : [prompt de reprise du lot 1](https://github.com/memoways/ava-proto1/bl
 
 Rien n'est à changer chez Benoît. **Mais la production a aussi le mains libres activé.**
 
-## Deux décisions pour Ulrich avant le code
+## Deux décisions pour Ulrich avant le code (tranchées le 20 décembre : 1A et 2A)
 
 1. **Production.** Le site Lovable est unique : publier pour sandbox-benoit publie aussi pour la production. Comme
    le mains libres y est activé, le micro s'y ouvrira d'office dès la publication. Options :
@@ -101,7 +102,7 @@ Schémas : vérifier dans `docs/schemas/README.md` si l'ouverture du micro y est
 ## Après ce lot
 
 C1 couvre aussi le micro du questionnaire à la voix : il n'est pas dans ce lot. Un lot 2 est à prévoir s'il faut
-l'ouvrir d'office aussi (prompt `docs/prompt_reprise_micro_ouvert_lot_2.md` à livrer à la clôture du lot 1).
+l'ouvrir d'office aussi : [prompt de reprise du lot 2](prompt_reprise_micro_ouvert_lot_2.md), décision d'Ulrich d'abord.
 
 ## Prompt d'exécution du lot 1 (après validation)
 
@@ -114,3 +115,37 @@ seule entrée STT, langue de reconnaissance inchangée (C2), Base Caractères en
 Mets à jour `docs/etat_courant.md`, le CHANGELOG, ce plan et la tâche Notion (point C1). Termine par le prompt du lot 2
 s'il y en a un, avec cette même obligation, sinon dis qu'aucun lot ne suit. Première action : `git fetch origin main &&
 git status`, puis créer `src/services/autoOpenMic.ts` et son test.
+
+## Exécution du lot 1 (20 décembre 2026)
+
+Décisions d'Ulrich : **1A** (la production change aussi à la publication) et **2A** (migration des traductions).
+
+- `src/services/autoOpenMic.ts` : règle pure `shouldAutoOpenMic` et mémoire par appel (`noteMicOpened`,
+  `noteMicCutByPlayer`) ; 10 tests unitaires (accueil en attente ou en cours, vidéo ou commentaire, appel terminé,
+  déjà essayé, coupé par le joueur, nouvel appel, mains libres éteint).
+- `src/pages/IndexPRD4.tsx` : `markGreetingDone` en fin d'accueil des deux chemins d'appel (y compris l'accueil en
+  échec) ; un effet applique la règle et appelle `handleToggleHandsFree("auto")` ; le bouton passe `"player"` et note
+  la coupure volontaire ; les réouvertures après vidéo, commentaire ou perte gardent `"rearm"` ; `cleanupAudio`
+  remet « accueil fini » à zéro. Un échec suit le parcours existant (toast au premier essai, relance par le bouton).
+- Télémétrie : `mic_open` (`auto`, `player`, `rearm`) dans le JSON du tour (`voice_turn_events.metadata_json`) et
+  `trigger` dans `prd4_hands_free_started` et `prd4_mic_start_failed`. Aucune colonne.
+- Libellé : l'interface tutoie partout, donc **« Micro coupé — touche pour parler »** (téléphone, tablette) et
+  **« Micro coupé — clique pour parler »** (ordinateur), au lieu de « touchez ». Ils remplacent « Active le micro, puis
+  parle librement » (clé `conversation.handsFreeHint` retirée du catalogue).
+- `supabase/migrations/20261220200000_translations_mic_muted.sql` : anglais validé (« Mic off — tap to speak »,
+  « Mic off — click to speak »), allemand relu (« Mikrofon aus — zum Sprechen tippen / klicken »), sans écraser une
+  traduction existante. **À appliquer par le chat Lovable** ; d'ici là, une session anglaise lit ce libellé en français.
+- E2E : nouveau test « micro ouvert d'office » (ouvert sans clic après l'accueil, réponse au joueur, `mic_open: auto`,
+  coupé par le joueur et resté coupé, rouvert au rappel d'Emma depuis la grille). Les tests mains libres qui cliquaient
+  pour ouvrir le micro attendent maintenant son ouverture seule (`expectMicOpenedByItself`), sauf « texte en flux »,
+  où chaque voix dure 20 s : le joueur y ouvre le micro pendant l'accueil, comme avant. « F2 : mains libres, STT
+  abandonné… » attend le micro rouvert au rappel ; la nouvelle parole simulée pour Emma y est admise, la garde porte
+  sur l'absence de la parole de l'ancien appel dans tout appel au personnage et dans le journal.
+- Vérifications locales : qualité et garde vertes ; e2e Chromium verts pour le domaine. Échecs hors lot, identiques sur
+  main dans ce conteneur : « expiration technique sur grille » et « invitation sandbox… rechargement » ; WebKit absent
+  ici (tests iPhone/iPad laissés à la CI). Téléphone vérifié en émulation Pixel 7 : libellé « touche pour parler »
+  lisible au-dessus du bouton.
+- Schémas : le schéma 2 dit « micro ouvert (mains libres) ou bouton » ; il reste juste, aucune mise à jour.
+
+Limites : l'ouverture attend la fin de l'accueil (quelques secondes sans micro) ; non essayé sur un vrai téléphone (émulation seulement) ;
+la production change dès la publication (décision 1A).

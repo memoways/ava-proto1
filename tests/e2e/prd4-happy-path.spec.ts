@@ -873,6 +873,11 @@ const HANDOFF_TURNS = [
   "Je suis là pour écouter sans te juger.",
 ];
 
+/** Micro ouvert d'office (C1, lot 1): in hands-free mode the call microphone opens by itself after the greeting. */
+async function expectMicOpenedByItself(page: Page) {
+  await expect(page.getByRole("button", { name: "Couper le micro" })).toBeVisible({ timeout: 10_000 });
+}
+
 async function startCharacterConversation(page: Page, character: "Max" | "Emma", path = '/') {
   await page.goto(path);
   await page.getByRole("button", { name: "Commencer" }).click();
@@ -1001,7 +1006,8 @@ for (const mode of ['clic', 'mains libres'] as const) {
     await page.keyboard.press('Space');
     await expect(page.getByRole('button', { name: handsFree ? 'Couper le micro' : "Arrêter l'enregistrement" })).toHaveCount(0);
     release();
-    await expect(mic).toBeEnabled();
+    // Hands free: once the greeting is said, the microphone opens by itself (C1, lot 1).
+    await expect(handsFree ? page.getByRole('button', { name: 'Couper le micro' }) : mic).toBeEnabled({ timeout: 10_000 });
     await expect.poll(() => (fakes.getSessionRow().conversation_log as unknown[] | undefined)?.length ?? 0).toBeGreaterThan(0);
     await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
     await expect(page.getByRole('button', { name: 'Terminer et répondre au questionnaire', exact: true })).toBeVisible();
@@ -1533,7 +1539,7 @@ test("capture remplacée : couper puis réactiver le micro pendant un flush main
   await page.getByRole("button", { name: "Appeler Max" }).click();
   await expect.poll(() => page.evaluate(() =>
     (window as Window & { __e2eAudioState?: { ended: number } }).__e2eAudioState?.ended ?? 0), { timeout: 10_000 }).toBeGreaterThan(0);
-  await page.getByRole("button", { name: "Activer le micro" }).click();
+  await expectMicOpenedByItself(page);
   await expect.poll(() => page.evaluate(() =>
     (window as Window & { __e2eSTTFinals?: number }).__e2eSTTFinals ?? 0)).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Couper le micro" }).click();
@@ -1734,7 +1740,7 @@ async function speakWhileGmDecides(page: Page, fakes: Awaited<ReturnType<typeof 
   const recognize = (text: string) => page.evaluate(value =>
     (window as Window & { __e2eRecognize?: (text: string) => void }).__e2eRecognize?.(value), text);
   await startCharacterConversation(page, "Max");
-  await page.getByRole("button", { name: "Activer le micro" }).click();
+  await expectMicOpenedByItself(page);
   await expect.poll(fakes.getGmPostTurnCount, { timeout: 10_000 }).toBe(1);
   for (const [index, text] of ["Que sais-tu au sujet d'Ava ?", "Montre-moi le souvenir familial."].entries()) {
     await expect(page.getByRole("status")).toHaveText(/À l'écoute/, { timeout: 10_000 });
@@ -2700,7 +2706,7 @@ test("P2 : candidat rejeté réversible puis correction sur un mot, UI voix seul
     p2: true, handsFree: true, incrementalOutput: true, ttsSuccess: true, maxResponse: "Bonjour. Je vous écoute.",
   });
   await startCharacterConversation(page, "Max");
-  await page.getByRole("button", { name: "Activer le micro" }).click();
+  await expectMicOpenedByItself(page);
   await expect.poll(fakes.getMaxTurnCount).toBe(1);
   await expect(page.getByRole("status")).toHaveText(/Max répond/);
   await expect(page.getByText("Bonjour Max, je suis là pour écouter.", { exact: false })).toBeVisible();
@@ -2729,7 +2735,7 @@ test("P2 : candidat rejeté réversible puis correction sur un mot, UI voix seul
 
 test("P2 : couper le micro pendant un candidat suspendu reprend la même réponse", async ({ page }) => {
   const fakes = await installNetworkFakes(page, ["Bonjour Max, je suis là."], { p2: true, handsFree: true, incrementalOutput: true, ttsSuccess: true, maxResponse: "Bonjour. Je vous écoute." });
-  await startCharacterConversation(page, "Max");await page.getByRole("button", { name: "Activer le micro" }).click();
+  await startCharacterConversation(page, "Max");await expectMicOpenedByItself(page);
   await expect(page.getByRole("status")).toHaveText(/Max répond/);
   await page.evaluate(() => (window as Window & { __e2eSpeech?: (value: boolean) => void }).__e2eSpeech?.(true));
   await page.waitForTimeout(220);await page.getByRole("button", { name: "Couper le micro" }).click();
@@ -2743,7 +2749,7 @@ test("P2 : couper le micro pendant un candidat suspendu reprend la même répons
 
 test("P2 : perte du micro sans candidat arrête sortie et génération", async ({ page }) => {
   const fakes = await installNetworkFakes(page, ["Bonjour Max, je suis là."], { p2: true, handsFree: true, incrementalOutput: true, ttsSuccess: true, maxResponse: "Bonjour. Je vous écoute." });
-  await startCharacterConversation(page, "Max");await page.getByRole("button", { name: "Activer le micro" }).click();
+  await startCharacterConversation(page, "Max");await expectMicOpenedByItself(page);
   await expect(page.getByRole("status")).toHaveText(/Max répond/);
   await page.evaluate(() => (window as Window & { __e2eLoseMicrophone?: () => void }).__e2eLoseMicrophone?.());
   await expect.poll(() => fakes.getVoiceEvents().some(event => event.status === "cancelled")).toBe(true);
@@ -2898,6 +2904,31 @@ test('F2 : Max → grille → Emma → grille → Max conserve expérience, budg
 });
 
 
+test("micro ouvert d'office (C1, lot 1) : ouvert après l'accueil, coupé par le joueur jusqu'à la fin de l'appel, rouvert au rappel", async ({ page }) => {
+  test.setTimeout(90_000);
+  const fakes = await installNetworkFakes(page, ["Bonjour Max, je t'écoute."], { handsFree: true, ttsSuccess: true, characterOpenings: true });
+  await startCharacterConversation(page, "Max");
+  // No click: the microphone opens by itself once the greeting is said, and the player's words get an answer.
+  await waitForOpeningPlayed(page);
+  await expectMicOpenedByItself(page);
+  await expect.poll(fakes.getMaxTurnCount, { timeout: 10_000 }).toBe(1);
+  await expect.poll(() => fakes.getVoiceEvents().some(event => event.mic_open === "auto")).toBe(true);
+  // The player cuts it: it stays cut, and says so, until the end of the call.
+  await expect(page.getByRole("button", { name: "Couper le micro" })).toBeEnabled({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Couper le micro" }).click();
+  await expect(page.getByRole("button", { name: "Activer le micro" })).toBeVisible();
+  await expect(page.getByText(/^Micro coupé — (clique|touche) pour parler$/)).toBeVisible();
+  await page.waitForTimeout(2_000);
+  await expect(page.getByRole("button", { name: "Activer le micro" })).toBeVisible();
+  // A new call from the grid opens it again.
+  await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Appeler Emma", exact: true })).toBeVisible();
+  await page.waitForTimeout(2_000);
+  await page.getByRole("button", { name: "Appeler Emma", exact: true }).click();
+  await expectMicOpenedByItself(page);
+  await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
+});
+
 test('F2 : fermeture hors réseau, recharge puis réessai avant rappel sans perdre la pause', async ({ page }) => {
   const fakes = await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true });
   let offline = false;
@@ -2945,15 +2976,19 @@ for (const handsFree of [false, true]) {
     const fakes = await installNetworkFakes(page, ['OLD_CALL_PRIVATE_F2'], { ttsSuccess: true, characterOpenings: true,
       handsFree, delayFirstSTTFinalMs: 10000 });
     await startCharacterConversation(page, 'Max');
-    if (handsFree) await page.getByRole('button', { name: 'Activer le micro' }).click();
+    if (handsFree) await expectMicOpenedByItself(page);
     else await page.getByRole('button', { name: "Démarrer l'enregistrement" }).click();
     await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
     await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeVisible();
     await expect(page.getByText('Sauvegarde de la fermeture…', {exact:true})).toHaveCount(0);
     await page.getByRole('button', { name: 'Appeler Emma', exact: true }).click();
-    await expect(page.getByRole('button', { name: handsFree ? 'Activer le micro' : "Démarrer l'enregistrement" })).toBeEnabled({timeout:15000});
+    // Mains libres : le rappel rouvre le micro de lui-même (C1, lot 1).
+    await expect(page.getByRole('button', { name: handsFree ? 'Couper le micro' : "Démarrer l'enregistrement" })).toBeEnabled({timeout:15000});
     await page.waitForTimeout(6500);
-    expect(fakes.getMaxTurnCount()).toBe(0);
+    // Mains libres : le micro rouvert d'office capte une nouvelle parole simulée
+    // pour Emma ; seul compte que la parole de l'ancien appel n'arrive nulle part.
+    if (!handsFree) expect(fakes.getMaxTurnCount()).toBe(0);
+    expect(fakes.getCharacterCalls().join(' ')).not.toContain('OLD_CALL_PRIVATE_F2');
     expect(JSON.stringify(fakes.getSessionRow().conversation_log)).not.toContain('OLD_CALL_PRIVATE_F2');
     expect(fakes.getSessionInsertCount()).toBe(1);
   });
@@ -3388,6 +3423,7 @@ test("texte en flux : une réplique coupée pendant que le modèle écrit encore
     };
   }, heard);
   await startCharacterConversation(page, "Max");
+  // Every voice lasts 20 s here, greeting included: the player opens the microphone during it.
   await page.getByRole("button", { name: "Activer le micro" }).click();
   await expect.poll(fakes.getTtsText).toContain("longue soirée");
   await page.waitForTimeout(2_500);

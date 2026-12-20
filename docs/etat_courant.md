@@ -1,3 +1,11 @@
+**Micro ouvert d'office, lot 1 (20 décembre, code client, une migration de données, aucune Edge Function)** : en mains libres, le
+micro de l'appel s'ouvre seul une fois l'accueil du personnage enregistré et dit, s'il n'est retenu par aucune vidéo ni commentaire.
+Un seul essai par appel ; coupé par le joueur, il reste coupé jusqu'à la fin de l'appel ; un nouvel appel le rouvre. Micro coupé :
+« Micro coupé — touche (clique) pour parler ». Télémétrie : `mic_open` `auto`, `player` ou `rearm`. Mains libres lu le 20 décembre :
+**activé partout, production comprise** ; décision d'Ulrich (1A) : la production change aussi à la publication. **Reste : migration
+`20261220200000_translations_mic_muted.sql` par le chat Lovable, publication, essai réel sur sandbox, recette d'Ulrich puis de Benoît
+(26 décembre).** [Plan](plan_micro_ouvert_d_office.md) · [reprise lot 2](prompt_reprise_micro_ouvert_lot_2.md).
+
 **Fins de réplique parasites (20 décembre, code client, aucune migration ni Edge Function)** : Max et Emma prononçaient parfois un mot
 sans rapport après leur dernière phrase (« …l’approcher. unerquicklich… », « …la retrouver._RGCTX… ») : 5 réponses sur 1283 en décembre.
 Le filtre du 3 décembre ne voyait qu'un mot collé au point ; il voit maintenant aussi un mot en minuscule après « . » et une espace, et un

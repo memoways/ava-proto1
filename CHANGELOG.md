@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Micro ouvert d'office, lot 1] — 2026-12-20
+
+### Changed
+- Mains libres : le micro de l'appel s'ouvre seul après l'accueil du personnage, une fois par appel (premier appel, grille, raccourci, rappel). Il attend la fin d'une vidéo ou d'un commentaire. Un joueur qui coupe le micro le garde coupé jusqu'à la fin de l'appel ; un nouvel appel le rouvre. Un échec suit le parcours existant (message, relance par le bouton).
+- Micro coupé : « Micro coupé — touche pour parler » (téléphone, tablette) ou « Micro coupé — clique pour parler » (ordinateur), au lieu de « Active le micro, puis parle librement ».
+
+### Added
+- `src/services/autoOpenMic.ts` : règle d'ouverture, testée seule.
+- Télémétrie : `mic_open` (`auto`, `player`, `rearm`) dans le tour, `trigger` dans `prd4_hands_free_started` et `prd4_mic_start_failed`. Aucune colonne.
+- Migration de données `20261220200000_translations_mic_muted.sql` : anglais validé, allemand relu.
+
+### Limits
+- Le mains libres est activé en production : la publication y ouvre aussi le micro seul (décision d'Ulrich, 20 décembre). Migration à appliquer par Lovable ; non publié, non essayé en usage réel ni sur un vrai téléphone.
+
 ## [Fins de réplique parasites] — 2026-12-20
 
 ### Fixed

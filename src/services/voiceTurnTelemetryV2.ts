@@ -69,6 +69,8 @@ export interface VoiceTurnV2 {
   environment_id: string;
   context_type: string;
   input_mode: "push_to_talk" | "hands_free" | "text";
+  /** Hands-free capture: who opened the microphone (micro ouvert d'office, C1 lot 1). JSON only, no column. */
+  mic_open?: import("./autoOpenMic").MicOpenTrigger;
   latency_origin: "capture_start" | "ptt_release" | "app_turn_decision" | "transcript_final" | "text_submitted";
   code_version: string;
   prompt_version: string | null;
@@ -142,7 +144,7 @@ export function projectServerObservation(input: ServerObservation, clientOrigin?
   };
 }
 export function createVoiceTurnV2(
-  context: Pick<VoiceTurnV2, "session_id" | "turn_id" | "turn_index" | "character" | "environment_id" | "context_type" | "input_mode" | "latency_origin">,
+  context: Pick<VoiceTurnV2, "session_id" | "turn_id" | "turn_index" | "character" | "environment_id" | "context_type" | "input_mode" | "latency_origin" | "mic_open">,
   originAt: number,
   emit: (event: "voice_turn_started" | "voice_turn_finished" | "voice_turn_gm", value: VoiceTurnV2) => void,
 ) {
