@@ -309,7 +309,7 @@ const ConversationScreen = ({
       <>
         <p role="status" aria-live="polite" className={statusClass}>
           {canSpeakDot}
-          {!handsFreeListening && (audioState === "idle" || audioState === "user_speaking") && (openingPending ? uiText("conversation.wait") : uiText("conversation.handsFreeHint"))}
+          {!handsFreeListening && (audioState === "idle" || audioState === "user_speaking") && (openingPending ? uiText("conversation.wait") : touchTargets ? uiText("conversation.micMutedTap") : uiText("conversation.micMutedClick"))}
           {audioState === "mic_starting" && uiText("conversation.micStarting")}
           {handsFreeListening && audioState === "idle" && uiText("conversation.listening")}
           {handsFreeListening && audioState === "user_speaking" && uiText("conversation.hearing")}
