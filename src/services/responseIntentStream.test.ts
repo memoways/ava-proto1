@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ResponseIntentParser, SPEECH_BOUNDARY, ACTIVE_RESPONSE_STREAM_CONTRACT, buildResponseStreamContract, isResponseStreamContractVariant } from './responseIntentStream';
+import { ResponseIntentParser, SPEECH_BOUNDARY, stripTrailingGarble, ACTIVE_RESPONSE_STREAM_CONTRACT, buildResponseStreamContract, isResponseStreamContractVariant } from './responseIntentStream';
 const context = { characterKey: 'max' as const, displayName: 'Max Lorenzo', characterId: '11111111-1111-4111-8111-111111111111', notionPageId: '30362322e5958011ad7bffb1ed6772bc', environmentId: 'sandbox-ulrich', promptUpdatedAt: '2026-10-13T00:00:00Z' };
 const header = JSON.stringify({ goal: 'Rassurer sans divulguer', points: ['Écouter'] }) + SPEECH_BOUNDARY;
 function parser() { const spoken: string[] = []; const intents: unknown[] = []; return { spoken, intents, p: new ResponseIntentParser(context, i => intents.push(i), s => spoken.push(s)) }; }
@@ -51,6 +51,16 @@ describe('stray tail at the end of a reply (3 Dec 2026)', () => {
     ['Après ça… je ne sais pas si elle voudra encore m’entendre. авази…', 'Après ça… je ne sais pas si elle voudra encore m’entendre.'],
     ['J’ai menti sur ce que j’avais fait de lui. ગંભ', 'J’ai menti sur ce que j’avais fait de lui.'],
     ['Quand tout ça sera allé jusqu’au bout. ฝ่ายขายข่าว…', 'Quand tout ça sera allé jusqu’au bout.'],
+    // 20 Dec 2026, gpt-5.6-luna: the four heard since the first guard (15, 16 and 20 Dec ×2), then other languages.
+    ['Je voudrais la faire sortir, mais je ne sais même pas si quelqu’un nous laissera l’approcher. unerquicklich…',
+      'Je voudrais la faire sortir, mais je ne sais même pas si quelqu’un nous laissera l’approcher.'],
+    ['J’ai dit que je ne sais pas ce qui va se passer pour Mona. Elle est dans un camp, et Ava vient seulement de l’apprendre… elle espérait la retrouver._RGCTX…',
+      'J’ai dit que je ne sais pas ce qui va se passer pour Mona. Elle est dans un camp, et Ava vient seulement de l’apprendre… elle espérait la retrouver.'],
+    ['Pour que ça me laisse tranquille. Il a trouvé la clé sans chercher. geschniegelt…', 'Pour que ça me laisse tranquille. Il a trouvé la clé sans chercher.'],
+    ['Je ne sais pas comment la regarder après avoir pointé ce fusil sur elle. qa…', 'Je ne sais pas comment la regarder après avoir pointé ce fusil sur elle.'],
+    ['She went out. I never saw her again. unerquicklich…', 'She went out. I never saw her again.'],
+    ['Sie ist gegangen. Ich weiß es nicht. geschniegelt…', 'Sie ist gegangen. Ich weiß es nicht.'],
+    ['Il est parti tôt. _RGCTX', 'Il est parti tôt.'],
   ])('never speaks it: %s', (speech, expected) => {
     expect(say(speech)).toBe(expected);
   });
@@ -63,9 +73,28 @@ describe('stray tail at the end of a reply (3 Dec 2026)', () => {
     'Je ne sais pas… vraiment',
     'On prend des choses, p.ex',
     'Tout est sur memoways.com.',
+    // 20 Dec 2026: real endings of the same shape that must stay whole.
+    'Elle est enfermée. Je... je peux aller voir si elle veut. Mais...',
+    'Je n’arrive pas à imaginer. Je... C’est... c’est vide. Je...',
+    'Il dormait sous les poutres, là, à la montagne. Les autres, non. Je…',
+    'Je ne sais pas. Peut-être…',
+    'Je l’ai vu partir… et puis… rien…',
+    'I don’t know. Maybe…',
+    'Ich weiß nicht. Vielleicht…',
+    'Er hat es gesagt. Und dann… nichts.',
   ])('keeps legitimate speech: %s', speech => {
     const out = say(speech);
     expect(out.replace(/…$/, '')).toBe(speech.replace(/…$/, ''));
+  });
+});
+describe('stripTrailingGarble leaves the hang-up marker and a lower case after « ? » alone', () => {
+  it.each([
+    'Tu veux savoir ? non…',
+    'Écoute, j\'ai plus envie de discuter avec toi. [END_CALL]…',
+    'Listen, I don\'t want to talk to you anymore. [END_CALL]',
+    'Écoute, j\'ai plus envie de discuter avec toi. [END_CALL].',
+  ])('%s', text => {
+    expect(stripTrailingGarble(text)).toBe(text);
   });
 });
 describe('P1 private intent and safe speech', () => {

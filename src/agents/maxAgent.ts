@@ -2,7 +2,7 @@ import { WATCHED_VIDEOS_SECTION_TITLE } from "@/services/watchedVideoMemory";
 import { CHARACTER_TIME_CUE_PHASES, CHARACTER_TIME_CUE_SUFFIX, CHARACTER_TIME_CUE_THRESHOLDS } from "@/services/characterTimeCues";
 import { trimRagContextToWholeSouvenirs } from "@/services/ragService";
 import { describeReplyLimit, type ReplyLimit } from "@/services/speechPace";
-import { buildResponseStreamContract, PRIVATE_HEADER_REMINDER, ResponseIntentParser, validateRecoverySpeech, type ResponseIntent, type ResponseStreamContractVariant } from "@/services/responseIntentStream";
+import { buildResponseStreamContract, PRIVATE_HEADER_REMINDER, ResponseIntentParser, stripTrailingGarble, validateRecoverySpeech, type ResponseIntent, type ResponseStreamContractVariant } from "@/services/responseIntentStream";
 import { formatPrivateDeliveryContext } from "@/services/responseDelivery";
 import { callLLM, callLLMWithUsage, LLMProxyRequestError, streamLLM, type LLMUsage } from "@/services/openRouterLLM";
 import { debugLogger } from "@/services/debugLogger";
@@ -479,7 +479,7 @@ export async function simulateMaxResponse(
   if (!privateProtocol) {
     const grave = enforceGravity(response);
     response = opts?.replyLimit && opts.characterContext
-      ? validateRecoverySpeech(grave.text, opts.characterContext, true, opts.replyLimit) : grave.text;
+      ? validateRecoverySpeech(grave.text, opts.characterContext, true, opts.replyLimit) : stripTrailingGarble(grave.text);
     gravityRemoved = grave.removed;
   }
   return {

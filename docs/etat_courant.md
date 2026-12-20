@@ -1,3 +1,9 @@
+**Fins de réplique parasites (20 décembre, code client, aucune migration ni Edge Function)** : Max et Emma prononçaient parfois un mot
+sans rapport après leur dernière phrase (« …l’approcher. unerquicklich… », « …la retrouver._RGCTX… ») : 5 réponses sur 1283 en décembre.
+Le filtre du 3 décembre ne voyait qu'un mot collé au point ; il voit maintenant aussi un mot en minuscule après « . » et une espace, et un
+« mot » avec « _ ». Sur tout l'historique : 9 parasites retirés, aucune réplique légitime touchée, `[END_CALL]` intact. **Reste : publication
+Lovable sur accord d'Ulrich, puis écoute.** [Constat et correction](plan_fins_de_replique_parasites.md).
+
 **Questionnaires admin : liste nommée, synchro Notion, bugs de session (20 décembre, code client et une nouvelle Edge Function
 `questionnaire-notion-index`, aucune migration)** : la liste des réponses porte le nom de la personne et le contexte utile ; NPS, Trust et
 Feedback retirés ; toute la ligne ouvre un détail plus large avec les bugs de la session (pannes, replis, répliques lentes) et un texte à

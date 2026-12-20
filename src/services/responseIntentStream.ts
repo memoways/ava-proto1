@@ -180,7 +180,12 @@ function hasOpenQuote(text: string): boolean {
  * 1 Nov): the model sometimes appends a stray token after its final punctuation, which the voice then reads.
  * Only the very end of a finished reply is looked at: (a) a tail whose letters are all outside the Latin script,
  * (b) one lower-case word glued to « . », « ! » or « ? » and left without punctuation of its own (or suspended).
- * Returns the text without that tail.
+ * 20 Dec 2026 (gpt-5.6-luna, 4 heard replies since this guard, of 1283 in December: « approcher. unerquicklich… »,
+ * « retrouver._RGCTX… », « chercher. geschniegelt… », « sur elle. qa… »): also (c) one lower-case word
+ * after a single « . » and one space, then suspended or unpunctuated — a sentence never restarts in lower case
+ * in French, English or German, while « Je… », « Mais... » or « … c'est vide » keep their capital or follow a
+ * suspension; (d) one token carrying « _ », which no spoken word has. A bracketed marker such as « [END_CALL] »
+ * is never touched. Returns the text without that tail.
  */
 export function stripTrailingGarble(text: string): string {
   const body = text.trimEnd();
@@ -188,10 +193,13 @@ export function stripTrailingGarble(text: string): string {
   const match = /^([^]*[.!?…][»”"“]?)([^.!?…]+)$/u.exec(body.slice(0, body.length - suffix.length));
   if (!match) return text;
   const [, kept, tail] = match;
+  const suspendedOrBare = suffix === '' || suffix.includes('…') || suffix.startsWith('..');
   const otherScript = /[^\P{L}\p{Script=Latin}]/u.test(tail) && !/\p{Script=Latin}/u.test(tail);
-  const gluedWord = /\p{L}{2}[.!?]$/u.test(kept) && /^\p{Ll}[\p{Ll}\p{M}'’-]*$/u.test(tail)
-    && (suffix === '' || suffix.includes('…') || suffix.startsWith('..'));
-  return otherScript || gluedWord ? kept : text;
+  const lowerWord = /^\p{Ll}[\p{Ll}\p{M}'’-]*$/u;
+  const gluedWord = /\p{L}{2}[.!?]$/u.test(kept) && lowerWord.test(tail) && suspendedOrBare;
+  const spacedWord = /\p{L}{2}\.$/u.test(kept) && /^ \S/u.test(tail) && lowerWord.test(tail.slice(1)) && suspendedOrBare;
+  const underscoreToken = /^\s?[\p{L}\p{N}_]*_[\p{L}\p{N}_]*$/u.test(tail);
+  return otherScript || gluedWord || spacedWord || underscoreToken ? kept : text;
 }
 
 export class ResponseIntentParser {
