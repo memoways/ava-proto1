@@ -24,7 +24,7 @@ export default function PublicAccessGate({ children }: Props) {
   const [password, setPassword] = useState("");
   const [checking, setChecking] = useState(false);
   const uiText = useUiText();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"wrong" | "locked" | "unavailable" | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -58,7 +58,7 @@ export default function PublicAccessGate({ children }: Props) {
     event.preventDefault();
     if (!password || checking) return;
     setChecking(true);
-    setFailed(false);
+    setFailed(null);
     const { data, error: invokeError } = await supabase.functions.invoke<{ ok: boolean }>(
       "verify-public-access",
       { body: { password } },
@@ -68,7 +68,9 @@ export default function PublicAccessGate({ children }: Props) {
       setUnlocked(true);
       setPassword("");
     } else {
-      setFailed(true);
+      // Audit lot A3b (G2): the server answers 429 once too many attempts failed.
+      const status = (invokeError as { context?: { status?: unknown } } | null)?.context?.status;
+      setFailed(status === 429 ? "locked" : typeof status === "number" && status >= 500 ? "unavailable" : "wrong");
     }
     setChecking(false);
   }
@@ -109,7 +111,11 @@ export default function PublicAccessGate({ children }: Props) {
             autoFocus
             required
           />
-          {failed ? <p className="text-sm text-red-300" role="alert">{uiText("access.wrongPassword")}</p> : null}
+          {failed ? (
+            <p className="text-sm text-red-300" role="alert">
+              {uiText(failed === "locked" ? "access.tooManyAttempts" : failed === "unavailable" ? "access.unavailable" : "access.wrongPassword")}
+            </p>
+          ) : null}
         </div>
         <Button type="submit" className="h-12 w-full" disabled={checking || !password}>
           {checking ? uiText("access.checking") : uiText("access.submit")}

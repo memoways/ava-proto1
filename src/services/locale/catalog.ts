@@ -74,6 +74,8 @@ export const UI_CATALOG = {
   "access.submit": { fr: "Entrer dans l’expérience", screen: ACCESS_SCREEN, file: GATE },
   "access.checking": { fr: "Vérification…", screen: ACCESS_SCREEN, file: GATE },
   "access.wrongPassword": { fr: "Mot de passe incorrect. Vérifiez le lien reçu et réessayez.", screen: ACCESS_SCREEN, file: GATE },
+  "access.unavailable": { fr: "Vérification momentanément indisponible. Réessayez dans un instant.", screen: ACCESS_SCREEN, file: GATE },
+  "access.tooManyAttempts": { fr: "Trop d’essais. Patientez quelques minutes avant de réessayer.", screen: ACCESS_SCREEN, file: GATE, note: "Après plusieurs mots de passe faux : le serveur fait attendre de 30 secondes à 15 minutes." },
 
   "invite.loading": { fr: "Chargement", screen: INVITE_SCREEN, file: INVITE, note: "Lu par les lecteurs d'écran pendant le chargement." },
   "invite.eyebrow": { fr: "Session de test privée", screen: INVITE_SCREEN, file: INVITE },

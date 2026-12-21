@@ -1,7 +1,17 @@
+**Audit technique, lot A3b : sécurité restante (22 décembre, code + migration à appliquer par Lovable, site non publié)** :
+**I5** : la garde des 14 fonctions payantes est active si `GAME_SECURITY_ENFORCED` manque ou est inconnu ; seul `false`
+l'éteint, avec une ligne de journal par requête servie sans garde. **G2** : `verify-public-access` limite les essais
+(5 échecs par adresse puis attente de 30 s à 15 min ; au-delà de 100 échecs en 15 min, blocage dès le premier échec sans
+fermer la porte aux nouveaux venus ; 1 min pour tous par tranche de 500) ; empreinte PBKDF2 salée, l'ancienne SHA-256 est
+remplacée au premier bon mot de passe. L'empreinte vivait bien dans `admin_settings` (`public_access.password`, prod).
+**S3** : `EXECUTE` retiré à `anon` sur 7 fonctions `SECURITY DEFINER`. Prouvé en local (PGlite, tests unitaires).
+**Reste** : jeton signé vérifié par les fonctions payantes (non fait). Mise en ligne, preuves et non-vu : compte rendu du lot.
+[Plan](plan_securite_restante_lot_a3b.md) · [reprise lot A3c](prompt_reprise_securite_lot_a3c.md).
+
 **Gamilab STT décâblé (22 décembre, code ; redéploiement de `proxy-stt-config` par Lovable)** : Gamilab ne fonctionne plus et
 son API/SDK vont changer ; le moteur est retiré de la façade STT, `proxy-stt-config` ne renvoie plus la clé (G1 de l'audit).
 Deepgram reste le défaut ; aucun réglage en base ne choisissait Gamilab. Trace : [historique Gamilab](gamilab_stt_historique.md).
-**À faire par Ulrich ou Nicolas Goy** : changer la clé Gamilab exposée. Prochain lot : [A3b sécurité restante](prompt_reprise_securite_restante_lot_a3b.md).
+**À faire par Ulrich ou Nicolas Goy** : changer la clé Gamilab exposée. Prochain lot : A3b (fait plus haut).
 
 **Audit technique, lot A3a : coûts des joueurs anonymes et tables de mesure (22 décembre, code + migration appliquée, site non
 publié)** : la ligne de coût d'un appel au modèle a son id fait par l'app et n'est plus relue (F1) ; son coût vient de la réponse
