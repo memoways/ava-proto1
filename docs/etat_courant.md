@@ -1,3 +1,10 @@
+**Sandboxes de Romed et Benoît alignées sur celle d'Ulrich (21 décembre, base seulement, rien en production)** : relu réglage par
+réglage, fiche par fiche et orchestration. « L'image suit le moment raconté » est déjà allumé partout, production comprise ; le visage
+d'Emma est central depuis le 19 décembre (Face Tavus `r55021ba7bbe`) et lu par Romed et Benoît. Deux écarts corrigés chez eux :
+silence compté depuis la fin de la voix (`endOfSpeechFrom: voice`) et rugosité d'Emma à 3. Restent voulus : questions complémentaires,
+état émotionnel, Max en voix seule chez Ulrich. **Reste : un appel réel avec Emma chez Benoît pour confirmer le visage.**
+[Constat et retour arrière](alignement_sandboxes_20261221.md).
+
 **Admin › Diffusion › Langues claire, lot 1 (20 décembre, code client, aucune migration ni Edge Function)** : la page suit quatre
 questions (langues ouvertes, publication, textes à traduire, écoute et voix) ; « Écoute » n'a plus qu'un champ visible, « Langue
 écoutée », vide par défaut, avec son effet écrit dessous ; le reste est replié avec le nombre de réglages modifiés. Mentions de lot,
