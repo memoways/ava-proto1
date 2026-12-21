@@ -2266,6 +2266,10 @@ export type Database = {
         Args: { p_session_id: string }
         Returns: string
       }
+      public_access_attempt: {
+        Args: { p_client_key: string; p_success?: boolean }
+        Returns: Json
+      }
       publish_experience_orchestration_version: {
         Args: { p_version_id: string }
         Returns: string

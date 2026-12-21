@@ -351,6 +351,13 @@
       "when": 1797889247285,
       "tag": "0049_measurement_tables_session_scoped",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797893510422,
+      "tag": "0050_public_access_attempts_and_anon_execute",
+      "breakpoints": true
     }
   ]
 }
