@@ -191,7 +191,9 @@ export function sumUsageCost(rows: Array<{ cost_usd: number | string | null; sta
   let failedCalls = 0;
   for (const row of rows) {
     const cost = typeof row.cost_usd === "string" ? Number(row.cost_usd) : row.cost_usd;
-    if (typeof cost === "number" && Number.isFinite(cost) && cost > 0) {
+    const isNumber = typeof cost === "number" && Number.isFinite(cost);
+    // A free model writes cost 0 with status "completed" (audit lot A3a): it is priced, not pending.
+    if (isNumber && (cost > 0 || (cost === 0 && row.status === "completed"))) {
       usd += cost;
       pricedCalls += 1;
     } else if (row.status === "cost_fetch_failed" || row.status === "error") {

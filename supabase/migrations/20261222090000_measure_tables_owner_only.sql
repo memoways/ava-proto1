@@ -3,7 +3,8 @@
 -- started less than 4 hours ago; nobody but an admin reads, updates or deletes. No row is changed.
 -- Admins keep "Named members full access" (private.is_admin_member) and the admin read policies.
 -- Apply through the Lovable chat only. Undo: recreate the four "Anon insert …" policies
--- (WITH CHECK (true), TO anon, authenticated) and the two "Anon update recent …" policies.
+-- (WITH CHECK (true), TO anon, authenticated) and the two "Anon update recent …" policies,
+-- and GRANT INSERT, UPDATE ON the four tables TO anon again (section 2 revokes them).
 
 -- 1. Who may write: drop the open policies.
 DROP POLICY IF EXISTS "Anon insert llm_usage" ON public.llm_usage;
