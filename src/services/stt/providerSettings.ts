@@ -40,14 +40,11 @@ export interface OpenAIWhisperProviderSettings {
 
 export type GradiumProviderSettings = Record<string, never>;
 
-export type GamilabProviderSettings = Record<string, never>;
-
 export interface STTProviderSettingsMap {
   deepgram: DeepgramProviderSettings;
   assemblyai: AssemblyAIProviderSettings;
   openai_whisper: OpenAIWhisperProviderSettings;
   gradium: GradiumProviderSettings;
-  gamilab: GamilabProviderSettings;
 }
 
 // ---------------- Defaults ----------------
@@ -74,7 +71,6 @@ export const DEFAULT_STT_PROVIDER_SETTINGS: STTProviderSettingsMap = {
     temperature: 0.0,
   },
   gradium: {},
-  gamilab: {},
 };
 
 // ---------------- Storage ----------------
@@ -91,7 +87,6 @@ function merge(input: unknown): STTProviderSettingsMap {
     assemblyai: { ...DEFAULT_STT_PROVIDER_SETTINGS.assemblyai, ...(src.assemblyai ?? {}) },
     openai_whisper: { ...DEFAULT_STT_PROVIDER_SETTINGS.openai_whisper, ...(src.openai_whisper ?? {}) },
     gradium: { ...DEFAULT_STT_PROVIDER_SETTINGS.gradium, ...(src.gradium ?? {}) },
-    gamilab: { ...DEFAULT_STT_PROVIDER_SETTINGS.gamilab, ...(src.gamilab ?? {}) },
   };
 }
 

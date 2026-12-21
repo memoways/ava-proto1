@@ -49,8 +49,6 @@ import {
 } from "@/services/prd4Session";
 import {
   createConfiguredSTT,
-  getSTTProvider,
-  prefetchGamilabSDK,
   type STTSession,
 } from "@/services/stt";
 import type { TTSProviderId } from "@/services/tts/types";
@@ -858,13 +856,6 @@ const IndexPRD4 = () => {
         });
         return false;
       }
-    }
-    // Gamilab reste hors de la page tant que l'information obligatoire n'a pas
-    // été acceptée, puis se précharge pendant le teaser pour préserver la latence.
-    if (getSTTProvider() === "gamilab") {
-      void prefetchGamilabSDK().catch((error) => {
-        console.warn("[Gamilab] SDK prefetch failed; PTT will retry:", error);
-      });
     }
     onboardingStartedAtRef.current = Date.now();
     firstMaxResponseAtRef.current = null;

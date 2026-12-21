@@ -12,29 +12,27 @@
  *   (`multi`, `auto`, `any`); any other code is ignored. The reply and the voice
  *   always keep the session language.
  */
-import { DEFAULT_LOCALE, LOCALES, parseLocaleTag, type Locale, type LocaleRuntime } from "@/services/locale";
+import { LOCALES, parseLocaleTag, type Locale, type LocaleRuntime } from "@/services/locale";
 import type { STTLanguageRequest, STTProviderId } from "./types";
 
 /**
  * Languages each provider is allowed to serve. Read from each provider's
  * documentation (lot M2 table in docs/plan_multilingue_ava.md); real trials
- * are recorded there. Gamilab is French until its team confirms otherwise.
+ * are recorded there.
  */
 export const STT_LOCALE_SUPPORT: Record<STTProviderId, readonly Locale[]> = {
   deepgram: LOCALES,
   assemblyai: LOCALES,
   openai_whisper: LOCALES,
   gradium: LOCALES,
-  gamilab: [DEFAULT_LOCALE],
 };
 
-/** How each provider is asked to understand any language (Gradium documents `any`); Gamilab only serves French. Only on the admin's request. */
+/** How each provider is asked to understand any language (Gradium documents `any`). Only on the admin's request. */
 const DETECTION_CODE: Record<STTProviderId, string> = {
   deepgram: "multi",
   assemblyai: "multi",
   openai_whisper: "auto",
   gradium: "any",
-  gamilab: DEFAULT_LOCALE,
 };
 
 export function sttServesLocale(provider: STTProviderId, locale: Locale): boolean {

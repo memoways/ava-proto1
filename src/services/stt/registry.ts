@@ -12,16 +12,6 @@ export const STT_PROVIDER_LIST: STTProviderDefinition[] = [
     dictionaryMethod: "keyterm (URL param, Nova-3, ≤100 termes)",
   },
   {
-    id: "gamilab",
-    label: "Gamilab",
-    description: "ASR/STT live via SDK Gamilab. Provider prioritaire pour production.",
-    mode: "streaming",
-    expectedSecrets: ["GAMILAB_PORTAL_ID", "GAMILAB_API_KEY"],
-    implemented: true,
-    supportsDictionary: false,
-    dictionaryMethod: "non supporté par le SDK",
-  },
-  {
     id: "openai_whisper",
     label: "OpenAI Whisper",
     description: "Transcription batch via /v1/audio/transcriptions (whisper-1). Pas de partiels, qualité de référence.",

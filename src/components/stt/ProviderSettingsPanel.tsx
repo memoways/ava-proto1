@@ -235,8 +235,6 @@ function renderBody<K extends STTProviderId>(
           </p>
       );
     }
-    case "gamilab":
-      return null;
     default:
       return null;
   }

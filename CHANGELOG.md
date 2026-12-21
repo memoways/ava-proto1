@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Gamilab STT décâblé] — 2026-12-22
+
+### Removed
+- Moteur STT `gamilab` retiré de la façade `src/services/stt` (SDK navigateur, préchargement, réglages, langue) ; un ancien
+  choix « gamilab » retombe sur Deepgram. Aucun réglage en base ne le choisissait.
+
+### Security
+- **G1** : `proxy-stt-config` ne renvoie plus `GAMILAB_PORTAL_ID` ni la clé `GAMILAB_API_KEY` ; seuls des booléens sortent.
+  La clé a été exposée : à changer côté Gamilab et à retirer des secrets Lovable.
+
+### Added
+- `docs/gamilab_stt_historique.md` : ce qui a existé (24 mai → 22 décembre 2026), pourquoi décâblé, comment le rebrancher
+  sans clé dans le navigateur. Les anciennes mesures de latence « gamilab » restent lisibles.
+- `docs/prompt_reprise_securite_restante_lot_a3b.md` : prochain lot (I5, G2, S3), remplace l'ancien prompt A3b centré sur G1.
+
 ## [Audit technique, lot A3a : coûts des joueurs anonymes et tables de mesure] — 2026-12-22
 
 ### Fixed
@@ -15,7 +30,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Added
 - Tests : `src/integration/measureTablesRls.integration.test.ts` (PGlite, état en ligne du 21 décembre puis migration), `src/services/llmUsageTracker.ownSession.test.ts`.
-- `docs/plan_couts_et_tables_de_mesure_lot_a3a.md` (cadrage, effets, retour arrière) ; `docs/prompt_reprise_securite_cle_stt_lot_a3b.md`.
+- `docs/plan_couts_et_tables_de_mesure_lot_a3a.md` (cadrage, effets, retour arrière) ; `docs/prompt_reprise_securite_restante_lot_a3b.md`.
 
 ### Limits
 - Site non publié : le joueur garde l'ancien code jusqu'à la publication Lovable (accord d'Ulrich). Partie anonyme réelle et présence de `usage.cost` non vues (essai de charge d'un joueur à lancer par Ulrich). Calcul d'alertes toujours dans l'insertion (reporté en A4). Mesures de latence d'un joueur sans session (~5 %) plus écrites.

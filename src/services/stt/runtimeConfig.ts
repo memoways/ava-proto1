@@ -5,17 +5,12 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
   || (import.meta.env.VITE_SUPABASE_PROJECT_ID ? `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co` : "");
 
 export interface STTRuntimeConfig {
-  gamilabPortalId: string | null;
-  gamilabPortalToken: string | null;
   configured: Record<STTProviderId, boolean>;
 }
 
 const DEFAULT_RUNTIME_CONFIG: STTRuntimeConfig = {
-  gamilabPortalId: import.meta.env.VITE_GAMILAB_PORTAL_ID || null,
-  gamilabPortalToken: null,
   configured: {
     deepgram: true,
-    gamilab: false,
     openai_whisper: false,
     assemblyai: false,
     gradium: false,
@@ -59,11 +54,8 @@ async function fetchRuntimeConfig(): Promise<STTRuntimeConfig> {
     if (!res.ok) throw new Error(`proxy-stt-config ${res.status}`);
     const data = await res.json();
     cachedConfig = {
-      gamilabPortalId: data.gamilabPortalId || DEFAULT_RUNTIME_CONFIG.gamilabPortalId,
-      gamilabPortalToken: data.gamilabPortalToken || null,
       configured: {
         deepgram: Boolean(data.configured?.deepgram ?? DEFAULT_RUNTIME_CONFIG.configured.deepgram),
-        gamilab: Boolean(data.configured?.gamilab ?? DEFAULT_RUNTIME_CONFIG.configured.gamilab),
         openai_whisper: Boolean(data.configured?.openai_whisper ?? DEFAULT_RUNTIME_CONFIG.configured.openai_whisper),
         assemblyai: Boolean(data.configured?.assemblyai ?? DEFAULT_RUNTIME_CONFIG.configured.assemblyai),
         gradium: Boolean(data.configured?.gradium ?? DEFAULT_RUNTIME_CONFIG.configured.gradium),
@@ -119,11 +111,6 @@ export async function getSTTProviderRuntimeStatuses(): Promise<Record<STTProvide
       provider: "deepgram",
       status: config.configured.deepgram ? "ready" : "missing_config",
       message: config.configured.deepgram ? "Prêt via proxy-stt" : "Secret DEEPGRAM_API_KEY manquant",
-    },
-    gamilab: {
-      provider: "gamilab",
-      status: config.configured.gamilab ? "ready" : "missing_config",
-      message: config.configured.gamilab ? "Portal configuré côté runtime" : "Secrets GAMILAB_PORTAL_ID / GAMILAB_API_KEY requis",
     },
     openai_whisper: {
       provider: "openai_whisper",
