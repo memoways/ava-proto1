@@ -277,6 +277,13 @@ describe("headless judge — cost cap", () => {
       { cost_usd: 0, status: "cost_fetch_failed" },
     ])).toEqual({ usd: 0.0162, pricedCalls: 2, pendingCalls: 2, failedCalls: 1 });
   });
+
+  it("counts a free call (cost 0, completed) as priced, not pending", () => {
+    expect(sumUsageCost([
+      { cost_usd: 0, status: "completed" },
+      { cost_usd: 0, status: "success" },
+    ])).toEqual({ usd: 0, pricedCalls: 1, pendingCalls: 1, failedCalls: 0 });
+  });
 });
 
 describe("headless judge — shared run loop", () => {

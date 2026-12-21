@@ -1,3 +1,14 @@
+**Audit technique, lot A3a : coûts des joueurs anonymes et tables de mesure (22 décembre, code + migration appliquée, site non
+publié)** : la ligne de coût d'un appel au modèle a son id fait par l'app et n'est plus relue (F1) ; son coût vient de la réponse
+d'OpenRouter, plus aucune demande différée pour un joueur, une seule à +30 s pour un admin (I4). Les quatre tables de mesure
+n'acceptent plus que des lignes de la session du joueur (< 4 h), sans lecture, modification ni TRUNCATE ; `anon` n'y a plus aucun
+droit ; champs bornés (G3). Migration appliquée par Lovable (`0049`, commit `1ee75222`). **Prouvé en base** (transaction
+annulée, rien n'est resté) : ligne de sa session acceptée, autre session, sans session, autre environnement, ligne trop grosse
+et `anon` refusés, lecture/modification/suppression d'une ligne d'un autre à 0, TRUNCATE refusé. **Non vu** : une vraie partie
+anonyme et `usage.cost` dans la réponse. Reporté : alertes hors de l'insertion (A4), coût écrit par le serveur. **À faire par
+Ulrich** : `npm run load:run -- --paliers 1` (≈ 1 $, mot de passe de l'invitation de charge), puis publication Lovable sur son
+accord. [Plan](plan_couts_et_tables_de_mesure_lot_a3a.md) · [reprise lot A3b](prompt_reprise_securite_cle_stt_lot_a3b.md).
+
 **Audit technique, lot A2 : essai de charge (21 décembre, sandbox-ulrich, rien en production)** : `scripts/load/` fait jouer le vrai
 code d'un tour par des joueurs simulés, coût affiché et confirmé avant chaque palier. 276 tours de 1 à 10 joueurs, plus un appel
 vidéo humain : **aucun tour en échec, premier son médian 1,8 à 2,4 s, base stable. Ava tient à 10 (8 voix + 2 vidéos).** Palier 20

@@ -31,20 +31,17 @@ const text = (error: unknown) => (error instanceof Error ? error.message : Strin
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * Every model call is counted when the app logs it, whether the row is saved or not: an anonymous player's row is
- * refused today (finding F1 of lot A2), and the cap must still see the spend. The real cost replaces the estimate
- * when the app writes it back on a saved row.
+ * Every model call is counted when the app logs it, whether the row is saved or not, so the cap sees the spend.
+ * Since lot A3a the app makes the row id itself, writes the cost of the response (`usage.cost`) at once and never
+ * reads the row back; an admin's late cost (PATCH) replaces the estimate of the same id.
  */
 function trackLlmUsage(method: string, url: string, body: unknown, response: Response): void {
   if (!/\/rest\/v1\/llm_usage/.test(url) || typeof body !== "string") return;
   try {
     if (method === "POST") {
-      const row = JSON.parse(body) as { feature_key?: string; cost_usd?: number; generation_id?: string };
-      const estimate = (id: string) => emit({ kind: "cost", id: `llm:${id}`, usd: row.cost_usd || llmCost(row.feature_key), measured: Boolean(row.cost_usd) });
-      if (!response.ok) { estimate(row.generation_id || crypto.randomUUID()); return; }
-      void response.clone().json().then((saved: { id?: string } | { id?: string }[]) => {
-        estimate((Array.isArray(saved) ? saved[0]?.id : saved?.id) || row.generation_id || crypto.randomUUID());
-      }).catch(() => estimate(row.generation_id || crypto.randomUUID()));
+      const row = JSON.parse(body) as { id?: string; feature_key?: string; cost_usd?: number; generation_id?: string };
+      const id = row.id || row.generation_id || crypto.randomUUID();
+      emit({ kind: "cost", id: `llm:${id}`, usd: row.cost_usd || llmCost(row.feature_key), measured: Boolean(row.cost_usd) });
     } else if (method === "PATCH" && response.ok) {
       const id = new URL(url).searchParams.get("id")?.replace(/^eq\./, "");
       const cost = (JSON.parse(body) as { cost_usd?: number }).cost_usd;
