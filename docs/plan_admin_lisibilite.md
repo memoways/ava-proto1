@@ -1,5 +1,9 @@
 # Plan — Admin plus lisible : grouper, hiérarchiser, alléger
 
+> **21 décembre 2026 :** le lot 5 de ce plan est remplacé par
+> [plan_audit_technique_et_design_system_admin.md](plan_audit_technique_et_design_system_admin.md) (chantier B : maquette,
+> socle, navigation, pages au gabarit). Les principes ci-dessous restent valables.
+
 Demande d'Ulrich (11 décembre 2026) : l'admin est devenue trop chargée. Boutons dans tous les sens, réglages
 « à plat », beaucoup de largeur perdue sur desktop, textes inutiles, curseurs trop serrés (Réglages personnages),
 et surtout **Réglages GM** : long à faire défiler, on ne sait pas ce qui compte ni s'il faut cliquer. Objectif :
