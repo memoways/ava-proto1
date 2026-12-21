@@ -29,11 +29,12 @@ function option(name: string): string | undefined {
 function ask(question: string, hidden = false): Promise<string> {
   return new Promise((resolve) => {
     const prompt = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    process.stdout.write(question);
+    // Readline clears its own line when it starts: the question stays on the line above.
+    process.stdout.write(`${question}\n`);
     // Readline echoes through this method: silent, the password never reaches the screen or the scrollback.
     if (hidden) (prompt as unknown as { _writeToOutput: (text: string) => void })._writeToOutput = () => {};
     prompt.on("SIGINT", () => { prompt.close(); say(); process.kill(process.pid, "SIGINT"); });
-    prompt.question(hidden ? "" : " ", (answer) => { prompt.close(); if (hidden) say(); resolve(answer.trim()); });
+    prompt.question(hidden ? "" : "> ", (answer) => { prompt.close(); if (hidden) say(); resolve(answer.trim()); });
   });
 }
 
@@ -149,7 +150,7 @@ async function main(): Promise<void> {
   const invitationId = option("invitation") ?? await ask("\nIdentifiant de l'invitation (ou son lien) :");
   const id = invitationId.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i)?.[0];
   if (!id) throw new Error("Identifiant d'invitation introuvable dans cette réponse.");
-  const code = process.env.AVA_LOAD_INVITATION_CODE || await ask("Mot de passe de l'invitation (rien ne s'affiche) : ", true);
+  const code = process.env.AVA_LOAD_INVITATION_CODE || await ask("Mot de passe de l'invitation (rien ne s'affiche pendant la saisie), puis Entrée :", true);
   if (!code) throw new Error("Mot de passe vide.");
 
   outDir = path.resolve("output/load", new Date().toISOString().replace(/[:.]/g, "-"));
