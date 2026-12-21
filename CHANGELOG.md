@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Audit technique, lot A2 : essai de charge] — 2026-12-21
+
+### Added
+- `scripts/load/` et `npm run load:plan` / `load:run` : joueurs simulés jouant le vrai code d'un tour sur sandbox-ulrich (places, jeton d'écoute, souvenirs, personnage, voix, GM, résumé, télémétrie), coût estimé et confirmé avant chaque palier, arrêt avant 40 $, garde-fou d'environnement. Tests sans réseau : `src/services/loadTestCore.test.ts`.
+- `docs/constat_essai_de_charge_lot_a2.md` : paliers 1, 5, 10 et 8 voix + 2 vidéos, verdict « tient à 10 », limite ElevenLabs, défauts F1 et F2.
+- `docs/prompt_reprise_couts_et_tables_de_mesure_lot_a3a.md` : prompt du lot A3a.
+
+### Limits
+- Aucun correctif. Seule écriture en base : `concurrency_limits` de sandbox-ulrich, remis à l'origine (Station 2 d'Ulrich gardée). Palier 20 non joué.
+
 ## [Audit technique, lot A1 : rapport] — 2026-12-21
 
 ### Added
