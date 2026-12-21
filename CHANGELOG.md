@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Audit technique et système de design de l'admin, lot 0 : plan] — 2026-12-21
+
+### Added
+- `docs/plan_audit_technique_et_design_system_admin.md` : plan en lots. Chantier A : rapport d'audit, essai de charge 2 vidéo + 18 voix, corrections choisies par Ulrich. Chantier B : maquette de l'admin, socle de design, navigation, pages au gabarit, verrou de lint.
+- `docs/prompt_reprise_audit_technique_lot_a1.md` : prompt du lot A1 (rapport d'audit, lecture seule).
+
+### Changed
+- `docs/plan_admin_lisibilite.md` : son lot 5 renvoie au nouveau plan.
+
+### Limits
+- Documentation seulement. Aucun code, aucune donnée, aucun réglage changé. Les constats cités dans le plan viennent d'une lecture du dépôt et restent à confirmer au lot A1.
+
 ## [Admin › Diffusion › Langues claire, lot 1] — 2026-12-20
 
 ### Changed

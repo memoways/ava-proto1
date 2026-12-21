@@ -1,3 +1,10 @@
+**Audit technique et système de design de l'admin, lot 0 : plan (21 décembre, documentation seulement, aucun code)** : deux
+chantiers en lots, un lot par nouveau chat. A : rapport d'audit (sécurité, robustesse, latence, dette), essai de charge réel
+2 vidéo + 18 voix sur sandbox (plafond 40 $), puis corrections choisies par Ulrich. B : maquette cliquable de l'admin à valider
+avant tout code, socle (champs visibles en sombre, texte sur trois niveaux), navigation, pages au même gabarit. Rien n'est audité
+ni corrigé à ce stade. **Prochain : lot A1, rapport d'audit en lecture seule, rien à faire avant.**
+[Plan](plan_audit_technique_et_design_system_admin.md) · [reprise lot A1](prompt_reprise_audit_technique_lot_a1.md).
+
 **Sandboxes de Romed et Benoît alignées sur celle d'Ulrich (21 décembre, base seulement, rien en production)** : relu réglage par
 réglage, fiche par fiche et orchestration. « L'image suit le moment raconté » est déjà allumé partout, production comprise ; le visage
 d'Emma est central depuis le 19 décembre (Face Tavus `r55021ba7bbe`) et lu par Romed et Benoît. Deux écarts corrigés chez eux :
