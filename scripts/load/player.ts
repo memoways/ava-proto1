@@ -136,7 +136,15 @@ function createVoice(voiceId: string | null, context: { sid: string; turnId: str
     try {
       const { body } = app.buildElevenLabsRequest(chunk, { ...(voiceId ? { voiceId } : {}), ...(previous ? { previousText: previous } : {}) });
       emit({ kind: "cost", id: `tts:${crypto.randomUUID()}`, usd: body.text.length * UNIT_COSTS.ttsCharacter, measured: false });
-      const response = await app.requestElevenLabsSpeech(body, 12_000, signal, `load-${context.turnId}`, Date.now());
+      const request = () => app.requestElevenLabsSpeech(body, 12_000, signal, `load-${context.turnId}`, Date.now());
+      // Same single retry as the app (services/tts/index.ts) when ElevenLabs refuses one voice too many.
+      const response = await request().catch(async (error: { statusCode?: number }) => {
+        const busy = error?.statusCode === 429 && !/credits|insufficient|quota_exceeded/i.test(text(error));
+        if ((!busy && !(Number(error?.statusCode) >= 500)) || signal.aborted) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 650 + Math.floor(Math.random() * 250)));
+        signal.throwIfAborted();
+        return request();
+      });
       const reader = response.body?.getReader();
       if (!reader) throw new Error("voix sans contenu");
       for (;;) {
