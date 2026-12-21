@@ -1,7 +1,6 @@
 import { observeVoice, observeService } from "../voiceTurnTelemetryV2";
 import { DeepgramSTT } from "@/services/deepgramSTT";
 import { debugLogger } from "@/services/debugLogger";
-import { GamilabSTT, prefetchGamilabSDK } from "./providers/gamilabSTT";
 import { GradiumSTT } from "./providers/gradiumSTT";
 import { OpenAIWhisperSTT } from "./providers/openaiWhisperSTT";
 import { AssemblyAISTT } from "./providers/assemblyaiSTT";
@@ -25,7 +24,6 @@ export {
   saveSTTSettingsToDB,
 } from "./settings";
 export { getSTTProviderRuntimeStatuses, getSTTRuntimeConfig, resetSTTRuntimeConfigCache } from "./runtimeConfig";
-export { prefetchGamilabSDK };
 export { STT_LOCALE_SUPPORT, sttLanguageRequest, sttProviderForLocale, sttServesLocale } from "./localeRequest";
 
 function createDeepgramSTT(onTranscript: TranscriptCallback, opts?: STTCreateOptions): STTSession {
@@ -87,10 +85,7 @@ export async function createConfiguredSTT(
     }
     onTranscript(text, final);
   };
-  if (provider === "gamilab") {
-    void Promise.resolve(opts?.initialStream).then((stream) => stream?.getTracks().forEach((track) => track.stop())).catch(() => {});
-    session = new GamilabSTT(transcript, sessionOpts);
-  } else if (provider === "gradium") session = new GradiumSTT(transcript, sessionOpts);
+  if (provider === "gradium") session = new GradiumSTT(transcript, sessionOpts);
   else if (provider === "openai_whisper") session = new OpenAIWhisperSTT(transcript, sessionOpts);
   else if (provider === "assemblyai") session = new AssemblyAISTT(transcript, sessionOpts);
   else session = createDeepgramSTT(transcript, sessionOpts);

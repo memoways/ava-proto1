@@ -1,3 +1,8 @@
+**Gamilab STT décâblé (22 décembre, code ; redéploiement de `proxy-stt-config` par Lovable)** : Gamilab ne fonctionne plus et
+son API/SDK vont changer ; le moteur est retiré de la façade STT, `proxy-stt-config` ne renvoie plus la clé (G1 de l'audit).
+Deepgram reste le défaut ; aucun réglage en base ne choisissait Gamilab. Trace : [historique Gamilab](gamilab_stt_historique.md).
+**À faire par Ulrich ou Nicolas Goy** : changer la clé Gamilab exposée. Prochain lot : [A3b sécurité restante](prompt_reprise_securite_restante_lot_a3b.md).
+
 **Audit technique, lot A3a : coûts des joueurs anonymes et tables de mesure (22 décembre, code + migration appliquée, site non
 publié)** : la ligne de coût d'un appel au modèle a son id fait par l'app et n'est plus relue (F1) ; son coût vient de la réponse
 d'OpenRouter, plus aucune demande différée pour un joueur, une seule à +30 s pour un admin (I4). Les quatre tables de mesure
@@ -7,7 +12,7 @@ annulée, rien n'est resté) : ligne de sa session acceptée, autre session, san
 et `anon` refusés, lecture/modification/suppression d'une ligne d'un autre à 0, TRUNCATE refusé. **Non vu** : une vraie partie
 anonyme et `usage.cost` dans la réponse. Reporté : alertes hors de l'insertion (A4), coût écrit par le serveur. **À faire par
 Ulrich** : `npm run load:run -- --paliers 1` (≈ 1 $, mot de passe de l'invitation de charge), puis publication Lovable sur son
-accord. [Plan](plan_couts_et_tables_de_mesure_lot_a3a.md) · [reprise lot A3b](prompt_reprise_securite_cle_stt_lot_a3b.md).
+accord. [Plan](plan_couts_et_tables_de_mesure_lot_a3a.md) · [reprise lot A3b](prompt_reprise_securite_restante_lot_a3b.md).
 
 **Audit technique, lot A2 : essai de charge (21 décembre, sandbox-ulrich, rien en production)** : `scripts/load/` fait jouer le vrai
 code d'un tour par des joueurs simulés, coût affiché et confirmé avant chaque palier. 276 tours de 1 à 10 joueurs, plus un appel

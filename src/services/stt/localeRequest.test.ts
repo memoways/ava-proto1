@@ -25,7 +25,6 @@ describe("STT request of the session language", () => {
         expect(sttLanguageRequest(runtime(locale), provider)).toEqual({ locale, code: locale, model: null, extraTerms: [] });
       }
     }
-    expect(sttLanguageRequest(runtime("fr"), "gamilab").code).toBe("fr");
   });
 
   it("admin code: regional form of the session language kept, another language ignored", () => {
@@ -38,7 +37,7 @@ describe("STT request of the session language", () => {
   });
 
   it("admin code multi, auto or any (any case): the provider's own detection", () => {
-    const detection = { deepgram: "multi", assemblyai: "multi", openai_whisper: "auto", gradium: "any", gamilab: "fr" } as const;
+    const detection = { deepgram: "multi", assemblyai: "multi", openai_whisper: "auto", gradium: "any" } as const;
     for (const languageCode of ["multi", "AUTO", "Any"]) {
       for (const [provider, code] of Object.entries(detection) as [keyof typeof detection, string][]) {
         expect(sttLanguageRequest(runtime("fr", { languageCode }), provider).code).toBe(code);
@@ -53,9 +52,8 @@ describe("STT request of the session language", () => {
     expect(sttLanguageRequest(runtime("fr", { dictionary: ["Agotha"] }), "deepgram")).toEqual({ locale: "fr", code: "fr", model: null, extraTerms: ["Agotha"] });
   });
 
-  it("provider: the language's own, else STT Config; Gamilab outside French falls back to Deepgram", () => {
-    expect(sttProviderForLocale(runtime("fr"), "gamilab")).toEqual({ requested: "gamilab", provider: "gamilab" });
-    expect(sttProviderForLocale(runtime("en"), "gamilab")).toEqual({ requested: "gamilab", provider: "deepgram" });
+  it("provider: the language's own, else STT Config", () => {
+    expect(sttProviderForLocale(runtime("en"), "gradium")).toEqual({ requested: "gradium", provider: "gradium" });
     expect(sttProviderForLocale(runtime("de", { provider: "openai_whisper" }), "deepgram")).toEqual({ requested: "openai_whisper", provider: "openai_whisper" });
   });
 

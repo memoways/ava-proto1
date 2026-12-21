@@ -21,7 +21,7 @@ const STEPS: Step[] = [
     id: "stt",
     label: "STT (façade multi-providers)",
     role: "Transcription voix → texte",
-    provider: "Deepgram (défaut) · Whisper · AssemblyAI · Gradium · Gamilab (préparé)",
+    provider: "Deepgram (défaut) · Whisper · AssemblyAI · Gradium",
     color: "bg-muted text-foreground border-border",
   },
   {
@@ -116,7 +116,7 @@ const PROVIDER_SUMMARY = [
   { title: "LLM conversationnels", detail: "OpenRouter — Max, labels GM, GM post-tour et résumé de rôle. GM pré-tour et validateur : simulateur seulement." },
   { title: "LLM utilitaires", detail: "Lovable AI Gateway — query rewrite RAG + résumé de session post-jeu." },
   { title: "Embeddings + rerank", detail: "Profil actif côté serveur (Voyage 4 temps réel recommandé) + rerank-2.5-lite ou rerank-2.5. Les anciens profils restent disponibles pour rollback explicite." },
-  { title: "STT", detail: "Façade multi-providers (src/services/stt) — Deepgram par défaut, Whisper / AssemblyAI / Gradium / Gamilab sélectionnables." },
+  { title: "STT", detail: "Façade multi-providers (src/services/stt) — Deepgram par défaut, Whisper / AssemblyAI / Gradium sélectionnables (Gamilab décâblé le 22 déc. 2026)." },
   { title: "TTS", detail: "Façade multi-providers (src/services/tts) — ElevenLabs par défaut, Fish Audio / Inworld / Gradium sélectionnables." },
 ];
 

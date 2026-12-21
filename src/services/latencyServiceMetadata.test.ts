@@ -19,13 +19,13 @@ describe("STT latency metadata contract", () => {
     });
   });
 
-  it("does not apply the Deepgram model to Gamilab", () => {
-    saveSTTSettingsLocal({ activeProvider: "gamilab" });
+  it("does not apply the Deepgram model to another provider", () => {
+    saveSTTSettingsLocal({ activeProvider: "assemblyai" });
 
     expect(getConfiguredSTTServiceInfo()).toMatchObject({
-      serviceProvider: "Gamilab",
-      serviceName: "gamilab",
-      model: "gamilab",
+      serviceProvider: "AssemblyAI",
+      serviceName: "assemblyai",
+      model: "assemblyai",
       mode: "streaming",
     });
   });

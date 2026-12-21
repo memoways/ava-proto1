@@ -5,7 +5,6 @@ describe("STT provider registry", () => {
   it("exposes every configured STT provider", () => {
     expect(STT_PROVIDER_LIST.map((provider) => provider.id)).toEqual([
       "deepgram",
-      "gamilab",
       "openai_whisper",
       "assemblyai",
       "gradium",

@@ -28,7 +28,7 @@ import { emptyLocaleAvatar, normalizeLocaleAvatar, type LocaleAvatarSettings } f
 
 export const LOCALE_SERVICES_KEY = "ava_locale_services";
 
-export const LOCALE_STT_PROVIDERS: readonly STTProviderId[] = ["deepgram", "assemblyai", "openai_whisper", "gradium", "gamilab"];
+export const LOCALE_STT_PROVIDERS: readonly STTProviderId[] = ["deepgram", "assemblyai", "openai_whisper", "gradium"];
 export const LOCALE_TTS_ENGINES: readonly TTSProviderId[] = ["elevenlabs", "gradium", "fish", "inworld", "cartesia"];
 
 export type LocaleVoiceCharacter = "max" | "emma";

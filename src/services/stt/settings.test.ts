@@ -27,9 +27,14 @@ describe("STT settings", () => {
   });
 
   it("stores supported providers locally for fast runtime reads", () => {
-    const saved = saveSTTSettingsLocal({ activeProvider: "gamilab" });
+    const saved = saveSTTSettingsLocal({ activeProvider: "assemblyai" });
 
-    expect(saved.activeProvider).toBe("gamilab");
-    expect(getSTTProvider()).toBe("gamilab");
+    expect(saved.activeProvider).toBe("assemblyai");
+    expect(getSTTProvider()).toBe("assemblyai");
+  });
+
+  it("a stored Gamilab choice (unwired on 22 Dec 2026) falls back to Deepgram", () => {
+    expect(normalizeSTTProviderId("gamilab")).toBe("deepgram");
+    expect(saveSTTSettingsLocal({ activeProvider: "gamilab" as never }).activeProvider).toBe("deepgram");
   });
 });

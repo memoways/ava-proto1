@@ -198,7 +198,7 @@ export default function LocaleServicesPanel({ onSummaryChange }: {
             />
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">Vide : le réglage général. Un service qui ne comprend pas la langue (Gamilab hors français) laisse la place à Deepgram.</p>
+        <p className="text-xs text-muted-foreground">Vide : le réglage général. Un service qui ne comprend pas la langue laisse la place à Deepgram.</p>
         <div className="space-y-1.5">
           <Label htmlFor="locale-stt-dictionary">Noms propres ajoutés au dictionnaire (un par ligne)</Label>
           <Textarea

@@ -12,7 +12,6 @@ export const STT_STORAGE_KEY = "ava_stt_settings";
 
 export const STT_PROVIDER_IDS: STTProviderId[] = [
   "deepgram",
-  "gamilab",
   "openai_whisper",
   "assemblyai",
   "gradium",

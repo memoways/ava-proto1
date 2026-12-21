@@ -5,7 +5,7 @@
  *   - Deepgram Nova-3 → `keyterm` query param (up to 100 terms).
  *   - AssemblyAI v3    → `keyterms_prompt` query param (JSON array).
  *   - OpenAI Whisper / gpt-4o-transcribe → `prompt` field (≤ 224 tokens).
- *   - Gradium / Gamilab → not yet wired.
+ *   - Gradium → not yet wired.
  *
  * Terms are stored in `admin_settings.value = { terms: string[] }` under the
  * key `ava_stt_dictionary`. Client-only read; nothing here is secret.
