@@ -13,7 +13,7 @@ Deux sources, toujours séparées :
 ## Résumé en une page
 
 **Verdict : Ava ne tient pas encore 2 + 18 « par construction », et on ne sait pas si elle tient « en pratique ».**
-Aucun essai de charge n'existe (lot A2). Le code est globalement sain côté nettoyage et relances ; ce qui manque, ce sont
+Aucun essai de charge n'existe (lot A2). **Mise à jour du 21 décembre : l'essai A2 est fait, voir le [constat](constat_essai_de_charge_lot_a2.md) (tient à 10, F1 trouvé).** Le code est globalement sain côté nettoyage et relances ; ce qui manque, ce sont
 des garde-fous et des mesures.
 
 Ce qui va bien (vérifié) :
