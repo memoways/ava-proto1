@@ -8,18 +8,15 @@ vi.mock("@/integrations/supabase/client", () => ({
       insert: (row: Record<string, unknown>) => {
         inserts.push(row);
         const rejected = missingColumns && ("latency_ms" in row || "cached_tokens" in row);
-        return {
-          select: () => ({
-            single: async () => rejected
-              ? { data: null, error: { code: "PGRST204", message: "Could not find the 'latency_ms' column of 'llm_usage'" } }
-              : { data: { id: `row-${inserts.length}` }, error: null },
-          }),
-        };
+        // Lot A3a: the row is never read back, the insert alone is awaited.
+        return Promise.resolve(rejected
+          ? { error: { code: "PGRST204", message: "Could not find the 'latency_ms' column of 'llm_usage'" } }
+          : { error: null });
       },
     }),
   },
 }));
-vi.mock("./gameAuth", () => ({ authenticatedFunctionFetch: vi.fn() }));
+vi.mock("./gameAuth", () => ({ authenticatedFunctionFetch: vi.fn(), isCurrentUserAdmin: vi.fn(async () => false) }));
 vi.mock("./settingsService", async (importOriginal) => ({ ...(await importOriginal<object>()), isReasoningEnabledForModel: () => false }));
 vi.mock("./debugLogger", () => ({ debugLogger: { log: vi.fn(), logFetch: vi.fn(), logResponse: vi.fn() } }));
 
@@ -54,7 +51,8 @@ describe("llm_usage : latence et tokens en cache (latence, lot 3)", () => {
   it("garde la ligne sans les nouvelles colonnes tant que la migration n'est pas appliquée", async () => {
     missingColumns = true;
     const id = await logLLMUsage({ feature_key: "chat", model: "m", latency_ms: 900, cached_tokens: 12 });
-    expect(id).toBe("row-2");
+    expect(id).toBe(inserts[1].id);
+    expect(inserts[1].id).toBe(inserts[0].id);
     expect(inserts[1]).not.toHaveProperty("latency_ms");
     expect(inserts[1]).toMatchObject({ feature_key: "chat", model: "m" });
   });

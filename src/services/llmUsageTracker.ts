@@ -12,9 +12,9 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import { authenticatedFunctionFetch } from "./gameAuth";
+import { authenticatedFunctionFetch, isCurrentUserAdmin } from "./gameAuth";
 import { waitForProxyLlmGate } from "./proxyLlmGate";
-export { readCachedTokens, type OpenRouterUsageLike } from "./llmUsageMetrics";
+export { readCachedTokens, readUsageCost, type OpenRouterUsageLike } from "./llmUsageMetrics";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const COST_ERROR_LOG_STORAGE_KEY = "ava_openrouter_cost_error_logs";
@@ -117,12 +117,23 @@ function getCostErrorType(status?: number, err?: unknown): CostErrorLogEntry["er
   return "unknown";
 }
 
+/** A model call's cost row: its id is made here, so the row never has to be read back. */
+function newUsageRowId(): string {
+  return globalThis.crypto.randomUUID();
+}
+
 /**
- * Insert a usage log row. Returns the row id for later update.
+ * Insert a usage log row and return its id, or null when the row was refused.
+ *
+ * Audit lot A3a (finding F1): the id is made by the caller and the row is not read back. Reading it
+ * back needs the admin read right, so every anonymous player's insert answered 403 and no cost of
+ * theirs was ever written. Players may only write rows of their own session (RLS, lot A3a).
  */
 export async function logLLMUsage(entry: UsageLogEntry): Promise<string | null> {
   try {
+    const id = newUsageRowId();
     const row = {
+      id,
       session_id: entry.session_id || null,
       feature_key: entry.feature_key,
       request_type: entry.request_type || "chat_completion",
@@ -142,17 +153,17 @@ export async function logLLMUsage(entry: UsageLogEntry): Promise<string | null> 
       ...(latencyMs !== null ? { latency_ms: latencyMs } : {}),
       ...(cachedTokens !== null ? { cached_tokens: cachedTokens } : {}),
     };
-    let { data, error } = await supabase.from("llm_usage").insert({ ...row, ...measured }).select("id").single();
+    let { error } = await supabase.from("llm_usage").insert({ ...row, ...measured });
     // Until Lovable applies the additive migration, keep logging the call without the new columns.
     if (error && Object.keys(measured).length && isMissingLatencyColumn(error)) {
-      ({ data, error } = await supabase.from("llm_usage").insert(row).select("id").single());
+      ({ error } = await supabase.from("llm_usage").insert(row));
     }
 
     if (error) {
       console.error("[LLM Tracker] Insert error:", error.message);
       return null;
     }
-    return data?.id || null;
+    return id;
   } catch (err) {
     console.error("[LLM Tracker] Exception:", err);
     return null;
@@ -302,9 +313,31 @@ export async function fetchGenerationCost(
   }
 }
 
+/** Delay of the single deferred cost request, admins only (audit lot A3a, finding I4). */
+export const DEFERRED_COST_DELAY_MS = 30000;
+const ADMIN_CHECK_TTL_MS = 5 * 60 * 1000;
+let adminCheck: { at: number; value: Promise<boolean> } | null = null;
+
+/** Whether the signed-in user may write a cost back; cached five minutes, false on any doubt. */
+function mayWriteCostBack(): Promise<boolean> {
+  const now = Date.now();
+  if (!adminCheck || now - adminCheck.at > ADMIN_CHECK_TTL_MS) {
+    adminCheck = { at: now, value: isCurrentUserAdmin().catch(() => false) };
+  }
+  return adminCheck.value;
+}
+
+/** Test-only reset of the cached admin check. */
+export function resetLlmUsageTrackerForTests(): void {
+  adminCheck = null;
+}
+
 /**
- * Full tracking flow: log initial entry, then async fetch cost and update.
- * Call this after receiving an OpenRouter response.
+ * Full tracking flow: one row per model call, with its cost when OpenRouter gave it in the response.
+ *
+ * Audit lot A3a (finding I4): no more three deferred `get_generation_cost` requests per call. The
+ * cost comes from `usage.cost` of the response; when it is missing, an admin asks once, 30 s later,
+ * and a player asks nothing (a player cannot update a row any more).
  */
 export async function trackLLMCall(params: {
   session_id?: string | null;
@@ -319,7 +352,13 @@ export async function trackLLMCall(params: {
   metadata?: JsonObject;
   latency_ms?: number | null;
   cached_tokens?: number | null;
+  /** Dollars from the response (`usage.cost`); null or absent when OpenRouter said nothing. */
+  cost_usd?: number | null;
 }): Promise<void> {
+  const failed = params.status === "error";
+  const cost = typeof params.cost_usd === "number" && Number.isFinite(params.cost_usd) && params.cost_usd >= 0
+    ? params.cost_usd
+    : null;
   const logId = await logLLMUsage({
     latency_ms: params.latency_ms,
     cached_tokens: params.cached_tokens,
@@ -330,44 +369,30 @@ export async function trackLLMCall(params: {
     completion_tokens: params.completion_tokens,
     total_tokens: params.total_tokens,
     generation_id: params.generation_id,
-    status: params.status || "success",
+    cost_usd: cost ?? undefined,
+    status: failed ? "error" : cost !== null ? "completed" : params.status || "success",
     metadata_json: params.metadata,
     error_message: params.error_message,
   });
 
-  if (!logId) return;
-
-  // Async: fetch cost from OpenRouter generation API if we have a generation_id
-  if (params.generation_id) {
-    retryCostFetch(logId, params.generation_id!, params, [15000, 30000, 60000]);
-  }
+  if (!logId || cost !== null || !params.generation_id) return;
+  if (!(await mayWriteCostBack())) return;
+  deferCostFetch(logId, params.generation_id, params);
 }
 
-/**
- * Retry cost fetch with escalating delays.
- */
-async function retryCostFetch(
+/** One deferred cost request, then the row is marked priced or `cost_fetch_failed`. */
+function deferCostFetch(
   logId: string,
   generationId: string,
   params: { session_id?: string | null; prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; status?: string },
-  delays: number[]
-): Promise<void> {
-  if (delays.length === 0) {
-    console.warn(`[LLM Tracker] Cost unavailable after all retries for ${generationId}`);
-    await updateLLMUsage(logId, { status: params.status === 'error' ? 'error' : "cost_fetch_failed" });
-    return;
-  }
-
-  const [delay, ...remaining] = delays;
+): void {
+  const failed = params.status === "error";
   setTimeout(async () => {
-    console.log(`[LLM Tracker] Fetching cost for ${generationId} (delay=${delay}ms, retries left=${remaining.length})`);
     try {
       const costData = await fetchGenerationCost(generationId, {
         session_id: params.session_id,
         source: "cost_fetch_retry",
-        metadata_json: {
-          retries_remaining: remaining.length,
-        },
+        metadata_json: { retries_remaining: 0 },
       });
       if (costData && costData.cost_usd > 0) {
         await updateLLMUsage(logId, {
@@ -375,28 +400,16 @@ async function retryCostFetch(
           prompt_tokens: costData.prompt_tokens || params.prompt_tokens,
           completion_tokens: costData.completion_tokens || params.completion_tokens,
           total_tokens: costData.total_tokens || params.total_tokens,
-          status: params.status === 'error' ? 'error' : "completed",
+          status: failed ? "error" : "completed",
         });
-        console.log(`[LLM Tracker] Cost updated: $${costData.cost_usd} for ${generationId}`);
-      } else {
-        // Retry with next delay
-        retryCostFetch(logId, generationId, params, remaining);
+        return;
       }
+      console.warn(`[LLM Tracker] Cost unavailable for ${generationId}`);
+      await updateLLMUsage(logId, { status: failed ? "error" : "cost_fetch_failed" });
     } catch (err) {
-      await logCostFetchError({
-        session_id: params.session_id,
-        generation_id: generationId,
-        error_type: getCostErrorType(undefined, err),
-        error_message: err instanceof Error ? err.message.slice(0, 500) : String(err).slice(0, 500),
-        metadata_json: {
-          stage: "retry_cost_fetch",
-          retries_remaining: remaining.length,
-        },
-      });
       console.error(`[LLM Tracker] Cost fetch error:`, err);
-      retryCostFetch(logId, generationId, params, remaining);
     }
-  }, delay);
+  }, DEFERRED_COST_DELAY_MS);
 }
 
 /**

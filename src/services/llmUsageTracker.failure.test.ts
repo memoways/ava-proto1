@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const mocks=vi.hoisted(()=>({update:vi.fn(),insert:vi.fn(),fetch:vi.fn()}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{from:()=>({insert:mocks.insert,update:mocks.update})}}));
-vi.mock('./gameAuth',()=>({authenticatedFunctionFetch:mocks.fetch}));
+vi.mock('./gameAuth',()=>({authenticatedFunctionFetch:mocks.fetch,isCurrentUserAdmin:async()=>true}));
 import {trackLLMCall,retryCostForRow} from './llmUsageTracker';
 afterEach(()=>{vi.clearAllTimers();vi.useRealTimers();vi.clearAllMocks();});
 describe('failed generation cost evidence',()=>{
  it.each(['available','unavailable'])('keeps failure status when cost is %s',async availability=>{
   vi.useFakeTimers();
-  mocks.insert.mockReturnValue({select:()=>({single:async()=>({data:{id:'usage-failed'}})})});
+  mocks.insert.mockResolvedValue({error:null});
   mocks.update.mockReturnValue({eq:async()=>({error:null})});
   mocks.fetch.mockImplementation(async()=>new Response(JSON.stringify({cost_usd:availability==='available'?0.003:0,prompt_tokens:1800,completion_tokens:220,total_tokens:2020})));
   await trackLLMCall({generation_id:'gen-failed',feature_key:'prd4_chat',model:'model',status:'error'});

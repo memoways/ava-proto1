@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Audit technique, lot A3a : coûts des joueurs anonymes et tables de mesure] — 2026-12-22
+
+### Fixed
+- **F1** : la ligne de coût `llm_usage` reçoit un id fait par l'app et n'est plus relue ; un joueur anonyme écrit enfin le coût de ses appels au modèle (avant : 403, 0 ligne en 8 semaines).
+- **I4** : le coût vient de la réponse d'OpenRouter (`usage.cost`) dès l'insertion ; plus aucune demande différée pour un joueur ; un admin sans coût dans la réponse fait une seule demande, à +30 s (avant : jusqu'à 3 par appel, pour tous).
+
+### Security
+- **G3** : `llm_usage`, `openrouter_cost_error_logs`, `audio_latencies`, `turn_latencies` : un joueur n'écrit que des lignes de sa propre session (< 4 h, même environnement pour les latences), comme `voice_turn_events` ; modification par un joueur retirée ; rôle `anon` sans aucun droit ; TRUNCATE, TRIGGER, REFERENCES retirés à `authenticated` ; champs bornés (`*_bounded_fields`, `NOT VALID`). Migration `20261222090000_measure_tables_owner_only.sql`, appliquée par Lovable (`drizzle/migrations/0049`, commit `1ee75222`).
+
+### Added
+- Tests : `src/integration/measureTablesRls.integration.test.ts` (PGlite, état en ligne du 21 décembre puis migration), `src/services/llmUsageTracker.ownSession.test.ts`.
+- `docs/plan_couts_et_tables_de_mesure_lot_a3a.md` (cadrage, effets, retour arrière) ; `docs/prompt_reprise_securite_cle_stt_lot_a3b.md`.
+
+### Limits
+- Site non publié : le joueur garde l'ancien code jusqu'à la publication Lovable (accord d'Ulrich). Partie anonyme réelle et présence de `usage.cost` non vues (essai de charge d'un joueur à lancer par Ulrich). Calcul d'alertes toujours dans l'insertion (reporté en A4). Mesures de latence d'un joueur sans session (~5 %) plus écrites.
+
 ## [Audit technique, lot A2 : essai de charge] — 2026-12-21
 
 ### Added

@@ -1,7 +1,7 @@
 import { consumeLLMSse } from "./llmSse";
 import { observeVoice, observeService, type VoiceObserver, type ServiceObservation, type ServerObservation } from "./voiceTurnTelemetryV2";
 import { trackLLMCall } from "./llmUsageTracker";
-import { readCachedTokens, type OpenRouterUsageLike } from "./llmUsageMetrics";
+import { readCachedTokens, readUsageCost, type OpenRouterUsageLike } from "./llmUsageMetrics";
 import { debugLogger } from "./debugLogger";
 import { TimeoutError, withTimeout } from "./asyncUtils";
 import { authenticatedFunctionFetch } from "./gameAuth";
@@ -191,7 +191,7 @@ export async function streamLLM(
     trackLLMCall({ session_id: options?.session_id, feature_key: featureKey, model,
       prompt_tokens: finalUsage?.prompt_tokens, completion_tokens: finalUsage?.completion_tokens,
       total_tokens: finalUsage?.total_tokens, generation_id: generationId, status: 'success',
-      latency_ms: firstTokenMs, cached_tokens: readCachedTokens(finalUsage),
+      latency_ms: firstTokenMs, cached_tokens: readCachedTokens(finalUsage), cost_usd: readUsageCost(finalUsage),
       metadata: usageMetadata('first_token', Date.now() - startTime, effectiveProvider, options?.provider) });
     debugLogger.logResponse(debugId, 'llm', `Stream ${model}`, response.status, startTime);
     return fullText;
@@ -200,7 +200,7 @@ export async function streamLLM(
     trackLLMCall({ session_id: options?.session_id, feature_key: featureKey, model,
       generation_id: generationId, prompt_tokens: failedUsage?.prompt_tokens,
       completion_tokens: failedUsage?.completion_tokens, total_tokens: failedUsage?.total_tokens,
-      latency_ms: firstTokenMs, cached_tokens: readCachedTokens(failedUsage),
+      latency_ms: firstTokenMs, cached_tokens: readCachedTokens(failedUsage), cost_usd: readUsageCost(failedUsage),
       metadata: { finish_reason: finishReason, ...usageMetadata('first_token', Date.now() - startTime, effectiveProvider, options?.provider) },
       status: 'error', error_message: error instanceof Error ? error.message.slice(0, 200) : 'Stream failed' });
     throw error;
@@ -337,6 +337,7 @@ export async function callLLMWithUsage(
     status: "success",
     latency_ms: latencyMs,
     cached_tokens: readCachedTokens(usage),
+    cost_usd: readUsageCost(usage),
     metadata: usageMetadata("total", latencyMs, typeof data.provider === "string" ? data.provider : null, options?.provider),
   });
 
