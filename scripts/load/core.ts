@@ -14,6 +14,8 @@ export interface Tier {
   simulated: number;
   humanVideos: number;
   minutes: number;
+  /** Played only when asked by name; absent from the default plan. */
+  label?: string;
 }
 
 /**
@@ -27,11 +29,16 @@ export const TIERS: readonly Tier[] = [
   { size: 20, simulated: 18, humanVideos: 2, minutes: 5 },
 ];
 
+/** Same ten callers as the third tier, two of them real video calls (one per declared station). */
+export const MIXED_TIER: Tier = { label: "10v", size: 10, simulated: 8, humanVideos: 2, minutes: 4 };
+
+export const tierLabel = (tier: Tier) => tier.label ?? String(tier.size);
+
 export function parseTiers(value: string | undefined): Tier[] {
   if (!value) return [...TIERS];
   return value.split(",").map((part) => {
-    const tier = TIERS.find((candidate) => String(candidate.size) === part.trim());
-    if (!tier) throw new Error(`Palier inconnu : « ${part.trim()} » (choix : ${TIERS.map((entry) => entry.size).join(", ")})`);
+    const tier = [...TIERS, MIXED_TIER].find((candidate) => tierLabel(candidate) === part.trim());
+    if (!tier) throw new Error(`Palier inconnu : « ${part.trim()} » (choix : ${[...TIERS, MIXED_TIER].map(tierLabel).join(", ")})`);
     return tier;
   });
 }
@@ -248,7 +255,7 @@ export function planLines(tiers: readonly Tier[]): string[] {
   const estimates = tiers.map((tier) => ({ tier, estimate: estimateTier(tier) }));
   const total = estimates.reduce((sum, entry) => ({ expected: sum.expected + entry.estimate.expected, high: sum.high + entry.estimate.high }), { expected: 0, high: 0 });
   return [
-    ...estimates.map(({ tier, estimate }) => `Palier ${tier.size} : ${tier.simulated} joueur(s) simulé(s)${tier.humanVideos ? ` + ${tier.humanVideos} vidéos humaines` : ""}, ${tier.minutes} min, environ ${estimate.turns} tours, ${usd(estimate.expected)} attendus (haut : ${usd(estimate.high)})`),
+    ...estimates.map(({ tier, estimate }) => `Palier ${tierLabel(tier)} : ${tier.simulated} joueur(s) simulé(s)${tier.humanVideos ? ` + ${tier.humanVideos} vidéos humaines` : ""}, ${tier.minutes} min, environ ${estimate.turns} tours, ${usd(estimate.expected)} attendus (haut : ${usd(estimate.high)})`),
     `Total : ${usd(total.expected)} attendus (haut : ${usd(total.high)}), arrêt automatique à ${usd(BUDGET_CAP_USD)}`,
   ];
 }
@@ -257,10 +264,10 @@ export function reportMarkdown(rows: ReadonlyArray<{ tier: Tier; summary: TierSu
   const lines = [
     "| Palier | Tours | Tours en échec | Replis | Premier son médiane | Premier son p95 | Personnage p95 | Souvenirs p95 | GM p95 | Voix en échec | Erreurs | 429 | Places refusées | Coût simulé |",
     "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
-    ...rows.map(({ tier, summary }) => `| ${tier.size} | ${summary.turns} | ${summary.turnsFailed} | ${summary.fallbacks} | ${ms(summary.firstSound.medianMs)} | ${ms(summary.firstSound.p95Ms)} | ${ms(summary.llm.p95Ms)} | ${ms(summary.rag.p95Ms)} | ${ms(summary.gm.p95Ms)} | ${summary.ttsFailed} | ${summary.requestErrors} | ${summary.rateLimited} | ${summary.seats.refused} | ${usd(summary.costUsd)} |`),
+    ...rows.map(({ tier, summary }) => `| ${tierLabel(tier)} | ${summary.turns} | ${summary.turnsFailed} | ${summary.fallbacks} | ${ms(summary.firstSound.medianMs)} | ${ms(summary.firstSound.p95Ms)} | ${ms(summary.llm.p95Ms)} | ${ms(summary.rag.p95Ms)} | ${ms(summary.gm.p95Ms)} | ${summary.ttsFailed} | ${summary.requestErrors} | ${summary.rateLimited} | ${summary.seats.refused} | ${usd(summary.costUsd)} |`),
   ];
   for (const { tier, summary, stopped } of rows) {
-    lines.push("", `### Palier ${tier.size}`, "");
+    lines.push("", `### Palier ${tierLabel(tier)}`, "");
     if (stopped) lines.push(`Arrêté avant la fin : ${stopped}`, "");
     if (summary.seats.witnessRefused !== null) lines.push(`Joueur en trop : ${summary.seats.witnessRefused ? "refusé, comme prévu" : "accepté, anormal"}.`, "");
     lines.push("| Appel | Nombre | Erreurs | 429 | Médiane | p95 | Max |", "|---|---|---|---|---|---|---|",

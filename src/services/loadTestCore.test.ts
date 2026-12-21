@@ -36,6 +36,7 @@ describe("load test tiers and cost", () => {
   it("refuses an unknown tier", () => {
     expect(parseTiers("1,20").map((tier) => tier.size)).toEqual([1, 20]);
     expect(parseTiers(undefined)).toHaveLength(4);
+    expect(parseTiers("10v")).toEqual([expect.objectContaining({ simulated: 8, humanVideos: 2 })]);
     expect(() => parseTiers("50")).toThrow(/Palier inconnu/);
   });
 

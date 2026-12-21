@@ -4,7 +4,7 @@
  *   npm run load:plan                    plan and cost only, no network (default)
  *   npm run load:run -- --paliers 1,5    real calls, in a terminal, each tier confirmed by hand
  *
- * Options: `--paliers 1,5,10,20`, `--deja-depense 3.20` (dollars already spent by earlier runs of the lot).
+ * Options: `--paliers 1,5,10,20` (`10v` : 8 voices and 2 human videos), `--deja-depense 3.20` (dollars already spent by earlier runs of the lot).
  * The invitation password is typed hidden, or read from AVA_LOAD_INVITATION_CODE; it is never written.
  * Results: `output/load/<date>/` (ignored by git): technical events and one Markdown table, no conversation text.
  */
@@ -13,7 +13,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import {
-  BUDGET_CAP_USD, CostMeter, estimateTier, LOAD_ENVIRONMENT, parseTiers, planLines, reportMarkdown, summarizeTier, usd,
+  BUDGET_CAP_USD, CostMeter, estimateTier, LOAD_ENVIRONMENT, parseTiers, planLines, reportMarkdown, summarizeTier, tierLabel, UNIT_COSTS, usd,
   type FromPlayer, type LoadEvent, type Tier, type TierSummary, type ToPlayer,
 } from "./core";
 
@@ -119,7 +119,7 @@ async function runTier(tier: Tier, invitationId: string, code: string): Promise<
       // Arrivals spread over ten seconds; the extra player comes once every place is taken.
       delayMs: witness ? 40_000 : Math.round((index / tier.simulated) * 10_000) });
   });
-  if (tier.humanVideos) say("\n  ☎ Tu peux lancer tes 2 appels vidéo maintenant (Emma, une station par appareil).\n");
+  if (tier.humanVideos) say("\n  ☎ Tu peux lancer tes 2 appels vidéo maintenant (un appareil par station).\n");
   const startedAt = Date.now();
   let nextNews = startedAt + 30_000;
   while (team.some((player) => player.tierDone === null)) {
@@ -136,7 +136,7 @@ async function runTier(tier: Tier, invitationId: string, code: string): Promise<
     say("  Fin des appels. J'attends 75 s les coûts réels, que l'app demande 15, 30 puis 60 s après chaque réponse…");
     for (let waited = 0; waited < 75 && !stopReason; waited += 1) await sleep(1_000);
   }
-  if (tier.humanVideos) meter.addFixed(tier.humanVideos * tier.minutes * 0.35);
+  if (tier.humanVideos) meter.addFixed(tier.humanVideos * tier.minutes * UNIT_COSTS.videoMinute);
 }
 
 async function main(): Promise<void> {
@@ -159,14 +159,14 @@ async function main(): Promise<void> {
 
   for (const tier of tiers) {
     const estimate = estimateTier(tier);
-    say(`\n— Palier ${tier.size} : environ ${usd(estimate.expected)}, au plus ${usd(estimate.high)}. Déjà dépensé : ${usd(meter.total)} sur ${usd(BUDGET_CAP_USD)}.`);
+    say(`\n— Palier ${tierLabel(tier)} : environ ${usd(estimate.expected)}, au plus ${usd(estimate.high)}. Déjà dépensé : ${usd(meter.total)} sur ${usd(BUDGET_CAP_USD)}.`);
     if (!meter.canStart(estimate)) { say("  Ce palier pourrait dépasser le plafond : il n'est pas lancé."); break; }
     if ((await ask("  Tape « oui » pour le lancer :")).toLowerCase() !== "oui" || stopReason) { say("  Palier non lancé."); break; }
     const startedAt = new Date();
     await runTier(tier, id, code);
     const summary = summarizeTier(events);
     rows.push({ tier, summary, stopped: stopReason });
-    writeFileSync(path.join(outDir, `palier-${tier.size}.json`), `${JSON.stringify({ tier, startedAt, endedAt: new Date(), stopped: stopReason,
+    writeFileSync(path.join(outDir, `palier-${tierLabel(tier)}.json`), `${JSON.stringify({ tier, startedAt, endedAt: new Date(), stopped: stopReason,
       sessions: events.flatMap((event) => event.kind === "session" ? [event.sessionId] : []), summary }, null, 2)}\n`);
     writeFileSync(path.join(outDir, "rapport.md"), reportMarkdown(rows));
     say(`\n${reportMarkdown([{ tier, summary, stopped: stopReason }])}`);
