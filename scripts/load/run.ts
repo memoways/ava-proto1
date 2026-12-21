@@ -33,7 +33,8 @@ function ask(question: string, hidden = false): Promise<string> {
     process.stdout.write(`${question}\n`);
     // Readline echoes through this method: silent, the password never reaches the screen or the scrollback.
     if (hidden) (prompt as unknown as { _writeToOutput: (text: string) => void })._writeToOutput = () => {};
-    prompt.on("SIGINT", () => { prompt.close(); say(); process.kill(process.pid, "SIGINT"); });
+    // Ctrl+C while waiting for an answer: an empty answer, and the run stops as for any other Ctrl+C.
+    prompt.on("SIGINT", () => { prompt.close(); say(); stopAll("demandé au clavier"); resolve(""); });
     prompt.question(hidden ? "" : "> ", (answer) => { prompt.close(); if (hidden) say(); resolve(answer.trim()); });
   });
 }
@@ -82,7 +83,7 @@ function addPlayer(id: number, invitationId: string, code: string): Promise<stri
     ["--config", "scripts/eval-judge/vite.config.ts", "scripts/load/player.ts"],
     { stdio: ["ignore", "ignore", "ignore", "ipc"], env: { ...process.env, AVA_LOAD_INVITATION_CODE: "" } });
   const player: Player = { id, child, ready: false, tierDone: null };
-  players.push(player);
+  players[id - 1] = player;
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve("délai de 90 s dépassé"), 90_000);
     const settle = (reason: string | null) => { clearTimeout(timer); resolve(reason); };
@@ -102,7 +103,9 @@ async function runTier(tier: Tier, invitationId: string, code: string): Promise<
   // One player too many on the last tier: it must be refused, and never speaks.
   const needed = tier.simulated + (tier.humanVideos ? 1 : 0);
   events = [];
-  for (let id = players.length + 1; id <= needed && !stopReason; id += 1) {
+  for (let id = 1; id <= needed && !stopReason; id += 1) {
+    // A player whose process has gone is replaced, or the tier would wait for it until the watchdog.
+    if (players[id - 1]?.child.connected) continue;
     const reason = await addPlayer(id, invitationId, code);
     say(reason ? `  ✖ joueur ${id} : ${reason}` : `  ✓ joueur ${id} prêt`);
     if (reason) { fatal ??= `joueur ${id} non prêt (${reason})`; stopReason ??= fatal; }
@@ -110,6 +113,8 @@ async function runTier(tier: Tier, invitationId: string, code: string): Promise<
   if (stopReason) return;
 
   activePlayers = tier.simulated;
+  // The video minutes are reserved at the start, so the running cap sees them.
+  if (tier.humanVideos) meter.addFixed(tier.humanVideos * tier.minutes * UNIT_COSTS.videoMinute);
   const durationMs = tier.minutes * 60_000;
   const team = players.slice(0, needed);
   team.forEach((player, index) => {
@@ -129,14 +134,18 @@ async function runTier(tier: Tier, invitationId: string, code: string): Promise<
       say(`  ${Math.round((Date.now() - startedAt) / 1000)} s · ${summary.turns} tours · premier son médian ${summary.firstSound.medianMs ?? "—"} ms · ${summary.requestErrors} erreurs · ${summary.rateLimited} refus 429 · ${usd(meter.total)}`);
       nextNews += 30_000;
     }
-    if (Date.now() - startedAt > durationMs + 120_000) { stopAll("le palier ne se termine pas"); await sleep(10_000); break; }
+    if (Date.now() - startedAt > durationMs + 120_000) {
+      stopAll("le palier ne se termine pas");
+      // Up to 20 s for the players to release their seats before the run ends.
+      for (let waited = 0; waited < 40 && team.some((player) => player.tierDone === null); waited += 1) await sleep(500);
+      break;
+    }
   }
   activePlayers = 0;
   if (!stopReason) {
     say("  Fin des appels. J'attends 75 s les coûts réels, que l'app demande 15, 30 puis 60 s après chaque réponse…");
     for (let waited = 0; waited < 75 && !stopReason; waited += 1) await sleep(1_000);
   }
-  if (tier.humanVideos) meter.addFixed(tier.humanVideos * tier.minutes * UNIT_COSTS.videoMinute);
 }
 
 async function main(): Promise<void> {
@@ -179,6 +188,8 @@ main().catch((error) => { say(`✖ ${error instanceof Error ? error.message : St
   .finally(async () => {
     for (const player of players) tell(player, { type: "exit" });
     if (fatal) process.exitCode = 1;
-    await sleep(players.length ? 500 : 0);
+    // Each player leaves once its seat is released (15 s at most).
+    const alive = () => players.some((player) => player.child.exitCode === null && player.child.signalCode === null);
+    for (let waited = 0; waited < 32 && alive(); waited += 1) await sleep(500);
     process.exit(process.exitCode ?? 0);
   });

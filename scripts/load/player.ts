@@ -30,17 +30,22 @@ const emit = (event: EventBody) => send({ type: "event", event: { ...event, play
 const text = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 240);
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** Real cost once the app writes it on the `llm_usage` row; the estimate until then. */
+/**
+ * Every model call is counted when the app logs it, whether the row is saved or not: an anonymous player's row is
+ * refused today (finding F1 of lot A2), and the cap must still see the spend. The real cost replaces the estimate
+ * when the app writes it back on a saved row.
+ */
 function trackLlmUsage(method: string, url: string, body: unknown, response: Response): void {
-  if (!/\/rest\/v1\/llm_usage/.test(url) || typeof body !== "string" || !response.ok) return;
+  if (!/\/rest\/v1\/llm_usage/.test(url) || typeof body !== "string") return;
   try {
     if (method === "POST") {
-      const row = JSON.parse(body) as { feature_key?: string; cost_usd?: number };
+      const row = JSON.parse(body) as { feature_key?: string; cost_usd?: number; generation_id?: string };
+      const estimate = (id: string) => emit({ kind: "cost", id: `llm:${id}`, usd: row.cost_usd || llmCost(row.feature_key), measured: Boolean(row.cost_usd) });
+      if (!response.ok) { estimate(row.generation_id || crypto.randomUUID()); return; }
       void response.clone().json().then((saved: { id?: string } | { id?: string }[]) => {
-        const id = Array.isArray(saved) ? saved[0]?.id : saved?.id;
-        if (id) emit({ kind: "cost", id: `llm:${id}`, usd: row.cost_usd || llmCost(row.feature_key), measured: Boolean(row.cost_usd) });
-      }).catch(() => {});
-    } else if (method === "PATCH") {
+        estimate((Array.isArray(saved) ? saved[0]?.id : saved?.id) || row.generation_id || crypto.randomUUID());
+      }).catch(() => estimate(row.generation_id || crypto.randomUUID()));
+    } else if (method === "PATCH" && response.ok) {
       const id = new URL(url).searchParams.get("id")?.replace(/^eq\./, "");
       const cost = (JSON.parse(body) as { cost_usd?: number }).cost_usd;
       if (id && typeof cost === "number" && cost > 0) emit({ kind: "cost", id: `llm:${id}`, usd: cost, measured: true });
@@ -107,6 +112,9 @@ type Character = "max" | "emma";
 
 let app: App;
 let stopRequested = false;
+/** Same list as `ELEVENLABS_RETRYABLE_CODES` in src/services/tts/index.ts. */
+const RETRYABLE_VOICE_CODES = new Set(["concurrent_limit_exceeded", "rate_limit_exceeded", "system_busy", "too_many_concurrent_requests"]);
+let tierRunning: Promise<void> | null = null;
 let turnAbort: AbortController | null = null;
 
 async function init(invitationId: string, code: string): Promise<string> {
@@ -138,8 +146,9 @@ function createVoice(voiceId: string | null, context: { sid: string; turnId: str
       emit({ kind: "cost", id: `tts:${crypto.randomUUID()}`, usd: body.text.length * UNIT_COSTS.ttsCharacter, measured: false });
       const request = () => app.requestElevenLabsSpeech(body, 12_000, signal, `load-${context.turnId}`, Date.now());
       // Same single retry as the app (services/tts/index.ts) when ElevenLabs refuses one voice too many.
-      const response = await request().catch(async (error: { statusCode?: number }) => {
-        const busy = error?.statusCode === 429 && !/credits|insufficient|quota_exceeded/i.test(text(error));
+      const response = await request().catch(async (error: { statusCode?: number; providerErrorCode?: string }) => {
+        const busy = error?.statusCode === 429 && !/credits|insufficient|quota_exceeded/i.test(text(error))
+          && (!error.providerErrorCode || RETRYABLE_VOICE_CODES.has(error.providerErrorCode));
         if ((!busy && !(Number(error?.statusCode) >= 500)) || signal.aborted) throw error;
         await new Promise((resolve) => setTimeout(resolve, 650 + Math.floor(Math.random() * 250)));
         signal.throwIfAborted();
@@ -228,8 +237,13 @@ async function openSession(character: Character): Promise<string> {
   emit({ kind: "session", sessionId: sid });
   // The database may rewrite the environment of an anonymous session: read it back before anything is spent.
   const { data, error } = await app.supabase.from("sessions").select("environment_id" as never).eq("id", sid).single();
-  if (error) throw new Error(`Environnement de la session non relu : ${error.message}`);
-  assertLoadEnvironment((data as unknown as { environment_id: string }).environment_id);
+  try {
+    if (error) throw new Error(`Environnement de la session non relu : ${error.message}`);
+    assertLoadEnvironment((data as unknown as { environment_id: string }).environment_id);
+  } catch (failure) {
+    await app.endPRD4Session(sid, "load_test_refused", [], 0).catch(() => undefined);
+    throw failure;
+  }
   return sid;
 }
 
@@ -370,7 +384,8 @@ async function runTier(tier: number, minutes: number, delayMs: number, witness: 
       if (stopRequested) break;
       await playTurn(call, turn, lines[(turn - 1) % lines.length]);
     }
-    const drained = Date.now() + 20_000;
+    // Stopped: no waiting for the background writes, the seat comes first.
+    const drained = Date.now() + (stopRequested ? 0 : 20_000);
     while (call.background.size && Date.now() < drained) await sleep(100);
     if (stopRequested) reason = "load_test_stopped";
   } finally {
@@ -386,24 +401,27 @@ process.on("message", (message: ToPlayer) => {
     init(message.invitationId, message.code).then((environment) => send({ type: "ready", environment }),
       (error) => send({ type: "init_failed", error: text(error) }));
   } else if (message.type === "start") {
-    runTier(message.tier, message.minutes, message.delayMs, message.witness).catch((error) => {
+    tierRunning = runTier(message.tier, message.minutes, message.delayMs, message.witness).catch((error) => {
       const reason = text(error);
       if (/^Environnement/.test(reason)) send({ type: "fatal", error: reason });
       else emit({ kind: "player_error", stage: "partie", error: reason });
-    }).finally(() => send({ type: "done", tier: message.tier }));
+    }).finally(() => { tierRunning = null; send({ type: "done", tier: message.tier }); });
   } else if (message.type === "stop") {
     stopRequested = true;
     turnAbort?.abort("load-test-stop");
   } else if (message.type === "exit") {
-    process.exit(0);
+    leave();
   }
 });
-// The orchestrator is gone (window closed): free the seat, then leave.
-process.on("disconnect", () => {
+/** Leaves once the running tier has released its seat and closed its session (15 s at most). */
+function leave(): void {
   stopRequested = true;
   turnAbort?.abort("load-test-stop");
-  setTimeout(() => process.exit(0), 8_000);
-});
+  const done = tierRunning ?? Promise.resolve();
+  void Promise.race([done, sleep(15_000)]).finally(() => process.exit(0));
+}
+// The orchestrator is gone (window closed): free the seat, then leave.
+process.on("disconnect", leave);
 // Ctrl+C reaches the whole group: the orchestrator decides, the player only obeys its messages.
 process.on("SIGINT", () => {});
 process.on("unhandledRejection", (error) => { if (!stopRequested) emit({ kind: "player_error", stage: "non rattrapée", error: text(error) }); });

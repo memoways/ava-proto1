@@ -32,7 +32,8 @@ la liste « Lots de correction ».
    sinon le noter pour un lot suivant.
 4. Migrations additives pour Lovable (rien de destructif), tests unitaires, et preuve sur sandbox-ulrich après application par
    Lovable : une partie anonyme réelle via une invitation de test laisse ses lignes `llm_usage` ; un joueur ne peut ni lire ni
-   modifier la ligne d'un autre. Le script `npm run load:run -- --paliers 1` peut servir de preuve (environ 1 $, avec l'accord d'Ulrich).
+   modifier la ligne d'un autre. Si l'id de la ligne n'est plus relu, garder `trackLlmUsage` de `scripts/load/player.ts`
+   juste (il compte chaque appel au modèle par `generation_id`). Le script `npm run load:run -- --paliers 1` peut servir de preuve (environ 1 $, avec l'accord d'Ulrich).
 
 ## Limites
 Aucune action en production ni publication Lovable sans accord explicite d'Ulrich ; migrations et Edge Functions via la chaîne

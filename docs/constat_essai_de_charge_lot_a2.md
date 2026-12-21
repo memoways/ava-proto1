@@ -100,9 +100,11 @@ Choix, du moins cher au plus cher :
 
 ## Coût
 
-Compté par l'essai (estimations, faute de F1) : **13,86 $** sur un plafond de 40 $ (voix 1 + 5 : 3,19 $ ; 10 : 4,73 $ ;
-10v : 3,14 $ + 2,80 $ de vidéo réservés, une seule vidéo ayant vraiment tourné). Le coût réel est à lire dans les tableaux de
-bord des fournisseurs (OpenRouter, ElevenLabs, Tavus) pour le 21 décembre entre 19:46 et 21:03 UTC.
+**Environ 16 $ estimés** sur un plafond de 40 $. Le compteur de l'essai a affiché 13,86 $ (paliers 1 + 5 : 3,19 $ ; 10 : 4,73 $ ;
+10v : 3,14 $ + 2,80 $ de vidéo réservés, une seule vidéo ayant vraiment tourné), **sans les appels au modèle** : à cause de F1,
+leur ligne de coût était refusée et l'essai ne les voyait pas (793 appels, environ 2,1 $ à 0,0077 $ par tour). Défaut corrigé
+après l'essai : le script compte désormais chaque appel au modèle, ligne enregistrée ou non. Le coût réel est à lire dans les
+tableaux de bord des fournisseurs (OpenRouter, ElevenLabs, Tavus) pour le 21 décembre entre 19:46 et 21:03 UTC.
 
 ## Ce qui a été changé, puis remis
 
@@ -117,7 +119,10 @@ bord des fournisseurs (OpenRouter, ElevenLabs, Tavus) pour le 21 décembre entre
 
 - Ni micro ni flux de transcription Deepgram ouvert (seul le jeton est demandé), ni lecture audio, ni avatar simulé.
 - Toutes les requêtes simulées partent d'une seule machine et d'une seule IP.
-- Coûts RAG et résumé estimés ; coûts LLM estimés (F1).
+- Coûts RAG, résumé et modèle estimés (F1) ; pendant l'essai, le plafond de 40 $ ne voyait pas les appels au modèle (corrigé depuis).
+- Corrigés après la relecture, après l'essai : coût vidéo réservé dès le début du palier, joueur dont le processus s'est arrêté
+  remplacé au palier suivant, place libérée avant la sortie d'un joueur, Ctrl+C à la question « oui », réessai de voix limité aux
+  mêmes codes d'erreur que l'app. Rien de cela n'a joué pendant l'essai (aucun processus perdu, aucun arrêt forcé).
 - Les fournisseurs vidéo (Tavus, Anam) n'ont été chargés que par un appel.
 
 ## Rejouer

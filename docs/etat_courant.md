@@ -3,7 +3,7 @@ code d'un tour par des joueurs simulés, coût affiché et confirmé avant chaqu
 vidéo humain : **aucun tour en échec, premier son médian 1,8 à 2,4 s, base stable. Ava tient à 10 (8 voix + 2 vidéos).** Palier 20
 non joué (décision d'Ulrich) : ElevenLabs limite le forfait à 5 voix simultanées, partagées avec la production. Trouvé : **F1, aucun
 coût IA des joueurs anonymes n'est enregistré** (relecture refusée après insertion) ; lien de station qui ouvre la production.
-Places de sandbox-ulrich remises à l'origine, Station 2 gardée ; coût compté 13,86 $. Aucun correctif. **Prochain : lot A3a, F1 +
+Places de sandbox-ulrich remises à l'origine, Station 2 gardée ; coût estimé 16 $. Aucun correctif. **Prochain : lot A3a, F1 +
 G3.** [Constat](constat_essai_de_charge_lot_a2.md) · [reprise lot A3a](prompt_reprise_couts_et_tables_de_mesure_lot_a3a.md).
 
 **Audit technique, lot A1 : rapport (21 décembre, documentation seulement, lecture seule)** : 3 constats graves (clé Gamilab permanente
