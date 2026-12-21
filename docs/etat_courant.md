@@ -1,3 +1,10 @@
+**Audit technique, lot A1 : rapport (21 décembre, documentation seulement, lecture seule)** : 3 constats graves (clé Gamilab permanente
+renvoyée à tout visiteur, mot de passe public sans limite d'essais, tables de mesure ouvertes en écriture), 12 importants, une dizaine à
+surveiller. Les fonctions payantes refusent bien un appel sans jeton (vérifié en ligne). Pour 2 + 18 : places simultanées éteintes et
+`voiceMax` à 10 en prod, presque aucun délai maximum sur les appels sortants, plafonds des forfaits inconnus. **Ava tient « non démontré »
+tant que l'essai de charge n'est pas fait.** Rien n'est corrigé. **Prochain : lot A2, essai de charge sur sandbox-ulrich (plafond 40 $).**
+[Rapport](audit_technique_20261222.md) · [reprise lot A2](prompt_reprise_essai_de_charge_lot_a2.md).
+
 **Audit technique et système de design de l'admin, lot 0 : plan (21 décembre, documentation seulement, aucun code)** : deux
 chantiers en lots, un lot par nouveau chat. A : rapport d'audit (sécurité, robustesse, latence, dette), essai de charge réel
 2 vidéo + 18 voix sur sandbox (plafond 40 $), puis corrections choisies par Ulrich. B : maquette cliquable de l'admin à valider

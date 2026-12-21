@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Audit technique, lot A1 : rapport] — 2026-12-21
+
+### Added
+- `docs/audit_technique_20261222.md` : rapport d'audit en lecture seule (3 graves, 12 importants, à surveiller), capacité 2 + 18, latence, liste de lots de correction A3 à A6 à cocher.
+- `docs/prompt_reprise_essai_de_charge_lot_a2.md` : prompt du lot A2 (essai de charge).
+
+### Limits
+- Documentation seulement. État en ligne lu par SELECT et un appel HTTP sans jeton ; aucune écriture, aucun secret lu, aucun correctif.
+
 ## [Audit technique et système de design de l'admin, lot 0 : plan] — 2026-12-21
 
 ### Added
