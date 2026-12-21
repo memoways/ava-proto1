@@ -77,6 +77,7 @@ import {
 import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import { hashPublicPassword } from "../../supabase/functions/_shared/publicAccessPassword";
 
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
@@ -889,14 +890,14 @@ function PublicPasswordSetting() {
       return false;
     }
     setSaving(true);
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
-    const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    // Audit lot A3b (G2): salted, slow hash (PBKDF2), checked by verify-public-access.
+    const value = await hashPublicPassword(password);
     const { error } = await supabase
       .from("admin_settings" as never)
       .upsert({
         key: "public_access.password",
         environment_id: "prod",
-        value: { sha256 },
+        value,
         updated_at: new Date().toISOString(),
       } as never, { onConflict: "key,environment_id" });
     setSaving(false);

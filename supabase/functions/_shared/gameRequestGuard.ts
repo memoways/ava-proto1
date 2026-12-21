@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isGameGuardDisabled, unguardedRequestWarning } from "./gameGuardMode.ts";
 
 interface RateLimitResult {
   allowed: boolean;
@@ -35,9 +36,12 @@ export async function enforceGameRequest(
   sessionId: string | null = null,
   alwaysEnforce = false,
 ): Promise<Response | null> {
-  // Lovable must enable this only after the migration and Anonymous Sign-Ins
-  // are active. The default keeps the existing internal preview compatible.
-  if (!alwaysEnforce && Deno.env.get("GAME_SECURITY_ENFORCED") !== "true") return null;
+  // Audit lot A3b (I5): on by default. Only GAME_SECURITY_ENFORCED=false turns
+  // it off (incident rollback), and every request served that way is logged.
+  if (!alwaysEnforce && isGameGuardDisabled(Deno.env.get("GAME_SECURITY_ENFORCED"))) {
+    console.warn(unguardedRequestWarning(bucket));
+    return null;
+  }
 
   const authorization = req.headers.get("Authorization") ?? "";
   if (!authorization.startsWith("Bearer ")) {

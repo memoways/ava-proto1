@@ -35,13 +35,14 @@ Effectuer cette séquence sur une branche/duplication Lovable-Supabase. Si Lovab
 
 1. Appliquer `20260712165020_enforce_public_game_security.sql`. Cette étape retire les policies et droits anonymes historiques.
 2. Conserver `VITE_GAME_SECURITY_ENABLED=true`.
-3. Définir le secret Edge `GAME_SECURITY_ENFORCED=true`, puis redéployer les Edge Functions.
+3. Définir le secret Edge `GAME_SECURITY_ENFORCED=true` (facultatif depuis le lot A3b : la garde est active sans lui), puis redéployer les Edge Functions.
 4. Refaire le smoke test complet et confirmer : appel sans JWT → `401`, dépassement de quota → `429`, fournisseurs fonctionnels, isolation de deux sessions.
 5. Consulter les Security/Performance Advisors et les logs Edge. Ne pas ouvrir le lien au public tant que la release gate reste fermée.
 
 ## Rollback après verrouillage
 
-- Incident fournisseur ou garde Edge : remettre seulement `GAME_SECURITY_ENFORCED=false`, redéployer les fonctions et garder `VITE_GAME_SECURITY_ENABLED=true`. Les sessions restent privées et le parcours continue avec ses JWT.
+- **Depuis le lot A3b (22 décembre 2026), la garde Edge est active par défaut** : secret absent, vide ou mal écrit = garde active. Seule la valeur exacte `false` l'éteint.
+- Incident fournisseur ou garde Edge : mettre `GAME_SECURITY_ENFORCED=false` **seulement le temps de l'incident**, redéployer les fonctions et garder `VITE_GAME_SECURITY_ENABLED=true`. Chaque requête servie sans garde écrit `[game-guard] GAME_SECURITY_ENFORCED=false: … WITHOUT authentication or quota` dans le journal de la fonction : STT, LLM, TTS et RAG sont alors ouverts à tout appel sans jeton. Dès l'incident clos, supprimer le secret (ou le remettre à `true`) et redéployer.
 - Ne jamais remettre le frontend à `VITE_GAME_SECURITY_ENABLED=false` après la migration de verrouillage : les écritures de session seraient refusées.
 - Un retour complet au frontend historique nécessite d'abord une migration SQL explicite restaurant les anciennes policies. Cette opération doit être revue et testée ; elle n'est pas le rollback opérationnel recommandé.
 

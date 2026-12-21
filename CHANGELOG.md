@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Audit technique, lot A3b : sécurité restante] — 2026-12-22
+
+### Security
+- **I5** : la garde des fonctions payantes (`_shared/gameRequestGuard.ts`) est active quand `GAME_SECURITY_ENFORCED` manque ou est inconnu ; seule la valeur `false` l'éteint, et chaque requête servie sans garde est écrite dans le journal. Runbook mis à jour.
+- **G2** : `verify-public-access` limite les essais par client (adresse hachée) et au global, attente croissante de 30 s à 15 min (RPC `public_access_attempt`, réservée à `service_role`) ; une rafale ne bloque pas un joueur qui tape le bon mot de passe. Empreinte PBKDF2-SHA256 salée écrite par l'admin ; l'ancienne SHA-256 est remplacée au premier bon mot de passe. Porte : messages « Trop d'essais » et « indisponible ».
+- **S3** : `EXECUTE` retiré à `anon` (et `PUBLIC`) sur `pin_current_orchestration_version`, `publish_experience_orchestration_version`, `get_pinned_orchestration_runtime`, `get_character_runtime_readiness[_for_environment]`, `private.has_role`, `private.seed_new_sandbox_environment`.
+- Migration `20261222120000_public_access_attempts_and_anon_execute.sql` (additive), à appliquer par Lovable avant le redéploiement.
+
+### Added
+- Tests : `src/services/security/*.test.ts`, `src/integration/publicAccessAttempts.integration.test.ts` (PGlite).
+- `docs/plan_securite_restante_lot_a3b.md` (cadrage, ordre de mise en ligne, retour arrière) ; prompt du lot suivant.
+
+### Limits
+- Jeton signé vérifié par les fonctions payantes non fait (reste de G2). Site non publié.
+
 ## [Gamilab STT décâblé] — 2026-12-22
 
 ### Removed

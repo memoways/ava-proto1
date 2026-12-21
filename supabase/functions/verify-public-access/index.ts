@@ -1,5 +1,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
 import { DEFAULT_PUBLIC_ORIGIN, PUBLIC_ORIGINS } from "../_shared/publicOrigins.ts";
+import {
+  attemptClientKey,
+  clientAddressSource,
+  hashPublicPassword,
+  parseStoredPassword,
+  verifyPublicPassword,
+} from "../_shared/publicAccessPassword.ts";
 
 function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("origin") ?? "";
@@ -11,74 +18,103 @@ function corsHeaders(req: Request): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": allowedOrigin,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Expose-Headers": "Retry-After",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
 }
 
-function constantTimeEqual(left: string, right: string): boolean {
-  const encoder = new TextEncoder();
-  const a = encoder.encode(left);
-  const b = encoder.encode(right);
-  const length = Math.max(a.length, b.length);
-  let difference = a.length ^ b.length;
-  for (let index = 0; index < length; index += 1) {
-    difference |= (a[index] ?? 0) ^ (b[index] ?? 0);
-  }
-  return difference === 0;
+const JSON_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+
+function reply(headers: Record<string, string>, body: Record<string, unknown>, status = 200, extra: Record<string, string> = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { ...headers, ...JSON_HEADERS, ...extra } });
 }
 
-async function sha256(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+interface AttemptResult {
+  allowed: boolean;
+  retry_after: number;
+  hot?: boolean;
 }
 
 Deno.serve(async (req) => {
   const headers = corsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers });
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ ok: false }), {
-      status: 405,
-      headers: { ...headers, "Content-Type": "application/json" },
-    });
+    return reply(headers, { ok: false }, 405);
   }
 
   try {
     const body = await req.json() as { password?: unknown };
     const password = typeof body.password === "string" ? body.password : "";
-    if (password.length === 0 || password.length > 256) {
-      return new Response(JSON.stringify({ ok: false }), {
-        status: 200,
-        headers: { ...headers, "Content-Type": "application/json", "Cache-Control": "no-store" },
-      });
-    }
+    if (password.length === 0 || password.length > 256) return reply(headers, { ok: false });
 
     const client = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       { auth: { persistSession: false, autoRefreshToken: false } },
     );
+    // Audit lot A3b (G2): attempt limit per client and global, checked before
+    // the slow hash and again when the outcome is recorded (atomic in SQL).
+    const clientKey = await attemptClientKey(req.headers);
+    const attempt = async (success: boolean | null): Promise<AttemptResult | null> => {
+      const { data, error } = await client.rpc("public_access_attempt", { p_client_key: clientKey, p_success: success });
+      if (error) {
+        // Deployed before its migration: the RPC does not exist yet. Check the
+        // password without the limit rather than lock every player out.
+        if (error.code === "PGRST202" || error.code === "42883") {
+          console.error("[verify-public-access] public_access_attempt missing: attempt limit NOT applied");
+          return { allowed: true, retry_after: 0 };
+        }
+        console.error("[verify-public-access] attempt limit unavailable:", error.code, error.message);
+        return null;
+      }
+      return data as unknown as AttemptResult;
+    };
+    const locked = (result: AttemptResult) =>
+      reply(headers, { ok: false, retryAfter: Math.max(1, result.retry_after) }, 429, {
+        "Retry-After": String(Math.max(1, result.retry_after)),
+      });
+
+    const before = await attempt(null);
+    // Fail closed: without the limit, no password is checked.
+    if (!before) return reply(headers, { ok: false }, 503);
+    if (!before.allowed) return locked(before);
+
     const { data, error } = await client
       .from("admin_settings")
       .select("value")
       .eq("key", "public_access.password")
       .eq("environment_id", "prod")
       .maybeSingle();
+    // A read error is not the player's failure: answer 503 without counting it.
+    if (error) {
+      console.error("[verify-public-access] password setting unreadable:", error.code);
+      return reply(headers, { ok: false }, 503);
+    }
+    const stored = parseStoredPassword(data?.value);
+    const ok = await verifyPublicPassword(password, stored);
 
-    const stored = data?.value && typeof data.value === "object" && !Array.isArray(data.value)
-      ? (data.value as { sha256?: unknown }).sha256
-      : null;
-    const passwordHash = await sha256(password);
-    const ok = !error && typeof stored === "string" && /^[a-f0-9]{64}$/.test(stored)
-      && constantTimeEqual(passwordHash, stored);
-    return new Response(JSON.stringify({ ok }), {
-      status: 200,
-      headers: { ...headers, "Content-Type": "application/json", "Cache-Control": "no-store" },
-    });
+    const after = await attempt(ok);
+    if (!after) return reply(headers, { ok: false }, 503);
+    if (!after.allowed) return locked(after);
+    if (!ok) {
+      console.log(`[verify-public-access] wrong password; client from ${clientAddressSource(req.headers)}${after.hot ? "; global limit HOT (100+ failures in 15 min)" : ""}`);
+    }
+
+    if (ok && stored.kind === "legacy-sha256") {
+      // First correct entry since the lot: replace the unsalted SHA-256.
+      // Only if the row still holds that legacy hash (an admin may have just changed it).
+      const { error: upgradeError } = await client
+        .from("admin_settings")
+        .update({ value: await hashPublicPassword(password), updated_at: new Date().toISOString() })
+        .eq("key", "public_access.password")
+        .eq("environment_id", "prod")
+        .eq("value->>sha256", stored.hash);
+      if (upgradeError) console.error("[verify-public-access] hash upgrade failed:", upgradeError.code);
+      else console.log("[verify-public-access] unsalted hash upgraded to PBKDF2");
+    }
+    return reply(headers, { ok });
   } catch {
-    return new Response(JSON.stringify({ ok: false }), {
-      status: 200,
-      headers: { ...headers, "Content-Type": "application/json", "Cache-Control": "no-store" },
-    });
+    return reply(headers, { ok: false });
   }
 });
