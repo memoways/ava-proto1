@@ -1,3 +1,10 @@
+**Admin, lot B1 : maquette cliquable (22 décembre, à valider, aucun changement dans l'app)** :
+[maquette](maquettes/admin_lot_b1.html) autonome, sombre et claire : menu par tâche, recherche, « Réglages essentiels », un seul gabarit,
+trois pages refaites (Orchestration, TTS, Sessions), avant/après mesuré, destination des 36 onglets, cinq exercices. Essayée au
+clavier et à la souris, ordinateur et tablette ([captures](captures/admin_maquette_lot_b1/)). **Non vu** : lecteur d'écran, vraie
+tablette, exercices par Romed et Benoît. **À faire** : validation d'Ulrich, puis
+[lot B2](prompt_reprise_admin_design_system_lot_b2.md). [Plan](plan_audit_technique_et_design_system_admin.md).
+
 **Fin d'appel propre et questionnaire à la bonne session (22 décembre, en ligne)** :
 `[END_CALL]`, demandé par les fiches de Max et Emma, n'est plus dit, montré, renvoyé au modèle ni exporté ; il faisait aussi échouer le
 tour. Trace `pipeline.end_call_signal`, **jamais de raccrochage automatique** (choix de Romed). La phrase de fin suit la langue de la

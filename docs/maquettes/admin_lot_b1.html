@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maquette de l'admin d'Ava (lot B1)</title>
+<style>
+/* ---------- Jetons proposés pour B2 ---------- */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --page:#0C0F15; --card:#181D27; --raised:#222938; --line:#364052;
+  --field:#0C0F15; --field-line:#7A859C;
+  --title:#F7F8FA; --text:#D5DAE4; --help:#A9B2C3;
+  --accent:#CF2828; --on-accent:#FFFFFF; --accent-text:#FF9E9E; --accent-soft:#3B1A1F;
+  --ok:#66D69E; --warn:#F3C262; --warn-soft:#33290F; --focus:#8EC1FF; --env:#A21CAF;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --page:#E8ECF3; --card:#FFFFFF; --raised:#F1F4F8; --line:#C6CEDB;
+  --field:#FFFFFF; --field-line:#7A8498;
+  --title:#10141C; --text:#303848; --help:#535D70;
+  --accent:#BE1F1F; --on-accent:#FFFFFF; --accent-text:#AD1A1A; --accent-soft:#FBE6E6;
+  --ok:#15653D; --warn:#754E00; --warn-soft:#FFF3D6; --focus:#0B57C2; --env:#A21CAF;
+}
+/* Couleurs actuelles de src/index.css, pour la comparaison */
+.old { --page:hsl(220 20% 4%); --card:hsl(220 18% 7%); --line:hsl(220 14% 16%); --field:hsl(220 20% 4%); --field-line:hsl(220 14% 16%);
+  --title:#fff; --text:#fff; --help:#fff; --muted:hsl(220 14% 14%); --accent:hsl(0 72% 51%); }
+[data-theme="light"] .old { --page:#fff; --card:hsl(220 20% 98%); --line:hsl(220 14% 82%); --field:#fff; --field-line:hsl(220 14% 78%);
+  --title:hsl(220 24% 10%); --text:hsl(220 24% 10%); --help:hsl(220 10% 36%); --muted:hsl(220 18% 94%); --accent:hsl(0 72% 45%); }
+
+/* ---------- Base : 4 tailles de texte seulement ---------- */
+* { box-sizing:border-box; }
+html { --fs-help:13px; --fs-text:15px; --fs-section:17px; --fs-title:24px; scroll-padding:calc(80px + var(--coach,0px)) 0 110px; }
+body { margin:0; background:var(--page); color:var(--text); font:400 var(--fs-text)/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1,h2,h3,h4 { color:var(--title); margin:0; line-height:1.3; }
+h1 { font-size:var(--fs-title); font-weight:650; } h1:focus { outline:none; }
+h2 { font-size:var(--fs-section); font-weight:650; }
+h3 { font-size:var(--fs-text); font-weight:650; }
+p { margin:0; } a { color:var(--accent-text); text-underline-offset:3px; }
+button,input,select,textarea { font:inherit; color:inherit; }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px; border-radius:6px; }
+.help { color:var(--help); font-size:var(--fs-help); line-height:1.45; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.skip { position:absolute; left:8px; top:-60px; background:var(--accent); color:var(--on-accent); padding:10px 14px; border-radius:8px; z-index:99; }
+.skip:focus { top:8px; }
+[hidden] { display:none !important; }
+mark { background:none; color:var(--accent-text); font-weight:650; }
+
+/* ---------- Bandeau de la maquette ---------- */
+.mock { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:8px 20px; background:var(--raised); border-bottom:1px solid var(--line); }
+.mock strong { color:var(--title); font-size:var(--fs-help); }
+.mock nav { display:flex; flex-wrap:wrap; gap:4px; margin-left:auto; }
+.mock nav a { padding:9px 12px; border-radius:8px; text-decoration:none; color:var(--text); font-size:var(--fs-help); border-bottom:3px solid transparent; }
+.mock nav a:hover { background:var(--card); }
+.mock nav a[aria-current] { background:var(--card); color:var(--title); font-weight:650; border-bottom-color:var(--accent); }
+
+/* ---------- Boutons, étiquettes ---------- */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:8px 14px; border-radius:8px; border:1px solid var(--field-line); background:transparent; color:var(--title); cursor:pointer; text-decoration:none; font-weight:550; }
+.btn:hover { background:var(--raised); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.btn.primary:hover { filter:brightness(1.08); }
+.btn.quiet { border-color:transparent; color:var(--text); }
+.btn.danger { border-color:var(--accent-text); color:var(--accent-text); }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.link { background:none; border:0; padding:4px 0; color:var(--accent-text); text-decoration:underline; text-underline-offset:3px; cursor:pointer; font-size:var(--fs-help); }
+.pill { display:inline-block; padding:2px 9px; border-radius:99px; border:1px solid var(--line); background:var(--raised); color:var(--text); font-size:var(--fs-help); font-weight:500; white-space:nowrap; }
+.pill.warn { background:var(--warn-soft); color:var(--warn); border-color:currentColor; }
+.pill.ok { color:var(--ok); border-color:currentColor; }
+.env { background:var(--env); color:#fff; border-radius:99px; padding:7px 14px; font-weight:650; font-size:var(--fs-help); }
+.env.prod { background:transparent; color:var(--title); border:2px solid var(--field-line); }
+
+/* ---------- Structure ---------- */
+.top { position:sticky; top:var(--coach,0px); z-index:30; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+.top .brand { color:var(--title); font-weight:650; margin-right:8px; }
+.top .find { flex:1 1 220px; max-width:460px; justify-content:flex-start; background:var(--field); font-weight:400; color:var(--help); }
+.top .find kbd { margin-left:auto; }
+kbd { font:500 var(--fs-help)/1 ui-monospace, monospace; border:1px solid var(--line); border-radius:5px; padding:3px 6px; color:var(--help); }
+.right { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-left:auto; }
+.shell { display:grid; grid-template-columns:272px minmax(0,1fr); align-items:start; }
+.side { position:sticky; top:calc(62px + var(--coach,0px)); height:calc(100vh - 62px - var(--coach,0px)); overflow:auto; padding:14px 12px 40px; border-right:1px solid var(--line); background:var(--card); }
+.side a, .side summary { display:flex; align-items:center; gap:8px; min-height:40px; padding:7px 10px; border-radius:8px; color:var(--text); text-decoration:none; cursor:pointer; }
+.side summary { list-style:none; color:var(--title); font-weight:600; }
+.side summary::-webkit-details-marker { display:none; }
+.side summary .n { margin-left:auto; color:var(--help); font-size:var(--fs-help); font-weight:400; }
+.side a:hover,.side summary:hover { background:var(--raised); }
+.side details a { margin-left:14px; border-left:3px solid var(--line); border-radius:0 8px 8px 0; }
+.side a[aria-current] { background:var(--accent); color:var(--on-accent); font-weight:650; border-left-color:var(--accent); }
+.side hr { border:0; border-top:1px solid var(--line); margin:10px 4px; }
+.chev { width:14px; height:14px; flex:none; transition:transform .15s; } details[open] > summary .chev { transform:rotate(90deg); }
+main { min-width:0; padding:24px 28px 120px; max-width:1500px; }
+.wide main { margin:0 auto; }
+.menu-btn { display:none; }
+.scrim { display:none; }
+
+/* ---------- Gabarit de page ---------- */
+.head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:18px; }
+.head .where { color:var(--help); font-size:var(--fs-help); }
+.head .row-in { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:16px; }
+.card > header, .card > summary { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:14px 20px; }
+.card > header { border-bottom:1px solid var(--line); }
+.card > summary { cursor:pointer; list-style:none; border-radius:12px; min-height:54px; }
+.card > summary::-webkit-details-marker { display:none; }
+.card > summary:hover { background:var(--raised); }
+.card[open] > summary { border-bottom:1px solid var(--line); border-radius:12px 12px 0 0; }
+.card .badges { margin-left:auto; display:flex; gap:6px; }
+.body { padding:6px 20px 14px; }
+.sub { padding:18px 0 4px; }
+.setting { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,400px); gap:6px 28px; align-items:center; padding:13px 0; border-bottom:1px solid var(--line); }
+.setting:last-child { border-bottom:0; }
+.setting .lab { color:var(--title); font-weight:550; }
+.setting .state { font-size:var(--fs-help); color:var(--warn); display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.setting.off { opacity:1; } .setting.off .lab { color:var(--help); }
+.setting .ctl { display:flex; align-items:center; gap:14px; justify-content:flex-end; min-height:44px; }
+.setting.tall { grid-template-columns:1fr; } .setting.tall .ctl { justify-content:stretch; }
+.hit { animation:hit 2.4s ease-out; } @keyframes hit { 0%,60% { box-shadow:0 0 0 3px var(--focus); border-radius:8px; } 100% { box-shadow:0 0 0 3px transparent; } }
+
+/* ---------- Champs ---------- */
+.in { width:100%; min-height:42px; padding:8px 12px; background:var(--field); color:var(--title); border:1px solid var(--field-line); border-radius:8px; }
+.in:hover { border-color:var(--title); } textarea.in { resize:vertical; line-height:1.5; }
+.in.num { width:110px; text-align:right; font-variant-numeric:tabular-nums; }
+.in:disabled { opacity:.55; }
+.sw { appearance:none; flex:none; width:50px; height:28px; margin:0; border-radius:99px; border:2px solid var(--field-line); background:var(--field); position:relative; cursor:pointer; }
+.sw::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:var(--field-line); transition:left .12s; }
+.sw:checked { background:var(--accent); border-color:var(--accent-text); } .sw:checked::after { left:25px; background:#fff; }
+.sw:disabled { opacity:.5; cursor:not-allowed; } .sw:focus-visible { border-radius:99px; }
+.swt { min-width:74px; text-align:right; color:var(--title); }
+input[type=range] { flex:1; min-width:0; height:28px; margin:0; background:transparent; appearance:none; cursor:pointer; }
+input[type=range]::-webkit-slider-runnable-track { height:8px; border-radius:9px; border:1px solid var(--field-line); background:linear-gradient(to right,var(--accent) var(--p,50%),var(--field) var(--p,50%)); }
+input[type=range]::-moz-range-track { height:6px; border-radius:9px; border:1px solid var(--field-line); background:linear-gradient(to right,var(--accent) var(--p,50%),var(--field) var(--p,50%)); }
+input[type=range]::-webkit-slider-thumb { appearance:none; width:22px; height:22px; margin-top:-8px; border-radius:50%; background:#fff; border:3px solid var(--accent); box-shadow:0 0 0 1px var(--field-line); }
+input[type=range]::-moz-range-thumb { width:18px; height:18px; border-radius:50%; background:#fff; border:3px solid var(--accent); }
+input[type=range]:disabled { opacity:.5; }
+output { min-width:74px; text-align:right; color:var(--title); font-variant-numeric:tabular-nums; }
+.seg { display:flex; width:100%; border:1px solid var(--field-line); border-radius:8px; overflow:hidden; background:var(--field); }
+.seg label { flex:1; position:relative; text-align:center; padding:9px 10px; cursor:pointer; border-left:1px solid var(--field-line); }
+.seg label:first-child { border-left:0; } .seg input { position:absolute; inset:0; opacity:0; cursor:pointer; margin:0; width:100%; height:100%; }
+.seg label:has(:checked) { background:var(--accent); color:var(--on-accent); font-weight:650; }
+.seg label:has(:focus-visible) { outline:3px solid var(--focus); outline-offset:-3px; }
+.check { width:20px; height:20px; accent-color:var(--accent); margin:0; flex:none; }
+
+/* ---------- Onglets dans une page ---------- */
+.tabs { display:flex; flex-wrap:wrap; gap:4px; border-bottom:2px solid var(--line); margin-bottom:16px; }
+.tabs button { background:transparent; border:0; border-bottom:4px solid transparent; margin-bottom:-2px; padding:11px 16px 9px; min-height:44px; color:var(--text); cursor:pointer; border-radius:8px 8px 0 0; }
+.tabs button:hover { background:var(--raised); }
+.tabs button[aria-selected=true] { background:var(--card); color:var(--title); font-weight:650; border-bottom-color:var(--accent); }
+
+/* ---------- Barre d'enregistrement ---------- */
+.savebar { position:fixed; left:272px; right:0; bottom:0; z-index:25; padding:0 28px 14px; pointer-events:none; }
+.savebar > div { pointer-events:auto; max-width:1444px; background:var(--raised); border:2px solid var(--accent); border-radius:12px; padding:10px 16px; box-shadow:0 6px 24px #0006; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.savebar strong { color:var(--title); } .savebar .grow { flex:1 1 240px; }
+.savebar ul { flex-basis:100%; order:9; margin:0; padding:8px 0 2px 18px; border-top:1px solid var(--line); max-height:30vh; overflow:auto; }
+.note { background:var(--raised); border:1px solid var(--line); border-left:4px solid var(--field-line); border-radius:8px; padding:10px 14px; margin:0 0 16px; }
+.note.warn { border-left-color:var(--warn); }
+
+/* ---------- Sessions ---------- */
+.filters { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:14px; }
+.filters label { flex:1 1 150px; font-size:var(--fs-help); color:var(--help); } .filters label .in { margin-top:4px; font-size:var(--fs-text); }
+.three { display:grid; grid-template-columns:minmax(260px,320px) minmax(0,1fr) minmax(270px,340px); gap:16px; align-items:start; }
+.slist { list-style:none; margin:0; padding:6px; } .slist li { display:flex; gap:8px; align-items:flex-start; border-radius:8px; padding:0 0 0 10px; border-left:4px solid transparent; }
+.slist li + li { margin-top:2px; } .slist li:hover { background:var(--raised); }
+.slist li.on { background:var(--accent-soft); border-left-color:var(--accent-text); }
+.slist .check { margin-top:14px; } .slist button { flex:1; text-align:left; background:none; border:0; padding:9px 8px; cursor:pointer; min-height:44px; }
+.slist b { color:var(--title); font-weight:600; display:block; }
+.turn { padding:10px 0; border-bottom:1px solid var(--line); } .turn:last-child { border:0; }
+.turn .who { color:var(--title); font-weight:650; } .turn details { font-size:var(--fs-help); color:var(--help); margin-top:4px; } .turn summary { cursor:pointer; min-height:28px; }
+dl { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; margin:8px 0; } dt { color:var(--help); font-size:var(--fs-help); padding-top:2px; } dd { margin:0; color:var(--title); text-align:right; overflow-wrap:anywhere; }
+
+/* ---------- Fenêtres ---------- */
+dialog { background:var(--card); color:var(--text); border:1px solid var(--field-line); border-radius:14px; padding:22px; width:min(560px,calc(100vw - 32px)); }
+dialog::backdrop { background:#0009; } dialog .acts { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; margin-top:20px; }
+#search { padding:0; margin-top:9vh; width:min(680px,calc(100vw - 32px)); } #search .box { padding:14px; border-bottom:1px solid var(--line); }
+#hits { list-style:none; margin:0; padding:8px; max-height:56vh; overflow:auto; }
+#hits li { padding:9px 12px; border-radius:8px; cursor:pointer; border-left:4px solid transparent; } #hits li b { color:var(--title); font-weight:600; }
+#hits li[aria-selected=true] { background:var(--accent-soft); border-left-color:var(--accent-text); }
+#toast { position:fixed; left:50%; bottom:92px; transform:translateX(-50%); z-index:60; background:var(--title); color:var(--page); padding:10px 18px; border-radius:10px; font-weight:550; max-width:90vw; } #toast:empty { display:none; }
+
+/* ---------- Tableaux ---------- */
+.scroll { overflow-x:auto; } table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--title); font-weight:650; } thead th { background:var(--raised); } td.num { text-align:right; font-variant-numeric:tabular-nums; }
+
+/* ---------- Avant / après ---------- */
+.duo { display:grid; grid-template-columns:1fr 1fr; gap:20px; } .sample { background:var(--page); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:18px; }
+.duo h2 { margin-bottom:8px; }
+.old .g { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; } .old .g span { border:1px solid transparent; background:color-mix(in srgb,var(--muted) 30%,transparent); color:var(--help); padding:9px 14px; border-radius:8px; font-size:14px; font-weight:500; }
+.old .g .on { border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent); }
+.old .t { display:inline-flex; flex-wrap:wrap; background:var(--muted); padding:4px; border-radius:6px; margin-bottom:12px; } .old .t span { padding:6px 12px; font-size:14px; font-weight:500; color:var(--help); border-radius:4px; } .old .t .on { background:var(--page); color:var(--title); }
+.old .c { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:16px; } .old .c b { font-size:16px; } .old .c small { display:block; font-size:12px; color:var(--help); margin:2px 0 12px; }
+.old .f { display:block; border:1px solid var(--field-line); background:var(--field); border-radius:6px; padding:8px 12px; font-size:14px; margin:4px 0; }
+.new .n a { display:flex; align-items:center; padding:8px 12px; min-height:40px; border-left:3px solid var(--line); border-radius:0 8px 8px 0; color:var(--text); }
+.new .n a.on { background:var(--accent); color:var(--on-accent); font-weight:650; } .new .n { max-width:260px; margin-bottom:12px; }
+
+/* ---------- Exercices ---------- */
+#coach { position:sticky; top:0; z-index:31; }
+.coach { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 16px; align-items:center; background:var(--card); border:2px solid var(--focus); padding:10px 20px; }
+
+ol.ex { padding-left:0; list-style:none; } ol.ex li { padding:14px 0; border-bottom:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center; }
+
+/* ---------- Tablette ---------- */
+@media (max-width:1240px) { .three { grid-template-columns:minmax(240px,290px) minmax(0,1fr); } .three > :last-child { grid-column:2; } }
+@media (max-width:1100px) {
+  .shell { grid-template-columns:minmax(0,1fr); } .menu-btn { display:inline-flex; }
+  .side { position:fixed; left:0; top:0; bottom:0; height:auto; width:300px; z-index:50; visibility:hidden; transform:translateX(-100%); transition:transform .16s; }
+  .nav-open .side { visibility:visible; transform:none; } .nav-open .scrim { display:block; position:fixed; inset:0; background:#0009; z-index:45; }
+  .savebar { left:0; padding:0 16px 12px; } main { padding:20px 18px 130px; } .btn,.side a,.side summary { min-height:44px; }
+  .duo { grid-template-columns:1fr; } .top .brand { display:none; }
+}
+@media (max-width:760px) { .setting,.three { grid-template-columns:minmax(0,1fr); } .three > :last-child { grid-column:auto; } .setting .ctl { justify-content:flex-start; } .top kbd { display:none; } }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } .hit { box-shadow:0 0 0 3px var(--focus); } }
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu" id="skip">Aller au contenu</a>
+<div class="mock">
+  <strong>Maquette B1</strong><span class="help">Valeurs et parties inventées. Rien n'est enregistré.</span>
+  <nav aria-label="Vues de la maquette" id="views"></nav>
+</div>
+<div id="coach"></div>
+<div id="app"></div>
+<div id="bar"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="search" aria-label="Chercher un réglage">
+  <div class="box"><label class="sr" for="q">Chercher un réglage ou une page</label>
+  <input class="in" id="q" role="combobox" aria-expanded="true" aria-controls="hits" aria-autocomplete="list" autocomplete="off" placeholder="Ex. : alertes, questionnaire, LLM Config…"></div>
+  <ul id="hits" role="listbox" aria-label="Résultats"></ul>
+  <p class="help" style="padding:8px 16px 14px" id="hitcount" role="status"></p>
+</dialog>
+<dialog id="ask" aria-labelledby="askt"><h2 id="askt"></h2><p id="askp" style="margin-top:8px"></p><div class="acts" id="aska"></div></dialog>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = (v) => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, " ").toLowerCase();
+const CHEV = '<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
+
+/* ================= Réglages : libellé, aide, défaut, valeur inventée =================
+   lvl : e = Essentiel, f = Réglages fins, x = Expert. tech = nom technique actuel. */
+const R = {};
+const add = (id, o) => { R[id] = { id, val: o.def, ...o }; };
+const pct = (v) => Number(v).toFixed(2).replace(".", ",");
+const ms = (v) => v + " ms";
+const count = (one, many) => (v) => `${v} ${v > 1 ? many : one}`;
+const sw = (id, label, help, def, o = {}) => add(id, { type: "switch", label, help, def, ...o });
+const rg = (id, label, help, def, min, max, step, fmt, o = {}) => add(id, { type: "range", label, help, def, min, max, step, fmt, ...o });
+const nb = (id, label, help, def, min, max, o = {}) => add(id, { type: "number", label, help, def, min, max, ...o });
+const sel = (id, label, help, def, opts, o = {}) => add(id, { type: "select", label, help, def, opts, ...o });
+const seg = (id, label, help, def, opts, o = {}) => add(id, { type: "seg", label, help, def, opts, ...o });
+const tx = (id, label, help, def, o = {}) => add(id, { type: "text", label, help, def, ...o });
+
+// Déroulement de l'appel (ancien onglet Orchestration)
+sw("maxOn", "Max répond", "Le joueur peut l'appeler. Refusé si le personnage est incomplet.", true, { lvl: "e", sub: "Qui répond ?", syn: "personnages actifs disponible" });
+sw("emmaOn", "Emma répond", "Le joueur peut l'appeler. Refusé si le personnage est incomplet.", true, { lvl: "e", sub: "Qui répond ?", syn: "personnages actifs disponible" });
+rg("duration", "Durée maximale de la partie", "À la fin du temps, l'expérience se termine.", 600, 120, 1800, 30, (v) => `${Math.floor(v / 60)} min ${String(v % 60).padStart(2, "0")}`, { lvl: "e", sub: "Comment se passe l'appel ?", val: 900, syn: "timeout temps session" });
+sw("handsFree", "Micro toujours ouvert (mains libres)", "Le joueur parle librement. Éteint : il appuie pour parler.", false, { lvl: "e", sub: "Comment se passe l'appel ?", val: true, syn: "micro toujours à l'écoute appuyer pour parler" });
+sw("quiz", "Questionnaire à la fin", "Éteint : le joueur passe directement aux remerciements.", true, { lvl: "e", sub: "Comment se passe l'appel ?" });
+sw("quizVoice", "Questionnaire à la voix", "Un échange court, à la voix ou au clavier. Éteint : un formulaire.", false, { lvl: "e", sub: "Comment se passe l'appel ?", val: true, needs: "quiz", syn: "conversationnel" });
+const HF = "Écoute en mains libres";
+rg("eos", "Silence avant la réponse", "Temps laissé au joueur avant que le personnage réponde. Conseillé : 700 à 1000 ms.", 900, 300, 3000, 50, ms, { lvl: "f", sub: HF, needs: "handsFree", syn: "attendre reflechir couper trop vite délai" });
+rg("hesit", "Attente en plus si le joueur hésite", "Ajoutée après « euh », « et », « parce que »…", 700, 0, 3000, 50, (v) => "+" + ms(v), { lvl: "f", sub: HF, needs: "handsFree", syn: "attendre reflechir hésitation" });
+sw("barge", "Le joueur peut couper la parole", "La voix du personnage s'arrête quand le joueur parle.", true, { lvl: "f", sub: HF, needs: "handsFree", syn: "interruption" });
+rg("bargeWords", "Mots nécessaires pour couper la parole", "À 1, une toux peut suffire. Conseillé : 2.", 2, 1, 6, 1, count("mot", "mots"), { lvl: "f", sub: HF, needs: "barge", syn: "interrompre" });
+nb("shortcut", "Échanges avant de proposer un autre personnage", "Ensuite, les personnages pas encore appelés s'affichent en haut à gauche.", 6, 1, 20, { lvl: "f", sub: "Changer de personnage et raccrocher", syn: "raccourci d'appel" });
+add("bye", { type: "area", label: "Formules d'au revoir", help: "Une par ligne. Elles servent à savoir si le joueur est parti sans dire au revoir. Vide : liste par défaut.", def: "au revoir\naurevoir\nsalut\nà plus\nà plus tard\nà bientôt\nà la prochaine\nà tout à l’heure\nà demain\nbye\nbye bye\nciao\ntchao\nadieu\nbonne soirée\nbonne journée\nbonne nuit\nbonne fin de journée\nje te laisse\nje vous laisse\nje dois y aller\nje dois te laisser\nje dois vous laisser\nil faut que j’y aille\nje raccroche\non se rappelle\nje te rappelle\nje vous rappelle\nprends soin de toi\nprenez soin de vous", lvl: "f", sub: "Changer de personnage et raccrocher" });
+const SP = "Longueur des réponses du personnage";
+[["sp1", "Au début : phrases au plus", 3, 1, 10], ["sp2", "Au début : mots environ", 40, 10, 180], ["sp3", "Il s'ouvre dès l'échange", 5, 1, 30], ["sp4", "Une fois ouvert : phrases au plus", 5, 1, 15], ["sp5", "Une fois ouvert : mots environ", 70, 10, 180], ["sp6", "Confiance au plus tôt à l'échange", 9, 1, 40], ["sp7", "Récit demandé : phrases au plus", 8, 3, 20], ["sp8", "Récit demandé : mots environ", 70, 40, 180]]
+  .forEach(([id, l, d, a, b]) => nb(id, l, "", d, a, b, { lvl: "f", sub: SP, syn: "ouverture progressive de la parole crescendo" }));
+sw("news", "Proposer les nouvelles de Gamiways", "Les demandes partent à Memoways, avec un email de confirmation.", false, { lvl: "f", sub: "Fin de l'expérience", syn: "newsletter email" });
+const MES = "En cours de mesure : à changer seulement pour un test";
+sw("incr", "Gradium parle pendant que le texte s'écrit", "Avec la voix Gradium seulement.", false, { lvl: "x", sub: MES, syn: "voix gradium pendant la génération" });
+sw("first", "Voix seule : parler dès la première phrase", "Avec les autres voix que Gradium.", false, { lvl: "x", sub: MES });
+sel("detect", "Comment détecter que le joueur coupe la parole", "« Voix entendue » est plus rapide, mais demande Gradium et l'annulation d'écho.", "text", [["text", "Paroles reconnues"], ["voice", "Voix entendue, puis paroles"]], { lvl: "x", sub: MES, needs: "handsFree", syn: "détection d'interruption voix candidate" });
+sel("eosFrom", "Silence compté à partir de", "", "words", [["words", "Le dernier mot reconnu"], ["voice", "La fin réelle de la voix"]], { lvl: "x", sub: MES, needs: "handsFree" });
+nb("soft", "Laisser finir la phrase coupée (ms)", "0 : arrêt net.", 0, 0, 5000, { lvl: "x", sub: MES, needs: "handsFree", syn: "interruption douce" });
+
+// Vidéo ou voix, places, langues
+seg("output", "Vidéo des personnages", "Pour tous les personnages et tous les appareils.", "avatar", [["voice", "Voix seule"], ["avatar", "Vidéo"]], { lvl: "e", sub: "Vidéo ou voix ?", instant: true, syn: "avatar voix seule interrupteur couper" });
+sw("allVoice", "Tout le monde en voix, tout de suite", "Coupe-circuit : les nouveaux appels passent en voix. Les appels en cours continuent.", false, { lvl: "e", sub: "Vidéo ou voix ?", instant: true, syn: "voix partout coupe-circuit budget coût vidéo couper" });
+const DEV = [["follow", "Comme le réglage général"], ["voice", "Voix seule"], ["avatar", "Vidéo si elle est allumée"]];
+[["devPhone", "Smartphone", "voice"], ["devTablet", "Tablette", "follow"], ["devDesk", "Ordinateur", "follow"]].forEach(([id, l, v]) => sel(id, l, "", v, DEV, { lvl: "e", sub: "Vidéo ou voix sur chaque appareil", syn: "appareils sortie avatar vidéo voix téléphone mobile iphone ipad pc" }));
+sel("fr", "Français", "Langue de départ, toujours publique.", "public", [["public", "Publique"]], { lvl: "e", sub: "Quelles langues ?", locked: true });
+const LG = [["closed", "Fermée"], ["sandbox", "Équipe et testeurs"], ["public", "Publique"]];
+sel("en", "Anglais", "« Publique » demande que tous les textes soient validés.", "closed", LG, { lvl: "e", sub: "Quelles langues ?", val: "sandbox", syn: "english langue", guard: 1 });
+sel("de", "Allemand", "« Publique » demande que tous les textes soient validés.", "closed", LG, { lvl: "e", sub: "Quelles langues ?", val: "sandbox", syn: "deutsch langue", guard: 1 });
+sel("es", "Espagnol", "« Publique » demande que tous les textes soient validés.", "closed", LG, { lvl: "e", sub: "Quelles langues ?", syn: "español langue", guard: 1 });
+sw("seats", "Limiter les parties en même temps", "Au-delà, le joueur lit « La ligne est occupée ».", false, { lvl: "e", sub: "Combien de parties en même temps ?", syn: "places simultanées" });
+nb("seatVideo", "Places en vidéo", "Une station est un poste préparé pour la vidéo, ouvert avec son propre lien.", 2, 0, 50, { lvl: "e", sub: "Combien de parties en même temps ?", needs: "seats", syn: "stations" });
+nb("seatVoice", "Places en voix", "Tous les autres joueurs.", 10, 0, 200, { lvl: "e", sub: "Combien de parties en même temps ?", needs: "seats" });
+nb("lease", "Libérer une place après (secondes)", "Quand un onglet est fermé ou le réseau coupé.", 90, 30, 600, { lvl: "x", sub: "Stations", needs: "seats" });
+nb("starts", "Démarrages vidéo par station, en 10 minutes", "Les autres navigateurs gardent 3.", 30, 3, 120, { lvl: "x", sub: "Stations", needs: "seats" });
+
+// Voix de synthèse (ancien onglet TTS Config)
+const T = "voix tts synthèse ";
+const PRESETS = { diction: ["Diction claire (Max)", { "el.model": "ml2", "el.stab": .58, "el.sim": .82, "el.style": .14, "el.speed": .94, "el.boost": true, "el.lat": 0 }], natural: ["Conversation naturelle", { "el.stab": .5, "el.sim": .78, "el.style": .18, "el.speed": .95, "el.lat": 0 }], expr: ["Expressif", { "el.model": "v4t", "el.stab": .38, "el.sim": .8, "el.style": .38, "el.speed": 1, "el.lat": 0 }], calm: ["Calme et mesuré", { "el.stab": .66, "el.sim": .84, "el.style": .12, "el.speed": .9, "el.lat": 0 }], clear: ["Clair et articulé", { "el.stab": .6, "el.sim": .86, "el.style": .08, "el.speed": .9, "el.boost": true, "el.lat": 0 }], urgent: ["Rapide et urgent", { "el.model": "flash", "el.stab": .38, "el.sim": .76, "el.style": .32, "el.speed": 1.06, "el.lat": 1 }], live: ["Conversation temps réel", { "el.model": "flash", "el.stab": .46, "el.sim": .78, "el.style": .16, "el.speed": 1.02, "el.lat": 1 }] };
+sel("el.model", "Modèle de voix", "Multilingual v2 : la meilleure diction. Flash : le plus rapide. v4 : le plus émotif, mais lent.", "ml2", [["ml2", "Multilingual v2"], ["flash", "Flash v2.5"], ["v4t", "Eleven v4 Turbo"], ["v4", "Eleven v4"], ["v3", "Eleven v3"], ["v3c", "Eleven v3 Conversational"]], { lvl: "e", syn: T, tech: "model_id" });
+rg("el.speed", "Vitesse", "1 : vitesse normale.", 1, .7, 1.2, .02, pct, { lvl: "e", syn: T + "lent rapide débit ralentir", tech: "speed", val: 1.06 });
+rg("el.stab", "Régularité", "Bas : expressif et changeant. Haut : constant.", .5, 0, 1, .05, pct, { lvl: "f", syn: T, tech: "stability" });
+rg("el.sim", "Ressemblance avec la voix d'origine", "Haut : très proche de la voix enregistrée.", .82, 0, 1, .05, pct, { lvl: "f", syn: T, tech: "similarity_boost" });
+rg("el.style", "Jeu théâtral", "Bas : naturel. Haut : très joué.", .18, 0, 1, .05, pct, { lvl: "f", syn: T, tech: "style" });
+sw("el.boost", "Présence renforcée", "Voix un peu plus claire et plus forte.", true, { lvl: "f", syn: T, tech: "speaker_boost" });
+rg("el.lat", "Priorité à la rapidité", "0 : meilleure qualité. 4 : réponse la plus rapide. Sans effet avec v3 et v4.", 0, 0, 4, 1, String, { lvl: "x", syn: T + "latence", tech: "optimize_streaming_latency" });
+["Max", "Emma"].forEach((n) => { const k = "gr." + n + "."; const o = { who: n, syn: T + "gradium " + n };
+  rg(k + "pace", "Rythme", "Négatif : plus rapide. Positif : plus lent.", 0, -4, 4, .1, (v) => Number(v).toFixed(1).replace(".", ","), { ...o, lvl: "e", tech: "padding_bonus" });
+  rg(k + "temp", "Variété du jeu", "Bas : toujours pareil. Haut : très changeant.", .7, 0, 1.4, .05, pct, { ...o, lvl: "f", tech: "temp" });
+  rg(k + "cfg", "Ressemblance avec la voix d'origine", "Haut : très fidèle.", 2, 1, 4, .05, pct, { ...o, lvl: "f", tech: "cfg_coef" });
+  tx(k + "rules", "Règles de lecture", "Code de langue ou règles propres. Vide : aucune.", "fr", { ...o, lvl: "x", tech: "rewrite_rules" });
+  tx(k + "dict", "Dictionnaire de prononciation", "Identifiant Gradium, facultatif.", "", { ...o, lvl: "x", tech: "pronunciation_id" }); });
+sel("gr.fmt", "Format audio (Max et Emma)", "", "opus", [["opus", "Opus (léger)"], ["wav", "WAV"], ...["ulaw_8000", "mulaw_8000", "alaw_8000", "pcm", "pcm_8000", "pcm_16000", "pcm_22050", "pcm_24000", "pcm_44100", "pcm_48000"].map((x) => [x, x])], { lvl: "x", syn: T, tech: "output_format" });
+sw("gr.ws", "Lecture au fil de l'eau (Max et Emma)", "La voix démarre dès les premiers sons reçus.", true, { lvl: "x", syn: T + "streaming websocket", tech: "streaming" });
+sel("gr.sfmt", "Format au fil de l'eau (Max et Emma)", "", "24", [["24", "24 kHz (léger)"], ["48", "48 kHz (qualité native)"]], { lvl: "x", syn: T, needs: "gr.ws", tech: "streaming_format" });
+rg("fi.speed", "Vitesse", "Ajustée à chaque tour par l'état du personnage.", 1, .5, 2, .05, pct, { lvl: "e", syn: T, tech: "speed" });
+sw("fi.emo", "Émotion automatique", "Suit l'état du personnage à chaque tour.", true, { lvl: "e", syn: T, tech: "emotion_tags" });
+rg("fi.temp", "Variété du jeu", "Bas : stable. Haut : vivant.", .7, 0, 1, .05, pct, { lvl: "f", syn: T, tech: "temperature" });
+rg("fi.top", "Diversité du rendu", "Bas : plus prudent.", .7, 0, 1, .05, pct, { lvl: "f", syn: T, tech: "top_p" });
+rg("fi.vol", "Volume", "", 0, -10, 10, 1, (v) => (v > 0 ? "+" : "") + v + " dB", { lvl: "f", syn: T, tech: "volume" });
+tx("fi.def", "Émotion d'un tour neutre", "Vide : aucune.", "", { lvl: "f", syn: T, tech: "default_emotion" });
+tx("fi.ref", "Voix de secours", "La voix du personnage passe avant.", "", { lvl: "x", syn: T, tech: "reference_id" });
+sel("fi.model", "Modèle de voix", "", "s1", [["s1", "S1 (émotions)"], ["16", "speech-1.6"], ["15", "speech-1.5"]], { lvl: "x", syn: T, tech: "model" });
+sel("fi.lat", "Priorité", "", "bal", [["bal", "Rapidité"], ["norm", "Qualité"]], { lvl: "x", syn: T + "latence", tech: "latency" });
+sel("fi.fmt", "Format audio", "", "mp3", [["mp3", "MP3"], ["wav", "WAV"], ["opus", "Opus"], ["pcm", "PCM"]], { lvl: "x", syn: T, tech: "format" });
+sel("fi.rate", "Débit MP3", "", "128", [["64", "64 kbps"], ["128", "128 kbps"], ["192", "192 kbps"]], { lvl: "x", syn: T, tech: "mp3_bitrate", needs: "fi.fmt", is: "mp3" });
+sw("fi.norm", "Lire les nombres et les dates en toutes lettres", "", true, { lvl: "x", syn: T, tech: "normalize" });
+rg("fi.chunk", "Longueur des morceaux de texte", "Court : la voix démarre plus vite.", 200, 100, 300, 10, String, { lvl: "x", syn: T, tech: "chunk_length" });
+sel("iw.model", "Modèle de voix", "", "2", [["2", "Inworld TTS 2"], ["1", "Inworld TTS 1 (ancien)"], ["1m", "Inworld TTS 1 Max (ancien)"]], { lvl: "e", syn: T, tech: "model_id" });
+rg("iw.speed", "Vitesse", "1 : vitesse normale.", 1, .5, 2, .05, pct, { lvl: "e", syn: T, tech: "speaking_rate" });
+seg("iw.mode", "Façon de parler", "Avec Inworld TTS 2.", "bal", [["st", "Régulière"], ["bal", "Équilibrée"], ["cr", "Créative"]], { lvl: "f", syn: T, tech: "delivery_mode" });
+tx("iw.lang", "Variante de langue", "AUTO, fr-FR, en-US… Ne change pas la langue choisie par le joueur.", "AUTO", { lvl: "x", syn: T, tech: "language" });
+rg("iw.temp", "Variété du jeu", "Avec les anciens modèles seulement.", .7, 0, 2, .05, pct, { lvl: "x", syn: T, tech: "temperature" });
+sel("ca.model", "Modèle de voix", "", "35", [["35", "Sonic 3.5"], ["3", "Sonic 3"], ["last", "Sonic, dernière version"]], { lvl: "e", syn: T, tech: "model_id" });
+tx("ca.voice", "Voix de secours", "La voix du personnage passe avant.", "", { lvl: "x", syn: T, tech: "voice_id" });
+tx("ca.lang", "Langue d'une partie en français", "Les autres langues envoient la leur.", "fr", { lvl: "x", syn: T, tech: "language" });
+
+/* ================= Pages ================= */
+const byLvl = (test) => Object.keys(R).filter(test);
+const callRows = ["maxOn", "emmaOn", "duration", "handsFree", "quiz", "quizVoice", "eos", "hesit", "barge", "bargeWords", "shortcut", "bye", "sp1", "sp2", "sp3", "sp4", "sp5", "sp6", "sp7", "sp8", "news", "incr", "first", "detect", "eosFrom", "soft"];
+const P = [
+  { g: "Régler les personnages", pages: [
+    { id: "personnages", t: "Réglages par personnage", d: "Voix, tempérament, vidéo et état de chaque personnage.", o: { e: ["Phrase d'ouverture", "Service de voix et volume", "Tempérament de la voix"], f: ["Vidéo du personnage", "État du personnage : curseurs et radar", "Expressivité du visage"], x: ["Fiche envoyée au modèle", "Validations avant ouverture"] } },
+    { id: "fiches", t: "Fiches", d: "Lire et modifier la fiche d'un personnage.", o: { e: ["Choix du personnage", "Textes de la fiche"], f: ["Situation actuelle"], x: ["Relancer la synchronisation d'une fiche"] } },
+    { id: "identifiants", t: "Identifiants", d: "Visage, avatar, agent et voix de chaque personnage, saisis une seule fois.", o: { e: ["Identifiant de voix par service", "Identifiant de visage par service"], f: [], x: ["Agent et persona"] } },
+    { id: "notion", t: "Synchronisation Notion", d: "Rapatrier les personnages et leurs pages depuis Notion.", o: { e: ["Mettre à jour les souvenirs", "Mettre à jour tout (souvenirs et fiches)"], f: ["Résultat de la dernière synchronisation"], x: ["Reconstruire le profil actif"] } }] },
+  { g: "Régler la conversation", pages: [
+    { id: "deroulement", t: "Déroulement de l'appel", d: "Qui répond, combien de temps, et comment le joueur prend la parole.", rows: callRows },
+    { id: "game-master", t: "Game Master", d: "Ce que le Game Master fait entre deux tours.", o: { e: ["Mode du Game Master : fort, léger, éteint", "Personnages actifs dans cette version", "Cadre commun", "Cinématiques pilotées par le Game Master"], f: ["Ouverture du personnage", "Tolérance aux dérapages", "Faux statut", "Repères de temps", "Textes envoyés"], x: ["Posture du directeur", "Longueur de ses conseils", "Priorités d'analyse", "Délai maximum du directeur", "Test sans effet réel"] } }] },
+  { g: "Régler la voix et l'écoute", pages: [
+    { id: "voix", t: "Voix de synthèse", d: "Comment chaque service fait parler les personnages.", kind: "tts" },
+    { id: "essais-voix", t: "Essais de voix", d: "Comparer les voix à l'écoute, sans toucher au jeu.", o: { e: ["Personnage et texte à jouer", "Langue d'écoute", "Écouter et noter"], f: ["Résultats par intention"], x: [] } },
+    { id: "ecoute", t: "Écoute du joueur", d: "Comment Ava comprend ce que dit le joueur.", o: { e: ["Service de transcription", "Dictionnaire des noms propres"], f: [], x: ["Clés attendues"] } }] },
+  { g: "Régler les images", pages: [
+    { id: "cinematiques", t: "Cinématiques", d: "Quand une cinématique part, et lesquelles.", o: { e: ["Cinématiques allumées", "Pendant ou après la réponse", "Tours avant la première", "Tours entre deux", "Maximum par appel"], f: ["Son sous la voix", "Sans son sur smartphone", "L'image suit le moment raconté", "Film pas vu : les extraits d'abord", "Catalogue des cinématiques"], x: ["Mode test : noter les vidéos en direct", "Préchargement"] } },
+    { id: "extraits", t: "Extraits du film", d: "Quand un extrait de souvenir s'affiche, et lesquels.", o: { e: ["Extraits allumés", "Tours avant le premier", "Tours entre deux", "Maximum par appel"], f: ["Pendant ou après la réplique", "Catalogue des extraits"], x: [] } },
+    { id: "catalogue", t: "Catalogue vidéo", d: "Toutes les vidéos connues, et l'ajout de nouvelles.", tabs: ["Toutes les vidéos", "Importer"], o: [{ e: ["Chercher une vidéo"], f: ["Vidéos sans média"], x: [] }, { e: ["Importer une vidéo"], f: [], x: [] }] },
+    { id: "avatars", t: "Avatars vidéo", d: "Les services qui animent le visage des personnages.", rows: ["output"], o: { e: ["Service d'avatar utilisé"], f: ["Cadrage", "Qualité vidéo", "Expressivité du visage"], x: ["Délai avant de passer en voix", "Durée maximale de la salle", "Agent, persona et région"] } }] },
+  { g: "Ouvrir au public", pages: [
+    { id: "acces", t: "Invitations et accès", d: "Les liens envoyés aux testeurs et le mot de passe du site.", o: { e: ["Créer une invitation", "Période de validité", "Invitations envoyées"], f: ["Plusieurs testeurs par lien"], x: ["Mot de passe public du site (production)"] } },
+    { id: "appareils", t: "Appareils", d: "Ce que chaque appareil joue : vidéo ou voix, et avec quel service.", rows: ["devPhone", "devTablet", "devDesk"], o: { e: [], f: ["Service de voix par appareil et par personnage", "Service de secours"], x: ["Service d'avatar par appareil"] } },
+    { id: "langues", t: "Langues", d: "Langues proposées, traductions et publication.", rows: ["fr", "en", "de", "es"], o: { e: ["Textes qui manquent pour publier"], f: ["Traduire les écrans", "Traduire les répliques", "Traduire le questionnaire", "Traduire les textes des vidéos"], x: ["Services d'écoute et de voix par langue", "Synchronisation des lèvres Anam"] } },
+    { id: "places", t: "Places et budget", d: "Combien de parties en même temps, et combien cela coûte.", rows: ["allVoice", "seats", "seatVideo", "seatVoice", "lease", "starts"], o: { e: ["Occupation en direct", "Budget dépensé"], f: ["Stations vidéo et leurs liens", "Période et enveloppe", "Maximum de minutes vidéo par jour", "Vidéo coupée à 100 % du budget"], x: ["Tarifs des services", "Exporter les coûts"] } },
+    { id: "comparer", t: "Comparer les environnements", d: "Les écarts entre bacs à sable et production, en lecture seule.", o: { e: ["Écarts importants"], f: ["Tous les écarts"], x: [] } }] },
+  { g: "Comprendre les parties", pages: [
+    { id: "sessions", t: "Sessions", d: "Les parties jouées, à relire tour par tour.", kind: "sessions" },
+    { id: "questionnaires", t: "Questionnaires", d: "Questions posées et réponses reçues.", o: { e: ["Réponses reçues", "Notes moyennes"], f: ["Questions posées"], x: ["Lien avec Notion"] } },
+    { id: "videos-jouees", t: "Vidéos jouées ou non", d: "Pourquoi une vidéo est partie ou non, et les notes reçues.", o: { e: ["Vidéos d'une partie", "Notes et commentaires"], f: ["Vidéos à refaire", "Vidéos à produire"], x: ["Journal des refus"] } }] },
+  { g: "Surveiller", pages: [
+    { id: "alertes", t: "Alertes", d: "Ce qui ne va pas en ce moment.", o: { e: ["Alertes des dernières 24 heures", "Dernières pannes"], f: ["Envoi sur Telegram", "Seuils d'alerte"], x: [] } },
+    { id: "temps", t: "Temps de réponse", d: "Combien de temps le joueur attend.", tabs: ["Par partie", "Tendances (PostHog)"], o: [{ e: ["Temps avant le premier son", "Tours bloqués"], f: ["Détail par étape"], x: [] }, { e: ["Évolution des temps de réponse"], f: [], x: ["Tableau PostHog"] }] },
+    { id: "couts", t: "Coûts", d: "Ce que consomment les services.", tabs: ["Modèles de langage", "Voix", "Avatars vidéo"], o: [{ e: ["Coût des modèles de langage"], f: ["Détail par modèle"], x: [] }, { e: ["Coût des voix"], f: ["Détail par service de voix"], x: [] }, { e: ["Coût des avatars vidéo"], f: ["Détail par service d'avatar"], x: [] }] }] },
+  { g: "Atelier technique", pages: [
+    { id: "modeles", t: "Modèles de langage", d: "Le modèle utilisé pour chaque tâche.", o: { e: ["Modèle des personnages", "Modèle du Game Master"], f: ["Créativité", "Longueur maximale"], x: ["Raisonnement", "Diversité (top p)"] } },
+    { id: "souvenirs", t: "Recherche de souvenirs", d: "Comment Ava retrouve ce que sait un personnage.", tabs: ["Réglages", "Laboratoire", "Fragments indexés"], o: [{ e: ["Nombre de souvenirs envoyés"], f: ["Reclassement des résultats", "Seuil de ressemblance"], x: ["Profils d'index"] }, { e: ["Essayer une question"], f: [], x: [] }, { e: ["Liste des fragments indexés"], f: [], x: [] }] },
+    { id: "notation", t: "Notation par un modèle", d: "Faire noter des réponses par un modèle.", o: { e: ["Lancer une notation", "Derniers résultats"], f: ["Critères"], x: [] } },
+    { id: "etapes", t: "Étapes d'un tour", d: "Tout ce qui se passe entre la phrase du joueur et la réponse.", o: { e: ["Choisir une partie"], f: ["Étapes et durées"], x: ["Textes envoyés au modèle"] } }] },
+];
+const ESS = { id: "essentiels", t: "Réglages essentiels", d: "Ce qu'on change le plus souvent, réuni ici. Chaque réglage reste le même que sur sa page.", kind: "ess", g: "",
+  rows: ["maxOn", "emmaOn", "output", "allVoice", "handsFree", "duration", "quiz", "en", "de", "es", "seats", "seatVideo", "seatVoice"] };
+const AIDE = { id: "aide", t: "Mode d'emploi", d: "Comment travailler dans son bac à sable, et comment se déroule un appel.", g: "", tabs: ["Mode d'emploi", "Schéma d'un appel"], o: [{ e: ["Premiers pas"], f: [], x: [] }, { e: ["Les étapes d'un appel, en image"], f: [], x: [] }] };
+const PAGES = [ESS, ...P.flatMap((s) => s.pages.map((p) => Object.assign(p, { g: s.g }))), AIDE];
+PAGES.forEach((p) => { if (Array.isArray(p.o)) { p.to = p.o; p.o = Object.fromEntries(["e", "f", "x"].map((l) => [l, p.to.flatMap((t) => t[l])])); } });
+const page = (id) => PAGES.find((p) => p.id === id);
+const SERV = [["el", "ElevenLabs"], ["gr", "Gradium"], ["fi", "Fish Audio"], ["iw", "Inworld"], ["ca", "Cartesia"]];
+page("voix").rows = byLvl((k) => /^(el|gr|fi|iw|ca)\./.test(k));
+const homeOf = (id) => PAGES.find((p) => p !== ESS && p.rows && p.rows.includes(id));
+
+/* ================= Où va chaque onglet (source : src/services/adminNavigation.ts) ================= */
+const OLD = [
+  ["Mon compte", "Mode d'emploi", "aide", "Regroupé"], ["Mon compte", "Invitations de test", "acces", "Déplacé"], ["Mon compte", "Comment ça marche", "aide", "Regroupé", "Schéma d'un appel"],
+  ["Données", "Sessions", "sessions", "Déplacé"], ["Données", "Questionnaires", "questionnaires", "Déplacé"],
+  ["Contenu Notion", "Sync Notion", "notion", "Renommé"], ["Contenu Notion", "Vidéos", "catalogue", "Regroupé", "Toutes les vidéos"], ["Contenu Notion", "Embeddings", "souvenirs", "Regroupé", "Fragments indexés"],
+  ["Personnages", "Éditeur personnage", "fiches", "Renommé"], ["Personnages", "Identifiants", "identifiants", "Déplacé"],
+  ["Conversation", "Orchestration", "deroulement", "Renommé"], ["Conversation", "Réglages personnages", "personnages", "Déplacé"], ["Conversation", "Réglages GM", "game-master", "Renommé"], ["Conversation", "Réglages des voix", "essais-voix", "Renommé"],
+  ["Vidéo", "Cinématiques", "cinematiques", "Déplacé"], ["Vidéo", "Extraits", "extraits", "Renommé"], ["Vidéo", "Décisions vidéo", "videos-jouees", "Renommé"], ["Vidéo", "Importation vidéo", "catalogue", "Regroupé", "Importer"],
+  ["Diffusion", "Appareils", "appareils", "Déplacé"], ["Diffusion", "Festival", "places", "Renommé"], ["Diffusion", "Langues", "langues", "Déplacé"], ["Diffusion", "Comparer les environnements", "comparer", "Déplacé"],
+  ["Qualité", "Alertes", "alertes", "Déplacé"], ["Qualité", "Latence & blocage", "temps", "Regroupé", "Par partie"], ["Qualité", "Latences PostHog", "temps", "Regroupé", "Tendances (PostHog)"], ["Qualité", "Laboratoire RAG", "souvenirs", "Regroupé", "Laboratoire"], ["Qualité", "LLM as judge", "notation", "Renommé"], ["Qualité", "Traces Max", "etapes", "Renommé"],
+  ["Technique avancée", "STT Config", "ecoute", "Renommé"], ["Technique avancée", "RAG Config", "souvenirs", "Regroupé", "Réglages"], ["Technique avancée", "LLM Config", "modeles", "Renommé"], ["Technique avancée", "TTS Config", "voix", "Renommé"], ["Technique avancée", "Streaming Avatar Config", "avatars", "Renommé"], ["Technique avancée", "Consommation LLM", "couts", "Regroupé", "Modèles de langage"], ["Technique avancée", "Consommation Voix", "couts", "Regroupé", "Voix"], ["Technique avancée", "Consommation Streaming Avatar", "couts", "Regroupé", "Avatars vidéo"],
+];
+const EXTRA = [
+  ["Bandeau de Technique avancée", "Vidéo des avatars, tous les personnages", "essentiels", "Aussi dans « Avatars vidéo ». Même réglage."],
+  ["Bandeau de Technique avancée", "Mot de passe d'accès public (production)", "acces", "Visible en production seulement, comme aujourd'hui."],
+  ["Conversation › Orchestration", "Places simultanées et stations vidéo", "places", "Quitte l'Orchestration. Le résumé reste dans « Réglages essentiels »."],
+  ["Legacy (sur demande)", "Validateur et Métriques hallu.", null, "Hors menu, comme aujourd'hui. À garder ou à supprimer au lot A6."],
+];
+
+/* ================= Parties inventées ================= */
+const S = [
+  { id: "p1", n: "Partie d'essai 1", day: "Aujourd'hui, 10:12", who: "Max", dev: "Ordinateur", lang: "Français", dur: "8 min 20", end: "Le joueur a raccroché", env: "Sandbox — Ulrich", ctx: "Interne", note: "8/10" },
+  { id: "p2", n: "Partie d'essai 2", day: "Aujourd'hui, 09:40", who: "Emma", dev: "Smartphone", lang: "Français", dur: "3 min 05", end: "Connexion perdue", env: "Production", ctx: "Public", note: "Pas de réponse" },
+  { id: "p3", n: "Partie d'essai 3", day: "Hier, 17:55", who: "Max, puis Emma", dev: "Tablette", lang: "Français", dur: "12 min 40", end: "Le joueur a raccroché", env: "Production", ctx: "Test utilisateur", note: "9/10" },
+  { id: "p4", n: "Partie d'essai 4", day: "Hier, 16:30", who: "Max", dev: "Tablette", lang: "Anglais", dur: "15 min 00", end: "Durée maximale atteinte", env: "Production", ctx: "Test utilisateur", note: "7/10" },
+  { id: "p5", n: "Partie d'essai 5", day: "Hier, 15:10", who: "Emma", dev: "Ordinateur", lang: "Anglais", dur: "6 min 15", end: "Le joueur a raccroché", env: "Sandbox — Ulrich", ctx: "Interne", note: "Pas de réponse" },
+  { id: "p6", n: "Partie d'essai 6", day: "20 décembre, 11:02", who: "Max", dev: "Tablette", lang: "Allemand", dur: "9 min 48", end: "Le joueur a raccroché", env: "Production", ctx: "Test utilisateur", note: "6/10" },
+];
+const SB = "Tous les bacs à sable";
+const TALK = [["Joueur", "Première phrase inventée du joueur."], ["P", "Première réponse inventée du personnage."], ["Joueur", "Deuxième phrase inventée, un peu plus longue, pour voir comment le texte passe à la ligne."], ["P", "Deuxième réponse inventée du personnage, avec deux phrases. Elle montre la taille du texte."], ["Joueur", "Dernière phrase inventée du joueur."], ["P", "Dernière réponse inventée du personnage."]];
+
+/* ================= État ================= */
+let CUR, SAVED;
+const reset = () => { CUR = {}; for (const k in R) CUR[k] = R[k].val; SAVED = { ...CUR }; };
+reset();
+const ui = { tts: "el", who: "Max", sub: {}, open: new Set(), folds: {}, env: "Sandbox — Ulrich", sess: "p1", checked: new Set(), f: { q: "", who: "", dev: "", lang: "", env: "", ctx: "" }, list: false, white: false, tabq: "" };
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* lecture seule */ } } };
+const dirty = () => Object.keys(R).filter((k) => CUR[k] !== SAVED[k]);
+const allowed = (id) => { const n = R[id].needs; return !n || (CUR[n] === (R[id].is ?? true) && allowed(n)); };
+/** Premier réglage qui bloque, en remontant. */
+const blocker = (id) => { const n = R[id].needs; if (!n) return ""; return blocker(n) || (CUR[n] === (R[id].is ?? true) ? "" : R[id].is ? ` Sans effet : « ${R[n].label} » n'est pas ${show(n, R[id].is)}.` : ` Éteint, car « ${R[n].label} » est éteint.`); };
+const show = (id, v) => { const r = R[id]; if (r.type === "switch") return v ? "Allumé" : "Éteint"; if (r.opts) return r.opts.find((o) => o[0] === v)?.[1] ?? v; if (r.fmt) return r.fmt(v); if (r.type === "area") return `${String(v).split("\n").filter(Boolean).length} formules`; return v === "" ? "vide" : String(v); };
+const longLabel = (id) => { const s = id.match(/^(el|gr|fi|iw|ca)\./); return (s ? SERV.find((x) => x[0] === s[1])[1] + (R[id].who ? " " + R[id].who : "") + " : " : "") + R[id].label; };
+let toastT; const toast = (m) => { $("#toast").textContent = m; clearTimeout(toastT); toastT = setTimeout(() => { $("#toast").textContent = ""; }, 4500); };
+
+/* ================= Ligne de réglage : le seul modèle ================= */
+function row(id, from) {
+  const r = R[id], v = CUR[id], i = "r-" + id.replace(/\./g, "-"), a = `id="${i}" data-id="${id}" aria-describedby="${i}-h"`;
+  let c = "";
+  if (r.type === "switch") c = `<span class="swt" aria-hidden="true" data-out></span><input type="checkbox" role="switch" class="sw" ${a} ${v ? "checked" : ""}>`;
+  if (r.type === "range") c = `<input type="range" ${a} min="${r.min}" max="${r.max}" step="${r.step}" value="${v}"><output for="${i}" data-out></output>`;
+  if (r.type === "number") c = `<input type="number" class="in num" inputmode="numeric" ${a} min="${r.min}" max="${r.max}" value="${v}">`;
+  if (r.type === "text") c = `<input type="text" class="in" ${a} value="${esc(v)}">`;
+  if (r.type === "area") c = `<textarea class="in" rows="5" ${a}>${esc(v)}</textarea>`;
+  if (r.type === "select") c = `<select class="in" ${a} ${r.locked ? "disabled" : ""}>${r.opts.map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  if (r.type === "seg") c = `<span class="seg" role="radiogroup" aria-labelledby="${i}-l" aria-describedby="${i}-h">${r.opts.map(([k, l], n) => `<label><input type="radio" name="${i}" ${n ? "" : `id="${i}"`} data-id="${id}" value="${k}" ${k === v ? "checked" : ""}>${esc(l)}</label>`).join("")}</span>`;
+  const lab = r.type === "seg" ? `<span class="lab" id="${i}-l">${esc(r.label)}</span>` : `<label class="lab" for="${i}">${esc(r.label)}</label>`;
+  const home = from === "ess" ? homeOf(id) : null;
+  return `<div class="setting ${r.type === "area" ? "tall" : ""}" data-row="${id}"><div>${lab}${r.instant ? ' <span class="pill">Effet immédiat</span>' : ""}
+    <p class="help" id="${i}-h">${esc(r.help)}${r.tech ? ` <span>Nom technique : ${r.tech}.</span>` : ""}<span data-why></span></p>
+    ${home ? `<a class="help" href="#/admin/${home.id}?r=${id}">Voir dans « ${home.t} »</a>` : ""}<div class="state" data-state></div></div><div class="ctl">${c}</div></div>`;
+}
+const bySub = (ids, from) => { let last = null; return ids.map((id) => { const s = R[id].sub; const h = s && s !== last ? `<h3 class="sub">${esc(s)}</h3>` : ""; last = s; return h + row(id, from); }).join(""); };
+const LV = { e: ["Essentiel", "Ce qu'on touche à chaque test."], f: ["Réglages fins", "Pour ajuster après une écoute."], x: ["Expert", "À changer seulement si on sait pourquoi."] };
+const sketch = (list) => list.length ? `<ul style="margin:10px 0;padding-left:20px">${list.map((l) => `<li data-sk="${esc(l)}" style="padding:5px 0">${esc(l)}</li>`).join("")}</ul>` : "";
+function template(key, ids, o = {}, extraE = "") {
+  return ["e", "f", "x"].map((l) => {
+    const mine = ids.filter((id) => R[id].lvl === l), sk = o[l] || [];
+    const inner = (l === "e" ? extraE : "") + bySub(mine) + (sk.length ? (mine.length ? '<h3 class="sub">Aussi sur cette page</h3>' : "") + sketch(sk) : "");
+    if (!inner) return "";
+    const n = mine.length + sk.length;
+    const head = `<h2>${LV[l][0]}</h2><span class="help">${LV[l][1]}</span><span class="badges"><span class="pill warn" data-mod="${mine.join(" ")}" hidden></span>${l === "e" ? "" : `<span class="pill">${n} ${n > 1 ? "éléments" : "élément"}</span>`}</span>`;
+    return l === "e" ? `<section class="card"><header>${head}</header><div class="body">${inner}</div></section>`
+      : `<details class="card" data-fold="${key}-${l}" ${ui.folds[key + "-" + l] ? "open" : ""}><summary>${CHEV}${head}</summary><div class="body">${inner}</div></details>`;
+  }).join("");
+}
+const head = (p, acts = "") => `<div class="head"><div><p class="where">${esc(p.g || "Admin")}${was(p.id)}</p><h1 tabindex="-1">${esc(p.t)}</h1><p>${esc(p.d)}</p></div><div class="row-in">${acts}</div></div>`;
+const was = (id) => { const o = OLD.filter((x) => x[2] === id); return o.length && !ex.on ? `<span> · Avant : ${o.map((x) => `${x[0]} › ${x[1]}`).join(", ")}</span>` : ""; };
+const defBtn = (ids) => `<button class="btn quiet" data-act="defaults" data-ids="${ids.join(" ")}">Valeurs par défaut</button>`;
+
+/* ================= Pages ================= */
+function outputFor(dev, C = CUR) { if (C.allVoice) return ["Voix", "« Tout le monde en voix » est allumé"]; if (C.output === "voice") return ["Voix", "la vidéo est éteinte pour tous"]; if (C[dev] === "voice") return ["Voix", "réglé ainsi pour cet appareil"]; if (C.seats) return ["Vidéo sur une station déclarée, sinon voix", "les places sont limitées"]; return ["Vidéo", "rien ne la coupe"]; }
+const verdict = () => `<h3>Ce que verra un joueur</h3><dl style="grid-template-columns:auto 1fr">${[["devPhone", "Smartphone"], ["devTablet", "Tablette"], ["devDesk", "Ordinateur"]].map(([k, l]) => { const [a, b] = outputFor(k); return `<dt>${l}</dt><dd style="text-align:left"><b>${a}</b> <span class="help">(${b})</span></dd>`; }).join("")}</dl><p class="help">Le choix par appareil se fait dans <a href="#/admin/appareils">Appareils</a>. Un personnage sans vidéo réglée reste en voix.</p>`;
+const V = {
+  ess(p) {
+    const groups = [...new Set(p.rows.map((id) => R[id].sub))];
+    return head(p) + groups.map((g) => `<section class="card"><header><h2>${esc(g)}</h2><span class="badges"><span class="pill warn" data-mod="${p.rows.filter((id) => R[id].sub === g).join(" ")}" hidden></span></span></header><div class="body">${p.rows.filter((id) => R[id].sub === g).map((id) => row(id, "ess")).join("")}${g === "Vidéo ou voix ?" ? `<div class="note" style="margin-top:14px" data-verdict></div>` : ""}</div></section>`).join("");
+  },
+  tts(p) {
+    const s = ui.tts, ids = p.rows.filter((id) => id.startsWith(s + ".") && (!R[id].who || R[id].who === ui.who));
+    const use = { el: "Joué par Max et Emma", gr: "Pas utilisé en ce moment", fi: "Pas utilisé en ce moment", iw: "Pas utilisé en ce moment", ca: "Pas utilisé en ce moment" };
+    const acting = { el: "Intention de jeu : peu audible avec ce modèle.", gr: "Intention de jeu : non transmise.", fi: "Intention de jeu : audible.", iw: "Intention de jeu : audible.", ca: "Intention de jeu : vitesse et volume dans toutes les langues, émotion en anglais seulement." };
+    let extra = `<p style="padding:10px 0 4px"><span class="pill ${s === "el" ? "ok" : ""}">${use[s]}</span> <span class="help">${acting[s]}</span></p>`;
+    if (s === "el") extra += `<div class="setting"><div><label class="lab" for="preset">Style prêt à l'emploi</label><p class="help">Remplit les curseurs d'un coup. À enregistrer ensuite.</p></div><div class="ctl"><select class="in" id="preset"><option value="">Choisir un style…</option>${Object.entries(PRESETS).map(([k, [l]]) => `<option value="${k}">${l}</option>`).join("")}</select></div></div>`;
+    if (s === "gr") extra += `<div class="setting"><div><span class="lab" id="gwl">Personnage à régler</span><p class="help">Avec Gradium, Max et Emma ont chacun leurs réglages.</p></div><div class="ctl"><span class="seg" role="radiogroup" aria-labelledby="gwl">${["Max", "Emma"].map((n) => `<label><input type="radio" name="gw" value="${n}" ${ui.who === n ? "checked" : ""}>${n}</label>`).join("")}</span></div></div>`;
+    return head(p, `<a class="btn" href="#/admin/essais-voix">Écouter et comparer</a>${defBtn(ids)}`)
+      + `<p class="note">Quel service parle sur quel appareil ? C'est dans <a href="#/admin/appareils">Appareils</a>. L'identifiant de chaque voix est dans <a href="#/admin/identifiants">Identifiants</a>.</p>`
+      + tabs("tts", SERV, s, "Service de voix") + `<div role="tabpanel" id="panel" aria-labelledby="tab-${s}">` + template("tts", ids, {}, extra) + "</div>";
+  },
+  sessions(p) {
+    return head(p, `<button class="btn" data-act="refresh">Actualiser</button>`)
+      + `<div class="filters">${[["q", "Chercher"], ["who", "Personnage"], ["dev", "Appareil"], ["lang", "Langue"]].map(filter).join("")}</div>
+      <details class="card" data-fold="sess-f" ${ui.folds["sess-f"] ? "open" : ""}><summary>${CHEV}<h2>Plus de filtres</h2><span class="help">Environnement, contexte</span></summary><div class="body"><div class="filters" style="padding-top:12px">${[["env", "Environnement"], ["ctx", "Contexte"]].map(filter).join("")}</div></div></details>
+      <div class="three"><section class="card" aria-label="Liste des parties"><header id="lh"></header><ul class="slist" id="sl"></ul></section><section class="card" aria-label="Conversation" id="sc"></section><section aria-label="Détails de la partie" id="sd"></section></div>`;
+  },
+};
+const filter = ([k, l]) => k === "q" ? `<label>${l}<input class="in" type="search" data-f="q" value="${esc(ui.f.q)}" placeholder="Nom, date, fin de partie…"></label>`
+  : `<label>${l}<select class="in" data-f="${k}"><option value="">${k === "lang" ? "Toutes" : "Tous"}</option>${[...new Set(k === "who" ? ["Max", "Emma"] : [...S.map((s) => s[k]), ...(k === "env" ? [SB, "Inconnu"] : k === "ctx" ? ["Inconnu"] : [])])].map((v) => `<option ${ui.f[k] === v ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
+const tabs = (name, list, cur, label) => `<div class="tabs" role="tablist" aria-label="${label}" data-tabs="${name}">${list.map(([k, l]) => `<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${k === cur}" aria-controls="panel" tabindex="${k === cur ? 0 : -1}">${esc(l)}</button>`).join("")}</div>`;
+function generic(p) {
+  const defs = (p.rows || []).filter((id) => !R[id].instant && !R[id].locked);
+  const t = p.tabs ? tabs("sub", p.tabs.map((x, i) => [String(i), x]), String(ui.sub[p.id] || 0), "Parties de la page") : "";
+  const n = p.o ? `<p class="note">Esquisse : cette page n'est pas dessinée en détail. Les listes montrent ce qu'elle contiendra, rangé dans le même gabarit.</p>` : "";
+  const l = p.id === "deroulement" ? `<p class="note">Les places simultanées et les stations vidéo sont maintenant dans <a href="#/admin/places">Places et budget</a>.</p>` : "";
+  const v = p.id === "appareils" ? `<div class="note" data-verdict></div>` : "";
+  return head(p, defs.length ? defBtn(defs) : "") + n + l + v + t + (t ? `<div role="tabpanel" id="panel" aria-labelledby="tab-${ui.sub[p.id] || 0}">` : "") + template(p.id, p.rows || [], p.to ? p.to[ui.sub[p.id] || 0] : p.o) + (t ? "</div>" : "");
+}
+function drawSessions() {
+  const f = ui.f, vis = S.filter((s) => (!f.q || norm(Object.values(s).join(" ")).includes(norm(f.q))) && (!f.who || s.who.includes(f.who)) && ["dev", "lang", "env", "ctx"].every((k) => !f[k] || s[k] === f[k] || (f[k] === SB && s[k].startsWith("Sandbox"))));
+  ui.checked.forEach((id) => { if (!vis.some((s) => s.id === id)) ui.checked.delete(id); });
+  if (!vis.some((s) => s.id === ui.sess)) ui.sess = null;
+  $("#sl").innerHTML = vis.map((s) => `<li class="${s.id === ui.sess ? "on" : ""}"><input type="checkbox" class="check" data-chk="${s.id}" aria-label="Sélectionner ${esc(s.n)}" ${ui.checked.has(s.id) ? "checked" : ""}><button data-sess="${s.id}" ${s.id === ui.sess ? 'aria-current="true"' : ""}><b>${esc(s.n)}</b><span class="help">${s.day}<br>${s.who} · ${s.dev} · ${s.lang}</span></button></li>`).join("") || `<li style="display:block;padding:14px">Aucune partie avec ces filtres.<br><button class="link" data-act="clearf">Effacer les filtres</button></li>`;
+  drawBulk(vis.length);
+  const s = S.find((x) => x.id === ui.sess), name = s ? s.who.split(",")[0] : "";
+  $("#sc").innerHTML = s ? `<header><h2>${esc(s.n)}</h2><span class="help">${TALK.length} phrases</span><span class="badges"><button class="btn quiet" data-act="rename">Renommer</button><button class="btn quiet" data-act="note">Ajouter une note</button></span></header><div class="body">${TALK.map(([w, x], i) => `<div class="turn"><p class="who">${w === "P" ? name : w}</p><p>${x}</p>${w === "P" ? `<details><summary>Détails du tour ${(i + 1) / 2}</summary>Premier son : ${(1.7 + i / 10).toFixed(1).replace(".", ",")} s. Souvenirs envoyés : ${2 + i % 3}. Valeurs inventées.</details>` : ""}</div>`).join("")}</div>` : `<div class="body" style="padding:24px 20px">Choisissez une partie pour lire la conversation.</div>`;
+  const dl = (a) => `<dl>${a.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+  const fold = (k, t, h, c) => `<details class="card" data-fold="${k}" ${ui.folds[k] ? "open" : ""}><summary>${CHEV}<h2>${t}</h2><span class="help">${h}</span></summary><div class="body">${c}</div></details>`;
+  $("#sd").innerHTML = s ? `<section class="card"><header><h2>Essentiel</h2></header><div class="body">${dl([["Fin de la partie", s.end], ["Durée", s.dur], ["Personnages", s.who], ["Appareil", s.dev], ["Langue", s.lang], ["Note du joueur", s.note]])}${s.team ? `<p class="note" style="margin:12px 0 0">Note de l'équipe : ${esc(s.team)}</p>` : ""}</div></section>`
+    + fold("sess-1", "Détails", "Qui, où, dans quel contexte", dl([["Début", s.day], ["Fin", "Même jour"], ["Statut", "Terminée"], ["Environnement", s.env], ["Contexte", s.ctx], ["Testeur", "Testeur inventé"], ["Compte", "Aucun"], ["Campagne", "Campagne inventée"], ["Invitation", "Lien de test"], ["Recommanderait (NPS)", s.note], ["Confiance", "Moyenne"], ["Rôle du joueur", "Proche de la famille"], ["Changements de personnage", s.who.includes("puis") ? 1 : 0], ["Vidéos jouées", 3]]) + `<p><a href="#/admin/videos-jouees">Voir les vidéos de cette partie</a></p>`)
+    + fold("sess-2", "Game Master", "Ce qu'il a compris à chaque tour", `<p style="padding:8px 0">Tour 1 : engagement +1.<br>Tour 2 : engagement +2.<br>Tour 3 : aucun changement.</p>` + dl([["Délai moyen", "1,2 s"], ["Passages entre personnages", s.who.includes("puis") ? "Max → Emma" : "Aucun"], ["Déclencheurs de vidéo", 3]]))
+    + fold("sess-3", "Expert", "Réglages appliqués, traces", dl([["Voix", "ElevenLabs · Multilingual v2"], ["Sortie", "Voix seule"], ["Synchro avatar", "Sans objet"], ["Trace technique", "Enregistrée"], ["Identifiant", "exemple-" + s.id]]) + `<p><a href="#/admin/temps">Voir les temps de réponse</a><br><a href="#/admin/etapes">Voir les étapes d'un tour</a><br><a href="#/admin/souvenirs?t=1">Envoyer au laboratoire de souvenirs</a></p><p style="padding-top:12px"><button class="btn danger" data-act="del1">Supprimer cette partie…</button></p>`) : "";
+}
+function drawBulk(n) { const c = ui.checked.size; const el = $("#lh"); if (n !== undefined) el.dataset.n = n; el.innerHTML = c ? `<b style="color:var(--title)">${c} ${c > 1 ? "choisies" : "choisie"}</b><span class="badges"><button class="link" data-act="none">Aucune</button><button class="btn" data-act="export">Exporter</button><button class="btn danger" data-act="del">Supprimer…</button></span>` : `<h2>Parties</h2><span class="help">${el.dataset.n} sur ${S.length}</span><span class="badges"><button class="link" data-act="all">Tout choisir</button></span>`; }
+
+/* ================= Vues de la maquette ================= */
+const lum = (c) => { const x = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * d[0] + .7152 * d[1] + .0722 * d[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+const PAIRS = [["Contour d'un champ sur sa carte", "field-line", "card", 3], ["Contour d'un champ sur son fond", "field-line", "field", 3], ["Carte sur le fond de page", "card", "page", 0], ["Titre sur carte", "title", "card", 4.5], ["Texte sur carte", "text", "card", 4.5], ["Aide sur carte", "help", "card", 4.5], ["Aide sur le fond de page", "help", "page", 4.5]];
+const VIEWS = {
+  "avant-apres": () => `<h1 tabindex="-1">Avant / après</h1><p style="margin:4px 0 16px">Le même bout d'écran, avec les couleurs actuelles puis avec celles proposées. Changez de thème en haut à droite pour comparer aussi en clair.</p>
+    <div class="duo"><section><h2>Avant</h2><div class="sample old"><div class="g"><span>Conversation</span><span>Vidéo</span><span>Diffusion</span><span class="on">Technique avancée</span></div><div class="t"><span>STT Config</span><span>LLM Config</span><span class="on">TTS Config</span><span>Consommation</span></div><div class="c"><b>Fish Audio</b><small>Émotions automatiques depuis l'état du tour. Ajoutée par l'app, jamais par le modèle.</small><span style="font-size:14px">Émotion par défaut (tour neutre)</span><span class="f">(calm)</span><small>Vide = aucune.</small></div></div></section>
+    <section><h2>Après</h2><div class="sample new ${ui.white ? "white" : ""}" ${ui.white ? 'style="--text:var(--title);--help:var(--title)"' : ""}><div class="n"><a>Essais de voix</a><a class="on">Voix de synthèse</a><a>Écoute du joueur</a></div><div class="card" style="margin:0"><header><h2>Réglages fins</h2><span class="help">Pour ajuster après une écoute.</span></header><div class="body"><div class="setting" style="grid-template-columns:1fr 1fr"><div><span class="lab">Émotion d'un tour neutre</span><p class="help">Vide : aucune.</p></div><div class="ctl"><span class="in">(calm)</span></div></div><p style="padding:6px 0">Texte courant, entre le titre et l'aide.</p></div></div></div></section></div>
+    <section class="card" style="margin-top:20px"><header><h2>Trois niveaux de texte ou tout au même niveau ?</h2></header><div class="body"><div class="setting"><div><label class="lab" for="white">Montrer « Après » avec un seul niveau de texte</label><p class="help">En sombre, c'est le choix du 25 août 2026 (blanc pur partout). Proposition : titre blanc, texte gris très clair, aide gris clair.</p></div><div class="ctl"><input type="checkbox" role="switch" class="sw" id="white" ${ui.white ? "checked" : ""}></div></div></div></section>
+    <section class="card"><header><h2>Contrastes mesurés dans cette page</h2><span class="help">Règle AA : 4,5 pour le texte, 3 pour le contour d'un champ.</span></header><div class="scroll" id="ct"></div></section>`,
+  onglets: () => `<h1 tabindex="-1">Où va chaque onglet</h1><p style="margin:4px 0 16px">${OLD.length} onglets aujourd'hui, dans ${new Set(OLD.map((o) => o[0])).size} rubriques. Demain : ${PAGES.length - 2} pages, dans ${P.length} rubriques, plus « Réglages essentiels » et « Mode d'emploi ». Aucun onglet n'est supprimé. Les anciennes adresses mèneront à la nouvelle page.<br><span class="help">Déplacé : même nom, nouvelle rubrique. Renommé : nouveau nom. Regroupé : devient une partie d'une page commune.</span></p>
+    <div class="filters"><label style="max-width:420px">Chercher un onglet<input class="in" type="search" id="tq" value="${esc(ui.tabq)}" placeholder="Ex. : TTS, Festival, sync…"></label></div><p class="help" id="tn" role="status"></p>
+    <section class="card"><div class="scroll"><table><caption class="sr">Correspondance des onglets</caption><thead><tr><th scope="col">N°</th><th scope="col">Aujourd'hui</th><th scope="col">Demain</th><th scope="col">Rubrique</th><th scope="col">Changement</th></tr></thead><tbody id="tb"></tbody></table></div></section>
+    <section class="card"><header><h2>Ce qui n'est pas un onglet</h2><span class="help">Réglages cachés ailleurs dans l'admin.</span></header><div class="scroll"><table><thead><tr><th scope="col">Aujourd'hui</th><th scope="col">Quoi</th><th scope="col">Demain</th><th scope="col">Remarque</th></tr></thead><tbody>${EXTRA.map(([a, b, c, d]) => `<tr><td>${a}</td><td>${b}</td><td>${c ? `<a href="#/admin/${c}">${page(c).t}</a>` : "Hors menu"}</td><td>${d}</td></tr>`).join("")}</tbody></table></div></section>`,
+  exercices: () => `<h1 tabindex="-1">Cinq exercices « trouve ce réglage »</h1><p style="margin:4px 0 16px">Pour Romed et Benoît. Chaque exercice part de la page « Mode d'emploi ». Faites comme si l'admin était réelle, sans demander d'aide : si vous cherchez longtemps, c'est la maquette qui a un problème, pas vous. Le temps et le nombre de pages ouvertes se comptent seuls.</p>
+    <section class="card"><div class="body"><ol class="ex">${EX.map((e, i) => `<li><div><h2>${i + 1}. ${e.t}</h2><p>${e.q}</p><p class="help" role="status">${ex.res[i] ? res(ex.res[i]) : "Pas encore fait."}</p></div><button class="btn ${ex.res[i] ? "" : "primary"}" data-ex="${i}">${ex.res[i] ? "Refaire" : "Commencer"}<span class="sr"> l'exercice ${i + 1}</span></button></li>`).join("")}</ol></div></section>
+    <section class="card"><header><h2>Envoyer vos résultats à Ulrich</h2></header><div class="body"><p style="padding:10px 0"><label for="who">Votre prénom</label></p><input class="in" id="who" style="max-width:260px" value="${esc(ex.who)}"><p style="padding:12px 0 6px"><label for="rem">Ce qui vous a gêné ou manqué</label></p><textarea class="in" id="rem" rows="3">${esc(ex.rem)}</textarea><p style="padding:12px 0 6px"><label for="outx">Texte à copier</label></p><textarea class="in" id="outx" rows="8" readonly></textarea><p style="padding:12px 0"><button class="btn primary" data-act="copy">Copier le texte</button></p></div></section>`,
+};
+function drawContrast() {
+  const box = $("#ct"); if (!box) return; const g = (el, n) => { const d = document.createElement("i"); d.style.color = `var(--${n})`; el.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+  const f = (v) => v.toFixed(2).replace(".", ",");
+  box.innerHTML = `<table><thead><tr><th scope="col">Quoi</th><th scope="col">Minimum</th><th scope="col">Avant</th><th scope="col">Après</th></tr></thead><tbody>${PAIRS.map(([l, a, b, m]) => { const o = ratio(g($(".old"), a), g($(".old"), b)), n = ratio(g($(".new"), a), g($(".new"), b)); const c = (v) => `${f(v)} ${m ? (v >= m ? '<span class="pill ok">Suffisant</span>' : '<span class="pill warn">Trop faible</span>') : ""}`; return `<tr><td>${l}</td><td>${m ? f(m) : "aucun"}</td><td>${c(o)}</td><td>${c(n)}</td></tr>`; }).join("")}</tbody></table>`;
+}
+function drawTabs() { const q = norm(ui.tabq); const l = OLD.map((o, i) => [i + 1, ...o]).filter((o) => !q || norm([o[1], o[2], page(o[3]).t, page(o[3]).g, o[5] || ""].join(" ")).includes(q));
+  $("#tb").innerHTML = l.map(([n, a, b, c, d, e]) => `<tr><td class="num">${n}</td><td>${a} › <b style="color:var(--title)">${b}</b></td><td><a href="#/admin/${c}${e ? "?t=" + page(c).tabs.indexOf(e) : ""}">${page(c).t}</a>${e ? ` › ${e}` : ""}</td><td>${page(c).g || "En dehors des rubriques"}</td><td>${d}</td></tr>`).join(""); $("#tn").textContent = `${l.length} ${l.length > 1 ? "onglets affichés" : "onglet affiché"} sur ${OLD.length}`; }
+
+/* ================= Exercices ================= */
+const EX = [
+  { t: "Laisser réfléchir", q: "En salle, les gens se plaignent : le personnage leur répond avant qu'ils aient fini de parler. Faites-le patienter plus longtemps, puis validez.", ok: () => SAVED.eos > R.eos.val || SAVED.hesit > R.hesit.val },
+  { t: "Un seul personnage ce soir", q: "Ce soir, on veut que seul Max soit joignable. Faites le nécessaire, puis validez.", ok: () => SAVED.maxOn && !SAVED.emmaOn },
+  { t: "La vidéo coûte trop cher", q: "Le budget part trop vite. Faites en sorte que plus aucun nouvel appel ne se fasse avec un visage animé, sur aucun appareil.", ok: () => ["devPhone", "devTablet", "devDesk"].every((k) => outputFor(k, SAVED)[0] === "Voix") },
+  { t: "Il parle trop vite", q: "La voix ElevenLabs a un débit trop élevé. Ralentissez-la un peu, puis validez.", ok: () => SAVED["el.speed"] < R["el.speed"].val },
+  { t: "Retrouver un testeur", q: "Hier, un testeur a joué en anglais sur une tablette. Ouvrez sa conversation.", ok: () => ex.opened === "p4" },
+];
+const ex = { on: false, i: 0, t0: 0, pages: 0, search: false, opened: null, res: [], who: "", rem: "" };
+const res = (r) => (r.ok ? "Trouvé" : "Abandonné") + ` en ${r.s} s, ${r.p} ${r.p > 1 ? "pages ouvertes" : "page ouverte"}, ${r.f ? "avec" : "sans"} la recherche.`;
+const exText = () => `Exercices maquette admin Ava (lot B1)\nPrénom : ${ex.who || "…"}\n` + EX.map((e, i) => `${i + 1}. ${e.t} : ${ex.res[i] ? res(ex.res[i]) : "pas fait"}`).join("\n") + `\nRemarques : ${ex.rem || "…"}`;
+function startEx(i) { reset(); Object.assign(ui, { tts: "el", who: "Max", sess: "p1", folds: {}, list: false, f: { q: "", who: "", dev: "", lang: "", env: "", ctx: "" } }); ui.checked.clear(); ui.open.clear(); drawSide(true); Object.assign(ex, { on: true, i, t0: Date.now(), pages: 0, search: false, opened: null }); drawCoach(); if (location.hash === "#/admin/aide") route(); else location.hash = "#/admin/aide"; }
+function drawCoach() { $("#coach").innerHTML = ex.on ? `<section class="coach" aria-label="Exercice en cours"><p><b style="color:var(--title)">Exercice ${ex.i + 1} sur ${EX.length} : ${EX[ex.i].t}.</b> ${EX[ex.i].q}</p><button class="btn" data-act="giveup">Abandonner</button></section>` : ""; coachSize(); }
+const coachSize = () => document.documentElement.style.setProperty("--coach", $("#coach").offsetHeight + "px");
+addEventListener("resize", coachSize);
+function endEx(ok) { ex.res[ex.i] = { ok, s: Math.round((Date.now() - ex.t0) / 1000), p: Math.max(0, ex.pages - 1), f: ex.search }; ex.on = false; reset(); drawCoach(); if (location.hash === "#/exercices") route(); else location.hash = "#/exercices"; toast(ok ? "Trouvé !" : "Exercice arrêté. C'est une information utile."); }
+const checkEx = () => { if (ex.on && EX[ex.i].ok()) endEx(true); };
+
+/* ================= Cadre, menu, route ================= */
+const VLIST = [["admin/essentiels", "Admin refaite"], ["avant-apres", "Avant / après"], ["onglets", "Où va chaque onglet"], ["exercices", "Exercices"]];
+let now = { view: "", id: "" };
+const themeBtn = () => `<button class="btn" data-act="theme">${document.documentElement.dataset.theme === "dark" ? "Thème clair" : "Thème sombre"}</button>`;
+function drawSide(refresh) {
+  const el = $("#side"); if (!el) return;
+  if (!el.innerHTML || refresh) el.innerHTML = `<a href="#/admin/essentiels" data-p="essentiels">Réglages essentiels</a><hr>` + P.map((s) => `<details data-g="${esc(s.g)}"><summary>${CHEV}${s.g}<span class="n" aria-label="${s.pages.length} pages">${s.pages.length}</span></summary>${s.pages.map((p) => `<a href="#/admin/${p.id}" data-p="${p.id}">${p.t}</a>`).join("")}</details>`).join("") + `<hr><a href="#/admin/aide" data-p="aide">Mode d'emploi</a>`;
+  const g = page(now.id)?.g; $$("details", el).forEach((d) => { if (d.dataset.g === g) d.open = true; });
+  $$("a[data-p]", el).forEach((a) => a.dataset.p === now.id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+}
+function frame(admin) {
+  $("#app").className = admin ? "" : "wide";
+  $("#app").innerHTML = (admin ? `<div class="top"><button class="btn menu-btn" data-act="menu" aria-expanded="false" aria-controls="side">Menu</button><span class="brand">Où est Ava ? Admin</span><button class="btn find" data-act="search">Chercher un réglage<kbd>${/Mac|iP/.test(navigator.platform) ? "⌘" : "Ctrl"} K</kbd></button><div class="right"><span class="env" id="envb"></span><label class="sr" for="env">Environnement</label><select class="in" id="env" style="width:auto">${["Sandbox — Ulrich", "Sandbox — Romed", "Sandbox — Benoît", "Sandbox — Julien", "Production"].map((e) => `<option ${e === ui.env ? "selected" : ""}>${e}</option>`).join("")}</select>${themeBtn()}</div></div><div class="scrim" data-act="menu"></div><div class="shell"><nav class="side" id="side" aria-label="Menu de l'admin"></nav><main id="contenu"></main></div>`
+    : `<main id="contenu"><div style="float:right">${themeBtn()}</div><div id="v"></div></main>`);
+  drawEnv();
+}
+function drawEnv() { const b = $("#envb"); if (b) { b.textContent = ui.env === "Production" ? "PRODUCTION" : "BAC À SABLE"; b.className = "env" + (ui.env === "Production" ? " prod" : ""); } }
+function route(first) {
+  const [path, qs] = (location.hash.slice(2) || "admin/essentiels").split("?"), [v, id0] = path.split("/"), q = new URLSearchParams(qs);
+  const admin = v === "admin" || !VIEWS[v], id = admin ? (page(id0) ? id0 : "essentiels") : "";
+  if (now.view !== (admin ? "admin" : v)) { now.view = admin ? "admin" : v; frame(admin); }
+  now.id = id; closeMenu();
+  $("#views").innerHTML = VLIST.map(([h, l]) => `<a href="#/${h}" ${(admin ? "admin" : v) === h.split("/")[0] ? 'aria-current="page"' : ""}>${l}</a>`).join("");
+  const r = q.get("r"), sk = q.get("s");
+  if (r && R[r]) aim(r, id); if (q.has("t")) ui.sub[id] = Number(q.get("t")) || 0;
+  if (sk && page(id).to) ui.sub[id] = Math.max(0, page(id).to.findIndex((t) => [...t.e, ...t.f, ...t.x].includes(sk)));
+  if (sk) for (const l of ["f", "x"]) if (page(id).o?.[l].includes(sk)) ui.folds[id + "-" + l] = true;
+  if (admin) { ex.pages += ex.on ? 1 : 0; drawSide(); draw(); } else { $("#v").innerHTML = VIEWS[v](); drawContrast(); if (v === "onglets") drawTabs(); if (v === "exercices") $("#outx").value = exText(); refresh(); }
+  document.title = (admin ? page(id).t : $("h1").textContent) + " · Maquette de l'admin d'Ava";
+  const el = r ? $(`[data-row="${CSS.escape(r)}"]`) : sk ? $(`[data-sk="${CSS.escape(sk)}"]`) : null;
+  if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("hit"); $("input:not(:disabled),select:not(:disabled),textarea", el)?.focus({ preventScroll: true }); if (sk) { el.tabIndex = -1; el.focus({ preventScroll: true }); } }
+  else { scrollTo(0, 0); if (!first) $("h1")?.focus({ preventScroll: true }); }
+}
+function aim(r, id) { const s = r.split(".")[0]; if (id === "voix") { ui.tts = s; if (R[r].who) ui.who = R[r].who; } if (R[r].lvl !== "e") ui.folds[(id === "voix" ? "tts" : id) + "-" + R[r].lvl] = true; }
+function draw() { const p = page(now.id); $("#contenu").innerHTML = (V[p.kind] || generic)(p); if (p.kind === "sessions") drawSessions(); refresh(); }
+function refresh() {
+  $$("[data-row]").forEach((el) => {
+    const id = el.dataset.row, r = R[id], v = CUR[id], can = allowed(id);
+    el.classList.toggle("off", !can);
+    $$("[data-id]", el).forEach((c) => { c.disabled = !can || !!r.locked; if (c.type === "checkbox") c.checked = v; else if (c.type === "radio") c.checked = c.value === v; else if (document.activeElement !== c || c.type === "range" || c.tagName === "SELECT") c.value = v; if (c.type === "range") { c.style.setProperty("--p", (v - r.min) / (r.max - r.min) * 100 + "%"); c.setAttribute("aria-valuetext", r.fmt(v)); } });
+    const o = $("[data-out]", el); if (o) o.textContent = show(id, v);
+    const why = $("[data-why]", el); if (why) why.textContent = blocker(id);
+    $("[data-state]", el).innerHTML = v !== r.def && !r.locked ? `<span>Modifié. Défaut : ${esc(show(id, r.def))}</span>${can ? `<button class="link" data-back="${id}">Revenir au défaut<span class="sr"> : ${esc(r.label)}</span></button>` : ""}` : "";
+  });
+  $$("[data-mod]").forEach((el) => { const n = el.dataset.mod.split(" ").filter((id) => id && !R[id].locked && CUR[id] !== R[id].def).length; el.hidden = !n; el.textContent = `${n} ${n > 1 ? "modifiés" : "modifié"}`; });
+  $$("[data-verdict]").forEach((el) => { el.innerHTML = verdict(); });
+  drawBar();
+}
+/** Les boutons restent en place : les redessiner pendant une saisie ferait perdre le clic sur « Enregistrer ». */
+function drawBar() {
+  const d = now.view === "admin" ? dirty() : [], el = $("#bar");
+  if (!d.length) { ui.list = false; el.innerHTML = ""; return; }
+  if (!el.firstChild) el.innerHTML = `<div class="savebar"><div role="region" aria-label="Enregistrement"><p class="grow"><strong></strong> <span class="help"></span></p><button class="btn quiet" data-act="list"></button><button class="btn" data-act="cancel">Annuler</button><button class="btn primary" data-act="save">Enregistrer</button><ul></ul></div></div>`;
+  const put = (q, t) => { const e = $(q, el); if (e.textContent !== t) e.textContent = t; };
+  put("strong", `${d.length} ${d.length > 1 ? "changements non enregistrés" : "changement non enregistré"}`); put(".grow .help", `dans ${ui.env}`); put("[data-act=list]", `${ui.list ? "Cacher" : "Voir"} le détail`);
+  $("[data-act=list]", el).setAttribute("aria-expanded", ui.list); $("ul", el).hidden = !ui.list;
+  $("ul", el).innerHTML = d.map((id) => `<li>${esc(longLabel(id))} : ${esc(show(id, SAVED[id]))} → <b style="color:var(--title)">${esc(show(id, CUR[id]))}</b></li>`).join("");
+}
+/** La barre disparaît : le clavier revient au dernier réglage touché. */
+let last = null;
+const refocus = () => ($(`[data-id="${last}"]:not(:disabled)`) || $("h1"))?.focus({ preventScroll: true });
+function save() { const n = dirty().length; SAVED = { ...CUR }; refresh(); refocus(); toast(`${n} ${n > 1 ? "changements enregistrés" : "changement enregistré"} (maquette).`); checkEx(); }
+function cancel() { CUR = { ...SAVED }; if (now.view === "admin") { draw(); refocus(); } toast("Changements annulés."); }
+function setVal(id, v) { last = id;
+  if (R[id].guard && v === "public") { refresh(); toast(`${R[id].label} : pas encore possible, des textes ne sont pas validés (exemple).`); return; }
+  CUR[id] = v; if (R[id].instant) { SAVED[id] = v; toast(`${R[id].label} : ${show(id, v)}. Appliqué tout de suite.`); refresh(); checkEx(); } else refresh(); }
+
+/* ================= Fenêtres ================= */
+function ask(t, p, acts) { const d = $("#ask"); $("#askt").textContent = t; $("#askp").innerHTML = p; $("#aska").innerHTML = acts.map(([l, , c], i) => `<button class="btn ${c || ""}" data-n="${i}">${l}</button>`).join(""); $("#aska").onclick = (e) => { const b = e.target.closest("[data-n]"); if (b) { const fn = acts[b.dataset.n][1]; const val = $("#askp input,#askp textarea")?.value; d.close(); fn?.(val); } }; d.showModal(); }
+let HITS = [], cur = 0;
+const INDEX = [...PAGES.map((p) => ({ t: p.t, w: p.g || "Page", k: [p.t, p.g, p.d, ...(p.tabs || []), ...OLD.filter((o) => o[2] === p.id).map((o) => o[0] + " " + o[1])].join(" "), h: `#/admin/${p.id}`, b: 1 })),
+  ...PAGES.filter((p) => p !== ESS).flatMap((p) => (p.rows || []).map((id) => ({ t: longLabel(id), w: `${p.t} › ${LV[R[id].lvl][0]}`, k: [longLabel(id), R[id].sub, R[id].syn, R[id].tech, R[id].help].join(" "), h: `#/admin/${p.id}?r=${id}`, b: 2 }))),
+  ...PAGES.filter((p) => p.o).flatMap((p) => ["e", "f", "x"].flatMap((l) => p.o[l].map((s) => ({ t: s, w: `${p.t} › ${LV[l][0]}`, k: s, h: `#/admin/${p.id}?s=${encodeURIComponent(s)}`, b: 0 }))))].map((x) => ({ ...x, nt: norm(x.t), nk: norm(x.k) }));
+function find(q) { const w = norm(q).split(/\s+/).filter(Boolean); if (!w.length) return INDEX.filter((x) => ESS.rows.some((id) => x.h.endsWith("?r=" + id))).slice(0, 8);
+  return INDEX.filter((x) => w.every((y) => x.nk.includes(y) || x.nt.includes(y))).map((x) => ({ ...x, s: w.reduce((a, y) => a + (x.nt.startsWith(y) ? 6 : x.nt.includes(y) ? 4 : 1), x.b) })).sort((a, b) => b.s - a.s).slice(0, 14); }
+function drawHits() { const q = $("#q").value; HITS = find(q); cur = Math.min(cur, Math.max(0, HITS.length - 1));
+  $("#hits").innerHTML = HITS.map((h, i) => `<li role="option" id="h${i}" data-h="${i}" aria-selected="${i === cur}"><b>${esc(h.t)}</b><br><span class="help">${esc(h.w)}</span></li>`).join("");
+  $("#hitcount").textContent = !q ? "Réglages les plus utilisés. Flèches pour choisir, Entrée pour ouvrir." : HITS.length ? `${HITS.length} ${HITS.length > 1 ? "résultats" : "résultat"}` : "Aucun résultat. Essayez un autre mot, ou l'ancien nom de l'onglet.";
+  HITS.length ? $("#q").setAttribute("aria-activedescendant", "h" + cur) : $("#q").removeAttribute("aria-activedescendant"); $(`#h${cur}`)?.scrollIntoView({ block: "nearest" }); }
+function openSearch() { if (now.view !== "admin" || $("dialog[open]")) return; ex.search = true; $("#q").value = ""; cur = 0; $("#search").showModal(); drawHits(); $("#q").focus(); }
+function go(h) { $("#search").close(); leave(h.h); }
+/** Quitter une page avec des changements : même garde que l'admin actuelle. */
+function leave(h) { const move = () => { if (location.hash === h) route(); else location.hash = h; }; const target = h.slice(2).split("?")[0];
+  if (dirty().length && now.view === "admin" && target !== "admin/" + now.id) ask("Changements non enregistrés", "Que faire avant de quitter cette page ?", [["Rester ici", null, "quiet"], ["Abandonner", () => { CUR = { ...SAVED }; move(); }], ["Enregistrer et continuer", () => { save(); if (now.view === "admin" && location.hash !== "#/exercices") move(); }, "primary"]]); else move(); }
+function closeMenu() { document.body.classList.remove("nav-open"); $(".menu-btn")?.setAttribute("aria-expanded", "false"); }
+
+/* ================= Écoute ================= */
+const ACT = {
+  theme() { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark"; store.set("maquette-theme", d.dataset.theme); $("[data-act=theme]").textContent = d.dataset.theme === "dark" ? "Thème clair" : "Thème sombre"; drawContrast(); },
+  menu() { const o = document.body.classList.toggle("nav-open"); $(".menu-btn").setAttribute("aria-expanded", o); if (o) $("#side a[aria-current]")?.focus(); else $(".menu-btn").focus(); },
+  search: openSearch, save, cancel, list() { ui.list = !ui.list; drawBar(); },
+  defaults(b) { const n = b.dataset.ids.split(" ").filter((id) => CUR[id] !== R[id].def); if (!n.length) return toast("Tout est déjà aux valeurs par défaut."); n.forEach((id) => { CUR[id] = R[id].def; }); refresh(); toast(`${n.length} ${n.length > 1 ? "réglages remis" : "réglage remis"} au défaut. À enregistrer.`); },
+  refresh() { toast("Liste à jour (maquette)."); }, clearf() { ui.f = { q: "", who: "", dev: "", lang: "", env: "", ctx: "" }; draw(); $("[data-f=q]").focus(); },
+  all() { $$("[data-chk]").forEach((c) => ui.checked.add(c.dataset.chk)); drawSessions(); $("[data-act=export]").focus(); }, none() { ui.checked.clear(); drawSessions(); $("[data-act=all]").focus(); },
+  export() { toast("Export préparé (maquette, aucun fichier)."); },
+  del() { ask(`Supprimer ${ui.checked.size} ${ui.checked.size > 1 ? "parties" : "partie"} ?`, "Dans l'admin réelle, c'est définitif.", [["Garder", null, "quiet"], ["Supprimer", () => toast("Rien n'est supprimé : c'est une maquette."), "danger"]]); },
+  del1() { ask("Supprimer cette partie ?", "Dans l'admin réelle, c'est définitif.", [["Garder", null, "quiet"], ["Supprimer", () => toast("Rien n'est supprimé : c'est une maquette."), "danger"]]); },
+  rename() { const s = S.find((x) => x.id === ui.sess); ask("Renommer la partie", `<label for="nn">Nouveau nom</label><input class="in" id="nn" value="${esc(s.n)}">`, [["Annuler", null, "quiet"], ["Renommer", (v) => { s.n = (v || s.n); drawSessions(); }, "primary"]]); },
+  note() { ask("Ajouter une note", `<label for="nn">Note visible par l'équipe</label><textarea class="in" id="nn" rows="3"></textarea>`, [["Annuler", null, "quiet"], ["Ajouter", (v) => { S.find((x) => x.id === ui.sess).team = v; drawSessions(); toast("Note ajoutée (maquette)."); }, "primary"]]); },
+  giveup() { endEx(false); },
+  copy() { const t = $("#outx"); t.value = exText(); t.focus(); t.select(); (navigator.clipboard?.writeText(t.value) ?? Promise.reject()).then(() => toast("Texte copié."), () => { let ok = false; try { ok = document.execCommand("copy"); } catch { /* sélection visible */ } toast(ok ? "Texte copié." : "Le texte est sélectionné : copiez-le au clavier."); }); },
+};
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href^='#/']"); if (a && !e.metaKey && !e.ctrlKey) { e.preventDefault(); leave(a.getAttribute("href")); return; }
+  if (e.target.closest("#skip")) { e.preventDefault(); $("h1")?.focus(); return; }
+  const b = e.target.closest("[data-act],[data-back],[data-tab],[data-sess],[data-ex],[data-h]"); if (!b) return; const d = b.dataset;
+  if (d.act) ACT[d.act](b);
+  else if (d.back) { const id = d.back; setVal(id, R[id].def); $(`[data-row="${CSS.escape(id)}"] [data-id]`)?.focus(); }
+  else if (d.tab) pickTab(b);
+  else if (d.sess) { ui.sess = d.sess; ex.opened = d.sess; drawSessions(); $(`[data-sess="${d.sess}"]`).focus(); checkEx(); }
+  else if (d.ex) startEx(Number(d.ex));
+  else if (d.h) go(HITS[d.h]);
+});
+function pickTab(b) { const k = b.dataset.tab; if (b.closest("[data-tabs]").dataset.tabs === "tts") ui.tts = k; else ui.sub[now.id] = Number(k); draw(); $(`[data-tab="${k}"]`).focus(); }
+document.addEventListener("input", (e) => { const t = e.target, id = t.dataset.id;
+  if (id && t.type !== "checkbox" && t.type !== "radio" && t.tagName !== "SELECT") { last = id; if (t.type === "number") { if (t.value === "") return; CUR[id] = Number(t.value); } else CUR[id] = t.type === "range" ? Number(t.value) : t.value; refresh(); }
+  if (t.dataset.f === "q") { ui.f.q = t.value; drawSessions(); } if (t.id === "q") { cur = 0; drawHits(); } if (t.id === "tq") { ui.tabq = t.value; drawTabs(); }
+  if (t.id === "who" || t.id === "rem") { ex[t.id] = t.value; $("#outx").value = exText(); } });
+document.addEventListener("change", (e) => { const t = e.target, id = t.dataset.id;
+  if (id && t.type === "checkbox") setVal(id, t.checked); else if (id && (t.type === "radio" || t.tagName === "SELECT")) setVal(id, t.value);
+  else if (id && t.type === "number") { const r = R[id]; const v = t.value === "" ? SAVED[id] : Math.min(r.max, Math.max(r.min, Math.round(Number(t.value)))); if (String(v) !== t.value) toast(`Entre ${r.min} et ${r.max}.`); CUR[id] = v; t.value = v; refresh(); }
+  else if (t.dataset.f && t.dataset.f !== "q") { ui.f[t.dataset.f] = t.value; drawSessions(); }
+  else if (t.dataset.chk) { t.checked ? ui.checked.add(t.dataset.chk) : ui.checked.delete(t.dataset.chk); drawBulk(); }
+  else if (t.id === "env") { const go = () => { ui.env = t.value; drawEnv(); drawBar(); toast(`Environnement : ${ui.env}`); }; if (dirty().length) { const w = t.value; t.value = ui.env; ask("Changements non enregistrés", "Enregistrez ou annulez avant de changer d'environnement.", [["Rester ici", null, "quiet"], ["Abandonner et changer", () => { cancel(); t.value = w; go(); }]]); } else go(); }
+  else if (t.id === "preset" && t.value) { const [l, set] = PRESETS[t.value]; Object.assign(CUR, set); refresh(); toast(`Style « ${l} » appliqué. À enregistrer.`); }
+  else if (t.name === "gw") { ui.who = t.value; draw(); $(`[name=gw][value=${ui.who}]`).focus(); }
+  else if (t.id === "white") { ui.white = t.checked; $("#v").innerHTML = VIEWS["avant-apres"](); drawContrast(); $("#white").focus({ preventScroll: true }); } });
+document.addEventListener("toggle", (e) => { if (e.target.dataset?.fold) ui.folds[e.target.dataset.fold] = e.target.open; }, true);
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); return; }
+  if (e.key === "Escape" && document.body.classList.contains("nav-open")) { ACT.menu(); return; }
+  if (e.target.id === "q") { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (HITS.length) { cur = (cur + (e.key === "ArrowDown" ? 1 : HITS.length - 1)) % HITS.length; drawHits(); } } if (e.key === "Enter" && HITS[cur]) { e.preventDefault(); go(HITS[cur]); } return; }
+  const t = e.target.closest?.("[role=tab]"); if (t) { const l = $$("[role=tab]", t.parentElement), i = l.indexOf(t); const n = { ArrowRight: (i + 1) % l.length, ArrowLeft: (i + l.length - 1) % l.length, Home: 0, End: l.length - 1 }[e.key]; if (n !== undefined) { e.preventDefault(); pickTab(l[n]); } }
+});
+$("#search").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+addEventListener("hashchange", () => route());
+document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || store.get("maquette-theme") || "dark";
+route(true);
+</script>
+</body>
+</html>

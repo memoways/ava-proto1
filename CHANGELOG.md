@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Admin, lot B1 : maquette cliquable] — 2026-12-22
+
+### Added
+- `docs/maquettes/admin_lot_b1.html` : maquette autonome de la future admin, sombre et claire (menu par tâche, recherche, « Réglages essentiels », gabarit unique, trois pages refaites, avant/après, destination des 36 onglets, cinq exercices). Captures dans `docs/captures/admin_maquette_lot_b1/`.
+- Prompt du lot B2, à lancer seulement après validation.
+
+### Limits
+- Aucun changement dans l'app. Valeurs et parties inventées. Pages non refaites montrées en esquisse. Non essayée avec un lecteur d'écran ni sur une vraie tablette.
+
 ## [Mise en ligne : fin d'appel et questionnaire] — 2026-12-22
 
 ### Changed
