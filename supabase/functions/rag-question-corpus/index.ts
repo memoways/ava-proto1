@@ -28,6 +28,7 @@ const corsHeaders = {
 };
 
 import { DEFAULT_TEXT_MODEL, llmFailureJournal, modelRequestOptions } from "../_shared/llmModels.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const SYNTHESIS_MODEL = DEFAULT_TEXT_MODEL;
@@ -388,7 +389,7 @@ function publicCache(cache: CacheRow, processing: boolean) {
   };
 }
 
-serve(async (req) => {
+serve(withHttpSurface("rag-question-corpus", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const auth = await requireAdmin(req, corsHeaders);
   if (!auth.ok) return auth.response!;
@@ -454,4 +455,4 @@ serve(async (req) => {
     console.error("[rag-question-corpus]", message);
     return jsonResponse({ error: message }, 500);
   }
-});
+}));

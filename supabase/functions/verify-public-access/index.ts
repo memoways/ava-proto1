@@ -7,6 +7,7 @@ import {
   parseStoredPassword,
   verifyPublicPassword,
 } from "../_shared/publicAccessPassword.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("origin") ?? "";
@@ -36,7 +37,7 @@ interface AttemptResult {
   hot?: boolean;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(withHttpSurface("verify-public-access", async (req) => {
   const headers = corsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers });
   if (req.method !== "POST") {
@@ -117,4 +118,4 @@ Deno.serve(async (req) => {
   } catch {
     return reply(headers, { ok: false });
   }
-});
+}, { genericErrors: true, maxBodyBytes: 16 * 1024 }));

@@ -14,6 +14,7 @@ import {
   parseSendRequest,
   readPlanRow,
 } from "../_shared/cinematicPlans.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -58,7 +59,7 @@ async function listPlans(key: string): Promise<CinematicPlan[]> {
   return plans;
 }
 
-serve(async (req) => {
+serve(withHttpSurface("cinematic-plans", async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   const auth = await requireAdmin(req, corsHeaders);
@@ -97,4 +98,4 @@ serve(async (req) => {
     console.error('[cinematic-plans]', error);
     return json({ error: (error as Error).message }, 500);
   }
-});
+}));

@@ -2,6 +2,8 @@
 // Docs: https://docs.fish.audio/api-reference/endpoint/openapi-v1/text-to-speech
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
+import { TTS_MAX_CHARS } from "../_shared/inputBounds.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,7 +30,7 @@ interface ReqBody {
   chunkLength?: number;
 }
 
-serve(async (req) => {
+serve(withHttpSurface("proxy-tts-fish", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const denied = await enforceGameRequest(req, "proxy-tts-fish", corsHeaders);
   if (denied) return denied;
@@ -40,7 +42,11 @@ serve(async (req) => {
     const body: ReqBody = await req.json();
     const text = body.text?.trim();
     if (!text) throw new Error("Text is required");
-    if (text.length > 5000) throw new Error("Text too long");
+    if (text.length > TTS_MAX_CHARS) {
+      return new Response(JSON.stringify({ error: "text_too_long" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const model = MODELS.has(body.model ?? "") ? body.model! : "s1";
     const format = FORMATS.has(body.format ?? "") ? body.format! : "mp3";
@@ -86,4 +92,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}, { genericErrors: true, maxBodyBytes: 128 * 1024 }));

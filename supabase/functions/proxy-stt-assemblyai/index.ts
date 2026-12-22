@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,7 +8,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
-serve(async (req) => {
+serve(withHttpSurface("proxy-stt-assemblyai", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const denied = await enforceGameRequest(req, "proxy-stt-assemblyai", corsHeaders);
   if (denied) return denied;
@@ -25,7 +26,8 @@ serve(async (req) => {
 
     if (!res.ok) {
       const errText = await res.text();
-      return new Response(JSON.stringify({ error: `AssemblyAI token ${res.status}: ${errText.slice(0, 300)}` }), {
+      console.error(`[proxy-stt-assemblyai] token ${res.status}: ${errText.slice(0, 300)}`);
+      return new Response(JSON.stringify({ error: `AssemblyAI token ${res.status}` }), {
         status: res.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -48,4 +50,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}, { genericErrors: true, maxBodyBytes: 64 * 1024 }));

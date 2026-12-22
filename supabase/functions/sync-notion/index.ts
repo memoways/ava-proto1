@@ -51,6 +51,7 @@ import {
   type NotionMultiSelectValue,
   type VideoLabelLists,
 } from "../_shared/videoVocabulary.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -278,7 +279,7 @@ function extractPromptFields(
 }
 
 
-serve(async (req) => {
+serve(withHttpSurface("sync-notion", async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   // Require an authenticated admin caller — this endpoint uses service role
@@ -990,4 +991,4 @@ serve(async (req) => {
       status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}));

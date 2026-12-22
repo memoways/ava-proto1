@@ -5,6 +5,8 @@
 // Advanced params live in json_config, passed as a URL-encoded JSON query param.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
+import { TTS_MAX_CHARS } from "../_shared/inputBounds.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -38,7 +40,7 @@ const CONTENT_TYPES: Record<string, string> = {
 };
 
 
-serve(async (req) => {
+serve(withHttpSurface("proxy-tts-gradium", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const denied = await enforceGameRequest(req, "proxy-tts-gradium", corsHeaders);
   if (denied) return denied;
@@ -74,6 +76,11 @@ serve(async (req) => {
 
     const body: ReqBody = await req.json();
     if (!body.text?.trim()) throw new Error("Text is required");
+    if (body.text.length > TTS_MAX_CHARS) {
+      return new Response(JSON.stringify({ error: "text_too_long" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const requestedFormat = body.outputFormat || "wav";
     // Gradium does not support "mp3" — fall back to "wav" if a legacy client sends it.
@@ -138,4 +145,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}, { genericErrors: true, maxBodyBytes: 128 * 1024 }));

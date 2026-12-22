@@ -1,3 +1,10 @@
+**Audit technique, lot A3c : quotas anonymes et surface HTTP (22 décembre, code + migration à appliquer par Lovable, site non
+publié)** : **I6** plafonds par adresse et globaux sur les fonctions payantes, 300 nouvelles identités par adresse et par jour,
+alerte de volume ; plafonds dans `private.edge_rate_caps`, modifiables par SQL (à relever avant une salle de plus de 20
+personnes derrière la même adresse). **I10/I11** CORS restreint, en-têtes, erreurs génériques, entrées bornées, site public
+non encadrable. Prouvé en local (PGlite, tests) ; preuves en ligne dans le compte rendu du lot. Jeton signé de G2 reporté.
+[Plan](plan_quotas_et_surface_http_lot_a3c.md) · [reprise lot A4](prompt_reprise_tenue_en_charge_lot_a4.md).
+
 **Audit technique, lot A3b : sécurité restante (22 décembre, code + migration à appliquer par Lovable, site non publié)** :
 **I5** : la garde des 14 fonctions payantes est active si `GAME_SECURITY_ENFORCED` manque ou est inconnu ; seul `false`
 l'éteint, avec une ligne de journal par requête servie sans garde. **G2** : `verify-public-access` limite les essais

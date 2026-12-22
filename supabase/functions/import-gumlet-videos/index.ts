@@ -13,6 +13,7 @@ import {
   parseImportRequest,
   VIDEOS_DATABASE_ID,
 } from "../_shared/gumletImport.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -103,7 +104,7 @@ async function readVideo(assetId: string, key: string): Promise<GumletVideo> {
   return video;
 }
 
-serve(async (req) => {
+serve(withHttpSurface("import-gumlet-videos", async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   const auth = await requireAdmin(req, corsHeaders);
@@ -177,4 +178,4 @@ serve(async (req) => {
     console.error('[import-gumlet-videos]', error);
     return json({ error: (error as Error).message }, 500);
   }
-});
+}));

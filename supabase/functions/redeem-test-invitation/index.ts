@@ -7,6 +7,7 @@ import {
   sha256Hex,
 } from "../_shared/externalTestInvitationCore.ts";
 import { DEFAULT_PUBLIC_ORIGIN, PUBLIC_ORIGINS } from "../_shared/publicOrigins.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 interface AccessContext {
   invitationId: string;
@@ -94,7 +95,7 @@ async function loadActiveAccess(
   };
 }
 
-serve(async (req) => {
+serve(withHttpSurface("redeem-test-invitation", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: headersFor(req) });
   if (req.method !== "POST") return json(req, { error: "Method not allowed" }, 405);
 
@@ -155,4 +156,4 @@ serve(async (req) => {
       accessExpiresAt: row.access_expires_at,
     } satisfies AccessContext,
   });
-});
+}, { genericErrors: true, maxBodyBytes: 16 * 1024 }));

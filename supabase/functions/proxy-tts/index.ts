@@ -3,6 +3,8 @@ import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { besideQuota } from "../_shared/quotaOverlap.ts";
 import { buildElevenLabsModelParts } from "../_shared/elevenLabsModels.ts";
 import { edgeLanguageCode } from "../_shared/locales.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
+import { isSafeVoiceId } from "../_shared/inputBounds.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -31,7 +33,7 @@ interface TTSRequest {
   optimizeStreamingLatency?: number;
 }
 
-serve(async (req) => {
+serve(withHttpSurface("proxy-tts", async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -70,6 +72,13 @@ serve(async (req) => {
     const voiceId = body.voiceId || Deno.env.get('ELEVENLABS_VOICE_ID') || '';
     if (!voiceId) {
       throw new Error('Voice ID is required');
+    }
+    if (!isSafeVoiceId(voiceId)) {
+      const denied = await quota;
+      if (denied) return denied;
+      return new Response(JSON.stringify({ error: 'invalid_voice_id' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     // Model-dependent parts: v3/v4 refuse optimize_streaming_latency (400 unsupported_model) and
@@ -159,4 +168,4 @@ serve(async (req) => {
       }
     );
   }
-});
+}, { genericErrors: true, maxBodyBytes: 128 * 1024 }));

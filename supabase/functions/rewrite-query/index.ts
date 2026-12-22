@@ -3,6 +3,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { DEFAULT_TEXT_MODEL, llmFailureJournal, modelRequestOptions } from "../_shared/llmModels.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,7 +15,7 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MODEL = DEFAULT_TEXT_MODEL;
 
 
-serve(async (req) => {
+serve(withHttpSurface("rewrite-query", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const denied = await enforceGameRequest(req, "rewrite-query", corsHeaders);
   if (denied) return denied;
@@ -31,7 +32,7 @@ serve(async (req) => {
 
 
     const body = await req.json().catch(() => ({}));
-    const userMessage = (body?.user_message || "").toString().trim();
+    const userMessage = (body?.user_message || "").toString().trim().slice(0, 4000);
     const recentContext = (body?.recent_context || "").toString().slice(0, 1500);
     const characterName = (body?.character_name || "Max").toString();
 
@@ -107,4 +108,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}, { genericErrors: true, maxBodyBytes: 256 * 1024 }));

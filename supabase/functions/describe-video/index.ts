@@ -19,6 +19,7 @@ import {
   pickAnalysisVariant,
   variantMediaFileUrl,
 } from "../_shared/videoDescription.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -63,7 +64,7 @@ async function downloadAnalysisVideo(assetId: string): Promise<Uint8Array> {
   return bytes;
 }
 
-serve(async (req) => {
+serve(withHttpSurface("describe-video", async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   const auth = await requireAdmin(req, corsHeaders);
@@ -147,4 +148,4 @@ serve(async (req) => {
     console.error('[describe-video]', message);
     return json({ error: message }, message === 'video_too_large' ? 413 : 502);
   }
-});
+}));

@@ -16,6 +16,7 @@ export interface IncidentMessage {
 }
 
 const FAILURES: Record<string, string> = {
+  volume: "le volume de demandes est anormal",
   llm: "le modèle ne répond plus",
   llm_side: "la mémoire ou le choix des images ne marche plus",
   rate_limit: "trop de requêtes, le modèle est bloqué par une limite",
@@ -23,6 +24,7 @@ const FAILURES: Record<string, string> = {
   stt: "la transcription du joueur ne marche plus",
 };
 const RECOVERIES: Record<string, string> = {
+  volume: "le volume de demandes est redevenu normal",
   llm: "le modèle répond de nouveau",
   llm_side: "la mémoire et le choix des images marchent de nouveau",
   rate_limit: "le modèle n'est plus bloqué",

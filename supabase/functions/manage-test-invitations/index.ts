@@ -11,6 +11,7 @@ import {
   sha256Hex,
 } from "../_shared/externalTestInvitationCore.ts";
 import { DEFAULT_PUBLIC_ORIGIN, PUBLIC_ORIGINS } from "../_shared/publicOrigins.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const ENVIRONMENT_SWITCH_EMAIL = "ulrich.fischer@memoways.com";
 
@@ -43,7 +44,7 @@ function json(req: Request, body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: headersFor(req) });
 }
 
-serve(async (req) => {
+serve(withHttpSurface("manage-test-invitations", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: headersFor(req) });
   if (req.method !== "POST") return json(req, { error: "Method not allowed" }, 405);
 
@@ -240,4 +241,4 @@ serve(async (req) => {
     link: `${linkOrigin}/test/${invitation.id}`,
     code,
   }, 201);
-});
+}));

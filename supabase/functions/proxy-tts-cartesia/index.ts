@@ -3,6 +3,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { edgeLanguageCode } from "../_shared/locales.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
+import { TTS_MAX_CHARS } from "../_shared/inputBounds.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,7 +25,7 @@ interface ReqBody {
   };
 }
 
-serve(async (req) => {
+serve(withHttpSurface("proxy-tts-cartesia", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const denied = await enforceGameRequest(req, "proxy-tts-cartesia", corsHeaders);
   if (denied) return denied;
@@ -34,6 +36,11 @@ serve(async (req) => {
 
     const body: ReqBody = await req.json();
     if (!body.text?.trim()) throw new Error("Text is required");
+    if (body.text.length > TTS_MAX_CHARS) {
+      return new Response(JSON.stringify({ error: "text_too_long" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const voiceId = body.voiceId || "";
     if (!voiceId) throw new Error("Voice ID is required");
@@ -98,4 +105,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}, { genericErrors: true, maxBodyBytes: 128 * 1024 }));
