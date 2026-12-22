@@ -12,7 +12,7 @@ Textes de Romed (22 décembre 2026), intégrés à la demande d'Ulrich le même 
   Romed veut que chacun puisse « lire et relire » la mission.
 - Le second clic d'un double-clic sur la réponse ne saute pas le carton.
 - Textes dans le catalogue (`filmCard.*`), une clé par phrase. Une traduction absente affiche la phrase française.
-- Anglais et allemand : `20261222234500_translations_film_card.sql`, relus, non validés, **à appliquer par Lovable**.
+- Anglais et allemand : `20261222234500_translations_film_card.sql`, relus, non validés, appliqués le 22 décembre.
 
 Seul écart avec le texte de Romed : « approfondie » devient « approfondis » (impératif).
 
@@ -23,7 +23,7 @@ Code : `FilmCardScreen.tsx`, phase `film_card` dans `IndexPRD4.tsx`.
 - Le bouton Précédent du navigateur quitte le jeu, comme sur les autres écrans.
 - Les personnages ne reçoivent pas ce texte : leurs fiches et l'orchestration ne changent pas. « Hier, la famille a appelé
   la police pour tout avouer » est à comparer aux fiches de Max et Emma par Romed.
-- Rendu vérifié sur navigateurs simulés (ordinateur, iPhone, iPad), pas sur appareil réel. Site non publié.
+- Rendu vérifié sur navigateurs simulés (ordinateur, iPhone, iPad), pas sur appareil réel. Publié le 22 décembre.
 
 ## Recette (après publication)
 

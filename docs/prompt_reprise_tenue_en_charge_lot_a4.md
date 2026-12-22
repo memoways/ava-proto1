@@ -19,7 +19,7 @@ Si Ulrich a coché autre chose (S1 une seule table d'admin, I3, I7, I8/I9, A6 m�
   les fonctions sauf `mcp`. Relire ce qui est **non vérifié** dans le compte rendu du lot et l'entrée d'`etat_courant.md`.
 - A2 : Ava tient à 10 (8 voix + 2 vidéos) ; palier 20 non joué, ElevenLabs limite le forfait à 5 voix simultanées.
 - I1 : relire les places en production en SELECT ; tout changement de réglage de production demande l'accord d'Ulrich.
-- Site non publié depuis A3a.
+- Site publié le 22 décembre avec main jusqu'à `db9b43b1` (donc A3a à A3c compris).
 
 ## À faire
 

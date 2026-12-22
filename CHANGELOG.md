@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Publication du 22 décembre] — 2026-12-22
+
+### Changed
+- Site publié avec les lots « micro prêt avant l'appel » et « cartons film vu / pas vu » ; migrations de textes 0052 et 0053 appliquées.
+
+### Limits
+- Parcours en ligne (derrière le mot de passe d'accès) et appareils réels non essayés.
+
 ## [Cartons après « film vu / pas vu »] — 2026-12-22
 
 ### Added
