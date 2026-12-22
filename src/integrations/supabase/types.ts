@@ -2115,6 +2115,10 @@ export type Database = {
         Returns: Json
       }
       claim_incident_alerts: { Args: { p_token: string }; Returns: Json }
+      consume_edge_rate_limit: {
+        Args: { p_bucket: string; p_client_key: string; p_user_id?: string }
+        Returns: Json
+      }
       consume_game_rate_limit: {
         Args: { p_bucket: string; p_session_id?: string }
         Returns: Json
