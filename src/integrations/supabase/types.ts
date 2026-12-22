@@ -2278,6 +2278,10 @@ export type Database = {
         Args: { p_version_id: string }
         Returns: string
       }
+      questionnaire_conversation: {
+        Args: { p_session_id: string }
+        Returns: string
+      }
       redeem_external_test_invitation: {
         Args: {
           p_anonymous_user_id: string
@@ -2314,6 +2318,10 @@ export type Database = {
           p_session_id: string
         }
         Returns: undefined
+      }
+      save_questionnaire_for_conversation: {
+        Args: { p_conversation_id: string; p_data: Json; p_session_id: string }
+        Returns: boolean
       }
     }
     Enums: {
