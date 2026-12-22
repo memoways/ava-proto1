@@ -88,6 +88,7 @@ export const frLexicon: Lexicon = {
       "le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "à", "au", "aux", "en", "pour", "avec", "sur", "dans",
       "je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "mon", "ma", "mes", "ton", "ta", "son", "sa",
     ]),
+    hangUpLine: null,
   },
   video: {
     asksFeeling: /(?<![\p{L}])(?:(?:ça|cela)\s+(?:te|vous)\s+(?:fait|rend)(?!\s+(?:penser|dire|rire))|(?:tu\s+te|vous\s+vous)\s+(?:sens|sentez)|(?:te\s+sens-tu|vous\s+sentez-vous|ressens-tu|ressentez-vous)|(?:tu|vous)\s+(?:ressens|ressentez)|(?:ton|votre)\s+ressenti|how do you feel)(?![\p{L}])/iu,

@@ -1,3 +1,4 @@
+import { stripEndCallMarker } from "@/services/endCallMarker";
 import { joinGuidanceParts } from '@/services/gmSpeechGuidance';
 import {
   EMPTY_GM_CARRY_OVER, gmCarryOverReducer, selectCharacterState, selectEmotionalState, selectGmGuidanceParts,
@@ -199,6 +200,7 @@ import ConversationalQuestionnaire from "@/components/prd4/ConversationalQuestio
 import { buildSessionContext } from "@/services/conversationalQuestionnaire";
 import { planVideoQuestions, questionsForSeenVideos, type SeenVideo, type VideoQuestion } from "@/services/questionnaireVideoQuestions";
 import { requestQuestionnaireFollowUp } from "@/services/conversationalFollowUpClient";
+import { resolveQuestionnaireContext } from "@/services/questionnaireConversation";
 import { requestQuestionnaireScore } from "@/services/conversationalScoreInferenceClient";
 import ThanksScreen from "@/components/ThanksScreen";
 import { requestGamiwaysNews } from "@/services/newsletterSubscribe";
@@ -254,7 +256,7 @@ import {
   videoTriggerDefaults,
   type VideoTriggerSettings,
 } from "@/services/settingsService";
-import type { QuestionnaireConversationalData, QuestionnaireConversationalProgress, QuestionnairePRD4Answers, QuestionnairePRD4Data, UserPosture } from "@/types";
+import type { ConversationalSessionContext, QuestionnaireConversationalData, QuestionnaireConversationalProgress, QuestionnairePRD4Answers, QuestionnairePRD4Data, UserPosture } from "@/types";
 import { ensureGameAuth, isCurrentUserAdmin, isGameCaptchaEnabled, isGameSecurityEnabled } from "@/services/gameAuth";
 import {
   getPrivacyPreferences,
@@ -1663,7 +1665,7 @@ const IndexPRD4 = () => {
     const activeConversationLog = sliceConversationForCharacter(safeConversationLog, session.active_character);
     const lastCharacterReply = [...activeConversationLog].reverse().find((message) => message.role !== "user");
     const lastUser = [...activeConversationLog].reverse().find((message) => message.role === "user");
-    setMaxSubtitle(lastCharacterReply?.content ?? "");
+    setMaxSubtitle(stripEndCallMarker(lastCharacterReply?.content ?? ""));
     setUserSubtitle(lastUser?.content ?? "");
     if (cycleTime?.paused) {
       endedRef.current = true;
@@ -2573,8 +2575,12 @@ const IndexPRD4 = () => {
               max_ms: getConfiguredLLMServiceInfo(llmSettings?.LLM_MODEL),
             },
             ...(result.promptSections ? { prompt: result.promptSections } : {}),
+            ...(result.endCallSignal ? { end_call_signal: true as const } : {}),
           },
         }, activeCharacterRef.current);
+        // The character wants to hang up: recorded only, whether the call ends is an editorial choice not made yet.
+        if (result.endCallSignal) trackEvent("prd4_end_call_signal", {
+          session_id: sessionIdRef.current, turn_id: turnId, turn_index: turnIndex, character: activeCharacterRef.current });
         responseMessage = maxMsg;
         if (responseReceipt) maxMsg.delivery = responseReceipt;
         conversationRef.current = [...conversationRef.current, maxMsg];
@@ -4631,7 +4637,7 @@ const IndexPRD4 = () => {
   );
 
   // Conversational questionnaire: everything the session knows is collected here and never asked.
-  const conversationalContext = useMemo(() => {
+  const ownQuestionnaireContext = useMemo(() => {
     if (state.phase !== "questionnaire" || questionnaireModeRef.current !== "conversational") return null;
     return buildSessionContext({
       sessionId: sessionIdRef.current,
@@ -4655,6 +4661,15 @@ const IndexPRD4 = () => {
     // Frozen when the questionnaire opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.phase]);
+  // An empty session opened only to answer: the answers are about the last real conversation (C10).
+  const [conversationalContext, setConversationalContext] = useState<ConversationalSessionContext | null>(null);
+  useEffect(() => {
+    setConversationalContext(null);
+    if (!ownQuestionnaireContext) return;
+    let active = true;
+    void resolveQuestionnaireContext(ownQuestionnaireContext).then((context) => { if (active) setConversationalContext(context); });
+    return () => { active = false; };
+  }, [ownQuestionnaireContext]);
   // Back-office questions, read once at the opening (cached or default ones when the database is slow).
   const [conversationalQuestions, setConversationalQuestions] = useState<(QuestionnaireQuestionsSettings & { videoPlan: VideoQuestion[] }) | null>(null);
   useEffect(() => {
@@ -4668,7 +4683,9 @@ const IndexPRD4 = () => {
         const locale = getSessionLocale();
         const sid = conversationalContext.session_id;
         // Same list as `session_context.cinematics`: film extracts and cinematics, each once.
-        const seen: SeenVideo[] = watchedVideosRef.current.map((video) => ({
+        // The videos of this page are not those of an earlier conversation: no question about them there.
+        const watched = conversationalContext.filled_from_session_id ? [] : watchedVideosRef.current;
+        const seen: SeenVideo[] = watched.map((video) => ({
           id: video.id,
           partial: conversationalContext.cinematics.find((entry) => entry.id === video.id)?.partial ?? video.partial,
           confidence: video.confidence ?? null,
@@ -4710,10 +4727,10 @@ const IndexPRD4 = () => {
       setSubmittingQuestionnaire(true);
       try {
         if (sessionIdRef.current) {
-          const result = await saveConversationalQuestionnaire(sessionIdRef.current, data);
+          const result = await saveConversationalQuestionnaire(sessionIdRef.current, data, ownQuestionnaireContext ?? undefined);
           // The Notion row already exists (« En cours »): mark it « Complété »
           // unless the payload itself is invalid.
-          if (result.saved === true || (result.saved === false && result.reason !== "invalid")) void conversationalSync()?.push(data);
+          if (result.saved === true || (result.saved === false && result.reason !== "invalid")) void conversationalSync()?.push(result.data ?? data);
         }
         requestNews(data.consent.contact_email, data.consent.opt_in_updates);
         trackEvent("conversational_questionnaire_submitted", {
@@ -4731,7 +4748,7 @@ const IndexPRD4 = () => {
         setPhase("thanks");
       }
     },
-    [setPhase, requestNews, conversationalSync],
+    [setPhase, requestNews, conversationalSync, ownQuestionnaireContext],
   );
 
   const handleRestart = useCallback(() => {
@@ -4967,14 +4984,14 @@ const IndexPRD4 = () => {
       screen = null; // transient: the layout effect above moves on before paint
       break;
     case "questionnaire":
-      screen = conversationalContext ? (conversationalQuestions &&
+      screen = ownQuestionnaireContext ? (conversationalContext && conversationalQuestions &&
         <ConversationalQuestionnaire
           questions={conversationalQuestions.questions}
           complementary={conversationalQuestions}
           videoQuestions={conversationalQuestions.videoPlan}
           sessionContext={conversationalContext}
           requestFollowUp={requestQuestionnaireFollowUp}
-          requestScore={(request, signal) => requestQuestionnaireScore(request, conversationalContext.session_id, signal)}
+          requestScore={(request, signal) => requestQuestionnaireScore(request, ownQuestionnaireContext.session_id, signal)}
           onSave={handleConversationalSave}
           onProgress={handleConversationalProgress}
           onSkip={handleRestart}

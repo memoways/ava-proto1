@@ -87,7 +87,7 @@ describe('stray tail at the end of a reply (3 Dec 2026)', () => {
     expect(out.replace(/…$/, '')).toBe(speech.replace(/…$/, ''));
   });
 });
-describe('stripTrailingGarble leaves the hang-up marker and a lower case after « ? » alone', () => {
+describe('stripTrailingGarble leaves the hang-up marker (removed by endCallMarker.ts) and a lower case after « ? » alone', () => {
   it.each([
     'Tu veux savoir ? non…',
     'Écoute, j\'ai plus envie de discuter avec toi. [END_CALL]…',

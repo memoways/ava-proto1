@@ -4,6 +4,7 @@ import type { SheetCompressionLevel } from "@/agents/sheetCompression";
 import { getSheetCompressionSettings, sheetCompressionFor } from "@/services/characterSheetCompression";
 import { isCharacterTimeCuesEnabled } from "@/services/characterTimeCues";
 import { projectDeliveredConversation, type ResponseDeliveryReceipt } from "./responseDelivery";
+import { withoutEndCallMarkers } from "./endCallMarker";
 import { observeVoice, observeService, type VoiceObserver, type ServiceObservation, type ServerObservation, type ProcessSpan } from "./voiceTurnTelemetryV2";
 /**
  * PRD4 — Orchestrateur lean d'un tour de conversation.
@@ -236,6 +237,8 @@ export interface PRD4TurnResult {
   promptSections?: PromptSectionsDigest;
   /** Souvenirs sent to the character for this reply, with their code (film extract choice). */
   sentMemories?: Array<{ ref: string; text: string }>;
+  /** The model asked to hang up (`endCallMarker.ts`). Trace only: the call goes on. */
+  endCallSignal?: boolean;
   memory: {
     totalMessages: number;
     recentMessages: number;
@@ -346,7 +349,8 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   // (a cut reply can still have been heard).
   const joined = joinUnheardTurn(callStateFromHistory(input.conversationHistory), input.userMessage);
   const callState = joined.state;
-  input = { ...input, userMessage: joined.text, conversationHistory: projectDeliveredConversation([...callState.messages]) };
+  // Every model call of the turn (character, GM, labels, summary) reads this history: no stored hang-up marker in it.
+  input = { ...input, userMessage: joined.text, conversationHistory: withoutEndCallMarkers(projectDeliveredConversation([...callState.messages])) };
   const t0 = performance.now();
   // G1: client spans for the character path (context, attempts, recovery reason,
   // handoff wait), relative to t0. Diagnostic only, emitted once per turn.
@@ -1029,6 +1033,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     ragMatches: matchesCount,
     promptSections: buildPromptSectionsDigest(maxResult?.promptTrace ?? maxFailureDiagnostic?.promptTrace) ?? maxResult?.promptSections,
     sentMemories: maxResult?.sentMemories,
+    ...(maxResult?.endCallSignal ? { endCallSignal: true } : {}),
     memory: {
       totalMessages: input.conversationHistory.length,
       recentMessages: maxConversationHistory.length,

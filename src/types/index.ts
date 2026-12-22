@@ -191,6 +191,8 @@ export interface ConversationPipelineTimings {
   first_sound_status?: "measured" | "failed" | "not_measured";
   /** Step name flagged as the bottleneck/blocker for this turn, or null if all steps OK. */
   blocker?: string | null;
+  /** The model asked to hang up (`[END_CALL]`, removed from the reply). Technical trace: nothing ends the call. */
+  end_call_signal?: true;
   /** Optional non-sensitive service metadata per latency segment. */
   segmentServices?: Record<string, {
     serviceProvider?: string;
@@ -676,6 +678,8 @@ export interface ConversationalQuickChoices {
 /** Facts known from the session itself: never asked as questions. */
 export interface ConversationalSessionContext {
   session_id: string | null;
+  /** Set when the answers were given from a later, empty session: `session_id` is then the conversation they are about. */
+  filled_from_session_id?: string;
   film: FilmAnswer | null;
   teaser: { seen: boolean; skipped: boolean };
   starting_character: "max" | "emma";

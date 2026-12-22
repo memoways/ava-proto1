@@ -114,6 +114,8 @@ interface QuestionnairePayload {
 
 export interface SyncQuestionnairePayload {
   sessionId?: string;
+  /** Earlier conversation the answers are about, claimed by the page and checked by the function (C10). */
+  conversationSessionId?: string;
   /**
    * Session language (lot M8b), read in `sessions.locale` by the Edge Function
    * itself; a value sent by the page is replaced before the mapping.

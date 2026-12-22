@@ -4,6 +4,8 @@ import { trimRagContextToWholeSouvenirs } from "@/services/ragService";
 import { describeReplyLimit, type ReplyLimit } from "@/services/speechPace";
 import { buildResponseStreamContract, PRIVATE_HEADER_REMINDER, ResponseIntentParser, stripTrailingGarble, validateRecoverySpeech, type ResponseIntent, type ResponseStreamContractVariant } from "@/services/responseIntentStream";
 import { formatPrivateDeliveryContext } from "@/services/responseDelivery";
+import { hasEndCallMarker, localizeHangUpLine, stripEndCallMarker, withoutEndCallMarkers } from "@/services/endCallMarker";
+import { getLexicon } from "@/services/lexicon";
 import { callLLM, callLLMWithUsage, LLMProxyRequestError, streamLLM, type LLMUsage } from "@/services/openRouterLLM";
 import { debugLogger } from "@/services/debugLogger";
 import type { ConversationMemoryV1, ConversationMessage, LLMCallDiagnosticTrace, MaxConstraintCheckResult, MaxPromptAssemblyTrace, MaxTurnKnowledgeContext, PromptSectionsDigest, TraceMessage } from "@/types";
@@ -216,7 +218,7 @@ export async function callMaxAgent(
   ];
 
   // Add conversation history
-  for (const msg of input.conversationHistory) {
+  for (const msg of withoutEndCallMarkers(input.conversationHistory)) {
     messages.push({
       role: msg.role === "user" ? "user" : "assistant",
       content: msg.content,
@@ -242,6 +244,8 @@ export interface SimulateMaxResult {
   responseIntent?: ResponseIntent | null;
   /** Batch answer kept without its private header (no second LLM call). */
   speechRecovery?: 'local_salvage';
+  /** The model asked to hang up (`[END_CALL]`). Trace only: nothing ends the call. */
+  endCallSignal?: boolean;
   /** Sentences removed by the gravity guard. */
   gravityRemoved?: number;
   systemPrompt: string;
@@ -361,7 +365,7 @@ export async function simulateMaxResponse(
   promptTrace.finalSystemPrompt = systemPrompt;
   const messages: TraceMessage[] = [
     { role: "system", content: systemPrompt },
-    ...input.conversationHistory.map((msg) => ({
+    ...withoutEndCallMarkers(input.conversationHistory).map((msg) => ({
       role: msg.role === "user" ? "user" as const : "assistant" as const,
       content: msg.content,
     })),
@@ -387,6 +391,7 @@ export async function simulateMaxResponse(
   };
   let result: Awaited<ReturnType<typeof callLLMWithUsage>>;
   let streamSalvaged = false;
+  let endCallSignal = false;
   try {
     const options = {
       model,
@@ -426,6 +431,7 @@ export async function simulateMaxResponse(
       }, {
         ...options, onStreamComplete: reason => { normalCompletion = reason === 'stop'; },
       });
+      endCallSignal = hasEndCallMarker(rawStream);
       let streamed: string;
       try { streamed = opts.finishSpeech?.(normalCompletion) ?? content; }
       catch (error) {
@@ -436,7 +442,10 @@ export async function simulateMaxResponse(
         streamSalvaged = true;
       }
       result = { content: streamed, usage: null, generationId: null, model, latencyMs: performance.now() - started, diagnosticTrace: null };
-    } else result = await callLLMWithUsage(messages, options);
+    } else {
+      result = await callLLMWithUsage(messages, options);
+      endCallSignal = hasEndCallMarker(result.content);
+    }
   } catch (error) {
     if (!opts?.diagnosticTrace) throw error;
     throw new SimulateMaxResponseError(
@@ -477,7 +486,7 @@ export async function simulateMaxResponse(
     }
   }
   if (!privateProtocol) {
-    const grave = enforceGravity(response);
+    const grave = enforceGravity(localizeHangUpLine(stripEndCallMarker(response).trim(), getLexicon().speech.hangUpLine));
     response = opts?.replyLimit && opts.characterContext
       ? validateRecoverySpeech(grave.text, opts.characterContext, true, opts.replyLimit) : stripTrailingGarble(grave.text);
     gravityRemoved = grave.removed;
@@ -486,6 +495,7 @@ export async function simulateMaxResponse(
     response,
     responseIntent,
     ...(speechRecovery ? { speechRecovery } : {}),
+    ...(endCallSignal ? { endCallSignal } : {}),
     gravityRemoved,
     systemPrompt,
     usage: result.usage,

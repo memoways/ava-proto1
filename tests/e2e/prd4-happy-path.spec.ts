@@ -3653,3 +3653,90 @@ test("texte en flux : une réplique coupée pendant que le modèle écrit encore
   // The player's next turn reads the private note of a reply heard for more than two seconds.
   expect(fakes.getCharacterCalls().at(-1)).toContain("sans recommencer cette réplique");
 });
+
+// C3 (22 Dec 2026): the sheets ask for a French sentence and « [END_CALL] » when a character hangs up. The turn is
+// spoken in the session language without the marker, and the call goes on (batch voice, then streamed voice).
+for (const turn of [
+  { lang: "fr", said: "Écoute, j'ai plus envie de discuter avec toi." },
+  { lang: "en", said: "Listen, I don't want to talk to you anymore." },
+  { lang: "de", said: "Hör zu, ich hab keine Lust mehr, mit dir zu reden." },
+]) for (const incrementalOutput of [false, true]) {
+  test(`C3 : raccrochage demandé en ${turn.lang} (${incrementalOutput ? "flux" : "bloc"}), sans marqueur et sans couper l'appel`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const fakes = await installNetworkFakes(page, HANDOFF_TURNS, { ttsSuccess: true, characterOpenings: true, incrementalOutput,
+      characterReplies: ["Écoute, j'ai plus envie de discuter avec toi. [END_CALL]…"],
+      extraSettings: { ava_locale_settings: { en: "public", de: "public" } } });
+    await startCharacterConversation(page, "Max", `/?lang=${turn.lang}`);
+    // The streamed greeting never goes through HTMLAudioElement.
+    if (incrementalOutput) await expect.poll(fakes.getTtsSubmittedText).toContain("ici");
+    else await waitForOpeningPlayed(page);
+    await sendHandoffTurn(page, HANDOFF_TURNS[0], incrementalOutput);
+    // One generation: the marker no longer costs a failed turn or a second call.
+    await expect.poll(async () => (await fakes.getTtsSubmittedText()).replace(/\s+/g, " ")).toContain(turn.said.slice(0, -1));
+    expect(fakes.getMaxTurnCount()).toBe(1);
+    expect(await fakes.getTtsSubmittedText()).not.toMatch(/END|\[|CALL/);
+    await expect(page.locator("body")).not.toContainText("END_CALL");
+    const replies = () => ((fakes.getSessionRow().conversation_log ?? []) as Array<{ role: string; content: string; pipeline?: { end_call_signal?: boolean } }>)
+      .filter(message => message.role === "max" && message.content.includes(turn.said.slice(0, 8)));
+    await expect.poll(() => replies().at(-1)?.pipeline?.end_call_signal, { timeout: 15_000 }).toBe(true);
+    expect(replies().at(-1)!.content).toBe(turn.said);
+    expect(JSON.stringify(fakes.getSessionRow().conversation_log)).not.toContain("END_CALL");
+    // Still in the call: the next sentence is answered, and the model never reads the marker again.
+    await expect(page.getByRole("button", { name: "Terminer l'appel", exact: true })).toBeVisible();
+    await page.screenshot({ path: `output/playwright/fin-appel-${turn.lang}-${incrementalOutput ? "flux" : "bloc"}.png` });
+    await sendHandoffTurn(page, HANDOFF_TURNS[1], incrementalOutput);
+    await expect.poll(fakes.getMaxTurnCount, { timeout: 20_000 }).toBe(2);
+    const history = (JSON.parse(fakes.getCharacterCalls().at(-1)!) as Array<{ role: string; content: string }>).filter(message => message.role === "assistant");
+    expect(history.some(message => message.content.includes("END_CALL"))).toBe(false);
+  });
+}
+
+// C10 (22 Dec 2026): a tester comes back the next day only to answer. Real page, faked database rule.
+for (const saved of [true, false]) {
+  test(`C10 : questionnaire ouvert depuis une session vide, ${saved ? "rattaché au vrai appel" : "gardé sur la session en cours si la base refuse"}`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const REAL_SESSION = "3e4b9d36-0000-4000-8000-000000000000";
+    const fakes = await installNetworkFakes(page, TRANSCRIPTS, { characterOpenings: true, ttsSuccess: true, conversationalQuestionnaire: { followUp: null } });
+    const log = TRANSCRIPTS.flatMap((content, i) => [{ role: "user", content, timestamp: i }, { role: "emma", content: "Oui.", timestamp: i }]);
+    const saves: Array<{ p_session_id: string; p_conversation_id: string; p_data: Record<string, unknown> }> = [];
+    await page.route(`${SUPABASE_ORIGIN}/rest/v1/rpc/questionnaire_conversation`, route => json(route, REAL_SESSION));
+    await page.route(`${SUPABASE_ORIGIN}/rest/v1/rpc/save_questionnaire_for_conversation`, route => {
+      saves.push(route.request().postDataJSON());
+      return json(route, saved);
+    });
+    await page.route(`${SUPABASE_ORIGIN}/rest/v1/sessions**`, route => route.request().method() === "GET" && route.request().url().includes(REAL_SESSION)
+      ? json(route, [{ id: REAL_SESSION, conversation_log: log, duration_seconds: 640, has_seen_film: "vu", teaser_shown: true, active_character: "max",
+        game_over_reason: "user_end", device_class: "desktop", output_mode: "tts", streaming_avatar_fallback_reason: null, player_role: null }])
+      : route.fallback());
+
+    await startCharacterConversation(page, "Max");
+    await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
+    await page.getByRole("button", { name: "Terminer et répondre au questionnaire", exact: true }).click();
+    await expect(page.getByTestId("questionnaire-welcome")).toBeVisible();
+    await page.getByRole("button", { name: "Je réponds", exact: true }).click();
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await cutQuestionnaireMic(page);
+    for (let i = 0; i < 6; i += 1) {
+      await expect(page.getByRole("progressbar", { name: "Progression du questionnaire" })).toHaveAttribute("aria-valuetext", `Dimension ${i + 1} sur 6`);
+      await page.getByLabel("Votre réponse", { exact: true }).fill(`Réponse ${i + 1}, parce que c'était clair.`);
+      await submitQuestionnaireAnswer(page, "Votre réponse");
+      if (i > 0) await page.getByRole("button", { name: "Note 3 sur 5" }).click();
+      await page.getByRole("button", { name: "Question suivante", exact: true }).click();
+    }
+    await page.getByRole("button", { name: "Voir ma synthèse", exact: true }).click();
+    await page.screenshot({ path: `output/playwright/questionnaire-lendemain-${saved ? "rattache" : "refuse"}.png`, fullPage: true });
+    await page.getByRole("button", { name: "Valider et envoyer" }).click();
+    await expect(page.getByRole("button", { name: /Recommencer/ })).toBeVisible();
+
+    expect(saves).toHaveLength(1);
+    expect(saves[0]).toMatchObject({ p_session_id: SESSION_ID, p_conversation_id: REAL_SESSION,
+      p_data: { status: "completed", session_context: { session_id: REAL_SESSION, filled_from_session_id: SESSION_ID, turn_count: 3, characters_called: ["emma"], duration_seconds: 640 } } });
+    const own = fakes.getSessionUpdates().filter((patch): patch is { questionnaire_responses: { session_context: { session_id: string } } } =>
+      typeof patch === "object" && patch !== null && "questionnaire_responses" in patch);
+    expect(own.map(patch => patch.questionnaire_responses.session_context.session_id)).toEqual(saved ? [] : [SESSION_ID]);
+    await expect.poll(() => (fakes.getSyncQuestionnaireBodies().at(-1) as { questionnaire: { status: string } }).questionnaire.status).toBe("completed");
+    const last = fakes.getSyncQuestionnaireBodies().at(-1)!;
+    expect(last.sessionId).toBe(SESSION_ID);
+    expect(last.conversationSessionId).toBe(saved ? REAL_SESSION : undefined);
+  });
+}

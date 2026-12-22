@@ -29,6 +29,18 @@ describe("session Markdown report", () => {
     expect(md).toContain("Mode GM de la session : fort / off");
     expect(md).not.toContain("GM post-tour 2");
   });
+  it("says that the character asked to hang up without printing the marker (session 3e4b9d36)", () => {
+    const data = fixture();
+    const reply = { role: "emma", content: "Listen, I don't want to talk to you anymore. [END_CALL]…",
+      delivery: { generated: "Listen, I don't want to talk to you anymore. [END_CALL]…", status: "cancelled" } };
+    (data.session.conversation_log as unknown[]).push(reply, { role: "emma", content: "Fine.", pipeline: { end_call_signal: true } });
+    data.session.conversation_memory = { deliveryByCharacter: { emma: [reply.delivery] } };
+    const md = buildSessionMarkdown(data);
+    expect(md).not.toContain("END_CALL");
+    expect(md).toContain("**Emma :**\n\nListen, I don't want to talk to you anymore.\n\n> **Signal :** Le personnage demandait à raccrocher");
+    expect(md.match(/demandait à raccrocher/g)).toHaveLength(2);
+    expect(reply.content).toContain("[END_CALL]");
+  });
   it("reports measured first sound averages and keeps origins separate", () => {
     const data = fixture();
     (data.session.conversation_log as unknown[]).push({ role: "max", pipeline: { latency_origin: "text_submitted", first_sound_status: "failed", total_ms: 20000 } },

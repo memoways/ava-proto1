@@ -1,3 +1,11 @@
+**Fin d'appel propre et questionnaire à la bonne session (22 décembre, code ; Edge Function, migration et site non mis en ligne)** :
+`[END_CALL]`, demandé par les fiches de Max et Emma, n'est plus dit, montré, renvoyé au modèle ni exporté ; il faisait aussi échouer le
+tour. Trace `pipeline.end_call_signal`, **jamais de raccrochage automatique** (choix de Romed). La phrase de fin suit la langue de la
+partie. Un questionnaire ouvert depuis une session presque vide va à la dernière vraie conversation de la même personne et de la même
+invitation (7 jours). **À faire, sur accord d'Ulrich, hors 25-29 décembre** : redéployer `sync-questionnaire`, appliquer
+`20261223010000_questionnaire_conversation.sql`, publier. **Non vu** : appel réel, écoute. [Plan](plan_fin_appel_et_questionnaire.md) ·
+[mise en ligne](prompt_reprise_mise_en_ligne_fin_appel.md).
+
 **Publication (22 décembre)** : le site en ligne contient main jusqu'à `db9b43b1` (PR 593). Les mentions « site non
 publié » des entrées du 19 au 22 décembre sont dépassées. Migrations de textes 0052 et 0053 appliquées (64 lignes en et de,
 relues, non validées). **Non vu** : parcours en ligne derrière le mot de passe d'accès, appareils réels.

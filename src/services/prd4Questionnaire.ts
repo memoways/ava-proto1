@@ -3,7 +3,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
-import type { QuestionnaireConversationalData, QuestionnaireConversationalProgress, QuestionnairePRD4Data } from "@/types";
+import type { ConversationalSessionContext, QuestionnaireConversationalData, QuestionnaireConversationalProgress, QuestionnairePRD4Data } from "@/types";
 import { validateConversationalQuestionnaire } from "@/services/conversationalQuestionnaire";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 import { trackEvent } from "@/services/posthogService";
@@ -60,15 +60,35 @@ export type ConversationalSaveResult = { saved: true } | { saved: false; reason:
  * the session has no questionnaire yet: an existing PRD4 or legacy answer is
  * never overwritten. Under RLS a filtered update can match zero rows without
  * error, so "no error" means "written or already answered", not a read-back.
+ *
+ * Answers about an earlier conversation (`session_context.filled_from_session_id`) go through the database rule; if it
+ * refuses or fails they are kept on the current session with `ownContext`: an answer is never lost. `data` is then what was saved.
  */
 export async function saveConversationalQuestionnaire(
   sessionId: string,
   data: QuestionnaireConversationalData,
-): Promise<ConversationalSaveResult> {
+  ownContext?: ConversationalSessionContext,
+): Promise<ConversationalSaveResult & { data?: QuestionnaireConversationalData }> {
   const problems = validateConversationalQuestionnaire(data);
   if (problems.length) {
     console.warn("[Conversational questionnaire] invalid payload:", problems);
     return { saved: false, reason: "invalid", detail: problems.join(", ") };
+  }
+  let kept: QuestionnaireConversationalData | undefined;
+  const conversationId = data.session_context.filled_from_session_id ? data.session_context.session_id : null;
+  if (conversationId) {
+    let written = false;
+    try {
+      const { data: saved, error } = await supabase.rpc("save_questionnaire_for_conversation", {
+        p_session_id: sessionId, p_conversation_id: conversationId, p_data: JSON.parse(JSON.stringify(data)) as Json });
+      written = saved === true;
+      if (error) console.warn("[Conversational questionnaire] earlier conversation refused:", error.message);
+    } catch (error) {
+      console.warn("[Conversational questionnaire] earlier conversation not written:", error);
+    }
+    trackEvent("prd4_persistence_result", { operation: "save_questionnaire_earlier_conversation", success: written, session_id: sessionId });
+    if (written) return { saved: true };
+    if (ownContext) data = kept = { ...data, session_context: ownContext };
   }
   const { error } = await supabase
     .from("sessions")
@@ -82,9 +102,9 @@ export async function saveConversationalQuestionnaire(
   });
   if (error) {
     console.warn("[Conversational questionnaire] save failed:", error.message);
-    return { saved: false, reason: "error", detail: error.message };
+    return { saved: false, reason: "error", detail: error.message, ...(kept ? { data: kept } : {}) };
   }
-  return { saved: true };
+  return { saved: true, ...(kept ? { data: kept } : {}) };
 }
 
 type ConversationalSyncPayload = QuestionnaireConversationalData | QuestionnaireConversationalProgress;
@@ -96,6 +116,8 @@ async function postConversationalToNotion(sessionId: string, data: Conversationa
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         sessionId,
+        // The guard accepts the current session only; the function checks the conversation before using it.
+        ...(data.session_context.filled_from_session_id ? { conversationSessionId: data.session_context.session_id } : {}),
         questionnaire: data,
         durationSeconds: data.session_context.duration_seconds,
         gameOverReason: data.session_context.end_reason,

@@ -60,6 +60,8 @@ export interface Lexicon {
     abbreviation: RegExp;
     /** Last words showing that the player has not finished (no accents, lower case). */
     hesitantLastWords: ReadonlySet<string>;
+    /** The sheets' closing sentence, written in French there, in this language (`endCallMarker.ts`). Null in French. */
+    hangUpLine: string | null;
   };
   /** Film extracts and cinematics. */
   video: {

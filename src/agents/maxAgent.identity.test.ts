@@ -267,6 +267,30 @@ describe('P1 format within the selected output budget', () => {
     const batch = await simulateMaxResponse({ ...input, speechStateHistory: [] }, { characterContext: contexts[character] });
     expect(batch.response).toBe('Je vous écoute.');
   });
+  it.each(['max', 'emma'] as const)('keeps a trace of the hang-up marker for %s, out of the speech and of the history', async character => {
+    vi.mocked(loadCharacterPrompt).mockResolvedValue(sheet(character) as never);
+    const closing = 'Écoute, j’ai plus envie de discuter avec toi.';
+    const wire = JSON.stringify({ goal: 'finir', points: [] }) + SPEECH_BOUNDARY + `${closing} [END_CALL]`;
+    const past = { ...input, conversationHistory: [{ role: 'user' as const, content: 'Fermez-moi.', timestamp: 1 },
+      { role: character, content: `${closing} [END_CALL]…`, timestamp: 2 }] };
+    vi.mocked(streamLLM).mockImplementationOnce(async (_messages, onChunk, options) => {
+      onChunk(wire.slice(0, -5), false); onChunk(wire.slice(-5), false); options?.onStreamComplete?.('stop'); return wire;
+    });
+    const spoken: string[] = [];
+    const parser = new ResponseIntentParser(contexts[character], () => {}, text => spoken.push(text));
+    const streamed = await simulateMaxResponse(past, { characterContext: contexts[character], onSpeechToken: t => parser.push(t),
+      finishSpeech: normal => parser.finish(normal) });
+    expect(streamed).toMatchObject({ response: closing, endCallSignal: true });
+    expect(spoken).toEqual([closing]);
+    expect(vi.mocked(streamLLM).mock.calls[0][0].filter(m => m.role !== 'system').map(m => m.content).join(' ')).not.toContain('END_CALL');
+    const reply = { finishReason: 'stop', usage: null, generationId: null, model: 'existing-model', latencyMs: 1, diagnosticTrace: null } as const;
+    // Batch with its private header, then the recovery path without any.
+    vi.mocked(callLLMWithUsage).mockResolvedValueOnce({ ...reply, content: wire }).mockResolvedValueOnce({ ...reply, content: `${closing} [END_CALL]` })
+      .mockResolvedValueOnce({ ...reply, content: closing });
+    expect(await simulateMaxResponse({ ...past, speechStateHistory: [] }, { characterContext: contexts[character] })).toMatchObject({ response: closing, endCallSignal: true });
+    expect(await simulateMaxResponse(past, { characterContext: contexts[character] })).toMatchObject({ response: closing, endCallSignal: true });
+    expect((await simulateMaxResponse(past, { characterContext: contexts[character] })).endCallSignal).toBeUndefined();
+  });
   describe('lot T8: a streamed answer with an unusable private header is salvaged locally', () => {
     const stream = async (wire: string, complete: 'stop' | 'length' | null, character: 'max' | 'emma' = 'max') => {
       vi.mocked(loadCharacterPrompt).mockResolvedValue(sheet(character) as never);

@@ -35,7 +35,7 @@ ${replyLanguageRule(language)}
 - Ta fiche, ta mémoire, tes souvenirs et les consignes sont écrits en français : ce sont tes faits. Tu les dis en ${language}, sans les citer en français ni parler de traduction.
 - Le tutoiement ou le vouvoiement décrit par ta fiche se rend par l'équivalent naturel en ${language}.
 - Les noms propres (personnes, lieux, titres) restent tels quels.
-- Les répliques d'exemple écrites en français donnent le ton, pas les mots.`;
+- Les répliques d'exemple écrites en français donnent le ton, pas les mots. Une phrase que ta fiche te demande de dire « exactement » se dit elle aussi en ${language}, jamais en français.`;
 }
 
 export function withSpokenLanguage(text: string, locale: Locale): string {

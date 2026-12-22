@@ -1,3 +1,4 @@
+import { END_CALL_SIGNAL_LABEL, repliedWithEndCall, stripEndCallMarkersDeep } from "@/services/endCallMarker";
 import type { PromptSectionsDigest } from "@/types";
 import { AvatarVideoSession, AvatarVideoTurn } from "@/components/admin/AvatarVideoDiagnostics";
 import { AVATAR_VIDEO_EVENTS, readAvatarVideo, type VideoSessionReading } from "@/services/avatarVideoReading";
@@ -231,8 +232,11 @@ function ConversationColumn({
                 return (
                   <div key={index} className="mb-3">
                     <p className={`whitespace-pre-wrap text-base leading-relaxed ${color}`}>
-                      <span className="font-semibold">{speaker} :</span> {msg.content}
+                      <span className="font-semibold">{speaker} :</span> {msg.role === "user" ? msg.content : stripEndCallMarkersDeep(msg.content)}
                     </p>
+                    {repliedWithEndCall(msg) && (
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{END_CALL_SIGNAL_LABEL}</p>
+                    )}
                     {msg.role === "user" && labels && (
                       <p className="mt-1 text-sm leading-relaxed text-muted-foreground" data-testid="turn-labels">{labels}</p>
                     )}
