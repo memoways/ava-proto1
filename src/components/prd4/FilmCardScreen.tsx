@@ -47,7 +47,7 @@ const FilmCardScreen = ({ answer, onContinue, onBack }: Props) => {
       </picture>
       <div className="absolute inset-0 bg-background/85" />
       <div className="relative mx-auto flex min-h-[100svh] w-full max-w-2xl flex-col px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-10 sm:pb-20">
-        <div ref={textRef} tabIndex={-1} data-testid="film-card" className="my-auto animate-fade-in space-y-6 outline-none">
+        <div ref={textRef} tabIndex={-1} role="group" id="film-card-text" aria-labelledby="film-card-text" data-testid="film-card" className="my-auto animate-fade-in space-y-6 outline-none">
           {FILM_CARDS[answer].map((lines) => (
             <p key={lines[0]} className="space-y-2 text-lg leading-relaxed text-foreground md:text-xl">
               {lines.map((key) => <span key={key} className="block">{uiText(key)}</span>)}

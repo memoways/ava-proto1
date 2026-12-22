@@ -1294,6 +1294,7 @@ test.describe("langue M3b : écrans joueur dans la langue de la session", () => 
     await page.getByRole("button", { name: english["welcome.start"] }).click();
     await page.getByRole("button", { name: /Passer/ }).click();
     await page.getByRole("button", { name: english["film.notSeen"], exact: true }).click();
+    await page.getByRole("button", { name: english["filmCard.continue"], exact: true }).click();
     await expect(page.getByText(english["characters.prompt"])).toBeVisible();
     await page.getByRole("button", { name: "EN Appeler Max", exact: true }).click();
     await expect(page.getByRole("img", { name: "EN Portrait d’Max" })).toBeVisible({ timeout: 10_000 });
@@ -1352,6 +1353,7 @@ test.describe("langue M10 : parcours anglais complet, services simulés", () => 
     await page.getByRole("button", { name: english["welcome.start"] }).click();
     await page.getByRole("button", { name: /Passer/ }).click();
     await page.getByRole("button", { name: english["film.notSeen"], exact: true }).click();
+    await page.getByRole("button", { name: english["filmCard.continue"], exact: true }).click();
     await expect(page.getByText(english["characters.prompt"])).toBeVisible();
     await page.getByRole("button", { name: "EN Appeler Max", exact: true }).click();
     await expect(page.getByRole("img", { name: "EN Portrait d’Max" })).toBeVisible({ timeout: 10_000 });
@@ -1434,6 +1436,9 @@ test.describe("langue M9b : parcours allemand complet, services simulés", () =>
     await page.getByRole("button", { name: german["welcome.start"] }).click();
     await page.getByRole("button", { name: /Passer/ }).click();
     await page.getByRole("button", { name: german["film.notSeen"], exact: true }).click();
+    await expect(page.getByTestId("film-card")).toBeVisible();
+    expect(await unmarkedLines(page)).toEqual([]);
+    await page.getByRole("button", { name: german["filmCard.continue"], exact: true }).click();
     await expect(page.getByText(german["characters.prompt"])).toBeVisible();
     // Only the names of the characters stay as written.
     expect(await unmarkedLines(page)).toEqual(["Max", "Emma", "Ava", "Léo"]);

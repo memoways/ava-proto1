@@ -917,6 +917,11 @@ const IndexPRD4 = () => {
     setFilmCardReview(review);
     setPhase(!review ? "film_question" : answered ? "film_card" : "character_select");
   }, [setPhase, markTeaserSeen]);
+  const leaveFilmCard = useCallback((next: "character_select" | "film_question") => {
+    setPhase(next);
+    // On a small screen the player may have scrolled down to the buttons.
+    window.scrollTo(0, 0);
+  }, [setPhase]);
   const handleTeaserContinue = useCallback(() => leaveTeaser(false), [leaveTeaser]);
   const handleTeaserSkip = useCallback(() => leaveTeaser(true), [leaveTeaser]);
 
@@ -4850,8 +4855,8 @@ const IndexPRD4 = () => {
       screen = (
         <FilmCardScreen
           answer={state.hasSeenFilm === "vu" ? "vu" : "pas_vu"}
-          onContinue={() => setPhase("character_select")}
-          onBack={filmCardReview ? undefined : () => setPhase("film_question")}
+          onContinue={() => leaveFilmCard("character_select")}
+          onBack={filmCardReview ? undefined : () => leaveFilmCard("film_question")}
         />
       );
       break;
