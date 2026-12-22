@@ -8,7 +8,7 @@ function win(origin: string, framed: boolean, topOrigin?: string) {
   const top = framed
     ? topOrigin ? { location: { origin: topOrigin } } : { get location(): never { throw new Error("cross-origin"); } }
     : self;
-  return { location: { hostname: new URL(origin).hostname, origin }, self, top };
+  return { location: { origin }, self, top };
 }
 
 describe("frame guard (audit lot A3c, I10)", () => {
@@ -26,7 +26,7 @@ describe("frame guard (audit lot A3c, I10)", () => {
   });
 
   it("leaves the Lovable preview and local development alone", () => {
-    for (const origin of ["https://ava-proto1.lovable.app", "https://id-preview--x.lovable.app", "http://localhost:8080"]) {
+    for (const origin of ["https://id-preview--x.lovable.app", "https://x.lovableproject.com", "http://localhost:8080"]) {
       expect(isFramedByStranger(win(origin, true))).toBe(false);
     }
   });

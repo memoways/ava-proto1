@@ -17,29 +17,30 @@ CREATE TABLE IF NOT EXISTS private.edge_rate_caps (
 ALTER TABLE private.edge_rate_caps ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON private.edge_rate_caps FROM PUBLIC, anon, authenticated;
 
--- Sized for one venue behind a single address (20 players at once, about 200 a day).
+-- Sized for one venue behind a single address: 20 players at once, about 200 a
+-- day with 30 turns each (several model, voice and memory calls per turn).
 -- `__identities`: new anonymous identities per address per 24 h (address_day).
 INSERT INTO private.edge_rate_caps (bucket, window_seconds, address_window, global_window, address_day, global_day) VALUES
   ('__identities',           86400,  300,  300,   300,   300),
-  ('proxy-llm',                 60,  900, 1800, 15000, 40000),
-  ('proxy-tts',                 60, 1500, 3000, 20000, 50000),
-  ('proxy-tts-inworld',         60, 1500, 3000, 20000, 50000),
-  ('proxy-tts-fish',            60, 1500, 3000, 20000, 50000),
-  ('proxy-tts-gradium',         60, 1500, 3000, 20000, 50000),
-  ('proxy-tts-cartesia',        60, 1500, 3000, 20000, 50000),
-  ('query-rag',                 60,  900, 1800, 15000, 40000),
-  ('rewrite-query',             60,  600, 1200, 10000, 25000),
-  ('proxy-stt',                 60,  300,  600,  3000,  8000),
-  ('proxy-stt-assemblyai',      60,  300,  600,  5000, 12000),
-  ('proxy-stt-whisper',         60,  300,  600,  5000, 12000),
-  ('proxy-stt-gradium',         60,  300,  600,  5000, 12000),
-  ('proxy-stt-config',          60,  600, 1200,  5000, 12000),
-  ('summarize-session',        600,  150,  300,  2000,  5000),
-  ('sync-questionnaire',      3600,  400,  800,  2000,  5000),
-  ('streaming-avatar-start',   600,   40,   80,   200,   500),
-  ('streaming-avatar-status',   60,  300,  600,  5000, 12000),
-  ('streaming-avatar-end',     600,  600, 1200,  5000, 12000),
-  ('redeem-test-invitation',   600,  100,  300,   500,  2000)
+  ('proxy-llm',                   60,  900, 1800, 60000, 100000),
+  ('proxy-tts',                   60, 1500, 3000, 50000, 100000),
+  ('proxy-tts-inworld',           60, 1500, 3000, 50000, 100000),
+  ('proxy-tts-fish',              60, 1500, 3000, 50000, 100000),
+  ('proxy-tts-gradium',           60, 1500, 3000, 50000, 100000),
+  ('proxy-tts-cartesia',          60, 1500, 3000, 50000, 100000),
+  ('query-rag',                   60,  900, 1800, 40000,  80000),
+  ('rewrite-query',               60,  600, 1200, 20000,  40000),
+  ('proxy-stt',                   60,  300,  600,  5000,  10000),
+  ('proxy-stt-assemblyai',        60,  300,  600, 12000,  25000),
+  ('proxy-stt-whisper',           60,  300,  600, 12000,  25000),
+  ('proxy-stt-gradium',           60,  300,  600, 12000,  25000),
+  ('proxy-stt-config',            60,  600, 1200,  5000,  12000),
+  ('summarize-session',          600,  150,  300,  4000,   8000),
+  ('sync-questionnaire',        3600, 1200, 2400,  8000,  16000),
+  ('streaming-avatar-start',     600,  150,  300,   800,   1500),
+  ('streaming-avatar-status',     60,  300,  600,  5000,  12000),
+  ('streaming-avatar-end',       600,  600, 1200,  5000,  12000),
+  ('redeem-test-invitation',     600,  100,  300,   500,   2000)
 ON CONFLICT (bucket) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS private.edge_rate_counters (
@@ -182,20 +183,27 @@ BEGIN
     END IF;
   END IF;
 
+  -- A refused burst stops at the window: it does not eat the day budget.
   SELECT * INTO v_a FROM private.bump_edge_counter(p_client_key, p_bucket, 'window', v_cap.window_seconds, v_now);
-  SELECT * INTO v_ad FROM private.bump_edge_counter(p_client_key, p_bucket, 'day', 86400, v_now);
-  IF v_a.hits > v_cap.address_window OR v_ad.hits > v_cap.address_day THEN
+  IF v_a.hits > v_cap.address_window THEN
     PERFORM private.raise_edge_volume_alert();
-    RETURN jsonb_build_object('allowed', false, 'scope', 'address', 'retry_after',
-      CASE WHEN v_ad.hits > v_cap.address_day THEN v_ad.retry_after ELSE v_a.retry_after END);
+    RETURN jsonb_build_object('allowed', false, 'scope', 'address', 'retry_after', v_a.retry_after);
+  END IF;
+  SELECT * INTO v_ad FROM private.bump_edge_counter(p_client_key, p_bucket, 'day', 86400, v_now);
+  IF v_ad.hits > v_cap.address_day THEN
+    PERFORM private.raise_edge_volume_alert();
+    RETURN jsonb_build_object('allowed', false, 'scope', 'address', 'retry_after', v_ad.retry_after);
   END IF;
 
   SELECT * INTO v_g FROM private.bump_edge_counter('global', p_bucket, 'window', v_cap.window_seconds, v_now);
-  SELECT * INTO v_gd FROM private.bump_edge_counter('global', p_bucket, 'day', 86400, v_now);
-  IF v_g.hits > v_cap.global_window OR v_gd.hits > v_cap.global_day THEN
+  IF v_g.hits > v_cap.global_window THEN
     PERFORM private.raise_edge_volume_alert();
-    RETURN jsonb_build_object('allowed', false, 'scope', 'global', 'retry_after',
-      CASE WHEN v_gd.hits > v_cap.global_day THEN v_gd.retry_after ELSE v_g.retry_after END);
+    RETURN jsonb_build_object('allowed', false, 'scope', 'global', 'retry_after', v_g.retry_after);
+  END IF;
+  SELECT * INTO v_gd FROM private.bump_edge_counter('global', p_bucket, 'day', 86400, v_now);
+  IF v_gd.hits > v_cap.global_day THEN
+    PERFORM private.raise_edge_volume_alert();
+    RETURN jsonb_build_object('allowed', false, 'scope', 'global', 'retry_after', v_gd.retry_after);
   END IF;
 
   -- Alert early, at half of a global cap (once per window).

@@ -5,7 +5,7 @@ import { requireAdmin } from "../_shared/adminAuth.ts";
 import { besideQuota } from "../_shared/quotaOverlap.ts";
 import { buildOpenRouterPayload } from "./payload.ts";
 import { PROXY_LLM_MAX_MESSAGE_CHARS, PROXY_LLM_MAX_MESSAGES } from "../_shared/proxyLlmLimits.ts";
-import { withHttpSurface } from "../_shared/httpSurface.ts";
+import { keepErrorDetail, withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -130,7 +130,6 @@ serve(withHttpSurface("proxy-llm", async (req) => {
             error: `Generation lookup failed: ${genRes.status}`,
             error_type: getLookupErrorType(genRes.status),
             status_code: genRes.status,
-            details: errText,
           }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
@@ -246,13 +245,15 @@ serve(withHttpSurface("proxy-llm", async (req) => {
         upstreamLatencyMs,
         proxyLatencyMs: Math.round(performance.now() - proxyStartedAt),
       } : undefined;
-      return new Response(
+      const failed = new Response(
         JSON.stringify({ error: `OpenRouter error: ${response.status}`, details: errorText, _ava_trace: diagnostic, _ava_observability: spans.snapshot() }),
         {
           status: response.status,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         }
       );
+      // diagnostic_trace was checked against requireAdmin above.
+      return body.diagnostic_trace === true ? keepErrorDetail(failed) : failed;
     }
 
     // For streaming, return the response body directly

@@ -46,4 +46,6 @@ Si les fonctions partent avant la migration : plafonds absents, signalés au jou
 - **Jeton signé (reste de G2) reporté** : les plafonds bornent désormais le coût d'une identité créée à volonté ; le jeton
   demanderait un chemin de plus pour les admins et les invitations, sur 14 fonctions.
 - `mcp` (généré par Lovable) garde son CORS et ses messages.
+- Essai depuis un téléphone par l'adresse IP locale (`http://192.168…`) : refusé par le CORS, comme tout hôte inconnu.
+- Un refus au plafond du jour reste jusqu'à la fin de sa fenêtre de 24 h ; relever la ligne du plafond le lève.
 - Le code Edge n'a pas de test Deno : la logique est testée dans les modules `_shared` et la RPC sous PGlite.

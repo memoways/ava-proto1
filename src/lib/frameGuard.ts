@@ -7,13 +7,14 @@
 import { PUBLIC_ORIGINS } from "../../supabase/functions/_shared/publicOrigins";
 
 export function isFramedByStranger(win: {
-  location: { hostname: string; origin: string };
+  location: { origin: string };
   self: unknown;
   top: unknown;
 }): boolean {
   if (win.self === win.top) return false;
-  const { hostname, origin } = win.location;
-  if (hostname.endsWith(".lovable.app") || !PUBLIC_ORIGINS.has(origin)) return false;
+  const { origin } = win.location;
+  // Preview and local hosts are not in the list: only the public addresses are guarded.
+  if (!PUBLIC_ORIGINS.has(origin)) return false;
   try {
     const top = (win.top as { location: { origin: string } }).location.origin;
     return !PUBLIC_ORIGINS.has(top);

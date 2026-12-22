@@ -315,10 +315,10 @@ serve(withHttpSurface("streaming-avatar-session", async (req) => {
       : await endTavus(body.externalSessionId);
   } catch (error) {
     console.error(`[streaming-avatar-session] ${body.provider}/${body.action} failed`, error);
-    return jsonError(
-      error instanceof Error ? error.message : "Streaming avatar request failed",
-      502,
-    );
+    // The provider's own words stay in the log above; its status goes to the app
+    // (recorded as the fallback reason of the call).
+    const status = error instanceof Error ? error.message.match(/\[(\d{3})\]$/)?.[1] : undefined;
+    return jsonError(status ? `avatar_upstream_${status}` : "avatar_request_failed", 502);
   }
 }, { genericErrors: true, maxBodyBytes: 1024 * 1024 }));
 
