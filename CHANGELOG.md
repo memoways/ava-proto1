@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Micro prêt avant l'appel] — 2026-12-22
+
+### Added
+- Accueil : « Autoriser le micro » avant la vidéo, test du niveau, choix du micro (gardé sur l'appareil), « Continuer sans micro ».
+- Vérification du micro avant la sonnerie (grille, raccourci, ligne occupée, reprise) : « Réessayer » ou « Retour », sans place réservée.
+- Pendant l'appel : message quand le micro ne donne aucun signal pendant 12 s.
+- Mesure `mic_state` (navigateur, autorisation, niveau) dans `voice_turn_events`, JSON seulement.
+- Migration `20261222230000_translations_mic_setup.sql` (anglais et allemand, données seulement).
+
+### Fixed
+- L'ouverture du micro n'échoue plus après 10 s quand la fenêtre d'autorisation du navigateur est encore affichée.
+
+### Limits
+- Aucun essai sur appareil réel. Cause du micro non entendu sous Chrome chez Romed non prouvée. Site non publié.
+
 ## [Audit technique, lot A3c : quotas anonymes et surface HTTP] — 2026-12-22
 
 ### Security

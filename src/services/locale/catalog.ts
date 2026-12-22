@@ -46,6 +46,7 @@ const THANKS = "src/components/ThanksScreen.tsx";
 const PRIVACY = "src/pages/Privacy.tsx";
 const PAGE = "src/pages/IndexPRD4.tsx";
 const MIC_ERRORS = "src/services/micStartError.ts";
+const MIC_SETUP = "src/components/prd4/MicSetupPanel.tsx";
 const PLAYER = "src/components/GumletVideoPlayer.tsx";
 const PLAYER_ERRORS = "src/services/locale/playerErrors.ts";
 
@@ -63,6 +64,7 @@ const QUESTIONNAIRE_SCREEN = "Questionnaire écrit";
 const PRIVACY_SCREEN = "Confidentialité";
 const NAME = "{name} : prénom du personnage.";
 const NOTICE_SCREEN = "Messages et alertes";
+const MIC_SCREEN = "Réglage du micro";
 const VIDEO_SCREEN = "Lecteur vidéo";
 
 export const UI_CATALOG = {
@@ -130,6 +132,27 @@ export const UI_CATALOG = {
   "welcome.searchingCall": { fr: "Recherche d’un appel…", screen: "Accueil", file: WELCOME },
   "welcome.resume": { fr: "Reprendre l’appel", screen: "Accueil", file: WELCOME },
   "welcome.resumeSearching": { fr: "Recherche…", screen: "Accueil", file: WELCOME },
+
+  "micSetup.why": { fr: "Tu vas parler aux personnages à voix haute. Ton navigateur va te demander l’accès au micro.", screen: MIC_SCREEN, file: MIC_SETUP, note: "Avant la vidéo d'ouverture, au-dessus du bouton « Autoriser le micro »." },
+  "micSetup.allow": { fr: "Autoriser le micro", screen: MIC_SCREEN, file: WELCOME, note: "Bouton principal de l'accueil." },
+  "micSetup.skip": { fr: "Continuer sans micro", screen: MIC_SCREEN, file: WELCOME, note: "Lance la vidéo ; le micro sera redemandé avant l'appel." },
+  "micSetup.waiting": { fr: "Réponds à la demande de ton navigateur pour autoriser le micro.", screen: MIC_SCREEN, file: MIC_SETUP },
+  "micSetup.listening": { fr: "Micro autorisé. Dis bonjour pour le tester.", screen: MIC_SCREEN, file: MIC_SETUP },
+  "micSetup.heard": { fr: "On t’entend. Ton micro est prêt.", screen: MIC_SCREEN, file: MIC_SETUP },
+  "micSetup.silent": { fr: "On ne t’entend pas. Parle plus fort ou choisis un autre micro.", screen: MIC_SCREEN, file: MIC_SETUP },
+  "micSetup.granted": { fr: "Micro autorisé", screen: MIC_SCREEN, file: MIC_SETUP },
+  "micSetup.test": { fr: "Tester", screen: MIC_SCREEN, file: MIC_SETUP, note: "Bouton à côté de « Micro autorisé »." },
+  "micSetup.onDevice": { fr: "Ce test reste sur ton appareil : rien n’est enregistré ni envoyé.", screen: MIC_SCREEN, file: MIC_SETUP },
+  "micSetup.level": { fr: "Niveau du micro", screen: MIC_SCREEN, file: MIC_SETUP, note: "Lu par les lecteurs d'écran." },
+  "micSetup.device": { fr: "Micro utilisé", screen: MIC_SCREEN, file: MIC_SETUP },
+  "micSetup.helpAddress": { fr: "Ouvre l’icône à gauche de l’adresse du site, autorise le micro, puis réessaie.", screen: MIC_SCREEN, file: MIC_SETUP, note: "Micro refusé. Chrome, Edge, Firefox." },
+  "micSetup.helpSafari": { fr: "Ouvre les réglages de ce site (menu Safari sur Mac, icône à gauche de l’adresse sur iPhone et iPad), autorise le micro, puis réessaie.", screen: MIC_SCREEN, file: MIC_SETUP, note: "Micro refusé. Safari." },
+  "micSetup.helpSystem": { fr: "Ton appareil bloque le micro pour ce navigateur. Autorise-le dans les réglages de confidentialité de l’appareil, puis réessaie.", screen: MIC_SCREEN, file: MIC_SETUP, note: "Micro refusé par macOS ou Windows." },
+  "micSetup.retry": { fr: "Réessayer", screen: MIC_SCREEN, file: MIC_SETUP },
+  "micSetup.back": { fr: "Retour", screen: MIC_SCREEN, file: MIC_SETUP },
+  "micSetup.gateTitle": { fr: "Il faut ton micro pour appeler", screen: MIC_SCREEN, file: MIC_SETUP, note: "Avant la sonnerie, quand le micro n'est pas disponible." },
+  "micSetup.callSilent": { fr: "Ton micro ne capte aucun son. Choisis un autre micro ou vérifie qu’il n’est pas coupé.", screen: MIC_SCREEN, file: MIC_SETUP, note: "Pendant l'appel." },
+  "micSetup.close": { fr: "Fermer", screen: MIC_SCREEN, file: MIC_SETUP },
 
   "film.question": { fr: "As-tu vu le film Où est Ava ?", screen: "Question du film", file: FILM, note: "Lu par les lecteurs d'écran." },
   "film.seen": { fr: "J'ai vu le film", screen: "Question du film", file: FILM },
@@ -297,6 +320,11 @@ export const UI_CATALOG = {
   "privacy.necessaryTitle": { fr: "Ce qui est nécessaire à l’expérience", screen: PRIVACY_SCREEN, file: PRIVACY },
   "privacy.necessaryMicrophone": {
     fr: "Le microphone est utilisé uniquement lorsque tu déclenches un enregistrement. Pendant le questionnaire de fin, le micro que tu actives reste ouvert sur les questions, jusqu’à la synthèse ; tu peux le couper à tout moment. L’audio est transmis au fournisseur de transcription sélectionné par l’équipe. La transcription sert ensuite à générer la réponse du personnage via les services narratifs, puis cette réponse est transformée en voix.",
+    screen: PRIVACY_SCREEN,
+    file: PRIVACY,
+  },
+  "privacy.microphoneTest": {
+    fr: "Le test du micro, avant la vidéo, mesure seulement le volume sur ton appareil. Rien n’est enregistré ni envoyé.",
     screen: PRIVACY_SCREEN,
     file: PRIVACY,
   },

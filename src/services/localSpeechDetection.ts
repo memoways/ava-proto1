@@ -21,7 +21,9 @@ export function speechFeatures(samples: Float32Array, sampleRate: number) {
   return { rms: Math.sqrt(energy / Math.max(1, samples.length)), crossings: crossings / Math.max(1, samples.length), periodicity };
 }
 
-export async function createLocalSpeechDetector(stream: MediaStream, onSpeech: (voiced: boolean, at: number) => void, onFailure?: () => void) {
+export async function createLocalSpeechDetector(stream: MediaStream, onSpeech: (voiced: boolean, at: number) => void, onFailure?: () => void,
+  /** Level of each 20 ms frame, for the « silent microphone » check. */
+  onLevel?: (rms: number, speechLike: boolean) => void) {
   const settings = stream.getAudioTracks()[0]?.getSettings();
   // Do not present requested DSP as applied. Without AEC use the text strategy.
   if (settings?.echoCancellation !== true) return null;
@@ -32,6 +34,7 @@ export async function createLocalSpeechDetector(stream: MediaStream, onSpeech: (
     lastFrame = at;
     const speechLike = f.rms > Math.max(0.008, noise * 3) && f.crossings > 0.006 && f.crossings < 0.35
       && (f.periodicity > 0.38 || (f.crossings > 0.08 && f.crossings < 0.24));
+    onLevel?.(f.rms, speechLike);
     consecutive = speechLike ? consecutive + 1 : 0;
     if (consecutive >= 2) lastVoice = at;
     if (!speechLike) noise = Math.min(0.02, noise * 0.98 + f.rms * 0.02);

@@ -14,6 +14,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createConfiguredSTT, getSTTProviderDefinition, resolveRuntimeSTTProvider, type STTSession } from "@/services/stt";
+import { micConstraints } from "@/services/micAccess";
 import { describeMicStartError } from "@/services/micStartError";
 import { trackEvent } from "@/services/posthogService";
 import { sessionUiText } from "@/services/locale/uiText";
@@ -110,7 +111,7 @@ export function useDictation({ onFinal }: { onFinal: (text: string) => void }) {
   const acquire = useCallback((): Promise<MediaStream> => {
     if (streamRef.current) return streamRef.current;
     const request = navigator.mediaDevices?.getUserMedia
-      ? navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      ? navigator.mediaDevices.getUserMedia(micConstraints({ channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }))
       : Promise.reject(new Error("getUserMedia unavailable"));
     streamRef.current = request;
     request.catch((err) => { if (streamRef.current === request) failMic(err); });

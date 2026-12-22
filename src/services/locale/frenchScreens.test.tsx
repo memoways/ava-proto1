@@ -142,7 +142,7 @@ describe("French player screens stay identical (lot M3b)", () => {
 
   it("calling screen: ringing then picking up", () => {
     vi.useFakeTimers();
-    const gain = { gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() }, connect: vi.fn() };
+    const gain = { disconnect: vi.fn(), gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() }, connect: vi.fn() };
     const oscillator = { type: "", frequency: { value: 0 }, connect: vi.fn(() => gain), start: vi.fn(), stop: vi.fn() };
     vi.stubGlobal("AudioContext", class {
       currentTime = 0;

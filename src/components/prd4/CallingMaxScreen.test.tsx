@@ -7,7 +7,7 @@ import { resetSessionLocaleForTests, setSessionLocale } from "@/services/locale/
 describe("CallingMaxScreen", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    const gain = { gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() }, connect: vi.fn() };
+    const gain = { disconnect: vi.fn(), gain: { setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() }, connect: vi.fn() };
     const oscillator = { type: "", frequency: { value: 0 }, connect: vi.fn(() => gain), start: vi.fn(), stop: vi.fn() };
     vi.stubGlobal("AudioContext", class {
       currentTime = 0;

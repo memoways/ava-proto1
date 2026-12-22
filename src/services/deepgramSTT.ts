@@ -4,6 +4,7 @@ import { recordAudioLatency } from "./latencyTelemetry";
 import { createTimeoutSignal, withTimeout } from "./asyncUtils";
 import { getBrowserDiagnostics, selectMediaRecorderMimeType } from "./browserCapabilities";
 import { authenticatedFunctionFetch } from "./gameAuth";
+import { micConstraints, micMayAsk } from "./micAccess";
 import { STALE_TAIL_WINDOW_MS, classifyAfterAbandonedFlush, combineTranscriptParts, keepShownEnding, requestLatestRecorderData, waitForCondition } from "./stt/finalization";
 import {
   DEEPGRAM_DEFAULT_LANGUAGE,
@@ -321,21 +322,17 @@ export class DeepgramSTT {
     // High-quality mono capture with browser DSP for better STT accuracy.
     const streamPromise = this.initialStream
       ? Promise.resolve(this.initialStream)
-      : navigator.mediaDevices.getUserMedia({
-          audio: {
-            channelCount: 1,
-            sampleRate: 48000,
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
-        });
+      : navigator.mediaDevices.getUserMedia(micConstraints({
+          channelCount: 1,
+          sampleRate: 48000,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        }));
     this.initialStream = undefined;
-    this.stream = await withTimeout(
-      "microphone_permission",
-      streamPromise,
-      10000,
-    );
+    // 10 s covers a device that does not start. When the browser may be asking the player, the limit is long:
+    // 10 s used to fail the opening while the question was still on screen.
+    this.stream = await withTimeout("microphone_permission", streamPromise, micMayAsk() ? 60_000 : 10_000);
     if (generation !== this.generation) { this.stream.getTracks().forEach(track => track.stop()); this.stream = null; throw new DOMException("Capture replaced", "AbortError"); }
 
     let config: DeepgramConfig;
