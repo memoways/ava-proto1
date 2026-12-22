@@ -1,3 +1,8 @@
+**Cartons après « film vu / pas vu » (22 décembre, code + migration de textes à appliquer par Lovable, site non publié)** :
+après la question du film, un carton rappelle la mission au joueur, avec un texte de Romed par réponse, sans minuteur ; « Retour »
+permet de changer de réponse et « Revoir la vidéo d'introduction » remontre le carton. **Non vu** : aucun appareil réel.
+**À faire par Ulrich** : accord pour la migration et la publication. [Plan et recette](plan_cartons_film_vu_pas_vu.md).
+
 **Micro prêt avant l'appel (22 décembre, code + migration de textes à appliquer par Lovable, site non publié)** : le micro se
 demande à l'accueil, avant la vidéo, avec un test « Dis bonjour » et le choix du micro ; vérifié à nouveau au choix du
 personnage, avant la sonnerie. Refus : vidéo possible, appel en attente. L'app n'abandonne plus au bout de 10 s pendant que le
