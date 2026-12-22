@@ -2,6 +2,7 @@ import { describeGmToCharacter, findGmEntryForReply, sessionGmModeLabel } from "
 import { describeStateLevels, type StateLevels } from "@/services/characterState";
 import type { ConversationPipelineTimings } from "@/types";
 import { displayNameForCharacter } from "./characterRegistry";
+import { END_CALL_SIGNAL_LABEL, repliedWithEndCall, stripEndCallMarkersDeep } from "./endCallMarker";
 import { messageCharacter } from "./sessionCharacters";
 import { CONVERSATIONAL_DIMENSIONS, GLOBAL_OPINION_LABEL, globalOpinionText, isConversationalQuestionnaire } from "./conversationalQuestionnaire";
 import { DEFAULT_LOCALE } from "./locale/locales";
@@ -30,8 +31,11 @@ export function latencyStats(values: unknown[]) {
     median: percentile(measured, 0.5), p95: percentile(measured, 0.95), max: Math.max(...measured) } : null;
 }
 
-export function buildSessionMarkdown({ session, telemetry, warnings }: SessionExportData): string {
+export function buildSessionMarkdown({ session: stored, telemetry, warnings }: SessionExportData): string {
+  // The hang-up marker of older replies stays in the database; the report says it in words instead.
+  const session = stripEndCallMarkersDeep(stored);
   const messages = Array.isArray(session.conversation_log) ? session.conversation_log.map(record) : [];
+  const endCalls = Array.isArray(stored.conversation_log) ? stored.conversation_log.map(message => repliedWithEndCall(record(message))) : [];
   const lines = [`# Session : ${cell(session.name || session.id)}`, "", "## Contexte", "",
     `- Identifiant : ${text(session.id)}`, `- Début (horodatage enregistré) : ${text(session.started_at)}`,
     `- Fin : ${text(session.ended_at)}`, `- Compte : ${text(session.account_display_name)}`,
@@ -129,11 +133,12 @@ export function buildSessionMarkdown({ session, telemetry, warnings }: SessionEx
   const gmModeLabel = sessionGmModeLabel(gm as never);
   if (gmModeLabel) lines.push(`Mode GM de la session : ${gmModeLabel}.`, "");
   turn = 0;
-  for (const m of messages) {
+  for (const [index, m] of messages.entries()) {
     if (m.role === "user") { turn++; lines.push(`### Tour ${turn}`, ""); }
     const character = messageCharacter(m as { role?: string; spokenWith?: string });
     const speaker = m.role === "user" ? "Utilisateur" : character ? displayNameForCharacter(character) : `Message ${text(m.role)}`;
     lines.push(`**${speaker} :**`, "", typeof m.content === "string" ? m.content : text(m.content), "");
+    if (endCalls[index]) lines.push(`> **Signal :** ${END_CALL_SIGNAL_LABEL}`, "");
     if (m.role !== "user" && character && gm.length) {
       const gmEntry = findGmEntryForReply(gm as never, turn, character) as { character_state_used?: StateLevels | null } | null;
       lines.push(`> **GM → personnage :** ${describeGmToCharacter(gmEntry as never).replace(/\n+/g, " ")}`, "");

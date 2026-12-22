@@ -63,7 +63,7 @@ Code : [maxOptimizedPromptCompiler.ts](../src/agents/maxOptimizedPromptCompiler.
 
 ### 2. « Raccroche » n'est branché sur rien
 
-Les fiches demandent de dire une phrase puis `[END_CALL]`. Aucun code ne lit ce signal. Le prompt du Game Master publié dit en plus que le personnage ne raccroche jamais de lui-même, et n'autorise la fin qu'après une proposition d'arrêter restée sans effet.
+Les fiches demandent de dire une phrase puis `[END_CALL]`. Aucun code ne lisait ce signal ; depuis le 22 décembre il est retiré et tracé, sans raccrocher ([plan](plan_fin_appel_et_questionnaire.md)). Le prompt du Game Master publié dit en plus que le personnage ne raccroche jamais de lui-même, et n'autorise la fin qu'après une proposition d'arrêter restée sans effet.
 
 ### 3. Les consignes qui arrivent poussent à répondre
 

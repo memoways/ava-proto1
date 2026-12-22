@@ -13,6 +13,7 @@ import {
   resolveNotionProperties,
   type SyncQuestionnairePayload,
 } from "../_shared/questionnaireNotionProps.ts";
+import { claimedConversationId, isQuestionnaireConversation, type QuestionnaireSessionRow } from "../_shared/questionnaireConversation.ts";
 import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
@@ -96,6 +97,23 @@ async function sessionLocale(sessionId: string | null): Promise<string | null> {
   }
 }
 
+/** The earlier conversation the answers are about (C10), once checked; otherwise the session of the page. */
+async function answeredSessionId(sessionId: string | null, claimed: string | null): Promise<string | null> {
+  if (!sessionId || !claimed) return sessionId;
+  try {
+    const { data, error } = await serviceClient().from("sessions")
+      .select("id, user_id, test_invitation_id, environment_id, started_at, questionnaire_responses").in("id", [sessionId, claimed]);
+    if (error) throw new Error(error.message);
+    const rows = (data ?? []) as QuestionnaireSessionRow[];
+    const row = (id: string) => rows.find((entry) => entry.id === id) ?? null;
+    if (isQuestionnaireConversation(row(sessionId), row(claimed))) return claimed;
+    console.warn("[Notion] Earlier conversation refused, row kept on the current session");
+  } catch (error) {
+    console.warn("[Notion] Earlier conversation unreadable, row kept on the current session:", String(error));
+  }
+  return sessionId;
+}
+
 /**
  * Admin action (lot M8b): write the team's saved French reading, and the
  * language, into the row already created for this session. Everything is read
@@ -145,13 +163,14 @@ serve(withHttpSurface("sync-questionnaire", async (req) => {
   }
   try {
     const payload = await req.json() as SyncQuestionnairePayload & { action?: string };
-    const sessionId = questionnaireSessionId(payload);
-    if (payload?.action === "french_reading") return await syncFrenchReading(req, sessionId);
-    const denied = await enforceGameRequest(req, "sync-questionnaire", corsHeaders, sessionId);
+    const pageSessionId = questionnaireSessionId(payload);
+    if (payload?.action === "french_reading") return await syncFrenchReading(req, pageSessionId);
+    const denied = await enforceGameRequest(req, "sync-questionnaire", corsHeaders, pageSessionId);
     if (denied) return denied;
+    const sessionId = await answeredSessionId(pageSessionId, claimedConversationId(payload));
     const version = payload?.questionnaire?.version;
-    // The language comes from the session row, never from the page.
-    const allProps = buildQuestionnaireProps({ ...payload, locale: await sessionLocale(sessionId) });
+    // The language comes from the row of the session where the answers were given, never from the page.
+    const allProps = buildQuestionnaireProps({ ...payload, ...(sessionId ? { sessionId } : {}), locale: await sessionLocale(pageSessionId) });
 
     // Values keyed by property ID (a renamed column keeps its values);
     // columns absent from the base are skipped.

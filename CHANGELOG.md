@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fin d'appel propre et questionnaire à la bonne session] — 2026-12-22
+
+### Fixed
+- `[END_CALL]` n'est plus dit, montré, renvoyé au modèle ni exporté, et ne fait plus échouer le tour. L'appel continue ; une trace technique reste.
+- En anglais et en allemand, la phrase de fin des fiches est dite dans la langue de la partie.
+- Un questionnaire ouvert depuis une session de moins de 2 phrases est rattaché à la dernière vraie conversation de la même personne et de la même invitation. Migration `20261223010000_questionnaire_conversation.sql` et `sync-questionnaire`.
+
+### Limits
+- Rien en ligne : fonction, migration et site attendent l'accord d'Ulrich. Aucun appel réel ni écoute. Phrases anglaise et allemande à valider. Anciennes données inchangées.
+
 ## [Répliques de référence, base simplifiée] — 2026-12-22
 
 ### Changed

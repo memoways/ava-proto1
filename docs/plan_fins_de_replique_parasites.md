@@ -41,7 +41,8 @@ En toute fin de réplique, en plus des cas déjà retirés :
   « … c'est vide » suit des points de suspension, pas un point simple. Après « ? » ou « ! », rien de nouveau n'est
   retiré.
 - (d) un seul « mot » contenant « _ ».
-- Un marqueur entre crochets (`[END_CALL]`) n'est jamais touché.
+- Un marqueur entre crochets (`[END_CALL]`) n'est jamais touché par ce filtre. Depuis le 22 décembre, il est retiré à part :
+  [fin d'appel propre](plan_fin_appel_et_questionnaire.md).
 
 ## Vérification
 

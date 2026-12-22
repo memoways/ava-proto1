@@ -2,6 +2,7 @@ import { guardCharacterResponse, type CharacterExecutionContext } from './charac
 import { AVA_CHARACTER_REGISTRY } from './characterRegistry';
 import { CHARACTER_NAME_RULE, normalizeCharacterNames } from './characterNames';
 import { getLexicon } from '@/services/lexicon';
+import { localizeHangUpLine, stripEndCallMarker, stripPartialEndCallMarker } from './endCallMarker';
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import { enforceGravity } from '@/agents/gravity';
 import { addressesInterlocutor, capSentences, describeReplyLimit, type ReplyLimit, type SpokenAmount } from './speechPace';
@@ -184,8 +185,8 @@ function hasOpenQuote(text: string): boolean {
  * « retrouver._RGCTX… », « chercher. geschniegelt… », « sur elle. qa… »): also (c) one lower-case word
  * after a single « . » and one space, then suspended or unpunctuated — a sentence never restarts in lower case
  * in French, English or German, while « Je… », « Mais... » or « … c'est vide » keep their capital or follow a
- * suspension; (d) one token carrying « _ », which no spoken word has. A bracketed marker such as « [END_CALL] »
- * is never touched. Returns the text without that tail.
+ * suspension; (d) one token carrying « _ », which no spoken word has. The hang-up marker « [END_CALL] » is not a
+ * stray token: `endCallMarker.ts` removes it first. Returns the text without that tail.
  */
 export function stripTrailingGarble(text: string): string {
   const body = text.trimEnd();
@@ -223,7 +224,8 @@ export class ResponseIntentParser {
     this.spoken = { sentences: 0, words: 0 };
   }
   get intent() { return this.intentValue; }
-  get generated() { return this.emitted + this.pending; }
+  /** Text generated so far, without the hang-up marker, even cut in the middle. */
+  get generated() { return this.emitted + stripPartialEndCallMarker(this.pending); }
   push(chunk: string) {
     if (this.terminal) throw new Error('Response stream already closed');
     if (!this.intentValue) {
@@ -251,7 +253,11 @@ export class ResponseIntentParser {
     if (!this.emitted) this.pending = this.pending.replace(/^(?:\\[rn]|\s)+/, '');
     const end = safeSentenceEnd(this.pending, eof);
     if (!end) return;
-    const segment = normalizeCharacterNames(this.pending.slice(0, end));
+    // The hang-up marker goes before the bracket guard below, which stays closed for anything else.
+    const unmarked = stripEndCallMarker(this.pending.slice(0, end));
+    const spoken = this.emitted ? unmarked : unmarked.trimStart();
+    if (!spoken.trim()) { this.pending = this.pending.slice(end); return; }
+    const segment = normalizeCharacterNames(localizeHangUpLine(spoken, getLexicon().speech.hangUpLine));
     const prefix = this.emitted + segment;
     // Do not make an interrupted self-identification pronounceable simply by
     // adding a suspension. Full foreign claims still use the shared guard.
@@ -295,6 +301,8 @@ export class ResponseIntentParser {
     // Compatibility for known terminal markers only, after upstream stop + DONE
     // (or a batch stop). Never infer transport completion from punctuation.
     // No arbitrary tag/prefix stripping: </spe, attributes and trailing text fail.
+    // A marker without punctuation of its own is still pending here; cut in the middle, only a normal stop excuses it.
+    this.pending = normalCompletion ? stripPartialEndCallMarker(this.pending) : stripEndCallMarker(this.pending);
     const beforeResidue = this.pending;
     if (normalCompletion) this.pending = this.pending.replace(/\s*<\/speech>?\s*$/, '');
     const closingResidue = this.pending !== beforeResidue;

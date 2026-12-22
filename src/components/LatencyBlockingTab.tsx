@@ -1,3 +1,4 @@
+import { stripEndCallMarkersDeep } from "@/services/endCallMarker";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, Info, MessageSquare } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
@@ -2081,7 +2082,7 @@ export default function LatencyBlockingTab() {
                               </Badge>
                             )}
                           </div>
-                          <div className="whitespace-pre-wrap break-words">{msg.content}</div>
+                          <div className="whitespace-pre-wrap break-words">{msg.role === "user" ? msg.content : stripEndCallMarkersDeep(msg.content)}</div>
                         </div>
                       ))}
                   </div>

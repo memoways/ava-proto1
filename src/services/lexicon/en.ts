@@ -96,6 +96,7 @@ export const enLexicon: Lexicon = {
       "the", "a", "an", "of", "to", "with", "for", "from", "at",
       "i", "he", "she", "we", "they", "my", "your", "his", "our", "their",
     ]),
+    hangUpLine: "Listen, I don't want to talk to you anymore",
   },
   video: {
     asksFeeling: /(?<![\p{L}])(?:how (?:do|did|does) (?:you|that|it|this) (?:feel|make you feel)|how (?:are|were) you feeling|what (?:do|did) you feel|(?:does|did) (?:that|it|this) (?:make|leave) you(?!\s+(?:think|say|laugh))|do you feel|your feelings?)(?![\p{L}])/iu,

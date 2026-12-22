@@ -1,5 +1,6 @@
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
 import { normalizeResponseIntent, type ResponseIntent } from './responseIntentStream';
+import { stripEndCallMarkersDeep } from './endCallMarker';
 
 export interface ResponseDeliveryReceipt {
   turnId: string;
@@ -103,7 +104,8 @@ function describePlayerCut(receipt: ResponseDeliveryReceipt): string {
  * answering the joined sentence (call f014f1db, 10 Dec 2026).
  */
 export function formatPrivateDeliveryContext(receipts: ResponseDeliveryReceipt[] = []): string {
-  return receipts.slice(-2).map(r => {
+  // Receipts written before 22 Dec 2026 can still carry the hang-up marker.
+  return receipts.slice(-2).map(stripEndCallMarkersDeep).map(r => {
     if (r.status === 'completed' || cutUnheard(r)) return '';
     if (r.cutByPlayer && !r.delivered.trim()) return describePlayerCut(r);
     return `Tour ${r.turnIndex} : livraison ${r.status}. Préfixe entendu : ${r.delivered || '(aucun confirmé)'}. Portion incertaine (ne pas affirmer entendue) : ${r.uncertain.trim().slice(0, 400)}.${describeAudibility(r)} Intention privée à reprendre si pertinente : ${JSON.stringify(r.intent)}. Continuation effectivement générée mais privée : ${r.privateContinuation.slice(0, 600)}. Ne jamais traiter ces éléments privés comme une confidence, un engagement ou un accord déjà partagé.`;

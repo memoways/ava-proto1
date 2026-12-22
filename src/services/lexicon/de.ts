@@ -119,6 +119,7 @@ export const deLexicon: Lexicon = {
       "der", "den", "dem", "des", "eine", "einen", "einem", "einer", "fur", "von", "bei", "in",
       "mein", "meine", "dein", "deine", "unser", "unsere",
     ]),
+    hangUpLine: "Hör zu, ich hab keine Lust mehr, mit dir zu reden",
   },
   video: {
     asksFeeling: /(?<![\p{L}])(?:wie (?:fühlst du dich|fühlen sie sich|fühlt ihr euch|geht es (?:dir|ihnen|euch) (?:damit|dabei)|geht['’]s (?:dir|ihnen) (?:damit|dabei)|war das für (?:dich|sie)|ist das für (?:dich|sie))|was (?:fühlst|empfindest) du|was (?:fühlen|empfinden) sie|(?:fühlst du|fühlen sie) (?:dich|sich)|(?:macht|lässt) (?:dich|sie) das (?:traurig|wütend|fertig|kaputt|angst|nicht los)|(?:deine|ihre|eure) gefühle?)(?![\p{L}])/iu,
