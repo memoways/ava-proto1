@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Mise en ligne : fin d'appel et questionnaire] — 2026-12-22
+
+### Changed
+- `sync-questionnaire` redéployée, migration `0054_questionnaire_conversation` appliquée, site publié (`e87db869`). Le site contenait déjà le lot « Micro sans friction, lot 2 » et ses textes.
+
+### Limits
+- Aucun appel réel ni écoute ; recette à faire.
+
 ## [Fin d'appel propre et questionnaire à la bonne session] — 2026-12-22
 
 ### Fixed

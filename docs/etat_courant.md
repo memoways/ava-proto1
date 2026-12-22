@@ -1,16 +1,17 @@
-**Fin d'appel propre et questionnaire à la bonne session (22 décembre, code ; Edge Function, migration et site non mis en ligne)** :
+**Fin d'appel propre et questionnaire à la bonne session (22 décembre, en ligne)** :
 `[END_CALL]`, demandé par les fiches de Max et Emma, n'est plus dit, montré, renvoyé au modèle ni exporté ; il faisait aussi échouer le
 tour. Trace `pipeline.end_call_signal`, **jamais de raccrochage automatique** (choix de Romed). La phrase de fin suit la langue de la
 partie. Un questionnaire ouvert depuis une session presque vide va à la dernière vraie conversation de la même personne et de la même
-invitation (7 jours). **À faire, sur accord d'Ulrich, hors 25-29 décembre** : redéployer `sync-questionnaire`, appliquer
-`20261223010000_questionnaire_conversation.sql`, publier. **Non vu** : appel réel, écoute. [Plan](plan_fin_appel_et_questionnaire.md) ·
-[mise en ligne](prompt_reprise_mise_en_ligne_fin_appel.md).
+invitation (7 jours). Le site sert `e87db869` ; `sync-questionnaire` redéployée ; migration
+appliquée (`0054`). Prouvé en base dans une transaction annulée : bonne conversation trouvée, une seule écriture, autre personne refusée ;
+14 questionnaires inchangés. **Non vu** : appel réel, écoute, ligne Notion d'un vrai retour. **À faire** : la
+[recette](prompt_reprise_mise_en_ligne_fin_appel.md), avant le 25 décembre. [Plan](plan_fin_appel_et_questionnaire.md).
 
 **Publication (22 décembre)** : le site en ligne contient main jusqu'à `db9b43b1` (PR 593). Les mentions « site non
 publié » des entrées du 19 au 22 décembre sont dépassées. Migrations de textes 0052 et 0053 appliquées (64 lignes en et de,
 relues, non validées). **Non vu** : parcours en ligne derrière le mot de passe d'accès, appareils réels.
 
-**Micro sans friction, lot 2 (22 décembre, code, site non publié)** : une fois le micro entendu sur un appareil, l'accueil n'en
+**Micro sans friction, lot 2 (22 décembre, publié)** : une fois le micro entendu sur un appareil, l'accueil n'en
 parle plus ; plus de démarrage sans micro ; en mains libres, le bouton dit « Micro ouvert » dès le début de l'appel (capture en
 pause pendant le bonjour). Cas Romed : micro sans aucun signal prouvé à 14:05 (`ea34e3b4`). Migration
 `20261223000000_translations_mic_from_start.sql`. **Non vu** : aucun appareil réel, Safari/iPhone/Bluetooth compris.
