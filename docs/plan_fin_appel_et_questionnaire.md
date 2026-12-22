@@ -37,16 +37,20 @@ le 15 octobre sont sur des sessions d'au moins 4 phrases.
   réponse faite du seul marqueur est refusée et peut ne laisser aucune trace.
 - Non couvert : autre navigateur ou données effacées (autre identité), sessions sans invitation, ancien formulaire.
 
-## Mise en ligne, sur accord d'Ulrich, jamais du 25 au 29 décembre
+## Mise en ligne (22 décembre, accord d'Ulrich)
 
-Dans cet ordre : redéployer `sync-questionnaire`, appliquer `20261223010000_questionnaire_conversation.sql`, publier le site.
-Sans les deux premières étapes, le nouveau site se comporte comme avant pour le questionnaire.
+Dans l'ordre : `sync-questionnaire` redéployée, migration appliquée (`0054`, texte identique), site publié (`e87db869`). Lovable a
+appliqué la migration pendant le redéploiement, sans attendre la demande ; contrôlée ensuite : droits `authenticated` seulement,
+375 sessions et 14 questionnaires inchangés.
+
+Preuve en base, transaction annulée : la session vide trouve la vraie conversation ; réponse écrite une fois, seconde écriture refusée ;
+autre personne et mauvaise cible refusées. Fonction : répond, et refuse un appel sans identité.
 
 ## Vérification
 
 - Tests fr, en et de, marqueur coupé à chaque position possible du flux ; règle SQL et droits dans PGlite.
 - Navigateur simulé : raccrochage en trois langues, en flux et en bloc ; questionnaire du lendemain, accepté et refusé par la base.
-- **Non vu** : aucun appel réel, aucune écoute, fonction serveur non exécutée, rien en ligne.
+- **Non vu** : aucun appel réel, aucune écoute, aucune ligne Notion écrite par un vrai retour du lendemain.
 
 ## À décider
 
