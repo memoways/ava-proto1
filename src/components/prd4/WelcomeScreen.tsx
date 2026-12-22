@@ -53,7 +53,6 @@ const WelcomeScreen = ({
   const analyticsAllowed = privacyPreferences?.analyticsAllowed === true;
 
   const start = async () => {
-    // Released before the video, which plays from this same click.
     mic.release();
     setStarting(true);
     const started = await onStart(captchaToken);
@@ -63,6 +62,9 @@ const WelcomeScreen = ({
       setCaptchaToken(undefined);
     }
   };
+  // The video starts on the press itself: the microphone is closed just before, so that it does not change the
+  // sound output of the first seconds. The layout only changes on the click, or the button would move away.
+  const startIntent = () => { mic.close(); onStartIntent?.(); };
   const startDisabled = starting || resumeLoading || !videoReady || !voiceAcknowledged || Boolean(HCAPTCHA_ENABLED && !captchaToken);
 
   return (
@@ -158,8 +160,8 @@ const WelcomeScreen = ({
               </Button>
               <Button
                 variant="link"
-                onPointerDown={onStartIntent}
-                onTouchStart={onStartIntent}
+                onPointerDown={startIntent}
+                onTouchStart={startIntent}
                 onClick={start}
                 disabled={startDisabled}
                 className="min-h-11 text-muted-foreground"
@@ -170,8 +172,8 @@ const WelcomeScreen = ({
           ) : (
           <Button
             size="lg"
-            onPointerDown={onStartIntent}
-            onTouchStart={onStartIntent}
+            onPointerDown={startIntent}
+            onTouchStart={startIntent}
             onClick={start}
             disabled={startDisabled}
             className="mt-6 min-w-[200px] bg-primary text-primary-foreground hover:bg-primary/90 max-sm:!mt-auto max-sm:min-h-12 max-sm:w-full"

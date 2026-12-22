@@ -7,6 +7,7 @@ import { useUiText } from "@/services/locale/uiText";
 import { DEFAULT_LOCALE } from "@/services/locale/locales";
 import { getSessionLocale } from "@/services/locale/runtime";
 import { displayNameForCharacter } from "@/services/characterRegistry";
+import { getSharedAudioContext } from "@/services/audioPlayback";
 
 interface Props {
   onAnswered: () => void;
@@ -22,15 +23,14 @@ const PICKUP_DELAY_MS = 500;
 
 /** Synthesized classic phone ringtone via Web Audio API. */
 function useRingtone(active: boolean, rings: number, intervalMs: number) {
-  const ctxRef = useRef<AudioContext | null>(null);
-
   useEffect(() => {
     if (!active) return;
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AudioCtx();
-    ctxRef.current = ctx;
+    // The shared context, unlocked by an earlier click: this screen can open after the browser's microphone
+    // question, too late for a new context to be allowed to play (Safari).
+    const ctx = getSharedAudioContext();
+    if (!ctx) return;
+    const output = ctx.createGain();
+    output.connect(ctx.destination);
 
     const playRing = (startAt: number) => {
       // Classic dual-tone phone ring (~440/480 Hz) lasting ~0.9s
@@ -46,7 +46,7 @@ function useRingtone(active: boolean, rings: number, intervalMs: number) {
         // small tremolo for that classic ring shape
         g.gain.setValueAtTime(0.18, t0 + duration - 0.1);
         g.gain.linearRampToValueAtTime(0, t0 + duration);
-        osc.connect(g).connect(ctx.destination);
+        osc.connect(g).connect(output);
         osc.start(t0);
         osc.stop(t0 + duration);
       });
@@ -57,8 +57,7 @@ function useRingtone(active: boolean, rings: number, intervalMs: number) {
     }
 
     return () => {
-      ctx.close().catch(() => {});
-      ctxRef.current = null;
+      output.disconnect();
     };
   }, [active, rings, intervalMs]);
 }

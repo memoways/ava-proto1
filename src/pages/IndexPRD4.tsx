@@ -108,7 +108,7 @@ import {
 } from "@/services/overlayVideoSelector";
 import { callLLMWithUsage } from "@/services/openRouterLLM";
 import { holdMicrophone, type MicHold } from "@/services/micHold";
-import { ensureMicBeforeCall, knownMicPermission, micConstraints, readMicPermission } from "@/services/micAccess";
+import { ensureMicBeforeCall, knownMicPermission, MIC_GATE_RELEASE_MS, micConstraints, readMicPermission, stopMicStream, streamMicId } from "@/services/micAccess";
 import { MicLevelTracker, MIC_SILENT_NOTICE_MS } from "@/services/micLevel";
 import {
   buildVoiceTurnCompletedPayload,
@@ -439,8 +439,15 @@ const IndexPRD4 = () => {
   const noteMicLevelRef = useRef<(rms: number, speechLike: boolean) => void>(() => {});
   const [micSilent, setMicSilent] = useState(false);
   /** Microphone checked between the choice of a character and the ringing. */
-  const [micGate, setMicGate] = useState<{ error: MicStartErrorInfo | null; go: () => void } | null>(null);
+  const [micGate, setMicGate] = useState<{ error: MicStartErrorInfo | null; retry: () => void } | null>(null);
   const micGateRunRef = useRef(0);
+  const micGateDoneRef = useRef<(() => void) | null>(null);
+  const closeMicSilent = useCallback(() => {
+    micSilentSinceRef.current = null;
+    if (!micSilentVisibleRef.current) return;
+    micSilentVisibleRef.current = false;
+    setMicSilent(false);
+  }, []);
   const lastTranscriptRef = useRef("");
   const discardedPrefixRef = useRef("");
   /** Words heard during the character's turn and refused as an interruption. */
@@ -461,6 +468,8 @@ const IndexPRD4 = () => {
   const micRecoveryRef = useRef(createMicRecoveryPolicy());
   const micRecoveryTimerRef = useRef<number | null>(null);
   const handsFreeStartingRef = useRef(false);
+  /** Each opening has its number: a late end of an old one never touches the current one. */
+  const handsFreeOpeningRef = useRef(0);
   const micGaveUpRef = useRef(false);
   const scheduleMicRecoveryRef = useRef<(reason: string) => boolean>(() => false);
   const rescueLifetimeRef = useRef(new AbortController());
@@ -783,6 +792,8 @@ const IndexPRD4 = () => {
     stopSouvenirPrefetchRef.current();
     handsFreeListeningRef.current = false;
     setHandsFreeListening(false);
+    handsFreeOpeningRef.current += 1; handsFreeStartingRef.current = false;
+    closeMicSilent();
     const stt = sttRef.current;
     sttRef.current = null;
     try { stt?.stop(); } catch { /* ignore */ }
@@ -793,7 +804,7 @@ const IndexPRD4 = () => {
     setStreamingAvatarActive(false);
     setStreamingAvatarState("inactive");
     setAvatarVideoFit("cover");
-  }, [setOpeningPending]);
+  }, [closeMicSilent, setOpeningPending]);
 
   const finalizeAndEnd = useCallback(
     async (reason: string) => {
@@ -1427,24 +1438,49 @@ const IndexPRD4 = () => {
   // Known early, so that the click on a character reaches the browser's question without waiting.
   useEffect(() => { void readMicPermission(); }, []);
 
-  /** Runs `go` once the microphone is allowed. Called from a click; nothing is reserved before it answers. */
-  const withMicReady = useCallback((go: () => void) => {
-    const run = ++micGateRunRef.current;
-    const check = ensureMicBeforeCall();
-    if (!check) { setMicGate(null); go(); return; }
-    setMicGate({ error: null, go });
-    void check.then((error) => {
-      if (micGateRunRef.current !== run) return;
-      if (error) {
-        trackEvent("prd4_mic_gate_blocked", { session_id: sessionIdRef.current, kind: error.kind, error_name: error.name });
-        setMicGate({ error, go });
-        return;
-      }
-      setMicGate(null);
-      go();
-    });
+  const leaveMicGate = useCallback(() => {
+    micGateRunRef.current += 1;
+    setMicGate(null);
+    micGateDoneRef.current?.();
+    micGateDoneRef.current = null;
   }, []);
-  const leaveMicGate = useCallback(() => { micGateRunRef.current += 1; setMicGate(null); }, []);
+
+  /**
+   * Runs `go` once the microphone is allowed. Called from a click; nothing is reserved before the answer.
+   * Resolves when `go` has ended, or when the player gives up.
+   */
+  const withMicReady = useCallback((go: () => void | Promise<void>): Promise<void> => {
+    leaveMicGate();
+    return new Promise((resolve) => {
+      const run = () => {
+        micGateDoneRef.current = null;
+        void Promise.resolve(go()).catch((error) => console.error("[PRD4] action after the microphone check failed", error)).then(resolve);
+      };
+      const attempt = () => {
+        const id = ++micGateRunRef.current;
+        const check = ensureMicBeforeCall();
+        setMicGate(check ? { error: null, retry: attempt } : null);
+        if (!check) { run(); return; }
+        void check.then((result) => {
+          if (micGateRunRef.current !== id) { if ("stream" in result) stopMicStream(result.stream); return; }
+          if ("error" in result) {
+            trackEvent("prd4_mic_gate_blocked", { session_id: sessionIdRef.current, kind: result.error.kind, error_name: result.error.name });
+            setMicGate({ error: result.error, retry: attempt });
+            return;
+          }
+          // Sound first, then the microphone: Safari lets a page that captures play without a click.
+          void unlockAudioPlayback().catch(() => { /* the next gesture retries */ });
+          setMicGate(null);
+          run();
+          window.setTimeout(() => stopMicStream(result.stream), MIC_GATE_RELEASE_MS);
+        });
+      };
+      micGateDoneRef.current = resolve;
+      attempt();
+    });
+  }, [leaveMicGate]);
+  // Another screen (start, end, restart): a pending answer no longer starts anything.
+  useEffect(() => { leaveMicGate(); }, [leaveMicGate, state.phase]);
 
   const beginCall = useCallback((character: RuntimeCharacter, profile: CharacterRuntimeReadiness | null) => {
     if (gridSelectionLockRef.current || closeWriteRef.current || callSaveIssueRef.current) return;
@@ -1470,7 +1506,7 @@ const IndexPRD4 = () => {
   // Every call goes through here: grid, shortcut of the call screen, busy line.
   const handleSelectCharacter = useCallback((character: RuntimeCharacter, profile: CharacterRuntimeReadiness | null) => {
     if (gridSelectionLockRef.current || closeWriteRef.current || callSaveIssueRef.current) return;
-    withMicReady(() => beginCall(character, profile));
+    void withMicReady(() => beginCall(character, profile));
   }, [beginCall, withMicReady]);
 
   // Video and extract rules (back-office) live in refs: every path that opens a session in this page, new or
@@ -4032,7 +4068,10 @@ const IndexPRD4 = () => {
   // "auto"; every re-opening after a video, a comment or a lost microphone keeps the default "rearm".
   const handleToggleHandsFree = useCallback(async (trigger: MicOpenTrigger = "rearm") => {
     if (endedRef.current || openingPendingRef.current) return;
+    closeMicSilent();
+    const opening = ++handsFreeOpeningRef.current;
     if (handsFreeListeningRef.current) {
+      handsFreeStartingRef.current = false;
       handsFreeNeedsRearmRef.current = false;
       if (micRecoveryTimerRef.current) window.clearTimeout(micRecoveryTimerRef.current);
       micRecoveryTimerRef.current = null;
@@ -4099,7 +4138,7 @@ const IndexPRD4 = () => {
       if (err instanceof Error && err.name === "StaleCaptureError") {
         // Capture remplacée pendant son ouverture (changement de tour, transfert…) :
         // sans micro et sans relance en attente, la reprise doit être reprogrammée.
-        if (!endedRef.current && handsFreeListeningRef.current && !sttRef.current && !handsFreeNeedsRearmRef.current) {
+        if (handsFreeOpeningRef.current === opening && !endedRef.current && handsFreeListeningRef.current && !sttRef.current && !handsFreeNeedsRearmRef.current) {
           handsFreeListeningRef.current = false;
           setHandsFreeListening(false);
           scheduleMicRecoveryRef.current("stale_capture");
@@ -4122,9 +4161,9 @@ const IndexPRD4 = () => {
         toast({ title: sessionUiText(micError.titleKey), description: sessionUiText(micError.descriptionKey), variant: "destructive" });
       } else scheduleMicRecoveryRef.current("rearm_failed");
     } finally {
-      handsFreeStartingRef.current = false;
+      if (handsFreeOpeningRef.current === opening) handsFreeStartingRef.current = false;
     }
-  }, [beginInputTelemetry, createSTT, finishInputTelemetry, incrementPttError, setAudioState, teardownSTT]);
+  }, [closeMicSilent, beginInputTelemetry, createSTT, finishInputTelemetry, incrementPttError, setAudioState, teardownSTT]);
 
   rearmHandsFreeRef.current = () => handleToggleHandsFree("rearm");
 
@@ -4133,8 +4172,7 @@ const IndexPRD4 = () => {
     tracker.push(rms, speechLike);
     inputTelemetryRef.current?.micLevel(tracker.verdict);
     if (tracker.verdict !== "silent") {
-      micSilentSinceRef.current = null;
-      if (micSilentVisibleRef.current) { micSilentVisibleRef.current = false; setMicSilent(false); }
+      closeMicSilent();
       return;
     }
     const now = performance.now();
@@ -4146,10 +4184,11 @@ const IndexPRD4 = () => {
     setMicSilent(true);
     trackEvent("prd4_mic_silent", { session_id: sessionIdRef.current });
   };
-  const closeMicSilent = () => { micSilentVisibleRef.current = false; setMicSilent(false); };
   /** Another microphone chosen during the call: the capture is reopened on it. */
   const switchCallMic = () => {
     closeMicSilent();
+    // A video or a comment holds the microphone: it reopens on the new one afterwards.
+    if (handsFreeBlockedRef.current || cinematicHoldsInput(cinematicRef.current)) return;
     micSilentShownCallRef.current = null; // the new one is checked too
     micRecoveryRef.current.reset(); micGaveUpRef.current = false;
     if (handsFreeListeningRef.current) void handleToggleHandsFree("player");
@@ -4368,17 +4407,6 @@ const IndexPRD4 = () => {
       selectCharacterRef.current(target, profile);
     })();
   }, [handleHangUp, shortcutTargets]);
-
-  const resumingRef = useRef(false);
-  const handleResumeWithMic = async () => {
-    let resumed: Promise<void> | null = null;
-    withMicReady(() => {
-      if (resumingRef.current) return;
-      resumingRef.current = true;
-      resumed = handleResumeCall().finally(() => { resumingRef.current = false; });
-    });
-    await resumed;
-  };
 
   answerGridCallRef.current = async () => {
     if (initialGreetingRef.current || endedRef.current || !sessionIdRef.current) return;
@@ -4803,7 +4831,7 @@ const IndexPRD4 = () => {
           onPrivacyChange={handlePrivacyChange}
           resumeAvailable={Boolean(resumableSession)}
           resumeLoading={resumeLoading}
-          onResume={handleResumeWithMic}
+          onResume={() => withMicReady(handleResumeCall)}
           locales={localeOptions}
           locale={selectedLocale}
           onLocaleChange={handleLocaleChange}
@@ -5001,9 +5029,9 @@ const IndexPRD4 = () => {
       {/* Lot M3b: every player screen reads its texts in the session language. */}
       <UiTextProvider locale={selectedLocale} environmentId={getRuntimeContext().environmentId}>
         {screen}
-        {micGate ? <MicGate error={micGate.error} onRetry={() => withMicReady(micGate.go)} onBack={leaveMicGate} /> : null}
-        {micSilent && state.phase === "conversation_max" && handsFreeListening
-          ? <MicSilentNotice onPick={switchCallMic} onClose={closeMicSilent} /> : null}
+        {micGate ? <MicGate error={micGate.error} onRetry={micGate.retry} onBack={leaveMicGate} /> : null}
+        {micSilent && state.phase === "conversation_max" && handsFreeListening && !activeVideo && !commentActive && !cinematicHoldsInput(cinematic)
+          ? <MicSilentNotice current={streamMicId(sttRef.current?.getStream?.())} onPick={switchCallMic} onClose={closeMicSilent} /> : null}
       </UiTextProvider>
       <CinematicLiveRating
         active={testModeShown}

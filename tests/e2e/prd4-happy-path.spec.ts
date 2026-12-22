@@ -3023,6 +3023,21 @@ test("micro avant l'appel : un micro sans aucun signal est signalé pendant l'ap
   await expect.poll(() => fakes.getVoiceEvents().some((event) => (event.mic_state as { level?: string } | undefined)?.level === "silent")).toBe(true);
 });
 
+test("micro avant l'appel : « Retour » pendant la demande, puis réponse tardive : aucun appel ne part", async ({ page }) => {
+  const fakes = await installNetworkFakes(page, TRANSCRIPTS, { handsFree: true, ttsSuccess: true, characterOpenings: true, mic: { permission: "prompt", answerMs: 4_000 } });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Continuer sans micro" }).click();
+  await throughTeaser(page);
+  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Retour" }).click();
+  await page.waitForTimeout(5_000);
+  await expect(page.getByRole("button", { name: "Appeler Max", exact: true })).toBeVisible();
+  expect(fakes.getSessionInsertCount()).toBe(0);
+  // The microphone was allowed meanwhile: the next choice rings at once.
+  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
+  await expectMicOpenedByItself(page);
+});
+
 test("@iphone @ipad @device : micro demandé à l'accueil puis rafraîchi au choix du personnage", async ({ page }) => {
   await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true, mic: { permission: "prompt" } });
   // The fakes present every browser as desktop Chrome; this test is about WebKit.

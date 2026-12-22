@@ -1,10 +1,11 @@
 /** Microphone before the call: permission, test and refusal (`docs/plan_micro_pret_avant_appel.md`). */
 import { useCallback, useEffect, useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   isWebKitBrowser, listMics, onMicPermissionChange, preferredMicId, readMicPermission, requestMic, setPreferredMicId,
-  stopMicStream, type MicDevice,
+  stopMicStream, streamMicId, type MicDevice,
 } from "@/services/micAccess";
 import { startMicMeter } from "@/services/micLevel";
 import { describeMicStartError, type MicStartErrorInfo } from "@/services/micStartError";
@@ -26,6 +27,10 @@ export interface MicSetup {
   error: MicStartErrorInfo | null;
   /** From a click: asks the browser, then listens. */
   start: () => void;
+  /** Closes a running test without touching the screen. */
+  close: () => void;
+  /** Input used by the test, when the browser says it. */
+  deviceId: string | null;
   /** Releases the microphone; the permission stays. */
   release: () => void;
 }
@@ -34,6 +39,7 @@ export function useMicSetup(): MicSetup {
   const [status, setStatus] = useState<MicSetupStatus>("checking");
   const [level, setLevel] = useState(0);
   const [error, setError] = useState<MicStartErrorInfo | null>(null);
+  const [deviceId, setDeviceId] = useState<string | null>(null);
   const runRef = useRef(0);
   const cleanupRef = useRef<(() => void) | null>(null);
 
@@ -76,6 +82,7 @@ export function useMicSetup(): MicSetup {
     // Directly in the click: some browsers refuse the question otherwise.
     requestMic().then((stream) => {
       if (!live()) { stopMicStream(stream); return; }
+      setDeviceId(streamMicId(stream));
       let meter: { stop(): void } | null = null;
       let silentTimer = 0;
       const giveUp = window.setTimeout(() => finish("granted"), METER_START_MS);
@@ -108,7 +115,10 @@ export function useMicSetup(): MicSetup {
     });
   }, [close]);
 
-  return { status, level, error, start, release };
+  // An unanswered question is left alone: only a running test is closed.
+  const closeTest = useCallback(() => { if (cleanupRef.current) close(); }, [close]);
+
+  return { status, level, error, deviceId, start, close: closeTest, release };
 }
 
 /** What to do about a microphone that did not open. */
@@ -129,10 +139,10 @@ function MicProblem({ error }: { error: MicStartErrorInfo }) {
 }
 
 /** Shown only when there is a choice to make. */
-export function MicPicker({ onPick }: { onPick: () => void }) {
+export function MicPicker({ current, onPick }: { current: string | null; onPick: () => void }) {
   const uiText = useUiText();
   const [mics, setMics] = useState<MicDevice[]>([]);
-  const [selected, setSelected] = useState(() => preferredMicId() ?? "");
+  const [selected, setSelected] = useState(() => current ?? preferredMicId() ?? "");
   useEffect(() => {
     let active = true;
     void listMics().then((found) => { if (active) setMics(found); });
@@ -144,9 +154,10 @@ export function MicPicker({ onPick }: { onPick: () => void }) {
       <span className="text-xs text-muted-foreground">{uiText("micSetup.device")}</span>
       <select
         className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground"
-        value={mics.some((mic) => mic.id === selected) ? selected : mics[0].id}
+        value={mics.some((mic) => mic.id === selected) ? selected : ""}
         onChange={(event) => { setSelected(event.target.value); setPreferredMicId(event.target.value); onPick(); }}
       >
+        {mics.some((mic) => mic.id === selected) ? null : <option value="" disabled>—</option>}
         {mics.map((mic) => <option key={mic.id} value={mic.id}>{mic.label}</option>)}
       </select>
     </label>
@@ -179,7 +190,7 @@ export function MicSetupPanel({ mic }: { mic: MicSetup }) {
           </div>
         </div>
       ) : null}
-      {status === "silent" ? <MicPicker onPick={mic.start} /> : null}
+      {status === "silent" ? <MicPicker current={mic.deviceId} onPick={mic.start} /> : null}
       {testing ? <p className="text-xs text-muted-foreground">{uiText("micSetup.onDevice")}</p> : null}
       {status === "granted" ? (
         <p className="flex items-center justify-center gap-2 text-muted-foreground">
@@ -202,28 +213,30 @@ export function MicGate({ error, onRetry, onBack }: { error: MicStartErrorInfo |
   }, []);
   if (!shown && !error) return null;
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="mic-gate-title"
+    <Dialog.Root open onOpenChange={(open) => { if (!open) onBack(); }}>
+    <Dialog.Content aria-describedby={undefined}
       className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 px-6 text-center">
       <div className="w-full max-w-md space-y-6 text-sm">
         <Mic className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
-        <h2 id="mic-gate-title" className="font-serif text-2xl font-light text-foreground">{uiText("micSetup.gateTitle")}</h2>
+        <Dialog.Title className="font-serif text-2xl font-light text-foreground">{uiText("micSetup.gateTitle")}</Dialog.Title>
         {error ? <MicProblem error={error} /> : <p role="status" className="text-muted-foreground">{uiText("micSetup.waiting")}</p>}
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          {error ? <Button type="button" size="lg" onClick={onRetry} className="min-h-12" autoFocus>{uiText("micSetup.retry")}</Button> : null}
+          {error ? <Button type="button" size="lg" onClick={onRetry} className="min-h-12">{uiText("micSetup.retry")}</Button> : null}
           <Button type="button" size="lg" variant="outline" onClick={onBack} className="min-h-12">{uiText("micSetup.back")}</Button>
         </div>
       </div>
-    </div>
+    </Dialog.Content>
+    </Dialog.Root>
   );
 }
 
 /** During the call: the open microphone gives no signal at all. */
-export function MicSilentNotice({ onPick, onClose }: { onPick: () => void; onClose: () => void }) {
+export function MicSilentNotice({ current, onPick, onClose }: { current: string | null; onPick: () => void; onClose: () => void }) {
   const uiText = useUiText();
   return (
     <div role="alert" data-testid="mic-silent" className="fixed inset-x-4 top-4 z-50 mx-auto max-w-md space-y-3 rounded-lg border border-border bg-card p-4 text-sm text-foreground shadow-lg">
       <p>{uiText("micSetup.callSilent")}</p>
-      <MicPicker onPick={onPick} />
+      <MicPicker current={current} onPick={onPick} />
       <Button type="button" variant="outline" onClick={onClose} className="min-h-11 w-full">{uiText("micSetup.close")}</Button>
     </div>
   );

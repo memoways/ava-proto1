@@ -99,6 +99,14 @@ export function stopMicStream(stream: MediaStream | null | undefined): void {
   stream?.getTracks().forEach((track) => track.stop());
 }
 
+/** The input a stream really uses, when the browser says it. */
+export function streamMicId(stream: MediaStream | null | undefined): string | null {
+  return stream?.getAudioTracks?.()[0]?.getSettings?.().deviceId ?? null;
+}
+
+/** The ringing has started before the microphone is released. */
+export const MIC_GATE_RELEASE_MS = 300;
+
 /** Asks for the microphone, without any time limit: the player is reading the browser's question. */
 export async function requestMic(): Promise<MediaStream> {
   // Called before any await, so the browser still sees the click.
@@ -114,12 +122,10 @@ export async function requestMic(): Promise<MediaStream> {
 
 /**
  * Call it directly from the click that starts a call. `null`: nothing to ask, the call can ring at once.
- * Otherwise the microphone is opened then released; resolves with the error, or `null` when it is ready.
+ * Otherwise the microphone is opened: the caller starts the call, then stops the stream (WebKit lets a page
+ * that captures play sound without a click).
  */
-export function ensureMicBeforeCall(): Promise<MicStartErrorInfo | null> | null {
+export function ensureMicBeforeCall(): Promise<{ stream: MediaStream } | { error: MicStartErrorInfo }> | null {
   if (!micMayAsk()) return null;
-  return requestMic().then(
-    (stream) => { stopMicStream(stream); return null; },
-    (error) => describeMicStartError(error),
-  );
+  return requestMic().then((stream) => ({ stream }), (error) => ({ error: describeMicStartError(error) }));
 }

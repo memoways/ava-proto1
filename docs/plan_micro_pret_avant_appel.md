@@ -24,7 +24,8 @@ bouton rouge, puis le personnage n'entend rien.
   réservée ni temps décompté. Vaut aussi pour le raccourci d'appel, la ligne occupée et la reprise.
 - **Safari et iPhone** : le micro est rouvert puis relâché à ce moment même s'il est autorisé, car WebKit oublie
   l'autorisation après une minute sans micro sur iPhone (10 min sur Mac) quand l'ouverture se fait sans clic.
-- **Délai de 10 s** : il ne court plus pendant que le joueur répond au navigateur.
+- **Délai** : aucun à l'accueil ni avant la sonnerie. Pendant l'appel, 60 s au lieu de 10 quand le navigateur peut poser sa question.
+- **Sonnerie** : elle utilise le son déjà débloqué par un clic, car l'écran d'appel peut s'ouvrir après la réponse au navigateur.
 - **Pendant l'appel** : après 12 s sans aucun signal, un message propose un autre micro, une fois par appel.
 - **Mesures** : `mic_state` (navigateur, autorisation, niveau `ok`/`faint`/`silent`/`untested`) dans `voice_turn_events`.
 
@@ -36,6 +37,7 @@ Code : `micAccess.ts`, `micLevel.ts`, `MicSetupPanel.tsx`, `withMicReady` dans `
 
 - L'app ne peut pas empêcher un navigateur de redemander à chaque visite, seulement placer la demande au bon moment.
 - Après un refus enregistré, seul le joueur peut rétablir l'accès ; l'écran l'explique.
+- Sur Safari et iPhone, la sonnerie et le bonjour après la réponse au navigateur sont à écouter en premier.
 - Avec un casque Bluetooth, relâcher le micro au moment de « Commencer » peut couper le son 1 à 2 s. Non testé.
 - Un micro branché qui n'entend que du bruit n'est pas signalé pendant l'appel ; il est noté `faint` dans les mesures.
 

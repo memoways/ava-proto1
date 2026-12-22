@@ -61,13 +61,13 @@ describe("microphone access before the call", () => {
     expect(getUserMedia).not.toHaveBeenCalled();
   });
 
-  it("asks in the click itself, then releases the microphone", async () => {
+  it("asks in the click itself and hands over the open microphone", async () => {
     const { getUserMedia } = browser({ state: "prompt" });
     await readMicPermission();
     const check = ensureMicBeforeCall();
     expect(getUserMedia).toHaveBeenCalledTimes(1); // before any await
-    expect(await check).toBeNull();
-    expect(stop).toHaveBeenCalledTimes(1);
+    expect(await check).toEqual({ stream });
+    expect(stop).not.toHaveBeenCalled(); // the caller starts the call first
   });
 
   it("reopens the microphone on iPhone even when allowed: the permission is forgotten after a minute", async () => {
@@ -81,10 +81,10 @@ describe("microphone access before the call", () => {
   it("returns the refusal, and a browser without microphone", async () => {
     browser({ state: "denied", getUserMedia: () => Promise.reject(new DOMException("Permission denied", "NotAllowedError")) });
     await readMicPermission();
-    expect(await ensureMicBeforeCall()).toMatchObject({ kind: "permission" });
+    expect(await ensureMicBeforeCall()).toMatchObject({ error: { kind: "permission" } });
     vi.stubGlobal("navigator", { userAgent: CHROME });
     await readMicPermission();
-    expect(await ensureMicBeforeCall()).toMatchObject({ kind: "unsupported" });
+    expect(await ensureMicBeforeCall()).toMatchObject({ error: { kind: "unsupported" } });
   });
 
   it("uses the chosen microphone without failing when it is unplugged", () => {

@@ -330,11 +330,9 @@ export class DeepgramSTT {
           autoGainControl: true,
         }));
     this.initialStream = undefined;
-    // The limit covers a device that does not start, never the time the player takes to answer the
-    // browser's question: it used to fail the opening while the question was still on screen.
-    this.stream = micMayAsk()
-      ? await streamPromise
-      : await withTimeout("microphone_permission", streamPromise, 10000);
+    // 10 s covers a device that does not start. When the browser may be asking the player, the limit is long:
+    // 10 s used to fail the opening while the question was still on screen.
+    this.stream = await withTimeout("microphone_permission", streamPromise, micMayAsk() ? 60_000 : 10_000);
     if (generation !== this.generation) { this.stream.getTracks().forEach(track => track.stop()); this.stream = null; throw new DOMException("Capture replaced", "AbortError"); }
 
     let config: DeepgramConfig;
