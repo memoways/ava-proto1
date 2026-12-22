@@ -43,7 +43,7 @@ Code : `micAccess.ts`, `micLevel.ts`, `MicSetupPanel.tsx`, `withMicReady` dans `
 
 ## Recette sur appareils réels
 
-À faire après publication. Les tests automatiques simulent la réponse du navigateur ; ils ne prouvent rien ici.
+Site publié le 22 décembre, textes anglais et allemands appliqués. Recette à faire. Les tests automatiques simulent la réponse du navigateur ; ils ne prouvent rien ici.
 
 | Appareil | Première visite | Déjà autorisé | Refus | Après redémarrage |
 | --- | --- | --- | --- | --- |
