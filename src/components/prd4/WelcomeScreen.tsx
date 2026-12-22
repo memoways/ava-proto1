@@ -46,8 +46,9 @@ const WelcomeScreen = ({
   const captchaRef = useRef<HCaptcha>(null);
   const uiText = useUiText();
   const mic = useMicSetup();
-  // The microphone first, then the video: until it is allowed, « Commencer » gives way to it.
-  const askMic = mic.status === "ask" || mic.status === "waiting" || mic.status === "problem";
+  // No start without a microphone that was heard on this device: until then « Commencer » gives way to it.
+  const askMic = mic.status === "ask" || mic.status === "waiting" || mic.status === "problem" || mic.status === "untested";
+  const micReady = mic.status === "granted" || mic.status === "heard";
   const privacyNoticeEnabled = isPrivacyNoticeEnabled();
   const voiceAcknowledged = !privacyNoticeEnabled || privacyPreferences?.voiceAndStorageAcknowledged === true;
   const analyticsAllowed = privacyPreferences?.analyticsAllowed === true;
@@ -65,7 +66,7 @@ const WelcomeScreen = ({
   // The video starts on the press itself: the microphone is closed just before, so that it does not change the
   // sound output of the first seconds. The layout only changes on the click, or the button would move away.
   const startIntent = () => { mic.close(); onStartIntent?.(); };
-  const startDisabled = starting || resumeLoading || !videoReady || !voiceAcknowledged || Boolean(HCAPTCHA_ENABLED && !captchaToken);
+  const startDisabled = !micReady || starting || resumeLoading || !videoReady || !voiceAcknowledged || Boolean(HCAPTCHA_ENABLED && !captchaToken);
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-background px-6 py-10 text-center tablet:px-10 max-sm:min-h-[100svh] max-sm:px-4 max-sm:pt-8 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -149,26 +150,14 @@ const WelcomeScreen = ({
           ) : null}
           <MicSetupPanel mic={mic} />
           {askMic ? (
-            <div className="flex flex-col items-center gap-2 max-sm:!mt-auto">
-              <Button
-                size="lg"
-                onClick={mic.start}
-                disabled={!voiceAcknowledged || starting || mic.status === "waiting"}
-                className="min-w-[200px] max-sm:min-h-12 max-sm:w-full"
-              >
-                {uiText("micSetup.allow")}
-              </Button>
-              <Button
-                variant="link"
-                onPointerDown={startIntent}
-                onTouchStart={startIntent}
-                onClick={start}
-                disabled={startDisabled}
-                className="min-h-11 text-muted-foreground"
-              >
-                {uiText("micSetup.skip")}
-              </Button>
-            </div>
+            <Button
+              size="lg"
+              onClick={mic.start}
+              disabled={!voiceAcknowledged || starting || mic.status === "waiting"}
+              className="mt-6 min-w-[200px] max-sm:!mt-auto max-sm:min-h-12 max-sm:w-full"
+            >
+              {uiText(mic.status === "untested" ? "micSetup.testMic" : "micSetup.allow")}
+            </Button>
           ) : (
           <Button
             size="lg"
@@ -198,7 +187,7 @@ const WelcomeScreen = ({
                 setStarting(true);
                 await onResume().finally(() => setStarting(false));
               }}
-              disabled={starting || resumeLoading || !voiceAcknowledged}
+              disabled={!micReady || starting || resumeLoading || !voiceAcknowledged}
               className="min-w-[200px] max-sm:min-h-12 max-sm:w-full"
             >
               {resumeLoading ? uiText("welcome.resumeSearching") : uiText("welcome.resume")}

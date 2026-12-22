@@ -55,6 +55,32 @@ describe("Deepgram token diagnostics", () => {
     expect(stopTrack).toHaveBeenCalledOnce();
   });
 
+  it("keeps the recorder paused when paused before the connection opens, so the header is not lost", async () => {
+    authenticatedFunctionFetch.mockResolvedValue(new Response(JSON.stringify({ key: "temporary-jwt" })));
+    let socket: { readyState: number; onopen?: () => void } | undefined;
+    const calls: string[] = [];
+    const keepSocket = (instance: typeof socket) => { socket = instance; };
+    vi.stubGlobal("WebSocket", class { static OPEN = 1; readyState = 0; constructor() { keepSocket(this); } send() {} close() {} });
+    vi.stubGlobal("MediaRecorder", class {
+      static isTypeSupported() { return true; }
+      state = "inactive";
+      start() { this.state = "recording"; calls.push("start"); }
+      pause() { this.state = "paused"; calls.push("pause"); }
+      resume() { this.state = "recording"; calls.push("resume"); }
+      stop() { this.state = "inactive"; }
+    });
+    const stt = new DeepgramSTT(vi.fn(), { initialStream: { getTracks: () => [] } as unknown as MediaStream });
+    try {
+      await stt.start();
+      stt.pause();
+      socket!.readyState = 1;
+      socket!.onopen!();
+      expect(calls).toEqual(["start", "pause"]);
+      stt.resume();
+      expect(calls).toEqual(["start", "pause", "resume"]);
+    } finally { stt.stop(); }
+  });
+
   it("measures the audio sent, never a pause between two chunks", async () => {
     authenticatedFunctionFetch.mockResolvedValue(new Response(JSON.stringify({ key: "temporary-jwt" })));
     let socket: { readyState: number; onopen?: () => void } | undefined;

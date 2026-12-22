@@ -6,14 +6,13 @@ const ready: AutoOpenMicInput = {
   inCall: true,
   callId: "call-1",
   openingPending: false,
-  greetingDoneCallId: "call-1",
   held: false,
   listeningOrStarting: false,
   memory: EMPTY_AUTO_OPEN_MEMORY,
 };
 
 describe("shouldAutoOpenMic", () => {
-  it("opens once the greeting is saved and said", () => {
+  it("opens as soon as the greeting is saved", () => {
     expect(shouldAutoOpenMic(ready)).toBe(true);
   });
 
@@ -21,10 +20,6 @@ describe("shouldAutoOpenMic", () => {
     expect(shouldAutoOpenMic({ ...ready, openingPending: true })).toBe(false);
   });
 
-  it("waits while the greeting is still being said", () => {
-    expect(shouldAutoOpenMic({ ...ready, greetingDoneCallId: null })).toBe(false);
-    expect(shouldAutoOpenMic({ ...ready, greetingDoneCallId: "call-0" })).toBe(false);
-  });
 
   it("waits while a video, a comment or a cinematic holds the microphone, then opens", () => {
     expect(shouldAutoOpenMic({ ...ready, held: true })).toBe(false);
@@ -53,7 +48,7 @@ describe("shouldAutoOpenMic", () => {
 
   it("opens again on a new call (grid, shortcut, call back)", () => {
     const memory = noteMicCutByPlayer(noteMicOpened(EMPTY_AUTO_OPEN_MEMORY, "call-1"), "call-1");
-    expect(shouldAutoOpenMic({ ...ready, callId: "call-2", greetingDoneCallId: "call-2", memory })).toBe(true);
+    expect(shouldAutoOpenMic({ ...ready, callId: "call-2", memory })).toBe(true);
   });
 
   it("ignores notes without a call id", () => {

@@ -11,6 +11,7 @@ import { describeMicStartError, type MicStartErrorInfo } from "./micStartError";
 export type MicPermission = "granted" | "denied" | "prompt" | "unknown";
 
 const DEVICE_KEY = "ava_mic_device";
+const VERIFIED_KEY = "ava_mic_verified";
 /** A browser that never answers the question must not hold the screen. */
 const QUERY_TIMEOUT_MS = 800;
 
@@ -73,6 +74,18 @@ export function preferredMicId(): string | null {
 /** Kept on this device only, never sent. */
 export function setPreferredMicId(deviceId: string): void {
   try { localStorage.setItem(DEVICE_KEY, deviceId); } catch { /* storage refused: default microphone */ }
+}
+
+/** A voice has been heard on this device: the welcome screen does not ask for a test again. */
+export function isMicVerified(): boolean {
+  try { return localStorage.getItem(VERIFIED_KEY) === "1"; } catch { return false; }
+}
+
+export function setMicVerified(verified: boolean): void {
+  try {
+    if (verified) localStorage.setItem(VERIFIED_KEY, "1");
+    else localStorage.removeItem(VERIFIED_KEY);
+  } catch { /* storage refused: the test comes back on the next visit */ }
 }
 
 /** Adds the player's microphone to a capture. `ideal`: unplugged, the browser takes the default one. */

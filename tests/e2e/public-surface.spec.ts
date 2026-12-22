@@ -84,6 +84,8 @@ test.describe("surface publique déployée", () => {
   });
 
   test("active une invitation sandbox puis la retrouve après rechargement", async ({ page }) => {
+    // A player already heard on this device: the welcome screen goes straight to « Commencer ».
+    await page.addInitScript(() => localStorage.setItem("ava_mic_verified", "1"));
     const fake = await installInvitationFakes(page);
     await page.goto(`/test/${INVITATION_ID}`, { waitUntil: "domcontentloaded" });
 

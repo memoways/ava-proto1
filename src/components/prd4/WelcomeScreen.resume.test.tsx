@@ -18,6 +18,8 @@ const baseProps = {
 describe("WelcomeScreen — reprise", () => {
   it("ne prépare aucune voix pendant la recherche ou lorsqu'une reprise existe", async () => {
     const onResume = vi.fn().mockResolvedValue(undefined);
+    // A microphone already heard on this device: nothing stands before resuming.
+    localStorage.setItem("ava_mic_verified", "1");
     const view = render(
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <WelcomeScreen {...baseProps} resumeLoading resumeAvailable={false} onResume={onResume} />
@@ -30,6 +32,7 @@ describe("WelcomeScreen — reprise", () => {
         <WelcomeScreen {...baseProps} resumeLoading={false} resumeAvailable onResume={onResume} />
       </MemoryRouter>,
     );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Reprendre l’appel" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Reprendre l’appel" }));
     await waitFor(() => expect(onResume).toHaveBeenCalledOnce());
     expect(baseProps.onStart).not.toHaveBeenCalled();

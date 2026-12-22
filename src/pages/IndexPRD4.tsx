@@ -108,7 +108,7 @@ import {
 } from "@/services/overlayVideoSelector";
 import { callLLMWithUsage } from "@/services/openRouterLLM";
 import { holdMicrophone, type MicHold } from "@/services/micHold";
-import { ensureMicBeforeCall, knownMicPermission, MIC_GATE_RELEASE_MS, micConstraints, readMicPermission, stopMicStream, streamMicId } from "@/services/micAccess";
+import { ensureMicBeforeCall, knownMicPermission, MIC_GATE_RELEASE_MS, micConstraints, readMicPermission, setMicVerified, stopMicStream, streamMicId } from "@/services/micAccess";
 import { MicLevelTracker, MIC_SILENT_NOTICE_MS } from "@/services/micLevel";
 import {
   buildVoiceTurnCompletedPayload,
@@ -390,13 +390,25 @@ const IndexPRD4 = () => {
     openingPendingRef.current = pending;
     setOpeningPendingState(pending);
   }, []);
-  // Micro ouvert d'office (C1, lot 1): the call whose greeting has been said, and the per-call memory
-  // (automatic attempt made, microphone cut by the player). `docs/plan_micro_ouvert_d_office.md`.
-  const [greetingDoneCallId, setGreetingDoneCallId] = useState<string | null>(null);
+  // Micro ouvert d'office (C1, lot 1): the per-call memory (automatic attempt made, microphone cut by the
+  // player). `docs/plan_micro_ouvert_d_office.md`.
   const autoOpenMemoryRef = useRef(EMPTY_AUTO_OPEN_MEMORY);
-  const markGreetingDone = useCallback(() => {
-    setGreetingDoneCallId(currentCall(conversationRef.current)?.callStart?.id ?? null);
+  // While a greeting is said, the call microphone is open but paused: the character's voice is never a turn.
+  const greetingHoldRef = useRef<AbortController | null>(null);
+  const [greetingHeld, setGreetingHeld] = useState(false);
+  const holdForGreeting = useCallback((owner: AbortController) => {
+    greetingHoldRef.current = owner;
+    setGreetingHeld(true);
   }, []);
+  /** Only the greeting that holds may release: a newer one keeps its own hold. */
+  const releaseGreeting = useCallback((owner: AbortController) => {
+    if (greetingHoldRef.current !== owner) return;
+    greetingHoldRef.current = null;
+    setGreetingHeld(false);
+    if (handsFreeListeningRef.current && !handsFreeBlockedRef.current && !cinematicHoldsInput(cinematicRef.current)
+      && !handsFreeFinalizingRef.current && !isProcessingRef.current) sttRef.current?.resume();
+  }, []);
+  const [micOpening, setMicOpening] = useState(false);
   const handsFreeTimerRef = useRef<number | null>(null);
   // Latency audit A1: souvenir search started during the end-of-speech silence. It decides nothing.
   const souvenirPrefetchRef = useRef<SouvenirPrefetcher | null>(null);
@@ -777,7 +789,8 @@ const IndexPRD4 = () => {
     initialGreetingRef.current?.abort('experience-cleanup');
     initialGreetingRef.current = null;
     setOpeningPending(false);
-    setGreetingDoneCallId(null);
+    greetingHoldRef.current = null;
+    setGreetingHeld(false);
     detectorRef.current?.stop(); detectorRef.current = null;
     acousticRef.current?.reset(); acousticVoiceRef.current = false;
     streamedVoiceRef.current = null; rescueLifetimeRef.current.abort(); rescueRef.current.clear(); handsFreeNeedsRearmRef.current = false;
@@ -793,7 +806,7 @@ const IndexPRD4 = () => {
     stopSouvenirPrefetchRef.current();
     handsFreeListeningRef.current = false;
     setHandsFreeListening(false);
-    handsFreeOpeningRef.current += 1; handsFreeStartingRef.current = false;
+    handsFreeOpeningRef.current += 1; handsFreeStartingRef.current = false; setMicOpening(false);
     closeMicSilent();
     const stt = sttRef.current;
     sttRef.current = null;
@@ -1829,6 +1842,7 @@ const IndexPRD4 = () => {
     timer.reset(configuredDuration); timer.start();
     openingCommitRef.current = null;
     conversationRef.current = [openingMsg];
+    holdForGreeting(controller);
     setOpeningPending(false);
     gridSelectionLockRef.current = false;
     addMessage(openingMsg);
@@ -1879,18 +1893,19 @@ const IndexPRD4 = () => {
         { status: controller.signal.aborted ? 'cancelled' : 'failed', started: openingStarted });
       console.warn("[PRD4] opening output failed:", err);
     } finally {
+      releaseGreeting(controller);
       if (activeOutputControllerRef.current === controller) activeOutputControllerRef.current = null;
     }
     if (!isCurrent()) return;
 
     setAudioState("idle");
-    markGreetingDone();
   }, [
     activateTTSFallback,
     addMessage,
     cleanupAudio,
     loadSessionVideoSettings,
-    markGreetingDone,
+    holdForGreeting,
+    releaseGreeting,
     prepareCall,
     renderResponseText,
     setAudioState,
@@ -1950,7 +1965,7 @@ const IndexPRD4 = () => {
       // Listening reopens on a clean transcript; nothing said during the hold counts.
       lastTranscriptRef.current = ""; discardedPrefixRef.current = ""; rejectedWordsRef.current = null;
       setUserSubtitle("");
-      if (handsFreeListeningRef.current && !handsFreeFinalizingRef.current && !isProcessingRef.current) sttRef.current?.resume();
+      if (handsFreeListeningRef.current && !handsFreeFinalizingRef.current && !isProcessingRef.current && !greetingHoldRef.current) sttRef.current?.resume();
     }
 
     if (previous.phase === "idle") {
@@ -3965,7 +3980,7 @@ const IndexPRD4 = () => {
   handsFreeTranscriptRef.current = (rawText: string, isFinal: boolean) => {
     const settings = handsFreeSettingsRef.current;
     // A cinematic is announced: nothing the player says starts a turn or interrupts.
-    if (!rawText.trim() || handsFreeBlockedRef.current || cinematicHoldsInput(cinematicRef.current)) return;
+    if (!rawText.trim() || greetingHoldRef.current || handsFreeBlockedRef.current || cinematicHoldsInput(cinematicRef.current)) return;
     // Le micro livre de la parole : le budget de reprise automatique est rendu.
     micRecoveryRef.current.reset(); micGaveUpRef.current = false;
     let text = rawText;
@@ -4079,6 +4094,7 @@ const IndexPRD4 = () => {
     const opening = ++handsFreeOpeningRef.current;
     if (handsFreeListeningRef.current) {
       handsFreeStartingRef.current = false;
+      setMicOpening(false);
       handsFreeNeedsRearmRef.current = false;
       if (micRecoveryTimerRef.current) window.clearTimeout(micRecoveryTimerRef.current);
       micRecoveryTimerRef.current = null;
@@ -4092,6 +4108,9 @@ const IndexPRD4 = () => {
     }
     let initialStream: Promise<MediaStream> | undefined;
     handsFreeStartingRef.current = true;
+    setMicOpening(true);
+    // The greeting keeps its own audio state while the microphone opens beside it.
+    const showMicState = (next: "idle" | "mic_starting") => { if (!greetingHoldRef.current) setAudioState(next); };
     // One automatic attempt per call: any opening, failed or not, counts as it.
     autoOpenMemoryRef.current = noteMicOpened(autoOpenMemoryRef.current, currentCall(conversationRef.current)?.callStart?.id ?? null);
     beginInputTelemetry("hands_free", trigger);
@@ -4100,18 +4119,19 @@ const IndexPRD4 = () => {
         echoCancellation: true, noiseSuppression: true, autoGainControl: true,
       }));
       initialStream?.catch(() => { /* handled by createSTT */ });
-      setAudioState("mic_starting");
+      showMicState("mic_starting");
       setUserSubtitle("");
       handsFreeListeningRef.current = true;
       const stt = await createSTT(initialStream);
       stt.setManualMode(true); // application-owned end of speech
+      if (greetingHoldRef.current) stt.pause();
       const stream = stt.getStream?.();
       micLevelRef.current = new MicLevelTracker();
       micSilentSinceRef.current = null;
       if (stream) {
         // Always listening for voice: in text mode it only gates the end of speech.
         const detector = await createLocalSpeechDetector(stream, (voiced, at) => {
-          if (sttRef.current !== stt || !handsFreeListeningRef.current || handsFreeBlockedRef.current
+          if (sttRef.current !== stt || !handsFreeListeningRef.current || handsFreeBlockedRef.current || greetingHoldRef.current
             || cinematicHoldsInput(cinematicRef.current)) return;
           acousticVoiceRef.current = voiced;
           if (voiced) lastVoicedAtRef.current = at;
@@ -4138,7 +4158,7 @@ const IndexPRD4 = () => {
       }
       preloadRescueRef.current(activeCharacterRef.current, activeVoiceIdRef.current ?? undefined, activeTTSProviderIdRef.current ?? undefined);
       setHandsFreeListening(true);
-      if (!isProcessingRef.current) setAudioState("idle");
+      if (!isProcessingRef.current) showMicState("idle");
       trackEvent("prd4_hands_free_started", { session_id: sessionIdRef.current, trigger, ...handsFreeSettingsRef.current });
     } catch (err) {
       void initialStream?.then((stream) => stream.getTracks().forEach((track) => track.stop())).catch(() => {});
@@ -4161,14 +4181,14 @@ const IndexPRD4 = () => {
       setHandsFreeListening(false);
       teardownSTT();
       incrementPttError();
-      setAudioState("idle");
+      showMicState("idle");
       // Une réouverture automatique qui échoue est retentée avant d'alerter le joueur.
       // A refused permission or a browser without capture will not recover by itself.
       if (micRecoveryRef.current.attempts === 0 || micError.kind === "permission" || micError.kind === "unsupported") {
         toast({ title: sessionUiText(micError.titleKey), description: sessionUiText(micError.descriptionKey), variant: "destructive" });
       } else scheduleMicRecoveryRef.current("rearm_failed");
     } finally {
-      if (handsFreeOpeningRef.current === opening) handsFreeStartingRef.current = false;
+      if (handsFreeOpeningRef.current === opening) { handsFreeStartingRef.current = false; setMicOpening(false); }
     }
   }, [closeMicSilent, beginInputTelemetry, createSTT, finishInputTelemetry, incrementPttError, setAudioState, teardownSTT]);
 
@@ -4187,6 +4207,7 @@ const IndexPRD4 = () => {
     const callId = currentCall(conversationRef.current)?.callStart?.id ?? null;
     if (now - micSilentSinceRef.current < MIC_SILENT_NOTICE_MS || micSilentShownCallRef.current === callId) return;
     micSilentShownCallRef.current = callId;
+    setMicVerified(false);
     micSilentVisibleRef.current = true;
     setMicSilent(true);
     trackEvent("prd4_mic_silent", { session_id: sessionIdRef.current });
@@ -4202,20 +4223,20 @@ const IndexPRD4 = () => {
     void handleToggleHandsFree("player");
   };
 
-  // Micro ouvert d'office (C1, lot 1): once per call, after the greeting, when nothing holds the microphone.
+  // Micro ouvert d'office (C1, lot 1): once per call, as soon as it starts, when nothing holds the microphone.
   useEffect(() => {
     const inCall = state.phase === "conversation_max" && !endedRef.current;
     const held = conversationMicHold({ videoPlaying: Boolean(activeVideo), inConversation: state.phase === "conversation_max", commentOpen: commentActive }).blocked
       || cinematicHoldsInput(cinematic);
     if (!shouldAutoOpenMic({
       handsFree: handsFreeEnabled, inCall, callId: currentCall(conversationRef.current)?.callStart?.id ?? null,
-      openingPending, greetingDoneCallId, held,
+      openingPending, held,
       listeningOrStarting: handsFreeListening || handsFreeListeningRef.current || handsFreeStartingRef.current || handsFreeNeedsRearmRef.current,
       memory: autoOpenMemoryRef.current,
     })) return;
     micRecoveryRef.current.reset(); micGaveUpRef.current = false;
     void handleToggleHandsFree("auto");
-  }, [activeVideo, cinematic, commentActive, greetingDoneCallId, handleToggleHandsFree, handsFreeEnabled, handsFreeListening, openingPending, state.phase]);
+  }, [activeVideo, cinematic, commentActive, handleToggleHandsFree, handsFreeEnabled, handsFreeListening, openingPending, state.phase]);
 
   scheduleMicRecoveryRef.current = (reason: string) => {
     if (endedRef.current) return false;
@@ -4484,6 +4505,7 @@ const IndexPRD4 = () => {
       setActivePortraitUrl(profile.portraitUrl); setSelectedCharacter(target);
       gmCarryOverRef.current = gmCarryOverReducer(gmCarryOverRef.current, { type: 'call_opened' }); pendingPostVideoContextRef.current = null;
       addMessage(opening); setUserSubtitle(''); setMaxSubtitle(text);
+      holdForGreeting(controller);
       // Committed now: the live avatar needs its <video> element before its first line.
       flushSync(() => setPhase('conversation_max'));
       setAudioState(responseOutputRef.current?.mode === 'streaming_avatar' ? 'max_thinking' : 'max_speaking');
@@ -4496,18 +4518,18 @@ const IndexPRD4 = () => {
       const output = await renderResponseText(text, { turnId, turnIndex, characterKey: target,
         voiceId: profile.ttsVoiceId ?? undefined, providerId: asTTSProviderId(profile.ttsProvider) ?? undefined,
         signal: controller.signal, cacheOpening: true });
+      // Said: the player is heard at once, without waiting for the save below.
+      releaseGreeting(controller);
       if (!current()) return;
       opening.delivery = greetingDelivery(turnId, turnIndex, target, text, output);
       handoffSnapshotRef.current = await writeHandoffSnapshot(saved, next, undefined, history, controller.signal);
       if (!current()) return;
       setAudioState('idle');
-      markGreetingDone();
       if (output.status !== 'played') toast({ title: sessionUiText("notice.voiceTitle"), description: sessionUiText("notice.callOpenText"), variant: 'destructive' });
     } catch (error) {
       if (!current()) return;
       if (committed) {
         setAudioState('idle');
-        markGreetingDone();
         toast({ title: sessionUiText("notice.openSaveCheckTitle"), description: sessionUiText("notice.reloadBeforeText"), variant: 'destructive' });
       } else {
         openingCommitRef.current = null;
@@ -4515,6 +4537,7 @@ const IndexPRD4 = () => {
         toast({ title: sessionUiText("notice.callUnavailableTitle"), description: playerErrorText(error, sessionUiText), variant: 'destructive' });
       }
     } finally {
+      releaseGreeting(controller);
       if (initialGreetingRef.current === controller) initialGreetingRef.current = null;
       if (activeOutputControllerRef.current === controller) activeOutputControllerRef.current = null;
       gridSelectionLockRef.current = false;
@@ -4881,7 +4904,7 @@ const IndexPRD4 = () => {
       );
       break;
     case "calling_max":
-      screen = <CallingMaxScreen character={startingCharacterRef.current} situation={selectedEncounterFrameRef.current} portraitUrl={activePortraitUrl} onAnswered={handleAnswered} onHangUp={gridCallRef.current ? handleHangUp : undefined} />;
+      screen = <CallingMaxScreen handsFree={handsFreeEnabled} character={startingCharacterRef.current} situation={selectedEncounterFrameRef.current} portraitUrl={activePortraitUrl} onAnswered={handleAnswered} onHangUp={gridCallRef.current ? handleHangUp : undefined} />;
       break;
     case "line_busy":
       screen = busyLine ? (
@@ -4913,6 +4936,7 @@ const IndexPRD4 = () => {
               handsFree={handsFreeEnabled}
               handsFreeListening={handsFreeListening}
               openingPending={openingPending}
+              micOpening={micOpening}
               onToggleHandsFree={() => {
                 micRecoveryRef.current.reset(); micGaveUpRef.current = false;
                 // The player's own cut holds until the next call.
@@ -4929,7 +4953,7 @@ const IndexPRD4 = () => {
               portraitUrl={activePortraitUrl}
               shortcutCharacters={shortcutTargets}
               onCallCharacter={handleCallShortcut}
-              inputHeld={cinematicHoldsInput(cinematic)}
+              inputHeld={cinematicHoldsInput(cinematic) || (handsFreeEnabled && greetingHeld)}
               cinematicAnnounced={cinematicAnnounced}
               onIgnoreCinematic={() => dispatchCinematicRef.current({ type: "skip" })}
               cinematicOverlay={cinematicOverlayVisible(cinematic)}
