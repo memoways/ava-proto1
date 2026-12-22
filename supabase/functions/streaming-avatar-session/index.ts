@@ -32,6 +32,7 @@ import {
   TAVUS_TRAINING_BUCKET,
   TAVUS_TRAINING_URL_TTL_SECONDS,
 } from "../_shared/streamingAvatarRequest.ts";
+import { keepErrorDetail, withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,7 +63,7 @@ interface AvatarRequest {
   faceId?: string;
 }
 
-serve(async (req) => {
+serve(withHttpSurface("streaming-avatar-session", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   if (req.method === "GET") {
@@ -195,7 +196,8 @@ serve(async (req) => {
     const auth = await requireAdmin(req, corsHeaders);
     if (!auth.ok) return auth.response!;
     if (body.provider !== "tavus") return jsonError("Face training is only available for Tavus", 400);
-    return body.action === "train-face" ? await trainTavusFace(body) : await getTavusFace(body);
+    // Verified admin: the provider message is what the Face studio shows.
+    return keepErrorDetail(body.action === "train-face" ? await trainTavusFace(body) : await getTavusFace(body));
   }
   if (body.action === "check") {
     // Admin configuration check: Tavus test_mode conversation or Anam token, no session, no binding.
@@ -205,11 +207,11 @@ serve(async (req) => {
       return jsonError(`${body.provider} has no configuration check`, 400);
     }
     try {
-      return body.provider === "anam"
+      return keepErrorDetail(body.provider === "anam"
         ? await checkAnam(body.config ?? {})
-        : await checkTavus(body.config ?? {});
+        : await checkTavus(body.config ?? {}));
     } catch (error) {
-      return jsonError(error instanceof Error ? error.message : "Configuration check failed", 502);
+      return keepErrorDetail(jsonError(error instanceof Error ? error.message : "Configuration check failed", 502));
     }
   }
   if (!isUuid(body.sessionId)) return jsonError("Valid Ava sessionId required", 400);
@@ -318,7 +320,7 @@ serve(async (req) => {
       502,
     );
   }
-});
+}, { genericErrors: true, maxBodyBytes: 1024 * 1024 }));
 
 function callerClient(req: Request) {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");

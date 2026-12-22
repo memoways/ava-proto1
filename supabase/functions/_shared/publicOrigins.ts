@@ -10,3 +10,15 @@ export const PUBLIC_ORIGINS: ReadonlySet<string> = new Set([
   DEFAULT_PUBLIC_ORIGIN,
   "https://ava-proto1.lovable.app",
 ]);
+
+/** Lovable preview and editor addresses of this project only, not every Lovable app. */
+const PROJECT_PREVIEW_ORIGIN = /^https:\/\/(?:(?:id-preview|preview)--)?1265958d-b74e-40f2-917d-182fe05163fc\.(?:lovable\.app|lovableproject\.com)$/;
+const LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
+
+/** Audit lot A3c (I10): the only browser origins that may read an Edge Function answer. */
+export function isAllowedOrigin(origin: string): boolean {
+  return PUBLIC_ORIGINS.has(origin)
+    || origin === "https://preview--ava-proto1.lovable.app"
+    || PROJECT_PREVIEW_ORIGIN.test(origin)
+    || LOCAL_ORIGIN.test(origin);
+}

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { DEEPGRAM_DEFAULT_LANGUAGE, DEEPGRAM_DEFAULT_MODEL } from "../_shared/deepgramDefaults.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -11,7 +12,7 @@ const corsHeaders = {
 // and cover a typical game turn, short enough that a leaked token is useless.
 const TOKEN_TTL_SECONDS = 60;
 
-serve(async (req) => {
+serve(withHttpSurface("proxy-stt", async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -75,4 +76,4 @@ serve(async (req) => {
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   }
-});
+}, { genericErrors: true, maxBodyBytes: 64 * 1024 }));

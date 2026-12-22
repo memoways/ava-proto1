@@ -120,6 +120,19 @@ export function diagnose(message: IncidentMessage): Diagnosis {
     };
   }
 
+  if (subject === "volume") {
+    return {
+      severity: 3, files: ["supabase/functions/_shared/gameRequestGuard.ts", "supabase/migrations/20261222200000_edge_rate_caps.sql"],
+      impact: "Une limite globale ou par adresse est à moitié consommée, ou dépassée. Au-delà, des demandes sont refusées.",
+      cause: "Beaucoup plus de demandes que d'habitude : un test de charge, une salle pleine derrière la même adresse, ou un script.",
+      actions: [
+        "Si tu attends du monde (salle, test), demande à Claude de relever le plafond.",
+        "Sinon, colle le prompt ci-dessous dans Claude.",
+      ],
+      fix: "Lire private.edge_rate_counters et private.edge_address_identities, comparer à private.edge_rate_caps.",
+    };
+  }
+
   if (kind === "muted") {
     const steps: Record<string, string> = {
       stt: "La parole du joueur n'arrive pas en texte : la transcription ne rend rien.",

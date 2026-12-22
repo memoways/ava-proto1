@@ -4,6 +4,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { edgeLanguageCode } from "../_shared/locales.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -12,7 +13,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
-serve(async (req) => {
+serve(withHttpSurface("proxy-stt-gradium", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const denied = await enforceGameRequest(req, "proxy-stt-gradium", corsHeaders);
   if (denied) return denied;
@@ -84,7 +85,7 @@ serve(async (req) => {
       const errText = await res.text();
       console.error(`[proxy-stt-gradium] ${res.status}: ${errText.slice(0, 500)}`);
       return new Response(
-        JSON.stringify({ error: `Gradium ${res.status}: ${errText.slice(0, 500)}` }),
+        JSON.stringify({ error: `Gradium ${res.status}` }),
         { status: res.status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
@@ -131,4 +132,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}, { genericErrors: true, maxBodyBytes: 26 * 1024 * 1024 }));

@@ -5,6 +5,7 @@ import { requireAdmin } from "../_shared/adminAuth.ts";
 import { besideQuota } from "../_shared/quotaOverlap.ts";
 import { buildOpenRouterPayload } from "./payload.ts";
 import { PROXY_LLM_MAX_MESSAGE_CHARS, PROXY_LLM_MAX_MESSAGES } from "../_shared/proxyLlmLimits.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -80,7 +81,7 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
   } catch (error) { clean(); throw error; }
 }
 
-serve(async (req) => {
+serve(withHttpSurface("proxy-llm", async (req) => {
   const proxyStartedAt = performance.now();
   const spans = createMonotonicSpans();
   if (req.method === 'OPTIONS') {
@@ -315,4 +316,4 @@ serve(async (req) => {
       }
     );
   }
-});
+}, { genericErrors: true, maxBodyBytes: 1024 * 1024 }));

@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Audit technique, lot A3c : quotas anonymes et surface HTTP] — 2026-12-22
+
+### Security
+- **I6** : plafonds par adresse (hachée) et globaux sur les fonctions payantes, par fenêtre et par jour ; 300 nouvelles identités anonymes par adresse et par 24 h ; alerte de volume par les alertes de panne. Migration `20261222200000_edge_rate_caps.sql` (additive).
+- **I10** : CORS limité aux adresses d'Ava, aux aperçus de ce projet et à `localhost` ; `nosniff`, `no-referrer`, `no-store` ; CORS sur le 504 de `proxy-llm` ; le site public refuse le cadre d'un autre site.
+- **I11** : erreurs génériques avec `request_id` sur les fonctions des joueurs (détail au journal) ; tailles de requête, textes TTS, recherche RAG et `voiceId` bornés.
+
+### Limits
+- En-têtes HTTP du site non réglables chez Lovable. Jeton signé (G2) reporté. Site non publié.
+
 ## [Audit technique, lot A3b : sécurité restante] — 2026-12-22
 
 ### Security

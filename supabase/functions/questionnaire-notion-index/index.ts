@@ -13,6 +13,7 @@ import {
   type NotionPageLike,
   withPeopleNames,
 } from "../_shared/questionnaireNotionIndex.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -72,7 +73,7 @@ async function peopleNames(ids: string[]): Promise<Map<string, string>> {
   return names;
 }
 
-serve(async (req) => {
+serve(withHttpSurface("questionnaire-notion-index", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const auth = await requireAdmin(req, corsHeaders);
   if (!auth.ok) return auth.response!;
@@ -84,4 +85,4 @@ serve(async (req) => {
     console.error("[questionnaire-notion-index]", error);
     return json({ success: false, error: String(error) }, 502);
   }
-});
+}));

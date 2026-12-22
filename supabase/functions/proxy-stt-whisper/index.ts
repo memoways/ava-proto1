@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { edgeLanguageCode } from "../_shared/locales.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,7 +9,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-serve(async (req) => {
+serve(withHttpSurface("proxy-stt-whisper", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   const denied = await enforceGameRequest(req, "proxy-stt-whisper", corsHeaders);
   if (denied) return denied;
@@ -52,7 +53,8 @@ serve(async (req) => {
 
     if (!res.ok) {
       const errText = await res.text();
-      return new Response(JSON.stringify({ error: `Whisper ${res.status}: ${errText.slice(0, 500)}` }), {
+      console.error(`[proxy-stt-whisper] ${res.status}: ${errText.slice(0, 500)}`);
+      return new Response(JSON.stringify({ error: `Whisper error: ${res.status}` }), {
         status: res.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -76,4 +78,4 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}, { genericErrors: true, maxBodyBytes: 26 * 1024 * 1024 }));

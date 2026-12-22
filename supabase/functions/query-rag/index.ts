@@ -9,6 +9,8 @@ import {
   isRagEmbeddingProfileId,
   type RagEmbeddingProfile,
 } from "../_shared/ragProfiles.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
+import { boundedInteger, RAG_MAX_MATCH_COUNT, RAG_MAX_RETRIEVE_K, RAG_QUERY_MAX_CHARS } from "../_shared/inputBounds.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -153,7 +155,7 @@ function getServiceClient() {
 }
 const activeProfileCache = createTtlCache<{ data: { active_profile: unknown } | null; error: { message: string } | null }>(RAG_PROFILE_CACHE_MS);
 
-serve(async (req) => {
+serve(withHttpSurface("query-rag", async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const requestStartedAt = performance.now();
   const spans = createMonotonicSpans();
@@ -177,7 +179,7 @@ serve(async (req) => {
     const supabase = getServiceClient();
 
     const body: RAGRequest = await req.json();
-    const userQuery = (body.query || body.user_message || "").trim();
+    const userQuery = (body.query || body.user_message || "").trim().slice(0, RAG_QUERY_MAX_CHARS);
     if (!userQuery) {
       return afterQuota(new Response(JSON.stringify({ error: 'Query is required' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -204,7 +206,7 @@ serve(async (req) => {
 
     // Combine recent context for better semantic match (only when no rewritten query was supplied)
     const searchInput = body.recent_context && !body.query
-      ? `${userQuery}\n\nContexte récent: ${body.recent_context}`
+      ? `${userQuery}\n\nContexte récent: ${String(body.recent_context).slice(0, RAG_QUERY_MAX_CHARS)}`
       : userQuery;
 
     const { data: indexState, error: indexStateError } = await activeProfileRead;
@@ -216,8 +218,8 @@ serve(async (req) => {
     }
     const profile = getRagEmbeddingProfile(indexState.active_profile);
     const provider: "voyage" | "openai" = profile.provider;
-    const matchCount = body.match_count ?? 5;
-    const retrieveK = Math.max(matchCount, body.retrieve_k ?? 15);
+    const matchCount = boundedInteger(body.match_count, 5, 1, RAG_MAX_MATCH_COUNT);
+    const retrieveK = boundedInteger(body.retrieve_k, 15, matchCount, RAG_MAX_RETRIEVE_K);
     const matchThreshold = body.match_threshold ?? 0.3;
     const useRerank = body.rerank !== false && !!VOYAGE_API_KEY;
     const RERANK_MODELS = ["rerank-3", "rerank-3-lite", "rerank-2.5", "rerank-2.5-lite"] as const;
@@ -354,4 +356,4 @@ serve(async (req) => {
       status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
-});
+}, { genericErrors: true, maxBodyBytes: 512 * 1024 }));

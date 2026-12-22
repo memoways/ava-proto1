@@ -13,6 +13,7 @@ import {
   resolveNotionProperties,
   type SyncQuestionnairePayload,
 } from "../_shared/questionnaireNotionProps.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -138,7 +139,7 @@ async function syncFrenchReading(req: Request, sessionId: string | null): Promis
   return json({ success: true, notionPageId: row.id, written: Object.keys(allProps), skipped_props: skipped, property_ids });
 }
 
-serve(async (req) => {
+serve(withHttpSurface("sync-questionnaire", async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -203,4 +204,4 @@ serve(async (req) => {
     console.error("[Notion] Error:", error);
     return json({ error: String(error) }, 500);
   }
-});
+}, { genericErrors: true, maxBodyBytes: 2 * 1024 * 1024 }));

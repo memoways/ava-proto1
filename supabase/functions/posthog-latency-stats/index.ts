@@ -1,6 +1,7 @@
 import { numberOrNull } from "../_shared/telemetryNumbers.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { requireAdmin } from "../_shared/adminAuth.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -254,7 +255,7 @@ function aggregate(rows: EventRow[], range: { period: string; from: Date; to: Da
   };
 }
 
-serve(async (req) => {
+serve(withHttpSurface("posthog-latency-stats", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
@@ -362,4 +363,4 @@ serve(async (req) => {
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "PostHog indisponible", code: "posthog_unavailable" }, 502);
   }
-});
+}));

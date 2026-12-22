@@ -19,6 +19,7 @@ import {
   parseGumletVideo,
   VIDEOS_DATABASE_ID,
 } from "../_shared/gumletImport.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -66,7 +67,7 @@ async function gumlet(path: string, key: string, body?: unknown): Promise<Record
   return await res.json();
 }
 
-serve(async (req) => {
+serve(withHttpSurface("deposit-cinematic", async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   const auth = await requireAdmin(req, corsHeaders);
@@ -151,4 +152,4 @@ serve(async (req) => {
     console.error('[deposit-cinematic]', error);
     return json({ error: (error as Error).message, ...asset }, 500);
   }
-});
+}));

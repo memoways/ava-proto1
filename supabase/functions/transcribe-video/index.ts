@@ -21,6 +21,7 @@ import {
   pickAudioRendition,
   TRANSCRIBE_VIDEO_MODEL,
 } from "../_shared/videoTranscription.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -83,7 +84,7 @@ async function callModel(apiKey: string, audioBase64: string) {
   return res;
 }
 
-serve(async (req) => {
+serve(withHttpSurface("transcribe-video", async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   const auth = await requireAdmin(req, corsHeaders);
@@ -177,4 +178,4 @@ serve(async (req) => {
     if (err instanceof TranscribeError) return json({ error: message }, err.status);
     return json({ error: message }, message === 'transcription_too_long' ? 413 : 502);
   }
-});
+}));

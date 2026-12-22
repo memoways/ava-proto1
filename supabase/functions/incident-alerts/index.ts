@@ -6,6 +6,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/adminAuth.ts";
 import { incidentTelegram, sendTelegram, type IncidentMessage } from "../_shared/incidentAlerts.ts";
+import { withHttpSurface } from "../_shared/httpSurface.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -18,7 +19,7 @@ const RETRY_DELAYS_MS = [3_000, 10_000];
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-serve(async (req) => {
+serve(withHttpSurface("incident-alerts", async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   try {
     const body = await req.json().catch(() => ({})) as { action?: unknown };
@@ -62,4 +63,4 @@ serve(async (req) => {
     console.error('[incident-alerts]', (error as Error).message);
     return json({ error: 'internal_error' }, 500);
   }
-});
+}));

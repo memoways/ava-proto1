@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isGameGuardDisabled, unguardedRequestWarning } from "./gameGuardMode.ts";
+import { anonymousUserId, capClientKey } from "./edgeCaps.ts";
 
 interface RateLimitResult {
   allowed: boolean;
@@ -84,5 +85,45 @@ export async function enforceGameRequest(
     });
   }
 
-  return null;
+  return enforceSharedCaps(req, bucket, authorization, corsHeaders);
+}
+
+/**
+ * Audit lot A3c (I6): caps per address and for everyone, since an anonymous
+ * identity can be created at will. A failing check never blocks a call: the
+ * per-identity quota above still applies, and the failure is logged.
+ */
+async function enforceSharedCaps(
+  req: Request,
+  bucket: string,
+  authorization: string,
+  corsHeaders: Record<string, string>,
+): Promise<Response | null> {
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !serviceKey) {
+      console.error("[game-guard] service key missing: address and global caps NOT applied");
+      return null;
+    }
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await admin.rpc("consume_edge_rate_limit", {
+      p_bucket: bucket,
+      p_client_key: await capClientKey(req.headers),
+      p_user_id: anonymousUserId(authorization),
+    });
+    if (error) {
+      console.error(`[game-guard] ${bucket} caps unavailable, NOT applied:`, error.code, error.message);
+      return null;
+    }
+    const cap = data as unknown as { allowed?: boolean; scope?: string; retry_after?: number };
+    if (cap?.allowed !== false) return null;
+    console.warn(`[game-guard] ${bucket} refused by the ${cap.scope} cap`);
+    return jsonError("Rate limit exceeded", 429, corsHeaders, {
+      "Retry-After": String(Math.max(1, cap.retry_after ?? 60)),
+    });
+  } catch (error) {
+    console.error(`[game-guard] ${bucket} caps failed, NOT applied:`, error);
+    return null;
+  }
 }
