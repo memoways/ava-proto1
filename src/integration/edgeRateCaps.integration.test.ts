@@ -94,10 +94,13 @@ describe("caps per address and global (audit lot A3c)", () => {
 
   it("opens again after the window, and keeps the day cap", async () => {
     await caps("address_window = 2, global_window = 50, address_day = 3, global_day = 1000");
+    const nextWindow = () => db.exec("update private.edge_rate_counters set window_started_at = window_started_at - interval '61 seconds' where period = 'window'");
     await consume("proxy-llm", A);
     await consume("proxy-llm", A);
+    // Refused by the window: not counted in the day.
     expect((await consume("proxy-llm", A)).allowed).toBe(false);
-    await db.exec("update private.edge_rate_counters set window_started_at = window_started_at - interval '61 seconds'");
+    await nextWindow();
+    expect((await consume("proxy-llm", A)).allowed).toBe(true);
     const refused = await consume("proxy-llm", A);
     expect(refused).toMatchObject({ allowed: false, scope: "address" });
     expect(refused.retry_after).toBeGreaterThan(3600);
