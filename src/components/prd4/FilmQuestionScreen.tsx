@@ -1,4 +1,5 @@
 /** PRD4 — Écran 2 : As-tu vu le film ? */
+import type { MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import type { FilmAnswer } from "@/types";
 import grangeAsset from "@/assets/ou-est-ava-grange.jpg.asset.json";
@@ -11,6 +12,8 @@ interface Props {
 
 const FilmQuestionScreen = ({ onAnswer }: Props) => {
   const uiText = useUiText();
+  // The second click of a double click on the card's « Retour » must not change the answer.
+  const answer = (value: FilmAnswer) => (event: MouseEvent) => { if (event.detail < 2) onAnswer(value); };
   return (
     <section className="relative min-h-screen bg-background max-sm:min-h-[100svh]" aria-label={uiText("film.question")}>
       {/* Phones get their own picture, cropped to fill the portrait screen with the characters centred.
@@ -28,10 +31,10 @@ const FilmQuestionScreen = ({ onAnswer }: Props) => {
       <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background/95 to-transparent max-sm:h-1/4" />
       <div className="relative flex min-h-screen items-end justify-center px-6 pb-12 pt-10 sm:pb-20 max-sm:min-h-[100svh] max-sm:px-4 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="grid w-full max-w-xl grid-cols-2 gap-3">
-          <Button size="lg" onClick={() => onAnswer("vu")} className="h-auto min-h-12 whitespace-normal px-6 py-3 max-sm:px-2">
+          <Button size="lg" onClick={answer("vu")} className="h-auto min-h-12 whitespace-normal px-6 py-3 max-sm:px-2">
             {uiText("film.seen")}
           </Button>
-          <Button variant="outline" size="lg" onClick={() => onAnswer("pas_vu")} className="h-auto min-h-12 whitespace-normal border-foreground/40 bg-background/80 px-6 py-3 max-sm:px-2">
+          <Button variant="outline" size="lg" onClick={answer("pas_vu")} className="h-auto min-h-12 whitespace-normal border-foreground/40 bg-background/80 px-6 py-3 max-sm:px-2">
             {uiText("film.notSeen")}
           </Button>
         </div>

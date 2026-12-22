@@ -22,6 +22,7 @@ export type GamePhase =
 export type ExperiencePhase =
   | "welcome"
   | "film_question"
+  | "film_card"
   | "teaser"
   | "volunteer_briefing"
   | "character_select"

@@ -173,6 +173,7 @@ import {
   type Locale,
 } from "@/services/locale";
 import FilmQuestionScreen from "@/components/prd4/FilmQuestionScreen";
+import FilmCardScreen from "@/components/prd4/FilmCardScreen";
 import TransitionScreen from "@/components/prd4/TransitionScreen";
 import CharacterSelectScreen from "@/components/prd4/CharacterSelectScreen";
 import CallingMaxScreen from "@/components/prd4/CallingMaxScreen";
@@ -901,22 +902,28 @@ const IndexPRD4 = () => {
     (a: FilmAnswer) => {
       setFilmAnswer(a);
       trackEvent("prd4_film_answered", { answer: a });
-      setPhase("character_select");
+      setPhase("film_card");
     },
     [setFilmAnswer, setPhase],
   );
-  const handleTeaserContinue = useCallback(() => {
+  // Set while the card is shown again after a replay of the introduction: the film answer is kept.
+  const [filmCardReview, setFilmCardReview] = useState(false);
+  const leaveTeaser = useCallback((skipped: boolean) => {
     if (phaseRef.current !== 'teaser') return;
-    if (!introductionReviewRef.current) markTeaserSeen(false);
-    setPhase(introductionReviewRef.current ? "character_select" : "film_question");
+    const review = introductionReviewRef.current;
     introductionReviewRef.current = false;
+    if (!review) markTeaserSeen(skipped);
+    const answered = hasSeenFilmRef.current === "vu" || hasSeenFilmRef.current === "pas_vu";
+    setFilmCardReview(review);
+    setPhase(!review ? "film_question" : answered ? "film_card" : "character_select");
   }, [setPhase, markTeaserSeen]);
-  const handleTeaserSkip = useCallback(() => {
-    if (phaseRef.current !== 'teaser') return;
-    if (!introductionReviewRef.current) markTeaserSeen(true);
-    setPhase(introductionReviewRef.current ? "character_select" : "film_question");
-    introductionReviewRef.current = false;
-  }, [setPhase, markTeaserSeen]);
+  const leaveFilmCard = useCallback((next: "character_select" | "film_question") => {
+    setPhase(next);
+    // On a small screen the player may have scrolled down to the buttons.
+    window.scrollTo(0, 0);
+  }, [setPhase]);
+  const handleTeaserContinue = useCallback(() => leaveTeaser(false), [leaveTeaser]);
+  const handleTeaserSkip = useCallback(() => leaveTeaser(true), [leaveTeaser]);
 
   // ---- Character select / Calling -------------------------------------------
   const activateTTSFallback = useCallback(async (reason: string) => {
@@ -4843,6 +4850,15 @@ const IndexPRD4 = () => {
     case "volunteer_briefing":
     case "film_question":
       screen = <FilmQuestionScreen onAnswer={handleFilmAnswer} />;
+      break;
+    case "film_card":
+      screen = (
+        <FilmCardScreen
+          answer={state.hasSeenFilm === "vu" ? "vu" : "pas_vu"}
+          onContinue={() => leaveFilmCard("character_select")}
+          onBack={filmCardReview ? undefined : () => leaveFilmCard("film_question")}
+        />
+      );
       break;
     case "transition_max":
       screen = <TransitionScreen onContinue={handleAnswered} />;

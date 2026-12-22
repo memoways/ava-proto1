@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cartons après « film vu / pas vu »] — 2026-12-22
+
+### Added
+- Après la question du film, un carton de mission adapté à la réponse (textes de Romed), lu au rythme du joueur, avec « Continuer » et « Retour ». Il revient aussi après « Revoir la vidéo d'introduction ».
+- Migration `20261222234500_translations_film_card.sql` (anglais et allemand, données seulement).
+
+### Limits
+- Aucun essai sur appareil réel. Traductions non validées. Site non publié.
+
 ## [Micro prêt avant l'appel] — 2026-12-22
 
 ### Added

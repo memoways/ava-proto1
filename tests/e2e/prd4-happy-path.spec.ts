@@ -881,9 +881,10 @@ async function installNetworkFakes(
   };
 }
 
-/** Choix film après l'introduction ; l'ancien briefing est masqué. */
+/** Choix film après l'introduction, puis son carton ; l'ancien briefing est masqué. */
 async function answerFilmQuestion(page: Page) {
   await page.getByRole("button", { name: "Je n'ai pas vu le film", exact: true }).click();
+  await page.getByRole("button", { name: "Continuer", exact: true }).click();
 }
 
 const HANDOFF_TURNS = [
@@ -1293,6 +1294,7 @@ test.describe("langue M3b : écrans joueur dans la langue de la session", () => 
     await page.getByRole("button", { name: english["welcome.start"] }).click();
     await page.getByRole("button", { name: /Passer/ }).click();
     await page.getByRole("button", { name: english["film.notSeen"], exact: true }).click();
+    await page.getByRole("button", { name: english["filmCard.continue"], exact: true }).click();
     await expect(page.getByText(english["characters.prompt"])).toBeVisible();
     await page.getByRole("button", { name: "EN Appeler Max", exact: true }).click();
     await expect(page.getByRole("img", { name: "EN Portrait d’Max" })).toBeVisible({ timeout: 10_000 });
@@ -1351,6 +1353,7 @@ test.describe("langue M10 : parcours anglais complet, services simulés", () => 
     await page.getByRole("button", { name: english["welcome.start"] }).click();
     await page.getByRole("button", { name: /Passer/ }).click();
     await page.getByRole("button", { name: english["film.notSeen"], exact: true }).click();
+    await page.getByRole("button", { name: english["filmCard.continue"], exact: true }).click();
     await expect(page.getByText(english["characters.prompt"])).toBeVisible();
     await page.getByRole("button", { name: "EN Appeler Max", exact: true }).click();
     await expect(page.getByRole("img", { name: "EN Portrait d’Max" })).toBeVisible({ timeout: 10_000 });
@@ -1433,6 +1436,9 @@ test.describe("langue M9b : parcours allemand complet, services simulés", () =>
     await page.getByRole("button", { name: german["welcome.start"] }).click();
     await page.getByRole("button", { name: /Passer/ }).click();
     await page.getByRole("button", { name: german["film.notSeen"], exact: true }).click();
+    await expect(page.getByTestId("film-card")).toBeVisible();
+    expect(await unmarkedLines(page)).toEqual([]);
+    await page.getByRole("button", { name: german["filmCard.continue"], exact: true }).click();
     await expect(page.getByText(german["characters.prompt"])).toBeVisible();
     // Only the names of the characters stay as written.
     expect(await unmarkedLines(page)).toEqual(["Max", "Emma", "Ava", "Léo"]);
@@ -1576,8 +1582,13 @@ for (const answer of ["vu", "pas_vu"] as const) {
     await page.getByRole("button", { name: "Commencer" }).click();
     await page.getByRole("button", { name: /Passer/ }).click();
     await page.getByRole("button", { name: answer === "vu" ? "J'ai vu le film" : "Je n'ai pas vu le film", exact: true }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await page.getByRole("button", { name: "Revoir la vidéo d’introduction" }).click();
     await page.getByRole("button", { name: /Passer/ }).click();
+    // The replay ends on the same card, without a way to change the answer.
+    await expect(page.getByTestId("film-card")).toContainText(answer === "vu" ? "Le procès-verbal correspond au film." : "Pose-leur des questions");
+    await expect(page.getByRole("button", { name: "Retour", exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await page.getByRole("button", { name: "Appeler Max" }).click();
     await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
     await page.getByRole("button", { name: "Arrêter l'enregistrement" }).click();
@@ -1587,6 +1598,42 @@ for (const answer of ["vu", "pas_vu"] as const) {
     )).toBe(true);
   });
 }
+
+const FILM_CARD_START = ["La protogynie est un phénomène mondial.", "Les services officiels sont débordés, même la police.",
+  "Tu fais partie d’un groupe de bénévoles qui apporte un soutien aux personnes traumatisées.",
+  "Hier, la famille a appelé la police pour tout avouer."];
+const FILM_CARD_SEEN = [...FILM_CARD_START, "Le procès-verbal correspond au film.", "Ils ont besoin de parler.",
+  "Aborde les thèmes qui te semblent importants."];
+const FILM_CARD_NOT_SEEN = [...FILM_CARD_START, "Ils ont besoin de parler.",
+  "Pose-leur des questions pour comprendre ce qui s’est passé.", "Et approfondis les thèmes qui te semblent importants."];
+
+test("carton après la question du film : un texte par réponse, retour pour changer d'avis @iphone @ipad", async ({ page }, testInfo) => {
+  await installNetworkFakes(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await page.getByRole("button", { name: /Passer/ }).click();
+  const lines = page.getByTestId("film-card").locator("p > span");
+  const onScreen = async () => {
+    const height = await page.evaluate(() => window.innerHeight);
+    for (const name of ["Continuer", "Retour"]) {
+      const box = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y + box.height).toBeLessThanOrEqual(height);
+    }
+  };
+  await page.getByRole("button", { name: "J'ai vu le film", exact: true }).click();
+  await expect(lines).toHaveText(FILM_CARD_SEEN);
+  await expect(page.getByTestId("film-card")).toBeFocused();
+  await onScreen();
+  await page.screenshot({ path: testInfo.outputPath("carton-film-vu.png"), animations: "disabled" });
+  await page.getByRole("button", { name: "Retour", exact: true }).click();
+  await page.getByRole("button", { name: "Je n'ai pas vu le film", exact: true }).click();
+  await expect(lines).toHaveText(FILM_CARD_NOT_SEEN);
+  await onScreen();
+  await page.screenshot({ path: testInfo.outputPath("carton-film-pas-vu.png"), animations: "disabled" });
+  await page.getByRole("button", { name: "Continuer", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Appeler Max" })).toBeVisible();
+});
 
 test("le teaser démarre automatiquement avec le son puis Passer coupe tout", async ({ page }, testInfo) => {
   await installNetworkFakes(page);

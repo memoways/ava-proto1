@@ -35,6 +35,8 @@ const INVITE = "src/components/ExternalTestAccessGate.tsx";
 const INVITE_ERRORS = "src/services/externalTestInvitations.ts";
 const WELCOME = "src/components/prd4/WelcomeScreen.tsx";
 const FILM = "src/components/prd4/FilmQuestionScreen.tsx";
+const FILM_CARD = "src/components/prd4/FilmCardScreen.tsx";
+const FILM_CARD_SCREEN = "Carton après la question du film";
 const BRIEFING = "src/components/prd4/VolunteerBriefingScreen.tsx";
 const BRIEFING_CARDS = "src/services/volunteerBriefing.ts";
 const CHARACTERS = "src/components/prd4/CharacterSelectScreen.tsx";
@@ -158,6 +160,18 @@ export const UI_CATALOG = {
   "film.seen": { fr: "J'ai vu le film", screen: "Question du film", file: FILM },
   "film.notSeen": { fr: "Je n'ai pas vu le film", screen: "Question du film", file: FILM },
   "film.imageAlt": { fr: "Les quatre personnages d’Où est Ava ? dans la grange", screen: "Question du film", file: FILM },
+
+  "filmCard.world": { fr: "La protogynie est un phénomène mondial.", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Texte de Romed, sur les deux cartons. « Protogynie » : la transformation au cœur du film." },
+  "filmCard.overwhelmed": { fr: "Les services officiels sont débordés, même la police.", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Les deux cartons." },
+  "filmCard.volunteer": { fr: "Tu fais partie d’un groupe de bénévoles qui apporte un soutien aux personnes traumatisées.", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Les deux cartons. Rôle du joueur : ne pas ajouter de lien avec la police." },
+  "filmCard.confession": { fr: "Hier, la famille a appelé la police pour tout avouer.", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Les deux cartons." },
+  "filmCard.report": { fr: "Le procès-verbal correspond au film.", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Film vu seulement. Procès-verbal de la police." },
+  "filmCard.needToTalk": { fr: "Ils ont besoin de parler.", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Les deux cartons. « Ils » : la famille." },
+  "filmCard.topicsSeen": { fr: "Aborde les thèmes qui te semblent importants.", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Film vu seulement." },
+  "filmCard.askNotSeen": { fr: "Pose-leur des questions pour comprendre ce qui s’est passé.", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Film pas vu seulement." },
+  "filmCard.topicsNotSeen": { fr: "Et approfondis les thèmes qui te semblent importants.", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Film pas vu seulement, suite de la phrase précédente." },
+  "filmCard.continue": { fr: "Continuer", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Mène au choix du personnage." },
+  "filmCard.back": { fr: "Retour", screen: FILM_CARD_SCREEN, file: FILM_CARD, note: "Revient à la question du film." },
 
   "briefing.roleTitle": { fr: "Tu es bénévole.", screen: "Briefing", file: BRIEFING_CARDS, note: "Carte 1. Rôle du joueur : ne pas réécrire, traduire tel quel." },
   "briefing.roleText1": { fr: "Tu fais partie d'un dispositif de soutien aux personnes qui viennent de vivre un événement traumatique.", screen: "Briefing", file: BRIEFING_CARDS },
