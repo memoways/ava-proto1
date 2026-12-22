@@ -82,6 +82,10 @@ Découpage prévu, à ajuster après A1 et A2 :
 ## Chantier B — Système de design et navigation de l'admin
 
 ### Lot B1 — Maquette cliquable (aucun code dans l'app)
+**Fait le 22 décembre 2026, à valider par Ulrich, puis Romed et Benoît** : [maquette](maquettes/admin_lot_b1.html),
+[captures](captures/admin_maquette_lot_b1/). B2 ne démarre qu'après cette validation :
+[prompt B2](prompt_reprise_admin_design_system_lot_b2.md).
+
 Une page HTML autonome, sombre et claire, à valider par Ulrich, puis Romed et Benoît. Skills : `design:design-system`,
 `design:design-critique`, `design:accessibility-review`, `design:ux-copy`. Elle montre :
 - **Les surfaces** : fond, carte, champ nettement distincts (contour de champ ≥ 3:1), onglet actif évident.
