@@ -56,7 +56,7 @@ import { derivePerformanceIntent, logPerformanceIntent, pacingEntryFor, pacingFr
 import { getSpeechPerformanceSettings, loadSpeechPerformanceSettings } from '@/services/tts/speechPerformanceSettings';
 import { getAudioContextState, installAudioGestureUnlock, unlockAudioPlayback } from "@/services/audioPlayback";
 import { disableScreenWakeLock, enableScreenWakeLock } from "@/services/screenWakeLock";
-import { describeMicStartError } from "@/services/micStartError";
+import { describeMicStartError, type MicStartErrorInfo } from "@/services/micStartError";
 import {
   getGameplaySettings,
   CALL_SHORTCUT_DEFAULT_EXCHANGES,
@@ -108,9 +108,12 @@ import {
 } from "@/services/overlayVideoSelector";
 import { callLLMWithUsage } from "@/services/openRouterLLM";
 import { holdMicrophone, type MicHold } from "@/services/micHold";
+import { ensureMicBeforeCall, knownMicPermission, micConstraints, readMicPermission } from "@/services/micAccess";
+import { MicLevelTracker, MIC_SILENT_NOTICE_MS } from "@/services/micLevel";
 import {
   buildVoiceTurnCompletedPayload,
   createVoiceTurnId,
+  detectBrowserFamily,
   recordVoiceTurnCompleted,
   recordVoiceTurnV2,
   recordVoiceError,
@@ -146,6 +149,7 @@ import {
 } from "@/services/streamingAvatar";
 
 import WelcomeScreen from "@/components/prd4/WelcomeScreen";
+import { MicGate, MicSilentNotice } from "@/components/prd4/MicSetupPanel";
 import {
   getLocaleServices,
   getLocaleSettings,
@@ -427,6 +431,16 @@ const IndexPRD4 = () => {
   const handsFreeWordsTextRef = useRef("");
   const detectorRef = useRef<Awaited<ReturnType<typeof createLocalSpeechDetector>>>(null);
   const acousticVoiceRef = useRef(false);
+  /** What the open microphone has heard; a silent one is shown once per call. */
+  const micLevelRef = useRef(new MicLevelTracker());
+  const micSilentSinceRef = useRef<number | null>(null);
+  const micSilentShownCallRef = useRef<string | null>(null);
+  const micSilentVisibleRef = useRef(false);
+  const noteMicLevelRef = useRef<(rms: number, speechLike: boolean) => void>(() => {});
+  const [micSilent, setMicSilent] = useState(false);
+  /** Microphone checked between the choice of a character and the ringing. */
+  const [micGate, setMicGate] = useState<{ error: MicStartErrorInfo | null; go: () => void } | null>(null);
+  const micGateRunRef = useRef(0);
   const lastTranscriptRef = useRef("");
   const discardedPrefixRef = useRef("");
   /** Words heard during the character's turn and refused as an interruption. */
@@ -1410,7 +1424,29 @@ const IndexPRD4 = () => {
     return ticket;
   }, [openCallOutput, resolveCallOutput]);
 
-  const handleSelectCharacter = useCallback((character: RuntimeCharacter, profile: CharacterRuntimeReadiness | null) => {
+  // Known early, so that the click on a character reaches the browser's question without waiting.
+  useEffect(() => { void readMicPermission(); }, []);
+
+  /** Runs `go` once the microphone is allowed. Called from a click; nothing is reserved before it answers. */
+  const withMicReady = useCallback((go: () => void) => {
+    const run = ++micGateRunRef.current;
+    const check = ensureMicBeforeCall();
+    if (!check) { setMicGate(null); go(); return; }
+    setMicGate({ error: null, go });
+    void check.then((error) => {
+      if (micGateRunRef.current !== run) return;
+      if (error) {
+        trackEvent("prd4_mic_gate_blocked", { session_id: sessionIdRef.current, kind: error.kind, error_name: error.name });
+        setMicGate({ error, go });
+        return;
+      }
+      setMicGate(null);
+      go();
+    });
+  }, []);
+  const leaveMicGate = useCallback(() => { micGateRunRef.current += 1; setMicGate(null); }, []);
+
+  const beginCall = useCallback((character: RuntimeCharacter, profile: CharacterRuntimeReadiness | null) => {
     if (gridSelectionLockRef.current || closeWriteRef.current || callSaveIssueRef.current) return;
     gridSelectionLockRef.current = true;
     gridCallRef.current = Boolean(sessionIdRef.current);
@@ -1430,6 +1466,12 @@ const IndexPRD4 = () => {
     });
     roomGateRef.current.track(callPreparationRef.current);
   }, [prepareCall, setPhase, setSelectedCharacter, startGridPreparation]);
+
+  // Every call goes through here: grid, shortcut of the call screen, busy line.
+  const handleSelectCharacter = useCallback((character: RuntimeCharacter, profile: CharacterRuntimeReadiness | null) => {
+    if (gridSelectionLockRef.current || closeWriteRef.current || callSaveIssueRef.current) return;
+    withMicReady(() => beginCall(character, profile));
+  }, [beginCall, withMicReady]);
 
   // Video and extract rules (back-office) live in refs: every path that opens a session in this page, new or
   // resumed, must load them, or extracts stay off and cinematics are never laid over the reply. Never awaited.
@@ -1823,7 +1865,7 @@ const IndexPRD4 = () => {
     const telemetry = createVoiceTurnV2({
       session_id: sessionIdRef.current, turn_id: createVoiceTurnId(sessionIdRef.current, turnIndex), turn_index: turnIndex,
       character: activeCharacterRef.current, environment_id: runtime.environmentId, context_type: runtime.contextType,
-      input_mode: mode, latency_origin: "capture_start", ...(micOpen ? { mic_open: micOpen } : {}),
+      input_mode: mode, latency_origin: "capture_start", ...(micOpen ? { mic_open: micOpen, mic_state: { browser: detectBrowserFamily().browser_name, permission: knownMicPermission(), level: "untested" as const } } : {}),
     }, performance.now(), recordVoiceTurnV2);
     inputTelemetryRef.current = telemetry;
     return telemetry;
@@ -3597,7 +3639,7 @@ const IndexPRD4 = () => {
     let initialStream: Promise<MediaStream> | undefined;
     beginInputTelemetry("push_to_talk");
     try {
-      initialStream = navigator.mediaDevices?.getUserMedia({ audio: true });
+      initialStream = navigator.mediaDevices?.getUserMedia(micConstraints(true));
       initialStream?.catch(() => { /* handled below when createSTT awaits it */ });
       // Always start a fresh STT per turn for robustness (avoid stale WS, paused state, etc.)
       const nextTurn = conversationRef.current.filter((m) => m.role === "user").length + 1;
@@ -4008,9 +4050,9 @@ const IndexPRD4 = () => {
     autoOpenMemoryRef.current = noteMicOpened(autoOpenMemoryRef.current, currentCall(conversationRef.current)?.callStart?.id ?? null);
     beginInputTelemetry("hands_free", trigger);
     try {
-      initialStream = navigator.mediaDevices?.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      });
+      initialStream = navigator.mediaDevices?.getUserMedia(micConstraints({
+        echoCancellation: true, noiseSuppression: true, autoGainControl: true,
+      }));
       initialStream?.catch(() => { /* handled by createSTT */ });
       setAudioState("mic_starting");
       setUserSubtitle("");
@@ -4018,6 +4060,8 @@ const IndexPRD4 = () => {
       const stt = await createSTT(initialStream);
       stt.setManualMode(true); // application-owned end of speech
       const stream = stt.getStream?.();
+      micLevelRef.current = new MicLevelTracker();
+      micSilentSinceRef.current = null;
       if (stream) {
         // Always listening for voice: in text mode it only gates the end of speech.
         const detector = await createLocalSpeechDetector(stream, (voiced, at) => {
@@ -4041,7 +4085,7 @@ const IndexPRD4 = () => {
           teardownSTT(); handsFreeListeningRef.current = false; setHandsFreeListening(false);
           isProcessingRef.current = false; setAudioState("idle");
           scheduleMicRecoveryRef.current("acoustic_capture_failed");
-        }).catch(() => null);
+        }, (rms, speechLike) => { if (sttRef.current === stt) noteMicLevelRef.current(rms, speechLike); }).catch(() => null);
         if (sttRef.current !== stt || endedRef.current) { detector?.stop(); return; }
         detectorRef.current = detector;
 
@@ -4083,6 +4127,34 @@ const IndexPRD4 = () => {
   }, [beginInputTelemetry, createSTT, finishInputTelemetry, incrementPttError, setAudioState, teardownSTT]);
 
   rearmHandsFreeRef.current = () => handleToggleHandsFree("rearm");
+
+  noteMicLevelRef.current = (rms, speechLike) => {
+    const tracker = micLevelRef.current;
+    tracker.push(rms, speechLike);
+    inputTelemetryRef.current?.micLevel(tracker.verdict);
+    if (tracker.verdict !== "silent") {
+      micSilentSinceRef.current = null;
+      if (micSilentVisibleRef.current) { micSilentVisibleRef.current = false; setMicSilent(false); }
+      return;
+    }
+    const now = performance.now();
+    micSilentSinceRef.current ??= now;
+    const callId = currentCall(conversationRef.current)?.callStart?.id ?? null;
+    if (now - micSilentSinceRef.current < MIC_SILENT_NOTICE_MS || micSilentShownCallRef.current === callId) return;
+    micSilentShownCallRef.current = callId;
+    micSilentVisibleRef.current = true;
+    setMicSilent(true);
+    trackEvent("prd4_mic_silent", { session_id: sessionIdRef.current });
+  };
+  const closeMicSilent = () => { micSilentVisibleRef.current = false; setMicSilent(false); };
+  /** Another microphone chosen during the call: the capture is reopened on it. */
+  const switchCallMic = () => {
+    closeMicSilent();
+    micSilentShownCallRef.current = null; // the new one is checked too
+    micRecoveryRef.current.reset(); micGaveUpRef.current = false;
+    if (handsFreeListeningRef.current) void handleToggleHandsFree("player");
+    void handleToggleHandsFree("player");
+  };
 
   // Micro ouvert d'office (C1, lot 1): once per call, after the greeting, when nothing holds the microphone.
   useEffect(() => {
@@ -4296,6 +4368,17 @@ const IndexPRD4 = () => {
       selectCharacterRef.current(target, profile);
     })();
   }, [handleHangUp, shortcutTargets]);
+
+  const resumingRef = useRef(false);
+  const handleResumeWithMic = async () => {
+    let resumed: Promise<void> | null = null;
+    withMicReady(() => {
+      if (resumingRef.current) return;
+      resumingRef.current = true;
+      resumed = handleResumeCall().finally(() => { resumingRef.current = false; });
+    });
+    await resumed;
+  };
 
   answerGridCallRef.current = async () => {
     if (initialGreetingRef.current || endedRef.current || !sessionIdRef.current) return;
@@ -4720,7 +4803,7 @@ const IndexPRD4 = () => {
           onPrivacyChange={handlePrivacyChange}
           resumeAvailable={Boolean(resumableSession)}
           resumeLoading={resumeLoading}
-          onResume={handleResumeCall}
+          onResume={handleResumeWithMic}
           locales={localeOptions}
           locale={selectedLocale}
           onLocaleChange={handleLocaleChange}
@@ -4918,6 +5001,9 @@ const IndexPRD4 = () => {
       {/* Lot M3b: every player screen reads its texts in the session language. */}
       <UiTextProvider locale={selectedLocale} environmentId={getRuntimeContext().environmentId}>
         {screen}
+        {micGate ? <MicGate error={micGate.error} onRetry={() => withMicReady(micGate.go)} onBack={leaveMicGate} /> : null}
+        {micSilent && state.phase === "conversation_max" && handsFreeListening
+          ? <MicSilentNotice onPick={switchCallMic} onClose={closeMicSilent} /> : null}
       </UiTextProvider>
       <CinematicLiveRating
         active={testModeShown}

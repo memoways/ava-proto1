@@ -72,6 +72,8 @@ interface NetworkFakeOptions {
   videoFields?: Record<string, unknown>;
   /** A second video row, the first one with these fields. */
   secondVideoFields?: Record<string, unknown>;
+  /** Microphone before the call. Default: already allowed, answers at once, room noise. */
+  mic?: { permission?: "granted" | "prompt"; answerMs?: number; refusals?: number; dead?: boolean; capture?: boolean };
 }
 
 function json(route: Route, body: unknown, status = 200) {
@@ -128,11 +130,12 @@ async function installNetworkFakes(
   let sessionRow: Record<string, unknown> = {};
   let memoryLastTurn = 0;
 
-  await page.addInitScript(({ transcripts, simulateAudio, batchAudio, handsFree, skipQuestionnaire, conversational, delayFirstSTTFinalMs, incrementalOutput, gradiumDropAt, p2 }: { transcripts: string[]; simulateAudio: boolean; batchAudio: boolean; handsFree: boolean; skipQuestionnaire: boolean; conversational: boolean; delayFirstSTTFinalMs: number; incrementalOutput: boolean; gradiumDropAt: number; p2: boolean }) => {
+  await page.addInitScript(({ transcripts, simulateAudio, batchAudio, handsFree, skipQuestionnaire, conversational, delayFirstSTTFinalMs, incrementalOutput, gradiumDropAt, p2, mic }: { mic: { permission: "granted" | "prompt"; answerMs: number; refusals: number; dead: boolean; capture: boolean }; transcripts: string[]; simulateAudio: boolean; batchAudio: boolean; handsFree: boolean; skipQuestionnaire: boolean; conversational: boolean; delayFirstSTTFinalMs: number; incrementalOutput: boolean; gradiumDropAt: number; p2: boolean }) => {
     let websocketIndex = 0;
     let gradiumIndex = 0;
     type E2ETestWindow = Window & {
       __e2eLongAudio?: boolean;
+      __e2eMicRequests?: number;
       __e2eLongAudioMs?: number;
       __e2eAudioState?: { ended: number; paused: number };
       __e2eNativeVideoState?: { playing: boolean; playCount: number; pauseCount: number };
@@ -335,7 +338,7 @@ async function installNetworkFakes(
       stop() { this.state = "inactive"; }
     }
 
-    if (p2) {
+    if (p2 || mic.capture) {
       // The application player and detector run unchanged; only the device/clock
       // are simulated. Linux headless runners have no reliable audio device.
       class CaptureAudioContext {
@@ -372,18 +375,32 @@ async function installNetworkFakes(
       let voiced = false;
       testWindow.__e2eSpeech = value => { voiced = value; };
       setInterval(() => {
-        const samples = Float32Array.from({ length: 320 }, (_, i) => voiced ? Math.sin(i * 2 * Math.PI * 200 / 16000) * 0.06 : 0);
+        const samples = Float32Array.from({ length: 320 }, (_, i) => voiced ? Math.sin(i * 2 * Math.PI * 200 / 16000) * 0.06 : mic.dead ? 0 : 0.0005);
         for (const port of ports) port.onmessage?.({ data: { type: "frame", samples } });
       }, 20);
     }
+    const permission = { state: mic.permission as string, onchange: null };
+    let refusalsLeft = mic.refusals;
     const fakeStream = {
       getTracks: () => [{ stop() {} }],
       getAudioTracks: () => [{ stop() {}, getSettings: () => ({ echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48000 }), addEventListener(type: string, callback: () => void) { if (type === "ended") testWindow.__e2eLoseMicrophone = callback; } }],
     };
     Object.defineProperty(navigator, "mediaDevices", {
       configurable: true,
-      value: { getUserMedia: async () => fakeStream },
+      value: {
+        getUserMedia: async () => {
+          testWindow.__e2eMicRequests = (testWindow.__e2eMicRequests ?? 0) + 1;
+          if (permission.state !== "granted") {
+            if (mic.answerMs) await new Promise((resolve) => setTimeout(resolve, mic.answerMs));
+            if (refusalsLeft > 0) { refusalsLeft -= 1; throw new DOMException("Permission denied", "NotAllowedError"); }
+            permission.state = "granted";
+          }
+          return fakeStream;
+        },
+        enumerateDevices: async () => ["Micro interne", "Casque USB"].map((label) => ({ kind: "audioinput", deviceId: label, label })),
+      },
     });
+    Object.defineProperty(navigator, "permissions", { configurable: true, value: { query: async () => permission } });
     Object.defineProperty(window, "WebSocket", { configurable: true, value: E2EWebSocket });
     Object.defineProperty(window, "MediaRecorder", { configurable: true, value: E2EMediaRecorder });
   }, { transcripts, simulateAudio: options.ttsSuccess === true, batchAudio: options.whisperResponse !== undefined,
@@ -392,6 +409,8 @@ async function installNetworkFakes(
     delayFirstSTTFinalMs: options.delayFirstSTTFinalMs ?? 0,
     incrementalOutput: options.incrementalOutput === true, p2: options.p2 === true,
     gradiumDropAt: options.gradiumDropAt ?? -1,
+    mic: { permission: options.mic?.permission ?? "granted", answerMs: options.mic?.answerMs ?? 0,
+      refusals: options.mic?.refusals ?? 0, dead: options.mic?.dead === true, capture: options.mic?.capture === true },
   });
 
   await page.route("https://video.gumlet.io/**", (route) => {
@@ -2927,6 +2946,97 @@ test("micro ouvert d'office (C1, lot 1) : ouvert après l'accueil, coupé par le
   await page.getByRole("button", { name: "Appeler Emma", exact: true }).click();
   await expectMicOpenedByItself(page);
   await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
+});
+
+/** From the video to the grid, the microphone step being done. */
+async function throughTeaser(page: Page) {
+  await page.getByRole("button", { name: /Passer/ }).click();
+  await answerFilmQuestion(page);
+}
+const setVoice = (page: Page, voiced: boolean) => page.evaluate((value) => (window as Window & { __e2eSpeech?: (v: boolean) => void }).__e2eSpeech?.(value), voiced);
+
+test("micro avant l'appel : première visite, autorisé et testé à l'accueil, premier échange sans interruption", async ({ page }) => {
+  test.setTimeout(60_000);
+  const fakes = await installNetworkFakes(page, ["Bonjour Max, je t'écoute."], { handsFree: true, ttsSuccess: true, characterOpenings: true, mic: { permission: "prompt", capture: true } });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Continuer sans micro" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Commencer" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Autoriser le micro" }).click();
+  await expect(page.getByText("Micro autorisé. Dis bonjour pour le tester.")).toBeVisible();
+  await setVoice(page, true);
+  await expect(page.getByText("On t’entend. Ton micro est prêt.")).toBeVisible();
+  await setVoice(page, false);
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await throughTeaser(page);
+  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
+  await expectMicOpenedByItself(page);
+  await expect(page.getByTestId("mic-silent")).toHaveCount(0);
+  await expect.poll(fakes.getMaxTurnCount, { timeout: 10_000 }).toBe(1);
+  await expect.poll(() => fakes.getVoiceEvents().some((event) => (event.mic_state as { permission?: string } | undefined)?.permission === "granted")).toBe(true);
+});
+
+test("micro avant l'appel : refus à l'accueil, vidéo possible, appel en attente sans session, puis réessai", async ({ page }) => {
+  test.setTimeout(60_000);
+  const fakes = await installNetworkFakes(page, TRANSCRIPTS, { handsFree: true, ttsSuccess: true, characterOpenings: true, mic: { permission: "prompt", refusals: 3 } });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Autoriser le micro" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Micro refusé" })).toBeVisible();
+  await page.getByRole("button", { name: "Continuer sans micro" }).click();
+  await throughTeaser(page);
+  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
+  const gate = page.getByRole("dialog", { name: "Il faut ton micro pour appeler" });
+  await expect(gate.getByText("Micro refusé")).toBeVisible();
+  expect(fakes.getSessionInsertCount()).toBe(0);
+  await gate.getByRole("button", { name: "Retour" }).click();
+  await expect(gate).toHaveCount(0);
+  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
+  await gate.getByRole("button", { name: "Réessayer" }).click();
+  await expect(gate).toHaveCount(0);
+  await expectMicOpenedByItself(page);
+  expect(fakes.getSessionInsertCount()).toBe(1);
+});
+
+test("micro avant l'appel : réponse au navigateur après 12 s, le micro s'ouvre sans clic sur le bouton rouge", async ({ page }) => {
+  test.setTimeout(60_000);
+  const fakes = await installNetworkFakes(page, TRANSCRIPTS, { handsFree: true, ttsSuccess: true, characterOpenings: true, mic: { permission: "prompt", answerMs: 12_000 } });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Continuer sans micro" }).click();
+  await throughTeaser(page);
+  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
+  await expect(page.getByText("Réponds à la demande de ton navigateur pour autoriser le micro.")).toBeVisible();
+  expect(fakes.getSessionInsertCount()).toBe(0);
+  await page.waitForTimeout(12_000);
+  await expectMicOpenedByItself(page);
+  expect(fakes.getVoiceEvents().some((event) => event.capture_error)).toBe(false);
+});
+
+test("micro avant l'appel : un micro sans aucun signal est signalé pendant l'appel, avec le choix d'un autre", async ({ page }) => {
+  test.setTimeout(60_000);
+  const fakes = await installNetworkFakes(page, TRANSCRIPTS, { handsFree: true, ttsSuccess: true, characterOpenings: true, delayFirstSTTFinalMs: 40_000, mic: { dead: true, capture: true } });
+  await startCharacterConversation(page, "Max");
+  await expectMicOpenedByItself(page);
+  const notice = page.getByTestId("mic-silent");
+  await expect(notice).toBeVisible({ timeout: 20_000 });
+  await notice.getByLabel("Micro utilisé").selectOption("Casque USB");
+  await expect(notice).toHaveCount(0);
+  await expectMicOpenedByItself(page);
+  await expect.poll(() => fakes.getVoiceEvents().some((event) => (event.mic_state as { level?: string } | undefined)?.level === "silent")).toBe(true);
+});
+
+test("@iphone @ipad @device : micro demandé à l'accueil puis rafraîchi au choix du personnage", async ({ page }) => {
+  await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true, mic: { permission: "prompt" } });
+  // The fakes present every browser as desktop Chrome; this test is about WebKit.
+  await page.addInitScript(() => Object.defineProperty(navigator, "userAgent", { configurable: true,
+    value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" }));
+  await page.goto("/");
+  await expectTouchTarget(page, "Autoriser le micro");
+  await page.getByRole("button", { name: "Autoriser le micro" }).click();
+  await page.getByRole("button", { name: "Commencer" }).click();
+  await throughTeaser(page);
+  await page.getByRole("button", { name: "Appeler Max", exact: true }).click();
+  await expect(page.getByRole("img", { name: "Portrait d’Max" })).toBeVisible({ timeout: 10_000 });
+  // WebKit: one request on the welcome screen, one in the click that calls.
+  expect(await page.evaluate(() => (window as Window & { __e2eMicRequests?: number }).__e2eMicRequests)).toBeGreaterThanOrEqual(2);
 });
 
 test('F2 : fermeture hors réseau, recharge puis réessai avant rappel sans perdre la pause', async ({ page }) => {

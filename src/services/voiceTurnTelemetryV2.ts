@@ -110,6 +110,8 @@ export interface VoiceTurnV2 {
   end_of_speech?: { from: "voice" | "words"; needed_ms: number; forced: boolean };
   /** Why the microphone did not start (name and message only, no audio, no content). */
   capture_error?: { kind: string; name: string; message: string };
+  /** Hands-free capture: browser, its answer about the microphone, and what the opening heard. JSON only; no device name, no audio. */
+  mic_state?: { browser: string; permission: import("./micAccess").MicPermission; level: import("./micLevel").MicLevelVerdict };
 }
 export interface OutputStreamObservation {
   /** `tts` (voice only) or the avatar provider (`tavus`, `anam`, …). */
@@ -144,7 +146,7 @@ export function projectServerObservation(input: ServerObservation, clientOrigin?
   };
 }
 export function createVoiceTurnV2(
-  context: Pick<VoiceTurnV2, "session_id" | "turn_id" | "turn_index" | "character" | "environment_id" | "context_type" | "input_mode" | "latency_origin" | "mic_open">,
+  context: Pick<VoiceTurnV2, "session_id" | "turn_id" | "turn_index" | "character" | "environment_id" | "context_type" | "input_mode" | "latency_origin" | "mic_open" | "mic_state">,
   originAt: number,
   emit: (event: "voice_turn_started" | "voice_turn_finished" | "voice_turn_gm", value: VoiceTurnV2) => void,
 ) {
@@ -193,6 +195,7 @@ export function createVoiceTurnV2(
         llm_transport: stream.mode === "feed" || stream.mode === "gradium_incremental" ? "sse" : "http_batch" };
     },
     captureError(error: NonNullable<VoiceTurnV2["capture_error"]>) { if (!finished) value.capture_error = { ...error }; },
+    micLevel(level: NonNullable<VoiceTurnV2["mic_state"]>["level"]) { if (!finished && value.mic_state) value.mic_state.level = level; },
     endOfSpeech(decision: NonNullable<VoiceTurnV2["end_of_speech"]>) { if (!finished) value.end_of_speech = { ...decision }; },
     setOrigin(at: number, origin: VoiceTurnV2["latency_origin"]) {
       if (finished || !Number.isFinite(at)) return;

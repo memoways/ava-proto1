@@ -8,6 +8,8 @@
  * device held from the cinematic decision until the capture is back keeps the device open, so
  * no switch happens. No audio is read from it.
  */
+import { micConstraints } from "./micAccess";
+
 export interface MicHold {
   release(): void;
 }
@@ -15,9 +17,7 @@ export interface MicHold {
 type GetUserMedia = (constraints: MediaStreamConstraints) => Promise<MediaStream>;
 
 /** Same processing as the STT capture, so the browser keeps one device configuration. */
-const HOLD_CONSTRAINTS: MediaStreamConstraints = {
-  audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-};
+const HOLD_AUDIO: MediaTrackConstraints = { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 
 export function holdMicrophone(
   getUserMedia: GetUserMedia | undefined = typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia
@@ -27,7 +27,7 @@ export function holdMicrophone(
   let released = false;
   let stream: MediaStream | null = null;
   const stop = (value: MediaStream) => value.getTracks().forEach((track) => track.stop());
-  void getUserMedia?.(HOLD_CONSTRAINTS).then((value) => {
+  void getUserMedia?.(micConstraints(HOLD_AUDIO)).then((value) => {
     if (released) stop(value);
     else stream = value;
   }).catch(() => { /* No permission or no device: nothing to hold. */ });

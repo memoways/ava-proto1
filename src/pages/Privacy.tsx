@@ -33,6 +33,7 @@ export default function Privacy() {
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">{uiText("privacy.necessaryTitle")}</h2>
           <p>{uiText("privacy.necessaryMicrophone")}</p>
+          <p>{uiText("privacy.microphoneTest")}</p>
           <p>{uiText("privacy.necessaryStorage")}</p>
         </section>
 

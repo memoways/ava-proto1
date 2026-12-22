@@ -24,13 +24,13 @@ import {
 } from "./translationDrafts";
 
 describe("LLM drafts of interface translations", () => {
-  it("estimates the whole catalogue (lot M3b) at about two cents, in a few calls, and allows it", () => {
+  it("estimates the whole catalogue (lot M3b) at about three cents, in a few calls, and allows it", () => {
     const estimate = estimateTranslationDrafts(UI_TEXT_KEYS);
     expect(estimate.allowed).toBe(true);
     expect(estimate.calls).toBe(draftKeyBatches(UI_TEXT_KEYS).length);
     expect(estimate.calls).toBeLessThanOrEqual(8);
     expect(estimate.costUsd).toBeGreaterThan(0.005);
-    expect(estimate.costUsd).toBeLessThan(0.03);
+    expect(estimate.costUsd).toBeLessThan(0.04);
     expect(formatUsd(0.004)).toBe("< 0,01 $");
     expect(formatUsd(0.034)).toBe("0,03 $");
     expect(draftBatches([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);

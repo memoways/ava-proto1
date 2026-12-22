@@ -1,3 +1,10 @@
+**Micro prêt avant l'appel (22 décembre, code + migration de textes à appliquer par Lovable, site non publié)** : le micro se
+demande à l'accueil, avant la vidéo, avec un test « Dis bonjour » et le choix du micro ; vérifié à nouveau au choix du
+personnage, avant la sonnerie. Refus : vidéo possible, appel en attente. L'app n'abandonne plus au bout de 10 s pendant que le
+joueur répond au navigateur (3 sessions de Romed). Un micro sans aucun signal est signalé pendant l'appel et noté dans
+`mic_state`. **Non prouvé** : pourquoi Chrome n'entendait pas Romed. **Non vu** : aucun appareil réel. **À faire par Ulrich** :
+accord pour la migration et la publication, puis la recette. [Plan et recette](plan_micro_pret_avant_appel.md).
+
 **Audit technique, lot A3c : quotas anonymes et surface HTTP (22 décembre, code + migration à appliquer par Lovable, site non
 publié)** : **I6** plafonds par adresse et globaux sur les fonctions payantes, 300 nouvelles identités par adresse et par jour,
 alerte de volume ; plafonds dans `private.edge_rate_caps`, modifiables par SQL (à relever avant une salle de plus de 20
