@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Répliques de référence, base simplifiée] — 2026-12-22
+
+### Changed
+- Notion : une seule base (15 questions de joueurs, réplique de Romed, alternative facultative, case « À synchroniser ») au lieu de deux tables, 12 situations et 3 variantes validées. Plan, reprise du lot 3 et état courant alignés.
+
+### Limits
+- Documentation et Notion seulement : l'app ne lit pas cette base. Aucune réplique dans le dépôt, qui est public.
+
 ## [Micro sans friction, lot 2] — 2026-12-22
 
 ### Changed
