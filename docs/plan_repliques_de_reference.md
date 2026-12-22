@@ -1,60 +1,59 @@
 # Répliques de référence : Romed et Ulrich disent comment Max et Emma parlent
 
-Statut : **lot 1 fait (20 décembre 2026) : tâche, tables et situations en place dans Notion. Au tour de Romed et Ulrich (lot 2).**
+Statut : **lot 1 fait (20 décembre 2026), base simplifiée le 22 décembre : une seule base, 15 questions. Au tour de Romed (lot 2).**
 Tâche Notion Gamilab [`43c62322e595812db8afd738de987d7b`](https://app.notion.com/p/43c62322e595812db8afd738de987d7b).
 Suite du [comparatif des modèles](plan_comparatif_modeles_personnages.md), dont ce chantier remplace le lot 6.
 
 ## Pourquoi
 
 Changer de modèle (lot 3 du comparatif) puis de consignes (lot 4) n'a pas rendu la parole plus crédible. Noter des réponses dit ce qui est
-mauvais, pas ce qu'il faut viser. Romed et Ulrich disent donc plusieurs réponses crédibles à des situations fréquentes. Les personnages
+mauvais, pas ce qu'il faut viser. Romed dit donc des réponses crédibles aux questions que les joueurs posent souvent. Les personnages
 s'en **inspirent**, sans les réciter.
 
-## Décisions d'Ulrich (20 décembre 2026)
+## Décisions d'Ulrich (20 décembre 2026, revues le 22)
 
-- Répliques dites à voix haute, puis relues.
-- Première série : 12 situations, 3 variantes, environ 36 répliques.
-- L'un dit, l'autre valide. Seules les répliques « Validé » servent.
+- **Une seule base** au lieu de deux : une question du joueur par ligne, une quinzaine en tout. La base « Répliques » est à la
+  corbeille ; elle ne contenait aucun texte.
+- Romed dit la réplique à voix haute et la dicte. Une réplique alternative est possible, pas obligatoire.
+- Romed ou Ulrich coche « À synchroniser » quand la réplique est prête. Plus de statuts ni de validation croisée.
 - Budget : 10 $, dont 5 $ pour l'essai au banc.
 
-**À décider :**
-
-- Reprendre ou non les « Bonnes réponses » déjà écrites dans la page « Matière » de la
-  [Bible des réponses](https://app.notion.com/p/42662322e59581b2b7eed9c856e02061) (environ 17 cas). Rien n'en a été importé.
-- Échanger ou non des situations rares contre les deux situations en réserve.
+**À décider :** reprendre ou non les « Bonnes réponses » déjà écrites dans la page « Matière » de la
+[Bible des réponses](https://app.notion.com/p/42662322e59581b2b7eed9c856e02061) (environ 17 cas). Rien n'en a été importé.
 
 ## Où vivent les répliques
 
-Dans deux tables Notion, sous la tâche. Ni dans la Base Caractères (ce que le personnage est et sait), ni dans les prompts, **ni dans ce
-dépôt, qui est public**.
+Dans une base Notion, sous la tâche : « Questions et répliques de référence (Ava) », source de données
+`43c62322-e595-8183-a6bd-000b5b7b7562`. Ni dans la Base Caractères (ce que le personnage est et sait), ni dans les prompts, **ni dans
+ce dépôt, qui est public**.
 
-| Table | ID de la source de données |
+| Colonne | Contenu |
 |---|---|
-| Situations | `43c62322-e595-8183-a6bd-000b5b7b7562` |
-| Répliques | `43c62322-e595-813f-8119-000b05ccda17` |
+| Question du joueur | Une question, synthèse des formulations proches |
+| Personnage | Max ou Emma |
+| Nombre d'appels | Fréquence approximative |
+| Ce qui se joue | Contexte dramaturgique |
+| Ce que l'IA répond aujourd'hui | Extraits de vrais appels, pour situer ; pas un modèle |
+| Réplique de Romed | Texte dicté, gardé tel quel |
+| Réplique alternative | Facultatif : une autre réaction |
+| À synchroniser | Cochée quand la réplique est prête |
 
-Un agent n'écrit, ne complète et ne réécrit jamais une réplique. Il peut remplir « Doute sur un fait ».
+**Une ligne sert si « À synchroniser » est cochée et « Réplique de Romed » remplie.** Cocher ne change rien dans l'app : aucune
+synchronisation n'existe avant le lot 4. Un agent n'écrit, ne complète et ne réécrit jamais une réplique.
 
-## Situations et fréquence
+## Questions et fréquence
 
-Vrais appels des sandbox en français, du 19 novembre au 19 décembre : 123 avec Max, 29 avec Emma. Repérage par mots dans les phrases du
-joueur de 12 à 170 caractères : approximatif.
+Vrais appels des sandbox en français, du 19 novembre au 22 décembre : 132 avec Max, 34 avec Emma. Repérage par mots, approximatif.
+9 questions pour Max, 6 pour Emma ; le compte de chacune est dans la base.
 
-| Max | Appels | Emma | Appels |
-|---|---|---|---|
-| Comment il va | 39 | Sa transformation | 11 |
-| Le fusil | 34 | Mona | 9 |
-| Proposer de l'aide | 15 | Comment elle va | 7 |
-| Question du quotidien | 14 | Max et son geste | 4 |
-| L'accuser | 8 | La juger confuse | 2 |
-| Relever une contradiction | 1 | La rassurer, la conseiller | 2 |
-| *En réserve : lui demander de raconter* | *73* | *En réserve : parler d'Ava* | *13* |
+Laissés de côté pour rester à 15 : pour Max, les morts en général (environ 22 appels, proche du chalet), l'hôtel (environ 20), le
+quotidien (environ 11) ; pour Emma, « raconte-moi ce qui s'est passé » (environ 12, trop ouvert) et « comment t'aider » (environ 7).
 
 ## Ce que l'app en ferait (hypothèse)
 
-À chaque tour, reconnaître la situation la plus proche et montrer 2 ou 3 variantes au personnage, comme exemples de sa façon de parler :
-ni les mots ni les faits ne sont à reprendre. Pas de situation proche, pas d'exemple. Les variantes tournent. **À essayer au banc avant de
-construire quoi que ce soit.**
+À chaque tour, reconnaître la question la plus proche et montrer au personnage la réplique de Romed, et l'alternative s'il y en a une,
+comme exemples de sa façon de parler : ni les mots ni les faits ne sont à reprendre. Pas de question proche, pas d'exemple.
+**À essayer au banc avant de construire quoi que ce soit.**
 
 Risques suivis : copie mot à mot (`src/services/conversationVariety.ts`), fait faux dans une réplique, demande alourdie. Français
 seulement pour commencer.
@@ -62,20 +61,20 @@ seulement pour commencer.
 ## Lots
 
 1. **Mise en place.** Fait le 20 décembre.
-2. **Romed et Ulrich disent et valident.** Une situation d'abord, pour régler l'enregistrement et la transcription, puis les onze autres.
+2. **Romed dit les répliques** et coche celles qui sont prêtes.
 3. **Essai au banc, sans toucher à l'app.** Trois versions en alternance avec Luna : sans exemple, quelques exemples fixes, exemples choisis
-   selon la situation. Puis une lecture à l'aveugle courte par Ulrich et Romed. Gagné si les mauvaises baissent d'un tiers au moins et si
+   selon la question. Puis une lecture à l'aveugle courte par Ulrich et Romed. Gagné si les mauvaises baissent d'un tiers au moins et si
    les bien dites montent. [Reprise](prompt_reprise_repliques_de_reference_lot_3.md).
 4. **Brancher l'app, seulement si l'essai gagne.** Synchronisation Notion, choix des exemples, réglage par environnement, sandbox d'abord.
    Migration, redéploiement et production : accord d'Ulrich à chaque fois.
-5. **Élargir** : autres situations, Ava et Léo, autres langues.
+5. **Élargir** : autres questions, Ava et Léo, autres langues.
 
 ## À réutiliser
 
 - `scripts/eval-judge/characterModelOverride.ts`, `speechFinalists.ts` : versions en alternance, textes d'essai en mémoire, lecture à l'aveugle.
 - `src/agents/maxOptimizedPromptCompiler.ts` : nouvelle section, sur le modèle de `already_said`.
 - `supabase/functions/sync-eval-items/` : petite synchronisation Notion vers une table.
-- `supabase/functions/query-rag/` : recherche par sens déjà faite à chaque tour, piste pour reconnaître la situation.
+- `supabase/functions/query-rag/` : recherche par sens déjà faite à chaque tour, piste pour reconnaître la question.
 
 ## Reporté du comparatif
 
