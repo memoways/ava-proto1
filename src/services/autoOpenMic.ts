@@ -1,8 +1,8 @@
 /**
  * Micro ouvert d'office (C1 des tests de décembre, lot 1, `docs/plan_micro_ouvert_d_office.md`).
  *
- * In hands-free mode the call microphone opens by itself once per call, after the character's greeting has
- * been saved and said. A player who cuts the microphone keeps it cut until the end of that call; a new call
+ * In hands-free mode the call microphone opens by itself once per call, as soon as the call starts (22 December
+ * 2026). While the greeting is being said, the capture is open but paused: nothing is heard from it. A player who cuts the microphone keeps it cut until the end of that call; a new call
  * (new call id) opens it again. This module only decides; the opening itself always goes through the single
  * existing door (`handleToggleHandsFree` in `IndexPRD4.tsx`), and turn decisions stay in `handsFreeVoice.ts`.
  */
@@ -19,8 +19,6 @@ export interface AutoOpenMicInput {
   callId: string | null;
   /** First call: greeting not saved yet (`openingPending`). */
   openingPending: boolean;
-  /** Call whose greeting has been said (played, failed or cut); null while it is still being said. */
-  greetingDoneCallId: string | null;
   /** A video or a voice comment holds the microphone (`conversationMicHold`), or a cinematic holds input. */
   held: boolean;
   /** Microphone already listening or being opened. */
@@ -40,7 +38,7 @@ export const EMPTY_AUTO_OPEN_MEMORY: AutoOpenMicMemory = { attemptedCallId: null
 export function shouldAutoOpenMic(input: AutoOpenMicInput): boolean {
   const { callId, memory } = input;
   if (!input.handsFree || !input.inCall || !callId) return false;
-  if (input.openingPending || input.greetingDoneCallId !== callId) return false;
+  if (input.openingPending) return false;
   if (input.held || input.listeningOrStarting) return false;
   return memory.attemptedCallId !== callId && memory.mutedCallId !== callId;
 }

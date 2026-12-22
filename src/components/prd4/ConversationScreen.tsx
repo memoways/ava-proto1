@@ -36,6 +36,8 @@ interface Props {
   handsFree?: boolean;
   handsFreeListening?: boolean;
   /** First call, greeting not saved yet: the microphone waits. */
+  /** The call microphone is being opened. */
+  micOpening?: boolean;
   openingPending?: boolean;
   onToggleHandsFree?: () => void;
   onHangUp: () => void;
@@ -82,6 +84,7 @@ const ConversationScreen = ({
   onPTTRelease,
   handsFree = false,
   handsFreeListening = false,
+  micOpening = false,
   openingPending = false,
   onToggleHandsFree,
   onHangUp,
@@ -111,12 +114,12 @@ const ConversationScreen = ({
   const handleToggleTalk = useCallback(() => {
     if (openingPending) return;
     if (handsFree) {
-      if (audioState !== "mic_starting") onToggleHandsFree?.();
+      if (audioState !== "mic_starting" && !micOpening) onToggleHandsFree?.();
       return;
     }
     if (audioState === "idle" && !inputHeld) onPTTPress();
     else if (audioState === "user_speaking") onPTTRelease();
-  }, [audioState, handsFree, handsFreeListening, inputHeld, openingPending, onPTTPress, onPTTRelease, onToggleHandsFree]);
+  }, [audioState, handsFree, handsFreeListening, inputHeld, micOpening, openingPending, onPTTPress, onPTTRelease, onToggleHandsFree]);
 
   useEffect(() => {
     const isInteractiveTarget = (target: EventTarget | null) => {
@@ -292,6 +295,10 @@ const ConversationScreen = ({
     </>
   );
 
+  // Hands free: the microphone is open from the start of the call, so the button never asks to open it meanwhile.
+  const micStarting = micOpening || openingPending || audioState === "mic_starting";
+  const micShownOpen = handsFreeListening || micStarting;
+
   const talkControls = (
     <>
     {/* Status helper line */}
@@ -309,7 +316,7 @@ const ConversationScreen = ({
       <>
         <p role="status" aria-live="polite" className={statusClass}>
           {canSpeakDot}
-          {!handsFreeListening && (audioState === "idle" || audioState === "user_speaking") && (openingPending ? uiText("conversation.wait") : touchTargets ? uiText("conversation.micMutedTap") : uiText("conversation.micMutedClick"))}
+          {(openingPending || !micShownOpen) && (audioState === "idle" || audioState === "user_speaking") && (openingPending ? uiText("conversation.wait") : touchTargets ? uiText("conversation.micMutedTap") : uiText("conversation.micMutedClick"))}
           {audioState === "mic_starting" && uiText("conversation.micStarting")}
           {handsFreeListening && audioState === "idle" && uiText("conversation.listening")}
           {handsFreeListening && audioState === "user_speaking" && uiText("conversation.hearing")}
@@ -319,17 +326,17 @@ const ConversationScreen = ({
         </p>
         <button
           onClick={handleToggleTalk}
-          disabled={openingPending || audioState === "mic_starting"}
+          disabled={micStarting}
           className={cn(
-            "mt-1 flex min-h-12 items-center gap-3 rounded-full border-2 px-6 py-3 text-sm font-semibold uppercase tracking-wider backdrop-blur-md transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 tablet:min-h-14 tablet:px-8 tablet:text-base",
-            handsFreeListening
+            "mt-1 flex min-h-12 items-center gap-3 rounded-full border-2 px-6 py-3 text-sm font-semibold uppercase tracking-wider backdrop-blur-md transition-all active:scale-95 disabled:cursor-wait tablet:min-h-14 tablet:px-8 tablet:text-base",
+            micShownOpen
               ? "border-primary bg-primary/15 text-primary"
               : "border-primary bg-primary text-primary-foreground hover:brightness-110",
           )}
-          aria-label={handsFreeListening ? uiText("conversation.micOff") : uiText("conversation.micOn")}
+          aria-label={micShownOpen ? uiText("conversation.micOff") : uiText("conversation.micOn")}
         >
-          {audioState === "mic_starting" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Mic className={cn("h-5 w-5", handsFreeListening && "animate-pulse")} />}
-          <span>{handsFreeListening ? uiText("conversation.micOpen") : uiText("conversation.micOn")}</span>
+          {audioState === "mic_starting" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Mic className={cn("h-5 w-5", micShownOpen && "animate-pulse")} />}
+          <span>{micShownOpen ? uiText("conversation.micOpen") : uiText("conversation.micOn")}</span>
         </button>
       </>
     ) : (

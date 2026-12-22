@@ -5,6 +5,9 @@ Non publié ; pas essayé en usage réel.**
 Tâche Notion : <https://app.notion.com/p/43c62322e5958119ad5cc7c55e56ed9d> (point C1).
 Origine : [prompt de reprise du lot 1](https://github.com/memoways/ava-proto1/blob/claude/affectionate-mccarthy-ugvs6k/docs/prompt_reprise_micro_ouvert_lot_1.md) (PR memoways/ava-proto1#578, non fusionnée).
 
+**Changé le 22 décembre 2026** : le micro s'ouvre au début de l'appel, en pause pendant le bonjour, et non plus après.
+Voir [micro prêt avant l'appel, lot 2](plan_micro_pret_avant_appel.md).
+
 ## Constat vérifié (main `bea8794`, 20 décembre 2026)
 
 - `handleToggleHandsFree` (`src/pages/IndexPRD4.tsx`, ligne 3987) est la seule porte d'ouverture du micro d'appel.

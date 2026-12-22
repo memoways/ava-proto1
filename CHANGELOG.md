@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Micro sans friction, lot 2] — 2026-12-22
+
+### Changed
+- Une fois le micro entendu sur un appareil, l'accueil n'affiche plus rien sur le micro ; autorisation retirée : un clic, sans second test.
+- « Commencer » et « Reprendre » attendent un micro qui fonctionne ; « Continuer sans micro » est retiré.
+- Mains libres : le micro s'ouvre dès le début de l'appel et le bouton dit « Micro ouvert » ; ce qui est dit pendant le bonjour est ignoré.
+- Textes de sonnerie (mains libres) et de confidentialité ; migration `20261223000000_translations_mic_from_start.sql`.
+
+### Fixed
+- Micro mis en pause avant la connexion de la reconnaissance : l'enregistreur attend aussi, pour ne pas perdre l'en-tête audio.
+
+### Limits
+- Aucun essai sur appareil réel (Safari, iPhone, casque Bluetooth). Site non publié.
+
 ## [Publication du 22 décembre] — 2026-12-22
 
 ### Changed

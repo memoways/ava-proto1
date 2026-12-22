@@ -2,6 +2,12 @@
 publié » des entrées du 19 au 22 décembre sont dépassées. Migrations de textes 0052 et 0053 appliquées (64 lignes en et de,
 relues, non validées). **Non vu** : parcours en ligne derrière le mot de passe d'accès, appareils réels.
 
+**Micro sans friction, lot 2 (22 décembre, code, site non publié)** : une fois le micro entendu sur un appareil, l'accueil n'en
+parle plus ; plus de démarrage sans micro ; en mains libres, le bouton dit « Micro ouvert » dès le début de l'appel (capture en
+pause pendant le bonjour). Cas Romed : micro sans aucun signal prouvé à 14:05 (`ea34e3b4`). Migration
+`20261223000000_translations_mic_from_start.sql`. **Non vu** : aucun appareil réel, Safari/iPhone/Bluetooth compris.
+[Plan et recette](plan_micro_pret_avant_appel.md).
+
 **Cartons après « film vu / pas vu » (22 décembre, publié)** :
 après la question du film, un carton rappelle la mission au joueur, avec un texte de Romed par réponse, sans minuteur ; « Retour »
 permet de changer de réponse et « Revoir la vidéo d'introduction » remontre le carton. **Non vu** : aucun appareil réel.

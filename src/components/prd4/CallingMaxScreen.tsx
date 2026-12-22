@@ -15,6 +15,8 @@ interface Props {
   character: "max" | "emma";
   situation?: string | null;
   portraitUrl?: string | null;
+  /** The microphone opens by itself when the character picks up: nothing to press. */
+  handsFree?: boolean;
 }
 
 const RING_MS = 1500;
@@ -70,7 +72,7 @@ function encounterFrame(value: string | null | undefined, maxChars = 260): strin
   return `${(sentenceEnd > maxChars * 0.45 ? candidate.slice(0, sentenceEnd + 1) : candidate).trim()}…`;
 }
 
-const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portraitUrl }: Props) => {
+const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portraitUrl, handsFree }: Props) => {
   const [ring, setRing] = useState(1);
   const [pickingUp, setPickingUp] = useState(false);
   const onAnsweredRef = useRef(onAnswered);
@@ -146,12 +148,16 @@ const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portrait
               {frame}
             </span>
           )}
-          <span className="max-sm:hidden">
-            {uiText("calling.micHintDesktop")}
-          </span>
-          <span className="sm:hidden">
-            {uiText("calling.micHintTouch")}
-          </span>
+          {handsFree ? uiText("calling.micHintHandsFree", { name: displayName }) : (
+            <>
+              <span className="max-sm:hidden">
+                {uiText("calling.micHintDesktop")}
+              </span>
+              <span className="sm:hidden">
+                {uiText("calling.micHintTouch")}
+              </span>
+            </>
+          )}
         </p>
       </div>
     </div>

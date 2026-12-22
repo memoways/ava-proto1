@@ -560,6 +560,9 @@ export class DeepgramSTT {
     });
     this.lastChunkAt = performance.now();
     this.mediaRecorder.start(150);
+    // Paused before the connection opened (greeting being said): the recorder waits too, so that the first chunk
+    // sent, after `resume()`, still carries the container header.
+    if (this._paused) this.mediaRecorder.pause();
     observeVoice(this.onVoiceObservation, "capture_started");
     observeVoice(this.onVoiceObservation, "capture_ready");
   }

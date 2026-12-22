@@ -4,8 +4,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  isWebKitBrowser, listMics, onMicPermissionChange, preferredMicId, readMicPermission, requestMic, setPreferredMicId,
-  stopMicStream, streamMicId, type MicDevice,
+  isMicVerified, isWebKitBrowser, listMics, onMicPermissionChange, preferredMicId, readMicPermission, requestMic,
+  setMicVerified, setPreferredMicId, stopMicStream, streamMicId, type MicDevice, type MicPermission,
 } from "@/services/micAccess";
 import { startMicMeter } from "@/services/micLevel";
 import { describeMicStartError, type MicStartErrorInfo } from "@/services/micStartError";
@@ -19,7 +19,8 @@ const METER_START_MS = 3_000;
 /** No question is shown when the browser already knows the answer: avoids a flash before the call. */
 const GATE_DELAY_MS = 400;
 
-export type MicSetupStatus = "checking" | "ask" | "waiting" | "listening" | "silent" | "heard" | "granted" | "problem";
+/** `untested`: allowed, but no voice was ever heard on this device. `granted` and `heard`: ready to start. */
+export type MicSetupStatus = "checking" | "ask" | "waiting" | "listening" | "silent" | "heard" | "untested" | "granted" | "problem";
 
 export interface MicSetup {
   status: MicSetupStatus;
@@ -51,12 +52,16 @@ export function useMicSetup(): MicSetup {
 
   useEffect(() => {
     let active = true;
-    const apply = (permission: string) => {
+    const apply = (permission: MicPermission) => {
       if (!active) return;
       // Only idle states follow the browser; a test in progress keeps its own result.
       setStatus((current) => {
-        if (current !== "checking" && current !== "ask" && current !== "granted" && current !== "problem") return current;
-        if (permission === "granted") return "granted";
+        if (!["checking", "ask", "untested", "granted", "problem"].includes(current)) return current;
+        const verified = isMicVerified();
+        // A browser that cannot say: a microphone already heard here is checked again before the ringing.
+        if (permission === "granted" || (permission === "unknown" && verified)) {
+          return verified || current === "granted" ? "granted" : "untested";
+        }
         if (current === "problem") return current;
         return "ask";
       });
@@ -69,7 +74,7 @@ export function useMicSetup(): MicSetup {
   const release = useCallback(() => {
     close();
     setLevel(0);
-    setStatus((current) => current === "listening" || current === "silent" ? "granted" : current === "waiting" ? "ask" : current);
+    setStatus((current) => current === "listening" || current === "silent" ? "untested" : current === "waiting" ? "ask" : current);
   }, [close]);
 
   const start = useCallback(() => {
@@ -83,6 +88,9 @@ export function useMicSetup(): MicSetup {
     requestMic().then((stream) => {
       if (!live()) { stopMicStream(stream); return; }
       setDeviceId(streamMicId(stream));
+      // Already heard here, the browser only had to be asked again: no second test.
+      if (isMicVerified()) { stopMicStream(stream); setStatus("granted"); return; }
+      let measured = false;
       let meter: { stop(): void } | null = null;
       let silentTimer = 0;
       const giveUp = window.setTimeout(() => finish("granted"), METER_START_MS);
@@ -94,10 +102,12 @@ export function useMicSetup(): MicSetup {
       const finish = (next: MicSetupStatus) => {
         if (!live()) return;
         close();
+        if (next === "heard") setMicVerified(true);
         setStatus(next);
       };
       startMicMeter(stream, (nextLevel, verdict) => {
         if (!live()) return;
+        measured = true;
         if (verdict === "ok") { finish("heard"); return; }
         const now = performance.now();
         if (now - lastShown > 60) { lastShown = now; setLevel(nextLevel); }
@@ -106,7 +116,11 @@ export function useMicSetup(): MicSetup {
         window.clearTimeout(giveUp);
         meter = started;
         setStatus("listening");
-        silentTimer = window.setTimeout(() => { if (live()) setStatus("silent"); }, SILENT_AFTER_MS);
+        // A meter that never receives sound cannot judge: the player is not blocked for it.
+        silentTimer = window.setTimeout(() => {
+          if (!live()) return;
+          if (measured) setStatus("silent"); else finish("granted");
+        }, SILENT_AFTER_MS);
       }).catch(() => finish("granted"));
     }, (cause) => {
       if (!live()) return;
@@ -168,7 +182,7 @@ export function MicPicker({ current, onPick }: { current: string | null; onPick:
 export function MicSetupPanel({ mic }: { mic: MicSetup }) {
   const uiText = useUiText();
   const { status } = mic;
-  if (status === "checking") return null;
+  if (status === "checking" || status === "granted" || status === "untested") return null;
   const testing = status === "listening" || status === "silent";
   return (
     <div className="mx-auto w-full max-w-md space-y-3 text-sm" data-testid="mic-setup" data-status={status}>
@@ -190,15 +204,13 @@ export function MicSetupPanel({ mic }: { mic: MicSetup }) {
           </div>
         </div>
       ) : null}
-      {status === "silent" ? <MicPicker current={mic.deviceId} onPick={mic.start} /> : null}
-      {testing ? <p className="text-xs text-muted-foreground">{uiText("micSetup.onDevice")}</p> : null}
-      {status === "granted" ? (
-        <p className="flex items-center justify-center gap-2 text-muted-foreground">
-          <Mic className="h-4 w-4 text-primary" aria-hidden="true" />
-          {uiText("micSetup.granted")}
-          <Button type="button" variant="link" onClick={mic.start} className="min-h-11 px-2">{uiText("micSetup.test")}</Button>
-        </p>
+      {status === "silent" ? (
+        <>
+          <MicPicker current={mic.deviceId} onPick={mic.start} />
+          <Button type="button" variant="outline" onClick={mic.start} className="min-h-11">{uiText("micSetup.retry")}</Button>
+        </>
       ) : null}
+      {testing ? <p className="text-xs text-muted-foreground">{uiText("micSetup.onDevice")}</p> : null}
     </div>
   );
 }

@@ -137,13 +137,11 @@ export const UI_CATALOG = {
 
   "micSetup.why": { fr: "Tu vas parler aux personnages à voix haute. Ton navigateur va te demander l’accès au micro.", screen: MIC_SCREEN, file: MIC_SETUP, note: "Avant la vidéo d'ouverture, au-dessus du bouton « Autoriser le micro »." },
   "micSetup.allow": { fr: "Autoriser le micro", screen: MIC_SCREEN, file: WELCOME, note: "Bouton principal de l'accueil." },
-  "micSetup.skip": { fr: "Continuer sans micro", screen: MIC_SCREEN, file: WELCOME, note: "Lance la vidéo ; le micro sera redemandé avant l'appel." },
   "micSetup.waiting": { fr: "Réponds à la demande de ton navigateur pour autoriser le micro.", screen: MIC_SCREEN, file: MIC_SETUP },
   "micSetup.listening": { fr: "Micro autorisé. Dis bonjour pour le tester.", screen: MIC_SCREEN, file: MIC_SETUP },
   "micSetup.heard": { fr: "On t’entend. Ton micro est prêt.", screen: MIC_SCREEN, file: MIC_SETUP },
   "micSetup.silent": { fr: "On ne t’entend pas. Parle plus fort ou choisis un autre micro.", screen: MIC_SCREEN, file: MIC_SETUP },
-  "micSetup.granted": { fr: "Micro autorisé", screen: MIC_SCREEN, file: MIC_SETUP },
-  "micSetup.test": { fr: "Tester", screen: MIC_SCREEN, file: MIC_SETUP, note: "Bouton à côté de « Micro autorisé »." },
+  "micSetup.testMic": { fr: "Tester mon micro", screen: MIC_SCREEN, file: WELCOME, note: "Micro déjà autorisé, jamais entendu sur cet appareil." },
   "micSetup.onDevice": { fr: "Ce test reste sur ton appareil : rien n’est enregistré ni envoyé.", screen: MIC_SCREEN, file: MIC_SETUP },
   "micSetup.level": { fr: "Niveau du micro", screen: MIC_SCREEN, file: MIC_SETUP, note: "Lu par les lecteurs d'écran." },
   "micSetup.device": { fr: "Micro utilisé", screen: MIC_SCREEN, file: MIC_SETUP },
@@ -221,6 +219,7 @@ export const UI_CATALOG = {
     screen: "Appel",
     file: CALLING,
   },
+  "calling.micHintHandsFree": { fr: "Ton micro s’ouvre quand {name} décroche. Parle après son bonjour, sans rien toucher.", screen: "Appel", file: CALLING, note: NAME },
   "calling.micHintTouch": { fr: "Quand ce sera à toi de parler, touche le bouton micro en bas de l’écran.", screen: "Appel", file: CALLING },
 
   "busy.title": { fr: "{name} est déjà en ligne", screen: "Ligne occupée", file: LINE_BUSY, note: NAME },
@@ -333,7 +332,7 @@ export const UI_CATALOG = {
   "privacy.version": { fr: "Version du 30 novembre 2026", screen: PRIVACY_SCREEN, file: PRIVACY },
   "privacy.necessaryTitle": { fr: "Ce qui est nécessaire à l’expérience", screen: PRIVACY_SCREEN, file: PRIVACY },
   "privacy.necessaryMicrophone": {
-    fr: "Le microphone est utilisé uniquement lorsque tu déclenches un enregistrement. Pendant le questionnaire de fin, le micro que tu actives reste ouvert sur les questions, jusqu’à la synthèse ; tu peux le couper à tout moment. L’audio est transmis au fournisseur de transcription sélectionné par l’équipe. La transcription sert ensuite à générer la réponse du personnage via les services narratifs, puis cette réponse est transformée en voix.",
+    fr: "Le micro est utilisé pendant les appels et pour ce que tu dis au jeu. Pendant un appel à mains libres, il s’ouvre dès le début et reste ouvert jusqu’à ce que tu raccroches ou que tu le coupes ; sinon, il n’enregistre que lorsque tu appuies sur le bouton. Pendant le questionnaire de fin, le micro que tu actives reste ouvert sur les questions, jusqu’à la synthèse ; tu peux le couper à tout moment. L’audio est transmis au fournisseur de transcription sélectionné par l’équipe. La transcription sert ensuite à générer la réponse du personnage via les services narratifs, puis cette réponse est transformée en voix.",
     screen: PRIVACY_SCREEN,
     file: PRIVACY,
   },
