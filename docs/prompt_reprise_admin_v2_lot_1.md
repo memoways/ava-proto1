@@ -1,7 +1,27 @@
 # Prompt de reprise — Nouvel admin d'Ava, lot 1 : filet et socle
 
-**À lancer à partir du 30 décembre 2026**, après l'avis d'Ulrich sur la maquette V4 et les essais de Romed et Benoît. Si leurs
-retours ne sont pas écrits ci-dessous, les demander à Ulrich avant de commencer.
+**Lancé et livré le 23 décembre 2026.** Trois changements d'Ulrich ce jour-là priment sur la suite de ce fichier :
+
+1. Lancé sans attendre le 30 décembre. La section « Retours à remplir » reste vide, sans la demander.
+2. **Point 4 retiré**, repoussé après les tests du 29 décembre : `deviceServices`, `locale/services` et `locale/avatars` sont lus par le
+   jeu. Aucun de ces fichiers ni `environmentComparison` n'a changé. Aucune entrée ajoutée pour Ava et Léo.
+3. « Gel » = aucune publication Lovable avant le 29 décembre au soir. Fusion permise si main reste publiable à tout moment.
+
+**Calendrier** : lot 1 les 23-24 ; lot 2 les 24-25 ; lot 3 les 26-27 si les deux premiers sont solides ; aucune publication les 28-29 ;
+dès le 30, copie de tous les réglages et publication sur accord d'Ulrich, l'admin actuel restant celui par défaut.
+
+## Cadrage (23 décembre)
+
+1. But : un filet et un socle pour le nouvel admin, sans rien montrer.
+2. D'abord figer ce que l'admin actuel enregistre pour ses 31 clés, sur le code non modifié, avec un faux client.
+3. Puis un seul écrivain, `adminSettingsRow`, qui doit produire les mêmes objets.
+4. Il passe toujours par la fonction d'enregistrement de la clé et n'écrit rien si la lecture échoue.
+5. Jetons et composants sous `html[data-admin="v2"]`, classes à part, sans classe Tailwind nouvelle.
+6. Catalogue chargé seulement en développement.
+7. Deux tests d'inventaire : réglages et fonctions.
+8. Preuve d'absence d'effet : site construit comparé, captures du joueur comparées, tests existants inchangés.
+9. Hors lot : tout écran, le menu, la base, les fonctions serveur, les quatre personnages, la publication.
+10. Fini quand : contrôles verts, relecture neuve traitée, fusion vérifiée sur main, prompt du lot 2 livré.
 
 Projet Ava (dépôt `memoways/ava-proto1`, checkout `/Users/ulrich/CodeProjects/memoways/ava-proto1`, main à jour, contenant le
 lot 0 du nouvel admin). Réalise ce lot, et seulement ce lot, puis stop. Répondre en français simple.
@@ -40,7 +60,7 @@ Aucun bug, aucune régression, aucun effet sur le jeu. **Rien de visible dans ce
    `billing.service_plans` (toujours en production). Une clé sans fonction connue est refusée. Le jeu prend la ligne du bac à sable
    entière : un objet partiel le changerait. Tests : deux pages qui enregistrent l'une après l'autre ne s'effacent plus ; un
    identifiant d'avatar changé depuis un bac à sable arrive bien en production. Aucun écran ne l'utilise encore.
-4. **Réglages ouverts aux quatre personnages** (`deviceServices`, `locale/services`, `locale/avatars`,
+4. **RETIRÉ le 23 décembre, repoussé après le 29.** Réglages ouverts aux quatre personnages (`deviceServices`, `locale/services`, `locale/avatars`,
    `environmentComparison`), dans l'ordre du registre. Résultat strictement identique pour Max et Emma. Les normaliseurs gardent les
    quatre, mais l'admin actuel continue d'en afficher deux : ses écrans parcourent aujourd'hui ces mêmes listes
    (`DevicesTab.tsx:257`, `LocaleServicesPanel.tsx:243,333,351`, `localeServicesSummary.ts:65,72`), donc leur donner une liste à part
@@ -60,8 +80,7 @@ Aucun bug, aucune régression, aucun effet sur le jeu. **Rien de visible dans ce
 
 ## Limites
 
-Aucune page déplacée, aucun menu changé, aucune clé ni valeur changée ; seul ajout permis : la place d'Ava et Léo dans les objets de
-réglages. Aucune donnée en base, aucune publication Lovable. Base Caractères Notion en lecture seule. Préserver la PR 24 et le
+Aucune page déplacée, aucun menu changé, aucune clé ni valeur changée. Aucune donnée en base, aucune publication Lovable. Base Caractères Notion en lecture seule. Préserver la PR 24 et le
 travail étranger. Gami DigiDouble exclu. Aucun animal affiché. Aucun accès au Trousseau.
 
 ## Validations et livraison

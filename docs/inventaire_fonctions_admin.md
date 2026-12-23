@@ -7,6 +7,10 @@ boutons, les filtres, les colonnes, les chiffres, les graphiques et les messages
 place dans la [maquette V4](maquettes/admin_v4.html). Version lisible par une machine :
 [inventaire_fonctions_admin.json](inventaire_fonctions_admin.json). [Plan](plan_admin_v2.md).
 
+**Tenu à jour par un test** (`src/components/adminV2/adminV2.inventory.test.ts`) : un bouton, champ, onglet ou colonne ajouté à un écran
+actuel fait échouer la CI tant qu'il n'est pas inscrit dans le JSON, champ `elements`. Point de départ figé :
+[inventaire_elements_admin.json](inventaire_elements_admin.json).
+
 **1303 fonctions**, tirées de 96 fichiers.
 
 | Nature | Nombre |

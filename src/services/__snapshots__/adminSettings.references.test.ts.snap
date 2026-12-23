@@ -1,0 +1,3356 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`références : ce que l'admin actuel enregistre > ava_anti_hallucination_validator_settings (AntiHallucinationValidatorTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_anti_hallucination_validator_settings",
+    "op": "upsert",
+    "value": {
+      "authorizedFacts": "Fait d'essai",
+      "blockedAssertionRules": "Bloquer toute affirmation factuelle absente des faits autorisés du tour ou de cette base globale.
+Bloquer toute transformation d'une hypothèse, possibilité ou soupçon en certitude.
+Bloquer toute invention de lieu, date, relation, intention, preuve, diagnostic ou souvenir précis non sourcé.
+Bloquer toute formulation qui laisse entendre que Max sait plus que ce que le contexte autorisé permet.",
+      "champSansEcran": "gardé",
+      "mode": "observe",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_anti_hallucination_validator_settings (AntiHallucinationValidatorTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_anti_hallucination_validator_settings",
+    "op": "upsert",
+    "value": {
+      "authorizedFacts": "Fait d'essai",
+      "blockedAssertionRules": "Bloquer toute affirmation factuelle absente des faits autorisés du tour ou de cette base globale.
+Bloquer toute transformation d'une hypothèse, possibilité ou soupçon en certitude.
+Bloquer toute invention de lieu, date, relation, intention, preuve, diagnostic ou souvenir précis non sourcé.
+Bloquer toute formulation qui laisse entendre que Max sait plus que ce que le contexte autorisé permet.",
+      "champSansEcran": "gardé",
+      "mode": "observe",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_anti_hallucination_validator_settings (AntiHallucinationValidatorTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_anti_hallucination_validator_settings",
+    "op": "upsert",
+    "value": {
+      "authorizedFacts": "Fait d'essai",
+      "blockedAssertionRules": "Règle d'essai",
+      "champSansEcran": "gardé",
+      "mode": "observe",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_character_sheet_compression (CharacterRuntimeSettingsTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_character_sheet_compression",
+    "op": "upsert",
+    "value": {
+      "byCharacter": {
+        "emma": "current",
+        "max": "current",
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_character_sheet_compression (CharacterRuntimeSettingsTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_character_sheet_compression",
+    "op": "upsert",
+    "value": {
+      "byCharacter": {
+        "emma": "current",
+        "max": "current",
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_character_sheet_compression (CharacterRuntimeSettingsTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_character_sheet_compression",
+    "op": "upsert",
+    "value": {
+      "byCharacter": {
+        "emma": "current",
+        "max": "guidelines",
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_device_services (DevicesTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_device_services",
+    "op": "upsert",
+    "value": {
+      "desktop": {
+        "avatarProvider": null,
+        "characters": {
+          "emma": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+          "max": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+        },
+        "output": "voice",
+      },
+      "smartphone": {
+        "avatarProvider": null,
+        "characters": {
+          "emma": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+          "max": {
+            "legacyVoiceId": "",
+            "ttsProvider": "gradium",
+          },
+        },
+        "output": "voice",
+      },
+      "tablet": {
+        "avatarProvider": null,
+        "characters": {
+          "emma": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+          "max": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+        },
+        "output": "settings",
+      },
+      "version": 2,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_device_services (DevicesTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_device_services",
+    "op": "upsert",
+    "value": {
+      "desktop": {
+        "avatarProvider": null,
+        "characters": {
+          "emma": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+          "max": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+        },
+        "output": "voice",
+      },
+      "smartphone": {
+        "avatarProvider": null,
+        "characters": {
+          "emma": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+          "max": {
+            "legacyVoiceId": "",
+            "ttsProvider": "gradium",
+          },
+        },
+        "output": "voice",
+      },
+      "tablet": {
+        "avatarProvider": null,
+        "characters": {
+          "emma": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+          "max": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+        },
+        "output": "settings",
+      },
+      "version": 2,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_device_services (DevicesTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_device_services",
+    "op": "upsert",
+    "value": {
+      "desktop": {
+        "avatarProvider": null,
+        "characters": {
+          "emma": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+          "max": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+        },
+        "output": "voice",
+      },
+      "smartphone": {
+        "avatarProvider": null,
+        "characters": {
+          "emma": {
+            "legacyVoiceId": "",
+            "ttsProvider": null,
+          },
+          "max": {
+            "legacyVoiceId": "",
+            "ttsProvider": "gradium",
+          },
+        },
+        "output": "voice",
+      },
+      "tablet": {
+        "avatarProvider": "tavus",
+        "characters": {
+          "emma": {
+            "legacyVoiceId": "",
+            "ttsProvider": "fish",
+          },
+          "max": {
+            "legacyVoiceId": "",
+            "ttsProvider": "fish",
+          },
+        },
+        "output": "avatar",
+      },
+      "version": 2,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_eval_notion_database_id (EvalJudgeTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_eval_notion_database_id",
+    "op": "upsert",
+    "value": {
+      "id": "33333333333333333333333333333333",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_eval_notion_database_id (EvalJudgeTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_eval_notion_database_id",
+    "op": "upsert",
+    "value": {
+      "id": "33333333333333333333333333333333",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_eval_notion_database_id (EvalJudgeTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_eval_notion_database_id",
+    "op": "upsert",
+    "value": {
+      "id": "33333333333333333333333333333333",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_eval_score_weights (EvalJudgeTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_eval_score_weights",
+    "op": "upsert",
+    "value": {
+      "canon_timeline": 3,
+      "character_voice": 2,
+      "distinct_voice": 1.5,
+      "gold_fidelity": 1,
+      "length": 0.5,
+      "lived_impact": 2.5,
+      "must_include": 2,
+      "must_not": 3,
+      "not_meta": 2.5,
+      "speech_quality": 1.5,
+      "tone": 2,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_eval_score_weights (EvalJudgeTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_eval_score_weights",
+    "op": "upsert",
+    "value": {
+      "canon_timeline": 3,
+      "character_voice": 2,
+      "distinct_voice": 1.5,
+      "gold_fidelity": 1,
+      "length": 0.5,
+      "lived_impact": 2.5,
+      "must_include": 2,
+      "must_not": 3,
+      "not_meta": 2.5,
+      "speech_quality": 1.5,
+      "tone": 2,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_eval_score_weights (EvalJudgeTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_eval_score_weights",
+    "op": "upsert",
+    "value": {
+      "canon_timeline": 3,
+      "character_voice": 2,
+      "distinct_voice": 1.5,
+      "gold_fidelity": 1,
+      "length": 0.5,
+      "lived_impact": 2.5,
+      "must_include": 2,
+      "must_not": 4,
+      "not_meta": 2.5,
+      "speech_quality": 1.5,
+      "tone": 2,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_extract_settings (ExtractRules) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_extract_settings",
+    "op": "upsert",
+    "value": {
+      "ENABLED": true,
+      "MAX_PER_SESSION": 3,
+      "MIN_TURNS_BEFORE_FIRST": 2,
+      "MIN_TURNS_BETWEEN": 2,
+      "PLACEMENT": "during",
+      "REQUIRE_VERIFIED_TRANSCRIPT": true,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_extract_settings (ExtractRules) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_extract_settings",
+    "op": "upsert",
+    "value": {
+      "ENABLED": true,
+      "MAX_PER_SESSION": 3,
+      "MIN_TURNS_BEFORE_FIRST": 2,
+      "MIN_TURNS_BETWEEN": 2,
+      "PLACEMENT": "during",
+      "REQUIRE_VERIFIED_TRANSCRIPT": true,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_extract_settings (ExtractRules) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_extract_settings",
+    "op": "upsert",
+    "value": {
+      "ENABLED": true,
+      "MAX_PER_SESSION": 3,
+      "MIN_TURNS_BEFORE_FIRST": 2,
+      "MIN_TURNS_BETWEEN": 2,
+      "PLACEMENT": "cue",
+      "REQUIRE_VERIFIED_TRANSCRIPT": true,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_gameplay_settings (RAGConfigTab, GameMasterConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_gameplay_settings",
+    "op": "upsert",
+    "value": {
+      "CALL_FAREWELL_PHRASES": [
+        "au revoir",
+        "aurevoir",
+        "salut",
+        "à plus",
+        "à plus tard",
+        "à bientôt",
+        "à la prochaine",
+        "à tout à l’heure",
+        "à demain",
+        "bye",
+        "bye bye",
+        "ciao",
+        "tchao",
+        "adieu",
+        "bonne soirée",
+        "bonne journée",
+        "bonne nuit",
+        "bonne fin de journée",
+        "je te laisse",
+        "je vous laisse",
+        "je dois y aller",
+        "je dois te laisser",
+        "je dois vous laisser",
+        "il faut que j’y aille",
+        "je raccroche",
+        "on se rappelle",
+        "je te rappelle",
+        "je vous rappelle",
+        "prends soin de toi",
+        "prenez soin de vous",
+      ],
+      "CALL_SHORTCUT_AFTER_EXCHANGES": 6,
+      "MAX_PROMPT_VARIANT": "legacy",
+      "QUESTIONNAIRE_MODE": "prd4",
+      "RAG_EMBEDDING_PROVIDER": "voyage",
+      "RAG_MATCH_THRESHOLD": 0.3,
+      "RAG_QUERY_FUSION": false,
+      "RAG_QUERY_REWRITE_ENABLED": true,
+      "RAG_RERANK_ENABLED": true,
+      "RAG_RERANK_MODEL": "rerank-2.5-lite",
+      "RAG_RERANK_TRUNCATION": true,
+      "RAG_RETRIEVE_K": 12,
+      "RAG_SUMMARY_EVERY_N_TURNS": 4,
+      "RAG_TOP_K": 3,
+      "SHOW_QUESTIONNAIRE": true,
+      "SPEECH_PACE": {
+        "accountMaxSentences": 8,
+        "accountWords": 70,
+        "openFromExchange": 5,
+        "openMaxSentences": 5,
+        "openWords": 70,
+        "openingMaxSentences": 3,
+        "openingWords": 40,
+        "trustFromExchange": 9,
+      },
+      "TIMEOUT_SECONDS": 900,
+      "VIDEO_PLACEHOLDER_DURATION": 10,
+      "VOICE_HANDS_FREE": {
+        "bargeInEnabled": true,
+        "bargeInMinWords": 2,
+        "enabled": true,
+        "endOfSpeechFrom": "words",
+        "endOfSpeechMs": 900,
+        "hesitationExtraMs": 700,
+        "interruptionStrategy": "text",
+        "softInterruptMs": 0,
+      },
+      "VOICE_INCREMENTAL_OUTPUT": false,
+      "VOICE_STREAMED_LLM": false,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_gameplay_settings (RAGConfigTab, GameMasterConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_gameplay_settings",
+    "op": "upsert",
+    "value": {
+      "CALL_FAREWELL_PHRASES": [
+        "au revoir",
+        "aurevoir",
+        "salut",
+        "à plus",
+        "à plus tard",
+        "à bientôt",
+        "à la prochaine",
+        "à tout à l’heure",
+        "à demain",
+        "bye",
+        "bye bye",
+        "ciao",
+        "tchao",
+        "adieu",
+        "bonne soirée",
+        "bonne journée",
+        "bonne nuit",
+        "bonne fin de journée",
+        "je te laisse",
+        "je vous laisse",
+        "je dois y aller",
+        "je dois te laisser",
+        "je dois vous laisser",
+        "il faut que j’y aille",
+        "je raccroche",
+        "on se rappelle",
+        "je te rappelle",
+        "je vous rappelle",
+        "prends soin de toi",
+        "prenez soin de vous",
+      ],
+      "CALL_SHORTCUT_AFTER_EXCHANGES": 6,
+      "MAX_PROMPT_VARIANT": "legacy",
+      "QUESTIONNAIRE_MODE": "prd4",
+      "RAG_EMBEDDING_PROVIDER": "voyage",
+      "RAG_MATCH_THRESHOLD": 0.3,
+      "RAG_QUERY_FUSION": false,
+      "RAG_QUERY_REWRITE_ENABLED": true,
+      "RAG_RERANK_ENABLED": true,
+      "RAG_RERANK_MODEL": "rerank-2.5-lite",
+      "RAG_RERANK_TRUNCATION": true,
+      "RAG_RETRIEVE_K": 12,
+      "RAG_SUMMARY_EVERY_N_TURNS": 4,
+      "RAG_TOP_K": 3,
+      "SHOW_QUESTIONNAIRE": true,
+      "SPEECH_PACE": {
+        "accountMaxSentences": 8,
+        "accountWords": 70,
+        "openFromExchange": 5,
+        "openMaxSentences": 5,
+        "openWords": 70,
+        "openingMaxSentences": 3,
+        "openingWords": 40,
+        "trustFromExchange": 9,
+      },
+      "TIMEOUT_SECONDS": 900,
+      "VIDEO_PLACEHOLDER_DURATION": 10,
+      "VOICE_HANDS_FREE": {
+        "bargeInEnabled": true,
+        "bargeInMinWords": 2,
+        "enabled": true,
+        "endOfSpeechFrom": "words",
+        "endOfSpeechMs": 900,
+        "hesitationExtraMs": 700,
+        "interruptionStrategy": "text",
+        "softInterruptMs": 0,
+      },
+      "VOICE_INCREMENTAL_OUTPUT": false,
+      "VOICE_STREAMED_LLM": false,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_gameplay_settings (RAGConfigTab, GameMasterConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_gameplay_settings",
+    "op": "upsert",
+    "value": {
+      "CALL_FAREWELL_PHRASES": [
+        "au revoir",
+        "aurevoir",
+        "salut",
+        "à plus",
+        "à plus tard",
+        "à bientôt",
+        "à la prochaine",
+        "à tout à l’heure",
+        "à demain",
+        "bye",
+        "bye bye",
+        "ciao",
+        "tchao",
+        "adieu",
+        "bonne soirée",
+        "bonne journée",
+        "bonne nuit",
+        "bonne fin de journée",
+        "je te laisse",
+        "je vous laisse",
+        "je dois y aller",
+        "je dois te laisser",
+        "je dois vous laisser",
+        "il faut que j’y aille",
+        "je raccroche",
+        "on se rappelle",
+        "je te rappelle",
+        "je vous rappelle",
+        "prends soin de toi",
+        "prenez soin de vous",
+      ],
+      "CALL_SHORTCUT_AFTER_EXCHANGES": 6,
+      "MAX_PROMPT_VARIANT": "legacy",
+      "QUESTIONNAIRE_MODE": "prd4",
+      "RAG_EMBEDDING_PROVIDER": "voyage",
+      "RAG_MATCH_THRESHOLD": 0.3,
+      "RAG_QUERY_FUSION": false,
+      "RAG_QUERY_REWRITE_ENABLED": true,
+      "RAG_RERANK_ENABLED": true,
+      "RAG_RERANK_MODEL": "rerank-2.5-lite",
+      "RAG_RERANK_TRUNCATION": true,
+      "RAG_RETRIEVE_K": 12,
+      "RAG_SUMMARY_EVERY_N_TURNS": 4,
+      "RAG_TOP_K": 5,
+      "SHOW_QUESTIONNAIRE": true,
+      "SPEECH_PACE": {
+        "accountMaxSentences": 8,
+        "accountWords": 70,
+        "openFromExchange": 5,
+        "openMaxSentences": 5,
+        "openWords": 30,
+        "openingMaxSentences": 3,
+        "openingWords": 40,
+        "trustFromExchange": 9,
+      },
+      "TIMEOUT_SECONDS": 900,
+      "VIDEO_PLACEHOLDER_DURATION": 10,
+      "VOICE_HANDS_FREE": {
+        "bargeInEnabled": true,
+        "bargeInMinWords": 2,
+        "enabled": true,
+        "endOfSpeechFrom": "words",
+        "endOfSpeechMs": 900,
+        "hesitationExtraMs": 700,
+        "interruptionStrategy": "text",
+        "softInterruptMs": 0,
+      },
+      "VOICE_INCREMENTAL_OUTPUT": false,
+      "VOICE_STREAMED_LLM": false,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_llm_settings (LLMConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_llm_settings",
+    "op": "upsert",
+    "value": {
+      "LLM_CHARACTER_PROVIDER": null,
+      "LLM_GM_TEMPERATURE": 0.2,
+      "LLM_MAX_TOKENS": 420,
+      "LLM_MAX_TOKENS_GM": 1600,
+      "LLM_MODEL": "openai/gpt-5.6-luna",
+      "LLM_MODEL_GM": "openai/gpt-5.6-luna",
+      "LLM_REASONING": {
+        "openai/gpt-5.6-luna": true,
+      },
+      "LLM_TEMPERATURE": 0.8,
+      "LLM_TOP_P": 0.9,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_llm_settings (LLMConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_llm_settings",
+    "op": "upsert",
+    "value": {
+      "LLM_CHARACTER_PROVIDER": null,
+      "LLM_GM_TEMPERATURE": 0.2,
+      "LLM_MAX_TOKENS": 420,
+      "LLM_MAX_TOKENS_GM": 1600,
+      "LLM_MODEL": "openai/gpt-5.6-luna",
+      "LLM_MODEL_GM": "openai/gpt-5.6-luna",
+      "LLM_REASONING": {
+        "openai/gpt-5.6-luna": true,
+      },
+      "LLM_TEMPERATURE": 0.8,
+      "LLM_TOP_P": 0.9,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_llm_settings (LLMConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_llm_settings",
+    "op": "upsert",
+    "value": {
+      "LLM_CHARACTER_PROVIDER": {
+        "sort": "latency",
+      },
+      "LLM_GM_TEMPERATURE": 0.2,
+      "LLM_MAX_TOKENS": 420,
+      "LLM_MAX_TOKENS_GM": 1600,
+      "LLM_MODEL": "openai/gpt-5.6-luna",
+      "LLM_MODEL_GM": "openai/gpt-5.6-luna",
+      "LLM_REASONING": {
+        "openai/gpt-5.6-luna": true,
+      },
+      "LLM_TEMPERATURE": 0.6,
+      "LLM_TOP_P": 0.9,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_locale_services (LocaleServicesPanel) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_locale_services",
+    "op": "upsert",
+    "value": {
+      "de": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": null,
+            "voices": {},
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [],
+          "languageCode": "",
+          "model": "",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+      "en": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": "gradium",
+            "voices": {
+              "gradium": "voix-max-en",
+            },
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [
+            "Word",
+          ],
+          "languageCode": "en-GB",
+          "model": "nova-3",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+      "es": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": null,
+            "voices": {},
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [],
+          "languageCode": "",
+          "model": "",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+      "fr": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": null,
+            "voices": {},
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [],
+          "languageCode": "",
+          "model": "",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_locale_services (LocaleServicesPanel) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_locale_services",
+    "op": "upsert",
+    "value": {
+      "de": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": null,
+            "voices": {},
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [],
+          "languageCode": "",
+          "model": "",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+      "en": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": "gradium",
+            "voices": {
+              "gradium": "voix-max-en",
+            },
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [
+            "Word",
+          ],
+          "languageCode": "en-GB",
+          "model": "nova-3",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+      "es": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": null,
+            "voices": {},
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [],
+          "languageCode": "",
+          "model": "",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+      "fr": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": null,
+            "voices": {},
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [],
+          "languageCode": "",
+          "model": "",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_locale_services (LocaleServicesPanel) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_locale_services",
+    "op": "upsert",
+    "value": {
+      "de": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": null,
+            "voices": {},
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [],
+          "languageCode": "",
+          "model": "",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [
+            {
+              "spoken": "Mo",
+              "written": "Mot",
+            },
+          ],
+        },
+      },
+      "en": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": "gradium",
+            "voices": {
+              "gradium": "voix-max-en",
+            },
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [
+            "Word",
+          ],
+          "languageCode": "en-GB",
+          "model": "nova-3",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+      "es": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": null,
+            "voices": {},
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [],
+          "languageCode": "",
+          "model": "",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+      "fr": {
+        "avatar": {
+          "provider": null,
+          "voices": {
+            "emma": {},
+            "max": {},
+          },
+        },
+        "characters": {
+          "emma": {
+            "engine": null,
+            "voices": {},
+          },
+          "max": {
+            "engine": null,
+            "voices": {},
+          },
+        },
+        "devices": {
+          "desktop": {
+            "emma": null,
+            "max": null,
+          },
+          "smartphone": {
+            "emma": null,
+            "max": null,
+          },
+          "tablet": {
+            "emma": null,
+            "max": null,
+          },
+        },
+        "stt": {
+          "dictionary": [],
+          "languageCode": "",
+          "model": "",
+          "provider": null,
+        },
+        "tts": {
+          "languageCode": "",
+          "pronunciations": [],
+        },
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_locale_settings (LocalesTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_locale_settings",
+    "op": "upsert",
+    "value": {
+      "de": "closed",
+      "en": "public",
+      "es": "closed",
+      "fr": "public",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_locale_settings (LocalesTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_locale_settings",
+    "op": "upsert",
+    "value": {
+      "de": "closed",
+      "en": "public",
+      "es": "closed",
+      "fr": "public",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_locale_settings (LocalesTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_locale_settings",
+    "op": "upsert",
+    "value": {
+      "de": "sandbox",
+      "en": "public",
+      "es": "closed",
+      "fr": "public",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_newsletter_settings (NewsletterSettingsPanel) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_newsletter_settings",
+    "op": "upsert",
+    "value": {
+      "ENABLED": true,
+      "SUBSCRIBE_URL": "https://exemple.test/inscription",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_newsletter_settings (NewsletterSettingsPanel) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_newsletter_settings",
+    "op": "upsert",
+    "value": {
+      "ENABLED": true,
+      "SUBSCRIBE_URL": "https://exemple.test/inscription",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_newsletter_settings (NewsletterSettingsPanel) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_newsletter_settings",
+    "op": "upsert",
+    "value": {
+      "ENABLED": true,
+      "SUBSCRIBE_URL": "https://exemple.test/inscription",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_output_settings (Admin) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_output_settings",
+    "op": "upsert",
+    "value": {
+      "mode": "streaming_avatar",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_output_settings (Admin) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_output_settings",
+    "op": "upsert",
+    "value": {
+      "mode": "streaming_avatar",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_output_settings (Admin) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_output_settings",
+    "op": "upsert",
+    "value": {
+      "mode": "streaming_avatar",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_questionnaire_questions (QuestionnaireQuestionsEditor) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_questionnaire_questions",
+    "op": "upsert",
+    "value": {
+      "complementary": {
+        "characters": [],
+        "immersion": [],
+        "interface": [
+          "Et l'écran ?",
+        ],
+        "start_role": [],
+        "technical": [],
+        "wrap_up": [],
+      },
+      "questions": {
+        "characters": "Comment avez-vous trouvé les personnages ?",
+        "immersion": "Qu'avez-vous ressenti pendant l'expérience ?",
+        "interface": "Comment avez-vous trouvé la prise en main de l'application ?",
+        "start_role": "Vos premières minutes : la vidéo d'introduction et votre rôle de bénévole vous ont-ils aidé à entrer dans l'histoire ?",
+        "technical": "Côté technique, quelque chose vous a-t-il gêné ?",
+        "wrap_up": "Question de production ?",
+      },
+      "shortAnswerMaxWords": 12,
+      "videoQuestions": 1,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_questionnaire_questions (QuestionnaireQuestionsEditor) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_questionnaire_questions",
+    "op": "upsert",
+    "value": {
+      "complementary": {
+        "characters": [],
+        "immersion": [],
+        "interface": [
+          "Et l'écran ?",
+        ],
+        "start_role": [],
+        "technical": [],
+        "wrap_up": [],
+      },
+      "questions": {
+        "characters": "Comment avez-vous trouvé les personnages ?",
+        "immersion": "Qu'avez-vous ressenti pendant l'expérience ?",
+        "interface": "Comment avez-vous trouvé la prise en main de l'application ?",
+        "start_role": "Vos premières minutes : la vidéo d'introduction et votre rôle de bénévole vous ont-ils aidé à entrer dans l'histoire ?",
+        "technical": "Côté technique, quelque chose vous a-t-il gêné ?",
+        "wrap_up": "Question de production ?",
+      },
+      "shortAnswerMaxWords": 12,
+      "videoQuestions": 1,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_questionnaire_questions (QuestionnaireQuestionsEditor) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_questionnaire_questions",
+    "op": "upsert",
+    "value": {
+      "complementary": {
+        "characters": [],
+        "immersion": [],
+        "interface": [
+          "Et l'écran ?",
+        ],
+        "start_role": [],
+        "technical": [],
+        "wrap_up": [],
+      },
+      "questions": {
+        "characters": "Comment avez-vous trouvé les personnages ?",
+        "immersion": "Qu'avez-vous ressenti pendant l'expérience ?",
+        "interface": "Question du bac à sable ?",
+        "start_role": "Vos premières minutes : la vidéo d'introduction et votre rôle de bénévole vous ont-ils aidé à entrer dans l'histoire ?",
+        "technical": "Côté technique, quelque chose vous a-t-il gêné ?",
+        "wrap_up": "Question de production ?",
+      },
+      "shortAnswerMaxWords": 12,
+      "videoQuestions": 2,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_questionnaire_score_settings (QuestionnaireScoreEditor) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_questionnaire_score_settings",
+    "op": "upsert",
+    "value": {
+      "fallbackModel": "google/gemini-2.5-flash-lite",
+      "model": "openai/gpt-5.6-luna",
+      "prompt": "Consigne d'essai",
+      "timeoutMs": 5000,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_questionnaire_score_settings (QuestionnaireScoreEditor) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_questionnaire_score_settings",
+    "op": "upsert",
+    "value": {
+      "fallbackModel": "google/gemini-2.5-flash-lite",
+      "model": "openai/gpt-5.6-luna",
+      "prompt": "Consigne d'essai",
+      "timeoutMs": 5000,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_questionnaire_score_settings (QuestionnaireScoreEditor) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_questionnaire_score_settings",
+    "op": "upsert",
+    "value": {
+      "fallbackModel": "google/gemini-2.5-flash-lite",
+      "model": "openai/gpt-5.6-luna",
+      "prompt": "Consigne d'essai",
+      "timeoutMs": 5000,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_speech_performance (CharacterRuntimeSettingsTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_speech_performance",
+    "op": "insert",
+    "value": {
+      "byCharacter": {},
+      "enabled": false,
+      "gradiumTagsEnabled": false,
+      "pacing": {
+        "emma": {
+          "ceiling": 1,
+          "flares": "contained",
+          "ramp": true,
+          "window": 4,
+        },
+      },
+      "version": "2026-12-23T12:00:00.000Z",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_speech_performance (CharacterRuntimeSettingsTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_speech_performance",
+    "op": "update",
+    "value": {
+      "byCharacter": {
+        "max": {
+          "calme": {
+            "delivery": "measured",
+            "emotion": "neutral",
+            "instruction": "Diction claire",
+            "pauses": "normal",
+            "speed": 1,
+          },
+        },
+      },
+      "champSansEcran": "gardé",
+      "enabled": true,
+      "gradiumPausesEnabled": true,
+      "gradiumTagsEnabled": false,
+      "pacing": {
+        "emma": {
+          "ceiling": 1,
+          "flares": "contained",
+          "ramp": true,
+          "window": 4,
+        },
+        "max": {
+          "ceiling": 1,
+        },
+      },
+      "version": "2026-12-23T12:00:00.000Z",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_streaming_avatar_settings (StreamingAvatarConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_streaming_avatar_settings",
+    "op": "upsert",
+    "value": {
+      "activeProvider": "tavus",
+      "anam": {
+        "avatarId": "",
+        "avatarModel": "cara-4.1-express",
+        "directorNotes": {
+          "customIdlingStylePrompt": "Listening in silence, closed and guarded. Still, neutral face, lips together, steady gaze. Never smile, never nod encouragingly.",
+          "customStylePrompt": "A grieving adult in deep distress. Low energy, heavy eyes, a slight frown, slow and restrained movements. Never smile, never look cheerful, friendly or reassuring.",
+          "expressivity": 0.4,
+          "mode": "custom",
+          "presetStyle": "sad",
+        },
+        "emotionCueMode": "evolving",
+        "emotionCues": {
+          "emma": {
+            "accusatory": "angry",
+            "angry": "angry",
+            "fragile": "sad",
+            "neutral": "none",
+            "sad": "sad",
+            "sarcastic": "none",
+            "scared": "distressed",
+            "tense": "concerned",
+            "urgent": "distressed",
+            "warm": "concerned",
+          },
+          "max": {
+            "accusatory": "angry",
+            "angry": "angry",
+            "fragile": "sad",
+            "neutral": "none",
+            "sad": "sad",
+            "sarcastic": "none",
+            "scared": "distressed",
+            "tense": "concerned",
+            "urgent": "distressed",
+            "warm": "concerned",
+          },
+        },
+        "languageCode": "fr",
+        "lipSync": {
+          "manualShiftMs": 0,
+          "mode": "initial",
+        },
+        "maxSessionLengthSeconds": 900,
+        "sessionOptions": {
+          "keepRecording": false,
+          "keepTranscripts": false,
+          "region": "auto",
+          "regionPolicy": "preferred",
+          "videoQuality": "high",
+        },
+        "speakingCue": "sad",
+        "streamedLlm": false,
+        "voiceGenerationOptions": {
+          "cartesia": {
+            "emotion": "sad",
+            "speed": 1,
+            "volume": 1,
+          },
+          "elevenLabs": {
+            "model": "eleven_flash_v2_5",
+            "similarityBoost": 0.75,
+            "speed": 1,
+            "stability": 0.75,
+            "style": 0,
+            "useSpeakerBoost": true,
+          },
+          "engine": "default",
+          "fish": {
+            "speed": 1,
+            "volume": 1,
+          },
+        },
+        "voiceId": "",
+      },
+      "characterIds": {
+        "emma": {
+          "heygen": {
+            "avatarId": "avatar-emma",
+            "voiceId": "voix-emma",
+          },
+        },
+        "max": {
+          "tavus": {
+            "faceId": "face-max",
+          },
+        },
+      },
+      "characterLinks": {
+        "emma": {
+          "provider": "heygen",
+        },
+        "max": {
+          "provider": "tavus",
+        },
+      },
+      "connectionTimeoutMs": 9000,
+      "fallbackTimeoutMs": 5000,
+      "heygen": {
+        "avatarId": "avatar-global",
+        "contextId": "",
+        "encoding": "H264",
+        "language": "fr",
+        "maxSessionDurationSeconds": 0,
+        "quality": "high",
+        "sandbox": true,
+        "voiceId": "",
+        "voiceSettings": {
+          "cartesia": {
+            "model": "sonic-3.6",
+            "speed": 1,
+          },
+          "elevenLabs": {
+            "model": "eleven_flash_v2_5",
+            "similarityBoost": 0.75,
+            "speed": 1,
+            "stability": 0.75,
+            "style": 0,
+            "useSpeakerBoost": true,
+          },
+          "engine": "default",
+          "fish": {
+            "latencyMode": "balanced",
+            "model": "s2.1-pro",
+            "speed": 1,
+          },
+        },
+      },
+      "lemonslice": {
+        "agentId": "",
+        "agentIdlePrompt": "a guarded person listening in silence, still neutral face, lips together, never smiling",
+        "agentImageUrl": "",
+        "agentPrompt": "a grieving adult in deep distress talking slowly, heavy eyes, slight frown, never smiling",
+        "aspectRatio": "2x3",
+        "audioSampleRate": 16000,
+        "editImage": "default",
+        "editImageVariant": "bust",
+        "idleTimeoutSeconds": 300,
+        "listenAction": false,
+        "model": "default",
+        "responseDoneTimeoutSeconds": 0,
+        "roomMaxSeconds": 1800,
+      },
+      "nuance": {
+        "drive": "verbatim",
+        "expressiveness": 1,
+        "personaId": "sam",
+        "systemPrompt": "You read lines you are given. When an instruction starts with "Say only this", speak that line and nothing else. Do not greet anyone on your own. Do not answer questions.",
+      },
+      "tavus": {
+        "applyGreenscreen": false,
+        "characters": {
+          "ava": {},
+          "emma": {},
+          "leo": {},
+          "max": {
+            "echoEmotion": "dejected",
+          },
+        },
+        "echoEmotion": "dejected",
+        "emotion": "sadness",
+        "enableClosedCaptions": false,
+        "euPolicy": false,
+        "languages": [
+          "fr",
+        ],
+        "listeningEmotion": "neutral",
+        "maxDurationSeconds": 900,
+        "participantAbsentTimeoutSeconds": 120,
+        "participantLeftTimeoutSeconds": 30,
+        "personaId": "",
+        "replicaId": "face-global",
+        "streamedLlm": false,
+        "voiceSource": "ava",
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_streaming_avatar_settings (StreamingAvatarConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_streaming_avatar_settings",
+    "op": "upsert",
+    "value": {
+      "activeProvider": "tavus",
+      "anam": {
+        "avatarId": "",
+        "avatarModel": "cara-4.1-express",
+        "voiceId": "",
+      },
+      "characterIds": {
+        "emma": {
+          "heygen": {
+            "avatarId": "avatar-emma",
+            "voiceId": "voix-emma",
+          },
+        },
+        "max": {
+          "tavus": {
+            "faceId": "face-max",
+          },
+        },
+      },
+      "characterLinks": {
+        "emma": {
+          "provider": "heygen",
+        },
+        "max": {
+          "provider": "tavus",
+        },
+      },
+      "heygen": {
+        "avatarId": "avatar-global",
+        "contextId": "",
+        "voiceId": "",
+      },
+      "lemonslice": {
+        "agentId": "",
+        "agentImageUrl": "",
+      },
+      "nuance": {
+        "personaId": "sam",
+      },
+      "tavus": {
+        "characters": {
+          "max": {
+            "echoEmotion": "dejected",
+          },
+        },
+        "personaId": "",
+        "replicaId": "face-global",
+      },
+    },
+  },
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_streaming_avatar_settings",
+    "op": "upsert",
+    "value": {
+      "activeProvider": "tavus",
+      "anam": {
+        "directorNotes": {
+          "customIdlingStylePrompt": "Listening in silence, closed and guarded. Still, neutral face, lips together, steady gaze. Never smile, never nod encouragingly.",
+          "customStylePrompt": "A grieving adult in deep distress. Low energy, heavy eyes, a slight frown, slow and restrained movements. Never smile, never look cheerful, friendly or reassuring.",
+          "expressivity": 0.4,
+          "mode": "custom",
+          "presetStyle": "sad",
+        },
+        "emotionCueMode": "evolving",
+        "emotionCues": {
+          "emma": {
+            "accusatory": "angry",
+            "angry": "angry",
+            "fragile": "sad",
+            "neutral": "none",
+            "sad": "sad",
+            "sarcastic": "none",
+            "scared": "distressed",
+            "tense": "concerned",
+            "urgent": "distressed",
+            "warm": "concerned",
+          },
+          "max": {
+            "accusatory": "angry",
+            "angry": "angry",
+            "fragile": "sad",
+            "neutral": "none",
+            "sad": "sad",
+            "sarcastic": "none",
+            "scared": "distressed",
+            "tense": "concerned",
+            "urgent": "distressed",
+            "warm": "concerned",
+          },
+        },
+        "languageCode": "fr",
+        "lipSync": {
+          "manualShiftMs": 0,
+          "mode": "initial",
+        },
+        "maxSessionLengthSeconds": 900,
+        "sessionOptions": {
+          "keepRecording": false,
+          "keepTranscripts": false,
+          "region": "auto",
+          "regionPolicy": "preferred",
+          "videoQuality": "high",
+        },
+        "speakingCue": "sad",
+        "streamedLlm": false,
+        "voiceGenerationOptions": {
+          "cartesia": {
+            "emotion": "sad",
+            "speed": 1,
+            "volume": 1,
+          },
+          "elevenLabs": {
+            "model": "eleven_flash_v2_5",
+            "similarityBoost": 0.75,
+            "speed": 1,
+            "stability": 0.75,
+            "style": 0,
+            "useSpeakerBoost": true,
+          },
+          "engine": "default",
+          "fish": {
+            "speed": 1,
+            "volume": 1,
+          },
+        },
+      },
+      "characterLinks": {
+        "emma": {
+          "provider": "heygen",
+        },
+        "max": {
+          "provider": "tavus",
+        },
+      },
+      "connectionTimeoutMs": 9000,
+      "fallbackTimeoutMs": 5000,
+      "heygen": {
+        "encoding": "H264",
+        "language": "fr",
+        "maxSessionDurationSeconds": 0,
+        "quality": "high",
+        "sandbox": true,
+        "voiceSettings": {
+          "cartesia": {
+            "model": "sonic-3.6",
+            "speed": 1,
+          },
+          "elevenLabs": {
+            "model": "eleven_flash_v2_5",
+            "similarityBoost": 0.75,
+            "speed": 1,
+            "stability": 0.75,
+            "style": 0,
+            "useSpeakerBoost": true,
+          },
+          "engine": "default",
+          "fish": {
+            "latencyMode": "balanced",
+            "model": "s2.1-pro",
+            "speed": 1,
+          },
+        },
+      },
+      "lemonslice": {
+        "agentIdlePrompt": "a guarded person listening in silence, still neutral face, lips together, never smiling",
+        "agentPrompt": "a grieving adult in deep distress talking slowly, heavy eyes, slight frown, never smiling",
+        "aspectRatio": "2x3",
+        "audioSampleRate": 16000,
+        "editImage": "default",
+        "editImageVariant": "bust",
+        "idleTimeoutSeconds": 300,
+        "listenAction": false,
+        "model": "default",
+        "responseDoneTimeoutSeconds": 0,
+        "roomMaxSeconds": 1800,
+      },
+      "nuance": {
+        "drive": "verbatim",
+        "expressiveness": 1,
+        "systemPrompt": "You read lines you are given. When an instruction starts with "Say only this", speak that line and nothing else. Do not greet anyone on your own. Do not answer questions.",
+      },
+      "tavus": {
+        "applyGreenscreen": false,
+        "characters": {
+          "ava": {},
+          "emma": {},
+          "leo": {},
+          "max": {
+            "echoEmotion": "dejected",
+          },
+        },
+        "echoEmotion": "dejected",
+        "emotion": "sadness",
+        "enableClosedCaptions": false,
+        "euPolicy": false,
+        "languages": [
+          "fr",
+        ],
+        "listeningEmotion": "neutral",
+        "maxDurationSeconds": 900,
+        "participantAbsentTimeoutSeconds": 120,
+        "participantLeftTimeoutSeconds": 30,
+        "streamedLlm": false,
+        "voiceSource": "ava",
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_streaming_avatar_settings (StreamingAvatarConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_streaming_avatar_settings",
+    "op": "upsert",
+    "value": {
+      "activeProvider": "tavus",
+      "anam": {
+        "avatarId": "",
+        "avatarModel": "cara-4.1-express",
+        "voiceId": "",
+      },
+      "characterIds": {
+        "emma": {
+          "heygen": {
+            "avatarId": "avatar-emma",
+            "voiceId": "voix-emma",
+          },
+        },
+        "max": {
+          "tavus": {
+            "faceId": "face-max",
+          },
+        },
+      },
+      "characterLinks": {
+        "emma": {
+          "provider": "heygen",
+        },
+        "max": {
+          "provider": "tavus",
+        },
+      },
+      "heygen": {
+        "avatarId": "avatar-global",
+        "contextId": "",
+        "voiceId": "",
+      },
+      "lemonslice": {
+        "agentId": "",
+        "agentImageUrl": "",
+      },
+      "nuance": {
+        "personaId": "sam",
+      },
+      "tavus": {
+        "characters": {
+          "max": {
+            "echoEmotion": "dejected",
+          },
+        },
+        "personaId": "",
+        "replicaId": "face-global",
+      },
+    },
+  },
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_streaming_avatar_settings",
+    "op": "upsert",
+    "value": {
+      "activeProvider": "heygen",
+      "anam": {
+        "directorNotes": {
+          "customIdlingStylePrompt": "Listening in silence, closed and guarded. Still, neutral face, lips together, steady gaze. Never smile, never nod encouragingly.",
+          "customStylePrompt": "A grieving adult in deep distress. Low energy, heavy eyes, a slight frown, slow and restrained movements. Never smile, never look cheerful, friendly or reassuring.",
+          "expressivity": 0.4,
+          "mode": "custom",
+          "presetStyle": "sad",
+        },
+        "emotionCueMode": "evolving",
+        "emotionCues": {
+          "emma": {
+            "accusatory": "angry",
+            "angry": "angry",
+            "fragile": "sad",
+            "neutral": "none",
+            "sad": "sad",
+            "sarcastic": "none",
+            "scared": "distressed",
+            "tense": "concerned",
+            "urgent": "distressed",
+            "warm": "concerned",
+          },
+          "max": {
+            "accusatory": "angry",
+            "angry": "angry",
+            "fragile": "sad",
+            "neutral": "none",
+            "sad": "sad",
+            "sarcastic": "none",
+            "scared": "distressed",
+            "tense": "concerned",
+            "urgent": "distressed",
+            "warm": "concerned",
+          },
+        },
+        "languageCode": "fr",
+        "lipSync": {
+          "manualShiftMs": 0,
+          "mode": "initial",
+        },
+        "maxSessionLengthSeconds": 900,
+        "sessionOptions": {
+          "keepRecording": false,
+          "keepTranscripts": false,
+          "region": "auto",
+          "regionPolicy": "preferred",
+          "videoQuality": "high",
+        },
+        "speakingCue": "sad",
+        "streamedLlm": false,
+        "voiceGenerationOptions": {
+          "cartesia": {
+            "emotion": "sad",
+            "speed": 1,
+            "volume": 1,
+          },
+          "elevenLabs": {
+            "model": "eleven_flash_v2_5",
+            "similarityBoost": 0.75,
+            "speed": 1,
+            "stability": 0.75,
+            "style": 0,
+            "useSpeakerBoost": true,
+          },
+          "engine": "default",
+          "fish": {
+            "speed": 1,
+            "volume": 1,
+          },
+        },
+      },
+      "characterLinks": {
+        "emma": {
+          "provider": "heygen",
+        },
+        "max": {
+          "provider": "none",
+        },
+      },
+      "connectionTimeoutMs": 9000,
+      "fallbackTimeoutMs": 5000,
+      "heygen": {
+        "encoding": "H264",
+        "language": "fr",
+        "maxSessionDurationSeconds": 0,
+        "quality": "low",
+        "sandbox": true,
+        "voiceSettings": {
+          "cartesia": {
+            "model": "sonic-3.6",
+            "speed": 1,
+          },
+          "elevenLabs": {
+            "model": "eleven_flash_v2_5",
+            "similarityBoost": 0.75,
+            "speed": 1,
+            "stability": 0.75,
+            "style": 0,
+            "useSpeakerBoost": true,
+          },
+          "engine": "default",
+          "fish": {
+            "latencyMode": "balanced",
+            "model": "s2.1-pro",
+            "speed": 1,
+          },
+        },
+      },
+      "lemonslice": {
+        "agentIdlePrompt": "a guarded person listening in silence, still neutral face, lips together, never smiling",
+        "agentPrompt": "a grieving adult in deep distress talking slowly, heavy eyes, slight frown, never smiling",
+        "aspectRatio": "2x3",
+        "audioSampleRate": 16000,
+        "editImage": "default",
+        "editImageVariant": "bust",
+        "idleTimeoutSeconds": 300,
+        "listenAction": false,
+        "model": "default",
+        "responseDoneTimeoutSeconds": 0,
+        "roomMaxSeconds": 1800,
+      },
+      "nuance": {
+        "drive": "verbatim",
+        "expressiveness": 1,
+        "systemPrompt": "You read lines you are given. When an instruction starts with "Say only this", speak that line and nothing else. Do not greet anyone on your own. Do not answer questions.",
+      },
+      "tavus": {
+        "applyGreenscreen": false,
+        "characters": {
+          "ava": {},
+          "emma": {},
+          "leo": {},
+          "max": {
+            "echoEmotion": "dejected",
+          },
+        },
+        "echoEmotion": "dejected",
+        "emotion": "sadness",
+        "enableClosedCaptions": false,
+        "euPolicy": false,
+        "languages": [
+          "fr",
+        ],
+        "listeningEmotion": "neutral",
+        "maxDurationSeconds": 900,
+        "participantAbsentTimeoutSeconds": 120,
+        "participantLeftTimeoutSeconds": 30,
+        "streamedLlm": false,
+        "voiceSource": "ava",
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_stt_dictionary (STTConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_stt_dictionary",
+    "op": "upsert",
+    "value": {
+      "terms": [
+        "Mot quatre",
+        "Mot cinq",
+      ],
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_stt_dictionary (STTConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_stt_dictionary",
+    "op": "upsert",
+    "value": {
+      "terms": [
+        "Mot quatre",
+        "Mot cinq",
+      ],
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_stt_dictionary (STTConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_stt_dictionary",
+    "op": "upsert",
+    "value": {
+      "terms": [
+        "Mot quatre",
+        "Mot cinq",
+      ],
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_stt_provider_settings (ProviderSettingsPanel) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_stt_provider_settings",
+    "op": "upsert",
+    "value": {
+      "assemblyai": {
+        "endOfTurnConfidenceThreshold": 0.7,
+        "formatTurns": true,
+        "minEndOfTurnSilenceWhenConfident": 400,
+      },
+      "deepgram": {
+        "endpointing": 300,
+        "fillerWords": false,
+        "interimResults": true,
+        "model": "nova-2",
+        "numerals": true,
+        "punctuate": true,
+        "smartFormat": true,
+        "utteranceEndMs": 1500,
+        "vadEvents": true,
+      },
+      "gradium": {},
+      "openai_whisper": {
+        "model": "whisper-1",
+        "temperature": 0.2,
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_stt_provider_settings (ProviderSettingsPanel) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_stt_provider_settings",
+    "op": "upsert",
+    "value": {
+      "assemblyai": {
+        "endOfTurnConfidenceThreshold": 0.7,
+        "formatTurns": true,
+        "minEndOfTurnSilenceWhenConfident": 400,
+      },
+      "deepgram": {
+        "endpointing": 300,
+        "fillerWords": false,
+        "interimResults": true,
+        "model": "nova-2",
+        "numerals": true,
+        "punctuate": true,
+        "smartFormat": true,
+        "utteranceEndMs": 1500,
+        "vadEvents": true,
+      },
+      "gradium": {},
+      "openai_whisper": {
+        "model": "whisper-1",
+        "temperature": 0.2,
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_stt_provider_settings (ProviderSettingsPanel) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_stt_provider_settings",
+    "op": "upsert",
+    "value": {
+      "assemblyai": {
+        "endOfTurnConfidenceThreshold": 0.7,
+        "formatTurns": true,
+        "minEndOfTurnSilenceWhenConfident": 400,
+      },
+      "deepgram": {
+        "endpointing": 300,
+        "fillerWords": false,
+        "interimResults": true,
+        "model": "nova-3",
+        "numerals": false,
+        "punctuate": true,
+        "smartFormat": true,
+        "utteranceEndMs": 1500,
+        "vadEvents": true,
+      },
+      "gradium": {},
+      "openai_whisper": {
+        "model": "whisper-1",
+        "temperature": 0.2,
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_stt_settings (STTConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_stt_settings",
+    "op": "upsert",
+    "value": {
+      "activeProvider": "assemblyai",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_stt_settings (STTConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_stt_settings",
+    "op": "upsert",
+    "value": {
+      "activeProvider": "assemblyai",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_stt_settings (STTConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_stt_settings",
+    "op": "upsert",
+    "value": {
+      "activeProvider": "assemblyai",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_active_provider (DevicesTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_tts_active_provider",
+    "op": "upsert",
+    "value": {
+      "provider": "fish",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_active_provider (DevicesTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_tts_active_provider",
+    "op": "upsert",
+    "value": {
+      "provider": "fish",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_active_provider (DevicesTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_tts_active_provider",
+    "op": "upsert",
+    "value": {
+      "provider": "fish",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_character_voices (CharacterIdentifiersPanel) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_tts_character_voices",
+    "op": "upsert",
+    "value": {
+      "ava": {
+        "fish": "voix-ava",
+      },
+      "emma": {
+        "elevenlabs": "voix-emma",
+      },
+      "max": {
+        "gradium": "voix-max",
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_character_voices (CharacterIdentifiersPanel) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_tts_character_voices",
+    "op": "upsert",
+    "value": {
+      "ava": {
+        "fish": "voix-ava",
+      },
+      "emma": {
+        "elevenlabs": "voix-emma",
+      },
+      "max": {
+        "gradium": "voix-max",
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_character_voices (CharacterIdentifiersPanel) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_tts_character_voices",
+    "op": "upsert",
+    "value": {
+      "ava": {
+        "fish": "voix-ava",
+      },
+      "emma": {
+        "elevenlabs": "voix-emma",
+      },
+      "max": {
+        "gradium": "voix-max",
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings (TTSConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_tts_settings",
+    "op": "upsert",
+    "value": {
+      "applyTextNormalization": "on",
+      "champSansEcran": "gardé",
+      "languageCode": "fr",
+      "modelId": "eleven_v3",
+      "optimizeStreamingLatency": 0,
+      "outputFormat": "mp3_44100_128",
+      "seed": 19051976,
+      "similarityBoost": 0.82,
+      "speed": 1.05,
+      "stability": 0.5,
+      "style": 0.3,
+      "useSpeakerBoost": true,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings (TTSConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_tts_settings",
+    "op": "upsert",
+    "value": {
+      "applyTextNormalization": "on",
+      "champSansEcran": "gardé",
+      "languageCode": "fr",
+      "modelId": "eleven_v3",
+      "optimizeStreamingLatency": 0,
+      "outputFormat": "mp3_44100_128",
+      "seed": 19051976,
+      "similarityBoost": 0.82,
+      "speed": 1.05,
+      "stability": 0.5,
+      "style": 0.3,
+      "useSpeakerBoost": true,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings (TTSConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_tts_settings",
+    "op": "upsert",
+    "value": {
+      "applyTextNormalization": "on",
+      "champSansEcran": "gardé",
+      "languageCode": "fr",
+      "modelId": "eleven_v3",
+      "optimizeStreamingLatency": 0,
+      "outputFormat": "mp3_44100_128",
+      "seed": 19051976,
+      "similarityBoost": 0.82,
+      "speed": 1.05,
+      "stability": 0.4,
+      "style": 0.3,
+      "useSpeakerBoost": true,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_cartesia (TTSConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_tts_settings_cartesia",
+    "op": "upsert",
+    "value": {
+      "champSansEcran": "gardé",
+      "language": "en",
+      "modelId": "sonic-3.5",
+      "voiceId": "voix-prod",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_cartesia (TTSConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_tts_settings_cartesia",
+    "op": "upsert",
+    "value": {
+      "champSansEcran": "gardé",
+      "language": "en",
+      "modelId": "sonic-3.5",
+      "voiceId": "voix-prod",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_cartesia (TTSConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_tts_settings_cartesia",
+    "op": "upsert",
+    "value": {
+      "champSansEcran": "gardé",
+      "language": "en",
+      "modelId": "sonic-3",
+      "voiceId": "voix-prod",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_fish (TTSConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_tts_settings_fish",
+    "op": "upsert",
+    "value": {
+      "champSansEcran": "gardé",
+      "chunkLength": 150,
+      "defaultEmotion": "",
+      "emotionTags": true,
+      "format": "mp3",
+      "latency": "balanced",
+      "model": "s1",
+      "mp3Bitrate": 128,
+      "normalize": true,
+      "referenceId": "voix-prod",
+      "speed": 1,
+      "temperature": 0.7,
+      "topP": 0.7,
+      "volume": 0,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_fish (TTSConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_tts_settings_fish",
+    "op": "upsert",
+    "value": {
+      "champSansEcran": "gardé",
+      "chunkLength": 150,
+      "defaultEmotion": "",
+      "emotionTags": true,
+      "format": "mp3",
+      "latency": "balanced",
+      "model": "s1",
+      "mp3Bitrate": 128,
+      "normalize": true,
+      "referenceId": "voix-prod",
+      "speed": 1,
+      "temperature": 0.7,
+      "topP": 0.7,
+      "volume": 0,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_fish (TTSConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_tts_settings_fish",
+    "op": "upsert",
+    "value": {
+      "champSansEcran": "gardé",
+      "chunkLength": 150,
+      "defaultEmotion": "",
+      "emotionTags": true,
+      "format": "mp3",
+      "latency": "balanced",
+      "model": "s1",
+      "mp3Bitrate": 128,
+      "normalize": true,
+      "referenceId": "voix-prod",
+      "speed": 1,
+      "temperature": 0.7,
+      "topP": 0.7,
+      "volume": 2,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_gradium (TTSConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_tts_settings_gradium",
+    "op": "upsert",
+    "value": {
+      "byCharacter": {
+        "emma": {
+          "temp": 0.9,
+        },
+      },
+      "cfgCoef": 2,
+      "champSansEcran": "gardé",
+      "outputFormat": "wav",
+      "paddingBonus": 0,
+      "pronunciationId": "",
+      "rewriteRules": "fr",
+      "settingsVersion": 2,
+      "streamingEnabled": true,
+      "streamingFormat": "pcm_24000",
+      "temp": 0.55,
+      "voiceId": "voix-prod",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_gradium (TTSConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_tts_settings_gradium",
+    "op": "upsert",
+    "value": {
+      "byCharacter": {
+        "emma": {
+          "temp": 0.9,
+        },
+      },
+      "cfgCoef": 2,
+      "champSansEcran": "gardé",
+      "outputFormat": "wav",
+      "paddingBonus": 0,
+      "pronunciationId": "",
+      "rewriteRules": "fr",
+      "settingsVersion": 2,
+      "streamingEnabled": true,
+      "streamingFormat": "pcm_24000",
+      "temp": 0.55,
+      "voiceId": "voix-prod",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_gradium (TTSConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_tts_settings_gradium",
+    "op": "upsert",
+    "value": {
+      "byCharacter": {
+        "emma": {
+          "cfgCoef": 2.5,
+          "temp": 0.8,
+        },
+        "max": {
+          "temp": 0.4,
+        },
+      },
+      "cfgCoef": 2,
+      "champSansEcran": "gardé",
+      "outputFormat": "wav",
+      "paddingBonus": 0,
+      "pronunciationId": "",
+      "rewriteRules": "fr",
+      "settingsVersion": 2,
+      "streamingEnabled": true,
+      "streamingFormat": "pcm_24000",
+      "temp": 0.55,
+      "voiceId": "voix-prod",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_inworld (TTSConfigTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_tts_settings_inworld",
+    "op": "upsert",
+    "value": {
+      "champSansEcran": "gardé",
+      "deliveryMode": "BALANCED",
+      "language": "AUTO",
+      "modelId": "inworld-tts-2",
+      "speakingRate": 1,
+      "temperature": 0.5,
+      "voiceId": "voix-prod",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_inworld (TTSConfigTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_tts_settings_inworld",
+    "op": "upsert",
+    "value": {
+      "champSansEcran": "gardé",
+      "deliveryMode": "BALANCED",
+      "language": "AUTO",
+      "modelId": "inworld-tts-2",
+      "speakingRate": 1,
+      "temperature": 0.5,
+      "voiceId": "voix-prod",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_tts_settings_inworld (TTSConfigTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_tts_settings_inworld",
+    "op": "upsert",
+    "value": {
+      "champSansEcran": "gardé",
+      "deliveryMode": "BALANCED",
+      "language": "AUTO",
+      "modelId": "inworld-tts-2",
+      "speakingRate": 0.9,
+      "temperature": 0.5,
+      "voiceId": "voix-prod",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_video_trigger_settings (CinematicRules) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_video_trigger_settings",
+    "op": "upsert",
+    "value": {
+      "AMBIANCE_LINK": false,
+      "ENABLED": true,
+      "LIVE_TEST_MODE": false,
+      "MAX_PER_SESSION": 4,
+      "MEMORY_LINK": false,
+      "MIN_TURNS_BEFORE_FIRST": 3,
+      "MIN_TURNS_BETWEEN": 5,
+      "MIN_TURNS_BETWEEN_RECOUNT": 2,
+      "MUTE_CINEMATICS_ON_SMARTPHONE": false,
+      "OVERLAY_CUE_ALIGNED": false,
+      "OVERLAY_VIDEO_GAIN_DB": -24,
+      "PRELOAD": false,
+      "PRESENTATION": "interrupt",
+      "RECOUNT_SPACING": false,
+      "SMARTPHONE_PAN_START": 0.5,
+      "SMARTPHONE_VIDEO_MODE": "current",
+      "TOLD_MOMENT": false,
+      "UNSEEN_BALANCE": false,
+      "UNSEEN_CINEMATICS_AHEAD": 1,
+      "UNSEEN_MIN_TURNS_AFTER_VIDEO": 2,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_video_trigger_settings (CinematicRules) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_video_trigger_settings",
+    "op": "upsert",
+    "value": {
+      "AMBIANCE_LINK": false,
+      "ENABLED": true,
+      "LIVE_TEST_MODE": false,
+      "MAX_PER_SESSION": 4,
+      "MEMORY_LINK": false,
+      "MIN_TURNS_BEFORE_FIRST": 3,
+      "MIN_TURNS_BETWEEN": 5,
+      "MIN_TURNS_BETWEEN_RECOUNT": 2,
+      "MUTE_CINEMATICS_ON_SMARTPHONE": false,
+      "OVERLAY_CUE_ALIGNED": false,
+      "OVERLAY_VIDEO_GAIN_DB": -24,
+      "PRELOAD": false,
+      "PRESENTATION": "interrupt",
+      "RECOUNT_SPACING": false,
+      "SMARTPHONE_PAN_START": 0.5,
+      "SMARTPHONE_VIDEO_MODE": "current",
+      "TOLD_MOMENT": false,
+      "UNSEEN_BALANCE": false,
+      "UNSEEN_CINEMATICS_AHEAD": 1,
+      "UNSEEN_MIN_TURNS_AFTER_VIDEO": 2,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_video_trigger_settings (CinematicRules) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_video_trigger_settings",
+    "op": "upsert",
+    "value": {
+      "AMBIANCE_LINK": false,
+      "ENABLED": true,
+      "LIVE_TEST_MODE": true,
+      "MAX_PER_SESSION": 4,
+      "MEMORY_LINK": false,
+      "MIN_TURNS_BEFORE_FIRST": 3,
+      "MIN_TURNS_BETWEEN": 5,
+      "MIN_TURNS_BETWEEN_RECOUNT": 2,
+      "MUTE_CINEMATICS_ON_SMARTPHONE": false,
+      "OVERLAY_CUE_ALIGNED": false,
+      "OVERLAY_VIDEO_GAIN_DB": -24,
+      "PRELOAD": false,
+      "PRESENTATION": "interrupt",
+      "RECOUNT_SPACING": false,
+      "SMARTPHONE_PAN_START": 0.5,
+      "SMARTPHONE_VIDEO_MODE": "current",
+      "TOLD_MOMENT": false,
+      "UNSEEN_BALANCE": false,
+      "UNSEEN_CINEMATICS_AHEAD": 1,
+      "UNSEEN_MIN_TURNS_AFTER_VIDEO": 2,
+      "champSansEcran": "gardé",
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > billing.service_plans (ServicePlanBoard) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "billing.service_plans",
+    "op": "upsert",
+    "value": {
+      "plans": {
+        "elevenlabs": {
+          "account": "active",
+          "balanceUsd": null,
+          "cadence": "monthly",
+          "creditedOn": null,
+          "creditsPerMinute": null,
+          "endedOn": null,
+          "firstYearFeeUsd": null,
+          "funding": "subscription",
+          "included": null,
+          "monthlyFeeUsd": 99,
+          "overagePerUnitUsd": null,
+          "renewalFeeUsd": null,
+          "renewsOn": null,
+          "startedOn": null,
+          "tierId": null,
+          "usdPerUnit": null,
+        },
+        "tavus": {
+          "account": "active",
+          "balanceUsd": null,
+          "cadence": "monthly",
+          "creditedOn": null,
+          "creditsPerMinute": null,
+          "endedOn": null,
+          "firstYearFeeUsd": null,
+          "funding": "subscription",
+          "included": 100,
+          "monthlyFeeUsd": 59,
+          "overagePerUnitUsd": null,
+          "renewalFeeUsd": null,
+          "renewsOn": null,
+          "startedOn": null,
+          "tierId": null,
+          "usdPerUnit": null,
+        },
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > billing.service_plans (ServicePlanBoard) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "billing.service_plans",
+    "op": "upsert",
+    "value": {
+      "plans": {
+        "elevenlabs": {
+          "account": "active",
+          "balanceUsd": null,
+          "cadence": "monthly",
+          "creditedOn": null,
+          "creditsPerMinute": null,
+          "endedOn": null,
+          "firstYearFeeUsd": null,
+          "funding": "subscription",
+          "included": null,
+          "monthlyFeeUsd": 99,
+          "overagePerUnitUsd": null,
+          "renewalFeeUsd": null,
+          "renewsOn": null,
+          "startedOn": null,
+          "tierId": null,
+          "usdPerUnit": null,
+        },
+        "tavus": {
+          "account": "active",
+          "balanceUsd": null,
+          "cadence": "monthly",
+          "creditedOn": null,
+          "creditsPerMinute": null,
+          "endedOn": null,
+          "firstYearFeeUsd": null,
+          "funding": "subscription",
+          "included": 100,
+          "monthlyFeeUsd": 59,
+          "overagePerUnitUsd": null,
+          "renewalFeeUsd": null,
+          "renewsOn": null,
+          "startedOn": null,
+          "tierId": null,
+          "usdPerUnit": null,
+        },
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > billing.service_plans (ServicePlanBoard) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "billing.service_plans",
+    "op": "upsert",
+    "value": {
+      "plans": {
+        "elevenlabs": {
+          "account": "active",
+          "balanceUsd": null,
+          "cadence": "monthly",
+          "creditedOn": null,
+          "creditsPerMinute": null,
+          "endedOn": null,
+          "firstYearFeeUsd": null,
+          "funding": "subscription",
+          "included": null,
+          "monthlyFeeUsd": 99,
+          "overagePerUnitUsd": null,
+          "renewalFeeUsd": null,
+          "renewsOn": null,
+          "startedOn": null,
+          "tierId": null,
+          "usdPerUnit": null,
+        },
+        "tavus": {
+          "account": "active",
+          "balanceUsd": null,
+          "cadence": "monthly",
+          "creditedOn": null,
+          "creditsPerMinute": null,
+          "endedOn": null,
+          "firstYearFeeUsd": null,
+          "funding": "subscription",
+          "included": 100,
+          "monthlyFeeUsd": 59,
+          "overagePerUnitUsd": null,
+          "renewalFeeUsd": null,
+          "renewsOn": null,
+          "startedOn": null,
+          "tierId": null,
+          "usdPerUnit": null,
+        },
+      },
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > concurrency_limits (ConcurrencyLimitsPanel) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "concurrency_limits",
+    "op": "upsert",
+    "value": {
+      "enabled": true,
+      "leaseSeconds": 120,
+      "stationStartsPer10Min": 30,
+      "stations": [
+        {
+          "codeHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "id": "poste-1",
+          "label": "Poste 1",
+        },
+      ],
+      "videoMax": 3,
+      "voiceMax": 10,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > concurrency_limits (ConcurrencyLimitsPanel) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "concurrency_limits",
+    "op": "upsert",
+    "value": {
+      "enabled": true,
+      "leaseSeconds": 120,
+      "stationStartsPer10Min": 30,
+      "stations": [
+        {
+          "codeHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "id": "poste-1",
+          "label": "Poste 1",
+        },
+      ],
+      "videoMax": 3,
+      "voiceMax": 10,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > concurrency_limits (ConcurrencyLimitsPanel) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "concurrency_limits",
+    "op": "upsert",
+    "value": {
+      "enabled": false,
+      "leaseSeconds": 120,
+      "stationStartsPer10Min": 30,
+      "stations": [],
+      "videoMax": 2,
+      "voiceMax": 4,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > festival_budget (FestivalTab) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "festival_budget",
+    "op": "upsert",
+    "value": {
+      "endsOn": null,
+      "envelopeUsd": 500,
+      "fixedUsd": 0,
+      "startsOn": "2027-01-22",
+      "stopVideoAtBudget": true,
+      "transcriptionUsdPerMinute": 0.0105,
+      "videoIncludedMinutes": 0,
+      "videoMinutesPerDay": null,
+      "videoUsdPerMinute": 0.35,
+      "voiceEverywhere": true,
+      "voiceIncludedCredits": 0,
+      "voiceUsdPer1000Credits": 0.18,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > festival_budget (FestivalTab) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "festival_budget",
+    "op": "upsert",
+    "value": {
+      "endsOn": null,
+      "envelopeUsd": 500,
+      "fixedUsd": 0,
+      "startsOn": "2027-01-22",
+      "stopVideoAtBudget": true,
+      "transcriptionUsdPerMinute": 0.0105,
+      "videoIncludedMinutes": 0,
+      "videoMinutesPerDay": null,
+      "videoUsdPerMinute": 0.35,
+      "voiceEverywhere": true,
+      "voiceIncludedCredits": 0,
+      "voiceUsdPer1000Credits": 0.18,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > festival_budget (FestivalTab) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "festival_budget",
+    "op": "upsert",
+    "value": {
+      "endsOn": null,
+      "envelopeUsd": null,
+      "fixedUsd": 20,
+      "startsOn": null,
+      "stopVideoAtBudget": true,
+      "transcriptionUsdPerMinute": 0.0105,
+      "videoIncludedMinutes": 0,
+      "videoMinutesPerDay": null,
+      "videoUsdPerMinute": 0.35,
+      "voiceEverywhere": true,
+      "voiceIncludedCredits": 0,
+      "voiceUsdPer1000Credits": 0.18,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > incident_alerts (IncidentAlertsPanel) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "incident_alerts",
+    "op": "upsert",
+    "value": {
+      "enabled": true,
+      "mutedReplies": 3,
+      "serviceErrors": 4,
+      "serviceMinutes": 5,
+      "videoCalls": 3,
+      "videoMinutes": 10,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > incident_alerts (IncidentAlertsPanel) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "incident_alerts",
+    "op": "upsert",
+    "value": {
+      "enabled": true,
+      "mutedReplies": 3,
+      "serviceErrors": 4,
+      "serviceMinutes": 5,
+      "videoCalls": 3,
+      "videoMinutes": 10,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > incident_alerts (IncidentAlertsPanel) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "incident_alerts",
+    "op": "upsert",
+    "value": {
+      "enabled": false,
+      "mutedReplies": 5,
+      "serviceErrors": 3,
+      "serviceMinutes": 5,
+      "videoCalls": 3,
+      "videoMinutes": 10,
+    },
+  },
+]
+`;

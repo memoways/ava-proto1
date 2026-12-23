@@ -1,0 +1,579 @@
+/*
+  Look of the new admin (docs/plan_admin_v2.md, model docs/maquettes/admin_v4.html).
+  Every rule sits under html[data-admin="v2"], every class and variable starts with "adm2-":
+  nothing here can reach the player or the current admin (adminV2.styles.test.ts).
+  Imported by the pages of the new admin only, never by src/index.css.
+*/
+html[data-admin="v2"] {
+  color-scheme: dark;
+  --adm2-canvas: #07080b;
+  --adm2-card: #10131a;
+  --adm2-raised: #181c25;
+  --adm2-hover: #1d222d;
+  --adm2-line: #262c38;
+  --adm2-field: #0a0c11;
+  --adm2-edge: #6b7588;
+  --adm2-t1: #f7f8fa;
+  --adm2-t2: #d3d8e2;
+  --adm2-t3: #a4aebf;
+  --adm2-red: #da3129;
+  --adm2-red-ink: #ffffff;
+  --adm2-red-soft: #2a1214;
+  --adm2-red-text: #ff9a94;
+  --adm2-ok: #3dd79e;
+  --adm2-ok-soft: #0d2a20;
+  --adm2-amber: #fbc23a;
+  --adm2-amber-soft: #2c200a;
+  --adm2-blue: #74abfb;
+  --adm2-blue-soft: #11223b;
+  --adm2-violet: #b79cfc;
+  --adm2-violet-soft: #20183a;
+  --adm2-focus: #ff8d86;
+  --adm2-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+html[data-admin="v2"].light {
+  color-scheme: light;
+  --adm2-canvas: #f2f4f7;
+  --adm2-card: #ffffff;
+  --adm2-raised: #f4f6f9;
+  --adm2-hover: #ebeef3;
+  --adm2-line: #d6dce5;
+  --adm2-field: #ffffff;
+  --adm2-edge: #6e7787;
+  --adm2-t1: #0e1117;
+  --adm2-t2: #2c3340;
+  --adm2-t3: #535c6c;
+  --adm2-red: #c81e1e;
+  --adm2-red-ink: #ffffff;
+  --adm2-red-soft: #fde7e6;
+  --adm2-red-text: #9b1c1c;
+  --adm2-ok: #12703a;
+  --adm2-ok-soft: #ddf7e7;
+  --adm2-amber: #8f4a06;
+  --adm2-amber-soft: #fef2cc;
+  --adm2-blue: #1d4ed8;
+  --adm2-blue-soft: #deeafe;
+  --adm2-violet: #6d28d9;
+  --adm2-violet-soft: #f1e9fe;
+  --adm2-focus: #c81e1e;
+  --adm2-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+}
+
+html[data-admin="v2"] body {
+  background: var(--adm2-canvas);
+  color: var(--adm2-t2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+html[data-admin="v2"] .adm2-page :focus-visible,
+html[data-admin="v2"] .adm2-tip:focus-visible {
+  outline: 2px solid var(--adm2-focus);
+  outline-offset: 2px;
+  border-radius: 7px;
+}
+html[data-admin="v2"] .adm2-page {
+  min-height: 100vh;
+  max-width: 1500px;
+  padding: 24px 28px 80px;
+}
+html[data-admin="v2"] .adm2-page h1 {
+  color: var(--adm2-t1);
+  font-size: 24px;
+  font-weight: 680;
+  line-height: 1.2;
+}
+html[data-admin="v2"] .adm2-page h2 {
+  color: var(--adm2-t1);
+  font-size: 16px;
+  font-weight: 650;
+}
+html[data-admin="v2"] .adm2-help {
+  color: var(--adm2-t3);
+  font-size: 13px;
+  line-height: 1.45;
+}
+html[data-admin="v2"] .adm2-only-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-admin="v2"] .adm2-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 16px 0 18px;
+}
+html[data-admin="v2"] .adm2-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+}
+html[data-admin="v2"] .adm2-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* card of settings */
+html[data-admin="v2"] .adm2-card {
+  background: var(--adm2-card);
+  border: 1px solid var(--adm2-line);
+  border-radius: 14px;
+  padding: 14px 18px;
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+/* one setting: name and « ? » on the left, field on the right */
+html[data-admin="v2"] .adm2-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(34%, 1fr) minmax(0, auto);
+  gap: 6px 18px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-row:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-row-stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-admin="v2"] .adm2-row-changed::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--adm2-amber);
+}
+html[data-admin="v2"] .adm2-row-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  min-width: 0;
+  color: var(--adm2-t1);
+  font-weight: 530;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-row-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-row-stacked .adm2-row-field {
+  justify-content: stretch;
+}
+html[data-admin="v2"] .adm2-row-note {
+  grid-column: 1 / -1;
+  color: var(--adm2-violet);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-row-note-why {
+  color: var(--adm2-t3);
+}
+
+/* help bubble */
+html[data-admin="v2"] .adm2-q {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--adm2-edge);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--adm2-t3);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: help;
+}
+html[data-admin="v2"] .adm2-q:hover,
+html[data-admin="v2"] .adm2-q[aria-expanded="true"] {
+  background: var(--adm2-hover);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-tip {
+  z-index: 90;
+  max-width: min(340px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border: 1px solid var(--adm2-edge);
+  border-radius: 12px;
+  background: var(--adm2-raised);
+  box-shadow: var(--adm2-shadow);
+  color: var(--adm2-t1);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* fields */
+html[data-admin="v2"] .adm2-input {
+  width: 220px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--adm2-edge);
+  border-radius: 9px;
+  background: var(--adm2-field);
+  color: var(--adm2-t1);
+  font: inherit;
+}
+html[data-admin="v2"] input.adm2-input[type="number"] {
+  width: 96px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Drawn arrow: Safari ignores the height of a native list. */
+html[data-admin="v2"] select.adm2-input {
+  appearance: none;
+  padding-right: 30px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--adm2-t3) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--adm2-t3) 50%);
+  background-position: right 17px center, right 12px center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  text-overflow: ellipsis;
+}
+html[data-admin="v2"] textarea.adm2-input {
+  width: 100%;
+  min-height: 76px;
+  padding: 9px 11px;
+  line-height: 1.5;
+  resize: vertical;
+}
+html[data-admin="v2"] input.adm2-input::placeholder,
+html[data-admin="v2"] textarea.adm2-input::placeholder {
+  color: var(--adm2-t3) !important;
+}
+html[data-admin="v2"] .adm2-input:hover {
+  border-color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-input:disabled,
+html[data-admin="v2"] .adm2-switch:disabled,
+html[data-admin="v2"] .adm2-range:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+html[data-admin="v2"] .adm2-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border: 1.5px solid var(--adm2-edge);
+  border-radius: 99px;
+  background: var(--adm2-field);
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--adm2-t3);
+  transition: left 0.15s;
+}
+html[data-admin="v2"] .adm2-switch:checked {
+  border-color: var(--adm2-red);
+  background: var(--adm2-red);
+}
+html[data-admin="v2"] .adm2-switch:checked::after {
+  left: 21px;
+  background: var(--adm2-red-ink);
+}
+html[data-admin="v2"] .adm2-page .adm2-switch:focus-visible {
+  border-radius: 99px;
+}
+html[data-admin="v2"] .adm2-range {
+  appearance: none;
+  width: 150px;
+  height: 26px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+/* Drawn track: the one of Safari disappears on the dark theme. The two engines refuse a shared rule. */
+html[data-admin="v2"] .adm2-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9px;
+  background: var(--adm2-edge);
+}
+html[data-admin="v2"] .adm2-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9px;
+  background: var(--adm2-edge);
+}
+html[data-admin="v2"] .adm2-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 3px solid var(--adm2-red);
+  border-radius: 50%;
+  background: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--adm2-red);
+  border-radius: 50%;
+  background: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-range-value {
+  min-width: 48px;
+  color: var(--adm2-t1);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+html[data-admin="v2"] .adm2-unit {
+  color: var(--adm2-t3);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--adm2-edge);
+  border-radius: 10px;
+  background: var(--adm2-raised);
+  color: var(--adm2-t1);
+  font-size: 14px;
+  font-weight: 580;
+}
+html[data-admin="v2"] .adm2-button:hover {
+  border-color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-button-main {
+  border-color: var(--adm2-red);
+  background: var(--adm2-red);
+  color: var(--adm2-red-ink);
+}
+html[data-admin="v2"] .adm2-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* tags: the words carry the meaning, the colour repeats it */
+html[data-admin="v2"] .adm2-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1px solid var(--adm2-line);
+  border-radius: 99px;
+  background: var(--adm2-raised);
+  color: var(--adm2-t2);
+  font-size: 13px;
+  font-weight: 560;
+}
+html[data-admin="v2"] .adm2-tag-ok {
+  border-color: transparent;
+  background: var(--adm2-ok-soft);
+  color: var(--adm2-ok);
+}
+html[data-admin="v2"] .adm2-tag-watch {
+  border-color: transparent;
+  background: var(--adm2-amber-soft);
+  color: var(--adm2-amber);
+}
+html[data-admin="v2"] .adm2-tag-bad {
+  border-color: transparent;
+  background: var(--adm2-red-soft);
+  color: var(--adm2-red-text);
+}
+html[data-admin="v2"] .adm2-tag-shared {
+  border-color: transparent;
+  background: var(--adm2-blue-soft);
+  color: var(--adm2-blue);
+}
+
+/* one figure */
+html[data-admin="v2"] .adm2-stat {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--adm2-line);
+  border-radius: 14px;
+  background: var(--adm2-card);
+}
+html[data-admin="v2"] .adm2-stat-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--adm2-t3);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-stat-value {
+  color: var(--adm2-t1);
+  font-size: 28px;
+  font-weight: 680;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+html[data-admin="v2"] .adm2-stat-unit {
+  color: var(--adm2-t3);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* levels and folds */
+html[data-admin="v2"] .adm2-levels {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--adm2-edge);
+  border-radius: 10px;
+  background: var(--adm2-field);
+}
+html[data-admin="v2"] .adm2-levels label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 7px;
+  color: var(--adm2-t2);
+  font-size: 14px;
+  font-weight: 560;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-levels label:hover {
+  background: var(--adm2-hover);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-levels input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-levels label.adm2-level-on,
+html[data-admin="v2"] .adm2-levels label.adm2-level-on:hover {
+  background: var(--adm2-red);
+  color: var(--adm2-red-ink);
+}
+html[data-admin="v2"] .adm2-levels label:focus-within:has(:focus-visible) {
+  outline: 2px solid var(--adm2-focus);
+  outline-offset: 2px;
+}
+html[data-admin="v2"] .adm2-fold {
+  margin-top: 16px;
+}
+html[data-admin="v2"] .adm2-fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 13px 18px;
+  border: 1px solid var(--adm2-line);
+  border-radius: 12px;
+  background: var(--adm2-card);
+  color: var(--adm2-t2);
+  list-style: none;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-fold > summary::-webkit-details-marker {
+  display: none;
+}
+html[data-admin="v2"] .adm2-fold > summary:hover {
+  border-color: var(--adm2-edge);
+}
+html[data-admin="v2"] .adm2-fold[open] > summary {
+  margin-bottom: 16px;
+}
+html[data-admin="v2"] .adm2-fold-mark {
+  color: var(--adm2-t3);
+  transition: transform 0.15s;
+}
+html[data-admin="v2"] .adm2-fold[open] > summary .adm2-fold-mark {
+  transform: rotate(90deg);
+}
+html[data-admin="v2"] .adm2-fold-name {
+  color: var(--adm2-t1);
+  font-weight: 650;
+}
+html[data-admin="v2"] .adm2-fold-count {
+  color: var(--adm2-t3);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-fold-changed {
+  color: var(--adm2-amber);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  html[data-admin="v2"] .adm2-page {
+    padding: 16px 14px 60px;
+  }
+  html[data-admin="v2"] .adm2-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-admin="v2"] .adm2-row-field {
+    justify-content: flex-start;
+  }
+}
+@media (pointer: coarse) {
+  html[data-admin="v2"] .adm2-q {
+    position: relative;
+    width: 32px;
+    height: 32px;
+  }
+  /* 44 px to touch, without a bigger drawing. */
+  html[data-admin="v2"] .adm2-q::after,
+  html[data-admin="v2"] .adm2-switch::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+  html[data-admin="v2"] .adm2-switch::before {
+    inset: -11px -2px;
+  }
+  html[data-admin="v2"] .adm2-range {
+    height: 44px;
+  }
+  html[data-admin="v2"] .adm2-input,
+  html[data-admin="v2"] .adm2-button,
+  html[data-admin="v2"] .adm2-levels label {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-admin="v2"] .adm2-fold-mark,
+  html[data-admin="v2"] .adm2-switch::after {
+    transition: none;
+  }
+}
