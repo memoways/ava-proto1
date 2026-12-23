@@ -9,13 +9,14 @@ place dans la [maquette V4](maquettes/admin_v4.html). Version lisible par une ma
 
 **Tenu à jour par un test** (`src/components/adminV2/adminV2.inventory.test.ts`) : un bouton, champ, onglet ou colonne ajouté à un écran
 actuel fait échouer la CI tant qu'il n'est pas inscrit dans le JSON, champ `elements`. Point de départ figé :
-[inventaire_elements_admin.json](inventaire_elements_admin.json).
+[inventaire_elements_admin.json](inventaire_elements_admin.json). Les lignes citées sont celles de `2f91734f`. Depuis le lot 2, une
+partie de `Admin.tsx` est dans `src/components/admin/frame/`, sans changement.
 
-**1303 fonctions**, tirées de 96 fichiers.
+**1304 fonctions**, tirées de 96 fichiers.
 
 | Nature | Nombre |
 |---|---|
-| Bouton | 269 |
+| Bouton | 270 |
 | Message | 220 |
 | Réglage | 186 |
 | Filtre ou choix | 164 |
@@ -72,7 +73,7 @@ Lus dans le code le 23 décembre, **non reproduits dans l'app**, non corrigés i
 
 ## Toutes les fonctions, par page
 
-### Cockpit (5)
+### Cockpit (6)
 
 | Fonction | Nature | Fichier d'origine |
 |---|---|---|
@@ -80,6 +81,7 @@ Lus dans le code le 23 décembre, **non reproduits dans l'app**, non corrigés i
 | Environnement | Filtre ou choix | `pages/Admin.tsx:383` |
 | Tester moi-même | Bouton | `pages/Admin.tsx:459` |
 | Inviter un testeur | Bouton | `pages/Admin.tsx:465` |
+| Changer d’admin (ajouté au lot 2) | Bouton | `pages/Admin.tsx` |
 | Menu | Vue | `pages/Admin.tsx:471` |
 
 ### Personnages (126)

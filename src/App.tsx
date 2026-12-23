@@ -20,7 +20,7 @@ import { debugLogger } from "./services/debugLogger";
 debugLogger.init();
 
 const queryClient = new QueryClient();
-const Admin = lazy(() => import("./pages/Admin"));
+const AdminEntry = lazy(() => import("./pages/AdminEntry"));
 const LatencyTelemetryPreview = import.meta.env.DEV ? lazy(() => import("./dev/LatencyTelemetryPreview")) : null;
 const RAGConfigPreview = import.meta.env.DEV ? lazy(() => import("./dev/RAGConfigPreview")) : null;
 const GmSettingsPreview = import.meta.env.DEV ? lazy(() => import("./dev/GmSettingsPreview")) : null;
@@ -67,7 +67,7 @@ function AppRoutes() {
           element={(
             <AdminAuthGate>
               <Suspense fallback={<div className="p-6 text-sm">Chargement de l’admin…</div>}>
-                <Admin />
+                <AdminEntry />
               </Suspense>
             </AdminAuthGate>
           )}

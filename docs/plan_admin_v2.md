@@ -8,7 +8,8 @@ fois, réglages du personnage rangés dans Game Master, fonctions perdues dans S
 ([maquette V4](maquettes/admin_v4.html), [réglages](inventaire_reglages_admin.md),
 [fonctions](inventaire_fonctions_admin.md), [captures](captures/admin_maquette_v4/)). **Maquette V4 validée par Ulrich le
 23 décembre** : l'accord porte sur le rangement, pas sur chaque détail. Restent les 5 essais de Romed et Benoît.
-**Lot 1 livré le 23 décembre** ([ce qu'il contient](#lot-1--ce-quil-a-livré)). Suite : [lot 2](prompt_reprise_admin_v2_lot_2.md).
+**Lots 1 et 2 livrés le 23 décembre** ([lot 1](#lot-1--ce-quil-a-livré), [lot 2](#lot-2--ce-quil-a-livré)). Suite :
+[lot 3](prompt_reprise_admin_v2_lot_3.md), seulement quand les essais de Romed et Benoît sont connus.
 
 **Trois changements décidés par Ulrich le 23 décembre**, qui priment sur le reste de ce document :
 1. Le lot 1 est lancé tout de suite, sans attendre le 30.
@@ -156,7 +157,7 @@ contenus (fiches Notion, voix, visages, portraits). Il s'appuiera sur
    `?admin=classique`, gardé dans le navigateur, jamais en base. Un bouton dans chacun pour passer à l'autre.
    L'ancien reste celui par défaut jusqu'à l'accord d'Ulrich.
 2. **Aucune adresse ne change.** Un sous-onglet du nouvel admin garde l'adresse et l'id d'aujourd'hui ; seul le menu
-   regroupe autrement (`ADMIN_V2_MENU` dans `src/services/adminNavigation.ts`). Les liens Telegram, les consignes
+   regroupe autrement (`ADMIN_V2_MENU` dans `src/services/adminV2Menu.ts` : le joueur télécharge `adminNavigation.ts`). Les liens Telegram, les consignes
    Notion et les redirections existantes marchent sans y toucher. Seules adresses neuves : Cockpit, Modes de test,
    réglages sans écran. Une adresse par sous-onglet est aussi nécessaire à la garde des brouillons, qui ne compare que
    le chemin (`src/components/admin/unsaved/UnsavedChanges.tsx:22`).
@@ -194,7 +195,7 @@ lot 0 seulement.**
 | **0. Maquette V4** (documents seuls) | `docs/maquettes/admin_v4.html`, à partir du fichier de Gemini : les corrections ci-dessus et **toutes les pages dessinées avec les vrais réglages**. `docs/inventaire_reglages_admin.md` : chaque réglage, sa clé, sa portée, son mode d'enregistrement, sa nouvelle place ; les points non vérifiés de l'exploration y sont levés. Les deux fichiers de Gemini sont versés au dépôt. Plan enregistré. | maintenant |
 | *Gel* | Aucune publication Lovable. Fusion sur main permise si main reste publiable. Romed et Benoît essaient 5 tâches « trouve ce réglage ». | → 29 déc. au soir |
 | **1. Filet et socle** | Tests et captures de référence (voir Vérification), `adminSettingsRow`, jetons, composants (`SettingRow`, `Stat`, bulle d'aide, repli unique, niveaux), catalogue `/__preview/admin-catalogue`. Rien de visible. | 23-24 déc., **livré** |
-| **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 38 onglets actuels montés tels quels** (36 et les 2 anciens). | 24-25 déc. |
+| **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 38 onglets actuels montés tels quels** (36 et les 2 anciens). | 24-25 déc., **livré le 23** |
 | **3. Soleure** | Cockpit, Festival & places, Appareils, Langues, Accès & invitations. | 26-27 déc., si 1 et 2 sont solides |
 | **Quatre personnages** (sorti du lot 1) | Réglages des appareils et des langues ouverts à Ava et Léo. Avant lui, Appareils et Langues montrent Max et Emma, comme aujourd'hui. | après les tests du 29 déc. |
 | **4. Expérience 1** | Personnages (4 colonnes, Ava et Léo inactifs), Appel & rythme. « Attitude et parole » attend le lot 5, avec Game Master. | ensuite |
@@ -308,6 +309,32 @@ Rien de visible. Le site construit est le même qu'avant : CSS identique octet p
   `inventaire_fonctions_admin.json`, champ `elements`. Une page refaite s'inscrit dans `redonePages.ts` et devient alors bloquante.
 - **Piège** : Tailwind lit tous les fichiers de `src/`. Un simple `!light` dans du code a créé une classe dans le CSS du joueur.
   Comparer le CSS construit avant et après à chaque lot.
+
+## Lot 2 : ce qu'il a livré
+
+L'admin actuel reste celui par défaut. Un bouton de plus : « Essayer le nouvel admin ». Rien ne change pour le joueur.
+
+- **Aiguillage** : `src/pages/AdminEntry.tsx`. `?admin=v2` ou `?admin=classique`, choix gardé dans le navigateur
+  (`ava_admin_version`), jamais en base. Un choix illisible donne l'admin actuel. La bascule garde la page et respecte un brouillon. Si
+  le nouvel admin tombe en panne, un bouton ramène à l'actuel.
+- **Menu** : `src/services/adminV2Menu.ts`. 21 pages ; les 38 onglets y sont une fois chacun. Cockpit et Modes de test ne sont pas
+  montrés, puisqu'ils sont vides : 19 pages visibles, dont 5 dans les deux groupes repliés.
+- **En-tête, recherche** : toutes les fonctions actuelles, plus ⌘K. La liste des réglages cherchés (`searchSettings.json`, 42 Ko) se
+  charge à la première recherche. Elle vient de l'inventaire ; un test échoue si elle n'est plus à jour. Pour la refaire :
+  `UPDATE_ADMIN_SEARCH=1 npx vitest run src/pages/admin-v2/adminV2Search.test.tsx`.
+- **Panneaux** : `src/pages/admin-v2/panels.tsx`, un par onglet. Trois réglages qui n'avaient pas d'onglet à eux sont sur leur page du
+  plan : places simultanées (Festival), vidéo générale (Appareils), mot de passe public (Accès, en production). **Pour remplacer un
+  panneau par une page refaite, changer sa ligne dans ce fichier.**
+- **Déménagement** : ce que `Admin.tsx` contenait en propre est dans `src/components/admin/frame/`, sans changement, et sert aux deux.
+- **Ouvrir l'admin n'écrit rien** : prouvé avec le faux client du lot 1, et dans un navigateur sur les 38 onglets (aucune écriture de
+  table). La même ancienne copie des réglages des modèles est réécrite par l'admin actuel. `LLMConfigTab` a une option `readOnlyLoad`
+  pour cela. **Une exception, déjà là aujourd'hui** : ouvrir « Essais voix & mémoire › Mémoire » demande les questions fréquentes à
+  `rag-question-corpus`, qui peut refaire son analyse et son cache côté serveur, avec un appel payant. À revoir au lot 7.
+- **Défaut trouvé, déjà présent, non corrigé** : l'accès aux deux anciens onglets (Validateur, Métriques) n'est jamais journalisé, alors
+  que l'écran dit « journalisé ». L'enregistrement est préparé, mais pas envoyé (`useLegacyAccessLog.ts`). À décider au lot 7.
+- **Limites** : les panneaux gardent leurs textes et leurs défauts d'aujourd'hui, comme les renvois à d'anciens menus et les avis jaunes
+  presque illisibles en mode clair. Dans « Écoute », un texte tapé avant la fin du chargement est effacé. Changer d'admin pendant une synchro Notion en cache le suivi, comme recharger la page. Sur un écran
+  de 1 440 px, le nouveau bouton fait passer la barre de l'admin actuel sur une deuxième ligne pour un compte ordinaire.
 
 ## Essais de la maquette (Romed et Benoît, 25 au 29 décembre)
 

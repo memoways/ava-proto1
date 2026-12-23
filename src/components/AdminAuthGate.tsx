@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { AdminEnvironmentProvider } from "@/contexts/AdminEnvironmentContext";
+import { AdminLogoutContext } from "@/contexts/adminLogout";
 import { getAdminUserProfile, type AdminUserProfile } from "@/services/environmentContext";
 import { UnsavedChangesProvider } from "@/components/admin/unsaved/UnsavedChanges";
 import { useConfirmLeave } from "@/components/admin/unsaved/context";
@@ -107,24 +108,31 @@ export default function AdminAuthGate({ children }: Props) {
   return (
     <UnsavedChangesProvider>
       <div className="relative">
-        <LogoutButton email={session.user.email} onLogout={handleLogout} />
-        <AdminEnvironmentProvider profile={profile}>{children}</AdminEnvironmentProvider>
+        <LogoutProvider email={session.user.email} onLogout={handleLogout}>
+          <AdminEnvironmentProvider profile={profile}>{children}</AdminEnvironmentProvider>
+        </LogoutProvider>
       </div>
     </UnsavedChangesProvider>
   );
 }
 
-function LogoutButton({ email, onLogout }: { email?: string; onLogout: () => Promise<void> }) {
+function LogoutProvider({ email, onLogout, children }: { email?: string; onLogout: () => Promise<void>; children: React.ReactNode }) {
   const confirmLeave = useConfirmLeave();
+  const logout = () => confirmLeave(() => void onLogout());
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      onClick={() => confirmLeave(() => void onLogout())}
-      className="absolute right-3 top-3 z-50"
-    >
-      Déconnexion ({email})
-    </Button>
+    <AdminLogoutContext.Provider value={{ email, logout }}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={logout}
+        // The new admin hides this button and shows its own in the menu.
+        data-admin-logout
+        className="absolute right-3 top-3 z-50"
+      >
+        Déconnexion ({email})
+      </Button>
+      {children}
+    </AdminLogoutContext.Provider>
   );
 }
