@@ -6,11 +6,16 @@
  * belongs to the key. Two pages of the same object therefore no longer erase each other, and
  * the player, who takes a sandbox row whole, never receives a partial object.
  *
- * - A key without a known save function is refused, like a field that lives elsewhere.
+ * - A key without a known save function is refused, like a field the object does not have.
  * - A failed read stops the save: the loaders fall back to this browser's copy or to the code
  *   defaults, which must never be written as if they came from the database.
  * - The database has no lock: a save made by someone else between this read and this write is
  *   still lost, except for `ava_speech_performance` (version checked by its own function).
+ *
+ * - The save functions write in the ACTIVE environment, and the avatar one writes twice: never
+ *   change the environment before `settingsSavesDone()`.
+ * - It writes the settings row only. « Identifiants » also copies the voices to the character
+ *   profiles (`profilesToSync`, CharacterIdentifiersPanel): its new page must do it too.
  *
  * No screen uses it yet. Never imported by the game.
  */
@@ -25,16 +30,16 @@ import {
 import { loadSheetCompressionSettings, saveSheetCompressionLevel, SHEET_COMPRESSION_KEY, sheetCompressionFor, type SheetCompressionSettings } from "./characterSheetCompression";
 import { normalizeSheetCompressionLevel } from "@/agents/sheetCompression";
 import { CONCURRENCY_LIMITS_KEY, loadConcurrencyLimits, saveConcurrencyLimits, type ConcurrencyLimits } from "./conversationSeats";
-import { DEVICE_SERVICES_KEY, loadDeviceServicesFromDB, saveDeviceServicesToDB, type DeviceServicesSettings } from "./deviceServices";
+import { DEVICE_SERVICES_KEY, dropRedundantLegacyVoices, loadDeviceServicesFromDB, saveDeviceServicesToDB, type DeviceServicesSettings } from "./deviceServices";
 import { EVAL_NOTION_SETTING_KEY } from "./evalJudgePipeline";
 import { EVAL_SCORE_WEIGHTS_KEY, loadScoreWeights, saveScoreWeights, type EvalScoreWeights } from "./evalJudgeScoring";
 import { loadEvalNotionDatabaseId, saveEvalNotionDatabaseId } from "./evalJudgeStore";
 import { FESTIVAL_BUDGET_KEY, festivalSettingsProblem, loadFestivalReport, saveFestivalSettings, type FestivalSettings } from "./festivalBudget";
-import { INCIDENT_ALERTS_KEY, loadIncidentReport, saveIncidentSettings, type IncidentSettings } from "./incidentAlerts";
+import { clampIncidentNumber, INCIDENT_ALERTS_KEY, incidentDefaults, loadIncidentReport, saveIncidentSettings, type IncidentNumberKey, type IncidentSettings } from "./incidentAlerts";
 import { loadLocaleServicesFromDB, LOCALE_SERVICES_KEY, saveLocaleServicesToDB, type LocaleServicesSettings } from "./locale/services";
 import { loadLocaleSettingsFromDB, LOCALE_SETTINGS_KEY, saveLocaleSettingsToDB, type LocaleSettings } from "./locale/settings";
 import { loadServicePlans, saveServicePlan, SERVICE_PLANS_KEY } from "./servicePlanStore";
-import type { SavedServicePlan } from "./servicePlans";
+import { emptyPlan, type SavedServicePlan } from "./servicePlans";
 import * as settings from "./settingsService";
 import { extractAvatarIdentity } from "./streamingAvatar/avatarIdentity";
 import { VIDEO_ID_FIELDS } from "./streamingAvatar/characterIds";
@@ -81,6 +86,8 @@ interface SettingRow<T> {
   strict?: true;
   load: (environment: EnvironmentId) => Promise<T>;
   save: (next: T, before: T, changes: readonly SettingChange[], environment: EnvironmentId) => Promise<unknown>;
+  /** Fields the object may have although they are absent when never set; `any` = free names (characters). */
+  optional?: readonly string[] | "any";
   /** Reason to refuse a change before anything is read or written. */
   refuse?: (changes: readonly SettingChange[], environment: EnvironmentId) => string | null;
   /** Reason to refuse the complete object, just before saving. */
@@ -99,14 +106,22 @@ const heads = (changes: readonly SettingChange[], depth: number) => [...new Set(
 const READ_FAILED = "Lecture incomplète des réglages : rien n'a été enregistré. Réessayez.";
 
 /** IDs repeated in the links and the Tavus faces: they are filled from `characterIds` on every read. */
-function repeatedAvatarId({ path }: SettingChange): boolean {
-  const [block, second, third, fourth] = path;
+function isRepeatedAvatarId([block, second, third, fourth]: readonly string[]): boolean {
   if (block === "tavus" && second === "characters") return fourth === "faceId";
   return block === "characterLinks" && Object.values(VIDEO_ID_FIELDS).some((fields) => fields.includes(third));
 }
+/** Every field of a value, as full paths: an ID can hide inside a whole link. */
+function leaves(path: readonly string[], value: unknown): Array<readonly string[]> {
+  return isRecord(value) ? Object.entries(value).flatMap(([name, field]) => leaves([...path, name], field)) : [path];
+}
+function withoutRepeatedIds(value: unknown, path: readonly string[] = []): unknown {
+  return isRecord(value)
+    ? Object.fromEntries(Object.entries(value).filter(([name]) => !isRepeatedAvatarId([...path, name])).map(([name, field]) => [name, withoutRepeatedIds(field, [...path, name])]))
+    : value;
+}
 
 const ROWS: Record<string, SettingRow<unknown>> = {
-  ava_llm_settings: row({ load: () => settings.loadLLMSettingsFromDB({ readOnly: true }), save: settings.saveLLMSettingsToDB }),
+  ava_llm_settings: row({ optional: ["LLM_REASONING", "LLM_CHARACTER_PROVIDER"], load: () => settings.loadLLMSettingsFromDB({ readOnly: true }), save: settings.saveLLMSettingsToDB }),
   ava_tts_settings: row({ load: settings.loadTTSSettingsFromDB, save: settings.saveTTSSettingsToDB }),
   ava_tts_settings_inworld: row({ load: voices.loadInworldSettingsFromDB, save: voices.saveInworldSettingsToDB }),
   ava_tts_settings_fish: row({ load: voices.loadFishSettingsFromDB, save: voices.saveFishSettingsToDB }),
@@ -118,11 +133,13 @@ const ROWS: Record<string, SettingRow<unknown>> = {
   }),
   [CHARACTER_VOICES_KEY]: row<CharacterVoiceCatalogue>({
     shared: true,
+    optional: "any",
     load: loadCharacterVoicesFromDB,
     save: saveCharacterVoices,
   }),
   [SPEECH_PERFORMANCE_KEY]: row<SpeechPerformanceSettings>({
     strict: true,
+    optional: ["gradiumPausesEnabled", "pacing"],
     refuse: (_changes, environment) => environment === "prod" ? "Le jeu des voix ne se modifie pas en production, seulement dans un bac à sable." : null,
     load: readSavedSpeechPerformance,
     save: (next, before, _changes, environment) => saveSpeechPerformanceSettings(next, before, environment),
@@ -154,19 +171,24 @@ const ROWS: Record<string, SettingRow<unknown>> = {
     save: saveDictionaryToDB,
   }),
   ava_stt_provider_settings: row<STTProviderSettingsMap>({
-    refuse: (changes) => changes.every(({ path }) => Object.keys(DEFAULT_STT_PROVIDER_SETTINGS).includes(path[0])) ? null : "Service de transcription inconnu.",
+    refuse: (changes) => changes.every(({ path, value }) => Object.keys(DEFAULT_STT_PROVIDER_SETTINGS).includes(path[0]) && value !== undefined)
+      ? null : "Service de transcription inconnu, ou réglage retiré : donnez une valeur.",
     load: loadSTTProviderSettingsFromDB,
-    save: async (next, _before, changes) => {
-      for (const provider of heads(changes, 0) as STTProviderId[]) await saveSTTProviderSettings(provider, next[provider]);
+    save: async (next, _before, changes, environment) => {
+      for (const provider of heads(changes, 0) as STTProviderId[]) {
+        sameEnvironment(environment);
+        await saveSTTProviderSettings(provider, next[provider]);
+      }
     },
   }),
   [OUTPUT_SETTINGS_KEY]: row<OutputSettings>({ load: loadOutputSettingsFromDB, save: saveOutputSettingsToDB }),
   [STREAMING_AVATAR_SETTINGS_KEY]: row<StreamingAvatarSettings>({
-    refuse: (changes) => changes.some(repeatedAvatarId) ? "Un identifiant d'avatar se modifie dans `characterIds`, partagé avec la production." : null,
+    refuse: (changes) => changes.some(({ path, value }) => leaves(path, value).some(isRepeatedAvatarId)) ? "Un identifiant d'avatar se modifie dans `characterIds`, partagé avec la production." : null,
     load: loadStreamingAvatarSettingsFromDB,
     // Identity on production, behaviour in the sandbox: the save function splits them.
     save: (next, _before, changes) => saveStreamingAvatarSettingsToDB(
       heads(changes, 0).includes("characterIds") ? withAllCharacterIds(next, next.characterIds) : next),
+    readBack: (value, path) => at(withoutRepeatedIds(value), path),
     // In a sandbox a failed second read leaves the shared IDs blank, and saving would blank them for everyone.
     verify: (value, rows, environment) => {
       const shared = rows.find(({ environment_id }) => environment_id === "prod")?.value as Partial<StreamingAvatarSettings> | undefined;
@@ -174,15 +196,23 @@ const ROWS: Record<string, SettingRow<unknown>> = {
       if (!same(extractAvatarIdentity(value), extractAvatarIdentity(normalizeStreamingAvatarSettings(shared)))) throw new Error(READ_FAILED);
     },
   }),
-  [DEVICE_SERVICES_KEY]: row<DeviceServicesSettings>({ load: loadDeviceServicesFromDB, save: saveDeviceServicesToDB }),
+  [DEVICE_SERVICES_KEY]: row<DeviceServicesSettings>({
+    load: loadDeviceServicesFromDB,
+    // As « Appareils » does: a former voice equal to the catalogue is dropped, else it would keep winning after a change there.
+    save: async (next, _before, _changes, environment) => {
+      const catalogue = await readFresh(CHARACTER_VOICES_KEY, ROWS[CHARACTER_VOICES_KEY], environment) as CharacterVoiceCatalogue;
+      await saveDeviceServicesToDB(dropRedundantLegacyVoices(next, catalogue));
+    },
+  }),
   [LOCALE_SETTINGS_KEY]: row<LocaleSettings>({ load: loadLocaleSettingsFromDB, save: saveLocaleSettingsToDB }),
   [LOCALE_SERVICES_KEY]: row<LocaleServicesSettings>({ load: loadLocaleServicesFromDB, save: saveLocaleServicesToDB }),
   [SHEET_COMPRESSION_KEY]: row<SheetCompressionSettings>({
     refuse: (changes) => changes.every(({ path }) => path[0] === "byCharacter" && path.length === 2) ? null : "La compression se règle personnage par personnage.",
     load: loadSheetCompressionSettings,
     merge: (_base, own) => own,
-    save: async (next, _before, changes) => {
+    save: async (next, _before, changes, environment) => {
       for (const character of heads(changes, 1)) {
+        sameEnvironment(environment);
         await saveSheetCompressionLevel(character, normalizeSheetCompressionLevel(next.byCharacter[character]));
       }
     },
@@ -198,7 +228,11 @@ const ROWS: Record<string, SettingRow<unknown>> = {
   [INCIDENT_ALERTS_KEY]: row<IncidentSettings>({
     strict: true,
     load: async (environment) => (await loadIncidentReport(environment)).settings,
-    save: (next, _before, _changes, environment) => saveIncidentSettings(environment, next),
+    save: (next, _before, _changes, environment) => {
+      const bounded = { ...next };
+      for (const key of Object.keys(incidentDefaults).filter((name): name is IncidentNumberKey => name !== "enabled")) bounded[key] = clampIncidentNumber(key, next[key]);
+      return saveIncidentSettings(environment, bounded);
+    },
   }),
   [SERVICE_PLANS_KEY]: row<{ plans: Record<string, SavedServicePlan> }>({
     strict: true,
@@ -206,7 +240,7 @@ const ROWS: Record<string, SettingRow<unknown>> = {
       ? null : "Un forfait se modifie service par service et ne se supprime pas.",
     load: async () => ({ plans: await loadServicePlans() }),
     save: async ({ plans }, _before, changes) => {
-      for (const service of heads(changes, 1)) await saveServicePlan(service, plans[service]);
+      for (const service of heads(changes, 1)) await saveServicePlan(service, { ...emptyPlan(), ...plans[service] });
     },
   }),
   [EVAL_NOTION_SETTING_KEY]: row<{ id: string }>({
@@ -226,6 +260,12 @@ const same = (a: unknown, b: unknown) => stable(a) === stable(b);
 /** An emptied text field and an absent one are the same answer. */
 const orAbsent = (value: unknown) => (value === "" ? undefined : value);
 const at = (value: unknown, path: readonly string[]) => path.reduce<unknown>((current, step) => (isRecord(current) ? current[step] : undefined), value);
+
+/** Whether the object of this key has such a field: a misspelled one would be stored and never read. */
+export function isKnownSettingField(key: string, value: unknown, path: readonly string[]): boolean {
+  const { optional = [] } = ROWS[key];
+  return optional === "any" || optional.includes(path[0]) || (isRecord(value) && Object.keys(value).includes(path[0]));
+}
 
 /** `value` with the changed fields laid on it; everything else is kept as read. */
 export function applySettingChanges<T>(value: T, changes: readonly SettingChange[]): T {
@@ -280,6 +320,11 @@ function sameEnvironment(environment: EnvironmentId): void {
 /** Saves of one key wait for each other: each one starts from the result of the previous one. */
 const queues = new Map<string, Promise<unknown>>();
 
+/** Resolves once every save already asked is finished, failed ones included. To await before changing the environment. */
+export async function settingsSavesDone(): Promise<void> {
+  await Promise.all(queues.values());
+}
+
 /**
  * Saves the changed fields of one settings object in the active environment and returns the
  * object read back. Throws, with a message for the admin, when nothing was saved or when the
@@ -295,6 +340,8 @@ export function saveAdminSettingChanges<T = unknown>(key: string, changes: reado
     if (refused) throw new Error(refused);
     sameEnvironment(environment);
     const before = await readFresh(key, entry, environment);
+    const unknown = changes.find(({ path }) => !isKnownSettingField(key, before, path));
+    if (unknown) throw new Error(`Champ inconnu dans ${key} : ${unknown.path.join(".")}. Rien n'a été enregistré.`);
     const next = applySettingChanges(before, changes);
     const problem = entry.problem?.(next);
     if (problem) throw new Error(problem);

@@ -251,7 +251,7 @@ exports[`références : ce que l'admin actuel enregistre > ava_device_services (
         "avatarProvider": "tavus",
         "characters": {
           "emma": {
-            "legacyVoiceId": "voix-ancienne",
+            "legacyVoiceId": "",
             "ttsProvider": "fish",
           },
           "max": {

@@ -548,8 +548,22 @@ html[data-admin="v2"] .adm2-fold-changed {
 }
 @media (pointer: coarse) {
   html[data-admin="v2"] .adm2-q {
+    position: relative;
     width: 32px;
     height: 32px;
+  }
+  /* 44 px to touch, without a bigger drawing. */
+  html[data-admin="v2"] .adm2-q::after,
+  html[data-admin="v2"] .adm2-switch::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+  html[data-admin="v2"] .adm2-switch::before {
+    inset: -11px -2px;
+  }
+  html[data-admin="v2"] .adm2-range {
+    height: 44px;
   }
   html[data-admin="v2"] .adm2-input,
   html[data-admin="v2"] .adm2-button,

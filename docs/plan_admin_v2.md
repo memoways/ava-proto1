@@ -6,8 +6,19 @@ Approuvé par Ulrich le 23 décembre 2026 (main `81b6eac1`). Remplace les lots B
 **État** : lot 0 livré le 23 décembre, puis **repris le même jour** sur les remarques d'Ulrich : personnages choisis deux
 fois, réglages du personnage rangés dans Game Master, fonctions perdues dans Surveillance et les écrans vidéo
 ([maquette V4](maquettes/admin_v4.html), [réglages](inventaire_reglages_admin.md),
-[fonctions](inventaire_fonctions_admin.md), [captures](captures/admin_maquette_v4/)). La maquette attend un nouvel avis
-d'Ulrich, puis les 5 essais de Romed et Benoît. Suite : [lot 1](prompt_reprise_admin_v2_lot_1.md), à partir du 30 décembre.
+[fonctions](inventaire_fonctions_admin.md), [captures](captures/admin_maquette_v4/)). **Maquette V4 validée par Ulrich le
+23 décembre** : l'accord porte sur le rangement, pas sur chaque détail. Restent les 5 essais de Romed et Benoît.
+**Lot 1 livré le 23 décembre** ([ce qu'il contient](#lot-1--ce-quil-a-livré)). Suite : [lot 2](prompt_reprise_admin_v2_lot_2.md).
+
+**Trois changements décidés par Ulrich le 23 décembre**, qui priment sur le reste de ce document :
+1. Le lot 1 est lancé tout de suite, sans attendre le 30.
+2. Les réglages ouverts aux quatre personnages sortent du lot 1 : `deviceServices`, `locale/services` et `locale/avatars` sont lus par
+   le jeu. Ils attendent les tests du 29 décembre, avec `environmentComparison`.
+3. « Gel » veut dire : aucune publication Lovable avant le 29 décembre au soir. La fusion sur main reste permise, si main reste
+   publiable à tout moment.
+
+**Calendrier** : lot 1 les 23-24 ; lot 2 les 24-25 ; lot 3 les 26-27 si les deux premiers sont solides ; aucune publication les 28-29 ;
+dès le 30, copie de tous les réglages, puis publication sur accord d'Ulrich, l'admin actuel restant celui par défaut.
 
 ## Contexte
 
@@ -181,10 +192,11 @@ lot 0 seulement.**
 | Lot | Contenu | Quand |
 |---|---|---|
 | **0. Maquette V4** (documents seuls) | `docs/maquettes/admin_v4.html`, à partir du fichier de Gemini : les corrections ci-dessus et **toutes les pages dessinées avec les vrais réglages**. `docs/inventaire_reglages_admin.md` : chaque réglage, sa clé, sa portée, son mode d'enregistrement, sa nouvelle place ; les points non vérifiés de l'exploration y sont levés. Les deux fichiers de Gemini sont versés au dépôt. Plan enregistré. | maintenant |
-| *Gel* | Aucune fusion de code d'admin, aucune publication. Ulrich valide la maquette ; Romed et Benoît essaient 5 tâches « trouve ce réglage ». | 25 → 29 déc. au soir |
-| **1. Filet et socle** | Tests et captures de référence (voir Vérification), `adminSettingsRow`, **réglages étendus aux 4 personnages**, jetons, composants (`SettingRow`, `Stat`, bulle d'aide, repli unique, niveaux), catalogue `/__preview/admin-catalogue`. Rien de visible. | dès le 30 déc. |
-| **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 38 onglets actuels montés tels quels** (36 et les 2 anciens). | ensuite |
-| **3. Soleure** | Cockpit, Festival & places, Appareils, Langues, Accès & invitations. | ensuite |
+| *Gel* | Aucune publication Lovable. Fusion sur main permise si main reste publiable. Romed et Benoît essaient 5 tâches « trouve ce réglage ». | → 29 déc. au soir |
+| **1. Filet et socle** | Tests et captures de référence (voir Vérification), `adminSettingsRow`, jetons, composants (`SettingRow`, `Stat`, bulle d'aide, repli unique, niveaux), catalogue `/__preview/admin-catalogue`. Rien de visible. | 23-24 déc., **livré** |
+| **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 38 onglets actuels montés tels quels** (36 et les 2 anciens). | 24-25 déc. |
+| **3. Soleure** | Cockpit, Festival & places, Appareils, Langues, Accès & invitations. | 26-27 déc., si 1 et 2 sont solides |
+| **Quatre personnages** (sorti du lot 1) | Réglages des appareils et des langues ouverts à Ava et Léo. Avant lui, Appareils et Langues montrent Max et Emma, comme aujourd'hui. | après les tests du 29 déc. |
 | **4. Expérience 1** | Personnages (4 colonnes, Ava et Léo inactifs), Appel & rythme. « Attitude et parole » attend le lot 5, avec Game Master. | ensuite |
 | **5. Expérience 2** | Game Master et « Attitude et parole » ensemble (même version), Cinématiques & extraits, Modes de test. | ensuite |
 | **6. Retours et surveillance** | Parties, Questionnaires, Décisions vidéo, Alertes & latences, Coûts. | ensuite |
@@ -272,6 +284,30 @@ Notion, voix ni visage n'est créé pour eux. Aucune nouvelle façon d'écrire u
   boutons et graphiques manquaient. La reprise part d'un relevé automatique de chaque texte et de chaque commande des écrans
   actuels, comparé par programme à la maquette.
 - Le niveau de chaque réglage est une proposition. Romed et Benoît le corrigeront mieux que le code.
+
+## Lot 1 : ce qu'il a livré
+
+Rien de visible. Le site construit est le même qu'avant : CSS identique octet pour octet, une constante vide en plus dans le script.
+
+- **Références** : `src/services/adminSettings.references.test.ts` fige ce que l'admin actuel enregistre pour ses 31 clés, dans trois
+  situations (production, bac à sable avec sa ligne, bac à sable sans ligne). Cas partagés : `src/test/adminSettingsCases.ts`.
+- **Écrivain unique** : `saveAdminSettingChanges(clé, [{ path, value }])` dans `src/services/adminSettingsRow.ts`. Mêmes objets que
+  l'admin actuel. Il rend la valeur relue et `adjusted`, les champs que la clé a bornés ou refusés : **à montrer**, jamais « enregistré »
+  sans eux. Une lecture ratée n'écrit rien. Il refuse une clé sans fonction connue (tables, mot de passe public, réglages sans écran).
+- **Limite connue** : la base n'a pas de verrou. Deux personnes qui enregistrent le même objet dans la même seconde peuvent encore se
+  gêner, sauf pour le jeu des voix, dont la version est contrôlée.
+- **Changer d'environnement** : attendre `settingsSavesDone()`. La fonction d'enregistrement des avatars écrit deux fois et relit
+  l'environnement actif entre les deux : une bascule à ce moment-là écrirait le bac à sable dans la production. Défaut déjà présent
+  aujourd'hui, masqué parce que l'admin actuel recharge la page. Garder ce rechargement ; corriger la fonction après le 29 décembre.
+- **Identifiants (lot 4)** : l'écran actuel recopie aussi les voix dans les fiches techniques (`profilesToSync`). L'écrivain ne le fait
+  pas : la nouvelle page devra le faire.
+- **Composants** : `src/components/adminV2/` (`SettingRow`, `SettingCard`, `Stat`, `HelpTip`, `Fold`, `LevelPicker`, `SettingLevels`).
+  Catalogue : `npm run dev`, puis `/__preview/admin-catalogue` ; il n'existe pas dans le site publié.
+- **Tests d'inventaire** : `adminV2.inventory.test.ts` échoue si une clé disparaît du code, si un champ d'un objet de réglages n'a pas
+  d'entrée, ou si un écran actuel gagne un bouton, un champ, un onglet ou une colonne. Ce dernier point se règle dans
+  `inventaire_fonctions_admin.json`, champ `elements`. Une page refaite s'inscrit dans `redonePages.ts` et devient alors bloquante.
+- **Piège** : Tailwind lit tous les fichiers de `src/`. Un simple `!light` dans du code a créé une classe dans le CSS du joueur.
+  Comparer le CSS construit avant et après à chaque lot.
 
 ## Essais de la maquette (Romed et Benoît, 25 au 29 décembre)
 

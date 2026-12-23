@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", async () => ({ supabase: (await import("@/test/fakeAdminSettings")).fakeSupabase }));
 
 import { setActiveEnvironment } from "@/services/environmentContext";
-import { ADMIN_SETTING_CASES, resetSettingCaches } from "@/test/adminSettingsCases";
+import { ADMIN_SETTING_CASES, caseRows, resetSettingCaches } from "@/test/adminSettingsCases";
 import { fakeWrites, resetFakeAdminSettings } from "@/test/fakeAdminSettings";
 
 describe("références : ce que l'admin actuel enregistre", () => {
@@ -24,12 +24,10 @@ describe("références : ce que l'admin actuel enregistre", () => {
   });
 
   for (const environment of ["prod", "sandbox-ulrich", "sandbox-romed"] as const) {
-    for (const { key, screen, prod, sandbox, today } of ADMIN_SETTING_CASES) {
+    for (const entry of ADMIN_SETTING_CASES) {
+      const { key, screen, today } = entry;
       it(`${key} (${screen}) dans ${environment}`, async () => {
-        resetFakeAdminSettings([
-          { key, environment_id: "prod", value: prod },
-          { key, environment_id: "sandbox-ulrich", value: sandbox },
-        ]);
+        resetFakeAdminSettings(caseRows(entry));
         setActiveEnvironment(environment);
         if (key === "ava_speech_performance" && environment === "prod") {
           await expect(today()).rejects.toThrow("réservé à la sandbox");

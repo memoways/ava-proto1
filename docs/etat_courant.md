@@ -1,12 +1,21 @@
-**Nouvel admin, lot 0 : maquette V4 reprise et inventaires (23 décembre, à valider, aucun changement dans l'app)** :
+**Nouvel admin, lot 1 : filet et socle (23 décembre, rien de visible, non publié)** :
+ce que l'admin actuel enregistre est figé pour ses 31 clés, avec un faux client. `src/services/adminSettingsRow.ts` : un seul écrivain
+pour le futur admin, mêmes objets, deux pages ne s'effacent plus, une lecture ratée n'écrit rien ; aucun écran ne l'utilise. Composants
+et jetons sous `html[data-admin="v2"]`, catalogue `/__preview/admin-catalogue` en développement seulement. La CI échoue si un réglage ou
+une fonction des écrans actuels manque aux inventaires. Site construit identique, à une constante vide près. **Non vu** : lecteur
+d'écran, vraie tablette, écriture en base réelle. **Reporté** : réglages ouverts aux quatre personnages, après les tests du 29 décembre.
+**Aucune publication avant le 29 au soir.** Maquette V4 validée par Ulrich. **À faire** : [lot 2](prompt_reprise_admin_v2_lot_2.md), les
+24-25 décembre. [Plan et calendrier](plan_admin_v2.md).
+
+**Nouvel admin, lot 0 : maquette V4 reprise et inventaires (23 décembre, validée, aucun changement dans l'app)** :
 Ulrich retient la proposition de Gemini, corrigée, mais a refusé la première maquette : personnages choisis deux fois, réglages du
 personnage dans Game Master, fonctions perdues dans Surveillance et les écrans vidéo. Reprise le même jour.
 [Maquette V4](maquettes/admin_v4.html) : un seul interrupteur par personnage, réglages du personnage dans Personnages, Game Master
 limité à ce qu'il fait, deux vues de latence (télémétrie interne et PostHog), tous les écrans redessinés au complet.
 [Réglages](inventaire_reglages_admin.md) : 493. [Fonctions](inventaire_fonctions_admin.md) : 1 303 (boutons, filtres, colonnes, graphiques,
 messages), relevées par programme dans le code et retrouvées par programme dans la maquette. **Non vu** : lecteur d'écran, vraie
-tablette, essais de Romed et Benoît, valeurs réelles en base. **À faire** : nouvel avis d'Ulrich, cinq essais du 25 au 29 décembre sans
-fusion de code d'admin, puis [lot 1](prompt_reprise_admin_v2_lot_1.md) dès le 30. [Plan](plan_admin_v2.md). Mécanique du Game Master,
+tablette, essais de Romed et Benoît, valeurs réelles en base. **À faire** : cinq essais de Romed et Benoît,
+du 25 au 29 décembre. [Plan](plan_admin_v2.md). Mécanique du Game Master,
 proposition à décider : [plan](plan_mecanique_game_master.md).
 
 **Fin d'appel propre et questionnaire à la bonne session (22 décembre, en ligne)** :

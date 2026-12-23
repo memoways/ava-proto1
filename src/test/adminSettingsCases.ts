@@ -39,6 +39,8 @@ export interface AdminSettingCase {
   /** Row of sandbox-ulrich (sandbox-romed has none and inherits). */
   sandbox: Record<string, unknown>;
   changes: Array<{ path: string[]; value: unknown }>;
+  /** Other production rows the save depends on. */
+  others?: Array<{ key: string; environment_id: "prod"; value: unknown }>;
   today: () => Promise<unknown>;
 }
 
@@ -204,10 +206,13 @@ export const ADMIN_SETTING_CASES: AdminSettingCase[] = [
     key: "ava_device_services", screen: "DevicesTab",
     prod: { version: 2, smartphone: { output: "voice", characters: { max: { ttsProvider: "gradium", legacyVoiceId: "" } } } },
     sandbox: { tablet: { output: "avatar", avatarProvider: "tavus", ttsProvider: "fish", voiceIds: { emma: "voix-ancienne" } } },
+    // Same voice as the one kept in the sandbox: the screen drops the copy.
+    others: [{ key: voices.CHARACTER_VOICES_KEY, environment_id: "prod", value: { emma: { fish: "voix-ancienne" } } }],
     changes: [{ path: ["desktop", "output"], value: "voice" }],
     today: async () => {
       const value = await devices.loadDeviceServicesFromDB();
-      return devices.saveDeviceServicesToDB({ ...value, desktop: { ...value.desktop, output: "voice" } });
+      return devices.saveDeviceServicesToDB(devices.dropRedundantLegacyVoices(
+        { ...value, desktop: { ...value.desktop, output: "voice" } }, await voices.loadCharacterVoicesFromDB()));
     },
   },
   {
@@ -279,6 +284,15 @@ export const ADMIN_SETTING_CASES: AdminSettingCase[] = [
     today: patch(evalScoring.loadScoreWeights, evalScoring.saveScoreWeights, { length: 0.5 }),
   },
 ];
+
+/** Both rows of a case, and the rows it depends on. */
+export function caseRows({ key, prod, sandbox, others = [] }: AdminSettingCase) {
+  return [
+    { key, environment_id: "prod" as const, value: prod as unknown },
+    { key, environment_id: "sandbox-ulrich" as const, value: sandbox as unknown },
+    ...others,
+  ];
+}
 
 /** What a page does when it opens: no copy kept from a previous page or environment. */
 export function resetSettingCaches(): void {

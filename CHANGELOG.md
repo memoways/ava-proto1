@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin, lot 1 : filet et socle] — 2026-12-23
+
+### Added
+- `adminSettings.references.test.ts` : fige l'objet que l'admin actuel enregistre pour chacune de ses 31 clés, dans trois situations d'environnement, avec un faux client.
+- `src/services/adminSettingsRow.ts` : un seul écrivain pour le futur admin. Il relit, pose les champs changés, enregistre l'objet complet par la fonction de la clé, relit, et signale une valeur bornée. Aucun écran ne l'utilise.
+- `src/components/adminV2/` : jetons et composants sous `html[data-admin="v2"]`. Catalogue `/__preview/admin-catalogue`, en développement seulement.
+- `adminV2.inventory.test.ts` et `docs/inventaire_elements_admin.json` : la CI échoue si un réglage, un bouton, un champ, un onglet ou une colonne de l'admin actuel manque aux inventaires.
+- `docs/prompt_reprise_admin_v2_lot_2.md`.
+
+### Changed
+- Plan du nouvel admin : maquette V4 validée, nouveau calendrier, réglages des quatre personnages repoussés après les tests du 29 décembre.
+
+### Limits
+- Rien de visible, rien de publié, aucune écriture en base. Sans verrou en base, deux personnes qui enregistrent le même objet dans la même seconde peuvent encore se gêner.
+
 ## [Répliques de référence, lot 3 : banc prêt] — 2026-12-23
 
 ### Added

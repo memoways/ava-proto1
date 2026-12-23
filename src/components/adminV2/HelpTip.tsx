@@ -36,7 +36,7 @@ export function HelpTip({ subject, children }: Props) {
           onPointerEnter={(event) => { if (event.pointerType === "mouse") show(); }}
           onPointerLeave={(event) => { if (event.pointerType === "mouse") leave(); }}
           onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) show(); }}
-          onBlur={hide}
+          onBlur={(event) => { if (!document.getElementById(id)?.contains(event.relatedTarget)) hide(); }}
           onClick={() => { if (pinned.current) hide(); else { show(); pinned.current = true; } }}
         >
           ?

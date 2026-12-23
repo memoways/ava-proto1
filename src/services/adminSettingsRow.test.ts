@@ -2,20 +2,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/integrations/supabase/client", async () => ({ supabase: (await import("@/test/fakeAdminSettings")).fakeSupabase }));
 
-import { ADMIN_SETTING_KEYS, applySettingChanges, saveAdminSettingChanges } from "./adminSettingsRow";
+import { ADMIN_SETTING_KEYS, applySettingChanges, isKnownSettingField, saveAdminSettingChanges, settingsSavesDone } from "./adminSettingsRow";
+import { emptyPlan } from "./servicePlans";
 import { settingsStorageKey, setActiveEnvironment } from "./environmentContext";
 import { loadDictionaryFromDB } from "./stt/dictionary";
-import { ADMIN_SETTING_CASES, resetSettingCaches } from "@/test/adminSettingsCases";
+import { ADMIN_SETTING_CASES, caseRows, resetSettingCaches } from "@/test/adminSettingsCases";
+import { typedSettingFields } from "@/test/settingFields";
 import { clearFakeWrites, failFakeReads, fakeRow, fakeWrites, onNextFakeWrite, resetFakeAdminSettings, setFakeRow } from "@/test/fakeAdminSettings";
 
 const caseOf = (key: string) => ADMIN_SETTING_CASES.find((entry) => entry.key === key)!;
-/** Both rows of the reference case. */
 function seed(key: string): void {
-  const { prod, sandbox } = caseOf(key);
-  resetFakeAdminSettings([
-    { key, environment_id: "prod", value: prod },
-    { key, environment_id: "sandbox-ulrich", value: sandbox },
-  ]);
+  resetFakeAdminSettings(caseRows(caseOf(key)));
+}
+
+/** The object of a key saved for the first time: what the refusal of an unknown field compares with. */
+async function firstSaved(key: string): Promise<unknown> {
+  resetFakeAdminSettings();
+  resetSettingCaches();
+  return (await saveAdminSettingChanges(key, caseOf(key).changes)).value;
 }
 
 beforeEach(() => {
@@ -168,6 +172,28 @@ describe("clés qui ont leur propre règle", () => {
     expect(fakeRow("ava_character_sheet_compression", "sandbox-ulrich")).toEqual({ byCharacter: { emma: "current" } });
   });
 
+  it("un lien vidéo entier est gardé tel quel, mais pas l'identifiant qu'on y glisse", async () => {
+    seed(AVATAR);
+    const path = ["characterLinks", "emma"];
+    expect((await saveAdminSettingChanges(AVATAR, [{ path, value: { provider: "anam" } }])).adjusted).toEqual([]);
+    clearFakeWrites();
+    await expect(saveAdminSettingChanges(AVATAR, [{ path, value: { provider: "anam", avatarId: "x" } }])).rejects.toThrow("characterIds");
+    expect(fakeWrites()).toEqual([]);
+  });
+
+  it("un service jamais saisi reçoit un forfait complet", async () => {
+    seed("billing.service_plans");
+    await saveAdminSettingChanges("billing.service_plans", [{ path: ["plans", "deepgram", "monthlyFeeUsd"], value: 12 }]);
+    expect((fakeRow("billing.service_plans", "prod") as { plans: Record<string, unknown> }).plans.deepgram).toEqual({ ...emptyPlan(), monthlyFeeUsd: 12 });
+  });
+
+  it("les alertes sont bornées avant l'écriture, comme à l'écran, et c'est dit", async () => {
+    seed("incident_alerts");
+    const { adjusted } = await saveAdminSettingChanges("incident_alerts", [{ path: ["serviceErrors"], value: -5 }]);
+    expect(adjusted).toMatchObject([{ asked: -5 }]);
+    expect((fakeRow("incident_alerts", "sandbox-ulrich") as { serviceErrors: number }).serviceErrors).toBeGreaterThan(0);
+  });
+
   it("un festival impossible est refusé avant l'écriture", async () => {
     seed("festival_budget");
     await expect(saveAdminSettingChanges("festival_budget", [{ path: ["startsOn"], value: null }, { path: ["endsOn"], value: "2027-01-30" }])).rejects.toThrow("premier jour");
@@ -182,6 +208,29 @@ describe("refus et relecture", () => {
       await expect(saveAdminSettingChanges(key, [{ path: ["a"], value: 1 }])).rejects.toThrow("Réglage inconnu");
     }
     expect(fakeWrites()).toEqual([]);
+  });
+
+  it("accepte chaque champ typé d'une clé, même jamais saisi, et refuse un nom inconnu", async () => {
+    const typed = typedSettingFields();
+    for (const { key } of ADMIN_SETTING_CASES) {
+      resetFakeAdminSettings();
+      resetSettingCaches();
+      // Free names (characters) for the voices only.
+      if (key !== "ava_tts_character_voices") {
+        await expect(saveAdminSettingChanges(key, [{ path: ["FAUTE_DE_FRAPPE"], value: "x" }]), key).rejects.toThrow();
+        expect(fakeWrites(), key).toEqual([]);
+      }
+      const value = await firstSaved(key);
+      for (const field of typed.get(key) ?? []) expect(isKnownSettingField(key, value, field.split(".")), `${key} ${field}`).toBe(true);
+    }
+  });
+
+  it("l'attente avant de changer d'environnement protège la double écriture des avatars", async () => {
+    seed("ava_streaming_avatar_settings");
+    const save = saveAdminSettingChanges("ava_streaming_avatar_settings", [{ path: ["fallbackTimeoutMs"], value: 4000 }]);
+    const change = settingsSavesDone().then(() => setActiveEnvironment("prod"));
+    await Promise.all([save, change]);
+    expect(fakeWrites().map((write) => write.environment_id)).toEqual(["prod", "sandbox-ulrich"]);
   });
 
   it("n'écrit rien quand la lecture échoue, pour chaque clé", async () => {

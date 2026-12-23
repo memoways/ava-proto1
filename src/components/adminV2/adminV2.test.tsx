@@ -15,6 +15,7 @@ describe("SettingRow", () => {
   it("nomme le champ et dit la portée, la production et la raison d'un blocage", () => {
     row({ scope: "shared", immediate: true, changed: true, production: "8", blocked: "Réglé ailleurs." });
     expect(screen.getByLabelText("Durée")).toBeDisabled();
+    expect(screen.getByLabelText("Durée")).toHaveAccessibleDescription("Modifié, pas encore enregistré Réglé ailleurs. Production : 8");
     for (const text of ["Partagé avec la production", "Effet immédiat", "Modifié, pas encore enregistré", "Production : 8", "Réglé ailleurs."]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
@@ -36,6 +37,15 @@ describe("bulle d'aide", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("Durée maximale.");
     expect(button()).toHaveAccessibleDescription("Durée maximale.");
     fireEvent.click(button());
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("reste ouverte quand on clique dans son texte", () => {
+    row();
+    fireEvent.click(button());
+    fireEvent.blur(button(), { relatedTarget: screen.getByRole("tooltip") });
+    expect(screen.getByRole("tooltip")).toBeInTheDocument();
+    fireEvent.blur(button(), { relatedTarget: document.body });
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
