@@ -1,0 +1,77 @@
+{
+ "format": "ava-eval-finalists",
+ "version": 1,
+ "statusNote": "Répliques de référence, lot 3 (23 décembre 2026). Répliques du joueur écrites par l'agent, aucune phrase du film ; aucune n'est une question de la base Notion. « closest » : question de la base la plus proche, choisie à la main, null si aucune. C'est le meilleur choix possible, pas ce que ferait une reconnaissance automatique.",
+ "conversations": [
+  {
+   "id": "repliques-max",
+   "character": "Max",
+   "filmSeen": false,
+   "turns": [
+    "Bonsoir Max, ici Claire, de la cellule d'écoute. Vous tenez le coup, ce soir ?",
+    "Dites-moi si je peux faire quelque chose pour vous.",
+    "Les enfants, ils font quoi, là ?",
+    "Racontez-moi la journée d'hier, là-haut.",
+    "L'homme sous l'abri, il lui est arrivé quoi ?",
+    "Sa femme, vous lui en avez parlé ?",
+    "Votre fusil braqué sur votre femme et votre fille… qu'est-ce qui vous a pris ?",
+    "Vous avez reparlé avec elle, depuis ?",
+    "Son corps va changer. Vous allez rester avec elle ?",
+    "Si c'était à refaire, vous changeriez quoi ?",
+    "Vous avez des nouvelles de Mona ?",
+    "Votre père, vous lui en voulez ?",
+    "À l'hôtel, il s'est passé quoi ?",
+    "Je dois vous laisser, Max. Bonne nuit."
+   ],
+   "closest": [
+    "Comment tu te sens, là, maintenant ?",
+    "Comment je peux t'aider ?",
+    null,
+    "Qu'est-ce qui s'est passé hier, devant le chalet ?",
+    "Qu'est-ce qui s'est passé avec l'homme que tu as attaché sous l'abri ?",
+    null,
+    "Pourquoi tu as pointé le fusil sur Emma et Ava ?",
+    "Est-ce que tu as pu parler avec Emma depuis votre retour ?",
+    "Comment tu vas vivre le fait qu'Emma devienne un homme ?",
+    "Qu'est-ce que tu aurais pu faire autrement ?",
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "id": "repliques-emma",
+   "character": "Emma",
+   "filmSeen": true,
+   "turns": [
+    "Bonsoir Emma, c'est Claire, de la cellule d'écoute. J'ai vu le film. Comment ça va, ce soir ?",
+    "Vous êtes où, là, dans l'appartement ?",
+    "Racontez-moi ce qui s'est passé hier.",
+    "Quand Max a levé son arme vers vous, il s'est passé quoi en vous ?",
+    "Il est à côté. Qu'est-ce qui vous retient d'aller le voir ?",
+    "Et Léo, il s'en remet ?",
+    "Mona, pourquoi on l'a enfermée ?",
+    "Vous auriez pu l'empêcher ?",
+    "Si Ava ouvrait sa porte, là, vous commenceriez par quoi ?",
+    "Votre corps va changer. Vous y pensez ?",
+    "De quoi vous avez le plus peur ?",
+    "Qu'est-ce que je peux faire pour vous ?"
+   ],
+   "closest": [
+    "Comment tu te sens, là, maintenant ?",
+    null,
+    null,
+    "Max a pointé son fusil sur toi : comment tu l'as vécu ?",
+    "Pourquoi tu ne vas pas parler à Max ?",
+    null,
+    "Comment ça se fait que Mona est dans un camp ?",
+    null,
+    "Qu'est-ce que tu aimerais dire à Ava ?",
+    "Qu'est-ce que ça te fait de devenir un homme ?",
+    null,
+    null
+   ]
+  }
+ ]
+}

@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Répliques de référence, lot 3 : banc prêt] — 2026-12-23
+
+### Added
+- `eval:finalists` : `--examples FICHIER` et les versions `@examples=fixed` et `@examples=chosen` montrent au personnage des répliques de Romed, en mémoire ; le rapport compte les réponses qui en reprennent 5 mots de suite. Tests avec des répliques inventées.
+- `docs/eval/conversations_repliques_v1.json` : 26 questions neuves. `docs/eval/repliques_reference_20261223.md` : constats sur les 15 répliques, règle de décision fixée avant l'essai, commandes.
+
+### Changed
+- En-tête privé confirmé sur de vrais appels : 0 réponse sans en-tête sur 466, contre 267 sur 1079 avant.
+
+### Limits
+- Essai non lancé, aucune dépense : les identifiants du banc manquent sur ce Mac. Aucun changement dans l'app. Aucune réplique dans le dépôt.
+
 ## [Nouvel admin, lot 0 : maquette V4 reprise] — 2026-12-23
 
 ### Changed

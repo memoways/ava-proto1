@@ -9,6 +9,7 @@
  */
 import { BENCH_CANDIDATES, measureLlmStream, type BenchCandidate, type SpeechParser } from "@/services/llmLatencyBench";
 import { PRIVATE_HEADER_REMINDER } from "@/services/responseIntentStream";
+import { insertExamples, type ExamplesMode } from "./referenceLines";
 
 const SAMPLING = ["temperature", "top_p", "frequency_penalty", "presence_penalty"] as const;
 export type ArmSampling = Partial<Record<typeof SAMPLING[number], number>>;
@@ -23,9 +24,9 @@ export type TextVariants = Record<string, Record<"max" | "emma", TextChange[]>>;
 export type HeaderTrial = "history" | "none";
 /** Stands for the header of a past reply that had none. */
 const NEUTRAL_HEADER = '{"goal":"Répondre à ce qui est demandé","points":[]}';
-export interface CharacterArm { id: string; candidate: BenchCandidate; sampling: ArmSampling; texts?: TextVariants[string]; header?: HeaderTrial; /** Delivered reply → the header it came with. */ headers?: Map<string, string> }
+export interface CharacterArm { id: string; candidate: BenchCandidate; sampling: ArmSampling; texts?: TextVariants[string]; examples?: ExamplesMode; /** Section shown at this turn (reference lines, lot 3). */ examplesBlock?: string | null; header?: HeaderTrial; /** Delivered reply → the header it came with. */ headers?: Map<string, string> }
 export interface CharacterCall { raw: string | null; finishReason: string; ms: number; /** First phrase ready for the voice; the whole reply when the private header is missing. */ firstMs?: number | null; provider: string | null; costUsd: number }
-export interface OverrideTally { calls: number; rewritten: number; costUsd: number; /** Upstream stop reasons of the character's replies (« length »: cut by the token limit). */ finishReasons: Record<string, number>; reasoningTokens: number }
+export interface OverrideTally { calls: number; /** Character requests rewritten and sent, answered or not. */ sent: number; rewritten: number; costUsd: number; /** Upstream stop reasons of the character's replies (« length »: cut by the token limit). */ finishReasons: Record<string, number>; reasoningTokens: number }
 
 /** Shorter system prompts belong to other calls of the turn, never to the character. */
 const MIN_CHARACTER_SYSTEM_CHARS = 10_000;
@@ -53,17 +54,19 @@ export function parseArm(spec: string, variants: TextVariants = {}): CharacterAr
   const sampling: ArmSampling = {};
   let texts: CharacterArm["texts"];
   let header: HeaderTrial | undefined;
+  let examples: ExamplesMode | undefined;
   for (const pair of settings.split(",").filter(Boolean)) {
     const [key, value] = pair.split("=");
     if (key === "effort" && value === "default") { const { reasoningEffort: _effort, ...rest } = candidate; candidate = rest; continue; }
     if (key === "host" && value) { candidate = { ...candidate, provider: { only: value.split("|") } }; continue; }
     if (key === "texts" && variants[value]) { texts = variants[value]; continue; }
     if (key === "header" && (value === "history" || value === "none")) { header = value; continue; }
+    if (key === "examples" && (value === "fixed" || value === "chosen")) { examples = value; continue; }
     const known = SAMPLING.find((item) => item === key);
     if (!known || !value || !Number.isFinite(Number(value))) throw new Error(`Réglage illisible : ${pair}`);
     sampling[known] = Number(value);
   }
-  return { id: spec.trim(), candidate, sampling, ...(texts ? { texts } : {}), ...(header ? { header, headers: new Map() } : {}) };
+  return { id: spec.trim(), candidate, sampling, ...(texts ? { texts } : {}), ...(examples ? { examples } : {}), ...(header ? { header, headers: new Map() } : {}) };
 }
 
 /** The messages of a header trial; the rest of the request is untouched. */
@@ -76,16 +79,18 @@ export function applyHeaderTrial(messages: NonNullable<CharacterBody["messages"]
 }
 
 /** The rewritten body, or null when the request is not the character's. */
-export function rewriteCharacterBody(body: CharacterBody, liveModel: string, candidate: BenchCandidate, sampling: ArmSampling = {}, texts?: CharacterArm["texts"]): CharacterBody | null {
+export function rewriteCharacterBody(body: CharacterBody, liveModel: string, candidate: BenchCandidate, sampling: ArmSampling = {}, texts?: CharacterArm["texts"], examplesBlock?: string | null): CharacterBody | null {
   const system = body.messages?.[0];
   if (body.model !== liveModel || system?.role !== "system" || system.content.length < MIN_CHARACTER_SYSTEM_CHARS
     || !system.content.includes(CHARACTER_MARKER)) return null;
   const changes = texts?.[system.content.includes("character_key=emma") ? "emma" : "max"];
+  const changed = changes ? applyTextChanges(system.content, changes) : system.content;
+  const content = examplesBlock ? insertExamples(changed, examplesBlock) : changed;
   const { provider: _provider, reasoning_effort: _effort, disable_reasoning: _disabled, ...rest } = body;
   return {
     ...Object.fromEntries(Object.entries(rest).filter(([key]) => !(SAMPLING as readonly string[]).includes(key))),
     ...sampling,
-    ...(changes ? { messages: [{ ...system, content: applyTextChanges(system.content, changes) }, ...body.messages!.slice(1)] } : {}),
+    ...(content !== system.content ? { messages: [{ ...system, content }, ...body.messages!.slice(1)] } : {}),
     model: candidate.model, reasoning: false,
     ...(candidate.disableReasoning ? { disable_reasoning: true } : {}),
     ...(candidate.reasoningEffort ? { reasoning_effort: candidate.reasoningEffort } : {}),
@@ -97,14 +102,15 @@ export function rewriteCharacterBody(body: CharacterBody, liveModel: string, can
 export function overrideCharacterModel(played: BenchCandidate | (() => CharacterArm), liveModel: string, onCall?: (call: CharacterCall) => void,
   /** Streams the character's request to time its first phrase, then hands the whole answer to the chain as a batch one. */
   createParser?: (onSegment: () => void) => SpeechParser): OverrideTally {
-  const tally: OverrideTally = { calls: 0, rewritten: 0, costUsd: 0, finishReasons: {}, reasoningTokens: 0 };
+  const tally: OverrideTally = { calls: 0, sent: 0, rewritten: 0, costUsd: 0, finishReasons: {}, reasoningTokens: 0 };
   const baseFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (!url.endsWith("/functions/v1/proxy-llm") || typeof init?.body !== "string") return baseFetch(input, init);
     const arm: Omit<CharacterArm, "id"> = typeof played === "function" ? played() : { candidate: played, sampling: {} };
-    const rewritten = rewriteCharacterBody(JSON.parse(init.body) as CharacterBody, liveModel, arm.candidate, arm.sampling, arm.texts);
+    const rewritten = rewriteCharacterBody(JSON.parse(init.body) as CharacterBody, liveModel, arm.candidate, arm.sampling, arm.texts, arm.examplesBlock);
     if (rewritten?.messages) rewritten.messages = applyHeaderTrial(rewritten.messages, arm);
+    if (rewritten) tally.sent += 1;
     const startedAt = performance.now();
     let firstMs: number | null = null;
     let response = await baseFetch(input, rewritten ? { ...init, body: JSON.stringify(createParser ? { ...rewritten, stream: true } : rewritten) } : init);
