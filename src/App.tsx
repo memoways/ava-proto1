@@ -26,6 +26,7 @@ const RAGConfigPreview = import.meta.env.DEV ? lazy(() => import("./dev/RAGConfi
 const GmSettingsPreview = import.meta.env.DEV ? lazy(() => import("./dev/GmSettingsPreview")) : null;
 const VideoTriggersPreview = import.meta.env.DEV ? lazy(() => import("./dev/VideoTriggersPreview")) : null;
 const CharacterVoicePreview = import.meta.env.DEV ? lazy(() => import("./dev/CharacterVoicePreview")) : null;
+const AdminCataloguePreview = import.meta.env.DEV ? lazy(() => import("./dev/AdminCataloguePreview")) : null;
 
 function RoutedThemeProvider({ children }: { children: React.ReactNode }) {
   const location = useLocation();
@@ -76,6 +77,7 @@ function AppRoutes() {
         {GmSettingsPreview && <Route path="/__preview/gm-settings" element={<Suspense fallback={null}><GmSettingsPreview /></Suspense>} />}
         {VideoTriggersPreview && <Route path="/__preview/video-triggers" element={<Suspense fallback={null}><VideoTriggersPreview /></Suspense>} />}
         {CharacterVoicePreview && <Route path="/__preview/character-voice" element={<Suspense fallback={null}><CharacterVoicePreview /></Suspense>} />}
+        {AdminCataloguePreview && <Route path="/__preview/admin-catalogue" element={<Suspense fallback={null}><AdminCataloguePreview /></Suspense>} />}
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>
