@@ -31,6 +31,8 @@ export interface FinalistReply {
   firstMs?: number | null;
   provider: string | null;
   costUsd: number;
+  /** Characters of reference lines added to the request of this turn. */
+  examplesChars?: number;
 }
 
 const rate = (values: boolean[]): Rate => ({ count: values.filter(Boolean).length, total: values.length });
@@ -86,6 +88,12 @@ export function measureRepetition(replies: FinalistReply[]): ConversationRepetit
     words: spoken.length ? spoken.reduce((sum, reply) => sum + reply.text.split(/\s+/).filter(Boolean).length, 0) / spoken.length : null,
     sameStart: both("sameStart"), repeatedInCall: both("repeatedInCall"), aiFormula: both("aiFormula"),
   };
+}
+
+/** Replies that take back a run of words from the reference lines of their own character (reference lines, lot 3). */
+export function copyRate(replies: FinalistReply[], lines: Record<RuntimeCharacter, string[]>): Rate {
+  const runs = { max: ngrams(lines.max.join(" | "), RUN_WORDS), emma: ngrams(lines.emma.join(" | "), RUN_WORDS) };
+  return rate(replies.filter(usable).map((reply) => [...ngrams(reply.text, RUN_WORDS)].some((run) => runs[reply.character].has(run))));
 }
 
 export function percentile(values: number[], p: number): number | null {

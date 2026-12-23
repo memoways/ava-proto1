@@ -138,11 +138,12 @@ copier pour le diagnostic. Notion fait foi : une réponse dont la ligne Notion e
 lot : 13 réponses dans l'app et 13 lignes Notion, mais 10 seulement en commun. **Reste : déploiement de la fonction par Lovable ; avant
 cela, la page dit « Notion non lu » et montre tout.**
 
-**Répliques de référence : base simplifiée (22 décembre, documentation et Notion seulement, rien dans l'app)** : Romed dit à voix haute
-comment Max et Emma répondent, au lieu de noter des réponses d'IA. Une seule base Notion, 15 questions tirées des vrais appels, une
-réplique par question, une alternative facultative, une case « À synchroniser ». L'app ne lit pas encore cette base. **En attente :
-lot 2, Romed dit les répliques.** Ensuite, essai au banc avant tout branchement. [Plan](plan_repliques_de_reference.md) ·
-[reprise lot 3](prompt_reprise_repliques_de_reference_lot_3.md).
+**Répliques de référence, lot 3 préparé (23 décembre, banc et documentation, rien dans l'app)** : Romed a rempli les 15 questions dans
+Notion (9 Max, 6 Emma). Aucune contradiction bloquante avec les fiches et les souvenirs, mais il parle autrement que ce que ses fiches
+demandent. Le banc sait montrer ces répliques au personnage, en mémoire, et mesurer la copie ; conversations et règle de décision fixées.
+**Essai pas lancé, 0 $ : `.env.eval.local` manque sur ce Mac.** [Constats et commandes](eval/repliques_reference_20261223.md) ·
+[plan](plan_repliques_de_reference.md) · [reprise](prompt_reprise_repliques_de_reference_lot_3.md). Au passage : l'en-tête privé manque
+dans 0 réponse sur 466 depuis le 19 décembre, contre 267 sur 1079 avant.
 
 **Comparatif des modèles pour la parole de Max et Emma, lot 5 : en-tête privé manquant (19 décembre, code client, aucune migration,
 aucune Edge Function)** : sur 1079 vraies réponses de Luna, **267 (25 %) arrivaient sans l'en-tête qui donne l'état de la voix**, jusqu'à

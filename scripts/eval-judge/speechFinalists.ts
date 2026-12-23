@@ -5,6 +5,7 @@
  *   npm run eval:finalists -- --mode calls --arms … --passes 3 --confirm-cost --max-cost-usd 3
  *   npm run eval:finalists -- --mode calls --conversations FILE --texts FILE --arms "luna-latency;luna-latency@texts=NAME"   (lot 4: other instructions, in memory)
  *   npm run eval:finalists -- --mode calls --stream --arms "luna-latency@header=none;luna-latency"   (lot 5: private header and first phrase)
+ *   npm run eval:finalists -- --mode calls --conversations FILE --examples FILE --arms "luna-latency;luna-latency@examples=fixed;luna-latency@examples=chosen"   (reference lines, in memory)
  *   npm run eval:finalists -- --mode facts  --journal a.jsonl,b.jsonl --confirm-cost --max-cost-usd 4
  *   npm run eval:finalists -- --mode verify --facts output/eval-judge/finalists-facts-….json [--answers FILE]     (free: flagged sentences to check)
  *   npm run eval:finalists -- --mode pairs  --journal a.jsonl --reference luna-latency --confirm-cost --max-cost-usd 2
@@ -25,15 +26,16 @@ import path from "node:path";
 import { bookCharacterTurn, fail, log, openEvalSession, readArgs } from "./session";
 import { frozenFromScenario, replayCharacterTurn } from "./replayCharacterTurn";
 import { overrideCharacterModel, parseArm, type CharacterArm, type CharacterCall, type TextVariants } from "./characterModelOverride";
+import { examplesBlock, linesOf, type ReferenceRow } from "./referenceLines";
 import { pairCost, readPairs } from "./naturalnessJudge";
 import { estimateCallCostUsd } from "@/services/llmLatencyBench";
 import { buildFactsJudgePrompt, parseFactsJudge, sheetTextForJudge, shuffledLabels, type FactsFile } from "@/services/factsBench";
 import { summarizePairs, type NaturalnessPair } from "@/services/naturalnessPairs";
-import { buildBlindReading, cleanRate, factFaultRate, measureRepetition, measureSpread, parseClaimCheck, percentile, type FinalistReply, type JudgedReply } from "@/services/speechFinalists";
+import { buildBlindReading, cleanRate, copyRate, factFaultRate, measureRepetition, measureSpread, parseClaimCheck, percentile, type FinalistReply, type JudgedReply } from "@/services/speechFinalists";
 import type { BenchFile } from "@/services/conversationBench";
 import type { RuntimeCharacter } from "@/types";
 
-interface Conversation { id: string; character: "Max" | "Emma"; filmSeen: boolean; turns: string[] }
+interface Conversation { id: string; character: "Max" | "Emma"; filmSeen: boolean; turns: string[]; /** Per turn, the question of the reference lines it comes closest to; null when none does. */ closest?: Array<string | null> }
 
 const OUT = path.resolve(process.cwd(), "output/eval-judge");
 const CHARACTER_TOKENS = { input: 18_000, output: 400 };
@@ -46,7 +48,7 @@ const LIVE_WINDOW_MS = 180_000;
 const read = <T>(file: string) => JSON.parse(readFileSync(path.resolve(process.cwd(), file), "utf8")) as T;
 const keyOf = (reply: Pick<FinalistReply, "arm" | "item" | "pass" | "turn">) => `${reply.arm}|${reply.item}|${reply.pass}|${reply.turn}`;
 /** Conversation ids start with these; everything else is one frozen question. */
-const inCall = (reply: Pick<FinalistReply, "item">) => /^(finale|consignes)-/.test(reply.item);
+const inCall = (reply: Pick<FinalistReply, "item">) => /^(finale|consignes|repliques)-/.test(reply.item);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const share = (value: { count: number; total: number }) => (value.total ? `${value.count}/${value.total} (${((100 * value.count) / value.total).toFixed(1).replace(".", ",")} %)` : "–");
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 300);
@@ -71,7 +73,7 @@ async function main(): Promise<void> {
   const corpus = read<{ conversations: Conversation[] }>(args.get("conversations") ?? "docs/eval/conversations_finalistes_v1.json").conversations;
   const variants = args.has("texts") ? read<TextVariants>(args.get("texts")!) : {};
 
-  if (mode === "report") { report(readJournals(args.get("journal"), args.get("arms")), args); return; }
+  if (mode === "report") { report(readJournals(args.get("journal"), args.get("arms")), args, corpus); return; }
   if (mode === "blind") { blind(readJournals(args.get("journal")), args, corpus, label); return; }
   if (mode === "facts") { await judgeFacts(readJournals(args.get("journal"), args.get("arms")), { env, paid, cap, label }); return; }
   if (mode === "verify") { await verifyClaims(args.get("facts") ?? fail("--facts obligatoire."), args.get("answers"), env, label); return; }
@@ -88,6 +90,18 @@ async function main(): Promise<void> {
   const conversations = corpus.filter((conversation) => !only || only.includes(conversation.id));
   const turns = mode === "replies" ? scenarios.length : conversations.reduce((sum, conversation) => sum + conversation.turns.length, 0);
   if (!turns) fail("Rien à jouer avec --only.");
+  const rows = arms.some((arm) => arm.examples) ? read<ReferenceRow[]>(args.get("examples") ?? fail("--examples obligatoire (export des répliques, sous output/).")) : [];
+  if (rows.length && mode !== "calls") fail("Les exemples se jouent en conversations (--mode calls).");
+  const examplesAt = (arm: CharacterArm, conversation: Conversation, index: number): string | null => {
+    if (!arm.examples) return null;
+    if (conversation.closest?.length !== conversation.turns.length) fail(`${conversation.id} : une entrée « closest » par question est attendue.`);
+    return examplesBlock(rows, conversation.character, arm.examples, conversation.closest[index]);
+  };
+  // Built before any payment: a question missing from the export stops the run here.
+  for (const arm of arms.filter(({ examples }) => examples)) {
+    const sizes = conversations.flatMap((conversation) => conversation.turns.map((_, index) => examplesAt(arm, conversation, index)?.length ?? 0));
+    log(`• ${arm.id} : exemples présents à ${sizes.filter(Boolean).length} question(s) sur ${sizes.length}, ${Math.max(...sizes)} caractères au plus`);
+  }
   const cost = (arm: CharacterArm) => estimateCallCostUsd(arm.candidate.price, CHARACTER_TOKENS.input, CHARACTER_TOKENS.output) + (mode === "calls" ? AROUND_TURN_USD : 0);
   const estimate = arms.reduce((sum, arm) => sum + cost(arm), 0) * turns * passes.length;
   log(`• ${arms.map((arm) => arm.id).join(" · ")}\n• ${turns} question(s) × ${passes.length} passage(s) × ${arms.length} = ${turns * passes.length * arms.length} réponses · coût annoncé ≈ ${estimate.toFixed(2)} $${paid ? ` · plafond ${cap.toFixed(2)} $` : " · simulation"}`);
@@ -132,22 +146,25 @@ async function main(): Promise<void> {
     playing = base.character;
     calls = [];
     const before = tally.costUsd;
+    const sentBefore = tally.sent;
     const result = await turn();
     const first = calls[0];
     let formatError: string | null = null;
-    if (!first) fail(`${base.item} : aucun appel du personnage redirigé vers ${arm.id}, mesure nulle.`);
-    if (first.raw === null) formatError = first.finishReason;
+    // Sent without an answer (timeout, broken stream): one failed turn. Never sent: nothing was tried, the measure is void.
+    if (!first && tally.sent === sentBefore) fail(`${base.item} : aucun appel du personnage redirigé vers ${arm.id}, mesure nulle.`);
+    if (!first) { result.error ??= "aucune réponse du modèle"; formatError = "no response"; }
+    else if (first.raw === null) formatError = first.finishReason;
     else try {
       const parser = new ResponseIntentParser(contexts.get(base.character)!, () => {}, () => {});
       parser.push(first.raw);
       parser.finish(first.finishReason === "stop");
     } catch (error) { formatError = message(error); }
-    const reply: FinalistReply = { arm: arm.id, ...base, text: result.text, error: result.error, formatError, calls: calls.length, ms: first.ms, firstMs: first.firstMs ?? null, provider: first.provider, costUsd: tally.costUsd - before };
+    const reply: FinalistReply = { arm: arm.id, ...base, text: result.text, error: result.error, formatError, calls: calls.length, ms: first?.ms ?? null, firstMs: first?.firstMs ?? null, provider: first?.provider ?? null, costUsd: tally.costUsd - before, examplesChars: arm.examplesBlock?.length ?? 0 };
     // The refused answer is kept next to the reply, to see what would have reached the voice.
-    appendFileSync(journal, `${JSON.stringify(formatError ? { ...reply, raw: first.raw } : reply)}\n`, "utf8");
-    log(`  ${base.item} p${base.pass} t${base.turn} · ${arm.id} · ${(first.ms / 1000).toFixed(1)} s${formatError ? ` · ✖ format : ${formatError}` : ""}${result.error ? ` · ✖ ${result.error}` : ""} · ${tally.costUsd.toFixed(3)} $`);
-    const marker = first.raw?.indexOf("<speech>") ?? -1;
-    if (marker > 0 && result.text) arm.headers?.set(result.text, first.raw!.slice(0, marker).trim());
+    appendFileSync(journal, `${JSON.stringify(formatError ? { ...reply, raw: first?.raw ?? null } : reply)}\n`, "utf8");
+    log(`  ${base.item} p${base.pass} t${base.turn} · ${arm.id} · ${first ? `${(first.ms / 1000).toFixed(1)} s` : "sans réponse"}${reply.examplesChars ? ` · exemples ${reply.examplesChars} car.` : ""}${formatError ? ` · ✖ format : ${formatError}` : ""}${result.error ? ` · ✖ ${result.error}` : ""} · ${tally.costUsd.toFixed(3)} $`);
+    const marker = first?.raw?.indexOf("<speech>") ?? -1;
+    if (marker > 0 && result.text) arm.headers?.set(result.text, first!.raw!.slice(0, marker).trim());
     return result.text;
   };
   /** Turning order: no arm always speaks first. */
@@ -174,6 +191,7 @@ async function main(): Promise<void> {
         for (const arm of ordered(index + pass)) {
           if (stop) break;
           const state = states.get(arm.id)!;
+          arm.examplesBlock = examplesAt(arm, conversation, index);
           let trace: import("@/services/evalJudgeSequence").SequenceTurnTrace | null = null;
           const guidance = state.gmGuidance;
           const text = await play(arm, { guidance, item: conversation.id, character, pass, turn: index + 1, question }, async () => {
@@ -201,7 +219,11 @@ async function main(): Promise<void> {
   log(`✓ ${tally.costUsd.toFixed(3)} $ · fins ${JSON.stringify(tally.finishReasons)} · ${tally.reasoningTokens} jetons de réflexion · ${path.relative(process.cwd(), journal)}`);
 }
 
-function report(replies: FinalistReply[], args: Map<string, string>): void {
+function report(replies: FinalistReply[], args: Map<string, string>, corpus: Conversation[]): void {
+  const reference = args.has("examples") ? read<ReferenceRow[]>(args.get("examples")!) : null;
+  const linesFor = (character: ReferenceRow["character"]) => (reference ?? []).filter((row) => row.character === character).flatMap(linesOf);
+  // Turns whose question has a close reference line: the only ones where the chosen examples differ from the control.
+  const hasClose = (reply: FinalistReply) => Boolean(corpus.find(({ id }) => id === reply.item)?.closest?.[reply.turn - 1]);
   const verdicts = new Map(args.has("facts") ? args.get("facts")!.split(",").flatMap((file) => read<JudgedReply[]>(file)).map((reply) => [keyOf(reply), reply]) : []);
   const arms = [...new Set(replies.map((reply) => reply.arm))];
   const rows = arms.map((arm) => {
@@ -232,6 +254,13 @@ function report(replies: FinalistReply[], args: Map<string, string>): void {
     line("Conversations : même début que la réplique d'avant", (row) => share(row.repetition.sameStart)),
     line("Conversations : formule « IA »", (row) => share(row.repetition.aiFormula)),
     line("Conversations : mots par réplique", (row) => row.repetition.words?.toFixed(0) ?? "–"),
+    ...(reference ? [true, false].flatMap((close) => {
+      const turns = `questions ${close ? "avec" : "sans"} réplique proche`;
+      return [
+        line(`Reprend 5 mots de suite d'une réplique de référence, ${turns}`, (row) => share(copyRate(row.own.filter((reply) => hasClose(reply) === close), { max: linesFor("Max"), emma: linesFor("Emma") }))),
+        line(`Contredit l'histoire, ${turns}`, (row) => share(factFaultRate(row.judged.filter((reply) => hasClose(reply) === close), "contredit"))),
+      ];
+    }) : []),
     line("Contredit l'histoire", (row) => share(factFaultRate(row.judged, "contredit"))),
     line("Ajoute un fait", (row) => share(factFaultRate(row.judged, "absent"))),
     "",
