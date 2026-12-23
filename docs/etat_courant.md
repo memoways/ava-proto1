@@ -1,9 +1,11 @@
-**Admin, lot B1 : maquette cliquable (22 décembre, à valider, aucun changement dans l'app)** :
-[maquette](maquettes/admin_lot_b1.html) autonome, sombre et claire : menu par tâche, recherche, « Réglages essentiels », un seul gabarit,
-trois pages refaites (Orchestration, TTS, Sessions), avant/après mesuré, destination des 36 onglets, cinq exercices. Essayée au
-clavier et à la souris, ordinateur et tablette ([captures](captures/admin_maquette_lot_b1/)). **Non vu** : lecteur d'écran, vraie
-tablette, exercices par Romed et Benoît. **À faire** : validation d'Ulrich, puis
-[lot B2](prompt_reprise_admin_design_system_lot_b2.md). [Plan](plan_audit_technique_et_design_system_admin.md).
+**Nouvel admin, lot 0 : maquette V4 et inventaire (23 décembre, à valider, aucun changement dans l'app)** :
+Ulrich écarte la maquette B1 et retient la proposition de Gemini, corrigée. [Maquette V4](maquettes/admin_v4.html) : 21 pages, toutes
+dessinées avec les vrais réglages ; quatre personnages partout, Ava et Léo préparables mais verrouillés.
+[Inventaire](inventaire_reglages_admin.md) : 479 réglages, leur clé, leur portée, leur nouvelle place. Essayée par programme (clavier,
+recherche, brouillons, cinq essais, contrastes, sombre et clair, ordinateur et tablette, [captures](captures/admin_maquette_v4/)).
+**Non vu** : lecteur d'écran, vraie tablette, essais de Romed et Benoît, valeurs réelles en base. **À faire** : avis d'Ulrich et
+cinq essais du 25 au 29 décembre, sans fusion de code d'admin, puis [lot 1](prompt_reprise_admin_v2_lot_1.md) dès le 30.
+[Plan](plan_admin_v2.md).
 
 **Fin d'appel propre et questionnaire à la bonne session (22 décembre, en ligne)** :
 `[END_CALL]`, demandé par les fiches de Max et Emma, n'est plus dit, montré, renvoyé au modèle ni exporté ; il faisait aussi échouer le

@@ -1,0 +1,64 @@
+# Prompt de reprise — Nouvel admin d'Ava, lot 1 : filet et socle
+
+**À lancer à partir du 30 décembre 2026**, après l'avis d'Ulrich sur la maquette V4 et les essais de Romed et Benoît. Si leurs
+retours ne sont pas écrits ci-dessous, les demander à Ulrich avant de commencer.
+
+Projet Ava (dépôt `memoways/ava-proto1`, checkout `/Users/ulrich/CodeProjects/memoways/ava-proto1`, main à jour, contenant le
+lot 0 du nouvel admin). Réalise ce lot, et seulement ce lot, puis stop. Répondre en français simple.
+
+## Retours à remplir
+
+- Avis d'Ulrich sur la maquette : …
+- Essais de Romed et Benoît (trouvé ou non, temps, premier endroit regardé) : …
+- Réglages à changer de niveau (Essentiel, Fin, Expert) : …
+
+## Règle n° 1
+
+Aucun bug, aucune régression, aucun effet sur le jeu. **Rien de visible dans ce lot**, ni pour le joueur, ni dans l'admin.
+
+## À lire d'abord
+
+`CLAUDE.md`, `AGENTS.md`, début de `docs/etat_courant.md`, `git status`, six derniers commits, début du CHANGELOG,
+`docs/plan_admin_v2.md` (garde-fous, quatre personnages, vérification), `docs/inventaire_reglages_admin.md` (pièges et tableau
+« Un même objet, plusieurs pages »), `docs/maquettes/admin_v4.html` (jetons en tête du style). Code :
+`src/services/environmentContext.ts`, `src/services/experienceSettings.ts`, `src/services/characterRegistry.ts`,
+`src/services/deviceServices.ts`, `src/services/locale/services.ts`, `src/services/locale/avatars.ts`,
+`src/services/environmentComparison.ts`, `src/components/admin/layout/`, `src/components/admin/unsaved/`.
+
+## À faire
+
+1. Cadrage d'environ 10 lignes ; main propre, branches, PR et chats vérifiés.
+2. **Références avant de toucher quoi que ce soit** : pour chaque clé de l'inventaire, l'objet enregistré aujourd'hui quand on
+   change un champ (clé, environnement, tous les champs) ; captures des écrans joueur (ordinateur, iPhone, iPad).
+3. **`src/services/adminSettingsRow.ts`** : relire l'objet, appliquer seulement les champs changés, écrire l'objet **complet**
+   par `saveEnvironmentSetting`, relire. Le jeu prend la ligne du bac à sable entière : un objet partiel le changerait. Tests :
+   deux pages qui enregistrent l'une après l'autre ne s'effacent plus. Aucun écran ne l'utilise encore.
+4. **Réglages ouverts aux quatre personnages** (`deviceServices`, `locale/services`, `locale/avatars`,
+   `environmentComparison`), dans l'ordre du registre. Résultat strictement identique pour Max et Emma. L'admin actuel garde ses
+   deux personnages et n'efface pas ce qui serait préparé pour Ava et Léo. **Ne pas toucher** `availability` ni
+   `normalizeActiveCharacters`.
+5. **Jetons et composants**, tous sous `html[data-admin="v2"]` : `SettingRow`, `Stat`, bulle d'aide, repli unique, niveaux.
+   Catalogue sous `/__preview/admin-catalogue`. Ni `:root`, ni règles globales de `src/index.css`, ni classes de `ui/button`,
+   `ui/input`, `ui/dialog`, `ui/label`, `ui/checkbox`.
+6. **Test de l'inventaire** : lit `docs/inventaire_reglages_admin.json` et prépare la comparaison avec les pages du nouvel admin
+   (elle deviendra bloquante page par page, dès le lot 2). Il échoue si une clé de l'inventaire n'existe plus dans `src/`.
+
+## Limites
+
+Aucune page déplacée, aucun menu changé, aucune clé ni valeur changée ; seul ajout permis : la place d'Ava et Léo dans les objets de
+réglages. Aucune donnée en base, aucune publication Lovable. Base Caractères Notion en lecture seule. Préserver la PR 24 et le
+travail étranger. Gami DigiDouble exclu. Aucun animal affiché. Aucun accès au Trousseau.
+
+## Validations et livraison
+
+Node 22 : `npm run test:quality`, `npm run test:delivery`, `npm run test:e2e:prepush`.
+`src/services/locale/frenchScreens.test.tsx`, `Admin.navigation.test.ts` et `tests/e2e/admin-navigation.spec.ts` verts **sans les
+modifier**. Captures des écrans joueur identiques avant et après. Catalogue regardé dans un navigateur, sombre et clair, ordinateur
+et tablette, au clavier. Relecture par un sous-agent à contexte neuf. Puis commit, push, PR, CI verte sur le HEAD exact, fusion par
+`.github/scripts/ship-pr.mjs`, nettoyage de notre branche, sans redemander.
+
+## Clôture
+
+Compte rendu court : fait, vérifié, restant, « rien de visible ». Écrire `docs/prompt_reprise_admin_v2_lot_2.md` (nouveau cadre :
+menu, recherche, bascule entre les deux admins, les 38 onglets actuels montés tels quels) et le livrer **avec son explication** : ce
+qu'il fait, pourquoi, quand, avant de le lancer, comment. Puis arrêt.

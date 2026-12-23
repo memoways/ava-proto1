@@ -1,5 +1,8 @@
 # Prompt de reprise — Admin d'Ava, lot B2 : socle du système de design
 
+**NE PAS LANCER. Remplacé le 23 décembre 2026** par [plan_admin_v2.md](plan_admin_v2.md) et
+[prompt_reprise_admin_v2_lot_1.md](prompt_reprise_admin_v2_lot_1.md). Gardé pour l'historique.
+
 **À lancer seulement après la validation de la maquette B1 par Ulrich.** Si ses choix ne sont pas écrits ci-dessous, les lui
 demander avant de commencer.
 

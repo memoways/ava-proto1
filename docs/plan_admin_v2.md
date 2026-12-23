@@ -1,0 +1,246 @@
+# Plan — Nouvel admin d'Ava, sur la base de la proposition Gemini
+
+Approuvé par Ulrich le 23 décembre 2026 (main `81b6eac1`). Remplace les lots B1 à B7 du chantier B de
+[plan_audit_technique_et_design_system_admin.md](plan_audit_technique_et_design_system_admin.md).
+
+**État** : lot 0 fait le 23 décembre ([maquette V4](maquettes/admin_v4.html),
+[inventaire](inventaire_reglages_admin.md), [captures](captures/admin_maquette_v4/)). La maquette attend l'avis d'Ulrich,
+puis les 5 essais de Romed et Benoît. Suite : [lot 1](prompt_reprise_admin_v2_lot_1.md), à partir du 30 décembre.
+
+## Contexte
+
+Ulrich abandonne la maquette B1 et retient la proposition V3 de Gemini
+(`docs/maquettes/admin_contre_proposition.html`, `docs/audit_et_contre_proposition_admin_ux.md`).
+
+**But** : un admin où Ulrich, Romed et Benoît trouvent vite un réglage pour les tests internes, les testeurs externes
+et Soleure (ouverture vers le 22-23 janvier 2027), sans perdre un seul réglage.
+
+**Règle n° 1** : aucun bug, aucune régression, aucun effet sur le jeu. On change la façon d'accéder aux réglages,
+jamais leurs clés, leurs valeurs ni ce que le joueur voit. Seul ajout : des entrées pour Ava et Léo, sans effet en jeu.
+
+**Décisions d'Ulrich (23 décembre 2026)** : tout l'admin refait avant Soleure ; Appareils et Langues séparés ; écart
+avec la production affiché, sans bouton « Aligner » ; trois niveaux de texte ; rouge pour l'action et l'élément actif ;
+**les quatre personnages (Max, Emma, Ava, Léo) prévus partout, Ava et Léo inactifs** en attendant leur activation.
+
+## Avis sur la proposition Gemini
+
+**À garder** : le rangement par tâche, un seul endroit par réglage, « Essentiel » d'abord, le Cockpit, les tests
+internes à part avec leur bandeau ambre, la recherche ⌘K, le détail des changements avant d'enregistrer, le look, et
+les quatre personnages en colonnes.
+
+**À corriger** :
+
+1. **9 pages sur 20 sont vides**, dont Décisions vidéo (celle du lien), Game Master, Coûts et Modèles.
+2. **Encore trop chargé** : 20 entrées de menu, 5 boutons de filtre par page, des pastilles partout, des textes de
+   10 à 13 px.
+3. **Langues n'y est pas vraiment** : 4 cartes. Il manque les traductions, le bilan avant publication, l'écoute et la
+   voix par langue. Or l'allemand doit être public à Soleure.
+4. **Portées fausses**, dangereuses car elles rassurent à tort : les traductions sont partagées avec la production ;
+   l'identité des avatars aussi ; les forfaits des coûts aussi. Les fiches de personnage sont, elles, surtout propres à
+   chaque environnement. « Réglages des voix » change aussi ce que joue la sandbox.
+5. **Ava y est montrée active et répondant aux appels.** Aujourd'hui, le jeu n'accepte que Max et Emma.
+6. **Déplacer les modes de test crée deux écrans qui écrivent le même objet** : l'un peut effacer l'autre.
+
+## Ce que l'on construit
+
+### Menu (21 pages, 14 visibles au départ)
+
+Les deux derniers groupes sont repliés, avec mémoire par navigateur. Cela remplace « Vue Équipe / Vue Complète ».
+
+| Groupe | Page | Onglets actuels repris (ids de `adminNavigation.ts`) |
+|---|---|---|
+| — | **Cockpit** (accueil, nouveau) | lecture seule, plus « Voix partout » |
+| Expérience | Personnages | character-runtime, character-editor, character-ids, sync |
+| | Appel & rythme | gamemaster (durée, mains libres, fin de partie, newsletter) |
+| | Game Master | gm-settings |
+| | Cinématiques & extraits | video-triggers, extracts, videos, video-import |
+| Diffusion | Festival & places | festival + places simultanées (aujourd'hui dans gamemaster) |
+| | Appareils | devices + interrupteur vidéo général (aujourd'hui en tête de Technique) |
+| | Langues | locales |
+| | Accès & invitations | test-invitations + mot de passe public |
+| Retours | Parties | sessions |
+| | Questionnaires | questionnaires |
+| | Décisions vidéo | video-decisions |
+| Surveillance | Alertes & latences | alerts, latency, latency-telemetry |
+| | Coûts | usage, voice-usage, avatar-usage |
+| Tests internes (replié) | Modes de test (nouveau) | interrupteurs de test de gamemaster et video-triggers |
+| | Essais voix & mémoire | speech-workshop, max-test |
+| | Traces & notation | pipeline, eval-judge |
+| Moteurs (replié) | Voix & écoute | stt, voice |
+| | Avatars vidéo | streaming-avatar |
+| | Modèles & mémoire | llm, rag, embeddings, réglages sans écran (lecture seule) |
+| Pied | Mode d'emploi | sandbox-guide, architecture, validator, metrics |
+
+`compare-environments` s'ouvre depuis le sélecteur d'environnement et le Cockpit.
+
+### Règles d'écran (contre la surcharge)
+
+- **Niveaux** : un seul choix en haut de page, « Essentiel · Réglages fins · Tout », mémorisé. Un niveau fermé reste
+  visible sur une ligne (« Réglages fins · 7 · 2 modifiés ») : rien n'est caché sans le dire.
+- **Aide** : une bulle « ? » par réglage (survol, clavier, toucher). Aucun paragraphe d'explication à l'écran.
+- **Pastilles** : seulement l'exception. « Partagé avec la production », « Effet immédiat », « Test actif ».
+- **Texte** : 14 px au moins pour un réglage, 13 px pour l'aide, contraste ≥ 4,5:1 ; contour de champ ≥ 3:1.
+- **Enregistrer** : une barre en bas, avec la liste des changements (avant → après).
+- **Doublons** : « vidéo ou voix » et « personnages actifs » dépendent de plusieurs réglages différents, tous utiles.
+  On ne les fusionne pas : on affiche le **résultat réel et sa raison** (« Tablette : voix, car plafond du jour
+  atteint »), avec un lien vers le réglage en cause.
+- **Écart avec la production** : filtre « Différent de la production (N) », en lecture seule, chargé à la demande.
+
+### Les deux pages jugées trop touffues
+
+- **Appareils** : trois cartes (Smartphone, Tablette, Ordinateur). En tête, ce que le joueur aura vraiment. Dessous,
+  Sortie et Avatar. Replié : **un seul tableau des voix**, 4 personnages × 3 appareils, au lieu d'un bloc répété par
+  appareil. Moteur de repli et transcription dans « Réglages fins ».
+- **Langues** : une ligne par langue (statut, textes validés, écoute, voix). La langue choisie commande trois
+  sous-pages : **Publier**, **Traduire**, **Écouter et parler** (voix et répliques des 4 personnages).
+
+### Les quatre personnages
+
+**Règle : partout où un écran liste des personnages, les quatre y sont**, dans l'ordre du registre
+(`AVA_CHARACTER_KEYS`, `src/services/characterRegistry.ts`). Aucun nom écrit en dur dans le nouvel admin.
+
+- **Préparer** est permis dès maintenant pour Ava et Léo : accueil, portrait, voix, tempérament, état, vidéo,
+  identifiants, voix par appareil et par langue, répliques traduites. Même colonne et mêmes réglages que Max et Emma.
+- **Activer** reste fermé. Ava et Léo portent l'état « Inactif ». L'interrupteur est visible mais verrouillé, avec la
+  raison : « Manque : fiche, voix… » (`loadCharacterPublicationGaps`, `src/services/characterReadiness.ts`), puis « Pas
+  encore ouvert dans le jeu » tant que le registre les déclare `unavailable`. Même verrou dans Game Master.
+- **Personnages** : quatre colonnes égales ; deux sur deux si l'écran est étroit.
+- Filtres des Parties, Décisions vidéo, Traces et notation : les quatre aussi, à zéro tant qu'il n'y a pas de partie.
+
+À étendre de deux à quatre personnages (réglages seulement) : `deviceServices.ts`, `locale/services.ts`,
+`locale/avatars.ts`, `environmentComparison.ts`, et les écrans `GameMasterConfigTab`, `CharacterRuntimeSettingsTab`,
+`TTSConfigTab` (Gradium), `StreamingAvatarConfigTab`, `SpeechIntentWorkshop`, `CharacterLinesPanel`,
+`EffectiveVoiceSummary`. Pour Max et Emma, le résultat doit rester strictement identique. L'ancien admin continue
+d'afficher ses deux personnages, sans effacer ce qui a été préparé pour Ava et Léo.
+
+**À ne pas toucher ici** : `availability` dans le registre et `normalizeActiveCharacters`
+(`src/services/experienceOrchestration.ts:14`). Une version du Game Master sans liste active prend tous les personnages
+« active » du registre : changer ce mot ouvrirait Ava et Léo d'un coup.
+
+**L'ouverture dans le jeu est un chantier séparé**, à dater par Ulrich : une vingtaine de fichiers du jeu limités à
+Max et Emma (types, mémoire, appels, écran de choix), la contrainte `active_character` de la base à vérifier, et les
+contenus (fiches Notion, voix, visages, portraits). Il s'appuiera sur
+`docs/prompt_reprise_personnages_ids_lot_2.md`, dont la partie admin est reprise dans ce plan.
+
+## Garde-fous techniques
+
+1. **Deux admins côte à côte.** `src/App.tsx` charge un nouveau `src/pages/AdminEntry.tsx`, qui choisit l'admin
+   classique (`src/pages/Admin.tsx`, inchangé) ou le nouveau (`src/pages/admin-v2/`). Choix par `?admin=v2` ou
+   `?admin=classique`, gardé dans le navigateur, jamais en base. Un bouton dans chacun pour passer à l'autre.
+   L'ancien reste celui par défaut jusqu'à l'accord d'Ulrich.
+2. **Aucune adresse ne change.** Un sous-onglet du nouvel admin garde l'adresse et l'id d'aujourd'hui ; seul le menu
+   regroupe autrement (`ADMIN_V2_MENU` dans `src/services/adminNavigation.ts`). Les liens Telegram, les consignes
+   Notion et les redirections existantes marchent sans y toucher. Seules adresses neuves : Cockpit, Modes de test,
+   réglages sans écran. Une adresse par sous-onglet est aussi nécessaire à la garde des brouillons, qui ne compare que
+   le chemin (`src/components/admin/unsaved/UnsavedChanges.tsx:22`).
+3. **Une page non refaite fonctionne quand même** : elle affiche le panneau actuel, tel quel. À tout moment, le
+   nouvel admin est complet.
+4. **Une seule logique, deux présentations.** Pour une page refaite, l'état et l'enregistrement du panneau actuel
+   passent dans un hook partagé ; l'ancienne vue l'utilise aussi. Ses tests doivent rester verts sans modification.
+5. **Un seul écrivain par objet.** Nouveau `src/services/adminSettingsRow.ts` : relire l'objet, appliquer seulement
+   les champs changés, écrire l'objet **complet** par `saveEnvironmentSetting`
+   (`src/services/environmentContext.ts`), relire. Le joueur prend la ligne de sandbox entière : un objet partiel
+   changerait le jeu. Cela corrige deux défauts actuels, où une copie ancienne peut écraser un réglage récent :
+   `RAGConfigTab.tsx:172` et `StreamingAvatarConfigTab.tsx:146`.
+6. **Styles séparés du joueur.** Tout sous `html[data-admin="v2"]`, posé et retiré par le nouvel admin (nécessaire
+   pour les menus et bulles rendus hors de la page). On ne touche ni aux jetons `:root` ni aux règles globales de
+   `src/index.css`, ni aux classes de `ui/button`, `ui/input`, `ui/dialog`, `ui/label`, `ui/checkbox`, que le joueur
+   utilise.
+7. **Ouvrir l'admin n'écrit rien.** Le nouvel admin appelle `hydrateAllSettings({ readOnly: true })` ; aujourd'hui
+   l'ouverture peut réécrire les réglages des modèles (`settingsService.ts:388`).
+8. **Une seule page montée à la fois**, chargée à la demande : pas de mesures ni de requêtes en double.
+
+**À réutiliser** : `src/components/admin/layout/` (`AdminPanelHeader`, `AdminSection`, `AdminActionBar`, `SliderRow`,
+`InfoHint`), `src/components/admin/unsaved/`, `ui/command.tsx` (recherche), `environmentComparison.ts` et
+`environmentComparisonReader.ts` (écarts), `effectiveVoice.ts` et `environmentVideoHealth.ts` (résultat réel),
+`conversationSeats.ts` (places), `gmSettingsChanges.ts` (nombre de modifiés).
+
+## Lots
+
+Un lot = un nouveau chat, une PR, une relecture par un sous-agent neuf, puis arrêt. **Dans ce chat, après accord :
+lot 0 seulement.**
+
+| Lot | Contenu | Quand |
+|---|---|---|
+| **0. Maquette V4** (documents seuls) | `docs/maquettes/admin_v4.html`, à partir du fichier de Gemini : les corrections ci-dessus et **toutes les pages dessinées avec les vrais réglages**. `docs/inventaire_reglages_admin.md` : chaque réglage, sa clé, sa portée, son mode d'enregistrement, sa nouvelle place ; les points non vérifiés de l'exploration y sont levés. Les deux fichiers de Gemini sont versés au dépôt. Plan enregistré. | maintenant |
+| *Gel* | Aucune fusion de code d'admin, aucune publication. Ulrich valide la maquette ; Romed et Benoît essaient 5 tâches « trouve ce réglage ». | 25 → 29 déc. au soir |
+| **1. Filet et socle** | Tests et captures de référence (voir Vérification), `adminSettingsRow`, **réglages étendus aux 4 personnages**, jetons, composants (`SettingRow`, `Stat`, bulle d'aide, repli unique, niveaux), catalogue `/__preview/admin-catalogue`. Rien de visible. | dès le 30 déc. |
+| **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 36 onglets actuels montés tels quels**. | ensuite |
+| **3. Soleure** | Cockpit, Festival & places, Appareils, Langues, Accès & invitations. | ensuite |
+| **4. Expérience 1** | Personnages (4 colonnes, Ava et Léo inactifs), Appel & rythme. | ensuite |
+| **5. Expérience 2** | Game Master, Cinématiques & extraits, Modes de test. | ensuite |
+| **6. Retours et surveillance** | Parties, Questionnaires, Décisions vidéo, Alertes & latences, Coûts. | ensuite |
+| **7. Tests et moteurs** | Essais, Traces & notation, Voix & écoute, Avatars, Modèles & mémoire, Mode d'emploi. | ensuite |
+| **8. Recette** | Écarts avec la production, règles de lint, 5 tâches avec Romed et Benoît. Le nouvel admin devient celui par défaut **sur accord d'Ulrich**. | au plus tard le 15 janvier |
+| **9. Ménage** | Retrait de l'ancien admin et du code mort. | après Soleure |
+
+**Arrêt des changements d'admin le 15 janvier**, avant la répétition générale. Si un lot n'est pas prêt, ses pages
+gardent leur panneau actuel dans le nouveau menu : on ne force rien avant le festival.
+
+**Publication Lovable** : jamais d'office. Chaque lot se termine par « prêt à publier », Ulrich décide.
+
+## Points délicats
+
+- **Modes de test** : la page écrit par `adminSettingsRow`, comme les pages d'origine, qui n'affichent plus qu'un
+  rappel avec un lien. « Valeurs par défaut » de Cinématiques remet aussi les modes de test à zéro, comme aujourd'hui :
+  le bouton le dira et demandera confirmation.
+- **« Voix partout » dans le Cockpit** : relire le budget juste avant d'écrire, car il est aussi modifié dans Festival.
+- **Langues** : un seul état parent. Les traductions chargées décident si « Publique » est permise.
+- **Festival** : les places restent affichées même si le rapport de budget est en erreur.
+- **Alertes & latences** : trois sous-pages, jamais empilées. Traces et Latence lisent le même `?session=`.
+- **Réglages des voix** garde sa lecture seule à l'ouverture et sa vérification de version.
+
+## Vérification
+
+**Avant de toucher aux écrans (lot 1), puis à chaque lot :**
+
+- **Rien ne se perd** : un test compare la liste des réglages de l'inventaire aux champs présents dans le nouvel admin,
+  et les 38 ids d'onglets aux pages du menu. Un réglage absent fait échouer la CI.
+- **Rien ne change en base** : pour chaque clé, on modifie un champ dans l'ancien puis dans le nouvel admin ; l'objet
+  enregistré doit être identique (clé, environnement, tous les champs). Seul ajout permis : les entrées d'Ava et Léo.
+  Ouvrir chaque page ne produit aucune écriture.
+- **Quatre personnages** : un test vérifie que chaque écran concerné montre les quatre ; que tout régler pour Ava et
+  Léo ne les rend ni choisissables ni appelables dans le jeu ; que la voix et la vidéo de Max et d'Emma sont résolues
+  comme avant ; qu'enregistrer depuis l'ancien admin garde les entrées d'Ava et Léo.
+- **Le joueur ne voit rien** : `src/services/locale/frenchScreens.test.tsx` reste vert sans mise à jour ; captures des
+  écrans joueur avant/après identiques (ordinateur, iPhone, iPad) ; contrôle que toute nouvelle règle de style est sous
+  `html[data-admin="v2"]`.
+- **Anciennes adresses** : `Admin.navigation.test.ts` et `tests/e2e/admin-navigation.spec.ts` verts tels quels, plus
+  un test équivalent pour le nouvel admin.
+
+**Commandes, sous Node 22** : `npm run test:quality`, `npm run test:delivery`, `npm run test:e2e:prepush`. Puis CI verte
+sur le HEAD exact et fusion par `.github/scripts/ship-pr.mjs`.
+
+**Dans le navigateur** : chaque page refaite, en sombre et en clair, sur ordinateur et tablette, au clavier et à la
+souris ; brouillon non enregistré puis changement de page ; captures jointes à la PR. Après publication acceptée : une
+vraie partie dans sandbox-ulrich, avant et après un changement de réglage.
+
+**Lot 0** : la maquette s'ouvre, chaque page du menu est dessinée, chaque ligne de l'inventaire y a sa place, aucun
+fichier de `src/` n'est modifié.
+
+## Limites
+
+Base Caractères Notion en lecture seule. Lovable seule chaîne de livraison. Aucune action en production sans accord.
+Aucun accès au Trousseau. Gami DigiDouble exclu. PR #24 préservée. Ava et Léo sont préparés, pas activés ; aucune fiche
+Notion, voix ni visage n'est créé pour eux. Aucune nouvelle façon d'écrire un réglage (« Aligner » est écarté).
+
+## Lot 0 : ce qu'il a appris
+
+- **479 réglages et 47 clés**, au lieu des estimations de l'exploration. 61 suffisent au quotidien (« Essentiel »).
+- **Quatre objets sont écrits depuis plusieurs pages** : réglages d'appel, cinématiques, avatars, voix des personnages.
+  C'est la raison d'être de `adminSettingsRow` (garde-fou 5).
+- **Le jeu et l'admin ne complètent pas un bac à sable de la même façon.** Un objet partiel changerait le jeu.
+- **Dix-huit réglages n'ont aucun écran.** Cinq servent au jeu ; ils sont montrés en lecture seule.
+- **Quatre défauts d'affichage actuels** sont notés dans l'inventaire (son des cinématiques, Gemini 2.5 Pro, Top P, fenêtre de
+  traduction). Aucun n'est corrigé : ce sont des choix à demander à Ulrich, page par page.
+- Le niveau de chaque réglage est une proposition. Romed et Benoît le corrigeront mieux que le code.
+
+## Essais de la maquette (Romed et Benoît, 25 au 29 décembre)
+
+Ouvrir `docs/maquettes/admin_v4.html` dans un navigateur, puis « Faire les 5 essais » en haut à droite. La maquette donne la
+consigne, chronomètre et dit quand c'est trouvé. Noter, pour chaque essai : trouvé ou non, temps, premier endroit regardé.
+
+1. Trouver la durée maximale de l'appel. 2. Passer tous les nouveaux appels en voix. 3. Changer la phrase d'accueil d'Emma.
+4. Ouvrir l'anglais au public. 5. Couper la note des vidéos pendant l'appel (un mode de test).
+
+Un essai raté ou long de plus d'une minute change la maquette avant le lot 3.

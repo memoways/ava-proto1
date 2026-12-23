@@ -81,6 +81,10 @@ Découpage prévu, à ajuster après A1 et A2 :
 
 ## Chantier B — Système de design et navigation de l'admin
 
+**Remplacé le 23 décembre 2026 par [plan_admin_v2.md](plan_admin_v2.md)** : Ulrich a écarté la maquette B1 et retenu la
+proposition de Gemini, corrigée. Les lots B2 à B7 ci-dessous ne se lancent plus ; leur contenu est repris dans les lots 1 à 9
+du nouveau plan. Texte gardé pour l'historique.
+
 ### Lot B1 — Maquette cliquable (aucun code dans l'app)
 **Fait le 22 décembre 2026, à valider par Ulrich, puis Romed et Benoît** : [maquette](maquettes/admin_lot_b1.html),
 [captures](captures/admin_maquette_lot_b1/). B2 ne démarre qu'après cette validation :
@@ -124,6 +128,8 @@ Recette par Romed et Benoît (les 5 tâches de B1, sur l'app). Mise à jour de `
 lot 5 est remplacé par ce plan).
 
 ## Ordre proposé
+
+(Depuis le 23 décembre, « B2 à B7 » se lit « lots 1 à 9 de [plan_admin_v2.md](plan_admin_v2.md) ».)
 
 A1 → A2 → **B1** (la maquette se relit pendant qu'Ulrich choisit les corrections) → A3 → A4 → (A5) → B2 → B3 →
 B4 → B5 → B6 → B7 → A6. Aucun lot d'interface risqué avant les tests de Benoît du 26 décembre.

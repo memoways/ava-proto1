@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin, lot 0 : maquette V4 et inventaire] — 2026-12-23
+
+### Added
+- `docs/maquettes/admin_v4.html` : maquette autonome du nouvel admin, 21 pages dessinées avec les vrais réglages, sombre et claire, trois niveaux d'affichage, recherche, cinq essais guidés. Captures dans `docs/captures/admin_maquette_v4/`.
+- `docs/inventaire_reglages_admin.md` et `.json` : 479 réglages (clé, portée, enregistrement, nouvelle place), 401 autres blocs, pièges relevés dans le code.
+- `docs/plan_admin_v2.md` et prompt du lot 1. Proposition et audit de Gemini versés tels quels.
+
+### Changed
+- Les lots B2 à B7 du chantier B sont remplacés par ce plan ; le prompt B2 est marqué « ne pas lancer ».
+
+### Limits
+- Aucun changement dans l'app. Parties et mesures inventées ; valeurs = défauts du code, pas la base. Niveaux d'affichage à valider. Non essayée avec un lecteur d'écran ni sur une vraie tablette.
+
 ## [Admin, lot B1 : maquette cliquable] — 2026-12-22
 
 ### Added
