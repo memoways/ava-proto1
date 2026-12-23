@@ -5,15 +5,16 @@
 **But** : ne perdre aucun réglage pendant la refonte. Chaque réglage actuel a ici sa clé, sa portée, sa façon de
 s'enregistrer et sa nouvelle place dans la [maquette V4](maquettes/admin_v4.html). Version lisible par une machine :
 [inventaire_reglages_admin.json](inventaire_reglages_admin.json) ; elle servira au test du lot 1 qui échoue si un réglage
-disparaît. [Plan](plan_admin_v2.md).
+disparaît. Boutons, filtres, tableaux et graphiques : [inventaire des fonctions](inventaire_fonctions_admin.md).
+[Plan](plan_admin_v2.md).
 
 **493 réglages**, 401 autres blocs (listes, graphiques, boutons, messages), 47 clés d'enregistrement.
 
 | Niveau d'affichage | Réglages |
 |---|---|
-| Essentiel | 61 |
-| Fin | 205 |
-| Expert | 215 |
+| Essentiel | 64 |
+| Fin | 210 |
+| Expert | 207 |
 | Test | 12 |
 
 | Portée | Réglages |
@@ -46,8 +47,11 @@ Les 493 réglages correspondent à 485 champs différents : quelques champs s'af
 - **Comparé par programme** : les champs des 27 objets de réglages typés dans `src/services/` ont tous une entrée, sauf deux
   compteurs techniques (`version` de `ava_speech_performance`, `settingsVersion` de Gradium). Les champs du Game Master, des
   profils de personnages et des tables (invitations, forfaits, traductions…) ont été relevés à la lecture, sans cette comparaison.
-- **Vérifié dans la maquette, par programme** : les 493 réglages y sont, et la recherche mène à chacun. Les autres blocs y
-  sont déclarés par la page qui les dessine ; certains (les messages d'erreur) seulement par leur titre.
+- **Vérifié dans la maquette, par programme** : les 493 réglages y sont, et la recherche mène à chacun. Le reste des
+  écrans est contrôlé à part, fonction par fonction : [inventaire des fonctions](inventaire_fonctions_admin.md).
+- **Déplacés le 23 décembre, clés inchangées** : les réglages qui décrivent le personnage passent de Game Master et d'Appel & rythme à
+  Personnages. `activeCharacters` n'a plus de commande à l'écran : l'interrupteur « Actif » de Personnages le remplace, et sa valeur
+  reste en base ([pourquoi](plan_mecanique_game_master.md)).
 - **Jugement, à valider** : le niveau (Essentiel, Fin, Expert, Test) de chaque réglage.
 - **Non vérifié** : les valeurs réellement en base (celles du fichier JSON sont les défauts du code) ; les règles d'accès de
   la base ; ⚠ la façon dont s'enregistrent 18 des 31 réglages sans écran ; `LatencyDashboard.tsx` et
@@ -70,7 +74,8 @@ Festival.
 |---|---|---|
 | `ava_speech_performance` | 12 | Personnages, Essais voix & mémoire, Modèles & mémoire |
 | `ava_streaming_avatar_settings` | 107 | Personnages, Avatars vidéo |
-| `ava_gameplay_settings` | 35 | Appel & rythme, Modes de test, Modèles & mémoire |
+| `ava_gameplay_settings` | 35 | Personnages, Appel & rythme, Modes de test, Modèles & mémoire |
+| `experience_orchestration_versions` | 25 | Personnages, Game Master |
 | `ava_newsletter_settings` | 2 | Appel & rythme, Modèles & mémoire |
 | `ava_video_trigger_settings` | 21 | Cinématiques & extraits, Modes de test, Modèles & mémoire |
 | `ava_tts_settings` | 11 | Voix & écoute, Modèles & mémoire |
@@ -176,7 +181,7 @@ Déjà prêts pour quatre : Identifiants, Tavus, fiche, synchronisation Notion, 
 | `Sessions` | 📊 Données | Parties › Parties |
 | `Questionnaires` | 📊 Données | Questionnaires › Réponses |
 | `Sync Notion` | 📚 Contenu Notion | Personnages › Synchro Notion |
-| `Vidéos` | 📚 Contenu Notion | Cinématiques & extraits › Catalogue |
+| `Vidéos` | 📚 Contenu Notion | Cinématiques & extraits › Vidéos AVA |
 | `Embeddings` | 📚 Contenu Notion | Modèles & mémoire › Fragments |
 | `Éditeur personnage` | 🎭 Personnages | Personnages › Fiches |
 | `Identifiants` | 🎭 Personnages | Personnages › Identifiants |
@@ -185,7 +190,7 @@ Déjà prêts pour quatre : Identifiants, Tavus, fiche, synchronisation Notion, 
 | `Réglages GM` | 💬 Conversation | Game Master › Game Master |
 | `Réglages des voix` | 💬 Conversation | Essais voix & mémoire › Voix |
 | `Cinématiques` | 🎬 Vidéo | Cinématiques & extraits › Cinématiques |
-| `Extraits` | 🎬 Vidéo | Cinématiques & extraits › Extraits du film |
+| `Extraits` | 🎬 Vidéo | Cinématiques & extraits › Extraits |
 | `Décisions vidéo` | 🎬 Vidéo | Décisions vidéo › Décisions |
 | `Importation vidéo` | 🎬 Vidéo | Cinématiques & extraits › Importer |
 | `Appareils` | 📡 Diffusion | Appareils › Appareils |
@@ -193,8 +198,8 @@ Déjà prêts pour quatre : Identifiants, Tavus, fiche, synchronisation Notion, 
 | `Langues` | 📡 Diffusion | Langues › Publier |
 | `Comparer les environnements` | 📡 Diffusion | Comparer les environnements › Comparer |
 | `Alertes` | 📈 Qualité | Alertes & latences › Alertes |
-| `Latence & blocage` | 📈 Qualité | Alertes & latences › Par partie |
-| `Latences PostHog` | 📈 Qualité | Alertes & latences › Dans le temps |
+| `Latence & blocage` | 📈 Qualité | Alertes & latences › Latence & blocage |
+| `Latences PostHog` | 📈 Qualité | Alertes & latences › Latences PostHog |
 | `Laboratoire RAG` | 📈 Qualité | Essais voix & mémoire › Mémoire |
 | `LLM as judge` | 📈 Qualité | Traces & notation › Notation |
 | `Traces Max` | 📈 Qualité | Traces & notation › Traces |
@@ -203,7 +208,7 @@ Déjà prêts pour quatre : Identifiants, Tavus, fiche, synchronisation Notion, 
 | `LLM Config` | 🔧 Technique avancée | Modèles & mémoire › Modèles |
 | `TTS Config` | 🔧 Technique avancée | Voix & écoute › Voix |
 | `Streaming Avatar Config` | 🔧 Technique avancée | Avatars vidéo › Avatars |
-| `Consommation LLM` | 🔧 Technique avancée | Coûts › Modèles |
+| `Consommation LLM` | 🔧 Technique avancée | Coûts › Modèles (LLM) |
 | `Consommation Voix` | 🔧 Technique avancée | Coûts › Voix |
 | `Consommation Streaming Avatar` | 🔧 Technique avancée | Coûts › Avatars vidéo |
 | `Validateur` | 🗄️ Legacy | Mode d'emploi › Ancien validateur |
@@ -214,13 +219,13 @@ Déjà prêts pour quatre : Identifiants, Tavus, fiche, synchronisation Notion, 
 Colonnes : **nom prévu** (nom actuel entre parenthèses s'il change), niveau, clé et champ, portée, enregistrement, répété pour, fichier
 d'origine. ⚠ = point non vérifié.
 
-### Personnages (67 réglages, 48 autres blocs)
+### Personnages (85 réglages, 48 autres blocs)
 
 **Réglages**
 
 | Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
 |---|---|---|---|---|---|---|
-| Actif dans l'expérience ({personnage} actif dans l'expérience) | Essentiel | `character_runtime_profiles` › `enabled` | environnement | brouillon | 4 personnages | components/GameMasterConfigTab.tsx:419 |
+| Actif, le joueur peut l'appeler ({personnage} actif dans l'expérience) | Essentiel | `character_runtime_profiles` › `enabled` | environnement | brouillon | 4 personnages | components/GameMasterConfigTab.tsx:419 |
 | Phrase d'accueil (Accueil de {personnage}) | Essentiel | `character_runtime_profiles` › `opening_line` | environnement | brouillon | 4 personnages | components/CharacterRuntimeSettingsTab.tsx:296 |
 | Portrait (Sélectionner portrait) | Fin | `character_runtime_profiles` › `portrait_url` | environnement | brouillon | 4 personnages | components/CharacterRuntimeSettingsTab.tsx:306 |
 | Service de voix (Provider TTS) | Essentiel | `character_runtime_profiles` › `tts_provider` | environnement | brouillon | 4 personnages | components/CharacterRuntimeSettingsTab.tsx:327 |
@@ -233,10 +238,10 @@ d'origine. ⚠ = point non vérifié.
 | Service vidéo | Essentiel | `ava_streaming_avatar_settings` › `characterLinks.<personnage>.provider` | environnement | brouillon | 4 personnages | components/admin/CharacterVideoLinkEditor.tsx:102 |
 | Expressivité du visage (Expressivité (0 à 2)) | Expert | `ava_streaming_avatar_settings` › `characterLinks.<personnage>.expressiveness` | environnement | brouillon | 4 personnages | components/admin/CharacterVideoLinkEditor.tsx:121 |
 | Texte dit par le personnage (Mode) | Expert | `ava_streaming_avatar_settings` › `characterLinks.<personnage>.drive` | environnement | brouillon | 4 personnages | components/admin/CharacterVideoLinkEditor.tsx:135 |
-| Voix utilisée dans la vidéo (Source de la voix) | Expert | `ava_streaming_avatar_settings` › `tavus.characters.<personnage>.voiceSource` | environnement | brouillon | 4 personnages | components/StreamingAvatarConfigTab.tsx:587 |
-| Ton du visage quand il parle (Balise Echo en parlant) | Expert | `ava_streaming_avatar_settings` › `tavus.characters.<personnage>.echoEmotion` | environnement | brouillon | 4 personnages | components/StreamingAvatarConfigTab.tsx:602 |
-| Émotion quand il parle (Émotion en parlant) | Expert | `ava_streaming_avatar_settings` › `tavus.characters.<personnage>.emotion` | environnement | brouillon | 4 personnages | components/StreamingAvatarConfigTab.tsx:617 |
-| Émotion quand il écoute (Émotion en écoutant) | Expert | `ava_streaming_avatar_settings` › `tavus.characters.<personnage>.listeningEmotion` | environnement | brouillon | 4 personnages | components/StreamingAvatarConfigTab.tsx:632 |
+| Voix entendue dans la vidéo (Source de la voix) | Expert | `ava_streaming_avatar_settings` › `tavus.characters.<personnage>.voiceSource` | environnement | brouillon | 4 personnages | components/StreamingAvatarConfigTab.tsx:587 |
+| Ton de la réplique (Balise Echo en parlant) | Expert | `ava_streaming_avatar_settings` › `tavus.characters.<personnage>.echoEmotion` | environnement | brouillon | 4 personnages | components/StreamingAvatarConfigTab.tsx:602 |
+| Visage quand il parle (Émotion en parlant) | Expert | `ava_streaming_avatar_settings` › `tavus.characters.<personnage>.emotion` | environnement | brouillon | 4 personnages | components/StreamingAvatarConfigTab.tsx:617 |
+| Visage quand il écoute (Émotion en écoutant) | Expert | `ava_streaming_avatar_settings` › `tavus.characters.<personnage>.listeningEmotion` | environnement | brouillon | 4 personnages | components/StreamingAvatarConfigTab.tsx:632 |
 | État du personnage (État du personnage (radar)) | Fin | `character_runtime_profiles` › `state_profile` | environnement | brouillon | 4 personnages | components/admin/CharacterStateEditor.tsx:59 |
 | Combativité : nom affiché (Libellé Combativité) | Expert | `character_runtime_profiles` › `state_profile.labels.combativite` | environnement | brouillon | 4 personnages | components/admin/CharacterStateEditor.tsx:67 |
 | Combativité : départ (Niveau initial Combativité) | Fin | `character_runtime_profiles` › `state_profile.initial.combativite` | environnement | brouillon | 4 personnages | components/admin/CharacterStateEditor.tsx:79 |
@@ -264,6 +269,7 @@ d'origine. ⚠ = point non vérifié.
 | Part de la fiche envoyée (Fiche envoyée à {personnage}) | Expert | `ava_character_sheet_compression` › `byCharacter.<personnage>` | environnement | brouillon | 4 personnages | components/CharacterRuntimeSettingsTab.tsx:417 |
 | Tests de qualité validés (Tests qualitatifs validés.) | Fin | `character_runtime_profiles` › `qualitative_tests_validated` | environnement | brouillon | 4 personnages | components/CharacterRuntimeSettingsTab.tsx:444 |
 | Connaissances bien séparées (Isolation des connaissances validée.) | Fin | `character_runtime_profiles` › `knowledge_isolation_validated` | environnement | brouillon | 4 personnages | components/CharacterRuntimeSettingsTab.tsx:451 |
+| Personnages que le joueur peut appeler (Personnages actifs dans cette version) | Essentiel | `experience_orchestration_versions` › `config.activeCharacters` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:502 |
 
 **Fiches**
 
@@ -298,9 +304,31 @@ d'origine. ⚠ = point non vérifié.
 | Voix Inworld (Inworld) | Expert | `ava_tts_character_voices` › `<personnage>.inworld` | commune à tous | brouillon | 4 personnages | components/admin/CharacterIdentifiersPanel.tsx:205 |
 | Voix Cartesia (Cartesia) | Expert | `ava_tts_character_voices` › `<personnage>.cartesia` | commune à tous | brouillon | 4 personnages | components/admin/CharacterIdentifiersPanel.tsx:205 |
 
+**Attitude et parole**
+
+| Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
+|---|---|---|---|---|---|---|
+| Au début : phrases au plus (Début : phrases au plus) | Fin | `ava_gameplay_settings` › `SPEECH_PACE.openingMaxSentences` | environnement | brouillon | — | components/SpeechPaceFields.tsx:4 |
+| Au début : mots environ (Début : mots environ) | Fin | `ava_gameplay_settings` › `SPEECH_PACE.openingWords` | environnement | brouillon | — | components/SpeechPaceFields.tsx:5 |
+| Il s'ouvre dès l'échange (Ça s'ouvre dès l'échange) | Fin | `ava_gameplay_settings` › `SPEECH_PACE.openFromExchange` | environnement | brouillon | — | components/SpeechPaceFields.tsx:6 |
+| Quand il s'ouvre : phrases au plus (Ça s'ouvre : phrases au plus) | Fin | `ava_gameplay_settings` › `SPEECH_PACE.openMaxSentences` | environnement | brouillon | — | components/SpeechPaceFields.tsx:7 |
+| Quand il s'ouvre : mots environ (Ça s'ouvre : mots environ) | Fin | `ava_gameplay_settings` › `SPEECH_PACE.openWords` | environnement | brouillon | — | components/SpeechPaceFields.tsx:8 |
+| Confiance au plus tôt à l'échange | Fin | `ava_gameplay_settings` › `SPEECH_PACE.trustFromExchange` | environnement | brouillon | — | components/SpeechPaceFields.tsx:9 |
+| Récit demandé : phrases au plus | Fin | `ava_gameplay_settings` › `SPEECH_PACE.accountMaxSentences` | environnement | brouillon | — | components/SpeechPaceFields.tsx:10 |
+| Récit demandé : mots environ | Fin | `ava_gameplay_settings` › `SPEECH_PACE.accountWords` | environnement | brouillon | — | components/SpeechPaceFields.tsx:11 |
+| Dire au personnage qui l'appelle (Cadre commun de l'expérience) | Essentiel | `experience_orchestration_versions` › `config.frame.enabled` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:522 |
+| Attitude du personnage au départ (Posture soutien / confiance) | Essentiel | `experience_orchestration_versions` › `config.frame.posture` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:526 |
+| Vitesse à laquelle il se confie (Ouverture du personnage) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.opennessPace` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:548 |
+| Le personnage sait où en est l'appel (Repères de temps du personnage) | Fin | `experience_orchestration_versions` › `config.editor.characterTimeCues` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:582 |
+| Qui appelle (texte du cadre) (Cadre (rôle de l'interlocuteur, absence de relation préalable, faux statut)) | Expert | `experience_orchestration_versions` › `config.frame.frameText` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:593 |
+| L'appel a lieu maintenant (texte) (Présent de l'appel (envoyé même si le cadre est désactivé)) | Expert | `experience_orchestration_versions` › `config.frame.callPresentText` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:599 |
+| Consigne si le joueur a vu le film (Exposition — film vu) | Fin | `experience_orchestration_versions` › `config.frame.exposureSeen` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:605 |
+| Consigne si le joueur n'a pas vu le film (Exposition — film non vu) | Fin | `experience_orchestration_versions` › `config.frame.exposureUnseen` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:610 |
+| Précisions sur l'attitude du personnage (Précisions de posture) | Fin | `experience_orchestration_versions` › `config.frame.postureNotes` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:617 |
+
 Autres blocs gardés : Recharger les personnages ; État du profil ; Neuf contrôles avant activation ; Activation bloquée ; Enregistrer les personnages actifs ; Accueils validés pour cette sandbox ; Aperçu du portrait ; Voix manquante ou différente ; Page Identifiants ; Ce qui sera joué, par appareil ; Exemple de répliques ; Réglages des voix ; Tempérament non lu ; Identifiants du service choisi ; Prochain appel sur ordinateur ; Limite de Nuance ; Radar de l'état de départ ; Texte envoyé au personnage ; Voir ce que reçoit le personnage ; Simuler un tour long ; Part de la fiche envoyée ; Couches des instructions ; Enregistrer le profil ; Liste des personnages ; Relire la fiche dans Notion ; Modifications locales écrasées ; Erreurs et champs non récupérés ; Dernier sync Notion ; Situation actuelle ; États de parole ; Relation compilée ; Aperçu du noyau rich_v2 ; Aperçu des sections envoyées ; Enregistrer la fiche ; Valable partout, production comprise ; Complet ou manquant ; Choisir le service de chaque personnage ; Enregistrer les identifiants ; Entraîner un nouveau personnage vidéo (Tavus) ; Confirmation avant l'entraînement ; Visages du compte Tavus ; Base Notion utilisée ; Mettre à jour les souvenirs ; Tout mettre à jour ; Reconstruire les souvenirs ; Rapport par personnage ; Erreurs et champs manquants ; Total et durée.
 
-### Appel & rythme (19 réglages, 5 autres blocs)
+### Appel & rythme (11 réglages, 5 autres blocs)
 
 **Appel**
 
@@ -309,14 +337,6 @@ Autres blocs gardés : Recharger les personnages ; État du profil ; Neuf contr�
 | Durée maximale de l'appel (Durée maximale de session) | Essentiel | `ava_gameplay_settings` › `TIMEOUT_SECONDS` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:187 |
 | Échanges avant le raccourci d'appel | Fin | `ava_gameplay_settings` › `CALL_SHORTCUT_AFTER_EXCHANGES` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:205 |
 | Formules d'au revoir | Expert | `ava_gameplay_settings` › `CALL_FAREWELL_PHRASES` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:226 |
-| Au début : phrases au plus (Début : phrases au plus) | Expert | `ava_gameplay_settings` › `SPEECH_PACE.openingMaxSentences` | environnement | brouillon | — | components/SpeechPaceFields.tsx:4 |
-| Au début : mots environ (Début : mots environ) | Expert | `ava_gameplay_settings` › `SPEECH_PACE.openingWords` | environnement | brouillon | — | components/SpeechPaceFields.tsx:5 |
-| Il s'ouvre dès l'échange (Ça s'ouvre dès l'échange) | Expert | `ava_gameplay_settings` › `SPEECH_PACE.openFromExchange` | environnement | brouillon | — | components/SpeechPaceFields.tsx:6 |
-| Quand il s'ouvre : phrases au plus (Ça s'ouvre : phrases au plus) | Expert | `ava_gameplay_settings` › `SPEECH_PACE.openMaxSentences` | environnement | brouillon | — | components/SpeechPaceFields.tsx:7 |
-| Quand il s'ouvre : mots environ (Ça s'ouvre : mots environ) | Expert | `ava_gameplay_settings` › `SPEECH_PACE.openWords` | environnement | brouillon | — | components/SpeechPaceFields.tsx:8 |
-| Confiance au plus tôt à l'échange | Expert | `ava_gameplay_settings` › `SPEECH_PACE.trustFromExchange` | environnement | brouillon | — | components/SpeechPaceFields.tsx:9 |
-| Récit demandé : phrases au plus | Expert | `ava_gameplay_settings` › `SPEECH_PACE.accountMaxSentences` | environnement | brouillon | — | components/SpeechPaceFields.tsx:10 |
-| Récit demandé : mots environ | Expert | `ava_gameplay_settings` › `SPEECH_PACE.accountWords` | environnement | brouillon | — | components/SpeechPaceFields.tsx:11 |
 | Questionnaire à la fin (Questionnaire en fin d'expérience) | Essentiel | `ava_gameplay_settings` › `SHOW_QUESTIONNAIRE` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:247 |
 | Questionnaire à la voix (Questionnaire conversationnel (à la voix)) | Fin | `ava_gameplay_settings` › `QUESTIONNAIRE_MODE` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:261 |
 | Micro toujours ouvert (Micro toujours à l'écoute) | Essentiel | `ava_gameplay_settings` › `VOICE_HANDS_FREE.enabled` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:291 |
@@ -328,27 +348,17 @@ Autres blocs gardés : Recharger les personnages ; État du profil ; Neuf contr�
 
 Autres blocs gardés : Recharger les réglages ; Enregistrer les réglages de l'appel ; Explication de l'ouverture ; Pas de sous-titres pour le personnage ; Prochaines variables utiles.
 
-### Game Master (25 réglages, 12 autres blocs)
+### Game Master (15 réglages, 12 autres blocs)
 
 **Game Master**
 
 | Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
 |---|---|---|---|---|---|---|
 | Nom de la version | Fin | `experience_orchestration_versions` › `name` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:447 |
-| Présence du Game Master (Mode du GM) | Fin | `experience_orchestration_versions` › `config.editor.gmMode` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:483 |
-| Personnages que le joueur peut appeler (Personnages actifs dans cette version) | Essentiel | `experience_orchestration_versions` › `config.activeCharacters` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:502 |
-| Dire au personnage qui l'appelle (Cadre commun de l'expérience) | Essentiel | `experience_orchestration_versions` › `config.frame.enabled` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:522 |
-| Attitude du personnage au départ (Posture soutien / confiance) | Essentiel | `experience_orchestration_versions` › `config.frame.posture` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:526 |
-| Le Game Master peut lancer des cinématiques (Cinématiques pilotées par le GM) | Fin | `experience_orchestration_versions` › `config.editor.allowCinematics` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:537 |
-| Vitesse à laquelle il se confie (Ouverture du personnage) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.opennessPace` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:548 |
-| Tolérance quand le joueur sort du sujet (Tolérance aux dérapages) | Fin | `experience_orchestration_versions` › `config.editor.guardrails.derailTolerance` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:561 |
+| Présence du Game Master (Mode du GM) | Essentiel | `experience_orchestration_versions` › `config.editor.gmMode` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:483 |
+| Le Game Master peut lancer des cinématiques (Cinématiques pilotées par le GM) | Essentiel | `experience_orchestration_versions` › `config.editor.allowCinematics` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:537 |
+| Tolérance quand le joueur sort du sujet (Tolérance aux dérapages) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.derailTolerance` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:561 |
 | Réagir si le joueur ment sur son rôle (Faux statut : consigne au tour suivant) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.falseStatusGuidance` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:574 |
-| Le personnage sait où en est l'appel (Repères de temps du personnage) | Fin | `experience_orchestration_versions` › `config.editor.characterTimeCues` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:582 |
-| Qui appelle (texte du cadre) (Cadre (rôle de l'interlocuteur, absence de relation préalable, faux statut)) | Expert | `experience_orchestration_versions` › `config.frame.frameText` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:593 |
-| L'appel a lieu maintenant (texte) (Présent de l'appel (envoyé même si le cadre est désactivé)) | Expert | `experience_orchestration_versions` › `config.frame.callPresentText` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:599 |
-| Consigne si le joueur a vu le film (Exposition — film vu) | Fin | `experience_orchestration_versions` › `config.frame.exposureSeen` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:605 |
-| Consigne si le joueur n'a pas vu le film (Exposition — film non vu) | Fin | `experience_orchestration_versions` › `config.frame.exposureUnseen` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:610 |
-| Précisions sur l'attitude du personnage (Précisions de posture) | Fin | `experience_orchestration_versions` › `config.frame.postureNotes` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:617 |
 | Présentation du projet au Game Master (Contexte du projet) | Fin | `experience_orchestration_versions` › `config.editor.projectContext` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:622 |
 | Points de l'histoire pas encore tranchés (Questions ouvertes) | Fin | `experience_orchestration_versions` › `config.editor.openQuestions` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:628 |
 | Consigne libre pour le Game Master (Instructions complémentaires) | Expert | `experience_orchestration_versions` › `config.editor.customInstructions` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:636 |
@@ -386,7 +396,7 @@ Autres blocs gardés : Version en ligne ; Choix de la version ; Créer, publier,
 | Cinématiques muettes sur téléphone (Cinématiques sans son sur smartphone) | Fin | `ava_video_trigger_settings` › `MUTE_CINEMATICS_ON_SMARTPHONE` | environnement | brouillon | — | components/admin/video/CinematicRules.tsx:236 |
 | Choisir par l'ambiance (ancien réglage) ((non affiché)) | Expert | `ava_video_trigger_settings` › `AMBIANCE_LINK` | environnement | brouillon | — | components/admin/video/cinematicSettingGroups.ts:31 |
 
-**Catalogue**
+**Vidéos AVA**
 
 | Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
 |---|---|---|---|---|---|---|
@@ -399,7 +409,7 @@ Autres blocs gardés : Version en ligne ; Choix de la version ; Créer, publier,
 | Ce que le personnage sait après la vidéo (Contexte (injecté dans Max après la vidéo)) | Fin | `video_triggers` › `context (copié dans post_video_context)` | commune à tous | brouillon | — | components/VideoTriggersEditor.tsx:488 |
 | Ce qui se passe dans la vidéo (Description (ce qui se passe dans la vidéo, factuel)) | Fin | `video_triggers` › `description` | commune à tous | brouillon | — | components/VideoTriggersEditor.tsx:493 |
 
-**Extraits du film**
+**Extraits**
 
 | Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
 |---|---|---|---|---|---|---|
@@ -546,7 +556,7 @@ Autres blocs gardés : Filtrer les parties ; Historique incomplet ; Liste des pa
 | Question principale | Fin | `ava_questionnaire_questions` › `questions.wrap_up` | environnement | brouillon | — | components/admin/QuestionnaireQuestionsEditor.tsx:185 |
 | Questions complémentaires (Questions complémentaires (une par ligne, 20 au plus)) | Fin | `ava_questionnaire_questions` › `complementary.wrap_up` | environnement | brouillon | — | components/admin/QuestionnaireQuestionsEditor.tsx:194 |
 
-**Notes**
+**Note proposée**
 
 | Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
 |---|---|---|---|---|---|---|
@@ -594,7 +604,7 @@ Autres blocs gardés : Tester l'envoi ; État de la surveillance ; Dernières pa
 
 ### Coûts (17 réglages, 23 autres blocs)
 
-**Modèles**
+**Modèles (LLM)**
 
 | Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
 |---|---|---|---|---|---|---|

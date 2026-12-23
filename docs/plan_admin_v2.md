@@ -3,9 +3,11 @@
 Approuvé par Ulrich le 23 décembre 2026 (main `81b6eac1`). Remplace les lots B1 à B7 du chantier B de
 [plan_audit_technique_et_design_system_admin.md](plan_audit_technique_et_design_system_admin.md).
 
-**État** : lot 0 fait le 23 décembre ([maquette V4](maquettes/admin_v4.html),
-[inventaire](inventaire_reglages_admin.md), [captures](captures/admin_maquette_v4/)). La maquette attend l'avis d'Ulrich,
-puis les 5 essais de Romed et Benoît. Suite : [lot 1](prompt_reprise_admin_v2_lot_1.md), à partir du 30 décembre.
+**État** : lot 0 livré le 23 décembre, puis **repris le même jour** sur les remarques d'Ulrich : personnages choisis deux
+fois, réglages du personnage rangés dans Game Master, fonctions perdues dans Surveillance et les écrans vidéo
+([maquette V4](maquettes/admin_v4.html), [réglages](inventaire_reglages_admin.md),
+[fonctions](inventaire_fonctions_admin.md), [captures](captures/admin_maquette_v4/)). La maquette attend un nouvel avis
+d'Ulrich, puis les 5 essais de Romed et Benoît. Suite : [lot 1](prompt_reprise_admin_v2_lot_1.md), à partir du 30 décembre.
 
 ## Contexte
 
@@ -50,9 +52,9 @@ Les deux derniers groupes sont repliés, avec mémoire par navigateur. Cela remp
 | Groupe | Page | Onglets actuels repris (ids de `adminNavigation.ts`) |
 |---|---|---|
 | — | **Cockpit** (accueil, nouveau) | lecture seule, plus « Voix partout » |
-| Expérience | Personnages | character-runtime, character-editor, character-ids, sync |
+| Expérience | Personnages | character-runtime, character-editor, character-ids, sync, plus « Attitude et parole » : la partie de gm-settings et de gamemaster qui décrit le personnage |
 | | Appel & rythme | gamemaster (durée, mains libres, fin de partie, newsletter) |
-| | Game Master | gm-settings |
+| | Game Master | gm-settings, sans la liste des personnages ni les réglages du personnage |
 | | Cinématiques & extraits | video-triggers, extracts, videos, video-import |
 | Diffusion | Festival & places | festival + places simultanées (aujourd'hui dans gamemaster) |
 | | Appareils | devices + interrupteur vidéo général (aujourd'hui en tête de Technique) |
@@ -94,6 +96,20 @@ Les deux derniers groupes sont repliés, avec mémoire par navigateur. Cela remp
 - **Langues** : une ligne par langue (statut, textes validés, écoute, voix). La langue choisie commande trois
   sous-pages : **Publier**, **Traduire**, **Écouter et parler** (voix et répliques des 4 personnages).
 
+### Personnage ou Game Master
+
+**Règle : un réglage qui décrit le personnage est dans Personnages. Game Master ne contient que ce que fait le Game Master et
+comment il est réglé, lui.**
+
+- **Un seul interrupteur** dit qu'un personnage peut être appelé : « Actif », dans Personnages. La liste de Game Master
+  (`activeCharacters`) disparaît de l'écran ; sa valeur reste en base, telle quelle.
+- **« Attitude et parole »** (onglet de Personnages) reprend le cadre de l'appel, l'attitude au départ, la vitesse à laquelle il
+  se confie, les repères de temps, les consignes film vu ou non vu et la longueur des réponses. Ils valent pour les quatre.
+  Les premiers restent enregistrés dans la version du Game Master : l'onglet le dit et y mène pour publier. Clés inchangées.
+- **Deux onglets écrivent donc la même version.** La page partage un seul brouillon entre les deux, sinon l'un efface l'autre.
+- La suite, dans le jeu lui-même (un seul verrou, attitude propre à chaque personnage), est proposée à part :
+  [plan_mecanique_game_master.md](plan_mecanique_game_master.md).
+
 ### Les quatre personnages
 
 **Règle : partout où un écran liste des personnages, les quatre y sont**, dans l'ordre du registre
@@ -103,7 +119,7 @@ Les deux derniers groupes sont repliés, avec mémoire par navigateur. Cela remp
   identifiants, voix par appareil et par langue, répliques traduites. Même colonne et mêmes réglages que Max et Emma.
 - **Activer** reste fermé. Ava et Léo portent l'état « Inactif ». L'interrupteur est visible mais verrouillé, avec la
   raison : « Manque : fiche, voix… » (`loadCharacterPublicationGaps`, `src/services/characterReadiness.ts`), puis « Pas
-  encore ouvert dans le jeu » tant que le registre les déclare `unavailable`. Même verrou dans Game Master.
+  encore ouvert dans le jeu » tant que le registre les déclare `unavailable`.
 - **Personnages** : quatre colonnes égales ; deux sur deux si l'écran est étroit.
 - Filtres des Parties, Décisions vidéo, Traces et notation : les quatre aussi, à zéro tant qu'il n'y a pas de partie.
 
@@ -169,8 +185,8 @@ lot 0 seulement.**
 | **1. Filet et socle** | Tests et captures de référence (voir Vérification), `adminSettingsRow`, **réglages étendus aux 4 personnages**, jetons, composants (`SettingRow`, `Stat`, bulle d'aide, repli unique, niveaux), catalogue `/__preview/admin-catalogue`. Rien de visible. | dès le 30 déc. |
 | **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 38 onglets actuels montés tels quels** (36 et les 2 anciens). | ensuite |
 | **3. Soleure** | Cockpit, Festival & places, Appareils, Langues, Accès & invitations. | ensuite |
-| **4. Expérience 1** | Personnages (4 colonnes, Ava et Léo inactifs), Appel & rythme. | ensuite |
-| **5. Expérience 2** | Game Master, Cinématiques & extraits, Modes de test. | ensuite |
+| **4. Expérience 1** | Personnages (4 colonnes, Ava et Léo inactifs), Appel & rythme. « Attitude et parole » attend le lot 5, avec Game Master. | ensuite |
+| **5. Expérience 2** | Game Master et « Attitude et parole » ensemble (même version), Cinématiques & extraits, Modes de test. | ensuite |
 | **6. Retours et surveillance** | Parties, Questionnaires, Décisions vidéo, Alertes & latences, Coûts. | ensuite |
 | **7. Tests et moteurs** | Essais, Traces & notation, Voix & écoute, Avatars, Modèles & mémoire, Mode d'emploi. | ensuite |
 | **8. Recette** | Écarts avec la production, règles de lint, 5 tâches avec Romed et Benoît. Le nouvel admin devient celui par défaut **sur accord d'Ulrich**. | au plus tard le 15 janvier |
@@ -189,7 +205,8 @@ gardent leur panneau actuel dans le nouveau menu : on ne force rien avant le fes
 - **« Voix partout » dans le Cockpit** : relire le budget juste avant d'écrire, car il est aussi modifié dans Festival.
 - **Langues** : un seul état parent. Les traductions chargées décident si « Publique » est permise.
 - **Festival** : les places restent affichées même si le rapport de budget est en erreur.
-- **Alertes & latences** : trois sous-pages, jamais empilées. Traces et Latence lisent le même `?session=`.
+- **Alertes & latences** : quatre sous-pages, jamais empilées. **Les deux sources de latence restent** : la télémétrie interne et
+  PostHog. Traces et Latence lisent le même `?session=`.
 - **Réglages des voix** garde sa lecture seule à l'ouverture et sa vérification de version.
 
 ## Vérification
@@ -198,6 +215,17 @@ gardent leur panneau actuel dans le nouveau menu : on ne force rien avant le fes
 
 - **Rien ne se perd** : un test compare la liste des réglages de l'inventaire aux champs présents dans le nouvel admin,
   et les 38 ids d'onglets aux pages du menu. Un réglage absent fait échouer la CI.
+- **Aucune fonction ne se perd** : même test avec [l'inventaire des fonctions](inventaire_fonctions_admin.md). Chaque bouton,
+  filtre, colonne, chiffre, graphique et message des écrans actuels y a sa ligne. Une page n'est « refaite » que si toutes ses
+  lignes sont là ; sinon elle garde son panneau actuel.
+- **Une relecture par page, code ouvert à côté** : les tests voient qu'un bouton manque, pas qu'un chiffre est calculé autrement.
+  Celle de la maquette a trouvé une latence faite de la somme des services au lieu de l'attente du joueur, un seul champ de voix
+  au lieu d'un par service, la voix jouée annoncée différemment sur trois pages, des résultats de notation incohérents entre eux, et des
+  aides raccourcies qui perdaient une règle. Un chiffre montré sur plusieurs pages vient d'un seul calcul. À vérifier sur chaque page : le calcul de chaque
+  chiffre, les réglages « par service » ou « par personnage », tous les statuts des filtres, chaque règle des textes au survol.
+- **Aucun réglage en double** : un test échoue si le même réglage se modifie à deux endroits. Deux exceptions voulues : « Voix partout »
+  (Cockpit et Festival, arrêt d'urgence) et la fiche d'une vidéo, la même fiche ouverte depuis deux listes. Ailleurs, on montre la valeur
+  en lecture seule avec un lien, comme les réglages de test dans Cinématiques.
 - **Rien ne change en base** : pour chaque clé, on modifie un champ dans l'ancien puis dans le nouvel admin ; l'objet
   enregistré doit être identique (clé, environnement, tous les champs). Seul ajout permis : les entrées d'Ava et Léo.
   Ouvrir chaque page ne produit aucune écriture.
@@ -240,6 +268,9 @@ Notion, voix ni visage n'est créé pour eux. Aucune nouvelle façon d'écrire u
   comparaison par programme avec le code, les ont trouvés.
 - **Quatre défauts d'affichage actuels** sont notés dans l'inventaire (son des cinématiques, Gemini 2.5 Pro, Top P, fenêtre de
   traduction). Aucun n'est corrigé : ce sont des choix à demander à Ulrich, page par page.
+- **Une liste de réglages ne suffit pas à ne rien perdre.** La première maquette avait tous les réglages, mais des colonnes, filtres,
+  boutons et graphiques manquaient. La reprise part d'un relevé automatique de chaque texte et de chaque commande des écrans
+  actuels, comparé par programme à la maquette.
 - Le niveau de chaque réglage est une proposition. Romed et Benoît le corrigeront mieux que le code.
 
 ## Essais de la maquette (Romed et Benoît, 25 au 29 décembre)
