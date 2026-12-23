@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23E0352E'/><text x='16' y='22' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='18'>A</text></svg>">
+<title>Admin Ava — Proposition V3 (4 personnages · Zéro redondance)</title>
+<style>
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #07080A; --side: #0B0D11; --card: #101318; --raised: #171B22;
+  --line: #232833; --field: #0A0C10; --field-line: #616B7E;
+  --title: #F7F8FA; --text: #D2D7E0; --help: #9AA3B2;
+  /* Signature rouge Ava (captures) + palette sémantique multi-couleurs */
+  --brand: #E0352E; --on-brand: #FFFFFF; --brand-soft: #2A1214; --brand-text: #FF948E;
+  --violet: #A78BFA; --violet-bg: #6D28D9; --violet-soft: #1F1635;
+  --ok: #34D399; --ok-soft: #0E2920;
+  --amber: #FBBF24; --amber-soft: #2D210A;
+  --blue: #60A5FA; --blue-soft: #12233D;
+  --orange: #FB923C; --pink: #F472B6; --yellow: #FACC15;
+  --focus: #F87171;
+  --shadow: 0 12px 34px rgba(0,0,0,.55);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #F3F4F6; --side: #FFFFFF; --card: #FFFFFF; --raised: #F7F8FA;
+  --line: #D5DBE4; --field: #FFFFFF; --field-line: #6E7787;
+  --title: #0E1117; --text: #2E3542; --help: #555E6E;
+  --brand: #C81E1E; --on-brand: #FFFFFF; --brand-soft: #FEE2E2; --brand-text: #991B1B;
+  --violet: #6D28D9; --violet-bg: #6D28D9; --violet-soft: #F3E8FF;
+  --ok: #15803D; --ok-soft: #DCFCE7;
+  --amber: #B45309; --amber-soft: #FEF3C7;
+  --blue: #1D4ED8; --blue-soft: #DBEAFE;
+  --orange: #C2410C; --pink: #BE185D; --yellow: #A16207;
+  --focus: #C81E1E;
+  --shadow: 0 10px 26px rgba(15,23,42,.08);
+}
+* { box-sizing: border-box; }
+html { font-size: 14px; }
+body { margin: 0; background: var(--canvas); color: var(--text); font: 400 13.5px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+h1,h2,h3,h4 { margin: 0; color: var(--title); letter-spacing: -.015em; }
+h1 { font-size: 19px; font-weight: 650; }
+h2 { font-size: 14.5px; font-weight: 650; }
+h3 { font-size: 13px; font-weight: 650; }
+p { margin: 0; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+[hidden] { display: none !important; }
+.help { color: var(--help); font-size: 12px; line-height: 1.4; }
+.mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Bandeau méta maquette */
+.meta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 6px 16px; background: var(--side); border-bottom: 1px solid var(--line); font-size: 12px; }
+.meta-bar .tag { display: inline-flex; align-items: center; gap: 7px; font-weight: 650; color: var(--title); }
+.meta-bar nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.meta-bar nav a { padding: 4px 10px; border-radius: 6px; color: var(--text); font-weight: 500; }
+.meta-bar nav a:hover { background: var(--raised); text-decoration: none; }
+.meta-bar nav a[aria-current] { background: var(--brand); color: var(--on-brand); font-weight: 600; }
+
+/* Liseré environnement */
+.env-strip { height: 2.5px; background: var(--violet-bg); transition: background .2s; }
+.env-strip.prod { background: var(--ok); }
+
+/* Coach scénario */
+.coach { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 18px; background: var(--brand-soft); border-bottom: 1px solid var(--brand); font-size: 13px; }
+.coach strong { color: var(--title); }
+
+/* Shell Admin */
+.shell { display: grid; grid-template-columns: 244px minmax(0, 1fr); min-height: calc(100vh - 38px); }
+.side { position: sticky; top: 0; height: calc(100vh - 38px); display: flex; flex-direction: column; background: var(--side); border-right: 1px solid var(--line); }
+.side-head { display: flex; align-items: center; gap: 9px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.logo { width: 26px; height: 26px; border-radius: 7px; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; letter-spacing: -.03em; }
+.side-head .name { font-weight: 700; color: var(--title); font-size: 13.5px; }
+.side-head .sub { font-size: 11px; color: var(--help); }
+.side-scroll { flex: 1; overflow: auto; padding: 8px 9px 14px; }
+.pole { margin-top: 12px; }
+.pole-label { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--help); }
+.pole-label .pdot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.pole-label.internal { color: var(--amber); }
+.pole-toggle { width: 100%; background: none; border: 0; cursor: pointer; border-radius: 6px; text-align: left; }
+.pole-toggle:hover { background: var(--raised); }
+.nav-item { display: flex; align-items: center; gap: 8px; padding: 6.5px 9px; margin: 1px 0; border-radius: 7px; color: var(--text); font-size: 12.8px; font-weight: 500; position: relative; }
+.nav-item:hover { background: var(--raised); color: var(--title); text-decoration: none; }
+.nav-item[aria-current="page"] { background: color-mix(in srgb, var(--brand) 14%, var(--card)); color: var(--title); font-weight: 650; }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 2.5px; border-radius: 2px; background: var(--brand); }
+.nav-item.internal-item[aria-current="page"] { background: var(--amber-soft); color: var(--title); }
+.nav-item.internal-item[aria-current="page"]::before { background: var(--amber); }
+.nav-item svg { width: 14.5px; height: 14.5px; flex: none; opacity: .82; }
+.nav-item .badge-mini { margin-left: auto; font-size: 10.5px; padding: 1px 6px; border-radius: 99px; background: var(--raised); color: var(--help); border: 1px solid var(--line); }
+.nav-item .dot { width: 7px; height: 7px; border-radius: 50%; margin-left: auto; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--amber); } .dot.brand { background: var(--brand); } .dot.violet { background: var(--violet); }
+.side-foot { border-top: 1px solid var(--line); padding: 9px; background: var(--side); display: flex; flex-direction: column; gap: 7px; }
+.mode-switch { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 8px; background: var(--canvas); border: 1px solid var(--line); gap: 2px; }
+.mode-switch button { border: 0; background: none; padding: 5px 6px; border-radius: 6px; font-size: 11.5px; font-weight: 550; color: var(--help); cursor: pointer; }
+.mode-switch button[aria-pressed="true"] { background: var(--raised); color: var(--title); }
+
+/* Topbar 50px */
+.main-col { min-width: 0; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; z-index: 20; height: 50px; display: flex; align-items: center; gap: 9px; padding: 0 20px; background: var(--side); border-bottom: 1px solid var(--line); }
+.crumb { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--help); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crumb b { color: var(--title); font-weight: 600; }
+.search-btn { display: inline-flex; align-items: center; gap: 7px; height: 31px; padding: 0 10px; min-width: 190px; max-width: 280px; flex: 1; border-radius: 7px; border: 1px solid var(--field-line); background: var(--field); color: var(--help); font-size: 12px; cursor: pointer; }
+.search-btn svg { width: 14px; height: 14px; flex: none; opacity: .85; }
+.search-btn:hover { border-color: var(--title); color: var(--text); }
+.search-btn kbd { margin-left: auto; font-size: 10.5px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); background: var(--raised); color: var(--help); }
+.top-right { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+.env-pill { display: inline-flex; align-items: center; gap: 6px; height: 31px; padding: 0 8px 0 10px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--violet) 55%, var(--line)); background: var(--violet-soft); font-size: 12px; }
+.env-pill.prod { border-color: color-mix(in srgb, var(--ok) 60%, var(--line)); background: var(--ok-soft); }
+.env-pill select { border: 0; background: transparent; color: var(--title); font-weight: 600; cursor: pointer; outline: none; }
+.content { padding: 16px 22px 96px; max-width: 1680px; width: 100%; }
+.wide-content { padding: 18px 24px 80px; max-width: 1440px; margin: 0 auto; }
+
+/* Boutons & Pills */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 31px; padding: 0 11px; border-radius: 7px; border: 1px solid var(--field-line); background: var(--raised); color: var(--title); font-size: 12.2px; font-weight: 550; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--title); text-decoration: none; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--text); }
+.btn.ghost:hover { background: var(--raised); color: var(--title); }
+.btn.danger { border-color: var(--brand); color: var(--brand-text); background: var(--brand-soft); }
+.btn.amber { border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); color: var(--amber); background: var(--amber-soft); }
+.btn.icon { width: 31px; padding: 0; }
+.btn.sm { height: 26px; padding: 0 8px; font-size: 11.5px; }
+.btn svg { width: 14px; height: 14px; flex: none; }
+
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; border: 1px solid var(--line); background: var(--raised); color: var(--text); white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.pill.warn { background: var(--amber-soft); color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+.pill.brand { background: var(--brand-soft); color: var(--brand-text); border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
+.pill.blue { background: var(--blue-soft); color: var(--blue); border-color: color-mix(in srgb, var(--blue) 45%, transparent); }
+.pill.violet { background: var(--violet-soft); color: var(--violet); border-color: color-mix(in srgb, var(--violet) 50%, transparent); }
+
+/* Bandeau alerte Test interne actif (discret, présent uniquement si un mode test interne est ON) */
+.internal-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 13px; margin-bottom: 13px; border-radius: 9px; border: 1px dashed color-mix(in srgb, var(--amber) 60%, transparent); background: var(--amber-soft); font-size: 12.5px; }
+.internal-banner b { color: var(--amber); }
+
+/* En-tête de page & onglets */
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.page-head .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 3px; }
+.page-head .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 3px; border-bottom: 1px solid var(--line); margin-bottom: 13px; }
+.tabs button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--help); font-size: 12.8px; font-weight: 550; cursor: pointer; border-radius: 6px 6px 0 0; }
+.tabs button:hover { color: var(--title); background: var(--raised); }
+.tabs button[aria-selected="true"] { color: var(--title); border-bottom-color: var(--brand); font-weight: 650; }
+
+/* Barre de profondeur uniforme (Essentiel par défaut + Spécifique à cet env) */
+.depth-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 9px; background: var(--card); border: 1px solid var(--line); margin-bottom: 14px; }
+.depth-bar .label { font-size: 11.5px; color: var(--help); margin-right: 4px; font-weight: 550; }
+.chip { display: inline-flex; align-items: center; gap: 5px; height: 27px; padding: 0 10px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text); font-size: 12px; font-weight: 550; cursor: pointer; }
+.chip:hover { background: var(--raised); }
+.chip[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.chip.diff-chip { border-color: color-mix(in srgb, var(--violet) 40%, var(--line)); color: var(--violet); }
+.chip.diff-chip[aria-pressed="true"] { background: var(--violet-bg); color: #fff; border-color: var(--violet); }
+.ref-box { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--help); }
+.ref-box select { height: 25px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--field-line); background: var(--field); color: var(--title); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+
+/* Cartes & Grilles */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 13px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--raised) 50%, var(--card)); }
+.card-h .sub { font-size: 11.5px; color: var(--help); font-weight: 400; }
+.card-b { padding: 12px 13px; }
+.card.danger-zone { border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); background: color-mix(in srgb, var(--brand-soft) 45%, var(--card)); }
+.card.internal-card { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.card.internal-card .card-h { background: color-mix(in srgb, var(--amber-soft) 55%, var(--card)); }
+
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; align-items: start; }
+.split-main { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); gap: 13px; align-items: start; }
+.sticky-side { position: sticky; top: 64px; display: flex; flex-direction: column; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: 13px; }
+
+/* KPI Cockpit & Latences (style capture 1) */
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; position: relative; }
+.kpi .k-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--help); font-weight: 550; }
+.kpi .k-label { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+.kpi .k-val { font-size: 21px; font-weight: 700; color: var(--title); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.kpi .k-sub { font-size: 11.5px; color: var(--help); }
+.kpi .trend-good { color: var(--ok); font-size: 11px; font-weight: 600; }
+.kpi .trend-bad { color: var(--brand-text); font-size: 11px; font-weight: 600; }
+.meter { height: 4px; border-radius: 99px; background: var(--raised); overflow: hidden; margin-top: 3px; }
+.meter > i { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+.meter.ok > i { background: var(--ok); } .meter.warn > i { background: var(--amber); } .meter.violet > i { background: var(--violet); }
+.spark { width: 100%; height: 28px; display: block; margin-top: 4px; }
+
+/* Lignes de réglage + Indicateur spécifique à cet env */
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.row:first-child { padding-top: 2px; }
+.row.stack-ctl { grid-template-columns: 1fr; gap: 6px; }
+.row.is-diff { border-left: 2.5px solid var(--violet); padding-left: 9px; margin-left: -11.5px; background: color-mix(in srgb, var(--violet-soft) 35%, transparent); border-radius: 0 6px 6px 0; }
+.row .lab { color: var(--title); font-weight: 550; font-size: 12.8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.row .ctl { display: flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 120px; }
+.row.stack-ctl .ctl { justify-content: stretch; }
+.row.off { opacity: .52; }
+.diff-line { font-size: 11px; color: var(--violet); margin-top: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mod-line { font-size: 11px; color: var(--amber); margin-top: 2px; display: flex; align-items: center; gap: 8px; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--blue); cursor: pointer; font-size: 11.5px; text-decoration: underline; }
+
+/* Champs, switches et curseurs (rouge Ava signature comme captures 1 & 2) */
+.in { width: 100%; height: 32px; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--field-line); background: var(--field); color: var(--title); font-size: 12.8px; }
+.in:hover { border-color: var(--title); }
+.in.num { width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
+textarea.in { height: auto; padding: 7px 9px; line-height: 1.4; resize: vertical; }
+.sw { appearance: none; width: 38px; height: 21px; margin: 0; border-radius: 99px; border: 1.5px solid var(--field-line); background: var(--field); position: relative; cursor: pointer; flex: none; transition: background .12s, border-color .12s; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--help); transition: left .12s, background .12s; }
+.sw:checked { background: var(--brand); border-color: var(--brand); }
+.sw:checked::after { left: 19px; background: #fff; }
+.sw.amber-sw:checked { background: var(--amber); border-color: var(--amber); }
+.sw.amber-sw:checked::after { background: #0B0D11; }
+.sw:disabled { opacity: .42; cursor: not-allowed; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 126px; height: 4px; border-radius: 99px; background: var(--line); accent-color: var(--brand); cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--brand); border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--brand); cursor: pointer; }
+input[type=range]:disabled { opacity: .4; cursor: not-allowed; }
+input[type=range]:disabled::-webkit-slider-thumb { background: var(--help); box-shadow: 0 0 0 1px var(--help); }
+.val-out { min-width: 48px; text-align: right; font-size: 12px; font-weight: 600; color: var(--title); font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; border: 1px solid var(--field-line); border-radius: 7px; overflow: hidden; background: var(--field); }
+.seg label { position: relative; padding: 4.5px 10px; font-size: 12px; font-weight: 550; cursor: pointer; border-left: 1px solid var(--line); color: var(--text); white-space: nowrap; }
+.seg label:first-child { border-left: 0; }
+.seg input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.seg label:has(:checked) { background: var(--brand); color: #fff; }
+
+/* Grille 4 personnages côte à côte (inspirée capture 2 — Max, Emma, Ava, Léo) */
+.char-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; align-items: start; }
+.char-col { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.char-col.inactive { opacity: .72; }
+.char-col-h { display: flex; align-items: center; gap: 9px; padding: 10px 11px; border-bottom: 1px solid var(--line); background: var(--raised); }
+.char-av { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-weight: 750; font-size: 13px; color: #fff; flex: none; }
+.char-col-b { padding: 10px 11px; display: flex; flex-direction: column; gap: 9px; }
+.fold-box { border: 1px solid var(--line); border-radius: 7px; background: var(--field); overflow: hidden; }
+.fold-box summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 7px; padding: 7px 9px; font-size: 12px; color: var(--text); }
+.fold-box summary::-webkit-details-marker { display: none; }
+.fold-box summary .chev { width: 17px; height: 17px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--brand) 55%, var(--line)); color: var(--brand); display: grid; place-items: center; font-size: 10px; font-weight: 700; flex: none; transition: transform .12s; }
+.fold-box[open] summary .chev { transform: rotate(90deg); }
+.fold-box summary b { color: var(--title); }
+.fold-box .fold-in { padding: 8px 9px; border-top: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.played-box { font-size: 11px; color: var(--help); line-height: 1.45; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--raised) 55%, transparent); }
+.radar-wrap { border: 1px solid var(--line); border-radius: 8px; padding: 9px; background: var(--field); display: flex; flex-direction: column; gap: 7px; }
+.axis-row { display: grid; grid-template-columns: 74px 1fr 22px; gap: 6px; align-items: center; font-size: 11.5px; }
+.axis-row input[type=range] { width: 100%; }
+.axis-minmax { display: flex; gap: 6px; align-items: center; font-size: 10.5px; color: var(--help); padding-left: 74px; }
+.axis-minmax input { width: 44px; height: 22px; padding: 1px 4px; font-size: 11px; }
+
+/* Tableaux */
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 7.5px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--help); font-weight: 650; background: var(--raised); }
+tr:last-child td { border-bottom: 0; }
+.matrix-table td { padding: 5.5px 7px; }
+.matrix-table .in.num { width: 68px; height: 28px; }
+
+/* Sessions 3 volets */
+.filter-strip { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; padding: 8px 11px; border-radius: 9px; background: var(--card); border: 1px solid var(--line); margin-bottom: 12px; }
+.filter-strip .in { width: auto; min-width: 124px; height: 30px; font-size: 12px; }
+.filter-strip input[type=search] { flex: 1; min-width: 180px; }
+.sess-grid { display: grid; grid-template-columns: 270px minmax(0, 1.35fr) 320px; gap: 12px; align-items: start; }
+.s-item { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-bottom: 1px solid var(--line); cursor: pointer; border-left: 2.5px solid transparent; }
+.s-item:hover { background: var(--raised); }
+.s-item.on { background: color-mix(in srgb, var(--brand) 12%, var(--card)); border-left-color: var(--brand); }
+.s-item .s-btn { flex: 1; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; min-width: 0; }
+.s-item b { display: block; color: var(--title); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.turn { padding: 9px 11px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--line); background: var(--raised); }
+.turn.char { background: var(--card); border-left: 2.5px solid var(--brand); }
+.turn-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12px; }
+.turn-head b { color: var(--title); }
+.turn-badges { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font-size: 12px; }
+.kv dt { color: var(--help); } .kv dd { margin: 0; color: var(--title); text-align: right; font-weight: 500; }
+
+/* Barre d'enregistrement collante */
+.savebar { position: fixed; left: 264px; right: 22px; bottom: 14px; z-index: 30; max-width: 1640px; background: var(--card); border: 1.5px solid var(--brand); border-radius: 10px; padding: 9px 14px; box-shadow: var(--shadow); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.savebar .diff { flex-basis: 100%; border-top: 1px solid var(--line); padding-top: 7px; margin-top: 2px; font-size: 12px; max-height: 24vh; overflow: auto; }
+.savebar ul { margin: 0; padding-left: 18px; }
+
+/* Dialogs & Toast */
+dialog { background: var(--card); color: var(--text); border: 1px solid var(--field-line); border-radius: 11px; padding: 0; width: min(620px, calc(100vw - 28px)); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(2px); }
+.dlg-head { padding: 11px 13px; border-bottom: 1px solid var(--line); }
+.dlg-list { list-style: none; margin: 0; padding: 6px; max-height: 55vh; overflow: auto; }
+.dlg-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7.5px 10px; border-radius: 7px; cursor: pointer; }
+.dlg-list li[aria-selected="true"] { background: color-mix(in srgb, var(--brand) 16%, var(--raised)); }
+.dlg-list li b { color: var(--title); font-size: 12.8px; }
+.toast { position: fixed; right: 20px; bottom: 72px; z-index: 60; background: var(--title); color: var(--canvas); padding: 8px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; box-shadow: var(--shadow); }
+.toast:empty { display: none; }
+.hit { animation: hit 2s ease-out; }
+@keyframes hit { 0%, 50% { box-shadow: 0 0 0 2px var(--brand); border-radius: 7px; } 100% { box-shadow: none; } }
+
+/* Responsive */
+.menu-btn { display: none; }
+@media (max-width: 1420px) { .char-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1220px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split-main, .grid-3 { grid-template-columns: 1fr; }
+  .sess-grid { grid-template-columns: 230px minmax(0, 1fr); }
+  .sess-grid > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 980px) {
+  .shell { grid-template-columns: 1fr; }
+  .menu-btn { display: inline-flex; }
+  .side { position: fixed; left: 0; top: 0; bottom: 0; width: 260px; z-index: 50; transform: translateX(-100%); transition: transform .16s; height: 100vh; }
+  body.nav-open .side { transform: none; }
+  .grid-2, .char-grid-4 { grid-template-columns: 1fr; }
+  .savebar { left: 14px; right: 14px; }
+}
+</style>
+</head>
+<body>
+<div class="meta-bar">
+  <span class="tag"><span style="width:8px;height:8px;border-radius:50%;background:var(--brand);display:inline-block"></span>Admin Ava · Proposition V3</span>
+  <span class="help">Look cinéma noir + rouge Ava · 4 personnages (Max, Emma, Ava, Léo) · Zéro redondance · Essentiel par défaut</span>
+  <nav id="meta-nav" aria-label="Vues de la maquette V3"></nav>
+</div>
+<div id="coach-slot"></div>
+<div id="root"></div>
+<div id="save-slot"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<dialog id="search-dlg" aria-label="Recherche rapide">
+  <div class="dlg-head">
+    <input id="sq" class="in" placeholder="Chercher une page, un réglage ou un ancien onglet (ex. Festival, Ava, Léo, Mode test, TTS…)" autocomplete="off">
+  </div>
+  <ul id="shits" class="dlg-list" role="listbox"></ul>
+  <p id="scount" class="help" style="padding:7px 13px;border-top:1px solid var(--line)"></p>
+</dialog>
+
+<dialog id="ask-dlg" aria-labelledby="ask-t">
+  <div style="padding:18px">
+    <h2 id="ask-t"></h2>
+    <p id="ask-p" class="help" style="margin-top:6px"></p>
+    <div id="ask-a" style="display:flex;gap:8px;justify-content:flex-end;margin-top:15px"></div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = (v) => String(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+const IC = {
+  cockpit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+  film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20"/></svg>',
+  msg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+  dev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="14" height="11" rx="2"/><rect x="14" y="10" width="8" height="11" rx="1.5"/></svg>',
+  gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>',
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5 19 11"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+  coin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.7 0-3 1-3 2.2 0 1.3 1.2 1.8 3 2.2 1.8.4 3 1 3 2.3 0 1.4-1.3 2.3-3 2.3-1.3 0-2.4-.5-3-1.5M12 6v12"/></svg>',
+  flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6.5L4.5 19A2 2 0 0 0 6.2 22h11.6a2 2 0 0 0 1.7-3L14 9.5V3"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>',
+  cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+  bug: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3 3 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z"/><path d="M12 20v-9M3 13h3M18 13h3"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+  sync: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>'
+};
+
+/* ================= 4 Personnages (Max, Emma, Ava, Léo) ================= */
+const CHARS = [
+  { id: "max",  name: "Max",  col: "#E0352E", voiceShort: "VK9G02Vn…", face: "r543586120d6", temper: "ne s'emporte jamais · intensité normale", anam: "anam-max-v2" },
+  { id: "emma", name: "Emma", col: "#F472B6", voiceShort: "VvTt1bgO…", face: "r55021ba7bbe", temper: "s'emporte parfois, à fond · normale hors crise", anam: "anam-emma-v2" },
+  { id: "ava",  name: "Ava",  col: "#A78BFA", voiceShort: "Av8kP3mQ…", face: "r88109fa2c10", temper: "retenue, à fleur de peau · voix proche", anam: "anam-ava-v1" },
+  { id: "leo",  name: "Léo",  col: "#60A5FA", voiceShort: "Le2nR9xW…", face: "r71204bc9e3a", temper: "direct, nerveux · répliques courtes", anam: "anam-leo-v1" }
+];
+const AXES = [
+  ["comb", "Combativité", "abattu 0 ↔ combatif 5"],
+  ["init", "Initiative",  "passif 0 ↔ mène l'échange 5"],
+  ["luci", "Lucidité",    "confus 0 ↔ clair 5"],
+  ["ouvr", "Ouverture",   "fermé 0 ↔ se livre 5"],
+  ["agit", "Agitation",   "calme 0 ↔ agité 5"]
+];
+
+/* ================= Réglages (Production vs Sandbox-Ulrich vs Environnement actif) ================= */
+const BASE_PROD = {
+  // Personnages (4)
+  maxOn: true, emmaOn: true, avaOn: false, leoOn: false,
+  "char.max.open": "Allô. Max à l'appareil. Je vous écoute.", "char.max.rug": 3, "char.max.radar": true,
+  "char.max.comb": 2, "char.max.init": 3, "char.max.luci": 1, "char.max.ouvr": 1, "char.max.agit": 2,
+  "char.emma.open": "Allô… c'est Emma. À qui je parle ?", "char.emma.rug": 3, "char.emma.radar": true,
+  "char.emma.comb": 4, "char.emma.init": 5, "char.emma.luci": 2, "char.emma.ouvr": 2, "char.emma.agit": 3,
+  "char.ava.open": "Allô ? Ne raccrochez pas… c'est Ava.", "char.ava.rug": 2, "char.ava.radar": true,
+  "char.ava.comb": 3, "char.ava.init": 2, "char.ava.luci": 4, "char.ava.ouvr": 1, "char.ava.agit": 4,
+  "char.leo.open": "Oui, Léo. Qu'est-ce qui se passe ?", "char.leo.rug": 4, "char.leo.radar": false,
+  "char.leo.comb": 4, "char.leo.init": 4, "char.leo.luci": 3, "char.leo.ouvr": 1, "char.leo.agit": 3,
+  // Appel & Rythme
+  duration: 900, handsFree: true, barge: true, quiz: true, quizVoice: true,
+  eos: 900, hesit: 700, bargeWords: 2, shortcut: 6, news: false,
+  sp1: 3, sp2: 40, sp3: 5, sp4: 5, sp5: 70, sp6: 9, sp7: 8, sp8: 70,
+  detect: "text", eosFrom: "voice",
+  // Cinématiques & Extraits (réglages durables)
+  cinOn: true, cinPres: "overlay", cinTold: false, cinMem: true, cinFirst: 3, cinBetween: 3, cinMax: 6,
+  cinRecount: true, cinRecountGap: 2, cinUnseen: true, cinUnseenAhead: 1, cinGain: -15, cinMutePhone: true,
+  extOn: true, extMax: 4,
+  // Festival & Capacité (UNIQUE endroit)
+  allVoice: false, seats: true, seatVideo: 2, seatVoice: 18, seatLease: 90, seatRate: 12,
+  festEnv: 500, festVidDay: 120, festStopAt100: true, festFixed: 99, festVidRate: 0.35, festVoiceRate: 0.18,
+  // Appareils & Langues (UNIQUE endroit)
+  output: "avatar", fallbackTts: "el",
+  devPhone: "voice", devTablet: "follow", devDesk: "follow",
+  devPhoneAv: "tavus", devTabletAv: "tavus", devDeskAv: "anam",
+  devPhoneMax: "el", devPhoneEmma: "el", devPhoneAva: "el", devPhoneLeo: "el",
+  devTabletMax: "el", devTabletEmma: "el", devTabletAva: "el", devTabletLeo: "el",
+  devDeskMax: "el", devDeskEmma: "el", devDeskAva: "el", devDeskLeo: "el",
+  fr: "public", en: "sandbox", de: "sandbox", es: "closed",
+  // Accès public
+  pubPass: true,
+  // Voix TTS / STT
+  "el.model": "v4t", "el.speed": 1.00, "el.stab": 0.38, "el.sim": 0.80, "el.style": 0.38, "el.boost": true,
+  "gr.pace": 0, "gr.temp": 0.70, "gr.cfg": 2.0, "fi.speed": 1.0, "fi.emo": true, "fi.temp": 0.70,
+  // Tests internes (séparés du public)
+  liveTestMode: false, phoneVidMode: "contain", phonePan: 50, protoSttCand: false
+};
+
+// Référence sandbox-ulrich (légèrement en avance sur la Prod : par ex. cinTold activé, vitesse 1.06, Ava en test)
+const BASE_ULRICH = {
+  ...BASE_PROD,
+  avaOn: true,
+  cinTold: true,
+  "el.speed": 1.06,
+  liveTestMode: true,
+  eos: 850
+};
+
+// État initial de la sandbox active dans la simulation (Sandbox — Ulrich)
+const REFS = { prod: { label: "Production", data: BASE_PROD }, ulrich: { label: "sandbox-ulrich", data: BASE_ULRICH } };
+let CUR = { ...BASE_ULRICH }, SAVED = { ...BASE_ULRICH };
+
+const META = {
+  maxOn: { l: "Max actif", p: "personnages" }, emmaOn: { l: "Emma active", p: "personnages" },
+  avaOn: { l: "Ava active", p: "personnages" }, leoOn: { l: "Léo actif", p: "personnages" },
+  duration: { l: "Durée max d'une partie", p: "appel" }, handsFree: { l: "Micro mains libres", p: "appel" },
+  barge: { l: "Couper la parole", p: "appel" }, quiz: { l: "Questionnaire de fin", p: "appel" },
+  quizVoice: { l: "Questionnaire à la voix", p: "appel" }, eos: { l: "Silence avant réponse (ms)", p: "appel" },
+  hesit: { l: "Attente hésitation (ms)", p: "appel" }, bargeWords: { l: "Mots pour interrompre", p: "appel" },
+  cinOn: { l: "Cinématiques actives", p: "videos" }, cinPres: { l: "Entrée du plan", p: "videos" },
+  cinTold: { l: "Image suit le moment raconté", p: "videos" }, cinFirst: { l: "1er plan au tour", p: "videos" },
+  cinBetween: { l: "Tours entre 2 plans", p: "videos" }, cinMax: { l: "Max cinématiques / appel", p: "videos" },
+  extOn: { l: "Extraits du film actifs", p: "videos" },
+  allVoice: { l: "Coupe-circuit Voix partout", p: "festival", instant: true },
+  seats: { l: "Limiter places simultanées", p: "festival" }, seatVideo: { l: "Places vidéo (stations)", p: "festival" },
+  seatVoice: { l: "Places voix", p: "festival" }, festEnv: { l: "Enveloppe festival ($)", p: "festival" },
+  festVidDay: { l: "Plafond min. vidéo / jour", p: "festival" },
+  output: { l: "Interrupteur vidéo global", p: "appareils-langues", instant: true },
+  devPhone: { l: "Sortie Smartphone", p: "appareils-langues" }, devTablet: { l: "Sortie Tablette", p: "appareils-langues" },
+  devDesk: { l: "Sortie Ordinateur", p: "appareils-langues" },
+  en: { l: "Statut Anglais", p: "appareils-langues" }, de: { l: "Statut Allemand", p: "appareils-langues" },
+  "el.model": { l: "Modèle ElevenLabs", p: "voix" }, "el.speed": { l: "Vitesse ElevenLabs", p: "voix" },
+  "el.stab": { l: "Stabilité ElevenLabs", p: "voix" }, "el.style": { l: "Style ElevenLabs", p: "voix" },
+  liveTestMode: { l: "Mode test cinématiques & extraits", p: "tests-internes" },
+  phoneVidMode: { l: "Cadrage smartphone (en mesure)", p: "tests-internes" }
+};
+
+/* ================= Navigation V3 : Cockpit + 6 pôles colorés (zéro doublon) ================= */
+const POLES = [
+  { id: "exp", name: "Expérience", dot: "var(--brand)", pages: [
+    { id: "personnages", t: "Personnages (4)", ic: "users", scope: "mixed", d: "Vue côte à côte Max, Emma, Ava et Léo : comportement, voix, radar 5 axes, fiches et identifiants." },
+    { id: "appel", t: "Appel & Rythme", ic: "phone", scope: "sandbox", d: "Durée, écoute mains libres, interruptions et longueur progressive des réponses." },
+    { id: "gm", t: "Game Master", ic: "compass", scope: "sandbox", d: "Versions du directeur, guidage vocal, cadre commun et textes envoyés.", tabs: ["Essentiel & Comportement", "Textes envoyés", "Expert & Priorités"] },
+    { id: "videos", t: "Cinématiques & Extraits", ic: "film", scope: "mixed", d: "Règles durables de diffusion image pendant l'appel et catalogue partagé." }
+  ]},
+  { id: "diff", name: "Diffusion & Festival", dot: "var(--ok)", pages: [
+    { id: "festival", t: "Festival & Capacité", ic: "gauge", scope: "sandbox", dot: "ok", d: "Lieu unique pour places (2 vidéo + 18 voix), stations, coupe-circuit Voix partout et enveloppe Soleure." },
+    { id: "appareils-langues", t: "Appareils & Langues", ic: "dev", scope: "sandbox", d: "Lieu unique pour la matrice Smartphone / Tablette / Ordinateur (4 personnages), les langues et la comparaison d'environnements." },
+    { id: "acces", t: "Accès & Invitations", ic: "key", scope: "sandbox", d: "Invitations des testeurs externes (liens & codes) et mot de passe public (Production)." }
+  ]},
+  { id: "ret", name: "Parties & Retours", dot: "var(--blue)", pages: [
+    { id: "sessions", t: "Sessions", ic: "msg", scope: "multi", badge: "6", d: "Relire les appels tour par tour (Max, Emma, Ava, Léo) avec latence, émotions et vidéos." },
+    { id: "questionnaires", t: "Questionnaires", ic: "clip", scope: "multi", d: "Réponses des joueurs, questions posées et synchronisation Notion.", tabs: ["Réponses & Notes", "Questions", "Note IA & Notion"] },
+    { id: "decisions", t: "Décisions vidéo", ic: "chart", scope: "multi", d: "Notes live & post-appel, listes À refaire / À produire et journal des refus.", tabs: ["Vue d'ensemble & Sankey", "Retours & Notes", "Journal des refus"] }
+  ]},
+  { id: "sup", name: "Supervision", dot: "var(--violet)", pages: [
+    { id: "alertes", t: "Alertes & Latences", ic: "bell", scope: "multi", dot: "warn", d: "Latences AVA interne & PostHog par étape, alertes 24 h et suivi par partie." },
+    { id: "couts", t: "Coûts & Conso", ic: "coin", scope: "multi", d: "Consommation consolidée des modèles LLM, de la voix et des avatars vidéo.", tabs: ["Synthèse", "Modèles LLM", "Voix TTS/STT", "Avatars vidéo"] }
+  ]},
+  { id: "int", name: "Tests internes & Labo", dot: "var(--amber)", internal: true, pages: [
+    { id: "tests-internes", t: "Modes de test interne", ic: "flask", scope: "internal", d: "Interrupteurs d'amélioration équipe uniquement (notes 0-5 cinématiques, cadrage en mesure). Jamais pour le public." },
+    { id: "labo", t: "Essais voix & Labo RAG", ic: "mic", scope: "internal", d: "Atelier comparatif des voix TTS et test de recherche de souvenirs RAG.", tabs: ["Essais de voix (TTS)", "Laboratoire RAG"] },
+    { id: "diag", t: "Traces & Notation IA", ic: "bug", scope: "internal", d: "Traces détaillées d'un tour (Traces Max) et notation automatique LLM-as-Judge.", tabs: ["Traces d'un tour", "Notation IA (LLM-as-Judge)"] }
+  ]},
+  { id: "tech", name: "Moteurs IA (Technique)", dot: "var(--help)", techOnly: true, pages: [
+    { id: "voix", t: "Voix & Écoute (TTS/STT)", ic: "mic", scope: "sandbox", d: "Paramètres fournisseurs TTS (ElevenLabs, Gradium, Fish…) et écoute STT Deepgram." },
+    { id: "avatars", t: "Avatars vidéo", ic: "film", scope: "sandbox", d: "Fournisseurs d'avatars (Tavus, Anam, HeyGen, LemonSlice, Nuance), cadrage et diagnostics." },
+    { id: "llm-rag", t: "Modèles & Mémoire", ic: "cpu", scope: "mixed", d: "Modèles LLM, réglages RAG et fragments indexés partagés.", tabs: ["Modèles (LLM)", "Réglages RAG", "Fragments indexés (Partagé Prod)"] }
+  ]}
+];
+const COCKPIT = { id: "cockpit", t: "Cockpit", ic: "cockpit", pole: "", scope: "read", d: "Tableau de bord en lecture seule avec liens directs vers l'endroit unique de chaque réglage + coupe-circuit d'urgence." };
+const AIDE = { id: "aide", t: "Mode d'emploi & Schéma", ic: "book", pole: "", scope: "read", d: "Frontière Sandbox vs Production et schéma d'un appel.", tabs: ["Mode d'emploi Sandbox", "Schéma d'un appel"] };
+const ALL_PAGES = [COCKPIT, ...POLES.flatMap((po) => po.pages.map((p) => ({ ...p, pole: po.name, poleId: po.id, internal: !!po.internal }))), AIDE];
+const getPage = (id) => ALL_PAGES.find((p) => p.id === id) || COCKPIT;
+
+/* ================= Correspondance des 36 onglets (zéro perte) ================= */
+const MAP36 = [
+  ["Mon compte", "Mode d'emploi", "Mode d'emploi", "Mode d'emploi & Schéma", "aide", "Lecture"],
+  ["Mon compte", "Invitations de test", "Ouvrir au public › Invitations", "Diffusion › Accès & Invitations", "acces", "Externe · Env"],
+  ["Mon compte", "Comment ça marche", "Mode d'emploi › Schéma", "Mode d'emploi & Schéma › Schéma", "aide", "Lecture"],
+  ["Données", "Sessions", "Comprendre › Sessions", "Parties & Retours › Sessions", "sessions", "Multi-env"],
+  ["Données", "Questionnaires", "Comprendre › Questionnaires", "Parties & Retours › Questionnaires", "questionnaires", "Multi-env"],
+  ["Contenu Notion", "Sync Notion", "Personnages › Sync Notion", "Expérience › Personnages (Sync)", "personnages", "Partagé Prod"],
+  ["Contenu Notion", "Vidéos", "Images › Catalogue vidéo", "Expérience › Cinématiques & Extraits › Catalogue", "videos", "Partagé Prod"],
+  ["Contenu Notion", "Embeddings", "Atelier › Souvenirs › Fragments", "Moteurs IA › Modèles & Mémoire › Fragments", "llm-rag", "Partagé Prod"],
+  ["Personnages", "Éditeur personnage", "Personnages › Fiches", "Expérience › Personnages › Fiches", "personnages", "Partagé Prod"],
+  ["Personnages", "Identifiants", "Personnages › Identifiants", "Expérience › Personnages › Identifiants", "personnages", "Partagé Prod"],
+  ["Conversation", "Orchestration", "Conversation › Déroulement", "Expérience › Appel & Rythme *(Places → Festival)*", "appel", "Isolé Env"],
+  ["Conversation", "Réglages personnages", "Personnages › Réglages", "Expérience › Personnages (4 colonnes)", "personnages", "Isolé Env"],
+  ["Conversation", "Réglages GM", "Conversation › Game Master", "Expérience › Game Master", "gm", "Isolé Env"],
+  ["Conversation", "Réglages des voix", "Voix › Essais de voix", "Tests internes › Essais voix & Labo RAG", "labo", "Test interne"],
+  ["Vidéo", "Cinématiques", "Images › Cinématiques", "Expérience › Cinématiques & Extraits *(Test → Tests internes)*", "videos", "Isolé Env"],
+  ["Vidéo", "Extraits", "Images › Extraits du film", "Expérience › Cinématiques & Extraits › Extraits", "videos", "Isolé Env"],
+  ["Vidéo", "Décisions vidéo", "Comprendre › Vidéos jouées", "Parties & Retours › Décisions vidéo", "decisions", "Multi-env"],
+  ["Vidéo", "Importation vidéo", "Images › Catalogue › Importer", "Expérience › Cinématiques & Extraits › Catalogue", "videos", "Partagé Prod"],
+  ["Diffusion", "Appareils", "Ouvrir au public › Appareils", "Diffusion › Appareils & Langues › Appareils", "appareils-langues", "Isolé Env"],
+  ["Diffusion", "Festival", "Ouvrir au public › Places & budget", "Diffusion › Festival & Capacité", "festival", "Isolé Env"],
+  ["Diffusion", "Langues", "Ouvrir au public › Langues", "Diffusion › Appareils & Langues › Langues", "appareils-langues", "Isolé Env"],
+  ["Diffusion", "Comparer environnements", "Ouvrir au public › Comparer", "Diffusion › Appareils & Langues › Comparer env.", "appareils-langues", "Lecture"],
+  ["Qualité", "Alertes", "Surveiller › Alertes", "Supervision › Alertes & Latences › Alertes 24 h", "alertes", "Multi-env"],
+  ["Qualité", "Latence & blocage", "Surveiller › Temps › Par partie", "Supervision › Alertes & Latences › Par partie", "alertes", "Multi-env"],
+  ["Qualité", "Latences PostHog", "Surveiller › Temps › PostHog", "Supervision › Alertes & Latences › AVA & PostHog", "alertes", "Multi-env"],
+  ["Qualité", "Laboratoire RAG", "Atelier › Souvenirs › Labo", "Tests internes › Essais voix & Labo RAG", "labo", "Test interne"],
+  ["Qualité", "LLM as judge", "Atelier › Notation modèle", "Tests internes › Traces & Notation IA", "diag", "Test interne"],
+  ["Qualité", "Traces Max", "Atelier › Étapes d'un tour", "Tests internes › Traces & Notation IA", "diag", "Test interne"],
+  ["Technique avancée", "STT Config", "Voix › Écoute du joueur", "Moteurs IA › Voix & Écoute › STT", "voix", "Isolé Env"],
+  ["Technique avancée", "RAG Config", "Atelier › Souvenirs › Réglages", "Moteurs IA › Modèles & Mémoire › RAG", "llm-rag", "Isolé Env"],
+  ["Technique avancée", "LLM Config", "Atelier › Modèles de langage", "Moteurs IA › Modèles & Mémoire › LLM", "llm-rag", "Isolé Env"],
+  ["Technique avancée", "TTS Config", "Voix › Voix de synthèse", "Moteurs IA › Voix & Écoute › TTS", "voix", "Isolé Env"],
+  ["Technique avancée", "Streaming Avatar Config", "Images › Avatars vidéo", "Moteurs IA › Avatars vidéo", "avatars", "Isolé Env"],
+  ["Technique avancée", "Consommation LLM", "Surveiller › Coûts › Modèles", "Supervision › Coûts & Conso › Modèles", "couts", "Multi-env"],
+  ["Technique avancée", "Consommation Voix", "Surveiller › Coûts › Voix", "Supervision › Coûts & Conso › Voix", "couts", "Multi-env"],
+  ["Technique avancée", "Consommation Avatar", "Surveiller › Coûts › Avatars", "Supervision › Coûts & Conso › Avatars", "couts", "Multi-env"]
+];
+
+/* ================= Parties factices (prêtes pour les 4 personnages) ================= */
+const SESSIONS = [
+  { id: "p1", n: "Test Romed — Max voix", day: "Aujourd'hui 10:12", who: "Max", dev: "Ordinateur", lang: "Français", dur: "8 min 20", end: "Raccroché", env: "Sandbox — Ulrich", note: "8/10", p95: "1,7 s", vids: 2,
+    turns: [
+      { r: "user", txt: "Bonjour Max, tu te souviens du soir où Ava a quitté l'hôtel ?" },
+      { r: "char", txt: "Oui… enfin, pas tout. Il pleuvait fort, elle avait pris son sac sans rien dire.", ms: "1,6 s", emo: "tendu", rag: 3, vid: "Extrait · Départ hôtel (joué)" },
+      { r: "user", txt: "Et Emma, elle était au courant ?" },
+      { r: "char", txt: "Emma fait toujours semblant de ne rien voir. Mais je crois qu'elle lui a parlé avant moi.", ms: "1,8 s", emo: "méfiant", rag: 2, vid: "Cinématique refusée (espacement)" }
+    ]},
+  { id: "p2", n: "Essai Ava — voix proche", day: "Aujourd'hui 09:50", who: "Ava", dev: "Ordinateur", lang: "Français", dur: "5 min 12", end: "Raccroché", env: "Sandbox — Ulrich", note: "—", p95: "1,9 s", vids: 1,
+    turns: [
+      { r: "user", txt: "Ava, tu es en sécurité maintenant ?" },
+      { r: "char", txt: "Je ne sais pas encore. Ne dites rien à Max pour l'instant.", ms: "1,9 s", emo: "fébrile", rag: 2, vid: "Cinématique · Gare (joué)" }
+    ]},
+  { id: "p3", n: "Test Benoît — Max → Emma", day: "Hier 17:55", who: "Max, Emma", dev: "Tablette", lang: "Français", dur: "12 min 40", end: "Raccroché", env: "Sandbox — Benoît", note: "9/10", p95: "1,9 s", vids: 3,
+    turns: [
+      { r: "user", txt: "Raconte-moi ce qui s'est passé sous l'abri dans la forêt." },
+      { r: "char", txt: "On s'était réfugiés là à cause de l'orage. Ava tremblait et refusait de redescendre.", ms: "1,9 s", emo: "ému", rag: 4, vid: "Extrait · L'abri (joué · note 5/5)" }
+    ]},
+  { id: "p4", n: "Testeur EN tablette", day: "Hier 16:30", who: "Max", dev: "Tablette", lang: "Anglais", dur: "15 min 00", end: "Durée max", env: "Production", note: "7/10", p95: "2,1 s", vids: 2,
+    turns: [
+      { r: "user", txt: "Did Ava leave any message before disappearing?" },
+      { r: "char", txt: "Only a short note on the kitchen table. Nothing that really explained where she went.", ms: "2,1 s", emo: "sobre", rag: 3, vid: "Cinématique · Cuisine (joué)" }
+    ]},
+  { id: "p5", n: "Test mobile public", day: "Hier 11:20", who: "Emma", dev: "Smartphone", lang: "Français", dur: "3 min 05", end: "Connexion perdue", env: "Production", note: "—", p95: "2,4 s", vids: 0,
+    turns: [
+      { r: "user", txt: "Allô Emma, c'est un ami de la famille." },
+      { r: "char", txt: "Je n'ai pas vraiment le temps là, vous voulez savoir quoi exactement ?", ms: "2,4 s", emo: "fermé", rag: 1, vid: null }
+    ]},
+  { id: "p6", n: "Vérif audio DE", day: "20 déc 11:02", who: "Léo", dev: "Tablette", lang: "Allemand", dur: "6 min 18", end: "Raccroché", env: "Sandbox — Ulrich", note: "7/10", p95: "2,0 s", vids: 1,
+    turns: [
+      { r: "user", txt: "Wann hast du Ava zum letzten Mal gesehen?" },
+      { r: "char", txt: "Am Dienstagabend, kurz bevor der Zug abgefahren ist.", ms: "2,0 s", emo: "sec", rag: 2, vid: null }
+    ]}
+];
+
+/* ================= Données Latences (inspirées capture 1) ================= */
+const LAT_CARDS = [
+  { id: "first", l: "Premier son", v: "2.88 s", p95: "5.36 s", n: "1782 mesures · 100 % des tours", tr: "↘ plus rapide -26 %", good: true, col: "#A78BFA", pts: [72,58,64,45,50,62,48,44,49,38,42,40,36,41] },
+  { id: "text",  l: "Texte prêt",  v: "2.62 s", p95: "4.37 s", n: "1789 mesures · 100 % des tours", tr: "↘ plus rapide -23 %", good: true, col: "#34D399", pts: [66,54,59,46,52,60,44,41,47,36,40,38,35,39] },
+  { id: "e2e",   l: "End-to-end",  v: "15.83 s", p95: "28.76 s", n: "1782 mesures · 100 % des tours", tr: "↘ plus rapide -24 %", good: true, col: "#F87171", pts: [68,62,55,58,52,60,54,50,53,48,51,46,49,47] },
+  { id: "stt",   l: "STT",         v: "22 ms",  p95: "1.08 s", n: "1459 mesures · 82 % des tours",  tr: "↗ plus lent +1238 %", good: false, col: "#60A5FA", pts: [8,8,9,8,9,10,8,9,11,10,24,48,38,36] },
+  { id: "rag",   l: "RAG",         v: "711 ms", p95: "1.33 s", n: "1786 mesures · 100 % des tours", tr: "↘ plus rapide -14 %", good: true, col: "#FB923C", pts: [44,48,42,50,55,46,44,40,42,38,39,40,38,41] },
+  { id: "llm",   l: "LLM personnage", v: "1.55 s", p95: "2.78 s", n: "1789 mesures · 100 % des tours", tr: "↘ plus rapide -15 %", good: true, col: "#2DD4BF", pts: [58,64,45,52,82,70,58,54,60,52,66,48,46,50] },
+  { id: "tts",   l: "TTS",         v: "349 ms", p95: "2.35 s", n: "775 mesures · 43 % des tours",   tr: "↘ plus rapide -18 %", good: true, col: "#FACC15", pts: [78,86,32,26,22,20,21,20,19,20,18,19,18,19] },
+  { id: "vid",   l: "Vidéo",       v: "740 ms", p95: "1.06 s", n: "731 mesures · 41 % des tours",   tr: "↘ plus rapide -13 %", good: true, col: "#F472B6", pts: [46,40,34,42,46,32,48,38,34,30,44,36,34,40] }
+];
+
+/* ================= État UI (Essentiel par défaut !) ================= */
+const ui = {
+  view: "admin", page: "cockpit", env: "Sandbox — Ulrich", refKey: "prod",
+  teamMode: false,
+  depth: "e", // ESSENTIEL PAR DÉFAUT (jamais "all" par défaut)
+  charTab: "comp", vidTab: "cin", diffTab: "app", alertTab: "lat", voixTab: "tts", ttsProv: "el",
+  latPeriod: "30j", latStat: "p50", latSeries: new Set(["stt", "rag", "llm", "tts", "vid"]), latChar: "",
+  sessId: "p1", sessTab: "res", sf: { q: "", who: "", dev: "", lang: "" }, checked: new Set(),
+  subTab: {}, diffOpen: false, mapQ: "", searchIdx: 0
+};
+const ex = { on: false, i: 0, t0: 0, pages: 0, usedSearch: false, openedSess: null, res: [] };
+const SCENARIOS = [
+  { t: "Laisser réfléchir", q: "Les joueurs disent que le personnage répond trop vite. Ouvrez Réglages fins dans Appel & Rythme, augmentez le silence avant réponse et enregistrez.", ok: () => SAVED.eos > BASE_ULRICH.eos },
+  { t: "Activer Léo", q: "Activez le personnage Léo dans la grille 4 personnages et enregistrez.", ok: () => SAVED.leoOn },
+  { t: "Coupe-circuit vidéo immédiat", q: "Le budget vidéo dérape : passez immédiatement tout le monde en voix seule.", ok: () => ["devPhone", "devTablet", "devDesk"].every((k) => verdictFor(k, SAVED)[0] === "Voix") },
+  { t: "Couper le Mode test interne", q: "Avant d'inviter des testeurs externes, désactivez le Mode test cinématiques & extraits dans Tests internes et enregistrez.", ok: () => !SAVED.liveTestMode },
+  { t: "Retrouver le testeur anglais", q: "Ouvrez la partie d'hier jouée en anglais sur tablette.", ok: () => ex.openedSess === "p4" }
+];
+
+const refData = () => REFS[ui.refKey].data;
+const isDiff = (k) => CUR[k] !== refData()[k];
+const allDiffKeys = () => Object.keys(BASE_PROD).filter((k) => CUR[k] !== refData()[k]);
+const dirtyKeys = () => Object.keys(BASE_PROD).filter((k) => CUR[k] !== SAVED[k]);
+const toast = (m) => { const el = $("#toast"); el.textContent = m; clearTimeout(toast._t); toast._t = setTimeout(() => { el.textContent = ""; }, 3600); };
+
+function activeInternalTests() {
+  const out = [];
+  if (CUR.liveTestMode) out.push("Mode test cinématiques & extraits (notes 0-5 en direct)");
+  if (CUR.phoneVidMode !== "contain") out.push(`Cadrage smartphone « en mesure » (${CUR.phoneVidMode})`);
+  if (CUR.protoSttCand) out.push("Candidat barge-in acoustique (prototype)");
+  return out;
+}
+
+function verdictFor(devKey, state = CUR) {
+  if (state.allVoice) return ["Voix", "Coupe-circuit Voix partout actif", "brand"];
+  if (state.output === "voice") return ["Voix", "Interrupteur global sur Voix seule", "warn"];
+  if (state[devKey] === "voice") return ["Voix", "Forcé en voix sur cet appareil", "blue"];
+  if (state.seats) return ["Vidéo (station)", `Max ${state.seatVideo} stations, sinon voix`, "ok"];
+  return ["Vidéo", "Active sans plafond", "ok"];
+}
+function scopeBadge(scope) {
+  if (scope === "sandbox") return '<span class="pill violet">Isolé · Sandbox</span>';
+  if (scope === "mixed") return '<span class="pill warn">Mixte · Voir badges onglets</span>';
+  if (scope === "shared") return '<span class="pill warn">Partagé · Touche la Prod</span>';
+  if (scope === "internal") return '<span class="pill warn">Test interne · Jamais public</span>';
+  if (scope === "read") return '<span class="pill">Lecture seule</span>';
+  return '<span class="pill blue">Multi-environnements</span>';
+}
+
+/* ================= Barre de profondeur réutilisable (Essentiel par défaut + Spécifique à cet env) ================= */
+function depthBar(pageKeys) {
+  const d = ui.depth;
+  const nDiff = pageKeys.filter((k) => isDiff(k)).length;
+  const items = [
+    ["e", "Essentiel"],
+    ["f", "+ Réglages fins"],
+    ["x", "+ Expert"],
+    ["all", "Tout voir"]
+  ];
+  return `<div class="depth-bar" role="group" aria-label="Profondeur d'affichage">
+    <span class="label">Afficher :</span>
+    ${items.map(([k, l]) => `<button class="chip" data-depth="${k}" aria-pressed="${d === k}">${l}</button>`).join("")}
+    <button class="chip diff-chip" data-depth="diff" aria-pressed="${d === "diff"}">Spécifique à cet env (${nDiff})</button>
+    <span class="ref-box">Référence :
+      <select id="ref-sel" aria-label="Environnement de référence">
+        <option value="prod" ${ui.refKey === "prod" ? "selected" : ""}>Production</option>
+        <option value="ulrich" ${ui.refKey === "ulrich" ? "selected" : ""}>sandbox-ulrich</option>
+      </select>
+    </span>
+  </div>`;
+}
+function showLvl(lvl, keys) {
+  const d = ui.depth;
+  if (d === "all") return true;
+  if (d === "diff") return keys.some((k) => isDiff(k));
+  if (d === "e") return lvl === "e";
+  if (d === "f") return lvl === "e" || lvl === "f";
+  if (d === "x") return true;
+  return true;
+}
+
+/* ================= Bandeau discret si un test interne est actif ================= */
+function internalAlertBanner(contextText) {
+  const tests = activeInternalTests();
+  if (!tests.length) return "";
+  return `<div class="internal-banner">
+    <div><b>Test interne actif dans ${esc(ui.env)} :</b> ${tests.map(esc).join(" · ")}${contextText ? ` <span class="help">(${esc(contextText)})</span>` : ""}</div>
+    <a class="btn sm amber" href="#/admin/tests-internes">Gérer dans Tests internes →</a>
+  </div>`;
+}
+
+/* ================= Contrôles réutilisables ================= */
+function fmtVal(v) { return typeof v === "boolean" ? (v ? "Actif" : "Éteint") : String(v); }
+function diffNote(id, fmt = fmtVal) {
+  const diff = isDiff(id), unsaved = CUR[id] !== SAVED[id];
+  return `${diff ? `<div class="diff-line"><span>Spécifique · ${REFS[ui.refKey].label} : <b>${esc(fmt(refData()[id]))}</b></span><button class="link-btn" data-align="${id}">Aligner</button></div>` : ""}
+    ${unsaved ? `<div class="mod-line"><span>Modifié non enregistré</span><button class="link-btn" data-revert="${id}">Annuler</button></div>` : ""}`;
+}
+function swRow(id, label, help, opts = {}) {
+  const v = !!CUR[id], diff = isDiff(id);
+  return `<div class="row ${opts.off ? "off" : ""} ${diff ? "is-diff" : ""}" data-rid="${id}">
+    <div><label class="lab" for="c-${id}">${esc(label)}${opts.instant ? ' <span class="pill brand">Effet immédiat</span>' : ""}${opts.tag ? ` <span class="pill ${opts.tagTone || ""}">${opts.tag}</span>` : ""}</label>
+      ${help ? `<p class="help">${esc(help)}</p>` : ""}${diffNote(id)}
+    </div>
+    <div class="ctl"><span class="help num">${v ? "Actif" : "Éteint"}</span><input id="c-${id}" type="checkbox" role="switch" class="sw ${opts.amber ? "amber-sw" : ""}" data-k="${id}" ${v ? "checked" : ""} ${opts.off ? "disabled" : ""}></div>
+  </div>`;
+}
+function rangeRow(id, label, help, min, max, step, fmt, opts = {}) {
+  const v = CUR[id], diff = isDiff(id);
+  return `<div class="row ${opts.off ? "off" : ""} ${diff ? "is-diff" : ""}" data-rid="${id}">
+    <div><label class="lab" for="c-${id}">${esc(label)}</label>${help ? `<p class="help">${esc(help)}</p>` : ""}${diffNote(id, fmt)}</div>
+    <div class="ctl"><input id="c-${id}" type="range" data-k="${id}" min="${min}" max="${max}" step="${step}" value="${v}" ${opts.off ? "disabled" : ""}><span class="val-out">${fmt(v)}</span></div>
+  </div>`;
+}
+function selRow(id, label, help, options, opts = {}) {
+  const v = CUR[id], diff = isDiff(id);
+  const lbl = (val) => (options.find((o) => o[0] === val) || [val, val])[1];
+  return `<div class="row ${opts.off ? "off" : ""} ${diff ? "is-diff" : ""}" data-rid="${id}">
+    <div><label class="lab" for="c-${id}">${esc(label)}</label>${help ? `<p class="help">${esc(help)}</p>` : ""}${diffNote(id, lbl)}</div>
+    <div class="ctl" style="min-width:175px"><select id="c-${id}" class="in" data-k="${id}" ${opts.disabled ? "disabled" : ""}>${options.map(([k, l]) => `<option value="${k}" ${v === k ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>
+  </div>`;
+}
+function sparkSvg(pts, col) {
+  const step = 100 / (pts.length - 1);
+  const d = pts.map((y, i) => `${i === 0 ? "M" : "L"}${(i * step).toFixed(1)},${(100 - y).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+/* ================= 1. COCKPIT (Lecture seule + Coupe-circuit d'urgence · Zéro doublon) ================= */
+function renderCockpit() {
+  const isProd = ui.env === "Production";
+  const devs = [["devPhone", "Smartphone"], ["devTablet", "Tablette"], ["devDesk", "Ordinateur"]];
+  const diffs = allDiffKeys();
+  const activeChars = CHARS.filter((c) => CUR[`${c.id}On`]);
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Cockpit · ${esc(ui.env)}</h1>${isProd ? '<span class="pill ok">PRODUCTION</span>' : '<span class="pill violet">Isolé · Sandbox</span>'}<span class="pill">Lecture seule · Zéro doublon</span></div>
+      <p class="help">Vue en direct de l'environnement actif. Chaque réglage s'édite à un seul endroit — seul le coupe-circuit vidéo d'urgence reste actionnable ici.</p></div>
+    <div class="acts"><a class="btn" href="#/admin/appareils-langues?tab=cmp">Spécifique vs ${REFS[ui.refKey].label} (${diffs.length})</a><button class="btn primary" data-act="test-self">${IC.ext} Tester moi-même</button></div>
+  </div>
+  ${internalAlertBanner("ne pas oublier de couper avant une session testeurs externes")}
+  <div class="grid-4" style="margin-bottom:13px">
+    <a class="kpi" href="#/admin/festival" style="color:inherit;text-decoration:none"><div class="k-top"><span class="k-label"><span class="dot ok" style="display:inline-block"></span>Places en direct</span><span class="pill ok">Nominal</span></div><div class="k-val">1 vidéo · 4 voix</div><div class="k-sub">Plafond : ${CUR.seats ? `${CUR.seatVideo} vidéo + ${CUR.seatVoice} voix` : "Non plafonné"} · Gérer →</div><div class="meter ok"><i style="width:25%"></i></div></a>
+    <a class="kpi" href="#/admin/festival" style="color:inherit;text-decoration:none"><div class="k-top"><span class="k-label"><span class="dot" style="background:var(--amber);display:inline-block"></span>Budget festival</span><span class="pill">Soleure</span></div><div class="k-val">142,80 $ <span class="help">/ ${CUR.festEnv} $</span></div><div class="k-sub">28 % · 42 min vidéo aujourd'hui · Gérer →</div><div class="meter warn"><i style="width:28%"></i></div></a>
+    <a class="kpi" href="#/admin/alertes" style="color:inherit;text-decoration:none"><div class="k-top"><span class="k-label"><span class="dot" style="background:var(--violet);display:inline-block"></span>Premier son (méd.)</span><span class="trend-good">↘ -26 %</span></div><div class="k-val">2.88 s</div><div class="k-sub">p95 5.36 s · 1 alerte 24 h · Latences →</div>${sparkSvg(LAT_CARDS[0].pts, "#A78BFA")}</a>
+    <a class="kpi" href="#/admin/appareils-langues?tab=cmp" style="color:inherit;text-decoration:none"><div class="k-top"><span class="k-label"><span class="dot violet" style="display:inline-block"></span>Écarts vs ${REFS[ui.refKey].label}</span><span class="pill violet">${diffs.length}</span></div><div class="k-val">${diffs.length} réglages</div><div class="k-sub">Spécifiques à ${esc(ui.env)} · Voir la liste →</div><div class="meter violet"><i style="width:${Math.min(100, diffs.length * 14)}%"></i></div></a>
+  </div>
+  <div class="split-main">
+    <div class="stack">
+      <section class="card danger-zone">
+        <div class="card-h"><h2>Coupe-circuit d'urgence vidéo</h2><span class="sub">Pilote directement <a href="#/admin/festival">Festival & Capacité →</a></span></div>
+        <div class="card-b">
+          ${swRow("allVoice", "Voix partout, tout de suite", "Seul contrôle actif sur le Cockpit. Les nouveaux appels partent en voix sur tous les écrans, stations comprises. Les appels en cours ne sont pas coupés.", { instant: true })}
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>État de l'expérience (lecture seule)</h2><span class="sub">Cliquer sur un bloc pour ouvrir son unique page de réglage</span></div>
+        <div class="card-b">
+          <div class="row">
+            <div><span class="lab">Personnages (4 prévus · ${activeChars.length} actifs)</span>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+                ${CHARS.map((c) => `<span class="pill ${CUR[`${c.id}On`] ? "ok" : ""}"><span style="width:7px;height:7px;border-radius:50%;background:${c.col};display:inline-block"></span>${c.name} · ${CUR[`${c.id}On`] ? "Actif" : "Coupé"}</span>`).join("")}
+              </div>
+            </div>
+            <a class="btn sm" href="#/admin/personnages">Personnages →</a>
+          </div>
+          <div class="row">
+            <div><span class="lab">Appel & Rythme</span><p class="help">Durée ${Math.floor(CUR.duration/60)} min · ${CUR.handsFree ? "Mains libres" : "Appuyer pour parler"} (silence ${CUR.eos} ms) · Questionnaire ${CUR.quiz ? "actif" : "éteint"}</p></div>
+            <a class="btn sm" href="#/admin/appel">Appel & Rythme →</a>
+          </div>
+          <div class="row">
+            <div><span class="lab">Cinématiques & Extraits</span><p class="help">Cinématiques ${CUR.cinOn ? "actives" : "éteintes"} (${CUR.cinPres === "overlay" ? "pendant la réponse" : "après la réponse"}${CUR.cinTold ? " · suit le moment raconté" : ""}) · Extraits ${CUR.extOn ? "actifs" : "éteints"}</p></div>
+            <a class="btn sm" href="#/admin/videos">Cinématiques →</a>
+          </div>
+          <div class="row">
+            <div><span class="lab">Langues ouvertes</span>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px">
+                ${[["FR", CUR.fr], ["EN", CUR.en], ["DE", CUR.de], ["ES", CUR.es]].map(([l, st]) => `<span class="pill ${st === "public" ? "ok" : st === "sandbox" ? "violet" : ""}">${l} · ${st === "public" ? "Public" : st === "sandbox" ? "Sandbox" : "Fermée"}</span>`).join("")}
+              </div>
+            </div>
+            <a class="btn sm" href="#/admin/appareils-langues?tab=lang">Langues →</a>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="sticky-side">
+      <section class="card">
+        <div class="card-h"><h2>Verdict joueur en direct</h2><a href="#/admin/appareils-langues" class="help">Modifier →</a></div>
+        <div class="card-b">
+          ${devs.map(([k, l]) => { const [res, why, tone] = verdictFor(k); return `<div class="row"><div><span class="lab">${l}</span><p class="help">${why}</p></div><span class="pill ${tone}">${res}</span></div>`; }).join("")}
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>Dernières parties</h2><a href="#/admin/sessions" class="help">Toutes (${SESSIONS.length}) →</a></div>
+        <div class="card-b" style="padding:3px 0">
+          ${SESSIONS.slice(0, 4).map((s) => `<div class="s-item" data-open-sess="${s.id}"><button class="s-btn"><b>${esc(s.n)}</b><span class="help">${s.day} · ${s.who} · ${s.dev}</span></button><span class="pill ${s.note === "—" ? "" : "ok"}">${s.note}</span></div>`).join("")}
+        </div>
+      </section>
+    </div>
+  </div>`;
+}
+
+/* ================= 2. PERSONNAGES (4 colonnes côte à côte : Max | Emma | Ava | Léo — inspiré capture 2) ================= */
+function radarSvg(cid) {
+  const vals = AXES.map(([ak]) => Number(CUR[`char.${cid}.${ak}`]) || 0);
+  const cx = 84, cy = 63, R = 41;
+  const pt = (i, v) => { const a = -Math.PI/2 + (i * 2 * Math.PI) / 5; const r = (v / 5) * R; return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`; };
+  const grid = [1, 3, 5].map((lv) => `<polygon points="${[0,1,2,3,4].map((i) => pt(i, lv)).join(" ")}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join("");
+  const spokes = [0,1,2,3,4].map((i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 5).split(",")[0]}" y2="${pt(i, 5).split(",")[1]}" stroke="var(--line)" stroke-width="1"/>`).join("");
+  const poly = vals.map((v, i) => pt(i, v)).join(" ");
+  const labels = [["Comb.", 84, 13, "middle"], ["Init.", 130, 50, "start"], ["Lucid.", 114, 114, "start"], ["Ouv.", 54, 114, "end"], ["Agit.", 38, 50, "end"]];
+  return `<svg width="168" height="124" viewBox="0 0 168 124" aria-label="Radar 5 dimensions" style="margin:0 auto;display:block">
+    ${grid}${spokes}
+    <polygon points="${poly}" fill="color-mix(in srgb, var(--brand) 28%, transparent)" stroke="var(--brand)" stroke-width="1.8"/>
+    ${labels.map(([t, x, y, an]) => `<text x="${x}" y="${y}" text-anchor="${an}" fill="var(--help)" font-size="9">${t}</text>`).join("")}
+  </svg>`;
+}
+
+function renderPersonnages() {
+  const tab = ui.charTab, fine = ui.depth === "f" || ui.depth === "x" || ui.depth === "all";
+  const pageKeys = CHARS.flatMap((c) => [`${c.id}On`, `char.${c.id}.open`, `char.${c.id}.rug`, `char.${c.id}.radar`, ...AXES.map(([a]) => `char.${c.id}.${a}`)]);
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Personnages (4)</h1>${tab === "comp" ? '<span class="pill violet">Isolé · Sandbox</span>' : '<span class="pill warn">Partagé · Touche la Prod</span>'}</div>
+      <p class="help">Max, Emma, Ava et Léo côte à côte. Essentiel affiché par défaut ; bornes min/max et détails moteurs dans « + Réglages fins ».</p></div>
+    <div class="acts"><button class="btn" data-act="sync-notion">${IC.sync} Sync Notion <span class="pill warn">Partagé Prod</span></button></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-ctab="comp" aria-selected="${tab === "comp"}">Comportement & Voix (4 colonnes) <span class="pill violet">Sandbox</span></button>
+    <button role="tab" data-ctab="fiche" aria-selected="${tab === "fiche"}">Fiches éditoriales <span class="pill warn">Partagé Prod</span></button>
+    <button role="tab" data-ctab="ids" aria-selected="${tab === "ids"}">Identifiants & Avatars <span class="pill warn">Partagé Prod</span></button>
+  </div>
+  ${tab === "comp" ? `${depthBar(pageKeys)}
+  <div class="char-grid-4">
+    ${CHARS.map((c) => {
+      const on = !!CUR[`${c.id}On`];
+      const ownKeys = [`${c.id}On`, `char.${c.id}.open`, `char.${c.id}.rug`, `char.${c.id}.radar`, ...AXES.map(([a]) => `char.${c.id}.${a}`)];
+      if (ui.depth === "diff" && !ownKeys.some((k) => isDiff(k))) {
+        return `<section class="char-col inactive"><div class="char-col-h"><span class="char-av" style="background:${c.col}">${c.name[0]}</span><div style="flex:1"><b>${c.name}</b><div class="help">Identique à ${REFS[ui.refKey].label}</div></div></div></section>`;
+      }
+      const onDiff = isDiff(`${c.id}On`);
+      return `<section class="char-col ${on ? "" : "inactive"}" data-rid="${c.id}On">
+        <div class="char-col-h">
+          <span class="char-av" style="background:${c.col}">${c.name[0]}</span>
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px"><b>${c.name}</b>${onDiff ? '<span class="pill violet">Spécifique</span>' : ""}</div>
+            <div class="help">${on ? "Répond aux appels" : "Coupé (en préparation)"}</div>
+          </div>
+          <input type="checkbox" role="switch" class="sw" data-k="${c.id}On" ${on ? "checked" : ""} aria-label="Activer ${c.name}">
+        </div>
+        <div class="char-col-b">
+          <div>
+            <label class="help" for="open-${c.id}" style="display:block;margin-bottom:3px">Phrase d'accueil</label>
+            <textarea id="open-${c.id}" class="in" rows="2" data-k="char.${c.id}.open">${esc(CUR[`char.${c.id}.open`])}</textarea>
+          </div>
+          <details class="fold-box">
+            <summary><span class="chev">›</span><b>Audio</b><span class="help" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">ElevenLabs · ${c.voiceShort} · rug. ${CUR[`char.${c.id}.rug`]}</span></summary>
+            <div class="fold-in">
+              <div class="axis-row"><span>Rugosité</span><input type="range" min="1" max="5" step="1" data-k="char.${c.id}.rug" value="${CUR[`char.${c.id}.rug`]}"><span class="num">${CUR[`char.${c.id}.rug`]}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px"><a href="#/admin/voix" class="help">Réglages TTS →</a><button class="btn sm" data-act="preview-voice">${IC.play} Écouter</button></div>
+            </div>
+          </details>
+          <details class="fold-box">
+            <summary><span class="chev">›</span><b>Tempérament</b><span class="help" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.temper}</span></summary>
+            <div class="fold-in"><p class="help">${c.temper}. Ajusté par le Game Master selon la tension du tour.</p></div>
+          </details>
+          <details class="fold-box">
+            <summary><span class="chev">›</span><b>Vidéo</b><span class="help mono">${c.face}</span></summary>
+            <div class="fold-in"><p class="help">Tavus Face <code class="mono">${c.face}</code> · <a href="#/admin/avatars">Avatars vidéo →</a></p></div>
+          </details>
+          ${fine ? `<div class="played-box mono">
+            Joué · Phone : ElevenLabs · v4_turbo · stab ${CUR["el.stab"]}<br>
+            Joué · Tab/Desk : Tavus · voix Ava · ${c.voiceShort}
+          </div>` : `<div class="played-box">Joué : <b>ElevenLabs</b> (voix) · <b>Tavus</b> (vidéo) · <span class="help">détail en « + Réglages fins »</span></div>`}
+          <div class="radar-wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+              <div><h3>État du personnage (radar)</h3><div class="help">5 dimensions (0–5) transmises à chaque tour</div></div>
+              <input type="checkbox" role="switch" class="sw" data-k="char.${c.id}.radar" ${CUR[`char.${c.id}.radar`] ? "checked" : ""} aria-label="Activer radar ${c.name}">
+            </div>
+            ${radarSvg(c.id)}
+            ${AXES.map(([ak, al, ah]) => `<div>
+              <div class="axis-row" title="${ah}"><span>${al}</span><input type="range" min="0" max="5" step="1" data-k="char.${c.id}.${ak}" value="${CUR[`char.${c.id}.${ak}`]}" ${CUR[`char.${c.id}.radar`] ? "" : "disabled"}><span class="num" style="text-align:right">${CUR[`char.${c.id}.${ak}`]}</span></div>
+              ${fine ? `<div class="axis-minmax"><span>Min</span><input class="in" type="number" min="0" max="5" value="0"><span>Max</span><input class="in" type="number" min="0" max="5" value="5"></div>` : ""}
+            </div>`).join("")}
+          </div>
+        </div>
+      </section>`;
+    }).join("")}
+  </div>`
+  : tab === "fiche" ? `<section class="card"><div class="card-h"><h2>Fiches éditoriales synchronisées (4 personnages)</h2><span class="pill warn">Base Caractères Notion : lecture seule depuis l'app</span></div>
+    <div class="card-b"><div class="grid-4">${CHARS.map((c) => `<div class="card" style="background:var(--field)"><div class="card-h"><b>${c.name}</b><span class="pill ${c.id === "max" || c.id === "emma" ? "ok" : "warn"}">${c.id === "max" || c.id === "emma" ? "Sync 08:15" : "Brouillon Notion"}</span></div><div class="card-b"><p class="help">8/8 champs mappés · Fragments RAG indexés. Édition éditoriale uniquement dans Notion (workspace Gamilab).</p></div></div>`).join("")}</div></div></section>`
+  : `<section class="card"><div class="card-h"><h2>Identifiants techniques · 4 personnages</h2><span class="pill warn">Saisis une fois · Communs à tous les environnements</span></div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Personnage</th><th>Voice ID (ElevenLabs)</th><th>Tavus Face ID</th><th>Anam Avatar ID</th><th>Validation</th></tr></thead>
+    <tbody>${CHARS.map((c) => `<tr><td><b style="color:${c.col}">${c.name}</b></td><td class="mono">${c.voiceShort}</td><td class="mono">${c.face}</td><td class="mono">${c.anam}</td><td><span class="pill ${c.id === "max" || c.id === "emma" ? "ok" : "warn"}">${c.id === "max" || c.id === "emma" ? "Fiche + Voix + Avatar OK" : "En cours"}</span></td></tr>`).join("")}</tbody></table></div></section>`}`;
+}
+
+/* ================= 3. APPEL & RYTHME ================= */
+function renderAppel() {
+  const mins = (v) => `${Math.floor(v/60)} min ${String(v%60).padStart(2,"0")}`;
+  const keys = ["duration","handsFree","barge","quiz","quizVoice","eos","hesit","bargeWords","sp1","sp2","sp3","sp4","sp5","sp6","sp7","sp8","shortcut","detect","eosFrom","news"];
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Appel & Rythme</h1>${scopeBadge("sandbox")}</div>
+      <p class="help">Essentiel affiché par défaut. Les places simultanées vivent uniquement dans <a href="#/admin/festival">Festival & Capacité</a>.</p></div>
+    <div class="acts"><button class="btn ghost" data-act="reset-appel">Aligner sur ${REFS[ui.refKey].label}</button></div>
+  </div>
+  ${depthBar(keys)}
+  <div class="grid-2">
+    ${showLvl("e", ["duration","handsFree","barge","quiz","quizVoice"]) ? `<section class="card">
+      <div class="card-h"><h2>Essentiel · Déroulement de l'appel</h2><span class="pill brand">Essentiel</span></div>
+      <div class="card-b">
+        ${rangeRow("duration", "Durée maximale d'une partie", "À la fin du chrono, l'expérience se conclut.", 120, 1800, 30, mins)}
+        ${swRow("handsFree", "Micro mains libres", "Éteint : le joueur appuie pour parler.")}
+        ${swRow("barge", "Le joueur peut couper la parole", "Arrête la voix du personnage dès que le joueur parle.", { off: !CUR.handsFree })}
+        ${swRow("quiz", "Questionnaire de fin", "Éteint : passe directement aux remerciements.")}
+        ${swRow("quizVoice", "Questionnaire à la voix", "Conversation vocale courte ou clavier.", { off: !CUR.quiz })}
+      </div>
+    </section>` : ""}
+    ${showLvl("f", ["eos","hesit","bargeWords"]) ? `<section class="card">
+      <div class="card-h"><h2>Écoute fine en mains libres</h2><span class="pill">Réglages fins</span></div>
+      <div class="card-b">
+        ${rangeRow("eos", "Silence avant réponse", "Conseillé : 700 à 1000 ms.", 300, 2500, 50, (v) => v + " ms", { off: !CUR.handsFree })}
+        ${rangeRow("hesit", "Attente sur hésitation", "Ajoutée après « euh », « et », « parce que »…", 0, 2000, 50, (v) => "+" + v + " ms", { off: !CUR.handsFree })}
+        ${rangeRow("bargeWords", "Mots pour interrompre", "À 1, une toux peut suffire. Conseillé : 2.", 1, 6, 1, (v) => v + (v > 1 ? " mots" : " mot"), { off: !CUR.handsFree || !CUR.barge })}
+      </div>
+    </section>` : ""}
+    ${showLvl("f", ["sp1","sp2","sp3","sp4","sp5","sp6","sp7","sp8"]) ? `<section class="card">
+      <div class="card-h"><h2>Longueur progressive des réponses</h2><span class="pill">Réglages fins</span></div>
+      <div class="card-b" style="padding:6px 10px">
+        <table class="matrix-table"><thead><tr><th>Palier</th><th>Phrases max</th><th>Mots env.</th><th>Seuil</th></tr></thead>
+        <tbody>
+          <tr><td><b>Au début</b></td><td><input type="number" class="in num" data-k="sp1" value="${CUR.sp1}"></td><td><input type="number" class="in num" data-k="sp2" value="${CUR.sp2}"></td><td class="help">Échange 1</td></tr>
+          <tr><td><b>Une fois ouvert</b></td><td><input type="number" class="in num" data-k="sp4" value="${CUR.sp4}"></td><td><input type="number" class="in num" data-k="sp5" value="${CUR.sp5}"></td><td><input type="number" class="in num" data-k="sp3" value="${CUR.sp3}"></td></tr>
+          <tr><td><b>Récit demandé</b></td><td><input type="number" class="in num" data-k="sp7" value="${CUR.sp7}"></td><td><input type="number" class="in num" data-k="sp8" value="${CUR.sp8}"></td><td class="help">Conf. ≥ <input type="number" class="in num" style="width:52px" data-k="sp6" value="${CUR.sp6}"></td></tr>
+        </tbody></table>
+      </div>
+    </section>` : ""}
+    ${showLvl("x", ["shortcut","detect","eosFrom","news"]) ? `<section class="card">
+      <div class="card-h"><h2>Raccourci & Mesures avancées</h2><span class="pill warn">Expert</span></div>
+      <div class="card-b">
+        ${rangeRow("shortcut", "Échanges avant raccourci d'appel", "Propose Max, Emma, Ava ou Léo en haut à gauche.", 1, 15, 1, (v) => v + " éch.")}
+        ${selRow("detect", "Détection d'interruption", "« Voix entendue » exige Gradium + annulation d'écho.", [["text", "Paroles reconnues"], ["voice", "Voix entendue, puis paroles"]])}
+        ${selRow("eosFrom", "Silence compté depuis", "", [["words", "Dernier mot reconnu"], ["voice", "Fin réelle de la voix"]])}
+        ${swRow("news", "Proposer la newsletter Gamiways", "Affiché en fin d'expérience.")}
+      </div>
+    </section>` : ""}
+  </div>
+  ${ui.depth === "e" ? `<p class="help" style="margin-top:12px">Seuls les réglages essentiels sont affichés. Cliquez sur <b>+ Réglages fins</b> ou <b>+ Expert</b> ci-dessus pour ajuster les silences (ms), la matrice de longueur ou les options avancées.</p>` : ""}`;
+}
+
+/* ================= 4. CINÉMATIQUES & EXTRAITS (zéro switch de test interne mélangé) ================= */
+function renderVideos() {
+  const tab = ui.vidTab;
+  const keys = ["cinOn","cinPres","cinTold","cinMem","cinFirst","cinBetween","cinMax","cinRecount","cinRecountGap","cinUnseen","cinUnseenAhead","cinGain","cinMutePhone","extOn","extMax"];
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Cinématiques & Extraits</h1>${tab === "cat" ? '<span class="pill warn">Partagé · Touche la Prod</span>' : '<span class="pill violet">Isolé · Sandbox</span>'}</div>
+      <p class="help">Règles durables qui sortent pour les joueurs. Le Mode test (notes 0-5 en direct) est isolé dans <a href="#/admin/tests-internes">Tests internes</a>.</p></div>
+  </div>
+  ${internalAlertBanner("impacte l'affichage des pastilles de note sur les cinématiques et extraits")}
+  <div class="tabs" role="tablist">
+    <button role="tab" data-vidtab="cin" aria-selected="${tab === "cin"}">Cinématiques <span class="pill violet">Sandbox</span></button>
+    <button role="tab" data-vidtab="ext" aria-selected="${tab === "ext"}">Extraits du film <span class="pill violet">Sandbox</span></button>
+    <button role="tab" data-vidtab="cat" aria-selected="${tab === "cat"}">Catalogue & Import <span class="pill warn">Partagé Prod</span></button>
+  </div>
+  ${tab === "cin" ? `${depthBar(keys)}
+  <div class="grid-2">
+    ${showLvl("e", ["cinOn","cinPres","cinTold","cinMem"]) ? `<section class="card">
+      <div class="card-h"><h2>Essentiel · Le choix du plan</h2><span class="pill brand">Essentiel</span></div>
+      <div class="card-b">
+        ${swRow("cinOn", "Cinématiques actives", "Éteint : aucune cinématique pendant l'appel.")}
+        ${selRow("cinPres", "Comment le plan entre", "Pendant la réponse (overlay) ou après la réponse.", [["overlay", "Pendant la réponse, à la place du visage"], ["interrupt", "Après la réponse, conversation en pause"]], { off: !CUR.cinOn })}
+        ${swRow("cinTold", "L'image suit le moment raconté", "Extrait du moment d'abord (film pas vu), sinon sa cinématique, sinon rien.", { off: !CUR.cinOn || CUR.cinPres !== "overlay" })}
+        ${swRow("cinMem", "Lien souvenir chronologique", "Remplacé tant que « moment raconté » est allumé.", { off: !CUR.cinOn || CUR.cinTold })}
+      </div>
+    </section>` : ""}
+    ${showLvl("e", ["cinFirst","cinBetween","cinMax"]) ? `<section class="card">
+      <div class="card-h"><h2>Essentiel · Rythme principal</h2><span class="pill brand">Essentiel</span></div>
+      <div class="card-b">
+        ${rangeRow("cinFirst", "Premier plan au tour", "Aucune cinématique avant ce tour du joueur.", 1, 10, 1, (v) => `Tour ${v}`, { off: !CUR.cinOn })}
+        ${rangeRow("cinBetween", "Tours entre deux plans", "Espace minimum habituel.", 1, 10, 1, (v) => `${v} tours`, { off: !CUR.cinOn })}
+        ${rangeRow("cinMax", "Maximum par appel", "0 = sans limite. Jamais deux fois la même.", 0, 15, 1, (v) => v === 0 ? "Illimité" : `${v} max`, { off: !CUR.cinOn })}
+      </div>
+    </section>` : ""}
+    ${showLvl("f", ["cinRecount","cinRecountGap","cinUnseen","cinUnseenAhead"]) ? `<section class="card">
+      <div class="card-h"><h2>Équilibre récit & Film pas vu</h2><span class="pill">Réglages fins</span></div>
+      <div class="card-b">
+        ${swRow("cinRecount", "Écart plus court pendant un récit", "Même jour du film ou jour suivant.")}
+        ${rangeRow("cinRecountGap", "Tours entre deux plans du même récit", "", 1, 6, 1, (v) => `${v} tours`, { off: !CUR.cinRecount })}
+        ${swRow("cinUnseen", "Film pas vu : les extraits d'abord", "Empêche les cinématiques de prendre trop d'avance sur les extraits.")}
+        ${rangeRow("cinUnseenAhead", "Cinématiques d'avance autorisées", "", 0, 4, 1, (v) => `+${v}`, { off: !CUR.cinUnseen })}
+      </div>
+    </section>` : ""}
+    ${showLvl("f", ["cinGain","cinMutePhone"]) ? `<section class="card">
+      <div class="card-h"><h2>Son des cinématiques</h2><span class="pill">Réglages fins</span></div>
+      <div class="card-b">
+        ${rangeRow("cinGain", "Son sous la voix (dB)", "Défaut : −15 dB.", -40, 0, 1, (v) => `${v} dB`)}
+        ${swRow("cinMutePhone", "Muet sur smartphone", "Desktop et tablette inchangés.")}
+      </div>
+    </section>` : ""}
+  </div>`
+  : tab === "ext" ? `<section class="card"><div class="card-h"><h2>Extraits du film (parcours « film pas vu »)</h2><span class="pill violet">Isolé · Sandbox</span></div><div class="card-b">
+    ${swRow("extOn", "Extraits du film actifs", "Se ferment à la fin de la réplique ; priorité sur les cinématiques si « moment raconté » est actif.")}
+    ${rangeRow("extMax", "Maximum d'extraits par appel", "", 0, 10, 1, (v) => `${v} max`, { off: !CUR.extOn })}
+  </div></section>`
+  : `<section class="card"><div class="card-h"><h2>Catalogue vidéo & Importation (4 personnages)</h2><span class="pill warn">Partagé Prod</span></div><div class="card-b"><p class="help">Liste unifiée des cinématiques et extraits reliés à Max, Emma, Ava et Léo (Gumlet + synchronisation Notion). Toute importation touche tous les environnements.</p></div></section>`}`;
+}
+
+/* ================= 5. FESTIVAL & CAPACITÉ (UNIQUE ENDROIT — Zéro redondance) ================= */
+function renderFestival() {
+  const keys = ["allVoice","seats","seatVideo","seatVoice","festEnv","festVidDay","festStopAt100","seatLease","seatRate","festFixed","festVidRate","festVoiceRate"];
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Festival & Capacité</h1>${scopeBadge("sandbox")}<span class="pill ok">Source unique</span></div>
+      <p class="help">L'unique endroit pour gérer les places simultanées (2 vidéo + 18 voix), les stations, le coupe-circuit Voix partout et le budget Soleure.</p></div>
+    <div class="acts"><button class="btn" data-act="export-csv">Exporter CSV</button></div>
+  </div>
+  ${depthBar(keys)}
+  <div class="grid-3" style="margin-bottom:13px">
+    <div class="kpi"><div class="k-top"><span class="k-label">Places en direct</span><span class="pill ok">Auto 10 s</span></div><div class="k-val">1 / ${CUR.seatVideo} <span class="help">vidéo</span> · 4 / ${CUR.seatVoice} <span class="help">voix</span></div><div class="k-sub">${CUR.seats ? "Limites actives · 0 refus aujourd'hui" : "Limites éteintes : non compté"}</div><div class="meter ok"><i style="width:25%"></i></div></div>
+    <div class="kpi"><div class="k-top"><span class="k-label">Coût estimé festival</span><span class="pill">28 %</span></div><div class="k-val">142,80 $ <span class="help">/ ${CUR.festEnv} $</span></div><div class="k-sub">Alertes à 50, 80 et 100 % · Formule SQL unique</div><div class="meter warn"><i style="width:28%"></i></div></div>
+    <div class="kpi"><div class="k-top"><span class="k-label">Vidéo aujourd'hui</span><span class="pill">35 %</span></div><div class="k-val">42,0 min <span class="help">/ ${CUR.festVidDay} min</span></div><div class="k-sub">Au plafond : nouveaux appels en voix jusqu'à minuit</div><div class="meter"><i style="width:35%"></i></div></div>
+  </div>
+  <div class="grid-2">
+    ${showLvl("e", ["allVoice","seats","seatVideo","seatVoice"]) ? `<section class="card danger-zone">
+      <div class="card-h"><h2>Essentiel · Coupe-circuit & Places simultanées</h2><span class="pill brand">Essentiel</span></div>
+      <div class="card-b">
+        ${swRow("allVoice", "Voix partout (coupe-circuit)", "Appliqué tout de suite aux nouveaux appels, stations comprises.", { instant: true })}
+        ${swRow("seats", "Limiter les places simultanées", "Vidéo réservée aux stations ; au-delà des places voix : « La ligne est occupée ».")}
+        ${rangeRow("seatVideo", "Places vidéo (stations)", "Objectif Soleure : 2.", 0, 10, 1, (v) => `${v} vidéo`, { off: !CUR.seats })}
+        ${rangeRow("seatVoice", "Places voix simultanées", "Objectif Soleure : 18.", 1, 50, 1, (v) => `${v} voix`, { off: !CUR.seats })}
+      </div>
+    </section>` : ""}
+    ${showLvl("e", ["festEnv","festVidDay","festStopAt100"]) ? `<section class="card">
+      <div class="card-h"><h2>Essentiel · Enveloppe & Plafond</h2><span class="pill brand">Essentiel</span></div>
+      <div class="card-b">
+        ${rangeRow("festEnv", "Enveloppe festival ($)", "Alertes 50 / 80 / 100 %.", 50, 2000, 25, (v) => `${v} $`)}
+        ${rangeRow("festVidDay", "Minutes vidéo max / jour", "Passe en voix au-delà jusqu'à minuit.", 10, 600, 10, (v) => `${v} min`)}
+        ${swRow("festStopAt100", "À 100 % de l'enveloppe, passer la vidéo en voix", "Même si les limites de places sont éteintes.")}
+        <div class="row"><div><span class="lab">Stations vidéo déclarées (2)</span><p class="help">Tablette Kiosque A (s1) · Tablette Kiosque B (s2)</p></div><button class="btn sm" data-act="add-station">+ Station</button></div>
+      </div>
+    </section>` : ""}
+    ${showLvl("f", ["seatLease","seatRate","festFixed","festVidRate","festVoiceRate"]) ? `<section class="card" style="grid-column:1/-1">
+      <div class="card-h"><h2>Paramètres fins · Baux & Tarifs fournisseurs</h2><span class="pill">Réglages fins</span></div>
+      <div class="card-b"><div class="grid-2" style="gap:0 22px">
+        <div>
+          ${rangeRow("seatLease", "Libération de place après (s)", "Onglet fermé ou réseau coupé.", 30, 300, 10, (v) => `${v} s`)}
+          ${rangeRow("seatRate", "Démarrages vidéo / station / 10 min", "Autres navigateurs : 3.", 3, 40, 1, (v) => `${v}/10m`)}
+        </div>
+        <div>
+          ${rangeRow("festFixed", "Abonnements du mois ($)", "Forfaits vidéo + voix.", 0, 500, 10, (v) => `${v} $`)}
+          ${rangeRow("festVidRate", "Minute vidéo supplémentaire ($)", "Tavus 0,35 · Anam 0,12.", 0.05, 1, 0.01, (v) => `${Number(v).toFixed(2)} $`)}
+        </div>
+      </div></div>
+    </section>` : ""}
+  </div>`;
+}
+
+/* ================= 6. APPAREILS & LANGUES (UNIQUE ENDROIT · 4 personnages) ================= */
+function renderAppareilsLangues() {
+  const tab = ui.diffTab;
+  const cols = [
+    { k: "devPhone", t: "Smartphone", sub: "iPhone / Android", av: "devPhoneAv", pfx: "devPhone" },
+    { k: "devTablet", t: "Tablette", sub: "iPad / Kiosque", av: "devTabletAv", pfx: "devTablet" },
+    { k: "devDesk", t: "Ordinateur", sub: "Desktop / Station", av: "devDeskAv", pfx: "devDesk" }
+  ];
+  const outOpts = [["follow", "Suivre le réglage général"], ["voice", "Voix seule"], ["avatar", "Vidéo (si allumée)"]];
+  const ttsOpts = [["el", "ElevenLabs"], ["gr", "Gradium"], ["fi", "Fish Audio"], ["ca", "Cartesia"]];
+  const avOpts = [["tavus", "Tavus"], ["anam", "Anam"], ["heygen", "HeyGen"], ["lemonslice", "LemonSlice"]];
+  const keys = ["output","fallbackTts","devPhone","devTablet","devDesk","devPhoneAv","devTabletAv","devDeskAv","fr","en","de","es"];
+  const diffs = allDiffKeys();
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Appareils & Langues</h1>${scopeBadge("sandbox")}<span class="pill ok">Source unique</span></div>
+      <p class="help">Ce qui sort réellement sur Smartphone, Tablette et Ordinateur pour Max, Emma, Ava et Léo, plus les langues ouvertes et la comparaison d'environnements.</p></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-difftab="app" aria-selected="${tab === "app"}">Appareils (4 personnages)</button>
+    <button role="tab" data-difftab="lang" aria-selected="${tab === "lang"}">Langues (FR / EN / DE / ES)</button>
+    <button role="tab" data-difftab="cmp" aria-selected="${tab === "cmp"}">Comparer environnements <span class="pill violet">${diffs.length} écarts</span></button>
+  </div>
+  ${tab === "app" ? `${depthBar(keys)}
+  <section class="card" style="margin-bottom:13px"><div class="card-b" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+    <div><span class="lab">Interrupteur vidéo global</span><p class="help">Source unique hors coupe-circuit Festival.</p></div>
+    <span class="seg"><label><input type="radio" name="outg" data-k="output" value="voice" ${CUR.output === "voice" ? "checked" : ""}>Voix seule</label><label><input type="radio" name="outg" data-k="output" value="avatar" ${CUR.output === "avatar" ? "checked" : ""}>Avatar vidéo</label></span>
+    ${ui.depth !== "e" ? `<div style="margin-left:auto;display:flex;align-items:center;gap:8px"><span class="help">Repli TTS :</span><select class="in" style="width:150px" data-k="fallbackTts">${ttsOpts.map(([k, l]) => `<option value="${k}" ${CUR.fallbackTts === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : `<span class="help" style="margin-left:auto">STT actif : <b style="color:var(--title)">Deepgram Nova-3</b> (langue de session)</span>`}
+  </div></section>
+  <div class="grid-3">
+    ${cols.map((c) => {
+      const [verdict, why, tone] = verdictFor(c.k);
+      return `<section class="card">
+        <div class="card-h"><div><h2>${c.t}</h2><div class="sub">${c.sub}</div></div><span class="pill ${tone}">${verdict}</span></div>
+        <div class="card-b">
+          <p class="help" style="margin-bottom:8px;padding:6px 8px;border-radius:6px;background:var(--raised)"><b>Effet réel :</b> ${why}</p>
+          ${selRow(c.k, "Sortie", "", outOpts)}
+          ${selRow(c.av, "Avatar vidéo", "", avOpts, { disabled: CUR[c.k] === "voice" })}
+          ${ui.depth !== "e" ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"><p class="help" style="margin-bottom:6px">Moteur de voix par personnage (4) :</p>
+            <div class="grid-2" style="gap:6px">${CHARS.map((ch) => {
+              const fk = `${c.pfx}${ch.name === "Léo" ? "Leo" : ch.name}`;
+              return `<div><label class="help" style="color:${ch.col};font-weight:600">${ch.name}</label><select class="in" style="height:28px;font-size:12px" data-k="${fk}">${ttsOpts.map(([k, l]) => `<option value="${k}" ${CUR[fk] === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>`;
+            }).join("")}</div></div>` : `<p class="help" style="margin-top:8px">Voix des 4 personnages : <b>ElevenLabs</b> · <i>voir « + Réglages fins » pour surcharger par personnage</i></p>`}
+        </div>
+      </section>`;
+    }).join("")}
+  </div>`
+  : tab === "lang" ? `<div class="grid-4">
+    ${[["fr","Français","Toujours public · 100 % traduit"],["en","Anglais","Porte de publication : 96 %"],["de","Allemand","Porte de publication : 92 %"],["es","Espagnol","Non traduit · fermé"]].map(([k, l, sub]) => `<section class="card">
+      <div class="card-h"><h2>${l}</h2><span class="pill ${CUR[k] === "public" ? "ok" : CUR[k] === "sandbox" ? "violet" : ""}">${CUR[k] === "public" ? "Public" : CUR[k] === "sandbox" ? "Sandbox" : "Fermée"}</span></div>
+      <div class="card-b stack" style="gap:8px"><p class="help">${sub}</p>
+        <select class="in" data-k="${k}" ${k === "fr" ? "disabled" : ""}><option value="closed" ${CUR[k]==="closed"?"selected":""}>Fermée</option><option value="sandbox" ${CUR[k]==="sandbox"?"selected":""}>Équipe & testeurs</option><option value="public" ${CUR[k]==="public"?"selected":""}>Publique</option></select>
+        <span class="help">Écoute STT : <code class="mono">${k}</code> (calée sur la langue de session)</span>
+      </div></section>`).join("")}
+  </div>`
+  : `<section class="card"><div class="card-h"><h2>Ce qui est spécifique à ${esc(ui.env)} vs ${REFS[ui.refKey].label}</h2><span class="pill violet">${diffs.length} différence(s)</span></div>
+    ${diffs.length ? `<table><thead><tr><th>Réglage</th><th>Page unique</th><th>${REFS[ui.refKey].label}</th><th>${esc(ui.env)}</th><th>Action</th></tr></thead>
+      <tbody>${diffs.map((k) => `<tr><td><b>${esc(META[k]?.l || k)}</b></td><td><a href="#/admin/${META[k]?.p || "cockpit"}">${getPage(META[k]?.p || "cockpit").t} →</a></td><td class="mono">${esc(fmtVal(refData()[k]))}</td><td class="mono" style="color:var(--violet);font-weight:650">${esc(fmtVal(CUR[k]))}</td><td><button class="btn sm" data-align="${k}">Aligner</button></td></tr>`).join("")}</tbody></table>`
+    : `<div class="card-b"><p class="help">Aucun écart : ${esc(ui.env)} est strictement identique à ${REFS[ui.refKey].label}.</p></div>`}
+  </section>`}`;
+}
+
+/* ================= 7. ACCÈS & INVITATIONS EXTERNES ================= */
+function renderAcces() {
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Accès & Invitations externes</h1>${scopeBadge("sandbox")}<span class="pill ok">Testeurs externes & Public</span></div>
+      <p class="help">Uniquement ce qui ouvre l'expérience vers l'extérieur (testeurs invités et mot de passe public). Séparé des tests internes équipe.</p></div>
+    <div class="acts"><button class="btn primary" data-act="new-invite">+ Créer un lien testeur</button></div>
+  </div>
+  ${internalAlertBanner("vérifiez si vous voulez laisser un mode test interne allumé avant d'envoyer un lien externe")}
+  <div class="split-main">
+    <section class="card">
+      <div class="card-h"><h2>Invitations externes actives</h2><span class="pill ok">3 actives</span></div>
+      <table><thead><tr><th>Testeur</th><th>Statut</th><th>Validité</th><th>Usage</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><b>Marie L. (Soleure)</b></td><td><span class="pill ok">Disponible</span></td><td class="help">23–30 déc</td><td class="help">Unique</td><td><button class="btn sm" data-act="copy-inv">Copier lien</button></td></tr>
+        <tr><td><b>Testeurs presse DE</b></td><td><span class="pill blue">Activée (4)</span></td><td class="help">20–27 déc</td><td class="help">Multiple</td><td><button class="btn sm" data-act="copy-inv">Copier lien</button></td></tr>
+        <tr><td><b>Session Benoît 26 déc</b></td><td><span class="pill violet">Programmée</span></td><td class="help">26–28 déc</td><td class="help">Multiple</td><td><button class="btn sm" data-act="copy-inv">Copier lien</button></td></tr>
+      </tbody></table>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Accès public (Production)</h2><span class="pill ${ui.env === "Production" ? "ok" : ""}">${ui.env === "Production" ? "Actif en Prod" : "Visible en Prod"}</span></div>
+      <div class="card-b">
+        ${swRow("pubPass", "Protéger l'accès public par mot de passe", "Exige le mot de passe d'accueil hors lien d'invitation.")}
+        <p class="help" style="margin-top:8px">Les bacs à sable restent protégés par invitation ou connexion administrateur.</p>
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ================= 8. SUPERVISION : ALERTES & LATENCES (fidèle capture 1) ================= */
+function renderAlertes() {
+  const tab = ui.alertTab;
+  const series = [
+    ["stt", "STT", "#60A5FA", [12,11,10,12,11,10,11,12,13,11,22,42,35,33]],
+    ["rag", "RAG", "#FB923C", [42,45,38,48,54,44,41,38,40,36,38,39,36,39]],
+    ["llm", "LLM personnage", "#2DD4BF", [62,68,46,52,88,74,60,55,62,54,72,50,48,52]],
+    ["tts", "TTS", "#FACC15", [82,90,34,26,20,18,19,18,17,18,16,17,16,17]],
+    ["vid", "Vidéo", "#F472B6", [45,38,32,40,46,30,48,36,32,28,44,34,32,38]]
+  ];
+  const mul = ui.latStat === "p95" ? 1.15 : 1;
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Latences AVA interne & PostHog</h1><span class="pill brand">Deux sources</span></div>
+      <p class="help">AVA interne porte le diagnostic par tour ; PostHog complète avec les tendances agrégées.</p></div>
+    <div class="acts"><button class="btn" data-act="refresh-lat">Actualiser</button></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-atab="lat" aria-selected="${tab === "lat"}">Latences AVA & PostHog</button>
+    <button role="tab" data-atab="al" aria-selected="${tab === "al"}">Alertes 24 h & Telegram <span class="pill warn">1</span></button>
+    <button role="tab" data-atab="part" aria-selected="${tab === "part"}">Par partie</button>
+  </div>
+  ${tab === "lat" ? `
+  <section class="card" style="margin-bottom:13px"><div class="card-b stack" style="gap:9px">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      ${[["24h","24 heures"],["7j","7 jours"],["30j","30 jours"],["custom","Personnalisée"]].map(([k, l]) => `<button class="chip" data-lper="${k}" aria-pressed="${ui.latPeriod === k}">${l}</button>`).join("")}
+      <div style="margin-left:auto;display:flex;gap:6px;align-items:center">
+        <select class="in" style="width:190px;height:29px" data-lchar><option value="">Tous — Personnage (4)</option>${CHARS.map((c) => `<option ${ui.latChar===c.name?"selected":""}>${c.name}</option>`).join("")}</select>
+        <select class="in" style="width:130px;height:29px"><option>Tous — STT</option><option>Deepgram</option></select>
+        <select class="in" style="width:130px;height:29px"><option>Tous — TTS</option><option>ElevenLabs</option><option>Gradium</option></select>
+        <select class="in" style="width:140px;height:29px"><option>Tous — Appareil</option><option>Smartphone</option><option>Tablette</option><option>Ordinateur</option></select>
+        <button class="btn primary sm">Appliquer</button>
+      </div>
+    </div>
+  </div></section>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><span class="pill brand">AVA interne</span><span class="help">1789 tours vocaux · points par jour · Grand chiffre = médiane</span></div>
+  <div class="grid-4" style="margin-bottom:13px">
+    ${LAT_CARDS.map((c) => `<div class="kpi">
+      <div class="k-top"><span class="k-label"><span style="width:7px;height:7px;border-radius:50%;background:${c.col};display:inline-block"></span>${c.l}</span><span class="${c.good ? "trend-good" : "trend-bad"}">${c.tr}</span></div>
+      <div class="k-val">${ui.latStat === "p95" ? c.p95 : c.v}</div>
+      <div class="k-sub">${ui.latStat === "p95" ? `méd. ${c.v}` : `p95 ${c.p95}`} · ${c.n}</div>
+      ${sparkSvg(c.pts, c.col)}
+    </div>`).join("")}
+  </div>
+  <section class="card">
+    <div class="card-h">
+      <div><h2>Évolution des latences par étape</h2><div class="sub">Cliquez sur une pastille pour filtrer les courbes</div></div>
+      <div style="display:flex;gap:4px">
+        <button class="chip" data-lstat="p50" aria-pressed="${ui.latStat === "p50"}">Médiane (p50)</button>
+        <button class="chip" data-lstat="p95" aria-pressed="${ui.latStat === "p95"}">Pire 5 % (p95)</button>
+      </div>
+    </div>
+    <div class="card-b">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+        ${series.map(([id, l, col]) => {
+          const on = ui.latSeries.has(id);
+          return `<button class="pill" data-lser="${id}" style="cursor:pointer;${on ? `border-color:${col};color:var(--title)` : "opacity:.4"}"><span style="width:7px;height:7px;border-radius:50%;background:${col};display:inline-block"></span>${l}</button>`;
+        }).join("")}
+      </div>
+      <svg viewBox="0 0 800 180" style="width:100%;height:185px;display:block">
+        ${[30, 80, 130, 165].map((y, i) => `<line x1="36" y1="${y}" x2="790" y2="${y}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="30" y="${y+3}" text-anchor="end" fill="var(--help)" font-size="10">${["3.0s","2.0s","1.0s","0s"][i]}</text>`).join("")}
+        ${series.filter(([id]) => ui.latSeries.has(id)).map(([, , col, pts]) => {
+          const step = 740 / (pts.length - 1);
+          const d = pts.map((v, i) => `${i===0?"M":"L"}${(42 + i * step).toFixed(1)},${Math.max(12, 165 - Math.min(148, v * 1.45 * mul)).toFixed(1)}`).join(" ");
+          return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }).join("")}
+      </svg>
+    </div>
+  </section>`
+  : tab === "al" ? `<section class="card"><div class="card-h"><h2>Alertes 24 h & Telegram</h2><span class="pill warn">1 attention</span></div><div class="card-b"><div class="row"><div><span class="lab">Latence STT &gt; 1,0 s sur 3 tours consécutifs</span><p class="help">Aujourd'hui 09:42 · Production · Smartphone · Emma</p></div><span class="pill warn">À surveiller</span></div></div></section>`
+  : `<section class="card"><div class="card-h"><h2>Latences par partie</h2></div><div class="card-b"><p class="help">Classement des appels les plus lents avec accès direct à la trace du tour dans <a href="#/admin/diag">Traces & Notation IA →</a>.</p></div></section>`}`;
+}
+
+/* ================= 9. TESTS INTERNES & LABO (clairement isolé du public) ================= */
+function renderTestsInternes() {
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Modes de test interne</h1><span class="pill warn">Équipe uniquement · Jamais public</span></div>
+      <p class="help">Outils temporaires pour tester et améliorer les cinématiques, les extraits et le cadrage. Un bandeau ambre rappelle leur activation sur le Cockpit et sur Cinématiques.</p></div>
+  </div>
+  <div class="grid-2">
+    <section class="card internal-card">
+      <div class="card-h"><h2>Test cinématiques & extraits en appel</h2><span class="pill warn">Test interne</span></div>
+      <div class="card-b">
+        ${swRow("liveTestMode", "Mode test cinématiques & extraits (notes 0–5 + dictée)", "Affiche 6 pastilles 0 à 5 pendant chaque vidéo/extrait + bouton de commentaire vocal. Va uniquement dans cinematic_feedback, jamais au personnage ni au GM.", { amber: true, tag: "en mesure", tagTone: "warn" })}
+        <p class="help" style="margin-top:8px">Les notes et dictées recueillies s'analysent dans <a href="#/admin/decisions">Parties & Retours › Décisions vidéo →</a>.</p>
+      </div>
+    </section>
+    <section class="card internal-card">
+      <div class="card-h"><h2>Prototypes & Mesures temporaires</h2><span class="pill warn">À couper avant diffusion</span></div>
+      <div class="card-b">
+        ${selRow("phoneVidMode", "Présentation vidéo sur smartphone", "État : en mesure (?ecran=telephone).", [["contain", "Paysage adapté (défaut)"], ["portrait", "Portrait recadré avec pan tactile"]])}
+        ${rangeRow("phonePan", "Départ du cadrage portrait (%)", "0 = gauche · 50 = centre · 100 = droite.", 0, 100, 5, (v) => `${v} %`, { off: CUR.phoneVidMode !== "portrait" })}
+        ${swRow("protoSttCand", "Candidat acoustique barge-in", "Prototype de coupure locale avant confirmation texte.", { amber: true, tag: "prototype", tagTone: "warn" })}
+      </div>
+    </section>
+  </div>`;
+}
+
+/* ================= 10. SESSIONS (3 volets, 4 personnages) ================= */
+function renderSessions() {
+  const f = ui.sf;
+  const list = SESSIONS.filter((s) => (!f.q || norm(Object.values(s).join(" ")).includes(norm(f.q)))
+    && (!f.who || s.who.includes(f.who)) && (!f.dev || s.dev === f.dev) && (!f.lang || s.lang === f.lang));
+  const cur = list.find((s) => s.id === ui.sessId) || list[0] || null;
+  if (cur) ui.sessId = cur.id;
+  const it = ui.sessTab;
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Sessions</h1><span class="pill">${list.length} / ${SESSIONS.length} parties</span></div>
+      <p class="help">Filtre sur les 4 personnages (Max, Emma, Ava, Léo), badges d'état dans le fil et inspecteur à onglets.</p></div>
+    <div class="acts"><button class="btn" data-act="export-md">Exporter Markdown</button></div>
+  </div>
+  <div class="filter-strip">
+    <input type="search" class="in" data-sf="q" value="${esc(f.q)}" placeholder="Chercher nom, testeur, fin de partie…">
+    <select class="in" data-sf="who"><option value="">Tous personnages (4)</option>${CHARS.map((c) => `<option ${f.who===c.name?"selected":""}>${c.name}</option>`).join("")}</select>
+    <select class="in" data-sf="dev"><option value="">Tous appareils</option><option ${f.dev==="Ordinateur"?"selected":""}>Ordinateur</option><option ${f.dev==="Tablette"?"selected":""}>Tablette</option><option ${f.dev==="Smartphone"?"selected":""}>Smartphone</option></select>
+    <select class="in" data-sf="lang"><option value="">Toutes langues</option><option ${f.lang==="Français"?"selected":""}>Français</option><option ${f.lang==="Anglais"?"selected":""}>Anglais</option><option ${f.lang==="Allemand"?"selected":""}>Allemand</option></select>
+    ${(f.q||f.who||f.dev||f.lang) ? '<button class="btn ghost sm" data-act="clear-sf">Effacer</button>' : ""}
+  </div>
+  <div class="sess-grid">
+    <section class="card">
+      <div class="card-h"><h3>Parties (${list.length})</h3><span class="help">Plus récentes</span></div>
+      <div>${list.map((s) => `<div class="s-item ${cur && cur.id === s.id ? "on" : ""}">
+        <button class="s-btn" data-sess="${s.id}"><b>${esc(s.n)}</b><span class="help">${s.day}<br>${s.who} · ${s.dev} · ${s.lang}</span></button>
+        <span class="pill ${s.note === "—" ? "" : "ok"}">${s.note}</span>
+      </div>`).join("") || '<p class="help" style="padding:14px">Aucune partie.</p>'}</div>
+    </section>
+    <section class="card">
+      ${cur ? `<div class="card-h"><div><h2>${esc(cur.n)}</h2><div class="sub">${cur.env} · ${cur.dur} · p95 ${cur.p95}</div></div><span class="pill ok">${cur.end}</span></div>
+        <div class="card-b">${cur.turns.map((t) => `<div class="turn ${t.r === "char" ? "char" : ""}">
+          <div class="turn-head"><b>${t.r === "user" ? "Joueur" : cur.who.split(",")[0]}</b>
+            ${t.r === "char" ? `<div class="turn-badges"><span class="pill mono">${t.ms}</span><span class="pill violet">${t.emo}</span><span class="pill blue">RAG ${t.rag}</span>${t.vid ? `<span class="pill ${t.vid.includes("refusée") ? "warn" : "ok"}">${t.vid}</span>` : ""}</div>` : ""}
+          </div><p>${esc(t.txt)}</p>
+        </div>`).join("")}</div>` : '<div class="card-b"><p class="help">Sélectionnez une partie.</p></div>'}
+    </section>
+    <section class="card">
+      ${cur ? `<div class="tabs" style="margin:0;padding:0 8px">
+        ${[["res","Résumé"],["gm","GM"],["vid","Vidéos"],["tech","Tech"]].map(([k, l]) => `<button data-stab="${k}" aria-selected="${it === k}" style="padding:7px 9px;font-size:12px">${l}</button>`).join("")}
+      </div>
+      <div class="card-b">
+        ${it === "res" ? `<dl class="kv"><dt>Environnement</dt><dd>${cur.env}</dd><dt>Personnages</dt><dd>${cur.who}</dd><dt>Appareil</dt><dd>${cur.dev}</dd><dt>Langue</dt><dd>${cur.lang}</dd><dt>Durée</dt><dd>${cur.dur}</dd><dt>Fin</dt><dd>${cur.end}</dd><dt>Note</dt><dd>${cur.note}</dd><dt>Vidéos</dt><dd>${cur.vids}</dd></dl>`
+        : it === "gm" ? `<dl class="kv"><dt>Engagement</dt><dd>+2 (stable)</dd><dt>Hostilité</dt><dd>Aucune</dd><dt>Délai GM</dt><dd>1,1 s</dd></dl>`
+        : it === "vid" ? `<p class="help" style="margin-bottom:8px">${cur.vids} vidéo(s) jouée(s).</p><a class="btn" style="width:100%" href="#/admin/decisions">Ouvrir Décisions vidéo →</a>`
+        : `<dl class="kv"><dt>Voix</dt><dd>ElevenLabs · ${CUR["el.model"]}</dd><dt>1er son p95</dt><dd>${cur.p95}</dd></dl><div style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><a class="btn sm" href="#/admin/diag">Traces d'un tour →</a><a class="btn sm" href="#/admin/labo">Envoyer au Labo RAG →</a></div>`}
+      </div>` : ""}
+    </section>
+  </div>`;
+}
+
+/* ================= 11. VOIX & ÉCOUTE (TTS/STT) ================= */
+function renderVoix() {
+  const tab = ui.voixTab, p = ui.ttsProv;
+  const provs = [["el","ElevenLabs",true],["gr","Gradium",false],["fi","Fish Audio",false],["ca","Cartesia",false]];
+  const keys = ["el.model","el.speed","el.stab","el.sim","el.style","el.boost"];
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>Voix & Écoute (TTS / STT)</h1>${scopeBadge("sandbox")}</div>
+      <p class="help">Réglages techniques des moteurs TTS et STT. Les essais comparatifs d'écoute sont dans <a href="#/admin/labo">Tests internes › Essais voix</a>.</p></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-vtab="tts" aria-selected="${tab === "tts"}">Synthèse vocale (TTS)</button>
+    <button role="tab" data-vtab="stt" aria-selected="${tab === "stt"}">Écoute (STT) & Dictionnaire</button>
+  </div>
+  ${tab === "tts" ? `${depthBar(keys)}
+  <div class="split-main">
+    <div class="stack">
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${provs.map(([k, l, on]) => `<button class="chip" data-prov="${k}" aria-pressed="${p === k}">${l}${on ? ' <span class="dot ok" style="display:inline-block"></span>' : ""}</button>`).join("")}</div>
+      <section class="card">
+        <div class="card-h"><h2>${provs.find((x) => x[0] === p)[1]}</h2>${p === "el" ? '<span class="pill ok">Actif (4 personnages)</span>' : '<span class="pill">Non actif</span>'}</div>
+        <div class="card-b">
+          ${p === "el" ? `
+            ${selRow("el.model", "Modèle de voix", "Eleven v4 Turbo / Flash : rapide · Multilingual v2 : diction posée.", [["v4t","Eleven v4 Turbo"],["ml2","Multilingual v2"],["flash","Flash v2.5"]])}
+            ${rangeRow("el.speed", "Vitesse de diction", "1,00 : vitesse normale.", 0.7, 1.2, 0.02, (v) => Number(v).toFixed(2).replace(".", ","))}
+            ${ui.depth !== "e" ? `
+              ${rangeRow("el.stab", "Stabilité (stability)", "Bas : expressif · Haut : constant.", 0, 1, 0.02, (v) => Number(v).toFixed(2).replace(".", ","))}
+              ${rangeRow("el.sim", "Ressemblance voix", "", 0, 1, 0.05, (v) => Number(v).toFixed(2).replace(".", ","))}
+              ${rangeRow("el.style", "Jeu théâtral (style)", "", 0, 1, 0.02, (v) => Number(v).toFixed(2).replace(".", ","))}
+              ${swRow("el.boost", "Présence renforcée (speaker boost)", "")}
+            ` : `<p class="help" style="padding-top:8px">Stabilité, ressemblance, style et boost sont dans <b>+ Réglages fins</b>.</p>`}
+          ` : `<p class="help">Réglages fins spécifiques à ${provs.find((x) => x[0] === p)[1]}.</p>`}
+        </div>
+      </section>
+    </div>
+    <div class="sticky-side">
+      <section class="card">
+        <div class="card-h"><h2>Écoute rapide</h2><span class="pill">Preview</span></div>
+        <div class="card-b stack" style="gap:9px">
+          <textarea class="in" rows="3">Il pleuvait fort ce soir-là, Ava n'a rien voulu me dire avant de partir.</textarea>
+          <div style="display:flex;gap:7px"><select class="in" style="flex:1">${CHARS.map((c) => `<option>${c.name} (FR)</option>`).join("")}</select><button class="btn primary" data-act="preview-voice">${IC.play} Écouter</button></div>
+        </div>
+      </section>
+    </div>
+  </div>`
+  : `<section class="card"><div class="card-h"><h2>Écoute du joueur (STT)</h2><span class="pill ok">Deepgram Nova-3 actif</span></div><div class="card-b"><p class="help" style="margin-bottom:8px">Écoute calée sur la langue de session (fr, en, de). Dictionnaire de noms propres :</p><textarea class="in" rows="4">Ava\nMax\nEmma\nLéo\nPeter\nSoleure</textarea></div></section>`}`;
+}
+
+function renderGeneric(p) {
+  const ti = ui.subTab[p.id] || 0;
+  return `<div class="page-head">
+    <div><div class="title-row"><h1>${esc(p.t)}</h1>${scopeBadge(p.scope)}</div><p class="help">${esc(p.d)}</p></div>
+  </div>
+  ${p.tabs ? `<div class="tabs">${p.tabs.map((l, i) => `<button data-gtab="${i}" aria-selected="${i === ti}">${esc(l)}</button>`).join("")}</div>` : ""}
+  <div class="grid-2">
+    <section class="card ${p.internal ? "internal-card" : ""}"><div class="card-h"><h2>${esc(p.tabs ? p.tabs[ti] : p.t)}</h2><span class="pill">Gabarit V3 · Essentiel par défaut</span></div>
+      <div class="card-b"><p class="help">Suit le même gabarit que les 10 écrans prototypés : Essentiel en tête, filtres + Réglages fins / + Expert / Spécifique à cet env, et prise en compte native des 4 personnages (Max, Emma, Ava, Léo).</p></div>
+    </section>
+    <section class="card"><div class="card-h"><h2>Anciens onglets regroupés ici</h2></div>
+      <div class="card-b"><ul style="margin:0;padding-left:18px;font-size:12.5px">${MAP36.filter((m) => m[4] === p.id).map((m) => `<li style="padding:3px 0"><b>${m[0]} › ${m[1]}</b> <span class="pill">${m[5]}</span></li>`).join("") || "<li>Page transversale</li>"}</ul></div>
+    </section>
+  </div>`;
+}
+
+/* ================= Vues méta : Comparatif + WCAG + Table 36 + 5 Scénarios ================= */
+const lum = (c) => { const x = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); x.fillStyle = c; x.fillRect(0,0,1,1); const d = [...x.getImageData(0,0,1,1).data].slice(0,3).map((v)=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}); return .2126*d[0]+.7152*d[1]+.0722*d[2]; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m,n)=>n-m); return (x+.05)/(y+.05); };
+
+function renderCompare() {
+  const cs = getComputedStyle(document.documentElement), g = (n) => cs.getPropertyValue("--" + n).trim();
+  const pairs = [
+    ["Titre sur carte", "title", "card", 4.5], ["Texte courant sur carte", "text", "card", 4.5],
+    ["Texte d'aide sur carte", "help", "card", 4.5], ["Contour de champ sur carte", "field-line", "card", 3.0],
+    ["Contour de champ sur fond champ", "field-line", "field", 3.0]
+  ];
+  return `<div class="wide-content stack">
+    <div class="page-head"><div><h1>Évolution V3 · Comparatif B1 / V2 / V3</h1><p class="help">Intègre tous les retours d'Ulrich (23 déc 2026) : look cinéma des captures, 4 personnages, zéro redondance, Essentiel par défaut, Tests internes séparés.</p></div>
+      <button class="btn" data-act="theme">Basculer thème (${document.documentElement.dataset.theme === "dark" ? "Clair" : "Sombre"})</button></div>
+    <section class="card"><div style="overflow-x:auto"><table>
+      <thead><tr><th>Axe</th><th>B1 (Claude)</th><th>V2 (précédente)</th><th>V3 (actuelle)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Identité visuelle</b></td><td>Tout en rouge, 1 colonne</td><td>Bleu-slate générique</td><td><b>Noir charbon cinéma + rouge Ava</b> + palette multi-couleurs sémantique (captures 1 & 2)</td></tr>
+        <tr><td><b>Redondances</b></td><td>Éparpillé sur 26 pages</td><td>Cockpit dupliquait 7 réglages</td><td><b>Zéro redondance</b> : Cockpit en lecture seule (+ coupe-circuit d'urgence seul), 1 source de vérité par réglage</td></tr>
+        <tr><td><b>Diffusion & Festival</b></td><td>4 pages séparées</td><td>5 pages avec doublons</td><td><b>3 pages nettes</b> : Festival & Capacité · Appareils & Langues · Accès & Invitations</td></tr>
+        <tr><td><b>Personnages</b></td><td>1 perso / 4 pages</td><td>Sélecteur Max/Emma</td><td><b>4 colonnes côte à côte (Max, Emma, Ava, Léo)</b> + 4 personnages prévus partout (Appareils, Sessions, Latences, Cockpit)</td></tr>
+        <tr><td><b>Profondeur par défaut</b></td><td>Accordéons fermés</td><td>« Tout voir » par défaut</td><td><b>« Essentiel » par défaut partout</b> + <b>« Spécifique à cet env »</b> vs référence commutable (Prod / sandbox-ulrich)</td></tr>
+        <tr><td><b>Test interne vs Externe</b></td><td>Mélangé dans Cinématiques</td><td>Mélangé</td><td><b>Pôle ambre « Tests internes & Labo »</b> + bandeau discret uniquement quand un mode test est actif</td></tr>
+      </tbody></table></div></section>
+    <section class="card"><div class="card-h"><h2>Contrastes WCAG AA mesurés en direct (${document.documentElement.dataset.theme === "dark" ? "sombre" : "clair"})</h2><span class="pill ok">Conformité vérifiée</span></div>
+      <table><thead><tr><th>Paire mesurée</th><th>Minimum AA</th><th>Ratio V3</th><th>Verdict</th></tr></thead>
+      <tbody>${pairs.map(([l, a, b, m]) => { const r = contrast(g(a), g(b)); return `<tr><td>${l}</td><td class="mono">${m.toFixed(1)} : 1</td><td class="mono"><b>${r.toFixed(2)} : 1</b></td><td><span class="pill ${r >= m ? "ok" : "brand"}">${r >= m ? "Conforme" : "Insuffisant"}</span></td></tr>`; }).join("")}</tbody></table>
+    </section>
+  </div>`;
+}
+
+function renderMap36() {
+  const q = norm(ui.mapQ);
+  const rows = MAP36.map((m, i) => [i + 1, ...m]).filter((r) => !q || norm(r.join(" ")).includes(q));
+  return `<div class="wide-content stack">
+    <div class="page-head"><div><h1>Correspondance intégrale des 36 onglets (V3)</h1><p class="help">Aucune perte : chaque onglet actuel a une destination unique et une portée explicite.</p></div>
+      <input class="in" style="width:270px" type="search" id="map-q" value="${esc(ui.mapQ)}" placeholder="Filtrer (ex. Festival, TTS, Test…)"></div>
+    <section class="card"><div style="overflow-x:auto"><table>
+      <thead><tr><th>#</th><th>Actuel (36 onglets)</th><th>Destination V3 (unique)</th><th>Portée</th></tr></thead>
+      <tbody>${rows.map(([n, g, t, , v3, id, sc]) => `<tr><td class="mono">${n}</td><td>${g} › <b>${t}</b></td><td><a href="#/admin/${id}">${v3}</a></td><td><span class="pill ${sc.includes("Partagé") || sc.includes("Test") ? "warn" : sc.includes("Externe") ? "ok" : sc.includes("Isolé") ? "violet" : ""}">${sc}</span></td></tr>`).join("")}</tbody>
+    </table></div></section>
+  </div>`;
+}
+
+function renderScenarios() {
+  return `<div class="wide-content stack">
+    <div class="page-head"><div><h1>5 scénarios de test V3</h1><p class="help">Vérifie qu'on trouve chaque action rapidement sans redondance ni confusion Test interne / Externe.</p></div></div>
+    <section class="card"><div class="card-b">
+      ${SCENARIOS.map((s, i) => {
+        const r = ex.res[i];
+        return `<div class="row"><div><span class="lab">${i + 1}. ${s.t}</span><p class="help">${s.q}</p>
+          <p class="help" style="margin-top:3px;color:var(--title)">${r ? `${r.ok ? "Réussi" : "Abandonné"} en ${r.s} s · ${r.p} page(s) · ${r.f ? "avec" : "sans"} recherche` : "Pas encore essayé."}</p></div>
+          <button class="btn ${r ? "" : "primary"}" data-start-ex="${i}">${r ? "Refaire" : "Lancer"}</button></div>`;
+      }).join("")}
+    </div></section>
+  </div>`;
+}
+
+/* ================= Rendu global ================= */
+function render() {
+  const views = [["admin","Admin V3"],["compare","Comparatif & WCAG"],["map","Table des 36 onglets"],["scenarios","5 scénarios"]];
+  $("#meta-nav").innerHTML = views.map(([v, l]) => `<a href="#/${v === "admin" ? "admin/" + ui.page : v}" ${ui.view === v ? 'aria-current="page"' : ""}>${l}</a>`).join("");
+  $("#coach-slot").innerHTML = ex.on ? `<div class="coach"><div><strong>Scénario ${ex.i + 1}/5 · ${SCENARIOS[ex.i].t} :</strong> ${SCENARIOS[ex.i].q}</div><button class="btn sm" data-act="abort-ex">Abandonner</button></div>` : "";
+  if (ui.view !== "admin") {
+    $("#root").innerHTML = ui.view === "compare" ? renderCompare() : ui.view === "map" ? renderMap36() : renderScenarios();
+    renderSaveBar();
+    return;
+  }
+  const p = getPage(ui.page), isProd = ui.env === "Production", internalOn = activeInternalTests().length;
+  const sideNav = `<a class="nav-item" href="#/admin/cockpit" ${p.id === "cockpit" ? 'aria-current="page"' : ""}>${IC.cockpit}<span>Cockpit</span></a>` +
+    POLES.map((po) => {
+      if (po.techOnly && ui.teamMode) return `<div class="pole"><button class="pole-label pole-toggle" data-act="toggle-tech"><span>${po.name} (masqué · Vue Équipe)</span><span>+</span></button></div>`;
+      return `<div class="pole"><div class="pole-label ${po.internal ? "internal" : ""}"><span style="display:inline-flex;align-items:center;gap:6px"><span class="pdot" style="background:${po.dot}"></span>${po.name}</span>${po.internal && internalOn ? `<span class="pill warn" style="padding:0 5px;font-size:10px">${internalOn} ON</span>` : ""}</div>
+        ${po.pages.map((pg) => `<a class="nav-item ${po.internal ? "internal-item" : ""}" href="#/admin/${pg.id}" ${p.id === pg.id ? 'aria-current="page"' : ""}>${IC[pg.ic]}<span>${pg.t}</span>${pg.badge ? `<span class="badge-mini">${pg.badge}</span>` : ""}${pg.dot ? `<span class="dot ${pg.dot}"></span>` : ""}</a>`).join("")}
+      </div>`;
+    }).join("");
+
+  const body = p.id === "cockpit" ? renderCockpit() : p.id === "personnages" ? renderPersonnages()
+    : p.id === "appel" ? renderAppel() : p.id === "videos" ? renderVideos()
+    : p.id === "festival" ? renderFestival() : p.id === "appareils-langues" ? renderAppareilsLangues()
+    : p.id === "acces" ? renderAcces() : p.id === "alertes" ? renderAlertes()
+    : p.id === "tests-internes" ? renderTestsInternes() : p.id === "sessions" ? renderSessions()
+    : p.id === "voix" ? renderVoix() : renderGeneric(p);
+
+  $("#root").innerHTML = `<div class="env-strip ${isProd ? "prod" : ""}"></div>
+  <div class="shell">
+    <aside class="side" aria-label="Menu principal">
+      <div class="side-head"><div class="logo">A</div><div><div class="name">Où est Ava ?</div><div class="sub">Administration V3</div></div></div>
+      <div class="side-scroll">${sideNav}</div>
+      <div class="side-foot">
+        <a class="nav-item" href="#/admin/aide" ${p.id === "aide" ? 'aria-current="page"' : ""}>${IC.book}<span>Mode d'emploi & Schéma</span></a>
+        <div class="mode-switch" role="group" aria-label="Densité du menu">
+          <button data-team="1" aria-pressed="${ui.teamMode}">Vue Équipe</button>
+          <button data-team="0" aria-pressed="${!ui.teamMode}">Vue Complète</button>
+        </div>
+      </div>
+    </aside>
+    <div class="main-col">
+      <header class="topbar">
+        <button class="btn menu-btn" data-act="menu">Menu</button>
+        <div class="crumb">${p.pole ? `<span>${p.pole}</span><span>/</span>` : ""}<b>${p.t}</b></div>
+        <button class="search-btn" data-act="search">${IC.search}<span>Chercher un réglage…</span><kbd>⌘K</kbd></button>
+        <div class="top-right">
+          <div class="env-pill ${isProd ? "prod" : ""}">
+            <span class="dot ${isProd ? "ok" : "violet"}"></span>
+            <select id="env-sel" aria-label="Environnement actif">${["Sandbox — Ulrich","Sandbox — Romed","Sandbox — Benoît","Sandbox — Julien","Production"].map((e) => `<option ${e === ui.env ? "selected" : ""}>${e}</option>`).join("")}</select>
+          </div>
+          <button class="btn" data-act="test-self">${IC.ext} Tester</button>
+          <a class="btn" href="#/admin/acces">Inviter</a>
+          <button class="btn icon" data-act="theme" aria-label="Changer de thème">${document.documentElement.dataset.theme === "dark" ? IC.sun : IC.moon}</button>
+        </div>
+      </header>
+      <main class="content">${body}</main>
+    </div>
+  </div>`;
+  renderSaveBar();
+}
+
+function renderSaveBar() {
+  const dirty = ui.view === "admin" ? dirtyKeys() : [];
+  if (!dirty.length) { $("#save-slot").innerHTML = ""; return; }
+  $("#save-slot").innerHTML = `<div class="savebar" role="region" aria-label="Modifications en attente">
+    <strong style="color:var(--title)">${dirty.length} ${dirty.length > 1 ? "modifications non enregistrées" : "modification non enregistrée"}</strong>
+    <span class="help">dans ${esc(ui.env)}</span>
+    <div style="margin-left:auto;display:flex;gap:7px">
+      <button class="btn ghost sm" data-act="toggle-diff">${ui.diffOpen ? "Masquer" : "Voir"} le détail</button>
+      <button class="btn sm" data-act="cancel">Annuler</button>
+      <button class="btn primary sm" data-act="save">Enregistrer</button>
+    </div>
+    ${ui.diffOpen ? `<div class="diff"><ul>${dirty.map((k) => `<li><b>${esc(META[k]?.l || k)}</b> : ${esc(fmtVal(SAVED[k]))} → <b style="color:var(--title)">${esc(fmtVal(CUR[k]))}</b></li>`).join("")}</ul></div>` : ""}
+  </div>`;
+}
+
+/* ================= Recherche ⌘K ================= */
+const SINDEX = [
+  ...ALL_PAGES.map((p) => ({ t: p.t, sub: p.pole || "Page", k: `${p.t} ${p.pole} ${p.d}`, h: `#/admin/${p.id}` })),
+  ...MAP36.map((m) => ({ t: `${m[0]} › ${m[1]}`, sub: `Ancien onglet → ${m[3]}`, k: m.join(" "), h: `#/admin/${m[4]}` })),
+  ...Object.entries(META).map(([k, m]) => ({ t: m.l, sub: `Réglage → ${getPage(m.p).t}`, k: `${m.l} ${k}`, h: `#/admin/${m.p}?r=${k}` }))
+];
+let sh = [];
+function openSearch() { ex.usedSearch = true; $("#sq").value = ""; ui.searchIdx = 0; drawHits(); $("#search-dlg").showModal(); $("#sq").focus(); }
+function drawHits() {
+  const q = norm($("#sq").value);
+  sh = (q ? SINDEX.filter((x) => norm(x.k).includes(q)) : SINDEX.slice(0, 10)).slice(0, 12);
+  ui.searchIdx = Math.min(ui.searchIdx, Math.max(0, sh.length - 1));
+  $("#shits").innerHTML = sh.map((x, i) => `<li data-hi="${i}" aria-selected="${i === ui.searchIdx}"><div><b>${esc(x.t)}</b><div class="help">${esc(x.sub)}</div></div><span class="help">↵</span></li>`).join("");
+  $("#scount").textContent = sh.length ? `${sh.length} résultat(s) · Flèches + Entrée` : "Aucun résultat.";
+}
+
+/* ================= Routeur & Garde ================= */
+function checkScenario() {
+  if (!ex.on) return;
+  if (SCENARIOS[ex.i].ok()) {
+    ex.res[ex.i] = { ok: true, s: Math.round((Date.now() - ex.t0) / 1000), p: Math.max(0, ex.pages - 1), f: ex.usedSearch };
+    ex.on = false; CUR = { ...BASE_ULRICH }; SAVED = { ...BASE_ULRICH };
+    toast("Scénario réussi !"); location.hash = "#/scenarios";
+  }
+}
+function route() {
+  const [path, qs] = (location.hash.slice(2) || "admin/cockpit").split("?");
+  const [v, id] = path.split("/");
+  const sp = new URLSearchParams(qs);
+  if (v === "compare" || v === "map" || v === "scenarios") { ui.view = v; }
+  else {
+    ui.view = "admin"; ui.page = getPage(id).id;
+    if (sp.get("tab") && ui.page === "appareils-langues") ui.diffTab = sp.get("tab");
+    if (ex.on) ex.pages++;
+  }
+  document.body.classList.remove("nav-open");
+  render();
+  const r = sp.get("r");
+  if (r) { const el = $(`[data-rid="${r}"]`); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("hit"); } }
+}
+function goHash(h) {
+  const target = h.slice(2).split("?")[0];
+  if (dirtyKeys().length && ui.view === "admin" && target !== `admin/${ui.page}`) {
+    const dlg = $("#ask-dlg");
+    $("#ask-t").textContent = "Modifications non enregistrées";
+    $("#ask-p").textContent = "Enregistrer ou abandonner avant de quitter cette page ?";
+    $("#ask-a").innerHTML = `<button class="btn ghost" id="a-stay">Rester</button><button class="btn" id="a-drop">Abandonner</button><button class="btn primary" id="a-save">Enregistrer et continuer</button>`;
+    $("#a-stay").onclick = () => dlg.close();
+    $("#a-drop").onclick = () => { CUR = { ...SAVED }; dlg.close(); location.hash = h; };
+    $("#a-save").onclick = () => { SAVED = { ...CUR }; dlg.close(); toast("Modifications enregistrées."); checkScenario(); if (!ex.on) location.hash = h; };
+    dlg.showModal();
+  } else { location.hash = h; }
+}
+
+/* ================= Événements ================= */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href^='#/']");
+  if (a) { e.preventDefault(); goHash(a.getAttribute("href")); return; }
+  const t = e.target.closest("[data-act],[data-ctab],[data-vidtab],[data-difftab],[data-atab],[data-depth],[data-vtab],[data-prov],[data-lper],[data-lstat],[data-lser],[data-sess],[data-open-sess],[data-stab],[data-gtab],[data-team],[data-align],[data-revert],[data-hi],[data-start-ex]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.ctab) { ui.charTab = d.ctab; render(); }
+  else if (d.vidtab) { ui.vidTab = d.vidtab; render(); }
+  else if (d.difftab) { ui.diffTab = d.difftab; render(); }
+  else if (d.atab) { ui.alertTab = d.atab; render(); }
+  else if (d.depth) { ui.depth = d.depth; render(); }
+  else if (d.vtab) { ui.voixTab = d.vtab; render(); }
+  else if (d.prov) { ui.ttsProv = d.prov; render(); }
+  else if (d.lper) { ui.latPeriod = d.lper; render(); }
+  else if (d.lstat) { ui.latStat = d.lstat; render(); }
+  else if (d.lser) { ui.latSeries.has(d.lser) ? ui.latSeries.delete(d.lser) : ui.latSeries.add(d.lser); render(); }
+  else if (d.sess) { ui.sessId = d.sess; ex.openedSess = d.sess; render(); checkScenario(); }
+  else if (d.openSess) { ui.sessId = d.openSess; ex.openedSess = d.openSess; goHash("#/admin/sessions"); checkScenario(); }
+  else if (d.stab) { ui.sessTab = d.stab; render(); }
+  else if (d.gtab) { ui.subTab[ui.page] = Number(d.gtab); render(); }
+  else if (d.team) { ui.teamMode = d.team === "1"; render(); toast(ui.teamMode ? "Vue Équipe : Moteurs IA repliés (Tests internes visibles)." : "Vue Complète : tous les pôles visibles."); }
+  else if (d.align) { CUR[d.align] = refData()[d.align]; render(); toast(`Aligné sur ${REFS[ui.refKey].label} (à enregistrer).`); }
+  else if (d.revert) { CUR[d.revert] = SAVED[d.revert]; render(); }
+  else if (d.hi) { $("#search-dlg").close(); goHash(sh[Number(d.hi)].h); }
+  else if (d.startEx) {
+    CUR = { ...BASE_ULRICH }; SAVED = { ...BASE_ULRICH }; ui.depth = "e";
+    Object.assign(ex, { on: true, i: Number(d.startEx), t0: Date.now(), pages: 0, usedSearch: false, openedSess: null });
+    location.hash = "#/admin/aide";
+  } else if (d.act === "theme") {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    render();
+  } else if (d.act === "menu") { document.body.classList.toggle("nav-open"); }
+  else if (d.act === "search") { openSearch(); }
+  else if (d.act === "toggle-tech") { ui.teamMode = false; render(); }
+  else if (d.act === "toggle-diff") { ui.diffOpen = !ui.diffOpen; renderSaveBar(); }
+  else if (d.act === "cancel") { CUR = { ...SAVED }; ui.diffOpen = false; render(); toast("Modifications annulées."); }
+  else if (d.act === "save") { const n = dirtyKeys().length; SAVED = { ...CUR }; ui.diffOpen = false; render(); toast(`${n} modification(s) enregistrée(s) (simulation).`); checkScenario(); }
+  else if (d.act === "reset-appel") { ["duration","handsFree","barge","quiz","quizVoice","eos","hesit","bargeWords","shortcut","news"].forEach((k)=>CUR[k]=refData()[k]); render(); toast(`Appel & Rythme aligné sur ${REFS[ui.refKey].label}.`); }
+  else if (d.act === "test-self") { toast(`Ouverture de l'expérience dans « ${ui.env} » (simulation).`); }
+  else if (d.act === "sync-notion") { toast("Sync Notion simulée (base Caractères lecture seule, touche la Prod)."); }
+  else if (d.act === "preview-voice") { toast(`Lecture d'essai simulée (${ui.ttsProv.toUpperCase()} · vitesse ${CUR["el.speed"]}).`); }
+  else if (d.act === "clear-sf") { ui.sf = { q: "", who: "", dev: "", lang: "" }; render(); }
+  else if (d.act === "export-md" || d.act === "export-csv") { toast("Export préparé (simulation)."); }
+  else if (d.act === "add-station") { toast("Création d'un lien station simulée (code montré une seule fois)."); }
+  else if (d.act === "new-invite" || d.act === "copy-inv") { toast("Lien d'invitation testeur externe copié (simulation)."); }
+  else if (d.act === "refresh-lat") { toast("Latences AVA interne & PostHog actualisées (simulation)."); }
+  else if (d.act === "abort-ex") { ex.res[ex.i] = { ok: false, s: Math.round((Date.now() - ex.t0)/1000), p: Math.max(0, ex.pages - 1), f: ex.usedSearch }; ex.on = false; location.hash = "#/scenarios"; }
+});
+
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.id === "sq") { ui.searchIdx = 0; drawHits(); return; }
+  if (t.id === "map-q") { ui.mapQ = t.value; render(); $("#map-q")?.focus(); return; }
+  if (t.dataset.sf === "q") { ui.sf.q = t.value; render(); $('[data-sf="q"]')?.focus(); return; }
+  const k = t.dataset.k;
+  if (k && t.type === "range") { CUR[k] = Number(t.value); render(); }
+  else if (k && t.type === "number") { if (t.value !== "") { CUR[k] = Number(t.value); renderSaveBar(); } }
+  else if (k && t.tagName === "TEXTAREA") { CUR[k] = t.value; renderSaveBar(); }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.id === "env-sel") {
+    ui.env = t.value;
+    if (ui.env === "Production") { ui.refKey = "ulrich"; CUR = { ...BASE_PROD }; SAVED = { ...BASE_PROD }; }
+    else { ui.refKey = "prod"; CUR = { ...BASE_ULRICH }; SAVED = { ...BASE_ULRICH }; }
+    render(); toast(`Environnement actif : ${ui.env}`); return;
+  }
+  if (t.id === "ref-sel") { ui.refKey = t.value; render(); return; }
+  if (t.dataset.lchar !== undefined) { ui.latChar = t.value; render(); return; }
+  if (t.dataset.sf && t.dataset.sf !== "q") { ui.sf[t.dataset.sf] = t.value; render(); return; }
+  const k = t.dataset.k;
+  if (!k) return;
+  const val = t.type === "checkbox" ? t.checked : t.value;
+  CUR[k] = val;
+  if (META[k]?.instant) { SAVED[k] = val; toast(`${META[k].l} appliqué immédiatement.`); }
+  render();
+  checkScenario();
+});
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); return; }
+  if (e.target.id === "sq") {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (sh.length) { ui.searchIdx = (ui.searchIdx + (e.key === "ArrowDown" ? 1 : sh.length - 1)) % sh.length; drawHits(); } }
+    if (e.key === "Enter" && sh[ui.searchIdx]) { e.preventDefault(); $("#search-dlg").close(); goHash(sh[ui.searchIdx].h); }
+  }
+});
+$("#search-dlg").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
