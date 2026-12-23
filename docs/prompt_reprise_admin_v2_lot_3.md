@@ -20,7 +20,7 @@ Un essai raté ou long de plus d'une minute change la maquette avant le code.
 ---
 
 Projet Ava, dépôt `memoways/ava-proto1`, checkout canonique `/Users/ulrich/CodeProjects/memoways/ava-proto1`, sans worktree, main à
-jour et contenant le lot 2 (« Nouvel admin, lot 2 » dans le CHANGELOG). Réalise ce lot, et seulement ce lot, jusqu'à la fusion sur main,
+jour et contenant l'harmonisation (« Nouvel admin, harmonisation sur la V4 » dans le CHANGELOG). Réalise ce lot, et seulement ce lot, jusqu'à la fusion sur main,
 puis arrête-toi. Réponds en français simple et court. Un seul agent à la fois sur Ava : si un autre chat y travaille, dis-le et arrête-toi.
 
 ## Règle n° 1
@@ -32,7 +32,7 @@ réglage changée, aucune migration, aucune fonction serveur, aucune écriture e
 ## À lire
 
 `CLAUDE.md`, `AGENTS.md`, début de `docs/etat_courant.md` et du CHANGELOG, `docs/plan_admin_v2.md` (règles d'écran, « Les deux pages
-jugées trop touffues », garde-fous, points délicats, vérification, lots 1 et 2 livrés), les cinq pages dans
+jugées trop touffues », garde-fous, points délicats, vérification, lots 1 et 2 et harmonisation livrés), les cinq pages dans
 `docs/maquettes/admin_v4.html`, leurs lignes dans `docs/inventaire_reglages_admin.json` et `docs/inventaire_fonctions_admin.json`.
 Code : `src/pages/admin-v2/panels.tsx`, `src/components/adminV2/`, `src/services/adminSettingsRow.ts`,
 `src/components/adminV2/redonePages.ts`, et les panneaux actuels des quatre pages existantes.
@@ -43,7 +43,8 @@ Une page à la fois, dans cet ordre. Si le temps manque, s'arrêter entre deux p
 
 1. Cadrage d'environ 10 lignes. Références avant modification, comme au lot 2.
 2. **Accès & invitations** (5 réglages, 25 fonctions), la plus petite : elle fixe la façon de faire.
-3. **Festival & places** (18 réglages, 43 fonctions). Les places restent affichées même si le rapport de budget est en erreur.
+3. **Festival & places** : déjà refaite le 23 décembre (`src/pages/admin-v2/festival/`). Y porter seulement les corrections venues des
+   essais. Ses quatre graphiques « nouveau » attendent des données par heure et par poste qui n'existent pas : ne pas les inventer.
 4. **Appareils** (6 réglages, 24 fonctions). Trois cartes, le résultat réel et sa raison, un seul tableau des voix. **Max et Emma
    seulement** : les quatre personnages attendent la fin des tests du 29 décembre.
 5. **Langues** (16 réglages, 96 fonctions). Publier, Traduire, Écouter et parler. Un seul état parent : les traductions chargées
@@ -57,6 +58,7 @@ Pour chaque page :
   panneau utilise aussi. Ses tests restent verts sans modification.
 - Tout enregistrement passe par `saveAdminSettingChanges`, ou par la fonction propre du panneau pour ce qu'il refuse (tables,
   invitations, mot de passe public). Montrer `adjusted`. Même objet enregistré que l'admin actuel : test par clé.
+- Reprendre l'habillage et les morceaux déjà là (`docs/plan_admin_v2.md`, « Harmonisation sur la V4 ») plutôt que d'en créer.
 - Inscrire la page dans `REDONE_PAGES` : le test d'inventaire devient bloquant.
 - Relire la page code ouvert à côté : calcul de chaque chiffre, statuts des filtres, règles des textes au survol.
 - Barre d'enregistrement avec les changements (avant → après) ; brouillon protégé ; confirmation avant une action qui efface.

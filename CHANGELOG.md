@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin, harmonisation sur la V4] — 2026-12-23
+
+### Added
+- `src/components/adminV2/admin-v2-panels.css` : habillage des 38 panneaux dans le nouvel admin (couleurs, cartes, champs, tableaux, texte jamais sous 13 px).
+- Décisions vidéo refaite (`src/pages/admin-v2/decisions/`) : une couleur par thème, une seule échelle, survol, chiffres en tableau, synthèse en barres.
+- Festival & places refaite (`src/pages/admin-v2/festival/`) : places, minutes et coût avec jauge, coupe-circuit, stations, puis réglages repliés par sujet.
+- Composants `Segments` et `Bars`, jauge dans `Stat`, note dans `Fold`. Tests des deux pages, du dessin des flux et de l'habillage.
+
+### Changed
+- La logique de Décisions vidéo, du budget et des places passe dans des hooks partagés avec l'admin classique, dont l'aspect ne change pas. `aria-pressed` ajouté sur cinq groupes de boutons.
+
+### Limits
+- Rien de publié. Quatre graphiques de la maquette (minutes et conversations par heure, coût cumulé, historique par poste) attendent leurs données.
+
 ## [Nouvel admin, lot 2 : nouveau cadre] — 2026-12-23
 
 ### Added

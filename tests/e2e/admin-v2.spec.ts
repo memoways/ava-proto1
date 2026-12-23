@@ -332,3 +332,21 @@ test("groupes repliés : mémoire dans le navigateur, et le groupe de la page ou
   await page.goto(adminTabPath("festival"));
   await expect(group("Tests internes")).toHaveAttribute("aria-expanded", "false");
 });
+
+test("pages reprises de la maquette : tout tient dans un téléphone, et les vues se choisissent au clavier", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openAdmin(page);
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  await page.goto(adminTabPath("festival"));
+  await expect(page.getByRole("region", { name: "Places simultanées" })).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await page.goto(adminTabPath("video-decisions"));
+  await expect(page.getByTestId("video-decisions-page")).toBeVisible();
+  const themes = page.getByRole("tab", { name: "Par thèmes" });
+  await page.getByRole("tab", { name: "Par session" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(themes).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Thèmes → vidéos" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Thèmes → vidéos" })).toHaveAttribute("aria-pressed", "true");
+  expect(await overflow()).toBeLessThanOrEqual(0);
+});

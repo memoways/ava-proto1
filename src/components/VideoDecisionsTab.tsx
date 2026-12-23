@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -6,26 +6,11 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { isOutsideList, type VideoLabelLists } from "@/services/videoLabelVocabulary";
-import {
-  criteriaSummary,
-  filterSessions,
-  loadVideoDecisions,
-  themeFlows,
-  unratedOnly,
-  type DecisionSession,
-  type LabelDimension,
-  type DecisionTurn,
-  type MechanismFilter,
-  type ThemeEvolution,
-  type VideoDecisionReport,
-} from "@/services/videoDecisionLog";
+import type { DecisionSession, DecisionTurn, MechanismFilter, ThemeEvolution, VideoDecisionReport } from "@/services/videoDecisionLog";
 import AfterCallFeedback from "@/components/AfterCallFeedback";
 import CinematicFeedbackPanel from "@/components/CinematicFeedbackPanel";
-import { bandPath, layoutSankey, videoFlowColumns, type SankeyBandLayout } from "@/services/videoDecisionSankey";
-
-function percent(count: number, total: number): number {
-  return total > 0 ? Math.round((count / total) * 100) : 0;
-}
+import { useVideoDecisions } from "@/components/useVideoDecisions";
+import { bandEmphasized, bandPath, flowCaption, flowSources, formatFlowCount, layoutSankey, nodeCaption, percent, type SankeyHover } from "@/services/videoDecisionSankey";
 
 function mechanismLabel(mechanism: DecisionTurn["mechanism"]): string {
   if (mechanism === "extract") return "Extrait";
@@ -63,73 +48,16 @@ function Bar({ label, count, total }: { label: string; count: number; total: num
   );
 }
 
-type SankeyHover =
-  | { kind: "band"; band: SankeyBandLayout }
-  | { kind: "node"; column: number; name: string };
-
-function formatFlowCount(count: number): string {
-  const rounded = Math.round(count * 10) / 10;
-  if (Math.abs(rounded - Math.round(rounded)) < 0.05) return String(Math.round(rounded));
-  return rounded.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-}
-
-function nodeCaption(name: string, count: number, total: number): string {
-  const suffix = ` · ${formatFlowCount(count)} · ${percent(count, total)} %`;
-  const room = Math.max(10, 42 - suffix.length);
-  const short = name.length > room ? `${name.slice(0, room - 1)}…` : name;
-  return `${short}${suffix}`;
-}
-
 function Sankey({ flow, evolution }: { flow: ThemeEvolution; evolution: boolean }) {
   const [hover, setHover] = useState<SankeyHover | null>(null);
   const layout = useMemo(() => layoutSankey(flow), [flow]);
-  const columnTotal = (column: number) => layout.columns[column]?.nodes.reduce((sum, node) => sum + node.count, 0) ?? 0;
 
   if (flow.columns.length === 0) {
     return <p className="text-sm text-muted-foreground">{evolution ? "Aucune vidéo jouée sur cette période, donc pas d'évolution." : "Pas assez de thèmes GM sur cette période pour tracer un flux."}</p>;
   }
 
-  const emphasized = (band: SankeyBandLayout) => {
-    if (!hover) return true;
-    if (hover.kind === "band") return hover.band.key === band.key;
-    return hover.column === band.column && hover.name === band.source
-      || hover.column === band.column + 1 && hover.name === band.target;
-  };
-  const firstColumn = layout.columns[0];
-  const sources = (firstColumn?.nodes ?? []).map((node) => ({
-    ...node,
-    share: percent(node.count, columnTotal(0)),
-    destinations: layout.bands
-      .filter((band) => band.column === 0 && band.source === node.name)
-      .sort((a, b) => b.count - a.count || a.target.localeCompare(b.target, "fr")),
-  }));
-
-  let caption = evolution
-    ? "Chaque colonne est une vidéo jouée, dans l'ordre de la session. L'épaisseur suit le chiffre. Survolez un flux pour voir le nombre."
-    : "L'épaisseur des flux suit le chiffre, sur toute la hauteur de la barre. Survolez un flux pour voir le nombre.";
-  if (evolution && flow.columns.length === 1) {
-    caption = "Une seule vidéo jouée dans ces sessions. L'évolution apparaît dès qu'une session en joue une deuxième. Survolez un thème pour le détail.";
-  }
-  if (hover?.kind === "band") {
-    const band = hover.band;
-    const from = layout.columns[band.column]?.nodes.find((node) => node.name === band.source)?.count ?? band.count;
-    const to = layout.columns[band.column + 1]?.nodes.find((node) => node.name === band.target)?.count ?? band.count;
-    const example = flow.steps[band.column]?.find((link) => link.source === band.source && link.target === band.target)?.examples[0];
-    caption = `${band.source} → ${band.target} · ${formatFlowCount(band.count)} · ${percent(band.count, from)} % de ${band.source} · ${percent(band.count, to)} % de ${band.target}${example ? ` · ${example}` : ""}`;
-  } else if (hover?.kind === "node") {
-    const node = layout.columns[hover.column]?.nodes.find((entry) => entry.name === hover.name);
-    const leaving = layout.bands
-      .filter((band) => band.column === hover.column && band.source === hover.name)
-      .sort((a, b) => b.count - a.count);
-    const arriving = layout.bands
-      .filter((band) => band.column === hover.column - 1 && band.target === hover.name)
-      .sort((a, b) => b.count - a.count);
-    const parts = (leaving.length ? leaving : arriving).map((band) => {
-      const label = leaving.length ? band.target : band.source;
-      return `${label} ${formatFlowCount(band.count)} (${percent(band.count, node?.count ?? band.count)} %)`;
-    });
-    caption = `${hover.name} · ${formatFlowCount(node?.count ?? 0)} · ${percent(node?.count ?? 0, columnTotal(hover.column))} % · ${leaving.length ? "vers" : "depuis"} ${parts.join(" · ") || "—"}`;
-  }
+  const sources = flowSources(layout);
+  const caption = flowCaption(flow, layout, evolution, hover);
 
   return (
     <div className="space-y-3" data-testid="video-decision-sankey">
@@ -143,7 +71,7 @@ function Sankey({ flow, evolution }: { flow: ThemeEvolution; evolution: boolean 
           aria-label={evolution ? "Évolution des thèmes d'une vidéo jouée à la suivante" : "Flux des thèmes vers les vidéos"}
         >
           {layout.bands.map((band) => {
-            const active = emphasized(band);
+            const active = bandEmphasized(band, hover);
             const title = `${band.source} → ${band.target} : ${formatFlowCount(band.count)}`;
             return (
               <path
@@ -287,7 +215,7 @@ function TurnRow({ turn, vocabulary, onFeedbackSaved }: { turn: DecisionTurn; vo
   );
 }
 
-function SessionList({ sessions, vocabulary, onFeedbackSaved }: { sessions: DecisionSession[]; vocabulary: VideoLabelLists | null; onFeedbackSaved?: () => void }) {
+export function SessionList({ sessions, vocabulary, onFeedbackSaved }: { sessions: DecisionSession[]; vocabulary: VideoLabelLists | null; onFeedbackSaved?: () => void }) {
   if (sessions.length === 0) return <p className="text-sm text-muted-foreground">Aucune décision pour ces filtres.</p>;
   return (
     <div className="space-y-2">
@@ -327,44 +255,31 @@ function SessionList({ sessions, vocabulary, onFeedbackSaved }: { sessions: Deci
   );
 }
 
+/** What could not be read, or was read empty. */
+export function ReportMessages({ report, loading, failed }: { report: VideoDecisionReport | null; loading: boolean; failed: string | null }) {
+  return (
+    <>
+      {loading && <p className="text-sm text-muted-foreground">Lecture du journal…</p>}
+      {failed && <p role="alert" className="text-sm text-destructive">{failed}</p>}
+      {report?.error && <p role="alert" className="text-sm text-destructive">{report.error}</p>}
+      {report?.zeroRows && !report.error && (
+        <p className="text-sm text-amber-700 dark:text-amber-300" data-testid="video-decisions-empty">
+          Aucune ligne renvoyée sur cette période. Une lecture bloquée par les règles d'accès renvoie aussi zéro ligne, sans erreur.
+        </p>
+      )}
+      {report?.catalogUnreadable && <p className="text-sm text-amber-700 dark:text-amber-300">Les titres de vidéos n'ont pas pu être lus : les identifiants sont affichés tels quels.</p>}
+      {report?.themesUnreadable && <p className="text-sm text-amber-700 dark:text-amber-300">Les thèmes du Game Master n'ont pas pu être lus pour ces sessions.</p>}
+      {report?.vocabularyError && <p role="alert" className="text-sm text-destructive">{report.vocabularyError}</p>}
+      {report?.truncated && <p className="text-sm text-muted-foreground">Journal tronqué aux 5 000 événements les plus anciens de la période.</p>}
+    </>
+  );
+}
+
 export default function VideoDecisionsTab() {
-  const [days, setDays] = useState<7 | 30>(30);
-  const [mechanism, setMechanism] = useState<MechanismFilter>("all");
-  const [sessionId, setSessionId] = useState("all");
-  const [flow, setFlow] = useState<"videos" | "themes">("videos");
-  const [dimension, setDimension] = useState<LabelDimension>("themes");
-  const [report, setReport] = useState<VideoDecisionReport | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState<string | null>(null);
-  const [unrated, setUnrated] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
-  const reload = () => setReloadKey((key) => key + 1);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setFailed(null);
-    loadVideoDecisions({ sinceDays: days })
-      .then((next) => { if (!cancelled) setReport(next); })
-      .catch((error: unknown) => { if (!cancelled) setFailed(error instanceof Error ? error.message : "lecture impossible"); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [days, reloadKey]);
-
-  const sessions = useMemo(() => {
-    const filtered = report ? filterSessions(report.sessions, { mechanism, sessionId: sessionId === "all" ? null : sessionId }) : [];
-    return unrated ? unratedOnly(filtered) : filtered;
-  }, [report, mechanism, sessionId, unrated]);
-  const turns = sessions.flatMap((session) => session.turns);
-  const dimensions = report?.labelDimensions ?? { emotion: false, stake: false };
-  const activeDimension: LabelDimension = dimension === "emotions" && !dimensions.emotion
-    ? "themes"
-    : dimension === "stakes" && !dimensions.stake
-      ? "themes"
-      : dimension;
-  const dimensionWord = activeDimension === "emotions" ? "émotions" : activeDimension === "stakes" ? "enjeux" : "thèmes";
-  const flows = themeFlows(sessions, { dimension: activeDimension, vocabulary: report?.vocabulary ?? null });
-  const criteria = criteriaSummary(turns);
+  const {
+    days, setDays, mechanism, setMechanism, sessionId, setSessionId, flow, setFlow, setDimension, unrated, setUnrated,
+    report, loading, failed, reload, reloadKey, sessions, dimensions, activeDimension, dimensionWord, drawnFlow, criteria, outcomes,
+  } = useVideoDecisions();
 
   return (
     <div className="space-y-4" data-testid="video-decisions-tab">
@@ -400,18 +315,7 @@ export default function VideoDecisionsTab() {
         </Select>
       </div>
 
-      {loading && <p className="text-sm text-muted-foreground">Lecture du journal…</p>}
-      {failed && <p role="alert" className="text-sm text-destructive">{failed}</p>}
-      {report?.error && <p role="alert" className="text-sm text-destructive">{report.error}</p>}
-      {report?.zeroRows && !report.error && (
-        <p className="text-sm text-amber-700 dark:text-amber-300" data-testid="video-decisions-empty">
-          Aucune ligne renvoyée sur cette période. Une lecture bloquée par les règles d'accès renvoie aussi zéro ligne, sans erreur.
-        </p>
-      )}
-      {report?.catalogUnreadable && <p className="text-sm text-amber-700 dark:text-amber-300">Les titres de vidéos n'ont pas pu être lus : les identifiants sont affichés tels quels.</p>}
-      {report?.themesUnreadable && <p className="text-sm text-amber-700 dark:text-amber-300">Les thèmes du Game Master n'ont pas pu être lus pour ces sessions.</p>}
-      {report?.vocabularyError && <p role="alert" className="text-sm text-destructive">{report.vocabularyError}</p>}
-      {report?.truncated && <p className="text-sm text-muted-foreground">Journal tronqué aux 5 000 événements les plus anciens de la période.</p>}
+      <ReportMessages report={report} loading={loading} failed={failed} />
 
       <Tabs defaultValue="sessions">
         <TabsList>
@@ -441,13 +345,7 @@ export default function VideoDecisionsTab() {
           </div>
           <Sankey
             evolution={flow === "themes"}
-            flow={flow === "videos"
-              ? videoFlowColumns(
-                flows.toVideos,
-                activeDimension === "emotions" ? "Émotions" : activeDimension === "stakes" ? "Enjeux" : "Thèmes",
-                "Vidéos",
-              )
-              : flows.evolution}
+            flow={drawnFlow}
           />
         </TabsContent>
         <TabsContent value="criteria" className="mt-3 space-y-4">
@@ -458,13 +356,7 @@ export default function VideoDecisionsTab() {
           </p>
           <div className="space-y-2">
             <h3 className="text-sm font-medium">Par motif</h3>
-            {[
-              { key: "played", label: "jouée", count: criteria.played },
-              ...criteria.byReason.map((entry) => ({ key: entry.reason, label: entry.label, count: entry.count })),
-            ]
-              .filter((entry) => entry.count > 0)
-              .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "fr"))
-              .map((entry) => <Bar key={entry.key} label={entry.label} count={entry.count} total={criteria.turns} />)}
+            {outcomes.map((entry) => <Bar key={entry.key} label={entry.label} count={entry.count} total={criteria.turns} />)}
           </div>
           <div className="space-y-2">
             <h3 className="text-sm font-medium">Confiance</h3>

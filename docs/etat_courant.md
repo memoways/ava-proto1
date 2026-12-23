@@ -1,4 +1,11 @@
-**Nouvel admin, lot 2 : nouveau cadre (23 décembre, non publié, admin actuel toujours par défaut)** :
+**Nouvel admin, harmonisation sur la maquette V4 (23 décembre, non publié, admin classique toujours par défaut et inchangé)** :
+habillage commun des 38 panneaux ; **Décisions vidéo** (une couleur par thème, une seule échelle, chiffres en tableau) et **Festival &
+places** (l'état d'abord, les 18 réglages repliés par sujet) refaites. Même logique que l'admin classique, par des hooks partagés ; même objet
+enregistré ; CSS du joueur identique. Les quatre graphiques « nouveau » de Festival ne sont pas faits : données absentes.
+**Non vu** : vraie tablette, lecteur d'écran, vraies données. **À faire** : essais de Romed et Benoît, puis [lot 3](prompt_reprise_admin_v2_lot_3.md).
+[Plan](plan_admin_v2.md).
+
+**Nouvel admin, lot 2 : nouveau cadre (23 décembre, déjà en ligne : constaté le même jour, admin actuel toujours par défaut)** :
 menu de 21 pages (19 montrées), en-tête, recherche ⌘K et bascule entre les deux admins (`?admin=v2`, `?admin=classique`, un bouton dans
 chacun). Les 38 panneaux actuels y sont montés tels quels, un à la fois ; aucune adresse ne change ; ouvrir l'admin n'écrit rien (prouvé, avec
 contre-épreuve ; exception déjà là : les questions fréquentes d'« Essais › Mémoire »). CSS du joueur identique. **Non vu** : vraie tablette, lecteur d'écran, vraies données.

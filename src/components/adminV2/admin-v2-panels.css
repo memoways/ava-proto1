@@ -1,0 +1,333 @@
+/*
+  Look of the current panels inside the new admin, from the model docs/maquettes/admin_v4.html.
+  The panels keep their code and their layout: only colours, text sizes, borders and radii change here.
+  Same rule as admin-v2.css: everything sits under html[data-admin="v2"], so neither the player nor the
+  current admin sees it. Selectors read the Tailwind classes the panels already carry
+  (adminV2.styles.test.ts). Dialogs and lists open outside the panel: they are covered too.
+  A page redone with the « adm2- » components does not need this file.
+*/
+
+/*
+  ---- tokens of the shadcn components, in the palette of the model ----
+  --accent keeps its orange: the charts draw with it (Latences PostHog). Its use as a hover is changed below.
+*/
+html[data-admin="v2"] {
+  --background: 222.9 25.9% 5.3%;
+  --foreground: 220 23.1% 97.5%;
+  --card: 222 23.8% 8.2%;
+  --card-foreground: 220 20.5% 85.7%;
+  --popover: 221.5 21.3% 12%;
+  --popover-foreground: 220 23.1% 97.5%;
+  --primary: 2.7 70.5% 50.8%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 221.5 21.3% 12%;
+  --secondary-foreground: 220 20.5% 85.7%;
+  --muted: 221.3 21.6% 14.5%;
+  --muted-foreground: 217.8 17.4% 69.6%;
+  --accent-foreground: 220 23.1% 97.5%;
+  --destructive: 2.7 70.5% 50.8%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 19.1% 18.4%;
+  --input: 219.3 11.9% 47.6%;
+  --ring: 3.5 100% 76.3%;
+  --radius: 12px;
+}
+html[data-admin="v2"].light {
+  --background: 0 0% 100%;
+  --foreground: 220 24.3% 7.3%;
+  --card: 0 0% 100%;
+  --card-foreground: 219 18.5% 21.2%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 24.3% 7.3%;
+  --primary: 0 73.9% 45.1%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 216 29.4% 96.7%;
+  --secondary-foreground: 219 18.5% 21.2%;
+  --muted: 217.5 25% 93.7%;
+  --muted-foreground: 218.4 13.1% 37.5%;
+  --accent-foreground: 220 24.3% 7.3%;
+  --destructive: 0 73.9% 45.1%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 216 22.4% 86.9%;
+  --input: 218.4 10.2% 48%;
+  --ring: 0 73.9% 45.1%;
+}
+
+/* ---- text: three levels instead of one ---- */
+/* No weight on purpose (:where): any colour class of a panel wins. */
+:where(html[data-admin="v2"]) :where(.adm2-panel, [role="dialog"], [role="alertdialog"]) :where(h1, h2, h3, h4, strong, b, label, legend, summary, [class~="font-medium"], [class~="font-semibold"], [class~="font-bold"]) {
+  color: var(--adm2-t1);
+}
+/* :root is repeated to outweigh the rule of src/index.css that turns every muted text white. */
+html[data-admin="v2"]:root [class~="text-foreground"] {
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"]:root [class*="text-foreground/"],
+html[data-admin="v2"]:root [class~="text-card-foreground"],
+html[data-admin="v2"]:root [class~="text-secondary-foreground"] {
+  color: var(--adm2-t2);
+}
+html[data-admin="v2"]:root [class^="text-muted-foreground"],
+html[data-admin="v2"]:root [class*=" text-muted-foreground"] {
+  color: var(--adm2-t3);
+}
+html[data-admin="v2"]:root [class~="hover:text-foreground"]:hover {
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"]:root input[class]::placeholder,
+html[data-admin="v2"]:root textarea[class]::placeholder {
+  color: var(--adm2-t3) !important;
+}
+
+/* Nothing under 13 px, no capitals. */
+html[data-admin="v2"] [class~="text-xs"],
+html[data-admin="v2"] [class~="text-[10px]"],
+html[data-admin="v2"] [class~="text-[11px]"] {
+  font-size: 13px;
+  line-height: 1.45;
+}
+html[data-admin="v2"] [class~="uppercase"] {
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-admin="v2"] .adm2-panel h2 {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+}
+html[data-admin="v2"] .adm2-panel h3:where(:not([class~="text-sm"], [class~="text-xs"])) {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+}
+
+/* A figure under its name (Alertes). */
+html[data-admin="v2"] .adm2-panel p + h3[class~="text-2xl"] {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- meaning colours: readable on both themes ---- */
+html[data-admin="v2"] :is([class*="text-amber-"], [class*="text-yellow-"], [class*="text-orange-"], [class~="text-accent"]) {
+  color: var(--adm2-amber);
+}
+html[data-admin="v2"] :is([class*="text-red-"], [class^="text-destructive"]:not([class~="text-destructive-foreground"]), [class*=" text-destructive"]:not([class~="text-destructive-foreground"])) {
+  color: var(--adm2-red-text);
+}
+html[data-admin="v2"] :is([class*="text-emerald-"], [class*="text-green-"]) {
+  color: var(--adm2-ok);
+}
+html[data-admin="v2"] :is([class*="text-sky-"], [class*="text-blue-"], [class~="text-primary"]) {
+  color: var(--adm2-blue);
+}
+html[data-admin="v2"] :is([class*="text-violet-"], [class*="text-purple-"]) {
+  color: var(--adm2-violet);
+}
+html[data-admin="v2"] svg[class~="text-primary"] {
+  color: var(--adm2-t3);
+}
+
+html[data-admin="v2"] :is([class^="bg-amber-500/"], [class*=" bg-amber-500/"], [class*=" bg-amber-400/"], [class*=" bg-amber-9"], [class~="bg-amber-50"], [class*=" bg-amber-50/"], [class~="bg-amber-100"], [class*=" bg-yellow-500/"], [class*=" bg-yellow-9"], [class~="bg-accent/10"], [class~="bg-accent/15"], [class~="bg-accent/20"]) {
+  background-color: var(--adm2-amber-soft);
+}
+html[data-admin="v2"] :is([class*=" bg-red-500/"], [class*=" bg-red-9"], [class^="bg-destructive/"], [class*=" bg-destructive/"]) {
+  background-color: var(--adm2-red-soft);
+}
+html[data-admin="v2"] :is([class^="bg-emerald-500/"], [class*=" bg-emerald-500/"], [class*=" bg-emerald-9"], [class~="bg-emerald-100"], [class*=" bg-green-9"]) {
+  background-color: var(--adm2-ok-soft);
+}
+html[data-admin="v2"] :is([class*=" bg-sky-500/"], [class~="bg-sky-100"], [class*=" bg-blue-500/"]) {
+  background-color: var(--adm2-blue-soft);
+}
+html[data-admin="v2"] :is([class*=" bg-violet-500/"], [class~="bg-violet-100"], [class*=" bg-purple-500/"]) {
+  background-color: var(--adm2-violet-soft);
+}
+html[data-admin="v2"] :is([class*=" border-amber-"], [class*=" border-yellow-"], [class~="border-accent"], [class~="border-accent/40"]) {
+  border-color: color-mix(in srgb, var(--adm2-amber) 60%, var(--adm2-line));
+}
+html[data-admin="v2"] :is([class*=" border-red-"], [class*=" border-destructive"]) {
+  border-color: color-mix(in srgb, var(--adm2-red) 70%, var(--adm2-line));
+}
+html[data-admin="v2"] [class*=" border-emerald-"] {
+  border-color: color-mix(in srgb, var(--adm2-ok) 45%, var(--adm2-line));
+}
+html[data-admin="v2"] :is([class*=" border-sky-"], [class*=" border-blue-"]) {
+  border-color: color-mix(in srgb, var(--adm2-blue) 45%, var(--adm2-line));
+}
+html[data-admin="v2"] :is([class*=" border-violet-"], [class*=" border-purple-"]) {
+  border-color: color-mix(in srgb, var(--adm2-violet) 45%, var(--adm2-line));
+}
+/* Words set on a red wash (themes, models) are labels, not alerts. */
+html[data-admin="v2"] :is([class~="bg-primary/10"], [class~="bg-primary/20"])[class~="text-primary"] {
+  background-color: var(--adm2-raised);
+  box-shadow: inset 0 0 0 1px var(--adm2-line);
+  color: var(--adm2-t2);
+}
+
+/* Hovered, focused or chosen lines: lighter, never orange. */
+html[data-admin="v2"] [class~="bg-accent"]:not([class~="rounded-full"]),
+html[data-admin="v2"] [class*="hover:bg-accent"]:hover:not(:disabled),
+html[data-admin="v2"] [class*="focus:bg-accent"]:focus,
+html[data-admin="v2"] [class*="focus-visible:bg-accent"]:focus-visible {
+  background-color: var(--adm2-hover);
+}
+html[data-admin="v2"] [class~="border-primary/50"][class~="text-primary"] {
+  border-color: var(--adm2-edge);
+  color: var(--adm2-t2);
+}
+
+/* ---- cards ---- */
+html[data-admin="v2"] .adm2-panel :is(div, section, article, form)[class~="border"]:is([class~="rounded-lg"], [class~="rounded-xl"]):not([class*="bg-"]) {
+  background-color: var(--adm2-card);
+}
+html[data-admin="v2"] .adm2-panel :is([class~="rounded-lg"], [class~="rounded-xl"])[class~="border"][class*="bg-card"] {
+  border-radius: 14px;
+  box-shadow: none;
+}
+html[data-admin="v2"] .adm2-panel [class~="p-6"] {
+  padding-inline: 18px;
+}
+html[data-admin="v2"] .adm2-panel [class~="p-6"]:not([class*="pt-"]) {
+  padding-top: 16px;
+}
+html[data-admin="v2"] .adm2-panel [class~="p-6"]:not([class*="pb-"]) {
+  padding-bottom: 16px;
+}
+
+/* ---- fields and buttons ---- */
+html[data-admin="v2"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea)[class~="border"] {
+  border-color: var(--adm2-edge);
+  background-color: var(--adm2-field);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] :is(input, select, textarea, button)[class~="border"]:hover:not(:disabled):not([role="checkbox"]):not([role="radio"]) {
+  border-color: var(--adm2-t1);
+}
+html[data-admin="v2"] button[class~="border-input"]:not([role="combobox"]) {
+  background-color: var(--adm2-raised);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] button[class~="border-input"][class~="text-destructive"] {
+  color: var(--adm2-red-text);
+}
+/* One choice among several (Radix toggles): the chosen one is outlined, the others recede. */
+html[data-admin="v2"] button[class~="border-input"][data-state="off"] {
+  background-color: transparent;
+  color: var(--adm2-t3);
+}
+html[data-admin="v2"] button[class~="border-input"][data-state="on"] {
+  border-color: var(--adm2-t1);
+  background-color: var(--adm2-hover);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] [class~="disabled:opacity-50"]:disabled {
+  opacity: 0.6;
+}
+html[data-admin="v2"] :is([role="checkbox"], [role="radio"])[class~="border-primary"]:not([class*="bg-"][class*="p-"]) {
+  border-color: var(--adm2-edge);
+}
+html[data-admin="v2"] [role="checkbox"] {
+  border-radius: 5px;
+}
+html[data-admin="v2"] [role="checkbox"][data-state="checked"] {
+  border-color: var(--adm2-red);
+}
+html[data-admin="v2"] [role="switch"] {
+  border: 1.5px solid var(--adm2-edge);
+  background-color: var(--adm2-field);
+}
+html[data-admin="v2"] [role="switch"] > span {
+  width: 17px;
+  height: 17px;
+  margin-left: 2px;
+  background-color: var(--adm2-t3);
+  box-shadow: none;
+}
+html[data-admin="v2"] [role="switch"][data-state="checked"] {
+  border-color: var(--adm2-red);
+  background-color: var(--adm2-red);
+}
+html[data-admin="v2"] [role="switch"][data-state="checked"] > span {
+  background-color: var(--adm2-red-ink);
+}
+html[data-admin="v2"] [role="slider"] {
+  border: 3px solid var(--adm2-red);
+  background-color: var(--adm2-t1);
+}
+html[data-admin="v2"] :has(> [class~="bg-primary"][class~="absolute"][class~="h-full"]) {
+  background-color: var(--adm2-line);
+}
+html[data-admin="v2"] [class~="bg-primary"][class~="absolute"][class~="h-full"] {
+  background-color: var(--adm2-edge);
+}
+
+/* Drawn bars show a quantity, not an alert. */
+html[data-admin="v2"] [class~="bg-primary"][class~="rounded-full"][class~="h-full"] {
+  background-color: var(--adm2-s1);
+}
+
+/* ---- choices: the chosen one is outlined and lighter; red stays for actions and alerts ---- */
+html[data-admin="v2"] button[aria-pressed="true"][class~="bg-primary"] {
+  border: 1px solid var(--adm2-t1);
+  background-color: var(--adm2-hover);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] button[aria-pressed="false"][class~="border-input"] {
+  border-color: var(--adm2-line);
+  background-color: transparent;
+  color: var(--adm2-t2);
+}
+html[data-admin="v2"] [role="tablist"][class~="bg-muted"] {
+  gap: 2px;
+  height: auto;
+  padding: 3px;
+  border: 1px solid var(--adm2-edge);
+  background-color: var(--adm2-field);
+}
+html[data-admin="v2"] [role="tablist"][class~="bg-muted"] > [role="tab"] {
+  border-radius: 7px;
+  color: var(--adm2-t2);
+}
+html[data-admin="v2"] [role="tablist"][class~="bg-muted"] > [role="tab"]:hover {
+  background-color: var(--adm2-hover);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] [role="tablist"][class~="bg-muted"] > [role="tab"][data-state="active"] {
+  background-color: var(--adm2-raised);
+  box-shadow: inset 0 0 0 1px var(--adm2-edge);
+  color: var(--adm2-t1);
+}
+
+/* ---- tags ---- */
+html[data-admin="v2"] [class~="inline-flex"][class~="rounded-full"][class~="border"]:is([class~="bg-primary"], [class~="bg-secondary"]) {
+  border-color: var(--adm2-line);
+  background-color: var(--adm2-raised);
+  color: var(--adm2-t2);
+}
+html[data-admin="v2"] [class~="inline-flex"][class~="rounded-full"][class~="border"][class~="bg-primary"] {
+  border-color: var(--adm2-edge);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] [class~="inline-flex"][class~="rounded-full"][class~="border"][class~="bg-destructive"] {
+  background-color: var(--adm2-red-soft);
+  color: var(--adm2-red-text);
+}
+
+/* ---- tables ---- */
+/* On a phone, a wide table scrolls in its frame; the page does not. */
+@media (max-width: 760px) {
+  html[data-admin="v2"] .adm2-panel :has(> table) {
+    overflow-x: auto;
+  }
+}
+html[data-admin="v2"] .adm2-panel th {
+  color: var(--adm2-t3);
+  font-size: 13px;
+  font-weight: 560;
+}
+
+/* ---- native radios, boxes and sliders ---- */
+html[data-admin="v2"] :is(input[type="radio"], input[type="checkbox"], input[type="range"]) {
+  accent-color: var(--adm2-red);
+}

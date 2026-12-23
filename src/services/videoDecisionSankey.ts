@@ -69,10 +69,7 @@ function placeColumn(column: FlowColumn, index: number, x: number, inner: number
   });
 }
 
-/**
- * Bands leave each source stacked in proportion to the counts that reach the next column.
- * A session that stops leaves that height empty: no filler block beside the bar.
- */
+/** Every column takes the whole height. */
 export function layoutSankey(flow: ThemeEvolution): SankeyLayout {
   if (flow.columns.length === 0) return { width: 0, height: 0, columns: [], bands: [] };
   const tallest = Math.max(...flow.columns.map((column) => column.nodes.length), 1);
@@ -82,11 +79,25 @@ export function layoutSankey(flow: ThemeEvolution): SankeyLayout {
     const x = LEFT + index * columnGap;
     return { label: column.label, x, nodes: placeColumn(column, index, x, inner) };
   });
+  const lastX = columns[columns.length - 1]?.x ?? LEFT;
+  return {
+    width: lastX + RIGHT_PAD,
+    height: TOP + inner + 12,
+    columns,
+    bands: placeBands(columns, flow.steps),
+  };
+}
+
+/**
+ * Bands leave each source stacked in proportion to the counts that reach the next column.
+ * A session that stops leaves that height empty: no filler block beside the bar.
+ */
+export function placeBands(columns: SankeyLayout["columns"], steps: ThemeEvolution["steps"]): SankeyBandLayout[] {
   const nodeAt = (column: number, name: string) => columns[column]?.nodes.find((node) => node.name === name);
   const bands: SankeyBandLayout[] = [];
 
   for (let index = 0; index < columns.length - 1; index += 1) {
-    const links = flow.steps[index] ?? [];
+    const links = steps[index] ?? [];
     const targetSlots = new Map<string, { y: number; h: number }>();
     for (const node of columns[index + 1].nodes) {
       const incoming = links
@@ -116,7 +127,7 @@ export function layoutSankey(flow: ThemeEvolution): SankeyLayout {
           count: link.count,
           column: index,
           x0: node.x + NODE_W,
-          x1: target?.x ?? node.x + columnGap,
+          x1: target?.x ?? columns[index + 1].x,
           sourceY: y,
           sourceH,
           targetY: slot?.y ?? y,
@@ -126,14 +137,7 @@ export function layoutSankey(flow: ThemeEvolution): SankeyLayout {
       }
     }
   }
-
-  const lastX = columns[columns.length - 1]?.x ?? LEFT;
-  return {
-    width: lastX + RIGHT_PAD,
-    height: TOP + inner + 12,
-    columns,
-    bands,
-  };
+  return bands;
 }
 
 export function bandPath(band: Pick<SankeyBandLayout, "x0" | "x1" | "sourceY" | "sourceH" | "targetY" | "targetH">): string {
@@ -143,4 +147,77 @@ export function bandPath(band: Pick<SankeyBandLayout, "x0" | "x1" | "sourceY" | 
   const z0 = band.targetY;
   const z1 = band.targetY + band.targetH;
   return `M ${band.x0} ${y0} C ${mid} ${y0}, ${mid} ${z0}, ${band.x1} ${z0} L ${band.x1} ${z1} C ${mid} ${z1}, ${mid} ${y1}, ${band.x0} ${y1} Z`;
+}
+
+export function percent(count: number, total: number): number {
+  return total > 0 ? Math.round((count / total) * 100) : 0;
+}
+
+export type SankeyHover =
+  | { kind: "band"; band: SankeyBandLayout }
+  | { kind: "node"; column: number; name: string };
+
+export function formatFlowCount(count: number): string {
+  const rounded = Math.round(count * 10) / 10;
+  if (Math.abs(rounded - Math.round(rounded)) < 0.05) return String(Math.round(rounded));
+  return rounded.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
+export function nodeCaption(name: string, count: number, total: number, maxLength = 42): string {
+  const suffix = ` · ${formatFlowCount(count)} · ${percent(count, total)} %`;
+  const room = Math.max(10, maxLength - suffix.length);
+  const short = name.length > room ? `${name.slice(0, room - 1)}…` : name;
+  return `${short}${suffix}`;
+}
+
+/** The band under the pointer, or every band of the name under the pointer. */
+export function bandEmphasized(band: SankeyBandLayout, hover: SankeyHover | null): boolean {
+  if (!hover) return true;
+  if (hover.kind === "band") return hover.band.key === band.key;
+  return hover.column === band.column && hover.name === band.source
+    || hover.column === band.column + 1 && hover.name === band.target;
+}
+
+const columnTotal = (layout: SankeyLayout, column: number) => layout.columns[column]?.nodes.reduce((sum, node) => sum + node.count, 0) ?? 0;
+
+/** Where each name of the first column leads. */
+export function flowSources(layout: SankeyLayout) {
+  return (layout.columns[0]?.nodes ?? []).map((node) => ({
+    ...node,
+    share: percent(node.count, columnTotal(layout, 0)),
+    destinations: layout.bands
+      .filter((band) => band.column === 0 && band.source === node.name)
+      .sort((a, b) => b.count - a.count || a.target.localeCompare(b.target, "fr")),
+  }));
+}
+
+/** How to read the drawing, or the figures of what is under the pointer. */
+export function flowCaption(flow: ThemeEvolution, layout: SankeyLayout, evolution: boolean, hover: SankeyHover | null): string {
+  let caption = evolution
+    ? "Chaque colonne est une vidéo jouée, dans l'ordre de la session. L'épaisseur suit le chiffre. Survolez un flux pour voir le nombre."
+    : "L'épaisseur des flux suit le chiffre, sur toute la hauteur de la barre. Survolez un flux pour voir le nombre.";
+  if (evolution && flow.columns.length === 1) {
+    caption = "Une seule vidéo jouée dans ces sessions. L'évolution apparaît dès qu'une session en joue une deuxième. Survolez un thème pour le détail.";
+  }
+  if (hover?.kind === "band") {
+    const band = hover.band;
+    const from = layout.columns[band.column]?.nodes.find((node) => node.name === band.source)?.count ?? band.count;
+    const to = layout.columns[band.column + 1]?.nodes.find((node) => node.name === band.target)?.count ?? band.count;
+    const example = flow.steps[band.column]?.find((link) => link.source === band.source && link.target === band.target)?.examples[0];
+    caption = `${band.source} → ${band.target} · ${formatFlowCount(band.count)} · ${percent(band.count, from)} % de ${band.source} · ${percent(band.count, to)} % de ${band.target}${example ? ` · ${example}` : ""}`;
+  } else if (hover?.kind === "node") {
+    const node = layout.columns[hover.column]?.nodes.find((entry) => entry.name === hover.name);
+    const leaving = layout.bands
+      .filter((band) => band.column === hover.column && band.source === hover.name)
+      .sort((a, b) => b.count - a.count);
+    const arriving = layout.bands
+      .filter((band) => band.column === hover.column - 1 && band.target === hover.name)
+      .sort((a, b) => b.count - a.count);
+    const parts = (leaving.length ? leaving : arriving).map((band) => {
+      const label = leaving.length ? band.target : band.source;
+      return `${label} ${formatFlowCount(band.count)} (${percent(band.count, node?.count ?? band.count)} %)`;
+    });
+    caption = `${hover.name} · ${formatFlowCount(node?.count ?? 0)} · ${percent(node?.count ?? 0, columnTotal(layout, hover.column))} % · ${leaving.length ? "vers" : "depuis"} ${parts.join(" · ") || "—"}`;
+  }
+  return caption;
 }

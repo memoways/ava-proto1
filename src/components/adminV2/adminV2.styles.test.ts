@@ -25,6 +25,12 @@ const contrast = (a: string, b: string) => {
   return (high + 0.05) / (low + 0.05);
 };
 
+const hslToRgb = (value: string) => {
+  const [h, s, l] = value.split(" ").map(parseFloat);
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  return [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); });
+};
+
 describe("styles du nouvel admin", () => {
   it("n'agissent que sous html[data-admin=\"v2\"]", () => {
     expect(rules.length).toBeGreaterThan(50);
@@ -39,16 +45,40 @@ describe("styles du nouvel admin", () => {
     css.walkAtRules((rule) => { expect(rule.name).toBe("media"); });
   });
 
+  it("habillent les panneaux actuels sans toucher ailleurs, dans les couleurs du nouvel admin", () => {
+    const skin = postcss.parse(readFileSync("src/components/adminV2/admin-v2-panels.css", "utf8"));
+    let count = 0;
+    const palette: Record<string, Record<string, string>> = { dark: {}, light: {} };
+    skin.walkRules((rule) => {
+      count += 1;
+      for (const selector of rule.selectors) expect(selector === ROOT || selector === `${ROOT}.light` || /^(:where\(html\[data-admin="v2"\]\)|html\[data-admin="v2"\](:root)?) /.test(selector), selector).toBe(true);
+      if (rule.selector === ROOT || rule.selector === `${ROOT}.light`) rule.walkDecls(/^--/, ({ prop, value }) => { palette[rule.selector === ROOT ? "dark" : "light"][prop.slice(2)] = value; });
+    });
+    expect(count).toBeGreaterThan(30);
+    skin.walkAtRules((rule) => { expect(rule.name).toBe("media"); });
+    skin.walkDecls("font-size", ({ value }) => { expect(parseFloat(value), value).toBeGreaterThanOrEqual(13); expect(value).toMatch(/px$/); });
+    const same = { foreground: "t1", card: "card", "card-foreground": "t2", "muted-foreground": "t3", muted: "hover", primary: "red", border: "line", input: "edge", ring: "focus" };
+    for (const [theme, colors] of [["dark", dark], ["light", light]] as const) {
+      for (const [token, name] of Object.entries(same)) {
+        const wanted = [1, 3, 5].map((at) => parseInt(colors[name].slice(at, at + 2), 16));
+        hslToRgb(palette[theme][token]).forEach((channel, index) => { expect(Math.abs(channel - wanted[index]), `${theme} --${token}`).toBeLessThanOrEqual(1); });
+      }
+    }
+  });
+
   it("ne sont importés que par le nouvel admin et le catalogue de développement", () => {
     const importers = (readdirSync("src", { recursive: true }) as string[])
       .filter((file) => /\.(tsx?|css)$/.test(file) && !file.startsWith("components/adminV2/"))
-      .filter((file) => /["'][^"']*adminV2\/[^"']*["']|admin-v2\.css/.test(readFileSync(`src/${file}`, "utf8")));
+      .filter((file) => /["'][^"']*adminV2\/[^"']*["']|admin-v2(-panels)?\.css/.test(readFileSync(`src/${file}`, "utf8")));
     // A player screen never belongs in this list.
-    expect(importers.sort()).toEqual(["dev/AdminCataloguePreview.tsx", "pages/admin-v2/AdminV2.tsx"]);
+    expect(importers.filter((file) => !file.startsWith("pages/admin-v2/"))).toEqual(["dev/AdminCataloguePreview.tsx"]);
+    expect(importers).toContain("pages/admin-v2/AdminV2.tsx");
+    // The two style sheets themselves: the frame only.
+    expect(importers.filter((file) => /admin-v2(-panels)?\.css/.test(readFileSync(`src/${file}`, "utf8")))).toEqual(["dev/AdminCataloguePreview.tsx", "pages/admin-v2/AdminV2.tsx"]);
     // The new admin itself is loaded on demand, and only by the switch.
     const loaders = (readdirSync("src", { recursive: true }) as string[])
       .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$|^pages\/admin-v2\//.test(file))
-      .filter((file) => /admin-v2\/AdminV2["']/.test(readFileSync(`src/${file}`, "utf8")));
+      .filter((file) => /admin-v2\/(AdminV2|panels|decisions|festival)/.test(readFileSync(`src/${file}`, "utf8")));
     expect(loaders).toEqual(["pages/AdminEntry.tsx"]);
     expect(readFileSync("src/pages/AdminEntry.tsx", "utf8")).toContain('lazy(() => import("./admin-v2/AdminV2"))');
     expect(readFileSync("src/App.tsx", "utf8")).toContain('lazy(() => import("./pages/AdminEntry"))');
