@@ -9,14 +9,14 @@ import "@/components/adminV2/admin-v2.css";
 /** Every component of the new admin with invented values: reads nothing, saves nothing. */
 export default function AdminCataloguePreview() {
   useAdminV2Root();
-  const [light, setLight] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   // Outside /admin the site forces the dark theme: the catalogue sets the same class itself.
   useLayoutEffect(() => {
     const { classList } = document.documentElement;
-    classList.toggle("light", light);
-    classList.toggle("dark", !light);
+    classList.remove("dark", "light");
+    classList.add(theme);
     return () => { classList.remove("light"); classList.add("dark"); };
-  }, [light]);
+  }, [theme]);
 
   const [view, setView] = useState<LevelView>("essentiel");
   const [on, setOn] = useState(true);
@@ -29,7 +29,7 @@ export default function AdminCataloguePreview() {
       <p className="adm2-help">Composants seuls, valeurs inventées. Rien n'est lu ni enregistré.</p>
       <div className="adm2-bar">
         <LevelPicker value={view} onChange={setView} />
-        <button type="button" className="adm2-button" onClick={() => setLight(!light)}>{light ? "Passer en sombre" : "Passer en clair"}</button>
+        <button type="button" className="adm2-button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "light" ? "Passer en sombre" : "Passer en clair"}</button>
         <button type="button" className="adm2-button adm2-button-main">Enregistrer</button>
         <button type="button" className="adm2-button" disabled>Indisponible</button>
       </div>
