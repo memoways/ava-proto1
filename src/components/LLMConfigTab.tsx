@@ -121,7 +121,12 @@ function ModelCard({
   );
 }
 
-export default function LLMConfigTab() {
+interface Props {
+  /** Reads the settings without rewriting them: today, loading also saves a normalized copy. */
+  readOnlyLoad?: boolean;
+}
+
+export default function LLMConfigTab({ readOnlyLoad = false }: Props) {
   const [settings, setSettings] = useState<LLMSettings>(getLLMSettings());
   const [savedSettings, setSavedSettings] = useState<LLMSettings>(getLLMSettings());
   const [customModel, setCustomModel] = useState("");
@@ -131,7 +136,7 @@ export default function LLMConfigTab() {
   const [expandedGM, setExpandedGM] = useState<string | null>(null);
 
   useEffect(() => {
-    loadLLMSettingsFromDB().then((s) => {
+    loadLLMSettingsFromDB({ readOnly: readOnlyLoad }).then((s) => {
       const validationIssues = getLastLLMValidationIssues();
       setSettings(s);
       setSavedSettings(s);
@@ -139,7 +144,7 @@ export default function LLMConfigTab() {
         toast.error(getLLMValidationErrorMessage(validationIssues));
       }
     });
-  }, []);
+  }, [readOnlyLoad]);
 
   const hasChanges = JSON.stringify(settings) !== JSON.stringify(savedSettings);
 

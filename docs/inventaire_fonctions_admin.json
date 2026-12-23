@@ -1,12 +1,13 @@
 {
  "date": "2026-12-23",
  "base": "2f91734f",
- "note": "Chaque fonction des écrans d'admin actuels et sa place dans docs/maquettes/admin_v4.html. « lines » renvoie au fichier d'origine sur le commit « base ». « v » : choix à faire dans la page pour la voir.",
+ "note": "Chaque fonction des écrans d'admin actuels et sa place dans docs/maquettes/admin_v4.html. « lines » renvoie au fichier d'origine sur le commit « base ». « v » : choix à faire dans la page pour la voir. Depuis le lot 2, la synchro Notion, les fragments, la vidéo pour tous et le mot de passe public de Admin.tsx sont dans src/components/admin/frame/, sans changement.",
  "fonctions": [
   {"id":"cadre-theme","page":"cockpit","sub":"cockpit","kind":"action","label":"Clair ou sombre","file":"src/pages/Admin.tsx","lines":[[410,435]]},
   {"id":"cadre-environnement","page":"cockpit","sub":"cockpit","kind":"filter","label":"Environnement","file":"src/pages/Admin.tsx","lines":[[383,392],[436,458]],"opts":["Production","Sandbox Romed","Comparer les environnements"]},
   {"id":"cadre-tester","page":"cockpit","sub":"cockpit","kind":"action","label":"Tester moi-même","file":"src/pages/Admin.tsx","lines":[[459,464]]},
   {"id":"cadre-inviter","page":"cockpit","sub":"cockpit","kind":"action","label":"Inviter un testeur","file":"src/pages/Admin.tsx","lines":[[465,470]]},
+  {"id":"cadre-bascule","page":"cockpit","sub":"cockpit","kind":"action","label":"Changer d’admin","file":"src/pages/Admin.tsx","elements":["bouton : Essayer le nouvel admin"]},
   {"id":"cadre-menu","page":"cockpit","sub":"cockpit","kind":"view","label":"Menu","file":"src/pages/Admin.tsx","lines":[[471,496],[526,556]],"say":["Expérience","Diffusion","Retours","Surveillance"]},
   {"id":"perso-resume-voix","page":"personnages","sub":"character-runtime","v":{"pv":"max"},"kind":"text","label":"Résumé de la voix","file":"src/components/CharacterRuntimeSettingsTab.tsx","lines":[[60,66]]},
   {"id":"perso-portrait","page":"personnages","sub":"character-runtime","v":{"pv":"max"},"kind":"setting","label":"Portrait","file":"src/components/CharacterRuntimeSettingsTab.tsx","lines":[[150,160],[300,316]],"sids":["personnages-portrait"]},

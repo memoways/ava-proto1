@@ -1,7 +1,7 @@
 {
  "date": "2026-12-23",
  "base": "437e6c77",
- "note": "Boutons, champs, onglets et colonnes lus dans le code des écrans d'admin actuels (src/test/adminElements.ts), figés au lot 1 : tous sont dans une fonction de inventaire_fonctions_admin.json. Ne pas compléter cette liste : un élément nouveau s'inscrit dans l'inventaire des fonctions, champ « elements ».",
+ "note": "Boutons, champs, onglets et colonnes lus dans le code des écrans d'admin actuels (src/test/adminElements.ts), figés au lot 1 : tous sont dans une fonction de inventaire_fonctions_admin.json. Ne pas compléter cette liste : un élément nouveau s'inscrit dans l'inventaire des fonctions, champ « elements ». Au lot 2, neuf éléments de Admin.tsx ont suivi leur code dans src/components/admin/frame/ : un déménagement, pas un ajout.",
  "elements": {
   "src/components/AfterCallFeedback.tsx": [
    "bouton : CINEMATIC_RATING_LABELS[score]",
@@ -1203,6 +1203,23 @@
    "bouton : Revenir aux poids conseillés",
    "champ : [value]"
   ],
+  "src/components/admin/frame/AvatarVideoSwitch.tsx": [
+   "champ : Vidéo des avatars pour tous les personnages : voix seule ou avatar vidéo"
+  ],
+  "src/components/admin/frame/EmbeddingsPanel.tsx": [
+   "bouton : ( ) · ...new Set(embeddings.map((e) => e.source_table))",
+   "bouton : ...",
+   "bouton : Tous ( )"
+  ],
+  "src/components/admin/frame/NotionSyncPanel.tsx": [
+   "bouton : Sync en cours… Rafraîchir le profil actif",
+   "bouton : Sync en cours… Sync RAG (pages Notion)",
+   "bouton : Sync en cours… Sync complète (RAG + champs)"
+  ],
+  "src/components/admin/frame/PublicPasswordSetting.tsx": [
+   "bouton : () => void save()",
+   "champ : Nouveau mot de passe"
+  ],
   "src/components/admin/layout/AdminActionBar.tsx": [
    "bouton : onSave",
    "bouton : resetLabel"
@@ -1287,20 +1304,11 @@
    "champ : w.temperature"
   ],
   "src/pages/Admin.tsx": [
-   "bouton : ( ) · ...new Set(embeddings.map((e) => e.source_table))",
-   "bouton : () => void save()",
-   "bouton : ...",
    "bouton : Inviter un testeur",
-   "bouton : Sync en cours… Rafraîchir le profil actif",
-   "bouton : Sync en cours… Sync RAG (pages Notion)",
-   "bouton : Sync en cours… Sync complète (RAG + champs)",
    "bouton : Tester moi-même",
    "bouton : Tester moi-même",
-   "bouton : Tous ( )",
    "bouton : group.description",
    "bouton : resolvedTheme === \"light\" ? \"Activer le mode sombre\" : \"Activer le mode clair\"",
-   "champ : Nouveau mot de passe",
-   "champ : Vidéo des avatars pour tous les personnages : voix seule ou avatar vidéo",
    "champ : activeTab",
    "champ : environmentId",
    "onglet : tab.description"

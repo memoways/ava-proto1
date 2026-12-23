@@ -1,6 +1,19 @@
 # Prompt de reprise — Nouvel admin d'Ava, lot 2 : nouveau cadre
 
-**À lancer les 24-25 décembre 2026**, une fois le lot 1 fusionné. Condition remplie : Ulrich a validé la maquette V4 le 23 décembre.
+**Lancé et livré le 23 décembre 2026.** Suite : [lot 3](prompt_reprise_admin_v2_lot_3.md).
+
+## Cadrage (23 décembre)
+
+1. But : le nouveau cadre (menu, en-tête, recherche) autour des panneaux actuels, sans changer un réglage.
+2. D'abord les références : site construit, écrans du joueur, 38 onglets de l'admin actuel en quatre vues.
+3. Un aiguillage chargé à la demande choisit l'admin ; l'actuel par défaut, le choix gardé dans le navigateur seulement.
+4. Ce que `Admin.tsx` contenait en propre (synchro, fragments, mot de passe public…) déménage sans changement, pour servir aux deux.
+5. Le menu ne change que l'ordre et les noms : les adresses viennent toujours de `adminNavigation.ts`.
+6. Un seul panneau monté, chargé à la demande ; ouvrir n'écrit rien, prouvé avec une contre-épreuve sur l'admin actuel.
+7. Styles sous `html[data-admin="v2"]`, aucune classe Tailwind nouvelle.
+8. Preuve d'absence d'effet : CSS et script du joueur comparés, captures comparées, tests existants inchangés.
+9. Hors lot : toute page refaite, la base, les fonctions serveur, les quatre personnages, la publication.
+10. Fini quand : contrôles verts, 38 onglets regardés, relecture neuve traitée, fusion vérifiée sur main, prompt du lot 3 livré.
 
 Projet Ava, dépôt `memoways/ava-proto1`, checkout canonique `/Users/ulrich/CodeProjects/memoways/ava-proto1`, sans worktree, main à
 jour et contenant le lot 1 (« Nouvel admin, lot 1 » dans le CHANGELOG). Réalise ce lot, et seulement ce lot, jusqu'à la fusion sur
