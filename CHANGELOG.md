@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin, lot 0 : maquette V4 reprise] — 2026-12-23
+
+### Changed
+- `docs/maquettes/admin_v4.html` reprise après l'avis d'Ulrich. Un seul interrupteur par personnage. Attitude, vitesse à laquelle il se confie, cadre de l'appel et longueur des réponses passent de Game Master à Personnages. Deux vues de latence : télémétrie interne et PostHog. Tous les écrans redessinés avec leurs boutons, filtres, colonnes, graphiques et messages actuels.
+- `docs/inventaire_reglages_admin.md` et `.json` : nouvelle place des réglages déplacés ; clés et valeurs inchangées.
+- Plan, prompt du lot 1 et captures mis à jour.
+
+### Added
+- `docs/inventaire_fonctions_admin.md` et `.json` : 1 303 fonctions des écrans actuels et leur place, relevées dans le code et comparées par programme à la maquette.
+- `docs/plan_mecanique_game_master.md` : ce qui est au personnage, ce qui est au Game Master, et un chantier proposé, sans code.
+
+### Limits
+- Aucun changement dans l'app. Valeurs inventées. La comparaison prouve que chaque fonction a sa place, pas son comportement, et ne voit pas un texte faux en trop : d'où deux relectures, code ouvert à côté. Non essayée avec un lecteur d'écran ni sur une vraie tablette.
+
 ## [Nouvel admin, lot 0 : maquette V4 et inventaire] — 2026-12-23
 
 ### Added

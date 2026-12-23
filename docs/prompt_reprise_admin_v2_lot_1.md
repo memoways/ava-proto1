@@ -8,7 +8,8 @@ lot 0 du nouvel admin). Réalise ce lot, et seulement ce lot, puis stop. Répond
 
 ## Retours à remplir
 
-- Avis d'Ulrich sur la maquette : …
+- Avis d'Ulrich sur la maquette reprise (deuxième version, 23 décembre) : …
+- Décision sur le chantier de mécanique du Game Master (`docs/plan_mecanique_game_master.md`, lot M1 avant ou après Soleure) : …
 - Essais de Romed et Benoît (trouvé ou non, temps, premier endroit regardé) : …
 - Réglages à changer de niveau (Essentiel, Fin, Expert) : …
 
@@ -19,8 +20,9 @@ Aucun bug, aucune régression, aucun effet sur le jeu. **Rien de visible dans ce
 ## À lire d'abord
 
 `CLAUDE.md`, `AGENTS.md`, début de `docs/etat_courant.md`, `git status`, six derniers commits, début du CHANGELOG,
-`docs/plan_admin_v2.md` (garde-fous, quatre personnages, vérification), `docs/inventaire_reglages_admin.md` (pièges et tableau
-« Un même objet, plusieurs pages »), `docs/maquettes/admin_v4.html` (jetons en tête du style). Code :
+`docs/plan_admin_v2.md` (garde-fous, « Personnage ou Game Master », quatre personnages, vérification),
+`docs/inventaire_reglages_admin.md` (pièges et tableau « Un même objet, plusieurs pages »), début de
+`docs/inventaire_fonctions_admin.md`, `docs/maquettes/admin_v4.html` (jetons en tête du style). Code :
 `src/services/environmentContext.ts`, `src/services/experienceSettings.ts`, `src/services/characterRegistry.ts`,
 `src/services/deviceServices.ts`, `src/services/locale/services.ts`, `src/services/locale/avatars.ts`,
 `src/services/environmentComparison.ts`, `src/components/admin/layout/`, `src/components/admin/unsaved/`.
@@ -51,6 +53,10 @@ Aucun bug, aucune régression, aucun effet sur le jeu. **Rien de visible dans ce
    (elle deviendra bloquante page par page, dès le lot 2). Il échoue si une clé de l'inventaire n'existe plus dans `src/` ou
    `supabase/` (retirer d'abord les parties variables `<…>` et `${…}`), et si un champ d'un objet de réglages typé de
    `src/services/` n'a pas d'entrée : c'est ainsi que 14 oublis ont été trouvés au lot 0.
+7. **Test des fonctions** : même principe avec `docs/inventaire_fonctions_admin.json`. Chaque page du nouvel admin déclare les
+   identifiants des fonctions qu'elle montre ; une page n'est « refaite » que si tous ceux de l'inventaire y sont. Il échoue aussi si
+   un écran d'admin actuel gagne un bouton, un filtre ou une colonne absent de l'inventaire. Non bloquant dans ce lot, bloquant page
+   par page ensuite.
 
 ## Limites
 
