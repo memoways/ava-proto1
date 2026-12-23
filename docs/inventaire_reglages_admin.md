@@ -7,40 +7,50 @@ s'enregistrer et sa nouvelle place dans la [maquette V4](maquettes/admin_v4.html
 [inventaire_reglages_admin.json](inventaire_reglages_admin.json) ; elle servira au test du lot 1 qui échoue si un réglage
 disparaît. [Plan](plan_admin_v2.md).
 
-**479 réglages**, 401 autres blocs (listes, graphiques, boutons, messages), 47 clés d'enregistrement.
+**493 réglages**, 401 autres blocs (listes, graphiques, boutons, messages), 47 clés d'enregistrement.
 
 | Niveau d'affichage | Réglages |
 |---|---|
 | Essentiel | 61 |
 | Fin | 205 |
-| Expert | 201 |
+| Expert | 215 |
 | Test | 12 |
 
 | Portée | Réglages |
 |---|---|
-| environnement | 367 |
-| bac à sable seulement | 41 |
+| environnement | 379 |
+| bac à sable seulement | 43 |
 | commune à tous | 69 |
 | production seulement | 1 |
 | ce navigateur | 1 |
 
 | Enregistrement | Réglages |
 |---|---|
-| brouillon | 433 |
-| version (contrôlée) | 25 |
+| brouillon | 447 |
+| version à publier | 25 |
 | tout de suite | 21 |
 
-« Brouillon » : rien ne part avant « Enregistrer ». « Tout de suite » : effet immédiat. « Version » : l'enregistrement est
-refusé si quelqu'un a changé la même chose entre-temps.
+« Brouillon » : rien ne part avant « Enregistrer ». « Tout de suite » : effet immédiat. « Version à publier » (Game Master) : le
+brouillon est enregistré à part, le jeu ne change qu'à la publication. « Version contrôlée » : l'enregistrement est refusé si
+quelqu'un a changé la même chose entre-temps ; c'est le cas pour deux clés seulement, `ava_speech_performance` et
+`speech_workshop_documents`.
+
+« Environnement » : chaque bac à sable a sa valeur. Tant qu'il n'a rien enregistré, il suit la production : un changement en
+production le touche donc aussi.
+
+Les 493 réglages correspondent à 485 champs différents : quelques champs s'affichent à deux endroits.
 
 ## Ce qui est vérifié, et ce qui ne l'est pas
 
 - **Vérifié dans le code** : chaque ligne renvoie au fichier et à la ligne où le réglage est affiché ou lu.
-- **Vérifié dans la maquette, par programme** : les 479 réglages y sont, et la recherche mène à chacun. Les autres blocs y
+- **Comparé par programme** : les champs des 27 objets de réglages typés dans `src/services/` ont tous une entrée, sauf deux
+  compteurs techniques (`version` de `ava_speech_performance`, `settingsVersion` de Gradium). Les champs du Game Master, des
+  profils de personnages et des tables (invitations, forfaits, traductions…) ont été relevés à la lecture, sans cette comparaison.
+- **Vérifié dans la maquette, par programme** : les 493 réglages y sont, et la recherche mène à chacun. Les autres blocs y
   sont déclarés par la page qui les dessine ; certains (les messages d'erreur) seulement par leur titre.
 - **Jugement, à valider** : le niveau (Essentiel, Fin, Expert, Test) de chaque réglage.
 - **Non vérifié** : les valeurs réellement en base (celles du fichier JSON sont les défauts du code) ; les règles d'accès de
-  la base ; ⚠ la façon dont s'enregistrent les 18 réglages sans écran ; `LatencyDashboard.tsx` et
+  la base ; ⚠ la façon dont s'enregistrent 18 des 31 réglages sans écran ; `LatencyDashboard.tsx` et
   `AvatarVideoDiagnostics.tsx`, lus en diagonale (pages de mesures).
 
 Points de l'exploration levés ici : `CharacterStateHistory.tsx` n'a aucun réglage, c'est un graphique dans Parties. « Publique »
@@ -52,14 +62,20 @@ migration suivante ne la retire : Ava et Léo ne peuvent pas être appelés sans
 ## Un même objet, plusieurs pages
 
 Ces clés sont enregistrées en un seul objet et modifiées depuis plusieurs pages. C'est le premier risque de la refonte :
-chaque page doit relire l'objet, changer seulement ses champs, puis écrire l'objet complet (`adminSettingsRow`, lot 1).
+chaque page doit relire l'objet, changer seulement ses champs, puis écrire l'objet complet **par la fonction d'enregistrement
+propre à cette clé** (`adminSettingsRow`, lot 1). `festival_budget` s'y ajoutera : « Voix partout » sera dans le Cockpit et dans
+Festival.
 
 | Clé | Réglages | Pages |
 |---|---|---|
-| `ava_speech_performance` | 11 | Personnages, Essais voix & mémoire, Modèles & mémoire |
+| `ava_speech_performance` | 12 | Personnages, Essais voix & mémoire, Modèles & mémoire |
 | `ava_streaming_avatar_settings` | 107 | Personnages, Avatars vidéo |
 | `ava_gameplay_settings` | 35 | Appel & rythme, Modes de test, Modèles & mémoire |
+| `ava_newsletter_settings` | 2 | Appel & rythme, Modèles & mémoire |
 | `ava_video_trigger_settings` | 21 | Cinématiques & extraits, Modes de test, Modèles & mémoire |
+| `ava_tts_settings` | 11 | Voix & écoute, Modèles & mémoire |
+| `ava_tts_settings_inworld` | 6 | Voix & écoute, Modèles & mémoire |
+| `ava_tts_settings_gradium` | 14 | Voix & écoute, Modèles & mémoire |
 
 ## Pièges à connaître avant de coder
 
@@ -75,6 +91,10 @@ chaque page doit relire l'objet, changer seulement ses champs, puis écrire l'ob
 - **Forfaits des coûts** : toujours écrits sur la production, même ligne modifiable dans trois pages
   (`servicePlanStore.ts:11`). **Mot de passe du site** : toujours en production (`Admin.tsx:899`). **Index des souvenirs** :
   commun à tous (`RAGConfigTab.tsx:318`).
+- **Quatre clés ont leur propre façon de s'enregistrer**, à ne jamais remplacer par l'enregistrement ordinaire :
+  `ava_streaming_avatar_settings` (deux lignes, voir plus haut), `ava_speech_performance` (refusée en production, version
+  contrôlée), `ava_tts_character_voices` (`src/services/tts/characterVoices.ts:66`) et `billing.service_plans`, toujours écrites
+  en production.
 - **Tempérament vocal et rendu par état** : bac à sable seulement, refusés en production
   (`src/services/tts/speechPerformanceSettings.ts:44`).
 
@@ -86,7 +106,11 @@ chaque page doit relire l'objet, changer seulement ses champs, puis écrire l'ob
 - Un premier enregistrement dans un bac à sable y fige tous les champs, même non touchés (`environmentContext.ts:205`).
 - **« Enregistrer le profil »** d'un personnage écrit jusqu'à quatre endroits, sans retour en arrière si l'un échoue
   (`CharacterRuntimeSettingsTab.tsx:191`).
-- **Effacements sans confirmation** : « Valeurs par défaut » des cinématiques et des voix sauf Gradium (`TTSConfigTab.tsx:424`),
+- **Brouillon du Game Master sans contrôle** : deux personnes sur le même brouillon s'écrasent sans message. Si le brouillon a été
+  publié ou archivé entre-temps, rien n'est modifié et aucune erreur ne remonte (`experienceOrchestration.ts:187`). Déduit du
+  code, non essayé.
+- **Effacements sans confirmation** : « Valeurs par défaut » des cinématiques, des extraits (`ExtractRules.tsx:58`) et des voix sauf
+  Gradium (`TTSConfigTab.tsx:424`),
   « Reset Deepgram » (`src/services/stt/settings.ts:86`), « Réinitialiser » des modèles (`LLMConfigTab.tsx:172`) et du
   validateur (`AntiHallucinationValidatorTab.tsx:129`).
 - **Effet immédiat au milieu d'une page de brouillons** : « Voix partout » (`FestivalTab.tsx:137`), « Moteur de repli »
@@ -96,33 +120,37 @@ chaque page doit relire l'objet, changer seulement ses champs, puis écrire l'ob
   peut jouer un brouillon (`TTSConfigTab.tsx:173`, `STTConfigTab.tsx:117`).
 - **Réglages GM** affiche deux barres d'enregistrement (`GameMasterSettingsTab.tsx:249` et `:747`), et corrige les textes à
   chaque frappe : espaces de fin supprimés, délai ramené à 3000 (`experienceOrchestration.ts:138`). Déduit du code, non essayé.
-- Confirmations du navigateur bloquées dans l'aperçu intégré : `QuestionnairesTab.tsx:182`, `RAGConfigTab.tsx:185`,
-  `EvalJudgeTab.tsx:319`.
+- Confirmations du navigateur bloquées dans l'aperçu intégré : `QuestionnairesTab.tsx:182`, `RAGConfigTab.tsx:185` et `:204`,
+  `EvalJudgeTab.tsx:319`, `VideoTriggersEditor.tsx:233`, `:274`, `:282` et `:291`.
 
 ### Affichage : ce qui dit autre chose que la réalité
 
 - Son des cinématiques : l'aide annonce −15 dB, le code part de −24 dB (`CinematicRules.tsx:222`, `cinematicTransition.ts:326`).
 - Départ du panoramique : enregistré de 0 à 1, affiché en % (`CinematicRules.tsx:284`).
-- Gemini 2.5 Pro est proposé mais remplacé sans message par GPT-5.6 Luna ; Top P est plafonné à 0,9 alors que le curseur va à 1
+- Gemini 2.5 Pro est proposé pour les personnages, mais remplacé sans message par GPT-5.6 Luna (pas pour le Game Master) ; Top P est plafonné à 0,9 alors que le curseur va à 1
   (`settingsService.ts:295`).
 - Un tarif du festival vidé reprend la valeur du code, pas zéro (`FestivalTab.tsx:162`).
 - Avec Nuance, l'attente de connexion vaut au moins 35 s, quel que soit le réglage (`streamingAvatar/settings.ts:66`).
 - La fenêtre de traduction du questionnaire dit que le texte reste dans le navigateur
   (`ConversationalQuestionnairesPanel.tsx:308`) ; il est enregistré pour l'équipe et dans Notion (ligne 215).
 - Une synchronisation Notion écrase les corrections faites dans la fiche (`CharacterPromptEditorPanel.tsx:257`).
-- L'écart avec la production ne lit pas cinq réglages : maximum par appel (cinématiques et extraits), transcription vérifiée, son
-  sous la voix, départ du panoramique (`environmentComparison.ts:244`). Sa référence est aujourd'hui `sandbox-ulrich`
-  (`environmentReference.ts:14`).
+- **La comparaison d'environnements ne lit qu'une soixantaine de champs** (`environmentComparison.ts`). Elle ignore notamment le
+  rythme de parole, la plupart des mains libres, les seuils de la mémoire, Top P, les longueurs du Game Master, les réglages fins
+  de voix, d'écoute et d'avatars, et cinq réglages de cinématiques et d'extraits. **« Aucun écart avec la production » serait
+  faux** tant qu'elle n'est pas étendue. Sa référence est aujourd'hui `sandbox-ulrich` (`environmentReference.ts:14`).
 
-### Dix-huit réglages sans écran
+### 31 réglages sans écran
 
-- **Utilisés par le jeu** : les 3 champs de relance du questionnaire, `RAG_SUMMARY_EVERY_N_TURNS`, et `AMBIANCE_LINK` (seulement
-  si les deux autres modes sont coupés).
-- **Sans effet** : 9 textes de `ava_max_prompt_control_settings`, `RAG_QUERY_REWRITE_ENABLED`, `RAG_EMBEDDING_PROVIDER`,
+- **18 changent le jeu** : les 3 champs de relance du questionnaire ; `RAG_SUMMARY_EVERY_N_TURNS` ; `AMBIANCE_LINK` (seulement si les
+  deux autres modes sont coupés) ; format, langue, lecture des nombres et graine d'ElevenLabs (changés seulement par les réglages
+  tout prêts) ; voix de départ d'Inworld et de Gradium ; les 5 valeurs de départ de Gradium ; `gradiumPausesEnabled` (bac à sable) ;
+  l'adresse d'inscription à la lettre d'information.
+- **13 sont sans effet** : 9 textes de `ava_max_prompt_control_settings`, `RAG_QUERY_REWRITE_ENABLED`, `RAG_EMBEDDING_PROVIDER`,
   `VIDEO_PLACEHOLDER_DURATION`, `gradiumTagsEnabled`.
 
-Ils apparaissent en lecture seule dans Modèles & mémoire. Les 3 champs de l'ancien validateur se modifient encore, mais le jeu ne
-l'appelle plus.
+Ils apparaissent en lecture seule dans Modèles & mémoire. Une page refaite doit les garder dans l'objet qu'elle enregistre, même
+sans les montrer. S'y ajoute l'ancienne voix saisie à la main d'un appareil (`legacyVoiceId`), encore jouée si elle existe : l'écran
+permet seulement de l'enlever. Les 3 champs de l'ancien validateur se modifient encore, mais le jeu ne l'appelle plus.
 
 ### Max et Emma écrits en dur
 
@@ -132,6 +160,9 @@ l'appelle plus.
 `SpeechIntentWorkshop.tsx:23`, `SpeechAuditionBench.tsx:101`, `GameMasterSettingsTab.tsx:705`, `VideoDecisionsTab.tsx:43`,
 `SessionsTab.tsx:89`, `QuestionnairesTab.tsx:388` (appelle « Emma » tout ce qui n'est pas Max), `EvalLeversPanel.tsx:121`. Côté
 serveur : `_shared/streamingAvatarRequest.ts:624` (Anam), à laisser au chantier d'activation.
+
+Tant que l'extension n'est pas publiée, l'admin en ligne efface toute voix d'Ava ou Léo à chaque enregistrement d'Appareils
+(`deviceServices.ts:88`) : ne rien préparer pour eux avant.
 
 Déjà prêts pour quatre : Identifiants, Tavus, fiche, synchronisation Notion, cartes de Réglages personnages.
 
@@ -176,7 +207,7 @@ Déjà prêts pour quatre : Identifiants, Tavus, fiche, synchronisation Notion, 
 | `Consommation Voix` | 🔧 Technique avancée | Coûts › Voix |
 | `Consommation Streaming Avatar` | 🔧 Technique avancée | Coûts › Avatars vidéo |
 | `Validateur` | 🗄️ Legacy | Mode d'emploi › Ancien validateur |
-| `Métriques hallucinations` | 🗄️ Legacy | Mode d'emploi › Anciennes mesures |
+| `Métriques hallu.` | 🗄️ Legacy | Mode d'emploi › Anciennes mesures |
 
 ## Tous les réglages, par page
 
@@ -195,10 +226,10 @@ d'origine. ⚠ = point non vérifié.
 | Service de voix (Provider TTS) | Essentiel | `character_runtime_profiles` › `tts_provider` | environnement | brouillon | 4 personnages | components/CharacterRuntimeSettingsTab.tsx:327 |
 | Voix utilisée (Voice ID {personnage}) | Fin | `character_runtime_profiles` › `tts_voice_id` | environnement | brouillon | 4 personnages | components/CharacterRuntimeSettingsTab.tsx:340 |
 | Rugosité de la parole (Rugosité de parole) | Fin | `character_runtime_profiles` › `rugosite` | environnement | brouillon | 4 personnages | components/CharacterRuntimeSettingsTab.tsx:361 |
-| Moments chauds (colère, urgence) | Fin | `ava_speech_performance` › `pacing.<personnage>.flares` | bac à sable seulement | brouillon | 4 personnages | components/admin/CharacterTemperEditor.tsx:43 |
-| Intensité maximale en temps normal | Fin | `ava_speech_performance` › `pacing.<personnage>.ceiling` | bac à sable seulement | brouillon | 4 personnages | components/admin/CharacterTemperEditor.tsx:50 |
-| Un moment chaud au plus toutes les (Au plus un moment chaud toutes les … répliques) | Fin | `ava_speech_performance` › `pacing.<personnage>.window` | bac à sable seulement | brouillon | 4 personnages | components/admin/CharacterTemperEditor.tsx:57 |
-| Montée progressive (Montée progressive.) | Fin | `ava_speech_performance` › `pacing.<personnage>.ramp` | bac à sable seulement | brouillon | 4 personnages | components/admin/CharacterTemperEditor.tsx:62 |
+| Moments chauds (colère, urgence) | Fin | `ava_speech_performance` › `pacing.<personnage>.flares` | bac à sable seulement | brouillon, version contrôlée | 4 personnages | components/admin/CharacterTemperEditor.tsx:43 |
+| Intensité maximale en temps normal | Fin | `ava_speech_performance` › `pacing.<personnage>.ceiling` | bac à sable seulement | brouillon, version contrôlée | 4 personnages | components/admin/CharacterTemperEditor.tsx:50 |
+| Un moment chaud au plus toutes les (Au plus un moment chaud toutes les … répliques) | Fin | `ava_speech_performance` › `pacing.<personnage>.window` | bac à sable seulement | brouillon, version contrôlée | 4 personnages | components/admin/CharacterTemperEditor.tsx:57 |
+| Montée progressive (Montée progressive.) | Fin | `ava_speech_performance` › `pacing.<personnage>.ramp` | bac à sable seulement | brouillon, version contrôlée | 4 personnages | components/admin/CharacterTemperEditor.tsx:62 |
 | Service vidéo | Essentiel | `ava_streaming_avatar_settings` › `characterLinks.<personnage>.provider` | environnement | brouillon | 4 personnages | components/admin/CharacterVideoLinkEditor.tsx:102 |
 | Expressivité du visage (Expressivité (0 à 2)) | Expert | `ava_streaming_avatar_settings` › `characterLinks.<personnage>.expressiveness` | environnement | brouillon | 4 personnages | components/admin/CharacterVideoLinkEditor.tsx:121 |
 | Texte dit par le personnage (Mode) | Expert | `ava_streaming_avatar_settings` › `characterLinks.<personnage>.drive` | environnement | brouillon | 4 personnages | components/admin/CharacterVideoLinkEditor.tsx:135 |
@@ -303,31 +334,31 @@ Autres blocs gardés : Recharger les réglages ; Enregistrer les réglages de l'
 
 | Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
 |---|---|---|---|---|---|---|
-| Nom de la version | Fin | `experience_orchestration_versions` › `name` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:447 |
-| Présence du Game Master (Mode du GM) | Fin | `experience_orchestration_versions` › `config.editor.gmMode` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:483 |
-| Personnages que le joueur peut appeler (Personnages actifs dans cette version) | Essentiel | `experience_orchestration_versions` › `config.activeCharacters` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:502 |
-| Dire au personnage qui l'appelle (Cadre commun de l'expérience) | Essentiel | `experience_orchestration_versions` › `config.frame.enabled` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:522 |
-| Attitude du personnage au départ (Posture soutien / confiance) | Essentiel | `experience_orchestration_versions` › `config.frame.posture` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:526 |
-| Le Game Master peut lancer des cinématiques (Cinématiques pilotées par le GM) | Fin | `experience_orchestration_versions` › `config.editor.allowCinematics` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:537 |
-| Vitesse à laquelle il se confie (Ouverture du personnage) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.opennessPace` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:548 |
-| Tolérance quand le joueur sort du sujet (Tolérance aux dérapages) | Fin | `experience_orchestration_versions` › `config.editor.guardrails.derailTolerance` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:561 |
-| Réagir si le joueur ment sur son rôle (Faux statut : consigne au tour suivant) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.falseStatusGuidance` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:574 |
-| Le personnage sait où en est l'appel (Repères de temps du personnage) | Fin | `experience_orchestration_versions` › `config.editor.characterTimeCues` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:582 |
-| Qui appelle (texte du cadre) (Cadre (rôle de l'interlocuteur, absence de relation préalable, faux statut)) | Expert | `experience_orchestration_versions` › `config.frame.frameText` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:593 |
-| L'appel a lieu maintenant (texte) (Présent de l'appel (envoyé même si le cadre est désactivé)) | Expert | `experience_orchestration_versions` › `config.frame.callPresentText` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:599 |
-| Consigne si le joueur a vu le film (Exposition — film vu) | Fin | `experience_orchestration_versions` › `config.frame.exposureSeen` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:605 |
-| Consigne si le joueur n'a pas vu le film (Exposition — film non vu) | Fin | `experience_orchestration_versions` › `config.frame.exposureUnseen` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:610 |
-| Précisions sur l'attitude du personnage (Précisions de posture) | Fin | `experience_orchestration_versions` › `config.frame.postureNotes` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:617 |
-| Présentation du projet au Game Master (Contexte du projet) | Fin | `experience_orchestration_versions` › `config.editor.projectContext` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:622 |
-| Points de l'histoire pas encore tranchés (Questions ouvertes) | Fin | `experience_orchestration_versions` › `config.editor.openQuestions` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:628 |
-| Consigne libre pour le Game Master (Instructions complémentaires) | Expert | `experience_orchestration_versions` › `config.editor.customInstructions` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:636 |
-| Ton des conseils du Game Master (Posture du directeur) | Fin | `experience_orchestration_versions` › `config.editor.tone` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:648 |
-| Longueur des conseils du Game Master (Longueur de la guidance) | Expert | `experience_orchestration_versions` › `config.editor.guidanceLength` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:658 |
-| Temps maximum pour décider (Timeout du directeur (ms)) | Expert | `experience_orchestration_versions` › `config.directorTimeoutMs` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:668 |
-| Continuité de l'histoire (Continuité narrative) | Expert | `experience_orchestration_versions` › `config.editor.priorityLevels.narrative_continuity` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:683 |
-| Engagement du joueur | Expert | `experience_orchestration_versions` › `config.editor.priorityLevels.player_engagement` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:683 |
-| Sécurité | Expert | `experience_orchestration_versions` › `config.editor.priorityLevels.safety` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:683 |
-| Rythme | Expert | `experience_orchestration_versions` › `config.editor.priorityLevels.pace` | environnement | version (contrôlée) | — | components/GameMasterSettingsTab.tsx:683 |
+| Nom de la version | Fin | `experience_orchestration_versions` › `name` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:447 |
+| Présence du Game Master (Mode du GM) | Fin | `experience_orchestration_versions` › `config.editor.gmMode` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:483 |
+| Personnages que le joueur peut appeler (Personnages actifs dans cette version) | Essentiel | `experience_orchestration_versions` › `config.activeCharacters` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:502 |
+| Dire au personnage qui l'appelle (Cadre commun de l'expérience) | Essentiel | `experience_orchestration_versions` › `config.frame.enabled` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:522 |
+| Attitude du personnage au départ (Posture soutien / confiance) | Essentiel | `experience_orchestration_versions` › `config.frame.posture` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:526 |
+| Le Game Master peut lancer des cinématiques (Cinématiques pilotées par le GM) | Fin | `experience_orchestration_versions` › `config.editor.allowCinematics` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:537 |
+| Vitesse à laquelle il se confie (Ouverture du personnage) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.opennessPace` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:548 |
+| Tolérance quand le joueur sort du sujet (Tolérance aux dérapages) | Fin | `experience_orchestration_versions` › `config.editor.guardrails.derailTolerance` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:561 |
+| Réagir si le joueur ment sur son rôle (Faux statut : consigne au tour suivant) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.falseStatusGuidance` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:574 |
+| Le personnage sait où en est l'appel (Repères de temps du personnage) | Fin | `experience_orchestration_versions` › `config.editor.characterTimeCues` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:582 |
+| Qui appelle (texte du cadre) (Cadre (rôle de l'interlocuteur, absence de relation préalable, faux statut)) | Expert | `experience_orchestration_versions` › `config.frame.frameText` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:593 |
+| L'appel a lieu maintenant (texte) (Présent de l'appel (envoyé même si le cadre est désactivé)) | Expert | `experience_orchestration_versions` › `config.frame.callPresentText` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:599 |
+| Consigne si le joueur a vu le film (Exposition — film vu) | Fin | `experience_orchestration_versions` › `config.frame.exposureSeen` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:605 |
+| Consigne si le joueur n'a pas vu le film (Exposition — film non vu) | Fin | `experience_orchestration_versions` › `config.frame.exposureUnseen` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:610 |
+| Précisions sur l'attitude du personnage (Précisions de posture) | Fin | `experience_orchestration_versions` › `config.frame.postureNotes` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:617 |
+| Présentation du projet au Game Master (Contexte du projet) | Fin | `experience_orchestration_versions` › `config.editor.projectContext` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:622 |
+| Points de l'histoire pas encore tranchés (Questions ouvertes) | Fin | `experience_orchestration_versions` › `config.editor.openQuestions` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:628 |
+| Consigne libre pour le Game Master (Instructions complémentaires) | Expert | `experience_orchestration_versions` › `config.editor.customInstructions` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:636 |
+| Ton des conseils du Game Master (Posture du directeur) | Fin | `experience_orchestration_versions` › `config.editor.tone` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:648 |
+| Longueur des conseils du Game Master (Longueur de la guidance) | Expert | `experience_orchestration_versions` › `config.editor.guidanceLength` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:658 |
+| Temps maximum pour décider (Timeout du directeur (ms)) | Expert | `experience_orchestration_versions` › `config.directorTimeoutMs` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:668 |
+| Continuité de l'histoire (Continuité narrative) | Expert | `experience_orchestration_versions` › `config.editor.priorityLevels.narrative_continuity` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:683 |
+| Engagement du joueur | Expert | `experience_orchestration_versions` › `config.editor.priorityLevels.player_engagement` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:683 |
+| Sécurité | Expert | `experience_orchestration_versions` › `config.editor.priorityLevels.safety` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:683 |
+| Rythme | Expert | `experience_orchestration_versions` › `config.editor.priorityLevels.pace` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:683 |
 
 Autres blocs gardés : Version en ligne ; Choix de la version ; Créer, publier, archiver, restaurer ; Règle des versions ; Table des versions indisponible ; Par où commencer ; Texte exact envoyé pour chaque réglage ; Réglages modifiés et longueur des textes ; Test sans effet réel ; Comparaison fixe de modèles ; Ce que reçoit le GM ; Barre des changements.
 
@@ -413,7 +444,7 @@ Autres blocs gardés : Synchronisation Notion ; Valeurs par défaut ; Barre des 
 
 Autres blocs gardés : Ajouter une station ; Lien de la station ; Changer ou retirer une station ; Retirer le code d'une tablette ; Aucune station déclarée ; Places occupées ; Conversations en cours ; Demandes du jour ; Enregistrer les places ; Suivi du festival ; Export du bilan ; Lecture impossible ; Vidéo passée en voix ; Alerte de budget ; Plafond du jour ; Places en direct ; Coût estimé ; Minutes vidéo aujourd'hui ; Par jour et en cumul ; Détail du calcul du coût ; Contrôle avant enregistrement.
 
-### Appareils (5 réglages, 6 autres blocs)
+### Appareils (6 réglages, 6 autres blocs)
 
 **Appareils**
 
@@ -424,6 +455,7 @@ Autres blocs gardés : Ajouter une station ; Lien de la station ; Changer ou ret
 | Service vidéo de cet appareil (Avatar vidéo) | Fin | `ava_device_services` › `{device}.avatarProvider` | environnement | brouillon | 3 appareils | components/admin/DevicesTab.tsx:232 |
 | Service de voix du personnage (Moteur de voix — Max / Moteur de voix — Emma) | Fin | `ava_device_services` › `{device}.characters.{personnage}.ttsProvider` | environnement | brouillon | 4 personnages × 3 appareils | components/admin/DevicesTab.tsx:266 |
 | Service de voix par défaut (Moteur de repli) | Expert | `ava_tts_active_provider` › `provider` | environnement | tout de suite | — | components/admin/DevicesTab.tsx:192 |
+| Ancienne voix saisie à la main (ID saisi conservé) | Expert | `ava_device_services` › `{device}.characters.{personnage}.legacyVoiceId` | environnement | brouillon | 4 personnages × 3 appareils | services/deviceServices.ts:55 |
 
 Autres blocs gardés : Ce que le joueur entend vraiment ; Voix du catalogue ; Ancienne voix saisie à la main ; Ancien format de réglages ; Service d'écoute utilisé ; Liens vers les voix.
 
@@ -614,39 +646,39 @@ Autres blocs gardés : Réglages en mesure ; Badge « Mode test actif » ; Régl
 
 | Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
 |---|---|---|---|---|---|---|
-| Personnage écouté (Personnage) | Essentiel | `speech_workshop_documents` › `intentTrials[].character` | bac à sable seulement | brouillon | — | components/SpeechIntentWorkshop.tsx:196 |
-| Langue écoutée (Langue d'écoute) | Fin | `speech_workshop_documents` › `intentTrials[].locale` | bac à sable seulement | brouillon | — | components/SpeechIntentWorkshop.tsx:198 |
-| Passage à jouer (Passage de Max) | Essentiel | `speech_workshop_documents` › `intentTrials[].passage.id` | bac à sable seulement | brouillon | — | components/SpeechIntentWorkshop.tsx:202 |
-| Texte à jouer (Texte à jouer (modifiable)) | Essentiel | `speech_workshop_documents` › `intentTrials[].passage.text` | bac à sable seulement | brouillon | — | components/SpeechIntentWorkshop.tsx:205 |
-| Émotion à jouer (Quelle émotion Max doit-il jouer ?) | Essentiel | `speech_workshop_documents` › `intentTrials[].intent.id` | bac à sable seulement | brouillon | — | components/SpeechIntentWorkshop.tsx:209 |
-| Voix à comparer (Fournisseurs à comparer) | Essentiel | `speech_workshop_documents` › `intentTrials[].cards[].provider` | bac à sable seulement | brouillon | — | components/SpeechIntentWorkshop.tsx:213 |
-| Votre note (Est-ce que ça correspond à l'intention ?) | Essentiel | `speech_workshop_documents` › `intentTrials[].cards[].rating` | bac à sable seulement | brouillon | — | components/SpeechIntentWorkshop.tsx:236 |
-| Ce qui ne va pas (Qu'est-ce qui est off ? (obligatoire sous 5)) | Essentiel | `speech_workshop_documents` › `intentTrials[].cards[].off` | bac à sable seulement | brouillon | — | components/SpeechIntentWorkshop.tsx:239 |
-| Réplique | Fin | `speech_workshop_documents` › `comparisons[].line.id` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:225 |
-| État du personnage (État de la fiche) | Fin | `speech_workshop_documents` › `comparisons[].line.state` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:227 |
-| Texte de la réplique (Texte court à comparer) | Fin | `speech_workshop_documents` › `comparisons[].line.text` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:229 |
-| Réglage testé | Fin | `speech_workshop_documents` › `comparisons[].control` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:238 |
-| Valeur essayée (Valeur de l'essai) | Fin | `speech_workshop_documents` › `comparisons[].b` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:238 |
-| Nom de la comparaison | Fin | `speech_workshop_documents` › `comparisons[].name` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:245 |
-| Question posée (Hypothèse) | Fin | `speech_workshop_documents` › `comparisons[].hypothesis` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:246 |
-| Note sur les mots (Mots / pensée) | Fin | `speech_workshop_documents` › `comparisons[].notes.words` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:247 |
-| Note sur le rythme (Pauses / rythme) | Fin | `speech_workshop_documents` › `comparisons[].notes.rhythm` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:247 |
-| Note sur l'émotion (Affect / timbre) | Fin | `speech_workshop_documents` › `comparisons[].notes.timbre` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:247 |
-| Note sur les défauts du son (Clics / hoquets) | Fin | `speech_workshop_documents` › `comparisons[].notes.artifacts` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:247 |
-| Votre avis (Avis humain) | Fin | `speech_workshop_documents` › `comparisons[].decision` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:248 |
-| Personnage comparé (Personnage) | Fin | `speech_workshop_documents` › `comparisons[].character` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:264 |
-| Service de voix comparé (Fournisseur de l'essai) | Fin | `speech_workshop_documents` › `comparisons[].provider` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:265 |
-| Voix utilisée pour l'essai (Voix isolée) | Expert | `speech_workshop_documents` › `comparisons[].voice` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:267 |
-| Force des émotions (Rugosité de la paire) | Expert | `speech_workshop_documents` › `comparisons[].level` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:268 |
-| Ce qui est comparé (Comparaison) | Expert | `speech_workshop_documents` › `comparisons[].control` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:271 |
-| Façon de recevoir le son (Transport demandé) | Expert | `speech_workshop_documents` › `comparisons[].transport` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:272 |
-| Réserve de son avant lecture (Buffer streaming de la paire) | Expert | `speech_workshop_documents` › `comparisons[].bufferPreset` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:273 |
-| Voix adaptée à l'état du personnage (Rendu par état du jeu (brouillon)) | Fin | `ava_speech_performance` › `enabled` | bac à sable seulement | brouillon | — | components/SpeechAuditionBench.tsx:283 |
-| Vitesse dans cet état (Débit relatif) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.speed` | bac à sable seulement | brouillon | 4 personnages | components/SpeechAuditionBench.tsx:284 |
-| Pauses dans cet état (Pauses) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.pauses` | bac à sable seulement | brouillon | 4 personnages | components/SpeechAuditionBench.tsx:284 |
-| Manière de parler dans cet état (Delivery) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.delivery` | bac à sable seulement | brouillon | 4 personnages | components/SpeechAuditionBench.tsx:284 |
-| Émotion dans cet état (Émotion) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.emotion` | bac à sable seulement | brouillon | 4 personnages | components/SpeechAuditionBench.tsx:284 |
-| Consigne de jeu dans cet état (Instruction) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.instruction` | bac à sable seulement | brouillon | 4 personnages | components/SpeechAuditionBench.tsx:284 |
+| Personnage écouté (Personnage) | Essentiel | `speech_workshop_documents` › `intentTrials[].character` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechIntentWorkshop.tsx:196 |
+| Langue écoutée (Langue d'écoute) | Fin | `speech_workshop_documents` › `intentTrials[].locale` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechIntentWorkshop.tsx:198 |
+| Passage à jouer (Passage de Max) | Essentiel | `speech_workshop_documents` › `intentTrials[].passage.id` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechIntentWorkshop.tsx:202 |
+| Texte à jouer (Texte à jouer (modifiable)) | Essentiel | `speech_workshop_documents` › `intentTrials[].passage.text` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechIntentWorkshop.tsx:205 |
+| Émotion à jouer (Quelle émotion Max doit-il jouer ?) | Essentiel | `speech_workshop_documents` › `intentTrials[].intent.id` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechIntentWorkshop.tsx:209 |
+| Voix à comparer (Fournisseurs à comparer) | Essentiel | `speech_workshop_documents` › `intentTrials[].cards[].provider` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechIntentWorkshop.tsx:213 |
+| Votre note (Est-ce que ça correspond à l'intention ?) | Essentiel | `speech_workshop_documents` › `intentTrials[].cards[].rating` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechIntentWorkshop.tsx:236 |
+| Ce qui ne va pas (Qu'est-ce qui est off ? (obligatoire sous 5)) | Essentiel | `speech_workshop_documents` › `intentTrials[].cards[].off` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechIntentWorkshop.tsx:239 |
+| Réplique | Fin | `speech_workshop_documents` › `comparisons[].line.id` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:225 |
+| État du personnage (État de la fiche) | Fin | `speech_workshop_documents` › `comparisons[].line.state` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:227 |
+| Texte de la réplique (Texte court à comparer) | Fin | `speech_workshop_documents` › `comparisons[].line.text` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:229 |
+| Réglage testé | Fin | `speech_workshop_documents` › `comparisons[].control` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:238 |
+| Valeur essayée (Valeur de l'essai) | Fin | `speech_workshop_documents` › `comparisons[].b` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:238 |
+| Nom de la comparaison | Fin | `speech_workshop_documents` › `comparisons[].name` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:245 |
+| Question posée (Hypothèse) | Fin | `speech_workshop_documents` › `comparisons[].hypothesis` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:246 |
+| Note sur les mots (Mots / pensée) | Fin | `speech_workshop_documents` › `comparisons[].notes.words` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:247 |
+| Note sur le rythme (Pauses / rythme) | Fin | `speech_workshop_documents` › `comparisons[].notes.rhythm` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:247 |
+| Note sur l'émotion (Affect / timbre) | Fin | `speech_workshop_documents` › `comparisons[].notes.timbre` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:247 |
+| Note sur les défauts du son (Clics / hoquets) | Fin | `speech_workshop_documents` › `comparisons[].notes.artifacts` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:247 |
+| Votre avis (Avis humain) | Fin | `speech_workshop_documents` › `comparisons[].decision` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:248 |
+| Personnage comparé (Personnage) | Fin | `speech_workshop_documents` › `comparisons[].character` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:264 |
+| Service de voix comparé (Fournisseur de l'essai) | Fin | `speech_workshop_documents` › `comparisons[].provider` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:265 |
+| Voix utilisée pour l'essai (Voix isolée) | Expert | `speech_workshop_documents` › `comparisons[].voice` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:267 |
+| Force des émotions (Rugosité de la paire) | Expert | `speech_workshop_documents` › `comparisons[].level` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:268 |
+| Ce qui est comparé (Comparaison) | Expert | `speech_workshop_documents` › `comparisons[].control` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:271 |
+| Façon de recevoir le son (Transport demandé) | Expert | `speech_workshop_documents` › `comparisons[].transport` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:272 |
+| Réserve de son avant lecture (Buffer streaming de la paire) | Expert | `speech_workshop_documents` › `comparisons[].bufferPreset` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:273 |
+| Voix adaptée à l'état du personnage (Rendu par état du jeu (brouillon)) | Fin | `ava_speech_performance` › `enabled` | bac à sable seulement | brouillon, version contrôlée | — | components/SpeechAuditionBench.tsx:283 |
+| Vitesse dans cet état (Débit relatif) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.speed` | bac à sable seulement | brouillon, version contrôlée | 4 personnages | components/SpeechAuditionBench.tsx:284 |
+| Pauses dans cet état (Pauses) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.pauses` | bac à sable seulement | brouillon, version contrôlée | 4 personnages | components/SpeechAuditionBench.tsx:284 |
+| Manière de parler dans cet état (Delivery) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.delivery` | bac à sable seulement | brouillon, version contrôlée | 4 personnages | components/SpeechAuditionBench.tsx:284 |
+| Émotion dans cet état (Émotion) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.emotion` | bac à sable seulement | brouillon, version contrôlée | 4 personnages | components/SpeechAuditionBench.tsx:284 |
+| Consigne de jeu dans cet état (Instruction) | Fin | `ava_speech_performance` › `byCharacter.<personnage>.<état>.instruction` | bac à sable seulement | brouillon, version contrôlée | 4 personnages | components/SpeechAuditionBench.tsx:284 |
 
 Autres blocs gardés : Essai en 4 étapes ; Une carte par voix ; Enregistrer l'essai ; Résultats : émotion et service ; Recharger ou exporter les résultats ; Les 20 derniers essais ; Voix du personnage ; Réservé aux bacs à sable ; Comparaison en 4 étapes ; Répliques proposées ; Enregistrer sans écouter ; Réglages changés depuis l'enregistrement ; Comparaisons enregistrées ; Références et différences ; Preuves techniques ; Enregistrer le rendu dans le jeu ; Valeurs proposées par état ; 1. Question et périmètre ; Questions fréquentes des conversations ; 2. Paramètres de l'expérience ; Lancer l'essai ; 3. Mécanique observée ; 4. Candidats et décision d'injection ; 5. Texte effectivement injecté.
 
@@ -838,7 +870,7 @@ Autres blocs gardés : Services d'écoute disponibles ; Enregistrer le service a
 
 Autres blocs gardés : Choisir vidéo ou voix par appareil ; Identifiants communs à la production ; Services vidéo disponibles ; Voix réellement jouée ; Enregistrer les réglages vidéo ; Vérifier la configuration Tavus ; Vérifier la configuration Anam ; Remettre les expressions de départ ; Expression souriante choisie ; Tester le visage ; Mesures de l'essai.
 
-### Modèles & mémoire (38 réglages, 13 autres blocs)
+### Modèles & mémoire (51 réglages, 13 autres blocs)
 
 **Modèles**
 
@@ -891,7 +923,20 @@ Autres blocs gardés : Choisir vidéo ou voix par appareil ; Identifiants commun
 | Fournisseur de l'index ((aucun écran)) ⚠ | Expert | `ava_gameplay_settings` › `RAG_EMBEDDING_PROVIDER` | environnement | brouillon | — | services/settingsService.ts:853 |
 | Durée de la vidéo d'attente ((aucun écran)) ⚠ | Expert | `ava_gameplay_settings` › `VIDEO_PLACEHOLDER_DURATION` | environnement | brouillon | — | services/settingsService.ts:859 |
 | Choisir une vidéo selon l'émotion ((aucun écran)) ⚠ | Expert | `ava_video_trigger_settings` › `AMBIANCE_LINK` | environnement | brouillon | — | services/cinematicSelectionRules.ts:49 |
-| Balises d'émotion pour Gradium ((aucun écran)) ⚠ | Expert | `ava_speech_performance` › `gradiumTagsEnabled` | environnement | brouillon | — | services/tts/speechPerformanceSettings.ts:59 |
+| Balises d'émotion pour Gradium ((aucun écran)) ⚠ | Expert | `ava_speech_performance` › `gradiumTagsEnabled` | bac à sable seulement | brouillon, version contrôlée | — | services/tts/speechPerformanceSettings.ts:59 |
+| ElevenLabs : format du son ((aucun écran)) | Expert | `ava_tts_settings` › `outputFormat` | environnement | brouillon | — | services/settingsService.ts:432 |
+| ElevenLabs : langue envoyée ((aucun écran)) | Expert | `ava_tts_settings` › `languageCode` | environnement | brouillon | — | services/settingsService.ts:434 |
+| ElevenLabs : lecture des nombres ((aucun écran)) | Expert | `ava_tts_settings` › `applyTextNormalization` | environnement | brouillon | — | services/settingsService.ts:435 |
+| ElevenLabs : graine ((aucun écran)) | Expert | `ava_tts_settings` › `seed` | environnement | brouillon | — | services/settingsService.ts:436 |
+| Inworld : voix de départ ((aucun écran)) | Expert | `ava_tts_settings_inworld` › `voiceId` | environnement | brouillon | — | services/tts/providerSettings.ts:18 |
+| Gradium : voix de départ ((aucun écran)) | Expert | `ava_tts_settings_gradium` › `voiceId` | environnement | brouillon | — | services/tts/providerSettings.ts:160 |
+| Gradium : variabilité de départ ((aucun écran)) | Expert | `ava_tts_settings_gradium` › `temp` | environnement | brouillon | — | services/tts/providerSettings.ts:140 |
+| Gradium : fidélité de départ ((aucun écran)) | Expert | `ava_tts_settings_gradium` › `cfgCoef` | environnement | brouillon | — | services/tts/providerSettings.ts:142 |
+| Gradium : rythme de départ ((aucun écran)) | Expert | `ava_tts_settings_gradium` › `paddingBonus` | environnement | brouillon | — | services/tts/providerSettings.ts:144 |
+| Gradium : règles de lecture de départ ((aucun écran)) | Expert | `ava_tts_settings_gradium` › `rewriteRules` | environnement | brouillon | — | services/tts/providerSettings.ts:146 |
+| Gradium : prononciations de départ ((aucun écran)) | Expert | `ava_tts_settings_gradium` › `pronunciationId` | environnement | brouillon | — | services/tts/providerSettings.ts:148 |
+| Gradium : pauses jouées ((aucun écran)) | Expert | `ava_speech_performance` › `gradiumPausesEnabled` | bac à sable seulement | brouillon, version contrôlée | — | services/tts/speechPerformanceSettings.ts:34 |
+| Lettre d'information : adresse d'inscription ((aucun écran)) | Expert | `ava_newsletter_settings` › `SUBSCRIBE_URL` | environnement | brouillon | — | services/settingsService.ts:1057 |
 
 Autres blocs gardés : Tout remettre d'origine ; Fiche de chaque modèle ; Réglages en cours ; État de l'index ; Changer d'index ; Index commun à tous ; Résultats observés en jeu ; Place réservée aux souvenirs ; Appliquer les réglages ; Réglages en cours ; Textes de l'index ; Détail d'un texte ; Réglages cachés.
 

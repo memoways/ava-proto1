@@ -1,7 +1,8 @@
 **Nouvel admin, lot 0 : maquette V4 et inventaire (23 décembre, à valider, aucun changement dans l'app)** :
 Ulrich écarte la maquette B1 et retient la proposition de Gemini, corrigée. [Maquette V4](maquettes/admin_v4.html) : 21 pages, toutes
 dessinées avec les vrais réglages ; quatre personnages partout, Ava et Léo préparables mais verrouillés.
-[Inventaire](inventaire_reglages_admin.md) : 479 réglages, leur clé, leur portée, leur nouvelle place. Essayée par programme (clavier,
+[Inventaire](inventaire_reglages_admin.md) : 493 réglages, leur clé, leur portée, leur nouvelle place ; 18 changent le jeu sans avoir
+d'écran aujourd'hui. Essayée par programme (clavier,
 recherche, brouillons, cinq essais, contrastes, sombre et clair, ordinateur et tablette, [captures](captures/admin_maquette_v4/)).
 **Non vu** : lecteur d'écran, vraie tablette, essais de Romed et Benoît, valeurs réelles en base. **À faire** : avis d'Ulrich et
 cinq essais du 25 au 29 décembre, sans fusion de code d'admin, puis [lot 1](prompt_reprise_admin_v2_lot_1.md) dès le 30.

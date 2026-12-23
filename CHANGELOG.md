@@ -8,7 +8,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Added
 - `docs/maquettes/admin_v4.html` : maquette autonome du nouvel admin, 21 pages dessinées avec les vrais réglages, sombre et claire, trois niveaux d'affichage, recherche, cinq essais guidés. Captures dans `docs/captures/admin_maquette_v4/`.
-- `docs/inventaire_reglages_admin.md` et `.json` : 479 réglages (clé, portée, enregistrement, nouvelle place), 401 autres blocs, pièges relevés dans le code.
+- `docs/inventaire_reglages_admin.md` et `.json` : 493 réglages (clé, portée, enregistrement, nouvelle place), 401 autres blocs, pièges relevés dans le code.
 - `docs/plan_admin_v2.md` et prompt du lot 1. Proposition et audit de Gemini versés tels quels.
 
 ### Changed

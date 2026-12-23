@@ -138,8 +138,10 @@ contenus (fiches Notion, voix, visages, portraits). Il s'appuiera sur
 4. **Une seule logique, deux présentations.** Pour une page refaite, l'état et l'enregistrement du panneau actuel
    passent dans un hook partagé ; l'ancienne vue l'utilise aussi. Ses tests doivent rester verts sans modification.
 5. **Un seul écrivain par objet.** Nouveau `src/services/adminSettingsRow.ts` : relire l'objet, appliquer seulement
-   les champs changés, écrire l'objet **complet** par `saveEnvironmentSetting`
-   (`src/services/environmentContext.ts`), relire. Le joueur prend la ligne de sandbox entière : un objet partiel
+   les champs changés, écrire l'objet **complet** par **la fonction d'enregistrement propre à la clé** (par défaut
+   `saveEnvironmentSetting`, `src/services/environmentContext.ts`), relire. Quatre clés ont la leur, qu'il ne faut jamais
+   contourner : `ava_streaming_avatar_settings`, `ava_speech_performance`, `ava_tts_character_voices`,
+   `billing.service_plans`. Le joueur prend la ligne de sandbox entière : un objet partiel
    changerait le jeu. Cela corrige deux défauts actuels, où une copie ancienne peut écraser un réglage récent :
    `RAGConfigTab.tsx:172` et `StreamingAvatarConfigTab.tsx:146`.
 6. **Styles séparés du joueur.** Tout sous `html[data-admin="v2"]`, posé et retiré par le nouvel admin (nécessaire
@@ -165,7 +167,7 @@ lot 0 seulement.**
 | **0. Maquette V4** (documents seuls) | `docs/maquettes/admin_v4.html`, à partir du fichier de Gemini : les corrections ci-dessus et **toutes les pages dessinées avec les vrais réglages**. `docs/inventaire_reglages_admin.md` : chaque réglage, sa clé, sa portée, son mode d'enregistrement, sa nouvelle place ; les points non vérifiés de l'exploration y sont levés. Les deux fichiers de Gemini sont versés au dépôt. Plan enregistré. | maintenant |
 | *Gel* | Aucune fusion de code d'admin, aucune publication. Ulrich valide la maquette ; Romed et Benoît essaient 5 tâches « trouve ce réglage ». | 25 → 29 déc. au soir |
 | **1. Filet et socle** | Tests et captures de référence (voir Vérification), `adminSettingsRow`, **réglages étendus aux 4 personnages**, jetons, composants (`SettingRow`, `Stat`, bulle d'aide, repli unique, niveaux), catalogue `/__preview/admin-catalogue`. Rien de visible. | dès le 30 déc. |
-| **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 36 onglets actuels montés tels quels**. | ensuite |
+| **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 38 onglets actuels montés tels quels** (36 et les 2 anciens). | ensuite |
 | **3. Soleure** | Cockpit, Festival & places, Appareils, Langues, Accès & invitations. | ensuite |
 | **4. Expérience 1** | Personnages (4 colonnes, Ava et Léo inactifs), Appel & rythme. | ensuite |
 | **5. Expérience 2** | Game Master, Cinématiques & extraits, Modes de test. | ensuite |
@@ -226,11 +228,16 @@ Notion, voix ni visage n'est créé pour eux. Aucune nouvelle façon d'écrire u
 
 ## Lot 0 : ce qu'il a appris
 
-- **479 réglages et 47 clés**, au lieu des estimations de l'exploration. 61 suffisent au quotidien (« Essentiel »).
-- **Quatre objets sont écrits depuis plusieurs pages** : réglages d'appel, cinématiques, avatars, voix des personnages.
-  C'est la raison d'être de `adminSettingsRow` (garde-fou 5).
+- **493 réglages et 47 clés**, au lieu des estimations de l'exploration. 61 suffisent au quotidien (« Essentiel »).
+- **Quatre objets sont écrits depuis plusieurs pages** : réglages d'appel, cinématiques, avatars, jeu des voix
+  (`ava_speech_performance`). C'est la raison d'être de `adminSettingsRow` (garde-fou 5).
+- **La comparaison d'environnements ne lit qu'une soixantaine de champs.** Le filtre « Différent de la production » doit comparer
+  tous les champs de la page, ou dire lesquels ne le sont pas. Jamais « aucun écart » sur une page à moitié lue.
+- **Un brouillon du Game Master n'est pas protégé** si deux personnes le modifient en même temps. À traiter au lot 5.
 - **Le jeu et l'admin ne complètent pas un bac à sable de la même façon.** Un objet partiel changerait le jeu.
-- **Dix-huit réglages n'ont aucun écran.** Cinq servent au jeu ; ils sont montrés en lecture seule.
+- **Trente et un réglages n'ont aucun écran, dont 18 changent le jeu.** Ils sont montrés en lecture seule, et une page refaite doit
+  les garder dans l'objet qu'elle enregistre. Quatorze champs manquaient au premier relevé : une relecture neuve, puis une
+  comparaison par programme avec le code, les ont trouvés.
 - **Quatre défauts d'affichage actuels** sont notés dans l'inventaire (son des cinématiques, Gemini 2.5 Pro, Top P, fenêtre de
   traduction). Aucun n'est corrigé : ce sont des choix à demander à Ulrich, page par page.
 - Le niveau de chaque réglage est une proposition. Romed et Benoît le corrigeront mieux que le code.
