@@ -19,7 +19,9 @@ export function LevelPicker({ value, onChange }: { value: LevelView; onChange: (
 interface FoldProps {
   title: string;
   /** Number of settings inside. */
-  count: number;
+  count?: number;
+  /** What is inside, when it is not settings. */
+  note?: string;
   /** Number of them changed and not saved, also read while closed. */
   changed?: number;
   /** Followed when it changes; the person can still open or close the fold. */
@@ -28,7 +30,7 @@ interface FoldProps {
 }
 
 /** The only fold of the new admin. Its fields stay mounted: closing loses nothing. */
-export function Fold({ title, count, changed = 0, open = false, children }: FoldProps) {
+export function Fold({ title, count, note, changed = 0, open = false, children }: FoldProps) {
   const [shown, setShown] = useState(open);
   const [followed, setFollowed] = useState(open);
   if (followed !== open) {
@@ -41,7 +43,7 @@ export function Fold({ title, count, changed = 0, open = false, children }: Fold
         <span className="adm2-fold-mark" aria-hidden>›</span>
         <span className="adm2-fold-name">{title}</span>
         <span className="adm2-fold-count">
-          {count} {count > 1 ? "réglages" : "réglage"}
+          {count === undefined ? note : `${count} ${count > 1 ? "réglages" : "réglage"}`}
           {changed > 0 ? <> · <span className="adm2-fold-changed">{changed} {changed > 1 ? "modifiés" : "modifié"}</span></> : null}
         </span>
       </summary>

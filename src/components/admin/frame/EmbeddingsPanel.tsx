@@ -20,11 +20,11 @@ export function EmbeddingsPanel({ embeddings, selectedEmbedding, setSelectedEmbe
       <div>
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <h2 className="text-lg font-semibold">Embeddings</h2>
-          <Button size="sm" variant={embFilter === "all" ? "default" : "outline"} onClick={() => setEmbFilter("all")}>
+          <Button size="sm" variant={embFilter === "all" ? "default" : "outline"} aria-pressed={embFilter === "all"} onClick={() => setEmbFilter("all")}>
             Tous ({embeddings.length})
           </Button>
           {uniqueSources.map((s) => (
-            <Button key={s} size="sm" variant={embFilter === s ? "default" : "outline"} onClick={() => setEmbFilter(s)}>
+            <Button key={s} size="sm" variant={embFilter === s ? "default" : "outline"} aria-pressed={embFilter === s} onClick={() => setEmbFilter(s)}>
               {s} ({embeddings.filter((e) => e.source_table === s).length})
             </Button>
           ))}

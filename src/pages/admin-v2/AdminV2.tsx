@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "@/components/adminV2/admin-v2.css";
+import "@/components/adminV2/admin-v2-panels.css";
 import { useAdminV2Root } from "@/components/adminV2/useAdminV2Root";
 import { useAdminLocation } from "@/components/admin/frame/useAdminLocation";
 import { useAdminSessions } from "@/components/admin/frame/useAdminSessions";

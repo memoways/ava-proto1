@@ -504,7 +504,7 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
                     {registryActiveCharacterKeys().map((key) => {
                       const on = (config.activeCharacters ?? []).includes(key);
                       return (
-                        <Button key={key} type="button" size="sm" variant={on ? "default" : "outline"} disabled={locked}
+                        <Button key={key} type="button" size="sm" variant={on ? "default" : "outline"} aria-pressed={on} disabled={locked}
                           onClick={() => setConfig((current) => normalizeDirectorConfig({
                             ...current,
                             activeCharacters: on ? (current.activeCharacters ?? []).filter((item) => item !== key) : [...(current.activeCharacters ?? []), key],
@@ -526,7 +526,7 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
                   <div className="pt-1 text-sm font-medium">Posture soutien / confiance <Hint level="essentiel" text="« Pudique » : le personnage a besoin d’aide mais se livre progressivement (conseillé). « Ouvert » : il parle librement dès le début, utile pour tester le contenu rapidement." /></div>
                   <div className="flex flex-wrap gap-2">
                     {([['reserved', "Demandeur d'aide mais pudique"], ['open', 'Ouvert dès le départ']] as const).map(([value, label]) => (
-                      <Button key={value} type="button" size="sm" variant={frame.posture === value ? "default" : "outline"} disabled={locked} onClick={() => patchFrame({ posture: value })}>{label}</Button>
+                      <Button key={value} type="button" size="sm" variant={frame.posture === value ? "default" : "outline"} aria-pressed={frame.posture === value} disabled={locked} onClick={() => patchFrame({ posture: value })}>{label}</Button>
                     ))}
                   </div>
                   <GmSettingPreview id="framePosture" config={config} />

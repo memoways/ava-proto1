@@ -424,7 +424,11 @@
    "champ : `Note ${i + 1} ${label}`",
    "champ : intentId === item.id",
    "colonne : Intention",
-   "colonne : PROVIDER_LABELS[p]"
+   "colonne : PROVIDER_LABELS[p] · cartesia",
+   "colonne : PROVIDER_LABELS[p] · elevenlabs",
+   "colonne : PROVIDER_LABELS[p] · fish",
+   "colonne : PROVIDER_LABELS[p] · gradium",
+   "colonne : PROVIDER_LABELS[p] · inworld"
   ],
   "src/components/SpeechPaceFields.tsx": [
    "champ : value[key] || \"\""

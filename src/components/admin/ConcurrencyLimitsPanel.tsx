@@ -2,131 +2,22 @@
  * Conversation › Orchestration: simultaneous seats and video stations (Soleure, lot 1).
  * Plan: docs/plan_soleure_places_stations.md. Per environment, off by default.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { Copy, Loader2, Plus, RefreshCw, Trash2, Users } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
-import { ENVIRONMENTS } from "@/services/environmentContext";
-import {
-  concurrencyLimitsDefaults,
-  generateStationCode,
-  hashStationCode,
-  loadConcurrencyLimits,
-  loadSeatOccupancy,
-  normalizeConcurrencyLimits,
-  saveConcurrencyLimits,
-  stationLink,
-  type ConcurrencyLimits,
-  type SeatOccupancy,
-} from "@/services/conversationSeats";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
+import { normalizeConcurrencyLimits } from "@/services/conversationSeats";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-
-const REASON_LABELS: Record<string, string> = {
-  station: "vidéo sur station",
-  not_station: "vidéo demandée hors station, passée en voix",
-  video_full: "station sans place vidéo, passée en voix",
-  voice: "voix",
-  voice_everywhere: "voix partout, passée en voix",
-  video_daily_cap: "plafond vidéo du jour, passée en voix",
-  budget_reached: "enveloppe atteinte, passée en voix",
-  voice_full: "refusés : complet",
-};
-
-const NUMBER_FIELDS: Array<{ key: "videoMax" | "voiceMax" | "leaseSeconds" | "stationStartsPer10Min"; label: string; help: string }> = [
-  { key: "videoMax", label: "Places vidéo", help: "Conversations vidéo en même temps (stations)." },
-  { key: "voiceMax", label: "Places voix", help: "Conversations voix en même temps (tous les autres)." },
-  { key: "leaseSeconds", label: "Libération après (s)", help: "Onglet fermé ou réseau coupé : la place se libère après ce délai sans nouvelle." },
-  { key: "stationStartsPer10Min", label: "Démarrages vidéo par station / 10 min", help: "Les autres navigateurs gardent 3." },
-];
+import { SEAT_FIELDS, SEAT_REASONS } from "./festival/seatsText";
+import { useConcurrencyLimits } from "./festival/useConcurrencyLimits";
 
 export default function ConcurrencyLimitsPanel() {
-  const { environmentId } = useAdminEnvironment();
-  const environmentLabel = ENVIRONMENTS.find((env) => env.id === environmentId)?.label ?? environmentId;
-  const [value, setValue] = useState<ConcurrencyLimits>(concurrencyLimitsDefaults);
-  const [saved, setSaved] = useState<ConcurrencyLimits>(concurrencyLimitsDefaults);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [links, setLinks] = useState<Record<string, string>>({});
-  const [occupancy, setOccupancy] = useState<SeatOccupancy | null>(null);
-  const [occupancyError, setOccupancyError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setLinks({});
-    loadConcurrencyLimits()
-      .then((loaded) => { if (alive) { setValue(loaded); setSaved(loaded); } })
-      .catch((error) => toastSaveError(error))
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-  }, [environmentId]);
-
-  const refreshOccupancy = useCallback(() => {
-    loadSeatOccupancy(environmentId)
-      .then((result) => { setOccupancy(result); setOccupancyError(null); })
-      .catch((error: unknown) => setOccupancyError(error instanceof Error ? error.message : String(error)));
-  }, [environmentId]);
-
-  useEffect(() => {
-    refreshOccupancy();
-    const id = window.setInterval(refreshOccupancy, 10_000);
-    return () => window.clearInterval(id);
-  }, [refreshOccupancy]);
-
-  const dirty = useMemo(() => JSON.stringify(normalizeConcurrencyLimits(value)) !== JSON.stringify(saved), [value, saved]);
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      const confirmed = await saveConcurrencyLimits(value);
-      setValue(confirmed);
-      setSaved(confirmed);
-      toast.success(`Places simultanées enregistrées (${environmentLabel})`);
-      refreshOccupancy();
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-  useUnsavedChanges({ dirty: dirty && !loading, label: "Places simultanées et stations", saving, save });
-
-  const newCode = async (stationId: string) => {
-    const code = generateStationCode();
-    const codeHash = await hashStationCode(code);
-    setLinks((current) => ({ ...current, [stationId]: stationLink(window.location.origin, code) }));
-    return codeHash;
-  };
-
-  const addStation = async () => {
-    const used = new Set(value.stations.map((station) => station.id));
-    let n = value.stations.length + 1;
-    while (used.has(`s${n}`)) n += 1;
-    const id = `s${n}`;
-    const codeHash = await newCode(id);
-    setValue((current) => ({ ...current, stations: [...current.stations, { id, label: `Station ${n}`, codeHash }] }));
-  };
-
-  const renewStation = async (id: string) => {
-    const codeHash = await newCode(id);
-    setValue((current) => ({ ...current, stations: current.stations.map((station) => station.id === id ? { ...station, codeHash } : station) }));
-  };
-
-  const copy = (text: string) => {
-    void navigator.clipboard?.writeText(text).then(() => toast.success("Lien copié"), () => toast.error("Copie impossible"));
-  };
-
-  const stationLabel = (id: string | null) => value.stations.find((station) => station.id === id)?.label ?? id ?? "";
-  const live = occupancy?.seats.filter((seat) => !seat.stale) ?? [];
-  const liveVideo = live.filter((seat) => seat.kind === "video").length;
-  const liveVoice = live.length - liveVideo;
+  const {
+    environmentLabel, value, setValue, setNumber, setStationLabel, removeStation, loading, saving, dirty, save, links, addStation, renewStation, copy,
+    occupancy, occupancyError, refreshOccupancy, stationLabel, live, liveVideo, liveVoice,
+  } = useConcurrencyLimits();
 
   return (
     <Card className="mb-6">
@@ -148,11 +39,11 @@ export default function ConcurrencyLimitsPanel() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {NUMBER_FIELDS.map((field) => (
+              {SEAT_FIELDS.map((field) => (
                 <div key={field.key} className="space-y-1">
                   <Label htmlFor={`seats-${field.key}`}>{field.label}</Label>
                   <Input id={`seats-${field.key}`} type="number" inputMode="numeric" value={value[field.key]}
-                    onChange={(event) => setValue((current) => ({ ...current, [field.key]: Number(event.target.value) }))}
+                    onChange={(event) => setNumber(field.key, event.target.value)}
                     onBlur={() => setValue((current) => normalizeConcurrencyLimits(current))} />
                   <p className="text-xs text-muted-foreground">{field.help}</p>
                 </div>
@@ -175,12 +66,11 @@ export default function ConcurrencyLimitsPanel() {
                 <div key={station.id} className="space-y-1 rounded-md border p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Input className="max-w-xs" aria-label={`Nom de ${station.id}`} value={station.label}
-                      onChange={(event) => setValue((current) => ({ ...current, stations: current.stations.map((entry) =>
-                        entry.id === station.id ? { ...entry, label: event.target.value } : entry) }))} />
+                      onChange={(event) => setStationLabel(station.id, event.target.value)} />
                     <code className="text-xs text-muted-foreground">{station.id}</code>
                     <Button size="sm" variant="ghost" onClick={() => void renewStation(station.id)}>Nouveau lien</Button>
                     <Button size="sm" variant="ghost" aria-label={`Retirer ${station.label}`}
-                      onClick={() => setValue((current) => ({ ...current, stations: current.stations.filter((entry) => entry.id !== station.id) }))}>
+                      onClick={() => removeStation(station.id)}>
                       <Trash2 className="h-3.5 w-3.5" aria-hidden />
                     </Button>
                   </div>
@@ -228,7 +118,7 @@ export default function ConcurrencyLimitsPanel() {
               )}
               <p className="text-xs text-muted-foreground">
                 Aujourd'hui : {Object.keys(occupancy.today).length === 0 ? "aucune demande comptée" : Object.entries(occupancy.today)
-                  .map(([reason, count]) => `${REASON_LABELS[reason] ?? reason} ${count}`).join(" · ")}
+                  .map(([reason, count]) => `${SEAT_REASONS[reason] ?? reason} ${count}`).join(" · ")}
               </p>
             </>
           )}

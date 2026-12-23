@@ -70,8 +70,24 @@ function shownText(node: ts.JsxElement): string {
   return clean(words.join(" ")) || clean(shown.join(" "));
 }
 
-/** Names in the list an element is repeated over (`COLUMNS.map((name) => <th>{name}</th>)`), when written in the same file. */
-function repeatedNames(node: ts.Node, source: ts.SourceFile): string[] {
+/** The value of a name, written in this file or, for table columns, in the one it is imported from. */
+function writtenList(name: string, source: ts.SourceFile, elsewhere: boolean): ts.Node | undefined {
+  const find = (child: ts.Node): ts.Node | undefined =>
+    ts.isVariableDeclaration(child) && child.name.getText() === name ? child.initializer : ts.forEachChild(child, find);
+  const here = find(source);
+  if (here || !elsewhere) return here;
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    const named = statement.importClause?.namedBindings;
+    const imported = named && ts.isNamedImports(named) ? named.elements.find((element) => element.name.text === name) : undefined;
+    const file = imported && resolveImport(source.fileName, statement.moduleSpecifier.text);
+    if (imported && file) return writtenList((imported.propertyName ?? imported.name).text, parse(file), true);
+  }
+  return undefined;
+}
+
+/** Names in the list an element is repeated over (`COLUMNS.map((name) => <th>{name}</th>)`). */
+function repeatedNames(node: ts.Node, source: ts.SourceFile, kind: string): string[] {
   let current: ts.Node = node;
   while (current.parent && !ts.isJsxElement(current.parent) && !ts.isJsxFragment(current.parent)) {
     current = current.parent;
@@ -79,10 +95,7 @@ function repeatedNames(node: ts.Node, source: ts.SourceFile): string[] {
     let list: ts.Node = current.expression.expression;
     while (ts.isParenthesizedExpression(list) || ts.isAsExpression(list)) list = list.expression;
     if (ts.isIdentifier(list)) {
-      const wanted = list.text;
-      const find = (child: ts.Node): ts.Node | undefined =>
-        ts.isVariableDeclaration(child) && child.name.getText() === wanted ? child.initializer : ts.forEachChild(child, find);
-      list = find(source) ?? list;
+      list = writtenList(list.text, source, kind === "colonne") ?? list;
       while (ts.isParenthesizedExpression(list) || ts.isAsExpression(list)) list = list.expression;
     }
     if (!ts.isArrayLiteralExpression(list)) return [];
@@ -116,7 +129,7 @@ export function adminElements(file: string): AdminElement[] {
         // The text inside a list is its options: its value says better which field it is.
         const own = (kind === "champ" ? ["checked", "value"] : []).map(read).find(Boolean);
         const name = NAMES.map(read).find(Boolean) || own || written || ["value", "id", "onClick"].map(read).find(Boolean) || "sans nom";
-        const repeated = repeatedNames(node, source);
+        const repeated = repeatedNames(node, source, kind);
         const line = source.getLineAndCharacterOfPosition(opening.getStart()).line + 1;
         for (const label of repeated.length ? repeated.map((item) => `${name} · ${item}`) : [name]) found.push({ file, line, signature: `${kind} : ${label}` });
       }

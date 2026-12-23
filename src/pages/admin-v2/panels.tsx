@@ -29,15 +29,13 @@ const plain = (load: () => Promise<{ default: ComponentType }>) => {
 const SessionsTab = lazy(() => import("@/components/admin/SessionsTab"));
 const QuestionnairesTab = lazy(() => import("@/components/admin/QuestionnairesTab"));
 const TestInvitationsTab = lazy(() => import("@/components/admin/TestInvitationsTab"));
-const ConcurrencyLimitsPanel = lazy(() => import("@/components/admin/ConcurrencyLimitsPanel"));
-const FestivalTab = lazy(() => import("@/components/admin/FestivalTab"));
 const DevicesTab = lazy(() => import("@/components/admin/DevicesTab"));
 const IncidentAlertsPanel = lazy(() => import("@/components/admin/IncidentAlertsPanel"));
 const AlertsTab = lazy(() => import("@/components/admin/AlertsTab"));
 const VideoTriggersEditor = lazy(() => import("@/components/VideoTriggersEditor"));
 const LLMConfigTab = lazy(() => import("@/components/LLMConfigTab"));
 
-/** The current panels, shown as they are. One entry for each tab of `adminNavigation.ts`. */
+/** The current panels in the look of the new admin, and the pages already redone (./decisions, ./festival). One entry for each tab of `adminNavigation.ts`. */
 export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => ReactNode>> = {
   "character-runtime": plain(() => import("@/components/CharacterRuntimeSettingsTab")),
   "character-editor": plain(() => import("@/components/CharacterEditorTab")),
@@ -49,8 +47,7 @@ export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => Rea
   extracts: () => <VideoTriggersEditor scope="extracts" />,
   videos: plain(() => import("@/components/admin/VideosListTab")),
   "video-import": plain(() => import("@/components/admin/VideoImportTab")),
-  // The places sit above « Orchestration » in the current admin.
-  festival: () => <><ConcurrencyLimitsPanel /><FestivalTab /></>,
+  festival: plain(() => import("./festival/FestivalPage")),
   // The general switch sits above every « Technique avancée » tab in the current admin.
   devices: ({ output }) => <><div className="adm2-general"><AvatarVideoSwitch {...output} /></div><DevicesTab /></>,
   locales: plain(() => import("@/components/admin/LocalesTab")),
@@ -64,7 +61,7 @@ export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => Rea
     </>
   ),
   questionnaires: ({ sessions, loadSessions }) => <QuestionnairesTab sessions={sessions} onRefresh={loadSessions} />,
-  "video-decisions": plain(() => import("@/components/VideoDecisionsTab")),
+  "video-decisions": plain(() => import("./decisions/VideoDecisionsPage")),
   alerts: () => <><IncidentAlertsPanel /><AlertsTab /></>,
   latency: plain(() => import("@/components/LatencyBlockingTab")),
   "latency-telemetry": plain(() => import("@/components/LatencyTelemetryTab")),

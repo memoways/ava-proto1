@@ -359,6 +359,7 @@ export default function RAGConfigTab({ initialDashboard, initialGameplay, previe
                 key={period.value}
                 size="sm"
                 variant={metricsPeriod === period.value ? "default" : "outline"}
+                aria-pressed={metricsPeriod === period.value}
                 onClick={() => setMetricsPeriod(period.value)}
                 disabled={loadingDashboard}
               >

@@ -10,6 +10,8 @@ fois, réglages du personnage rangés dans Game Master, fonctions perdues dans S
 23 décembre** : l'accord porte sur le rangement, pas sur chaque détail. Restent les 5 essais de Romed et Benoît.
 **Lots 1 et 2 livrés le 23 décembre** ([lot 1](#lot-1--ce-quil-a-livré), [lot 2](#lot-2--ce-quil-a-livré)). Suite :
 [lot 3](prompt_reprise_admin_v2_lot_3.md), seulement quand les essais de Romed et Benoît sont connus.
+**Harmonisation sur la V4 livrée le 23 décembre**, à la demande d'Ulrich, avant ces essais ([détail](#harmonisation-sur-la-v4--ce-quelle-a-livré)) :
+habillage commun des 38 panneaux, Décisions vidéo et Festival & places refaites. Les essais peuvent encore les corriger.
 
 **Trois changements décidés par Ulrich le 23 décembre**, qui priment sur le reste de ce document :
 1. Le lot 1 est lancé tout de suite, sans attendre le 30.
@@ -196,11 +198,11 @@ lot 0 seulement.**
 | *Gel* | Aucune publication Lovable. Fusion sur main permise si main reste publiable. Romed et Benoît essaient 5 tâches « trouve ce réglage ». | → 29 déc. au soir |
 | **1. Filet et socle** | Tests et captures de référence (voir Vérification), `adminSettingsRow`, jetons, composants (`SettingRow`, `Stat`, bulle d'aide, repli unique, niveaux), catalogue `/__preview/admin-catalogue`. Rien de visible. | 23-24 déc., **livré** |
 | **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 38 onglets actuels montés tels quels** (36 et les 2 anciens). | 24-25 déc., **livré le 23** |
-| **3. Soleure** | Cockpit, Festival & places, Appareils, Langues, Accès & invitations. | 26-27 déc., si 1 et 2 sont solides |
+| **3. Soleure** | Cockpit, Appareils, Langues, Accès & invitations. Festival & places : fait le 23, sauf ses quatre graphiques. | 26-27 déc., si 1 et 2 sont solides |
 | **Quatre personnages** (sorti du lot 1) | Réglages des appareils et des langues ouverts à Ava et Léo. Avant lui, Appareils et Langues montrent Max et Emma, comme aujourd'hui. | après les tests du 29 déc. |
 | **4. Expérience 1** | Personnages (4 colonnes, Ava et Léo inactifs), Appel & rythme. « Attitude et parole » attend le lot 5, avec Game Master. | ensuite |
 | **5. Expérience 2** | Game Master et « Attitude et parole » ensemble (même version), Cinématiques & extraits, Modes de test. | ensuite |
-| **6. Retours et surveillance** | Parties, Questionnaires, Décisions vidéo, Alertes & latences, Coûts. | ensuite |
+| **6. Retours et surveillance** | Parties, Questionnaires, Alertes & latences, Coûts. Décisions vidéo : fait le 23. | ensuite |
 | **7. Tests et moteurs** | Essais, Traces & notation, Voix & écoute, Avatars, Modèles & mémoire, Mode d'emploi. | ensuite |
 | **8. Recette** | Écarts avec la production, règles de lint, 5 tâches avec Romed et Benoît. Le nouvel admin devient celui par défaut **sur accord d'Ulrich**. | au plus tard le 15 janvier |
 | **9. Ménage** | Retrait de l'ancien admin et du code mort. | après Soleure |
@@ -335,6 +337,26 @@ L'admin actuel reste celui par défaut. Un bouton de plus : « Essayer le nouvel
 - **Limites** : les panneaux gardent leurs textes et leurs défauts d'aujourd'hui, comme les renvois à d'anciens menus et les avis jaunes
   presque illisibles en mode clair. Dans « Écoute », un texte tapé avant la fin du chargement est effacé. Changer d'admin pendant une synchro Notion en cache le suivi, comme recharger la page. Sur un écran
   de 1 440 px, le nouveau bouton fait passer la barre de l'admin actuel sur une deuxième ligne pour un compte ordinaire.
+
+## Harmonisation sur la V4 : ce qu'elle a livré
+
+Demande d'Ulrich du 23 décembre : la V4 est plus lisible, s'en inspirer partout, sans perdre la qualité de vues comme Latences PostHog.
+Tout se voit seulement dans le nouvel admin.
+
+- **Habillage commun** : `src/components/adminV2/admin-v2-panels.css`, sous `html[data-admin="v2"]`. Les panneaux gardent leur code et
+  leur mise en page ; cartes, champs, onglets, étiquettes, tableaux et avis prennent les couleurs de la V4. Texte jamais sous 13 px, trois
+  niveaux de texte, une couleur par sens. Les courbes gardent leurs couleurs. Les avis jaunes se lisent en mode clair.
+- **Décisions vidéo** : `src/pages/admin-v2/decisions/`. Une couleur par thème, la même d'une vidéo à l'autre et pour toute la période ;
+  une seule échelle, donc une colonne plus basse compte moins de vidéos ; chiffres en tableau ; synthèse en barres.
+- **Festival & places** : `src/pages/admin-v2/festival/`. D'abord ce qui se passe (places, minutes, coût, coupe-circuit, stations), puis
+  les 18 réglages, repliés par sujet. Les places restent utilisables si le budget ne se lit pas.
+- **Une logique, deux présentations** : `useVideoDecisions.ts` et `src/components/admin/festival/`, partagés avec l'admin classique.
+  Leurs tests sont verts sans modification. Même objet enregistré.
+- **Morceaux à reprendre** pour les pages suivantes : `Segments`, `Bars`, `Stat` avec jauge, `Fold` avec note, `adm2-split`, `adm2-table`.
+- **Écarts avec la maquette** : les quatre graphiques « nouveau » de Festival (minutes par heure, conversations par heure, coût cumulé,
+  historique par poste) ne sont pas faits, car leurs données n'existent pas encore. `REDONE_PAGES` reste donc vide.
+- **Défaut trouvé, déjà présent, non corrigé** : si les places ne se lisent pas en base, l'écran montre les valeurs par défaut,
+  modifiables, sans le dire.
 
 ## Essais de la maquette (Romed et Benoît, 25 au 29 décembre)
 

@@ -521,7 +521,7 @@ export default function CinematicFeedbackPanel({
         <TabsContent value="actions" className="mt-3 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             {(["todo", "handled", "all"] as const).map((value) => (
-              <Button key={value} size="sm" variant={show === value ? "default" : "outline"} onClick={() => setShow(value)}>
+              <Button key={value} size="sm" variant={show === value ? "default" : "outline"} aria-pressed={show === value} onClick={() => setShow(value)}>
                 {value === "todo" ? "À traiter" : value === "handled" ? "Traités" : "Tous"}
               </Button>
             ))}
