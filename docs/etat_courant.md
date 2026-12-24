@@ -1,15 +1,16 @@
-**Nouvel admin, harmonisation sur la maquette V4 (23 décembre, non publié, admin classique toujours par défaut et inchangé)** :
+**Nouvel admin, harmonisation sur la maquette V4 (23 décembre, en ligne : constaté le 24, admin classique toujours par défaut et inchangé)** :
 habillage commun des 38 panneaux ; **Décisions vidéo** (une couleur par thème, une seule échelle, chiffres en tableau) et **Festival &
 places** (l'état d'abord, les 18 réglages repliés par sujet) refaites. Même logique que l'admin classique, par des hooks partagés ; même objet
 enregistré ; CSS du joueur identique. Les quatre graphiques « nouveau » de Festival ne sont pas faits : données absentes.
-**Non vu** : vraie tablette, lecteur d'écran, vraies données. **À faire** : essais de Romed et Benoît, puis [lot 3](prompt_reprise_admin_v2_lot_3.md).
+**Non vu** : vraie tablette, lecteur d'écran, vraies données. **À faire** : avis de Romed et Benoît
+sur le menu ([page Notion](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a)), puis [lot 3](prompt_reprise_admin_v2_lot_3.md).
 [Plan](plan_admin_v2.md).
 
 **Nouvel admin, lot 2 : nouveau cadre (23 décembre, déjà en ligne : constaté le même jour, admin actuel toujours par défaut)** :
 menu de 21 pages (19 montrées), en-tête, recherche ⌘K et bascule entre les deux admins (`?admin=v2`, `?admin=classique`, un bouton dans
 chacun). Les 38 panneaux actuels y sont montés tels quels, un à la fois ; aucune adresse ne change ; ouvrir l'admin n'écrit rien (prouvé, avec
 contre-épreuve ; exception déjà là : les questions fréquentes d'« Essais › Mémoire »). CSS du joueur identique. **Non vu** : vraie tablette, lecteur d'écran, vraies données.
-**À faire** : [lot 3](prompt_reprise_admin_v2_lot_3.md), les 26-27 décembre, seulement si les essais de Romed et Benoît sont connus.
+**À faire** : [lot 3](prompt_reprise_admin_v2_lot_3.md), quand Romed et Benoît ont répondu dans Notion.
 **Aucune publication avant le 29 au soir.** [Plan](plan_admin_v2.md).
 
 **Nouvel admin, lot 1 : filet et socle (23 décembre, rien de visible, non publié)** :
@@ -27,8 +28,7 @@ personnage dans Game Master, fonctions perdues dans Surveillance et les écrans 
 limité à ce qu'il fait, deux vues de latence (télémétrie interne et PostHog), tous les écrans redessinés au complet.
 [Réglages](inventaire_reglages_admin.md) : 493. [Fonctions](inventaire_fonctions_admin.md) : 1 303 (boutons, filtres, colonnes, graphiques,
 messages), relevées par programme dans le code et retrouvées par programme dans la maquette. **Non vu** : lecteur d'écran, vraie
-tablette, essais de Romed et Benoît, valeurs réelles en base. **À faire** : cinq essais de Romed et Benoît,
-du 25 au 29 décembre. [Plan](plan_admin_v2.md). Mécanique du Game Master,
+tablette, essais de Romed et Benoît, valeurs réelles en base. **À faire** : leur avis, demandé dans Notion. [Plan](plan_admin_v2.md). Mécanique du Game Master,
 proposition à décider : [plan](plan_mecanique_game_master.md).
 
 **Fin d'appel propre et questionnaire à la bonne session (22 décembre, en ligne)** :

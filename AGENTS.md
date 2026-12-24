@@ -49,6 +49,11 @@ sa mémoire personnelle et ne valide pas l'accès aux sources Ava.
   depuis ici. Ne jamais déclencher non plus une Edge Function qui écrit dans Notion
   (`update-notion-video`, etc.) pour éditer un personnage.
 
+- **Demander une information à une personne : page Notion, jamais un fichier du dépôt (Ulrich, 24 décembre 2026).**
+  Aucun tableau ni champ « à remplir » dans un fichier Markdown. Créer ou compléter une page Gamilab (Tâches Storygami) que la personne
+  remplit elle-même : pourquoi on demande, quoi faire, où répondre, avec les mots de l'écran. Ulrich transmet seulement le lien ;
+  l'agent lit les réponses dans Notion.
+
 ## Chaîne de développement et de publication (obligatoire)
 
 **Lovable est la plateforme de référence et l'unique chaîne de livraison de ce projet.**
