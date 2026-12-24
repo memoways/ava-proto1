@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAfterCallText } from "@/components/admin/decisions/afterCallDrafts";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CINEMATIC_RATING_LABELS, CINEMATIC_RATING_SCORES } from "@/services/cinematicLiveRating";
@@ -28,7 +29,7 @@ export default function AfterCallFeedback({
   onSaved?: () => void;
   writer?: AdminFeedbackWriter;
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useAfterCallText(target, played);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 

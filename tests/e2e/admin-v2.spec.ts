@@ -37,7 +37,8 @@ async function openAdmin(page: Page, { version = "v2", email = "nav@example.test
       if (key === "eq.ava_llm_settings") {
         const row = { key: "ava_llm_settings", environment_id: "sandbox-benoit", value: OLD_LLM_SETTINGS };
         body = route.request().headers().accept?.includes("vnd.pgrst.object") ? row : [row];
-      } else body = key?.startsWith("eq.") ? null : [];
+      // An empty list, as the real server answers: `null` would be a failed reading, and the page would say so.
+      } else body = route.request().headers().accept?.includes("vnd.pgrst.object") ? null : [];
     }
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   });
@@ -345,6 +346,8 @@ test("groupes repliés : mémoire dans le navigateur, et le groupe de la page ou
 });
 
 test("pages reprises de la maquette : tout tient dans un téléphone, et les vues se choisissent au clavier", async ({ page }) => {
+  // Every page of the menu is opened in turn: about 10 s here, more than 30 s on a GitHub machine.
+  test.setTimeout(150_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await openAdmin(page);
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -355,6 +358,8 @@ test("pages reprises de la maquette : tout tient dans un téléphone, et les vue
     "cockpit", "test-invitations", "devices", "locales",
     "character-runtime", "character-attitude", "character-editor", "character-ids", "sync", "gamemaster", "gm-settings", "modes-test",
     "video-triggers", "extracts", "videos", "video-import", "sandbox-guide", "architecture", "validator", "metrics", "compare-environments",
+    "sessions", "questionnaires", "alerts", "latency", "latency-internes", "latency-telemetry", "usage", "voice-usage", "avatar-usage",
+    "speech-workshop", "max-test", "pipeline", "eval-judge", "voice", "stt", "streaming-avatar", "llm", "rag", "embeddings",
   ];
   for (const tab of redone) {
     await page.goto(adminV2TabPath(tab));

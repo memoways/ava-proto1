@@ -1,215 +1,26 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
+import { downloadComparison, NOTE_FIELDS, NOTE_LABELS, useAuditionBench, type BenchResult } from './admin/trials/useAuditionBench';
 import { adminTabPath } from '@/services/adminNavigation';
-import { getActiveEnvironment } from '@/services/environmentContext';
-import { listCharacterRuntimeProfiles } from '@/services/experienceOrchestration';
-import { loadCharacterPromptByName } from '@/services/characterPromptService';
-import { getTTSSettings } from '@/services/settingsService';
-import { getProviderById } from '@/services/tts/registry';
-import { getFishSettings, getInworldSettings, getCartesiaSettings, loadFishSettingsFromDB, loadInworldSettingsFromDB, loadCartesiaSettingsFromDB } from '@/services/tts/providerSettings';
 import { buildGradiumJsonConfig } from '@/services/tts/providers/gradium';
 import { GRADIUM_BUFFER_PRESETS, type GradiumBufferPreset } from '@/services/tts/gradiumStreamPlayer';
 import { CANONICAL_EMOTIONS, PROVIDER_ACTING_SUPPORT } from '@/services/tts/performanceIntent';
-import { loadSpeechWorkshopReferences, currentGradiumSnapshot, proposePaddingComparison, VOCAL_CONTROLS, type VocalControl, type WorkshopReferences } from '@/services/tts/speechWorkshop';
-import { readSavedSpeechPerformance, saveSpeechPerformanceSettings, EMPTY_SPEECH_PERFORMANCE, proposeSpeechMapping, type SpeechPerformanceSettings, type SpeechVoiceMapping, type SpeechAuditionSnapshot } from '@/services/tts/speechPerformanceSettings';
-import { AUDITION_PROVIDERS, createAuditionCorpus, auditionVoice, createAuditionSnapshot, auditionIntent, auditionKey, SpeechAuditionRunner, type AuditionLine, type AuditionEvidence, type AuditionTransport } from '@/services/tts/speechAudition';
-import { readWorkshop, saveWorkshopComparison, exportWorkshop, workshopEvidence, type WorkshopComparison, type WorkshopDocument } from '@/services/tts/speechWorkshopStore';
+import { currentGradiumSnapshot, VOCAL_CONTROLS, type VocalControl } from '@/services/tts/speechWorkshop';
+import { proposeSpeechMapping, type SpeechVoiceMapping } from '@/services/tts/speechPerformanceSettings';
+import { AUDITION_PROVIDERS, auditionIntent, auditionKey, type AuditionTransport } from '@/services/tts/speechAudition';
+import { workshopEvidence, type WorkshopComparison } from '@/services/tts/speechWorkshopStore';
 import type { TTSProviderId } from '@/services/tts/types';
-import { ELEVENLABS_WORKSHOP_MODEL } from '@/services/tts/speechIntentWorkshop';
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
-interface Character { promptId?: string; key: string; name: string; level: number; provider: TTSProviderId; states: Array<{ name: string; description: string }> }
-const NOTE_FIELDS = ['words', 'rhythm', 'timbre', 'artifacts'] as const;
-const NOTE_LABELS = ['Mots / pensée', 'Pauses / rythme', 'Affect / timbre', 'Clics / hoquets'];
-const emptyNotes = () => ({ words: '', rhythm: '', timbre: '', artifacts: '' });
-type Result = { key: string; variant: 'A' | 'B'; evidence: AuditionEvidence };
-function referenceSummary(refs?: WorkshopReferences): Record<string, string> {
- return { copy: refs?.copy ?? 'inconnue', orchestration: refs?.orchestration ?? 'inconnue', compiler: refs?.compiler ?? 'inconnu', compilerSource: refs?.compilerSource ?? 'inconnue', llm: refs ? JSON.stringify(Object.fromEntries(['LLM_MODEL', 'LLM_MODEL_GM', 'LLM_TEMPERATURE', 'LLM_MAX_TOKENS', 'LLM_TOP_P', 'LLM_GM_TEMPERATURE', 'LLM_MAX_TOKENS_GM'].map(key => [key, refs.llm[key as keyof typeof refs.llm] ?? 'inconnu']))) : 'inconnu', llmSource: refs?.llmSource ?? 'inconnue', ttsSource: refs?.ttsSource ?? 'inconnue', editorialVersion: 'inconnue' };
-}
-function parameterReference(parameters: unknown): string {
- const allowed = ['temp', 'cfgCoef', 'paddingBonus', 'rewriteRules', 'pronunciationId', 'streamingFormat', 'streamingEnabled', 'outputFormat', 'modelId', 'model', 'referenceId', 'voiceId', 'speed', 'volume', 'temperature', 'topP', 'format', 'latency', 'stability', 'similarityBoost', 'style', 'speakerBoost', 'normalize', 'mp3Bitrate', 'chunkLength'];
- return auditionKey(Object.fromEntries(Object.entries(parameters ?? {}).filter(([key]) => allowed.includes(key))));
-}
-function download(comparison: WorkshopComparison, format: 'json' | 'text') {
- const url = URL.createObjectURL(new Blob([exportWorkshop(comparison, format)], { type: format === 'json' ? 'application/json' : 'text/plain;charset=utf-8' }));
- const a = document.createElement('a'); a.href = url; a.download = `comparaison-parole.${format === 'json' ? 'json' : 'txt'}`; a.click(); URL.revokeObjectURL(url);
-}
 /** The only audition UI; shares the existing bounded audio owner across all advanced options. */
 export default function SpeechAuditionBench() {
- const environment = getActiveEnvironment();
- const [characters, setCharacters] = useState<Character[]>([]);
- const [character, setCharacter] = useState('max');
- const [references, setReferences] = useState<Record<string, WorkshopReferences>>({});
- const [baseline, setBaseline] = useState<SpeechAuditionSnapshot | null>(null);
- const [saved, setSaved] = useState<SpeechPerformanceSettings>(EMPTY_SPEECH_PERFORMANCE);
- const [mappingDraft, setMappingDraft] = useState<SpeechPerformanceSettings>(EMPTY_SPEECH_PERFORMANCE);
- const [corpora, setCorpora] = useState<Record<string, AuditionLine[]>>({});
- const [voices, setVoices] = useState<Record<string, string>>({});
- const [provider, setProvider] = useState<TTSProviderId>('gradium');
- const [level, setLevel] = useState(3);
- const [lineIndex, setLineIndex] = useState(0);
- const [control, setControl] = useState<VocalControl>('paddingBonus');
- const [vocalValue, setVocalValue] = useState(0);
- const [speed, setSpeed] = useState(1);
- const [mappingControl, setMappingControl] = useState<'speed' | 'emotion' | 'delivery' | 'instruction'>('speed');
- const [mappingValue, setMappingValue] = useState('neutral');
- const [comparison, setComparison] = useState<'vocal' | 'pauses'>('vocal');
- const [transport, setTransport] = useState<AuditionTransport>('rest');
- const [bufferPreset, setBufferPreset] = useState<GradiumBufferPreset>('current');
- const [step, setStep] = useState(1);
- const [phase, setPhase] = useState<'initial' | 'finalists'>('initial');
- const [finalists, setFinalists] = useState<string[]>([]);
- const [results, setResults] = useState<Result[]>([]);
- const [document, setDocument] = useState<WorkshopDocument | null>(null);
- const [storeReady, setStoreReady] = useState(false);
- const [name, setName] = useState('');
- const [hypothesis, setHypothesis] = useState('Un rythme global différent rend-il cette réplique plus naturelle ?');
- const [notes, setNotes] = useState(emptyNotes);
- const [unsavedNotes, setUnsavedNotes] = useState(false);
- const [decision, setDecision] = useState<WorkshopComparison['decision']>('relisten');
- const [editing, setEditing] = useState<WorkshopComparison | null>(null);
- const [loadedReferences, setLoadedReferences] = useState<Record<string, string> | null>(null);
- const [loadedCurrentIdentity, setLoadedCurrentIdentity] = useState<string | null>(null);
- const [ready, setReady] = useState(false);
- const [busy, setBusy] = useState(false);
- const [saving, setSaving] = useState(false);
- const [error, setError] = useState('');
- const [storeError, setStoreError] = useState('');
- const [status, setStatus] = useState('');
- const runner = useRef(new SpeechAuditionRunner());
- const sequence = useRef(0);
+ const {
+  environment, characters, character, saved, mappingDraft, setMappingDraft, corpora, setVoices, provider, setProvider, level, setLevel, lineIndex, setLineIndex, control, setControl, vocalValue, setVocalValue, speed, setSpeed, mappingControl, setMappingControl, mappingValue, setMappingValue, comparison, setComparison, setTransport, bufferPreset, setBufferPreset, step, setStep, phase, setPhase, finalists, setFinalists, setResults, document, storeReady, name, setName, hypothesis, setHypothesis, notes, setNotes, setUnsavedNotes, decision, setDecision, loadedReferences, ready, busy, saving, error, storeError, status, setStatus, runner, stop, resetPair, active, line, voice, requestedTransport, a, b, diff, aResult, bResult, eligible, providerParametersChanged, contextReady, valid, differs, refs, referencesChanged, selectCharacter, patchLine, listen, saveComparison, reloadDocuments, restore, saveMapping, patchMapping,
+ } = useAuditionBench();
  const primary = useRef<HTMLButtonElement>(null);
  const nameField = useRef<HTMLInputElement>(null);
  useEffect(() => { if (step === 4) nameField.current?.focus(); else if (step > 1) primary.current?.focus(); }, [step]);
- const mounted = useRef(true);
- const currentEnvironment = useRef(environment); currentEnvironment.current = environment;
- const stop = () => { sequence.current++; runner.current.stop(); setBusy(false); };
- const resetPair = () => { stop(); setStep(1); setStatus(''); };
- const stillHere = () => mounted.current && currentEnvironment.current === environment && getActiveEnvironment() === environment;
- useEffect(() => {
-  mounted.current = true;
-  if (environment === 'prod') return;
-  let current = true;
-  const owner = runner.current;
-  const invalidate = () => { sequence.current++; };
-  setReady(false); setBusy(false); setSaving(false); setStoreReady(false); setDocument(null); setResults([]); setEditing(null); setNotes(emptyNotes()); setName(''); setDecision('relisten'); setLoadedReferences(null); setLoadedCurrentIdentity(null); setBaseline(null); setReferences({}); setCharacters([]); setPhase('initial'); setFinalists([]); setLineIndex(0); setControl('paddingBonus'); setComparison('vocal'); setBufferPreset('current'); setStatus(''); setStep(1); setError(''); setStoreError('');
-  void readWorkshop(environment).then(value => { if (current && getActiveEnvironment() === environment) { setDocument(value); setStoreReady(true); } }).catch(e => { if (current) setStoreError(String(e)); });
-  Promise.all([listCharacterRuntimeProfiles(), readSavedSpeechPerformance(environment), loadFishSettingsFromDB(), loadInworldSettingsFromDB(), loadCartesiaSettingsFromDB()]).then(async ([profiles, settings]) => {
-   const loaded = await Promise.all(profiles.filter(p => ['max', 'emma'].includes(p.character_key)).map(async p => {
-    const prompt = await loadCharacterPromptByName(p.display_name);
-    return { key: p.character_key, name: p.display_name, promptId: prompt?.character_id, states: prompt?.speech_states ?? [], level: p.rugosite, provider: p.tts_provider as TTSProviderId };
-   }));
-   const refs = Object.fromEntries(await Promise.all(loaded.map(async c => [c.key, await loadSpeechWorkshopReferences(c.promptId)] as const)));
-   if (!current || getActiveEnvironment() !== environment) return;
-   const max = loaded.find(c => c.key === 'max');
-   if (!max || !AUDITION_PROVIDERS.includes(max.provider) || !Number.isInteger(max.level)) throw new Error('Profil Max indisponible ou incomplet.');
-   setCharacters(loaded); setSaved(settings); setMappingDraft(structuredClone(settings)); setReferences(refs);
-   setCorpora(Object.fromEntries(loaded.map(c => [c.key, createAuditionCorpus(c.key, c.states.map(s => s.name))])));
-   setVoices(Object.fromEntries(profiles.filter(p => p.tts_provider && p.tts_voice_id).map(p => [`${p.character_key}:${p.tts_provider}`, p.tts_voice_id ?? ''])));
-   const base = createAuditionSnapshot('max', max.states, settings, settings.gradiumPausesEnabled === true, true);
-   base.gradium = currentGradiumSnapshot('max'); setBaseline(base); setCharacter('max'); setProvider(max.provider); setLevel(max.level);
-   setVocalValue(proposePaddingComparison(base.gradium.paddingBonus)); setTransport(base.gradium.streamingEnabled ? 'websocket' : 'rest'); setReady(true);
-  }).catch(e => { if (current) setError(String(e)); });
-  return () => { current = false; mounted.current = false; invalidate(); owner.clear(); };
- }, [environment]);
- const active = characters.find(c => c.key === character);
- const line = corpora[character]?.[lineIndex];
- const voice = auditionVoice(voices, character, provider);
- const requestedTransport = provider !== 'gradium' ? 'rest' : comparison === 'pauses' ? 'websocket' : transport;
- const a = baseline ? structuredClone(baseline) : null;
- if (a && comparison === 'pauses') a.settings.gradiumPausesEnabled = false;
- const b = a ? structuredClone(a) : null;
- if (b) {
-  if (comparison === 'pauses') b.settings.gradiumPausesEnabled = true;
-  else if (provider === 'gradium') b.gradium[control] = vocalValue;
-  else if (line?.state && b.settings.byCharacter[character]?.[line.state]) Object.assign(b.settings.byCharacter[character][line.state], { [mappingControl]: mappingControl === 'speed' ? speed : mappingValue });
- }
- const parameters = provider === 'gradium' ? a?.gradium : provider === 'elevenlabs' ? getTTSSettings() : provider === 'fish' ? getFishSettings() : provider === 'inworld' ? getInworldSettings() : getCartesiaSettings();
- const diff = comparison === 'pauses' && provider === 'gradium' ? 'Pauses explicites : désactivées → activées (WS expérimental)'
-  : provider === 'gradium' ? `${VOCAL_CONTROLS[control].label} : version actuelle = ${a?.gradium[control] ?? 'inconnue'} → essai = ${vocalValue}`
-  : `${{ speed: 'Débit relatif', emotion: 'Émotion', delivery: 'Delivery', instruction: 'Instruction' }[mappingControl]} : version actuelle = ${a?.settings.byCharacter[character]?.[line?.state ?? '']?.[mappingControl] ?? 'mapping absent'} → essai = ${mappingControl === 'speed' ? speed : mappingValue}`;
- const keyFor = (snapshot: SpeechAuditionSnapshot | null) => auditionKey({ character, provider, level, line, voice, snapshot, parameters, requestedTransport, bufferPreset });
- const aResult = results.find(r => r.variant === 'A' && r.key === keyFor(a));
- const bResult = results.find(r => r.variant === 'B' && r.key === keyFor(b));
- const eligible = phase === 'initial' ? lineIndex < 2 : finalists.includes(line?.id ?? '');
- const providerParametersChanged = provider !== 'gradium' && loadedReferences?.requestedParameters && loadedReferences.requestedParameters !== parameterReference(parameters);
- const contextReady = ready && baseline?.environment === environment && baseline?.character === character;
- const valid = contextReady && !providerParametersChanged && a && b && voice && line?.text.trim() && line.state && active?.states.some(s => s.name === line.state) && a.validStates.includes(line.state) && b.validStates.includes(line.state) && eligible;
- const differs = auditionKey(a) !== auditionKey(b) && (provider === 'gradium' || a?.settings.enabled === true);
- const refs: Record<string, string> = { ...referenceSummary(references[character]), requestedParameters: parameterReference(parameters) };
- const currentIdentity = auditionKey({ settings: saved, gradium: ready ? currentGradiumSnapshot(character) : null, voice: auditionVoice(voices, character, provider) });
- const referencesChanged = !!loadedReferences && (auditionKey(loadedReferences) !== auditionKey(refs) || loadedCurrentIdentity !== currentIdentity);
- function selectCharacter(key: string) {
-  resetPair(); const c = characters.find(c => c.key === key); if (!c) return;
-  const base = createAuditionSnapshot(key, c.states, saved, saved.gradiumPausesEnabled === true, true); base.gradium = currentGradiumSnapshot(key);
-  setCharacter(key); setLineIndex(0); setBaseline(base); setLevel(c.level); setProvider(c.provider); setComparison('vocal'); setVocalValue(proposePaddingComparison(base.gradium.paddingBonus)); setTransport(base.gradium.streamingEnabled ? 'websocket' : 'rest'); setEditing(null); setLoadedReferences(null); setLoadedCurrentIdentity(null); setNotes(emptyNotes()); setName(''); setDecision('relisten');
- }
- function patchLine(patch: Partial<AuditionLine>) { resetPair(); setCorpora(old => ({ ...old, [character]: (old[character] ?? []).map((l, i) => i === lineIndex ? { ...l, ...patch } : l) })); }
- async function listen(variant: 'A' | 'B') {
-  const snapshot = variant === 'A' ? a : b;
-  if (!valid || !snapshot || !line || !voice || !stillHere()) return;
-  stop(); const requestId = ++sequence.current; setBusy(true); setError('');
-  const key = keyFor(snapshot);
-  try {
-   const evidence = await runner.current.listen(key, line.text, getProviderById(provider), {
-    characterKey: character, voiceId: voice, performance: auditionIntent(snapshot, line.text, line.state, level),
-    ...(provider === 'gradium' ? { speechAudition: structuredClone(snapshot), bufferPreset } : {}),
-    ...(provider === 'elevenlabs' ? { auditionModelId: ELEVENLABS_WORKSHOP_MODEL } : {}),
-   }, requestedTransport);
-   if (requestId !== sequence.current || !stillHere()) return;
-   setResults(old => [{ key, variant, evidence }, ...old.filter(r => !(r.key === key && r.variant === variant))].slice(0, 32)); setStep(variant === 'A' ? 3 : 4);
-  } catch (e) { if (requestId === sequence.current && stillHere()) setError(e instanceof Error ? e.message : String(e)); }
-  finally { if (requestId === sequence.current && stillHere()) setBusy(false); }
- }
- function draftComparison(): WorkshopComparison {
-  if (!valid || !a || !b || !line || !voice) throw new Error('Choisir une réplique, son état et une voix avant d’enregistrer.');
-  const samePair = editing && auditionKey({ a: editing.a, b: editing.b, line: editing.line, voice: editing.voice, provider: editing.provider, level: editing.level, transport: editing.transport, buffer: editing.bufferPreset ?? 'current' }) === auditionKey({ a, b, line, voice, provider, level, transport: requestedTransport, buffer: bufferPreset });
-  return { id: editing?.id ?? crypto.randomUUID(), name, hypothesis, environment, createdAt: editing?.createdAt ?? new Date().toISOString(), updatedAt: new Date().toISOString(), character, provider, voice, level, line: structuredClone(line), a, b, control: comparison === 'pauses' ? 'pauses' : provider === 'gradium' ? control : mappingControl, diff, transport: requestedTransport, bufferPreset,
-   references: loadedReferences ?? refs, evidence: (['A', 'B'] as const).flatMap(variant => { const result = variant === 'A' ? aResult : bResult; return result ? [workshopEvidence(result.evidence, variant)] : samePair ? editing.evidence.filter(e => e.variant === variant) : []; }), notes, decision, cost: null };
- }
- async function saveComparison() {
-  stop(); setSaving(true); setStoreError(''); setStatus('');
-  try {
-   if (!storeReady) throw new Error('Recharger les variantes avant toute sauvegarde.');
-   const value = draftComparison(); const confirmed = await saveWorkshopComparison(value, document, environment);
-   if (!stillHere()) return;
-   setDocument(confirmed); setEditing(confirmed.comparisons.find(c => c.id === value.id)!); setUnsavedNotes(false); setStatus('Comparaison enregistrée et relue dans cette sandbox. Aucun réglage du jeu modifié.');
-  } catch (e) { if (stillHere()) setStoreError(e instanceof Error ? e.message : String(e)); return false; }
-  finally { if (stillHere()) setSaving(false); }
- }
- async function reloadDocuments() {
-  setStoreError(''); setStoreReady(false);
-  try { const value = await readWorkshop(environment); if (stillHere()) { setDocument(value); setStoreReady(true); setStatus('Variantes rechargées ; votre brouillon est conservé.'); } }
-  catch (e) { if (stillHere()) setStoreError(String(e)); }
- }
- function restore(c: WorkshopComparison) {
-  resetPair(); runner.current.clear(); setResults([]);
-  const target = characters.find(item => item.key === c.character);
-  if (c.environment !== environment || !target?.states.some(s => s.name === c.line.state)) { setError('Personnage ou état absent de la fiche actuelle. Le document reste consultable et exportable.'); return; }
-  setLoadedCurrentIdentity(auditionKey({ settings: saved, gradium: currentGradiumSnapshot(c.character), voice: auditionVoice(voices, c.character, c.provider) }));
-  setCharacter(c.character); setProvider(c.provider); setLevel(c.level); setBaseline(structuredClone(c.a));
-  setCorpora(old => ({ ...old, [c.character]: [structuredClone(c.line), ...(old[c.character] ?? []).filter(l => l.id !== c.line.id)] })); setLineIndex(0);
-  setVoices(old => ({ ...old, [`${c.character}:${c.provider}`]: c.voice })); setControl(c.control in VOCAL_CONTROLS ? c.control as VocalControl : 'paddingBonus'); setComparison(c.control === 'pauses' ? 'pauses' : 'vocal');
-  if (['speed', 'emotion', 'delivery', 'instruction'].includes(c.control)) { setMappingControl(c.control as typeof mappingControl); setMappingValue(String(c.b.settings.byCharacter[c.character]?.[c.line.state]?.[c.control as keyof SpeechVoiceMapping] ?? 'neutral')); }
-  setVocalValue(c.control in VOCAL_CONTROLS ? c.b.gradium[c.control as VocalControl] : c.b.gradium.paddingBonus); setSpeed(c.b.settings.byCharacter[c.character]?.[c.line.state]?.speed ?? 1); setTransport(c.transport); setBufferPreset(c.bufferPreset ?? 'current'); setLoadedReferences(c.references);
-  setName(c.name); setHypothesis(c.hypothesis); setNotes(c.notes); setDecision(c.decision); setEditing(c); setUnsavedNotes(false); setStatus('Brouillon chargé sans audio ni sauvegarde. Une nouvelle écoute régénère : l’ancien son exact n’est pas conservé.');
- }
- async function saveMapping() {
-  if (!contextReady) return;
-  stop(); setSaving(true); setError('');
-  try { const confirmed = await saveSpeechPerformanceSettings(mappingDraft, saved, environment); if (stillHere()) { setSaved(confirmed); setMappingDraft(structuredClone(confirmed)); toast.success('Mapping du jeu sauvegardé et relu ; essais existants conservés.'); } }
-  catch (e) { if (stillHere()) setError(String(e)); return false; } finally { if (stillHere()) setSaving(false); }
- }
- function patchMapping(state: string, patch: Partial<SpeechVoiceMapping>) {
-  stop(); setMappingDraft(old => ({ ...old, byCharacter: { ...old.byCharacter, [character]: { ...old.byCharacter[character], [state]: { ...(old.byCharacter[character]?.[state] ?? proposeSpeechMapping(state, active?.states.find(s => s.name === state)?.description ?? '')), ...patch } } } }));
- }
- const mappingDirty = contextReady && auditionKey(saved) !== auditionKey(mappingDraft);
- useUnsavedChanges({ dirty: mappingDirty, label: 'Mapping des états de parole du jeu', saving, save: saveMapping });
- useUnsavedChanges({ dirty: unsavedNotes, label: 'Comparaison A/B : hypothèse et avis', saving, save: saveComparison,
-  blocked: storeReady && name.trim() && hypothesis.trim() ? null : 'Nom et hypothèse requis.' });
  if (environment === 'prod') return <section><h3>Atelier de test texte vers voix</h3><p>Réservé aux environnements sandbox.</p></section>;
  return <section aria-label="Comparaison A/B des réglages" className="min-w-0 max-w-3xl space-y-4 break-words [&_select]:max-w-full [&_select]:min-w-0 [&_select]:rounded [&_select]:border [&_select]:bg-background [&_select]:p-2 [&_label]:min-w-0">
   <fieldset disabled={saving} className="min-w-0 space-y-4"><h3 className="text-xl font-semibold">Comparaison A/B des réglages — {active?.name ?? 'Max'}</h3>
@@ -250,7 +61,7 @@ export default function SpeechAuditionBench() {
     <p className="text-sm">Avis humain uniquement. Aucune application au jeu. Coût inconnu.</p>
    </>}
    <div className="flex flex-wrap gap-2">{busy && <Button variant="outline" onClick={stop}>Arrêter</Button>}{!busy && <Button variant="outline" onClick={resetPair}>Revenir au choix de la réplique</Button>}{step > 2 && <Button variant="outline" disabled={busy} onClick={() => setStep(2)}>Réécouter la version actuelle</Button>}{step === 4 && <Button variant="outline" disabled={busy} onClick={() => setStep(3)}>Réécouter ou modifier l’essai</Button>}</div>
-   {[aResult, bResult].filter((r): r is Result => !!r).map(r => <p key={r.variant} className="text-sm">{r.variant === 'A' ? 'Version actuelle' : 'Essai'} : {r.evidence.cached ? 'rejeu exact du cache de cette séance' : `${r.evidence.providerCalls} requête(s) fournisseur attestée(s)`} · {r.evidence.transport}{r.evidence.transport === 'rest_fallback' ? ' — Repli REST : cette écoute ne valide pas les pauses WS.' : ''}</p>)}
+   {[aResult, bResult].filter((r): r is BenchResult => !!r).map(r => <p key={r.variant} className="text-sm">{r.variant === 'A' ? 'Version actuelle' : 'Essai'} : {r.evidence.cached ? 'rejeu exact du cache de cette séance' : `${r.evidence.providerCalls} requête(s) fournisseur attestée(s)`} · {r.evidence.transport}{r.evidence.transport === 'rest_fallback' ? ' — Repli REST : cette écoute ne valide pas les pauses WS.' : ''}</p>)}
   </div>}
   <section aria-label="Comparaisons enregistrées" className="space-y-2 rounded border p-4">
    <h4 className="font-semibold">Retrouver mes comparaisons</h4>
@@ -258,7 +69,7 @@ export default function SpeechAuditionBench() {
    {storeError && <p role="alert">{storeError}</p>}
    {!storeReady ? <p>Lecture non confirmée ; aucune sauvegarde autorisée.</p> : !document?.comparisons.length && <p>Aucune comparaison enregistrée dans cette sandbox.</p>}
    <Button variant="outline" disabled={saving} onClick={() => void reloadDocuments()}>Recharger les variantes</Button>
-   {storeReady && document?.comparisons.map(c => <details key={c.id}><summary className="cursor-pointer">{c.name} · {c.character} · {c.decision === 'preferred' ? 'essai préféré' : c.decision === 'rejected' ? 'essai rejeté' : 'à réécouter'}</summary><div className="space-y-2 py-2"><p>{c.hypothesis}</p><p>{c.diff}</p><p>{c.line.text} · {c.line.state}</p>{NOTE_FIELDS.map((field, i) => <p key={field}>{NOTE_LABELS[i]} : {c.notes[field] || 'non renseigné'}</p>)}<p>{c.evidence.length ? c.evidence.map(e => `${e.variant === 'A' ? 'Version actuelle' : 'Essai'} : ${e.kind} · ${e.transport}`).join(' ; ') : 'Brouillon sans preuve d’écoute'}</p><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!ready || busy || saving} onClick={() => restore(c)}>Charger comme brouillon</Button><Button variant="outline" onClick={() => download(c, 'text')}>Exporter le texte lisible</Button><Button variant="outline" onClick={() => download(c, 'json')}>Exporter le JSON</Button></div></div></details>)}
+   {storeReady && document?.comparisons.map(c => <details key={c.id}><summary className="cursor-pointer">{c.name} · {c.character} · {c.decision === 'preferred' ? 'essai préféré' : c.decision === 'rejected' ? 'essai rejeté' : 'à réécouter'}</summary><div className="space-y-2 py-2"><p>{c.hypothesis}</p><p>{c.diff}</p><p>{c.line.text} · {c.line.state}</p>{NOTE_FIELDS.map((field, i) => <p key={field}>{NOTE_LABELS[i]} : {c.notes[field] || 'non renseigné'}</p>)}<p>{c.evidence.length ? c.evidence.map(e => `${e.variant === 'A' ? 'Version actuelle' : 'Essai'} : ${e.kind} · ${e.transport}`).join(' ; ') : 'Brouillon sans preuve d’écoute'}</p><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!ready || busy || saving} onClick={() => restore(c)}>Charger comme brouillon</Button><Button variant="outline" onClick={() => downloadComparison(c, 'text')}>Exporter le texte lisible</Button><Button variant="outline" onClick={() => downloadComparison(c, 'json')}>Exporter le JSON</Button></div></div></details>)}
   </section>
   <details><summary className="cursor-pointer">Options avancées — Emma, fournisseurs et autres répliques</summary><div className="space-y-3 py-3">
    <label className="block">Personnage<select className="block w-full" aria-label="Personnage du banc" value={character} disabled={!ready} onChange={e => selectCharacter(e.target.value)}>{characters.map(c => <option key={c.key} value={c.key}>{c.name}</option>)}</select></label>
@@ -279,7 +90,7 @@ export default function SpeechAuditionBench() {
    {loadedReferences && <><p>Références enregistrées : {JSON.stringify(loadedReferences)}</p><p>Référence actuelle du rendu : {JSON.stringify({ settings: saved, gradium: ready ? currentGradiumSnapshot(character) : null })}</p><p>Snapshot du brouillon chargé : {JSON.stringify(a)}</p></>}
    <Link className="underline" to={adminTabPath('character-editor')}>Fiche synchronisée</Link> · <Link className="underline" to={adminTabPath('gamemaster')}>Orchestration</Link> · <Link className="underline" to={adminTabPath('llm')}>Configuration LLM</Link> · <Link className="underline" to={adminTabPath('voice')}>Configuration technique TTS</Link>
   </div></details>
-  <details><summary className="cursor-pointer">Preuves et JSON — préparation et requêtes effectives</summary><div className="space-y-2 py-3"><p>{runner.current.providerCalls} appels TTS réels attestés, repli compris · coût inconnu. Cache mémoire : 16 écoutes / 16 Mio ; capture WS bornée à 30 s. Les paramètres préparés ne prouvent pas une écoute.</p><pre className="whitespace-pre-wrap break-all text-xs">{JSON.stringify({ versionActuelle: a, essai: b, transport: requestedTransport, bufferPreset, gradiumPrepared: valid ? buildGradiumJsonConfig(a.gradium, auditionIntent(a, line.text, line.state, level)) : null, evidence: [aResult, bResult].filter((r): r is Result => !!r).map(r => workshopEvidence(r.evidence, r.variant)) }, null, 2)}</pre><Button variant="outline" onClick={() => { resetPair(); runner.current.clear(); setResults([]); }}>Vider le cache audio de la séance</Button></div></details>
+  <details><summary className="cursor-pointer">Preuves et JSON — préparation et requêtes effectives</summary><div className="space-y-2 py-3"><p>{runner.current.providerCalls} appels TTS réels attestés, repli compris · coût inconnu. Cache mémoire : 16 écoutes / 16 Mio ; capture WS bornée à 30 s. Les paramètres préparés ne prouvent pas une écoute.</p><pre className="whitespace-pre-wrap break-all text-xs">{JSON.stringify({ versionActuelle: a, essai: b, transport: requestedTransport, bufferPreset, gradiumPrepared: valid ? buildGradiumJsonConfig(a.gradium, auditionIntent(a, line.text, line.state, level)) : null, evidence: [aResult, bResult].filter((r): r is BenchResult => !!r).map(r => workshopEvidence(r.evidence, r.variant)) }, null, 2)}</pre><Button variant="outline" onClick={() => { resetPair(); runner.current.clear(); setResults([]); }}>Vider le cache audio de la séance</Button></div></details>
   <details><summary className="cursor-pointer">Configuration persistante du jeu — mapping des états (avancé)</summary><div className="space-y-3 py-3"><p>Ce panneau modifie le mapping du jeu dans {environment} uniquement au clic explicite sur « Enregistrer ». Il est distinct des variantes temporaires ci-dessus. Déplacer ce panneau n’a changé aucune valeur enregistrée.</p><label><input type="checkbox" checked={mappingDraft.enabled} onChange={e => { stop(); setMappingDraft(old => ({ ...old, enabled: e.target.checked })); }}/> Rendu par état du jeu (brouillon)</label>
    {active?.states.map(state => { const mapping = mappingDraft.byCharacter[character]?.[state.name] ?? proposeSpeechMapping(state.name, state.description); return <div key={state.name} className="space-y-2 border-b py-2"><strong>{state.name}</strong><p>{state.description}</p>{!mappingDraft.byCharacter[character]?.[state.name] && <p>Proposition non enregistrée.</p>}<div className="grid gap-2 sm:grid-cols-2"><label>Débit relatif<Input aria-label={`Débit ${state.name}`} type="number" min="0.7" max="1.2" step="0.01" value={mapping.speed} onChange={e => patchMapping(state.name, { speed: Math.max(0.7, Math.min(1.2, Number(e.target.value) || 1)) })}/></label><label>Pauses<select aria-label={`Pauses ${state.name}`} value={mapping.pauses} onChange={e => patchMapping(state.name, { pauses: e.target.value as SpeechVoiceMapping['pauses'] })}>{['short', 'normal', 'long'].map(v => <option key={v}>{v}</option>)}</select></label><label>Delivery<select aria-label={`Delivery ${state.name}`} value={mapping.delivery} onChange={e => patchMapping(state.name, { delivery: e.target.value as SpeechVoiceMapping['delivery'] })}>{['measured', 'whisper', 'rushed', 'cutting'].map(v => <option key={v}>{v}</option>)}</select></label><label>Émotion<select aria-label={`Émotion ${state.name}`} value={mapping.emotion} onChange={e => patchMapping(state.name, { emotion: e.target.value as SpeechVoiceMapping['emotion'] })}>{CANONICAL_EMOTIONS.map(v => <option key={v}>{v}</option>)}</select></label></div><Input aria-label={`Instruction ${state.name}`} maxLength={70} value={mapping.instruction} onChange={e => patchMapping(state.name, { instruction: e.target.value })}/></div>; })}
    <p>Gradium : débit relatif, émotion, delivery et instruction d’acting non transmis ; pauses module le padding. Tags toujours fermés. Les snapshots d’essai déjà chargés restent inchangés après cet enregistrement.</p>

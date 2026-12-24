@@ -51,7 +51,8 @@ function query() {
   const matching = () => rows.filter((row) => (!environments || environments.includes(row.environment_id))
     && filters.every(([column, expected]) => column === "value->>version"
       ? (row.value as { version?: unknown } | null)?.version === expected
-      : row[column as keyof Row] === expected));
+      : column === "value" ? JSON.stringify(row.value) === expected
+        : row[column as keyof Row] === expected));
   const failure = () => {
     const key = String(filters.find(([column]) => column === "key")?.[1] ?? "");
     const own = filters.find(([column]) => column === "environment_id")?.[1];
@@ -89,7 +90,10 @@ function query() {
       write("upsert", row);
       return { error: null };
     },
-    insert: async (row: Row) => { write("insert", row); return { error: null }; },
+    insert: (row: Row) => {
+      write("insert", row);
+      return Object.assign(Promise.resolve({ error: null }), { select: async () => ({ data: [{ key: row.key }], error: null }) });
+    },
     update: (row: { value: unknown }) => { patch = row; return builder; },
     delete: () => { erased = true; return builder; },
   };

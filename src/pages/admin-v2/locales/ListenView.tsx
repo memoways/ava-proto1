@@ -170,7 +170,7 @@ function Pronunciations({ list, onChange, ...props }: { list: Pronunciation[]; o
 
 function PlayedInLocale({ value, locale }: { value: Props["services"]["value"]; locale: Locale }) {
   const [device, setDevice] = useState<DeviceClass>("smartphone");
-  const { profiles } = useVoiceProfiles();
+  const { profiles, ready } = useVoiceProfiles({ fresh: true });
   return (
     <section className="adm2-card" aria-label="Ce qui est joué">
       <div className="adm2-card-head">
@@ -179,6 +179,7 @@ function PlayedInLocale({ value, locale }: { value: Props["services"]["value"]; 
       </div>
       <ul className="adm2-lines">
         {LOCALE_VOICE_CHARACTERS.map((character) => {
+          if (!profiles[character]) return <li key={character}><strong>{NAMES[character]}</strong> : {ready ? "voix non lue, ce qui est joué n’est pas connu." : "…"}</li>;
           const heard = describeCurrentEffectiveVoice(device, character, profiles[character], { locale, localeServices: value });
           return <li key={character} title={heard.voiceId ?? undefined}><strong>{NAMES[character]}</strong> : {heard.summary}</li>;
         })}

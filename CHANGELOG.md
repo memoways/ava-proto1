@@ -4,6 +4,24 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin, étapes 4, 5 et 7 : toutes les pages refaites] — 2026-12-24
+
+### Added
+- **Parties**, **Questionnaires**, **Alertes & latences** (Alertes, Latence & blocage, Télémétrie interne, Latences PostHog) et **Coûts** (modèles, voix, avatars).
+- **Essais voix & mémoire**, **Traces & notation**, **Voix & écoute**, **Avatars vidéo** et **Modèles & mémoire**.
+- **Festival & places** : minutes et conversations par jour, coût par poste ; une lecture ratée n'est plus montrée comme zéro. **Décisions vidéo** : ouvre la partie demandée par `?session=`, commentaires gardés en changeant de vue.
+- **« Différent de la production ? »** sur les pages de réglages : comparaison à la demande, en lecture seule.
+- Un réglage changé entre-temps par une autre personne arrête l'enregistrement, avec sa valeur ; enregistrer de nouveau la remplace. Vaut pour toutes les pages du nouvel admin.
+- `REDONE_PAGES` contient toutes les pages du menu : plus aucun réglage ni aucune fonction de l'inventaire ne peut manquer sans faire échouer les tests.
+
+### Changed
+- La logique des panneaux classiques correspondants passe dans des hooks partagés ; leur aspect ne change pas.
+- Dans les deux admins : une réponse tardive d'une session ou d'un filtre précédent est ignorée ; les périodes de coût repartent de la dernière lecture ; le coût par session n'est plus calculé quand une des deux lectures a échoué ; les poids de notation enregistrés s'affichent.
+
+### Limits
+- Rien de publié. Aucun appel payant, aucune synchronisation, aucune construction d'index ni aucun enregistrement réel : tout est vérifié sur des données inventées.
+- Reste l'étape 6 (Ava et Léo dans Appareils et Langues), pas avant le 30 décembre. Le graphique « Coût cumulé et prévision » de Festival attend un coût par jour, que le serveur ne donne pas.
+
 ## [Nouvel admin, étapes 2 et 3 : expérience complète] — 2026-12-24
 
 ### Added

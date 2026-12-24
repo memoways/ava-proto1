@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { DeviceClass } from "@/services/deviceClass";
 import { DEVICE_CLASS_LABELS } from "@/services/deviceClass";
 import type { VoiceCharacter } from "@/services/effectiveVoice";
 import { describeCurrentEffectiveVoice, type EffectiveVoiceOverrides } from "@/services/effectiveVoiceCurrent";
 import { getCharacterRuntimeReadiness } from "@/services/experienceOrchestration";
-import { startExperienceSettingsLoad } from "@/services/experienceSettings";
+import { hydrateExperienceSettings, startExperienceSettingsLoad } from "@/services/experienceSettings";
 
 export type VoiceProfiles = Record<VoiceCharacter, { ttsProvider: string | null; ttsVoiceId: string | null } | null>;
 
@@ -14,14 +14,27 @@ const CHARACTER_LABELS: Record<VoiceCharacter, string> = { max: "Max", emma: "Em
  * Max and Emma runtime profiles for the active environment (same RPC as the
  * experience), after the experience settings load so the summary reads the
  * database values. `overrideProfiles` lets an editor show its unsaved choice.
+ * `fresh` (new admin): the settings are read again each time, and a failed reading is said, with no
+ * profile, instead of a summary drawn from an old copy of this browser.
  */
-export function useVoiceProfiles(): { profiles: VoiceProfiles; ready: boolean } {
+export function useVoiceProfiles({ fresh = false }: { fresh?: boolean } = {}): { profiles: VoiceProfiles; ready: boolean; error: string | null; reread: () => void } {
   const [profiles, setProfiles] = useState<VoiceProfiles>({ max: null, emma: null });
   const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [turn, setTurn] = useState(0);
+  const reread = useCallback(() => setTurn((count) => count + 1), []);
   useEffect(() => {
     let active = true;
     void (async () => {
-      await startExperienceSettingsLoad().catch(() => null);
+      const failure = await (fresh ? hydrateExperienceSettings() : startExperienceSettingsLoad())
+        .then(() => null, (cause: unknown) => (cause instanceof Error ? cause.message : String(cause)));
+      if (fresh && failure !== null) {
+        if (!active) return;
+        setProfiles({ max: null, emma: null });
+        setError(failure);
+        setReady(true);
+        return;
+      }
       const [max, emma] = await Promise.all([
         getCharacterRuntimeReadiness("max").catch(() => null),
         getCharacterRuntimeReadiness("emma").catch(() => null),
@@ -31,11 +44,12 @@ export function useVoiceProfiles(): { profiles: VoiceProfiles; ready: boolean } 
         max: max ? { ttsProvider: max.ttsProvider, ttsVoiceId: max.ttsVoiceId } : null,
         emma: emma ? { ttsProvider: emma.ttsProvider, ttsVoiceId: emma.ttsVoiceId } : null,
       });
+      setError(null);
       setReady(true);
     })();
     return () => { active = false; };
-  }, []);
-  return { profiles, ready };
+  }, [fresh, turn]);
+  return { profiles, ready, error, reread };
 }
 
 interface LineProps {

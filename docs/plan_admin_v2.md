@@ -385,6 +385,23 @@ Personnages, Appel & rythme, Game Master, Modes de test, Cinématiques & extrait
   remet aussi : le bouton le dit et la question liste chaque valeur.
 - **Vidéos** : plusieurs fiches modifiables à la fois ; les brouillons survivent au filtre, au tri et au rechargement.
 
+## Étapes 4, 5 et 7 : retours, surveillance, tests, moteurs et recette
+
+Toutes les pages du menu sont refaites. L'étape 6 (Ava et Léo dans Appareils et Langues) reste, à partir du 30 décembre.
+- **Deux personnes sur le même réglage** : protection commune dans `changedFieldsSaver` et `saveAdminSettingChanges`. Le premier
+  enregistrement s'arrête, dit la valeur de l'autre personne et garde la saisie ; enregistrer de nouveau la remplace.
+- **« Différent de la production ? »** : à la demande, en lecture seule, sur les pages qui ont des réglages. Un réglage enregistré d'un seul
+  côté est dit à part. Les champs viennent de `settingSources.json`, régénéré avec `UPDATE_ADMIN_SEARCH=1`.
+- **Lectures** : « non lu » n'est jamais montré comme zéro ; une liste coupée à 1 000 lignes (limite du serveur) le dit.
+- **Alertes & latences** : quatre sous-pages séparées, les deux sources de latence restent. Traces et Latence lisent la même `?session=`.
+- **Actions payantes ou partagées** (essai d'avatar, notation, index de la mémoire, forfaits, identifiants partagés) : une question avant.
+- **Essais › Rendu dans le jeu** : lecture seule jusqu'à « Modifier », contrôle de version identique à l'admin classique.
+- **Choix** : Modèles liste une fois les 13 modèles ; « Sans écran aujourd'hui » montre 31 réglages en lecture seule ; Ava et Léo sont dans
+  Voix (identifiants seulement), sans « voix jouée », que le jeu ne calcule que pour Max et Emma.
+
+- **Festival** : trois des quatre graphiques « nouveau » sont faits, par jour, avec des données déjà lues. « Coût cumulé et prévision » attend un
+  coût par jour côté serveur.
+
 ## Avis de Romed et Benoît sur le menu (à la fin du chantier)
 
 Demande et réponses : [page Notion](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a), rien à remplir ici. Quatre réglages à trouver dans le nouvel

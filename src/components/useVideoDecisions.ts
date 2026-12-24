@@ -24,6 +24,8 @@ export function useVideoDecisions(initialFlow: DecisionFlow = "videos") {
   const [flow, setFlow] = useState<DecisionFlow>(initialFlow);
   const [dimension, setDimension] = useState<LabelDimension>("themes");
   const [report, setReport] = useState<VideoDecisionReport | null>(null);
+  /** Period the report is about: another one than `days` while the new period is read, or when it could not be. */
+  const [reportDays, setReportDays] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState<string | null>(null);
   const [unrated, setUnrated] = useState(false);
@@ -35,7 +37,7 @@ export function useVideoDecisions(initialFlow: DecisionFlow = "videos") {
     setLoading(true);
     setFailed(null);
     loadVideoDecisions({ sinceDays: days })
-      .then((next) => { if (!cancelled) setReport(next); })
+      .then((next) => { if (!cancelled) { setReport(next); setReportDays(days); } })
       .catch((error: unknown) => { if (!cancelled) setFailed(error instanceof Error ? error.message : "lecture impossible"); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
@@ -67,6 +69,6 @@ export function useVideoDecisions(initialFlow: DecisionFlow = "videos") {
 
   return {
     days, setDays, mechanism, setMechanism, sessionId, setSessionId, flow, setFlow, setDimension, unrated, setUnrated,
-    report, loading, failed, reload, reloadKey, sessions, dimensions, activeDimension, dimensionWord, drawnFlow, criteria, outcomes,
+    report, reportDays, loading, failed, reload, reloadKey, sessions, dimensions, activeDimension, dimensionWord, drawnFlow, criteria, outcomes,
   };
 }

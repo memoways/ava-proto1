@@ -287,7 +287,8 @@ export async function loadInternalLatencyComparison(
     persistenceRate: posthogIds.size ? persisted / posthogIds.size : null,
     missingInInternal,
     onlyInternal,
-    costPerSessionUsd: costSessions.size ? (scopedLlmCost + scopedVoiceCost) / costSessions.size : null,
+    // Half of the costs would pass for all of them, and could make a release look affordable.
+    costPerSessionUsd: !usageResult.error && !audioResult.error && costSessions.size ? (scopedLlmCost + scopedVoiceCost) / costSessions.size : null,
     providers,
     samples: voice.map((row) => toLatencySample(row as Parameters<typeof toLatencySample>[0])).filter((sample): sample is LatencySample => sample !== null),
     samplesCapped: voiceResult.capped,

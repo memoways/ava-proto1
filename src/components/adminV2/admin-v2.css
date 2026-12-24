@@ -863,7 +863,7 @@ html[data-admin="v2"] .adm2-gauge-watch {
 html[data-admin="v2"] .adm2-gauge-bad {
   background: var(--adm2-red);
 }
-html[data-admin="v2"] .adm2-notice-bad {
+html[data-admin="v2"] .adm2-notice.adm2-notice-bad {
   border-color: var(--adm2-red);
   background: var(--adm2-red-soft);
 }
@@ -2298,4 +2298,1667 @@ html[data-admin="v2"] .adm2-videos-cards .adm2-video-open .adm2-video-line > .ad
     padding-right: 4px;
     padding-left: 4px;
   }
+}
+
+/* Answers to the questionnaire (src/pages/admin-v2/questionnaires). */
+html[data-admin="v2"] .adm2-quest-top {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 16px;
+}
+html[data-admin="v2"] .adm2-quest-radar {
+  max-width: 380px;
+  margin: 8px auto 0;
+  text-align: center;
+}
+html[data-admin="v2"] .adm2-quest-radar svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+html[data-admin="v2"] .adm2-quest-radar text {
+  fill: var(--adm2-t2);
+  font-size: 15px;
+}
+html[data-admin="v2"] .adm2-quest-ring {
+  fill: none;
+  stroke: var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-quest-shape,
+html[data-admin="v2"] .adm2-quest-side {
+  fill: var(--adm2-s1);
+  fill-opacity: 0.18;
+  stroke: var(--adm2-s1);
+  stroke-width: 2;
+}
+html[data-admin="v2"] .adm2-quest-point {
+  fill: var(--adm2-s1);
+  stroke: var(--adm2-card);
+  stroke-width: 2;
+}
+html[data-admin="v2"] .adm2-quest-name:focus {
+  outline: none;
+}
+html[data-admin="v2"] .adm2-table.adm2-quest-table td {
+  min-width: 0;
+  overflow-wrap: normal;
+}
+html[data-admin="v2"] .adm2-quest .adm2-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html[data-admin="v2"] .adm2-quest-table .adm2-with-tip {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+html[data-admin="v2"] .adm2-quest-top h3 {
+  margin-bottom: 8px;
+}
+html[data-admin="v2"] .adm2-quest-quotes .adm2-push {
+  margin-left: auto;
+}
+html[data-admin="v2"] .adm2-quest-quotes .adm2-button {
+  justify-self: start;
+}
+html[data-admin="v2"] .adm2-quest-tick {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--adm2-red);
+}
+html[data-admin="v2"] .adm2-quest-open {
+  display: block;
+  color: var(--adm2-t1);
+  font-weight: 650;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--adm2-edge);
+  text-underline-offset: 3px;
+}
+html[data-admin="v2"] .adm2-quest-small {
+  display: block;
+  min-width: 170px;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-quest-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+html[data-admin="v2"] .adm2-quest-facts > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 220px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--adm2-line);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-quest-facts > div:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-quest-facts dt {
+  color: var(--adm2-t3);
+}
+html[data-admin="v2"] .adm2-quest-facts dd {
+  color: var(--adm2-t1);
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-quest-answer {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-quest-answer:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-quest-said {
+  max-width: 75ch;
+  color: var(--adm2-t1);
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-quest-cut {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+}
+html[data-admin="v2"] .adm2-quest-more {
+  display: grid;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 2px solid var(--adm2-edge);
+}
+html[data-admin="v2"] .adm2-quest-quotes {
+  columns: 300px 3;
+  column-gap: 14px;
+  padding-top: 10px;
+}
+html[data-admin="v2"] .adm2-quest-quotes > li {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--adm2-line);
+  border-radius: 10px;
+  break-inside: avoid;
+}
+@media (max-width: 900px) {
+  html[data-admin="v2"] .adm2-quest-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Alertes & latences */
+html[data-admin="v2"] .adm2-alerts-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+html[data-admin="v2"] .adm2-stats-wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+html[data-admin="v2"] .adm2-alerts-now .adm2-lines > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 12px 0;
+}
+html[data-admin="v2"] .adm2-alerts-now .adm2-lines > li > div {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 4px;
+  min-width: 0;
+}
+html[data-admin="v2"] :is(.adm2-alerts-now, .adm2-alerts-lists) .adm2-lines > li + li {
+  border-top: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-alerts-lists .adm2-lines > li {
+  padding: 6px 0;
+}
+html[data-admin="v2"] .adm2-chart {
+  height: 300px;
+  min-width: 0;
+  margin-top: 8px;
+}
+html[data-admin="v2"] .adm2-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding-top: 8px;
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+html[data-admin="v2"] .adm2-dot {
+  flex: none;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+html[data-admin="v2"] .adm2-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+}
+html[data-admin="v2"] .adm2-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--adm2-line);
+  border-radius: 17px;
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-chips button[aria-pressed="true"] {
+  border-color: var(--adm2-edge);
+  background: var(--adm2-raised);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-chips button[aria-pressed="false"] .adm2-dot {
+  opacity: 0.35;
+}
+html[data-admin="v2"] .adm2-chips button:focus-visible {
+  outline: 2px solid var(--adm2-t1);
+  outline-offset: 2px;
+}
+html[data-admin="v2"] .adm2-tile-spark .adm2-spark {
+  margin: 4px 0;
+}
+html[data-admin="v2"] .adm2-tile-spark .adm2-spark path {
+  stroke: currentColor;
+}
+html[data-admin="v2"] .adm2-pairs {
+  display: grid;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-pairs > li > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-pairs > li > div > :last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+html[data-admin="v2"] .adm2-pairs .adm2-track {
+  margin: 0;
+}
+html[data-admin="v2"] .adm2-table tr.adm2-line-open > td {
+  background: var(--adm2-raised);
+}
+/* « Latence & blocage » (src/pages/admin-v2/latency): lines by session, bars by step. */
+html[data-admin="v2"] .adm2-lat-anchor {
+  scroll-margin-top: 90px;
+}
+html[data-admin="v2"] .adm2-check .adm2-switch {
+  width: 44px;
+  height: 26px;
+}
+html[data-admin="v2"] .adm2-lat-scope {
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-filters .adm2-lat-min .adm2-input {
+  width: 100px;
+}
+html[data-admin="v2"] .adm2-lat-chart {
+  height: 260px;
+  min-width: 0;
+  margin: 0;
+}
+html[data-admin="v2"] .adm2-lat-chart .adm2-tip {
+  max-width: 300px;
+}
+html[data-admin="v2"] .adm2-lat-tip-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-lat-tip-line b {
+  white-space: nowrap;
+}
+html[data-admin="v2"] .adm2-lat-tip-line i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 3px;
+}
+html[data-admin="v2"] .adm2-lat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 6px 0;
+  color: var(--adm2-t2);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-lat-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+html[data-admin="v2"] .adm2-lat-legend i {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+html[data-admin="v2"] .adm2-lat-legend .adm2-lat-dash {
+  width: 18px;
+  height: 0;
+  border-top: 2px dashed;
+  border-radius: 0;
+}
+html[data-admin="v2"] .adm2-lat-legend .adm2-lat-key-wait {
+  width: 3px;
+  background: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-lat-legend .adm2-lat-key-target {
+  width: 2px;
+  background: var(--adm2-red);
+}
+html[data-admin="v2"] .adm2-table.adm2-lat-table :is(th, td) {
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-table.adm2-lat-table td .adm2-link {
+  text-align: left;
+}
+html[data-admin="v2"] .adm2-lat-steps th[scope="row"] {
+  width: 55%;
+}
+html[data-admin="v2"] .adm2-lat-range {
+  position: relative;
+  display: block;
+  height: 10px;
+  margin-top: 6px;
+}
+html[data-admin="v2"] .adm2-lat-range > :is(i, b) {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 0 4px 4px 0;
+}
+html[data-admin="v2"] .adm2-lat-range > b {
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  border-radius: 0;
+  background: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-lat-over {
+  color: var(--adm2-amber);
+  font-weight: 650;
+}
+html[data-admin="v2"] .adm2-lat-compare {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+html[data-admin="v2"] .adm2-lat-picker {
+  display: grid;
+  gap: 8px;
+}
+html[data-admin="v2"] .adm2-lat-list {
+  max-height: 620px;
+  margin: 0 -18px -14px;
+  overflow-y: auto;
+  border-top: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-lat-list li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-lat-list li:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-lat-list li:hover,
+html[data-admin="v2"] .adm2-lat-picked {
+  background: var(--adm2-raised);
+}
+html[data-admin="v2"] .adm2-lat-list input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--adm2-red);
+}
+html[data-admin="v2"] .adm2-lat-list button {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-lat-list strong {
+  color: var(--adm2-t1);
+  font-size: 14px;
+  font-weight: 600;
+}
+html[data-admin="v2"] .adm2-lat-list-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-lat-rows > li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-lat-rows > li:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-lat-line-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding-bottom: 5px;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-lat-line-head strong {
+  color: var(--adm2-t1);
+  font-weight: 600;
+}
+html[data-admin="v2"] .adm2-lat-wait {
+  white-space: nowrap;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+html[data-admin="v2"] .adm2-lat-bar {
+  position: relative;
+  height: 32px;
+}
+html[data-admin="v2"] .adm2-lat-bar > div:first-child {
+  display: flex;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--adm2-field);
+}
+html[data-admin="v2"] .adm2-lat-bar > div:first-child > * {
+  flex: 0 0 auto;
+  height: 100%;
+  border-right: 2px solid var(--adm2-card);
+  border-radius: 3px;
+}
+html[data-admin="v2"] .adm2-lat-bar button:hover {
+  filter: brightness(1.12);
+}
+html[data-admin="v2"] .adm2-lat-bar button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-lat-bar .adm2-lat-dim {
+  opacity: 0.22;
+}
+html[data-admin="v2"] .adm2-lat-bar > i {
+  position: absolute;
+  pointer-events: none;
+}
+html[data-admin="v2"] .adm2-lat-mark {
+  top: -3px;
+  width: 3px;
+  height: 30px;
+  background: var(--adm2-t1);
+  box-shadow: 0 0 0 1.5px var(--adm2-card);
+}
+html[data-admin="v2"] .adm2-lat-target {
+  top: -3px;
+  width: 2px;
+  height: 30px;
+  background: var(--adm2-red);
+}
+html[data-admin="v2"] .adm2-lat-spread {
+  bottom: 1px;
+  height: 5px;
+  border: 1px solid var(--adm2-edge);
+  border-top: 0;
+}
+html[data-admin="v2"] .adm2-lat-share {
+  height: 26px;
+  margin-top: 8px;
+}
+html[data-admin="v2"] .adm2-lat-tip {
+  position: absolute;
+  bottom: 38px;
+  width: max-content;
+  max-width: min(300px, 90%);
+  pointer-events: none;
+}
+html[data-admin="v2"] .adm2-lat-more {
+  margin-top: 2px;
+  color: var(--adm2-t2);
+}
+html[data-admin="v2"] .adm2-lat-turns {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding-left: 14px;
+  border-left: 2px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-lat-sheet {
+  margin: 6px 0 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--adm2-raised);
+}
+html[data-admin="v2"] .adm2-lat-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px 24px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-lat-facts dt {
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-lat-facts dd {
+  margin: 0 0 6px;
+  color: var(--adm2-t1);
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-lat-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0 4px;
+}
+html[data-admin="v2"] .adm2-lat-evolution {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  gap: 28px 24px;
+  padding-top: 14px;
+}
+html[data-admin="v2"] .adm2-lat-evolution > section {
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-lat-evolution .adm2-lat-chart {
+  height: 220px;
+}
+html[data-admin="v2"] .adm2-lat-evolution .adm2-input {
+  max-width: 250px;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-lat-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px 20px;
+}
+html[data-admin="v2"] .adm2-lat-totals dt {
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-lat-totals dd {
+  margin: 0;
+  color: var(--adm2-t1);
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+html[data-admin="v2"] .adm2-lat-detail {
+  max-height: 460px;
+  overflow: auto;
+}
+html[data-admin="v2"] .adm2-lat-detail thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--adm2-card);
+  vertical-align: bottom;
+}
+html[data-admin="v2"] .adm2-lat-detail thead .adm2-number {
+  white-space: normal;
+}
+html[data-admin="v2"] .adm2-table.adm2-lat-table td {
+  overflow-wrap: break-word;
+}
+html[data-admin="v2"] .adm2-table.adm2-lat-table :is(th, td).adm2-lat-wide {
+  min-width: 150px;
+}
+html[data-admin="v2"] .adm2-stack > :has(> .adm2-lat-detail) {
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-lat-talk {
+  display: grid;
+  gap: 8px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+html[data-admin="v2"] .adm2-lat-talk li {
+  max-width: 80ch;
+  padding: 9px 13px;
+  border-left: 3px solid var(--adm2-edge);
+  background: var(--adm2-raised);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-lat-talk .adm2-lat-reply {
+  border-color: var(--adm2-s1);
+}
+html[data-admin="v2"] .adm2-lat-talk p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 601px) and (max-width: 1080px) {
+  html[data-admin="v2"] .adm2-lat-answer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1080px) {
+  html[data-admin="v2"] .adm2-lat-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-admin="v2"] .adm2-lat-list {
+    max-height: 360px;
+  }
+}
+@media (max-width: 600px) {
+  html[data-admin="v2"] .adm2-table.adm2-lat-steps :is(th, td) {
+    padding-right: 4px;
+    padding-left: 4px;
+    font-size: 13px;
+  }
+  html[data-admin="v2"] .adm2-lat-steps th[scope="row"] {
+    width: 42%;
+  }
+}
+
+/* « Parties »: the list alone, then the list beside one session (src/pages/admin-v2/sessions). */
+html[data-admin="v2"] .adm2-parties {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-parties > .adm2-notice {
+  margin: 0;
+}
+html[data-admin="v2"] .adm2-party-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+html[data-admin="v2"] .adm2-party-filters {
+  display: flex;
+  flex: 1 1 600px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+html[data-admin="v2"] .adm2-party-filters label {
+  display: grid;
+  gap: 4px;
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-party-filters .adm2-input {
+  width: 148px;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-party-filters input.adm2-input {
+  width: 210px;
+}
+html[data-admin="v2"] .adm2-party-choose {
+  display: none;
+}
+html[data-admin="v2"] .adm2-party-choices {
+  display: contents;
+}
+html[data-admin="v2"] .adm2-party-body {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-parties-open .adm2-party-body {
+  grid-template-columns: 320px minmax(0, 1fr);
+}
+html[data-admin="v2"] .adm2-party-list {
+  padding: 0;
+  overflow: hidden;
+}
+html[data-admin="v2"] .adm2-party-list-head,
+html[data-admin="v2"] .adm2-party-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-party-bulk {
+  gap: 8px;
+  background: var(--adm2-raised);
+}
+html[data-admin="v2"] .adm2-party-sort {
+  margin-left: auto;
+}
+html[data-admin="v2"] .adm2-party-sort .adm2-input {
+  width: 158px;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-party-list ul {
+  position: relative;
+}
+html[data-admin="v2"] .adm2-party {
+  display: flex;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-party:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-party:hover {
+  background: var(--adm2-hover);
+}
+html[data-admin="v2"] .adm2-party[data-open] {
+  background: var(--adm2-red-soft);
+  box-shadow: inset 3px 0 0 var(--adm2-red);
+}
+html[data-admin="v2"] .adm2-party > .adm2-check {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px 0 16px;
+}
+html[data-admin="v2"] .adm2-party-open,
+html[data-admin="v2"] .adm2-party-columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(120px, 1.3fr) 128px minmax(90px, 1fr) 140px minmax(110px, 0.9fr) minmax(150px, 1.5fr);
+  gap: 2px 14px;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 16px 8px 8px;
+  color: var(--adm2-t2);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-party-open strong {
+  color: var(--adm2-t1);
+  font-size: 15px;
+  font-weight: 620;
+}
+html[data-admin="v2"] .adm2-party-open:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html[data-admin="v2"] .adm2-panel .adm2-party-open:focus-visible {
+  outline: 2px solid var(--adm2-focus);
+  outline-offset: -3px;
+}
+html[data-admin="v2"] .adm2-party-columns {
+  min-height: 36px;
+  padding-left: 46px;
+  border-bottom: 1px solid var(--adm2-line);
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-party-more {
+  padding: 12px 16px;
+}
+html[data-admin="v2"] .adm2-party-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+html[data-admin="v2"] .adm2-parties-open .adm2-party-list {
+  position: sticky;
+  top: 77px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 93px);
+}
+html[data-admin="v2"] .adm2-parties-open .adm2-party-list > ul {
+  min-height: 0;
+  overflow-y: auto;
+}
+html[data-admin="v2"] .adm2-parties-open .adm2-party-columns {
+  display: none;
+}
+html[data-admin="v2"] .adm2-parties-open .adm2-party-open {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-parties-open .adm2-party-open > :is(strong, .adm2-party-tags) {
+  grid-column: 1 / -1;
+}
+html[data-admin="v2"] .adm2-parties-open .adm2-party-tags:empty {
+  display: none;
+}
+html[data-admin="v2"] .adm2-party[data-open] .adm2-tag {
+  background: var(--adm2-card);
+}
+html[data-admin="v2"] .adm2-parties-open .adm2-party-sort {
+  margin-left: 0;
+}
+html[data-admin="v2"] .adm2-party-one {
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-party-one > .adm2-notice {
+  margin: 12px 0 0;
+}
+html[data-admin="v2"] .adm2-party-one > .adm2-card {
+  margin-top: 12px;
+}
+html[data-admin="v2"] .adm2-party-back {
+  margin: 0 0 6px -10px;
+}
+html[data-admin="v2"] .adm2-party-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+html[data-admin="v2"] .adm2-party-title h2 {
+  color: var(--adm2-t1);
+  font-size: 20px;
+  font-weight: 680;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-party-title h2:focus {
+  outline: none;
+}
+html[data-admin="v2"] .adm2-party-title > p {
+  flex-basis: 100%;
+  color: var(--adm2-t3);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-party-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--adm2-amber);
+  border-radius: 0 9px 9px 0;
+  background: var(--adm2-raised);
+  color: var(--adm2-t1);
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-party-talk {
+  display: grid;
+  gap: 18px;
+}
+html[data-admin="v2"] .adm2-party-turn {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-party-turn + .adm2-party-turn {
+  padding-top: 16px;
+  border-top: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-party-one :is(h3, h4) {
+  color: var(--adm2-t1);
+  font-size: 14px;
+  font-weight: 640;
+}
+html[data-admin="v2"] .adm2-party-say {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--adm2-raised);
+}
+html[data-admin="v2"] .adm2-party-voice {
+  border: 1px solid var(--adm2-line);
+  border-left: 3px solid var(--adm2-party-voice);
+  background: transparent;
+}
+html[data-admin="v2"] .adm2-party-text {
+  max-width: 80ch;
+  color: var(--adm2-t1);
+  font-size: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-party-turn .adm2-fold {
+  margin-top: 0;
+}
+html[data-admin="v2"] .adm2-party-turn .adm2-fold > summary {
+  padding: 6px 12px;
+  border-color: transparent;
+  border-radius: 9px;
+  background: var(--adm2-raised);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-party-turn .adm2-fold > summary:hover {
+  border-color: var(--adm2-edge);
+}
+html[data-admin="v2"] .adm2-party-turn .adm2-fold[open] > summary {
+  margin-bottom: 0;
+}
+html[data-admin="v2"] .adm2-party-fallback {
+  margin-top: 8px;
+}
+html[data-admin="v2"] .adm2-party-turn .adm2-party-fallback .adm2-fold > summary {
+  background: var(--adm2-red-soft);
+}
+html[data-admin="v2"] .adm2-party-fallback .adm2-fold-name {
+  color: var(--adm2-red-text);
+}
+html[data-admin="v2"] .adm2-party-detail {
+  display: grid;
+  gap: 14px;
+  padding: 12px 14px 4px;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-party-rows {
+  display: grid;
+  gap: 5px;
+  padding-top: 6px;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-party-rows > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 190px) minmax(0, 1fr);
+  gap: 2px 14px;
+}
+html[data-admin="v2"] .adm2-party-rows dt {
+  color: var(--adm2-t3);
+}
+html[data-admin="v2"] .adm2-party-rows dd {
+  color: var(--adm2-t1);
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-party-sub {
+  padding-top: 12px;
+}
+html[data-admin="v2"] .adm2-party-sub + .adm2-party-tags {
+  padding-top: 6px;
+}
+html[data-admin="v2"] .adm2-party-fine > summary {
+  width: fit-content;
+  color: var(--adm2-t1);
+  font-size: 14px;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-panel .adm2-party-fine > summary:focus-visible {
+  outline: 2px solid var(--adm2-focus);
+  outline-offset: 2px;
+}
+html[data-admin="v2"] .adm2-party-fine > :is(p, ol, div) {
+  padding-top: 6px;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-party-fine > ol {
+  padding-left: 22px;
+  list-style: decimal;
+}
+html[data-admin="v2"] .adm2-party-dropped {
+  color: var(--adm2-amber);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-party-limits > li,
+html[data-admin="v2"] .adm2-party-state > li {
+  display: grid;
+  grid-template-columns: 60px minmax(60px, 1fr) minmax(120px, auto);
+  gap: 12px;
+  align-items: center;
+  padding: 7px 0;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-party-state > li {
+  grid-template-columns: 120px minmax(60px, 1fr) 44px;
+}
+html[data-admin="v2"] .adm2-party-state strong {
+  grid-column: 3;
+  color: var(--adm2-t1);
+  text-align: right;
+}
+html[data-admin="v2"] .adm2-party-limit {
+  position: relative;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--adm2-raised);
+}
+html[data-admin="v2"] .adm2-party-limit > i {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+html[data-admin="v2"] .adm2-party-limit > b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-party-limits .adm2-help {
+  display: block;
+}
+/* No room for two columns: one session at a time, « Retour à la liste » above it. */
+@media (max-width: 1180px) {
+  html[data-admin="v2"] .adm2-parties-open .adm2-party-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-admin="v2"] .adm2-parties-open :is(.adm2-party-list, .adm2-party-top) {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  html[data-admin="v2"] .adm2-party-columns {
+    display: none;
+  }
+  html[data-admin="v2"] .adm2-party-open {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  html[data-admin="v2"] .adm2-party-filters {
+    display: contents;
+  }
+  html[data-admin="v2"] .adm2-party-filters > label,
+  html[data-admin="v2"] .adm2-party-filters input.adm2-input {
+    width: 100%;
+  }
+  html[data-admin="v2"] .adm2-party-choose {
+    display: inline-flex;
+  }
+  html[data-admin="v2"] .adm2-party-choices {
+    display: none;
+  }
+  html[data-admin="v2"] .adm2-party-choices-on {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    order: 1;
+    width: 100%;
+  }
+  html[data-admin="v2"] .adm2-party-filters .adm2-input {
+    width: 100%;
+  }
+  html[data-admin="v2"] .adm2-party-open {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-admin="v2"] .adm2-party-open > :is(strong, .adm2-party-tags) {
+    grid-column: 1 / -1;
+  }
+  html[data-admin="v2"] .adm2-party-open > .adm2-party-tags:empty {
+    display: none;
+  }
+  html[data-admin="v2"] .adm2-party-rows > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-admin="v2"] .adm2-party-talk {
+    padding: 12px;
+  }
+}
+html[data-admin="v2"] .adm2-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 18px;
+}
+html[data-admin="v2"] .adm2-times dt {
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-times dd {
+  color: var(--adm2-t1);
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+html[data-admin="v2"] .adm2-input.adm2-input-fit {
+  width: auto;
+  max-width: 100%;
+}
+html[data-admin="v2"] .adm2-filters .adm2-input-date {
+  width: 220px;
+}
+html[data-admin="v2"] .adm2-source {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-filters-even {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+html[data-admin="v2"] .adm2-filters-even .adm2-input {
+  width: 100%;
+}
+html[data-admin="v2"] .adm2-stats-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+html[data-admin="v2"] .adm2-alerts-lists .adm2-table td {
+  min-width: 0;
+}
+
+/* ---- costs: figures of a plan, cost of each day ---- */
+html[data-admin="v2"] .adm2-cost-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px 16px;
+}
+html[data-admin="v2"] .adm2-cost-figures dt {
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-cost-figures dd {
+  color: var(--adm2-t1);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+html[data-admin="v2"] .adm2-cost-fields {
+  max-width: 760px;
+}
+html[data-admin="v2"] .adm2-cost-fields .adm2-input[type="number"] {
+  width: 140px;
+}
+html[data-admin="v2"] .adm2-cost-days {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 150px;
+  padding-top: 12px;
+  border-bottom: 1px solid var(--adm2-edge);
+}
+html[data-admin="v2"] .adm2-cost-days > i {
+  flex: 1 1 0;
+  max-width: 46px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--adm2-s1);
+}
+html[data-admin="v2"] .adm2-cost-bars li {
+  grid-template-columns: minmax(110px, 2fr) minmax(40px, 2fr) 150px;
+}
+html[data-admin="v2"] .adm2-filters input.adm2-input-date[type="number"] {
+  width: 220px;
+}
+html[data-admin="v2"] .adm2-notice .adm2-long-list {
+  max-height: 320px;
+  overflow: auto;
+}
+
+/* « Différent de la production », above the page (src/pages/admin-v2/production). */
+html[data-admin="v2"] .adm2-gaps {
+  margin-bottom: 16px;
+}
+html[data-admin="v2"] :is(.adm2-costs, .adm2-costs .adm2-stack, .adm2-costs .adm2-items > li) {
+  /* A wide table scrolls in its card, it never widens the page. */
+  grid-template-columns: minmax(0, 1fr);
+}
+/* ---- Traces (src/pages/admin-v2/traces) ---- */
+html[data-admin="v2"] .adm2-trace-turns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+html[data-admin="v2"] .adm2-trace-turns [aria-pressed="true"] {
+  border-color: var(--adm2-s1);
+  color: var(--adm2-t1);
+  font-weight: 650;
+  box-shadow: inset 0 0 0 1px var(--adm2-s1);
+}
+html[data-admin="v2"] .adm2-trace-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--adm2-t3);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-trace-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+html[data-admin="v2"] .adm2-trace-bars li {
+  grid-template-columns: minmax(130px, 2fr) minmax(40px, 3fr) minmax(88px, auto);
+}
+html[data-admin="v2"] .adm2-trace-bars .adm2-help {
+  display: block;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-trace-tags {
+  margin-top: 12px;
+}
+html[data-admin="v2"] .adm2-trace-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+}
+html[data-admin="v2"] .adm2-trace-pair h3 {
+  margin-bottom: 6px;
+}
+html[data-admin="v2"] .adm2-trace-cycle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+html[data-admin="v2"] .adm2-trace-cycle li {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 2px solid var(--adm2-line);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-trace-memories li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--adm2-line);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-trace-memories li:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-trace-memories details {
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-trace-memories summary {
+  overflow: hidden;
+  color: var(--adm2-t1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-trace-memories details[open] summary span {
+  color: var(--adm2-t3);
+}
+html[data-admin="v2"] .adm2-trace-memories p {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-trace-parts > h2 {
+  margin-bottom: 12px;
+}
+html[data-admin="v2"] .adm2-trace-parts > .adm2-fold {
+  margin-top: 8px;
+}
+html[data-admin="v2"] .adm2-trace-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+html[data-admin="v2"] .adm2-trace-text {
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-trace-select > .adm2-input {
+  width: 100%;
+}
+html[data-admin="v2"] .adm2-trace-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+}
+html[data-admin="v2"] .adm2-trace-turn {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 20px 28px;
+  align-items: start;
+}
+html[data-admin="v2"] .adm2-trace-said {
+  display: grid;
+  gap: 10px;
+}
+/* « Modèles & mémoire »: a model or an index per line, then the texts of the index beside the chosen one. */
+html[data-admin="v2"] .adm2-models > li {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 8px 20px;
+}
+html[data-admin="v2"] .adm2-models > li > .adm2-lines {
+  padding: 0;
+}
+html[data-admin="v2"] .adm2-models > li > .adm2-actions {
+  align-content: start;
+  justify-content: flex-end;
+  max-width: 340px;
+}
+html[data-admin="v2"] .adm2-row:has(+ .adm2-landmark) {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-landmark:not(:last-child) {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-opened summary {
+  width: fit-content;
+  color: var(--adm2-t1);
+  font-size: 14px;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-opened[open] {
+  display: grid;
+  gap: 8px;
+}
+html[data-admin="v2"] .adm2-apply {
+  flex: 1;
+  flex-wrap: nowrap;
+}
+html[data-admin="v2"] .adm2-apply input {
+  flex: 1;
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-pros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px 24px;
+}
+html[data-admin="v2"] .adm2-stats-in {
+  padding: 12px 0 6px;
+}
+html[data-admin="v2"] .adm2-stats-in .adm2-stat {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+}
+html[data-admin="v2"] .adm2-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 12px 20px;
+  padding: 12px 0 4px;
+}
+html[data-admin="v2"] .adm2-facts dt {
+  color: var(--adm2-t3);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-facts dd {
+  color: var(--adm2-t1);
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-facts dd.adm2-help {
+  color: var(--adm2-t3);
+}
+html[data-admin="v2"] .adm2-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-choice input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--adm2-red);
+}
+html[data-admin="v2"] .adm2-fragments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+html[data-admin="v2"] .adm2-fragments-list {
+  display: grid;
+  gap: 8px;
+  max-height: 70vh;
+  overflow: auto;
+}
+html[data-admin="v2"] .adm2-fragments-list .adm2-pick {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-fragments-list .adm2-help {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+@media (max-width: 860px) {
+  html[data-admin="v2"] .adm2-models > li,
+  html[data-admin="v2"] .adm2-fragments {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-admin="v2"] .adm2-models > li > .adm2-actions {
+    justify-content: flex-start;
+    max-width: none;
+  }
+  html[data-admin="v2"] .adm2-fragments-list {
+    max-height: 45vh;
+  }
+}
+/* Video avatars: the five services side by side, then the settings of one of them (src/pages/admin-v2/avatars). */
+html[data-admin="v2"] :is(.adm2-avatars, .adm2-avatars .adm2-stack) {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-admin="v2"] .adm2-avatars-test .adm2-video-image {
+  max-width: 480px;
+}
+html[data-admin="v2"] .adm2-avatars .adm2-card-head {
+  margin-bottom: 8px;
+}
+html[data-admin="v2"] .adm2-avatars .adm2-row :is(select, input[type="text"]) {
+  width: 290px;
+}
+html[data-admin="v2"] .adm2-avatars-services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 10px;
+}
+html[data-admin="v2"] .adm2-avatars-services .adm2-block {
+  gap: 8px;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-avatars-services .adm2-block:focus-within {
+  outline: 2px solid var(--adm2-focus);
+  outline-offset: 2px;
+}
+html[data-admin="v2"] .adm2-avatars-state {
+  display: grid;
+  gap: 10px;
+}
+html[data-admin="v2"] .adm2-avatars-test {
+  display: grid;
+  gap: 10px;
+}
+html[data-admin="v2"] .adm2-avatars .adm2-row:has(+ .adm2-avatars-hint) {
+  padding-bottom: 4px;
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-avatars-hint {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-avatars-hint:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-avatars-engines {
+  padding: 12px 0 4px;
+}
+html[data-admin="v2"] .adm2-avatars-viewed {
+  padding-top: 8px;
+}
+/* Voix & écoute */
+html[data-admin="v2"] .adm2-voice-pick[aria-pressed="true"] {
+  box-shadow: none;
+}
+html[data-admin="v2"] .adm2-voice-services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 8px;
+  width: 100%;
+  padding-top: 8px;
+}
+html[data-admin="v2"] .adm2-voice-actions {
+  padding-top: 12px;
+}
+html[data-admin="v2"] .adm2-voice-texts .adm2-input {
+  width: 100%;
+  min-width: 96px;
+}
+/* Voice and memory trials (src/pages/admin-v2/trials). */
+html[data-admin="v2"] .adm2-trial-asked > q {
+  quotes: "«\00a0" "\00a0»";
+  display: block;
+  margin-top: 6px;
+  color: var(--adm2-t1);
+  font-size: 15px;
+}
+html[data-admin="v2"] .adm2-trial-rating {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+html[data-admin="v2"] .adm2-trial-order {
+  min-width: 220px;
+}
+html[data-admin="v2"] .adm2-trial-path {
+  padding: 0;
+  list-style: none;
+}
+html[data-admin="v2"] .adm2-trial-memory {
+  color: var(--adm2-t1);
+  white-space: pre-wrap;
+}
+html[data-admin="v2"] .adm2-trials .adm2-card > :is(.adm2-help, .adm2-actions, .adm2-notice, .adm2-headline, .adm2-table-scroll, .adm2-trial-path, details, h3) {
+  margin-top: 12px;
+}
+html[data-admin="v2"] .adm2-trials .adm2-card-head + .adm2-help {
+  margin-top: 0;
+}
+html[data-admin="v2"] .adm2-trials .adm2-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-trials .adm2-table small {
+  display: block;
+  color: var(--adm2-t3);
+  font-size: 13px;
+  font-weight: 400;
+}
+html[data-admin="v2"] .adm2-trials .adm2-table td small {
+  display: inline;
+}
+html[data-admin="v2"] .adm2-trial-variant {
+  min-width: 190px;
+}
+html[data-admin="v2"] .adm2-trial-chosen {
+  padding-top: 12px;
+}
+html[data-admin="v2"] .adm2-trials details > h3 {
+  margin: 12px 0 0;
+}
+html[data-admin="v2"] .adm2-trials .adm2-row .adm2-input-wide {
+  width: clamp(180px, 34vw, 420px);
+}
+html[data-admin="v2"] .adm2-trials .adm2-grid-fields tbody th > .adm2-with-tip {
+  flex-wrap: wrap;
+}
+html[data-admin="v2"] .adm2-trials .adm2-grid-fields .adm2-link {
+  white-space: nowrap;
+}
+html[data-admin="v2"] .adm2-trials .adm2-trial-rating > .adm2-segments {
+  justify-self: start;
+}
+/* ---- Notation (src/pages/admin-v2/traces/Scoring*) ---- */
+html[data-admin="v2"] .adm2-trace-side {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-trace-side legend {
+  color: var(--adm2-t1);
+  font-size: 15px;
+  font-weight: 650;
+}
+html[data-admin="v2"] .adm2-trace-side .adm2-input {
+  width: 100%;
+}
+html[data-admin="v2"] .adm2-trace-side .adm2-check input {
+  flex: none;
+}
+html[data-admin="v2"] .adm2-trace-why {
+  display: block;
+}
+html[data-admin="v2"] .adm2-trace-question {
+  min-width: 220px;
+  max-width: 420px;
+}
+html[data-admin="v2"] .adm2-trace-weight {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-trace-weight:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-trace-weight > :first-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-trace-answers {
+  padding: 14px 0;
+}
+html[data-admin="v2"] .adm2-trace-answers h4 {
+  margin-bottom: 8px;
+  color: var(--adm2-t1);
+  font-size: 14px;
+  font-weight: 650;
+}
+html[data-admin="v2"] .adm2-trace-memories .adm2-trace-run {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+}
+html[data-admin="v2"] .adm2-trace-run p {
+  margin-top: 2px;
+}
+html[data-admin="v2"] .adm2-voice-picks {
+  width: 100%;
+}
+html[data-admin="v2"] .adm2-trace-narrow {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-admin="v2"] .adm2-trace-narrow .adm2-table th.adm2-number {
+  white-space: normal;
+}
+
+/* Festival & places: quantities by day, by item and by reason. */
+html[data-admin="v2"] .adm2-fes-chart {
+  min-width: 0;
+  padding-top: 12px;
+}
+html[data-admin="v2"] .adm2-fes-chart h3 {
+  color: var(--adm2-t1);
+  font-size: 14px;
+  font-weight: 650;
+}
+html[data-admin="v2"] .adm2-fes-chart .adm2-bars li {
+  grid-template-columns: minmax(90px, 2fr) minmax(40px, 2fr) 126px;
+}
+
+/* Décisions vidéo */
+html[data-admin="v2"] .adm2-dec-shared {
+  padding-bottom: 12px;
+}
+html[data-admin="v2"] .adm2-dec-older {
+  padding-bottom: 20px;
+}
+html[data-admin="v2"] .adm2-decisions [data-testid="cinematic-feedback-panel"] button:not([role]) {
+  height: auto;
+  min-height: 32px;
+  max-width: 100%;
+  white-space: normal;
+}
+/* Phone: a session keeps its title readable above its count, a station is a block instead of a line to scroll. */
+@media (max-width: 640px) {
+  html[data-admin="v2"] .adm2-decisions [data-testid="video-decision-session"] > button {
+    flex-wrap: wrap;
+  }
+  html[data-admin="v2"] .adm2-decisions [data-testid="video-decision-session"] > button > span:first-of-type {
+    flex-basis: calc(100% - 40px);
+  }
+  html[data-admin="v2"] .adm2-decisions [data-testid="video-decision-session"] > button > span:last-of-type {
+    padding-left: 28px;
+  }
+  html[data-admin="v2"] .adm2-fes-stations thead {
+    display: none;
+  }
+  html[data-admin="v2"] .adm2-fes-stations :is(tbody, td) {
+    display: block;
+  }
+  html[data-admin="v2"] .adm2-fes-stations tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--adm2-line);
+  }
+  html[data-admin="v2"] .adm2-fes-stations td {
+    padding: 0;
+    border: 0;
+  }
+  html[data-admin="v2"] .adm2-fes-stations td.adm2-station-link {
+    grid-column: 1 / -1;
+  }
+}
+html[data-admin="v2"] .adm2-fes-stations .adm2-button {
+  flex: none;
+  white-space: nowrap;
+}
+html[data-admin="v2"] .adm2-fes-stations td .adm2-help {
+  white-space: normal;
 }

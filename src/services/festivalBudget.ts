@@ -5,6 +5,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { saveEnvironmentSetting } from "./environmentContext";
+import { SavedNotReread } from "./savedNotReread";
 
 /** admin_settings key; without the `ava_` prefix only admins can read it. */
 export const FESTIVAL_BUDGET_KEY = "festival_budget";
@@ -99,10 +100,10 @@ export async function loadFestivalReport(environmentId: string): Promise<Festiva
 /** Saves for the active environment, then rereads: what the server applies is what is returned. */
 export async function saveFestivalSettings(environmentId: string, settings: FestivalSettings): Promise<FestivalReport> {
   await saveEnvironmentSetting(FESTIVAL_BUDGET_KEY, settings);
-  const report = await loadFestivalReport(environmentId);
+  const report = await loadFestivalReport(environmentId).catch(() => { throw new SavedNotReread(); });
   const keys = Object.keys(festivalDefaults) as Array<keyof FestivalSettings>;
   if (keys.some((key) => report.settings[key] !== settings[key])) {
-    throw new Error("Relecture différente : réglages non confirmés. Rechargez la page.");
+    throw new SavedNotReread("Relecture différente : réglages non confirmés. Rechargez la page.");
   }
   return report;
 }

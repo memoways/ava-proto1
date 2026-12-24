@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
 import { ENVIRONMENTS } from "@/services/environmentContext";
@@ -15,11 +15,19 @@ import {
   type SeatOccupancy,
 } from "@/services/conversationSeats";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
+import type { SaveDraft } from "@/components/admin/unsaved/draftOptions";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import type { SeatNumberKey } from "./seatsText";
 
+/** What the new admin adds; without it the current admin is unchanged. */
+interface Options {
+  /** Reads the settings, or fails: `loadConcurrencyLimits` answers from this browser when the base does not. */
+  load?: () => Promise<ConcurrencyLimits>;
+  saveChanged?: SaveDraft<ConcurrencyLimits>;
+}
+
 /** Reads, edits and saves the simultaneous seats and the stations: one logic for the current admin and the new one. */
-export function useConcurrencyLimits() {
+export function useConcurrencyLimits({ load, saveChanged }: Options = {}) {
   const { environmentId } = useAdminEnvironment();
   const environmentLabel = ENVIRONMENTS.find((env) => env.id === environmentId)?.label ?? environmentId;
   const [value, setValue] = useState<ConcurrencyLimits>(concurrencyLimitsDefaults);
@@ -27,6 +35,12 @@ export function useConcurrencyLimits() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [links, setLinks] = useState<Record<string, string>>({});
+  /** The code each shown link carries: a link whose code was undone must not be handed out. */
+  const [linkCodes, setLinkCodes] = useState<Record<string, string>>({});
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [readings, setReadings] = useState(0);
+  const environmentRef = useRef(environmentId);
+  environmentRef.current = environmentId;
   const [occupancy, setOccupancy] = useState<SeatOccupancy | null>(null);
   const [occupancyError, setOccupancyError] = useState<string | null>(null);
 
@@ -34,31 +48,38 @@ export function useConcurrencyLimits() {
     let alive = true;
     setLoading(true);
     setLinks({});
-    loadConcurrencyLimits()
-      .then((loaded) => { if (alive) { setValue(loaded); setSaved(loaded); } })
-      .catch((error) => toastSaveError(error))
+    (load ?? loadConcurrencyLimits)()
+      .then((loaded) => { if (alive) { setValue(loaded); setSaved(loaded); setLoadError(null); } })
+      .catch((error) => {
+        if (!load) toastSaveError(error);
+        else if (alive) setLoadError(error instanceof Error ? error.message : String(error));
+      })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [environmentId]);
+  }, [environmentId, load, readings]);
 
+  const strict = Boolean(load);
   const refreshOccupancy = useCallback(() => {
+    // The new admin ignores the answer of an environment that is no longer the one shown.
+    const current = () => !strict || environmentRef.current === environmentId;
     loadSeatOccupancy(environmentId)
-      .then((result) => { setOccupancy(result); setOccupancyError(null); })
-      .catch((error: unknown) => setOccupancyError(error instanceof Error ? error.message : String(error)));
-  }, [environmentId]);
+      .then((result) => { if (current()) { setOccupancy(result); setOccupancyError(null); } })
+      .catch((error: unknown) => { if (current()) setOccupancyError(error instanceof Error ? error.message : String(error)); });
+  }, [environmentId, strict]);
 
   useEffect(() => {
+    if (strict) { setOccupancy(null); setOccupancyError(null); }
     refreshOccupancy();
     const id = window.setInterval(refreshOccupancy, 10_000);
     return () => window.clearInterval(id);
-  }, [refreshOccupancy]);
+  }, [refreshOccupancy, strict]);
 
-  const dirty = useMemo(() => JSON.stringify(normalizeConcurrencyLimits(value)) !== JSON.stringify(saved), [value, saved]);
+  const dirty = useMemo(() => JSON.stringify(saveChanged ? value : normalizeConcurrencyLimits(value)) !== JSON.stringify(saved), [value, saved, saveChanged]);
 
   const save = async () => {
     setSaving(true);
     try {
-      const confirmed = await saveConcurrencyLimits(value);
+      const confirmed = await (saveChanged ? saveChanged(value, saved) : saveConcurrencyLimits(value));
       setValue(confirmed);
       setSaved(confirmed);
       toast.success(`Places simultanées enregistrées (${environmentLabel})`);
@@ -75,6 +96,7 @@ export function useConcurrencyLimits() {
     const code = generateStationCode();
     const codeHash = await hashStationCode(code);
     setLinks((current) => ({ ...current, [stationId]: stationLink(window.location.origin, code) }));
+    setLinkCodes((current) => ({ ...current, [stationId]: codeHash }));
     return codeHash;
   };
 
@@ -107,7 +129,7 @@ export function useConcurrencyLimits() {
   const removeStation = (id: string) => setValue((current) => ({ ...current, stations: current.stations.filter((station) => station.id !== id) }));
 
   return {
-    environmentLabel, value, saved, setValue, setNumber, setStationLabel, removeStation, loading, saving, dirty, save, links, addStation, renewStation, copy,
+    environmentLabel, value, saved, setValue, setNumber, setStationLabel, removeStation, loading, saving, dirty, save, links, linkCodes, loadError, reload: () => setReadings((count) => count + 1), addStation, renewStation, copy,
     occupancy, occupancyError, refreshOccupancy, stationLabel, live, liveVideo, liveVoice,
   };
 }

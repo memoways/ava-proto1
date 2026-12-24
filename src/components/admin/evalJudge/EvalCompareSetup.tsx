@@ -2,11 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { EVAL_PROMPT_VARIANTS, type EvalPromptVariant } from "@/services/evalJudgePipeline";
-
-export interface CompareSideState {
-  variant: EvalPromptVariant;
-  snapshotJson: string;
-}
+import type { CompareSideState } from "./evalJudgeTypes";
 
 interface Props {
   liveVariant: EvalPromptVariant;

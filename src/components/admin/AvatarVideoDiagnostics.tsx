@@ -1,4 +1,5 @@
 import { eventText, lineSummary, lineVideoRows, sessionVideoRows, videoProviderLabel, type VideoSessionReading } from "@/services/avatarVideoReading";
+import { videoOfTurn } from "./sessions/turnDetail";
 
 function Rows({ rows }: { rows: Array<[string, string]> }) {
   return (
@@ -42,8 +43,7 @@ export function AvatarVideoSession({ reading }: { reading: VideoSessionReading |
 
 /** Same figures for the lines of one turn; nothing when the turn had no video line. */
 export function AvatarVideoTurn({ reading, turn }: { reading: VideoSessionReading | null; turn: number }) {
-  const lines = reading?.lines.filter((line) => line.turnIndex === turn) ?? [];
-  const events = reading?.events.filter((event) => event.turnIndex === turn) ?? [];
+  const { lines, events } = videoOfTurn(reading, turn);
   if (!lines.length && !events.length) return null;
   return (
     <details className="mt-2 rounded border border-border/50 bg-background/40 text-xs" data-testid="turn-video">

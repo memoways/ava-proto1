@@ -265,6 +265,24 @@ describe("refus et relecture", () => {
     expect(fakeWrites()).toHaveLength(1);
   });
 
+  it("n'écrase pas un champ changé par quelqu'un d'autre depuis la lecture de la page", async () => {
+    seed("ava_gameplay_settings");
+    const { value } = await saveAdminSettingChanges<Record<string, unknown>>("ava_gameplay_settings", [{ path: ["TIMEOUT_SECONDS"], value: 111 }]);
+    clearFakeWrites();
+    const asked = [{ path: ["TIMEOUT_SECONDS"], value: 222 }];
+    await expect(saveAdminSettingChanges("ava_gameplay_settings", asked, () => 99)).rejects.toMatchObject({ name: "SettingMoved", fields: [{ path: ["TIMEOUT_SECONDS"], now: 111 }] });
+    expect(fakeWrites()).toEqual([]);
+    await saveAdminSettingChanges("ava_gameplay_settings", asked, ([field]) => value[field]);
+    expect(fakeWrites()).toHaveLength(1);
+  });
+
+  it("un forfait jamais enregistré n'est pas pris pour le changement de quelqu'un d'autre", async () => {
+    resetFakeAdminSettings();
+    const { value } = await saveAdminSettingChanges<{ plans: Record<string, { funding: string }> }>(
+      "billing.service_plans", [{ path: ["plans", "gradium", "funding"], value: "prepaid" }], () => "subscription");
+    expect(value.plans.gradium.funding).toBe("prepaid");
+  });
+
   it("n'écrit pas dans un autre environnement choisi entre-temps", async () => {
     seed("ava_extract_settings");
     const save = saveAdminSettingChanges("ava_extract_settings", [{ path: ["MAX_PER_SESSION"], value: 3 }]);

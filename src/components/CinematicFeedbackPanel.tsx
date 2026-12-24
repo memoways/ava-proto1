@@ -1,5 +1,6 @@
 import { explainMissedMoment, type MissedCatalogVideo, type MissedExplanation } from "@/services/cinematicMissedExplanation";
 import { useEffect, useMemo, useState } from "react";
+import type { Confirm } from "@/components/admin/unsaved/draftOptions";
 import ToldMomentMissingList from "@/components/ToldMomentMissingList";
 import annotationsText from "../../docs/eval/cinematiques_annotations.json?raw";
 import {
@@ -274,17 +275,22 @@ export default function CinematicFeedbackPanel({
   days,
   reloadKey = 0,
   decisionTurns = [],
+  decisionsUnread,
   writer = supabaseAdminFeedbackWriter,
   generate = generateStructuredDrafts,
   load = loadFeedbackBoard,
   labeller = "page Retours cinématiques",
   loadPlans = loadCinematicPlans,
   send = sendToProduction,
+  onDrafts,
+  confirm: ask,
 }: {
   days: number;
   reloadKey?: number;
   /** Decisions of the video journal for the same period, for « Analyse ». */
   decisionTurns?: readonly AnalysisTurn[];
+  /** New admin: why these decisions are not there yet; said instead of « Aucune décision ». */
+  decisionsUnread?: string | null;
   writer?: AdminFeedbackWriter;
   generate?: typeof generateStructuredDrafts;
   load?: typeof loadFeedbackBoard;
@@ -292,6 +298,10 @@ export default function CinematicFeedbackPanel({
   labeller?: string;
   loadPlans?: typeof loadCinematicPlans;
   send?: typeof sendToProduction;
+  /** New admin: how many sheets hold something typed or proposed that is not recorded. */
+  onDrafts?: (count: number) => void;
+  /** New admin: asks before such a sheet is thrown away. */
+  confirm?: Confirm;
 }) {
   const [plans, setPlans] = useState<CinematicPlan[] | null>(null);
   const [plansError, setPlansError] = useState<string | null>(null);
@@ -357,6 +367,18 @@ export default function CinematicFeedbackPanel({
   const chosen = [...selected].map((id) => itemById.get(id)).filter((item): item is FeedbackItem => Boolean(item?.text));
   const estimate = estimateStructuring(chosen);
   const visible = cards.filter((card) => show === "all" || (show === "handled" ? card.handled : !card.handled));
+
+  const startOf = (item: FeedbackItem): Draft => ({ structure: item.structure ?? emptyStructure(item.original), text: item.text, origin: "manual" });
+  const edited = (id: string, draft: Draft) => {
+    const item = itemById.get(id);
+    return draft.origin === "llm_draft" || !item || JSON.stringify(draft) !== JSON.stringify(startOf(item));
+  };
+  const editedCount = [...drafts].filter(([id, draft]) => edited(id, draft)).length;
+  useEffect(() => { onDrafts?.(editedCount); }, [onDrafts, editedCount]);
+  const discard = async (id: string, draft: Draft) => {
+    if (ask && edited(id, draft) && !(await ask({ title: "Écarter cette fiche ?", text: "Ce qui est écrit dans la fiche est perdu. Le retour d’origine reste.", action: "Écarter" }))) return;
+    setDraft(id, null);
+  };
 
   const setDraft = (id: string, draft: Draft | null) => setDrafts((current) => {
     const next = new Map(current);
@@ -593,7 +615,7 @@ export default function CinematicFeedbackPanel({
                           <span className="text-muted-foreground">{item.structure ? "Fiche du retour validée" : "Fiche du retour à faire"}</span>
                           {!draft && (
                             <Button size="sm" variant="ghost" className="h-7" disabled={busy}
-                              onClick={() => setDraft(item.original.id, { structure: item.structure ?? emptyStructure(item.original), text: item.text, origin: "manual" })}>
+                              onClick={() => setDraft(item.original.id, startOf(item))}>
                               {item.structure ? "Corriger la fiche" : "Remplir la fiche à la main"}
                             </Button>
                           )}
@@ -604,7 +626,7 @@ export default function CinematicFeedbackPanel({
                             draft={draft}
                             busy={busy}
                             onChange={(next) => setDraft(item.original.id, next)}
-                            onDiscard={() => setDraft(item.original.id, null)}
+                            onDiscard={() => void discard(item.original.id, draft)}
                             onValidate={() => void validate(item, draft)}
                           />
                         )}
@@ -643,8 +665,8 @@ export default function CinematicFeedbackPanel({
                       <td className="p-2 tabular-nums">{row.ratings}</td>
                       <td className={`p-2 tabular-nums ${row.zeros ? "text-destructive" : ""}`}>{row.zeros}</td>
                       <td className="p-2 tabular-nums">{row.comments}</td>
-                      <td className="p-2 tabular-nums">{decided?.played ?? "—"}</td>
-                      <td className="p-2">{decided?.setAside.length ? decided.setAside.map((reason) => `${reason.label} (${reason.count})`).join(" · ") : "—"}</td>
+                      <td className="p-2 tabular-nums">{decisionsUnread ? "non lu" : decided?.played ?? "—"}</td>
+                      <td className="p-2">{decisionsUnread ? "non lu" : decided?.setAside.length ? decided.setAside.map((reason) => `${reason.label} (${reason.count})`).join(" · ") : "—"}</td>
                     </tr>
                   );
                 })}
@@ -674,7 +696,7 @@ export default function CinematicFeedbackPanel({
 
           <div className="space-y-2" data-testid="cinematic-block-reasons">
             <h4 className="text-sm font-medium">Pourquoi des répliques restent sans cinématique</h4>
-            {blocks.turns === 0
+            {decisionsUnread ? <p className="text-xs text-muted-foreground">{decisionsUnread}</p> : blocks.turns === 0
               ? <p className="text-xs text-muted-foreground">Aucune décision du journal sur cette période.</p>
               : (
                 <>

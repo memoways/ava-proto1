@@ -1,8 +1,15 @@
+**Nouvel admin, étapes 4, 5 et 7 : toutes les pages refaites (24 décembre, sur main, non publié)** :
+Parties, Questionnaires, Alertes & latences, Coûts, Essais, Traces & notation, Voix & écoute, Avatars vidéo, Modèles & mémoire. Même logique
+et même objet enregistré que l'admin classique, toujours par défaut. « Différent de la production ? » sur les pages de réglages. Un réglage
+changé entre-temps par une autre personne n'est plus écrasé sans être montré. **Non vu** : vraie tablette, lecteur d'écran, vraies données,
+essai d'avatar, notation et index réels. **À faire** : étape 6 (Ava et Léo dans Appareils et Langues) à partir du 30 décembre, puis avis de
+Romed et Benoît. [Avancement](prompt_admin_v2_jusqu_au_bout.md).
+
 **Nouvel admin, étapes 2 et 3 : expérience complète (24 décembre, sur main, non publié)** :
 Personnages (cinq onglets), Appel & rythme, Game Master, Modes de test, Cinématiques & extraits, plus Mode d'emploi et Comparer. Même logique et
 même objet enregistré que l'admin classique, par des hooks partagés ; seuls les champs changés sont écrits, après relecture ; question avant
 toute action qui efface, coûte ou touche la production. **Non vu** : vraie tablette, lecteur d'écran, vraies données, synchronisation et
-import réels. **À faire** : étape 4, selon le [tableau d'avancement](prompt_admin_v2_jusqu_au_bout.md).
+import réels. **Suite** : ci-dessus.
 
 **Nouvel admin, étape 1 : Diffusion et Cockpit (24 décembre, sur main, non publié)** :
 Cockpit (`/admin/cockpit`, première page du nouvel admin), Accès & invitations, Appareils et Langues refaites. Même logique et même objet

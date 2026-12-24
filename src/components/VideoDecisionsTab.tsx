@@ -215,7 +215,13 @@ function TurnRow({ turn, vocabulary, onFeedbackSaved }: { turn: DecisionTurn; vo
   );
 }
 
-export function SessionList({ sessions, vocabulary, onFeedbackSaved }: { sessions: DecisionSession[]; vocabulary: VideoLabelLists | null; onFeedbackSaved?: () => void }) {
+export function SessionList({ sessions, vocabulary, onFeedbackSaved, openSession }: {
+  sessions: DecisionSession[];
+  vocabulary: VideoLabelLists | null;
+  onFeedbackSaved?: () => void;
+  /** Session shown open at first (new admin: the one of the address). */
+  openSession?: string | null;
+}) {
   if (sessions.length === 0) return <p className="text-sm text-muted-foreground">Aucune décision pour ces filtres.</p>;
   return (
     <div className="space-y-2">
@@ -223,7 +229,7 @@ export function SessionList({ sessions, vocabulary, onFeedbackSaved }: { session
         const played = session.turns.filter((turn) => turn.outcome === "played").length;
         const skipped = session.turns.length - played;
         return (
-          <Collapsible key={session.sessionId} className="rounded-lg border bg-card" data-testid="video-decision-session">
+          <Collapsible key={session.sessionId} defaultOpen={openSession ? session.sessionId === openSession : undefined} className="rounded-lg border bg-card" data-testid="video-decision-session">
             <CollapsibleTrigger className="flex w-full items-center gap-3 p-3 text-left [&[data-state=open]>svg]:rotate-90">
               <ChevronRight className="h-4 w-4 shrink-0 transition-transform" />
               <span className="min-w-0 flex-1 text-sm font-semibold">{session.title}</span>

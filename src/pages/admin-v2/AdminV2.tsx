@@ -19,6 +19,8 @@ import { AdminV2Search } from "./AdminV2Search";
 import { HoldPage } from "@/components/adminV2/HoldPage";
 import { NOTION_SYNC_WORDS } from "./characters/NotionSyncWords";
 import { ADMIN_V2_PANELS } from "./panels";
+import { PAGES_WITH_GAPS, TABS_WITHOUT_SETTINGS } from "./production/pages";
+import { ProductionGaps } from "./production/ProductionGaps";
 
 const WIDE_SCREEN = "(min-width: 1081px)";
 
@@ -37,8 +39,8 @@ export default function AdminV2({ onLeave }: Props) {
   const tab = page.tabs.find((candidate) => candidate.id === activeTab)!;
 
   const output = useOutputMode();
-  const { sessions, sessionLoadError, loadSessions } = useAdminSessions(activeTab === "sessions" || activeTab === "questionnaires");
-  const { loadEmbeddings, ...embeddings } = useEmbeddings();
+  const { sessions, sessionsRead, sessionLoadError, loadSessions } = useAdminSessions(activeTab === "sessions" || activeTab === "questionnaires");
+  const { loadEmbeddings, ...embeddings } = useEmbeddings({ counted: true });
   const embeddingsWanted = useRef(false);
   const notionSync = useNotionSync(useCallback(() => { if (embeddingsWanted.current) void loadEmbeddings(); }, [loadEmbeddings]), NOTION_SYNC_WORDS);
   useLegacyAccessLog(activeGroup, activeTab);
@@ -99,7 +101,7 @@ export default function AdminV2({ onLeave }: Props) {
   };
 
   const answered = sessions.filter((session) => session.questionnaire_responses).length;
-  const count = { sessions: sessions.length, questionnaires: answered }[activeTab];
+  const count = sessionsRead ? { sessions: sessions.length, questionnaires: answered }[activeTab] : undefined;
   const renderPanel = ADMIN_V2_PANELS[activeTab];
 
   return (
@@ -138,6 +140,7 @@ export default function AdminV2({ onLeave }: Props) {
           {activeGroup === "legacy" ? (
             <p className="adm2-notice">Accès legacy temporaire journalisé. Ces vues décrivent l’ancien validateur, absent du pipeline PRD4 live.</p>
           ) : null}
+          {environmentId !== "prod" && PAGES_WITH_GAPS.includes(page.id) && !TABS_WITHOUT_SETTINGS.includes(activeTab) ? <ProductionGaps key={`gaps ${page.id}`} page={page.id} environment={environmentId} /> : null}
           <section className="adm2-panel" aria-label={tab.label} data-panel={activeTab} key={activeTab}>
             <HoldPage>
             <AdminErrorBoundary fallback={<p role="alert" className="adm2-notice">Cette page ne s’affiche pas. Le reste de l’admin fonctionne : rechargez, ou ouvrez-la dans l’admin classique.</p>}>
@@ -145,6 +148,7 @@ export default function AdminV2({ onLeave }: Props) {
                 {renderPanel({
                   production: environmentId === "prod",
                   sessions,
+                  sessionsRead,
                   sessionLoadError,
                   selectedSessionId,
                   loadSessions,

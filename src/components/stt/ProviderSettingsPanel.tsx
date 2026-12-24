@@ -4,14 +4,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   DEFAULT_STT_PROVIDER_SETTINGS,
-  getSTTProviderSettings,
-  saveSTTProviderSettings,
   type STTProviderSettingsMap,
 } from "@/services/stt/providerSettings";
 import type { STTProviderId } from "@/services/stt";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import { listeningProvider } from "@/components/admin/voices/listeningServices";
+import { useServiceDraft } from "@/components/admin/voices/useServiceDraft";
 
 interface Props {
   providerId: STTProviderId;
@@ -94,29 +92,8 @@ function Toggle({ value, onChange }: { value: boolean; onChange: (b: boolean) =>
 }
 
 export default function STTProviderSettingsPanel({ providerId }: Props) {
-  const [settings, setSettings] = useState(() => getSTTProviderSettings(providerId));
-  const [saved, setSaved] = useState(() => getSTTProviderSettings(providerId));
-  const [saving, setSaving] = useState(false);
-  const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
-
-  function update<K extends keyof typeof settings>(patch: Partial<typeof settings>) {
-    setSettings((prev) => ({ ...prev, ...patch }) as typeof settings);
-  }
-
-  async function save() {
-    setSaving(true);
-    try {
-      const all = await saveSTTProviderSettings(providerId, settings as never);
-      setSaved(all[providerId] as typeof settings);
-      toast.success(`Réglages ${providerId} enregistrés`);
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  useUnsavedChanges({ dirty, label: `Réglages API ${providerId}`, saving, save });
+  const [source] = useState(() => listeningProvider(providerId));
+  const { settings, setSettings, update, dirty, saving, save } = useServiceDraft(source);
 
   function reset() {
     const defaults = DEFAULT_STT_PROVIDER_SETTINGS[providerId] as typeof settings;

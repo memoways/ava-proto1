@@ -1,61 +1,37 @@
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { adminTabPath } from '@/services/adminNavigation';
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { writeEnvironmentStorage } from "@/services/environmentContext";
 import { RotateCcw, CheckCircle2 } from "lucide-react";
 import type { TTSProviderId } from "@/services/tts/types";
 import {
-  getInworldSettings,
-  loadInworldSettingsFromDB,
-  saveInworldSettingsToDB,
-  resetInworldSettings,
-  getFishSettings,
-  loadFishSettingsFromDB,
-  saveFishSettingsToDB,
-  resetFishSettings,
-  getGradiumSettings,
-  loadGradiumSettingsFromDB,
-  saveGradiumSettingsToDB,
   getGradiumVoiceTuning,
   patchGradiumCharacterTuning,
   GRADIUM_VOICE_TUNING_DEFAULTS,
   INWORLD_MODELS,
   GRADIUM_OUTPUT_FORMATS,
-  getCartesiaSettings,
-  loadCartesiaSettingsFromDB,
-  saveCartesiaSettingsToDB,
-  resetCartesiaSettings,
   CARTESIA_MODELS,
-
   type InworldSettings,
   type FishSettings,
   type GradiumSettings,
   type GradiumVoiceTuning,
-  type CartesiaSettings,
 } from "@/services/tts/providerSettings";
 import {
-  getTTSSettings,
-  saveTTSSettingsToDB,
-  loadTTSSettingsFromDB,
-  resetTTSSettings,
   ELEVENLABS_MODELS,
   TTS_PRESETS,
-  type TTSSettings,
 } from "@/services/settingsService";
-import { listCharacterRuntimeProfiles } from "@/services/experienceOrchestration";
 import { PROVIDER_ACTING_SUPPORT } from "@/services/tts/performanceIntent";
 import { elevenLabsCapabilities, normalizeElevenLabsModelId, supportsElevenLabsAudioTags } from "../../supabase/functions/_shared/elevenLabsModels";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { AdminPanelHeader } from "@/components/admin/layout/AdminPanelHeader";
 import { AdminSection } from "@/components/admin/layout/AdminSection";
 import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { SliderRow } from "@/components/admin/layout/SliderRow";
 import { SettingsFold } from "@/components/admin/SettingsFold";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import { DEFAULT_LOCALE } from "@/services/locale";
-const GRADIUM_CHARACTER_ORDER = ["max", "emma"];
+import { useServiceDraft } from "@/components/admin/voices/useServiceDraft";
+import { CARTESIA_VOICE, ELEVENLABS_VOICE, FISH_VOICE, GRADIUM_VOICE, INWORLD_VOICE, useGradiumCharacters } from "@/components/admin/voices/voiceServices";
+
 
 /** The one help line of a provider: how much of an acting intent is audible. */
 function ActingNote({
@@ -100,234 +76,34 @@ function Defaults({ onClick, hint }: { onClick: () => void; hint: string }) {
   );
 }
 
-type GradiumCharacterOption = {
-  character_key: string;
-  display_name: string;
-  tts_voice_id: string | null;
-  tts_provider: string | null;
-};
-
-const FALLBACK_GRADIUM_CHARACTERS: GradiumCharacterOption[] = [
-  { character_key: "max", display_name: "Max", tts_voice_id: null, tts_provider: null },
-  { character_key: "emma", display_name: "Emma", tts_voice_id: null, tts_provider: null },
-];
-
 export default function TTSConfigTab() {
-
-  // ElevenLabs settings
-  const [elSettings, setElSettings] = useState<TTSSettings>(getTTSSettings());
-  const [elSaved, setElSaved] = useState<TTSSettings>(getTTSSettings());
-  const [savingEl, setSavingEl] = useState(false);
-
-  // Inworld settings
-  const [iwSettings, setIwSettings] = useState<InworldSettings>(getInworldSettings());
-  const [iwSaved, setIwSaved] = useState<InworldSettings>(getInworldSettings());
-  const [savingIw, setSavingIw] = useState(false);
-
-  // Fish Audio settings
-  const [fishSettings, setFishSettings] = useState<FishSettings>(getFishSettings());
-  const [fishSaved, setFishSaved] = useState<FishSettings>(getFishSettings());
-  const [savingFish, setSavingFish] = useState(false);
-
-  // Gradium settings
-  const [grSettings, setGrSettings] = useState<GradiumSettings>(getGradiumSettings());
-  const [grSaved, setGrSaved] = useState<GradiumSettings>(getGradiumSettings());
-  const [savingGr, setSavingGr] = useState(false);
-  const [grCharacters, setGrCharacters] = useState<GradiumCharacterOption[]>(FALLBACK_GRADIUM_CHARACTERS);
+  const { settings: elSettings, update: updateEl, reset: resetEl } = useServiceDraft(ELEVENLABS_VOICE);
+  const { settings: iwSettings, update: updateIw, reset: resetIw } = useServiceDraft(INWORLD_VOICE);
+  const { settings: fishSettings, update: updateFish, reset: resetFish } = useServiceDraft(FISH_VOICE);
+  const { settings: grSettings, put: putGr, update: updateGr } = useServiceDraft(GRADIUM_VOICE);
+  const { settings: caSettings, update: updateCa, reset: resetCa } = useServiceDraft(CARTESIA_VOICE);
+  const { characters: grCharacters } = useGradiumCharacters();
   const [grCharacterKey, setGrCharacterKey] = useState("max");
 
-  // Cartesia settings
-  const [caSettings, setCaSettings] = useState<CartesiaSettings>(getCartesiaSettings());
-  const [caSaved, setCaSaved] = useState<CartesiaSettings>(getCartesiaSettings());
-  const [savingCa, setSavingCa] = useState(false);
-
-  useEffect(() => {
-    loadTTSSettingsFromDB().then((s) => { setElSettings(s); setElSaved(s); });
-    loadInworldSettingsFromDB().then((s) => { setIwSettings(s); setIwSaved(s); });
-    loadFishSettingsFromDB().then((s) => { setFishSettings(s); setFishSaved(s); });
-    loadGradiumSettingsFromDB().then((s) => { setGrSettings(s); setGrSaved(s); });
-    loadCartesiaSettingsFromDB().then((s) => { setCaSettings(s); setCaSaved(s); });
-    listCharacterRuntimeProfiles()
-      .then((profiles) => {
-        const options = profiles
-          .filter((profile) => GRADIUM_CHARACTER_ORDER.includes(profile.character_key))
-          .sort((a, b) => GRADIUM_CHARACTER_ORDER.indexOf(a.character_key) - GRADIUM_CHARACTER_ORDER.indexOf(b.character_key))
-          .map((profile) => ({
-            character_key: profile.character_key,
-            display_name: profile.display_name,
-            tts_voice_id: profile.tts_voice_id,
-            tts_provider: profile.tts_provider,
-          }));
-        if (options.length > 0) setGrCharacters(options);
-      })
-      .catch(() => { /* keep Max / Emma fallback */ });
-  }, []);
-
-  const elHasChanges = JSON.stringify(elSettings) !== JSON.stringify(elSaved);
-  const iwHasChanges = JSON.stringify(iwSettings) !== JSON.stringify(iwSaved);
-  const fishHasChanges = JSON.stringify(fishSettings) !== JSON.stringify(fishSaved);
-  const grHasChanges = JSON.stringify(grSettings) !== JSON.stringify(grSaved);
-  const caHasChanges = JSON.stringify(caSettings) !== JSON.stringify(caSaved);
-
-  // ElevenLabs helpers
-  function updateEl(patch: Partial<TTSSettings>) {
-    const current = { ...elSettings, ...patch };
-    writeEnvironmentStorage("ava_tts_settings", JSON.stringify(current));
-    setElSettings(current);
-  }
   function applyElPreset(key: string) {
     const preset = TTS_PRESETS[key];
     if (!preset) return;
-    const updated = { ...elSettings, ...preset.settings };
-    writeEnvironmentStorage("ava_tts_settings", JSON.stringify(updated));
-    setElSettings(updated);
+    updateEl(preset.settings);
     toast.success(`Preset "${preset.label}" appliqué — à enregistrer`);
   }
-  async function saveEl() {
-    setSavingEl(true);
-    try {
-      await saveTTSSettingsToDB(elSettings);
-      setElSaved(elSettings);
-      toast.success("ElevenLabs enregistré ✓");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSavingEl(false);
-    }
-  }
-  function resetEl() {
-    const d = resetTTSSettings();
-    setElSettings(d); setElSaved(d);
-    toast.success("ElevenLabs réinitialisé");
-  }
 
-  // Inworld helpers
-  function updateIw(patch: Partial<InworldSettings>) {
-    const current = { ...iwSettings, ...patch };
-    writeEnvironmentStorage("ava_tts_settings_inworld", JSON.stringify(current));
-    setIwSettings(current);
-  }
-  async function saveIw() {
-    setSavingIw(true);
-    try {
-      await saveInworldSettingsToDB(iwSettings);
-      setIwSaved(iwSettings);
-      toast.success("Inworld enregistré ✓");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSavingIw(false);
-    }
-  }
-  function resetIw() {
-    const d = resetInworldSettings();
-    setIwSettings(d); setIwSaved(d);
-    toast.success("Inworld réinitialisé");
-  }
-
-  // Fish Audio helpers
-  function updateFish(patch: Partial<FishSettings>) {
-    const current = { ...fishSettings, ...patch };
-    writeEnvironmentStorage("ava_tts_settings_fish", JSON.stringify(current));
-    setFishSettings(current);
-  }
-  async function saveFish() {
-    setSavingFish(true);
-    try {
-      await saveFishSettingsToDB(fishSettings);
-      setFishSaved(fishSettings);
-      toast.success("Fish Audio enregistré ✓");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSavingFish(false);
-    }
-  }
-  function resetFish() {
-    const d = resetFishSettings();
-    setFishSettings(d); setFishSaved(d);
-    toast.success("Fish Audio réinitialisé");
-  }
-
-  // Gradium helpers
   const grCharacter = grCharacters.find((option) => option.character_key === grCharacterKey) ?? grCharacters[0];
   const grTuning = getGradiumVoiceTuning(grSettings, grCharacter?.character_key);
 
-  function updateGr(patch: Partial<GradiumSettings>) {
-    const current = { ...grSettings, ...patch };
-    writeEnvironmentStorage("ava_tts_settings_gradium", JSON.stringify(current));
-    setGrSettings(current);
-  }
   function updateGrTuning(patch: Partial<GradiumVoiceTuning>) {
     if (!grCharacter) return;
-    const current = patchGradiumCharacterTuning(grSettings, grCharacter.character_key, patch);
-    writeEnvironmentStorage("ava_tts_settings_gradium", JSON.stringify(current));
-    setGrSettings(current);
-  }
-  async function saveGr() {
-    setSavingGr(true);
-    try {
-      await saveGradiumSettingsToDB(grSettings);
-      setGrSaved(grSettings);
-      toast.success("Gradium enregistré ✓");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSavingGr(false);
-    }
+    putGr(patchGradiumCharacterTuning(grSettings, grCharacter.character_key, patch));
   }
   function resetGr() {
     if (!grCharacter) return;
-    const current = patchGradiumCharacterTuning(grSettings, grCharacter.character_key, GRADIUM_VOICE_TUNING_DEFAULTS);
-    writeEnvironmentStorage("ava_tts_settings_gradium", JSON.stringify(current));
-    setGrSettings(current);
+    updateGrTuning(GRADIUM_VOICE_TUNING_DEFAULTS);
     toast.success(`Gradium ${grCharacter.display_name} réinitialisé`);
   }
-
-  function updateCa(patch: Partial<CartesiaSettings>) {
-    const current = { ...caSettings, ...patch };
-    writeEnvironmentStorage("ava_tts_settings_cartesia", JSON.stringify(current));
-    setCaSettings(current);
-  }
-  async function saveCa() {
-    setSavingCa(true);
-    try {
-      await saveCartesiaSettingsToDB(caSettings);
-      setCaSaved(caSettings);
-      toast.success("Cartesia enregistré ✓");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSavingCa(false);
-    }
-  }
-  function resetCa() {
-    const d = resetCartesiaSettings();
-    setCaSettings(d);
-    setCaSaved(d);
-    toast.success("Cartesia réinitialisé");
-  }
-
-  useUnsavedChanges({
-    dirty: elHasChanges, label: "Voix ElevenLabs", saving: savingEl, save: saveEl,
-    discard: () => writeEnvironmentStorage("ava_tts_settings", JSON.stringify(elSaved)),
-  });
-  useUnsavedChanges({
-    dirty: iwHasChanges, label: "Voix Inworld", saving: savingIw, save: saveIw,
-    discard: () => writeEnvironmentStorage("ava_tts_settings_inworld", JSON.stringify(iwSaved)),
-  });
-  useUnsavedChanges({
-    dirty: fishHasChanges, label: "Voix Fish Audio", saving: savingFish, save: saveFish,
-    discard: () => writeEnvironmentStorage("ava_tts_settings_fish", JSON.stringify(fishSaved)),
-  });
-  useUnsavedChanges({
-    dirty: grHasChanges, label: "Voix Gradium", saving: savingGr, save: saveGr,
-    discard: () => writeEnvironmentStorage("ava_tts_settings_gradium", JSON.stringify(grSaved)),
-  });
-  useUnsavedChanges({
-    dirty: caHasChanges, label: "Voix Cartesia", saving: savingCa, save: saveCa,
-    discard: () => writeEnvironmentStorage("ava_tts_settings_cartesia", JSON.stringify(caSaved)),
-  });
 
   return (
     <div className="space-y-4">

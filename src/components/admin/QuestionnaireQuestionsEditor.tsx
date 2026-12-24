@@ -1,107 +1,24 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
 import { CONVERSATIONAL_DIMENSIONS } from "@/services/conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "@/services/conversationalQuestionnaireFlow";
 import { ENVIRONMENTS } from "@/services/environmentContext";
 import {
   defaultQuestionnaireQuestionsSettings,
-  loadQuestionnaireQuestionsSettingsFromDB,
   MAX_COMPLEMENTARY_PER_DIMENSION,
   MAX_SHORT_ANSWER_WORDS,
   MAX_VIDEO_QUESTIONS,
-  mergeQuestionnaireQuestionsSettings,
-  saveQuestionnaireQuestionsSettingsToDB,
-  type QuestionnaireQuestionsSettings,
 } from "@/services/settingsService";
-import { VIDEO_QUESTIONS_DIMENSION, workedShare } from "@/services/questionnaireVideoQuestions";
-import type { ConversationalDimensionKey } from "@/types";
-
-/** Text as typed: complementary questions one per line, normalised only on save. */
-interface Draft {
-  questions: Record<ConversationalDimensionKey, string>;
-  complementary: Record<ConversationalDimensionKey, string>;
-  words: string;
-  videoQuestions: number;
-}
-
-/** What the chosen number adds to the questionnaire, in the author's words. */
-function videoQuestionsEffect(count: number): string {
-  if (count === 0) return "Aucune question sur une vidéo précise. La relance habituelle reste.";
-  if (count === 1) return "1 question, sur la vidéo la plus douteuse. Elle prend la place de la relance : au plus une question en plus, comme avant.";
-  const worked = workedShare(count);
-  const doubtful = count - worked;
-  return `${count} questions au plus : ${doubtful} sur ${doubtful > 1 ? "les vidéos les plus douteuses" : "la vidéo la plus douteuse"}, ${worked} sur ${worked > 1 ? "celles qui semblent" : "celle qui semble"} avoir le mieux marché. Jusqu'à ${count - 1} question${count > 2 ? "s" : ""} de plus qu'avec une seule.`;
-}
-
-function toDraft(settings: QuestionnaireQuestionsSettings): Draft {
-  return {
-    questions: { ...settings.questions },
-    complementary: Object.fromEntries(
-      CONVERSATIONAL_DIMENSIONS.map((key) => [key, settings.complementary[key].join("\n")]),
-    ) as Draft["complementary"],
-    words: String(settings.shortAnswerMaxWords),
-    videoQuestions: settings.videoQuestions,
-  };
-}
-
-function fromDraft(draft: Draft): QuestionnaireQuestionsSettings {
-  const words = draft.words.trim() === "" ? undefined : Number(draft.words);
-  return mergeQuestionnaireQuestionsSettings(defaultQuestionnaireQuestionsSettings(), {
-    questions: draft.questions,
-    complementary: Object.fromEntries(
-      CONVERSATIONAL_DIMENSIONS.map((key) => [key, draft.complementary[key].split("\n")]),
-    ) as QuestionnaireQuestionsSettings["complementary"],
-    shortAnswerMaxWords: words,
-    videoQuestions: draft.videoQuestions,
-  });
-}
+import { VIDEO_QUESTIONS_DIMENSION } from "@/services/questionnaireVideoQuestions";
+import { videoQuestionsEffect } from "./questionnaires/questionnaireText";
+import { useQuestionsText } from "./questionnaires/useQuestionnaireSettings";
 
 /** Admin › Données › Questionnaires › Questions (v2 lot 8). */
 export default function QuestionnaireQuestionsEditor() {
-  const { environmentId } = useAdminEnvironment();
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const [saved, setSaved] = useState<Draft | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setDraft(null);
-    void loadQuestionnaireQuestionsSettingsFromDB().then((settings) => {
-      if (!active) return;
-      setDraft(toDraft(settings));
-      setSaved(toDraft(settings));
-    });
-    return () => { active = false; };
-  }, [environmentId]);
-
-  const dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(saved);
-
-  async function save() {
-    if (!draft) return false;
-    setSaving(true);
-    try {
-      const settings = fromDraft(draft);
-      await saveQuestionnaireQuestionsSettingsToDB(settings);
-      setDraft(toDraft(settings));
-      setSaved(toDraft(settings));
-      toast.success("Questions enregistrées ✓");
-      return true;
-    } catch (err) {
-      return toastSaveError(err);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  useUnsavedChanges({ dirty, label: "Questions du questionnaire", saving, save });
+  const { environmentId, draft, setDraft, dirty, saving, save } = useQuestionsText();
 
   if (!draft) return <p className="text-sm text-muted-foreground" role="status">Chargement des questions…</p>;
 

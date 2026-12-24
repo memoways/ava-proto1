@@ -1,25 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { readVoiceTurnPage, type VoiceTurnFilters } from "@/lib/mcp/voiceTurnQuery";
 import { getActiveEnvironment } from "@/services/environmentContext";
+import { useVoiceTurnDiagnostics } from "@/components/admin/telemetry/useVoiceTurnDiagnostics";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 
-type Page = Awaited<ReturnType<typeof readVoiceTurnPage>>;
 const FILTERS = ["character", "provider", "model", "transport", "code_version", "prompt_version", "config_version", "turn_id"] as const;
 export function VoiceTurnDiagnostics({ from, to }: { from: string; to: string }) {
-  const [page, setPage] = useState<Page | null>(null);
-  const [filters, setFilters] = useState<Partial<VoiceTurnFilters>>({});
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const load = useCallback(async (offset = 0) => {
-    setLoading(true); setError(null);
-    try { setPage(await readVoiceTurnPage(supabase, { ...filters, from, to, environment: getActiveEnvironment(), offset, limit: 100 })); }
-    catch { setPage(null); setError("Mesures V2 indisponibles. Vérifiez les droits admin et la publication Lovable."); }
-    finally { setLoading(false); }
-  }, [filters, from, to]);
-  // Refresh on period changes only. Typing a filter does not launch a request.
-  useEffect(() => { void load(); }, [from, to]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { page, filters, setFilters, error, loading, load } = useVoiceTurnDiagnostics({ from, to });
   return <section className="space-y-3 rounded-lg border p-4" aria-label="Chronologie vocale V2">
     <h3 className="font-semibold">Chronologie vocale V2 — {getActiveEnvironment()}</h3>
     <p className="text-xs text-muted-foreground">PRD4, tentatives et GM. Sortie audio estimée par le logiciel ; fin physique de parole non mesurée. Statistiques de la page affichée, séparées des historiques V1 ci-dessous.</p>

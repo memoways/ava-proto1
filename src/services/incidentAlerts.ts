@@ -6,6 +6,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getCachedSession } from "./gameAuth";
 import { saveEnvironmentSetting } from "./environmentContext";
+import { SavedNotReread } from "./savedNotReread";
 
 /** admin_settings key; without the `ava_` prefix only admins can read it. */
 export const INCIDENT_ALERTS_KEY = "incident_alerts";
@@ -59,9 +60,9 @@ export async function loadIncidentReport(environmentId: string): Promise<Inciden
 /** Saves for the active environment, then rereads: what the server applies is what is returned. */
 export async function saveIncidentSettings(environmentId: string, settings: IncidentSettings): Promise<IncidentReport> {
   await saveEnvironmentSetting(INCIDENT_ALERTS_KEY, settings);
-  const report = await loadIncidentReport(environmentId);
+  const report = await loadIncidentReport(environmentId).catch(() => { throw new SavedNotReread(); });
   if ((Object.keys(incidentDefaults) as Array<keyof IncidentSettings>).some((key) => report.settings[key] !== settings[key])) {
-    throw new Error("Relecture différente : réglages non confirmés. Rechargez la page.");
+    throw new SavedNotReread("Relecture différente : réglages non confirmés. Rechargez la page.");
   }
   return report;
 }

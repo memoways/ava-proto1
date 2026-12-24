@@ -8,198 +8,22 @@
  * Read-only — n'impacte pas le pipeline voix.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { TTS_PROVIDER_LIST } from "@/services/tts/registry";
-import type { TTSProviderId } from "@/services/tts/types";
 import PeriodCostLines from "@/components/admin/PeriodCostLines";
-import ServicePlanBoard, { type MeasuredPlans } from "@/components/admin/ServicePlanBoard";
-import UsageRangeBar, { VOICE_VIDEO_RANGES } from "@/components/admin/UsageRangeBar";
-import { emptyPlan, formatUsd, periodCostReading, requestedDays, serviceById } from "@/services/servicePlans";
-import type { Json } from "@/integrations/supabase/types";
-import { readAllPages } from "@/services/readAllPages";
-
-interface AudioRow {
-  id: string;
-  created_at: string;
-  direction: string;
-  t_tts_first_byte_ms: number | null;
-  t_tts_total_ms: number | null;
-  tts_text_len: number | null;
-  metadata_json: {
-    provider?: string;
-    model?: string;
-    status_code?: number;
-    error_type?: string;
-    error_message?: string;
-  } | null;
-}
-
-const fmtMs = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v)} ms`);
-const fmtDate = (d: string) => new Date(d).toLocaleString("fr-CH");
-
-function percentile(values: number[], p: number): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const idx = Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length));
-  return sorted[idx];
-}
+import ServicePlanBoard from "@/components/admin/ServicePlanBoard";
+import UsageRangeBar from "@/components/admin/UsageRangeBar";
+import { fmtDate, fmtMs, VOICE_VIDEO_RANGES } from "@/components/admin/costs/usageFigures";
+import { useVoiceUsage } from "@/components/admin/costs/useVoiceUsage";
+import { formatUsd } from "@/services/servicePlans";
 
 export default function VoiceUsageTab() {
-  const [rows, setRows] = useState<AudioRow[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [period, setPeriod] = useState("7d");
-  const [includeSandbox, setIncludeSandbox] = useState(true);
-  const [serviceId, setServiceId] = useState("all");
-  const [plans, setPlans] = useState<MeasuredPlans | null>(null);
-  const [now] = useState(() => new Date());
-  const onPlans = useCallback((state: MeasuredPlans) => setPlans(state), []);
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const { rows: loaded } = await readAllPages<AudioRow>(async (from, to) => {
-        let query = supabase
-          .from("audio_latencies" as never)
-          .select("*")
-          .eq("direction", "out")
-          .order("created_at", { ascending: false })
-          .order("id", { ascending: false })
-          .range(from, to);
-        if (!includeSandbox) query = query.neq("context_type", "sandbox");
-        const { data, error } = await query;
-        if (error) throw new Error(error.message);
-        return (data as unknown as AudioRow[]) ?? [];
-      });
-      setRows(loaded);
-    } catch (cause) {
-      toast.error("Erreur chargement consommation voix: " + (cause instanceof Error ? cause.message : String(cause)));
-    }
-    setLoading(false);
-  }, [includeSandbox]);
-
-  useEffect(() => { void loadData(); }, [loadData]);
-
-  const periodStart = useMemo(() => {
-    const now = Date.now();
-    if (period === "24h") return new Date(now - 86400000);
-    if (period === "7d") return new Date(now - 7 * 86400000);
-    if (period === "30d") return new Date(now - 30 * 86400000);
-    return new Date(0);
-  }, [period]);
-
-  const filtered = useMemo(
-    () => rows.filter((r) => new Date(r.created_at) >= periodStart && (serviceId === "all" || r.metadata_json?.provider === serviceId)),
-    [rows, periodStart, serviceId]
-  );
-
-  const loadPlanUsage = useCallback(async (fromIso: string) => {
-    const { rows: list, capped } = await readAllPages(async (from, to) => {
-      const { data, error } = await supabase
-        .from("audio_latencies" as never)
-        .select("created_at, tts_text_len, metadata_json")
-        .eq("direction", "out")
-        .gte("created_at", fromIso)
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: false })
-        .range(from, to);
-      if (error) throw new Error(error.message);
-      return (data as unknown as { created_at: string; tts_text_len: number | null; metadata_json: Json | null }[]) ?? [];
-    });
-    return {
-      capped,
-      events: list.flatMap((row) => {
-        const meta = row.metadata_json;
-        if (!meta || typeof meta !== "object" || Array.isArray(meta)) return [];
-        const record = meta as { provider?: unknown; error_type?: unknown; model?: unknown };
-        if (typeof record.provider !== "string") return [];
-        if (typeof record.error_type === "string" && record.error_type !== "ok") return [];
-        const model = typeof record.model === "string" ? record.model : null;
-        return [{ serviceId: record.provider, at: row.created_at, amount: row.tts_text_len ?? 0, model }];
-      }),
-    };
-  }, []);
-
-  // Stats per provider
-  const providerStats = useMemo(() => {
-    return TTS_PROVIDER_LIST.map((p) => {
-      const provRows = filtered.filter((r) => r.metadata_json?.provider === p.id);
-      const success = provRows.filter((r) => (r.metadata_json?.error_type ?? "ok") === "ok");
-      const errors = provRows.filter((r) => (r.metadata_json?.error_type ?? "ok") !== "ok");
-      const codeCounts: Record<string, number> = {};
-      provRows.forEach((r) => {
-        const code = String(r.metadata_json?.status_code ?? 0);
-        codeCounts[code] = (codeCounts[code] || 0) + 1;
-      });
-      const errorTypeCounts: Record<string, number> = {};
-      errors.forEach((r) => {
-        const t = r.metadata_json?.error_type ?? "unknown";
-        errorTypeCounts[t] = (errorTypeCounts[t] || 0) + 1;
-      });
-      const firstByteVals = provRows.map((r) => r.t_tts_first_byte_ms).filter((v): v is number => v != null);
-      const totalVals = provRows.map((r) => r.t_tts_total_ms).filter((v): v is number => v != null);
-      const charsTotal = provRows.reduce((sum, r) => sum + (r.tts_text_len || 0), 0);
-      const charsSuccess = success.reduce((sum, r) => sum + (r.tts_text_len || 0), 0);
-      const service = serviceById(p.id);
-      const visible = serviceId === "all" || serviceId === p.id;
-      const reading = service && plans && visible
-        ? periodCostReading(
-          service,
-          plans.plans[p.id] ?? emptyPlan(),
-          plans.events,
-          success.map((r) => ({ amount: r.tts_text_len ?? 0, model: r.metadata_json?.model })),
-          now,
-          requestedDays(period),
-          plans.capped,
-        )
-        : null;
-      const lastError = errors[0];
-      return {
-        id: p.id as TTSProviderId,
-        label: p.label,
-        total: provRows.length,
-        success: success.length,
-        errors: errors.length,
-        successRate: provRows.length ? (success.length / provRows.length) * 100 : null,
-        codeCounts,
-        errorTypeCounts,
-        fbP50: percentile(firstByteVals, 50),
-        fbP95: percentile(firstByteVals, 95),
-        totalP50: percentile(totalVals, 50),
-        totalP95: percentile(totalVals, 95),
-        charsTotal,
-        charsSuccess,
-        service,
-        reading,
-        lastError: lastError
-          ? {
-              when: lastError.created_at,
-              message: lastError.metadata_json?.error_message || lastError.metadata_json?.error_type || "—",
-              code: lastError.metadata_json?.status_code,
-            }
-          : null,
-      };
-    });
-  }, [filtered, plans, now, period, serviceId]);
-
-  const stoppedIds = new Set<string>(
-    providerStats.filter((provider) => serviceId === "all" && provider.reading?.kind === "stopped").map((provider) => provider.id),
-  );
-  const shownStats = providerStats.filter((provider) => !stoppedIds.has(provider.id));
-  const counted = filtered.filter((row) => !stoppedIds.has(row.metadata_json?.provider ?? ""));
-  const totalReqs = counted.length;
-  const totalErrors = counted.filter((row) => (row.metadata_json?.error_type ?? "ok") !== "ok").length;
-  const globalErrorRate = totalReqs ? (totalErrors / totalReqs) * 100 : 0;
-  const totalChars = shownStats.reduce((sum, provider) => sum + provider.charsTotal, 0);
-
-  const recentErrors = counted
-    .filter((row) => (row.metadata_json?.error_type ?? "ok") !== "ok")
-    .slice(0, 50);
+  const {
+    loading, period, setPeriod, includeSandbox, setIncludeSandbox, serviceId, setServiceId, setPlans, loadData, loadPlanUsage,
+    shownStats, totalReqs, totalErrors, globalErrorRate, totalChars, recentErrors,
+  } = useVoiceUsage();
 
   return (
     <div className="space-y-6">
-      <ServicePlanBoard family="voice" serviceId={serviceId} onServiceId={setServiceId} loadUsage={loadPlanUsage} onReady={onPlans} />
+      <ServicePlanBoard family="voice" serviceId={serviceId} onServiceId={setServiceId} loadUsage={loadPlanUsage} onReady={setPlans} />
       <UsageRangeBar
         value={period}
         options={VOICE_VIDEO_RANGES}

@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { toast } from "sonner";
 import type { SaveDraft } from "@/components/admin/unsaved/draftOptions";
-import { applySettingChanges, saveAdminSettingChanges, type SettingChange } from "@/services/adminSettingsRow";
+import { applySettingChanges, saveAdminSettingChanges, SettingMoved, type SettingChange } from "@/services/adminSettingsRow";
 
 type Path = readonly string[];
 const isRecord = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -48,10 +48,28 @@ export class FieldNames {
   }
 }
 
-/** Saves only the changed fields of a settings object, and says which ones the key adjusted. */
+/**
+ * Saves only the changed fields of a settings object, and says which ones the key adjusted. A field someone else
+ * changed since the page was read stops the first save; saving again, once told, replaces it.
+ */
 export function changedFieldsSaver<T>(key: string, names: FieldNames): SaveDraft<T> {
+  /** What was told of a field, and the value then shown as saved: once that one is read again, it counts instead. */
+  const told = new Map<string, { now: unknown; shown: unknown }>();
   return async (next, saved) => {
-    const { value, adjusted } = await saveAdminSettingChanges<T>(key, changedFields(saved, next));
+    const seen = (path: Path) => {
+      const known = told.get(keyOf(path));
+      return known && same(known.shown, valueAt(saved, path)) ? known.now : valueAt(saved, path);
+    };
+    const { value, adjusted } = await saveAdminSettingChanges<T>(key, changedFields(saved, next), seen).catch((error) => {
+      if (!(error instanceof SettingMoved)) throw error;
+      const list = error.fields.map(({ path, now }) => {
+        told.set(keyOf(path), { now, shown: valueAt(saved, path) });
+        const name = names.find(path);
+        return `${name?.label ?? path.join(" › ")} (maintenant : ${(name?.show ?? showValue)(now)})`;
+      });
+      throw new Error(`quelqu’un d’autre a changé entre-temps ${list.join(" ; ")}. Votre saisie est gardée. Enregistrer de nouveau remplace sa valeur par la vôtre.`);
+    });
+    told.clear();
     if (adjusted.length > 0) {
       const list = adjusted.map(({ path, saved: kept }) => {
         const name = names.find(path);

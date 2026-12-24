@@ -5,6 +5,8 @@ export function toastSaveError(error: unknown): false {
   const message = error instanceof Error
     ? error.message
     : (error as { message?: string } | null)?.message ?? String(error);
-  toast.error(`Rien n’a été enregistré : ${message}`);
+  // Sent and accepted, only not read back as sent: saying that nothing was saved would be false.
+  const sent = (error as Error | null)?.name === "SavedNotReread" || message.startsWith("Relecture différente");
+  toast.error(sent ? message : `Rien n’a été enregistré : ${message}`);
   return false;
 }

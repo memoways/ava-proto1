@@ -1,11 +1,13 @@
-import { Fragment, useState } from "react";
-import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { SEAT_FIELDS, SEAT_REASONS, type SeatNumberKey } from "@/components/admin/festival/seatsText";
+import { Fragment, useLayoutEffect, useState } from "react";
+import { SEAT_REASONS } from "@/components/admin/festival/seatsText";
 import type { useConcurrencyLimits } from "@/components/admin/festival/useConcurrencyLimits";
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { Fold } from "@/components/adminV2/Levels";
-import { SettingCard, SettingRow } from "@/components/adminV2/SettingRow";
-import { normalizeConcurrencyLimits } from "@/services/conversationSeats";
+import { SettingField } from "@/components/adminV2/SettingField";
+import { SettingCard } from "@/components/adminV2/SettingRow";
+import type { SettingForm } from "@/components/adminV2/settingForm";
+import { AmountBars } from "./AmountBars";
+import { showStations } from "./festivalGuards";
 
 export type Seats = ReturnType<typeof useConcurrencyLimits>;
 
@@ -15,16 +17,28 @@ function since(iso: string): string {
 }
 
 /** The declared stations: their name, what they do now, their secret link. */
-export function StationsCard({ seats }: { seats: Seats }) {
-  const { value, saved, links, occupancy, occupancyError, live, setStationLabel, addStation, renewStation, removeStation, copy } = seats;
+export function StationsCard({ seats, form }: { seats: Seats; form: SettingForm }) {
+  const { value, saved, links, linkCodes, occupancy, occupancyError, live, setStationLabel, addStation, renewStation, removeStation, copy } = seats;
   // Not the page's draft: the link itself, which works once its code is saved.
   const pending = (id: string) => saved.stations.find((station) => station.id === id)?.codeHash !== value.stations.find((station) => station.id === id)?.codeHash;
 
+  // A link whose code was undone, or replaced by a colleague's, opens nothing: it is no longer shown.
+  // Found by its code: a new station takes another identifier when a colleague used it first.
+  const link = (id: string) => {
+    const code = value.stations.find((station) => station.id === id)?.codeHash;
+    return links[Object.keys(linkCodes).find((key) => linkCodes[key] === code) ?? ""];
+  };
+  const { names } = form;
+  useLayoutEffect(() => { names.set(["stations"], { label: "Stations", show: showStations }); }, [names]);
+
   const now = (id: string) => {
     if (pending(id)) return <span className="adm2-tag adm2-tag-watch">À enregistrer</span>;
+    // The last seats read say nothing about now once a reading failed.
+    if (occupancyError) return <span className="adm2-tag">Non lu</span>;
     const seat = live.find((entry) => entry.stationId === id);
     if (seat) return <span className="adm2-tag adm2-tag-ok">{since(seat.acquiredAt)}</span>;
-    return <span className="adm2-tag">{occupancy?.limits.enabled && !occupancyError ? "Libre" : "Non compté"}</span>;
+    if (!occupancy) return <span className="adm2-tag">…</span>;
+    return <span className="adm2-tag">{occupancy.limits.enabled ? "Libre" : "Non compté"}</span>;
   };
 
   return (
@@ -38,8 +52,8 @@ export function StationsCard({ seats }: { seats: Seats }) {
         <p className="adm2-empty">Aucune station : personne n’aura la vidéo quand les limites sont actives.</p>
       ) : (
         <div className="adm2-table-scroll">
-          <table className="adm2-table adm2-stations">
-            <thead><tr><th scope="col">Station</th><th scope="col">En ce moment</th><th scope="col">Lien secret</th><th scope="col"><span className="adm2-only-read">Actions</span></th></tr></thead>
+          <table className="adm2-table adm2-stations adm2-fes-stations">
+            <thead><tr><th scope="col">Station</th><th scope="col">En ce moment</th><th scope="col">Lien secret</th><th scope="col">Actions</th></tr></thead>
             <tbody>
               {value.stations.map((station) => (
                 <Fragment key={station.id}>
@@ -49,20 +63,20 @@ export function StationsCard({ seats }: { seats: Seats }) {
                       <div className="adm2-help">Identifiant {station.id}</div>
                     </td>
                     <td>{now(station.id)}</td>
-                    <td><span className="adm2-help">{links[station.id] ? "à copier maintenant" : "déjà donné"}</span></td>
+                    <td><span className="adm2-help">{link(station.id) ? "à copier maintenant" : "déjà donné"}</span></td>
                     <td>
                       <span className="adm2-actions">
-                        <button type="button" className="adm2-button" onClick={() => void renewStation(station.id)}>Nouveau lien</button>
+                        <button type="button" className="adm2-button" aria-label={`Nouveau lien pour ${station.label}`} onClick={() => void renewStation(station.id)}>Nouveau lien</button>
                         <button type="button" className="adm2-button adm2-button-quiet" aria-label={`Retirer ${station.label}`} onClick={() => removeStation(station.id)}>Retirer</button>
                       </span>
                     </td>
                   </tr>
-                  {links[station.id] && (
+                  {link(station.id) && (
                     <tr>
                       <td colSpan={4} className="adm2-station-link">
-                        <code className="adm2-link">{links[station.id]}</code>
+                        <code className="adm2-link">{link(station.id)}</code>
                         <span className="adm2-actions">
-                          <button type="button" className="adm2-button" onClick={() => copy(links[station.id])}>Copier</button>
+                          <button type="button" className="adm2-button" onClick={() => copy(link(station.id) ?? "")}>Copier</button>
                           <span className="adm2-help">{pending(station.id) ? "Enregistrer pour activer ce lien. " : ""}Il ne sera plus montré ensuite.</span>
                         </span>
                       </td>
@@ -77,7 +91,7 @@ export function StationsCard({ seats }: { seats: Seats }) {
       <Fold title="Installer ou libérer une tablette">
         <p className="adm2-help">
           Ouvrir le lien une fois sur la tablette : elle garde son code. Le lien n’est montré qu’à sa création ; enregistrer pour l’activer.
-          « Nouveau lien » invalide l’ancien. Sur la tablette, <code>?station=off</code> retire le code.
+          « Nouveau lien » et « Retirer » ne changent rien avant l’enregistrement ; ensuite, l’ancien lien ne marche plus. Sur la tablette, <code>?station=off</code> retire le code.
         </p>
       </Fold>
     </section>
@@ -89,7 +103,7 @@ const FIRST = 3;
 export function OccupancyCard({ seats }: { seats: Seats }) {
   const { occupancy, occupancyError, refreshOccupancy, live, liveVideo, liveVoice, stationLabel } = seats;
   const [all, setAll] = useState(false);
-  const today = Object.entries(occupancy?.today ?? {});
+  const today = Object.entries(occupancy?.today ?? {}).sort((a, b) => b[1] - a[1]);
   return (
     <section className="adm2-card" aria-labelledby="festival-occupancy">
       <div className="adm2-card-head">
@@ -97,8 +111,8 @@ export function OccupancyCard({ seats }: { seats: Seats }) {
         <button type="button" className="adm2-button adm2-button-quiet" aria-label="Actualiser l’occupation" onClick={refreshOccupancy}>Actualiser</button>
       </div>
       {occupancyError ? (
-        <p className="adm2-help">Occupation indisponible ({occupancyError}). La fonction SQL est peut-être encore à appliquer.</p>
-      ) : occupancy && (
+        <p role="alert" className="adm2-notice adm2-notice-bad">Occupation indisponible ({occupancyError}). La fonction SQL est peut-être encore à appliquer.</p>
+      ) : !occupancy ? <p className="adm2-help">Lecture de l’occupation…</p> : (
         <>
           <p><strong>Vidéo {liveVideo} / {occupancy.limits.videoMax} · Voix {liveVoice} / {occupancy.limits.voiceMax}</strong></p>
           {!occupancy.limits.enabled && <p className="adm2-help">Limites désactivées : rien n’est compté.</p>}
@@ -117,54 +131,35 @@ export function OccupancyCard({ seats }: { seats: Seats }) {
               {all ? "Montrer moins" : `Montrer les ${live.length} conversations`}
             </button>
           )}
-          <p className="adm2-help">
-            Aujourd’hui : {today.length === 0 ? "aucune demande comptée" : today.map(([reason, count]) => `${SEAT_REASONS[reason] ?? reason} ${count}`).join(" · ")}.
-            Relu toutes les 10 secondes.
-          </p>
+          <AmountBars title="Demandes d’aujourd’hui, par raison" color="var(--adm2-s7)" empty="Aucune demande comptée aujourd’hui."
+            items={today.map(([reason, count]) => ({ key: reason, label: SEAT_REASONS[reason] ?? reason, value: count, text: String(count) }))} />
+          <p className="adm2-help">Relu toutes les 10 secondes.</p>
         </>
       )}
     </section>
   );
 }
 
-/** Names of the new admin (docs/inventaire_reglages_admin.json) and units. */
-const SEAT_LABELS: Record<SeatNumberKey, { label: string; unit?: string }> = {
-  videoMax: { label: "Places vidéo", unit: "places" },
-  voiceMax: { label: "Places voix", unit: "places" },
-  leaseSeconds: { label: "Libérer une place après", unit: "s" },
-  stationStartsPer10Min: { label: "Départs vidéo par station en 10 min" },
-};
-
-export function SeatLimitsCard({ seats }: { seats: Seats }) {
-  const { value, saved, setValue, setNumber, dirty, saving, save } = seats;
-  const row = ({ key, help }: (typeof SEAT_FIELDS)[number]) => {
-    const { label, unit } = SEAT_LABELS[key];
-    return (
-      <SettingRow key={key} label={label} help={help} changed={value[key] !== saved[key]}>
-        {(field) => (
-          <>
-            <input {...field} className="adm2-input" type="number" inputMode="numeric" value={value[key]}
-              onChange={(event) => setNumber(key, event.target.value)} onBlur={() => setValue((current) => normalizeConcurrencyLimits(current))} />
-            {unit && <span className="adm2-unit">{unit}</span>}
-          </>
-        )}
-      </SettingRow>
-    );
-  };
-  const essential = SEAT_FIELDS.filter(({ key }) => key === "videoMax" || key === "voiceMax");
-  const delays = SEAT_FIELDS.filter((field) => !essential.includes(field));
+export function SeatLimitsCard({ form }: { form: SettingForm }) {
   return (
     <SettingCard title="Places simultanées" help={<>
       Désactivé, rien ne change. Activé, la vidéo est réservée aux stations déclarées ; au-delà des places vidéo, l’appel part en voix ;
       au-delà des places voix, le joueur lit « La ligne de [personnage] est occupée ». Une conversation en cours n’est jamais coupée.
     </>}>
-      <SettingRow label="Limiter les conversations simultanées" help="Réserve la vidéo aux stations et compte les places." changed={value.enabled !== saved.enabled}>
-        {(field) => <input {...field} type="checkbox" role="switch" className="adm2-switch" checked={value.enabled}
-          onChange={(event) => { const enabled = event.target.checked; setValue((current) => ({ ...current, enabled })); }} />}
-      </SettingRow>
-      {essential.map(row)}
-      <Fold title="Délais des places" count={delays.length} changed={delays.filter(({ key }) => value[key] !== saved[key]).length}>{delays.map(row)}</Fold>
-      <div className="adm2-actions adm2-actions-end"><SaveButton size="default" dirty={dirty} saving={saving} onClick={() => void save()} /></div>
+      <SettingField form={form} id="festival-limites-actives" path={["enabled"]} />
+      <SettingField form={form} id="festival-places-video" path={["videoMax"]} />
+      <SettingField form={form} id="festival-places-voix" path={["voiceMax"]} />
     </SettingCard>
+  );
+}
+
+export function SeatDelays({ form }: { form: SettingForm }) {
+  return (
+    <Fold title="Délais des places" count={2} changed={form.count(["leaseSeconds"], ["stationStartsPer10Min"])}>
+      <section className="adm2-card" aria-label="Délais des places">
+        <SettingField form={form} id="festival-liberation" path={["leaseSeconds"]} />
+        <SettingField form={form} id="festival-demarrages-station" path={["stationStartsPer10Min"]} />
+      </section>
+    </Fold>
   );
 }
