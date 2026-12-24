@@ -1,6 +1,6 @@
 # Prompt de reprise — Nouvel admin d'Ava, lot 2 : nouveau cadre
 
-**Lancé et livré le 23 décembre 2026.** Suite : [lot 3](prompt_reprise_admin_v2_lot_3.md).
+**Lancé et livré le 23 décembre 2026.** Suite : [un seul prompt jusqu'à la fin](prompt_admin_v2_jusqu_au_bout.md).
 
 ## Cadrage (23 décembre)
 
