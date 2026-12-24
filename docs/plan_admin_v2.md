@@ -7,9 +7,10 @@ Approuvé par Ulrich le 23 décembre 2026 (main `81b6eac1`). Remplace les lots B
 fois, réglages du personnage rangés dans Game Master, fonctions perdues dans Surveillance et les écrans vidéo
 ([maquette V4](maquettes/admin_v4.html), [réglages](inventaire_reglages_admin.md),
 [fonctions](inventaire_fonctions_admin.md), [captures](captures/admin_maquette_v4/)). **Maquette V4 validée par Ulrich le
-23 décembre** : l'accord porte sur le rangement, pas sur chaque détail. Restent les 5 essais de Romed et Benoît.
+23 décembre** : l'accord porte sur le rangement, pas sur chaque détail. Reste l'avis de Romed et Benoît sur le menu
+([page Notion](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a)).
 **Lots 1 et 2 livrés le 23 décembre** ([lot 1](#lot-1--ce-quil-a-livré), [lot 2](#lot-2--ce-quil-a-livré)). Suite :
-[lot 3](prompt_reprise_admin_v2_lot_3.md), seulement quand les essais de Romed et Benoît sont connus.
+[lot 3](prompt_reprise_admin_v2_lot_3.md), quand leurs réponses sont connues, ou plus tôt si Ulrich le dit.
 **Harmonisation sur la V4 livrée le 23 décembre**, à la demande d'Ulrich, avant ces essais ([détail](#harmonisation-sur-la-v4--ce-quelle-a-livré)) :
 habillage commun des 38 panneaux, Décisions vidéo et Festival & places refaites. Les essais peuvent encore les corriger.
 
@@ -358,12 +359,8 @@ Tout se voit seulement dans le nouvel admin.
 - **Défaut trouvé, déjà présent, non corrigé** : si les places ne se lisent pas en base, l'écran montre les valeurs par défaut,
   modifiables, sans le dire.
 
-## Essais de la maquette (Romed et Benoît, 25 au 29 décembre)
+## Avis de Romed et Benoît sur le menu (24 au 29 décembre)
 
-Ouvrir `docs/maquettes/admin_v4.html` dans un navigateur, puis « Faire les 5 essais » en haut à droite. La maquette donne la
-consigne, chronomètre et dit quand c'est trouvé. Noter, pour chaque essai : trouvé ou non, temps, premier endroit regardé.
-
-1. Trouver la durée maximale de l'appel. 2. Passer tous les nouveaux appels en voix. 3. Changer la phrase d'accueil d'Emma.
-4. Ouvrir l'anglais au public. 5. Couper la note des vidéos pendant l'appel (un mode de test).
-
-Un essai raté ou long de plus d'une minute change la maquette avant le lot 3.
+Demande et réponses : [page Notion](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a), rien à remplir ici. Quatre réglages à trouver dans le nouvel
+admin en ligne, sans rien modifier : durée maximale de l'appel, phrase d'accueil d'Emma, tout le monde en voix, anglais ouvert au
+public. Le cinquième essai de la maquette (couper la note des vidéos) est retiré : la page « Modes de test » n'est pas encore dans le menu.

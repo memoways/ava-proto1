@@ -1,21 +1,10 @@
 # Prompt de reprise — Nouvel admin d'Ava, lot 3 : pages pour Soleure
 
-**À lancer les 26-27 décembre 2026, à deux conditions** : les lots 1 et 2 sont fusionnés et sans défaut connu ; les résultats des essais
-de Romed et Benoît sont écrits ci-dessous. S'ils manquent, le dire et s'arrêter : ces essais peuvent changer la maquette.
+**À lancer quand les lots 1 et 2 sont fusionnés sans défaut connu et que Romed et Benoît ont répondu**, ou plus tôt si Ulrich dit de
+commencer sans leurs réponses. Les réponses sont dans la [page Notion du menu](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a) (workspace Gamilab) :
+**les y lire soi-même**, avec les commentaires. Ne rien demander à Ulrich de recopier. Si une partie est vide, le dire en une phrase.
 
-## Retours des essais à remplir
-
-Pour chaque essai : trouvé ou non, temps, premier endroit regardé. Consignes : fin de `docs/plan_admin_v2.md`.
-
-| Essai | Romed | Benoît |
-|---|---|---|
-| 1. Durée maximale de l'appel | | |
-| 2. Tous les nouveaux appels en voix | | |
-| 3. Phrase d'accueil d'Emma | | |
-| 4. Ouvrir l'anglais au public | | |
-| 5. Couper la note des vidéos pendant l'appel | | |
-
-Un essai raté ou long de plus d'une minute change la maquette avant le code.
+Un réglage « pas trouvé », ou trouvé en cherchant, se corrige dans le menu avant de refaire la page concernée.
 
 ---
 

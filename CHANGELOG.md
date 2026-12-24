@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Demandes d'information dans Notion] — 2026-12-24
+
+### Changed
+- Avis de Romed et Benoît sur le menu du nouvel admin : demandé et rempli dans une page Notion, plus dans un tableau Markdown. Le prompt du lot 3 y lit les réponses.
+- `AGENTS.md` : toute information demandée à une personne passe par une page Notion, jamais par un fichier du dépôt.
+
 ## [Nouvel admin, harmonisation sur la V4] — 2026-12-23
 
 ### Added
