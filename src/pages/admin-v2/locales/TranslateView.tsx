@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { LINE_CHARACTERS, useCharacterLines, useQuestionnaireLines, useVideoTexts, type LineCharacter } from "@/components/admin/locales/useLineTranslations";
+import { useCharacterLines, useQuestionnaireLines, useVideoTexts } from "@/components/admin/locales/useLineTranslations";
 import type { useLocalePublication } from "@/components/admin/locales/useLocalePublication";
 import { ALL_SCREENS, canMoveTo, SCREENS, STATE_FILTERS, useUiTranslations, type StateFilter } from "@/components/admin/locales/useUiTranslations";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
@@ -8,6 +8,9 @@ import { HelpTip } from "@/components/adminV2/HelpTip";
 import { Fold } from "@/components/adminV2/Levels";
 import { Segments } from "@/components/adminV2/Segments";
 import { useConfirm } from "@/components/adminV2/useConfirm";
+import { closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
+import { displayNameForCharacter } from "@/services/characterRegistry";
+import { SETTING_CHARACTERS, type SettingCharacter } from "@/services/characterSettings";
 import { DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, TRANSLATION_STATUS_LABELS, VIDEO_TEXT_FIELD_LABELS, type Locale, type TranslatableLocale, type TranslationRow } from "@/services/locale";
 import { formatUsd } from "@/services/locale/translationDrafts";
 import { LOCALE_CHOICES } from "./localeChoices";
@@ -239,18 +242,24 @@ function Sentences({ state, locale, words, counts, choice, nameOf, rowsOf = () =
   );
 }
 
+const count = (number: number, word: string) => `${number} ${word}${number > 1 ? "s" : ""}`;
 const validatedOf = (lines: Lines["lines"]) => lines.filter((line) => line.row?.status === "validated").length;
 
 function CharacterLines({ locale, refresh }: ListProps) {
   const name = LOCALE_ADMIN_NAMES[locale].toLowerCase();
-  const state = useCharacterLines({ locale, refresh, keepDrafts: true, label: `Répliques des personnages, ${name}` });
+  const state = useCharacterLines({ locale, refresh, keepDrafts: true, everyone: true, label: `Répliques des personnages, ${name}` });
   const { character, setCharacter, lines, missing } = state;
   return (
     <TextCard id="langues-traduction-repliques" title="Répliques scriptées" locale={locale} intro="Phrases écrites d’avance : décrochage, rappel, secours en cas de panne." warning="Une réplique validée est dite aussitôt, production comprise.">
       <Sentences
         state={state} locale={locale} nameOf={(line) => `Traduction de « ${line.french} »`}
-        choice={<p><Segments<LineCharacter> label="Personnage des répliques" options={LINE_CHARACTERS.map(({ key, name: label }) => ({ value: key, label }))} value={character} onChange={setCharacter} /></p>}
-        counts={`${lines.length} répliques, ${validatedOf(lines)} validées, ${missing.length} manquantes.`}
+        choice={(
+          <>
+            <div><Segments<SettingCharacter> label="Personnage des répliques" options={SETTING_CHARACTERS.map((key) => ({ value: key, label: displayNameForCharacter(key) }))} value={character} onChange={setCharacter} /></div>
+            {closedInGame(character) ? <p className="adm2-help">Inactif : pas encore ouvert dans le jeu. Seule sa phrase d’accueil se traduit déjà ; ses phrases de rappel et de secours ne sont pas écrites.</p> : null}
+          </>
+        )}
+        counts={`${count(lines.length, "réplique")}, ${count(validatedOf(lines), "validée")}, ${count(missing.length, "manquante")}.`}
         words={{
           drafts: "Brouillons des répliques", missing: "manquantes", missingOne: "Manquante", save: "Enregistrer les répliques", unread: "Traductions illisibles : rechargez la page.",
           empty: "Aucune réplique pour ce personnage. Elles apparaîtront quand sa phrase d’accueil sera écrite.",
@@ -268,7 +277,7 @@ function Questions({ locale, refresh }: ListProps) {
     <TextCard id="langues-traduction-questionnaire" title="Questions du questionnaire" locale={locale} intro="Les questions écrites dans la page Questionnaires." warning="Une question validée est posée aussitôt, production comprise.">
       <Sentences
         state={state} locale={locale} nameOf={(line) => `Traduction de « ${line.french} »`}
-        counts={`${state.lines.length} questions, ${validatedOf(state.lines)} validées, ${state.missing.length} manquantes.`}
+        counts={`${count(state.lines.length, "question")}, ${count(validatedOf(state.lines), "validée")}, ${count(state.missing.length, "manquante")}.`}
         words={{
           drafts: "Brouillons des questions", missing: "manquantes", missingOne: "Manquante", save: "Enregistrer les questions", unread: "Traductions illisibles : rechargez la page.",
           empty: "Aucune question écrite.",

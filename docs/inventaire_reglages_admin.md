@@ -159,6 +159,7 @@ permet seulement de l'enlever. Les 3 champs de l'ancien validateur se modifient 
 
 ### Max et Emma écrits en dur
 
+Relevé du 23 décembre ; fait pour le nouvel admin le 24 ([ce qui reste à Max et Emma](plan_admin_v2.md#étape-6--ava-et-léo-ce-quelle-a-livré)).
 À ouvrir aux quatre personnages, inactifs pour Ava et Léo : `deviceServices.ts:46`, `locale/services.ts:35`, `locale/avatars.ts:33`,
 `finishLanguage.ts:33`, `effectiveVoice.ts:23`, `experienceOrchestration.ts:404`, `evalJudgeScoring.ts:106`, et les écrans
 `CharacterLinesPanel.tsx:26`, `GameMasterConfigTab.tsx:71`, `CharacterRuntimeSettingsTab.tsx:260,378,400`, `TTSConfigTab.tsx:58`,

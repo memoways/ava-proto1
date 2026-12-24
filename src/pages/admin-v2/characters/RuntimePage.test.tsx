@@ -102,6 +102,19 @@ describe("Personnages › Réglages, nouvel admin", () => {
     expect(saved("ava")).toMatchObject({ opening_line: "Bonjour, ici Ava.", enabled: false });
   });
 
+  it("laisse régler le tempérament d'Ava comme celui de Max, sans toucher aux autres", async () => {
+    await open();
+    const before = fakeRow(SPEECH, TEST_ENVIRONMENT) as { pacing?: Record<string, unknown> };
+    expect(await sheet("Ava").findByText("Préparé d’avance : le jeu ne fait pas encore parler Ava.")).toBeInTheDocument();
+    const field = within(screen.getByRole("region", { name: "Tempérament vocal en jeu" })).getAllByRole("combobox")[0] as HTMLSelectElement;
+    fireEvent.change(field, { target: { value: String([...field.options].findIndex((option) => !option.selected)) } });
+    await saveFromBar();
+    const after = fakeRow(SPEECH, TEST_ENVIRONMENT) as { pacing: Record<string, unknown> };
+    expect(Object.keys(after.pacing)).toEqual([...Object.keys(before.pacing ?? {}), "ava"]);
+    // The version of the row is written by the code at each save.
+    expect({ ...after, pacing: null, version: null }).toEqual({ ...before, pacing: null, version: null });
+  });
+
   it("garde fermé un personnage complet que le jeu n'accepte pas encore", async () => {
     reset();
     setFakeTable("characters", ["Max", "Emma", "Ava"].map((name) => ({ id: `n-${name.toLowerCase()}`, name })));

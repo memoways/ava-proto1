@@ -1,9 +1,16 @@
+**Nouvel admin, étape 6 : Ava et Léo préparables, chantier terminé (24 décembre, sur main, non publié)** :
+les quatre personnages dans Appareils, Langues, Voix, Avatars vidéo, Essais, Notation et Comparer ; Ava et Léo « Inactif », activation fermée.
+Même objet enregistré pour Max et Emma, aucune entrée en plus tant que rien n'est préparé ; l'admin classique garde ces entrées. Le code
+en ligne les ignore. Ulrich a levé le 24 l'attente du 30 décembre pour le développement et la fusion ; **aucune publication avant le 29 au
+soir, et seulement avec son accord**. **Non vu** : vraie tablette, lecteur d'écran, vraies données. **À faire** : publication, puis avis de
+Romed et Benoît. L'ouverture d'Ava et Léo dans le jeu est un chantier séparé, à dater par Ulrich.
+[Détail](plan_admin_v2.md#étape-6--ava-et-léo-ce-quelle-a-livré).
+
 **Nouvel admin, étapes 4, 5 et 7 : toutes les pages refaites (24 décembre, sur main, non publié)** :
 Parties, Questionnaires, Alertes & latences, Coûts, Essais, Traces & notation, Voix & écoute, Avatars vidéo, Modèles & mémoire. Même logique
 et même objet enregistré que l'admin classique, toujours par défaut. « Différent de la production ? » sur les pages de réglages. Un réglage
 changé entre-temps par une autre personne n'est plus écrasé sans être montré. **Non vu** : vraie tablette, lecteur d'écran, vraies données,
-essai d'avatar, notation et index réels. **À faire** : étape 6 (Ava et Léo dans Appareils et Langues) à partir du 30 décembre, puis avis de
-Romed et Benoît. [Avancement](prompt_admin_v2_jusqu_au_bout.md).
+essai d'avatar, notation et index réels. **Suite** : ci-dessus. [Avancement](prompt_admin_v2_jusqu_au_bout.md).
 
 **Nouvel admin, étapes 2 et 3 : expérience complète (24 décembre, sur main, non publié)** :
 Personnages (cinq onglets), Appel & rythme, Game Master, Modes de test, Cinématiques & extraits, plus Mode d'emploi et Comparer. Même logique et

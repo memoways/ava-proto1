@@ -3,7 +3,9 @@ import { toast } from "sonner";
 import { useVoiceProfiles } from "@/components/admin/EffectiveVoiceSummary";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import type { SaveDraft } from "@/components/admin/unsaved/draftOptions";
+import { DEVICE_CHARACTERS } from "@/components/admin/characters/preparedCharacters";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import type { SettingCharacter } from "@/services/characterSettings";
 import type { DeviceClass } from "@/services/deviceClass";
 import {
   TTS_PROVIDER_LABELS,
@@ -23,8 +25,14 @@ import { getCharacterVoices, loadCharacterVoicesFromDB, type CharacterVoiceCatal
 import { getActiveProviderId, loadActiveProviderFromDB, setActiveProvider } from "@/services/tts/providerSettings";
 import type { TTSProviderId } from "@/services/tts/types";
 
+interface Options {
+  saveChanged?: SaveDraft<DeviceServicesSettings>;
+  /** Also reads the voices of Ava and Léo. */
+  everyone?: boolean;
+}
+
 /** Settings of each device and what they play, shared by the two admins. */
-export function useDeviceSettings({ saveChanged }: { saveChanged?: SaveDraft<DeviceServicesSettings> } = {}) {
+export function useDeviceSettings({ saveChanged, everyone }: Options = {}) {
   const [value, setValue] = useState<DeviceServicesSettings>(getDeviceServices);
   const [saved, setSaved] = useState(value);
   const [legacyFormat, setLegacyFormat] = useState(false);
@@ -33,7 +41,7 @@ export function useDeviceSettings({ saveChanged }: { saveChanged?: SaveDraft<Dev
   const [sttProvider, setSttProvider] = useState(() => getSTTSettings().activeProvider);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const { profiles } = useVoiceProfiles();
+  const { profiles } = useVoiceProfiles({ everyone });
 
   useEffect(() => {
     let active = true;
@@ -63,18 +71,18 @@ export function useDeviceSettings({ saveChanged }: { saveChanged?: SaveDraft<Dev
   const patch = (device: DeviceClass, next: Partial<DeviceServiceSettings>) =>
     setValue((current) => ({ ...current, [device]: { ...current[device], ...next } }));
 
-  const setEngine = (device: DeviceClass, character: VoiceCharacter, engine: TTSProviderId | null) =>
+  const setEngine = (device: DeviceClass, character: SettingCharacter, engine: TTSProviderId | null) =>
     setValue((current) => {
       const previous = current[device].characters[character];
       // A former typed voice only makes sense for its own engine.
-      const legacyVoiceId = engine && engine === previous.ttsProvider ? previous.legacyVoiceId : "";
-      return {
+      const legacyVoiceId = engine && engine === previous?.ttsProvider ? previous.legacyVoiceId : "";
+      return DEVICE_CHARACTERS.keep({
         ...current,
         [device]: {
           ...current[device],
           characters: { ...current[device].characters, [character]: { ttsProvider: engine, legacyVoiceId } },
         },
-      };
+      });
     });
 
   const adoptCatalogueVoice = (device: DeviceClass, character: VoiceCharacter) =>

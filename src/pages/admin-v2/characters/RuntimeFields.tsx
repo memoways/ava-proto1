@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
 import { activationBlock, closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
-import { isVoiceCharacter } from "@/components/admin/characters/runtime/characterProfile";
 import { nextDesktopCall } from "@/components/admin/characters/runtime/characterVideo";
 import type { CharacterRuntime } from "@/components/admin/characters/runtime/useCharacterRuntime";
 import { SelectInput, SettingField } from "@/components/adminV2/SettingField";
 import type { SettingForm } from "@/components/adminV2/settingForm";
 import { adminTabPath } from "@/services/adminNavigation";
+import { settingCharacter } from "@/services/characterSettings";
 import { DEVICE_CLASSES, DEVICE_CLASS_LABELS } from "@/services/deviceClass";
 import { AVATAR_LABELS, ENGINE_LABELS } from "@/services/effectiveVoice";
 import { describeCurrentEffectiveVoice } from "@/services/effectiveVoiceCurrent";
@@ -80,11 +80,13 @@ export function VoiceNotice({ name, entry: { profile, view }, unread }: Characte
 /** What the game plays first on each device, with the choices on screen. */
 export function PlayedVoice({ entry: { profile, view }, runtime, short }: CharacterProps & { short?: boolean }) {
   const key = profile.character_key;
-  if (!isVoiceCharacter(key)) return <p className="adm2-help">Le jeu ne fait pas encore parler ce personnage.</p>;
+  const known = settingCharacter(key);
+  if (!known) return null;
+  const closed = closedInGame(key);
   const avatar = withCharacterVideoChoice(runtime.avatarSettings, key, view.videoChoice);
   const played = DEVICE_CLASSES.map((device) => ({
     device: DEVICE_CLASS_LABELS[device],
-    voice: describeCurrentEffectiveVoice(device, key, { ttsProvider: profile.tts_provider, ttsVoiceId: profile.tts_voice_id }, { avatar }),
+    voice: describeCurrentEffectiveVoice(device, known, { ttsProvider: profile.tts_provider, ttsVoiceId: profile.tts_voice_id }, { avatar }),
   }));
   if (short) {
     const speakers = new Map<string, string[]>();
@@ -92,9 +94,14 @@ export function PlayedVoice({ entry: { profile, view }, runtime, short }: Charac
       const speaker = voice.speaker === "avatar" && voice.avatarProvider ? `voix de ${AVATAR_LABELS[voice.avatarProvider]}` : ENGINE_LABELS[voice.engine as TTSProviderId] ?? voice.engine;
       speakers.set(speaker, [...(speakers.get(speaker) ?? []), device.toLowerCase()]);
     }
-    return <p className="adm2-help"><strong>Joué :</strong> {[...speakers].map(([speaker, devices]) => (speakers.size === 1 ? `${speaker}, sur tous les appareils` : `${speaker} (${devices.join(", ")})`)).join(" ; ")}</p>;
+    return <p className="adm2-help"><strong>{closed ? "Prévu, pas encore ouvert dans le jeu" : "Joué"} :</strong> {[...speakers].map(([speaker, devices]) => (speakers.size === 1 ? `${speaker}, sur tous les appareils` : `${speaker} (${devices.join(", ")})`)).join(" ; ")}</p>;
   }
-  return <ul className="adm2-lines">{played.map(({ device, voice: { summary } }) => <li key={device}><strong>{device} :</strong> {summary}</li>)}</ul>;
+  return (
+    <>
+      {closed ? <p className="adm2-help">Prévu : le jeu ne fait pas encore parler ce personnage.</p> : null}
+      <ul className="adm2-lines">{played.map(({ device, voice: { summary } }) => <li key={device}><strong>{device} :</strong> {summary}</li>)}</ul>
+    </>
+  );
 }
 
 export function VideoServiceField({ name, entry: { profile, view }, form, stacked }: CharacterProps & { stacked?: boolean }) {
@@ -115,7 +122,7 @@ export function VideoServiceField({ name, entry: { profile, view }, form, stacke
 export function NextCall({ entry: { profile, view }, runtime }: CharacterProps) {
   return (
     <p className="adm2-help">
-      <strong>Prochain appel sur ordinateur :</strong> {nextDesktopCall(runtime.avatarSettings, profile.character_key, view.videoChoice, getOutputSettings().mode)}
+      <strong>{closedInGame(profile.character_key) ? "Prévu sur ordinateur" : "Prochain appel sur ordinateur"} :</strong> {nextDesktopCall(runtime.avatarSettings, profile.character_key, view.videoChoice, getOutputSettings().mode)}
     </p>
   );
 }

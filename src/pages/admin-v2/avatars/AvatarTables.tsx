@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ANAM_CUE_LABELS, ANAM_EMOTION_LABELS } from "@/components/admin/avatars/avatarLabels";
 import type { VoiceProfiles } from "@/components/admin/EffectiveVoiceSummary";
+import { CharacterName, plannedVoice } from "@/components/adminV2/CharacterName";
 import { settingFact, type SettingId } from "@/components/adminV2/facts";
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { SettingField, type FieldOption } from "@/components/adminV2/SettingField";
@@ -9,7 +10,7 @@ import type { Confirm } from "@/components/admin/unsaved/draftOptions";
 import { adminTabPath } from "@/services/adminNavigation";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 import { DEVICE_CLASSES, DEVICE_CLASS_LABELS, type DeviceClass } from "@/services/deviceClass";
-import { VOICE_CHARACTERS, type VoiceCharacter } from "@/services/deviceServices";
+import { SETTING_CHARACTERS, type SettingCharacter } from "@/services/characterSettings";
 import { describeCurrentEffectiveVoice, type EffectiveVoiceOverrides } from "@/services/effectiveVoiceCurrent";
 import { TAVUS_AVATAR_CHARACTERS, type StreamingAvatarSettings } from "@/services/streamingAvatar";
 import { ANAM_CUE_TAGS, ANAM_DEFAULT_EMOTION_CUES, ANAM_PERFORMANCE_EMOTIONS, ANAM_SMILING_CUE_TAGS } from "../../../../supabase/functions/_shared/streamingAvatarRequest";
@@ -17,11 +18,12 @@ import { tavusFaces, tavusTones, tavusVoices } from "../characters/RuntimeText";
 import { withVideo } from "./avatarFields";
 
 export function PlayedVoices({ settings, profiles, ready }: { settings: StreamingAvatarSettings; profiles: VoiceProfiles; ready: boolean }) {
-  const cell = (device: DeviceClass, character: VoiceCharacter, overrides: EffectiveVoiceOverrides) => {
+  const cell = (device: DeviceClass, character: SettingCharacter, overrides: EffectiveVoiceOverrides) => {
     if (!ready) return "…";
     const profile = profiles[character];
     if (!profile) return "Fiche non lue : voix inconnue.";
-    return describeCurrentEffectiveVoice(device, character, profile, overrides).summary;
+    const voice = describeCurrentEffectiveVoice(device, character, profile, overrides);
+    return plannedVoice(character, [voice], voice.summary);
   };
   const lines: Array<{ name: string; device: DeviceClass; overrides: EffectiveVoiceOverrides }> = [
     { name: "Avec la vidéo allumée, sur ordinateur", device: "desktop", overrides: withVideo(settings) },
@@ -37,18 +39,17 @@ export function PlayedVoices({ settings, profiles, ready }: { settings: Streamin
       </div>
       <div className="adm2-table-scroll">
         <table className="adm2-table">
-          <thead><tr><th scope="col">Appareil</th>{VOICE_CHARACTERS.map((character) => <th key={character} scope="col">{displayNameForCharacter(character)}</th>)}</tr></thead>
+          <thead><tr><th scope="col">Appareil</th>{SETTING_CHARACTERS.map((character) => <th key={character} scope="col"><CharacterName id={character} /></th>)}</tr></thead>
           <tbody>
             {lines.map(({ name, device, overrides }) => (
               <tr key={name}>
                 <th scope="row">{name}</th>
-                {VOICE_CHARACTERS.map((character) => <td key={character}>{cell(device, character, overrides)}</td>)}
+                {SETTING_CHARACTERS.map((character) => <td key={character}>{cell(device, character, overrides)}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="adm2-help">Ava et Léo n’y sont pas : le jeu ne calcule cette voix que pour Max et Emma.</p>
     </section>
   );
 }

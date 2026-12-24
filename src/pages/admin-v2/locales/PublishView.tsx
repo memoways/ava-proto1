@@ -6,8 +6,11 @@ import { Segments } from "@/components/adminV2/Segments";
 import { SettingField } from "@/components/adminV2/SettingField";
 import type { SettingForm } from "@/components/adminV2/settingForm";
 import { useConfirm } from "@/components/adminV2/useConfirm";
+import { closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
+import { displayNameForCharacter } from "@/services/characterRegistry";
+import { SETTING_CHARACTERS } from "@/services/characterSettings";
 import {
-  DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, LOCALE_NATIVE_NAMES, LOCALE_STATUSES, LOCALE_STATUS_LABELS, LOCALE_VOICE_CHARACTERS, LOCALES,
+  DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, LOCALE_NATIVE_NAMES, LOCALE_STATUSES, LOCALE_STATUS_LABELS, LOCALES,
   isTranslatableLocale, nonBlockingGapMessage, publicGateGapMessage,
   type GateItem, type Locale, type LocaleServicesSettings, type TranslatableLocale,
 } from "@/services/locale";
@@ -17,7 +20,6 @@ import { listeningEffect } from "@/services/localeServicesSummary";
 
 /** At most this many texts are listed per group; the rest is counted. */
 const LISTED = 200;
-const NAMES = { max: "Max", emma: "Emma" } as const;
 
 interface Props {
   publication: ReturnType<typeof useLocalePublication>;
@@ -58,7 +60,7 @@ export function PublishView({ publication, services, form, locale, setLocale, sh
                   const french = code === DEFAULT_LOCALE;
                   const check = checks[code];
                   const refused = saved[code] !== "public" && (translationRows === null || check?.ok === false);
-                  const own = LOCALE_VOICE_CHARACTERS.filter((character) => Object.keys(services[code].characters[character].voices).length > 0);
+                  const own = SETTING_CHARACTERS.filter((character) => Object.keys(services[code].characters[character]?.voices ?? {}).length > 0);
                   return (
                     <tr key={code} data-testid={`locale-${code}`}>
                       <th scope="row">{LOCALE_ADMIN_NAMES[code]}{LOCALE_NATIVE_NAMES[code] === LOCALE_ADMIN_NAMES[code] ? null : <p className="adm2-help">{LOCALE_NATIVE_NAMES[code]}</p>}</th>
@@ -73,7 +75,7 @@ export function PublishView({ publication, services, form, locale, setLocale, sh
                       </td>
                       <td><Progress report={isTranslatableLocale(code) ? gateReports?.[code] ?? null : null} french={french} /></td>
                       <td>{listeningEffect(code, services[code].stt.languageCode).text}</td>
-                      <td>{french ? "Voix du personnage" : own.length > 0 ? `Voix de la langue : ${own.map((character) => NAMES[character]).join(", ")}` : "Voix françaises"}</td>
+                      <td>{french ? "Voix du personnage" : own.length > 0 ? `Voix de la langue : ${own.map((character) => `${displayNameForCharacter(character)}${closedInGame(character) ? " (inactif)" : ""}`).join(", ")}` : "Voix françaises"}</td>
                       <td>{french ? null : <button type="button" className="adm2-button" aria-label={`Traduire : ${LOCALE_ADMIN_NAMES[code]}`} onClick={() => show("traduire", code)}>Traduire</button>}</td>
                     </tr>
                   );

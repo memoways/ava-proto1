@@ -6,7 +6,7 @@ import { SelectInput } from "@/components/adminV2/SettingField";
 import { adminV2TabPath } from "@/services/adminV2Menu";
 import { EVAL_PROMPT_VARIANTS, type EvalLiveSnapshot, type EvalPromptVariant } from "@/services/evalJudgePipeline";
 import type { EvalCharacterFilter } from "@/services/evalJudgeRunner";
-import { decimal, plain, type Judge } from "./scoringWords";
+import { decimal, plain, TESTED_CHARACTERS, type Judge } from "./scoringWords";
 
 const USED: Array<[string, (live: EvalLiveSnapshot, model: string) => string, "llm" | "rag"]> = [
   ["Modèle du personnage", (_live, model) => model, "llm"],
@@ -57,7 +57,7 @@ export function ScoringSetup({ judge }: { judge: Judge }) {
         <Segments<EvalRunMode> label="Comparaison" value={mode} onChange={judge.setMode} options={[{ value: "compare", label: "Référence contre candidat" }, { value: "ofat", label: "Un levier à la fois" }]} />
         <div>
           <label htmlFor={characters}>Personnages testés</label>
-          <div><SelectInput id={characters} value={judge.characterFilter} options={[{ value: "all", label: "Max et Emma" }, { value: "max", label: "Max seulement" }, { value: "emma", label: "Emma seulement" }]} onChange={(value) => judge.setCharacterFilter(value as EvalCharacterFilter)} /></div>
+          <div><SelectInput id={characters} value={judge.characterFilter} options={TESTED_CHARACTERS} onChange={(value) => judge.setCharacterFilter(value as EvalCharacterFilter)} /></div>
         </div>
         {mode === "compare" ? (
           <div>

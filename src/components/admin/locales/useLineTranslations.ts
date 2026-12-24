@@ -4,7 +4,9 @@ import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import { supabase } from "@/integrations/supabase/client";
 import { scriptedCharacterSources } from "@/services/characterConversationContinuity";
-import { getCharacterRuntimeReadiness } from "@/services/experienceOrchestration";
+import { PREPARED_CHARACTERS, type PreparedCharacter, type SettingCharacter } from "@/services/characterSettings";
+import { displayNameForCharacter } from "@/services/characterRegistry";
+import { getCharacterRuntimeReadiness, listCharacterRuntimeProfiles } from "@/services/experienceOrchestration";
 import {
   CHARACTER_LINE_SCOPE, QUESTIONNAIRE_LINE_ENTITY, QUESTIONNAIRE_LINE_SCOPE, TRANSLATION_STATUS_LABELS, VIDEO_TEXT_SCOPE,
   characterLineField, characterLineRow, loadTranslationRowsForAdmin, questionnaireLineField, questionnaireLineRow, questionnaireLineSources,
@@ -133,9 +135,19 @@ function useLineTranslations<S extends LineSource>({ locale, refresh, keepDrafts
   };
 }
 
-/** Lines a character says without any model call (lot M4). */
-export function useCharacterLines({ label = "Répliques des personnages", ...options }: LineOptions) {
-  const [character, setCharacter] = useState<LineCharacter>("max");
+const ownOpeningLines = async (): Promise<Record<PreparedCharacter, string | null>> => {
+  const profiles = await listCharacterRuntimeProfiles();
+  return Object.fromEntries(PREPARED_CHARACTERS.map((key) => [key, profiles.find((profile) => profile.character_key === key)?.opening_line?.trim() || null])) as Record<PreparedCharacter, string | null>;
+};
+
+/**
+ * Lines a character says without any model call (lot M4). `everyone` (new admin): Ava and Léo too. The game
+ * has no recall or recovery line for them yet: only their own opening line can be translated ahead.
+ */
+export function useCharacterLines({ label = "Répliques des personnages", everyone = false, ...options }: LineOptions & { everyone?: boolean }) {
+  const [character, setCharacter] = useState<SettingCharacter>("max");
+  /** `null`: read, and refused. */
+  const [prepared, setPrepared] = useState<Record<PreparedCharacter, string | null> | null | undefined>();
   const [openingLines, setOpeningLines] = useState<Record<LineCharacter, string | null> | null>(null);
 
   useEffect(() => {
@@ -145,18 +157,30 @@ export function useCharacterLines({ label = "Répliques des personnages", ...opt
     return () => { active = false; };
   }, []);
 
-  const sources = useMemo(() => openingLines && LINE_CHARACTERS.flatMap(({ key }) => scriptedCharacterSources(key, openingLines[key])
-    .map((french) => ({ group: key, entity: key, stored: characterLineField(french), french, character: key }))), [openingLines]);
+  useEffect(() => {
+    if (!everyone) return;
+    let active = true;
+    void ownOpeningLines().catch(() => null).then((lines) => { if (active) setPrepared(lines); });
+    return () => { active = false; };
+  }, [everyone]);
 
-  return {
-    character, setCharacter,
-    ...useLineTranslations({
-      ...options, label, scope: CHARACTER_LINE_SCOPE, sources, group: character,
-      write: (line, value, origin) => characterLineRow({ character: line.character, french: line.french, locale: options.locale, value, origin }),
-      draft: (french) => generateLineDrafts(french, LINE_CHARACTERS.find((item) => item.key === character)!.name, options.locale),
-      savedWords: "réplique(s) enregistrée(s)", oneWord: "Réplique",
-    }),
-  };
+  const sources = useMemo(() => {
+    if (!openingLines || (everyone && prepared === undefined)) return null;
+    const source = (key: SettingCharacter, french: string) => ({ group: key as string, entity: key as string, stored: characterLineField(french), french, character: key });
+    return [
+      ...LINE_CHARACTERS.flatMap(({ key }) => scriptedCharacterSources(key, openingLines[key]).map((french) => source(key, french))),
+      ...PREPARED_CHARACTERS.flatMap((key) => (prepared?.[key] ? [source(key, prepared[key])] : [])),
+    ];
+  }, [openingLines, prepared, everyone]);
+
+  const state = useLineTranslations({
+    ...options, label, scope: CHARACTER_LINE_SCOPE, sources, group: character,
+    write: (line, value, origin) => characterLineRow({ character: line.character, french: line.french, locale: options.locale, value, origin }),
+    draft: (french) => generateLineDrafts(french, displayNameForCharacter(character), options.locale),
+    savedWords: "réplique(s) enregistrée(s)", oneWord: "Réplique",
+  });
+  const unread = prepared === null && PREPARED_CHARACTERS.some((key) => key === character);
+  return { character, setCharacter, ...state, loadError: state.loadError || unread };
 }
 
 const QUESTIONS = "questions";

@@ -15,8 +15,10 @@ Déjà fait : cadre et menu, habillage V4 des 38 panneaux, **Décisions vidéo**
 | 3. Game Master et vidéos | Game Master avec « Attitude et parole », Cinématiques & extraits, Modes de test | fait (24 décembre) |
 | 4. Retours et surveillance | Parties, Questionnaires, Alertes & latences, Coûts | fait (24 décembre) |
 | 5. Tests et moteurs | Essais voix & mémoire, Traces & notation, Voix & écoute, Avatars vidéo, Modèles & mémoire, Mode d'emploi, Comparer | fait (24 décembre) |
-| 6. Quatre personnages | Ava et Léo dans Appareils, Langues et les écrans du plan, inactifs | à faire, après le 29 décembre |
-| 7. Recette | Toutes les pages ensemble, écarts avec la production, défauts restants | fait (24 décembre), à revoir après l'étape 6 |
+| 6. Quatre personnages | Ava et Léo dans Appareils, Langues et les écrans du plan, inactifs | fait (24 décembre) |
+| 7. Recette | Toutes les pages ensemble, écarts avec la production, défauts restants | fait (24 décembre), revu après l'étape 6 |
+
+**Toutes les étapes sont faites.** Restent la question de la publication, l'avis de Romed et Benoît, puis le choix de l'admin par défaut.
 
 ## Comment avancer
 
@@ -25,8 +27,8 @@ Déjà fait : cadre et menu, habillage V4 des 38 panneaux, **Décisions vidéo**
   tableau passée à « fait », étape suivante dans le même chat.
 - Un choix de détail se tranche avec la maquette V4 et le plan, puis se note dans le compte rendu. À défaut, garder le comportement actuel.
 - Une page qui bloque garde son panneau actuel ; le noter, passer à la suivante, y revenir à l'étape 7.
-- L'étape 6 touche des réglages lus par le jeu : pas avant le 30 décembre 2026. Si les étapes 1 à 5 sont finies avant, faire l'étape 7,
-  puis dire que seule l'étape 6 reste et à partir de quand.
+- L'étape 6 touche des réglages lus par le jeu. Elle devait attendre le 30 décembre 2026 ; le 24, Ulrich a demandé de finir tout de suite.
+  Développement et fusion permis ; **aucune publication avant le 29 au soir, et seulement avec son accord**.
 - S'arrêter seulement pour : un risque pour le jeu, une action en production, un conflit avec le travail d'un autre, ou la fin.
 
 ## Règle n° 1
@@ -57,7 +59,7 @@ dessin dans `docs/maquettes/admin_v4.html`, ses lignes dans `docs/inventaire_reg
 
 ## Points propres à certaines pages
 
-- **Appareils, Langues** : Max et Emma seulement jusqu'à l'étape 6. Langues : un seul état parent, les traductions chargées décident si
+- **Appareils, Langues** : les quatre personnages depuis l'étape 6, Ava et Léo « Inactif ». Langues : un seul état parent, les traductions chargées décident si
   « Publique » est permise.
 - **Cockpit** : lecture seule, plus « Voix partout », qui relit le budget juste avant d'écrire. Chaque chiffre vient du calcul de sa page
   d'origine. Adresse neuve, sans changer celles qui existent.

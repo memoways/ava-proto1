@@ -14,6 +14,7 @@ import { useConfirm } from "@/components/adminV2/useConfirm";
 import { useLevelView } from "@/components/adminV2/useLevelView";
 import { adminTabPath } from "@/services/adminNavigation";
 import { displayNameForCharacter } from "@/services/characterRegistry";
+import { PREPARED_CHARACTERS, type SettingCharacter } from "@/services/characterSettings";
 import { VOICE_CHARACTERS } from "@/services/deviceServices";
 import { AVATAR_LABELS } from "@/services/effectiveVoice";
 import { getOutputSettings, type StreamingAvatarProviderId, type StreamingAvatarSettings } from "@/services/streamingAvatar";
@@ -35,7 +36,7 @@ export default function AvatarsPage() {
   const [guards] = useState(() => avatarGuards(names, confirm));
   const avatars = useStreamingAvatarSettings(guards);
   const { settings, saved, setSettings, dirty, loading, error, reload } = avatars;
-  const { profiles, ready, error: voicesUnread } = useVoiceProfiles({ fresh: true });
+  const { profiles, ready, error: voicesUnread } = useVoiceProfiles({ fresh: true, everyone: true });
   const form = useSettingForm({ value: settings, saved, setValue: setSettings, names });
   const [view, setView] = useLevelView();
   const [viewed, setViewed] = useState<StreamingAvatarProviderId | null>(null);
@@ -76,7 +77,7 @@ export default function AvatarsPage() {
         </span>
         {!ready ? <span className="adm2-tag">…</span> : voicesUnread !== null ? <span className="adm2-tag adm2-tag-watch">Utilisation non lue</span> : users(provider).length > 0
           ? <span className="adm2-tag adm2-tag-ok">Utilisé par {users(provider).join(" et ")}</span>
-          : <span className="adm2-tag">Utilisé ni par Max ni par Emma</span>}
+          : <span className="adm2-tag">Utilisé par aucun personnage ouvert dans le jeu</span>}
       </div>
       <Provider key={provider} provider={provider} settings={settings} form={form} view={view} confirm={confirm} />
       <Fold title="Connexion et repli" count={GENERAL_FIELDS.length} changed={form.count(...GENERAL_FIELDS.map(({ path }) => path))} open={view === "tout"}>
@@ -88,15 +89,17 @@ export default function AvatarsPage() {
 
 /** What the next call does, from what is saved. */
 function State({ saved, profiles, ready, unread }: { saved: StreamingAvatarSettings; profiles: VoiceProfiles; ready: boolean; unread: boolean }) {
-  const next = VOICE_CHARACTERS.map((character) => {
+  const describe = (character: SettingCharacter) => {
     const name = displayNameForCharacter(character);
-    if (!profiles[character]) return `${name} : fiche non lue`;
-    const routes = routesOf(saved, character, profiles[character]);
+    const profile = profiles[character];
+    if (!profile) return `${name} : fiche non lue`;
+    const routes = routesOf(saved, character, profile);
     if (routes.length === 0) return `${name} en voix seule`;
     const link = saved.characterLinks[character];
     const ids = link && link.provider !== "none" ? videoIdsStatus(saved, character, link) : null;
     return `${name} ${routes.map(({ service, devices }) => `en ${AVATAR_LABELS[service]}${devices ? ` sur ${devices}` : ""}`).join(" et ")}${ids && !ids.ok ? ` (${ids.hint})` : ""}`;
-  });
+  };
+  const next = VOICE_CHARACTERS.map(describe);
   const off = ready && !unread && getOutputSettings().mode !== "streaming_avatar";
   return (
     <section className="adm2-card adm2-avatars-state" aria-label="Au prochain appel">
@@ -108,6 +111,7 @@ function State({ saved, profiles, ready, unread }: { saved: StreamingAvatarSetti
           Ici : le service général, ses réglages et les délais, propres à chaque environnement. Les identifiants de chaque personnage se saisissent une seule fois dans Personnages, pour toutes les sandbox et la production. Les identifiants généraux de cette page sont eux aussi partagés avec la production.
         </HelpTip>
       </p>
+      <p className="adm2-help">Pas encore ouverts dans le jeu. Prévu : {ready ? PREPARED_CHARACTERS.map(describe).join(", ") : "…"}.</p>
       <p className="adm2-actions">
         <Link className="adm2-button" to={adminTabPath("devices")}>Vidéo par appareil</Link>
         <Link className="adm2-button" to={adminTabPath("character-runtime")}>Service de chaque personnage</Link>

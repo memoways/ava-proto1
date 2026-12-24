@@ -43,7 +43,7 @@ export function GameRenderingView({ bench: { characters, ready }, form, problem,
             <p className="adm2-help">Avec Gradium, seules les pauses agissent, sur le rythme : vitesse, manière, émotion et consigne ne lui sont pas envoyées.</p>
           </section>
           {[...characters].sort((one, two) => Number(two.key === "max") - Number(one.key === "max")).map((character) => <States key={character.key} character={character} form={form} editing={editing} />)}
-          <p className="adm2-help">Ava et Léo n’ont pas de rendu par état sur cette page.</p>
+          <p className="adm2-help">Ava et Léo (inactifs) : leur rendu par état se réglera à leur ouverture dans le jeu.</p>
         </>
       ) : null}
     </>

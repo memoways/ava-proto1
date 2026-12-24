@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { CHARACTER_NAMES, type IntentTrialBench } from "@/components/admin/trials/useIntentTrial";
+import type { IntentTrialBench } from "@/components/admin/trials/useIntentTrial";
+import { closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
 import type { Confirm } from "@/components/admin/unsaved/draftOptions";
 import { settingFact } from "@/components/adminV2/facts";
 import { HelpTip } from "@/components/adminV2/HelpTip";
@@ -7,7 +8,9 @@ import { Segments } from "@/components/adminV2/Segments";
 import { FactRow, SelectInput } from "@/components/adminV2/SettingField";
 import { SettingCard } from "@/components/adminV2/SettingRow";
 import { adminV2TabPath } from "@/services/adminV2Menu";
-import { DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, LOCALES, type Locale, type LocaleVoiceCharacter } from "@/services/locale";
+import { displayNameForCharacter } from "@/services/characterRegistry";
+import { SETTING_CHARACTERS, settingCharacter, type SettingCharacter } from "@/services/characterSettings";
+import { DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, LOCALES, type Locale } from "@/services/locale";
 import { INTENT_PASSAGES, PROVIDER_LABELS, recipeWords, WORKSHOP_INTENTS } from "@/services/tts/speechIntentWorkshop";
 import { IntentTrialResults } from "./IntentTrialResults";
 import { TrialSteps } from "./TrialSteps";
@@ -50,7 +53,7 @@ export function IntentTrialView({ trial, confirm }: { trial: IntentTrialBench; c
       {step === 2 ? (
         <section className="adm2-card" aria-label="Émotion">
           <div className="adm2-card-head">
-            <h2>Quelle émotion {name} doit-{character === "emma" ? "elle" : "il"} jouer ?</h2>
+            <h2>Quelle émotion pour {name} ?</h2>
             <HelpTip subject="Émotion à jouer">{settingFact("essais-speech-workshop-intention-emotion").help}</HelpTip>
           </div>
           <div className="adm2-steps" role="group" aria-label="Émotion à jouer">
@@ -96,7 +99,8 @@ export function IntentTrialView({ trial, confirm }: { trial: IntentTrialBench; c
       {step === 4 && intent ? <ListenStep trial={trial} rated={rated} /> : null}
       <IntentTrialResults trial={trial} onResume={(past) => void dropping(() => {
         // The same person in the same language, or the marks of the two trials could not be compared.
-        if (past.character in CHARACTER_NAMES) trial.setCharacter(past.character as LocaleVoiceCharacter);
+        const speaker = settingCharacter(past.character);
+        if (speaker) trial.setCharacter(speaker);
         trial.setLocale(LOCALES.find((code) => code === past.locale) ?? DEFAULT_LOCALE);
         trial.resume(past);
       })()} />
@@ -110,7 +114,7 @@ function TextStep({ trial }: { trial: IntentTrialBench }) {
     <div className="adm2-cards">
       <SettingCard title="Qui parle, et en quelle langue">
         <FactRow id="essais-speech-workshop-intention-personnage" immediate={false}>
-          {(field) => <SelectInput {...field} value={character} options={Object.entries(CHARACTER_NAMES).map(([value, label]) => ({ value, label }))} onChange={(value) => { stop(); trial.setCharacter(value as LocaleVoiceCharacter); }} />}
+          {(field) => <SelectInput {...field} value={character} options={SETTING_CHARACTERS.map((value) => ({ value, label: `${displayNameForCharacter(value)}${closedInGame(value) ? " (inactif)" : ""}` }))} onChange={(value) => { stop(); trial.setCharacter(value as SettingCharacter); }} />}
         </FactRow>
         <FactRow id="essais-speech-workshop-intention-langue">
           {(field) => <SelectInput {...field} value={locale} options={LOCALES.map((value) => ({ value, label: LOCALE_ADMIN_NAMES[value] }))} onChange={(value) => { stop(); trial.setLocale(value as Locale); }} />}

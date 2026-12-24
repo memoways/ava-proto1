@@ -48,7 +48,7 @@ export async function countGapsWithProduction(environmentId: EnvironmentId): Pro
   const { comparison } = await readEnvironmentComparison();
   return comparison.fields.filter(({ field, values }) => {
     const [here, prod] = [environmentId, "prod"].map((id) => values.find((entry) => entry.environmentId === id));
-    return !field.exception && here && prod && stableStringify(here.value) !== stableStringify(prod.value);
+    return !field.exception && !field.prepared && here && prod && stableStringify(here.value) !== stableStringify(prod.value);
   }).length;
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   compareEnvironments,
   comparedFields,
+  environmentGaps,
   EVAL_DATABASE_SETTING_KEY,
   sortForDisplay,
   stableStringify,
@@ -152,6 +153,17 @@ describe("environment comparison — inventory", () => {
     expect(EVAL_DATABASE_SETTING_KEY).toBe(EVAL_NOTION_SETTING_KEY);
     const keys = comparedFields().flatMap((entry) => (entry.source.kind === "setting" ? [entry.source.key] : []));
     expect(keys.every((key) => key.startsWith("ava_"))).toBe(true);
+  });
+});
+
+describe("environment comparison — characters prepared ahead", () => {
+  it("compares the avatars of Ava and Léo without calling them a difference for the player", () => {
+    const comparison = compareEnvironments(
+      [{ key: "ava_streaming_avatar_settings", environment_id: "sandbox-ulrich", value: { characterLinks: { ava: { provider: "tavus" } } } }], []);
+    const prepared = comparison.fields.filter(({ field }) => field.prepared);
+    expect(prepared.map(({ field, classification }) => [field.id, classification])).toEqual([["avatar.ava", "different"], ["avatar.leo", "identical"]]);
+    const gaps = environmentGaps(comparison.fields, { groups: [] } as never, "prod", "sandbox-ulrich");
+    expect(gaps.visible).toEqual([]);
   });
 });
 

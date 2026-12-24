@@ -13,6 +13,8 @@ import {
 import { cardEvidence, readWorkshop, saveIntentTrial, type IntentTrial, type WorkshopDocument } from '@/services/tts/speechWorkshopStore';
 import type { TTSProviderId } from '@/services/tts/types';
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
+import type { SettingCharacter } from '@/services/characterSettings';
+import { displayNameForCharacter } from '@/services/characterRegistry';
 import { DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, loadLocaleServicesFromDB, type Locale, type LocaleServicesSettings, type LocaleVoiceCharacter } from '@/services/locale';
 
 export const CHARACTER_NAMES: Record<LocaleVoiceCharacter, string> = { max: 'Max', emma: 'Emma' };
@@ -26,12 +28,12 @@ export function save(content: string, name: string, type: string) {
  const url = URL.createObjectURL(new Blob([content], { type }));
  const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
 }
-function baseSettings(character: LocaleVoiceCharacter): ProviderBaseSettings {
+function baseSettings(character: SettingCharacter): ProviderBaseSettings {
  const gradium = resolveGradiumSettings(character), fish = getFishSettings(), eleven = getTTSSettings(), inworld = getInworldSettings(), cartesia = getCartesiaSettings();
  return { gradium: { temp: gradium.temp, paddingBonus: gradium.paddingBonus, cfgCoef: gradium.cfgCoef }, fish: { speed: fish.speed, emotionTags: fish.emotionTags, defaultEmotion: fish.defaultEmotion, model: fish.model, temperature: fish.temperature },
   elevenlabs: { style: eleven.style, stability: eleven.stability, speed: eleven.speed }, inworld: { deliveryMode: inworld.deliveryMode, speakingRate: inworld.speakingRate, modelId: inworld.modelId }, cartesia: { language: cartesia.language, modelId: cartesia.modelId } };
 }
-function providerDefaultVoice(provider: TTSProviderId, character: LocaleVoiceCharacter): string | null {
+function providerDefaultVoice(provider: TTSProviderId, character: SettingCharacter): string | null {
  if (provider === 'gradium') return resolveGradiumSettings(character).voiceId;
  if (provider === 'fish') return getFishSettings().referenceId;
  if (provider === 'inworld') return getInworldSettings().voiceId;
@@ -53,7 +55,7 @@ export function useIntentTrial({ onDocument }: IntentTrialOptions = {}) {
  const [storeError, setStoreError] = useState('');
  const [storeReady, setStoreReady] = useState(false);
  const [document, setDocument] = useState<WorkshopDocument | null>(null);
- const [character, setCharacter] = useState<LocaleVoiceCharacter>('max');
+ const [character, setCharacter] = useState<SettingCharacter>('max');
  const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
  const [localeServices, setLocaleServices] = useState<LocaleServicesSettings | null>(null);
  const [profiles, setProfiles] = useState<Array<{ character_key: string; tts_provider: string | null; tts_voice_id: string | null }>>([]);
@@ -86,7 +88,7 @@ export function useIntentTrial({ onDocument }: IntentTrialOptions = {}) {
   return () => { mounted.current = false; counter.current++; owner.clear(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [environment]);
- const name = CHARACTER_NAMES[character];
+ const name = displayNameForCharacter(character);
  const game = useMemo(() => {
   const profile = profiles.find(p => p.character_key === character);
   return { provider: (profile?.tts_provider as TTSProviderId | null) ?? null, voice: profile?.tts_voice_id ?? null };
@@ -96,7 +98,7 @@ export function useIntentTrial({ onDocument }: IntentTrialOptions = {}) {
  const passage = INTENT_PASSAGES.find(p => p.id === passageId);
  const situation = passage?.situation ?? 'Texte libre écrit dans l’atelier.';
  const cards = useMemo(() => !intent || !base ? [] : INTENT_PROVIDERS.map(provider => {
-  const localeVoice = localeServices?.[locale].characters[character].voices[provider];
+  const localeVoice = localeServices?.[locale].characters[character]?.voices[provider];
   const voice = resolveCardVoice(provider, game, characterVoice(voices, character, provider), providerDefaultVoice(provider, character), name,
    { voice: localeVoice, language: LOCALE_ADMIN_NAMES[locale].toLowerCase() });
   const plan = providerPlan(provider, intent, base);

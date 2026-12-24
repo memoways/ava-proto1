@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
 import { useVoiceProfiles } from "@/components/admin/EffectiveVoiceSummary";
 import { useConfirmLeave } from "@/components/admin/unsaved/context";
 import type { Confirm } from "@/components/admin/unsaved/draftOptions";
@@ -9,6 +10,7 @@ import {
   CARTESIA_VOICE, ELEVENLABS_VOICE, EVERY_CHARACTER, FISH_VOICE, GRADIUM_VOICE, INWORLD_VOICE, useGradiumCharacters, type GradiumCharacterOption,
 } from "@/components/admin/voices/voiceServices";
 import { ChangesInBar } from "@/components/adminV2/ChangesInBar";
+import { CharacterName, plannedVoice } from "@/components/adminV2/CharacterName";
 import { settingFact } from "@/components/adminV2/facts";
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { Fold } from "@/components/adminV2/Levels";
@@ -19,6 +21,8 @@ import { SettingCard } from "@/components/adminV2/SettingRow";
 import { useConfirm } from "@/components/adminV2/useConfirm";
 import { useHoldPage } from "@/components/adminV2/useHoldPage";
 import { adminV2TabPath } from "@/services/adminV2Menu";
+import { displayNameForCharacter } from "@/services/characterRegistry";
+import { SETTING_CHARACTERS, type SettingCharacter } from "@/services/characterSettings";
 import { DEVICE_CLASS_LABELS, DEVICE_CLASSES } from "@/services/deviceClass";
 import { AVATAR_LABELS, ENGINE_LABELS, type EffectiveVoice } from "@/services/effectiveVoice";
 import { describeCurrentEffectiveVoice } from "@/services/effectiveVoiceCurrent";
@@ -36,7 +40,6 @@ import { joinServiceForms, useGradiumForm, useNames, useServiceForm } from "./se
 import { Picks, TypedField, Unread } from "./parts";
 
 const SERVICES: readonly TTSProviderId[] = ["elevenlabs", "gradium", "fish", "inworld", "cartesia"];
-const NAMES = { max: "Max", emma: "Emma" } as const;
 const MODEL_TEXTS: Readonly<Record<string, string>> = {
   eleven_v4: "Le plus émotif, mais lent : le son arrive après environ 1,1 seconde.",
   eleven_v4_turbo: "Expressif et rapide : le son arrive après environ 0,4 seconde. Choix expressif du jeu et de l’atelier.",
@@ -130,16 +133,16 @@ export default function VoicePage() {
   );
 }
 
-interface Heard { character: keyof typeof NAMES; voices: EffectiveVoice[] | null }
+interface Heard { character: SettingCharacter; voices: EffectiveVoice[] | null }
 
-/** Voices of Max and Emma on each device; `null` for a character that could not be read, nothing at all until both answered. */
+/** Voices of each character on each device; `null` for a character that could not be read, nothing at all until all answered. */
 function useVoicesHeard(): { heard: Heard[] | null; reread: () => void } {
-  const { profiles, ready, reread } = useVoiceProfiles({ fresh: true });
+  const { profiles, ready, reread } = useVoiceProfiles({ fresh: true, everyone: true });
   if (!ready) return { heard: null, reread };
-  const heard = (["max", "emma"] as const).map((character) => ({
-    character,
-    voices: profiles[character] ? DEVICE_CLASSES.map((device) => describeCurrentEffectiveVoice(device, character, profiles[character])) : null,
-  }));
+  const heard = SETTING_CHARACTERS.map((character) => {
+    const profile = profiles[character];
+    return { character, voices: profile ? DEVICE_CLASSES.map((device) => describeCurrentEffectiveVoice(device, character, profile)) : null };
+  });
   return { heard, reread };
 }
 
@@ -149,13 +152,13 @@ function VoicesHeard({ heard }: { heard: Heard[] | null }) {
   return (
     <SettingCard title="Voix entendue en ce moment" help="Selon les réglages enregistrés de l’appareil et du personnage, sans choix particulier d’une langue.">
       <ul className="adm2-lines">
-        {(heard ?? [{ character: "max" as const, voices: null }, { character: "emma" as const, voices: null }]).map(({ character, voices }) => {
+        {(heard ?? SETTING_CHARACTERS.map((character): Heard => ({ character, voices: null }))).map(({ character, voices }) => {
           const groups = new Map<string, string[]>();
           for (const voice of voices ?? []) groups.set(said(voice), [...(groups.get(said(voice)) ?? []), DEVICE_CLASS_LABELS[voice.device]]);
           return (
             <li key={character}>
-              <b>{NAMES[character]}</b> : {heard === null ? "…" : voices === null ? "voix non lue, le service joué n’est pas connu."
-                : [...groups].map(([text, devices]) => (groups.size > 1 ? `${text} (${devices.join(", ")})` : `${text}, sur tous les appareils`)).join(" ; ")}
+              <b><CharacterName id={character} /></b>{" : "}{heard === null ? "…" : voices === null ? "voix non lue, le service joué n’est pas connu."
+                : plannedVoice(character, voices, [...groups].map(([text, devices]) => (groups.size > 1 ? `${text} (${devices.join(", ")})` : `${text}, sur tous les appareils`)).join(" ; "))}
             </li>
           );
         })}
@@ -171,8 +174,9 @@ function VoicesHeard({ heard }: { heard: Heard[] | null }) {
 }
 
 function ServiceState({ service, heard, elevenlabs, cartesia }: { service: TTSProviderId; heard: Heard[] | null; elevenlabs: TTSSettings; cartesia: CartesiaSettings }) {
-  const users = (heard ?? []).filter(({ voices }) => voices?.some((voice) => voice.speaker === "ava" && voice.engine === service)).map(({ character }) => NAMES[character]);
-  const unknown = heard?.some(({ voices }) => voices === null);
+  const playing = (heard ?? []).filter(({ character }) => !closedInGame(character));
+  const users = playing.filter(({ voices }) => voices?.some((voice) => voice.speaker === "ava" && voice.engine === service)).map(({ character }) => displayNameForCharacter(character));
+  const unknown = playing.some(({ voices }) => voices === null);
   const acting = PROVIDER_ACTING_SUPPORT[service];
   const detail = service === "elevenlabs" && supportsElevenLabsAudioTags(elevenlabs.modelId) ? `Balises [angry] actives (modèle ${elevenlabs.modelId}) + sliders.`
     : service === "cartesia" && cartesia.language.toLowerCase().startsWith("en") ? "Langue = en : speed, volume et émotion nommée sont envoyés." : acting.detailFr;
