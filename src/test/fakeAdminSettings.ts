@@ -10,16 +10,19 @@ export interface FakeWrite { op: "upsert" | "insert" | "update"; key: string; en
 
 let rows: Row[] = [];
 let writes: FakeWrite[] = [];
+let deletions: Array<{ key: string; environment_id: string }> = [];
 let failingReads: (key: string, environments: string[]) => boolean = () => false;
 let beforeWrite: (() => void) | null = null;
 
 export function resetFakeAdminSettings(initial: Row[] = []): void {
   rows = structuredClone(initial);
   writes = [];
+  deletions = [];
   failingReads = () => false;
   beforeWrite = null;
 }
 export const fakeWrites = (): FakeWrite[] => structuredClone(writes);
+export const fakeDeletions = () => structuredClone(deletions);
 export const clearFakeWrites = (): void => { writes = []; };
 export const fakeRow = (key: string, environment: string): unknown =>
   structuredClone(rows.find((row) => row.key === key && row.environment_id === environment)?.value);
@@ -44,6 +47,7 @@ function query() {
   const filters: Array<[string, unknown]> = [];
   let environments: string[] | null = null;
   let patch: { value: unknown } | null = null;
+  let erased = false;
   const matching = () => rows.filter((row) => (!environments || environments.includes(row.environment_id))
     && filters.every(([column, expected]) => column === "value->>version"
       ? (row.value as { version?: unknown } | null)?.version === expected
@@ -54,6 +58,14 @@ function query() {
     return failingReads(key, environments ?? (own ? [String(own)] : [])) ? { message: "lecture refusée" } : null;
   };
   const run = () => {
+    if (erased) {
+      const error = failure();
+      if (!error) for (const { key, environment_id } of matching()) {
+        deletions.push({ key, environment_id });
+        rows = rows.filter((row) => !(row.key === key && row.environment_id === environment_id));
+      }
+      return { data: null, error };
+    }
     if (patch) {
       const found = matching();
       for (const row of found) write("update", { ...row, value: patch.value });
@@ -79,6 +91,7 @@ function query() {
     },
     insert: async (row: Row) => { write("insert", row); return { error: null }; },
     update: (row: { value: unknown }) => { patch = row; return builder; },
+    delete: () => { erased = true; return builder; },
   };
   return builder;
 }

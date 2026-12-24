@@ -16,6 +16,7 @@ import { useConfirm } from "@/components/adminV2/useConfirm";
 import { useRead } from "@/components/adminV2/useRead";
 import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
 import { adminSessionPath, adminTabPath } from "@/services/adminNavigation";
+import { adminV2TabPath } from "@/services/adminV2Menu";
 import { DEVICE_CLASSES, DEVICE_CLASS_LABELS } from "@/services/deviceClass";
 import { describeCurrentEffectiveVoice } from "@/services/effectiveVoiceCurrent";
 import type { EnvironmentId } from "@/services/environmentContext";
@@ -258,7 +259,7 @@ function Watch({ read: { value, error }, nothing, some, tab, action, children }:
     <li>
       <div className="adm2-line">
         <span>{error ? `${action} : lecture impossible` : value === null ? "Lecture…" : value ? some(value) : nothing}</span>
-        {error || value ? <Link className="adm2-button" to={adminTabPath(tab)}>{action}</Link> : value === 0 ? <span className="adm2-tag adm2-tag-ok">OK</span> : null}
+        {error || value ? <Link className="adm2-button" to={adminV2TabPath(tab)}>{action}</Link> : value === 0 ? <span className="adm2-tag adm2-tag-ok">OK</span> : null}
       </div>
       {children}
     </li>
@@ -275,7 +276,7 @@ function ToWatch({ environmentId, publication }: { environmentId: EnvironmentId;
       <div className="adm2-card-head"><h2>À regarder</h2></div>
       <ul className="adm2-items">
         <Watch read={{ value: tests.value && modes.length, error: tests.error }} nothing="Aucun mode de test actif" some={(count) => plural(count, "mode de test actif", "modes de test actifs")}
-          tab={modes[0]?.source === "video" ? "video-triggers" : "gamemaster"} action="Modes de test">
+          tab="modes-test" action="Modes de test">
           {modes.length ? <p className="adm2-help">{modes.map(({ id }) => settingFact(id).label).join(", ")}</p> : null}
         </Watch>
         {LOCALES.filter((locale) => locale !== DEFAULT_LOCALE && publication.saved[locale] === "public").map((locale) => {

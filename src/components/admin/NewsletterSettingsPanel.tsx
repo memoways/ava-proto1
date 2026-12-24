@@ -1,46 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Mail, Save } from "lucide-react";
-import { toast } from "sonner";
+import { useNewsletterSettings } from "@/components/admin/call/useNewsletterSettings";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import {
-  loadNewsletterSettingsFromDB,
-  newsletterDefaults,
-  saveNewsletterSettingsToDB,
-  type NewsletterSettings,
-} from "@/services/settingsService";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
-import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 
 /** Admin switch for sending « tenu·e au courant » requests to the Memoways newsletter. */
 export function NewsletterSettingsPanel() {
-  const [settings, setSettings] = useState<NewsletterSettings>(newsletterDefaults);
-  const [saved, setSaved] = useState<NewsletterSettings>(newsletterDefaults);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    void loadNewsletterSettingsFromDB().then((value) => {
-      setSettings(value);
-      setSaved(value);
-    });
-  }, []);
-
-  async function save() {
-    setSaving(true);
-    try {
-      await saveNewsletterSettingsToDB(settings);
-      setSaved(settings);
-      toast.success("Réglage newsletter enregistré ✓");
-    } catch (err) {
-      return toastSaveError(err);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
-  useUnsavedChanges({ dirty, label: "Nouvelles de Gamiways", saving, save });
+  const { settings, setSettings, saved, load, saving, save } = useNewsletterSettings();
+  useEffect(() => { void load(); }, [load]);
 
   return (
     <section className="space-y-3 rounded-lg border p-4" data-testid="newsletter-settings">

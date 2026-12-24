@@ -1,3 +1,4 @@
+import { environmentVideo, formatTime, LEVEL_LABELS, OUTCOME_LABELS } from "@/components/admin/compare/useEnvironmentComparison";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { adminSessionPath, adminTabPath, findAdminTab } from "@/services/adminNavigation";
@@ -6,7 +7,6 @@ import type { EnvironmentComparisonRead } from "@/services/environmentComparison
 import { ENVIRONMENTS } from "@/services/environmentContext";
 import {
   describeCallList,
-  describeVideoOutcome,
   VIDEO_STARTS_LIMIT,
   VIDEO_STARTS_TEAM_LIMIT,
   VIDEO_STARTS_WINDOW_MINUTES,
@@ -17,19 +17,16 @@ import {
 type BadgeStyle = { label: string; variant: "destructive" | "outline" | "secondary" };
 
 const LEVEL: Record<WarningLevel, BadgeStyle> = {
-  blocking: { label: "Bloque", variant: "destructive" },
-  check: { label: "À vérifier", variant: "outline" },
-  info: { label: "Choix", variant: "secondary" },
+  blocking: { label: LEVEL_LABELS.blocking, variant: "destructive" },
+  check: { label: LEVEL_LABELS.check, variant: "outline" },
+  info: { label: LEVEL_LABELS.info, variant: "secondary" },
 };
 
 const STATUS: Record<VideoOutcome["status"], BadgeStyle> = {
-  shown: { label: "Vidéo", variant: "secondary" },
-  voice: { label: "Voix", variant: "outline" },
-  failed: { label: "Échec", variant: "destructive" },
+  shown: { label: OUTCOME_LABELS.shown, variant: "secondary" },
+  voice: { label: OUTCOME_LABELS.voice, variant: "outline" },
+  failed: { label: OUTCOME_LABELS.failed, variant: "destructive" },
 };
-
-const formatTime = (value: string | null) =>
-  value ? new Date(value).toLocaleString("fr-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
 
 /** « La vidéo sort-elle ? »: settings that cut it, then what the latest calls really did. */
 export function EnvironmentVideoCard({ warnings, calls }: {
@@ -57,11 +54,7 @@ export function EnvironmentVideoCard({ warnings, calls }: {
       </CardHeader>
       <CardContent className="space-y-3">
         {ENVIRONMENTS.map((environment) => {
-          const found = warnings.find((entry) => entry.environmentId === environment.id)?.warnings ?? [];
-          const recent = calls.find((entry) => entry.environmentId === environment.id)?.calls ?? [];
-          const problems = found.filter((warning) => warning.level !== "info").length;
-          const outcomes = recent.map((call) => ({ call, outcome: describeVideoOutcome(call) }));
-          const without = outcomes.filter(({ outcome }) => outcome.status !== "shown").length;
+          const { found, recent, problems, outcomes, without } = environmentVideo(environment.id, warnings, calls);
           return (
             <details key={environment.id} className="rounded border p-3" data-environment-video={environment.id}>
               <summary className="cursor-pointer">

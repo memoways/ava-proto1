@@ -1,49 +1,24 @@
 import { TavusCharacterFields } from "@/components/StreamingAvatarConfigTab";
+import { characterVideoSummary, DRIVE_LABELS, linkWithIds, nextDesktopCall, videoIdsStatus } from "@/components/admin/characters/runtime/characterVideo";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { characterIdentifierStatus } from "@/services/characterIdentifiers";
 import { VIDEO_ID_FIELDS, VIDEO_ID_FIELD_LABELS, idsOf, type VideoIdService } from "@/services/streamingAvatar/characterIds";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { adminTabPath } from "@/services/adminNavigation";
-import { describeNextCall } from "@/services/callVideoRouting";
-import { getDeviceServices } from "@/services/deviceServices";
 import { AVATAR_LABELS } from "@/services/effectiveVoice";
 import {
   getOutputSettings,
-  withCharacterVideoChoice,
   type CharacterVideoChoice,
 } from "@/services/streamingAvatar/settings";
 import type { CharacterVideoLink, OutputMode, StreamingAvatarSettings } from "@/services/streamingAvatar/types";
 import {
   NUANCE_DRIVE_MODES,
   SELECTABLE_STREAMING_AVATAR_PROVIDERS,
-  type NuanceDriveMode,
 } from "../../../supabase/functions/_shared/streamingAvatarRequest";
 
 const GLOBAL = "__global__";
 const NONE = "none";
-const DRIVE_LABELS: Record<NuanceDriveMode, string> = {
-  verbatim: "Texte d’Ava",
-  native: "Conversation Nuance",
-};
-
-/** One line for the folded « Vidéo » block. */
-export function characterVideoSummary({ link, tavus }: CharacterVideoChoice): string {
-  if (!link) return "Suit le réglage global";
-  if (link.provider === "none") return "Pas de vidéo";
-  const label = AVATAR_LABELS[link.provider];
-  switch (link.provider) {
-    case "tavus":
-      return tavus.faceId ? `${label} · Face ${tavus.faceId}` : label;
-    case "nuance":
-      return link.personaId ? `${label} · ${link.personaId}` : label;
-    case "heygen":
-    case "anam":
-      return link.avatarId ? `${label} · avatar ${link.avatarId}` : label;
-    case "lemonslice":
-      return link.agentId ? `${label} · agent ${link.agentId}` : label;
-  }
-}
+export { characterVideoSummary };
 
 interface Props {
   characterKey: string;
@@ -59,28 +34,9 @@ interface Props {
 export function CharacterVideoLinkEditor({ characterKey, characterName, settings, choice, onChange, configuredMode }: Props) {
   const { link } = choice;
   const globalMode = configuredMode ?? getOutputSettings().mode;
-  // Desktop following the global switch: the reference case of the admin screens.
-  const nextCall = describeNextCall({
-    character: characterKey,
-    configuredMode: globalMode,
-    deviceClass: "desktop",
-    deviceServices: getDeviceServices().desktop,
-    avatar: withCharacterVideoChoice(settings, characterKey, choice),
-  });
-  /** A new service comes with the central IDs of this character; they are never typed here. */
-  const setLink = (next: CharacterVideoLink | null) => onChange({
-    ...choice,
-    link: next && next.provider !== "none"
-      ? { ...next, ...idsOf(settings.characterIds, characterKey, next.provider) } as CharacterVideoLink
-      : next,
-  });
-  const status = characterIdentifierStatus({
-    character: characterKey,
-    videoProvider: link?.provider,
-    characterIds: settings.characterIds,
-    ttsProvider: "none",
-    voices: {},
-  }).video;
+  const nextCall = nextDesktopCall(settings, characterKey, choice, globalMode);
+  const setLink = (next: CharacterVideoLink | null) => onChange({ ...choice, link: linkWithIds(settings, characterKey, next) });
+  const status = videoIdsStatus(settings, characterKey, link);
   const centralIds = (service: VideoIdService) => {
     const ids = idsOf(settings.characterIds, characterKey, service);
     return VIDEO_ID_FIELDS[service].map((field) => (

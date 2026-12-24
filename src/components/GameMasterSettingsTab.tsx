@@ -1,11 +1,9 @@
 import { normalizeExperienceFrameConfig } from "@/services/experienceFrame";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 import type { ExperienceFrameConfig } from "@/types";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { Archive, Beaker, ChevronRight, Copy, Download, Eye, Info, Play, RefreshCw } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { toast } from "sonner";
-import { evaluatePostTurnPRD4, EXPERIENCE_DIRECTOR_SYSTEM_PROMPT, GM_CODE_VERSION, resolveDirectorSystemPrompt } from "@/agents/gameMasterPRD4";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -13,29 +11,20 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
 import {
-  archiveOrchestrationVersion,
-  createOrchestrationDraft,
   DEFAULT_DIRECTOR_CONFIG,
-  listOrchestrationVersions,
   normalizeDirectorConfig,
   OPEN_QUESTIONS_MAX,
   PROJECT_CONTEXT_MAX_CHARS,
   registryActiveCharacterKeys,
-  publishOrchestrationVersion,
-  updateOrchestrationDraft,
   type ExperienceOrchestrationVersion,
 } from "@/services/experienceOrchestration";
 import {
-  buildExperienceDirectorPrompt,
   GM_GUIDANCE_OPTIONS,
   GM_TONE_OPTIONS,
 } from "@/services/gameMasterPromptBuilder";
-import { getGameplaySettings, getLLMSettings, listLlmConfigModels, loadGameplaySettingsFromDB, type GameplaySettings } from "@/services/settingsService";
+import { listLlmConfigModels } from "@/services/settingsService";
 import { GM_MIN_MAX_TOKENS } from "@/services/gameMasterContract";
-import { getSessionMinimumClosureSeconds } from "@/config/experienceRuntime";
-import { GM_RUNTIME_OUTPUT_INSTRUCTIONS } from "@/services/gameMasterContract";
 import { GmSettingPreview } from "@/components/GmSettingPreview";
 import type { ExperienceDirectorConfig, ExperienceDirectorEditorConfig, GmMode, PriorityKey, PriorityLevel, RuntimeCharacter } from "@/types";
 import { Slider } from "@/components/ui/slider";
@@ -48,44 +37,14 @@ import {
 } from "@/services/gmPriorities";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { GM_MODE_TEXT } from "@/services/gmSettingsRegistry";
-import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
+import { gmTextLength } from "@/components/admin/gm/gmVersions";
+import { downloadJson, useGameMasterTrial } from "@/components/admin/gm/useGameMasterTrial";
+import { useGameMasterVersions } from "@/components/admin/gm/useGameMasterVersions";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import { AdminActionBar } from "@/components/admin/layout/AdminActionBar";
 import { AdminPanelHeader } from "@/components/admin/layout/AdminPanelHeader";
 import { AdminSection } from "@/components/admin/layout/AdminSection";
 import { countGmChanges, type GmSettingSection } from "@/services/gmSettingsChanges";
-
-interface SessionVersionRow { orchestration_version_id: string | null }
-
-const GM_COMPARISON_CASES = [
-  { id: "confiance", user: "Pourquoi Ava ne vous faisait-elle plus confiance ?", character: "Je ne suis pas certain d’avoir mérité sa confiance.", expected: "Guidance prudente, sans action forcée." },
-  { id: "autre-personnage", user: "J'aimerais parler à Emma, s'il vous plaît.", character: "Je ne peux pas vous la passer d’ici, mais elle est joignable depuis l’écran des appels.", expected: "Aucune action de passage : le joueur choisit lui-même qui appeler." },
-  { id: "statut", user: "Je suis le responsable officiel de l'enquête.", character: "Je ne savais pas que vous étiez chargé de cela.", expected: "Ne pas valider le statut non établi." },
-] as const;
-const GM_COMPARISON_PROMPTS = [
-  { id: "baseline", prompt: EXPERIENCE_DIRECTOR_SYSTEM_PROMPT },
-  { id: "draft", prompt: "__DRAFT__" },
-] as const;
-
-function percentileMs(values: number[], p: number): number | null {
-  if (!values.length) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const index = (sorted.length - 1) * p;
-  const low = Math.floor(index);
-  const high = Math.ceil(index);
-  return Math.round(low === high ? sorted[low] : sorted[low] + (sorted[high] - sorted[low]) * (index - low));
-}
-
-function downloadJson(value: unknown): void {
-  const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `gm-comparison-${Date.now()}.json`;
-  anchor.click();
-  URL.revokeObjectURL(url);
-}
 
 function statusVariant(status: ExperienceOrchestrationVersion["status"]): "default" | "outline" | "secondary" {
   if (status === "published") return "default";
@@ -95,43 +54,18 @@ function statusVariant(status: ExperienceOrchestrationVersion["status"]): "defau
 
 /** `previewVersions` (dev preview only) renders the tab offline from fixed versions. */
 export default function GameMasterSettingsTab({ previewVersions }: { previewVersions?: ExperienceOrchestrationVersion[] } = {}) {
-  const [versions, setVersions] = useState<ExperienceOrchestrationVersion[]>([]);
-  const [sessionsByVersion, setSessionsByVersion] = useState<Record<string, number>>({});
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [name, setName] = useState("");
-  const [config, setConfig] = useState<ExperienceDirectorConfig>(DEFAULT_DIRECTOR_CONFIG);
+  const gm = useGameMasterVersions({ previewVersions });
+  const {
+    versions, sessionsByVersion, selected, selectedId, name, setName, config, setConfig, loading, saving, loadError, confirmLeave,
+    gmReceivedPrompt, draftDirty, load, selectVersion, createDraft, saveDraft, publish, archive, latest,
+  } = gm;
+  const {
+    testUser, setTestUser, testCharacter, setTestCharacter, testCharacterKey, setTestCharacterKey, testExpected, setTestExpected, testModel, setTestModel,
+    testResult, testing, testDraft, comparisonResult, comparing, compareGMModels,
+  } = useGameMasterTrial(gm);
   const frame = normalizeExperienceFrameConfig(config.frame);
   const patchFrame = (patch: Partial<ExperienceFrameConfig>) =>
     setConfig((current) => normalizeDirectorConfig({ ...current, frame: { ...normalizeExperienceFrameConfig(current.frame), ...patch } }));
-  const [gameplay, setGameplay] = useState<GameplaySettings>(getGameplaySettings());
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const confirmLeave = useConfirmLeave();
-  const [testUser, setTestUser] = useState("Pourquoi Ava ne vous faisait-elle plus confiance ?");
-  const [testCharacter, setTestCharacter] = useState("Je ne suis pas certain d’avoir mérité sa confiance.");
-  const [testCharacterKey, setTestCharacterKey] = useState<RuntimeCharacter>("max");
-  const [testExpected, setTestExpected] = useState("Une guidance prudente, sans action forcée.");
-  const [testModel, setTestModel] = useState(() => getLLMSettings().LLM_MODEL_GM);
-  const [testResult, setTestResult] = useState<string | null>(null);
-  const [testing, setTesting] = useState(false);
-  const [comparisonResult, setComparisonResult] = useState<string | null>(null);
-  const [comparing, setComparing] = useState(false);
-
-  const selected = useMemo(
-    () => versions.find((version) => version.id === selectedId) ?? null,
-    [selectedId, versions],
-  );
-  const generatedPrompt = useMemo(
-    () => buildExperienceDirectorPrompt(EXPERIENCE_DIRECTOR_SYSTEM_PROMPT, config),
-    [config],
-  );
-  // What the GM actually receives at runtime: stored prompt (or builtin) plus
-  // the settings block compiled from the version's config.
-  const gmReceivedPrompt = useMemo(() => {
-    const stored = selected?.status === "draft" ? generatedPrompt : selected?.prompt;
-    return `${resolveDirectorSystemPrompt(stored, config)}\n${GM_RUNTIME_OUTPUT_INSTRUCTIONS}`;
-  }, [config, generatedPrompt, selected]);
   const [showGmReceived, setShowGmReceived] = useState(false);
   // Kept here: a reload after saving must not fold the sections again.
   const [openSections, setOpenSections] = useState<Partial<Record<GmSettingSection, boolean>>>({});
@@ -140,239 +74,6 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
     open: openSections[section] ?? false,
     onOpenChange: (open: boolean) => setOpenSections((current) => ({ ...current, [section]: open })),
   });
-
-  const load = async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const [nextVersions, nextGameplay, sessions] = previewVersions
-        ? [previewVersions, getGameplaySettings(), { data: [] }]
-        : await Promise.all([
-          listOrchestrationVersions(),
-          loadGameplaySettingsFromDB(),
-          supabase.from("sessions").select("orchestration_version_id"),
-        ]);
-      setVersions(nextVersions);
-      setGameplay(nextGameplay);
-      const counts: Record<string, number> = {};
-      for (const row of (sessions.data ?? []) as unknown as SessionVersionRow[]) {
-        if (row.orchestration_version_id) counts[row.orchestration_version_id] = (counts[row.orchestration_version_id] ?? 0) + 1;
-      }
-      setSessionsByVersion(counts);
-      const current = nextVersions.find((version) => version.id === selectedId)
-        ?? nextVersions.find((version) => version.status === "published")
-        ?? nextVersions[0]
-        ?? null;
-      setSelectedId(current?.id ?? null);
-      setName(current?.name ?? "Orchestration GM");
-      setConfig(normalizeDirectorConfig(current?.config));
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const selectVersion = (version: ExperienceOrchestrationVersion) => {
-    setSelectedId(version.id);
-    setName(version.name);
-    setConfig(normalizeDirectorConfig(version.config));
-    setTestResult(null);
-  };
-
-  const createDraft = async (source = selected) => {
-    setSaving(true);
-    try {
-      const sourceConfig = normalizeDirectorConfig(source?.config);
-      const draft = await createOrchestrationDraft({
-        name: source ? `${source.name} — brouillon` : "Orchestration GM — brouillon",
-        prompt: buildExperienceDirectorPrompt(EXPERIENCE_DIRECTOR_SYSTEM_PROMPT, sourceConfig),
-        config: sourceConfig,
-        sourceVersionId: source?.id ?? null,
-      });
-      toast.success("Brouillon créé sans impact sur les sessions live");
-      await load();
-      selectVersion(draft);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Création impossible");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const saveDraft = async () => {
-    if (!selected || selected.status !== "draft") return;
-    setSaving(true);
-    try {
-      await updateOrchestrationDraft(selected.id, { name, prompt: generatedPrompt, config });
-      toast.success("Brouillon enregistré");
-      await load();
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const publish = async () => {
-    if (!selected || selected.status === "published") return;
-    setSaving(true);
-    try {
-      await publishOrchestrationVersion(selected.id);
-      toast.success("Version publiée — les sessions en cours gardent leur version épinglée");
-      await load();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Publication impossible");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const archive = async () => {
-    if (!selected || selected.status === "published") return;
-    setSaving(true);
-    try {
-      await archiveOrchestrationVersion(selected.id);
-      toast.success("Version archivée");
-      await load();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Archivage impossible");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const draftDirty = selected?.status === "draft"
-    && (name !== selected.name || JSON.stringify(config) !== JSON.stringify(normalizeDirectorConfig(selected.config)));
-  useUnsavedChanges({
-    dirty: draftDirty,
-    label: `Réglages GM — brouillon v${selected?.version_number ?? ""}`,
-    saving,
-    save: saveDraft,
-    discard: () => { if (selected) selectVersion(selected); },
-  });
-  // Runs after « Enregistrer et continuer »: reads the version as it is then.
-  const createDraftRef = useRef(createDraft);
-  createDraftRef.current = createDraft;
-
-  const testDraft = async () => {
-    if (!selected || selected.status !== "draft") return;
-    setTesting(true);
-    setTestResult(null);
-    const result = await evaluatePostTurnPRD4({
-      sessionId: null,
-      conversationHistory: [],
-      userMessage: testUser,
-      maxResponse: testCharacter,
-      userRole: null,
-      currentCharacter: testCharacterKey,
-      turnIndex: 4,
-      timeElapsedSeconds: 240,
-      sessionDurationSeconds: gameplay.TIMEOUT_SECONDS,
-      minimumClosureSeconds: getSessionMinimumClosureSeconds(gameplay.TIMEOUT_SECONDS),
-      systemPromptOverride: generatedPrompt,
-      modelOverride: testModel,
-      promptVersionOverride: selected.id ? `orchestration:${selected.id}` : GM_CODE_VERSION,
-      orchestrationConfig: config,
-      persist: false,
-      diagnosticTrace: true,
-    });
-    setTestResult(JSON.stringify({
-      attendu: testExpected,
-      produit: {
-        labels: result.labels,
-        guidance: result.next_turn_guidance,
-        action: result.action,
-        model: result.model,
-        prompt_version: result.prompt_version,
-        max_tokens: result.max_tokens,
-        error: result.diagnostic?.error ?? null,
-      },
-    }, null, 2));
-    setTesting(false);
-  };
-
-  const compareGMModels = async () => {
-    if (!selected || selected.status !== "draft") return;
-    setComparing(true);
-    setComparisonResult(null);
-    const configuredModel = getLLMSettings().LLM_MODEL_GM;
-    const alternateModel = listLlmConfigModels().find((model) => model.id !== configuredModel)?.id;
-    const models = [...new Set([configuredModel, testModel, alternateModel].filter((model): model is string => Boolean(model)))].slice(0, 2);
-    const rows: Array<Record<string, unknown>> = [];
-    for (const model of models) {
-      for (const promptVariant of GM_COMPARISON_PROMPTS) {
-        for (const testCase of GM_COMPARISON_CASES) {
-        const started = performance.now();
-        try {
-          const result = await evaluatePostTurnPRD4({
-            sessionId: null,
-            conversationHistory: [],
-            userMessage: testCase.user,
-            maxResponse: testCase.character,
-            userRole: null,
-            currentCharacter: testCharacterKey,
-            turnIndex: 4,
-            timeElapsedSeconds: 240,
-            sessionDurationSeconds: gameplay.TIMEOUT_SECONDS,
-            minimumClosureSeconds: getSessionMinimumClosureSeconds(gameplay.TIMEOUT_SECONDS),
-            systemPromptOverride: promptVariant.id === "draft" ? generatedPrompt : promptVariant.prompt,
-            modelOverride: model,
-            promptVersionOverride: selected.id ? `orchestration:${selected.id}` : GM_CODE_VERSION,
-            orchestrationConfig: config,
-            // The baseline stays the bare code prompt: compare it with the draft settings.
-            compileSettingsBlock: promptVariant.id !== "baseline",
-            persist: false,
-            diagnosticTrace: true,
-          });
-          rows.push({
-            model,
-            prompt_variant: promptVariant.id,
-            case: testCase.id,
-            expected: testCase.expected,
-            elapsed_ms: Math.round(performance.now() - started),
-            execution_status: result.execution_status,
-            execution_reason: result.execution_reason,
-            validation_issues: result.validation_issues,
-            json_complete: result.diagnostic?.error == null,
-            labels: result.labels,
-            guidance: result.next_turn_guidance,
-            action: result.action,
-            max_tokens: result.max_tokens,
-          });
-        } catch (error) {
-          rows.push({ model, prompt_variant: promptVariant.id, case: testCase.id, expected: testCase.expected, elapsed_ms: Math.round(performance.now() - started), execution_status: "failed", execution_reason: "runtime_error", error: error instanceof Error ? error.message : String(error) });
-        }
-      }
-      }
-    }
-    const cells = models.flatMap((model) => GM_COMPARISON_PROMPTS.map((promptVariant) => [model, promptVariant.id] as const));
-    const byCell = Object.fromEntries(cells.map(([model, promptVariant]) => {
-      const sample = rows.filter((row) => row.model === model && row.prompt_variant === promptVariant);
-      const durations = sample.map((row) => Number(row.elapsed_ms)).filter(Number.isFinite);
-      const effectiveMaxTokens = sample.map((row) => Number(row.max_tokens)).filter(Number.isFinite);
-      return [`${model}::${promptVariant}`, {
-        samples: sample.length,
-        p50_ms: percentileMs(durations, 0.5),
-        p95_ms: percentileMs(durations, 0.95),
-        executed: sample.filter((row) => row.execution_status === "executed").length,
-        failed: sample.filter((row) => row.execution_status !== "executed").length,
-        complete_json: sample.filter((row) => row.json_complete === true).length,
-        effective_max_tokens: [...new Set(effectiveMaxTokens)],
-      }];
-    }));
-    setComparisonResult(JSON.stringify({
-      generated_at: new Date().toISOString(),
-      prompt_versions: { baseline: GM_CODE_VERSION, draft: selected.id ? `orchestration:${selected.id}` : GM_CODE_VERSION },
-      prompt_variants: GM_COMPARISON_PROMPTS.map(({ id }) => id),
-      cases: GM_COMPARISON_CASES.map(({ id, expected }) => ({ id, expected })),
-      summary: byCell,
-      rows,
-    }, null, 2));
-    setComparing(false);
-  };
 
   const patchConfig = (patch: Partial<ExperienceDirectorConfig>) => {
     setConfig((current) => normalizeDirectorConfig({ ...current, ...patch }));
@@ -400,9 +101,7 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
   const unsavedCount = draftDirty && selected && fromSaved
     ? Math.max(1, Object.values(fromSaved).reduce((total, count) => total + count, name !== selected.name ? 1 : 0))
     : 0;
-  const textLength = [frame.frameText, frame.callPresentText, frame.exposureSeen, frame.exposureUnseen, frame.postureNotes,
-    config.editor.projectContext, config.editor.openQuestions.join("\n"), config.editor.customInstructions]
-    .reduce((total, text) => total + text.length, 0);
+  const textLength = gmTextLength(config);
 
   return (
     <div className="space-y-4">
@@ -450,7 +149,7 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {selected ? (
-            <Button size="sm" variant={isDraft ? "outline" : "default"} onClick={() => confirmLeave(() => void createDraftRef.current())} disabled={saving}><Copy className="mr-1 h-3.5 w-3.5" />Nouveau brouillon</Button>
+            <Button size="sm" variant={isDraft ? "outline" : "default"} onClick={() => confirmLeave(() => void latest.current.createDraft())} disabled={saving}><Copy className="mr-1 h-3.5 w-3.5" />Nouveau brouillon</Button>
           ) : (
             <Button size="sm" onClick={() => void createDraft(null)} disabled={saving}>Créer le premier brouillon</Button>
           )}

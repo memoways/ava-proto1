@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -8,9 +6,7 @@ import { AdminPanelHeader } from "@/components/admin/layout/AdminPanelHeader";
 import { AdminSection } from "@/components/admin/layout/AdminSection";
 import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { TestSettingsFold, TestSettingState } from "@/components/admin/SettingsFold";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-import { countChangedKeys, NumberSetting, RulesFooter, type RulesPanelProps } from "@/components/admin/video/RulesPanel";
+import { NumberSetting, RulesFooter, type RulesPanelProps } from "@/components/admin/video/RulesPanel";
 import { cinematicPresentationFrom, type CinematicPresentation } from "@/services/cinematicTransition";
 import {
   SMARTPHONE_VIDEO_MODES,
@@ -18,13 +14,7 @@ import {
   smartphonePanStartFrom,
   smartphoneVideoModeFrom,
 } from "@/services/videoFraming";
-import {
-  loadVideoTriggerSettingsFromDB,
-  saveVideoTriggerSettingsToDB,
-  resetVideoTriggerSettings,
-  videoTriggerDefaults,
-  type VideoTriggerSettings,
-} from "@/services/settingsService";
+import { countChangedKeys, useCinematicRules } from "@/components/admin/video/useVideoRules";
 import { CUE_ALIGNED_HINT } from "@/components/admin/video/cueHint";
 import { CINEMATIC_SETTING_GROUPS, cinematicGroupKeys, type CinematicSettingGroup } from "@/components/admin/video/cinematicSettingGroups";
 
@@ -32,52 +22,9 @@ const group = (id: CinematicSettingGroup["id"]) => CINEMATIC_SETTING_GROUPS.find
 
 /** Header and rules of the Cinématiques screen. */
 export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
-  const [settings, setSettings] = useState<VideoTriggerSettings>(videoTriggerDefaults);
-  const [saved, setSaved] = useState<VideoTriggerSettings>(videoTriggerDefaults);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const s = await loadVideoTriggerSettingsFromDB();
-        setSettings(s);
-        setSaved(s);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, []);
-
-  const update = (patch: Partial<VideoTriggerSettings>) => setSettings((s) => ({ ...s, ...patch }));
-
-  async function save() {
-    setSaving(true);
-    try {
-      await saveVideoTriggerSettingsToDB(settings);
-      setSaved(settings);
-      toast.success("Réglages enregistrés ✓");
-    } catch (err) {
-      return toastSaveError(err);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
-  useUnsavedChanges({ dirty, label: "Règles de déclenchement des cinématiques", saving, save, ownBar: true });
-
-  function restoreDefaults() {
-    const d = resetVideoTriggerSettings();
-    setSettings(d);
-    setSaved(d);
-    toast.success("Réglages réinitialisés");
-  }
-
+  const { settings, saved, update, loading, saving, dirty, save, cancel, restoreDefaults, modified } = useCinematicRules();
   const presentation = cinematicPresentationFrom(settings.PRESENTATION);
   const overlay = presentation === "overlay";
-  const modified = (keys: (keyof VideoTriggerSettings)[]) =>
-    countChangedKeys({ ...videoTriggerDefaults, ...settings }, videoTriggerDefaults, keys);
 
   return (
     <div className="space-y-4">
@@ -293,7 +240,7 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
 
           <RulesFooter barSlot={barSlot} saving={saving}
             changes={dirty ? Math.max(1, countChangedKeys(settings, saved)) : 0}
-            onCancel={() => setSettings(saved)} onSave={() => void save()} onRestoreDefaults={restoreDefaults} />
+            onCancel={cancel} onSave={() => void save()} onRestoreDefaults={restoreDefaults} />
         </>
       )}
     </div>

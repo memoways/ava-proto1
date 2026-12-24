@@ -7,7 +7,6 @@ import {
   END_OF_SPEECH_MIN_MS,
   HESITATION_EXTRA_MAX_MS,
   SOFT_INTERRUPT_MAX_MS,
-  type HandsFreeVoiceSettings,
 } from "@/services/handsFreeVoice";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,32 +14,21 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { NewsletterSettingsPanel } from "@/components/admin/NewsletterSettingsPanel";
 import { TestSettingsFold, TestSettingState } from "@/components/admin/SettingsFold";
+import { useCallSettings } from "@/components/admin/call/useCallSettings";
 import {
-  getGameplaySettings,
   CALL_SHORTCUT_MAX_EXCHANGES,
   CALL_SHORTCUT_MIN_EXCHANGES,
   loadGameplaySettingsFromDB,
   normalizeCallShortcutExchanges,
-  saveGameplaySettings,
-  saveGameplaySettingsToDB,
-  type GameplaySettings,
 } from "@/services/settingsService";
-import { normalizeCallFarewellPhrases } from "@/services/callFarewell";
-import {
-  listCharacterRuntimeProfiles,
-  updateCharacterRuntimeActivation,
-  type CharacterRuntimeProfile,
-} from "@/services/experienceOrchestration";
 import {
   MAX_SESSION_DURATION_SECONDS,
   MIN_SESSION_DURATION_SECONDS,
 } from "@/config/experienceRuntime";
 import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-import { loadCharacterPublicationGaps } from "@/services/characterReadiness";
+import { activationBlock, useCharacterActivation } from "@/components/admin/characters/runtime/useCharacterActivation";
 import { SpeechPaceFields } from "@/components/SpeechPaceFields";
-import { normalizeSpeechPace } from "@/services/speechPace";
 
 const CHARACTER_ORDER = ["max", "emma"];
 
@@ -51,14 +39,11 @@ function formatDuration(totalSeconds: number): string {
 }
 
 export default function GameMasterConfigTab() {
-  const [gameplay, setGameplay] = useState<GameplaySettings>(getGameplaySettings());
-  const [savedGameplay, setSavedGameplay] = useState(gameplay);
-  const [profiles, setProfiles] = useState<CharacterRuntimeProfile[]>([]);
-  const [savedActivation, setSavedActivation] = useState<Record<string, boolean>>({});
-  /** What each character lacks to be activated (`null`: checks unreadable). Switching on stays closed meanwhile. */
-  const [gaps, setGaps] = useState<Record<string, string[] | null>>({});
+  const { gameplay, setGameplay, receive, voice, setVoice, globalChanged, saving: savingCall, saveGlobalSettings } = useCallSettings();
+  const activation = useCharacterActivation({ characters: CHARACTER_ORDER });
+  const { profiles, gaps, activationChanged, save: saveCharacters } = activation;
+  const saving = savingCall || activation.saving;
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const confirmLeave = useConfirmLeave();
 
   const load = async () => {
@@ -66,19 +51,10 @@ export default function GameMasterConfigTab() {
     try {
       const [nextGameplay, nextProfiles] = await Promise.all([
         loadGameplaySettingsFromDB(),
-        listCharacterRuntimeProfiles(),
+        activation.read(),
       ]);
-      const supportedProfiles = nextProfiles.filter(
-        (profile) => profile.character_key === "max" || profile.character_key === "emma",
-      );
-      const sortedProfiles = supportedProfiles.sort(
-        (a, b) => CHARACTER_ORDER.indexOf(a.character_key) - CHARACTER_ORDER.indexOf(b.character_key),
-      );
-      setGameplay(nextGameplay);
-      setSavedGameplay(nextGameplay);
-      setProfiles(sortedProfiles);
-      setSavedActivation(Object.fromEntries(supportedProfiles.map((profile) => [profile.id, profile.enabled])));
-      void loadCharacterPublicationGaps(sortedProfiles).then(setGaps);
+      receive(nextGameplay);
+      activation.show(nextProfiles);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Chargement de l’orchestration impossible");
     } finally {
@@ -88,66 +64,7 @@ export default function GameMasterConfigTab() {
 
   useEffect(() => { void load(); }, []);
 
-  const saveGlobalSettings = async () => {
-    setSaving(true);
-    try {
-      const updated = saveGameplaySettings({
-        TIMEOUT_SECONDS: gameplay.TIMEOUT_SECONDS,
-        SHOW_QUESTIONNAIRE: gameplay.SHOW_QUESTIONNAIRE,
-        QUESTIONNAIRE_MODE: gameplay.QUESTIONNAIRE_MODE,
-        VOICE_HANDS_FREE: gameplay.VOICE_HANDS_FREE,
-        VOICE_INCREMENTAL_OUTPUT: gameplay.VOICE_INCREMENTAL_OUTPUT,
-        VOICE_STREAMED_LLM: gameplay.VOICE_STREAMED_LLM,
-        CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(gameplay.CALL_SHORTCUT_AFTER_EXCHANGES),
-        CALL_FAREWELL_PHRASES: normalizeCallFarewellPhrases(gameplay.CALL_FAREWELL_PHRASES),
-        SPEECH_PACE: normalizeSpeechPace(gameplay.SPEECH_PACE),
-      });
-      await saveGameplaySettingsToDB(updated);
-      setGameplay(updated);
-      setSavedGameplay(updated);
-      toast.success("Réglages globaux enregistrés");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const saveCharacters = async () => {
-    const changed = profiles.filter((profile) => savedActivation[profile.id] !== profile.enabled);
-    if (!changed.length) return;
-    setSaving(true);
-    try {
-      await Promise.all(changed.map((profile) => updateCharacterRuntimeActivation(profile.id, profile.enabled)));
-      setSavedActivation(Object.fromEntries(profiles.map((profile) => [profile.id, profile.enabled])));
-      toast.success("Personnages actifs enregistrés");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const globalChanged = gameplay.TIMEOUT_SECONDS !== savedGameplay.TIMEOUT_SECONDS
-    || gameplay.SHOW_QUESTIONNAIRE !== savedGameplay.SHOW_QUESTIONNAIRE
-    || gameplay.QUESTIONNAIRE_MODE !== savedGameplay.QUESTIONNAIRE_MODE
-    || gameplay.VOICE_INCREMENTAL_OUTPUT !== savedGameplay.VOICE_INCREMENTAL_OUTPUT
-    || gameplay.VOICE_STREAMED_LLM !== savedGameplay.VOICE_STREAMED_LLM
-    || gameplay.CALL_SHORTCUT_AFTER_EXCHANGES !== savedGameplay.CALL_SHORTCUT_AFTER_EXCHANGES
-    || JSON.stringify(gameplay.CALL_FAREWELL_PHRASES) !== JSON.stringify(savedGameplay.CALL_FAREWELL_PHRASES)
-    || JSON.stringify(gameplay.SPEECH_PACE) !== JSON.stringify(savedGameplay.SPEECH_PACE)
-    || JSON.stringify(gameplay.VOICE_HANDS_FREE) !== JSON.stringify(savedGameplay.VOICE_HANDS_FREE);
-  const voice = gameplay.VOICE_HANDS_FREE;
-  const setVoice = (patch: Partial<HandsFreeVoiceSettings>) =>
-    setGameplay((current) => ({ ...current, VOICE_HANDS_FREE: { ...current.VOICE_HANDS_FREE, ...patch } }));
-  const activationChanged = profiles.some((profile) => savedActivation[profile.id] !== profile.enabled);
-
-  useUnsavedChanges({
-    dirty: globalChanged, label: "Orchestration : déroulement et voix", saving, save: saveGlobalSettings,
-    // The save writes the local cache before the database: restore it when the draft is dropped.
-    discard: () => saveGameplaySettings(savedGameplay),
-  });
-  useUnsavedChanges({ dirty: activationChanged, label: "Orchestration : personnages actifs", saving, save: saveCharacters });
+  useUnsavedChanges({ ...activation.unsaved, saving });
 
   if (loading) return <p className="text-sm text-muted-foreground">Chargement de l’orchestration…</p>;
 
@@ -409,9 +326,7 @@ export default function GameMasterConfigTab() {
                   const blocked = !profile.enabled && (missing === undefined || missing === null || missing.length > 0);
                   return blocked ? (
                     <p className="text-xs text-amber-300/90" data-testid={`activation-gap-${profile.character_key}`}>
-                      {missing === undefined ? "Vérification en cours…" : missing === null
-                        ? "Contrôles illisibles : activation fermée."
-                        : `Manque : ${missing.join(", ")}`}
+                      {activationBlock(missing)}
                     </p>
                   ) : null;
                 })()}
@@ -419,9 +334,7 @@ export default function GameMasterConfigTab() {
                 <Switch
                   disabled={!profile.enabled && !(gaps[profile.character_key]?.length === 0)}
                   checked={profile.enabled}
-                  onCheckedChange={(checked) => setProfiles((current) => current.map((candidate) =>
-                    candidate.id === profile.id ? { ...candidate, enabled: checked } : candidate
-                  ))}
+                  onCheckedChange={(checked) => void activation.setEnabled(profile, checked)}
                   aria-label={`${profile.display_name} actif dans l’expérience`}
                 />
               </div>

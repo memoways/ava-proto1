@@ -1,47 +1,26 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { toast } from "sonner";
 import { Pencil, X, RefreshCw, ExternalLink, Sparkles, Mic, LayoutGrid, List } from "lucide-react";
-import {
-  listVideoTriggers,
-  updateVideoTriggerOnNotion,
-  describeVideoWithAi,
-  transcribeVideoWithAi,
-  type VideoTriggerRow,
-  type UpdateVideoTriggerPatch,
-} from "@/services/videoTriggerService";
+import type { VideoTriggerRow } from "@/services/videoTriggerService";
 import { adminTabPath } from "@/services/adminNavigation";
-import { loadPlayCounts, playCountLabel, type PlayCount } from "@/services/videoDecisionLog";
-import {
-  CATALOGUE_FILTERS,
-  EXTRACT_ONLY_FILTERS,
-  PLAY_FILTERS,
-  matchesCatalogueQuery,
-  type CatalogueFilter,
-} from "@/services/videoCatalogueFilter";
-import { selectVideosToDescribe } from "../../supabase/functions/_shared/videoDescription";
-import {
-  selectExtractsToTranscribe,
-  transcribeBlockedReason,
-} from "../../supabase/functions/_shared/videoTranscription";
-import { loadMemoryTexts, MEMORY_TEXTS_LOADING, type MemoryTexts } from "@/services/memoryTexts";
+import { playCountLabel } from "@/services/videoDecisionLog";
+import { CATALOGUE_FILTERS, type CatalogueFilter } from "@/services/videoCatalogueFilter";
+import { transcribeBlockedReason } from "../../supabase/functions/_shared/videoTranscription";
 import { VideoMemories } from "@/components/admin/VideoMemories";
-import { extractTranscriptStatus, type ExtractTranscriptStatus } from "../../supabase/functions/_shared/videoMetadata";
+import { extractTranscriptStatus } from "../../supabase/functions/_shared/videoMetadata";
 import CinematicPreview from "@/components/CinematicPreview";
-import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import { CinematicRules } from "@/components/admin/video/CinematicRules";
 import { ExtractRules } from "@/components/admin/video/ExtractRules";
 import { NotionVideoSyncPill } from "@/components/admin/video/NotionVideoSyncPill";
-
-const TYPE_OPTIONS = ["intro", "interlude", "mid_conversation"];
-const TRANSITION_OPTIONS = ["fade_black", "glitch", "screen_share"];
+import { useVideoCatalogue } from "@/components/admin/video/useVideoCatalogue";
+import { useVideoDraft } from "@/components/admin/video/useVideoDrafts";
+import { TRANSCRIPT_STATUS_LABEL, TRANSITION_OPTIONS, TYPE_OPTIONS } from "@/components/admin/video/videoLabels";
 
 function MetaField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -61,15 +40,6 @@ function TextField({ label, clamp, children }: { label: string; clamp?: string; 
   );
 }
 
-
-const TRANSCRIPT_STATUS_LABEL: Record<ExtractTranscriptStatus, { label: string; ok: boolean }> = {
-  silent: { label: "Sans dialogue", ok: true },
-  spoken_verified: { label: "Parlé · transcription vérifiée", ok: true },
-  spoken_unverified: { label: "Parlé · transcription à vérifier", ok: false },
-  spoken_missing: { label: "Parlé · transcription absente", ok: false },
-  unknown: { label: "Dialogue non renseigné", ok: false },
-};
-
 function TranscriptStatusBadge({ video }: { video: VideoTriggerRow }) {
   const { label, ok } = TRANSCRIPT_STATUS_LABEL[extractTranscriptStatus(video)];
   return <Badge variant={ok ? "outline" : "destructive"} data-testid="extract-transcript-status">{label}</Badge>;
@@ -78,238 +48,27 @@ function TranscriptStatusBadge({ video }: { video: VideoTriggerRow }) {
 export default function VideoTriggersEditor({ scope = "cinematics" }: { scope?: "cinematics" | "extracts" } = {}) {
   const isExtracts = scope === "extracts";
 
-  const [triggers, setTriggers] = useState<VideoTriggerRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const catalogue = useVideoCatalogue({ scope });
+  const {
+    triggers, visibleTriggers, loading, fetchTriggers, playById, playsUnreadable, sortByPlays, setSortByPlays,
+    search, setSearch, filter, setFilter, filterOptions, character, setCharacter, characterOptions,
+    describingId, describeOne, describeMissing, toDescribe, reanalyze, setReanalyze, bulkProgress,
+    transcribingId, transcribeSingle, transcribeMissing, toTranscribe, retranscribe, setRetranscribe, transcribeProgress, transcribeErrors,
+    memoryTexts, busy, aiProgress,
+  } = catalogue;
+  const {
+    saving, editingId, draft, setDraft, newTheme, setNewTheme, startEdit, cancelEdit, addTheme, removeTheme, saveTrigger, triggerDirty,
+  } = useVideoDraft(triggers, fetchTriggers);
   const [playingId, setPlayingId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Partial<VideoTriggerRow>>({});
-  const confirmLeave = useConfirmLeave();
-  const [newTheme, setNewTheme] = useState("");
-  const [playCounts, setPlayCounts] = useState<PlayCount[]>([]);
-  const [playsUnreadable, setPlaysUnreadable] = useState(false);
-  const [sortByPlays, setSortByPlays] = useState(true);
-  const [describingId, setDescribingId] = useState<string | null>(null);
-  const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
-  const [reanalyze, setReanalyze] = useState(false);
-  const [transcribingId, setTranscribingId] = useState<string | null>(null);
-  const [transcribeProgress, setTranscribeProgress] = useState<{ done: number; total: number } | null>(null);
-  const [retranscribe, setRetranscribe] = useState(false);
-  const [transcribeErrors, setTranscribeErrors] = useState<Record<string, string>>({});
-  const [memoryTexts, setMemoryTexts] = useState<MemoryTexts>(MEMORY_TEXTS_LOADING);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<CatalogueFilter>("all");
-  const [character, setCharacter] = useState("");
   const [view, setView] = useState<"cards" | "list">("cards");
   const [barSlot, setBarSlot] = useState<HTMLDivElement | null>(null);
-
-  const fetchTriggers = useCallback(async () => {
-    setLoading(true);
-    // Souvenir texts are read beside the catalogue (list, « Refresh », sync) and never hold it back.
-    if (isExtracts) void loadMemoryTexts().then(setMemoryTexts);
-    try {
-      const rows = await listVideoTriggers();
-      setTriggers(rows);
-    } catch (err) {
-      toast.error("Erreur chargement triggers : " + (err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, [isExtracts]);
-
-  useEffect(() => { fetchTriggers(); }, [fetchTriggers]);
-  useEffect(() => {
-    let cancelled = false;
-    loadPlayCounts()
-      .then((result) => {
-        if (cancelled) return;
-        setPlayCounts(result.counts);
-        setPlaysUnreadable(result.zeroRows || Boolean(result.error));
-      })
-      .catch(() => { if (!cancelled) setPlaysUnreadable(true); });
-    return () => { cancelled = true; };
-  }, []);
-
-  function startEdit(t: VideoTriggerRow) {
-    confirmLeave(() => {
-      setEditingId(t.id);
-      setDraft({ ...t });
-      setNewTheme("");
-    });
-  }
-
-  function cancelEdit() {
-    setEditingId(null);
-    setDraft({});
-    setNewTheme("");
-  }
-
-  function addTheme() {
-    const tag = newTheme.trim().toLowerCase();
-    if (!tag) return;
-    const current = draft.themes ?? [];
-    if (!current.includes(tag)) setDraft({ ...draft, themes: [...current, tag] });
-    setNewTheme("");
-  }
-
-  function removeTheme(tag: string) {
-    setDraft({ ...draft, themes: (draft.themes ?? []).filter((t) => t !== tag) });
-  }
-
-  async function saveTrigger() {
-    if (!editingId || !draft.title?.trim()) return false;
-    const row = triggers.find((t) => t.id === editingId);
-    if (!row?.notion_id) {
-      toast.error("Cette ligne n'a pas d'ID Notion — re-synchronise la base d'abord.");
-      return false;
-    }
-    setSaving(true);
-    try {
-      const patch: UpdateVideoTriggerPatch = {
-        title: draft.title,
-        context: draft.context ?? "",
-        description: draft.description ?? "",
-        priority: draft.priority ?? 1,
-        themes: draft.themes ?? [],
-        type: draft.type ?? "interlude",
-        transition_style: draft.transition_style ?? "fade_black",
-        video_url: draft.video_url || null,
-      };
-      await updateVideoTriggerOnNotion(row.notion_id, patch);
-      toast.success("Enregistré sur Notion ✓");
-      cancelEdit();
-      await fetchTriggers();
-    } catch (err) {
-      return toastSaveError(err);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const editedRow = triggers.find((t) => t.id === editingId);
-  const triggerDirty = Boolean(editedRow) && JSON.stringify(draft) !== JSON.stringify(editedRow);
-  useUnsavedChanges({
-    dirty: triggerDirty,
-    label: `Fiche Notion « ${editedRow?.title ?? ""} »`,
-    saving,
-    save: saveTrigger,
-    discard: cancelEdit,
-    blocked: draft.title?.trim() ? (editedRow?.notion_id ? null : "Pas d’ID Notion : synchronise la base.") : "Le titre est vide.",
-  });
-
-  async function describeOne(t: VideoTriggerRow): Promise<boolean> {
-    if (!t.notion_id) return false;
-    setDescribingId(t.id);
-    try {
-      const result = await describeVideoWithAi(t.notion_id);
-      setTriggers((rows) => rows.map((row) => (row.id === t.id ? { ...row, ai_description: result.ai_description } : row)));
-      toast.success(`Description IA écrite : ${t.title}`);
-      return true;
-    } catch (err) {
-      toast.error(`Analyse impossible (${t.title}) : ${(err as Error).message}`);
-      return false;
-    } finally {
-      setDescribingId(null);
-    }
-  }
-
-  // Film extracts and AI cinematics are managed in separate sections of the back-office.
-  const visibleTriggers = triggers.filter((t) => (t.nature === "extract") === isExtracts);
-  const playById = new Map(playCounts.map((count) => [count.videoId, count]));
-  const shownTriggers = sortByPlays
-    ? [...visibleTriggers].sort((a, b) => (playById.get(b.id)?.plays ?? 0) - (playById.get(a.id)?.plays ?? 0))
-    : visibleTriggers;
   // The card being edited stays on screen, whatever the search says.
-  const listedTriggers = shownTriggers.filter((t) => t.id === editingId
-    || matchesCatalogueQuery(t, { search, filter, character }, playById.get(t.id)?.plays ?? 0));
-  const filterOptions = (Object.keys(CATALOGUE_FILTERS) as CatalogueFilter[])
-    .filter((key) => (isExtracts || !EXTRACT_ONLY_FILTERS.includes(key)) && (!playsUnreadable || !PLAY_FILTERS.includes(key)));
-  const characterOptions = [...new Set(visibleTriggers.flatMap((t) => t.characters ?? []))].filter((key) => key !== "all").sort();
-  const toDescribe = selectVideosToDescribe(visibleTriggers, { reanalyze });
-
-  async function describeMissing() {
-    if (toDescribe.length === 0) return;
-    const message = `Analyser ${toDescribe.length} vidéo(s) ? Seule « Description IA » sera écrite dans Notion.`;
-    if (!window.confirm(message)) return;
-    setBulkProgress({ done: 0, total: toDescribe.length });
-    let written = 0;
-    for (const [index, video] of toDescribe.entries()) {
-      if (await describeOne(video)) written += 1;
-      setBulkProgress({ done: index + 1, total: toDescribe.length });
-    }
-    setBulkProgress(null);
-    toast.success(`${written}/${toDescribe.length} Description(s) IA écrite(s)`);
-  }
-
-  async function transcribeOne(t: VideoTriggerRow, options: { reanalyze?: boolean; confirmOverwriteVerified?: boolean } = {}): Promise<boolean> {
-    if (!t.notion_id) return false;
-    setTranscribingId(t.id);
-    setTranscribeErrors((errors) => { const { [t.id]: _drop, ...rest } = errors; return rest; });
-    try {
-      const result = await transcribeVideoWithAi(t.notion_id, options);
-      if (!result.written || !result.transcription) {
-        setTranscribeErrors((errors) => ({ ...errors, [t.id]: "Aucune parole détectée : rien n'a été écrit." }));
-        toast.message(`Aucune parole détectée : ${t.title}`);
-        return false;
-      }
-      const text = result.transcription;
-      setTriggers((rows) => rows.map((row) => (row.id === t.id
-        ? { ...row, transcription: text, ...(result.verified_cleared ? { transcription_verified: false } : {}) }
-        : row)));
-      toast.success(`Transcription écrite (à vérifier) : ${t.title}`);
-      return true;
-    } catch (err) {
-      const message = (err as Error).message;
-      setTranscribeErrors((errors) => ({ ...errors, [t.id]: message }));
-      toast.error(`Transcription impossible (${t.title}) : ${message}`);
-      return false;
-    } finally {
-      setTranscribingId(null);
-    }
-  }
-
-  async function transcribeSingle(t: VideoTriggerRow) {
-    const hasText = !!t.transcription?.trim();
-    if (!hasText) {
-      if (!window.confirm(`Transcrire « ${t.title} » ? 1 vidéo envoyée à l'IA. Seule « Transcription » sera écrite dans Notion (non vérifiée).`)) return;
-      await transcribeOne(t);
-      return;
-    }
-    const verified = t.transcription_verified === true;
-    const message = verified
-      ? `« ${t.title} » a une transcription VÉRIFIÉE. La retranscrire l'écrase et décoche « Transcription vérifiée » (à re-relire). Continuer ?`
-      : `Retranscrire « ${t.title} » ? La transcription actuelle (non vérifiée) sera remplacée.`;
-    if (!window.confirm(message)) return;
-    await transcribeOne(t, { reanalyze: true, confirmOverwriteVerified: verified });
-  }
-
-  const toTranscribe = isExtracts ? selectExtractsToTranscribe(visibleTriggers, { retranscribe }) : [];
-
-  async function transcribeMissing() {
-    if (toTranscribe.length === 0) return;
-    const message = `Transcrire ${toTranscribe.length} extrait(s) parlé(s) ? ${toTranscribe.length} vidéo(s) envoyée(s) à l'IA (coût proportionnel). Seule « Transcription » sera écrite dans Notion, non vérifiée${retranscribe ? " ; les transcriptions existantes non vérifiées seront remplacées (jamais les vérifiées)" : ""}.`;
-    if (!window.confirm(message)) return;
-    setTranscribeProgress({ done: 0, total: toTranscribe.length });
-    let written = 0;
-    for (const [index, video] of toTranscribe.entries()) {
-      if (await transcribeOne(video, { reanalyze: !!video.transcription?.trim() })) written += 1;
-      setTranscribeProgress({ done: index + 1, total: toTranscribe.length });
-    }
-    setTranscribeProgress(null);
-    toast.success(`${written}/${toTranscribe.length} transcription(s) écrite(s)`);
-  }
-
-  const busy = describingId !== null || bulkProgress !== null || transcribingId !== null || transcribeProgress !== null;
+  const listedTriggers = catalogue.listTriggers((t) => t.id === editingId);
 
   if (loading) return <p className="text-sm text-muted-foreground">Chargement des triggers…</p>;
 
   const rules = { sync: <NotionVideoSyncPill onSynced={fetchTriggers} />, barSlot };
   const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
-  const aiProgress = bulkProgress
-    ? `Analyse ${bulkProgress.done}/${bulkProgress.total}…`
-    : transcribeProgress
-      ? `Transcription ${transcribeProgress.done}/${transcribeProgress.total}…`
-      : null;
 
   return (
     <div className="space-y-4">

@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin, étapes 2 et 3 : expérience complète] — 2026-12-24
+
+### Added
+- **Personnages** : quatre colonnes (Ava et Léo visibles, fermés), un seul interrupteur « Actif » par personnage, Attitude et parole, Fiches, Identifiants, Synchro Notion.
+- **Appel & rythme**, **Game Master** (versions, réglages, essais, texte exact envoyé), **Modes de test** (page nouvelle, `/admin/tests/modes`), **Cinématiques & extraits** (règles, catalogue, Vidéos AVA, import Gumlet).
+- Prises d'avance sur l'étape 5 : **Mode d'emploi** (dont « Où est passé… », produit depuis les menus) et **Comparer les environnements** (les écarts d'abord, filtrables).
+- Confirmation avant toute synchronisation Notion, analyse IA, import, remise par défaut, publication ou archivage.
+- Pendant un enregistrement ou une relecture, la page du nouvel admin n'accepte plus de saisie : la réponse effaçait le texte tapé entre-temps (`HoldPage`, `useHoldPage`).
+- `REDONE_PAGES` contient ces sept pages.
+
+### Changed
+- La logique des panneaux classiques correspondants passe dans des hooks partagés ; leur aspect et leurs textes ne changent pas.
+- Dans le nouvel admin, seuls les champs changés sont enregistrés après relecture : le changement d'une autre personne est gardé, un conflit sur le même champ est montré. Game Master et « Attitude et parole » partagent un seul brouillon.
+
+### Limits
+- Rien de publié. Aucune synchronisation, aucun appel payant ni enregistrement réel lancés : tout est vérifié sur des données inventées.
+
 ## [Nouvel admin, étape 1 : Diffusion et Cockpit] — 2026-12-24
 
 ### Added

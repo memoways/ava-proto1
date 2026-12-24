@@ -1,5 +1,3 @@
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
 import TavusFaceTrainer from "@/components/TavusFaceTrainer";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -7,22 +5,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SettingsFold } from "@/components/admin/SettingsFold";
 import { AdminPanelHeader } from "@/components/admin/layout/AdminPanelHeader";
 import { InfoHint } from "@/components/admin/layout/InfoHint";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
+import { useCharacterIdentifiers } from "@/components/admin/characters/identifiers/useCharacterIdentifiers";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { characterIdentifierGaps, characterIdentifierStatus } from "@/services/characterIdentifiers";
-import { getActiveEnvironment } from "@/services/environmentContext";
-import {
-  listCharacterRuntimeProfiles,
-  updateCharacterRuntimeVoice,
-  type CharacterRuntimeProfile,
-} from "@/services/experienceOrchestration";
 import { adminTabPath } from "@/services/adminNavigation";
-import {
-  getStreamingAvatarSettings,
-  loadStreamingAvatarSettingsFromDB,
-  saveCharacterIdsToDB,
-  withCharacterServiceId,
-} from "@/services/streamingAvatar/settings";
 import {
   VIDEO_ID_FIELDS,
   VIDEO_ID_FIELD_LABELS,
@@ -30,18 +16,8 @@ import {
   VIDEO_SERVICE_LABELS,
   idsOf,
   videoIdError,
-  withCharacterId,
 } from "@/services/streamingAvatar/characterIds";
-import {
-  VOICE_CHARACTERS,
-  VOICE_PROVIDERS,
-  characterVoice,
-  loadCharacterVoicesFromDB,
-  profilesToSync,
-  saveCharacterVoices,
-  voiceIdError,
-  type CharacterVoiceCatalogue,
-} from "@/services/tts/characterVoices";
+import { VOICE_CHARACTERS, VOICE_PROVIDERS, voiceIdError } from "@/services/tts/characterVoices";
 import { PROVIDER_LABELS } from "@/services/tts/speechIntentWorkshop";
 import { NUANCE_PERSONAS } from "../../../supabase/functions/_shared/streamingAvatarRequest";
 
@@ -53,75 +29,7 @@ const NO_PERSONA = "__none__";
  * chooses WHICH service a character uses (Réglages personnages); the IDs are read from here.
  */
 export function CharacterIdentifiersPanel() {
-  const environment = getActiveEnvironment();
-  const [settings, setSettings] = useState(getStreamingAvatarSettings);
-  const [savedSettings, setSavedSettings] = useState(settings);
-  const [voices, setVoices] = useState<CharacterVoiceCatalogue>({});
-  const [savedVoices, setSavedVoices] = useState<CharacterVoiceCatalogue>({});
-  const [profiles, setProfiles] = useState<CharacterRuntimeProfile[]>([]);
-  const [ready, setReady] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  const load = async () => {
-    const [avatar, catalogue, list] = await Promise.all([
-      loadStreamingAvatarSettingsFromDB(),
-      loadCharacterVoicesFromDB(),
-      listCharacterRuntimeProfiles().catch(() => [] as CharacterRuntimeProfile[]),
-    ]);
-    setSettings(avatar);
-    setSavedSettings(avatar);
-    setVoices(catalogue);
-    setSavedVoices(catalogue);
-    setProfiles(list);
-    setReady(true);
-  };
-
-  useEffect(() => {
-    let current = true;
-    load().catch((e) => { if (current) setError(e instanceof Error ? e.message : String(e)); });
-    return () => { current = false; };
-  }, [environment]);
-
-  const problems = useMemo(() => [
-    ...VOICE_CHARACTERS.flatMap(({ key }) => VOICE_PROVIDERS.map((p) => voiceIdError(voices[key]?.[p] ?? "")).filter(Boolean)),
-    ...VOICE_CHARACTERS.flatMap(({ key }) => VIDEO_ID_SERVICES.flatMap((service) =>
-      VIDEO_ID_FIELDS[service].map((field) => videoIdError(field, idsOf(settings.characterIds, key, service)[field] ?? "")).filter(Boolean))),
-  ], [settings.characterIds, voices]);
-  const dirty = JSON.stringify(settings.characterIds) !== JSON.stringify(savedSettings.characterIds)
-    || JSON.stringify(voices) !== JSON.stringify(savedVoices);
-
-  const setId = (character: string, service: (typeof VIDEO_ID_SERVICES)[number], field: string, value: string) =>
-    setSettings((current) => ({
-      ...current,
-      // Typing keeps what was typed (spaces included) until saving; links and Faces are refilled on save.
-      characterIds: withCharacterId(current.characterIds, character, service, field, value),
-    }));
-  const setVoice = (character: string, provider: (typeof VOICE_PROVIDERS)[number], value: string) =>
-    setVoices((current) => ({ ...current, [character]: { ...current[character], [provider]: value } }));
-
-  async function save() {
-    setSaving(true);
-    setError("");
-    try {
-      if (JSON.stringify(voices) !== JSON.stringify(savedVoices)) {
-        const confirmed = await saveCharacterVoices(voices);
-        const updates = profilesToSync(confirmed, profiles);
-        for (const update of updates) await updateCharacterRuntimeVoice(update.id, update.voice);
-      }
-      if (JSON.stringify(settings.characterIds) !== JSON.stringify(savedSettings.characterIds)) {
-        await saveCharacterIdsToDB(settings.characterIds);
-      }
-      await load();
-      toast.success("Identifiants enregistrés et relus pour tous les environnements.");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }
-  useUnsavedChanges({ dirty: ready && dirty, label: "Identifiants des personnages", saving, save, blocked: problems.length ? "Un identifiant est invalide." : null });
+  const { settings, voices, profiles, ready, saving, error, problems, dirty, setId, setVoice, assignFace, save } = useCharacterIdentifiers();
 
   if (!ready && !error) return <p className="text-sm text-muted-foreground">Chargement des identifiants…</p>;
 
@@ -140,7 +48,7 @@ export function CharacterIdentifiersPanel() {
       <TavusFaceTrainer
         characters={settings.tavus.characters}
         characterLabels={Object.fromEntries(VOICE_CHARACTERS.map(({ key, label }) => [key, label]))}
-        onAssign={(character, faceId) => setSettings((current) => withCharacterServiceId(current, character, "tavus", "faceId", faceId))}
+        onAssign={assignFace}
       />
 
       <div className="space-y-3">

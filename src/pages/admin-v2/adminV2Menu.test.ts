@@ -11,7 +11,7 @@ const inventory: {
   anciensOnglets: Array<[string, string, string]>;
 } = JSON.parse(readFileSync("docs/inventaire_reglages_admin.json", "utf8"));
 /** Sub-pages of the mockup that exist today under one tab. */
-const TODAY: Record<string, string> = { publier: "locales", reponses: "questionnaires" };
+const TODAY: Record<string, string> = { publier: "locales", reponses: "questionnaires", communs: "character-attitude" };
 
 describe("menu du nouvel admin", () => {
   it("donne une place, une seule, à chacun des 38 onglets actuels, et aux pages propres au nouvel admin", () => {
@@ -52,7 +52,7 @@ describe("menu du nouvel admin", () => {
   });
 
   it("ne montre pas de page vide", () => {
-    expect(ADMIN_V2_MENU.filter((page) => !SHOWN_ADMIN_V2_PAGES.includes(page)).map(({ id }) => id)).toEqual(["modes-test"]);
+    expect(ADMIN_V2_MENU.filter((page) => !SHOWN_ADMIN_V2_PAGES.includes(page)).map(({ id }) => id)).toEqual([]);
     for (const group of ADMIN_V2_GROUPS) expect(SHOWN_ADMIN_V2_PAGES.some((page) => page.group === group), group).toBe(true);
     expect(ADMIN_V2_FOLDED_GROUPS).toEqual(ADMIN_V2_GROUPS.slice(-2));
   });

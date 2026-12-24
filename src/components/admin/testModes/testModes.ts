@@ -21,13 +21,15 @@ export type TestMode = (typeof TEST_MODES)[number];
 const at = (value: unknown, path: readonly string[]): unknown =>
   path.reduce<unknown>((part, key) => (part as Record<string, unknown> | undefined)?.[key], value);
 
+export const testModeValue = (settings: { gameplay: unknown; video: unknown }, { source, path }: TestMode): unknown => at(settings[source], path);
+export const usualTestMode = (mode: TestMode): unknown => testModeValue({ gameplay: getDefaultGameplaySettings(), video: videoTriggerDefaults }, mode);
+
 export function activeTestModes(settings: { gameplay: unknown; video: unknown }): TestMode[] {
-  const defaults = { gameplay: getDefaultGameplaySettings(), video: videoTriggerDefaults };
-  return TEST_MODES.filter(({ source, path }) => {
-    const [value, usual] = [at(settings[source], path), at(defaults[source], path)];
+  return TEST_MODES.filter((mode) => {
+    const value = testModeValue(settings, mode);
     // The start of the vertical framing only acts with the vertical format, itself in the list.
-    if (path[0] === "SMARTPHONE_PAN_START" && at(settings.video, ["SMARTPHONE_VIDEO_MODE"]) !== "portrait") return false;
-    return value !== undefined && value !== usual;
+    if (mode.path[0] === "SMARTPHONE_PAN_START" && at(settings.video, ["SMARTPHONE_VIDEO_MODE"]) !== "portrait") return false;
+    return value !== undefined && value !== usualTestMode(mode);
   });
 }
 

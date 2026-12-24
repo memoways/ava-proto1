@@ -1,30 +1,29 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ENVIRONMENTS } from "@/services/environmentContext";
 import {
   NATURE_LABELS,
   PROVENANCE_LABELS,
   referenceLocation,
-  sortForDisplay,
-  unreadableEnvironments,
   type FieldClassification,
   type FieldComparison,
 } from "@/services/environmentComparison";
 import { isOffReference, type ReferenceGroup, type ReferenceReport } from "@/services/environmentReference";
 import { EnvironmentGapsCard } from "@/components/admin/EnvironmentGapsCard";
 import { EnvironmentVideoCard } from "@/components/admin/EnvironmentVideoCard";
-import { readEnvironmentComparison, type EnvironmentComparisonRead } from "@/services/environmentComparisonReader";
-
-const CLASSIFICATION_LABELS: Record<FieldClassification, string> = {
-  different: "Différent",
-  identical: "Identique partout",
-  exception: "Exception voulue",
-};
+import {
+  CLASSIFICATION_LABELS,
+  environmentLabel,
+  formatDate,
+  offReferenceText,
+  shownReferenceGroups,
+  sourceText,
+  useEnvironmentComparison,
+} from "@/components/admin/compare/useEnvironmentComparison";
 
 const CLASSIFICATION_VARIANTS: Record<FieldClassification, "destructive" | "secondary" | "outline"> = {
   different: "destructive",
@@ -34,42 +33,13 @@ const CLASSIFICATION_VARIANTS: Record<FieldClassification, "destructive" | "seco
 
 const OFF_REFERENCE_CELL = "bg-destructive/10 text-destructive";
 
-const environmentLabel = (id: string) => ENVIRONMENTS.find((environment) => environment.id === id)?.label ?? id;
-
-function formatDate(value: string | null): string {
-  if (!value) return "—";
-  return new Date(value).toLocaleString("fr-CH", { dateStyle: "medium", timeStyle: "short" });
-}
-
 /**
  * Admin › Diffusion › Comparer les environnements (S2 lots 1 and 3). Read-only: no write button, no save,
  * nothing changes a setting. Top to bottom: what cuts the video and the latest calls, the gaps with
  * sandbox-ulrich in plain words, then the full technical tables (folded). Off the reference is red.
  */
 export default function EnvironmentComparisonTab() {
-  const [read, setRead] = useState<EnvironmentComparisonRead | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(() => {
-    setLoading(true);
-    setError(null);
-    readEnvironmentComparison()
-      .then(setRead)
-      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : String(cause)))
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
-
-  const sorted = useMemo(() => (read ? sortForDisplay(read.comparison.fields) : []), [read]);
-  const counts = useMemo(() => {
-    const result: Record<FieldClassification, number> = { different: 0, identical: 0, exception: 0 };
-    for (const comparison of sorted) result[comparison.classification] += 1;
-    return result;
-  }, [sorted]);
-  const unreadable = read ? unreadableEnvironments(read.comparison.coverage) : [];
-  const environments = read?.comparison.coverage ?? [];
+  const { read, error, loading, load, sorted, counts, unreadable, environments } = useEnvironmentComparison();
 
   return (
     <div className="space-y-4" data-testid="environment-comparison">
@@ -194,12 +164,7 @@ export default function EnvironmentComparisonTab() {
 function ReferenceCard({ report }: { report: ReferenceReport }) {
   const [showAll, setShowAll] = useState(false);
   const total = report.environments.reduce((sum, entry) => sum + entry.anomalies, 0);
-  const groups = report.groups
-    .map((group) => ({
-      ...group,
-      rows: showAll ? group.rows : group.rows.filter((row) => row.cells.some((cell) => cell.status !== "same")),
-    }))
-    .filter((group) => group.rows.length > 0);
+  const groups = shownReferenceGroups(report, showAll);
 
   return (
     <Card data-testid="reference-check">
@@ -281,7 +246,7 @@ function ReferenceRows({ group }: { group: ReferenceGroup }) {
                 <div className="break-words">{cell.display}</div>
                 {off && (
                   <div className="font-medium">
-                    {cell.status === "missing" ? "manque" : cell.status === "extra" ? "absent de la référence" : "différent"}
+                    {offReferenceText(cell)}
                   </div>
                 )}
                 {cell.inherited && <div className="text-muted-foreground">hérité de la production</div>}
@@ -296,9 +261,7 @@ function ReferenceRows({ group }: { group: ReferenceGroup }) {
 
 function ComparisonRow({ comparison, reference }: { comparison: FieldComparison; reference: ReferenceReport }) {
   const { field, values, classification } = comparison;
-  const source = field.source.kind === "setting"
-    ? `${field.source.key} › ${field.source.path.join(".")}`
-    : `orchestration publiée › ${field.source.path.join(".")}`;
+  const source = sourceText(field.source);
   return (
     <TableRow data-classification={classification} data-field={field.id}>
       <TableCell className="align-top">

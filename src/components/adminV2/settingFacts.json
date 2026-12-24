@@ -52,7 +52,7 @@
 "personnages-fiche-references-intellectuelles": {"label":"Références intellectuelles","help":"Les références culturelles et intellectuelles du personnage. La prochaine synchronisation Notion remplace ce texte.","type":"textarea"},
 "personnages-fiche-maniere-de-parler": {"label":"Manière de parler","help":"Sa façon de parler, avec la liste de ses états de parole. La prochaine synchronisation Notion remplace ce texte.","type":"textarea"},
 "personnages-fiche-timeline": {"label":"Chronologie","help":"Les événements marquants de sa vie, pour situer ses souvenirs. La prochaine synchronisation Notion remplace ce texte.","old":"Timeline","type":"textarea"},
-"personnages-ancien-prompt": {"label":"Ancien texte d’instructions","help":"Ancien texte complet, gardé pour un retour en arrière. Lu en jeu seulement avec l’ancienne variante.","old":"Prompt legacy — characters.system_prompt","type":"textarea","scope":"shared"},
+"personnages-ancien-prompt": {"label":"Ancien texte d’instructions","help":"Ancien texte complet, gardé pour un retour en arrière. Le jeu ne le lit plus, quelle que soit la variante.","old":"Prompt legacy — characters.system_prompt","type":"textarea","scope":"shared"},
 "personnages-id-tavus-visage": {"label":"Tavus : visage","help":"Le visage du personnage chez Tavus. Nécessaire pour utiliser ce service.","old":"Tavus · Face ID","type":"text","scope":"shared"},
 "personnages-id-heygen-avatar": {"label":"HeyGen : avatar","help":"Le visage du personnage chez HeyGen. Nécessaire pour utiliser ce service.","old":"HeyGen · Avatar ID","type":"text","scope":"shared"},
 "personnages-id-heygen-voix": {"label":"HeyGen : voix","help":"La voix du personnage chez HeyGen. Facultatif.","old":"HeyGen · Voix vidéo","type":"text","scope":"shared"},
