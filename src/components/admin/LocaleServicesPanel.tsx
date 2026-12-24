@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -8,9 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { EffectiveVoiceLine, useVoiceProfiles } from "@/components/admin/EffectiveVoiceSummary";
 import { AdminSection } from "@/components/admin/layout/AdminSection";
 import { InfoHint } from "@/components/admin/layout/InfoHint";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
+import { formatPronunciations, parseLines, parsePronunciations, useLocaleServices } from "@/components/admin/locales/useLocaleServices";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import { DEVICE_CLASSES, DEVICE_CLASS_LABELS } from "@/services/deviceClass";
 import { TTS_PROVIDER_LABELS } from "@/services/deviceServices";
 import { STT_PROVIDER_LIST } from "@/services/stt/registry";
@@ -27,14 +25,9 @@ import {
   LOCALE_ADMIN_NAMES,
   LOCALE_TTS_ENGINES,
   LOCALE_VOICE_CHARACTERS,
-  getLocaleServices,
-  loadLocaleServicesFromDB,
-  saveLocaleServicesToDB,
   type Locale,
   type LocaleServiceSettings,
-  type LocaleServicesSettings,
   type LocaleVoiceCharacter,
-  type Pronunciation,
 } from "@/services/locale";
 import { listeningEffect, modifiedServiceCounts } from "@/services/localeServicesSummary";
 
@@ -48,24 +41,6 @@ const AVATAR_PROVIDER_LABELS: Record<StreamingAvatarProviderId, string> = {
   nuance: "Nuance",
 };
 
-/** One term per line. */
-function parseLines(value: string): string[] {
-  return value.split("\n").map((line) => line.trim()).filter(Boolean);
-}
-
-/** `écrit = prononcé`, one per line. */
-function parsePronunciations(value: string): Pronunciation[] {
-  return parseLines(value).flatMap((line) => {
-    const [written, ...rest] = line.split("=");
-    const spoken = rest.join("=").trim();
-    return written.trim() && spoken ? [{ written: written.trim(), spoken }] : [];
-  });
-}
-
-function formatPronunciations(list: readonly Pronunciation[]): string {
-  return list.map(({ written, spoken }) => `${written} = ${spoken}`).join("\n");
-}
-
 /**
  * Admin › Diffusion › Langues, « Écoute et voix » (multilingual lots M2 and M7,
  * made readable by admin languages lot 1): what the game understands when the
@@ -76,26 +51,14 @@ export default function LocaleServicesPanel({ onSummaryChange }: {
   /** Folded line of the section that holds this panel: the language shown and its changed settings. */
   onSummaryChange?: (value: { locale: Locale; entry: LocaleServiceSettings }) => void;
 } = {}) {
-  const [value, setValue] = useState<LocaleServicesSettings>(() => getLocaleServices());
-  const [saved, setSaved] = useState<LocaleServicesSettings>(() => getLocaleServices());
+  const { value, saved, setValue, loading, saving, dirty, save } = useLocaleServices();
   const [locale, setLocale] = useState<Locale>(LOCALES.find((code) => code !== DEFAULT_LOCALE) ?? DEFAULT_LOCALE);
   const [dictionaryText, setDictionaryText] = useState("");
   const [pronunciationText, setPronunciationText] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState<Record<"listening" | "voice" | "avatar" | "devices", boolean>>({
     listening: false, voice: false, avatar: false, devices: false,
   });
   const { profiles } = useVoiceProfiles();
-
-  useEffect(() => {
-    let active = true;
-    void loadLocaleServicesFromDB()
-      .then((loaded) => { if (active) { setValue(loaded); setSaved(loaded); } })
-      .catch((error) => { if (active) toastSaveError(error); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
 
   const entry = value[locale];
   // Free text areas are edited as typed, then parsed into the setting.
@@ -107,24 +70,6 @@ export default function LocaleServicesPanel({ onSummaryChange }: {
   }, [locale, saved]);
 
   useEffect(() => { onSummaryChange?.({ locale, entry }); }, [entry, locale, onSummaryChange]);
-
-  const dirty = useMemo(() => JSON.stringify(value) !== JSON.stringify(saved), [saved, value]);
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      const confirmed = await saveLocaleServicesToDB(value);
-      setValue(confirmed);
-      setSaved(confirmed);
-      toast.success("Écoute et voix enregistrées");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  useUnsavedChanges({ dirty: dirty && !loading, label: "Écoute et voix", saving, save });
 
   const edit = (change: (current: LocaleServiceSettings) => LocaleServiceSettings) =>
     setValue((current) => ({ ...current, [locale]: change(structuredClone(current[locale])) }));

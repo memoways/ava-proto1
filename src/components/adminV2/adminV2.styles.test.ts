@@ -71,14 +71,14 @@ describe("styles du nouvel admin", () => {
       .filter((file) => /\.(tsx?|css)$/.test(file) && !file.startsWith("components/adminV2/"))
       .filter((file) => /["'][^"']*adminV2\/[^"']*["']|admin-v2(-panels)?\.css/.test(readFileSync(`src/${file}`, "utf8")));
     // A player screen never belongs in this list.
-    expect(importers.filter((file) => !file.startsWith("pages/admin-v2/"))).toEqual(["dev/AdminCataloguePreview.tsx"]);
+    expect(importers.filter((file) => !/^(pages\/admin-v2|test)\//.test(file))).toEqual(["dev/AdminCataloguePreview.tsx"]);
     expect(importers).toContain("pages/admin-v2/AdminV2.tsx");
     // The two style sheets themselves: the frame only.
     expect(importers.filter((file) => /admin-v2(-panels)?\.css/.test(readFileSync(`src/${file}`, "utf8")))).toEqual(["dev/AdminCataloguePreview.tsx", "pages/admin-v2/AdminV2.tsx"]);
     // The new admin itself is loaded on demand, and only by the switch.
     const loaders = (readdirSync("src", { recursive: true }) as string[])
-      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$|^pages\/admin-v2\//.test(file))
-      .filter((file) => /admin-v2\/(AdminV2|panels|decisions|festival)/.test(readFileSync(`src/${file}`, "utf8")));
+      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$|^(pages\/admin-v2|test)\//.test(file))
+      .filter((file) => /admin-v2\//.test(readFileSync(`src/${file}`, "utf8")));
     expect(loaders).toEqual(["pages/AdminEntry.tsx"]);
     expect(readFileSync("src/pages/AdminEntry.tsx", "utf8")).toContain('lazy(() => import("./admin-v2/AdminV2"))');
     expect(readFileSync("src/App.tsx", "utf8")).toContain('lazy(() => import("./pages/AdminEntry"))');

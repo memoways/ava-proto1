@@ -10,8 +10,7 @@ import { useLegacyAccessLog } from "@/components/admin/frame/useLegacyAccessLog"
 import { useNotionSync } from "@/components/admin/frame/useNotionSync";
 import { useOutputMode } from "@/components/admin/frame/useOutputMode";
 import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
-import { adminTabPath } from "@/services/adminNavigation";
-import { adminV2PageOf } from "@/services/adminV2Menu";
+import { adminV2PageOf, adminV2TabPath, ownAdminV2Tab } from "@/services/adminV2Menu";
 import { hydrateAllSettings } from "@/services/settingsService";
 import { AdminErrorBoundary } from "./AdminErrorBoundary";
 import { AdminV2Header } from "./AdminV2Header";
@@ -31,7 +30,7 @@ export default function AdminV2({ onLeave }: Props) {
   useAdminV2Root();
   const navigate = useNavigate();
   const { environmentId } = useAdminEnvironment();
-  const { activeGroup, activeTab, selectedSessionId, openSession } = useAdminLocation();
+  const { activeGroup, activeTab, selectedSessionId, openSession } = useAdminLocation(ownAdminV2Tab);
   const page = adminV2PageOf(activeTab);
   const tab = page.tabs.find((candidate) => candidate.id === activeTab)!;
 
@@ -94,7 +93,7 @@ export default function AdminV2({ onLeave }: Props) {
   const openTab = (tabId: string) => {
     setSearchOpen(false);
     // From one session, « Parties » goes back to the list, as the menu does.
-    if (tabId !== activeTab || selectedSessionId) navigate(adminTabPath(tabId));
+    if (tabId !== activeTab || selectedSessionId) navigate(adminV2TabPath(tabId));
   };
 
   const answered = sessions.filter((session) => session.questionnaire_responses).length;
@@ -130,7 +129,7 @@ export default function AdminV2({ onLeave }: Props) {
           {page.tabs.length > 1 ? (
             <nav className="adm2-subs" aria-label={`Pages de ${page.title}`}>
               {page.tabs.map(({ id, label }) => (
-                <Link key={id} to={adminTabPath(id)} aria-current={id === activeTab ? "page" : undefined}>{label}</Link>
+                <Link key={id} to={adminV2TabPath(id)} aria-current={id === activeTab ? "page" : undefined}>{label}</Link>
               ))}
             </nav>
           ) : null}

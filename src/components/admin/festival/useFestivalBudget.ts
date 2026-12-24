@@ -30,6 +30,8 @@ export function useFestivalBudget() {
   const environmentRef = useRef(environmentId);
   environmentRef.current = environmentId;
   const editedRef = useRef(false);
+  const settingsRef = useRef<FestivalSettings | null>(null);
+  settingsRef.current = report?.settings ?? null;
 
   const refresh = useCallback(async () => {
     try {
@@ -74,14 +76,23 @@ export function useFestivalBudget() {
   };
   useUnsavedChanges({ dirty, label: "Budget du festival", saving, save });
 
-  /** Applied at once, on the saved settings: other fields being edited stay unsaved. */
+  /**
+   * Applied at once, on the saved settings: other fields being edited stay unsaved. The budget is read again
+   * just before, since someone else may have changed it; in an emergency a failed read does not stop the switch.
+   */
   const switchVoiceEverywhere = async (voiceEverywhere: boolean) => {
     if (!report) return;
     setSaving(true);
     try {
-      const next = await saveFestivalSettings(environmentId, { ...report.settings, voiceEverywhere });
+      const { settings } = await loadFestivalReport(environmentId).catch(() => report);
+      const next = await saveFestivalSettings(environmentId, { ...settings, voiceEverywhere });
       setReport(next);
-      setDraft((current) => ({ ...current, voiceEverywhere }));
+      // What someone else changed meanwhile is taken; only the fields being edited here stay as typed.
+      const before = settingsRef.current ?? report.settings;
+      setDraft((current) => {
+        const typed = (Object.keys(festivalDefaults) as Array<keyof FestivalSettings>).filter((key) => key !== "voiceEverywhere" && current[key] !== before[key]);
+        return { ...next.settings, ...Object.fromEntries(typed.map((key) => [key, current[key]])) };
+      });
       toast.success(voiceEverywhere ? `Voix partout : actif (${environmentLabel})` : `Vidéo de nouveau permise (${environmentLabel})`);
     } catch (cause) {
       toastSaveError(cause);

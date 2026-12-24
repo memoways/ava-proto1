@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronDown, Languages, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ENVIRONMENTS, getActiveEnvironment } from "@/services/environmentContext";
+import { getActiveEnvironment } from "@/services/environmentContext";
 import {
   DEFAULT_LOCALE,
   LOCALES,
@@ -13,27 +12,12 @@ import {
   LOCALE_NATIVE_NAMES,
   LOCALE_STATUSES,
   LOCALE_STATUS_LABELS,
-  getLocaleSettings,
-  isTranslatableLocale,
-  loadLocaleSettingsFromDB,
-  loadTranslationRowsForAdmin,
-  publicGateGaps,
-  publicationCheck,
-  publicationGateReports,
-  saveLocaleSettingsToDB,
   type Locale,
-  type LocaleSettings,
   type LocaleStatus,
-  type PublicationCheck,
-  type GateScope,
-  type PublicationGateInputs,
-  type TranslationRow,
 } from "@/services/locale";
-import { loadPublicationGateInputs } from "@/services/publicationGateSources";
+import { useLocalePublication } from "@/components/admin/locales/useLocalePublication";
 import PublicationGatePanel, { PublicGateGapAlert } from "@/components/admin/PublicationGatePanel";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import LocaleServicesPanel from "@/components/admin/LocaleServicesPanel";
 import LocaleAvatarSyncPanel from "@/components/admin/LocaleAvatarSyncPanel";
 import TranslationsPanel from "@/components/admin/TranslationsPanel";
@@ -43,9 +27,6 @@ import VideoTextsPanel from "@/components/admin/VideoTextsPanel";
 import { servicesSummary } from "@/services/localeServicesSummary";
 import type { LocaleServiceSettings } from "@/services/locale";
 
-/** Short status of a language for the folded lines: « sandbox », « publique », « fermée ». */
-const STATUS_SHORT: Record<LocaleStatus, string> = { closed: "fermée", sandbox: "sandbox", public: "publique" };
-
 /**
  * Admin › Diffusion › Langues (multilingual plan, lots M1 to M10c; made readable by
  * admin languages lot 1). Four questions, in order: which languages are open,
@@ -53,113 +34,13 @@ const STATUS_SHORT: Record<LocaleStatus, string> = { closed: "fermée", sandbox:
  * and speaks. A public language whose gate would fail today is signalled, never changed.
  */
 export default function LocalesTab() {
-  const [value, setValue] = useState<LocaleSettings>(() => getLocaleSettings());
-  const [saved, setSaved] = useState<LocaleSettings>(() => getLocaleSettings());
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const environmentId = getActiveEnvironment();
-  const environment = ENVIRONMENTS.find((candidate) => candidate.id === environmentId);
-  // Lot M3b: « Publique » needs every catalogue text validated and up to date.
-  const [translationRows, setTranslationRows] = useState<TranslationRow[] | null>(null);
-  // Lot M10b: what the gate would say today, every scope, for a language already public too.
-  const [gateInputs, setGateInputs] = useState<PublicationGateInputs | null>(null);
-  const [gateLoading, setGateLoading] = useState(true);
-
-  const reloadGate = useCallback(() => {
-    setGateLoading(true);
-    void loadPublicationGateInputs()
-      .then(setGateInputs)
-      .finally(() => setGateLoading(false));
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    void loadLocaleSettingsFromDB()
-      .then((loaded) => { if (active) { setValue(loaded); setSaved(loaded); } })
-      .catch((error) => { if (active) toastSaveError(error); })
-      .finally(() => { if (active) setLoading(false); });
-    void loadTranslationRowsForAdmin()
-      .then((rows) => { if (active) setTranslationRows(rows); })
-      .catch(() => { if (active) setTranslationRows([]); });
-    return () => { active = false; };
-  }, [environmentId]);
-
-  useEffect(() => { reloadGate(); }, [environmentId, reloadGate]);
-
-  const gateReports = useMemo(() => {
-    if (!gateInputs) return null;
-    // The screen rows edited in the Traductions panel below count at once.
-    const ui = translationRows && gateInputs.ui ? { ...gateInputs.ui, rows: translationRows } : gateInputs.ui;
-    return publicationGateReports({ ...gateInputs, ui });
-  }, [gateInputs, translationRows]);
-  // After a bulk action every panel remounts and rereads the database.
-  const [refreshKey, setRefreshKey] = useState(0);
-  const afterBulkAction = useCallback(() => {
-    setTranslationRows(null);
-    setRefreshKey((key) => key + 1);
-    reloadGate();
-  }, [reloadGate]);
-  const english = gateReports?.en ?? null;
-  const scopeSummary = (scope: GateScope): string | undefined => {
-    const line = english?.scopes.find((item) => item.scope === scope);
-    if (!line) return undefined;
-    if (!line.readable) return "Anglais : illisible";
-    const left = line.total - line.validated;
-    return left === 0 ? `Anglais : ${line.total} textes, tout validé` : `Anglais : ${line.validated} / ${line.total} validés · ${left} à valider`;
-  };
-  const gateSummary = english
-    ? english.unknown ? "Anglais : illisible" : english.complete ? "Anglais : peut devenir publique, tout est validé" : english.ok ? "Anglais : peut devenir publique" : "Anglais : pas encore, écrans à valider"
-    : undefined;
+  const {
+    environment, value, saved, setStatus, loading, saving, dirty, save,
+    translationRows, setTranslationRows, publication, statusLine, gateReports, gateLoading, reloadGate, gateGaps, gateSummary, scopeSummary,
+    refreshKey, afterBulkAction,
+  } = useLocalePublication();
   const [services, setServices] = useState<{ locale: Locale; entry: LocaleServiceSettings } | null>(null);
   const servicesLine = services ? servicesSummary(LOCALE_ADMIN_NAMES[services.locale], services.locale, services.entry) : undefined;
-  const gateGaps = useMemo(() => (gateReports && !loading ? publicGateGaps(saved, gateReports) : []), [gateReports, loading, saved]);
-
-  const publication = useMemo(() => {
-    const checks: Partial<Record<Locale, PublicationCheck>> = {};
-    for (const locale of LOCALES) {
-      if (isTranslatableLocale(locale)) checks[locale] = publicationCheck(translationRows ?? [], locale);
-    }
-    return checks;
-  }, [translationRows]);
-
-  /** « Anglais : sandbox · 337 textes à valider » for every language but French. */
-  const statusLine = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).map((locale) => {
-    const check = publication[locale];
-    const left = check && !check.ok ? check.notValidated.length : 0;
-    // A closed language has nothing to validate yet worth a line.
-    const texts = translationRows === null || saved[locale] === "closed" ? "" : left > 0 ? ` · ${left} textes à valider` : " · textes validés";
-    return `${LOCALE_ADMIN_NAMES[locale]} : ${STATUS_SHORT[saved[locale]]}${texts}`;
-  });
-
-  /** Languages set to « Publique » by this edit that may not be. */
-  const refusedPublic = (settings: LocaleSettings): PublicationCheck[] => LOCALES
-    .filter((locale) => settings[locale] === "public" && saved[locale] !== "public" && publication[locale] && !publication[locale]!.ok)
-    .map((locale) => publication[locale]!);
-
-  const dirty = useMemo(() => JSON.stringify(value) !== JSON.stringify(saved), [saved, value]);
-
-  const save = async () => {
-    const refused = refusedPublic(value);
-    if (refused.length > 0) {
-      toast.error(refused[0].reason);
-      return false;
-    }
-    setSaving(true);
-    try {
-      const confirmed = await saveLocaleSettingsToDB(value);
-      setValue(confirmed);
-      setSaved(confirmed);
-      toast.success("Statut des langues enregistré");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  useUnsavedChanges({ dirty: dirty && !loading, label: "Langues", saving, save });
-
-  const setStatus = (locale: Locale, status: LocaleStatus) => setValue((current) => ({ ...current, [locale]: status }));
 
   return (
     <div className="space-y-6">

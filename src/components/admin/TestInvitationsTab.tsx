@@ -1,9 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { addDays, endOfDay, format, isSameDay, startOfDay } from "date-fns";
+import { format, startOfDay } from "date-fns";
 import { fr } from "date-fns/locale";
 import { CalendarIcon, Copy, Eye, KeyRound, RefreshCw, RotateCcw, ShieldX } from "lucide-react";
-import { toast } from "sonner";
-import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,23 +10,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { ENVIRONMENTS } from "@/services/environmentContext";
-import {
-  createExternalTestInvitation,
-  listExternalTestInvitations,
-  renewExternalTestInvitationCode,
-  revealExternalTestInvitation,
-  revokeExternalTestInvitation,
-  type ExternalTestInvitationStatus,
-  type ExternalTestInvitationSummary,
-} from "@/services/externalTestInvitations";
-
-const STATUS_LABELS: Record<ExternalTestInvitationStatus, string> = {
-  scheduled: "Programmée",
-  available: "Disponible",
-  activated: "Activée",
-  expired: "Expirée",
-  revoked: "Révoquée",
-};
+import type { ExternalTestInvitationStatus } from "@/services/externalTestInvitations";
+import { copyInvitationText, formatInvitationDate, STATUS_LABELS, useTestInvitations } from "./access/useTestInvitations";
 
 const STATUS_CLASSES: Record<ExternalTestInvitationStatus, string> = {
   scheduled: "border-violet-500/40 bg-violet-500/10 text-violet-700 dark:text-violet-300",
@@ -38,24 +20,6 @@ const STATUS_CLASSES: Record<ExternalTestInvitationStatus, string> = {
   expired: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
   revoked: "border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300",
 };
-
-interface CreatedSecret {
-  link: string;
-  code: string;
-  testerLabel: string;
-  /** Can be shown again later from « Mes invitations ». */
-  recoverable: boolean;
-  origin: "created" | "revealed" | "renewed";
-}
-
-function formatDate(value: string): string {
-  return new Date(value).toLocaleString("fr-CH");
-}
-
-async function copy(value: string, label: string): Promise<void> {
-  await navigator.clipboard.writeText(value);
-  toast.success(`${label} copié.`);
-}
 
 function DateField({ id, label, value, onChange, disabledBefore }: {
   id: string;
@@ -91,123 +55,11 @@ function DateField({ id, label, value, onChange, disabledBefore }: {
 }
 
 export default function TestInvitationsTab() {
-  const { environmentId } = useAdminEnvironment();
-  const [testerLabel, setTesterLabel] = useState("");
-  const [multiUse, setMultiUse] = useState(false);
-  const [startDate, setStartDate] = useState<Date | undefined>(() => new Date());
-  const [endDate, setEndDate] = useState<Date | undefined>(() => addDays(new Date(), 7));
-  const [invitations, setInvitations] = useState<ExternalTestInvitationSummary[]>([]);
-  const [createdSecret, setCreatedSecret] = useState<CreatedSecret | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [creating, setCreating] = useState(false);
-  const [revoking, setRevoking] = useState<string | null>(null);
-  const [revealing, setRevealing] = useState<string | null>(null);
-  const environment = ENVIRONMENTS.find((candidate) => candidate.id === environmentId);
-  const isSandbox = environment?.type === "sandbox";
-  const periodValid = !!startDate && !!endDate && startOfDay(endDate) >= startOfDay(startDate);
-
-  const activeCount = useMemo(
-    () => invitations.filter((invitation) => invitation.status === "available").length,
-    [invitations],
-  );
-
-  async function load(): Promise<void> {
-    setLoading(true);
-    try {
-      setInvitations(await listExternalTestInvitations());
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Impossible de charger les invitations.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => { void load(); }, []);
-
-  async function create(): Promise<void> {
-    const label = testerLabel.trim();
-    if (!isSandbox) {
-      toast.error("Sélectionnez une sandbox avant de créer une invitation.");
-      return;
-    }
-    if (!label) {
-      toast.error("Ajoutez un nom, un pseudonyme ou une référence de test.");
-      return;
-    }
-    if (!startDate || !endDate || !periodValid) {
-      toast.error("Choisissez une période de validité correcte.");
-      return;
-    }
-    setCreating(true);
-    try {
-      const validFrom = isSameDay(startDate, new Date()) ? new Date() : startOfDay(startDate);
-      const result = await createExternalTestInvitation({
-        environmentId,
-        testerLabel: label,
-        validFrom: validFrom.toISOString(),
-        validUntil: endOfDay(endDate).toISOString(),
-        multiUse,
-      });
-      setCreatedSecret({ link: result.link, code: result.code, testerLabel: label,
-        recoverable: result.invitation.codeRecoverable === true, origin: "created" });
-      setInvitations((current) => [result.invitation, ...current]);
-      setTesterLabel("");
-      toast.success(result.invitation.codeRecoverable
-        ? "Invitation créée. Le mot de passe reste consultable dans « Mes invitations »."
-        : "Invitation créée. Copiez maintenant son mot de passe.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Impossible de créer l’invitation.");
-    } finally {
-      setCreating(false);
-    }
-  }
-
-  async function reveal(invitation: ExternalTestInvitationSummary): Promise<void> {
-    setRevealing(invitation.id);
-    try {
-      const secret = await revealExternalTestInvitation(invitation.id);
-      setCreatedSecret({ ...secret, testerLabel: invitation.tester_label, recoverable: true, origin: "revealed" });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Mot de passe non disponible pour cette invitation.");
-    } finally {
-      setRevealing(null);
-    }
-  }
-
-  async function renew(invitation: ExternalTestInvitationSummary): Promise<void> {
-    if (!window.confirm(`Nouveau mot de passe pour ${invitation.tester_label} ? L’ancien ne permettra plus d’activer l’accès ; `
-      + "les navigateurs déjà connectés restent connectés.")) return;
-    setRevealing(invitation.id);
-    try {
-      const secret = await renewExternalTestInvitationCode(invitation.id);
-      const recoverable = secret.recoverable !== false;
-      setCreatedSecret({ link: secret.link, code: secret.code, testerLabel: invitation.tester_label, recoverable, origin: "renewed" });
-      setInvitations((current) => current.map((item) => (item.id === invitation.id ? { ...item, codeRecoverable: recoverable } : item)));
-      toast.success("Nouveau mot de passe généré.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Impossible de générer un nouveau mot de passe.");
-    } finally {
-      setRevealing(null);
-    }
-  }
-
-  async function revoke(invitation: ExternalTestInvitationSummary): Promise<void> {
-    if (!window.confirm(`Révoquer l’invitation de ${invitation.tester_label} ?`)) return;
-    setRevoking(invitation.id);
-    try {
-      await revokeExternalTestInvitation(invitation.id);
-      setInvitations((current) => current.map((item) => (
-        item.id === invitation.id
-          ? { ...item, status: "revoked", revoked_at: new Date().toISOString() }
-          : item
-      )));
-      toast.success("Invitation révoquée.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Impossible de révoquer l’invitation.");
-    } finally {
-      setRevoking(null);
-    }
-  }
+  const {
+    environment, isSandbox, invitations, activeCount, loading, load,
+    testerLabel, setTesterLabel, multiUse, setMultiUse, startDate, setStartDate, endDate, setEndDate, periodValid, creating, create,
+    createdSecret, setCreatedSecret, reveal, revealing, renew, revoke, revoking,
+  } = useTestInvitations();
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -286,7 +138,7 @@ export default function TestInvitationsTab() {
               <Label>Lien d’invitation</Label>
               <div className="flex gap-2">
                 <Input readOnly value={createdSecret.link} />
-                <Button variant="outline" size="icon" aria-label="Copier le lien" onClick={() => void copy(createdSecret.link, "Lien")}>
+                <Button variant="outline" size="icon" aria-label="Copier le lien" onClick={() => void copyInvitationText(createdSecret.link, "Lien")}>
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
@@ -295,7 +147,7 @@ export default function TestInvitationsTab() {
               <Label>Mot de passe</Label>
               <div className="flex gap-2">
                 <Input readOnly value={createdSecret.code} className="font-mono tracking-wide" />
-                <Button variant="outline" size="icon" aria-label="Copier le mot de passe" onClick={() => void copy(createdSecret.code, "Mot de passe")}>
+                <Button variant="outline" size="icon" aria-label="Copier le mot de passe" onClick={() => void copyInvitationText(createdSecret.code, "Mot de passe")}>
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
@@ -335,11 +187,11 @@ export default function TestInvitationsTab() {
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      Sandbox — {label} · valable du {formatDate(invitation.valid_from ?? invitation.created_at)} au {formatDate(invitation.expires_at)}
+                      Sandbox — {label} · valable du {formatInvitationDate(invitation.valid_from ?? invitation.created_at)} au {formatInvitationDate(invitation.expires_at)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {invitation.sessionCount} session{invitation.sessionCount > 1 ? "s" : ""}
-                      {invitation.redeemed_at ? ` · activée le ${formatDate(invitation.redeemed_at)}` : ""}
+                      {invitation.redeemed_at ? ` · activée le ${formatInvitationDate(invitation.redeemed_at)}` : ""}
                     </p>
                   </div>
                   {invitation.status === "available" || invitation.status === "activated" ? (
@@ -347,7 +199,7 @@ export default function TestInvitationsTab() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => void copy(`${window.location.origin}/test/${invitation.id}`, "Lien")}
+                        onClick={() => void copyInvitationText(`${window.location.origin}/test/${invitation.id}`, "Lien")}
                       >
                         <Copy className="mr-2 h-4 w-4" /> Copier le lien
                       </Button>

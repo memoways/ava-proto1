@@ -1,17 +1,16 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  AudioLines, Bell, BookOpen, ChevronRight, Clapperboard, ClipboardList, Coins, Compass, Cpu, FlaskConical, Gauge, Globe,
+  Activity, AudioLines, Bell, BookOpen, ChevronRight, Clapperboard, ClipboardList, Coins, Compass, Cpu, FlaskConical, Gauge, Globe,
   KeyRound, LogOut, MessageSquareText, MicVocal, MonitorSmartphone, Phone, Route, ScanFace, Undo2, Users, Waypoints, X,
   type LucideIcon,
 } from "lucide-react";
 import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
 import { AdminLogoutContext } from "@/contexts/adminLogout";
-import { adminTabPath } from "@/services/adminNavigation";
-import { ADMIN_V2_FOLDED_GROUPS, ADMIN_V2_GROUPS, SHOWN_ADMIN_V2_PAGES, type AdminV2Group, type AdminV2Page } from "@/services/adminV2Menu";
+import { ADMIN_V2_FOLDED_GROUPS, ADMIN_V2_GROUPS, SHOWN_ADMIN_V2_PAGES, adminV2TabPath, type AdminV2Group, type AdminV2Page } from "@/services/adminV2Menu";
 
 const ICONS: Record<string, LucideIcon> = {
-  personnages: Users, appel: Phone, gm: Compass, cinematiques: Clapperboard, festival: Gauge, appareils: MonitorSmartphone, langues: Globe,
+  cockpit: Activity, personnages: Users, appel: Phone, gm: Compass, cinematiques: Clapperboard, festival: Gauge, appareils: MonitorSmartphone, langues: Globe,
   acces: KeyRound, parties: MessageSquareText, questionnaires: ClipboardList, decisions: Route, alertes: Bell, couts: Coins,
   essais: AudioLines, traces: Waypoints, voix: MicVocal, avatars: ScanFace, modeles: Cpu, aide: BookOpen,
 };
@@ -83,7 +82,7 @@ export function AdminV2Menu({ activePage, open, onClose, onChoose, onSamePage, o
     const Icon = ICONS[page.id] ?? FlaskConical;
     const current = page.id === activePage;
     return (
-      <Link key={page.id} to={adminTabPath(page.tabs[0].id)} aria-current={current ? "page" : undefined} title={page.description} onClick={current ? onSamePage : onChoose}>
+      <Link key={page.id} to={adminV2TabPath(page.tabs[0].id)} aria-current={current ? "page" : undefined} title={page.description} onClick={current ? onSamePage : onChoose}>
         <Icon aria-hidden />{page.title}
       </Link>
     );
@@ -101,6 +100,7 @@ export function AdminV2Menu({ activePage, open, onClose, onChoose, onSamePage, o
         <button ref={closeButton} type="button" className="adm2-icon adm2-narrow" aria-label="Fermer le menu" onClick={onClose}><X aria-hidden /></button>
       </div>
       <nav ref={nav} className="adm2-nav" aria-label="Menu de l’admin">
+        {SHOWN_ADMIN_V2_PAGES.filter((page) => page.group === undefined).map(link)}
         {ADMIN_V2_GROUPS.map((group) => {
           const pages = SHOWN_ADMIN_V2_PAGES.filter((page) => page.group === group);
           if (!ADMIN_V2_FOLDED_GROUPS.includes(group)) {

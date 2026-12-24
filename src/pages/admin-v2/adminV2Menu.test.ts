@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LEGACY_GROUP, TAB_GROUPS } from "@/services/adminNavigation";
-import { ADMIN_V2_FOLDED_GROUPS, ADMIN_V2_GROUPS, ADMIN_V2_MENU, SHOWN_ADMIN_V2_PAGES, adminV2PageOf } from "@/services/adminV2Menu";
+import { adminTabPath, LEGACY_GROUP, resolveAdminPath, TAB_GROUPS } from "@/services/adminNavigation";
+import { ADMIN_V2_FOLDED_GROUPS, ADMIN_V2_GROUPS, ADMIN_V2_MENU, OWN_ADMIN_V2_TABS, SHOWN_ADMIN_V2_PAGES, adminV2PageOf, adminV2TabPath, ownAdminV2Tab } from "@/services/adminV2Menu";
 import { ADMIN_V2_PANELS } from "./panels";
 
 const currentTabs = [...TAB_GROUPS, LEGACY_GROUP].flatMap((group) => group.tabs.map((tab) => tab.id));
@@ -14,13 +14,24 @@ const inventory: {
 const TODAY: Record<string, string> = { publier: "locales", reponses: "questionnaires" };
 
 describe("menu du nouvel admin", () => {
-  it("donne une place, une seule, à chacun des 38 onglets actuels", () => {
+  it("donne une place, une seule, à chacun des 38 onglets actuels, et aux pages propres au nouvel admin", () => {
     const placed = ADMIN_V2_MENU.flatMap((page) => page.tabs.map((tab) => tab.id));
     expect(currentTabs).toHaveLength(38);
-    expect([...placed].sort()).toEqual([...currentTabs].sort());
-    expect(Object.keys(ADMIN_V2_PANELS).sort()).toEqual([...currentTabs].sort());
+    const all = [...currentTabs, ...OWN_ADMIN_V2_TABS].sort();
+    expect([...placed].sort()).toEqual(all);
+    expect(Object.keys(ADMIN_V2_PANELS).sort()).toEqual(all);
     for (const tab of currentTabs) expect(adminV2PageOf(tab).tabs.some(({ id }) => id === tab)).toBe(true);
     expect(() => adminV2PageOf("inconnu")).toThrow();
+  });
+
+  it("garde les adresses actuelles ; l'admin actuel ignore les adresses neuves", () => {
+    for (const tab of currentTabs) expect(adminV2TabPath(tab)).toBe(adminTabPath(tab));
+    for (const tab of OWN_ADMIN_V2_TABS) {
+      expect(ownAdminV2Tab(`${adminV2TabPath(tab)}/`)).toBe(tab);
+      expect(resolveAdminPath(adminV2TabPath(tab))).toBeNull();
+    }
+    expect(ownAdminV2Tab("/admin")).toBe("cockpit");
+    expect(ownAdminV2Tab("/admin/video")).toBeNull();
   });
 
   it("suit les pages de l'inventaire : 21 dans le menu, plus la comparaison", () => {
@@ -41,7 +52,7 @@ describe("menu du nouvel admin", () => {
   });
 
   it("ne montre pas de page vide", () => {
-    expect(ADMIN_V2_MENU.filter((page) => !SHOWN_ADMIN_V2_PAGES.includes(page)).map(({ id }) => id)).toEqual(["cockpit", "modes-test"]);
+    expect(ADMIN_V2_MENU.filter((page) => !SHOWN_ADMIN_V2_PAGES.includes(page)).map(({ id }) => id)).toEqual(["modes-test"]);
     for (const group of ADMIN_V2_GROUPS) expect(SHOWN_ADMIN_V2_PAGES.some((page) => page.group === group), group).toBe(true);
     expect(ADMIN_V2_FOLDED_GROUPS).toEqual(ADMIN_V2_GROUPS.slice(-2));
   });

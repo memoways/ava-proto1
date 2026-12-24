@@ -1,9 +1,7 @@
 import { lazy, type ComponentType, type ReactNode } from "react";
 import type { SessionRow } from "@/components/admin/SessionsTab";
-import { AvatarVideoSwitch } from "@/components/admin/frame/AvatarVideoSwitch";
 import { EmbeddingsPanel } from "@/components/admin/frame/EmbeddingsPanel";
 import { NotionSyncPanel } from "@/components/admin/frame/NotionSyncPanel";
-import { PublicPasswordSetting } from "@/components/admin/frame/PublicPasswordSetting";
 import type { useEmbeddings } from "@/components/admin/frame/useEmbeddings";
 import type { useNotionSync } from "@/components/admin/frame/useNotionSync";
 import type { useOutputMode } from "@/components/admin/frame/useOutputMode";
@@ -28,15 +26,17 @@ const plain = (load: () => Promise<{ default: ComponentType }>) => {
 
 const SessionsTab = lazy(() => import("@/components/admin/SessionsTab"));
 const QuestionnairesTab = lazy(() => import("@/components/admin/QuestionnairesTab"));
-const TestInvitationsTab = lazy(() => import("@/components/admin/TestInvitationsTab"));
-const DevicesTab = lazy(() => import("@/components/admin/DevicesTab"));
+const AccessPage = lazy(() => import("./access/AccessPage"));
+const CockpitPage = lazy(() => import("./cockpit/CockpitPage"));
+const DevicesPage = lazy(() => import("./devices/DevicesPage"));
 const IncidentAlertsPanel = lazy(() => import("@/components/admin/IncidentAlertsPanel"));
 const AlertsTab = lazy(() => import("@/components/admin/AlertsTab"));
 const VideoTriggersEditor = lazy(() => import("@/components/VideoTriggersEditor"));
 const LLMConfigTab = lazy(() => import("@/components/LLMConfigTab"));
 
-/** The current panels in the look of the new admin, and the pages already redone (./decisions, ./festival). One entry for each tab of `adminNavigation.ts`. */
+/** The current panels in the look of the new admin, and the pages already redone (./decisions, ./festival). One entry for each tab of `adminNavigation.ts` and each page of its own (`OWN_ADMIN_V2_TABS`). */
 export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => ReactNode>> = {
+  cockpit: ({ output }) => <CockpitPage outputMode={output.outputMode} />,
   "character-runtime": plain(() => import("@/components/CharacterRuntimeSettingsTab")),
   "character-editor": plain(() => import("@/components/CharacterEditorTab")),
   "character-ids": plain(() => import("@/components/admin/CharacterIdentifiersPanel").then((module) => ({ default: module.CharacterIdentifiersPanel }))),
@@ -48,12 +48,9 @@ export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => Rea
   videos: plain(() => import("@/components/admin/VideosListTab")),
   "video-import": plain(() => import("@/components/admin/VideoImportTab")),
   festival: plain(() => import("./festival/FestivalPage")),
-  // The general switch sits above every « Technique avancée » tab in the current admin.
-  devices: ({ output }) => <><div className="adm2-general"><AvatarVideoSwitch {...output} /></div><DevicesTab /></>,
-  locales: plain(() => import("@/components/admin/LocalesTab")),
-  "test-invitations": ({ production }) => (
-    <><TestInvitationsTab />{production ? <div className="adm2-general"><PublicPasswordSetting /></div> : null}</>
-  ),
+  devices: ({ output }) => <DevicesPage {...output} />,
+  locales: plain(() => import("./locales/LocalesPage")),
+  "test-invitations": ({ production }) => <AccessPage production={production} />,
   sessions: ({ sessions, sessionLoadError, selectedSessionId, openSession, loadSessions }) => (
     <>
       {sessionLoadError && <p role="alert" className="text-sm text-destructive">{sessionLoadError}. L’historique affiché peut être incomplet.</p>}

@@ -10,7 +10,7 @@ Déjà fait : cadre et menu, habillage V4 des 38 panneaux, **Décisions vidéo**
 
 | Étape | Pages à refaire | État |
 |---|---|---|
-| 1. Diffusion | Accès & invitations, Appareils, Langues, Cockpit | à faire |
+| 1. Diffusion | Accès & invitations, Appareils, Langues, Cockpit | fait (24 décembre) |
 | 2. Personnages et appel | Personnages, Appel & rythme | à faire |
 | 3. Game Master et vidéos | Game Master avec « Attitude et parole », Cinématiques & extraits, Modes de test | à faire |
 | 4. Retours et surveillance | Parties, Questionnaires, Alertes & latences, Coûts | à faire |

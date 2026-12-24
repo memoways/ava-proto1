@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useBlocker, type Location } from "react-router-dom";
 import { AlertTriangle, Loader2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { adminTabPath } from "@/services/adminNavigation";
-import { UnsavedChangesContext, type UnsavedSection, type UnsavedStore } from "./context";
+import { UnsavedChangesContext, type UnsavedDetails, type UnsavedSection, type UnsavedStore } from "./context";
 
 interface PendingLeave {
   proceed: () => void;
@@ -38,6 +38,7 @@ const EXIT_GRACE_MS = 1000;
 export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
   const sections = useRef(new Map<string, UnsavedSection>());
   const signatures = useRef(new Map<string, string>());
+  const details = useRef(new Map<string, UnsavedDetails>());
   const [, setVersion] = useState(0);
   const [saving, setSaving] = useState(false);
   const [pending, setPending] = useState<PendingLeave | null>(null);
@@ -84,6 +85,12 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
     remove(id) {
       sections.current.delete(id);
       signatures.current.delete(id);
+      setVersion((version) => version + 1);
+    },
+    setDetails(id, next) {
+      if (details.current.get(id)?.signature === next?.signature) return;
+      if (next) details.current.set(id, next);
+      else details.current.delete(id);
       setVersion((version) => version + 1);
     },
     confirmLeave(action) {
@@ -200,6 +207,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
                 ))}
               </ul>
             )}
+            {[...details.current].map(([id, { node }]) => <Fragment key={id}>{node}</Fragment>)}
           </div>
         </>
       )}
