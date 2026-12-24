@@ -15,7 +15,10 @@
  * read without loss: the shared engine applies to Max and Emma, and a typed
  * voice ID is kept as `legacyVoiceId` (still played, flagged in the admin when
  * it differs from the catalogue).
+ *
+ * Ava and Léo can be prepared too (new admin): see `characterSettings.ts`.
  */
+import { PREPARED_CHARACTERS, settingCharacter, type PerCharacter } from "./characterSettings";
 import { loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting } from "./environmentContext";
 import { DEVICE_CLASSES, type DeviceClass } from "./deviceClass";
 import type { TTSProviderId } from "./tts/types";
@@ -42,6 +45,7 @@ export const TTS_PROVIDER_LABELS: Record<TTSProviderId, string> = {
   cartesia: "Cartesia",
 };
 
+/** The characters the game makes speak today. */
 export type VoiceCharacter = "max" | "emma";
 export const VOICE_CHARACTERS: readonly VoiceCharacter[] = ["max", "emma"];
 
@@ -59,13 +63,13 @@ export interface DeviceServiceSettings {
   output: DeviceOutputChoice;
   /** `null`: the provider selected in Streaming Avatar Config. */
   avatarProvider: SelectableStreamingAvatarProvider | null;
-  characters: Record<VoiceCharacter, DeviceCharacterVoice>;
+  characters: PerCharacter<DeviceCharacterVoice>;
 }
 
 export type DeviceServicesSettings = Record<DeviceClass, DeviceServiceSettings>;
 
 const ownVoice = (): DeviceCharacterVoice => ({ ttsProvider: null, legacyVoiceId: "" });
-const ownVoices = (): Record<VoiceCharacter, DeviceCharacterVoice> => ({ max: ownVoice(), emma: ownVoice() });
+const ownVoices = (): PerCharacter<DeviceCharacterVoice> => ({ max: ownVoice(), emma: ownVoice() });
 
 export const deviceServicesDefaults: DeviceServicesSettings = {
   smartphone: { output: "voice", avatarProvider: null, characters: ownVoices() },
@@ -85,7 +89,7 @@ function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
-function normalizeCharacters(raw: Record<string, unknown>): Record<VoiceCharacter, DeviceCharacterVoice> {
+function normalizeCharacters(raw: Record<string, unknown>): PerCharacter<DeviceCharacterVoice> {
   const characters = record(raw.characters);
   if (raw.characters !== undefined) {
     const result = ownVoices();
@@ -93,6 +97,11 @@ function normalizeCharacters(raw: Record<string, unknown>): Record<VoiceCharacte
       const entry = record(characters[character]);
       const ttsProvider = pick(entry.ttsProvider, DEVICE_TTS_PROVIDERS);
       result[character] = { ttsProvider, legacyVoiceId: ttsProvider ? voiceId(entry.legacyVoiceId) : "" };
+    }
+    // Only what is set: a sandbox replaces production one device at a time, so an entry left out does not come back.
+    for (const character of PREPARED_CHARACTERS) {
+      const ttsProvider = pick(record(characters[character]).ttsProvider, DEVICE_TTS_PROVIDERS);
+      if (ttsProvider) result[character] = { ttsProvider, legacyVoiceId: "" };
     }
     return result;
   }
@@ -252,7 +261,8 @@ export function deviceVoiceChoice(
   device: DeviceServiceSettings,
   catalogue: CharacterVoiceCatalogue,
 ): DeviceVoiceChoice {
-  const entry = character === "max" || character === "emma" ? device.characters[character] : null;
+  const known = settingCharacter(character);
+  const entry = known ? device.characters[known] : null;
   const engine = entry?.ttsProvider ?? null;
   if (!engine || !entry) return { engine: null, voiceId: null, source: null };
   if (entry.legacyVoiceId) return { engine, voiceId: entry.legacyVoiceId, source: "legacy" };

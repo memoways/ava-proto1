@@ -1866,7 +1866,7 @@ html[data-admin="v2"] .adm2-stack > .adm2-notice {
   margin-bottom: 0;
 }
 /* A wide table scrolls in its card instead of widening the fold. */
-html[data-admin="v2"] .adm2-stack > .adm2-fold {
+html[data-admin="v2"] .adm2-stack > :is(.adm2-fold, .adm2-card, div) {
   min-width: 0;
 }
 /* Texts to read (« Mode d’emploi ») and details of a diagram. */

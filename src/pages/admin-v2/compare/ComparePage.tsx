@@ -39,7 +39,7 @@ const names = (ids: readonly string[]) => ids.map(environmentLabel).join(", ");
 
 /** « Comparer les environnements » of the new admin: read only, the answers first. Same calculations as the current panel. */
 export default function ComparePage() {
-  const { read, error, loading, load, sorted, counts, unreadable, environments } = useEnvironmentComparison();
+  const { read, error, loading, load, sorted, counts, unreadable, environments } = useEnvironmentComparison({ everyone: true });
   // Without its rows, or those of the reference, an environment is compared with defaults: nothing can be called right.
   const partial = (read?.emptyTables.length ?? 0) > 0;
   const doubtful = (id: string) => partial || unreadable.some((environment) => environment === id || environment === REFERENCE_ENVIRONMENT);

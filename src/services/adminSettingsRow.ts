@@ -371,7 +371,8 @@ export function saveAdminSettingChanges<T = unknown>(key: string, changes: reado
     });
     const adjusted = changes
       .map(({ path, value: asked }) => ({ path, asked, saved: entry.readBack ? entry.readBack(value, path) : at(value, path) }))
-      .filter(({ asked, saved }) => !same(orAbsent(asked), orAbsent(saved)));
+      // « None » asked and nothing kept say the same thing.
+      .filter(({ asked, saved }) => !same(orAbsent(asked) ?? null, orAbsent(saved) ?? null));
     return { value: value as T, adjusted };
   };
   const result = (queues.get(key) ?? Promise.resolve()).then(run, run);

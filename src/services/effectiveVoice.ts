@@ -9,6 +9,7 @@
  * `hydrateExperienceSettings()` for the player, and by the admin page).
  */
 import type { OutputModeReason } from "./callOutputMode";
+import type { SettingCharacter } from "./characterSettings";
 import { resolveCallVideo } from "./callVideoRouting";
 import type { DeviceClass } from "./deviceClass";
 import { deviceVoiceChoice, type DeviceServiceSettings } from "./deviceServices";
@@ -47,7 +48,7 @@ export interface EffectiveVoiceEngines {
 
 export interface EffectiveVoiceInput {
   device: DeviceClass;
-  character: VoiceCharacter;
+  character: SettingCharacter;
   /** Character runtime profile (engine and voice), `null` when unavailable. */
   profile: { ttsProvider: string | null; ttsVoiceId: string | null } | null;
   /** This device's services (Diffusion › Appareils). */
@@ -70,7 +71,7 @@ export interface EffectiveVoiceSetting {
 
 export interface EffectiveVoice {
   device: DeviceClass;
-  character: VoiceCharacter;
+  character: SettingCharacter;
   output: OutputMode;
   outputReason: OutputModeReason;
   /** Avatar provider when the output is the live avatar. */
@@ -131,7 +132,7 @@ export function shortVoiceId(id: string | null): string {
 /** Engine voice and settings, mirroring the provider requests (`ctx.voiceId || settings.voiceId`). */
 function engineDetails(
   engine: TTSProviderId,
-  character: VoiceCharacter,
+  character: SettingCharacter,
   engines: EffectiveVoiceEngines,
 ): { model: string | null; settings: EffectiveVoiceSetting[]; engineVoice: string | null } {
   switch (engine) {

@@ -17,7 +17,8 @@ habillage commun des 38 panneaux, Décisions vidéo et Festival & places refaite
 **Trois changements décidés par Ulrich le 23 décembre**, qui priment sur le reste de ce document :
 1. Le lot 1 est lancé tout de suite, sans attendre le 30.
 2. Les réglages ouverts aux quatre personnages sortent du lot 1 : `deviceServices`, `locale/services` et `locale/avatars` sont lus par
-   le jeu. Ils attendent les tests du 29 décembre, avec `environmentComparison`.
+   le jeu. Ils attendent les tests du 29 décembre, avec `environmentComparison`. **Levé par Ulrich le 24 décembre** pour le
+   développement et la fusion, pas pour la publication : [livré le même jour](#étape-6--ava-et-léo-ce-quelle-a-livré).
 3. « Gel » veut dire : aucune publication Lovable avant le 29 décembre au soir. La fusion sur main reste permise, si main reste
    publiable à tout moment.
 
@@ -200,7 +201,7 @@ lot 0 seulement.**
 | **1. Filet et socle** | Tests et captures de référence (voir Vérification), `adminSettingsRow`, jetons, composants (`SettingRow`, `Stat`, bulle d'aide, repli unique, niveaux), catalogue `/__preview/admin-catalogue`. Rien de visible. | 23-24 déc., **livré** |
 | **2. Nouveau cadre** | Menu, en-tête, recherche (anciens noms compris), bascule entre les deux admins, **les 38 onglets actuels montés tels quels** (36 et les 2 anciens). | 24-25 déc., **livré le 23** |
 | **3. Soleure** | Cockpit, Appareils, Langues, Accès & invitations. Festival & places : fait le 23, sauf ses quatre graphiques. | 26-27 déc., si 1 et 2 sont solides |
-| **Quatre personnages** (sorti du lot 1) | Réglages des appareils et des langues ouverts à Ava et Léo. Avant lui, Appareils et Langues montrent Max et Emma, comme aujourd'hui. | après les tests du 29 déc. |
+| **Quatre personnages** (sorti du lot 1) | Réglages des appareils et des langues ouverts à Ava et Léo. L'admin classique continue de montrer Max et Emma. | 24 déc., **livré** |
 | **4. Expérience 1** | Personnages (4 colonnes, Ava et Léo inactifs), Appel & rythme. « Attitude et parole » attend le lot 5, avec Game Master. | ensuite |
 | **5. Expérience 2** | Game Master et « Attitude et parole » ensemble (même version), Cinématiques & extraits, Modes de test. | ensuite |
 | **6. Retours et surveillance** | Parties, Questionnaires, Alertes & latences, Coûts. Décisions vidéo : fait le 23. | ensuite |
@@ -387,7 +388,7 @@ Personnages, Appel & rythme, Game Master, Modes de test, Cinématiques & extrait
 
 ## Étapes 4, 5 et 7 : retours, surveillance, tests, moteurs et recette
 
-Toutes les pages du menu sont refaites. L'étape 6 (Ava et Léo dans Appareils et Langues) reste, à partir du 30 décembre.
+Toutes les pages du menu sont refaites.
 - **Deux personnes sur le même réglage** : protection commune dans `changedFieldsSaver` et `saveAdminSettingChanges`. Le premier
   enregistrement s'arrête, dit la valeur de l'autre personne et garde la saisie ; enregistrer de nouveau la remplace.
 - **« Différent de la production ? »** : à la demande, en lecture seule, sur les pages qui ont des réglages. Un réglage enregistré d'un seul
@@ -397,10 +398,27 @@ Toutes les pages du menu sont refaites. L'étape 6 (Ava et Léo dans Appareils e
 - **Actions payantes ou partagées** (essai d'avatar, notation, index de la mémoire, forfaits, identifiants partagés) : une question avant.
 - **Essais › Rendu dans le jeu** : lecture seule jusqu'à « Modifier », contrôle de version identique à l'admin classique.
 - **Choix** : Modèles liste une fois les 13 modèles ; « Sans écran aujourd'hui » montre 31 réglages en lecture seule ; Ava et Léo sont dans
-  Voix (identifiants seulement), sans « voix jouée », que le jeu ne calcule que pour Max et Emma.
+  Voix (identifiants seulement), sans « voix jouée ». L'étape 6 ajoute la voix prévue.
 
 - **Festival** : trois des quatre graphiques « nouveau » sont faits, par jour, avec des données déjà lues. « Coût cumulé et prévision » attend un
   coût par jour côté serveur.
+
+## Étape 6 : Ava et Léo, ce qu'elle a livré
+
+Les quatre personnages, dans l'ordre du registre, partout où le nouvel admin les liste. Ava et Léo portent « Inactif » et se préparent
+sans aucun effet sur le jeu : `availability` et `normalizeActiveCharacters` n'ont pas bougé.
+- **Ce qui se prépare** : moteur par appareil, moteur et voix par langue, voix du visage, tempérament, phrase d'accueil traduite, essais de
+  voix. Ce qui est prévu est annoncé « Prévu : … », jamais comme entendu ; sinon « Aucune voix choisie ».
+- **Objet enregistré** : l'entrée d'Ava ou de Léo n'est écrite que si elle est réglée. Sans réglage, ou une
+  fois le réglage enlevé, l'objet est le même qu'avant. Un bac à sable remplace la production par appareil et par langue entiers : une
+  entrée enlevée ne revient pas.
+- **Admin classique** : montre Max et Emma, garde les entrées d'Ava et Léo. Comme pour tout réglage, un onglet
+  classique ouvert **avant** la préparation, ou avant la publication, les effacerait en enregistrant : recharger la page d'abord.
+- **Jeu** : le code en ligne lit ces réglages comme s'ils n'existaient pas (même lecture avec et sans, essayée sur le code publié).
+- **Comparer** : le visage vidéo d'Ava et Léo est comparé et marqué « préparé » ; il ne compte pas dans les écarts que le joueur voit.
+- **Encore pour Max et Emma seulement** : condition de publication d'une langue (ce qu'un joueur peut entendre), phrases de rappel et de
+  secours (pas écrites pour Ava et Léo), rendu par état, fiche d'une partie. Essai du Game Master et notation les listent, sans choix possible.
+- **Code** : `characterSettings.ts` (types), `preparedCharacters.ts` (montrer les quatre, n'écrire que ce qui est réglé), `CharacterName.tsx`.
 
 ## Avis de Romed et Benoît sur le menu (à la fin du chantier)
 

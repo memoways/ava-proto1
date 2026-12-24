@@ -23,6 +23,7 @@ import { DEVICE_CLASSES, type DeviceClass } from "../deviceClass";
 import { loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting } from "../environmentContext";
 import type { STTProviderId } from "../stt/types";
 import type { TTSProviderId } from "../tts/types";
+import { PREPARED_CHARACTERS, settingCharacter, type PerCharacter } from "../characterSettings";
 import { DEFAULT_LOCALE, LOCALES, isLocale, parseLocaleTag, type Locale } from "./locales";
 import { emptyLocaleAvatar, normalizeLocaleAvatar, type LocaleAvatarSettings } from "./avatars";
 
@@ -31,6 +32,7 @@ export const LOCALE_SERVICES_KEY = "ava_locale_services";
 export const LOCALE_STT_PROVIDERS: readonly STTProviderId[] = ["deepgram", "assemblyai", "openai_whisper", "gradium"];
 export const LOCALE_TTS_ENGINES: readonly TTSProviderId[] = ["elevenlabs", "gradium", "fish", "inworld", "cartesia"];
 
+/** The characters the game makes speak today (Ava and Léo can be prepared: `characterSettings.ts`). */
 export type LocaleVoiceCharacter = "max" | "emma";
 export const LOCALE_VOICE_CHARACTERS: readonly LocaleVoiceCharacter[] = ["max", "emma"];
 
@@ -68,9 +70,9 @@ export interface LocaleCharacterVoice {
 export interface LocaleServiceSettings {
   stt: LocaleSTTServices;
   tts: LocaleTTSServices;
-  characters: Record<LocaleVoiceCharacter, LocaleCharacterVoice>;
+  characters: PerCharacter<LocaleCharacterVoice>;
   /** Engine of this language per device and character (`null`: inherit). */
-  devices: Record<DeviceClass, Record<LocaleVoiceCharacter, TTSProviderId | null>>;
+  devices: Record<DeviceClass, PerCharacter<TTSProviderId | null>>;
   /** Avatar of the language (lot M7, `./avatars.ts`). */
   avatar: LocaleAvatarSettings;
 }
@@ -104,8 +106,8 @@ function emptyCharacters(): Record<LocaleVoiceCharacter, LocaleCharacterVoice> {
   return { max: { engine: null, voices: {} }, emma: { engine: null, voices: {} } };
 }
 
-function emptyDevices(): Record<DeviceClass, Record<LocaleVoiceCharacter, TTSProviderId | null>> {
-  const devices = {} as Record<DeviceClass, Record<LocaleVoiceCharacter, TTSProviderId | null>>;
+function emptyDevices(): LocaleServiceSettings["devices"] {
+  const devices = {} as LocaleServiceSettings["devices"];
   for (const device of DEVICE_CLASSES) devices[device] = { max: null, emma: null };
   return devices;
 }
@@ -182,6 +184,16 @@ function normalizeLocale(value: unknown): LocaleServiceSettings {
     result.characters[character] = { engine: pick(entry.engine, LOCALE_TTS_ENGINES), voices: voices(entry.voices) };
     for (const device of DEVICE_CLASSES) {
       result.devices[device][character] = pick(record(devices[device])[character], LOCALE_TTS_ENGINES);
+    }
+  }
+  // Only what is set: a sandbox replaces production one language at a time, so an entry left out does not come back.
+  for (const character of PREPARED_CHARACTERS) {
+    const entry = record(characters[character]);
+    const own = { engine: pick(entry.engine, LOCALE_TTS_ENGINES), voices: voices(entry.voices) };
+    if (own.engine || Object.keys(own.voices).length > 0) result.characters[character] = own;
+    for (const device of DEVICE_CLASSES) {
+      const engine = pick(record(devices[device])[character], LOCALE_TTS_ENGINES);
+      if (engine) result.devices[device][character] = engine;
     }
   }
   result.avatar = normalizeLocaleAvatar(raw.avatar);
@@ -281,12 +293,13 @@ export function resolveLocaleVoice<T extends VoiceProfileLike>(
   catalogue: Record<string, Partial<Record<TTSProviderId, string>> | undefined>,
 ): T & { localeVoiceSource: LocaleVoiceSource } {
   const entry = services[isLocale(locale) ? locale : DEFAULT_LOCALE];
-  const known = character === "max" || character === "emma" ? character : null;
+  const known = settingCharacter(character);
   if (!known) return { ...base, localeVoiceSource: null };
   const deviceEngine = entry.devices[device]?.[known] ?? null;
-  const localeEngine = deviceEngine ?? entry.characters[known].engine;
+  const own = entry.characters[known];
+  const localeEngine = deviceEngine ?? own?.engine ?? null;
   const engine = localeEngine ?? (pick(base.ttsProvider, LOCALE_TTS_ENGINES));
-  const localeVoice = engine ? entry.characters[known].voices[engine] : undefined;
+  const localeVoice = engine ? own?.voices[engine] : undefined;
   if (!localeEngine && !localeVoice) return { ...base, localeVoiceSource: null };
   const voiceId = localeVoice
     ?? (engine === base.ttsProvider ? base.ttsVoiceId : catalogue[known]?.[engine as TTSProviderId]?.trim() || null);

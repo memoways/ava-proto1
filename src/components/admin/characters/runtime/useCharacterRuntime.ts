@@ -7,6 +7,7 @@ import { initialGreetingLines } from "@/services/characterConversationContinuity
 import { characterIdentifierStatus } from "@/services/characterIdentifiers";
 import { readiness } from "@/services/characterReadiness";
 import { AVA_CHARACTER_KEYS } from "@/services/characterRegistry";
+import { settingCharacter } from "@/services/characterSettings";
 import {
   getSheetCompressionSettings,
   loadSheetCompressionSettings,
@@ -270,7 +271,7 @@ export function useCharacterRuntime({ writers, saveFailed = toastSaveError, onSa
     const savedLevel = sheetCompressionFor(compression, key);
     const level = compressionDrafts[key] ?? savedLevel;
     const temperDraft = temperDrafts[key];
-    const savedTemper = speech && isVoiceCharacter(key) ? resolveCharacterPacing(speech, key) : null;
+    const savedTemper = speech && settingCharacter(key) ? resolveCharacterPacing(speech, key) : null;
     const temperChanged = Boolean(temperDraft && speech)
       && JSON.stringify(temperDraft) !== JSON.stringify(resolveCharacterPacing(speech!, key));
     return {

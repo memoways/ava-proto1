@@ -1,20 +1,23 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { DEVICE_CHARACTERS } from "@/components/admin/characters/preparedCharacters";
 import { useDeviceSettings } from "@/components/admin/devices/useDeviceSettings";
 import type { useOutputMode } from "@/components/admin/frame/useOutputMode";
 import { ChangesInBar } from "@/components/adminV2/ChangesInBar";
+import { CharacterName, plannedVoice } from "@/components/adminV2/CharacterName";
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { Fold } from "@/components/adminV2/Levels";
 import { Segments } from "@/components/adminV2/Segments";
 import { FactRow, SelectInput, SettingField } from "@/components/adminV2/SettingField";
-import { changedFieldsSaver, useFieldNames, useSettingForm, type SettingForm } from "@/components/adminV2/settingForm";
+import { changedFieldsSaver, charactersSaver, useCharactersForm, useFieldNames, type SettingForm } from "@/components/adminV2/settingForm";
 import { useConfirm } from "@/components/adminV2/useConfirm";
 import { adminTabPath } from "@/services/adminNavigation";
 import { displayNameForCharacter } from "@/services/characterRegistry";
+import { SETTING_CHARACTERS, type SettingCharacter } from "@/services/characterSettings";
 import { DEVICE_CLASSES, DEVICE_CLASS_LABELS, type DeviceClass } from "@/services/deviceClass";
 import {
   DEVICE_SERVICES_KEY, DEVICE_TTS_PROVIDERS, TTS_PROVIDER_LABELS, VOICE_CHARACTERS,
-  type DeviceCharacterVoice, type DeviceServicesSettings, type VoiceCharacter,
+  type DeviceCharacterVoice, type DeviceServicesSettings,
 } from "@/services/deviceServices";
 import { AVATAR_LABELS, shortVoiceId, type EffectiveVoice } from "@/services/effectiveVoice";
 import { describeCurrentEffectiveVoice } from "@/services/effectiveVoiceCurrent";
@@ -39,11 +42,11 @@ const OWN_VOICE = { value: null, label: "Voix du personnage" };
 export default function DevicesPage({ outputMode, changeOutputMode }: ReturnType<typeof useOutputMode>) {
   const { confirm, dialog } = useConfirm();
   const names = useFieldNames();
-  const [saveChanged] = useState(() => changedFieldsSaver<DeviceServicesSettings>(DEVICE_SERVICES_KEY, names));
-  const devices = useDeviceSettings({ saveChanged });
+  const [saveChanged] = useState(() => charactersSaver(changedFieldsSaver<DeviceServicesSettings>(DEVICE_SERVICES_KEY, names), DEVICE_CHARACTERS));
+  const devices = useDeviceSettings({ saveChanged, everyone: true });
   const { value, saved, setValue, loading, legacyFormat, catalogue, conflicts, profiles } = devices;
-  const form = useSettingForm({ value, saved, setValue, names });
-  const played: Played = (device, character) => describeCurrentEffectiveVoice(device, character, profiles[character], {
+  const form = useCharactersForm({ value, saved, setValue, names }, DEVICE_CHARACTERS);
+  const played = (device: DeviceClass, character: SettingCharacter) => describeCurrentEffectiveVoice(device, character, profiles[character] ?? null, {
     deviceServices: value[device], catalogue, configuredOutput: outputMode,
   });
   const chooseMode = async (mode: OutputMode) => {
@@ -78,7 +81,7 @@ export default function DevicesPage({ outputMode, changeOutputMode }: ReturnType
             </HelpTip>
           </p>
           <div>
-            <Fold title="Voix par appareil" note={`${VOICE_CHARACTERS.length} personnages, ${DEVICE_CLASSES.length} appareils`}
+            <Fold title="Voix par appareil" note={`${SETTING_CHARACTERS.length} personnages, ${DEVICE_CLASSES.length} appareils`}
               changed={form.count(...DEVICE_CLASSES.map((device) => [device, "characters"]))} open={conflicts.length > 0}>
               <div className="adm2-stack">
                 <Engines devices={devices} form={form} />
@@ -141,9 +144,9 @@ function Engines({ devices: { setEngine }, form }: { devices: Devices; form: Set
         <table className="adm2-table">
           <thead><tr><th scope="col">Personnage</th>{DEVICE_CLASSES.map((device) => <th key={device} scope="col">{DEVICE_CLASS_LABELS[device]}</th>)}</tr></thead>
           <tbody>
-            {VOICE_CHARACTERS.map((character) => (
+            {SETTING_CHARACTERS.map((character) => (
               <tr key={character}>
-                <th scope="row">{displayNameForCharacter(character)}</th>
+                <th scope="row"><CharacterName id={character} /></th>
                 {DEVICE_CLASSES.map((device) => {
                   const path = [device, "characters", character];
                   return (
@@ -162,11 +165,12 @@ function Engines({ devices: { setEngine }, form }: { devices: Devices; form: Set
           </tbody>
         </table>
       </div>
+      <p className="adm2-help">« Inactif » : le jeu ne propose pas encore ce personnage. Ses voix se préparent ici sans rien changer pour les joueurs.</p>
     </section>
   );
 }
 
-function PlayedVoices({ devices: { value, catalogue }, played }: { devices: Devices; played: Played }) {
+function PlayedVoices({ devices: { value, catalogue }, played }: { devices: Devices; played: (device: DeviceClass, character: SettingCharacter) => EffectiveVoice }) {
   const [device, setDevice] = useState<DeviceClass>("smartphone");
   return (
     <section className="adm2-card" aria-label="Ce qui est joué">
@@ -178,19 +182,19 @@ function PlayedVoices({ devices: { value, catalogue }, played }: { devices: Devi
         <table className="adm2-table">
           <thead><tr><th scope="col">Personnage</th><th scope="col">D’où vient la voix</th><th scope="col">Ce que le joueur entend</th></tr></thead>
           <tbody>
-            {VOICE_CHARACTERS.map((character) => {
-              const engine = value[device].characters[character].ttsProvider;
+            {SETTING_CHARACTERS.map((character) => {
+              const engine = value[device].characters[character]?.ttsProvider ?? null;
               const voice = engine ? catalogue[character]?.[engine]?.trim() || null : null;
               const heard = played(device, character);
               return (
                 <tr key={character}>
-                  <th scope="row">{displayNameForCharacter(character)}</th>
+                  <th scope="row"><CharacterName id={character} /></th>
                   <td>
                     {!engine ? "Moteur et voix du personnage."
                       : voice ? <>Voix du catalogue : <span title={voice}>{shortVoiceId(voice)}</span></>
                       : <>Aucune voix {TTS_PROVIDER_LABELS[engine]} pour {displayNameForCharacter(character)} dans le catalogue : voix du personnage si elle utilise ce moteur, sinon voix par défaut du moteur. <Link className="adm2-link" to={adminTabPath("voice")}>Compléter le catalogue</Link></>}
                   </td>
-                  <td data-testid={`played-${device}-${character}`} title={heard.voiceId ?? undefined}>{heard.summary}</td>
+                  <td data-testid={`played-${device}-${character}`} title={heard.voiceId ?? undefined}>{plannedVoice(character, [heard], heard.summary)}</td>
                 </tr>
               );
             })}

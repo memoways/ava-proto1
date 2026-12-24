@@ -4,7 +4,8 @@
  * environment's settings: filled from the database by
  * `hydrateExperienceSettings()` on the player side and by the admin page loads.
  */
-import { describeEffectiveVoice, type EffectiveVoice, type EffectiveVoiceInput, type VoiceCharacter } from "./effectiveVoice";
+import { describeEffectiveVoice, type EffectiveVoice, type EffectiveVoiceInput } from "./effectiveVoice";
+import type { SettingCharacter } from "./characterSettings";
 import type { DeviceClass } from "./deviceClass";
 import { getDeviceServices, type DeviceServiceSettings } from "./deviceServices";
 import { getTTSSettings } from "./settingsService";
@@ -35,7 +36,7 @@ export interface EffectiveVoiceOverrides {
 
 export function currentEffectiveVoiceInput(
   device: DeviceClass,
-  character: VoiceCharacter,
+  character: SettingCharacter,
   profile: EffectiveVoiceInput["profile"],
   overrides: EffectiveVoiceOverrides = {},
 ): EffectiveVoiceInput {
@@ -61,7 +62,7 @@ export function currentEffectiveVoiceInput(
 
 export function describeCurrentEffectiveVoice(
   device: DeviceClass,
-  character: VoiceCharacter,
+  character: SettingCharacter,
   profile: EffectiveVoiceInput["profile"],
   overrides: EffectiveVoiceOverrides = {},
 ): EffectiveVoice {

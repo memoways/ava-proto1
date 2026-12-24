@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { LOCALE_CHARACTERS } from "@/components/admin/characters/preparedCharacters";
 import { useLocalePublication } from "@/components/admin/locales/useLocalePublication";
 import { useLocaleServices } from "@/components/admin/locales/useLocaleServices";
 import { ChangesInBar } from "@/components/adminV2/ChangesInBar";
 import { Segments } from "@/components/adminV2/Segments";
-import { changedFieldsSaver, useFieldNames, useSettingForm } from "@/components/adminV2/settingForm";
+import { changedFieldsSaver, charactersSaver, useCharactersForm, useFieldNames, useSettingForm } from "@/components/adminV2/settingForm";
 import { LOCALE_SERVICES_KEY, LOCALE_SETTINGS_KEY, isTranslatableLocale, TRANSLATABLE_LOCALES, type Locale, type LocaleServicesSettings, type LocaleSettings, type TranslatableLocale } from "@/services/locale";
 import { ListenView } from "./ListenView";
 import { PublishView } from "./PublishView";
@@ -27,11 +28,11 @@ export default function LocalesPage() {
   const names = useFieldNames();
   const serviceNames = useFieldNames();
   const [saveStatus] = useState(() => changedFieldsSaver<LocaleSettings>(LOCALE_SETTINGS_KEY, names));
-  const [saveServices] = useState(() => changedFieldsSaver<LocaleServicesSettings>(LOCALE_SERVICES_KEY, serviceNames));
+  const [saveServices] = useState(() => charactersSaver(changedFieldsSaver<LocaleServicesSettings>(LOCALE_SERVICES_KEY, serviceNames), LOCALE_CHARACTERS));
   const publication = useLocalePublication({ saveChanged: saveStatus });
   const services = useLocaleServices({ saveChanged: saveServices });
   const form = useSettingForm({ ...publication, names });
-  const serviceForm = useSettingForm({ ...services, names: serviceNames });
+  const serviceForm = useCharactersForm({ ...services, names: serviceNames }, LOCALE_CHARACTERS);
 
   const show = (next: View, chosen?: Locale) => {
     if (chosen) setLocale(chosen);

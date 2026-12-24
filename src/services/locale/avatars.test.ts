@@ -146,7 +146,7 @@ function defaultDevice() {
 describe("language avatar setting", () => {
   it("is empty by default and inherits everything", () => {
     expect(normalizeLocaleServices(undefined).en.avatar).toEqual(emptyLocaleAvatar());
-    expect(normalizeLocaleAvatar({ provider: "unknown", voices: { max: { heygen: "with space" }, leo: { anam: "x" } } }))
+    expect(normalizeLocaleAvatar({ provider: "unknown", voices: { max: { heygen: "with space" }, mona: { anam: "x" } } }))
       .toEqual(emptyLocaleAvatar());
   });
 

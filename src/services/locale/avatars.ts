@@ -23,6 +23,7 @@
  */
 import type { StreamingAvatarProviderId, StreamingAvatarSettings } from "../streamingAvatar/types";
 import { SELECTABLE_STREAMING_AVATAR_PROVIDERS } from "../../../supabase/functions/_shared/streamingAvatarRequest";
+import { PREPARED_CHARACTERS, settingCharacter, type PerCharacter } from "../characterSettings";
 import { DEFAULT_LOCALE, type Locale } from "./locales";
 
 /** Providers whose voice is set in Ava (the others speak with Ava's speech or their own voice). */
@@ -32,11 +33,13 @@ export type LocaleAvatarVoiceProvider = (typeof LOCALE_AVATAR_VOICE_PROVIDERS)[n
 export type LocaleAvatarCharacter = "max" | "emma";
 export const LOCALE_AVATAR_CHARACTERS: readonly LocaleAvatarCharacter[] = ["max", "emma"];
 
+type AvatarVoices = Partial<Record<LocaleAvatarVoiceProvider, string>>;
+
 export interface LocaleAvatarSettings {
   /** `null`: the device's service, else the global one. */
   provider: StreamingAvatarProviderId | null;
   /** Voice of the language per character and provider; a missing one keeps the character's voice. */
-  voices: Record<LocaleAvatarCharacter, Partial<Record<LocaleAvatarVoiceProvider, string>>>;
+  voices: PerCharacter<AvatarVoices>;
 }
 
 export function emptyLocaleAvatar(): LocaleAvatarSettings {
@@ -55,12 +58,19 @@ export function normalizeLocaleAvatar(value: unknown): LocaleAvatarSettings {
   const provider = SELECTABLE_STREAMING_AVATAR_PROVIDERS.find((id) => id === raw.provider);
   if (provider) result.provider = provider;
   const voices = record(raw.voices);
-  for (const character of LOCALE_AVATAR_CHARACTERS) {
+  const read = (character: string): AvatarVoices => {
     const entry = record(voices[character]);
+    const kept: AvatarVoices = {};
     for (const voiceProvider of LOCALE_AVATAR_VOICE_PROVIDERS) {
       const id = typeof entry[voiceProvider] === "string" ? (entry[voiceProvider] as string).trim() : "";
-      if (id && id.length <= VOICE_ID_MAX && !/\s/.test(id)) result.voices[character][voiceProvider] = id;
+      if (id && id.length <= VOICE_ID_MAX && !/\s/.test(id)) kept[voiceProvider] = id;
     }
+    return kept;
+  };
+  for (const character of LOCALE_AVATAR_CHARACTERS) result.voices[character] = read(character);
+  for (const character of PREPARED_CHARACTERS) {
+    const prepared = read(character);
+    if (Object.keys(prepared).length > 0) result.voices[character] = prepared;
   }
   return result;
 }
@@ -93,8 +103,8 @@ export function applyLocaleAvatar(
   const { locale, character, linked, settings } = input;
   const providerFromLocale = !linked && settings.provider !== null && settings.provider !== avatar.activeProvider;
   const provider = providerFromLocale ? settings.provider! : avatar.activeProvider;
-  const known = LOCALE_AVATAR_CHARACTERS.find((key) => key === character);
-  const voiceId = known && (provider === "heygen" || provider === "anam") ? settings.voices[known][provider] : undefined;
+  const known = settingCharacter(character);
+  const voiceId = known && (provider === "heygen" || provider === "anam") ? settings.voices[known]?.[provider] : undefined;
   const french = locale === DEFAULT_LOCALE;
   if (french && !providerFromLocale && !voiceId) return { avatar, providerFromLocale: false, voice: "unchanged" };
 

@@ -1,5 +1,9 @@
+import { closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
 import type { useEvalJudge } from "@/components/admin/evalJudge/useEvalJudge";
+import { displayNameForCharacter } from "@/services/characterRegistry";
+import { SETTING_CHARACTERS } from "@/services/characterSettings";
 import type { EvalResult, EvalRun } from "@/services/evalJudgePipeline";
+import type { EvalCharacterFilter } from "@/services/evalJudgeRunner";
 import { criterionValues, readJudgeSubScores, scoreOfResult, type EvalScoreWeights } from "@/services/evalJudgeScoring";
 import type { Tag } from "./traceWords";
 
@@ -55,3 +59,13 @@ export function criterionCounts(rows: readonly EvalResult[]): Map<keyof EvalScor
   return counts;
 }
 export const scored = (rows: readonly EvalResult[], weights: EvalScoreWeights) => rows.filter((row) => scoreOfResult(row, weights) !== null).length;
+
+/** Who was tested, or will be: every wording of the page says it the same way. */
+export const testedName = (filter: EvalCharacterFilter | undefined): string | null => (!filter || filter === "all" ? null : displayNameForCharacter(filter));
+/** Ava and Léo are listed, without a question: the test only plays the characters open in the game. */
+export const TESTED_CHARACTERS = [
+  { value: "all", label: "Max et Emma" },
+  ...SETTING_CHARACTERS.map((value) => (closedInGame(value)
+    ? { value, label: `${displayNameForCharacter(value)} (inactif) : aucune question`, disabled: true }
+    : { value, label: `${displayNameForCharacter(value)} seulement` })),
+];

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { isVoiceCharacter } from "@/components/admin/characters/runtime/characterProfile";
+import { closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
 import { FLARES, INTENSITIES, temperSummary } from "@/components/admin/characters/runtime/temperChoices";
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { SettingField } from "@/components/adminV2/SettingField";
@@ -17,8 +17,7 @@ export function RuntimeTemper({ name, entry: { profile, view }, form, runtime }:
   const key = profile.character_key;
   const { speech, temper } = view;
   const path = (field: string) => [key, "temper", field];
-  const why = !isVoiceCharacter(key) ? `Le jeu ne fait pas encore parler ${name}.`
-    : getActiveEnvironment() === "prod" ? "Se règle seulement dans un environnement de test."
+  const why = getActiveEnvironment() === "prod" ? "Se règle seulement dans un environnement de test."
       : runtime.speechError ? null : "Lecture…";
   const heated = speech && temper ? heatedStateName(speech, key) : null;
   return (
@@ -42,6 +41,7 @@ export function RuntimeTemper({ name, entry: { profile, view }, form, runtime }:
               </ol>
             </div>
           ) : null}
+          {closedInGame(key) ? <p className="adm2-help">Préparé d’avance : le jeu ne fait pas encore parler {name}.</p> : null}
           <p className="adm2-help">La manière de s’emporter (émotion, débit, consigne) se règle dans <Link className="adm2-link" to={adminTabPath("speech-workshop")}>Réglages des voix</Link>.</p>
         </>
       ) : why ? <p className="adm2-help">{why}</p>

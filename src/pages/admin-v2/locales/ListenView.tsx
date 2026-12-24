@@ -2,26 +2,29 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useVoiceProfiles } from "@/components/admin/EffectiveVoiceSummary";
 import { SYNC_ROW_LIMIT, signedMs, syncLocaleName, useAvatarSync } from "@/components/admin/locales/useAvatarSync";
 import { formatPronunciations, parsePronunciations, type useLocaleServices } from "@/components/admin/locales/useLocaleServices";
+import { CharacterName, plannedVoice } from "@/components/adminV2/CharacterName";
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { Fold } from "@/components/adminV2/Levels";
 import { Segments } from "@/components/adminV2/Segments";
 import { SettingField } from "@/components/adminV2/SettingField";
 import type { SettingId } from "@/components/adminV2/facts";
 import { showValue, type SettingForm } from "@/components/adminV2/settingForm";
+import { displayNameForCharacter } from "@/services/characterRegistry";
+import { SETTING_CHARACTERS } from "@/services/characterSettings";
 import { DEVICE_CLASSES, DEVICE_CLASS_LABELS, type DeviceClass } from "@/services/deviceClass";
 import { TTS_PROVIDER_LABELS } from "@/services/deviceServices";
 import { AVATAR_LABELS } from "@/services/effectiveVoice";
 import { describeCurrentEffectiveVoice } from "@/services/effectiveVoiceCurrent";
 import {
-  AVATAR_SYNC_TOLERANCE_MS, DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, LOCALE_AVATAR_CHARACTERS, LOCALE_AVATAR_VOICE_PROVIDERS, LOCALE_TTS_ENGINES, LOCALE_VOICE_CHARACTERS, LOCALES,
-  type Locale, type LocaleVoiceCharacter, type Pronunciation,
+  AVATAR_SYNC_TOLERANCE_MS, DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, LOCALE_AVATAR_VOICE_PROVIDERS, LOCALE_TTS_ENGINES, LOCALES,
+  type Locale, type Pronunciation,
 } from "@/services/locale";
 import { listeningEffect, modifiedServiceCounts } from "@/services/localeServicesSummary";
 import { STT_LOCALE_SUPPORT } from "@/services/stt/localeRequest";
 import { STT_PROVIDER_LIST } from "@/services/stt/registry";
+import { ofName } from "../characters/RuntimeText";
 import { SELECTABLE_STREAMING_AVATAR_PROVIDERS } from "../../../../supabase/functions/_shared/streamingAvatarRequest";
 
-const NAMES: Record<LocaleVoiceCharacter, string> = { max: "Max", emma: "Emma" };
 const ENGINES = LOCALE_TTS_ENGINES.map((value) => ({ value, label: TTS_PROVIDER_LABELS[value] }));
 const LANGUAGES = LOCALES.map((value) => ({ value, label: LOCALE_ADMIN_NAMES[value] }));
 
@@ -34,7 +37,7 @@ interface Props {
 
 export function ListenView({ services: { value, loading }, form, locale, setLocale }: Props) {
   const entry = value[locale];
-  const counts = modifiedServiceCounts(entry);
+  const counts = modifiedServiceCounts(entry, SETTING_CHARACTERS);
   const listening = listeningEffect(locale, entry.stt.languageCode);
   const name = LOCALE_ADMIN_NAMES[locale];
   const unsaved = (...blocks: string[][]) => form.count(...blocks.map((block) => [locale, ...block]));
@@ -81,11 +84,11 @@ export function ListenView({ services: { value, loading }, form, locale, setLoca
               </section>
               <VoiceTable title="Moteur et voix de chaque personnage" note={locale === DEFAULT_LOCALE ? "Voix vide : la voix du personnage." : "Voix vide : la voix française du personnage, qui lit la langue si elle est multilingue."}
                 heads={["Moteur", ...ENGINES.map(({ label }) => `Voix ${label}`)]}
-                rows={LOCALE_VOICE_CHARACTERS.map((character) => ({
-                  name: NAMES[character],
+                rows={SETTING_CHARACTERS.map((character) => ({
+                  character,
                   cells: [
-                    { path: ["characters", character, "engine"], node: field("langues-voix-moteur", ["characters", character, "engine"], { bare: true, of: `${NAMES[character]}, ${name}`, options: [{ value: null, label: "Celui de l’appareil ou du personnage" }, ...ENGINES] }) },
-                    ...ENGINES.map(({ value: engine, label }) => ({ path: ["characters", character, "voices", engine], node: <VoiceField form={form} id="langues-voix-identifiant" path={[locale, "characters", character, "voices", engine]} of={`${label} de ${NAMES[character]}, ${name}`} /> })),
+                    { path: ["characters", character, "engine"], node: field("langues-voix-moteur", ["characters", character, "engine"], { bare: true, of: `${displayNameForCharacter(character)}, ${name}`, options: [{ value: null, label: "Celui de l’appareil ou du personnage" }, ...ENGINES] }) },
+                    ...ENGINES.map(({ value: engine, label }) => ({ path: ["characters", character, "voices", engine], node: <VoiceField form={form} id="langues-voix-identifiant" path={[locale, "characters", character, "voices", engine]} of={`${label} ${ofName(displayNameForCharacter(character))}, ${name}`} /> })),
                   ],
                 }))} changed={(path) => form.changed([locale, ...path])} />
             </div>
@@ -99,11 +102,11 @@ export function ListenView({ services: { value, loading }, form, locale, setLoca
                 })}
               </section>
               <VoiceTable title="Voix du visage vidéo" note="Voix vide : la voix du personnage." heads={LOCALE_AVATAR_VOICE_PROVIDERS.map((provider) => `Voix ${AVATAR_LABELS[provider]}`)}
-                rows={LOCALE_AVATAR_CHARACTERS.map((character) => ({
-                  name: NAMES[character],
+                rows={SETTING_CHARACTERS.map((character) => ({
+                  character,
                   cells: LOCALE_AVATAR_VOICE_PROVIDERS.map((provider) => ({
                     path: ["avatar", "voices", character, provider],
-                    node: <VoiceField form={form} id="langues-avatar-voix" path={[locale, "avatar", "voices", character, provider]} of={`${AVATAR_LABELS[provider]} de ${NAMES[character]}, ${name}`} />,
+                    node: <VoiceField form={form} id="langues-avatar-voix" path={[locale, "avatar", "voices", character, provider]} of={`${AVATAR_LABELS[provider]} ${ofName(displayNameForCharacter(character))}, ${name}`} />,
                   })),
                 }))} changed={(path) => form.changed([locale, ...path])} />
             </div>
@@ -111,11 +114,11 @@ export function ListenView({ services: { value, loading }, form, locale, setLoca
           <Fold title="Par appareil" note={`moteur de voix, et ce qui est joué${set(counts.devices)}`} changed={unsaved(["devices"])}>
             <div className="adm2-stack">
               <VoiceTable title="Moteur de voix de chaque appareil" heads={DEVICE_CLASSES.map((device) => DEVICE_CLASS_LABELS[device])}
-                rows={LOCALE_VOICE_CHARACTERS.map((character) => ({
-                  name: NAMES[character],
+                rows={SETTING_CHARACTERS.map((character) => ({
+                  character,
                   cells: DEVICE_CLASSES.map((device) => ({
                     path: ["devices", device, character],
-                    node: field("langues-appareil-moteur", ["devices", device, character], { bare: true, of: `${NAMES[character]}, ${DEVICE_CLASS_LABELS[device]}, ${name}`, options: [{ value: null, label: "Moteur de la langue" }, ...ENGINES] }),
+                    node: field("langues-appareil-moteur", ["devices", device, character], { bare: true, of: `${displayNameForCharacter(character)}, ${DEVICE_CLASS_LABELS[device]}, ${name}`, options: [{ value: null, label: "Moteur de la langue" }, ...ENGINES] }),
                   })),
                 }))} changed={(path) => form.changed([locale, ...path])} />
               <PlayedInLocale value={value} locale={locale} />
@@ -130,7 +133,7 @@ export function ListenView({ services: { value, loading }, form, locale, setLoca
 
 function VoiceTable({ title, note, heads, rows, changed }: {
   title: string; note?: string; heads: string[]; changed: (path: string[]) => boolean;
-  rows: Array<{ name: string; cells: Array<{ path: string[]; node: ReactNode }> }>;
+  rows: Array<{ character: string; cells: Array<{ path: string[]; node: ReactNode }> }>;
 }) {
   return (
     <section className="adm2-card" aria-label={title}>
@@ -139,7 +142,7 @@ function VoiceTable({ title, note, heads, rows, changed }: {
         <table className="adm2-table">
           <thead><tr><th scope="col">Personnage</th>{heads.map((head) => <th key={head} scope="col">{head}</th>)}</tr></thead>
           <tbody>{rows.map((row) => (
-            <tr key={row.name}><th scope="row">{row.name}</th>{row.cells.map((cell) => <td key={cell.path.join("-")} className={changed(cell.path) ? "adm2-cell-changed" : undefined}>{cell.node}</td>)}</tr>
+            <tr key={row.character}><th scope="row"><CharacterName id={row.character} /></th>{row.cells.map((cell) => <td key={cell.path.join("-")} className={changed(cell.path) ? "adm2-cell-changed" : undefined}>{cell.node}</td>)}</tr>
           ))}</tbody>
         </table>
       </div>
@@ -170,7 +173,7 @@ function Pronunciations({ list, onChange, ...props }: { list: Pronunciation[]; o
 
 function PlayedInLocale({ value, locale }: { value: Props["services"]["value"]; locale: Locale }) {
   const [device, setDevice] = useState<DeviceClass>("smartphone");
-  const { profiles, ready } = useVoiceProfiles({ fresh: true });
+  const { profiles, ready } = useVoiceProfiles({ fresh: true, everyone: true });
   return (
     <section className="adm2-card" aria-label="Ce qui est joué">
       <div className="adm2-card-head">
@@ -178,10 +181,11 @@ function PlayedInLocale({ value, locale }: { value: Props["services"]["value"]; 
         <span className="adm2-push"><Segments<DeviceClass> label="Appareil" options={DEVICE_CLASSES.map((id) => ({ value: id, label: DEVICE_CLASS_LABELS[id] }))} value={device} onChange={setDevice} /></span>
       </div>
       <ul className="adm2-lines">
-        {LOCALE_VOICE_CHARACTERS.map((character) => {
-          if (!profiles[character]) return <li key={character}><strong>{NAMES[character]}</strong> : {ready ? "voix non lue, ce qui est joué n’est pas connu." : "…"}</li>;
-          const heard = describeCurrentEffectiveVoice(device, character, profiles[character], { locale, localeServices: value });
-          return <li key={character} title={heard.voiceId ?? undefined}><strong>{NAMES[character]}</strong> : {heard.summary}</li>;
+        {SETTING_CHARACTERS.map((character) => {
+          const profile = profiles[character];
+          if (!profile) return <li key={character}><strong><CharacterName id={character} /></strong> : {ready ? "voix non lue, ce qui est joué n’est pas connu." : "…"}</li>;
+          const heard = describeCurrentEffectiveVoice(device, character, profile, { locale, localeServices: value });
+          return <li key={character} title={heard.voiceId ?? undefined}><strong><CharacterName id={character} /></strong> : {plannedVoice(character, [heard], heard.summary)}</li>;
         })}
       </ul>
     </section>

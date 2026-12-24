@@ -10,8 +10,8 @@ import type { ReferenceCell, ReferenceReport } from "@/services/environmentRefer
 import { readEnvironmentComparison, type EnvironmentComparisonRead } from "@/services/environmentComparisonReader";
 import { describeVideoOutcome, type VideoOutcome, type WarningLevel } from "@/services/environmentVideoHealth";
 
-/** Read-only comparison of the five environments, shared by the two admins. */
-export function useEnvironmentComparison() {
+/** Read-only comparison of the five environments, shared by the two admins. `everyone` (new admin): Ava and Léo too. */
+export function useEnvironmentComparison({ everyone = false }: { everyone?: boolean } = {}) {
   const [read, setRead] = useState<EnvironmentComparisonRead | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,7 +27,7 @@ export function useEnvironmentComparison() {
 
   useEffect(() => { load(); }, [load]);
 
-  const sorted = useMemo(() => (read ? sortForDisplay(read.comparison.fields) : []), [read]);
+  const sorted = useMemo(() => (read ? sortForDisplay(read.comparison.fields.filter(({ field }) => everyone || !field.prepared)) : []), [read, everyone]);
   const counts = useMemo(() => {
     const result: Record<FieldClassification, number> = { different: 0, identical: 0, exception: 0 };
     for (const comparison of sorted) result[comparison.classification] += 1;

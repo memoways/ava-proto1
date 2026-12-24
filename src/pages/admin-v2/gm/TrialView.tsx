@@ -1,3 +1,4 @@
+import { closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
 import type { Confirm } from "@/components/admin/unsaved/draftOptions";
 import { comparedModels, downloadJson, GM_COMPARISON_CASES, GM_COMPARISON_PROMPTS, type GameMasterTrial, type GmComparisonReport, type GmTrialReport } from "@/components/admin/gm/useGameMasterTrial";
 import { HelpTip } from "@/components/adminV2/HelpTip";
@@ -5,9 +6,10 @@ import { SelectInput } from "@/components/adminV2/SettingField";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 import { GM_MIN_MAX_TOKENS } from "@/services/gameMasterContract";
 import { listLlmConfigModels } from "@/services/settingsService";
+import { SETTING_CHARACTERS } from "@/services/characterSettings";
 import type { RuntimeCharacter } from "@/types";
 
-const CHARACTERS: readonly RuntimeCharacter[] = ["max", "emma"];
+const CHARACTERS = SETTING_CHARACTERS.map((value) => ({ value, label: `${displayNameForCharacter(value)}${closedInGame(value) ? " (inactif)" : ""}`, disabled: closedInGame(value) }));
 const PROMPTS: Record<string, string> = { baseline: "Consignes du code", draft: "Brouillon" };
 const CASES: Record<string, string> = { confiance: "Confiance", "autre-personnage": "Autre personnage", statut: "Faux statut" };
 const STATES: Record<string, string> = { executed: "Exécuté", invalid: "Réponse invalide", failed: "Échoué", skipped: "Non lancé" };
@@ -37,7 +39,7 @@ export function TrialView({ trial, versionId, locked, confirm }: { trial: GameMa
         <p className="adm2-help">Sans effet réel : ni mémoire, ni décision, ni événement. Chaque essai appelle le modèle, ce qui est payant.</p>
         <div className="adm2-filters">
           <label>Personnage
-            <SelectInput value={trial.testCharacterKey} options={CHARACTERS.map((value) => ({ value, label: displayNameForCharacter(value) }))} onChange={(value) => trial.setTestCharacterKey(value as RuntimeCharacter)} />
+            <SelectInput value={trial.testCharacterKey} options={CHARACTERS} onChange={(value) => trial.setTestCharacterKey(value as RuntimeCharacter)} />
           </label>
           <label className="adm2-model">Modèle essayé
             <SelectInput value={trial.testModel} options={listLlmConfigModels().map(({ id, label }) => ({ value: id, label: `${label} · ${id}` }))} onChange={(value) => trial.setTestModel(String(value))} />

@@ -1,6 +1,6 @@
-import { CHARACTER_NAMES, save, type IntentTrialBench } from "@/components/admin/trials/useIntentTrial";
+import { save, type IntentTrialBench } from "@/components/admin/trials/useIntentTrial";
 import { HelpTip } from "@/components/adminV2/HelpTip";
-import type { LocaleVoiceCharacter } from "@/services/locale";
+import { displayNameForCharacter } from "@/services/characterRegistry";
 import { exportIntentResults, INTENT_PROVIDERS, PROVIDER_LABELS, WORKSHOP_INTENTS } from "@/services/tts/speechIntentWorkshop";
 import type { IntentTrial } from "@/services/tts/speechWorkshopStore";
 import { languageName, plain, when } from "./voiceTrialText";
@@ -60,7 +60,7 @@ function PastTrial({ past, saving, onResume }: { past: IntentTrial; saving: bool
   return (
     <details className="adm2-changes">
       <summary>{past.intent.label} · {rated}</summary>
-      <p className="adm2-help">{when(past.createdAt)} · {CHARACTER_NAMES[past.character as LocaleVoiceCharacter] ?? past.character}, en {languageName(past.locale)} · {past.passage.id === "libre" ? "texte libre" : `passage ${past.passage.id}${past.passage.edited ? ", texte modifié" : ""}`}</p>
+      <p className="adm2-help">{when(past.createdAt)} · {displayNameForCharacter(past.character)}, en {languageName(past.locale)} · {past.passage.id === "libre" ? "texte libre" : `passage ${past.passage.id}${past.passage.edited ? ", texte modifié" : ""}`}</p>
       <p>{past.passage.text}</p>
       <ul>
         {past.cards.map((card) => (

@@ -5,7 +5,7 @@ import type { SettingForm } from "@/components/adminV2/settingForm";
 import { Stat } from "@/components/adminV2/Stat";
 import { EVAL_MIN_ITEMS, type CorpusIssueLevel } from "@/services/evalJudgeScoring";
 import { dateTime } from "../sessions/sessionWords";
-import { categoryName, plain, type Judge } from "./scoringWords";
+import { categoryName, plain, testedName, type Judge } from "./scoringWords";
 import { tagClass, type Tag } from "./traceWords";
 
 const LEVELS: Record<CorpusIssueLevel | "off", Tag> = {
@@ -32,7 +32,7 @@ export function ScoringQuestions({ judge, idForm }: { judge: Judge; idForm: Sett
   const { audit, items, lastSyncAt, notionId, notionIdBlocked, notionIdDirty, syncing, running, preparing, characterFilter } = judge;
   const issues = new Map(audit.issues.map((issue) => [issue.itemId, issue]));
   const most = Math.max(1, ...audit.byCategory.map(({ count }) => count));
-  const only = characterFilter === "all" ? null : characterFilter === "max" ? "Max" : "Emma";
+  const only = testedName(characterFilter);
   return (
     <div className="adm2-stack" data-testid="scoring-questions">
       <section className="adm2-card adm2-stack" aria-labelledby="scoring-corpus">

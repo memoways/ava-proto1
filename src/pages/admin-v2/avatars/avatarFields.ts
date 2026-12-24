@@ -10,7 +10,8 @@ import type { SettingId } from "@/components/adminV2/facts";
 import type { FieldOption } from "@/components/adminV2/SettingField";
 import type { VoiceProfiles } from "@/components/admin/EffectiveVoiceSummary";
 import { DEVICE_CLASSES, type DeviceClass } from "@/services/deviceClass";
-import { getDeviceServices, type VoiceCharacter } from "@/services/deviceServices";
+import type { SettingCharacter } from "@/services/characterSettings";
+import { getDeviceServices } from "@/services/deviceServices";
 import { describeCurrentEffectiveVoice, type EffectiveVoiceOverrides } from "@/services/effectiveVoiceCurrent";
 import type { StreamingAvatarProviderId, StreamingAvatarSettings } from "@/services/streamingAvatar";
 import {
@@ -338,7 +339,7 @@ const DEVICE_NAMES: Record<DeviceClass, string> = { smartphone: "smartphone", ta
 
 export interface CharacterRoute { service: StreamingAvatarProviderId; /** Named only when the devices with video differ. */ devices: string | null }
 /** Services of one character once the global switch is on, resolved per device as in the game. Empty: voice only. */
-export function routesOf(avatar: StreamingAvatarSettings, character: VoiceCharacter, profile: VoiceProfiles[VoiceCharacter]): CharacterRoute[] {
+export function routesOf(avatar: StreamingAvatarSettings, character: SettingCharacter, profile: VoiceProfiles["max"]): CharacterRoute[] {
   const devices = new Map<StreamingAvatarProviderId, string[]>();
   for (const device of DEVICE_CLASSES) {
     const service = describeCurrentEffectiveVoice(device, character, profile, { avatar, configuredOutput: "streaming_avatar" }).avatarProvider;

@@ -48,6 +48,8 @@ export interface ComparedFieldDefinition {
   format?: (value: unknown) => string;
   /** Each environment keeps its own value by decision of Ulrich (2026-12-08). */
   exception?: boolean;
+  /** About a character the game does not offer yet: no player sees a difference, only the new admin lists it. */
+  prepared?: boolean;
   /** Reads a stored value the way the app does (e.g. drops a level equal to the default) before comparing. */
   normalize?: (value: unknown) => unknown;
 }
@@ -214,6 +216,8 @@ export function comparedFields(): ComparedFieldDefinition[] {
     { id: "avatar.provider", domain: "Sortie", label: "Fournisseur d'avatar général", effect: "visage et voix de l'avatar", nature: "output", source: setting("ava_streaming_avatar_settings", "activeProvider"), defaultValue: streamingAvatarDefaults.activeProvider },
     { id: "avatar.max", domain: "Sortie", label: "Avatar de Max", effect: "fournisseur propre à Max (sinon le général)", nature: "output", source: setting("ava_streaming_avatar_settings", "characterLinks", "max", "provider"), defaultValue: null, format: formatCharacterAvatar },
     { id: "avatar.emma", domain: "Sortie", label: "Avatar d'Emma", effect: "fournisseur propre à Emma (sinon le général)", nature: "output", source: setting("ava_streaming_avatar_settings", "characterLinks", "emma", "provider"), defaultValue: null, format: formatCharacterAvatar },
+    { id: "avatar.ava", domain: "Sortie", label: "Avatar d'Ava", effect: "préparé : Ava n'est pas encore dans le jeu", nature: "output", source: setting("ava_streaming_avatar_settings", "characterLinks", "ava", "provider"), defaultValue: null, format: formatCharacterAvatar, prepared: true },
+    { id: "avatar.leo", domain: "Sortie", label: "Avatar de Léo", effect: "préparé : Léo n'est pas encore dans le jeu", nature: "output", source: setting("ava_streaming_avatar_settings", "characterLinks", "leo", "provider"), defaultValue: null, format: formatCharacterAvatar, prepared: true },
     { id: "avatar.tavusMaxDuration", domain: "Sortie", label: "Durée maximale Tavus", effect: "l'appel vidéo Tavus s'arrête au-delà", nature: "output", source: setting("ava_streaming_avatar_settings", "tavus", "maxDurationSeconds"), defaultValue: streamingAvatarDefaults.tavus.maxDurationSeconds, format: (v) => (typeof v === "number" ? `${v} s` : formatValue(v)) },
     { id: "tts.provider", domain: "Sortie", label: "Moteur de voix", effect: "timbre et diction en voix seule", nature: "output", source: setting("ava_tts_active_provider", "provider"), defaultValue: DEFAULT_ACTIVE_TTS_PROVIDER },
 
@@ -440,13 +444,14 @@ export function environmentGaps(
   environmentId: EnvironmentId,
   referenceId: EnvironmentId,
 ): EnvironmentGaps {
-  const visible = fields.filter(({ field }) => !field.exception).flatMap(({ field, values }) => {
+  const played = fields.filter(({ field }) => !field.prepared);
+  const visible = played.filter(({ field }) => !field.exception).flatMap(({ field, values }) => {
     const wanted = values.find((entry) => entry.environmentId === referenceId);
     const actual = values.find((entry) => entry.environmentId === environmentId);
     if (!wanted || !actual || stableStringify(wanted.value) === stableStringify(actual.value)) return [];
     return [{ id: field.id, label: field.label, effect: field.effect, wanted: wanted.display, actual: actual.display }];
   });
-  const named = fields.map(({ field }) => referenceLocation(field.source));
+  const named = played.map(({ field }) => referenceLocation(field.source));
   const technical = report.groups.flatMap((group) => {
     const count = group.rows.filter((row) => !row.exception
       && row.cells.some((cell) => cell.environmentId === environmentId && cell.status !== "same")

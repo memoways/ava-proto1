@@ -8,7 +8,7 @@ import { adminV2TabPath } from "@/services/adminV2Menu";
 import type { EvalResult } from "@/services/evalJudgePipeline";
 import { EVAL_SCORE_CRITERIA, scoreOfResult, type EvalScoreWeights } from "@/services/evalJudgeScoring";
 import { dateTime, many } from "../sessions/sessionWords";
-import { FACTORS, PLACES, categoryName, criterionCounts, decimal, plain, runState, scored, signed, type Judge } from "./scoringWords";
+import { FACTORS, PLACES, categoryName, criterionCounts, decimal, plain, runState, scored, signed, testedName, type Judge } from "./scoringWords";
 import { tagClass, type Tag } from "./traceWords";
 
 const CRITERION = new Map(EVAL_SCORE_CRITERIA.map(({ key, label }) => [key, label]));
@@ -81,7 +81,7 @@ function RunSettings({ judge }: { judge: Judge }) {
   return (
     <Fold title="Réglages et questions de ce test" note={many(configs.length, "configuration")}>
       <p className="adm2-help">
-        {mode === "compare" ? "Référence contre candidat" : "Un levier à la fois"}, {characterFilter === "max" ? "Max seulement" : characterFilter === "emma" ? "Emma seulement" : "Max et Emma"}, {many(run.repeats, "passage")} par question. {corpus
+        {mode === "compare" ? "Référence contre candidat" : "Un levier à la fois"}, {testedName(characterFilter) ? `${testedName(characterFilter)} seulement` : "Max et Emma"}, {many(run.repeats, "passage")} par question. {corpus
           ? <>{many(corpus.items ?? 0, "question")} de la base <span className="adm2-mono">{corpus.databaseId || "inconnue"}</span>, importées le {dateTime(corpus.syncedAt || null)}.</>
           : "La base de questions n’a pas été notée avec ce test."}
         {judge.lastSyncAt && judge.lastSyncAt > run.created_at ? " Questions importées de nouveau depuis : leur texte a pu changer." : ""}

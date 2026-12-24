@@ -376,3 +376,59 @@ test("pages reprises de la maquette : tout tient dans un téléphone, et les vue
   await expect(page.getByRole("button", { name: "Thèmes → vidéos" })).toHaveAttribute("aria-pressed", "true");
   expect(await overflow()).toBeLessThanOrEqual(0);
 });
+
+test("Ava et Léo préparés dans Appareils, au clavier : Max et Emma inchangés, l'admin classique garde l'entrée d'Ava", async ({ page }) => {
+  test.setTimeout(90_000);
+  const own = (ttsProvider: string | null) => ({ ttsProvider, legacyVoiceId: "" });
+  const device = () => ({ output: "voice", avatarProvider: null, characters: { max: own("gradium"), emma: own("fish") } });
+  type Saved = Record<"smartphone" | "tablet" | "desktop", { characters: Record<string, unknown> }>;
+  let value = { version: 2, smartphone: device(), tablet: device(), desktop: device() } as unknown as Saved;
+  const saved: Saved[] = [];
+  const { crashes } = await openAdmin(page);
+  await page.route("https://**.supabase.co/rest/v1/admin_settings**", async (route) => {
+    const request = route.request();
+    const row = () => ({ key: "ava_device_services", environment_id: "sandbox-benoit", value, updated_at: "2026-12-24T10:00:00Z" });
+    if (request.method() === "POST" || request.method() === "PATCH") {
+      const sent = [request.postDataJSON()].flat().find((entry) => entry.key === "ava_device_services" || (entry.value && request.url().includes("ava_device_services")));
+      if (!sent) return route.fallback();
+      value = sent.value;
+      saved.push(sent.value);
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([row()]) });
+    }
+    if (request.method() !== "GET" || !new URL(request.url()).searchParams.get("key")?.includes("ava_device_services")) return route.fallback();
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(request.headers().accept?.includes("vnd.pgrst.object") ? row() : [row()]) });
+  });
+
+  await page.goto(adminTabPath("devices"));
+  const fold = panel(page, "devices").locator("summary", { hasText: "Voix par appareil" });
+  await fold.focus();
+  await page.keyboard.press("Enter");
+  const engines = page.getByRole("region", { name: "Moteur de voix de chaque personnage" });
+  await expect(engines.locator("tbody th")).toHaveText(["Max", "Emma", "Ava Inactif", "Léo Inactif"]);
+  const emma = engines.getByRole("row", { name: /^Emma/ }).getByRole("combobox");
+  const ava = engines.getByRole("row", { name: /^Ava/ }).getByRole("combobox");
+  await expect(emma.first().locator("option:checked")).toHaveText("Fish Audio");
+  await emma.last().focus();
+  await page.keyboard.press("Tab");
+  await expect(ava.first()).toBeFocused();
+  await ava.first().selectOption({ label: "Cartesia" });
+  await page.getByRole("button", { name: /^Enregistrer/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => saved.length).toBe(1);
+  expect(saved[0].smartphone.characters).toEqual({ max: own("gradium"), emma: own("fish"), ava: own("cartesia") });
+  expect(saved[0].tablet).toEqual(device());
+  expect(saved[0].desktop).toEqual(device());
+
+  // The classic admin shows its two characters and keeps what is prepared here when it saves the whole object.
+  await page.goto(`${adminTabPath("devices")}?admin=classique`);
+  const classic = page.getByRole("tabpanel");
+  await expect(classic.getByText("Tablette").first()).toBeVisible();
+  await expect(classic.getByText("Inactif")).toHaveCount(0);
+  await expect(classic).not.toContainText("Chargement…");
+  await page.locator("#device-smartphone-output").click();
+  await page.getByRole("option", { name: /Suivre|réglage/i }).click();
+  await classic.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect.poll(() => saved.length).toBe(2);
+  expect(saved[1].smartphone).toMatchObject({ output: "settings", characters: saved[0].smartphone.characters });
+  expect(crashes).toEqual([]);
+});

@@ -2,7 +2,7 @@ import { HelpTip } from "@/components/adminV2/HelpTip";
 import { SettingField } from "@/components/adminV2/SettingField";
 import type { SettingForm } from "@/components/adminV2/settingForm";
 import { DEFAULT_SCORE_WEIGHTS, EVAL_SCORE_CRITERIA, describeCanonCap, describeCriterion, type EvalScoreWeights } from "@/services/evalJudgeScoring";
-import type { Judge } from "./scoringWords";
+import { testedName, type Judge } from "./scoringWords";
 
 type SettingId = Parameters<typeof SettingField>[0]["id"];
 const IDS: Record<keyof EvalScoreWeights, SettingId> = {
@@ -23,7 +23,7 @@ const IDS: Record<keyof EvalScoreWeights, SettingId> = {
 export function ScoringGrid({ judge, form }: { judge: Judge; form: SettingForm }) {
   const { weights, characterFilter } = judge;
   const total = EVAL_SCORE_CRITERIA.reduce((sum, { key }) => sum + weights[key], 0);
-  const character = characterFilter === "all" ? null : characterFilter === "max" ? "Max" : "Emma";
+  const character = testedName(characterFilter);
   const advised = EVAL_SCORE_CRITERIA.every(({ key }) => weights[key] === DEFAULT_SCORE_WEIGHTS[key]);
   return (
     <section className="adm2-card adm2-stack" aria-labelledby="scoring-grid" data-testid="scoring-grid">

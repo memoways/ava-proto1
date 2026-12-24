@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin, étape 6 : Ava et Léo préparables] — 2026-12-24
+
+### Added
+- **Ava et Léo**, « Inactif », dans Appareils, Langues, Voix & écoute, Avatars vidéo, Essais, Notation, essai du Game Master et Comparer. Leurs voix, leur moteur, leur tempérament et leur phrase d'accueil traduite se préparent ; l'activation reste fermée.
+- Ce qui est préparé est annoncé « Prévu : … », jamais comme entendu par un joueur.
+
+### Changed
+- `ava_device_services` et `ava_locale_services` acceptent une entrée pour Ava et Léo, écrite seulement si elle est réglée. Mêmes objets qu'avant pour Max et Emma. L'admin classique garde ces entrées sans les montrer.
+- Page Appareils du nouvel admin : ne déborde plus d'un téléphone quand les voix par appareil sont dépliées.
+
+### Limits
+- Rien de publié. Aucun effet sur le jeu : ni le registre des personnages ni la liste des personnages actifs ne changent.
+- Un onglet de l'admin classique ouvert avant la préparation, ou avant la publication, effacerait les entrées d'Ava et Léo en enregistrant : le recharger.
+- Rendu par état, phrases de rappel et de secours, condition de publication d'une langue : Max et Emma seulement.
+
 ## [Nouvel admin, étapes 4, 5 et 7 : toutes les pages refaites] — 2026-12-24
 
 ### Added

@@ -5,6 +5,7 @@
  * (`sttLanguageRequest`), never restated here.
  */
 import { DEVICE_CLASSES } from "@/services/deviceClass";
+import type { SettingCharacter } from "@/services/characterSettings";
 import { LOCALE_VOICE_CHARACTERS, emptyLocaleServices, type Locale, type LocaleServiceSettings } from "@/services/locale";
 import { sttLanguageRequest } from "@/services/stt/localeRequest";
 
@@ -58,18 +59,22 @@ export interface ModifiedCounts {
   devices: number;
 }
 
-/** Settings of this language that differ from « nothing set » (every field empty = default). */
-export function modifiedServiceCounts(entry: LocaleServiceSettings): ModifiedCounts {
+/**
+ * Settings of this language that differ from « nothing set » (every field empty = default), for the
+ * characters shown: the current admin shows Max and Emma, and never counts what is prepared for others.
+ */
+export function modifiedServiceCounts(entry: LocaleServiceSettings, characters: readonly SettingCharacter[] = LOCALE_VOICE_CHARACTERS): ModifiedCounts {
   const listening = (entry.stt.provider ? 1 : 0) + (entry.stt.model ? 1 : 0) + (entry.stt.dictionary.length ? 1 : 0);
   let voice = (entry.tts.languageCode ? 1 : 0) + (entry.tts.pronunciations.length ? 1 : 0);
-  for (const character of LOCALE_VOICE_CHARACTERS) {
-    voice += (entry.characters[character].engine ? 1 : 0) + Object.keys(entry.characters[character].voices).length;
-  }
   let avatar = entry.avatar.provider ? 1 : 0;
-  for (const voices of Object.values(entry.avatar.voices)) avatar += Object.keys(voices).length;
+  for (const character of characters) {
+    const own = entry.characters[character];
+    voice += (own?.engine ? 1 : 0) + Object.keys(own?.voices ?? {}).length;
+    avatar += Object.keys(entry.avatar.voices[character] ?? {}).length;
+  }
   let devices = 0;
   for (const device of DEVICE_CLASSES) {
-    for (const character of LOCALE_VOICE_CHARACTERS) devices += entry.devices[device][character] ? 1 : 0;
+    for (const character of characters) devices += entry.devices[device][character] ? 1 : 0;
   }
   return { listening, voice, avatar, devices };
 }

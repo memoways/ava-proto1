@@ -1,3 +1,4 @@
+import type { CharacterEntries } from "@/components/admin/characters/preparedCharacters";
 import { useMemo, useRef } from "react";
 import { toast } from "sonner";
 import type { SaveDraft } from "@/components/admin/unsaved/draftOptions";
@@ -108,6 +109,15 @@ export function useFieldNames(): FieldNames {
   names.current ??= new FieldNames();
   return names.current;
 }
+
+/** Same fields for the four characters, while the draft holds only what must be saved. */
+export function useCharactersForm<T>({ value, saved, setValue, names }: Draft<T>, { fill, keep }: CharacterEntries<T>): SettingForm {
+  const shown = useMemo(() => fill(value), [fill, value]);
+  const start = useMemo(() => fill(saved), [fill, saved]);
+  return useSettingForm({ value: shown, saved: start, names, setValue: (update) => setValue((current) => keep(update(fill(current)))) });
+}
+
+export const charactersSaver = <T>(save: SaveDraft<T>, { fill }: CharacterEntries<T>): SaveDraft<T> => (next, saved) => save(fill(next), fill(saved));
 
 /** The draft of a shared hook, read and changed field by field. */
 export function useSettingForm<T>({ value, saved, setValue, names }: Draft<T>): SettingForm {

@@ -4,6 +4,7 @@ import { CALL_MODE_LABELS, FILM_LABELS, fmt, ms } from "@/components/admin/quest
 import type { Confirm } from "@/components/admin/unsaved/draftOptions";
 import { Segments } from "@/components/adminV2/Segments";
 import { Stat } from "@/components/adminV2/Stat";
+import { displayNameForCharacter } from "@/services/characterRegistry";
 import { conversationalData, diagnosticText, formatDuration, type QuestionnaireListRow } from "@/services/questionnaireAdminList";
 import type { SessionIssue } from "@/services/questionnaireSessionIssues";
 import { AnswerText } from "./AnswerText";
@@ -47,7 +48,7 @@ export function AnswerDetail({ session, row, issues, issuesLoading, unreadable, 
     ["Mode", mode],
     ["Réponse moyenne", known(average)],
     ["Réponse la plus lente", slowest],
-    ["Personnages", context?.characters_called?.length ? context.characters_called.map((id) => (id === "max" ? "Max" : "Emma")).join(", ") : "non enregistré"],
+    ["Personnages", context?.characters_called?.length ? context.characters_called.map((id) => displayNameForCharacter(id)).join(", ") : "non enregistré"],
     ["Fin", context?.end_reason ?? session.game_over_reason ?? "non enregistrée"],
     ...(context ? [
       ["Film", context.film ? FILM_LABELS[context.film] : "non renseigné"],
