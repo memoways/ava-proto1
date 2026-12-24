@@ -346,6 +346,8 @@ test("groupes repliés : mémoire dans le navigateur, et le groupe de la page ou
 });
 
 test("pages reprises de la maquette : tout tient dans un téléphone, et les vues se choisissent au clavier", async ({ page }) => {
+  // Every page of the menu is opened in turn: about 10 s here, more than 30 s on a GitHub machine.
+  test.setTimeout(150_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await openAdmin(page);
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
