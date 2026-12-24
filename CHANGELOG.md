@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin : un seul prompt jusqu'à la fin] — 2026-12-24
+
+### Changed
+- `docs/prompt_admin_v2_jusqu_au_bout.md` remplace les prompts par lot : les 20 pages restantes s'enchaînent, sans attendre Romed et Benoît, dont l'avis vient à la fin.
+
 ## [Demandes d'information dans Notion] — 2026-12-24
 
 ### Changed

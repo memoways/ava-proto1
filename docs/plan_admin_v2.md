@@ -7,12 +7,12 @@ Approuvé par Ulrich le 23 décembre 2026 (main `81b6eac1`). Remplace les lots B
 fois, réglages du personnage rangés dans Game Master, fonctions perdues dans Surveillance et les écrans vidéo
 ([maquette V4](maquettes/admin_v4.html), [réglages](inventaire_reglages_admin.md),
 [fonctions](inventaire_fonctions_admin.md), [captures](captures/admin_maquette_v4/)). **Maquette V4 validée par Ulrich le
-23 décembre** : l'accord porte sur le rangement, pas sur chaque détail. Reste l'avis de Romed et Benoît sur le menu
-([page Notion](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a)).
+23 décembre** : l'accord porte sur le rangement, pas sur chaque détail.
 **Lots 1 et 2 livrés le 23 décembre** ([lot 1](#lot-1--ce-quil-a-livré), [lot 2](#lot-2--ce-quil-a-livré)). Suite :
-[lot 3](prompt_reprise_admin_v2_lot_3.md), quand leurs réponses sont connues, ou plus tôt si Ulrich le dit.
-**Harmonisation sur la V4 livrée le 23 décembre**, à la demande d'Ulrich, avant ces essais ([détail](#harmonisation-sur-la-v4--ce-quelle-a-livré)) :
-habillage commun des 38 panneaux, Décisions vidéo et Festival & places refaites. Les essais peuvent encore les corriger.
+**[un seul prompt jusqu'à la fin](prompt_admin_v2_jusqu_au_bout.md)** (décision d'Ulrich du 24 décembre) : toutes les pages restantes s'enchaînent, sans attente ; il
+prime sur le découpage en lots et le calendrier ci-dessous. L'avis de Romed et Benoît vient après la dernière page.
+**Harmonisation sur la V4 livrée le 23 décembre**, à la demande d'Ulrich ([détail](#harmonisation-sur-la-v4--ce-quelle-a-livré)) :
+habillage commun des 38 panneaux, Décisions vidéo et Festival & places refaites.
 
 **Trois changements décidés par Ulrich le 23 décembre**, qui priment sur le reste de ce document :
 1. Le lot 1 est lancé tout de suite, sans attendre le 30.
@@ -359,7 +359,7 @@ Tout se voit seulement dans le nouvel admin.
 - **Défaut trouvé, déjà présent, non corrigé** : si les places ne se lisent pas en base, l'écran montre les valeurs par défaut,
   modifiables, sans le dire.
 
-## Avis de Romed et Benoît sur le menu (24 au 29 décembre)
+## Avis de Romed et Benoît sur le menu (à la fin du chantier)
 
 Demande et réponses : [page Notion](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a), rien à remplir ici. Quatre réglages à trouver dans le nouvel
 admin en ligne, sans rien modifier : durée maximale de l'appel, phrase d'accueil d'Emma, tout le monde en voix, anglais ouvert au
