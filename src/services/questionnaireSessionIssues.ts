@@ -302,11 +302,14 @@ export function countIssues(issues: readonly SessionIssue[] | undefined): IssueC
   return counts;
 }
 
+/** The database never serves more rows at once, whatever the limit asked. */
+const ROWS_SERVED = 1000;
+
 /** Reads the traces of the given sessions (admin rights). A table that cannot be read gives no issue, and is named. */
 export async function fetchSessionIssues(
   sessionIds: readonly string[],
   facts: readonly SessionFacts[],
-): Promise<{ issues: Map<string, SessionIssue[]>; unreadable: string[] }> {
+): Promise<{ issues: Map<string, SessionIssue[]>; unreadable: string[]; cut?: string[] }> {
   if (sessionIds.length === 0) return { issues: new Map(), unreadable: [] };
   const ids = [...sessionIds];
   const [llm, voice, turns, tts] = await Promise.all([
@@ -340,5 +343,7 @@ export async function fetchSessionIssues(
       facts,
     }),
     unreadable,
+    cut: ([["appels au modèle", llm], ["erreurs voix et vidéo", voice], ["répliques", turns], ["voix", tts]] as const)
+      .filter(([, { data }]) => (data?.length ?? 0) >= ROWS_SERVED).map(([name]) => name),
   };
 }

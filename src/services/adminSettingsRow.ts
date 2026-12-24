@@ -38,6 +38,7 @@ import { FESTIVAL_BUDGET_KEY, festivalSettingsProblem, loadFestivalReport, saveF
 import { clampIncidentNumber, INCIDENT_ALERTS_KEY, incidentDefaults, loadIncidentReport, saveIncidentSettings, type IncidentNumberKey, type IncidentSettings } from "./incidentAlerts";
 import { loadLocaleServicesFromDB, LOCALE_SERVICES_KEY, saveLocaleServicesToDB, type LocaleServicesSettings } from "./locale/services";
 import { loadLocaleSettingsFromDB, LOCALE_SETTINGS_KEY, saveLocaleSettingsToDB, type LocaleSettings } from "./locale/settings";
+import { SavedNotReread } from "./savedNotReread";
 import { loadServicePlans, saveServicePlan, SERVICE_PLANS_KEY } from "./servicePlanStore";
 import { emptyPlan, type SavedServicePlan } from "./servicePlans";
 import * as settings from "./settingsService";
@@ -325,12 +326,23 @@ export async function settingsSavesDone(): Promise<void> {
   await Promise.all(queues.values());
 }
 
+/** Someone else changed the same fields since they were read: nothing is saved. */
+export class SettingMoved extends Error {
+  constructor(readonly fields: { path: readonly string[]; now: unknown }[]) {
+    super("quelqu’un d’autre a changé le même réglage entre-temps.");
+    this.name = "SettingMoved";
+  }
+}
+
+export { SavedNotReread };
+
 /**
  * Saves the changed fields of one settings object in the active environment and returns the
  * object read back. Throws, with a message for the admin, when nothing was saved or when the
- * save could not be confirmed.
+ * save could not be confirmed. With `seen` (what the page showed as saved), also refuses to replace a
+ * field someone else changed meanwhile.
  */
-export function saveAdminSettingChanges<T = unknown>(key: string, changes: readonly SettingChange[]): Promise<SavedSetting<T>> {
+export function saveAdminSettingChanges<T = unknown>(key: string, changes: readonly SettingChange[], seen?: (path: readonly string[]) => unknown): Promise<SavedSetting<T>> {
   const environment = getActiveEnvironment();
   const run = async (): Promise<SavedSetting<T>> => {
     if (!ADMIN_SETTING_KEYS.includes(key)) throw new Error(`Réglage inconnu : ${key}. Aucune fonction d'enregistrement ne lui correspond.`);
@@ -342,13 +354,20 @@ export function saveAdminSettingChanges<T = unknown>(key: string, changes: reado
     const before = await readFresh(key, entry, environment);
     const unknown = changes.find(({ path }) => !isKnownSettingField(key, before, path));
     if (unknown) throw new Error(`Champ inconnu dans ${key} : ${unknown.path.join(".")}. Rien n'a été enregistré.`);
+    const moved = seen ? changes.flatMap(({ path, value }) => {
+      const now = entry.readBack ? entry.readBack(before, path) : at(before, path);
+      // Never saved: the page shows its own default, and there is no one's value to replace.
+      if (now === undefined) return [];
+      return same(orAbsent(now), orAbsent(seen(path))) || same(orAbsent(now), orAbsent(value)) ? [] : [{ path, now }];
+    }) : [];
+    if (moved.length > 0) throw new SettingMoved(moved);
     const next = applySettingChanges(before, changes);
     const problem = entry.problem?.(next);
     if (problem) throw new Error(problem);
     sameEnvironment(environment);
     await entry.save(next, before, changes, environment);
     const value = await readFresh(key, entry, environment).catch(() => {
-      throw new Error("Enregistrement envoyé, mais la relecture a échoué. Rechargez la page avant de continuer.");
+      throw new SavedNotReread();
     });
     const adjusted = changes
       .map(({ path, value: asked }) => ({ path, asked, saved: entry.readBack ? entry.readBack(value, path) : at(value, path) }))

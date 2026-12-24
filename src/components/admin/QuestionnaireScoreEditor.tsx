@@ -1,62 +1,20 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
 import { ENVIRONMENTS } from "@/services/environmentContext";
 import { SCORE_CONFIDENCE_THRESHOLD } from "@/services/conversationalQuestionnaireFlow";
 import {
   DEFAULT_QUESTIONNAIRE_SCORE_FALLBACK_MODEL,
   DEFAULT_QUESTIONNAIRE_SCORE_MODEL,
   DEFAULT_QUESTIONNAIRE_SCORE_PROMPT,
-  loadQuestionnaireScoreSettingsFromDB,
-  saveQuestionnaireScoreSettingsToDB,
-  type QuestionnaireScoreSettings,
 } from "@/services/settingsService";
+import { useScoreSettings } from "./questionnaires/useQuestionnaireSettings";
 
 /** Admin › Données › Questionnaires › Note proposée: prompt, delay, main and fallback model. */
 export default function QuestionnaireScoreEditor() {
-  const { environmentId } = useAdminEnvironment();
-  const [draft, setDraft] = useState<QuestionnaireScoreSettings | null>(null);
-  const [saved, setSaved] = useState<QuestionnaireScoreSettings | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setDraft(null);
-    void loadQuestionnaireScoreSettingsFromDB().then((settings) => {
-      if (!active) return;
-      setDraft(settings);
-      setSaved(settings);
-    });
-    return () => { active = false; };
-  }, [environmentId]);
-
-  const dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(saved);
-
-  async function save() {
-    if (!draft) return false;
-    setSaving(true);
-    try {
-      await saveQuestionnaireScoreSettingsToDB(draft);
-      const reloaded = await loadQuestionnaireScoreSettingsFromDB();
-      setDraft(reloaded);
-      setSaved(reloaded);
-      toast.success("Note proposée enregistrée ✓");
-      return true;
-    } catch (err) {
-      return toastSaveError(err);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  useUnsavedChanges({ dirty, label: "Note proposée du questionnaire", saving, save });
+  const { environmentId, draft, setDraft, dirty, saving, save } = useScoreSettings();
 
   if (!draft) return <p className="text-sm text-muted-foreground" role="status">Chargement des réglages…</p>;
 

@@ -49,6 +49,7 @@ export const ADMIN_V2_MENU: readonly AdminV2Page[] = [
   { id: "alertes", title: "Alertes & latences", group: "Surveillance", description: "Ce qui a mal fonctionné et le temps de réponse.", tabs: [
     { id: "alerts", label: "Alertes" },
     { id: "latency", label: "Latence & blocage" },
+    { id: "latency-internes", label: "Télémétrie interne" },
     { id: "latency-telemetry", label: "Latences PostHog" },
   ] },
   { id: "couts", title: "Coûts", group: "Surveillance", description: "Ce que coûtent les modèles, les voix et la vidéo.", tabs: [
@@ -92,6 +93,7 @@ const OWN_PATHS: Readonly<Record<string, string>> = {
   cockpit: "/admin/cockpit",
   "character-attitude": "/admin/personnages/attitude",
   "modes-test": "/admin/tests/modes",
+  "latency-internes": "/admin/surveillance/telemetrie-interne",
 };
 export const OWN_ADMIN_V2_TABS: readonly string[] = Object.keys(OWN_PATHS);
 

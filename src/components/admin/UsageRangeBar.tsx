@@ -5,11 +5,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-
-export interface UsageRangeOption {
-  id: string;
-  label: string;
-}
+import type { UsageRangeOption } from "@/components/admin/costs/usageFigures";
 
 interface Props {
   value: string;
@@ -51,17 +47,3 @@ export default function UsageRangeBar({ value, options, onChange, includeSandbox
     </div>
   );
 }
-
-export const VOICE_VIDEO_RANGES: readonly UsageRangeOption[] = [
-  { id: "24h", label: "24 heures" },
-  { id: "7d", label: "7 jours" },
-  { id: "30d", label: "30 jours" },
-  { id: "all", label: "Tout" },
-];
-
-export const LLM_RANGES: readonly UsageRangeOption[] = [
-  { id: "today", label: "Aujourd'hui" },
-  { id: "7d", label: "7 jours" },
-  { id: "30d", label: "30 jours" },
-  { id: "all", label: "Tout" },
-];

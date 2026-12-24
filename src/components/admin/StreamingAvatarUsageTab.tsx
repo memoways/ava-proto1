@@ -9,188 +9,17 @@
  * Read-only — n'impacte pas le pipeline temps réel.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { listStreamingAvatarProviders } from "@/services/streamingAvatar/registry";
 import PeriodCostLines from "@/components/admin/PeriodCostLines";
-import ServicePlanBoard, { type MeasuredPlans } from "@/components/admin/ServicePlanBoard";
-import UsageRangeBar, { VOICE_VIDEO_RANGES } from "@/components/admin/UsageRangeBar";
-import { emptyPlan, periodCostReading, requestedDays, serviceById } from "@/services/servicePlans";
-
-const PROVIDER_LABELS: Record<string, string> = {
-  heygen: "HeyGen LiveAvatar",
-  tavus: "Tavus",
-  anam: "Anam",
-  lemonslice: "LemonSlice",
-  nuance: "Nuance Labs",
-};
-
-interface SessionRow {
-  id: string;
-  started_at: string | null;
-  ended_at: string | null;
-  duration_seconds: number | null;
-  output_mode: string | null;
-  streaming_avatar_provider: string | null;
-  streaming_avatar_session_id: string | null;
-  streaming_avatar_connect_ms: number | null;
-  streaming_avatar_first_frame_ms: number | null;
-  streaming_avatar_first_speech_ms: number | null;
-  streaming_avatar_fallback_reason: string | null;
-  context_type: string;
-}
-
-const fmtMs = (v: number | null | undefined) => (v == null ? "—" : `${Math.round(v)} ms`);
-const fmtDate = (d: string | null) => (d ? new Date(d).toLocaleString("fr-CH") : "—");
-const fmtMinutes = (s: number) => `${(s / 60).toFixed(1)} min`;
-
-function percentile(values: number[], p: number): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
-}
-
-function sessionSeconds(row: SessionRow): number {
-  if (row.duration_seconds && row.duration_seconds > 0) return row.duration_seconds;
-  if (row.started_at && row.ended_at) {
-    const delta = (new Date(row.ended_at).getTime() - new Date(row.started_at).getTime()) / 1000;
-    return delta > 0 ? delta : 0;
-  }
-  return 0;
-}
+import ServicePlanBoard from "@/components/admin/ServicePlanBoard";
+import UsageRangeBar from "@/components/admin/UsageRangeBar";
+import { fmtDate, fmtMinutes, fmtMs, VOICE_VIDEO_RANGES } from "@/components/admin/costs/usageFigures";
+import { sessionSeconds, useAvatarUsage } from "@/components/admin/costs/useAvatarUsage";
 
 export default function StreamingAvatarUsageTab() {
-  const [rows, setRows] = useState<SessionRow[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [period, setPeriod] = useState("7d");
-  const [includeSandbox, setIncludeSandbox] = useState(true);
-  const [serviceId, setServiceId] = useState("all");
-  const [plans, setPlans] = useState<MeasuredPlans | null>(null);
-  const [now] = useState(() => new Date());
-  const onPlans = useCallback((state: MeasuredPlans) => setPlans(state), []);
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    let query = supabase
-      .from("sessions")
-      .select(
-        "id, started_at, ended_at, duration_seconds, output_mode, streaming_avatar_provider, streaming_avatar_session_id, streaming_avatar_connect_ms, streaming_avatar_first_frame_ms, streaming_avatar_first_speech_ms, streaming_avatar_fallback_reason, context_type"
-      )
-      .order("started_at", { ascending: false })
-      .limit(1000);
-    if (!includeSandbox) query = query.neq("context_type", "sandbox");
-    const { data, error } = await query;
-    if (error) toast.error("Erreur chargement consommation avatar: " + error.message);
-    else setRows((data as unknown as SessionRow[]) || []);
-    setLoading(false);
-  }, [includeSandbox]);
-
-  useEffect(() => { void loadData(); }, [loadData]);
-
-  const periodStart = useMemo(() => {
-    const now = Date.now();
-    if (period === "24h") return new Date(now - 86400000);
-    if (period === "7d") return new Date(now - 7 * 86400000);
-    if (period === "30d") return new Date(now - 30 * 86400000);
-    return new Date(0);
-  }, [period]);
-
-  const filtered = useMemo(
-    () =>
-      rows.filter((r) => {
-        const ts = r.started_at;
-        if (!ts || new Date(ts) < periodStart) return false;
-        if (serviceId !== "all" && r.streaming_avatar_provider !== serviceId) return false;
-        return (
-          Boolean(r.streaming_avatar_provider) ||
-          r.output_mode === "streaming_avatar" ||
-          Boolean(r.streaming_avatar_fallback_reason)
-        );
-      }),
-    [rows, periodStart, serviceId]
-  );
-
-  const loadPlanUsage = useCallback(async (fromIso: string) => {
-    const { data, error } = await supabase
-      .from("sessions")
-      .select("started_at, ended_at, duration_seconds, streaming_avatar_provider")
-      .gte("started_at", fromIso)
-      .not("streaming_avatar_provider", "is", null)
-      .limit(5000);
-    if (error) throw new Error(error.message);
-    const list = data ?? [];
-    return {
-      capped: list.length >= 5000,
-      events: list.flatMap((row) => {
-        if (!row.streaming_avatar_provider || !row.started_at) return [];
-        return [{ serviceId: row.streaming_avatar_provider, at: row.started_at, amount: sessionSeconds(row as SessionRow) / 60 }];
-      }),
-    };
-  }, []);
-
-  // Fournisseurs connus (registre) + ceux réellement présents en base — extensible.
-  const providerIds = useMemo(() => {
-    const ids = new Set<string>(listStreamingAvatarProviders() as string[]);
-    filtered.forEach((r) => { if (r.streaming_avatar_provider) ids.add(r.streaming_avatar_provider); });
-    return [...ids];
-  }, [filtered]);
-
-  const providerStats = useMemo(() => {
-    return providerIds.map((id) => {
-      const provRows = filtered.filter((r) => r.streaming_avatar_provider === id);
-      const connected = provRows.filter((r) => r.streaming_avatar_first_frame_ms != null);
-      const fallbacks = provRows.filter((r) => Boolean(r.streaming_avatar_fallback_reason));
-      const fallbackReasons: Record<string, number> = {};
-      fallbacks.forEach((r) => {
-        const reason = r.streaming_avatar_fallback_reason || "unknown";
-        fallbackReasons[reason] = (fallbackReasons[reason] || 0) + 1;
-      });
-      const connectVals = provRows.map((r) => r.streaming_avatar_connect_ms).filter((v): v is number => v != null);
-      const frameVals = provRows.map((r) => r.streaming_avatar_first_frame_ms).filter((v): v is number => v != null);
-      const speechVals = provRows.map((r) => r.streaming_avatar_first_speech_ms).filter((v): v is number => v != null);
-      const seconds = provRows.reduce((sum, r) => sum + sessionSeconds(r), 0);
-      const service = serviceById(id);
-      const visible = serviceId === "all" || serviceId === id;
-      const reading = service && plans && visible
-        ? periodCostReading(service, plans.plans[id] ?? emptyPlan(), plans.events, seconds / 60, now, requestedDays(period), plans.capped)
-        : null;
-      const lastFallback = fallbacks[0];
-      return {
-        id,
-        label: PROVIDER_LABELS[id] ?? id,
-        total: provRows.length,
-        connected: connected.length,
-        fallbacks: fallbacks.length,
-        successRate: provRows.length ? (connected.length / provRows.length) * 100 : null,
-        fallbackReasons,
-        connectP50: percentile(connectVals, 50),
-        connectP95: percentile(connectVals, 95),
-        frameP50: percentile(frameVals, 50),
-        frameP95: percentile(frameVals, 95),
-        speechP50: percentile(speechVals, 50),
-        speechP95: percentile(speechVals, 95),
-        seconds,
-        service,
-        reading,
-        lastFallback: lastFallback
-          ? { when: lastFallback.started_at, reason: lastFallback.streaming_avatar_fallback_reason }
-          : null,
-      };
-    });
-  }, [filtered, providerIds, plans, now, period, serviceId]);
-
-  const stoppedIds = new Set<string>(
-    providerStats.filter((provider) => serviceId === "all" && provider.reading?.kind === "stopped").map((provider) => provider.id),
-  );
-  const shownStats = providerStats.filter((provider) => !stoppedIds.has(provider.id));
-  const counted = filtered.filter((row) => !stoppedIds.has(row.streaming_avatar_provider ?? ""));
-  const totalSessions = counted.length;
-  const totalFallbacks = counted.filter((row) => Boolean(row.streaming_avatar_fallback_reason)).length;
-  const fallbackRate = totalSessions ? (totalFallbacks / totalSessions) * 100 : 0;
-  const totalSeconds = shownStats.reduce((sum, provider) => sum + provider.seconds, 0);
-  const activeProviders = shownStats.filter((provider) => provider.total > 0).length;
-  const recentSessions = counted.slice(0, 50);
+  const {
+    loading, period, setPeriod, includeSandbox, setIncludeSandbox, serviceId, setServiceId, setPlans, loadData, loadPlanUsage,
+    shownStats, totalSessions, totalFallbacks, fallbackRate, totalSeconds, activeProviders, recentSessions,
+  } = useAvatarUsage();
 
   return (
     <div className="space-y-6">
@@ -203,7 +32,7 @@ export default function StreamingAvatarUsageTab() {
           </p>
         </div>
       </div>
-      <ServicePlanBoard family="video" serviceId={serviceId} onServiceId={setServiceId} loadUsage={loadPlanUsage} onReady={onPlans} />
+      <ServicePlanBoard family="video" serviceId={serviceId} onServiceId={setServiceId} loadUsage={loadPlanUsage} onReady={setPlans} />
       <UsageRangeBar
         value={period}
         options={VOICE_VIDEO_RANGES}

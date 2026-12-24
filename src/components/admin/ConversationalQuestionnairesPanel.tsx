@@ -3,9 +3,8 @@
  * the given scores only), « non évalué » counts, verbatims per dimension and a
  * device filter. PRD4 and legacy answers keep their own rendering.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { Loader2, Languages } from "lucide-react";
-import { toast } from "sonner";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -15,24 +14,17 @@ import type { ConversationalDimensionKey, QuestionnaireConversationalData } from
 import { CONVERSATIONAL_DIMENSIONS, GLOBAL_OPINION_LABEL, globalOpinionText } from "@/services/conversationalQuestionnaire";
 import { DIMENSION_LABELS } from "@/services/conversationalQuestionnaireFlow";
 import {
-  aggregateConversational,
   DEVICE_LABELS,
-  filterByDevice,
   meaningfulText,
-  filterByLocale,
   type ConversationalRow,
   type DeviceFilter,
-  type LocaleFilter,
 } from "@/services/conversationalQuestionnaireAggregate";
 import ConversationalRadar from "@/components/questionnaire/ConversationalRadar";
 import { DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, isLocale } from "@/services/locale/locales";
-import {
-  estimateFrenchReading, loadFrenchReading, needsFrenchReading, questionnaireTexts, readCachedFrench,
-  saveFrenchReading, translateQuestionnaireToFrench, untranslated,
-} from "@/services/locale/questionnaireFrench";
 import { formatUsd } from "@/services/locale/translationDrafts";
-
-const CALL_MODE_LABELS = { streaming_avatar: "Avatar vidéo", tts: "Voix seule" } as const;
+import { CALL_MODE_LABELS } from "./questionnaires/questionnaireText";
+import { useConversationalMeans } from "./questionnaires/useConversationalMeans";
+import { useFrenchReading } from "./questionnaires/useFrenchReading";
 
 const FILTERS: Array<{ value: DeviceFilter; label: string }> = [
   { value: "all", label: "Tous" },
@@ -42,16 +34,7 @@ const FILTERS: Array<{ value: DeviceFilter; label: string }> = [
 ];
 
 export function ConversationalQuestionnairesPanel({ rows }: { rows: ConversationalRow[] }) {
-  const [device, setDevice] = useState<DeviceFilter>("all");
-  const [language, setLanguage] = useState<LocaleFilter>("all");
-  const languages = useMemo(() => [...new Set(rows.map((row) => row.locale))].sort(), [rows]);
-  const filtered = useMemo(() => filterByLocale(filterByDevice(rows, device), language), [rows, device, language]);
-  const aggregate = useMemo(() => aggregateConversational(filtered), [filtered]);
-  const means = useMemo(() => {
-    const values: Partial<Record<ConversationalDimensionKey, number | null>> = {};
-    for (const key of CONVERSATIONAL_DIMENSIONS) values[key] = aggregate.dimensions[key].mean;
-    return values;
-  }, [aggregate]);
+  const { device, setDevice, language, setLanguage, languages, aggregate, means } = useConversationalMeans(rows);
 
   return (
     <section className="mb-6 space-y-4 rounded-lg border p-4" aria-label="Questionnaire conversationnel">
@@ -190,38 +173,10 @@ function FrenchLine({ french, id }: { french: ReadonlyMap<string, string>; id: s
  * reading can be asked for (cost shown first, one call). Since lot M8b it is saved for the whole team and written
  * into the questionnaire's Notion row.
  */
-export function ConversationalQuestionnaireDetail({ data, locale, sessionId: rowId }: { data: QuestionnaireConversationalData; locale?: string | null; sessionId?: string }) {
+export function ConversationalQuestionnaireDetail({ data, locale, sessionId }: { data: QuestionnaireConversationalData; locale?: string | null; sessionId?: string }) {
   const context = data.session_context;
-  const texts = useMemo(() => questionnaireTexts(data), [data]);
-  const sessionId = rowId ?? context?.session_id ?? data.started_at;
-  const [french, setFrench] = useState<ReadonlyMap<string, string>>(() => readCachedFrench(sessionId, texts));
-  const [busy, setBusy] = useState(false);
+  const { french, busy, foreign, missing, estimate, translate } = useFrenchReading({ data, locale, sessionId });
   const [confirm, setConfirm] = useState(false);
-  const foreign = needsFrenchReading(locale);
-  useEffect(() => {
-    if (!foreign) return;
-    let alive = true;
-    void loadFrenchReading(sessionId, texts).then((saved) => { if (alive && saved.size) setFrench(saved); });
-    return () => { alive = false; };
-  }, [foreign, sessionId, texts]);
-  const missing = untranslated(texts, french);
-  const estimate = useMemo(() => estimateFrenchReading(missing), [missing]);
-  const translate = async () => {
-    setBusy(true);
-    try {
-      const done = await translateQuestionnaireToFrench(missing, String(locale));
-      const merged = new Map([...french, ...done]);
-      setFrench(merged);
-      const result = await saveFrenchReading(sessionId, String(locale), texts, merged);
-      if (result.saved && result.notion) toast.success(`${done.size} texte(s) traduit(s) en français, enregistrés pour l'équipe et dans Notion`);
-      else if (result.saved) toast.warning(`${done.size} texte(s) traduit(s) et enregistrés ; Notion non mis à jour : ${result.error}`);
-      else toast.warning(`${done.size} texte(s) traduit(s), gardés dans ce navigateur seulement : ${result.error}`);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Traduction impossible.");
-    } finally {
-      setBusy(false);
-    }
-  };
   const values: Partial<Record<ConversationalDimensionKey, number | null>> = {};
   for (const key of CONVERSATIONAL_DIMENSIONS) values[key] = data.dimensions[key]?.score ?? null;
   return (

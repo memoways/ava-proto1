@@ -1,28 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { GM_MIN_MAX_TOKENS } from "@/services/gameMasterContract";
-import { toast } from "sonner";
 import { RotateCcw, ChevronDown, ChevronUp, Zap, Scale, Sparkles, Brain } from "lucide-react";
 import {
-  getLLMSettings,
-  saveLLMSettingsLocal,
-  saveLLMSettingsToDB,
-  loadLLMSettingsFromDB,
-  resetLLMSettings,
   listLlmConfigModels,
-  getLastLLMValidationIssues,
-  getLLMValidationErrorMessage,
-  isSupportedOpenRouterModel,
   CHARACTER_MAX_TOKENS_FLOOR,
   CHARACTER_MAX_TOKENS_CEILING,
-  type LLMSettings,
   type OpenRouterModel,
 } from "@/services/settingsService";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
+import { useLlmSettings } from "@/components/admin/models/useLlmSettings";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 
 const TIER_META: Record<string, { icon: typeof Zap; label: string; className: string }> = {
   fast: { icon: Zap, label: "Rapide", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
@@ -127,61 +116,11 @@ interface Props {
 }
 
 export default function LLMConfigTab({ readOnlyLoad = false }: Props) {
-  const [settings, setSettings] = useState<LLMSettings>(getLLMSettings());
-  const [savedSettings, setSavedSettings] = useState<LLMSettings>(getLLMSettings());
-  const [customModel, setCustomModel] = useState("");
-  const [customModelGM, setCustomModelGM] = useState("");
-  const [saving, setSaving] = useState(false);
+  const {
+    settings, saving, hasChanges, updateLocal, handleSave, handleReset, customModel, setCustomModel, customModelGM, setCustomModelGM, applyCustomModel,
+  } = useLlmSettings({ readOnlyLoad });
   const [expandedMax, setExpandedMax] = useState<string | null>(null);
   const [expandedGM, setExpandedGM] = useState<string | null>(null);
-
-  useEffect(() => {
-    loadLLMSettingsFromDB({ readOnly: readOnlyLoad }).then((s) => {
-      const validationIssues = getLastLLMValidationIssues();
-      setSettings(s);
-      setSavedSettings(s);
-      if (validationIssues.length) {
-        toast.error(getLLMValidationErrorMessage(validationIssues));
-      }
-    });
-  }, [readOnlyLoad]);
-
-  const hasChanges = JSON.stringify(settings) !== JSON.stringify(savedSettings);
-
-  function updateLocal(patch: Partial<LLMSettings>) {
-    const updated = saveLLMSettingsLocal(patch);
-    setSettings(updated);
-  }
-
-  async function handleSave() {
-    setSaving(true);
-    try {
-      await saveLLMSettingsToDB(settings);
-      setSavedSettings(settings);
-      toast.success("Réglages LLM enregistrés ✓");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  useUnsavedChanges({
-    dirty: hasChanges,
-    label: "Réglages LLM",
-    saving,
-    save: handleSave,
-    discard: () => saveLLMSettingsLocal(savedSettings),
-  });
-
-  function handleReset() {
-    const defaults = resetLLMSettings();
-    setSettings(defaults);
-    setSavedSettings(defaults);
-    setCustomModel("");
-    setCustomModelGM("");
-    toast.success("Paramètres LLM réinitialisés");
-  }
 
   const catalog = listLlmConfigModels();
 
@@ -240,15 +179,7 @@ export default function LLMConfigTab({ readOnlyLoad = false }: Props) {
               size="sm"
               variant="outline"
               disabled={!customModel.trim()}
-              onClick={() => {
-                const modelId = customModel.trim();
-                if (!isSupportedOpenRouterModel(modelId)) {
-                  toast.error(`Modèle OpenRouter non supporté : ${modelId}`);
-                  return;
-                }
-                updateLocal({ LLM_MODEL: modelId });
-                setCustomModel("");
-              }}
+              onClick={() => applyCustomModel("LLM_MODEL")}
             >
               Appliquer
             </Button>
@@ -362,15 +293,7 @@ export default function LLMConfigTab({ readOnlyLoad = false }: Props) {
               size="sm"
               variant="outline"
               disabled={!customModelGM.trim()}
-              onClick={() => {
-                const modelId = customModelGM.trim();
-                if (!isSupportedOpenRouterModel(modelId)) {
-                  toast.error(`Modèle OpenRouter non supporté : ${modelId}`);
-                  return;
-                }
-                updateLocal({ LLM_MODEL_GM: modelId });
-                setCustomModelGM("");
-              }}
+              onClick={() => applyCustomModel("LLM_MODEL_GM")}
             >
               Appliquer
             </Button>

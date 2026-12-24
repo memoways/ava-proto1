@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useMemo, type ReactNode } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,53 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-import { supabase } from "@/integrations/supabase/client";
-import {
-  fetchConversationTurnTrace,
-  fetchConversationTurnTraceSummaries,
-  type ConversationTurnTraceSummary,
-} from "@/services/conversationTraceService";
+import { countMemoryItems, explainStepError, formatChars, formatMs, sentSettings, sessionLabel, traceStateLabel } from "@/components/admin/traces/traceFormat";
+import { usePipelineTraces } from "@/components/admin/traces/usePipelineTraces";
 import { materializeConversationTurnTrace } from "@/services/conversationTraceFormat";
-import {
-  discardConversationTraceOutboxRecord,
-  listConversationTraceOutboxRecords,
-  prewarmConversationTraceOutbox,
-  retryConversationTraceOutboxRecord,
-  subscribeConversationTraceOutbox,
-  type ConversationTraceOutboxRecord,
-} from "@/services/conversationTraceOutbox";
-import { getBrowserDiagnostics } from "@/services/browserCapabilities";
-import { getPassiveNetworkVerdict, getPassiveVoiceNetworkObservation } from "@/services/networkDiagnostics";
-import type { ConversationTurnTrace, ConversationTurnTraceRow, ConversationTurnTraceV1 } from "@/types";
+import type { ConversationTurnTrace, ConversationTurnTraceV1 } from "@/types";
 import { CircleHelp, Copy, Download, ExternalLink, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-
-interface DiagnosticSession {
-  id: string;
-  name: string | null;
-  started_at: string | null;
-  ended_at: string | null;
-}
-
-function sessionLabel(session: DiagnosticSession): string {
-  const date = session.started_at ? new Date(session.started_at).toLocaleString("fr-CH") : "date inconnue";
-  return `${session.name || session.id.slice(0, 8)} · ${date}`;
-}
-
-function formatMs(value: number | null | undefined): string {
-  return typeof value === "number" ? `${value} ms` : "—";
-}
-
-function formatChars(value: number | null | undefined): string {
-  return typeof value === "number" ? `${value.toLocaleString("fr-CH")} car.` : "—";
-}
-
-function countMemoryItems(value: unknown): number {
-  if (!value || typeof value !== "object") return 0;
-  const memory = value as Record<string, unknown>;
-  return ["userFacts", "maxDisclosures", "commitments", "openThreads", "topics"]
-    .reduce((sum, key) => sum + (Array.isArray(memory[key]) ? memory[key].length : 0), 0);
-}
 
 function JsonBlock({ value, label }: { value: unknown; label: string }) {
   const text = useMemo(
@@ -88,21 +46,6 @@ function MaterializedTraceSection({
 }) {
   const materialized = useMemo(() => materializeConversationTurnTrace(trace), [trace]);
   return <>{children(materialized)}</>;
-}
-
-/** Traduit un message technique brut en explication lisible pour l'admin. */
-function explainStepError(raw: string | null | undefined): string | null {
-  const message = raw?.trim();
-  if (!message) return null;
-  const timeout = message.match(/timed out after (\d+)\s*ms/i);
-  if (timeout) {
-    return `RAG interrompu après ${timeout[1]} ms (délai de dégradation) : la requête Voyage était encore en vol, le tour a continué sans contexte narratif. Message brut : ${message}`;
-  }
-  const http = message.match(/^HTTP (\d{3})/);
-  if (http) {
-    return `Échec serveur ${http[1]} sur query-rag : ${message}`;
-  }
-  return message;
 }
 
 function Step({
@@ -146,193 +89,11 @@ function Step({
 
 
 export default function PipelineTraceTab() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [sessions, setSessions] = useState<DiagnosticSession[]>([]);
-  const [traceSummaries, setTraceSummaries] = useState<ConversationTurnTraceSummary[]>([]);
-  const [selectedTrace, setSelectedTrace] = useState<ConversationTurnTraceRow | null>(null);
-  const [localRecords, setLocalRecords] = useState<ConversationTraceOutboxRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const traceRequestId = useRef(0);
-  const traceCache = useRef(new Map<string, ConversationTurnTraceRow>());
-  const selectedSessionId = searchParams.get("session") || "";
-  const requestedTurn = Number(searchParams.get("turn") || 0);
-
-  const selectedTurnIndex = useMemo(() => {
-    if (!traceSummaries.length) return null;
-    return traceSummaries.find((row) => row.turn_index === requestedTurn)?.turn_index
-      ?? traceSummaries[traceSummaries.length - 1].turn_index;
-  }, [requestedTurn, traceSummaries]);
-
-  const loadSessions = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("sessions")
-      .select("id, name, started_at, ended_at")
-      .eq("diagnostic_trace_enabled", true)
-      .order("started_at", { ascending: false })
-      .limit(100);
-    if (error) throw new Error(error.message);
-    setSessions(data || []);
-    if (!selectedSessionId && data?.[0]) {
-      setSearchParams((current) => {
-        const next = new URLSearchParams(current);
-        next.set("session", data[0].id);
-        return next;
-      }, { replace: true });
-    }
-  }, [selectedSessionId, setSearchParams]);
-
-  const loadTraceSummaries = useCallback(async () => {
-    if (!selectedSessionId) {
-      setTraceSummaries([]);
-      setSelectedTrace(null);
-      return;
-    }
-    setLoading(true);
-    setSelectedTrace(null);
-    traceCache.current.clear();
-    try {
-      const [remote, local] = await Promise.all([
-        fetchConversationTurnTraceSummaries(selectedSessionId),
-        listConversationTraceOutboxRecords(selectedSessionId),
-      ]);
-      setLocalRecords(local);
-      const remoteTurns = new Set(remote.map((row) => row.turn_index));
-      const pending = local
-        .filter((record) => !remoteTurns.has(record.turnIndex))
-        .map((record) => ({
-          id: `local:${record.key}`,
-          session_id: record.sessionId,
-          turn_id: record.trace.identity.turnId,
-          turn_index: record.turnIndex,
-          schema_version: record.trace.schemaVersion,
-          character_name: record.trace.identity.characterName,
-          status: record.status,
-          created_at: record.createdAt,
-          updated_at: record.updatedAt,
-        }));
-      setTraceSummaries([...remote, ...pending].sort((a, b) => a.turn_index - b.turn_index));
-    } catch (error) {
-      toast.error(`Chargement impossible : ${error instanceof Error ? error.message : String(error)}`);
-    } finally {
-      setLoading(false);
-    }
-  }, [selectedSessionId]);
-
-  useEffect(() => {
-    void loadSessions().catch((error) => toast.error(error instanceof Error ? error.message : String(error)));
-  }, [loadSessions]);
-
-  useEffect(() => {
-    void prewarmConversationTraceOutbox().then(() => loadTraceSummaries()).catch(() => {});
-    return subscribeConversationTraceOutbox(() => void loadTraceSummaries());
-  }, [loadTraceSummaries]);
-
-  const loadSelectedTrace = useCallback(async () => {
-    if (!selectedSessionId || selectedTurnIndex === null) {
-      setSelectedTrace(null);
-      return;
-    }
-    const requestId = ++traceRequestId.current;
-    const cacheKey = `${selectedSessionId}:${selectedTurnIndex}`;
-    const cachedTrace = traceCache.current.get(cacheKey);
-    if (cachedTrace) {
-      setSelectedTrace(cachedTrace);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      let row = await fetchConversationTurnTrace(selectedSessionId, selectedTurnIndex);
-      if (!row) {
-        const local = (await listConversationTraceOutboxRecords(selectedSessionId))
-          .find((record) => record.turnIndex === selectedTurnIndex);
-        if (local) {
-          row = {
-            id: `local:${local.key}`,
-            session_id: local.sessionId,
-            turn_id: local.trace.identity.turnId,
-            turn_index: local.turnIndex,
-            schema_version: local.trace.schemaVersion,
-            character_name: local.trace.identity.characterName,
-            status: local.status,
-            trace: local.trace,
-            created_at: local.createdAt,
-            updated_at: local.updatedAt,
-          };
-        }
-      }
-      if (requestId === traceRequestId.current) {
-        if (row) traceCache.current.set(cacheKey, row);
-        setSelectedTrace(row);
-      }
-    } catch (error) {
-      if (requestId === traceRequestId.current) {
-        toast.error(`Chargement impossible : ${error instanceof Error ? error.message : String(error)}`);
-      }
-    } finally {
-      if (requestId === traceRequestId.current) setLoading(false);
-    }
-  }, [selectedSessionId, selectedTurnIndex]);
-
-  useEffect(() => {
-    void loadSelectedTrace();
-  }, [loadSelectedTrace]);
-
-  const selectSession = (sessionId: string) => {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set("session", sessionId);
-      next.delete("turn");
-      return next;
-    }, { replace: true });
-  };
-
-  const selectTurn = (turn: string) => {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set("turn", turn);
-      return next;
-    }, { replace: true });
-  };
-
-  const exportTrace = () => {
-    if (!selectedTrace) return;
-    const materialized = materializeConversationTurnTrace(selectedTrace.trace);
-    const blob = new Blob([JSON.stringify(materialized, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `max-trace-${selectedTrace.session_id}-turn-${selectedTrace.turn_index}.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  };
-
-  // Keep V2 compact while the accordions are closed. Exact large strings are
-  // only materialized inside the prompt/payload accordion content.
-  const trace = selectedTrace?.trace ?? null;
-  const localRecord = localRecords.find((record) => record.turnIndex === selectedTurnIndex) ?? null;
-  const rawTimings = selectedTrace?.trace.schemaVersion === 2 ? selectedTrace.trace.timings : null;
-  const networkVerdict = getPassiveNetworkVerdict(getBrowserDiagnostics(), {
-    bps: rawTimings?.traceUploadBps,
-    durationMs: rawTimings?.traceUploadMs,
-  }, getPassiveVoiceNetworkObservation());
-  const promptBudget = trace?.prompt?.budget;
-  const unitStatusCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const unit of promptBudget?.units ?? []) counts[unit.status] = (counts[unit.status] ?? 0) + 1;
-    return counts;
-  }, [promptBudget?.units]);
-  const ragStatusCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const candidate of promptBudget?.ragSelection ?? []) counts[candidate.status] = (counts[candidate.status] ?? 0) + 1;
-    return counts;
-  }, [promptBudget?.ragSelection]);
-  const postTurnOutput = trace
-    ? (trace.gm.postTurn as { parsedOutput?: { memory_delta?: unknown; memory_after?: unknown } }).parsedOutput
-    : undefined;
-  const memoryBefore = trace?.memory.structuredMemoryBefore;
-  const memoryDelta = postTurnOutput?.memory_delta;
-  const memoryAfter = postTurnOutput?.memory_after;
+  const {
+    sessions, selectedSessionId, selectSession, traceSummaries, loadTraceSummaries, selectedTurnIndex, selectTurn,
+    selectedTrace, trace, exportTrace, localRecord, retryLocal, discardLocal, loading, networkVerdict,
+    promptBudget, unitStatusCounts, ragStatusCounts, memoryBefore, memoryDelta, memoryAfter,
+  } = usePipelineTraces();
 
   return (
     <div className="max-w-7xl space-y-6">
@@ -418,20 +179,15 @@ export default function PipelineTraceTab() {
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-2 text-sm">
           <Badge variant={localRecord?.status === "error" ? "destructive" : "secondary"}>
-            {localRecord
-              ? localRecord.status === "pending" ? "En attente locale"
-                : localRecord.status === "syncing" ? "Synchronisation"
-                  : localRecord.status === "uploaded" ? "Enregistrée"
-                    : "Erreur"
-              : selectedTrace ? "Enregistrée" : "Aucune trace"}
+            {traceStateLabel(localRecord, Boolean(selectedTrace))}
           </Badge>
           {localRecord?.lastError ? <span className="text-xs text-destructive">{localRecord.lastError}</span> : null}
           {localRecord ? (
             <>
-              <Button size="sm" variant="outline" onClick={() => void retryConversationTraceOutboxRecord(localRecord.key)}>
+              <Button size="sm" variant="outline" onClick={() => void retryLocal()}>
                 <RefreshCw className="mr-1 h-3 w-3" /> Réessayer
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => void discardConversationTraceOutboxRecord(localRecord.key)}>
+              <Button size="sm" variant="ghost" onClick={() => void discardLocal()}>
                 <Trash2 className="mr-1 h-3 w-3" /> Supprimer localement
               </Button>
             </>
@@ -672,15 +428,7 @@ export default function PipelineTraceTab() {
                 <JsonBlock label="Paramètres demandés par l'application" value={trace.maxCall.requestedSettings} />
                 <JsonBlock
                   label="Paramètres réellement transmis à OpenRouter"
-                  value={trace.maxCall.diagnostic?.upstreamPayload
-                    ? {
-                        model: trace.maxCall.diagnostic.upstreamPayload.model,
-                        temperature: trace.maxCall.diagnostic.upstreamPayload.temperature,
-                        top_p: trace.maxCall.diagnostic.upstreamPayload.top_p,
-                        max_tokens: trace.maxCall.diagnostic.upstreamPayload.max_tokens,
-                        reasoning: trace.maxCall.diagnostic.upstreamPayload.reasoning,
-                      }
-                    : null}
+                  value={sentSettings(trace.maxCall.diagnostic?.upstreamPayload)}
                 />
                 <JsonBlock label="Modèle retourné et fournisseur" value={{ returnedModel: trace.maxCall.diagnostic?.returnedModel, provider: trace.maxCall.diagnostic?.provider, generationId: trace.maxCall.diagnostic?.generationId }} />
                 <JsonBlock label="Tokens exacts renvoyés par OpenRouter" value={trace.maxCall.diagnostic?.usage || null} />

@@ -7,6 +7,8 @@ import type { SessionRow } from "@/components/admin/SessionsTab";
 export function useAdminSessions(enabled = true) {
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [sessionLoadError, setSessionLoadError] = useState<string | null>(null);
+  /** The list was received at least once: an empty one is then really empty. */
+  const [sessionsRead, setSessionsRead] = useState(false);
   const sessionLoadController = useRef<AbortController | null>(null);
   const requested = useRef(false);
 
@@ -31,6 +33,7 @@ export function useAdminSessions(enabled = true) {
           ? memberNames.get(session.started_by_user_id) ?? "membre"
           : "public",
       })));
+      setSessionsRead(true);
     } catch (error) {
       if (!controller.signal.aborted) setSessionLoadError(error instanceof Error ? error.message : "Historique indisponible");
     }
@@ -47,5 +50,5 @@ export function useAdminSessions(enabled = true) {
     requested.current = false;
   }, []);
 
-  return { sessions, sessionLoadError, loadSessions };
+  return { sessions, sessionsRead, sessionLoadError, loadSessions };
 }

@@ -1,24 +1,14 @@
 /** Qualité › Alertes: Telegram messages when a service is down. Plan: docs/plan_alertes_festival.md. */
-import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, Send } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
-import { ENVIRONMENTS } from "@/services/environmentContext";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import { incidentEnd, incidentTitle, moment } from "@/components/admin/alerts/incidentText";
-import {
-  INCIDENT_BOUNDS, clampIncidentNumber, incidentDefaults, loadIncidentReport, saveIncidentSettings, sendTestAlert,
-  type IncidentNumberKey, type IncidentReport, type IncidentSettings,
-} from "@/services/incidentAlerts";
-
-const REFRESH_MS = 30_000;
+import { useIncidentAlerts } from "@/components/admin/alerts/useIncidentAlerts";
+import { INCIDENT_BOUNDS, clampIncidentNumber, type IncidentNumberKey } from "@/services/incidentAlerts";
 
 const FIELDS: Array<{ key: IncidentNumberKey; label: string; help: string }> = [
   { key: "serviceErrors", label: "Erreurs d'un service", help: "Modèle, voix ou transcription." },
@@ -29,70 +19,7 @@ const FIELDS: Array<{ key: IncidentNumberKey; label: string; help: string }> = [
 ];
 
 export default function IncidentAlertsPanel() {
-  const { environmentId } = useAdminEnvironment();
-  const environmentLabel = ENVIRONMENTS.find((env) => env.id === environmentId)?.label ?? environmentId;
-  const [report, setReport] = useState<IncidentReport | null>(null);
-  const [draft, setDraft] = useState<IncidentSettings>(incidentDefaults);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [testing, setTesting] = useState(false);
-  const environmentRef = useRef(environmentId);
-  environmentRef.current = environmentId;
-  const editedRef = useRef(false);
-
-  const refresh = useCallback(async () => {
-    try {
-      const next = await loadIncidentReport(environmentId);
-      if (environmentRef.current !== environmentId) return;
-      setReport(next);
-      setError(null);
-      if (!editedRef.current) setDraft(next.settings);
-    } catch (cause) {
-      if (environmentRef.current === environmentId) setError(cause instanceof Error ? cause.message : String(cause));
-    }
-  }, [environmentId]);
-
-  useEffect(() => {
-    editedRef.current = false;
-    setReport(null);
-    setDraft(incidentDefaults);
-    void refresh();
-    const id = window.setInterval(() => void refresh(), REFRESH_MS);
-    return () => window.clearInterval(id);
-  }, [refresh]);
-
-  const keys = Object.keys(incidentDefaults) as Array<keyof IncidentSettings>;
-  const dirty = report !== null && keys.some((key) => draft[key] !== report.settings[key]);
-  editedRef.current = dirty;
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      const wanted = { ...draft };
-      for (const { key } of FIELDS) wanted[key] = clampIncidentNumber(key, draft[key]);
-      const next = await saveIncidentSettings(environmentId, wanted);
-      setReport(next);
-      setDraft(next.settings);
-      toast.success(`Alertes Telegram enregistrées (${environmentLabel})`);
-    } catch (cause) {
-      return toastSaveError(cause);
-    } finally {
-      setSaving(false);
-    }
-  };
-  useUnsavedChanges({ dirty, label: "Alertes Telegram", saving, save });
-
-  const test = async () => {
-    setTesting(true);
-    try {
-      await sendTestAlert();
-      toast.success("Message d'essai envoyé. Regardez Telegram.");
-    } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : String(cause));
-    } finally {
-      setTesting(false);
-    }
-  };
+  const { environmentLabel, report, draft, setDraft, error, saving, testing, dirty, save, test } = useIncidentAlerts();
 
   return (
     <Card className="mb-6">

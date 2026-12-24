@@ -27,7 +27,7 @@ describe("ouvrir le nouvel admin", () => {
         <AdminEnvironmentProvider profile={profile}><AdminV2 onLeave={() => {}} /></AdminEnvironmentProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByText("Configuration LLM", {}, { timeout: 10_000 })).toBeInTheDocument();
+    expect(await screen.findByText("Les personnages répondent avec", {}, { timeout: 10_000 })).toBeInTheDocument();
     await waitFor(() => expect(localStorage.length).toBeGreaterThan(0));
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(fakeWrites()).toEqual([]);

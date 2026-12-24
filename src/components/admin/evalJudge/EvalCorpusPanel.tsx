@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { EvalItem } from "@/services/evalJudgePipeline";
 import { EVAL_MIN_ITEMS, type CorpusAudit } from "@/services/evalJudgeScoring";
+import { notionUrl } from "./evalJudgeTypes";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 
 interface Props {
@@ -20,11 +21,6 @@ interface Props {
   items: EvalItem[];
   audit: CorpusAudit;
   lastSyncAt: string | null;
-}
-
-function notionUrl(id: string): string {
-  const clean = id.replace(/-/g, "");
-  return clean ? `https://www.notion.so/${clean}` : "https://www.notion.so";
 }
 
 export default function EvalCorpusPanel({

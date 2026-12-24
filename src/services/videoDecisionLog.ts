@@ -471,6 +471,8 @@ export interface VideoDecisionReport {
   error: string | null;
   catalogUnreadable: boolean;
   themesUnreadable: boolean;
+  /** Ratings and comments could not be read: a video without a rating may have one. */
+  feedbackError?: string | null;
   /** Notion lists when the snapshot was read. Null when it is missing, unreadable, or returned no row. */
   vocabulary: VideoLabelLists | null;
   vocabularyZeroRows: boolean;
@@ -1125,7 +1127,7 @@ export async function loadVideoDecisions(options: {
       metas.set(row.id, row);
     }
   }
-  const feedbackRows = reader.feedback ? await readFeedback(reader, sessionIds) : [];
+  const { rows: feedbackRows, error: feedbackError } = reader.feedback ? await readFeedback(reader, sessionIds) : { rows: [], error: null };
   const ratings = latestLiveRatings(feedbackRows);
   const grouped = groupBySession(events, catalog, logs);
   const groupedTurns = grouped.flatMap((session) => session.turns);
@@ -1170,6 +1172,7 @@ export async function loadVideoDecisions(options: {
     error: null,
     catalogUnreadable: Boolean(videos.error) || (catalog.length === 0 && events.some((event) => asString(asPayload(event.payload).videoId))),
     themesUnreadable,
+    feedbackError,
     vocabulary,
     vocabularyZeroRows: vocabularyLoad.zeroRows,
     vocabularyUnavailable: vocabularyLoad.unavailable,
@@ -1178,20 +1181,20 @@ export async function loadVideoDecisions(options: {
   };
 }
 
-/** Live ratings and comments of the journal's sessions; a missing table or a refused read simply shows none. */
-async function readFeedback(reader: DecisionReader, sessionIds: string[]): Promise<CinematicFeedbackRow[]> {
+/** Live ratings and comments of the journal's sessions; a missing table or a refused read shows none, and says so. */
+async function readFeedback(reader: DecisionReader, sessionIds: string[]): Promise<{ rows: CinematicFeedbackRow[]; error: string | null }> {
   const rows: CinematicFeedbackRow[] = [];
   try {
     for (let index = 0; index < sessionIds.length; index += 100) {
       const page = await reader.feedback!(sessionIds.slice(index, index + 100));
-      if (page.error) return [];
+      if (page.error) return { rows: [], error: page.error.message };
       // Choices made on the « Retours cinématiques » page are not testers' feedback.
       rows.push(...(page.data ?? []).filter((row) => (row.structured as { kind?: unknown } | null)?.kind !== "board_decision"));
     }
-  } catch {
-    return [];
+  } catch (error) {
+    return { rows: [], error: error instanceof Error ? error.message : String(error) };
   }
-  return rows;
+  return { rows, error: null };
 }
 
 /** Badge text for a video card. An unreadable journal is not “never played”. */

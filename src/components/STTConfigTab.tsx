@@ -1,37 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, BookOpen, CheckCircle2, ChevronDown, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  DEFAULT_STT_SETTINGS,
-  STT_PROVIDER_LIST,
-  getSTTProviderRuntimeStatuses,
-  getSTTSettings,
-  loadSTTSettingsFromDB,
-  resetSTTSettings,
-  resetSTTRuntimeConfigCache,
-  saveSTTSettingsLocal,
-  saveSTTSettingsToDB,
-  type STTProviderId,
-  type STTProviderStatus,
-  type STTSettings,
-} from "@/services/stt";
-import type { STTProviderRuntimeStatus } from "@/services/stt/types";
-import {
-  DEFAULT_STT_DICTIONARY_TERMS,
-  STT_DICTIONARY_MAX_TERMS,
-  loadDictionaryFromDB,
-  saveDictionaryToDB,
-  termsToText,
-  textToTerms,
-} from "@/services/stt/dictionary";
+import { DEFAULT_STT_SETTINGS, STT_PROVIDER_LIST, type STTProviderId, type STTProviderStatus } from "@/services/stt";
+import { STT_DICTIONARY_MAX_TERMS } from "@/services/stt/dictionary";
 import { loadSTTProviderSettingsFromDB } from "@/services/stt/providerSettings";
 import STTProviderSettingsPanel from "@/components/stt/ProviderSettingsPanel";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import { LISTENING_SERVICE, useDictionaryText, useListeningStatuses } from "@/components/admin/voices/listeningServices";
+import { useServiceDraft } from "@/components/admin/voices/useServiceDraft";
 
 
 const STATUS_LABELS: Record<STTProviderStatus, string> = {
@@ -49,103 +28,24 @@ const STATUS_VARIANTS: Record<STTProviderStatus, "default" | "secondary" | "dest
 };
 
 export default function STTConfigTab() {
-  const [settings, setSettings] = useState<STTSettings>(getSTTSettings());
-  const [saved, setSaved] = useState<STTSettings>(getSTTSettings());
-  const [saving, setSaving] = useState(false);
-  const [statuses, setStatuses] = useState<Record<STTProviderId, STTProviderRuntimeStatus> | null>(null);
-
-  const [dictText, setDictText] = useState<string>(termsToText(DEFAULT_STT_DICTIONARY_TERMS));
-  const [dictSaved, setDictSaved] = useState<string>(termsToText(DEFAULT_STT_DICTIONARY_TERMS));
-  const [dictSaving, setDictSaving] = useState(false);
+  const { dictText, setDictText, dictTerms, dictHasChanges, dictSaving, saveDictionary, resetDictionary } = useDictionaryText();
+  const { settings, update, dirty: hasChanges, saving, save, reset } = useServiceDraft(LISTENING_SERVICE);
+  const { statuses, refreshStatuses } = useListeningStatuses();
 
   const [expandedProvider, setExpandedProvider] = useState<STTProviderId | null>(null);
   /** Opened panels stay mounted: folding one never drops its draft. */
   const [openedProviders, setOpenedProviders] = useState<STTProviderId[]>([]);
 
   useEffect(() => {
-    loadSTTSettingsFromDB().then((loaded) => {
-      setSettings(loaded);
-      setSaved(loaded);
-    });
-    loadDictionaryFromDB().then(({ terms }) => {
-      const text = termsToText(terms);
-      setDictText(text);
-      setDictSaved(text);
-    });
     loadSTTProviderSettingsFromDB().catch(() => { /* fallback to defaults */ });
     refreshStatuses();
-  }, []);
+  }, [refreshStatuses]);
 
-
-  const hasChanges = useMemo(() => JSON.stringify(settings) !== JSON.stringify(saved), [settings, saved]);
-  const dictTerms = useMemo(() => textToTerms(dictText), [dictText]);
-  const dictHasChanges = dictText !== dictSaved;
   const dictOverLimit = dictTerms.length >= STT_DICTIONARY_MAX_TERMS;
 
-  async function saveDictionary() {
-    setDictSaving(true);
-    try {
-      const savedDict = await saveDictionaryToDB({ terms: dictTerms });
-      const text = termsToText(savedDict.terms);
-      setDictText(text);
-      setDictSaved(text);
-      toast.success(`Dictionnaire enregistré (${savedDict.terms.length} termes)`);
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setDictSaving(false);
-    }
-  }
-
-  function resetDictionary() {
-    const text = termsToText(DEFAULT_STT_DICTIONARY_TERMS);
-    setDictText(text);
-    toast.info("Dictionnaire réinitialisé — à enregistrer");
-  }
-
-
-  function refreshStatuses() {
-    resetSTTRuntimeConfigCache();
-    getSTTProviderRuntimeStatuses()
-      .then(setStatuses)
-      .catch((err) => {
-        console.warn("[STT Config] status refresh failed:", err);
-        toast.error("Impossible de vérifier les statuts STT");
-      });
-  }
-
   function activate(provider: STTProviderId) {
-    const next = saveSTTSettingsLocal({ activeProvider: provider });
-    setSettings(next);
+    update({ activeProvider: provider });
     toast.info("Provider STT sélectionné — à enregistrer");
-  }
-
-  async function save() {
-    setSaving(true);
-    try {
-      await saveSTTSettingsToDB(settings);
-      setSaved(settings);
-      toast.success("Provider STT enregistré");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  useUnsavedChanges({
-    dirty: dictHasChanges, label: "Dictionnaire de transcription", saving: dictSaving, save: saveDictionary,
-  });
-  useUnsavedChanges({
-    dirty: hasChanges, label: "Provider de transcription (STT)", saving, save,
-    discard: () => saveSTTSettingsLocal(saved),
-  });
-
-  function reset() {
-    const next = resetSTTSettings();
-    setSettings(next);
-    setSaved(next);
-    toast.success("Configuration STT réinitialisée sur Deepgram");
   }
 
   const providersWithDict = STT_PROVIDER_LIST.filter((p) => p.supportsDictionary).map((p) => p.label).join(", ");

@@ -6,17 +6,17 @@ reprendre.
 
 ## Avancement (tenu par l'agent, dans chaque PR)
 
-Déjà fait : cadre et menu, habillage V4 des 38 panneaux, **Décisions vidéo**, **Festival & places** (sauf quatre graphiques sans données).
+Déjà fait : cadre et menu, habillage V4 des 38 panneaux, **Décisions vidéo**, **Festival & places** (sauf « Coût cumulé », sans données par jour).
 
 | Étape | Pages à refaire | État |
 |---|---|---|
 | 1. Diffusion | Accès & invitations, Appareils, Langues, Cockpit | fait (24 décembre) |
 | 2. Personnages et appel | Personnages, Appel & rythme | fait (24 décembre) |
 | 3. Game Master et vidéos | Game Master avec « Attitude et parole », Cinématiques & extraits, Modes de test | fait (24 décembre) |
-| 4. Retours et surveillance | Parties, Questionnaires, Alertes & latences, Coûts | à faire |
-| 5. Tests et moteurs | Essais voix & mémoire, Traces & notation, Voix & écoute, Avatars vidéo, Modèles & mémoire, Mode d'emploi, Comparer | commencé : Mode d'emploi et Comparer faits (24 décembre) |
+| 4. Retours et surveillance | Parties, Questionnaires, Alertes & latences, Coûts | fait (24 décembre) |
+| 5. Tests et moteurs | Essais voix & mémoire, Traces & notation, Voix & écoute, Avatars vidéo, Modèles & mémoire, Mode d'emploi, Comparer | fait (24 décembre) |
 | 6. Quatre personnages | Ava et Léo dans Appareils, Langues et les écrans du plan, inactifs | à faire, après le 29 décembre |
-| 7. Recette | Toutes les pages ensemble, écarts avec la production, défauts restants | à faire |
+| 7. Recette | Toutes les pages ensemble, écarts avec la production, défauts restants | fait (24 décembre), à revoir après l'étape 6 |
 
 ## Comment avancer
 

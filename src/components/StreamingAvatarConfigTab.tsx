@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CheckCircle2, ChevronRight, Loader2, Video, XCircle } from "lucide-react";
 import { TestSettingsFold } from "@/components/admin/SettingsFold";
 import { Button } from "@/components/ui/button";
@@ -9,16 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { toast } from "sonner";
 import { EffectiveVoiceBlock, EffectiveVoiceLine, useVoiceProfiles } from "@/components/admin/EffectiveVoiceSummary";
 import { DEVICE_CLASSES } from "@/services/deviceClass";
 import { getDeviceServices } from "@/services/deviceServices";
 import {
   checkAnamConfiguration,
   checkTavusConfiguration,
-  getAvatarProviderStatus,
-  type AnamConfigurationCheck,
-  type TavusConfigurationCheck,
 } from "@/services/streamingAvatar/api";
 import {
   ANAM_CARTESIA_EMOTIONS,
@@ -30,15 +26,7 @@ import {
   ANAM_PERFORMANCE_EMOTIONS,
   ANAM_SMILING_CUE_TAGS,
   ANAM_STYLE_PROMPT_MAX,
-  type AnamAvatarModel,
-  type AnamCueTag,
   type AnamEmotionCueMap,
-  type AnamEmotionCueMode,
-  type AnamLipSyncMode,
-  type AnamPerformanceEmotion,
-  type AnamPresetStyle,
-  type AnamStyleMode,
-  type AnamVoiceEngine,
   HEYGEN_CARTESIA_MODELS,
   HEYGEN_ELEVENLABS_MODELS,
   HEYGEN_ELEVENLABS_STABILITY_ONLY,
@@ -51,30 +39,20 @@ import {
   NUANCE_DRIVE_MODES,
   NUANCE_PERSONAS,
   NUANCE_PROMPT_MAX,
-  type LemonSliceAspectRatio,
-  type LemonSliceEditImageMode,
-  type LemonSliceEditImageVariant,
-  type LemonSliceModel,
   normalizeTavusLanguages,
   STREAMING_AVATAR_BOUNDS,
   type NumberBounds,
 } from "../../supabase/functions/_shared/streamingAvatarRequest";
 import {
-  getStreamingAvatarSettings,
-  loadStreamingAvatarSettingsFromDB,
-  saveStreamingAvatarSettingsToDB,
   TAVUS_AVATAR_CHARACTERS,
   TAVUS_ECHO_EMOTIONS,
   TAVUS_EMOTIONS,
   TAVUS_VOICE_SOURCES,
   type AnamAvatarSettings,
-  type HeyGenAvatarSettings,
   type HeyGenElevenLabsVoice,
   type HeyGenVoiceSettings,
   type LemonSliceAvatarSettings,
   type NuanceAvatarSettings,
-  type NuanceDriveMode,
-  type NuancePersonaId,
   type StreamingAvatarProviderId,
   type StreamingAvatarSettings,
   type TavusCharacterOverride,
@@ -82,11 +60,33 @@ import {
   type TavusEmotion,
   type TavusVoiceSource,
 } from "@/services/streamingAvatar";
+import {
+  ANAM_AVATAR_MODEL_LABELS,
+  ANAM_CUE_LABELS,
+  ANAM_LIP_SYNC_LABELS,
+  ANAM_EMOTION_CUE_MODE_LABELS,
+  ANAM_EMOTION_LABELS,
+  ANAM_STYLE_MODE_LABELS,
+  ANAM_PRESET_LABELS,
+  ANAM_VOICE_ENGINE_LABELS,
+  LEMONSLICE_MODEL_LABELS,
+  LEMONSLICE_ASPECT_LABELS,
+  LEMONSLICE_EDIT_LABELS,
+  LEMONSLICE_VARIANT_LABELS,
+  NUANCE_PERSONA_LABELS,
+  NUANCE_DRIVE_LABELS,
+  HEYGEN_QUALITY_LABELS,
+  HEYGEN_VOICE_ENGINE_LABELS,
+  TAVUS_VOICE_SOURCE_LABELS,
+  TAVUS_EMOTION_LABELS,
+  TAVUS_ECHO_EMOTION_LABELS,
+  sameLabels,
+} from "@/components/admin/avatars/avatarLabels";
+import { useConfigurationCheck } from "@/components/admin/avatars/useConfigurationCheck";
+import { useStreamingAvatarSettings } from "@/components/admin/avatars/useStreamingAvatarSettings";
 import StreamingAvatarTestPanel from "@/components/StreamingAvatarTestPanel";
 import { adminTabPath } from "@/services/adminNavigation";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 
 
 const providerCopy: Record<StreamingAvatarProviderId, { title: string; description: string }> = {
@@ -113,47 +113,8 @@ const providerCopy: Record<StreamingAvatarProviderId, { title: string; descripti
 };
 
 export default function StreamingAvatarConfigTab() {
-  const [settings, setSettings] = useState<StreamingAvatarSettings>(
-    getStreamingAvatarSettings,
-  );
-  const [saved, setSaved] = useState(settings);
-  const [saving, setSaving] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState<Record<StreamingAvatarProviderId, boolean> | null>(null);
+  const { settings, update, dirty, loading, saving, save, status } = useStreamingAvatarSettings();
   const { profiles } = useVoiceProfiles();
-
-  useEffect(() => {
-    void loadStreamingAvatarSettingsFromDB()
-      .then((value) => {
-        setSettings(value);
-        setSaved(value);
-      })
-      .finally(() => setLoading(false));
-    void getAvatarProviderStatus().then(setStatus).catch(() => setStatus(null));
-  }, []);
-
-  const dirty = useMemo(
-    () => JSON.stringify(settings) !== JSON.stringify(saved),
-    [saved, settings],
-  );
-
-  const update = (patch: Partial<StreamingAvatarSettings>) =>
-    setSettings((current) => ({ ...current, ...patch }));
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      await saveStreamingAvatarSettingsToDB(settings);
-      setSaved(settings);
-      toast.success("Configuration Streaming Avatar enregistrée");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  useUnsavedChanges({ dirty, label: "Configuration Streaming Avatar", saving, save });
 
   if (loading) {
     return <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Chargement…</div>;
@@ -424,22 +385,8 @@ function TavusFields({
   onChange: (value: StreamingAvatarSettings["tavus"]) => void;
 }) {
   const patch = (next: Partial<typeof value>) => onChange({ ...value, ...next });
-  const [checking, setChecking] = useState(false);
-  const [check, setCheck] = useState<TavusConfigurationCheck | null>(null);
-  const [checkError, setCheckError] = useState<string | null>(null);
+  const { checking, check, checkError, runCheck } = useConfigurationCheck(value, checkTavusConfiguration);
   const b = STREAMING_AVATAR_BOUNDS;
-  const runCheck = async () => {
-    setChecking(true);
-    setCheck(null);
-    setCheckError(null);
-    try {
-      setCheck(await checkTavusConfiguration(value));
-    } catch (error) {
-      setCheckError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setChecking(false);
-    }
-  };
   return (
     <Card>
       <CardHeader>
@@ -695,21 +642,7 @@ function AnamFields({
   const stabilityOnly = ANAM_ELEVENLABS_STABILITY_ONLY.includes(eleven.model);
   const v4 = ANAM_ELEVENLABS_V4.includes(eleven.model);
   const b = STREAMING_AVATAR_BOUNDS;
-  const [checking, setChecking] = useState(false);
-  const [check, setCheck] = useState<AnamConfigurationCheck | null>(null);
-  const [checkError, setCheckError] = useState<string | null>(null);
-  const runCheck = async () => {
-    setChecking(true);
-    setCheck(null);
-    setCheckError(null);
-    try {
-      setCheck(await checkAnamConfiguration(value));
-    } catch (error) {
-      setCheckError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setChecking(false);
-    }
-  };
+  const { checking, check, checkError, runCheck } = useConfigurationCheck(value, checkAnamConfiguration);
   return (
     <Card>
       <CardHeader>
@@ -888,53 +821,6 @@ function AnamFields({
   );
 }
 
-const ANAM_AVATAR_MODEL_LABELS: Record<AnamAvatarModel, string> = {
-  "cara-4.1-express": "Cara 4.1 Express — recommandé (défaut)",
-  "cara-4": "Cara 4",
-  "cara-4-latest": "Cara 4 latest — instable, déconseillé en production",
-  "cara-3": "Cara 3 — sans notes de jeu",
-};
-
-const ANAM_CUE_LABELS: Record<AnamCueTag, string> = {
-  none: "Aucune balise",
-  sad: "[sad] — triste",
-  distressed: "[distressed] — détresse",
-  concerned: "[concerned] — inquiet",
-  angry: "[angry] — colère",
-  surprised: "[surprised] — surpris",
-  curious: "[curious] — curieux",
-  supportive: "[supportive] — bienveillant",
-  warm: "[warm] — chaleureux (déconseillé)",
-  playful: "[playful] — joueur (déconseillé)",
-  happy: "[happy] — joyeux (déconseillé)",
-  laughter: "[laughter] — rire (déconseillé)",
-};
-
-const ANAM_LIP_SYNC_LABELS: Record<AnamLipSyncMode, string> = {
-  initial: "Calage initial — Ava corrige avant la première réplique, puis le navigateur (défaut)",
-  auto: "Automatique — Ava mesure et corrige entre les répliques",
-  browser: "Navigateur seul — aucun tampon ni correction d'Ava",
-  manual: "Manuel — décalage fixe réglé ci-dessous",
-};
-
-const ANAM_EMOTION_CUE_MODE_LABELS: Record<AnamEmotionCueMode, string> = {
-  evolving: "Évolutive — suit l'intention de jeu (défaut)",
-  fixed: "Fixe — une balise toute la session",
-};
-
-const ANAM_EMOTION_LABELS: Record<AnamPerformanceEmotion, string> = {
-  neutral: "Neutre",
-  tense: "Tendu",
-  angry: "En colère",
-  accusatory: "Accusateur",
-  sad: "Triste",
-  fragile: "Fragile",
-  scared: "Apeuré",
-  urgent: "Pressant",
-  warm: "Chaleureux",
-  sarcastic: "Sarcastique",
-};
-
 const ANAM_CHARACTER_LABELS: Record<string, string> = { max: "Max", emma: "Emma" };
 
 /** Emotion → cue per character; defaults never smile, a smiling choice is flagged. */
@@ -980,30 +866,6 @@ function AnamEmotionCueTables({ value, onChange }: {
     </Collapsible>
   );
 }
-
-const ANAM_STYLE_MODE_LABELS: Record<AnamStyleMode, string> = {
-  custom: "Personnalisé — parler et repos (défaut)",
-  preset: "Préréglé",
-  default: "Aucun — style de l'avatar",
-};
-
-const ANAM_PRESET_LABELS: Record<AnamPresetStyle, string> = {
-  sad: "Triste (sad)",
-  distressed: "Détresse (distressed)",
-  neutral: "Neutre",
-  supportive: "Bienveillant",
-  warm: "Chaleureux (déconseillé)",
-  playful: "Joueur (déconseillé)",
-  happy: "Joyeux (déconseillé)",
-  angry: "Colère",
-};
-
-const ANAM_VOICE_ENGINE_LABELS: Record<AnamVoiceEngine, string> = {
-  default: "Réglages de la voix dans Anam (défaut)",
-  elevenLabs: "ElevenLabs",
-  cartesia: "Cartesia Sonic-3",
-  fish: "Fish Audio",
-};
 
 function PromptField({ label, value, disabled, max = ANAM_STYLE_PROMPT_MAX, onChange }: { label: string; value: string; disabled?: boolean; max?: number; onChange: (value: string) => void }) {
   return (
@@ -1072,45 +934,6 @@ function LemonSliceFields({
   );
 }
 
-const LEMONSLICE_MODEL_LABELS: Record<LemonSliceModel, string> = {
-  default: "Modèle phare (défaut)",
-  flash: "Flash",
-  pro: "Pro",
-  "cwm-1": "CWM-1 (actions)",
-  "cwm-1-lite": "CWM-1 Lite",
-  cartoon: "Cartoon",
-};
-
-const LEMONSLICE_ASPECT_LABELS: Record<LemonSliceAspectRatio, string> = {
-  "2x3": "2x3 (défaut)",
-  "9x16": "9x16",
-  "1x1": "1x1",
-};
-
-const LEMONSLICE_EDIT_LABELS: Record<LemonSliceEditImageMode, string> = {
-  default: "Réglage du compte (défaut)",
-  on: "Recadrer",
-  off: "Ne pas recadrer",
-};
-
-const LEMONSLICE_VARIANT_LABELS: Record<LemonSliceEditImageVariant, string> = {
-  bust: "Buste (défaut)",
-  portrait: "Portrait",
-  standing: "Debout",
-  sitting: "Assis",
-};
-
-const NUANCE_PERSONA_LABELS: Record<NuancePersonaId, string> = {
-  sam: "Sam (défaut)",
-  sonia: "Sonia",
-  mira: "Mira",
-};
-
-const NUANCE_DRIVE_LABELS: Record<NuanceDriveMode, string> = {
-  verbatim: "Texte d'Ava — consigne de lecture (essai)",
-  native: "Conversation Nuance — elle répond elle-même",
-};
-
 function NuanceFields({ value, onChange }: {
   value: NuanceAvatarSettings;
   onChange: (value: NuanceAvatarSettings) => void;
@@ -1163,54 +986,6 @@ function NuanceFields({ value, onChange }: {
       </CardContent>
     </Card>
   );
-}
-
-const HEYGEN_QUALITY_LABELS: Record<HeyGenAvatarSettings["quality"], string> = {
-  very_high: "Très haute",
-  high: "Haute (défaut)",
-  medium: "Moyenne",
-  low: "Basse",
-};
-
-const HEYGEN_VOICE_ENGINE_LABELS: Record<HeyGenVoiceSettings["engine"], string> = {
-  default: "Réglages de la voix dans LiveAvatar (défaut)",
-  elevenLabs: "ElevenLabs",
-  fish: "Fish",
-  cartesia: "Cartesia",
-};
-
-const TAVUS_VOICE_SOURCE_LABELS: Record<TavusVoiceSource, string> = {
-  ava: "Ava (audio) — voix du personnage (défaut)",
-  tavus: "Tavus (PAL) — texte lu par la voix du PAL",
-};
-
-const TAVUS_EMOTION_LABELS: Record<TavusEmotion, string> = {
-  sadness: "Tristesse — abattu (défaut)",
-  fear: "Peur",
-  anger: "Colère",
-  disgust: "Dégoût",
-  contempt: "Mépris",
-  surprise: "Surprise",
-  neutral: "Neutre — fermé, impassible",
-  happiness: "Joie — sourit (déconseillé)",
-};
-
-const TAVUS_ECHO_EMOTION_LABELS: Record<TavusEchoEmotion, string> = {
-  neutral: "neutral — neutre",
-  angry: "angry — en colère",
-  excited: "excited — excité (sourit)",
-  elated: "elated — exalté (sourit)",
-  content: "content — satisfait (sourit)",
-  sad: "sad — triste",
-  dejected: "dejected — abattu (défaut)",
-  scared: "scared — effrayé",
-  contempt: "contempt — mépris",
-  disgusted: "disgusted — dégoûté",
-  surprised: "surprised — surpris",
-};
-
-function sameLabels<T extends string>(values: readonly T[]): Record<T, string> {
-  return Object.fromEntries(values.map((value) => [value, value as string])) as Record<T, string>;
 }
 
 function SectionTitle({ children }: { children: ReactNode }) {

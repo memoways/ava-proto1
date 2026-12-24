@@ -1,42 +1,21 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Database, Gauge, Info, Loader2, RefreshCw, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { toast } from "sonner";
 import { maxRagFormatOptionsForVariant } from "@/services/maxRagVariant";
+import { MAX_MAX_RAG_CONTEXT_CHARS } from "@/services/ragService";
 import {
-  MAX_MAX_RAG_CONTEXT_CHARS,
-  MAX_MAX_RAG_ITEM_CHARS,
-  MAX_MAX_RAG_ITEMS,
-} from "@/services/ragService";
-import {
-  activateExistingRagProfile,
-  buildAndActivateRagProfile,
-  loadRagIndexDashboardData,
   RAG_EMBEDDING_PROFILES,
   type RagEmbeddingProfileId,
   type RagIndexDashboardData,
   type RagMetricsPeriod,
 } from "@/services/ragIndexService";
-import {
-  getGameplaySettings,
-  saveGameplaySettingsToDB,
-  loadGameplaySettingsFromDB,
-  type GameplaySettings,
-} from "@/services/settingsService";
+import type { GameplaySettings } from "@/services/settingsService";
+import { formatDate, SELECTABLE_PROFILES } from "@/components/admin/models/ragText";
+import { useRagSettings } from "@/components/admin/models/useRagSettings";
 import { RAG_DEGRADED_MODE_DEADLINE_MS } from "@/config/experienceRuntime";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { TestSettingsFold, TestSettingState } from "@/components/admin/SettingsFold";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-
-const SELECTABLE_PROFILES: RagEmbeddingProfileId[] = [
-  "voyage-4-realtime",
-  "voyage-context-4-quality",
-  "voyage-3-legacy",
-  "openai-legacy",
-];
 
 const METRIC_PERIODS: Array<{ value: RagMetricsPeriod; label: string }> = [
   { value: "24h", label: "24 h" },
@@ -106,11 +85,6 @@ function Metric({ label, value, detail }: { label: string; value: string; detail
   );
 }
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return "jamais";
-  return new Date(value).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
-}
-
 interface RAGConfigTabProps {
   initialDashboard?: RagIndexDashboardData;
   initialGameplay?: GameplaySettings;
@@ -118,105 +92,11 @@ interface RAGConfigTabProps {
 }
 
 export default function RAGConfigTab({ initialDashboard, initialGameplay, previewMode = false }: RAGConfigTabProps = {}) {
-  const initialSettings = initialGameplay ?? getGameplaySettings();
-  const [gameplay, setGameplay] = useState<GameplaySettings>(initialSettings);
-  const [saved, setSaved] = useState<GameplaySettings>(initialSettings);
-  const [dashboard, setDashboard] = useState<RagIndexDashboardData | null>(initialDashboard ?? null);
-  const [targetProfile, setTargetProfile] = useState<RagEmbeddingProfileId>("voyage-4-realtime");
-  const [metricsPeriod, setMetricsPeriod] = useState<RagMetricsPeriod>("30d");
-  const [saving, setSaving] = useState(false);
-  const [loadingDashboard, setLoadingDashboard] = useState(!previewMode);
-  const [buildingProfile, setBuildingProfile] = useState(false);
-  const [activatingProfile, setActivatingProfile] = useState(false);
-
-  const refreshDashboard = useCallback(async () => {
-    if (previewMode) return;
-    setLoadingDashboard(true);
-    try {
-      const data = await loadRagIndexDashboardData(metricsPeriod);
-      setDashboard(data);
-      if (data.state?.active_profile) setTargetProfile(data.state.active_profile);
-    } catch (error) {
-      toast.error(`État de l’index indisponible : ${error instanceof Error ? error.message : String(error)}`);
-    } finally {
-      setLoadingDashboard(false);
-    }
-  }, [metricsPeriod, previewMode]);
-
-  useEffect(() => {
-    if (previewMode) return;
-    void loadGameplaySettingsFromDB().then((settings) => {
-      setGameplay(settings);
-      setSaved(settings);
-    });
-    void refreshDashboard();
-  }, [previewMode, refreshDashboard]);
-
-  const hasChanges = JSON.stringify(gameplay) !== JSON.stringify(saved);
-  const activeProfile = dashboard?.state
-    ? RAG_EMBEDDING_PROFILES[dashboard.state.active_profile]
-    : RAG_EMBEDDING_PROFILES["voyage-3-legacy"];
-  const selectedProfile = RAG_EMBEDDING_PROFILES[targetProfile];
-  const ragFormat = useMemo(() => maxRagFormatOptionsForVariant(gameplay.MAX_PROMPT_VARIANT), [gameplay.MAX_PROMPT_VARIANT]);
-  const effectiveMaxItems = ragFormat.maxItems ?? MAX_MAX_RAG_ITEMS;
-  const effectiveItemChars = ragFormat.itemChars ?? MAX_MAX_RAG_ITEM_CHARS;
-  const effectiveTotalChars = ragFormat.totalChars ?? MAX_MAX_RAG_CONTEXT_CHARS;
-
-  function update(patch: Partial<GameplaySettings>) {
-    setGameplay((current) => ({ ...current, ...patch }));
-  }
-
-  async function handleSave() {
-    setSaving(true);
-    try {
-      if (!previewMode) await saveGameplaySettingsToDB(gameplay);
-      setSaved({ ...gameplay });
-      toast.success("Réglages de récupération enregistrés ✓");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  useUnsavedChanges({ dirty: hasChanges, label: "Réglages de récupération RAG", saving, save: handleSave });
-
-  async function handleBuildProfile() {
-    const confirmed = window.confirm(
-      `Construire puis activer « ${selectedProfile.label} » dans Lovable Cloud ?\n\n` +
-      "L’index actuellement actif restera utilisé jusqu’à la réussite complète du rebuild.",
-    );
-    if (!confirmed) return;
-    setBuildingProfile(true);
-    try {
-      const result = await buildAndActivateRagProfile(targetProfile);
-      toast.success(`${selectedProfile.label} activé · ${result.profile_embeddings_in_db} chunks`);
-      await refreshDashboard();
-    } catch (error) {
-      toast.error(`Rebuild non activé : ${error instanceof Error ? error.message : String(error)}`);
-    } finally {
-      setBuildingProfile(false);
-    }
-  }
-
-  async function handleActivateExistingProfile() {
-    const existingChunks = dashboard?.profileCounts[targetProfile] || 0;
-    const confirmed = window.confirm(
-      `Activer immédiatement « ${selectedProfile.label} » avec ses ${existingChunks} chunks existants ?\n\n` +
-      "Le profil actif actuel deviendra le profil de rollback.",
-    );
-    if (!confirmed) return;
-    setActivatingProfile(true);
-    try {
-      await activateExistingRagProfile(targetProfile);
-      toast.success(`${selectedProfile.label} activé sans rebuild`);
-      await refreshDashboard();
-    } catch (error) {
-      toast.error(`Activation impossible : ${error instanceof Error ? error.message : String(error)}`);
-    } finally {
-      setActivatingProfile(false);
-    }
-  }
+  const {
+    gameplay, setGameplay, saved, update, hasChanges, saving, handleSave, effectiveMaxItems, effectiveItemChars, effectiveTotalChars,
+    dashboard, loadingDashboard, refreshDashboard, metricsPeriod, setMetricsPeriod,
+    activeProfile, selectedProfile, targetProfile, setTargetProfile, buildingProfile, activatingProfile, handleBuildProfile, handleActivateExistingProfile,
+  } = useRagSettings({ initialDashboard, initialGameplay, previewMode });
 
   const renderProfileCard = (profileId: RagEmbeddingProfileId) => {
     const profile = RAG_EMBEDDING_PROFILES[profileId];

@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -7,31 +6,22 @@ import { useConfirmLeave } from "@/components/admin/unsaved/context";
 import QuestionnaireQuestionsEditor from "./QuestionnaireQuestionsEditor";
 import QuestionnaireScoreEditor from "./QuestionnaireScoreEditor";
 import { Checkbox } from "@/components/ui/checkbox";
-import { toast } from "sonner";
 import { Trash2, ExternalLink, RefreshCw } from "lucide-react";
 import type { SessionRow } from "./SessionsTab";
 import { isConversationalQuestionnaire } from "@/services/conversationalQuestionnaire";
-import { conversationalRows, DEVICE_LABELS } from "@/services/conversationalQuestionnaireAggregate";
 import { ConversationalQuestionnaireDetail, ConversationalQuestionnairesPanel } from "./ConversationalQuestionnairesPanel";
 import QuestionnaireSessionIssuesPanel, { IssueBadge } from "./QuestionnaireSessionIssuesPanel";
 import {
-  buildQuestionnaireRow,
   conversationalData,
   diagnosticText,
   formatDuration,
   formatNote,
-  loadNotionIndex,
-  notionOnlyRows,
-  splitByNotion,
   type NotionIndexState,
   type QuestionnaireListRow,
 } from "@/services/questionnaireAdminList";
-import { fetchSessionIssues, type SessionFacts, type SessionIssue } from "@/services/questionnaireSessionIssues";
-import { isLocale, LOCALE_ADMIN_NAMES } from "@/services/locale/locales";
-
-const fmt = (d: string | null) => d ? new Date(d).toLocaleString("fr-CH", { dateStyle: "short", timeStyle: "short" }) : "—";
-const CALL_MODE_LABELS = { streaming_avatar: "Avatar vidéo", tts: "Voix seule" } as const;
-const FILM_LABELS = { vu: "Vu avant", pas_vu: "Pas vu", rappel: "Rappel vidéo" } as const;
+import type { SessionIssue } from "@/services/questionnaireSessionIssues";
+import { CALL_MODE_LABELS, deviceLabel, FILM_LABELS, fmt, legacyNote, localeLabel, ms } from "./questionnaires/questionnaireText";
+import { useQuestionnaireAnswers } from "./questionnaires/useQuestionnaireAnswers";
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -42,16 +32,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-type IssuesLoader = typeof fetchSessionIssues;
-type NotionLoader = () => Promise<NotionIndexState>;
-
-interface Props {
-  sessions: SessionRow[];
-  onRefresh: () => void;
-  /** Injected in tests; defaults read Notion and the session traces. */
-  loadNotion?: NotionLoader;
-  loadIssues?: IssuesLoader;
-}
+type Props = Omit<Parameters<typeof useQuestionnaireAnswers>[0], "confirm">;
 
 /** Admin › Données › Questionnaires: the answers, the questions that are asked, the proposed note. */
 export default function QuestionnairesTab(props: Props) {
@@ -69,29 +50,6 @@ export default function QuestionnairesTab(props: Props) {
       <TabsContent value="score"><QuestionnaireScoreEditor /></TabsContent>
     </Tabs>
   );
-}
-
-function sessionFacts(session: SessionRow): SessionFacts {
-  const data = conversationalData(session);
-  const context = data?.session_context;
-  const gmFallbacks = (session.conversation_log ?? []).flatMap((message, index) =>
-    message.gmFallback ? [{ ...message.gmFallback, turn: index }] : []);
-  return {
-    sessionId: session.id,
-    micErrors: context?.mic_errors ?? null,
-    avatarFallback: context?.avatar_fallback ?? null,
-    gmFallbacks: gmFallbacks as SessionFacts["gmFallbacks"],
-  };
-}
-
-function localeLabel(locale: string | null): string {
-  if (!locale) return "—";
-  return isLocale(locale) ? LOCALE_ADMIN_NAMES[locale] : locale;
-}
-
-function deviceLabel(device: string | null): string {
-  if (!device) return "—";
-  return DEVICE_LABELS[device as keyof typeof DEVICE_LABELS] ?? device;
 }
 
 function NotionStatus({ state, hidden, notionOnly }: { state: NotionIndexState; hidden: number; notionOnly: number }) {
@@ -112,91 +70,11 @@ function NotionStatus({ state, hidden, notionOnly }: { state: NotionIndexState; 
   );
 }
 
-function QuestionnaireAnswers({ sessions, onRefresh, loadNotion = loadNotionIndex, loadIssues = fetchSessionIssues }: Props) {
-  const [viewId, setViewId] = useState<string | null>(null);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [deleting, setDeleting] = useState(false);
-  const [showHidden, setShowHidden] = useState(false);
-  const [notion, setNotion] = useState<NotionIndexState>({ state: "loading" });
-  const [issues, setIssues] = useState<Map<string, SessionIssue[]>>(new Map());
-  const [issuesLoading, setIssuesLoading] = useState(true);
-  const [unreadable, setUnreadable] = useState<string[]>([]);
-
-  const withQ = useMemo(() => sessions.filter((s) => s.questionnaire_responses), [sessions]);
-  const sessionKey = withQ.map((s) => s.id).join(",");
-
-  const readNotion = useCallback(() => {
-    setNotion({ state: "loading" });
-    void loadNotion().then(setNotion);
-  }, [loadNotion]);
-  useEffect(() => { readNotion(); }, [readNotion]);
-
-  useEffect(() => {
-    let alive = true;
-    setIssuesLoading(true);
-    void loadIssues(withQ.map((s) => s.id), withQ.map(sessionFacts))
-      .then((result) => { if (alive) { setIssues(result.issues); setUnreadable(result.unreadable); } })
-      .catch((error) => { if (alive) setUnreadable([error instanceof Error ? error.message : String(error)]); })
-      .finally(() => { if (alive) setIssuesLoading(false); });
-    return () => { alive = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reread only when the set of sessions changes
-  }, [sessionKey, loadIssues]);
-
-  const allRows = useMemo(
-    () => withQ.map((s) => buildQuestionnaireRow(s, notion, issues.get(s.id)))
-      .sort((a, b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? "")),
-    [withQ, notion, issues],
-  );
-  const { shown, hidden } = useMemo(() => splitByNotion(allRows), [allRows]);
-  const rows = showHidden ? allRows : shown;
-  const rowIds = useMemo(() => new Set(rows.map((row) => row.sessionId)), [rows]);
-  const notionOnly = useMemo(() => notionOnlyRows(notion, new Set(withQ.map((s) => s.id))), [notion, withQ]);
-
-  // The verbatims and averages follow the list (Notion is the reference) and carry the person's name.
-  const names = useMemo(() => new Map(allRows.map((row) => [row.sessionId, row.name])), [allRows]);
-  const conversational = useMemo(
-    () => conversationalRows(withQ.filter((s) => rowIds.has(s.id)).map((s) => ({ ...s, name: names.get(s.id) ?? s.name }))),
-    [withQ, rowIds, names],
-  );
-
-  const viewSession = viewId ? withQ.find((s) => s.id === viewId) ?? null : null;
-  const viewRow = viewId ? allRows.find((row) => row.sessionId === viewId) ?? null : null;
-  const viewIssues = viewId ? issues.get(viewId) ?? [] : [];
-
-  function toggleSelect(id: string) {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  function toggleAll() {
-    if (selectedIds.size === rows.length) setSelectedIds(new Set());
-    else setSelectedIds(new Set(rows.map((row) => row.sessionId)));
-  }
-
-  async function deleteSelected() {
-    if (selectedIds.size === 0) return;
-    if (!confirm(`Supprimer les réponses questionnaire de ${selectedIds.size} session(s) ? (La session reste, seules les réponses sont effacées)`)) return;
-    setDeleting(true);
-    const ids = Array.from(selectedIds);
-    const { error } = await supabase
-      .from("sessions")
-      .update({ questionnaire_responses: null })
-      .in("id", ids);
-    if (error) {
-      toast.error("Erreur: " + error.message);
-    } else {
-      toast.success(`${ids.length} questionnaire(s) effacé(s)`);
-      setSelectedIds(new Set());
-      onRefresh();
-    }
-    setDeleting(false);
-  }
-
-  const refresh = () => { onRefresh(); readNotion(); };
+function QuestionnaireAnswers(props: Props) {
+  const {
+    withQ, rows, hidden, notionOnly, conversational, notion, issuesLoading, unreadable, showHidden, setShowHidden,
+    selectedIds, toggleSelect, toggleAll, deleting, deleteSelected, refresh, setViewId, viewSession, viewRow, viewIssues,
+  } = useQuestionnaireAnswers(props);
 
   return (
     <div>
@@ -204,7 +82,7 @@ function QuestionnaireAnswers({ sessions, onRefresh, loadNotion = loadNotionInde
         <h2 className="text-lg font-semibold">Réponses au questionnaire <span className="text-sm font-normal text-muted-foreground">({rows.length})</span></h2>
         <div className="flex flex-wrap gap-2">
           {selectedIds.size > 0 && (
-            <Button size="sm" variant="destructive" onClick={deleteSelected} disabled={deleting}>
+            <Button size="sm" variant="destructive" onClick={() => void deleteSelected()} disabled={deleting}>
               <Trash2 className="w-3 h-3 mr-1" /> Supprimer ({selectedIds.size})
             </Button>
           )}
@@ -293,11 +171,6 @@ function QuestionnaireAnswers({ sessions, onRefresh, loadNotion = loadNotionInde
   );
 }
 
-function legacyNote(session: SessionRow): string {
-  const rating = session.questionnaire_responses?.experience_rating;
-  return typeof rating === "number" ? `${rating}/10` : "—";
-}
-
 function QuestionnaireLine({ row, session, selected, issuesLoading, onToggle, onOpen }: {
   row: QuestionnaireListRow;
   session: SessionRow;
@@ -366,7 +239,6 @@ function QuestionnaireDetailView({ session, row, issues, issuesLoading, unreadab
   const data = conversationalData(session);
   const context = data?.session_context;
   const legacy = session.questionnaire_responses && !data ? session.questionnaire_responses : null;
-  const ms = (value: number | null | undefined) => (value == null ? "—" : `${(value / 1000).toFixed(1).replace(".", ",")} s`);
   return (
     <div className="space-y-4">
       <DialogHeader>

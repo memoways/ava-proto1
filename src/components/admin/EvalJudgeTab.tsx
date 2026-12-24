@@ -1,372 +1,25 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { listLlmConfigModels } from "@/services/settingsService";
-import {
-  EVAL_DEFAULT_JUDGE_MODEL,
-  EVAL_REPEATS,
-  buildOfatConfigs,
-  defaultOfatSelection,
-  evalCharacterKey,
-  estimateEvalRun,
-  judgeIsolatedEvalTurn,
-  listEvalJudgeModels,
-  listEvalMaxModels,
-  runIsolatedEvalTurn,
-  snapshotLiveSettings,
-  type EvalItem,
-  type EvalPromptVariant,
-  type EvalResult,
-  type EvalRun,
-  type EvalTurnConfig,
-  type OfatSelection,
-} from "@/services/evalJudgePipeline";
-import {
-  DEFAULT_SCORE_WEIGHTS,
-  analyseEvalResults,
-  auditEvalCorpus,
-  compareReferenceCandidate,
-  loadScoreWeights,
-  saveScoreWeights,
-  type EvalScoreWeights,
-} from "@/services/evalJudgeScoring";
-import {
-  createEvalRun,
-  fetchEvalItems,
-  fetchEvalResults,
-  fetchEvalRuns,
-  insertEvalResult,
-  loadEvalNotionDatabaseId,
-  patchEvalRun,
-  saveEvalNotionDatabaseId,
-  syncEvalItemsFromNotion,
-} from "@/services/evalJudgeStore";
-import { buildCompareConfigs, executeEvalRun, selectRunnableEvalItems } from "@/services/evalJudgeRunner";
 import EvalCorpusPanel from "./evalJudge/EvalCorpusPanel";
-import EvalLeversPanel, { type EvalCharacterFilter, type EvalRunMode, type LeverToggles } from "./evalJudge/EvalLeversPanel";
-import EvalCompareSetup, { type CompareSideState } from "./evalJudge/EvalCompareSetup";
+import EvalLeversPanel from "./evalJudge/EvalLeversPanel";
+import EvalCompareSetup from "./evalJudge/EvalCompareSetup";
 import EvalComparisonPanel from "./evalJudge/EvalComparisonPanel";
 import EvalResultsPanel from "./evalJudge/EvalResultsPanel";
 import EvalScoringPanel from "./evalJudge/EvalScoringPanel";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-
-interface StoredRunConfig {
-  configs?: EvalTurnConfig[];
-  mode?: EvalRunMode;
-  characterFilter?: EvalCharacterFilter;
-}
-
-function defaultCandidateVariant(live: EvalPromptVariant): EvalPromptVariant {
-  return live === "rich_v2" ? "optimized_v3" : "rich_v2";
-}
+import { useEvalJudge } from "./evalJudge/useEvalJudge";
 
 export default function EvalJudgeTab() {
-  const [notionId, setNotionId] = useState("");
-  const [items, setItems] = useState<EvalItem[]>([]);
-  const [runs, setRuns] = useState<EvalRun[]>([]);
-  const [results, setResults] = useState<EvalResult[]>([]);
-  const [activeRun, setActiveRun] = useState<EvalRun | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [syncing, setSyncing] = useState(false);
-  const [running, setRunning] = useState(false);
-  const [savingWeights, setSavingWeights] = useState(false);
-  const [progressLabel, setProgressLabel] = useState("");
-  const [judgeModel, setJudgeModel] = useState(EVAL_DEFAULT_JUDGE_MODEL);
-  const [extraModels, setExtraModels] = useState<string[]>([]);
-  const extraModelsReady = useRef(false);
-  const [weights, setWeights] = useState<EvalScoreWeights>({ ...DEFAULT_SCORE_WEIGHTS });
-  const [savedWeights, setSavedWeights] = useState(weights);
-  const [savedNotionId, setSavedNotionId] = useState("");
-  const savedWeightsRef = useRef(JSON.stringify(weights));
-  const savedNotionIdRef = useRef("");
-  const [toggles, setToggles] = useState<LeverToggles>({
-    tempZero: true,
-    tempHigh: true,
-    ragConservative: true,
-    ragGenerous: true,
-  });
-  const [drillLabel, setDrillLabel] = useState<string | null>(null);
-  const [mode, setMode] = useState<EvalRunMode>("compare");
-  const [characterFilter, setCharacterFilter] = useState<EvalCharacterFilter>("all");
-  const abortRef = useRef<AbortController | null>(null);
-  const pauseRef = useRef(false);
-
-  const live = useMemo(() => snapshotLiveSettings(), []);
-  const catalog = useMemo(() => listLlmConfigModels(), []);
-  const judgeModels = useMemo(() => listEvalJudgeModels(), []);
-  const evalMaxModels = useMemo(() => listEvalMaxModels(live.model), [live.model]);
-  const liveCatalogModel = catalog.find((model) => model.id === live.model);
-  const ofatDefaults = useMemo(() => defaultOfatSelection(live), [live]);
-  const [reference, setReference] = useState<CompareSideState>({ variant: live.promptVariant, snapshotJson: "" });
-  const [candidate, setCandidate] = useState<CompareSideState>({
-    variant: defaultCandidateVariant(live.promptVariant),
-    snapshotJson: "",
-  });
-  const compare = useMemo(() => buildCompareConfigs(live, reference, candidate), [candidate, live, reference]);
-
-  useEffect(() => {
-    if (extraModelsReady.current) return;
-    if (ofatDefaults.extraModels.length === 0) return;
-    setExtraModels(ofatDefaults.extraModels);
-    extraModelsReady.current = true;
-  }, [ofatDefaults.extraModels]);
-
-  const selection: OfatSelection = useMemo(() => ({
-    extraModels,
-    samplingTemps: [
-      ...(toggles.tempZero ? [0] : []),
-      ...(toggles.tempHigh ? [0.8] : []),
-    ],
-    ragVariants: [
-      ...(toggles.ragConservative ? ofatDefaults.ragVariants.filter((variant) => variant.key === "conservative") : []),
-      ...(toggles.ragGenerous ? ofatDefaults.ragVariants.filter((variant) => variant.key === "generous") : []),
-    ],
-  }), [extraModels, ofatDefaults.ragVariants, toggles]);
-
-  const configs = useMemo(
-    () => (mode === "compare" ? compare.configs : buildOfatConfigs(live, selection)),
-    [compare.configs, live, mode, selection],
-  );
-  const filteredItems = useMemo(
-    () => items.filter((item) => characterFilter === "all" || evalCharacterKey(item.character_name) === characterFilter),
-    [characterFilter, items],
-  );
-  const audit = useMemo(() => auditEvalCorpus(filteredItems), [filteredItems]);
-  const usableItemsFor = useCallback(
-    (filter: EvalCharacterFilter) => selectRunnableEvalItems(items, filter),
-    [items],
-  );
-  const activeItems = useMemo(() => usableItemsFor(characterFilter), [characterFilter, usableItemsFor]);
-  const compareBlocked = mode === "compare" && compare.errors.length > 0;
-  const estimate = useMemo(
-    () => estimateEvalRun(activeItems.length, configs, EVAL_REPEATS, judgeModel),
-    [activeItems.length, configs, judgeModel],
-  );
-  const runConfigs = useMemo(() => {
-    const stored = (activeRun?.ofat_config as StoredRunConfig | null)?.configs;
-    return stored?.length ? stored : configs;
-  }, [activeRun, configs]);
-  const analysis = useMemo(
-    () => analyseEvalResults({ results, items, configs: runConfigs, weights }),
-    [items, results, runConfigs, weights],
-  );
-  const comparison = useMemo(
-    () => compareReferenceCandidate({ results, items, weights }),
-    [items, results, weights],
-  );
-  const lastSyncAt = useMemo(
-    () => items.reduce<string | null>((latest, item) => (
-      !latest || item.synced_at > latest ? item.synced_at : latest
-    ), null),
-    [items],
-  );
-
-  const reload = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [id, nextItems, nextRuns, storedWeights] = await Promise.all([
-        loadEvalNotionDatabaseId(),
-        fetchEvalItems(),
-        fetchEvalRuns(),
-        loadScoreWeights(),
-      ]);
-      // A reload (import, end of run) keeps what is being edited.
-      setNotionId((current) => current === savedNotionIdRef.current ? id : current);
-      savedNotionIdRef.current = id;
-      setSavedNotionId(id);
-      setItems(nextItems);
-      setRuns(nextRuns);
-      setWeights((current) => JSON.stringify(current) === savedWeightsRef.current ? storedWeights : current);
-      savedWeightsRef.current = JSON.stringify(storedWeights);
-      setSavedWeights(storedWeights);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  async function handleSaveNotionId() {
-    try {
-      await saveEvalNotionDatabaseId(notionId);
-      savedNotionIdRef.current = notionId;
-      setSavedNotionId(notionId);
-      toast.success("ID Notion enregistré pour cet environnement");
-    } catch (error) {
-      return toastSaveError(error);
-    }
-  }
-
-  async function handleSaveWeights() {
-    setSavingWeights(true);
-    try {
-      await saveScoreWeights(weights);
-      savedWeightsRef.current = JSON.stringify(weights);
-      setSavedWeights(weights);
-      toast.success("Poids enregistrés pour cet environnement");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSavingWeights(false);
-    }
-  }
-
-  const notionIdDirty = !loading && notionId !== savedNotionId;
-  const weightsDirty = !loading && JSON.stringify(weights) !== JSON.stringify(savedWeights);
-  useUnsavedChanges({ dirty: notionIdDirty, label: "ID de la base Notion du juge", save: handleSaveNotionId });
-  useUnsavedChanges({ dirty: weightsDirty, label: "Poids de la grille de notation", saving: savingWeights, save: handleSaveWeights });
-
-  async function handleSync() {
-    if (!notionId.trim()) {
-      toast.error("Colle l’ID de la base Notion avant d’importer");
-      return;
-    }
-    setSyncing(true);
-    try {
-      await saveEvalNotionDatabaseId(notionId);
-      savedNotionIdRef.current = notionId;
-      setSavedNotionId(notionId);
-      const report = await syncEvalItemsFromNotion(notionId);
-      toast.success(`${report.items_upserted} question(s) importée(s)`);
-      await reload();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
-    } finally {
-      setSyncing(false);
-    }
-  }
-
-  async function loadRun(run: EvalRun) {
-    setActiveRun(run);
-    try {
-      setResults(await fetchEvalResults(run.id));
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
-    }
-  }
-
-  async function executeRun(
-    run: EvalRun,
-    nextConfigs: EvalTurnConfig[],
-    existing: EvalResult[],
-    runItems: EvalItem[],
-  ) {
-    const controller = new AbortController();
-    abortRef.current = controller;
-    pauseRef.current = false;
-    setRunning(true);
-    try {
-      const outcome = await executeEvalRun({
-        run,
-        configs: nextConfigs,
-        items: runItems,
-        existing,
-        deps: {
-          runTurn: (item, config, signal) => runIsolatedEvalTurn(item, config, { signal }),
-          judge: (item, maxResponse, model, signal, canonReference) => judgeIsolatedEvalTurn(item, maxResponse, model, {
-            signal,
-            canonReference,
-          }),
-          saveResult: insertEvalResult,
-          patchRun: patchEvalRun,
-        },
-        hooks: {
-          signal: controller.signal,
-          shouldPause: () => pauseRef.current,
-          onProgress: ({ label }) => setProgressLabel(label),
-          onResult: (_row, all) => setResults(all),
-        },
-      });
-      if (outcome.status === "done") {
-        setActiveRun({ ...run, status: "done", current_index: outcome.completed });
-        toast.success("Test terminé");
-        await reload();
-      } else if (outcome.status === "failed") {
-        setActiveRun({ ...run, status: "failed", error_message: outcome.error });
-        toast.error(outcome.error);
-      } else {
-        setActiveRun({ ...run, status: "paused", current_index: outcome.completed });
-        toast.message("Test en pause");
-      }
-    } finally {
-      setRunning(false);
-      abortRef.current = null;
-      setProgressLabel("");
-    }
-  }
-
-  async function handleStart() {
-    if (!audit.readyToRun || activeItems.length === 0) {
-      toast.error(audit.blockers[0] ?? "Corpus insuffisant");
-      return;
-    }
-    if (compareBlocked) {
-      toast.error(compare.errors[0]);
-      return;
-    }
-    const currentLive = snapshotLiveSettings();
-    const currentConfigs = mode === "compare"
-      ? buildCompareConfigs(currentLive, reference, candidate).configs
-      : buildOfatConfigs(currentLive, selection);
-    const currentEstimate = estimateEvalRun(activeItems.length, currentConfigs, EVAL_REPEATS, judgeModel);
-    if (!window.confirm(`Lancer ${currentEstimate.turns} tours (~${currentEstimate.llmCalls} appels LLM, ~$${currentEstimate.estimatedCostUsd.toFixed(3)}) ?`)) {
-      return;
-    }
-    try {
-      const run = await createEvalRun({
-        baseline: { ...currentLive, scoreWeights: weights } as typeof currentLive,
-        configs: currentConfigs,
-        mode,
-        characterFilter,
-        judgeModel,
-        repeats: EVAL_REPEATS,
-        estimatedTurns: currentEstimate.turns,
-        estimatedCostUsd: currentEstimate.estimatedCostUsd,
-      });
-      setActiveRun(run);
-      setResults([]);
-      await executeRun(run, currentConfigs, [], activeItems);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error));
-    }
-  }
-
-  async function handleResume(run: EvalRun) {
-    const stored = run.ofat_config as StoredRunConfig | null;
-    const nextConfigs = stored?.configs?.length ? stored.configs : configs;
-    const existing = await fetchEvalResults(run.id);
-    setResults(existing);
-    setActiveRun(run);
-    await executeRun(run, nextConfigs, existing, usableItemsFor(stored?.characterFilter ?? "all"));
-  }
-
-  function handlePause() {
-    pauseRef.current = true;
-    abortRef.current?.abort();
-  }
-
-  function exportRun() {
-    const blob = new Blob([JSON.stringify({ run: activeRun, weights, results, analysis, comparison }, null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `eval-judge-${activeRun?.id ?? "run"}.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  }
-
-  const progress = activeRun && activeRun.total_turns > 0
-    ? Math.round((results.length / activeRun.total_turns) * 100)
-    : 0;
+  const {
+    loading, reload,
+    notionId, setNotionId, notionIdDirty, handleSaveNotionId, items, audit, lastSyncAt, syncing, handleSync,
+    mode, setMode, characterFilter, setCharacterFilter, live, liveModelLabel, judgeModels, evalMaxModels,
+    reference, setReference, candidate, setCandidate, compareErrors, compareBlocked,
+    extraModels, setExtraModels, toggles, setToggles, judgeModel, setJudgeModel, estimate,
+    running, progress, progressLabel, handleStart, handlePause, handleResume,
+    weights, setWeights, weightsDirty, savingWeights, handleSaveWeights,
+    runs, activeRun, loadRun, results, analysis, comparison, drillLabel, setDrillLabel, exportRun,
+  } = useEvalJudge();
 
   return (
     <div className="space-y-6">
@@ -406,13 +59,13 @@ export default function EvalJudgeTab() {
             candidate={candidate}
             onReferenceChange={setReference}
             onCandidateChange={setCandidate}
-            errors={compare.errors}
+            errors={compareErrors}
           />
         )}
         characterFilter={characterFilter}
         onCharacterFilterChange={setCharacterFilter}
         live={live}
-        liveModelLabel={liveCatalogModel?.label ?? live.model}
+        liveModelLabel={liveModelLabel}
         catalog={judgeModels}
         evalModels={evalMaxModels}
         extraModels={extraModels}
@@ -428,7 +81,7 @@ export default function EvalJudgeTab() {
         running={running}
         canResume={Boolean(activeRun && (activeRun.status === "paused" || activeRun.status === "failed"))}
         blocked={!audit.readyToRun || compareBlocked}
-        blockedReason={audit.blockers[0] ?? (compareBlocked ? compare.errors[0] : null)}
+        blockedReason={audit.blockers[0] ?? (compareBlocked ? compareErrors[0] : null)}
         progress={progress}
         progressLabel={progressLabel || `${results.length}/${activeRun?.total_turns ?? 0}`}
       />

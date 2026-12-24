@@ -4,7 +4,7 @@ import { FlaskConical, ScanSearch } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { adminTabPath } from "@/services/adminNavigation";
 import { describePromptSections } from "@/services/promptSectionsDigest";
-import { emotionLabel, formatModelRequest, tracesForTurn, type TtsReading, type TurnTraceView } from "@/services/sessionTurnReading";
+import { emotionLabel, formatModelRequest, type TtsReading, type TurnTraceView } from "@/services/sessionTurnReading";
 import {
   formatSeconds,
   pipelineSummary,
@@ -19,19 +19,9 @@ import {
   type VoiceTurnReading,
 } from "@/services/turnDetailReading";
 import type { PromptSectionsDigest } from "@/types";
+import { gmRunText, promptSummary, ragFoundText, tracesOfReply, type TraceStatus, type TurnGmView } from "./sessions/turnDetail";
 
-export type TraceStatus = "idle" | "untraced" | "loading" | "ready" | "error";
-
-
-export interface TurnGmView {
-  status?: string | null;
-  reason?: string | null;
-  latencyMs?: number | null;
-  model?: string | null;
-  toCharacter?: string | null;
-  guidance?: string | null;
-  topics?: string[];
-}
+export type { TraceStatus, TurnGmView } from "./sessions/turnDetail";
 
 const TONE_CLASSES: Record<TurnAlert["tone"], string> = {
   error: "border-destructive/50 bg-destructive/20 text-red-200",
@@ -81,17 +71,6 @@ function Section({ title, rows, children }: { title: string; rows: Row[]; childr
   );
 }
 
-function promptSummary(digest: PromptSectionsDigest | null | undefined): string | null {
-  if (!digest?.sections?.length) return null;
-  const dropped = digest.sections.filter((section) => !section.included).length;
-  const souvenirs = digest.souvenirs?.length ?? 0;
-  return [
-    `${digest.systemChars} / ${digest.limitChars} car.`,
-    `${souvenirs} souvenir${souvenirs > 1 ? "s" : ""} entier${souvenirs > 1 ? "s" : ""}`,
-    dropped ? `${dropped} section${dropped > 1 ? "s" : ""} retirée${dropped > 1 ? "s" : ""}` : "aucune section retirée",
-  ].join(" · ");
-}
-
 function TraceRows({ sessionId, turn, status, traces, character }: { sessionId: string; turn: number; status: TraceStatus; traces: TurnTraceView[]; character?: string | null }) {
   const link = (
     <Link
@@ -104,11 +83,7 @@ function TraceRows({ sessionId, turn, status, traces, character }: { sessionId: 
   if (status === "untraced") return null;
   if (status === "loading" || status === "idle") return <p className="text-muted-foreground">Lecture des traces…</p>;
   if (status === "error") return <p className="text-muted-foreground">Traces illisibles pour cette session.</p>;
-  const all = tracesForTurn(traces, turn);
-  // Lot 3: in a turn answered by two characters, each detail shows its own trace.
-  const rows = character && all.length > 1
-    ? all.filter((row) => (row.characterName ?? "").toLowerCase() === character.toLowerCase())
-    : all;
+  const rows = tracesOfReply(traces, turn, character);
   return (
     <div className="space-y-1" data-testid="turn-trace">
       {rows.length === 0 && <p className="text-muted-foreground">Aucun enregistrement de trace pour ce tour.</p>}
@@ -170,11 +145,8 @@ export function TurnDetailPanel(props: TurnDetailPanelProps) {
   const souvenirs = readSouvenirs(digest?.souvenirs, props.souvenirTitles ?? new Map());
   const blocker = stepLabel(props.timings?.blocker ?? voice?.blocker);
   const emotion = emotionLabel(tts);
-  const gmStatus = gm?.status
-    ? [gm.status, gm.reason && gm.reason !== gm.status ? gm.reason : null, typeof gm.latencyMs === "number" ? `${gm.latencyMs} ms` : null, gm.model]
-      .filter(Boolean).join(" · ")
-    : null;
-  const ragFound = typeof voice?.ragMatches === "number" ? `${voice.ragMatches} trouvé${voice.ragMatches > 1 ? "s" : ""}` : null;
+  const gmStatus = gmRunText(gm);
+  const ragFound = ragFoundText(voice);
   const hasFineDetail = Boolean(received || digest?.souvenirs?.length || props.traceStatus !== "untraced");
 
   return (

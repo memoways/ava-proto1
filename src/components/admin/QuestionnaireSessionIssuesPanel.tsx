@@ -5,18 +5,17 @@
  */
 import { Link } from "react-router-dom";
 import { Copy, ExternalLink } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { adminTabPath } from "@/services/adminNavigation";
 import type { SessionIssue } from "@/services/questionnaireSessionIssues";
+import { copyDiagnostic } from "./questionnaires/copyDiagnostic";
+import { time } from "./questionnaires/questionnaireText";
 
 const KIND_STYLES: Record<SessionIssue["kind"], { label: string; className: string }> = {
   failure: { label: "Panne", className: "bg-destructive/10 text-destructive border-destructive/30" },
   fallback: { label: "Repli", className: "bg-amber-500/10 text-amber-700 border-amber-500/30 dark:text-amber-300" },
   slow: { label: "Lent", className: "bg-muted text-muted-foreground border-border" },
 };
-
-const time = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "session");
 
 export function IssueBadge({ kind, count }: { kind: SessionIssue["kind"]; count?: number }) {
   const style = KIND_STYLES[kind];
@@ -42,14 +41,6 @@ export default function QuestionnaireSessionIssuesPanel({
 }) {
   const problems = issues.filter((issue) => issue.kind !== "slow");
   const slow = issues.filter((issue) => issue.kind === "slow");
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(diagnostic);
-      toast.success("Texte de diagnostic copié");
-    } catch {
-      toast.error("Copie impossible dans ce navigateur");
-    }
-  };
   return (
     <section aria-label="Bugs de la session" className="space-y-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -60,7 +51,7 @@ export default function QuestionnaireSessionIssuesPanel({
           </span>
         </h3>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" onClick={() => void copy()} disabled={loading}>
+          <Button size="sm" variant="outline" onClick={() => void copyDiagnostic(diagnostic)} disabled={loading}>
             <Copy className="mr-1 h-3 w-3" /> Copier pour diagnostic
           </Button>
           <Button size="sm" variant="outline" asChild>

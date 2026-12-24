@@ -1,7 +1,6 @@
 import { stripEndCallMarkersDeep } from "@/services/endCallMarker";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Info, MessageSquare } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
 import {
   CartesianGrid,
   Legend,
@@ -13,7 +12,6 @@ import {
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
 } from "recharts";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -37,13 +35,6 @@ import {
 } from "@/components/ui/sheet";
 import type { ConversationMessage, ConversationPipelineTimings } from "@/types";
 import {
-  buildLatencySegmentsFromPipeline,
-  computeSegmentServiceEvolution,
-  computeSegmentServiceStats,
-  hasLegacyAmbiguousGamilabSttLatency,
-  getPipelineServiceLatency,
-  getPlayerWaitLatencyTotal,
-  hasLegacyAmbiguousTtsLatency,
   resolveLatencyServiceInfo,
   type LatencySegmentKey,
   type LatencyServiceInfo,
@@ -51,253 +42,18 @@ import {
   type SegmentServiceStats,
 } from "@/services/latencySegments";
 import { displayNameForCharacter } from "@/services/characterRegistry";
-import { fetchAdminSessionHistory } from "@/services/adminSessionHistory";
-import { sessionCharacterLabel, sessionCharacterOptions } from "@/services/sessionCharacters";
-import { aggregateLatencySession, aggregateLatencySessions, observedWaitStats, serviceBlocker, STEP_BUDGET_MS, type SessionRow, type SessionAggregate, type TurnTiming, type NumericTimingKey } from "@/services/latencyBlockingAnalysis";
+import { sessionCharacterLabel } from "@/services/sessionCharacters";
+import { serviceBlocker, STEP_BUDGET_MS } from "@/services/latencyBlockingAnalysis";
 import LLMTokenCostPanel from "@/components/admin/LLMTokenCostPanel";
-import { autoSessionTitle } from "@/components/admin/sessionTitle";
 import { RAG_DEGRADED_MODE_DEADLINE_MS } from "@/config/experienceRuntime";
-
-function sessionLabel(s: SessionRow): string {
-  return s.name?.trim() || autoSessionTitle({ ...s, environment_id: s.environment_id ?? s.context_type });
-}
-
-const STEP_LABELS: Array<{ key: NumericTimingKey; label: string; color: string }> = [
-  { key: "stt_ms", label: "STT", color: "bg-slate-500" },
-  { key: "rag_ms", label: "RAG", color: "bg-sky-500" },
-  { key: "gm_pre_ms", label: "GM pre-turn", color: "bg-violet-500" },
-  { key: "max_ms", label: "Personnage LLM", color: "bg-emerald-500" },
-  { key: "validator_ms", label: "Validateur", color: "bg-amber-500" },
-  { key: "tts_ms", label: "TTS", color: "bg-rose-500" },
-  { key: "video_ms", label: "Vidéo (voix intégrée)", color: "bg-cyan-500" },
-  { key: "gm_post_ms", label: "GM post-tour (hors attente)", color: "bg-fuchsia-500" },
-];
-const PLAYER_WAIT_STEPS = STEP_LABELS.filter((step) => step.key !== "gm_post_ms");
-
-function fmtMs(v?: number): string {
-  if (v == null || !Number.isFinite(v)) return "—";
-  if (v < 1000) return `${Math.round(v)} ms`;
-  return `${(v / 1000).toFixed(2)} s`;
-}
-
-function serviceLatency(values: ConversationPipelineTimings, key: NumericTimingKey): number | undefined {
-  return getPipelineServiceLatency(values, key as LatencySegmentKey);
-}
-
-function cumulativeServices(values: ConversationPipelineTimings): number {
-  return PLAYER_WAIT_STEPS.reduce((sum, step) => sum + (serviceLatency(values, step.key) ?? 0), 0);
-}
-
-function serviceLatencyTotal(values: ConversationPipelineTimings): number {
-  return getPlayerWaitLatencyTotal(values);
-}
-
-const STEP_HEX: Record<NumericTimingKey, string> = {
-  stt_ms: "#64748b",       // slate-500
-  rag_ms: "#0ea5e9",       // sky-500
-  gm_pre_ms: "#8b5cf6",    // violet-500
-  max_ms: "#10b981",       // emerald-500
-  validator_ms: "#f59e0b", // amber-500
-  tts_ms: "#f43f5e",       // rose-500
-  video_ms: "#06b6d4",
-  gm_post_ms: "#d946ef",   // fuchsia-500
-  total_ms: "#6366f1",
-};
-
-const WAIT_ORIGIN_LABELS: Record<string, string> = {
-  ptt_finalized: "Fin du push-to-talk", transcript_final: "Transcription finalisée", text_submitted: "Envoi de texte",
-};
-const TARGET_MS = 2000;
-const TARGET_P95_MS = 4000;
-
-// ============================================================================
-// Analyse factuelle des causes de latence par étape
-// ----------------------------------------------------------------------------
-// Tout est calculé en pur JS sur des données déjà chargées (conversation_log
-// déjà persistée en base). Aucune requête réseau supplémentaire — donc zéro
-// impact sur la latence vécue par l'utilisateur en jeu. Le calcul est mémoïsé
-// dans le composant parent.
-// ============================================================================
-
-/** Hypothèses d'optimisation factuelles, par étape. Affichées en tooltip
- *  pour orienter le diagnostic — ce ne sont pas des promesses de gain. */
-const STEP_HYPOTHESES: Record<NumericTimingKey, string[]> = {
-  stt_ms: [
-    "Comparer Deepgram par navigateur et mime MediaRecorder",
-    "Vérifier le délai de silence avant finalisation",
-    "Mesurer séparément PTT flush et silence automatique",
-  ],
-  rag_ms: [
-    "Réduire RAG_TOP_K (moins de chunks à vectoriser)",
-    "Cache local des embeddings de la dernière question",
-    "Filtrer côté SQL avant le match vectoriel",
-  ],
-  gm_pre_ms: [
-    "Basculer sur un modèle GM plus rapide (ex. gemini-2.5-flash-lite)",
-    "Réduire la taille du brief JSON demandé au planner",
-    "Lancer le pre-turn en parallèle du début du STT final",
-  ],
-  max_ms: [
-    "Activer le streaming du LLM personnage lorsque la première phrase est contrôlée",
-    "Modèle plus rapide pour le personnage si sa persona le permet",
-    "Raccourcir le system prompt et le contexte injecté",
-  ],
-  validator_ms: [
-    "Modèle validateur plus léger (nano/flash-lite)",
-    "Skipper le validateur si le brief n'a aucune assertion bloquée",
-    "Validation déclenchée seulement quand triggers/trust changent",
-  ],
-  tts_ms: [
-    "Vérifier le délai texte → premier son audible",
-    "Voice ID plus rapide ou modèle TTS turbo",
-    "Pré-charger l'intro TTS pendant la phase ringing",
-  ],
-  video_ms: [
-    "Comparer le service vidéo et l'avatar effectivement utilisés",
-    "Vérifier la disponibilité du flux et le démarrage de la parole",
-    "Le délai vidéo inclut la voix du fournisseur ; le TTS de secours est séparé",
-  ],
-  gm_post_ms: [
-    "Post-turn en background (n'attend pas avant le tour suivant)",
-    "Modèle scorer ultra-rapide (réponse JSON très courte)",
-    "Skipper le scoring quand trust n'a pas pu bouger",
-  ],
-  total_ms: [
-    "Paralléliser les étapes indépendantes (TTS pendant validateur)",
-    "Identifier l'étape bloqueuse récurrente sur la session",
-  ],
-};
-
-interface StepBaseline {
-  /** Nombre d'observations (tours) pour cette étape sur le dataset visible. */
-  n: number;
-  mean: number;
-  median: number;
-  p95: number;
-  max: number;
-}
-
-type StepBaselines = Partial<Record<NumericTimingKey, StepBaseline>>;
-
-function percentile(sorted: number[], p: number): number {
-  if (sorted.length === 0) return 0;
-  if (sorted.length === 1) return sorted[0];
-  const idx = (sorted.length - 1) * p;
-  const lo = Math.floor(idx);
-  const hi = Math.ceil(idx);
-  if (lo === hi) return sorted[lo];
-  return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
-}
-
-function computeBaselines(allTurns: TurnTiming[]): StepBaselines {
-  const out: StepBaselines = {};
-  const allKeys: NumericTimingKey[] = [...STEP_LABELS.map((s) => s.key), "total_ms"];
-  for (const key of allKeys) {
-    const xs = allTurns
-      .map((t) => key === "total_ms" ? serviceLatencyTotal(t) : serviceLatency(t, key))
-      .filter((v): v is number => typeof v === "number" && Number.isFinite(v))
-      .sort((a, b) => a - b);
-    if (xs.length === 0) continue;
-    const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
-    out[key] = {
-      n: xs.length,
-      mean,
-      median: percentile(xs, 0.5),
-      p95: percentile(xs, 0.95),
-      max: xs[xs.length - 1],
-    };
-  }
-  return out;
-}
-
-interface StepDiagnostic {
-  /** "ok" | "élevé" | "critique" — sévérité par rapport au budget cible. */
-  severity: "ok" | "high" | "critical";
-  severityLabel: string;
-  /** Texte court résumant la situation (ex. "1.4× la médiane du dataset"). */
-  comparison: string;
-  /** Position approximative dans la distribution (ex. "≥ p95"). */
-  distribution: string;
-  /** Hypothèses d'optimisation pertinentes. */
-  hypotheses: string[];
-  /** Part dans le total du tour (en %). */
-  shareOfTotalPct: number | null;
-}
-
-function analyzeStep(
-  key: NumericTimingKey,
-  value: number,
-  totalForRow: number,
-  baseline: StepBaseline | undefined,
-): StepDiagnostic {
-  const budget = STEP_BUDGET_MS[key];
-  let severity: StepDiagnostic["severity"] = "ok";
-  if (value > budget * 2) severity = "critical";
-  else if (value > budget) severity = "high";
-
-  const severityLabel =
-    severity === "critical"
-      ? `Critique (> 2× budget cible ${fmtMs(budget)})`
-      : severity === "high"
-        ? `Élevé (> budget cible ${fmtMs(budget)})`
-        : `Dans le budget cible (${fmtMs(budget)})`;
-
-  let comparison = "Pas assez d'historique pour comparer.";
-  let distribution = "—";
-  if (baseline && baseline.n >= 2) {
-    const ratio = baseline.median > 0 ? value / baseline.median : 0;
-    if (ratio > 0) {
-      comparison = `${ratio.toFixed(2)}× la médiane (${fmtMs(baseline.median)}) sur ${baseline.n} tour(s)`;
-    }
-    if (value >= baseline.p95) distribution = `≥ p95 (${fmtMs(baseline.p95)}) — parmi les pires 5 %`;
-    else if (value >= baseline.mean) distribution = `> moyenne (${fmtMs(baseline.mean)})`;
-    else distribution = `≤ moyenne (${fmtMs(baseline.mean)})`;
-  }
-
-  const shareOfTotalPct = totalForRow > 0 ? (value / totalForRow) * 100 : null;
-
-  return {
-    severity,
-    severityLabel,
-    comparison,
-    distribution,
-    hypotheses: STEP_HYPOTHESES[key] ?? [],
-    shareOfTotalPct,
-  };
-}
-
-interface DispersionStats {
-  /** Number of samples (turns) used. */
-  n: number;
-  min: number;
-  max: number;
-  stddev: number;
-}
-
-function computeDispersion(samples: number[]): DispersionStats | null {
-  const xs = samples.filter((v) => Number.isFinite(v));
-  if (xs.length === 0) return null;
-  const min = Math.min(...xs);
-  const max = Math.max(...xs);
-  if (xs.length < 2) return { n: xs.length, min, max, stddev: 0 };
-  const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
-  // Sample standard deviation (n-1)
-  const variance = xs.reduce((a, b) => a + (b - mean) ** 2, 0) / (xs.length - 1);
-  return { n: xs.length, min, max, stddev: Math.sqrt(variance) };
-}
-
-export interface SegmentSelection {
-  rowLabel: string;
-  rowKind: "session-avg" | "turn" | "global-avg";
-  stepKey: NumericTimingKey;
-  stepLabel: string;
-  stepColor: string;
-  value: number;
-  total: number;
-  diagnostic: StepDiagnostic;
-  baseline: StepBaseline | undefined;
-  service?: LatencyServiceInfo;
-}
+import {
+  sessionLabel, STEP_LABELS, PLAYER_WAIT_STEPS, fmtMs, serviceLatency, serviceLatencyTotal, STEP_HEX, WAIT_ORIGIN_LABELS, TARGET_MS,
+  computeBaselines, analyzeStep, EVOLUTION_SEGMENTS, SERVICE_COLORS, DEFAULT_SELECTED_SESSION_COUNT, SEVERITY_RANK, seconds, sessionWaitRows,
+  waitSummary, stepAvailability, barLayout, sortServiceStats, segmentEvolution, type StepBaselines, type StepDiagnostic,
+  type DispersionStats, type SegmentSelection, type PeriodPreset, type BlockerFilter, type SeverityFilter, type MetricMode,
+  type SegmentEvolutionKey, type SessionWaitRow,
+} from "@/components/admin/latencyBlocking/latencyMath";
+import { useLatencyBlocking } from "@/components/admin/latencyBlocking/useLatencyBlocking";
 
 interface StackedRowProps {
   label: string;
@@ -338,15 +94,7 @@ function StackedRow({
   defaultServices,
 }: StackedRowProps) {
   const sevThreshold = minSeverity === "all" ? 0 : minSeverity === "high" ? 1 : 2;
-  const total = serviceLatencyTotal(values);
-  const serviceSum = cumulativeServices(values);
-  const denom = Math.max(scaleMax, total, serviceSum, dispersion?.max ?? 0, 1);
-  const targetPct = target ? Math.min(100, (target / denom) * 100) : null;
-  const overTarget = target ? total > target : false;
-
-  const showRange = !!dispersion && dispersion.n >= 2 && dispersion.max > dispersion.min;
-  const minPct = showRange ? (dispersion!.min / denom) * 100 : 0;
-  const maxPct = showRange ? Math.min(100, (dispersion!.max / denom) * 100) : 0;
+  const { total, serviceSum, denom, targetPct, overTarget, showRange, minPct, maxPct } = barLayout(values, scaleMax, target, dispersion);
 
   return (
     <div>
@@ -540,15 +288,7 @@ function LatencyVisualization({
   avg: ConversationPipelineTimings;
   showRelative?: boolean;
   /** Une ligne par session sélectionnée — moyenne réelle des tours de la session. */
-  perSessionRows: Array<{
-    id: string;
-    label: string;
-    sublabel?: string;
-    avg: ConversationPipelineTimings;
-    turnCount: number;
-    dispersion?: DispersionStats | null;
-    turns?: TurnTiming[];
-  }>;
+  perSessionRows: SessionWaitRow[];
   expandedIds: Set<string>;
   onToggleExpanded: (id: string) => void;
   minSeverity?: "all" | "high" | "critical";
@@ -557,41 +297,11 @@ function LatencyVisualization({
   const expanded = expandedIds;
   const toggleExpanded = onToggleExpanded;
 
-  const avgTotal = cumulativeServices(avg);
-  const perSessionMax = perSessionRows.reduce((m, r) => {
-    const t = serviceLatencyTotal(r.avg);
-    const dispMax = r.dispersion?.max ?? 0;
-    const turnsMax = (r.turns ?? []).reduce(
-      (mm, tt) => Math.max(mm, serviceLatencyTotal(tt), cumulativeServices(tt)),
-      0,
-    );
-    return Math.max(m, t, cumulativeServices(r.avg), dispMax, turnsMax);
-  }, 0);
-  const scaleMax = Math.max(perSessionMax, avgTotal, TARGET_MS) * 1.05;
-  const allTurns = perSessionRows.flatMap(row => row.turns ?? []);
-  const observedTurns = allTurns.filter(turn => turn.latency_origin && turn.latency_origin !== "legacy_service_sum" && turn.first_sound_status === "measured");
-  const estimatedCount = allTurns.filter(turn => (!turn.latency_origin || turn.latency_origin === "legacy_service_sum") && serviceLatencyTotal(turn) > 0).length;
-  const waitsByOrigin = observedWaitStats(allTurns);
-  const onTarget = waitsByOrigin.length === 1 && waitsByOrigin[0].p50 <= TARGET_MS && waitsByOrigin[0].p95 <= TARGET_P95_MS;
-  const legacyAmbiguousTtsCount = perSessionRows
-    .flatMap((r) => r.turns ?? [])
-    .filter(hasLegacyAmbiguousTtsLatency).length;
-  const legacyAmbiguousGamilabSttCount = perSessionRows
-    .flatMap((r) => r.turns ?? [])
-    .filter(hasLegacyAmbiguousGamilabSttLatency).length;
-  const availability = useMemo(() => {
-    const turns = perSessionRows.flatMap((r) => r.turns ?? []);
-    return STEP_LABELS.map(({ key, label }) => ({
-      key,
-      label,
-      count: turns.filter((t) => (serviceLatency(t, key) ?? 0) > 0).length,
-      total: turns.length,
-      failed: key === "gm_post_ms"
-        ? turns.filter((turn) => turn.gmPostStatus === "failed" || turn.gmPostStatus === "invalid").length
-        : key === "video_ms" ? turns.filter((turn) => turn.video_status === "failed").length : 0,
-      emptyLabel: key === "gm_pre_ms" || key === "validator_ms" ? "non exécuté" : "non mesuré",
-    }));
-  }, [perSessionRows]);
+  const {
+    avgTotal, scaleMax, allTurns, observedTurns, estimatedCount, waitsByOrigin, onTarget,
+    legacyAmbiguousTtsCount, legacyAmbiguousGamilabSttCount,
+  } = waitSummary(avg, perSessionRows);
+  const availability = useMemo(() => stepAvailability(perSessionRows.flatMap((r) => r.turns ?? [])), [perSessionRows]);
 
   // Baselines (médiane / p95 / moyenne par étape) calculées une fois sur tous
   // les tours visibles. Mémoïsé pour éviter tout recalcul au hover.
@@ -809,15 +519,7 @@ function ServiceComparisonPanel({
   metric: MetricMode;
   onMetricChange: (metric: MetricMode) => void;
 }) {
-  const sorted = [...stats].sort((a, b) => (b[metric] ?? 0) - (a[metric] ?? 0));
-  const topOutliers = sorted.flatMap((s) =>
-    s.outliers.map((o) => ({
-      ...o,
-      segmentLabel: s.segmentLabel,
-      serviceProvider: s.serviceProvider,
-      model: s.model,
-    })),
-  ).sort((a, b) => b.durationMs - a.durationMs).slice(0, 5);
+  const { sorted, topOutliers } = sortServiceStats(stats, metric);
 
   return (
     <div className="border rounded-lg p-4 space-y-3">
@@ -901,41 +603,6 @@ function ServiceComparisonPanel({
   );
 }
 
-function seconds(ms: number): number {
-  return Number((ms / 1000).toFixed(2));
-}
-
-function buildEvolutionChartData(points: SegmentServiceEvolutionPoint[], serviceKeys: string[]) {
-  const bySession = new Map<string, Record<string, string | number | null>>();
-  for (const point of points) {
-    const sessionKey = point.sessionId;
-    if (!bySession.has(sessionKey)) {
-      bySession.set(sessionKey, {
-        sessionId: point.sessionId,
-        sessionLabel: point.sessionLabel,
-        sessionStartedAt: point.sessionStartedAt,
-      });
-    }
-    const row = bySession.get(sessionKey)!;
-    row[`${point.serviceKey}__min`] = seconds(point.minMs);
-    row[`${point.serviceKey}__median`] = seconds(point.medianMs);
-    row[`${point.serviceKey}__max`] = seconds(point.maxMs);
-  }
-  return [...bySession.values()].sort((a, b) => {
-    const at = typeof a.sessionStartedAt === "string" ? new Date(a.sessionStartedAt).getTime() : 0;
-    const bt = typeof b.sessionStartedAt === "string" ? new Date(b.sessionStartedAt).getTime() : 0;
-    return at - bt || String(a.sessionLabel).localeCompare(String(b.sessionLabel));
-  }).map((row, index) => {
-    row.sessionNumber = `#${index + 1}`;
-    for (const serviceKey of serviceKeys) {
-      row[`${serviceKey}__min`] ??= null;
-      row[`${serviceKey}__median`] ??= null;
-      row[`${serviceKey}__max`] ??= null;
-    }
-    return row;
-  });
-}
-
 function SegmentEvolutionChart({
   segment,
   points,
@@ -952,15 +619,10 @@ function SegmentEvolutionChart({
   onHighlightSession: (sessionId: string) => void;
 }) {
   const [hoveredSessionNumber, setHoveredSessionNumber] = useState<string | null>(null);
-  const segmentPoints = points.filter((p) => p.segmentKey === segment.key);
-  const serviceOptions = [...new Map(segmentPoints.map((p) => [p.serviceKey, p.serviceLabel])).entries()];
-  const visibleServiceKeys = selectedService === "all" ? serviceOptions.map(([key]) => key) : [selectedService].filter(Boolean);
-  const visiblePoints = segmentPoints.filter((p) => visibleServiceKeys.includes(p.serviceKey));
-  const chartData = buildEvolutionChartData(visiblePoints, visibleServiceKeys);
+  const { serviceOptions, visibleServiceKeys, visiblePoints, chartData, sessionNumberById } = segmentEvolution(points, segment.key, selectedService);
 
   const detailRows = visiblePoints;
   const colorByService = new Map(serviceOptions.map(([key], index) => [key, SERVICE_COLORS[index % SERVICE_COLORS.length]]));
-  const sessionNumberById = new Map(chartData.map((row) => [String(row.sessionId), String(row.sessionNumber)]));
   const highlightedX = highlightedSessionId ? sessionNumberById.get(highlightedSessionId) : undefined;
   const hoveredSession = chartData.find(row => row.sessionNumber === hoveredSessionNumber);
   const hoveredPoints = hoveredSession ? visiblePoints.filter(point => point.sessionId === hoveredSession.sessionId) : [];
@@ -1345,287 +1007,15 @@ function SegmentDetailSheet({
   );
 }
 
-type PeriodPreset = "all" | "24h" | "7d" | "30d" | "custom";
-type BlockerFilter = "all" | "with" | "without";
-type CharacterFilter = string;
-type SeverityFilter = "all" | "high" | "critical";
-type MetricMode = "p50" | "p95";
-type SegmentEvolutionKey = "stt_ms" | "max_ms" | "tts_ms" | "video_ms";
-
-const EVOLUTION_SEGMENTS: Array<{ key: SegmentEvolutionKey; label: string; color: string }> = [
-  { key: "stt_ms", label: "STT", color: STEP_HEX.stt_ms },
-  { key: "max_ms", label: "Personnage LLM", color: STEP_HEX.max_ms },
-  { key: "tts_ms", label: "TTS", color: STEP_HEX.tts_ms },
-  { key: "video_ms", label: "Vidéo (voix intégrée)", color: STEP_HEX.video_ms },
-];
-
-const SERVICE_COLORS = [
-  "#2563eb",
-  "#dc2626",
-  "#16a34a",
-  "#9333ea",
-  "#ea580c",
-  "#0891b2",
-  "#be123c",
-  "#4f46e5",
-];
-const DEFAULT_SELECTED_SESSION_COUNT = 8;
-
-const SEVERITY_RANK: Record<StepDiagnostic["severity"], number> = {
-  ok: 0,
-  high: 1,
-  critical: 2,
-};
-
 export default function LatencyBlockingTab() {
-  const [sessions, setSessions] = useState<SessionRow[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const loadController = useRef<AbortController | null>(null);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [focusId, setFocusId] = useState<string | null>(null);
-  const [showRelative, setShowRelative] = useState(false);
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
-  const [minSeverity, setMinSeverity] = useState<SeverityFilter>("all");
-  const [serviceMetric, setServiceMetric] = useState<MetricMode>("p50");
-  const [evolutionServiceFilters, setEvolutionServiceFilters] = useState<Record<SegmentEvolutionKey, string>>({
-    stt_ms: "all",
-    max_ms: "all",
-    tts_ms: "all",
-    video_ms: "all",
-  });
-  const [highlightedEvolutionSessionId, setHighlightedEvolutionSessionId] = useState<string | null>(null);
-  // Recent internal conversations are sandbox sessions and carry real measurements.
-  const [includeSandbox, setIncludeSandbox] = useState(true);
-
-  function changeSandboxScope(include: boolean) {
-    setSessions([]);
-    setSelectedIds(new Set());
-    setExpandedIds(new Set());
-    setFocusId(null);
-    setHasInitialized(false);
-    setIncludeSandbox(include);
-  }
-
-  function handleFocus(id: string) {
-    setFocusId(id);
-    // Coche la session si pas encore sélectionnée et déplie ses tours dans la comparaison
-    setSelectedIds((prev) => {
-      if (prev.has(id)) return prev;
-      const next = new Set(prev);
-      next.add(id);
-      return next;
-    });
-    setExpandedIds((prev) => {
-      if (prev.has(id)) return prev;
-      const next = new Set(prev);
-      next.add(id);
-      return next;
-    });
-  }
-
-  function toggleExpanded(id: string) {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  // Filters
-  const [period, setPeriod] = useState<PeriodPreset>("all");
-  const [customFrom, setCustomFrom] = useState<string>(""); // yyyy-mm-dd
-  const [customTo, setCustomTo] = useState<string>("");
-  const [minTurns, setMinTurns] = useState<number>(0);
-  const [blockerFilter, setBlockerFilter] = useState<BlockerFilter>("all");
-  const [characterFilter, setCharacterFilter] = useState<CharacterFilter>("all");
-  const [hasInitialized, setHasInitialized] = useState(false);
-
-  useEffect(() => {
-    setHasInitialized(false);
-  }, [period, customFrom, customTo, minTurns, blockerFilter, characterFilter]);
-
-  const load = useCallback(async () => {
-    loadController.current?.abort();
-    const controller = new AbortController();
-    loadController.current = controller;
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const data = await fetchAdminSessionHistory<SessionRow>({
-        columns: "id, name, started_at, ended_at, conversation_log, game_over_reason, context_type, environment_id, duration_seconds, tester_label, test_invitation_id, personnage_appele, active_character, gm_post_turn_log",
-        includeSandbox, signal: controller.signal,
-      });
-      if (!controller.signal.aborted) setSessions(data);
-    } catch (error) {
-      if (!controller.signal.aborted) setLoadError(error instanceof Error ? error.message : "Historique indisponible");
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
-    }
-  }, [includeSandbox]);
-
-  useEffect(() => {
-    void load();
-    return () => loadController.current?.abort();
-  }, [load]);
-
-  // Sync focus from URL ?session=<id> (deep link from Sessions tab)
-  const [searchParams, setSearchParams] = useSearchParams();
-  useEffect(() => {
-    const sid = searchParams.get("session");
-    if (!sid) return;
-    if (!sessions.some((s) => s.id === sid)) return;
-    setFocusId(sid);
-    setSelectedIds((prev) => {
-      if (prev.has(sid)) return prev;
-      const next = new Set(prev);
-      next.add(sid);
-      return next;
-    });
-    setExpandedIds((prev) => {
-      if (prev.has(sid)) return prev;
-      const next = new Set(prev);
-      next.add(sid);
-      return next;
-    });
-  }, [searchParams, sessions]);
-
-  const [conversationOpen, setConversationOpen] = useState(false);
-
-
-
-  const characterOptions = useMemo(() => sessionCharacterOptions(sessions), [sessions]);
-
-  const aggregates = useMemo(
-    () => sessions.map((session) => aggregateLatencySession(session, characterFilter)).filter((a) => a.turnCount > 0),
-    [characterFilter, sessions],
-  );
-
-  // Apply filters
-  const filteredAggregates = useMemo(() => {
-    const now = Date.now();
-    let fromTs: number | null = null;
-    let toTs: number | null = null;
-    if (period === "24h") fromTs = now - 24 * 3600 * 1000;
-    else if (period === "7d") fromTs = now - 7 * 24 * 3600 * 1000;
-    else if (period === "30d") fromTs = now - 30 * 24 * 3600 * 1000;
-    else if (period === "custom") {
-      if (customFrom) fromTs = new Date(customFrom + "T00:00:00").getTime();
-      if (customTo) toTs = new Date(customTo + "T23:59:59").getTime();
-    }
-    return aggregates.filter((a) => {
-      if (a.turnCount < minTurns) return false;
-      if (blockerFilter === "with" && a.blockerCount === 0) return false;
-      if (blockerFilter === "without" && a.blockerCount > 0) return false;
-      const ts = a.session.started_at ? new Date(a.session.started_at).getTime() : null;
-      if (fromTs !== null && (ts === null || ts < fromTs)) return false;
-      if (toTs !== null && (ts === null || ts > toTs)) return false;
-      return true;
-    });
-  }, [aggregates, period, customFrom, customTo, minTurns, blockerFilter]);
-
-  // Initialize selection: keep charts readable by selecting only the latest sessions.
-  useEffect(() => {
-    if (!hasInitialized && filteredAggregates.length > 0) {
-      const defaultIds = filteredAggregates.slice(0, DEFAULT_SELECTED_SESSION_COUNT).map((a) => a.session.id);
-      const requestedSession = searchParams.get("session");
-      if (requestedSession && filteredAggregates.some(a => a.session.id === requestedSession) && !defaultIds.includes(requestedSession)) defaultIds.push(requestedSession);
-      setSelectedIds(new Set(defaultIds));
-      setHighlightedEvolutionSessionId(defaultIds[0] ?? null);
-      setHasInitialized(true);
-    }
-  }, [filteredAggregates, hasInitialized, searchParams]);
-
-  // Drop selected ids that no longer pass the filter so the comparison matches what's visible
-  useEffect(() => {
-    if (!hasInitialized) return;
-    const visibleIds = new Set(filteredAggregates.map((a) => a.session.id));
-    setSelectedIds((prev) => {
-      let changed = false;
-      const next = new Set<string>();
-      for (const id of prev) {
-        if (visibleIds.has(id)) next.add(id);
-        else changed = true;
-      }
-      if (changed && highlightedEvolutionSessionId && !visibleIds.has(highlightedEvolutionSessionId)) {
-        setHighlightedEvolutionSessionId(next.values().next().value ?? null);
-      }
-      return changed ? next : prev;
-    });
-  }, [filteredAggregates, hasInitialized, highlightedEvolutionSessionId]);
-
-  const selectedAggregates = useMemo(
-    () => filteredAggregates.filter((a) => selectedIds.has(a.session.id)),
-    [filteredAggregates, selectedIds],
-  );
-
-  const comparison = useMemo(() => aggregateLatencySessions(selectedAggregates), [selectedAggregates]);
-  const selectedLatencySegments = useMemo(() => {
-    return selectedAggregates.flatMap((a) =>
-      a.turns.flatMap((turn) =>
-        buildLatencySegmentsFromPipeline({
-          sessionId: turn.sessionId,
-          sessionLabel: sessionLabel(a.session),
-          sessionStartedAt: a.session.started_at,
-          turnIndex: turn.index,
-          pipeline: turn,
-          services: turn.segmentServices as Partial<Record<LatencySegmentKey, LatencyServiceInfo>> | undefined,
-
-        }),
-      ),
-    );
-  }, [selectedAggregates]);
-  const serviceStats = useMemo(() => {
-    const segments = selectedLatencySegments;
-    return computeSegmentServiceStats(segments).filter((s) =>
-      s.segmentKey === "stt_ms" || s.segmentKey === "max_ms" || s.segmentKey === "tts_ms" || s.segmentKey === "video_ms" || s.segmentKey === "rag_ms",
-    );
-  }, [selectedLatencySegments]);
-  const evolutionPoints = useMemo(
-    () => computeSegmentServiceEvolution(selectedLatencySegments).filter((p) =>
-      p.segmentKey === "stt_ms" || p.segmentKey === "max_ms" || p.segmentKey === "tts_ms" || p.segmentKey === "video_ms",
-    ),
-    [selectedLatencySegments],
-  );
-  const focused = aggregates.find((a) => a.session.id === focusId) ?? null;
-
-  function setEvolutionFilter(segment: SegmentEvolutionKey, value: string) {
-    setEvolutionServiceFilters((prev) => ({ ...prev, [segment]: value }));
-  }
-
-  function toggleId(id: string) {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      if (next.has(id)) setHighlightedEvolutionSessionId(id);
-      else if (highlightedEvolutionSessionId === id) setHighlightedEvolutionSessionId(next.values().next().value ?? null);
-      return next;
-    });
-  }
-  function selectAll() {
-    const ids = filteredAggregates.map((a) => a.session.id);
-    setSelectedIds(new Set(ids));
-    setHighlightedEvolutionSessionId(ids[0] ?? null);
-  }
-  function selectNone() {
-    setSelectedIds(new Set());
-    setHighlightedEvolutionSessionId(null);
-  }
-  function resetFilters() {
-    setPeriod("all");
-    setCustomFrom("");
-    setCustomTo("");
-    setMinTurns(0);
-    setBlockerFilter("all");
-    setCharacterFilter("all");
-  }
-  const allSelected =
-    filteredAggregates.length > 0 && selectedIds.size === filteredAggregates.length;
-  const filtersActive =
-    period !== "all" || minTurns > 0 || blockerFilter !== "all" || characterFilter !== "all" || !!customFrom || !!customTo;
-  const hiddenCount = aggregates.length - filteredAggregates.length;
+  const {
+    sessions, loading, loadError, load, selectedIds, focusId, setFocusId, handleFocus, showRelative, setShowRelative, expandedIds, toggleExpanded,
+    minSeverity, setMinSeverity, serviceMetric, setServiceMetric, evolutionServiceFilters, setEvolutionFilter, highlightedEvolutionSessionId,
+    setHighlightedEvolutionSessionId, includeSandbox, changeSandboxScope, period, setPeriod, customFrom, setCustomFrom, customTo, setCustomTo,
+    minTurns, setMinTurns, blockerFilter, setBlockerFilter, characterFilter, setCharacterFilter, setHasInitialized, conversationOpen,
+    setConversationOpen, characterOptions, aggregates, filteredAggregates, selectedAggregates, comparison, serviceStats, evolutionPoints, focused,
+    toggleId, selectAll, selectNone, resetFilters, allSelected, filtersActive, hiddenCount,
+  } = useLatencyBlocking();
 
   return (
     <div className="space-y-4">
@@ -1915,23 +1305,7 @@ export default function LatencyBlockingTab() {
                   minSeverity={minSeverity}
                   expandedIds={expandedIds}
                   onToggleExpanded={toggleExpanded}
-                  perSessionRows={selectedAggregates.map((a) => ({
-                    id: a.session.id,
-                    label: sessionLabel(a.session),
-                    sublabel: `${a.turnCount} tour(s)${
-                      a.session.started_at
-                        ? " · " + new Date(a.session.started_at).toLocaleDateString("fr-CH")
-                        : ""
-                    }${a.session.name ? " · " + a.session.id.slice(0, 8) : ""}`,
-                    avg: a.avg,
-                    turnCount: a.turnCount,
-                    dispersion: computeDispersion(
-                      a.turns
-                        .map(serviceLatencyTotal)
-                        .filter((v) => v > 0),
-                    ),
-                    turns: a.turns,
-                  }))}
+                  perSessionRows={sessionWaitRows(selectedAggregates)}
                 />
                 <div className="mt-4">
                   <ServiceComparisonPanel

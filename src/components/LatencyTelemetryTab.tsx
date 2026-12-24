@@ -1,6 +1,5 @@
 import { VoiceTurnDiagnostics } from "./VoiceTurnDiagnostics";
 import { LatencyDashboard } from "./latency/LatencyDashboard";
-import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -29,22 +28,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import {
-  evaluateCanaryReadiness,
-  INTERNAL_CANARY_THRESHOLDS,
-  type CanaryCheckStatus,
-} from "@/services/releaseReadiness";
-import {
-  loadInternalLatencyComparison,
-  loadPosthogLatencyStats,
-  type InternalLatencyComparison,
-  type PosthogLatencyStats,
-  type PosthogPeriod,
-  type PosthogSlowTurn,
-  type PosthogTimelinePoint,
-} from "@/services/posthogLatencyStats";
+import type { CanaryCheckStatus } from "@/services/releaseReadiness";
+import type { InternalLatencyComparison, PosthogLatencyStats, PosthogPeriod } from "@/services/posthogLatencyStats";
+import { POSTHOG_DASHBOARD_URL, type ProviderKey } from "@/components/admin/telemetry/telemetryChoices";
+import { fmtMs, fmtRate, shortId } from "@/components/admin/telemetry/telemetryText";
+import { useLatencyTelemetry, type TimelineMetric } from "@/components/admin/telemetry/useLatencyTelemetry";
 
-const POSTHOG_DASHBOARD_URL = "https://eu.posthog.com/project/137897/dashboard";
 const ALL_FILTER_VALUE = "__all__";
 
 const PERIODS: Array<{ key: PosthogPeriod; label: string }> = [
@@ -55,34 +44,13 @@ const PERIODS: Array<{ key: PosthogPeriod; label: string }> = [
 ];
 
 const FILTER_CONFIG = [
-  { key: "character", label: "Personnage", providerKey: "characters" },
-  { key: "model", label: "Modèle personnage", providerKey: "models" },
-  { key: "stt", label: "STT", providerKey: "stt" },
-  { key: "tts", label: "TTS", providerKey: "tts" },
-  { key: "video", label: "Service vidéo", providerKey: "video" },
-  { key: "browser", label: "Navigateur", providerKey: "browsers" },
-  { key: "device", label: "Appareil", providerKey: "devices" },
-] as const;
-
-type FilterKey = (typeof FILTER_CONFIG)[number]["key"];
-type ProviderKey = (typeof FILTER_CONFIG)[number]["providerKey"];
-type FilterState = Record<FilterKey, string>;
-type FilterOptions = Record<FilterKey, string[]>;
-type TimelineMetric = "responseReady" | "firstSound" | "endToEnd";
-
-const EMPTY_FILTERS: FilterState = { character: "", model: "", stt: "", tts: "", video: "", browser: "", device: "" };
-const EMPTY_FILTER_OPTIONS: FilterOptions = { character: [], model: [], stt: [], tts: [], video: [], browser: [], device: [] };
-
-const LATENCY_STAGES = [
-  { key: "responseReady", label: "Texte prêt" },
-  { key: "firstSound", label: "Premier son" },
-  { key: "endToEnd", label: "End-to-end" },
+  { key: "character", label: "Personnage" },
+  { key: "model", label: "Modèle personnage" },
   { key: "stt", label: "STT" },
-  { key: "rag", label: "RAG" },
-  { key: "max", label: "Personnage LLM" },
-  { key: "tts", label: "TTS fournisseur" },
-  { key: "video", label: "Vidéo (voix intégrée)" },
-  { key: "gmPost", label: "GM post-tour (hors attente)" },
+  { key: "tts", label: "TTS" },
+  { key: "video", label: "Service vidéo" },
+  { key: "browser", label: "Navigateur" },
+  { key: "device", label: "Appareil" },
 ] as const;
 
 const CHART_COLORS = [
@@ -103,53 +71,10 @@ const PROVIDER_LABELS: Record<ProviderKey, string> = {
   characters: "Personnages",
 };
 
-function fmtMs(value: number | null): string {
-  if (value == null) return "non mesuré";
-  return value < 1000 ? `${Math.round(value)} ms` : `${(value / 1000).toFixed(2)} s`;
-}
-
-function fmtRate(value: number | null): string {
-  return value == null ? "non mesuré" : `${(value * 100).toFixed(2)} %`;
-}
-
-function localPeriodRange(period: PosthogPeriod, from: string, to: string): PosthogLatencyStats["period"] | null {
-  const end = period === "custom" ? new Date(to) : new Date();
-  const start = period === "custom" ? new Date(from) : new Date(end);
-  if (!Number.isFinite(end.getTime()) || !Number.isFinite(start.getTime())) return null;
-  if (period === "24h") start.setHours(start.getHours() - 24);
-  if (period === "7d") start.setDate(start.getDate() - 7);
-  if (period === "30d") start.setDate(start.getDate() - 30);
-  if (start >= end) return null;
-  return { key: period, from: start.toISOString(), to: end.toISOString() };
-}
-
-function shortId(value: string | null): string {
-  if (!value) return "—";
-  return value.length > 10 ? `${value.slice(0, 6)}…${value.slice(-4)}` : value;
-}
-
 function statusClass(status: CanaryCheckStatus): string {
   if (status === "pass") return "border-emerald-600/50 text-emerald-400";
   if (status === "fail") return "border-red-600/50 text-red-400";
   return "border-amber-600/50 text-amber-300";
-}
-
-function mergeFilterOptions(
-  current: FilterOptions,
-  providers: PosthogLatencyStats["providers"],
-): FilterOptions {
-  const next = { ...current };
-  for (const config of FILTER_CONFIG) {
-    const incoming = (providers[config.providerKey] ?? []).map((item) => item.key);
-    next[config.key] = [...new Set([...current[config.key], ...incoming])].sort((left, right) => left.localeCompare(right));
-  }
-  return next;
-}
-
-function timelineValue(point: PosthogTimelinePoint, metric: TimelineMetric, percentile: "P50" | "P95") {
-  if (metric === "responseReady") return percentile === "P50" ? point.responseReadyP50 : point.responseReadyP95;
-  if (metric === "firstSound") return percentile === "P50" ? point.firstSoundP50 : point.firstSoundP95;
-  return percentile === "P50" ? point.endToEndP50 : point.endToEndP95;
 }
 
 function SummaryCard({
@@ -207,138 +132,13 @@ export default function LatencyTelemetryTab({
   /** Dev preview only: skips the internal read. */
   initialInternal?: InternalLatencyComparison;
 }) {
-  const [period, setPeriod] = useState<PosthogPeriod>("24h");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [filters, setFilters] = useState<FilterState>(EMPTY_FILTERS);
-  const [filterOptions, setFilterOptions] = useState<FilterOptions>(EMPTY_FILTER_OPTIONS);
-  const [stats, setStats] = useState<PosthogLatencyStats | null>(() => initialStats ?? null);
-  const [internal, setInternal] = useState<InternalLatencyComparison | null>(() => initialInternal ?? null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [costBudget, setCostBudget] = useState("");
-  const [timelineMetric, setTimelineMetric] = useState<TimelineMetric>("endToEnd");
-  const [providerDimension, setProviderDimension] = useState<ProviderKey>("models");
-  const [selectedSlowTurn, setSelectedSlowTurn] = useState<PosthogSlowTurn | null>(null);
-  const [includeSandbox, setIncludeSandbox] = useState(false);
+  const {
+    period, setPeriod, from, setFrom, to, setTo, filters, setFilters, filterOptions, includeSandbox, setIncludeSandbox,
+    stats, internal, loading, error, load, resetFilters, activeFilterCount, costBudget, setCostBudget,
+    timelineMetric, setTimelineMetric, providerDimension, setProviderDimension, selectedSlowTurn, setSelectedSlowTurn, canary, comparison,
+    latencyChartData, timelineChartData, providerChartData, blockerChartData, actionChartData, v2Period,
+  } = useLatencyTelemetry({ initialStats, initialInternal });
 
-  const load = useCallback(async (requestedFilters: FilterState = filters) => {
-    setLoading(true);
-    setError(null);
-    const requestedDimensions = Object.fromEntries(Object.entries(requestedFilters).filter(([, value]) => value.trim()));
-    let posthog: PosthogLatencyStats | null = initialStats ?? null;
-    if (!posthog) {
-      try {
-        posthog = await loadPosthogLatencyStats({
-        period,
-        ...(period === "custom" ? { from: from ? new Date(from).toISOString() : undefined, to: to ? new Date(to).toISOString() : undefined } : {}),
-        filters: requestedDimensions,
-        include_sandbox: includeSandbox,
-      });
-      } catch (loadError) {
-        setError(loadError instanceof Error ? loadError.message : String(loadError));
-      }
-    }
-    if (posthog) {
-      setStats(posthog);
-      setFilterOptions((current) => mergeFilterOptions(current, posthog.providers));
-      setSelectedSlowTurn(null);
-    } else {
-      setStats(null);
-    }
-    const fallbackPeriod = localPeriodRange(period, from, to);
-    const internalScope = posthog
-      ? { period: posthog.period, turnIds: posthog.turnIds }
-      : fallbackPeriod
-        ? { period: fallbackPeriod, turnIds: [] }
-        : null;
-    if (initialInternal) {
-      setFilterOptions((current) => mergeFilterOptions(current, initialInternal.providers));
-    } else if (internalScope) {
-      try {
-        const internalResult = await loadInternalLatencyComparison(internalScope, {
-          filters: requestedDimensions,
-          includeSandbox,
-        });
-        setInternal(internalResult);
-        setFilterOptions((current) => mergeFilterOptions(current, internalResult.providers));
-      } catch (comparisonError) {
-        console.warn("[Latency AVA] internal measurements unavailable", comparisonError);
-        setInternal(null);
-      }
-    } else {
-      setInternal(null);
-    }
-    setLoading(false);
-  }, [filters, from, includeSandbox, initialInternal, initialStats, period, to]);
-
-  useEffect(() => {
-    if (initialStats) setFilterOptions((current) => mergeFilterOptions(current, initialStats.providers));
-    // A preset period reloads at once; a custom range waits for "Appliquer".
-    if (period === "custom") return;
-    void load();
-  }, [includeSandbox, period]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const canary = useMemo(() => (stats || internal) ? evaluateCanaryReadiness({
-    sessionCount: internal ? internal.sessionCount : stats?.totals.sessions ?? 0,
-    turnCount: internal ? internal.turnCount : stats?.totals.turns ?? 0,
-    p95FirstSoundMs: internal ? internal.p95FirstSoundMs : stats?.latency.firstSound.p95 ?? null,
-    turnErrorRate: internal ? internal.errorRate : stats?.totals.errorRate ?? null,
-    persistenceRate: internal?.persistenceRate ?? null,
-    costPerSessionUsd: internal?.costPerSessionUsd ?? null,
-  }, {
-    ...INTERNAL_CANARY_THRESHOLDS,
-    maximumCostPerSessionUsd: costBudget ? Number(costBudget) : null,
-  }) : null, [costBudget, internal, stats]);
-
-  const comparison = stats && internal ? [
-    { label: "Tours", posthog: String(stats.totals.turns), internal: String(internal.turnCount) },
-    { label: "Taux d’erreur", posthog: fmtRate(stats.totals.errorRate), internal: fmtRate(internal.errorRate) },
-    { label: "p50 texte prêt", posthog: fmtMs(stats.latency.responseReady.p50), internal: fmtMs(internal.p50ResponseReadyMs) },
-    { label: "p95 texte prêt", posthog: fmtMs(stats.latency.responseReady.p95), internal: fmtMs(internal.p95ResponseReadyMs) },
-    { label: "p50 premier son", posthog: fmtMs(stats.latency.firstSound.p50), internal: fmtMs(internal.p50FirstSoundMs) },
-    { label: "p95 premier son", posthog: fmtMs(stats.latency.firstSound.p95), internal: fmtMs(internal.p95FirstSoundMs) },
-  ] : [];
-
-  const activeFilterCount = Object.values(filters).filter(Boolean).length;
-  const latencyChartData = useMemo(() => stats ? LATENCY_STAGES.map((stage) => ({
-    label: stage.label,
-    p50: stats.latency[stage.key]?.p50 ?? null,
-    p95: stats.latency[stage.key]?.p95 ?? null,
-    measured: stats.latency[stage.key]?.measured ?? 0,
-  })) : [], [stats]);
-  const timelineChartData = useMemo(() => (stats?.timeline ?? []).map((point) => ({
-    timestamp: new Date(point.timestamp).toLocaleString("fr-FR", {
-      day: "2-digit",
-      month: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
-    p50: timelineValue(point, timelineMetric, "P50"),
-    p95: timelineValue(point, timelineMetric, "P95"),
-    turns: point.turns,
-  })), [stats, timelineMetric]);
-  const providerChartData = stats?.providers[providerDimension] ?? [];
-  const blockerChartData = (stats?.blockers ?? []).slice(0, 8);
-  const actionChartData = stats ? [
-    { label: "Vidéos recommandées", count: stats.actions.cinematics.recommended },
-    { label: "Vidéos jouées", count: stats.actions.cinematics.played },
-    { label: "Vidéos passées", count: stats.actions.cinematics.skipped },
-    { label: "Handoffs proposés", count: stats.actions.handoffs.proposed },
-    { label: "Handoffs acceptés", count: stats.actions.handoffs.accepted },
-    { label: "Handoffs refusés", count: stats.actions.handoffs.refused },
-    { label: "Handoffs exécutés", count: stats.actions.handoffs.executed },
-    { label: "Handoffs bloqués", count: stats.actions.handoffs.blocked },
-  ] : [];
-
-  const resetFilters = () => {
-    const empty = { ...EMPTY_FILTERS };
-    setFilters(empty);
-    void load(empty);
-  };
-
-  const v2Period = useMemo(() => stats?.period ?? localPeriodRange(period, from, to)
-    ?? { from: new Date(Date.now() - 86400000).toISOString(), to: new Date().toISOString() }, [stats?.period, period, from, to]);
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">

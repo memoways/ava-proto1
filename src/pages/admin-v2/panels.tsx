@@ -1,6 +1,5 @@
 import { lazy, type ComponentType, type ReactNode } from "react";
 import type { SessionRow } from "@/components/admin/SessionsTab";
-import { EmbeddingsPanel } from "@/components/admin/frame/EmbeddingsPanel";
 import type { useEmbeddings } from "@/components/admin/frame/useEmbeddings";
 import type { useNotionSync } from "@/components/admin/frame/useNotionSync";
 import type { useOutputMode } from "@/components/admin/frame/useOutputMode";
@@ -9,6 +8,8 @@ import type { useOutputMode } from "@/components/admin/frame/useOutputMode";
 export interface PanelState {
   production: boolean;
   sessions: SessionRow[];
+  /** The list was received at least once. */
+  sessionsRead: boolean;
   sessionLoadError: string | null;
   selectedSessionId: string | null;
   loadSessions: () => void;
@@ -23,15 +24,13 @@ const plain = (load: () => Promise<{ default: ComponentType }>) => {
   return () => <Panel />;
 };
 
-const SessionsTab = lazy(() => import("@/components/admin/SessionsTab"));
-const QuestionnairesTab = lazy(() => import("@/components/admin/QuestionnairesTab"));
+const SessionsPage = lazy(() => import("./sessions/SessionsPage"));
+const QuestionnairesPage = lazy(() => import("./questionnaires/QuestionnairesPage"));
 const AccessPage = lazy(() => import("./access/AccessPage"));
 const CockpitPage = lazy(() => import("./cockpit/CockpitPage"));
 const NotionSyncPage = lazy(() => import("./characters/NotionSyncPage"));
 const DevicesPage = lazy(() => import("./devices/DevicesPage"));
-const IncidentAlertsPanel = lazy(() => import("@/components/admin/IncidentAlertsPanel"));
-const AlertsTab = lazy(() => import("@/components/admin/AlertsTab"));
-const LLMConfigTab = lazy(() => import("@/components/LLMConfigTab"));
+const FragmentsPage = lazy(() => import("./models/FragmentsPage"));
 
 /** The current panels in the look of the new admin, and the pages already redone (./decisions, ./festival). One entry for each tab of `adminNavigation.ts` and each page of its own (`OWN_ADMIN_V2_TABS`). */
 export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => ReactNode>> = {
@@ -51,32 +50,29 @@ export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => Rea
   devices: ({ output }) => <DevicesPage {...output} />,
   locales: plain(() => import("./locales/LocalesPage")),
   "test-invitations": ({ production }) => <AccessPage production={production} />,
-  sessions: ({ sessions, sessionLoadError, selectedSessionId, openSession, loadSessions }) => (
-    <>
-      {sessionLoadError && <p role="alert" className="text-sm text-destructive">{sessionLoadError}. L’historique affiché peut être incomplet.</p>}
-      <SessionsTab sessions={sessions} selectedSessionId={selectedSessionId} onSelectSession={openSession} onRefresh={loadSessions} />
-    </>
+  sessions: ({ sessions, sessionsRead, sessionLoadError, selectedSessionId, openSession, loadSessions }) => (
+    <SessionsPage sessions={sessions} alreadyRead={sessionsRead} loadError={sessionLoadError} selectedSessionId={selectedSessionId} onSelectSession={openSession} onRefresh={loadSessions} />
   ),
-  questionnaires: ({ sessions, loadSessions }) => <QuestionnairesTab sessions={sessions} onRefresh={loadSessions} />,
+  questionnaires: ({ sessions, sessionsRead, sessionLoadError, loadSessions }) => <QuestionnairesPage sessions={sessions} alreadyRead={sessionsRead} loadError={sessionLoadError} onRefresh={loadSessions} />,
   "video-decisions": plain(() => import("./decisions/VideoDecisionsPage")),
-  alerts: () => <><IncidentAlertsPanel /><AlertsTab /></>,
-  latency: plain(() => import("@/components/LatencyBlockingTab")),
-  "latency-telemetry": plain(() => import("@/components/LatencyTelemetryTab")),
-  usage: plain(() => import("@/components/admin/LLMUsageTab")),
-  "voice-usage": plain(() => import("@/components/admin/VoiceUsageTab")),
-  "avatar-usage": plain(() => import("@/components/admin/StreamingAvatarUsageTab")),
+  alerts: plain(() => import("./alerts/AlertsPage")),
+  latency: plain(() => import("./latency/LatencyPage")),
+  "latency-internes": plain(() => import("./telemetry/InternalTelemetryPage")),
+  "latency-telemetry": plain(() => import("./telemetry/PosthogLatencyPage")),
+  usage: plain(() => import("./costs/ModelCostsPage")),
+  "voice-usage": plain(() => import("./costs/VoiceCostsPage")),
+  "avatar-usage": plain(() => import("./costs/AvatarCostsPage")),
   "modes-test": plain(() => import("./testModes/TestModesPage")),
-  "speech-workshop": plain(() => import("@/components/SpeechIntentWorkshop")),
-  "max-test": plain(() => import("@/components/RAGLabTab")),
-  pipeline: plain(() => import("@/components/PipelineTraceTab")),
-  "eval-judge": plain(() => import("@/components/admin/EvalJudgeTab")),
-  voice: plain(() => import("@/components/TTSConfigTab")),
-  stt: plain(() => import("@/components/STTConfigTab")),
-  "streaming-avatar": plain(() => import("@/components/StreamingAvatarConfigTab")),
-  // Opening the new admin saves nothing: this panel otherwise rewrites the settings it reads.
-  llm: () => <LLMConfigTab readOnlyLoad />,
-  rag: plain(() => import("@/components/RAGConfigTab")),
-  embeddings: ({ embeddings }) => <EmbeddingsPanel {...embeddings} />,
+  "speech-workshop": plain(() => import("./trials/VoiceTrialsPage")),
+  "max-test": plain(() => import("./trials/MemoryTrialsPage")),
+  pipeline: plain(() => import("./traces/TracesPage")),
+  "eval-judge": plain(() => import("./traces/ScoringPage")),
+  voice: plain(() => import("./voices/VoicePage")),
+  stt: plain(() => import("./voices/ListeningPage")),
+  "streaming-avatar": plain(() => import("./avatars/AvatarsPage")),
+  llm: plain(() => import("./models/ModelsPage")),
+  rag: plain(() => import("./models/MemoryPage")),
+  embeddings: ({ embeddings }) => <FragmentsPage {...embeddings} />,
   "sandbox-guide": plain(() => import("./help/GuidePage")),
   architecture: plain(() => import("./help/CallDiagramPage")),
   validator: plain(() => import("./help/OldValidatorPage")),
