@@ -12,9 +12,10 @@ import { ENVIRONMENTS } from "@/services/environmentContext";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
+import { incidentEnd, incidentTitle, moment } from "@/components/admin/alerts/incidentText";
 import {
   INCIDENT_BOUNDS, clampIncidentNumber, incidentDefaults, loadIncidentReport, saveIncidentSettings, sendTestAlert,
-  type Incident, type IncidentNumberKey, type IncidentReport, type IncidentSettings,
+  type IncidentNumberKey, type IncidentReport, type IncidentSettings,
 } from "@/services/incidentAlerts";
 
 const REFRESH_MS = 30_000;
@@ -26,20 +27,6 @@ const FIELDS: Array<{ key: IncidentNumberKey; label: string; help: string }> = [
   { key: "videoCalls", label: "Appels qui perdent la vidéo", help: "Ils continuent en voix." },
   { key: "videoMinutes", label: "En combien de minutes", help: "Pour ces coupures vidéo." },
 ];
-
-const SUBJECTS: Record<string, string> = {
-  llm: "Modèle en panne", llm_side: "Mémoire et images en panne", rate_limit: "Limite de requêtes atteinte", volume: "Volume de demandes anormal", tts: "Voix en panne", stt: "Transcription en panne",
-};
-
-function incidentTitle(incident: Incident): string {
-  return incident.kind === "muted" ? "Personnage muet" : incident.kind === "video" ? "Vidéo coupée" : SUBJECTS[incident.subject] ?? incident.subject;
-}
-function incidentEnd(incident: Incident): string {
-  if (!incident.closedAt) return "en cours";
-  if (incident.outcome === "recovered") return "terminé";
-  return incident.outcome === "expired" ? "fin inconnue, aucun appel ensuite" : "alertes éteintes";
-}
-const moment = (iso: string) => new Date(iso).toLocaleString("fr-CH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default function IncidentAlertsPanel() {
   const { environmentId } = useAdminEnvironment();

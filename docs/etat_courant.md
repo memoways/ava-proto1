@@ -1,3 +1,10 @@
+**Nouvel admin, étape 1 : Diffusion et Cockpit (24 décembre, sur main, non publié)** :
+Cockpit (`/admin/cockpit`, première page du nouvel admin), Accès & invitations, Appareils et Langues refaites. Même logique et même objet
+enregistré que l'admin classique, par des hooks partagés ; barre d'enregistrement avec les changements avant → après. Le Cockpit dit
+toujours quand une lecture a échoué. « Voix partout » relit le budget avant d'écrire, dans les deux admins. CSS du joueur identique.
+**Non vu** : vraie tablette, lecteur d'écran, vraies données. **À faire** : étape 2, selon le
+[tableau d'avancement](prompt_admin_v2_jusqu_au_bout.md).
+
 **Nouvel admin, harmonisation sur la maquette V4 (23 décembre, en ligne : constaté le 24, admin classique toujours par défaut et inchangé)** :
 habillage commun des 38 panneaux ; **Décisions vidéo** (une couleur par thème, une seule échelle, chiffres en tableau) et **Festival &
 places** (l'état d'abord, les 18 réglages repliés par sujet) refaites. Même logique que l'admin classique, par des hooks partagés ; même objet

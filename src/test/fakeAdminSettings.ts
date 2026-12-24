@@ -95,7 +95,7 @@ function rpc(name: string, args: { p_environment_id: string }) {
   if (failingReads(key, [args.p_environment_id])) return Promise.resolve({ data: null, error: { message: "lecture refusée" } });
   const stored = (fakeRow(key, args.p_environment_id) ?? fakeRow(key, "prod") ?? {}) as Record<string, unknown>;
   const settings = Object.fromEntries(Object.entries(defaults).map(([field, value]) => [field, field in stored ? stored[field] : value]));
-  return Promise.resolve({ data: { settings, days: [], totals: {}, cost: {}, incidents: [], watching: true, lastError: null }, error: null });
+  return Promise.resolve({ data: { settings, days: [], totals: {}, cost: { totalUsd: 0 }, videoMinutesToday: 0, videoBlock: null, incidents: [], watching: true, lastError: null }, error: null });
 }
 
 export const fakeSupabase = {

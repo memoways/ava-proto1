@@ -9,8 +9,11 @@ import {
   resolveAdminPath,
 } from "@/services/adminNavigation";
 
-/** Which page the address names. Both admins read the same addresses, with the same redirections. */
-export function useAdminLocation() {
+/**
+ * Which page the address names. Both admins read the same addresses, with the same redirections.
+ * `ownTab`: the pages only the new admin has (`adminV2Menu.ts`); the current admin does not know them.
+ */
+export function useAdminLocation(ownTab?: (pathname: string) => string | null) {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -20,12 +23,14 @@ export function useAdminLocation() {
   const legacyTab = searchParams.get("tab");
   const requestedLocation = legacyTab ? findAdminTab(legacyTab) : null;
   const defaultLocation = findAdminTab(DEFAULT_ADMIN_TAB)!;
-  const activeGroup = requestedLocation?.group.id ?? pathLocation?.group ?? defaultLocation.group.id;
-  const activeTab = requestedLocation?.tab.id ?? pathLocation?.tab ?? defaultLocation.tab.id;
+  const own = legacyTab ? null : ownTab?.(location.pathname) ?? null;
+  const activeGroup = own ? "" : requestedLocation?.group.id ?? pathLocation?.group ?? defaultLocation.group.id;
+  const activeTab = own ?? requestedLocation?.tab.id ?? pathLocation?.tab ?? defaultLocation.tab.id;
   const selectedSessionId = activeTab === "sessions" ? pathLocation?.sessionId ?? null : null;
 
   // Canonicaliser les anciennes URL ?tab=... et les chemins admin incomplets/inconnus.
   useEffect(() => {
+    if (own) return;
     if (requestedLocation) {
       const nextParams = new URLSearchParams(searchParams);
       nextParams.delete("tab");
@@ -44,7 +49,7 @@ export function useAdminLocation() {
     if (movedPath || !pathLocation) {
       navigate({ pathname: movedPath ?? adminTabPath(DEFAULT_ADMIN_TAB), search: searchParams.toString() }, { replace: true });
     }
-  }, [legacyTab, location.pathname, movedPath, navigate, pathLocation, requestedLocation, searchParams]);
+  }, [legacyTab, location.pathname, movedPath, navigate, own, pathLocation, requestedLocation, searchParams]);
 
   const navigateToTab = (tabId: string) => navigate(adminTabPath(tabId));
   const openSession = (sessionId: string | null) => navigate(sessionId ? adminSessionPath(sessionId) : adminTabPath("sessions"));

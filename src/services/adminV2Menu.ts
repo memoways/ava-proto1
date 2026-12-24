@@ -1,6 +1,8 @@
+import { adminTabPath } from "@/services/adminNavigation";
+
 /**
  * Menu of the new admin (docs/plan_admin_v2.md). Only the order and the names are new: each entry
- * points to a tab of `adminNavigation.ts`, whose address does not change.
+ * points to a tab of `adminNavigation.ts`, whose address does not change, or to a page of its own (`OWN_PATHS`).
  * Kept apart from `adminNavigation.ts`, which the player downloads.
  */
 export type AdminV2Group = "Expérience" | "Diffusion" | "Retours" | "Surveillance" | "Tests internes" | "Moteurs";
@@ -21,7 +23,7 @@ export const ADMIN_V2_GROUPS: readonly AdminV2Group[] = ["Expérience", "Diffusi
 export const ADMIN_V2_FOLDED_GROUPS: readonly AdminV2Group[] = ["Tests internes", "Moteurs"];
 
 export const ADMIN_V2_MENU: readonly AdminV2Page[] = [
-  { id: "cockpit", title: "Cockpit", description: "L’état du jeu en ce moment.", tabs: [] },
+  { id: "cockpit", title: "Cockpit", description: "L’état du jeu en ce moment.", tabs: [{ id: "cockpit", label: "Cockpit" }] },
   { id: "personnages", title: "Personnages", group: "Expérience", description: "Qui peut être appelé, sa voix, son caractère, sa vidéo et sa fiche.", tabs: [
     { id: "character-runtime", label: "Réglages" },
     { id: "character-editor", label: "Fiches" },
@@ -83,6 +85,21 @@ export const ADMIN_V2_MENU: readonly AdminV2Page[] = [
 
 /** Pages with something to show today. */
 export const SHOWN_ADMIN_V2_PAGES = ADMIN_V2_MENU.filter((page) => page.tabs.length > 0);
+
+/** Pages the current admin does not have: it opens its first page at these addresses. */
+const OWN_PATHS: Readonly<Record<string, string>> = { cockpit: "/admin/cockpit" };
+export const OWN_ADMIN_V2_TABS: readonly string[] = Object.keys(OWN_PATHS);
+
+/** The new admin opens on the Cockpit. */
+export function ownAdminV2Tab(pathname: string): string | null {
+  const path = pathname.replace(/\/+$/, "");
+  if (path === "/admin") return "cockpit";
+  return OWN_ADMIN_V2_TABS.find((tab) => OWN_PATHS[tab] === path) ?? null;
+}
+
+export function adminV2TabPath(tabId: string): string {
+  return OWN_PATHS[tabId] ?? adminTabPath(tabId);
+}
 
 export function adminV2PageOf(tabId: string): AdminV2Page {
   const page = ADMIN_V2_MENU.find((candidate) => candidate.tabs.some((tab) => tab.id === tabId));

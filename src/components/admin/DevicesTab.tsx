@@ -1,41 +1,26 @@
-import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Loader2, MonitorSmartphone } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DEVICE_CLASSES, DEVICE_CLASS_LABELS, type DeviceClass } from "@/services/deviceClass";
+import { DEVICE_CLASSES, DEVICE_CLASS_LABELS } from "@/services/deviceClass";
 import {
   DEVICE_TTS_PROVIDERS,
   TTS_PROVIDER_LABELS,
   VOICE_CHARACTERS,
-  dropRedundantLegacyVoices,
-  getDeviceServices,
-  isLegacyDeviceServices,
-  legacyVoiceConflicts,
-  loadDeviceServicesRawFromDB,
-  saveDeviceServicesToDB,
   type DeviceOutputChoice,
-  type DeviceServiceSettings,
-  type DeviceServicesSettings,
   type VoiceCharacter,
 } from "@/services/deviceServices";
 import type { TTSProviderId } from "@/services/tts/types";
-import { getCharacterVoices, loadCharacterVoicesFromDB, type CharacterVoiceCatalogue } from "@/services/tts/characterVoices";
-import { getActiveProviderId, loadActiveProviderFromDB, setActiveProvider } from "@/services/tts/providerSettings";
-import { getSTTSettings, loadSTTSettingsFromDB } from "@/services/stt/settings";
-import { getSTTProviderDefinition } from "@/services/stt/registry";
 import { adminTabPath } from "@/services/adminNavigation";
 import { shortVoiceId } from "@/services/effectiveVoice";
 import {
   SELECTABLE_STREAMING_AVATAR_PROVIDERS,
   type SelectableStreamingAvatarProvider,
 } from "../../../supabase/functions/_shared/streamingAvatarRequest";
-import { EffectiveVoiceLine, useVoiceProfiles } from "@/components/admin/EffectiveVoiceSummary";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
+import { EffectiveVoiceLine } from "@/components/admin/EffectiveVoiceSummary";
+import { useDeviceSettings } from "@/components/admin/devices/useDeviceSettings";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 
 const OUTPUT_LABELS: Record<DeviceOutputChoice, string> = {
   settings: "Suivre l'interrupteur Voix seule / Avatar vidéo",
@@ -63,100 +48,10 @@ const OWN_VOICE = "own";
  * will really be played (same function as the experience). Read when each call starts.
  */
 export default function DevicesTab() {
-  const [value, setValue] = useState<DeviceServicesSettings>(getDeviceServices);
-  const [saved, setSaved] = useState(value);
-  const [legacyFormat, setLegacyFormat] = useState(false);
-  const [catalogue, setCatalogue] = useState<CharacterVoiceCatalogue>(getCharacterVoices);
-  const [fallbackEngine, setFallbackEngine] = useState<TTSProviderId>(getActiveProviderId);
-  const [sttProvider, setSttProvider] = useState(() => getSTTSettings().activeProvider);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const { profiles } = useVoiceProfiles();
-
-  useEffect(() => {
-    let active = true;
-    void Promise.all([
-      loadDeviceServicesRawFromDB(),
-      loadCharacterVoicesFromDB().catch(() => getCharacterVoices()),
-      loadActiveProviderFromDB().catch(() => getActiveProviderId()),
-      loadSTTSettingsFromDB().catch(() => getSTTSettings()),
-    ])
-      .then(([services, voices, engine, stt]) => {
-        if (!active) return;
-        setValue(services.value);
-        setSaved(services.value);
-        setLegacyFormat(isLegacyDeviceServices(services.raw));
-        setCatalogue(voices);
-        setFallbackEngine(engine);
-        setSttProvider(stt.activeProvider);
-      })
-      .catch(() => { /* local copy or defaults stay shown */ })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
-
-  const dirty = useMemo(() => JSON.stringify(value) !== JSON.stringify(saved), [saved, value]);
-  const conflicts = useMemo(() => legacyVoiceConflicts(value, catalogue), [catalogue, value]);
-
-  const patch = (device: DeviceClass, next: Partial<DeviceServiceSettings>) =>
-    setValue((current) => ({ ...current, [device]: { ...current[device], ...next } }));
-
-  const setEngine = (device: DeviceClass, character: VoiceCharacter, engine: TTSProviderId | null) =>
-    setValue((current) => {
-      const previous = current[device].characters[character];
-      // A former typed voice only makes sense for its own engine.
-      const legacyVoiceId = engine && engine === previous.ttsProvider ? previous.legacyVoiceId : "";
-      return {
-        ...current,
-        [device]: {
-          ...current[device],
-          characters: { ...current[device].characters, [character]: { ttsProvider: engine, legacyVoiceId } },
-        },
-      };
-    });
-
-  const adoptCatalogueVoice = (device: DeviceClass, character: VoiceCharacter) =>
-    setValue((current) => ({
-      ...current,
-      [device]: {
-        ...current[device],
-        characters: {
-          ...current[device].characters,
-          [character]: { ...current[device].characters[character], legacyVoiceId: "" },
-        },
-      },
-    }));
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      const confirmed = await saveDeviceServicesToDB(dropRedundantLegacyVoices(value, catalogue));
-      setValue(confirmed);
-      setSaved(confirmed);
-      setLegacyFormat(false);
-      toast.success("Appareils enregistrés");
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  useUnsavedChanges({ dirty: dirty && !loading, label: "Réglages par appareil", saving, save });
-
-  const changeFallbackEngine = async (engine: TTSProviderId) => {
-    const previous = fallbackEngine;
-    setFallbackEngine(engine);
-    try {
-      await setActiveProvider(engine);
-      toast.success(`Moteur de repli : ${TTS_PROVIDER_LABELS[engine]}`);
-    } catch (error) {
-      setFallbackEngine(previous);
-      toastSaveError(error);
-    }
-  };
-
-  const sttLabel = getSTTProviderDefinition(sttProvider)?.label ?? sttProvider;
+  const {
+    value, loading, saving, save, dirty, legacyFormat, catalogue, conflicts, profiles,
+    patch, setEngine, adoptCatalogueVoice, fallbackEngine, changeFallbackEngine, sttLabel,
+  } = useDeviceSettings();
 
   return (
     <Card data-testid="device-services-panel">

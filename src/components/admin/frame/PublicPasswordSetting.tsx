@@ -1,49 +1,10 @@
-import { useState } from "react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { usePublicPassword } from "@/components/admin/access/usePublicPassword";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-import { hashPublicPassword } from "../../../../supabase/functions/_shared/publicAccessPassword";
 
 export function PublicPasswordSetting() {
-  const [password, setPassword] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  const save = async () => {
-    if (password.length < 8) {
-      toast.error("Utilisez au moins 8 caractères pour le mot de passe public.");
-      return false;
-    }
-    setSaving(true);
-    // Audit lot A3b (G2): salted, slow hash (PBKDF2), checked by verify-public-access.
-    const value = await hashPublicPassword(password);
-    const { error } = await supabase
-      .from("admin_settings" as never)
-      .upsert({
-        key: "public_access.password",
-        environment_id: "prod",
-        value,
-        updated_at: new Date().toISOString(),
-      } as never, { onConflict: "key,environment_id" });
-    setSaving(false);
-    if (error) {
-      return toastSaveError(error);
-    }
-    setPassword("");
-    toast.success("Mot de passe public mis à jour pour les nouvelles visites.");
-  };
-
-  useUnsavedChanges({
-    dirty: password.length > 0,
-    label: "Mot de passe d’accès public",
-    saving,
-    save,
-    discard: () => setPassword(""),
-    blocked: password.length < 8 ? "8 caractères au minimum." : null,
-  });
+  const { password, setPassword, saving, save } = usePublicPassword();
 
   return (
     <div className="border-t pt-4">

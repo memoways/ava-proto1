@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin, étape 1 : Diffusion et Cockpit] — 2026-12-24
+
+### Added
+- Quatre pages du nouvel admin : **Cockpit** (`/admin/cockpit`, première page : joueurs, temps de réponse, pannes, coût, ce que le joueur aura, « Voix partout », points à regarder), **Accès & invitations**, **Appareils** et **Langues** (Publier, Traduire, Écouter et parler).
+- Liste des changements avant → après dans la barre d'enregistrement, avec annulation champ par champ. Composants `SettingField`, `ChangesInBar`, `Spark`, `useConfirm`, `useRead`, `useLevelView`.
+- `REDONE_PAGES` contient ces quatre pages : le test d'inventaire devient bloquant pour elles.
+- Tests : même objet enregistré que l'admin classique, brouillon d'une autre personne gardé, aucune écriture à l'ouverture, lecture ratée toujours dite.
+
+### Changed
+- L'état et l'enregistrement des panneaux Appareils, Langues, Invitations et Mot de passe public passent dans des hooks partagés avec l'admin classique, dont l'aspect ne change pas.
+- « Voix partout » relit le budget juste avant d'écrire : l'enveloppe qu'une autre personne vient de changer n'est plus écrasée. Vaut aussi pour l'admin classique.
+
+### Limits
+- Rien de publié. La maquette montre une « dépense du jour » et un « objectif 2 s » : ces données n'existent pas, le Cockpit montre le coût total estimé et la médiane sans objectif.
+
 ## [Nouvel admin : un seul prompt jusqu'à la fin] — 2026-12-24
 
 ### Changed

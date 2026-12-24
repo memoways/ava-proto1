@@ -1,57 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Video } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoHint } from "@/components/admin/layout/InfoHint";
-import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
-import {
-  AVATAR_SYNC_TOLERANCE_MS,
-  LOCALE_ADMIN_NAMES,
-  UNKNOWN_LOCALE,
-  summarizeAvatarSyncByLocale,
-  type AvatarSyncLocaleSummary,
-  type AvatarSyncRow,
-} from "@/services/locale";
-
-const ROW_LIMIT = 1_000;
-
-function signed(ms: number | null): string {
-  return ms == null ? "—" : `${ms > 0 ? "+" : ""}${ms} ms`;
-}
-
-function localeName(locale: AvatarSyncLocaleSummary["locale"]): string {
-  return locale === UNKNOWN_LOCALE ? "Sans langue (parties anciennes)" : `${LOCALE_ADMIN_NAMES[locale]} (${locale})`;
-}
+import { SYNC_ROW_LIMIT, signedMs, syncLocaleName, useAvatarSync } from "@/components/admin/locales/useAvatarSync";
+import { AVATAR_SYNC_TOLERANCE_MS } from "@/services/locale";
 
 /**
  * Admin Diffusion › Langues: Anam lip sync per session language (lot M7), from the last
  * `avatar_av_sync` rows of the environment. Read only; the human recipe judges what is seen.
  */
 export default function LocaleAvatarSyncPanel() {
-  const { environmentId } = useAdminEnvironment();
-  const [summary, setSummary] = useState<AvatarSyncLocaleSummary[]>([]);
-  const [rowCount, setRowCount] = useState(0);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
-
-  const load = useCallback(async () => {
-    setState("loading");
-    const { data, error } = await supabase.from("voice_turn_events" as never)
-      .select("metadata_json")
-      .eq("environment_id", environmentId)
-      .eq("event_name", "avatar_av_sync")
-      .order("created_at", { ascending: false })
-      .limit(ROW_LIMIT);
-    if (error) { setState("error"); return; }
-    const rows = ((data ?? []) as unknown as Array<{ metadata_json?: AvatarSyncRow | null }>)
-      .map((row) => row.metadata_json)
-      .filter((row): row is AvatarSyncRow => Boolean(row));
-    setRowCount(rows.length);
-    setSummary(summarizeAvatarSyncByLocale(rows));
-    setState("ready");
-  }, [environmentId]);
-
-  useEffect(() => { void load(); }, [load]);
+  const { summary, rowCount, state, load } = useAvatarSync();
 
   return (
     <Card>
@@ -61,7 +20,7 @@ export default function LocaleAvatarSyncPanel() {
           <InfoHint text={`Écart médian : + image en avance, − voix en avance. « Dans ±${AVATAR_SYNC_TOLERANCE_MS} ms » sert à comparer les langues, ce n'est pas un seuil de perception : l'essai sur ordinateur et iPad tranche.`} />
         </CardTitle>
         <CardDescription>
-          Écart entre la voix et les lèvres sur les {ROW_LIMIT} dernières répliques de cet environnement, par langue de la partie.
+          Écart entre la voix et les lèvres sur les {SYNC_ROW_LIMIT} dernières répliques de cet environnement, par langue de la partie.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -92,10 +51,10 @@ export default function LocaleAvatarSyncPanel() {
               <tbody>
                 {summary.map((row) => (
                   <tr key={row.locale} className="border-t">
-                    <td className="py-1 pr-3 font-medium">{localeName(row.locale)}</td>
+                    <td className="py-1 pr-3 font-medium">{syncLocaleName(row.locale)}</td>
                     <td className="py-1 pr-3">{row.sessions}</td>
                     <td className="py-1 pr-3">{row.measuredLines} / {row.lines}</td>
-                    <td className="py-1 pr-3 font-mono">{signed(row.offsetMedianMs)}</td>
+                    <td className="py-1 pr-3 font-mono">{signedMs(row.offsetMedianMs)}</td>
                     <td className="py-1 pr-3 font-mono">{row.spreadMedianMs == null ? "—" : `${row.spreadMedianMs} ms`}</td>
                     <td className="py-1 pr-3">{row.withinTolerance == null ? "—" : `${Math.round(row.withinTolerance * 100)} %`}</td>
                     <td className="py-1 pr-3">{row.corrections}</td>

@@ -1,8 +1,11 @@
+import redone from "./redonePages.json";
+
 /**
  * What each page of the new admin really shows, by the ids of docs/inventaire_reglages_admin.json
  * and docs/inventaire_fonctions_admin.json. A page may only be called redone when nothing of the
- * current admin is missing from it (adminV2.inventory.test.ts, blocking page by page).
- * Empty in lot 1. Lot 2 shows the current tabs as they are: no page is redone there either.
+ * current admin is missing from it (adminV2.inventory.test.ts, blocking page by page). The list is
+ * written once, after the page was read again next to the current one: a setting or a function added
+ * to the inventory later makes the test fail until the page shows it.
  */
 export interface RedonePage {
   /** `page` of the inventories. */
@@ -11,7 +14,7 @@ export interface RedonePage {
   functions: readonly string[];
 }
 
-export const REDONE_PAGES: readonly RedonePage[] = [];
+export const REDONE_PAGES: readonly RedonePage[] = redone;
 
 interface InventoryItem { id: string; page: string }
 

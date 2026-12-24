@@ -1,13 +1,10 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { AlertTriangle, CheckCheck, Loader2, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
-import { toast } from "sonner";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-import { supabase } from "@/integrations/supabase/client";
-import { generateMissingDrafts, missingDraftPlan, validateAllTranslations } from "@/services/finishLanguage";
+import { gateItemState, useFinishLanguage } from "@/components/admin/locales/useFinishLanguage";
 import { formatUsd } from "@/services/locale/translationDrafts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -18,11 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import {
   LOCALE_ADMIN_NAMES,
   TRANSLATABLE_LOCALES,
-  TRANSLATION_STATUS_LABELS,
   nonBlockingGapMessage,
   publicGateGapMessage,
-  staleGateItems,
-  validatableGateRows,
   type GateItem,
   type PublicGateGap,
   type PublicationGateReport,
@@ -32,18 +26,13 @@ import {
 /** At most this many texts are listed per group; the rest is counted. */
 const LISTED = 200;
 
-function itemState(item: GateItem): string {
-  const label = item.state === "missing" ? "Manquant" : TRANSLATION_STATUS_LABELS[item.state];
-  return item.stale ? `${label}, périmé` : label;
-}
-
 function ItemList({ items, testId }: { items: readonly GateItem[]; testId: string }) {
   if (items.length === 0) return null;
   return (
     <ul className="mt-1 max-h-64 space-y-0.5 overflow-y-auto text-xs" data-testid={testId}>
       {items.slice(0, LISTED).map((item) => (
         <li key={`${item.source.scope}:${item.source.entity_id}:${item.source.field}`}>
-          <span className="font-mono">{item.source.label}</span> <span className="text-muted-foreground">— {itemState(item)}</span>
+          <span className="font-mono">{item.source.label}</span> <span className="text-muted-foreground">— {gateItemState(item)}</span>
         </li>
       ))}
       {items.length > LISTED ? <li className="text-muted-foreground">… et {items.length - LISTED} autre(s).</li> : null}
@@ -86,40 +75,8 @@ export default function PublicationGatePanel({ reports, loading, onReload, onFin
   onFinished?: () => void;
 }) {
   const [locale, setLocale] = useState<TranslatableLocale>(TRANSLATABLE_LOCALES[0]);
-  const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<"drafts" | "validate" | null>(null);
-  const report = reports?.[locale] ?? null;
-  const plan = useMemo(() => (report ? missingDraftPlan(report) : null), [report]);
-  const validatable = useMemo(() => (report ? validatableGateRows(report).length : 0), [report]);
-  const stale = useMemo(() => (report ? staleGateItems(report).length : 0), [report]);
-  const name = LOCALE_ADMIN_NAMES[locale];
-
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true);
-    try {
-      await action();
-    } catch (error) {
-      toastSaveError(error);
-    } finally {
-      setBusy(false);
-      onFinished?.();
-    }
-  };
-
-  const generate = () => run(async () => {
-    if (!report) return;
-    const result = await generateMissingDrafts(report);
-    const rest = result.unanswered ? `, ${result.unanswered} sans réponse utilisable (toujours manquants)` : "";
-    toast.success(`${result.saved} brouillon(s) IA enregistré(s)${rest}.`);
-  });
-
-  const validateAll = () => run(async () => {
-    if (!report) return;
-    const { data } = await supabase.auth.getUser();
-    const result = await validateAllTranslations(report, data.user?.id ?? null);
-    if (result.failed.length) toast.error(`${result.confirmed} validé(s) ; ${result.failed.length} refusé(s) : ${result.failed[0].key} — ${result.failed[0].reason}`);
-    else toast.success(`${result.confirmed} traduction(s) validée(s) en ${name.toLowerCase()}.`);
-  });
+  const { busy, report, plan, validatable, stale, name, generate, validateAll } = useFinishLanguage({ locale, reports, onFinished });
 
   return (
     <Card>

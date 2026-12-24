@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { adminTabPath, findAdminTab } from "@/services/adminNavigation";
+import { findAdminTab } from "@/services/adminNavigation";
+import { adminV2TabPath } from "@/services/adminV2Menu";
 import { buildSearchSettings, SEARCH_FILE } from "@/test/adminSearchData";
 import { PAGE_ENTRIES, plainText, searchEntries, settingEntries, type SearchSetting } from "./search";
 
@@ -46,6 +47,6 @@ describe("recherche du nouvel admin", () => {
 
   it("n'ouvre que des adresses connues", () => {
     expect(entries.length).toBeGreaterThan(480);
-    for (const { tab } of entries) expect(adminTabPath(tab) === "/admin/donnees/sessions").toBe(tab === "sessions");
+    for (const { tab } of entries) expect(adminV2TabPath(tab) === "/admin/donnees/sessions").toBe(tab === "sessions");
   });
 });

@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { Loader2, ListChecks, Sparkles } from "lucide-react";
-import { toast } from "sonner";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -11,17 +10,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-import { supabase } from "@/integrations/supabase/client";
-import { getQuestionnaireQuestionsSettings, loadQuestionnaireQuestionsSettingsFromDB } from "@/services/settingsService";
+import { useQuestionnaireLines } from "@/components/admin/locales/useLineTranslations";
 import {
-  DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, QUESTIONNAIRE_LINE_ENTITY, QUESTIONNAIRE_LINE_SCOPE, TRANSLATABLE_LOCALES,
-  TRANSLATION_STATUS_LABELS, loadTranslationRowsForAdmin, questionnaireLineField, questionnaireLineRow,
-  questionnaireLineSources, saveTranslationDrafts, setTranslationStatuses,
-  type TranslatableLocale, type TranslationRow,
+  DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, TRANSLATABLE_LOCALES, TRANSLATION_STATUS_LABELS, questionnaireLineField, type TranslatableLocale,
 } from "@/services/locale";
-import { estimateLineDrafts, formatUsd, generateQuestionnaireDrafts } from "@/services/locale/translationDrafts";
+import { formatUsd } from "@/services/locale/translationDrafts";
 
 /**
  * Admin Diffusion › Langues, part 5 (multilingual plan, lot M8): the questions
@@ -31,81 +24,9 @@ import { estimateLineDrafts, formatUsd, generateQuestionnaireDrafts } from "@/se
  */
 export default function QuestionnaireLinesPanel() {
   const [locale, setLocale] = useState<TranslatableLocale>(TRANSLATABLE_LOCALES[0]);
-  const [sources, setSources] = useState<string[] | null>(null);
-  const [rows, setRows] = useState<TranslationRow[]>([]);
-  const [edits, setEdits] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
   const [confirmDrafts, setConfirmDrafts] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-
-  const reload = useCallback(async () => {
-    try {
-      setRows(await loadTranslationRowsForAdmin(QUESTIONNAIRE_LINE_SCOPE));
-      setLoadError(false);
-    } catch {
-      setLoadError(true);
-    }
-  }, []);
-
-  useEffect(() => { void reload(); }, [reload]);
-  useEffect(() => {
-    let active = true;
-    void loadQuestionnaireQuestionsSettingsFromDB()
-      .catch(() => getQuestionnaireQuestionsSettings())
-      .then((settings) => { if (active) setSources(questionnaireLineSources(settings)); });
-    return () => { active = false; };
-  }, []);
-  useEffect(() => { setEdits({}); }, [locale]);
-
-  const lines = useMemo(() => (sources ?? []).map((french) => ({
-    french,
-    row: rows.find((row) => row.locale === locale && row.entity_id === QUESTIONNAIRE_LINE_ENTITY && row.field === questionnaireLineField(french)) ?? null,
-  })), [sources, locale, rows]);
-  const missing = useMemo(() => lines.filter((line) => !line.row).map((line) => line.french), [lines]);
-  const estimate = useMemo(() => estimateLineDrafts(missing), [missing]);
-  const pending = lines.filter((line) => {
-    const value = edits[line.french];
-    return value !== undefined && value.trim() !== "" && value.trim() !== (line.row?.value ?? "");
-  });
+  const { ready, lines, missing, estimate, pending, busy, loadError, textOf, isEdited, setText, saveEdits, generate, changeStatus } = useQuestionnaireLines({ locale });
   const validated = lines.filter((line) => line.row?.status === "validated").length;
-
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true);
-    try {
-      await action();
-    } catch (error) {
-      toastSaveError(error);
-    } finally {
-      await reload();
-      setBusy(false);
-    }
-  };
-
-  const saveEdits = async () => {
-    await saveTranslationDrafts(pending.map((line) => questionnaireLineRow({ french: line.french, locale, value: edits[line.french], origin: "human" })));
-    setEdits({});
-    toast.success(`${pending.length} question(s) enregistrée(s) en brouillon`);
-  };
-
-  useUnsavedChanges({
-    dirty: pending.length > 0,
-    label: "Questions du questionnaire traduites",
-    saving: busy,
-    save: async () => { try { await saveEdits(); await reload(); return true; } catch (error) { return toastSaveError(error); } },
-  });
-
-  const generate = () => run(async () => {
-    const drafts = await generateQuestionnaireDrafts(missing, locale);
-    await saveTranslationDrafts([...drafts].map(([french, value]) => questionnaireLineRow({ french, locale, value, origin: "llm" })));
-    toast.success(`${drafts.size} brouillon(s) IA enregistré(s)`);
-  });
-
-  const changeStatus = (row: TranslationRow, status: "reviewed" | "validated") => run(async () => {
-    const { data } = await supabase.auth.getUser();
-    const result = await setTranslationStatuses([row], status, data.user?.id ?? null);
-    if (result.failed.length) toast.error(result.failed[0].reason);
-    else toast.success(`Question : ${TRANSLATION_STATUS_LABELS[status].toLowerCase()}`);
-  });
 
   return (
     <Card>
@@ -126,25 +47,25 @@ export default function QuestionnaireLinesPanel() {
               {TRANSLATABLE_LOCALES.map((option) => <SelectItem key={option} value={option}>{LOCALE_ADMIN_NAMES[option]}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" disabled={busy || loadError || !sources || !estimate.allowed} onClick={() => setConfirmDrafts(true)}>
+          <Button variant="outline" size="sm" disabled={busy || loadError || !ready || !estimate.allowed} onClick={() => setConfirmDrafts(true)}>
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
             Brouillons des questions ({missing.length} manquantes, coût estimé {formatUsd(estimate.costUsd)})
           </Button>
-          <Button size="sm" className="ml-auto" disabled={busy || pending.length === 0} onClick={() => void run(saveEdits)}>
+          <Button size="sm" className="ml-auto" disabled={busy || pending.length === 0} onClick={() => void saveEdits()}>
             Enregistrer les questions ({pending.length})
           </Button>
         </div>
         {loadError ? <p className="text-sm text-destructive" role="alert">Traductions illisibles : rechargez la page.</p> : null}
         <p className="text-sm text-muted-foreground" data-testid="questionnaire-lines-counts">{lines.length} questions, {validated} validées, {missing.length} manquantes.</p>
         <div className="divide-y rounded-lg border">
-          {lines.map(({ french, row }) => {
-            const value = edits[french] ?? row?.value ?? "";
-            const edited = edits[french] !== undefined && edits[french].trim() !== (row?.value ?? "");
+          {lines.map((line) => {
+            const { french, row } = line;
+            const edited = isEdited(line);
             return (
               <div key={french} className="grid gap-3 p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]" data-testid={`question-${questionnaireLineField(french)}`}>
                 <p className="text-sm" lang={DEFAULT_LOCALE}>{french}</p>
-                <Textarea aria-label={`Traduction de « ${french} »`} lang={locale} rows={2} value={value}
-                  onChange={(event) => setEdits((current) => ({ ...current, [french]: event.target.value }))} />
+                <Textarea aria-label={`Traduction de « ${french} »`} lang={locale} rows={2} value={textOf(line)}
+                  onChange={(event) => setText(line, event.target.value)} />
                 <div className="flex flex-col items-end gap-2">
                   <Badge variant={!row ? "outline" : row.status === "validated" ? "default" : "secondary"}>
                     {row ? TRANSLATION_STATUS_LABELS[row.status] : "Manquante"}

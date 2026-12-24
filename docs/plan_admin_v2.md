@@ -359,6 +359,20 @@ Tout se voit seulement dans le nouvel admin.
 - **Défaut trouvé, déjà présent, non corrigé** : si les places ne se lisent pas en base, l'écran montre les valeurs par défaut,
   modifiables, sans le dire.
 
+## Étape 1 : Diffusion et Cockpit, ce qu'elle a livré
+
+Accès & invitations, Appareils, Langues et Cockpit. Socle pour les pages suivantes :
+- `useSettingForm` + `SettingField` : un champ prend son nom, son aide, ses limites et son niveau dans l'inventaire (`settingFacts.json`,
+  régénéré par `UPDATE_ADMIN_SEARCH=1 npx vitest run src/components/adminV2/facts.test.ts`) ; seuls les champs changés sont écrits.
+- `ChangesInBar` : avant → après, annulation champ par champ. `useConfirm` : question avant une action qui efface ou se voit du public.
+- `useRead` : une lecture de page ; l'erreur est toujours montrée. Les chargeurs de réglages reprennent la copie du navigateur si la base ne
+  répond pas : une page qui affirme quelque chose vérifie d'abord la base (`checkSettingsReadable`).
+- Page sans équivalent actuel : `OWN_PATHS` dans `adminV2Menu.ts`. L'admin classique ignore son adresse et ouvre Sessions.
+- Tests d'une page entière : `renderAdmin`, `missingSettings`, `fakeAdminClient`.
+
+Choix : `/admin` ouvre le Cockpit dans le nouvel admin, Sessions dans le classique. Quatre personnages visibles dans le Cockpit ; Max et Emma
+seulement dans Appareils et Langues jusqu'à l'étape 6. Coût total et médiane sans objectif, faute de « dépense du jour » et d'« objectif » en base.
+
 ## Avis de Romed et Benoît sur le menu (à la fin du chantier)
 
 Demande et réponses : [page Notion](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a), rien à remplir ici. Quatre réglages à trouver dans le nouvel

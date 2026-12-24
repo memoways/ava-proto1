@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { adminTabPath, LEGACY_GROUP, MOVED_ADMIN_PATHS, resolveAdminPath, TAB_GROUPS } from "../../src/services/adminNavigation";
-import { adminV2PageOf } from "../../src/services/adminV2Menu";
+import { adminV2PageOf, adminV2TabPath } from "../../src/services/adminV2Menu";
 
 // The only account that may change environment, read where it is written.
 const ENVIRONMENT_SWITCH_EMAIL = /ENVIRONMENT_SWITCH_EMAIL = "([^"]+)"/.exec(readFileSync("src/services/environmentContext.ts", "utf8"))![1];
@@ -77,8 +77,12 @@ test("nouvel admin : les 38 onglets s'ouvrent depuis le menu, un seul panneau à
   test.setTimeout(150_000);
   const { writes, crashes } = await openAdmin(page);
   expect(TABS).toHaveLength(38);
+  // The new admin opens on its Cockpit, which the current admin does not have.
   await page.goto("/admin");
-  await expect(panel(page, "sessions")).toBeVisible();
+  await expect(panel(page, "cockpit")).toBeVisible();
+  await page.goto(adminV2TabPath("cockpit"));
+  await expect(title(page)).toHaveText("Cockpit");
+  await expect(panel(page, "cockpit")).not.toContainText("Lecture…", { timeout: 15_000 });
   const menu = page.getByRole("navigation", { name: "Menu de l’admin" });
   for (const group of ["Tests internes", "Moteurs"]) await menu.getByRole("button", { name: group }).click();
   for (const tab of TABS) {
@@ -141,6 +145,13 @@ test("aiguillage : l'admin actuel par défaut, bascule dans les deux sens à la 
   await expect(page).toHaveURL(/\/admin\/diffusion\/langues$/);
   await page.reload();
   await expect(panel(page, "locales")).toBeVisible();
+  // The Cockpit exists only in the new admin: the current one opens its first page there.
+  await page.goto(adminV2TabPath("cockpit"));
+  await expect(panel(page, "cockpit")).toBeVisible();
+  await toCurrent.click();
+  await expect(page).toHaveURL(/\/admin\/donnees\/sessions$/);
+  await toNew.click();
+  await page.goto("/admin/diffusion/langues");
   await toCurrent.click();
   await expect(page.getByRole("tab", { name: "Langues", exact: true })).toHaveAttribute("data-state", "active");
   await expect(page.locator("html")).not.toHaveAttribute("data-admin");
@@ -340,6 +351,11 @@ test("pages reprises de la maquette : tout tient dans un téléphone, et les vue
   await page.goto(adminTabPath("festival"));
   await expect(page.getByRole("region", { name: "Places simultanées" })).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
+  for (const tab of ["cockpit", "test-invitations", "devices", "locales"]) {
+    await page.goto(adminV2TabPath(tab));
+    await expect(panel(page, tab)).not.toContainText(/Chargement…|Lecture…/, { timeout: 15_000 });
+    expect(await overflow(), tab).toBeLessThanOrEqual(0);
+  }
   await page.goto(adminTabPath("video-decisions"));
   await expect(page.getByTestId("video-decisions-page")).toBeVisible();
   const themes = page.getByRole("tab", { name: "Par thèmes" });
