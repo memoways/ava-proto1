@@ -39,24 +39,38 @@ export interface SyncReport {
   per_character?: SyncCharacterReport[];
   sync_errors?: string[];
   mapping_warnings?: SyncMappingWarning[];
+  /** Every synchronisation also reads the video sheets; shown by the new admin only. */
+  videos_synced?: number;
+  video_sync_errors?: Array<{ title: string; error: string }>;
 }
 
+type SyncMode = "full" | "rag_only" | "fields_only";
+
+/** Messages of the current admin; the new one may give its own. */
+const WORDS = {
+  start: (mode: SyncMode, wipeAll: boolean): string => wipeAll
+    ? "Rafraîchissement sécurisé du profil RAG actif…"
+    : mode === "rag_only" ? "Sync RAG (pages Notion)…"
+    : mode === "fields_only" ? "Sync champs personnages…"
+    : "Sync complète (RAG + champs)…",
+  errors: (mode: SyncMode, count: number) => `Sync partiel (${mode}) : ${count} erreur(s) — détails dans le rapport ci-dessous`,
+  warnings: (mode: SyncMode, count: number) => `Sync OK (${mode}) avec ${count} champ(s) Notion non mappé(s) — voir le rapport`,
+  done: (mode: SyncMode, characters?: number, memories?: number) => `Sync OK (${mode}) : ${characters} personnage(s), ${memories} embeddings total`,
+  failed: (message: string) => `Erreur sync : ${message}`,
+};
+export type NotionSyncWords = typeof WORDS;
+
 /** Kept by the frame, so that a running synchronisation and its report survive a change of tab. */
-export function useNotionSync(onSynced: () => void) {
+export function useNotionSync(onSynced: () => void, words: NotionSyncWords = WORDS) {
   const [syncing, setSyncing] = useState(false);
   const [syncReport, setSyncReport] = useState<SyncReport | null>(null);
 
-  async function triggerSync(opts: { wipeAll?: boolean; mode?: "full" | "rag_only" | "fields_only" } = {}) {
+  async function triggerSync(opts: { wipeAll?: boolean; mode?: SyncMode } = {}) {
     setSyncing(true);
     setSyncReport(null);
     const mode = opts.mode || "rag_only";
     try {
-      const label = opts.wipeAll
-        ? "Rafraîchissement sécurisé du profil RAG actif…"
-        : mode === "rag_only" ? "Sync RAG (pages Notion)…"
-        : mode === "fields_only" ? "Sync champs personnages…"
-        : "Sync complète (RAG + champs)…";
-      toast.info(label);
+      toast.info(words.start(mode, Boolean(opts.wipeAll)));
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 180000);
       const cachedAuthSession = await getCachedSession();
@@ -86,11 +100,11 @@ export function useNotionSync(onSynced: () => void) {
       const errorCount = data.sync_errors?.length || 0;
       const warningCount = data.mapping_warnings?.length || 0;
       if (errorCount > 0) {
-        toast.error(`Sync partiel (${mode}) : ${errorCount} erreur(s) — détails dans le rapport ci-dessous`);
+        toast.error(words.errors(mode, errorCount));
       } else if (warningCount > 0) {
-        toast.warning(`Sync OK (${mode}) avec ${warningCount} champ(s) Notion non mappé(s) — voir le rapport`);
+        toast.warning(words.warnings(mode, warningCount));
       } else {
-        toast.success(`Sync OK (${mode}) : ${data.characters_synced} personnage(s), ${data.total_embeddings_in_db} embeddings total`);
+        toast.success(words.done(mode, data.characters_synced, data.total_embeddings_in_db));
       }
       onSynced();
     } catch (err: unknown) {
@@ -98,7 +112,7 @@ export function useNotionSync(onSynced: () => void) {
         ? "Timeout (>180s)"
         : err instanceof Error ? err.message : String(err);
       setSyncReport({ error: msg });
-      toast.error(`Erreur sync : ${msg}`);
+      toast.error(words.failed(msg));
     }
     setSyncing(false);
   }

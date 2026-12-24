@@ -1,39 +1,12 @@
-import { getActiveEnvironment } from "@/services/environmentContext";
-import { getCachedSession } from "@/services/gameAuth";
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { toast } from "sonner";
-import {
-  CHARACTER_PROMPT_FIELDS,
-  type CharacterPrompt,
-  loadCharacterPrompt,
-  saveCharacterPrompt,
-  buildCharacterPromptSections,
-} from "@/services/characterPromptService";
-import { clearSystemPromptCache } from "@/agents/maxAgent";
-import {
-  compileRichCharacterSections,
-  renderRichSections,
-  RICH_V2_CONVERSATION_CONTRACT,
-} from "@/agents/maxRichPromptCompiler";
-import { AVA_NOTION_DATABASES } from "@/services/ragService";
-import { supabase } from "@/integrations/supabase/client";
-import { getGameplaySettings } from "@/services/settingsService";
-import { compileCharacterRelationshipPolicy } from "@/services/relationshipEngine";
-import {
-  observeCharacterPrompt,
-  formatSyncDate,
-  type CharacterSyncReport,
-} from "@/services/characterSyncReport";
-import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
+import { CHARACTER_PROMPT_FIELDS } from "@/services/characterPromptService";
+import { renderRichSections, RICH_V2_CONVERSATION_CONTRACT } from "@/agents/maxRichPromptCompiler";
+import { formatSyncDate } from "@/services/characterSyncReport";
+import { useCharacterSheet } from "@/components/admin/characters/sheets/useCharacterSheet";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
 interface Props {
   /** UUID of the character to edit (from `characters` table). */
@@ -46,188 +19,12 @@ interface Props {
   hideHeader?: boolean;
 }
 
-type EditableCharacterPrompt = Omit<CharacterPrompt, "character_id" | "name" | "updated_at">;
-
-interface SyncNotionResponse {
-  per_character?: Array<{
-    mapping_warnings?: Array<{ message: string }>;
-    prompt_fields_filled?: number;
-    summary_chars?: number;
-  }>;
-  mapping_warnings?: Array<{ message: string }>;
-  sync_errors?: string[];
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export default function CharacterPromptEditorPanel({ characterId, characterName, titlePrefix, hideHeader }: Props) {
-  const [resolvedId, setResolvedId] = useState<string | null>(characterId);
-  const [prompt, setPrompt] = useState<CharacterPrompt | null>(null);
-  const [draft, setDraft] = useState<Partial<CharacterPrompt>>({});
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [resyncing, setResyncing] = useState(false);
-  const [legacyPrompt, setLegacyPrompt] = useState("");
-  const [savedLegacyPrompt, setSavedLegacyPrompt] = useState("");
-  const [savingLegacy, setSavingLegacy] = useState(false);
-  const [syncReport, setSyncReport] = useState<CharacterSyncReport | null>(null);
-  const [mappingWarnings, setMappingWarnings] = useState<string[]>([]);
-  const [syncErrors, setSyncErrors] = useState<string[]>([]);
-  const confirmLeave = useConfirmLeave();
-
-
-  // Resolve character id from name if necessary
-  useEffect(() => {
-    if (characterId) {
-      setResolvedId(characterId);
-      return;
-    }
-    if (!characterName) return;
-    (async () => {
-      const { data } = await supabase
-        .from("characters")
-        .select("id")
-        .eq("name", characterName)
-        .maybeSingle();
-      setResolvedId(data?.id || null);
-    })();
-  }, [characterId, characterName]);
-
-  useEffect(() => {
-    if (!resolvedId) return;
-    void loadActive(resolvedId);
-  }, [resolvedId]);
-
-  async function loadActive(id: string) {
-    setLoading(true);
-    const [p, legacyResult] = await Promise.all([
-      loadCharacterPrompt(id),
-      supabase.from("characters").select("system_prompt").eq("id", id).maybeSingle(),
-    ]);
-    setPrompt(p);
-    setDraft(p || {});
-    setSyncReport(p ? observeCharacterPrompt(id, p) : null);
-
-    const legacy = legacyResult.data?.system_prompt || "";
-    setLegacyPrompt(legacy);
-    setSavedLegacyPrompt(legacy);
-    setLoading(false);
-  }
-
-  const hasChanges = prompt && CHARACTER_PROMPT_FIELDS.some(
-    (f) => draft[f.key] !== prompt[f.key],
-  );
-
-  async function handleSave() {
-    if (!resolvedId) return;
-    setSaving(true);
-    try {
-      const partial: Partial<EditableCharacterPrompt> = {};
-      CHARACTER_PROMPT_FIELDS.forEach((f) => { partial[f.key] = draft[f.key] || ""; });
-      await saveCharacterPrompt(resolvedId, partial);
-      clearSystemPromptCache();
-      toast.success("Champs éditoriaux enregistrés ✓");
-      await loadActive(resolvedId);
-    } catch (error: unknown) {
-      setSaving(false);
-      return toastSaveError(error);
-    }
-    setSaving(false);
-  }
-
-  async function runResync() {
-    if (!resolvedId) return;
-    setResyncing(true);
-    try {
-      const { data: charRow } = await supabase
-        .from("characters")
-        .select("notion_id")
-        .eq("id", resolvedId)
-        .maybeSingle();
-      const notionId = charRow?.notion_id;
-      if (!notionId) throw new Error("Personnage sans notion_id");
-
-      const cachedAuthSession = await getCachedSession();
-      const token = cachedAuthSession?.access_token;
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/sync-notion`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          databases: { characters: AVA_NOTION_DATABASES.characters },
-          only_notion_id: notionId,
-          mode: "fields_only",
-          environment_id: getActiveEnvironment(),
-        }),
-      });
-      if (!res.ok) {
-        const raw = await res.text();
-        let detail = raw;
-        try {
-          const parsed = JSON.parse(raw) as { error?: unknown };
-          detail = typeof parsed.error === "string" ? parsed.error : raw;
-        } catch { /* texte brut */ }
-        throw new Error(detail);
-      }
-      const data = await res.json() as SyncNotionResponse;
-      const item = data.per_character?.[0];
-      const returnedErrors: string[] = data.sync_errors || [];
-      const warnings: { message: string }[] = item?.mapping_warnings || data.mapping_warnings || [];
-      setMappingWarnings(warnings.map((w) => w.message));
-      setSyncErrors(returnedErrors);
-      if (returnedErrors.length > 0) {
-        toast.error(`Resync partiel : ${returnedErrors[0]}`);
-      } else if (warnings.length > 0) {
-        toast.warning(`Resync OK mais ${warnings.length} champ(s) Notion non récupéré(s) — détails ci-dessous`);
-      } else {
-        toast.success(`Champs éditoriaux resyncés : ${item?.prompt_fields_filled || 0}/${CHARACTER_PROMPT_FIELDS.length + 1} champs, situation actuelle ${item?.summary_chars || 0} car. (RAG inchangé)`);
-      }
-      clearSystemPromptCache();
-      await loadActive(resolvedId);
-    } catch (error: unknown) {
-      const detail = errorMessage(error);
-      setSyncErrors([`Resync échoué : ${detail}. Vérifie la connexion Notion, tes droits admin, puis relance.`]);
-      toast.error("Resync échoué : " + detail);
-    }
-    setResyncing(false);
-  }
-
-  // A resync reloads both fields: ask before it replaces a draft.
-  const handleResync = () => confirmLeave(() => void runResync());
-
-  async function handleSaveLegacy() {
-    if (!resolvedId) return;
-    setSavingLegacy(true);
-    const { error } = await supabase
-      .from("characters")
-      .update({ system_prompt: legacyPrompt })
-      .eq("id", resolvedId);
-    setSavingLegacy(false);
-    if (error) return toastSaveError(error);
-    setSavedLegacyPrompt(legacyPrompt);
-    clearSystemPromptCache();
-    toast.success("Prompt legacy enregistré pour le rollback");
-  }
-
-  useUnsavedChanges({
-    dirty: Boolean(hasChanges), label: `Champs éditoriaux de ${prompt?.name ?? "ce personnage"}`, saving, save: handleSave,
-  });
-  useUnsavedChanges({
-    dirty: Boolean(prompt) && legacyPrompt !== savedLegacyPrompt, label: `Prompt legacy de ${prompt?.name ?? "ce personnage"}`,
-    saving: savingLegacy, save: handleSaveLegacy,
-  });
-
-
-  const preview = prompt ? buildCharacterPromptSections({ ...prompt, ...draft }) : "";
-  const promptVariant = getGameplaySettings().MAX_PROMPT_VARIANT;
-  const richPreview = prompt ? compileRichCharacterSections({ ...prompt, ...draft }) : null;
-  const relationshipPreview = prompt
-    ? compileCharacterRelationshipPolicy({ ...prompt, ...draft }, prompt.name?.split(/\s+/)[0]?.toLocaleLowerCase("fr") || "character")
-    : null;
+  const {
+    resolvedId, prompt, draft, setDraft, loading, hasChanges, saving, handleSave, resyncing, handleResync,
+    syncReport, mappingWarnings, syncErrors, legacyPrompt, setLegacyPrompt, savedLegacyPrompt, savingLegacy, handleSaveLegacy,
+    preview, promptVariant, richPreview, relationshipPreview,
+  } = useCharacterSheet(characterId, characterName);
 
   if (!resolvedId) {
     return <p className="text-sm text-muted-foreground">Personnage introuvable. Lance une sync Notion.</p>;

@@ -3,11 +3,7 @@ import { Button } from "@/components/ui/button";
 import { RefreshCw, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { listVideoTriggers, type VideoTriggerRow } from "@/services/videoTriggerService";
-import { supabase } from "@/integrations/supabase/client";
-import { AVA_NOTION_DATABASES } from "@/services/ragService";
-import { getCachedSession } from "@/services/gameAuth";
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+import { syncVideosFromNotion } from "@/components/admin/video/useNotionVideoSync";
 
 export default function VideosListTab() {
   const [rows, setRows] = useState<VideoTriggerRow[]>([]);
@@ -31,18 +27,7 @@ export default function VideosListTab() {
     setSyncing(true);
     toast.info("Sync Vidéos AVA…");
     try {
-      const cachedAuthSession = await getCachedSession();
-      const token = cachedAuthSession?.access_token;
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/sync-notion`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ databases: { videos: AVA_NOTION_DATABASES.videos } }),
-      });
-      if (!res.ok) throw new Error(await res.text());
-      const data = await res.json();
+      const data = await syncVideosFromNotion();
       toast.success(`Sync OK : ${data.videos_synced} vidéo(s)`);
       await load();
     } catch (err) {

@@ -351,7 +351,12 @@ test("pages reprises de la maquette : tout tient dans un téléphone, et les vue
   await page.goto(adminTabPath("festival"));
   await expect(page.getByRole("region", { name: "Places simultanées" })).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
-  for (const tab of ["cockpit", "test-invitations", "devices", "locales"]) {
+  const redone = [
+    "cockpit", "test-invitations", "devices", "locales",
+    "character-runtime", "character-attitude", "character-editor", "character-ids", "sync", "gamemaster", "gm-settings", "modes-test",
+    "video-triggers", "extracts", "videos", "video-import", "sandbox-guide", "architecture", "validator", "metrics", "compare-environments",
+  ];
+  for (const tab of redone) {
     await page.goto(adminV2TabPath(tab));
     await expect(panel(page, tab)).not.toContainText(/Chargement…|Lecture…/, { timeout: 15_000 });
     expect(await overflow(), tab).toBeLessThanOrEqual(0);

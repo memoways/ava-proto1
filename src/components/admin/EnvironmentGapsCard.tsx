@@ -1,16 +1,9 @@
+import { GROUP_LABELS } from "@/components/admin/compare/useEnvironmentComparison";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { environmentGaps, type FieldComparison } from "@/services/environmentComparison";
 import { ENVIRONMENTS } from "@/services/environmentContext";
 import { REFERENCE_ENVIRONMENT, type ReferenceReport } from "@/services/environmentReference";
-
-/** Setting keys of the technical tables, as the admin screens call them. */
-const GROUP_LABELS: Record<string, string> = {
-  ava_extract_settings: "Extraits vidéo",
-  ava_gameplay_settings: "Déroulé de l'expérience",
-  ava_streaming_avatar_settings: "Avatars vidéo",
-  ava_video_trigger_settings: "Cinématiques",
-};
 
 /** Each environment against sandbox-ulrich, in plain words: what the player sees or hears differently. */
 export function EnvironmentGapsCard({ fields, report }: { fields: readonly FieldComparison[]; report: ReferenceReport }) {

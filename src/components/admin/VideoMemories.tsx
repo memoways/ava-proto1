@@ -1,17 +1,12 @@
+import { memoryRefLabel } from "@/components/admin/video/videoLabels";
 import type { MemoryTexts } from "@/services/memoryTexts";
-
-/** « max:J-1.11 » → « Max J-1.11 ». */
-function refLabel(ref: string): string {
-  const [name, id] = ref.split(":");
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${id ?? ""}`.trim();
-}
 
 function MemoryRef({ reference, texts }: { reference: string; texts: MemoryTexts }) {
   const fragments = texts.status === "ready" ? texts.byRef.get(reference) : undefined;
   if (!fragments?.length) {
     return (
       <li data-testid="video-memory">
-        <span className="font-mono font-medium">{refLabel(reference)}</span>
+        <span className="font-mono font-medium">{memoryRefLabel(reference)}</span>
         {texts.status === "loading" && <span className="text-muted-foreground"> · lecture du texte…</span>}
         {texts.status === "ready" && (
           <span className="text-destructive" data-testid="video-memory-missing">
@@ -25,7 +20,7 @@ function MemoryRef({ reference, texts }: { reference: string; texts: MemoryTexts
     <li data-testid="video-memory">
       <details>
         <summary className="cursor-pointer">
-          <span className="font-mono font-medium">{refLabel(reference)}</span>
+          <span className="font-mono font-medium">{memoryRefLabel(reference)}</span>
           <span className="text-muted-foreground"> · {fragments[0].title}{fragments.length > 1 ? ` · ${fragments.length} fragments` : ""}</span>
         </summary>
         <div className="mt-1 max-h-72 space-y-2 overflow-y-auto border-l-2 pl-3" data-testid="video-memory-text">

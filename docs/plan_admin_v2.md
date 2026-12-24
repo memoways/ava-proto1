@@ -373,8 +373,20 @@ Accès & invitations, Appareils, Langues et Cockpit. Socle pour les pages suivan
 Choix : `/admin` ouvre le Cockpit dans le nouvel admin, Sessions dans le classique. Quatre personnages visibles dans le Cockpit ; Max et Emma
 seulement dans Appareils et Langues jusqu'à l'étape 6. Coût total et médiane sans objectif, faute de « dépense du jour » et d'« objectif » en base.
 
+## Étapes 2 et 3 : expérience, ce qu'elles ont livré
+
+Personnages, Appel & rythme, Game Master, Modes de test, Cinématiques & extraits ; Mode d'emploi et Comparer pris d'avance sur l'étape 5.
+- **Un seul interrupteur « Actif »** par personnage, dans Personnages › Réglages. La liste gardée dans la version du Game Master reste dans un
+  volet expert ; un message n'apparaît que si elle contredit les interrupteurs.
+- **Game Master et « Attitude et parole »** : même version enregistrée, donc même brouillon. Un champ changé entre-temps par quelqu'un d'autre
+  n'est jamais écrasé sans être montré. Reste une fenêtre de quelques millisecondes entre la relecture et l'écriture.
+- **Identifiants** : les voix sont aussi recopiées dans les profils techniques ; si cette copie échoue, la page le dit et permet de la refaire.
+- **Modes de test** : seule page qui les écrit ; les pages d'origine montrent la valeur et un lien. « Valeurs par défaut » de Cinématiques les
+  remet aussi : le bouton le dit et la question liste chaque valeur.
+- **Vidéos** : plusieurs fiches modifiables à la fois ; les brouillons survivent au filtre, au tri et au rechargement.
+
 ## Avis de Romed et Benoît sur le menu (à la fin du chantier)
 
 Demande et réponses : [page Notion](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a), rien à remplir ici. Quatre réglages à trouver dans le nouvel
 admin en ligne, sans rien modifier : durée maximale de l'appel, phrase d'accueil d'Emma, tout le monde en voix, anglais ouvert au
-public. Le cinquième essai de la maquette (couper la note des vidéos) est retiré : la page « Modes de test » n'est pas encore dans le menu.
+public. Le cinquième essai de la maquette (couper la note des vidéos) a été retiré avant l'arrivée de la page « Modes de test ».

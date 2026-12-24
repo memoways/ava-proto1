@@ -1,43 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  type CharacterListEntry,
-  listCharactersWithPrompts,
-} from "@/services/characterPromptService";
 import CharacterPromptEditorPanel from "@/components/CharacterPromptEditorPanel";
+import { useCharacterList } from "@/components/admin/characters/sheets/useCharacterList";
 import { useConfirmLeave } from "@/components/admin/unsaved/context";
 
-const HIDDEN_NAMES = new Set([
-  "identité & présentation",
-  "identite & presentation",
-  // Game Master is configured only in the app (Conversation → Réglages Game Master), never from Notion
-  "game master",
-]);
-
 export default function CharacterEditorTab() {
-  const [list, setList] = useState<CharacterListEntry[]>([]);
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const { list, activeId, setActiveId, refreshList } = useCharacterList();
   const confirmLeave = useConfirmLeave();
-
-  const refreshList = useCallback(async () => {
-    const entries = await listCharactersWithPrompts();
-    const cleaned = entries
-      .filter((e) => !HIDDEN_NAMES.has(e.name.trim().toLowerCase()))
-      .sort((a, b) => {
-        const aMax = a.name.toLowerCase().startsWith("max");
-        const bMax = b.name.toLowerCase().startsWith("max");
-        if (aMax && !bMax) return -1;
-        if (!aMax && bMax) return 1;
-        return a.name.localeCompare(b.name);
-      });
-    setList(cleaned);
-    if (cleaned.length > 0) {
-      const max = cleaned.find((e) => e.name.toLowerCase().startsWith("max")) || cleaned[0];
-      setActiveId((current) => current ?? max.character_id);
-    }
-  }, []);
-
-  useEffect(() => { void refreshList(); }, [refreshList]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6">

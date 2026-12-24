@@ -1,231 +1,34 @@
-import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { TTS_PROVIDER_LIST } from "@/services/tts/registry";
-import { initialGreetingLines } from '@/services/characterConversationContinuity';
-import { getActiveEnvironment } from '@/services/environmentContext';
 import { adminTabPath } from '@/services/adminNavigation';
-import { characterVoice, loadCharacterVoicesFromDB, seedFromProfiles, type CharacterVoiceCatalogue } from '@/services/tts/characterVoices';
-import { characterIdentifierStatus } from '@/services/characterIdentifiers';
-import { readiness } from '@/services/characterReadiness';
-import type { TTSProviderId } from '@/services/tts/types';
-import { EffectiveVoiceBlock, useVoiceProfiles } from '@/components/admin/EffectiveVoiceSummary';
+import { audioSummary, isVoiceCharacter } from "@/components/admin/characters/runtime/characterProfile";
+import { useCharacterRuntime } from "@/components/admin/characters/runtime/useCharacterRuntime";
+import { EffectiveVoiceBlock } from '@/components/admin/EffectiveVoiceSummary';
 import { DEVICE_CLASSES } from '@/services/deviceClass';
 import { CharacterStateEditor } from "@/components/admin/CharacterStateEditor";
 import { CharacterTemperEditor } from "@/components/admin/CharacterTemperEditor";
-import { readSavedSpeechPerformance, resolveCharacterPacing, saveSpeechPerformanceSettings, type CharacterPacing, type SpeechPerformanceSettings } from '@/services/tts/speechPerformanceSettings';
 import { CharacterReceivedPreview } from "@/components/admin/CharacterReceivedPreview";
 import { CharacterVideoLinkEditor, characterVideoSummary } from "@/components/admin/CharacterVideoLinkEditor";
 import { SettingsFold } from "@/components/admin/SettingsFold";
 import { AdminPanelHeader } from "@/components/admin/layout/AdminPanelHeader";
 import { InfoHint } from "@/components/admin/layout/InfoHint";
-import {
-  characterVideoChoice,
-  getStreamingAvatarSettings,
-  loadStreamingAvatarSettingsFromDB,
-  saveCharacterVideoChoiceToDB,
-  withCharacterVideoChoice,
-  type CharacterVideoChoice,
-} from "@/services/streamingAvatar/settings";
-import { serializeStateProfile, normalizeStateProfile } from "@/services/characterState";
+import { withCharacterVideoChoice } from "@/services/streamingAvatar/settings";
 import { SHEET_COMPRESSION_LABELS, SHEET_COMPRESSION_LEVELS, type SheetCompressionLevel } from "@/agents/sheetCompression";
-import {
-  getSheetCompressionSettings,
-  loadSheetCompressionSettings,
-  saveSheetCompressionLevel,
-  sheetCompressionFor,
-  type SheetCompressionSettings,
-} from "@/services/characterSheetCompression";
-import {
-  fetchCharacterAutoReadiness,
-  listCharacterRuntimeProfiles,
-  updateCharacterRuntimeProfile,
-  uploadCharacterPortrait,
-  type CharacterAutoReadiness,
-  type CharacterRuntimeProfile,
-} from "@/services/experienceOrchestration";
-import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
+import { useConfirmLeave } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { UnsavedSection } from "@/components/admin/unsaved/UnsavedSection";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-
-const KEY_ORDER = ["max", "emma", "ava", "leo"];
-
-/** One line for the folded « Audio » block: provider and voice in use. */
-function audioSummary(profile: CharacterRuntimeProfile, voiceId: string | null | undefined): string {
-  const provider = TTS_PROVIDER_LIST.find((entry) => entry.id === profile.tts_provider)?.label ?? profile.tts_provider;
-  if (!provider) return "Aucun fournisseur TTS";
-  const voice = voiceId ? `voix ${voiceId.length > 12 ? `${voiceId.slice(0, 8)}…` : voiceId}` : "sans Voice ID";
-  const roughness = profile.rugosite ? ` · rugosité ${profile.rugosite}` : "";
-  return `${provider} · ${voice}${roughness}`;
-}
 
 export default function CharacterRuntimeSettingsTab() {
-  // Loads the experience settings (read-only) so the "Joué" summaries read the database values.
-  useVoiceProfiles();
-  const [profiles, setProfiles] = useState<CharacterRuntimeProfile[]>([]);
-  /** Last values read from the database, to tell which character holds a draft. */
-  const [savedProfiles, setSavedProfiles] = useState<CharacterRuntimeProfile[]>([]);
+  const {
+    profiles, loading, saving, loadError, speechError, avatarSettings, uploadingPortrait,
+    load, describe, patchProfile, chooseProvider, uploadPortrait, setVideoDraft, setSheetDraft, setTemperDraft, saveProfile,
+  } = useCharacterRuntime();
   const confirmLeave = useConfirmLeave();
-  const [autoReadiness, setAutoReadiness] = useState<Record<string, CharacterAutoReadiness>>({});
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [uploadingPortrait, setUploadingPortrait] = useState<string | null>(null);
-  const [voices, setVoices] = useState<CharacterVoiceCatalogue>({});
-  /** The shared catalogue as stored, with no prefill from a profile: what the publication checks read. */
-  const [sharedVoices, setSharedVoices] = useState<CharacterVoiceCatalogue>({});
-  const [avatarSettings, setAvatarSettings] = useState(getStreamingAvatarSettings);
-  /** Unsaved video choices; a character without one is not rewritten on save. */
-  const [videoDrafts, setVideoDrafts] = useState<Record<string, CharacterVideoChoice>>({});
-  /** Compression de la fiche lot 1: saved levels and unsaved choices, per character. */
-  const [compression, setCompression] = useState<SheetCompressionSettings>(getSheetCompressionSettings);
-  const [compressionDrafts, setCompressionDrafts] = useState<Record<string, SheetCompressionLevel>>({});
-
-  /** Voice temper in game: saved speech settings (sandboxes only) and unsaved choices, per character. */
-  const [speech, setSpeech] = useState<SpeechPerformanceSettings | null>(null);
-  const [speechError, setSpeechError] = useState<string | null>(null);
-  const [temperDrafts, setTemperDrafts] = useState<Record<string, CharacterPacing>>({});
-
-  const loadSpeech = async () => {
-    const environment = getActiveEnvironment();
-    setSpeech(null);
-    setSpeechError(null);
-    if (environment === 'prod') return;
-    try {
-      setSpeech(await readSavedSpeechPerformance(environment));
-    } catch (error) {
-      setSpeechError(error instanceof Error ? error.message : String(error));
-    }
-  };
-
-  const readProfiles = async () => (await listCharacterRuntimeProfiles()).slice().sort(
-    (a, b) => KEY_ORDER.indexOf(a.character_key) - KEY_ORDER.indexOf(b.character_key),
-  );
-
-  const load = async () => {
-    setLoading(true);
-    setLoadError(null);
-    // Read alongside the profiles, never before them: the local copy shows until it lands.
-    void loadSheetCompressionSettings().then(setCompression, () => undefined);
-    void loadSpeech();
-    try {
-      const nextProfiles = await readProfiles();
-      setProfiles(nextProfiles);
-      setSavedProfiles(nextProfiles);
-      // Same prefill as TTS Config: a voice the game already uses counts until the catalogue has one.
-      const stored = await loadCharacterVoicesFromDB();
-      setSharedVoices(stored);
-      setVoices(seedFromProfiles(stored, nextProfiles));
-      setAvatarSettings(await loadStreamingAvatarSettingsFromDB());
-      setVideoDrafts({});
-      setCompressionDrafts({});
-      setTemperDrafts({});
-      try {
-        setAutoReadiness(await fetchCharacterAutoReadiness(nextProfiles.map((profile) => profile.display_name)));
-      } catch {
-        setAutoReadiness({});
-      }
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { void load(); }, []);
-
-  const patchProfile = (id: string, patch: Partial<CharacterRuntimeProfile>) => {
-    setProfiles((current) => current.map((profile) => profile.id === id ? { ...profile, ...patch } : profile));
-  };
-
-  const uploadPortrait = async (profile: CharacterRuntimeProfile, file: File) => {
-    setUploadingPortrait(profile.id);
-    try {
-      const url = await uploadCharacterPortrait(profile.character_key, file);
-      patchProfile(profile.id, { portrait_url: url });
-      toast.success("Portrait téléversé, à enregistrer avec le profil");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Téléversement du portrait impossible");
-    } finally {
-      setUploadingPortrait(null);
-    }
-  };
-
-  /** Rereads the saved character only: the drafts of the other characters stay on screen. */
-  const refreshSaved = async (saved: CharacterRuntimeProfile) => {
-    let fresh = saved;
-    try {
-      fresh = (await readProfiles()).find((candidate) => candidate.id === saved.id) ?? saved;
-      setAvatarSettings(await loadStreamingAvatarSettingsFromDB());
-      void loadSheetCompressionSettings().then(setCompression, () => undefined);
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : String(error));
-    }
-    const replace = (current: CharacterRuntimeProfile[]) => current.map((candidate) => candidate.id === fresh.id ? fresh : candidate);
-    setProfiles(replace);
-    setSavedProfiles(replace);
-    setVideoDrafts((current) => {
-      const next = { ...current };
-      delete next[saved.character_key];
-      return next;
-    });
-    setCompressionDrafts((current) => {
-      const next = { ...current };
-      delete next[saved.character_key];
-      return next;
-    });
-    setTemperDrafts((current) => {
-      const next = { ...current };
-      delete next[saved.character_key];
-      return next;
-    });
-  };
-
-  const saveProfile = async (profile: CharacterRuntimeProfile) => {
-    setSaving(true);
-    try {
-      const auto = autoReadiness[profile.display_name];
-      await updateCharacterRuntimeProfile(profile.id, {
-        notion_character_id: auto?.characterId ?? profile.notion_character_id,
-        opening_line: profile.opening_line,
-        portrait_url: profile.portrait_url,
-        tts_provider: profile.tts_provider,
-        tts_voice_id: characterVoice(voices, profile.character_key, profile.tts_provider as TTSProviderId | null) ?? profile.tts_voice_id,
-        prompt_validated: Boolean(auto?.hasPrompt),
-        rag_validated: (auto?.ragChunks ?? 0) > 0,
-        qualitative_tests_validated: profile.qualitative_tests_validated,
-        knowledge_isolation_validated: profile.knowledge_isolation_validated,
-        rugosite: profile.rugosite ?? 0,
-        // Lot D: written only when the column exists (after the Lovable migration).
-        ...("state_profile" in profile ? { state_profile: normalizeStateProfile(profile.state_profile) ? serializeStateProfile(normalizeStateProfile(profile.state_profile)!) : null } : {}),
-      });
-      const videoDraft = videoDrafts[profile.character_key];
-      if (videoDraft) await saveCharacterVideoChoiceToDB(profile.character_key, videoDraft);
-      const compressionDraft = compressionDrafts[profile.character_key];
-      if (compressionDraft && compressionDraft !== sheetCompressionFor(compression, profile.character_key)) {
-        await saveSheetCompressionLevel(profile.character_key, compressionDraft);
-      }
-      const temperDraft = temperDrafts[profile.character_key];
-      if (temperDraft && speech && JSON.stringify(temperDraft) !== JSON.stringify(resolveCharacterPacing(speech, profile.character_key))) {
-        setSpeech(await saveSpeechPerformanceSettings(
-          { ...speech, pacing: { ...speech.pacing, [profile.character_key]: temperDraft } }, speech, getActiveEnvironment(),
-        ));
-      }
-      toast.success(`Profil de ${profile.display_name} enregistré`);
-      await refreshSaved(profile);
-    } catch (error) {
-      return toastSaveError(error);
-    } finally {
-      setSaving(false);
-    }
-  };
 
   if (loading) return <p className="text-sm text-muted-foreground">Chargement des personnages…</p>;
 
@@ -246,28 +49,7 @@ export default function CharacterRuntimeSettingsTab() {
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         {profiles.map((profile) => {
-          const auto = autoReadiness[profile.display_name];
-          const videoChoice = videoDrafts[profile.character_key] ?? characterVideoChoice(avatarSettings, profile.character_key);
-          const checks = readiness(profile, auto, characterIdentifierStatus({
-            character: profile.character_key,
-            videoProvider: videoChoice.link?.provider,
-            characterIds: avatarSettings.characterIds,
-            ttsProvider: profile.tts_provider,
-            voices: sharedVoices,
-          }));
-          const blockers = checks.filter((check) => !check.ok);
-          const ready = blockers.length === 0;
-          const greetings = profile.character_key === 'max' || profile.character_key === 'emma'
-            ? initialGreetingLines(profile.character_key, profile.opening_line, getActiveEnvironment()) : [];
-          const saved = savedProfiles.find((candidate) => candidate.id === profile.id);
-          const videoChanged = Boolean(videoDrafts[profile.character_key])
-            && JSON.stringify(videoDrafts[profile.character_key]) !== JSON.stringify(characterVideoChoice(avatarSettings, profile.character_key));
-          const savedLevel = sheetCompressionFor(compression, profile.character_key);
-          const level = compressionDrafts[profile.character_key] ?? savedLevel;
-          const temperDraft = temperDrafts[profile.character_key];
-          const temperChanged = Boolean(temperDraft && speech)
-            && JSON.stringify(temperDraft) !== JSON.stringify(resolveCharacterPacing(speech!, profile.character_key));
-          const dirty = videoChanged || temperChanged || level !== savedLevel || JSON.stringify(profile) !== JSON.stringify(saved);
+          const { auto, videoChoice, checks, blockers, ready, greetings, level, speech, catalogued, dirty } = describe(profile);
           return (
             <div key={profile.id} data-testid={`character-card-${profile.character_key}`} className={`min-w-0 rounded-lg border p-4 ${dirty ? "border-amber-500" : ""}`}>
               <UnsavedSection dirty={dirty} label={`Profil de ${profile.display_name}`} saving={saving} save={() => saveProfile(profile)} />
@@ -320,13 +102,13 @@ export default function CharacterRuntimeSettingsTab() {
 
                 <SettingsFold
                   title="Audio"
-                  summary={audioSummary(profile, characterVoice(voices, profile.character_key, profile.tts_provider as TTSProviderId | null) ?? profile.tts_voice_id)}
+                  summary={audioSummary(profile, catalogued ?? profile.tts_voice_id)}
                   testId={`audio-${profile.character_key}`}
                 >
                 <div className="grid grid-cols-2 gap-2">
                   <Select
                     value={profile.tts_provider ?? ""}
-                    onValueChange={(value) => patchProfile(profile.id, { tts_provider: value || null, tts_voice_id: characterVoice(voices, profile.character_key, (value || null) as TTSProviderId | null) ?? null })}
+                    onValueChange={(value) => chooseProvider(profile, value || null)}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Provider TTS" />
@@ -338,12 +120,11 @@ export default function CharacterRuntimeSettingsTab() {
                     </SelectContent>
                   </Select>
                   <div aria-label={`Voice ID ${profile.display_name}`} className="flex min-h-9 items-center rounded border px-2 text-xs break-all">
-                    {characterVoice(voices, profile.character_key, profile.tts_provider as TTSProviderId | null)
+                    {catalogued
                       ?? (profile.tts_provider ? "Aucun Voice ID pour ce fournisseur" : "Choisir un provider")}
                   </div>
                 </div>
                 {(() => {
-                  const catalogued = characterVoice(voices, profile.character_key, profile.tts_provider as TTSProviderId | null);
                   if (profile.tts_provider && !catalogued) return <p className="text-xs text-amber-300/90">Ajoutez l’ID de {profile.display_name} pour ce fournisseur dans <a className="underline" href={adminTabPath("character-ids")}>Personnages → Identifiants</a>.{profile.tts_voice_id ? ` Le jeu garde pour l’instant ${profile.tts_voice_id}.` : ""}</p>;
                   if (catalogued && profile.tts_voice_id && catalogued !== profile.tts_voice_id) return <p className="text-xs text-amber-300/90">Le jeu utilise encore {profile.tts_voice_id} ; enregistrer le profil applique l’ID de « Identifiants ».</p>;
                   return null;
@@ -375,16 +156,16 @@ export default function CharacterRuntimeSettingsTab() {
                 </div>
                 </SettingsFold>
 
-                {(profile.character_key === "max" || profile.character_key === "emma") && speech && (
+                {isVoiceCharacter(profile.character_key) && speech && (
                   <CharacterTemperEditor
                     characterKey={profile.character_key}
                     characterName={profile.display_name}
-                    settings={temperDraft ? { ...speech, pacing: { ...speech.pacing, [profile.character_key]: temperDraft } } : speech}
+                    settings={speech}
                     disabled={saving}
-                    onChange={(next) => setTemperDrafts((current) => ({ ...current, [profile.character_key]: next }))}
+                    onChange={(next) => setTemperDraft(profile.character_key, next)}
                   />
                 )}
-                {(profile.character_key === "max" || profile.character_key === "emma") && speechError && (
+                {isVoiceCharacter(profile.character_key) && speechError && (
                   <p role="alert" className="text-xs text-destructive">Tempérament vocal non lu : {speechError}. Utiliser « Actualiser ».</p>
                 )}
 
@@ -394,10 +175,10 @@ export default function CharacterRuntimeSettingsTab() {
                     characterName={profile.display_name}
                     settings={avatarSettings}
                     choice={videoChoice}
-                    onChange={(next) => setVideoDrafts((current) => ({ ...current, [profile.character_key]: next }))}
+                    onChange={(next) => setVideoDraft(profile.character_key, next)}
                   />
                 </SettingsFold>
-                {profile.character_key === "max" || profile.character_key === "emma" ? (
+                {isVoiceCharacter(profile.character_key) ? (
                   <EffectiveVoiceBlock
                     devices={DEVICE_CLASSES}
                     characters={[profile.character_key]}
@@ -416,7 +197,7 @@ export default function CharacterRuntimeSettingsTab() {
                   <div className="space-y-2">
                     <Select
                       value={level}
-                      onValueChange={(value) => setCompressionDrafts((current) => ({ ...current, [profile.character_key]: value as SheetCompressionLevel }))}
+                      onValueChange={(value) => setSheetDraft(profile.character_key, value as SheetCompressionLevel)}
                     >
                       <SelectTrigger className="h-8 text-xs" aria-label={`Fiche envoyée à ${profile.display_name}`}><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -433,7 +214,7 @@ export default function CharacterRuntimeSettingsTab() {
                 </SettingsFold>
 
                 <CharacterReceivedPreview
-                  characterId={autoReadiness[profile.display_name]?.characterId}
+                  characterId={auto?.characterId}
                   characterName={profile.display_name}
                   stateProfile={profile.state_profile}
                   sheetCompression={level}

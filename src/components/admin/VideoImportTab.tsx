@@ -1,19 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { ExternalLink, Loader2, RefreshCw, Upload } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import {
-  gumletImportErrorMessage,
-  importGumletVideos,
-  listMissingGumletVideos,
-  type GumletImportResult,
-  type GumletListResult,
-} from "@/services/gumletImportService";
+import { ALL_FOLDERS, formatDate, formatDuration, isReady, NO_FOLDER, UNSET, useGumletImport } from "@/components/admin/video/useGumletImport";
+import { gumletImportErrorMessage } from "@/services/gumletImportService";
 import { AVA_NOTION_DATABASES } from "@/services/ragService";
 import {
   gumletWatchUrl,
@@ -21,99 +14,13 @@ import {
   IMPORT_DIALOGUES,
   IMPORT_NATURES,
   MAX_IMPORT_BATCH,
-  type GumletVideo,
-  type ImportDefaults,
 } from "../../../supabase/functions/_shared/gumletImport";
 
-/** Radix Select refuses an empty value: this stands for "leave the Notion field empty". */
-const UNSET = "unset";
-const ALL_FOLDERS = "all";
-const NO_FOLDER = "none";
-
-function formatDuration(seconds: number | null): string {
-  if (!seconds) return "durée inconnue";
-  const total = Math.round(seconds);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
-
-const formatDate = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "date inconnue";
-
-/** Only a fully processed Gumlet video can be played, so only it can be imported. */
-const isReady = (video: GumletVideo) => video.status === "ready";
-
 export default function VideoImportTab() {
-  const [list, setList] = useState<GumletListResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState("");
-  const [folder, setFolder] = useState(ALL_FOLDERS);
-  const [nature, setNature] = useState(UNSET);
-  const [dialogue, setDialogue] = useState(UNSET);
-  const [characters, setCharacters] = useState<NonNullable<ImportDefaults["characters"]>>([]);
-  const [importing, setImporting] = useState(false);
-  const [report, setReport] = useState<GumletImportResult | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    try {
-      const next = await listMissingGumletVideos();
-      setList(next);
-      const available = new Set(next.videos.map((video) => video.asset_id));
-      setSelected((current) => new Set([...current].filter((id) => available.has(id))));
-    } catch (error) {
-      setLoadError((error as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { void load(); }, [load]);
-
-  const folders = useMemo(
-    () => [...new Set((list?.videos ?? []).map((video) => video.folder).filter(Boolean))].sort(),
-    [list],
-  );
-  const visible = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return (list?.videos ?? []).filter((video) =>
-      (folder === ALL_FOLDERS || (folder === NO_FOLDER ? !video.folder : video.folder === folder))
-      && (!query || [video.title, video.description, ...video.tags].join(" ").toLowerCase().includes(query)));
-  }, [list, search, folder]);
-  const selectable = visible.filter(isReady);
-  const allVisibleSelected = selectable.length > 0 && selectable.every((video) => selected.has(video.asset_id));
-
-  const toggle = (ids: string[], checked: boolean) => setSelected((current) => {
-    const next = new Set(current);
-    ids.forEach((id) => (checked ? next.add(id) : next.delete(id)));
-    return next;
-  });
-
-  async function runImport() {
-    setImporting(true);
-    setReport(null);
-    try {
-      const result = await importGumletVideos([...selected], {
-        ...(nature === UNSET ? {} : { nature: nature as ImportDefaults["nature"] }),
-        ...(dialogue === UNSET ? {} : { dialogue: dialogue as ImportDefaults["dialogue"] }),
-        ...(characters.length ? { characters } : {}),
-      });
-      setReport(result);
-      setSelected(new Set(result.failed.map((failure) => failure.asset_id)));
-      if (result.failed.length) toast.error(`${result.failed.length} vidéo(s) non importée(s)`);
-      else toast.success(`${result.created.length} fiche(s) créée(s) dans Notion`);
-      await load();
-    } catch (error) {
-      toast.error((error as Error).message);
-    } finally {
-      setImporting(false);
-    }
-  }
-
-  const titleOf = (assetId: string) =>
-    list?.videos.find((video) => video.asset_id === assetId)?.title ?? assetId;
+  const {
+    list, loading, loadError, load, selected, toggle, search, setSearch, folder, setFolder, folders, visible, selectable, allVisibleSelected,
+    nature, setNature, dialogue, setDialogue, characters, setCharacters, importing, runImport, report, titleOf,
+  } = useGumletImport();
 
   return (
     <div className="space-y-4">

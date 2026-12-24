@@ -1,69 +1,16 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { AdminPanelHeader } from "@/components/admin/layout/AdminPanelHeader";
 import { AdminSection } from "@/components/admin/layout/AdminSection";
 import { InfoHint } from "@/components/admin/layout/InfoHint";
-import { useUnsavedChanges } from "@/components/admin/unsaved/context";
-import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
-import { countChangedKeys, NumberSetting, RulesFooter, type RulesPanelProps } from "@/components/admin/video/RulesPanel";
-import { CUE_ALIGNED_HINT } from "@/components/admin/video/cueHint";
-import {
-  loadExtractSettingsFromDB,
-  saveExtractSettingsToDB,
-  resetExtractSettings,
-  extractDefaults,
-  extractPlacementFrom,
-  type ExtractSettings,
-} from "@/services/settingsService";
-
-const EXTRACT_PLACEMENT_OPTIONS: ReadonlyArray<{ value: ExtractSettings["PLACEMENT"]; label: string; hint: string }> = [
-  { value: "during", label: "Pendant la parole", hint: "L'extrait silencieux se superpose à la voix dès qu'il est choisi : il peut finir avant la phrase qu'il illustre." },
-  { value: "after", label: "Après la réplique", hint: "L'extrait silencieux joue quand le personnage a fini de parler, pour montrer ce qu'il vient de raconter. La conversation attend la fin de l'extrait." },
-  { value: "cue", label: "À la phrase repère", hint: CUE_ALIGNED_HINT },
-];
+import { NumberSetting, RulesFooter, type RulesPanelProps } from "@/components/admin/video/RulesPanel";
+import { countChangedKeys, useExtractRules } from "@/components/admin/video/useVideoRules";
+import { EXTRACT_PLACEMENT_OPTIONS } from "@/components/admin/video/videoLabels";
+import { extractPlacementFrom } from "@/services/settingsService";
 
 /** Header and rules of the Extraits screen. */
 export function ExtractRules({ sync, barSlot }: RulesPanelProps) {
-  const [settings, setSettings] = useState<ExtractSettings>(extractDefaults);
-  const [saved, setSaved] = useState<ExtractSettings>(extractDefaults);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    loadExtractSettingsFromDB()
-      .then((loaded) => { setSettings(loaded); setSaved(loaded); })
-      .finally(() => setLoading(false));
-  }, []);
-  const dirty = JSON.stringify(settings) !== JSON.stringify(saved);
-
-  const update = (patch: Partial<ExtractSettings>) => setSettings((s) => ({ ...s, ...patch }));
-
-  async function save() {
-    setSaving(true);
-    try {
-      await saveExtractSettingsToDB(settings);
-      setSaved(settings);
-      toast.success("Réglages des extraits enregistrés ✓");
-    } catch (err) {
-      return toastSaveError(err);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  useUnsavedChanges({ dirty, label: "Règles des extraits", saving, save, ownBar: true });
-
-  function restoreDefaults() {
-    const defaults = resetExtractSettings();
-    setSettings(defaults);
-    setSaved(defaults);
-    toast.success("Réglages réinitialisés");
-  }
-
-  const modified = (keys: (keyof ExtractSettings)[]) =>
-    countChangedKeys({ ...extractDefaults, ...settings }, extractDefaults, keys);
+  const { settings, saved, update, loading, saving, dirty, save, cancel, restoreDefaults, modified } = useExtractRules();
 
   return (
     <div className="space-y-4">
@@ -124,7 +71,7 @@ export function ExtractRules({ sync, barSlot }: RulesPanelProps) {
 
           <RulesFooter barSlot={barSlot} saving={saving}
             changes={dirty ? Math.max(1, countChangedKeys(settings, saved)) : 0}
-            onCancel={() => setSettings(saved)} onSave={() => void save()} onRestoreDefaults={restoreDefaults} />
+            onCancel={cancel} onSave={() => void save()} onRestoreDefaults={restoreDefaults} />
         </div>
       )}
     </div>

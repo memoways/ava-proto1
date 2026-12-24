@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { UnsavedChangesProvider } from "@/components/admin/unsaved/UnsavedChanges";
+import { HoldPage } from "@/components/adminV2/HoldPage";
 import { AdminEnvironmentProvider } from "@/contexts/AdminEnvironmentContext";
 
 export const TEST_ENVIRONMENT = "sandbox-ulrich";
@@ -12,7 +13,7 @@ const profile = { user_id: "admin", email: "admin@example.test", display_name: "
 export function renderAdmin(node: ReactNode, path = "/admin/page") {
   const router = createMemoryRouter([{
     path: "*",
-    element: <AdminEnvironmentProvider profile={profile}><UnsavedChangesProvider>{node}</UnsavedChangesProvider></AdminEnvironmentProvider>,
+    element: <AdminEnvironmentProvider profile={profile}><UnsavedChangesProvider><HoldPage>{node}</HoldPage></UnsavedChangesProvider></AdminEnvironmentProvider>,
   }], { initialEntries: [path] });
   return { router, ...render(<RouterProvider router={router} />) };
 }

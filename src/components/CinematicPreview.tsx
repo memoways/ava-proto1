@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import Hls from "hls.js";
+import { useEffect, useMemo, useState } from "react";
 import { Film, Play, X } from "lucide-react";
-import { resolveGumletThumbnailUrl, resolveNativeVideoSource } from "@/services/videoPlayback";
+import { useInlineVideo } from "@/components/admin/video/useInlineVideo";
+import { resolveGumletThumbnailUrl } from "@/services/videoPlayback";
 
 interface CinematicPreviewProps {
   videoUrl: string | null;
@@ -74,43 +74,7 @@ export default function CinematicPreview({ videoUrl, title, playing, onPlay, onC
   );
 }
 
-/** jsdom does not implement media playback (same guard as GumletVideoPlayer). */
-const canControlNativeMedia = () =>
-  typeof window !== "undefined" && !/jsdom/i.test(window.navigator.userAgent);
-
-/** Autoplay may be refused; the controls stay available. */
-function tryPlay(video: HTMLVideoElement) {
-  if (canControlNativeMedia()) void video.play().catch(() => undefined);
-}
-
 function InlineVideo({ videoUrl, title }: { videoUrl: string; title: string }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const source = useMemo(() => resolveNativeVideoSource(videoUrl), [videoUrl]);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    // Same engine order as GumletVideoPlayer: hls.js first, native HLS as fallback.
-    if (source.kind === "hls" && Hls.isSupported()) {
-      const hls = new Hls();
-      hls.attachMedia(video);
-      hls.loadSource(source.url);
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        tryPlay(video);
-      });
-      return () => hls.destroy();
-    }
-
-    video.src = source.url;
-    tryPlay(video);
-    return () => {
-      if (!canControlNativeMedia()) return;
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-    };
-  }, [source]);
-
+  const videoRef = useInlineVideo(videoUrl);
   return <video ref={videoRef} controls playsInline className="h-full w-full" aria-label={title} />;
 }

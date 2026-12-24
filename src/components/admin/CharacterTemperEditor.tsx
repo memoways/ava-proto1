@@ -1,3 +1,4 @@
+import { FLARES, INTENSITIES, clampWindow, temperSummary } from '@/components/admin/characters/runtime/temperChoices';
 import { InfoHint } from '@/components/admin/layout/InfoHint';
 import { SettingsFold } from '@/components/admin/SettingsFold';
 import { Input } from '@/components/ui/input';
@@ -5,13 +6,6 @@ import { adminTabPath } from '@/services/adminNavigation';
 import type { PerformanceIntensity } from '@/services/tts/performanceIntent';
 import { heatedStateName, previewHeatedSequence } from '@/services/tts/speechPacingPreview';
 import { resolveCharacterPacing, type CharacterPacing, type SpeechFlareMode, type SpeechPerformanceSettings } from '@/services/tts/speechPerformanceSettings';
-
-const INTENSITIES = ['0 — douce', '1 — normale', '2 — forte'];
-const FLARES: Record<SpeechFlareMode, { label: string; detail: string; summary: string }> = {
-  never: { label: 'Jamais', detail: 'La voix reste retenue, même quand le personnage est en colère ou dans l’urgence.', summary: 'ne s’emporte jamais' },
-  contained: { label: 'Parfois, sans excès', detail: 'La voix s’emporte de temps en temps, sans dépasser l’intensité normale fixée ci-dessous.', summary: 's’emporte parfois, sans excès' },
-  full: { label: 'Parfois, à fond', detail: 'La voix s’emporte de temps en temps et peut alors monter à l’intensité 2 (forte).', summary: 's’emporte parfois, à fond' },
-};
 
 interface Props {
   characterKey: string;
@@ -28,7 +22,7 @@ export function CharacterTemperEditor({ characterKey, characterName, settings, o
   const state = heatedStateName(settings, characterKey);
   const patch = (change: Partial<CharacterPacing>) => onChange({ ...rules, ...change });
   const never = rules.flares === 'never';
-  const summary = `${FLARES[rules.flares].summary} · intensité ${INTENSITIES[rules.ceiling].slice(4)}${never ? '' : ' en temps normal'}`;
+  const summary = temperSummary(rules);
   const select = 'w-full rounded border bg-background p-2 text-xs';
   const help = 'text-muted-foreground';
   return (
@@ -55,7 +49,7 @@ export function CharacterTemperEditor({ characterKey, characterName, settings, o
         {!never && <label className="flex flex-wrap items-center gap-2">
           <span className="font-medium">Au plus un moment chaud toutes les</span>
           <Input aria-label={`Fréquence ${characterName}`} type="number" min="1" max="20" step="1" className="h-8 w-20" value={rules.window}
-            onChange={e => patch({ window: Math.max(1, Math.min(20, Math.round(Number(e.target.value)) || 1)) })} />
+            onChange={e => patch({ window: clampWindow(e.target.value) })} />
           <span className="font-medium">répliques</span>
         </label>}
         <label className="flex items-start gap-2">

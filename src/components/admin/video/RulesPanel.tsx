@@ -12,12 +12,6 @@ export interface RulesPanelProps {
   barSlot: HTMLElement | null;
 }
 
-/** Number of keys whose value differs between two settings objects. */
-export function countChangedKeys<T extends object>(current: T, reference: T, keys?: (keyof T)[]): number {
-  const list = keys ?? (Object.keys({ ...reference, ...current }) as (keyof T)[]);
-  return list.filter((key) => JSON.stringify(current[key]) !== JSON.stringify(reference[key])).length;
-}
-
 interface FooterProps {
   barSlot: HTMLElement | null;
   changes: number;

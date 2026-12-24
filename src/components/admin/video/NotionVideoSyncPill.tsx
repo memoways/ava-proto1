@@ -1,71 +1,12 @@
-import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { AVA_NOTION_DATABASES } from "@/services/ragService";
-import { getCachedSession } from "@/services/gameAuth";
-import {
-  appendVideoSyncRun,
-  diffTitles,
-  loadVideoSyncHistory,
-  type VideoSyncRunSummary,
-} from "@/services/videoSyncHistory";
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+import { useNotionVideoSync } from "@/components/admin/video/useNotionVideoSync";
 
 /** Notion import of the video catalogue: a pill of the panel header, its detail in a popover. */
 export function NotionVideoSyncPill({ onSynced }: { onSynced: () => Promise<void> | void }) {
-  const [history, setHistory] = useState<VideoSyncRunSummary[]>([]);
-  const [syncing, setSyncing] = useState(false);
-
-  useEffect(() => {
-    loadVideoSyncHistory().then(setHistory).catch(() => setHistory([]));
-  }, []);
-
-  async function runSync() {
-    setSyncing(true);
-    try {
-      const session = await getCachedSession();
-      const token = session?.access_token;
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/sync-notion`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ databases: { videos: AVA_NOTION_DATABASES.videos } }),
-      });
-      if (!res.ok) throw new Error(await res.text());
-      const data = await res.json();
-
-      const titles: string[] = (data.per_video ?? []).map((v: { title: string }) => v.title);
-      const { added, removed } = diffTitles(titles, history[0]);
-      const run: VideoSyncRunSummary = {
-        at: new Date().toISOString(),
-        synced: data.videos_synced ?? 0,
-        skipped: data.videos_skipped ?? 0,
-        titles,
-        added,
-        removed,
-        missingMedia: (data.per_video ?? []).filter((v: { has_url?: boolean }) => !v.has_url).length,
-        errors: (data.video_sync_errors ?? []).map(
-          (e: { title: string; error: string }) => `${e.title} : ${e.error}`,
-        ),
-        latencyMs: data.latency_ms ?? 0,
-      };
-      setHistory(await appendVideoSyncRun(run, history));
-      toast.success(`Sync Notion : ${run.synced} vidéo(s) « En ligne », ${run.skipped} ignorée(s)`);
-      await onSynced();
-    } catch (err) {
-      toast.error("Erreur sync Notion : " + (err as Error).message);
-    } finally {
-      setSyncing(false);
-    }
-  }
-
-  const last = history[0];
+  const { history, last, syncing, runSync } = useNotionVideoSync(onSynced);
 
   return (
     <Popover>

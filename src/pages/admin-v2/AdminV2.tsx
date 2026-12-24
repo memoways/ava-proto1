@@ -16,6 +16,8 @@ import { AdminErrorBoundary } from "./AdminErrorBoundary";
 import { AdminV2Header } from "./AdminV2Header";
 import { AdminV2Menu } from "./AdminV2Menu";
 import { AdminV2Search } from "./AdminV2Search";
+import { HoldPage } from "@/components/adminV2/HoldPage";
+import { NOTION_SYNC_WORDS } from "./characters/NotionSyncWords";
 import { ADMIN_V2_PANELS } from "./panels";
 
 const WIDE_SCREEN = "(min-width: 1081px)";
@@ -38,7 +40,7 @@ export default function AdminV2({ onLeave }: Props) {
   const { sessions, sessionLoadError, loadSessions } = useAdminSessions(activeTab === "sessions" || activeTab === "questionnaires");
   const { loadEmbeddings, ...embeddings } = useEmbeddings();
   const embeddingsWanted = useRef(false);
-  const notionSync = useNotionSync(useCallback(() => { if (embeddingsWanted.current) void loadEmbeddings(); }, [loadEmbeddings]));
+  const notionSync = useNotionSync(useCallback(() => { if (embeddingsWanted.current) void loadEmbeddings(); }, [loadEmbeddings]), NOTION_SYNC_WORDS);
   useLegacyAccessLog(activeGroup, activeTab);
 
   // Opening the admin only reads.
@@ -137,6 +139,7 @@ export default function AdminV2({ onLeave }: Props) {
             <p className="adm2-notice">Accès legacy temporaire journalisé. Ces vues décrivent l’ancien validateur, absent du pipeline PRD4 live.</p>
           ) : null}
           <section className="adm2-panel" aria-label={tab.label} data-panel={activeTab} key={activeTab}>
+            <HoldPage>
             <AdminErrorBoundary fallback={<p role="alert" className="adm2-notice">Cette page ne s’affiche pas. Le reste de l’admin fonctionne : rechargez, ou ouvrez-la dans l’admin classique.</p>}>
               <Suspense fallback={<p className="adm2-help" role="status">Chargement…</p>}>
                 {renderPanel({
@@ -152,6 +155,7 @@ export default function AdminV2({ onLeave }: Props) {
                 })}
               </Suspense>
             </AdminErrorBoundary>
+            </HoldPage>
           </section>
         </main>
       </div>

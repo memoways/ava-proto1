@@ -352,14 +352,14 @@ html[data-admin="v2"] .adm2-range::-webkit-slider-thumb {
   margin-top: -6px;
   border: 3px solid var(--adm2-red);
   border-radius: 50%;
-  background: var(--adm2-t1);
+  background: #fff;
 }
 html[data-admin="v2"] .adm2-range::-moz-range-thumb {
   width: 12px;
   height: 12px;
   border: 3px solid var(--adm2-red);
   border-radius: 50%;
-  background: var(--adm2-t1);
+  background: #fff;
 }
 html[data-admin="v2"] .adm2-range-value {
   min-width: 48px;
@@ -1688,5 +1688,614 @@ html[data-admin="v2"] .adm2-initial {
 @media (max-width: 1080px) {
   html[data-admin="v2"] .adm2-split-side {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Steps of a call, in order (« Appel & rythme »). */
+html[data-admin="v2"] .adm2-call-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+html[data-admin="v2"] .adm2-call-path li {
+  flex: 0 1 auto;
+  min-width: 130px;
+  padding: 10px 14px;
+  border: 1px solid var(--adm2-line);
+  border-radius: 9px;
+  background: var(--adm2-raised);
+  color: var(--adm2-t2);
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-call-path strong {
+  display: block;
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-call-path .adm2-call-path-main {
+  flex: 1 1 220px;
+  border-color: transparent;
+  background: var(--adm2-red-soft);
+}
+html[data-admin="v2"] .adm2-call-path .adm2-call-path-off {
+  border: 1px dashed var(--adm2-edge);
+  background: transparent;
+  color: var(--adm2-t3);
+}
+html[data-admin="v2"] .adm2-call-path .adm2-call-path-off strong {
+  color: var(--adm2-t3);
+}
+/* Sheets, IDs and synchronisation of the characters. */
+html[data-admin="v2"] .adm2-pick {
+  text-align: left;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-pick:hover {
+  border-color: var(--adm2-edge);
+}
+html[data-admin="v2"] .adm2-pick[aria-pressed="true"] {
+  border-color: var(--adm2-red);
+  background: var(--adm2-red-soft);
+}
+html[data-admin="v2"] .adm2-panel :is(.adm2-pick, .adm2-pre):focus-visible {
+  outline: 2px solid var(--adm2-focus);
+  outline-offset: 2px;
+}
+html[data-admin="v2"] .adm2-pre {
+  max-height: 320px;
+  overflow: auto;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--adm2-line);
+  border-radius: 10px;
+  background: var(--adm2-field);
+  font-family: inherit;
+}
+html[data-admin="v2"] .adm2-grid-fields .adm2-input {
+  width: 100%;
+  min-width: 116px;
+}
+html[data-admin="v2"] .adm2-grid-fields .adm2-with-tip {
+  flex-wrap: nowrap;
+}
+html[data-admin="v2"] .adm2-grid-fields tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 130px;
+  background: var(--adm2-card);
+}
+html[data-admin="v2"] .adm2-grid-fields .adm2-input[aria-invalid="true"] {
+  border-color: var(--adm2-red);
+}
+html[data-admin="v2"] .adm2-error {
+  color: var(--adm2-red-text);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-file {
+  position: relative;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-file:focus-within {
+  outline: 2px solid var(--adm2-focus);
+  outline-offset: 2px;
+}
+/* A setting of the Game Master with the exact text it sends (src/pages/admin-v2/gm). */
+html[data-admin="v2"] .adm2-sent {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--adm2-line);
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-sent:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-sent > .adm2-row {
+  padding-bottom: 4px;
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-sent details > summary {
+  color: var(--adm2-t3);
+  width: fit-content;
+  padding: 3px 0;
+  cursor: pointer;
+}
+html[data-admin="v2"] .adm2-sent details > summary:hover {
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-sent .adm2-pre {
+  margin: 4px 0 8px;
+}
+html[data-admin="v2"] .adm2-sent .adm2-sent-over {
+  color: var(--adm2-amber);
+}
+html[data-admin="v2"] .adm2-plain {
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-plain:disabled {
+  opacity: 0.6;
+}
+html[data-admin="v2"] .adm2-does {
+  display: grid;
+  gap: 9px;
+  padding-top: 6px;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-does li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-does li > span:first-child {
+  color: var(--adm2-ok);
+}
+html[data-admin="v2"] .adm2-does .adm2-does-not,
+html[data-admin="v2"] .adm2-does .adm2-does-not > span:first-child,
+html[data-admin="v2"] .adm2-does small {
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-does small {
+  display: block;
+}
+html[data-admin="v2"] .adm2-version-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  align-items: flex-start;
+  padding-top: 10px;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-version-lines > :is(p, .adm2-changes) {
+  margin: 0;
+  padding: 9px 0;
+  border: 0;
+}
+html[data-admin="v2"] .adm2-version-lines > .adm2-changes[open] {
+  order: 1;
+  flex: 1 1 100%;
+}
+html[data-admin="v2"] .adm2-version-lines > button {
+  margin-left: auto;
+}
+html[data-admin="v2"] .adm2-pace .adm2-unit {
+  margin-left: 6px;
+}
+/* The gap of the stack is enough. */
+html[data-admin="v2"] .adm2-stack > .adm2-notice {
+  margin-bottom: 0;
+}
+/* A wide table scrolls in its card instead of widening the fold. */
+html[data-admin="v2"] .adm2-stack > .adm2-fold {
+  min-width: 0;
+}
+/* Texts to read (« Mode d’emploi ») and details of a diagram. */
+html[data-admin="v2"] :is(.adm2-prose, .adm2-diagram) {
+  font-size: 15px;
+}
+html[data-admin="v2"] .adm2-prose > :is(p, ul, ol) {
+  max-width: 80ch;
+  padding-top: 8px;
+}
+html[data-admin="v2"] :is(.adm2-prose, .adm2-diagram) :is(ul, ol) {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+  list-style: disc;
+}
+html[data-admin="v2"] .adm2-prose ol {
+  list-style: decimal;
+}
+html[data-admin="v2"] :is(.adm2-prose, .adm2-diagram) strong {
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] :is(.adm2-goto, .adm2-prose a, .adm2-diagram a) {
+  color: var(--adm2-t1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html[data-admin="v2"] .adm2-mono {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+/* Diagram of a call: blocks to choose, then the detail of the chosen one. */
+html[data-admin="v2"] .adm2-diagram h3 {
+  margin-bottom: 4px;
+  color: var(--adm2-t1);
+  font-size: 15px;
+  font-weight: 650;
+}
+html[data-admin="v2"] .adm2-diagram > * + * {
+  margin-top: 12px;
+}
+html[data-admin="v2"] .adm2-diagram {
+  scroll-margin: 90px 0 16px;
+}
+html[data-admin="v2"] .adm2-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 8px;
+  padding-top: 8px;
+}
+html[data-admin="v2"] .adm2-map {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 14px;
+}
+html[data-admin="v2"] .adm2-map > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+html[data-admin="v2"] .adm2-map h3 {
+  margin-bottom: 0;
+}
+html[data-admin="v2"] .adm2-block {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--adm2-line);
+  border-radius: 11px;
+  background: var(--adm2-raised);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-block b {
+  color: var(--adm2-t1);
+  font-weight: 650;
+}
+html[data-admin="v2"] .adm2-block small {
+  color: var(--adm2-t3);
+  font-size: 13px;
+  line-height: 1.4;
+}
+html[data-admin="v2"] .adm2-block:hover {
+  border-color: var(--adm2-edge);
+}
+html[data-admin="v2"] .adm2-block-on {
+  border-color: var(--adm2-blue);
+}
+html[data-admin="v2"] .adm2-block[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--adm2-t1);
+}
+/* Wide tables: the first column stays while the others scroll. */
+html[data-admin="v2"] .adm2-table-pinned :is(th, td) {
+  min-width: 152px;
+  vertical-align: top;
+}
+html[data-admin="v2"] .adm2-table-pinned th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 260px;
+  min-width: 220px;
+  background: var(--adm2-card);
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-table-pinned .adm2-help {
+  font-weight: 400;
+}
+html[data-admin="v2"] .adm2-table-group > * {
+  padding-top: 20px;
+}
+html[data-admin="v2"] .adm2-filters-in {
+  margin: 10px 0 12px;
+}
+@media (max-width: 1080px) {
+  html[data-admin="v2"] .adm2-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  html[data-admin="v2"] .adm2-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-admin="v2"] .adm2-table-pinned th:first-child {
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+  }
+}
+html[data-admin="v2"] .adm2-received {
+  min-height: 420px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-start {
+  gap: 6px;
+  font-size: 14px;
+  list-style: decimal;
+}
+html[data-admin="v2"] .adm2-trial {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+html[data-admin="v2"] .adm2-trial label {
+  display: grid;
+  gap: 4px;
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-trial .adm2-input {
+  width: 100%;
+}
+html[data-admin="v2"] .adm2-version-locked {
+  margin-top: 10px;
+}
+/* The four characters side by side, then the sheet of one of them (src/pages/admin-v2/characters/Runtime*). */
+html[data-admin="v2"] .adm2-four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+html[data-admin="v2"] .adm2-character {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+html[data-admin="v2"] .adm2-character > * {
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-character > .adm2-button {
+  align-self: end;
+  margin-top: 12px;
+}
+html[data-admin="v2"] .adm2-character .adm2-input {
+  width: 100%;
+}
+html[data-admin="v2"] .adm2-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 6px;
+}
+html[data-admin="v2"] .adm2-who > .adm2-push {
+  margin-left: auto;
+}
+html[data-admin="v2"] .adm2-runtime .adm2-cards {
+  align-items: start;
+}
+html[data-admin="v2"] .adm2-runtime .adm2-stack {
+  align-content: start;
+}
+html[data-admin="v2"] .adm2-runtime .adm2-row ~ :is(p, div):not(.adm2-row, .adm2-with-tip) {
+  padding-top: 8px;
+}
+html[data-admin="v2"] .adm2-runtime .adm2-table .adm2-range {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+html[data-admin="v2"] .adm2-axis {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-axis .adm2-row {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-split-state {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: center;
+}
+html[data-admin="v2"] .adm2-radar {
+  display: grid;
+  justify-items: center;
+  color: var(--adm2-t2);
+}
+html[data-admin="v2"] .adm2-radar > div {
+  margin-block: -40px;
+}
+html[data-admin="v2"] .adm2-radar text {
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-ready {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+html[data-admin="v2"] .adm2-ready li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 8px;
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-ready-ok > :first-child {
+  color: var(--adm2-ok);
+}
+html[data-admin="v2"] .adm2-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding: 8px 0 8px 20px;
+  font-size: 13px;
+  list-style: decimal;
+}
+html[data-admin="v2"] .adm2-file-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+@media (max-width: 1280px) {
+  html[data-admin="v2"] .adm2-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1080px) {
+  html[data-admin="v2"] .adm2-split-state {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  html[data-admin="v2"] .adm2-four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+html[data-admin="v2"] .adm2-filters .adm2-model .adm2-input {
+  width: min(380px, 100%);
+}
+/* Videos: one line or one card each, opened in place (« Cinématiques »). */
+html[data-admin="v2"] .adm2-videos {
+  display: grid;
+  gap: 0 16px;
+  padding-top: 8px;
+}
+html[data-admin="v2"] .adm2-video {
+  min-width: 0;
+  border-bottom: 1px solid var(--adm2-line);
+}
+html[data-admin="v2"] .adm2-video:last-child {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-video-line {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1.6fr) minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 10px 0;
+}
+html[data-admin="v2"] .adm2-video-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--adm2-line);
+  color: var(--adm2-t1);
+}
+html[data-admin="v2"] .adm2-video-image > :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+html[data-admin="v2"] .adm2-video-image:focus-visible {
+  outline: 2px solid var(--adm2-focus);
+  outline-offset: 2px;
+}
+html[data-admin="v2"] .adm2-video-none {
+  border: 1px dashed var(--adm2-edge);
+  background: transparent;
+  color: var(--adm2-t3);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-video-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--adm2-card);
+  color: var(--adm2-t1);
+  font-size: 13px;
+}
+html[data-admin="v2"] .adm2-video-about {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+html[data-admin="v2"] .adm2-video-about h3 {
+  overflow-wrap: anywhere;
+}
+html[data-admin="v2"] .adm2-video-themes-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-admin="v2"] .adm2-video-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+html[data-admin="v2"] .adm2-video-sheet {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+  gap: 16px 28px;
+  align-items: start;
+  padding: 8px 0 20px;
+}
+/* Said once, beside « Enregistrer sur Notion »: every field of a sheet is shared. */
+html[data-admin="v2"] .adm2-video-sheet .adm2-row .adm2-tag-shared {
+  display: none;
+}
+html[data-admin="v2"] .adm2-video-parts {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  width: 100%;
+}
+html[data-admin="v2"] .adm2-video-parts .adm2-tag > button {
+  margin-left: 6px;
+  padding: 0 4px;
+}
+html[data-admin="v2"] .adm2-video-filters {
+  margin: 12px 0 8px;
+}
+html[data-admin="v2"] .adm2-video-filters .adm2-video-choice {
+  width: 210px;
+}
+html[data-admin="v2"] .adm2-video-intro {
+  flex: 1 1 380px;
+}
+html[data-admin="v2"] .adm2-videos-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 20px 16px;
+}
+html[data-admin="v2"] .adm2-videos-cards .adm2-video {
+  border-bottom: 0;
+}
+html[data-admin="v2"] .adm2-videos-cards .adm2-video-line {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  padding: 0;
+}
+html[data-admin="v2"] .adm2-videos-cards .adm2-video-open {
+  grid-column: 1 / -1;
+}
+html[data-admin="v2"] .adm2-videos-cards .adm2-video-open .adm2-video-line > .adm2-video-image {
+  display: none;
+}
+@media (max-width: 900px) {
+  html[data-admin="v2"] .adm2-video-line {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  html[data-admin="v2"] .adm2-video-line > :is(.adm2-video-state, .adm2-button) {
+    grid-column: 1 / -1;
+  }
+  html[data-admin="v2"] .adm2-video-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The unit is already in the title of the column: on a phone, the four columns fit. */
+@media (max-width: 640px) {
+  html[data-admin="v2"] .adm2-table.adm2-pace {
+    min-width: 0;
+  }
+  html[data-admin="v2"] .adm2-pace .adm2-unit {
+    display: none;
+  }
+  html[data-admin="v2"] .adm2-table.adm2-pace td .adm2-input[type="number"] {
+    width: 58px;
+    min-width: 0;
+    padding: 0 6px;
+  }
+  html[data-admin="v2"] .adm2-table.adm2-pace :is(th, td) {
+    min-width: 0;
+    white-space: normal;
+    padding-right: 4px;
+    padding-left: 4px;
   }
 }

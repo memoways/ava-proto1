@@ -13,6 +13,7 @@ export interface OtherWrite { table: string; op: string; value: unknown; filters
 const tables = new Map<string, Row[]>();
 const answers = new Map<string, unknown>();
 const failures = new Map<string, string>();
+const applied = new Map<string, Row>();
 let writes: OtherWrite[] = [];
 
 export function resetFakeAdminClient(settings: Parameters<typeof resetFakeAdminSettings>[0] = []): void {
@@ -20,9 +21,13 @@ export function resetFakeAdminClient(settings: Parameters<typeof resetFakeAdminS
   tables.clear();
   answers.clear();
   failures.clear();
+  applied.clear();
   writes = [];
 }
 export const setFakeTable = (table: string, rows: Row[]): void => { tables.set(table, rows); };
+export const fakeTable = (table: string): Row[] => structuredClone(tables.get(table) ?? []);
+/** Inserts and updates of this table also change its rows, for a page that reads again. `defaults`: columns the database fills on insert. */
+export const applyFakeWrites = (table: string, defaults: Row = {}): void => { applied.set(table, defaults); };
 /** Answer of a server function, by its name: database (`rpc`) or Edge. */
 export const setFakeAnswer = (name: string, data: unknown): void => { answers.set(name, data); };
 export const failFake = (name: string, message = "lecture refusée"): void => { failures.set(name, message); };
@@ -36,7 +41,19 @@ function query(table: string) {
     const message = failures.get(table);
     if (message) return { data: null, error: { message }, count: null };
     if (written) writes.push({ table, ...written, filters });
-    const rows = (tables.get(table) ?? []).filter((row) => filters.every(([column, value]) => !(column in row) || (Array.isArray(value) ? value.includes(row[column]) : row[column] === value)));
+    const matching = () => (tables.get(table) ?? []).filter((row) => filters.every(([column, value]) => !(column in row) || (Array.isArray(value) ? value.includes(row[column]) : row[column] === value)));
+    const defaults = applied.get(table);
+    if (written && defaults && written.op === "insert") {
+      const row = { ...defaults, ...(structuredClone(written.value) as Row) };
+      tables.set(table, [row, ...(tables.get(table) ?? [])]);
+      return { data: [structuredClone(row)], error: null, count: 1 };
+    }
+    if (written && defaults && written.op === "update") {
+      const found = matching();
+      tables.set(table, (tables.get(table) ?? []).map((row) => (found.includes(row) ? { ...row, ...(structuredClone(written?.value) as Row) } : row)));
+      return { data: [], error: null, count: found.length };
+    }
+    const rows = matching();
     return { data: structuredClone(rows.slice(0, limit)), error: null, count: rows.length };
   };
   const one = async () => { const { data, error } = run(); return { data: data?.[0] ?? null, error }; };

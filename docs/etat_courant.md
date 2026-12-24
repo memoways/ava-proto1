@@ -1,3 +1,9 @@
+**Nouvel admin, étapes 2 et 3 : expérience complète (24 décembre, sur main, non publié)** :
+Personnages (cinq onglets), Appel & rythme, Game Master, Modes de test, Cinématiques & extraits, plus Mode d'emploi et Comparer. Même logique et
+même objet enregistré que l'admin classique, par des hooks partagés ; seuls les champs changés sont écrits, après relecture ; question avant
+toute action qui efface, coûte ou touche la production. **Non vu** : vraie tablette, lecteur d'écran, vraies données, synchronisation et
+import réels. **À faire** : étape 4, selon le [tableau d'avancement](prompt_admin_v2_jusqu_au_bout.md).
+
 **Nouvel admin, étape 1 : Diffusion et Cockpit (24 décembre, sur main, non publié)** :
 Cockpit (`/admin/cockpit`, première page du nouvel admin), Accès & invitations, Appareils et Langues refaites. Même logique et même objet
 enregistré que l'admin classique, par des hooks partagés ; barre d'enregistrement avec les changements avant → après. Le Cockpit dit

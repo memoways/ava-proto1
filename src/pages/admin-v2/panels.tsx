@@ -1,7 +1,6 @@
 import { lazy, type ComponentType, type ReactNode } from "react";
 import type { SessionRow } from "@/components/admin/SessionsTab";
 import { EmbeddingsPanel } from "@/components/admin/frame/EmbeddingsPanel";
-import { NotionSyncPanel } from "@/components/admin/frame/NotionSyncPanel";
 import type { useEmbeddings } from "@/components/admin/frame/useEmbeddings";
 import type { useNotionSync } from "@/components/admin/frame/useNotionSync";
 import type { useOutputMode } from "@/components/admin/frame/useOutputMode";
@@ -28,25 +27,26 @@ const SessionsTab = lazy(() => import("@/components/admin/SessionsTab"));
 const QuestionnairesTab = lazy(() => import("@/components/admin/QuestionnairesTab"));
 const AccessPage = lazy(() => import("./access/AccessPage"));
 const CockpitPage = lazy(() => import("./cockpit/CockpitPage"));
+const NotionSyncPage = lazy(() => import("./characters/NotionSyncPage"));
 const DevicesPage = lazy(() => import("./devices/DevicesPage"));
 const IncidentAlertsPanel = lazy(() => import("@/components/admin/IncidentAlertsPanel"));
 const AlertsTab = lazy(() => import("@/components/admin/AlertsTab"));
-const VideoTriggersEditor = lazy(() => import("@/components/VideoTriggersEditor"));
 const LLMConfigTab = lazy(() => import("@/components/LLMConfigTab"));
 
 /** The current panels in the look of the new admin, and the pages already redone (./decisions, ./festival). One entry for each tab of `adminNavigation.ts` and each page of its own (`OWN_ADMIN_V2_TABS`). */
 export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => ReactNode>> = {
   cockpit: ({ output }) => <CockpitPage outputMode={output.outputMode} />,
-  "character-runtime": plain(() => import("@/components/CharacterRuntimeSettingsTab")),
-  "character-editor": plain(() => import("@/components/CharacterEditorTab")),
-  "character-ids": plain(() => import("@/components/admin/CharacterIdentifiersPanel").then((module) => ({ default: module.CharacterIdentifiersPanel }))),
-  sync: ({ notionSync }) => <NotionSyncPanel {...notionSync} />,
-  gamemaster: plain(() => import("@/components/GameMasterConfigTab")),
-  "gm-settings": plain(() => import("@/components/GameMasterSettingsTab")),
-  "video-triggers": () => <VideoTriggersEditor />,
-  extracts: () => <VideoTriggersEditor scope="extracts" />,
-  videos: plain(() => import("@/components/admin/VideosListTab")),
-  "video-import": plain(() => import("@/components/admin/VideoImportTab")),
+  "character-runtime": plain(() => import("./characters/RuntimePage")),
+  "character-attitude": plain(() => import("./characters/AttitudePage")),
+  "character-editor": plain(() => import("./characters/SheetsPage")),
+  "character-ids": plain(() => import("./characters/IdentifiersPage")),
+  sync: ({ notionSync }) => <NotionSyncPage {...notionSync} />,
+  gamemaster: plain(() => import("./call/CallPage")),
+  "gm-settings": plain(() => import("./gm/GameMasterPage")),
+  "video-triggers": plain(() => import("./cinematics/CinematicsPage")),
+  extracts: plain(() => import("./cinematics/ExtractsPage")),
+  videos: plain(() => import("./cinematics/VideosPage")),
+  "video-import": plain(() => import("./cinematics/ImportPage")),
   festival: plain(() => import("./festival/FestivalPage")),
   devices: ({ output }) => <DevicesPage {...output} />,
   locales: plain(() => import("./locales/LocalesPage")),
@@ -65,6 +65,7 @@ export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => Rea
   usage: plain(() => import("@/components/admin/LLMUsageTab")),
   "voice-usage": plain(() => import("@/components/admin/VoiceUsageTab")),
   "avatar-usage": plain(() => import("@/components/admin/StreamingAvatarUsageTab")),
+  "modes-test": plain(() => import("./testModes/TestModesPage")),
   "speech-workshop": plain(() => import("@/components/SpeechIntentWorkshop")),
   "max-test": plain(() => import("@/components/RAGLabTab")),
   pipeline: plain(() => import("@/components/PipelineTraceTab")),
@@ -76,9 +77,9 @@ export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => Rea
   llm: () => <LLMConfigTab readOnlyLoad />,
   rag: plain(() => import("@/components/RAGConfigTab")),
   embeddings: ({ embeddings }) => <EmbeddingsPanel {...embeddings} />,
-  "sandbox-guide": plain(() => import("@/components/admin/SandboxGuideTab")),
-  architecture: plain(() => import("@/components/ExperienceArchitectureTab")),
-  validator: plain(() => import("@/components/AntiHallucinationValidatorTab")),
-  metrics: plain(() => import("@/components/HallucinationMetricsTab")),
-  "compare-environments": plain(() => import("@/components/admin/EnvironmentComparisonTab")),
+  "sandbox-guide": plain(() => import("./help/GuidePage")),
+  architecture: plain(() => import("./help/CallDiagramPage")),
+  validator: plain(() => import("./help/OldValidatorPage")),
+  metrics: plain(() => import("./help/OldMeasuresPage")),
+  "compare-environments": plain(() => import("./compare/ComparePage")),
 };

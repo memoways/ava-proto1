@@ -14,7 +14,7 @@ export interface AdminV2Page {
   description: string;
   /** Absent: alone at the top of the menu. "Pied": bottom of the menu. "Hors menu": opened from the top bar. */
   group?: AdminV2Group | "Pied" | "Hors menu";
-  /** Current tabs shown by the page, in order. Empty: a new page, not shown before its own lot. */
+  /** Current tabs shown by the page, in order, and the pages of its own. */
   tabs: ReadonlyArray<{ id: string; label: string }>;
 }
 
@@ -26,6 +26,7 @@ export const ADMIN_V2_MENU: readonly AdminV2Page[] = [
   { id: "cockpit", title: "Cockpit", description: "L’état du jeu en ce moment.", tabs: [{ id: "cockpit", label: "Cockpit" }] },
   { id: "personnages", title: "Personnages", group: "Expérience", description: "Qui peut être appelé, sa voix, son caractère, sa vidéo et sa fiche.", tabs: [
     { id: "character-runtime", label: "Réglages" },
+    { id: "character-attitude", label: "Attitude et parole" },
     { id: "character-editor", label: "Fiches" },
     { id: "character-ids", label: "Identifiants" },
     { id: "sync", label: "Synchro Notion" },
@@ -55,7 +56,7 @@ export const ADMIN_V2_MENU: readonly AdminV2Page[] = [
     { id: "voice-usage", label: "Voix" },
     { id: "avatar-usage", label: "Avatars vidéo" },
   ] },
-  { id: "modes-test", title: "Modes de test", group: "Tests internes", description: "Interrupteurs réservés à l’équipe.", tabs: [] },
+  { id: "modes-test", title: "Modes de test", group: "Tests internes", description: "Interrupteurs réservés à l’équipe.", tabs: [{ id: "modes-test", label: "Modes de test" }] },
   { id: "essais", title: "Essais voix & mémoire", group: "Tests internes", description: "Écouter des voix et chercher un souvenir, sans lancer de partie.", tabs: [
     { id: "speech-workshop", label: "Voix" },
     { id: "max-test", label: "Mémoire" },
@@ -87,7 +88,11 @@ export const ADMIN_V2_MENU: readonly AdminV2Page[] = [
 export const SHOWN_ADMIN_V2_PAGES = ADMIN_V2_MENU.filter((page) => page.tabs.length > 0);
 
 /** Pages the current admin does not have: it opens its first page at these addresses. */
-const OWN_PATHS: Readonly<Record<string, string>> = { cockpit: "/admin/cockpit" };
+const OWN_PATHS: Readonly<Record<string, string>> = {
+  cockpit: "/admin/cockpit",
+  "character-attitude": "/admin/personnages/attitude",
+  "modes-test": "/admin/tests/modes",
+};
 export const OWN_ADMIN_V2_TABS: readonly string[] = Object.keys(OWN_PATHS);
 
 /** The new admin opens on the Cockpit. */

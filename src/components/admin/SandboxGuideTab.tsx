@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ExternalLink, UserCog, BookOpen, FlaskConical, Globe, Lock, RefreshCw, Coins, UserPlus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { GOOD_HABITS, ISOLATED_SETTINGS, SHARED_DATA } from "@/components/admin/help/guideTexts";
 import { adminTabPath } from "@/services/adminNavigation";
 
 export default function SandboxGuideTab() {
@@ -89,12 +90,7 @@ export default function SandboxGuideTab() {
             autres sandbox :
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Modèle LLM, température, tokens max</li>
-            <li>Voix TTS (ElevenLabs, Gradium) et paramètres de voix</li>
-            <li>Provider STT (Deepgram, Gradium, Whisper…) et dictionnaire custom</li>
-            <li>Réglages du Game Master, de l'orchestration et des personnages</li>
-            <li>Paramètres RAG (top-k, rerank, etc.)</li>
-            <li>Configuration de l'avatar streaming</li>
+            {ISOLATED_SETTINGS.map((item) => <li key={item}>{item}</li>)}
           </ul>
         </CardContent>
       </Card>
@@ -111,22 +107,7 @@ export default function SandboxGuideTab() {
             Production comprise.
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>
-              <strong>Fiches Notion</strong> (personnages, règles, récit) : la synchronisation écrit
-              dans le référentiel commun.
-            </li>
-            <li>
-              <strong>Vidéos / Cinématiques</strong> : seules les vidéos marquées « En ligne » dans
-              Notion sont synchronisées, et elles sont visibles en Production immédiatement.
-            </li>
-            <li>
-              <strong>RAG et embeddings</strong> : le corpus vectoriel est unique. Un rebuild ou
-              un changement de profil d'embeddings agit sur tout le monde.
-            </li>
-            <li>
-              <strong>Secrets et fournisseurs</strong> : il n'y a qu'une seule clé OpenRouter,
-              Voyage, Deepgram, etc. pour tout le projet.
-            </li>
+            {SHARED_DATA.map(({ name, text }) => <li key={name}><strong>{name}</strong>{text}</li>)}
           </ul>
         </CardContent>
       </Card>
@@ -168,26 +149,7 @@ export default function SandboxGuideTab() {
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">
           <ol className="list-decimal space-y-2 pl-5">
-            <li>
-              <strong>Regarde l'environnement actif</strong> avant chaque modification. Le bandeau
-              en haut te le rappelle.
-            </li>
-            <li>
-              <strong>Ne clique pas sur « Sync Notion » ou « Rebuild RAG »</strong> à la légère :
-              cela touche au contenu partagé.
-            </li>
-            <li>
-              <strong>Synchronise les vidéos</strong> depuis l'onglet Cinématiques uniquement si
-              les vidéos Notion sont prêtes à être en ligne.
-            </li>
-            <li>
-              <strong>Les tests consomment du crédit fournisseur</strong> (OpenRouter, ElevenLabs,
-              etc.) comme du trafic réel, même en sandbox.
-            </li>
-            <li>
-              <strong>En cas de doute</strong>, reviens sur cette page ou demande à Ulrich de
-              vérifier l'environnement actif.
-            </li>
+            {GOOD_HABITS.map(({ name, text }) => <li key={name}><strong>{name}</strong>{text}</li>)}
           </ol>
         </CardContent>
       </Card>
