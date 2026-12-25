@@ -1,7 +1,8 @@
 # Répliques de référence : Romed et Ulrich disent comment Max et Emma parlent
 
-Statut : **lots 1 et 2 faits : les 15 répliques sont dans Notion (22 décembre 2026). Lot 3 préparé le 23 décembre, essai pas encore
-lancé** : il manque les identifiants du banc sur ce Mac. [Constats, règle et commandes](eval/repliques_reference_20261223.md).
+Statut : **lots 1 à 3 faits (25 décembre 2026). L'essai est gagné par les exemples fixes** : une réplique de Romed par question, toujours
+les mêmes. [Résultat](eval/repliques_reference_20261223.md). Prochain : lot 4, les brancher en sandbox
+([reprise](prompt_reprise_repliques_de_reference_lot_4.md)).
 Tâche Notion Gamilab [`43c62322e595812db8afd738de987d7b`](https://app.notion.com/p/43c62322e595812db8afd738de987d7b).
 Suite du [comparatif des modèles](plan_comparatif_modeles_personnages.md), dont ce chantier remplace le lot 6.
 
@@ -50,23 +51,24 @@ Vrais appels des sandbox en français, du 19 novembre au 22 décembre : 132 avec
 Laissés de côté pour rester à 15 : pour Max, les morts en général (environ 22 appels, proche du chalet), l'hôtel (environ 20), le
 quotidien (environ 11) ; pour Emma, « raconte-moi ce qui s'est passé » (environ 12, trop ouvert) et « comment t'aider » (environ 7).
 
-## Ce que l'app en ferait (hypothèse)
+## Ce que l'app en fera
 
-À chaque tour, reconnaître la question la plus proche et montrer au personnage la réplique de Romed, et l'alternative s'il y en a une,
-comme exemples de sa façon de parler : ni les mots ni les faits ne sont à reprendre. Pas de question proche, pas d'exemple.
-**À essayer au banc avant de construire quoi que ce soit.**
+À chaque tour, montrer au personnage la première version de chacune de ses répliques prêtes, toujours les mêmes, juste après sa fiche,
+comme exemples de sa façon de parler : ni les mots ni les faits ne sont à reprendre. **Pas de reconnaissance de la question** : l'essai a
+écarté cette première hypothèse. Les alternatives et les autres versions numérotées restent dans Notion, sans servir pour l'instant.
 
 Risques suivis : copie mot à mot (`src/services/conversationVariety.ts`), fait faux dans une réplique, demande alourdie. Français
-seulement pour commencer.
+seulement pour commencer. Place à réserver aux exemples (environ 4100 caractères) pour ne perdre aucun souvenir.
 
 ## Lots
 
 1. **Mise en place.** Fait le 20 décembre.
 2. **Romed dit les répliques** et coche celles qui sont prêtes. Fait : 15 sur 15.
-3. **Essai au banc, sans toucher à l'app.** Outil et conversations prêts, essai à lancer. Trois versions en alternance avec Luna : sans exemple, quelques exemples fixes, exemples choisis
+3. **Essai au banc, sans toucher à l'app.** Fait le 25 décembre : exemples fixes gagnants, 2,62 $ sur 5 $. Trois versions en alternance avec Luna : sans exemple, quelques exemples fixes, exemples choisis
    selon la question. Puis une lecture à l'aveugle courte par Ulrich et Romed. Gagné si les mauvaises baissent d'un tiers au moins et si
-   les bien dites montent. [Reprise](prompt_reprise_repliques_de_reference_lot_3.md).
-4. **Brancher l'app, seulement si l'essai gagne.** Synchronisation Notion, choix des exemples, réglage par environnement, sandbox d'abord.
+   les bien dites montent.
+4. **Brancher les exemples fixes.** Synchronisation Notion, place réservée dans la demande, réglage par environnement éteint par défaut,
+   sandbox d'abord. [Reprise](prompt_reprise_repliques_de_reference_lot_4.md).
    Migration, redéploiement et production : accord d'Ulrich à chaque fois.
 5. **Élargir** : autres questions, Ava et Léo, autres langues.
 
@@ -75,7 +77,7 @@ seulement pour commencer.
 - `scripts/eval-judge/characterModelOverride.ts`, `speechFinalists.ts` : versions en alternance, textes d'essai en mémoire, lecture à l'aveugle.
 - `src/agents/maxOptimizedPromptCompiler.ts` : nouvelle section, sur le modèle de `already_said`.
 - `supabase/functions/sync-eval-items/` : petite synchronisation Notion vers une table.
-- `supabase/functions/query-rag/` : recherche par sens déjà faite à chaque tour, piste pour reconnaître la question.
+- `scripts/eval-judge/referenceLines.ts` : texte et place des exemples tels qu'ils ont gagné l'essai.
 
 ## Reporté du comparatif : réglé
 

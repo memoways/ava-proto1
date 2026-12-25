@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Répliques de référence, lot 3 : essai conclu] — 2026-12-25
+
+### Added
+- Résultat de l'essai : une réplique de Romed par question, toujours les mêmes, montrée à Max et Emma comme exemple, gagne les quatre points de la règle fixée avant l'essai. « Mauvais » de 4 à 0, « Bien dit » de 5 à 7. Choisir l'exemple selon la question perd.
+- Prompt du lot 4 : brancher ces exemples dans l'app, en sandbox, réglage éteint par défaut.
+
+### Limits
+- Aucun changement dans l'app, aucune nouvelle dépense. 21 réponses lues par deux personnes souvent en désaccord : une direction, pas une preuve.
+
 ## [Nouvel admin : en ligne] — 2026-12-25
 
 ### Changed
