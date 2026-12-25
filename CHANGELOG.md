@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Répliques de référence : première écoute] — 2026-12-25
+
+### Notes
+- Onglet « Répliques » en ligne (site publié par Ulrich) et droit de corriger posé en base par Lovable (migration 0056).
+- Ulrich n'entend pas de changement notable. Les mesures de son appel (Max puis Emma, exemples présents aux 25 réponses tracées) ne montrent pas d'écart non plus. Romed doit encore écouter.
+- Deux pistes notées dans le plan : la fiche pèse 13 à 32 fois plus que les exemples, et demande une autre façon de parler. Documentation seule, aucun réglage changé.
+- Corrigé : l'appel contrôlé comprenait aussi Emma ; la documentation disait « Max, 24 réponses ».
+
 ## [Personnages › Répliques : la base de Romed dans l'admin] — 2026-12-25
 
 ### Added
@@ -15,7 +23,6 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - L'interrupteur et « Synchroniser les répliques » passent de « Attitude et parole » à « Répliques ». « Synchro Notion » et « Attitude et parole » y mènent. Admin classique inchangé.
 
 ### Limits
-- Tant que la migration n'est pas appliquée (accord d'Ulrich), l'onglet montre tout mais refuse d'enregistrer une correction, et le dit.
 - Notion reste la source : l'admin n'y écrit jamais.
 
 ## [Répliques de référence, lot 4 : exemples dans l'app, éteints] — 2026-12-25

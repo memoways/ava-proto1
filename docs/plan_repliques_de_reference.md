@@ -90,12 +90,35 @@ But : les exemples fixes de l'essai dans un vrai appel, sur la sandbox d'Ulrich,
   (Game Master) et nouvel admin (Personnages › Répliques), avec le bouton de synchronisation.
 - **Pendant l'appel** : lecture une fois, à la préparation, sans attente. Français seulement. Table vide ou lecture ratée : la demande
   d'aujourd'hui, à l'identique, et la trace `reference_lines_unavailable`.
-- **Contrôlé dans un vrai appel** (Max, sandbox-ulrich, 25 décembre, `conversation_log[].pipeline`) : section présente aux 24 réponses, 4133
-  caractères, 2,88 souvenirs par réponse contre 2,90 sur 31 réponses le 22 décembre. Emma : à contrôler après un appel.
+- **Contrôlé dans un vrai appel** (Max puis Emma, sandbox-ulrich, 25 décembre, `conversation_log[].pipeline`) : section présente aux 25 réponses
+  tracées (16 de Max, 9 d'Emma), 2,88 souvenirs par réponse contre 2,90 sur 31 réponses le 22 décembre.
 
 **Limite** : l'ordre des répliques suit leur création dans Notion ; l'ordre exact de l'essai n'a pas été gardé.
 
 **Pour éteindre** : même interrupteur, puis Enregistrer. Effet au prochain appel, sans publication.
+
+## Première écoute
+
+Ulrich, 25 décembre, un appel avec Max puis Emma : **pas de gros changement ni d'amélioration notable**. Romed n'a pas encore écouté ; son avis prime.
+
+Les mesures de cet appel vont dans le même sens. Elles sont comparées aux appels vocaux des 19 au 22 décembre, sans exemple :
+
+| | Avec exemples (25 décembre) | Sans exemple |
+|---|---|---|
+| Max, mots par réponse | 42 | 23 à 47 |
+| Max, réponses où il dit ne pas savoir | 24 % | 14 à 53 % |
+| Emma, mots par réponse | 39 | 37 à 45 |
+| Emma, réponses où elle dit ne pas savoir | 50 % | 38 à 50 % |
+| Réponses avec points de suspension | 88 % (Max), 100 % (Emma) | 71 à 93 % |
+
+- **Les exemples arrivent bien** : ce n'est pas une panne. Un seul appel de chaque côté : une direction, pas une preuve.
+- **Piste 1, le poids** (hypothèse) : à chaque réponse, la fiche de Max fait 55 736 caractères et ses exemples 4133 ; celle d'Emma 53 976 et ses
+  exemples 1708. La fiche pèse 13 fois plus pour Max, 32 fois plus pour Emma.
+- **Piste 2, la contradiction** (hypothèse) : la fiche demande des fragments et pas d'émotion nommée ; les répliques font l'inverse. À poids
+  inégal, la fiche l'emporterait.
+- **L'essai l'annonçait en partie** : même longueur et autant de formules « IA » avec et sans exemples. Il avait surtout ôté les mauvaises réponses,
+  ce qui s'entend peu dans un appel.
+- **À part** : dans cet appel, Max a prononcé un mot allemand sans rapport au milieu d'une phrase française. Une fois ; à surveiller.
 
 ## Onglet Répliques
 
@@ -104,8 +127,8 @@ Demande d'Ulrich, 25 décembre : voir et modifier cette base comme les fiches. N
 - **Notion reste la source.** L'admin n'y écrit jamais. Une correction dans l'admin vaut pour un environnement et disparaît à la synchronisation
   suivante, comme pour les fiches ; la page le dit. Pour la garder : corriger la ligne dans Notion (lien sur chaque question).
 - **Ce qu'on peut faire** : corriger un texte. Ajouter, retirer ou changer une question se fait dans Notion. Un texte vide est refusé.
-- **Droit** : migration `20261225220000`, mêmes personnes que pour `character_prompts`, seule la colonne `reply`. Sans elle, l'enregistrement
-  échoue avec un message clair, et rien n'est perdu à l'écran.
+- **Droit** : migration `20261225220000`, mêmes personnes que pour `character_prompts`, seule la colonne `reply`. Posée le
+  25 décembre par Lovable (0056, SQL identique), vérifiée en base.
 - **« Voir ce que Max reçoit »** : le texte exact des exemples, par le même code que l'appel (première version numérotée seulement).
 - **La base doit rester partagée avec la connexion Notion de l'app** (« AVA prototype 1 Lovable »). Déplacée sans elle, la synchronisation répond
   « Lecture Notion refusée (404) » et ne change rien.

@@ -1,12 +1,13 @@
 **Répliques de référence, lot 4 : en ligne, allumé sur les sandbox d'Ulrich et de Romed, écoute commencée (25 décembre)** : Max et Emma voient les
 répliques de Romed comme exemples, dans un vrai appel. Table et fonction `sync-reference-lines` posées par Lovable, site publié par Ulrich. Dans les
-deux sandbox : 8 répliques pour Max, 6 pour Emma, réglage allumé. **Production éteinte et sans réplique.** Contrôlé dans un appel de 24 réponses avec
-Max (sandbox-ulrich, 25 décembre) : exemples présents aux 24, 2,9 souvenirs par réponse comme avant. La réplique de Max « Qu'est-ce que tu aurais pu
-faire autrement ? », incompréhensible à la fin, reste retenue. **À faire** : un appel avec Emma, et l'avis d'Ulrich et de Romed sur ce qu'ils entendent.
+deux sandbox : 8 répliques pour Max, 6 pour Emma, réglage allumé. **Production éteinte et sans réplique.** Contrôlé dans un appel avec Max puis Emma
+(sandbox-ulrich, 25 décembre) : exemples présents aux 25 réponses tracées, 2,9 souvenirs par réponse comme avant. La réplique de Max « Qu'est-ce que
+tu aurais pu faire autrement ? », incompréhensible à la fin, reste retenue. **Écoute d'Ulrich : pas de changement notable**, et les mesures de cet
+appel disent la même chose ([détail](plan_repliques_de_reference.md#première-écoute)). **À faire** : l'écoute de Romed, dont l'avis prime.
 
-**Onglet Personnages › Répliques (25 décembre, code)** : la base de Romed se voit et se corrige comme les fiches, dans le nouvel admin
-(`/admin/personnages/repliques`) ; l'interrupteur et la synchronisation y sont aussi. **Demandent l'accord d'Ulrich** : la migration `20261225220000`
-(droit de corriger le texte ; sans elle, lecture seule) et la publication du site. [Plan](plan_repliques_de_reference.md#onglet-répliques) ·
+**Onglet Personnages › Répliques : en ligne (25 décembre)** : la base de Romed se voit et se corrige comme les fiches, dans le nouvel admin
+(`/admin/personnages/repliques`) ; l'interrupteur et la synchronisation y sont aussi. Site publié par Ulrich ; droit de corriger le texte posé par Lovable
+(migration `20261225220000`, 0056 côté Lovable), vérifié en base. [Plan](plan_repliques_de_reference.md#onglet-répliques) ·
 [suite](prompt_reprise_repliques_de_reference_lot_5.md).
 
 **Répliques de référence, lot 3 conclu : les exemples fixes gagnent (25 décembre, banc et documentation, rien dans l'app)** : montrer à Max
