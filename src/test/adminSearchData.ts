@@ -26,7 +26,8 @@ const TAB_OF_FILE: Record<string, string> = {
   "src/components/admin/video/CinematicRules.tsx": "video-triggers",
   "src/components/admin/ConcurrencyLimitsPanel.tsx": "festival",
 };
-const TAB_OF_SETTING: Record<string, string> = { "acces-mot-de-passe-public": "test-invitations" };
+/** The reference lines have a tab of their own in the new admin only. */
+const TAB_OF_SETTING: Record<string, string> = { "acces-mot-de-passe-public": "test-invitations", "personnages-repliques-reference": "character-lines" };
 
 interface InventorySetting { id: string; sub: string; label: string; old: string; section: string; source: string }
 

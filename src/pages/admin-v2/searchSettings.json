@@ -74,7 +74,7 @@
 ["Confiance au plus tôt à l'échange","Confiance au plus tôt à l'échange","Longueur des réponses au fil de l'appel","gamemaster"],
 ["Récit demandé : phrases au plus","Récit demandé : phrases au plus","Longueur des réponses au fil de l'appel","gamemaster"],
 ["Récit demandé : mots environ","Récit demandé : mots environ","Longueur des réponses au fil de l'appel","gamemaster"],
-["Montrer les répliques de référence au personnage","Montrer les répliques de référence au personnage","Répliques de référence","gamemaster"],
+["Montrer les répliques de référence au personnage","Montrer les répliques de référence au personnage","Répliques de référence","character-lines"],
 ["Personnages que le joueur peut appeler","Personnages actifs dans cette version","Personnages actifs","gm-settings"],
 ["Dire au personnage qui l'appelle","Cadre commun de l'expérience","Cadre de l'appel","gm-settings"],
 ["Attitude du personnage au départ","Posture soutien / confiance","Comment il s'ouvre","gm-settings"],

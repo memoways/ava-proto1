@@ -317,7 +317,6 @@ d'origine. ⚠ = point non vérifié.
 | Confiance au plus tôt à l'échange | Fin | `ava_gameplay_settings` › `SPEECH_PACE.trustFromExchange` | environnement | brouillon | — | components/SpeechPaceFields.tsx:9 |
 | Récit demandé : phrases au plus | Fin | `ava_gameplay_settings` › `SPEECH_PACE.accountMaxSentences` | environnement | brouillon | — | components/SpeechPaceFields.tsx:10 |
 | Récit demandé : mots environ | Fin | `ava_gameplay_settings` › `SPEECH_PACE.accountWords` | environnement | brouillon | — | components/SpeechPaceFields.tsx:11 |
-| Montrer les répliques de référence au personnage (ajouté le 25 décembre) | Fin | `ava_reference_lines` › `enabled` | environnement | brouillon | — | components/admin/ReferenceLinesPanel.tsx:30 |
 | Dire au personnage qui l'appelle (Cadre commun de l'expérience) | Essentiel | `experience_orchestration_versions` › `config.frame.enabled` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:522 |
 | Attitude du personnage au départ (Posture soutien / confiance) | Essentiel | `experience_orchestration_versions` › `config.frame.posture` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:526 |
 | Vitesse à laquelle il se confie (Ouverture du personnage) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.opennessPace` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:548 |
@@ -349,6 +348,12 @@ Autres blocs gardés : Recharger les personnages ; État du profil ; Neuf contr�
 | Envoyer les inscriptions à Memoways (Envoyer les demandes à Memoways) | Fin | `ava_newsletter_settings` › `ENABLED` | environnement | brouillon | — | components/admin/NewsletterSettingsPanel.tsx:68 |
 
 Autres blocs gardés : Recharger les réglages ; Enregistrer les réglages de l'appel ; Explication de l'ouverture ; Pas de sous-titres pour le personnage ; Prochaines variables utiles.
+
+**Répliques**
+
+| Réglage | Niveau | Clé › champ | Portée | Enregistrement | Répété pour | Source |
+|---|---|---|---|---|---|---|
+| Montrer les répliques de référence au personnage (ajouté le 25 décembre) | Fin | `ava_reference_lines` › `enabled` | environnement | brouillon | — | components/admin/ReferenceLinesPanel.tsx:30 |
 
 ### Game Master (15 réglages, 12 autres blocs)
 

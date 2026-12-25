@@ -10,6 +10,8 @@ import { trackEvent } from "@/services/posthogService";
  * is prepared, never awaited. Off, another language, no line or a failed read: the character gets today's prompt.
  */
 export const REFERENCE_LINES_KEY = "ava_reference_lines";
+/** « Questions et répliques de référence (Ava) », the base read by `sync-reference-lines`. */
+export const REFERENCE_LINES_NOTION_ID = "43c62322e59581b1bbebc159d37cbf02";
 
 export interface ReferenceLinesSettings {
   /** Si true, les répliques de référence de cet environnement sont montrées au personnage (français seulement). */
@@ -41,12 +43,12 @@ const CHARACTERS: ReadonlyArray<[CharacterKey, ReferenceRow["character"]]> = [["
 /** The section of the prompt, per character. */
 export type ReferenceBlocks = Partial<Record<CharacterKey, string>>;
 
-interface StoredLine { character_key: string; question: string; reply: string; synced_at: string }
+interface StoredLine { notion_page_id: string; character_key: string; question: string; reply: string; synced_at: string }
 
 /** Lines of this environment only: a sandbox never borrows those of production. */
 async function readLines(): Promise<StoredLine[]> {
   const { data, error } = await supabase.from("character_reference_lines")
-    .select("character_key, question, reply, synced_at")
+    .select("notion_page_id, character_key, question, reply, synced_at")
     .eq("environment_id", getActiveEnvironment())
     .order("sort_order").order("notion_page_id");
   if (error) throw new Error(error.message);
@@ -88,6 +90,20 @@ export async function loadReferenceLinesStatus(): Promise<ReferenceLinesStatus> 
   const lines = await readLines();
   const count = (key: CharacterKey) => lines.filter((line) => line.character_key === key).length;
   return { max: count("max"), emma: count("emma"), syncedAt: lines.map((line) => line.synced_at).sort().at(-1) ?? null };
+}
+
+/** One line as this environment holds it. */
+export interface ReferenceLine { id: string; character: string; question: string; reply: string }
+
+export const loadReferenceLines = async (): Promise<ReferenceLine[]> =>
+  (await readLines()).map(({ notion_page_id, character_key, question, reply }) => ({ id: notion_page_id, character: character_key, question, reply }));
+
+/** Corrects the text of one line, in this environment only. The next synchronisation writes the text of Notion again. */
+export async function saveReferenceReply(id: string, reply: string): Promise<void> {
+  const { data, error } = await supabase.from("character_reference_lines")
+    .update({ reply }).eq("environment_id", getActiveEnvironment()).eq("notion_page_id", id).select("notion_page_id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("la base n’a pas accepté ce texte. Vérifiez vos droits.");
 }
 
 export interface ReferenceSyncReport {

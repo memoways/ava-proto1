@@ -1,10 +1,12 @@
 import { referenceReportTexts, referenceStatusText } from "@/components/admin/characters/useReferenceLines";
+import { notionPageUrl } from "@/components/admin/video/videoLabels";
 import { SettingField } from "@/components/adminV2/SettingField";
+import { REFERENCE_LINES_NOTION_ID } from "@/services/characterReferenceLines";
 import type { useReferenceCard } from "./useReferenceCard";
 
 /** Switch and synchronisation of the lines that show each character how to say it. */
-export function ReferenceLinesCard({ card: { form, lines, read } }: { card: ReturnType<typeof useReferenceCard> }) {
-  const { status, statusError, syncing, report, sync } = lines;
+export function ReferenceLinesCard({ card: { form, lines, read }, busy, onSync }: { card: ReturnType<typeof useReferenceCard>; busy: boolean; onSync: () => void }) {
+  const { status, statusError, report } = lines;
   return (
     <section className="adm2-card" aria-label="Répliques de référence">
       <div className="adm2-card-head">
@@ -18,11 +20,14 @@ export function ReferenceLinesCard({ card: { form, lines, read } }: { card: Retu
         </div>
       ) : null}
       {read.value ? <SettingField form={form} id="personnages-repliques-reference" path={["enabled"]} /> : read.error ? null : <p className="adm2-help" role="status">Chargement…</p>}
-      <div className="adm2-actions">
-        <button type="button" className="adm2-button" disabled={syncing} onClick={() => void sync()}>{syncing ? "Synchronisation…" : "Synchroniser les répliques"}</button>
+      <div className="adm2-line">
         <span className="adm2-help">{statusError ? `Répliques en place non lues (${statusError}).` : status ? referenceStatusText(status) : ""}</span>
+        <div className="adm2-actions">
+          <a className="adm2-link" href={notionPageUrl(REFERENCE_LINES_NOTION_ID)} target="_blank" rel="noreferrer">Ouvrir la base dans Notion</a>
+          <button type="button" className="adm2-button" disabled={busy} onClick={onSync}>{busy ? "Synchronisation…" : "Synchroniser les répliques"}</button>
+        </div>
       </div>
-      {report ? <ul className="adm2-help">{referenceReportTexts(report).map((text) => <li key={text}>{text}</li>)}</ul> : null}
+      {report ? <ul className="adm2-notes">{referenceReportTexts(report).map((text) => <li key={text}>{text}</li>)}</ul> : null}
     </section>
   );
 }

@@ -68,7 +68,7 @@ Les deux derniers groupes sont repliés, avec mémoire par navigateur. Cela remp
 | Groupe | Page | Onglets actuels repris (ids de `adminNavigation.ts`) |
 |---|---|---|
 | — | **Cockpit** (accueil, nouveau) | lecture seule, plus « Voix partout » |
-| Expérience | Personnages | character-runtime, character-editor, character-ids, sync, plus « Attitude et parole » : la partie de gm-settings et de gamemaster qui décrit le personnage |
+| Expérience | Personnages | character-runtime, character-editor, character-ids, sync, plus « Attitude et parole » : la partie de gm-settings et de gamemaster qui décrit le personnage ; et « Répliques » (25 décembre), la base des répliques de référence |
 | | Appel & rythme | gamemaster (durée, mains libres, fin de partie, newsletter) |
 | | Game Master | gm-settings, sans la liste des personnages ni les réglages du personnage |
 | | Cinématiques & extraits | video-triggers, extracts, videos, video-import |

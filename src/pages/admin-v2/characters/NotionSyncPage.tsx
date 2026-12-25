@@ -1,7 +1,9 @@
+import { Link } from "react-router-dom";
 import { inRegistryOrder } from "@/components/admin/characters/characterOrder";
 import type { SyncReport, useNotionSync } from "@/components/admin/frame/useNotionSync";
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { useConfirm } from "@/components/adminV2/useConfirm";
+import { adminV2TabPath } from "@/services/adminV2Menu";
 import { formatSyncDate } from "@/services/characterSyncReport";
 import { AVA_NOTION_DATABASES } from "@/services/ragService";
 
@@ -67,6 +69,7 @@ export default function NotionSyncPage({ syncing, syncReport, triggerSync }: Syn
             </div></li>
           ))}
         </ul>
+        <p className="adm2-help">Les répliques de référence se synchronisent à part, dans <Link className="adm2-link" to={adminV2TabPath("character-lines")}>Répliques</Link>.</p>
       </section>
       {syncing ? <p className="adm2-notice adm2-notice-plain" role="status"><strong>Synchronisation en cours.</strong> Comptez jusqu’à 3 minutes. Vous pouvez changer de page dans l’admin, mais ne la fermez pas.</p> : null}
       {syncReport?.error ? <Failure message={syncReport.error} /> : syncReport ? <Report report={syncReport} /> : syncing ? null : (

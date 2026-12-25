@@ -25,7 +25,7 @@ s'en **inspirent**, sans les réciter.
 
 ## Où vivent les répliques
 
-Dans une base Notion, sous la tâche : « Questions et répliques de référence (Ava) », source de données
+Dans une base Notion, rangée depuis le 25 décembre dans « Bases éditoriales AVA » : « Questions et répliques de référence (Ava) », source de données
 `43c62322-e595-8183-a6bd-000b5b7b7562`. Ni dans la Base Caractères (ce que le personnage est et sait), ni dans les prompts, **ni dans
 ce dépôt, qui est public**.
 
@@ -78,7 +78,7 @@ seulement pour commencer. Place à réserver aux exemples (environ 4100 caractè
 But : les exemples fixes de l'essai dans un vrai appel, sur la sandbox d'Ulrich, sans rien changer tant que le réglage est éteint.
 
 - **Table** `character_reference_lines` (migration `20261225120000`) : une copie par environnement, sans repli d'une sandbox vers la
-  production. Mêmes lecteurs que `character_prompts`, aucune écriture depuis un navigateur.
+  production. Mêmes lecteurs que `character_prompts`. Depuis un navigateur, seul le texte se corrige (voir « Onglet Répliques »).
 - **Fonction** `sync-reference-lines` : admin seulement, ne fait que lire Notion, écrit dans l'environnement demandé seulement. Lignes
   cochées et remplies, texte tel quel. Décochée, vidée ou disparue : retirée. Lecture ratée ou colonne manquante : rien ne change.
 - **Réplique retenue** : celle de Max « Qu'est-ce que tu aurais pu faire autrement ? » est cochée mais sa dernière phrase reste
@@ -87,14 +87,28 @@ But : les exemples fixes de l'essai dans un vrai appel, sur la sandbox d'Ulrich,
 - **Demande** : section « répliques de référence » entre la fiche et le cadre de l'appel, par le code de l'essai. La place est ajoutée au
   plafond : fiche, mémoire et souvenirs restent identiques, prouvé sur des appels courts et longs. Hors du retrait des doublons.
 - **Réglage** `ava_reference_lines` : un interrupteur par environnement pour Max et Emma, éteint par défaut ; admin classique
-  (Game Master) et nouvel admin (Personnages › Attitude et parole), avec le bouton de synchronisation.
+  (Game Master) et nouvel admin (Personnages › Répliques), avec le bouton de synchronisation.
 - **Pendant l'appel** : lecture une fois, à la préparation, sans attente. Français seulement. Table vide ou lecture ratée : la demande
   d'aujourd'hui, à l'identique, et la trace `reference_lines_unavailable`.
-- **À contrôler dans un vrai tour** : `conversation_log[].pipeline` donne la taille de la section et les souvenirs envoyés.
+- **Contrôlé dans un vrai appel** (Max, sandbox-ulrich, 25 décembre, `conversation_log[].pipeline`) : section présente aux 24 réponses, 4133
+  caractères, 2,88 souvenirs par réponse contre 2,90 sur 31 réponses le 22 décembre. Emma : à contrôler après un appel.
 
 **Limite** : l'ordre des répliques suit leur création dans Notion ; l'ordre exact de l'essai n'a pas été gardé.
 
 **Pour éteindre** : même interrupteur, puis Enregistrer. Effet au prochain appel, sans publication.
+
+## Onglet Répliques
+
+Demande d'Ulrich, 25 décembre : voir et modifier cette base comme les fiches. Nouvel admin, Personnages › Répliques.
+
+- **Notion reste la source.** L'admin n'y écrit jamais. Une correction dans l'admin vaut pour un environnement et disparaît à la synchronisation
+  suivante, comme pour les fiches ; la page le dit. Pour la garder : corriger la ligne dans Notion (lien sur chaque question).
+- **Ce qu'on peut faire** : corriger un texte. Ajouter, retirer ou changer une question se fait dans Notion. Un texte vide est refusé.
+- **Droit** : migration `20261225220000`, mêmes personnes que pour `character_prompts`, seule la colonne `reply`. Sans elle, l'enregistrement
+  échoue avec un message clair, et rien n'est perdu à l'écran.
+- **« Voir ce que Max reçoit »** : le texte exact des exemples, par le même code que l'appel (première version numérotée seulement).
+- **La base doit rester partagée avec la connexion Notion de l'app** (« AVA prototype 1 Lovable »). Déplacée sans elle, la synchronisation répond
+  « Lecture Notion refusée (404) » et ne change rien.
 
 ## À réutiliser
 
