@@ -9,7 +9,7 @@
  */
 import { BENCH_CANDIDATES, measureLlmStream, type BenchCandidate, type SpeechParser } from "@/services/llmLatencyBench";
 import { PRIVATE_HEADER_REMINDER } from "@/services/responseIntentStream";
-import { insertExamples, type ExamplesMode } from "./referenceLines";
+import { insertExamples, type ExamplesMode } from "@/agents/referenceLines";
 
 const SAMPLING = ["temperature", "top_p", "frequency_penalty", "presence_penalty"] as const;
 export type ArmSampling = Partial<Record<typeof SAMPLING[number], number>>;

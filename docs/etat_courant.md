@@ -1,8 +1,15 @@
+**Répliques de référence, lot 4 : code écrit, éteint partout (25 décembre)** : Max et Emma peuvent voir les répliques de Romed comme
+exemples, dans un vrai appel. Réglage par environnement et bouton « Synchroniser les répliques » dans les deux admins. Éteint, la demande est
+identique au caractère près ; allumé, aucun souvenir perdu (prouvé par test). **Pas fait sans l'accord d'Ulrich** : migration, déploiement de
+`sync-reference-lines`, publication, allumage sur sa sandbox. **Pas écouté.** La réplique de Max « Qu'est-ce que tu aurais pu faire
+autrement ? », toujours incompréhensible à la fin, est retenue par la fonction. [Plan](plan_repliques_de_reference.md#lot-4--ce-qui-est-construit) ·
+[suite](prompt_reprise_repliques_de_reference_lot_5.md).
+
 **Répliques de référence, lot 3 conclu : les exemples fixes gagnent (25 décembre, banc et documentation, rien dans l'app)** : montrer à Max
 et Emma une réplique de Romed par question, toujours les mêmes, fait passer les « Mauvais » de 4 à 0 et les « Bien dit » de 5 à 7 (notes de
 Romed et d'Ulrich additionnées, 7 questions). Contradictions 1 sur 52 contre 4 sur 51, première phrase 0,99 s contre 0,85 s. Choisir
 l'exemple selon la question perd : inutile de reconnaître la question. **Limite** : 21 réponses lues, deux lecteurs souvent en désaccord.
-2,62 $ sur 5 $. **Suite** : lot 4, brancher en sandbox, réglage éteint par défaut. **À faire par Romed, facultatif** : corriger la fin de la
+2,62 $ sur 5 $. **À faire par Romed, facultatif** : corriger la fin de la
 réplique de Max « Qu'est-ce que tu aurais pu faire autrement ? », écartée. [Résultat](eval/repliques_reference_20261223.md) ·
 [plan](plan_repliques_de_reference.md) · [reprise lot 4](prompt_reprise_repliques_de_reference_lot_4.md).
 

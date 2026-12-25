@@ -9,6 +9,9 @@ flowchart LR
   te["embeddings<br/>mémoire (RAG)"]:::data
   tv["video_triggers<br/>commune à tous"]:::data
   tj["eval_items<br/>corpus de test"]:::data
+  br["Répliques<br/>À synchroniser = oui"]:::humain
+  sr["sync-reference-lines<br/>admin seulement"]:::regle
+  tr["Table des répliques<br/>par environnement"]:::data
   uv["update-notion-video<br/>vidéo éditée en admin"]:::regle
   ig["import-gumlet-videos<br/>nouvelles vidéos"]:::regle
   bc --> sn
@@ -19,6 +22,8 @@ flowchart LR
   sn --> tv
   bj --> se
   se --> tj
+  br --> sr
+  sr --> tr
   uv --> bv
   uv -.-> tv
   ig --> bv

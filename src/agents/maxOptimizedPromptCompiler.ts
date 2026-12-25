@@ -9,6 +9,7 @@ import { MAX_MAX_RAG_CONTEXT_CHARS, MAX_MAX_RAG_ITEM_CHARS, MAX_MAX_RAG_ITEMS } 
 import { trimRagContextToWholeSouvenirs } from "@/services/ragService";
 import { WORLD_BOUNDARY_RULE } from "@/agents/worldBoundary";
 import { RESPONSE_HOOK_RULE } from "@/agents/responseHook";
+import { EXAMPLES_TITLE } from "@/agents/referenceLines";
 import { ALREADY_SAID_TITLE } from "@/services/alreadySaid";
 import {
   REPLY_BLOCK_MAX_CHARS,
@@ -209,6 +210,11 @@ export interface OptimizedPromptInput {
   sheetCompression?: SheetCompressionLevel;
   /** Tics lot 1: the character's own sentences already heard in this call (`alreadySaid.ts`). */
   alreadySaid?: string;
+  /**
+   * Reference lines lot 4: the block of `examplesBlock` (« fixed »), title included. Written as is right after
+   * the sheet; the context limit grows by exactly its size, so no other section changes. Absent: nothing changes.
+   */
+  referenceLines?: string;
   /** S5 lot 2: the session summary (`summarize-session`), sent after the memory. */
   sessionSummary?: string;
 }
@@ -767,7 +773,10 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   const staticSelection = selectStaticUnits(character, query, contract, canonicalName, establishedFacts, sheetCompression);
   const replyBlock = characterReplyBlock(character);
   const replyRoom = sentReplyBlock(character)?.room ?? 0;
-  const contextLimitChars = OPTIMIZED_V3_LIMITS.generatedContextChars + replyRoom + staticSelection.wholeRoom;
+  const referenceText = input.referenceLines ? `\n\n${input.referenceLines}` : "";
+  const contextLimitChars = OPTIMIZED_V3_LIMITS.generatedContextChars + replyRoom + staticSelection.wholeRoom + referenceText.length;
+  // The examples' room is added after the floor too: a very long history never takes it from the other sections.
+  const systemLimit = Math.max(2_000, contextLimitChars - referenceText.length - input.historyChars) + referenceText.length;
   const core = renderGroupedStatic(staticSelection.selected, "core", canonicalName);
   if (!core) throw new Error("Fiche personnage incohérente : noyau éditorial vide");
   const canon = renderGroupedStatic(staticSelection.selected, "canon", canonicalName);
@@ -935,8 +944,9 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
       return "";
     }
     const prefix = `\n\n# ${title}\n`;
-    const systemLimit = Math.max(2_000, contextLimitChars - input.historyChars);
-    const remaining = systemLimit - prompt.length - prefix.length - owed;
+    // The core is written before the examples: their room is not its own.
+    const usableLimit = key === "character_core" ? systemLimit - referenceText.length : systemLimit;
+    const remaining = usableLimit - prompt.length - prefix.length - owed;
     // All protected editorial units are in the core. Never normalize, shorten
     // or silently omit it, even when a long conversation consumes its room.
     if (key === 'character_core' && content.length > remaining) {
@@ -973,6 +983,16 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   };
 
   append("character_core", `NOYAU DE ${canonicalName.toLocaleUpperCase("fr")}`, core, staticSelection.limit, "static");
+  if (input.referenceLines) {
+    // Romed's words, sent whole. Never a reference for the duplicates: a memory or a souvenir telling the same
+    // fact must not be shortened because an example mentions it.
+    prompt += referenceText;
+    const heading = `# ${EXAMPLES_TITLE}\n`;
+    const content = input.referenceLines.startsWith(heading) ? input.referenceLines.slice(heading.length) : input.referenceLines;
+    injectedSections.push({ key: "reference_lines", title: EXAMPLES_TITLE, content });
+    budgetSections.push({ key: "reference_lines", title: EXAMPLES_TITLE, chars: referenceText.length, originalChars: content.length, included: true, truncated: false });
+    unitDecisions.push({ id: "static:reference_lines", source: "static", sourceKey: "reference_lines", title: EXAMPLES_TITLE, text: content, score: 0, status: "selected", originalChars: content.length, removedChars: 0, reason: "included" });
+  }
   append("experience_frame", "CADRE DE L'APPEL — PRIORITAIRE", input.experienceFrame, OPTIMIZED_V3_LIMITS.frameChars, "runtime");
   append("relationship_directive", "DIRECTIVE RELATIONNELLE DU TOUR — PRIORITAIRE", input.relationshipDirective, OPTIMIZED_V3_LIMITS.relationshipChars, "runtime");
   append("speech_state", "PAROLE DU TOUR", input.speechState, 800, "runtime");
@@ -1043,7 +1063,6 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   const totalMessageChars = prompt.length + input.historyChars + input.userMessage.length;
   const deduplicatedChars = unitDecisions
     .reduce((sum, unit) => sum + (unit.removedChars ?? 0), 0);
-  const systemLimit = Math.max(2_000, contextLimitChars - input.historyChars);
 
   return {
     baseSystemPrompt: staticRendered,

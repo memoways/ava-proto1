@@ -61,6 +61,7 @@
 ["Confiance au plus tôt à l’échange","ava_gameplay_settings","SPEECH_PACE.trustFromExchange"],
 ["Récit demandé : phrases au plus","ava_gameplay_settings","SPEECH_PACE.accountMaxSentences"],
 ["Récit demandé : mots environ","ava_gameplay_settings","SPEECH_PACE.accountWords"],
+["Montrer les répliques de référence au personnage","ava_reference_lines","enabled"],
 ["Personnages que le joueur peut appeler","experience_orchestration_versions","config.activeCharacters"],
 ["Dire au personnage qui l’appelle","experience_orchestration_versions","config.frame.enabled"],
 ["Attitude du personnage au départ","experience_orchestration_versions","config.frame.posture"],

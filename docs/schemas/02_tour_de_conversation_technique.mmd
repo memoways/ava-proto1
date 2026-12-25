@@ -13,7 +13,7 @@ sequenceDiagram
   A->>B: phrase écrite dans la session
   B->>A: fiche, mémoire, résumé, réglages (en parallèle)
   B->>A: souvenirs (Voyage, pgvector, reclassement)
-  Note over A: Assemblage du prompt
+  Note over A: Assemblage du prompt : fiche, répliques de référence (si allumées), cadre, souvenirs, mémoire
   A->>L: prompt, via proxy-llm
   L->>A: flux : intention, puis phrases
   Note over A: Garde-fous : identité, longueur

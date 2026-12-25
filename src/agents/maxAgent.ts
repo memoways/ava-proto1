@@ -32,7 +32,7 @@ import {
 import { WORLD_BOUNDARY_RULE } from "@/agents/worldBoundary";
 import { applyLanguageContract } from "@/agents/languageContract";
 import { getSessionLocale } from "@/services/locale/runtime";
-import type { Locale } from "@/services/locale/locales";
+import { DEFAULT_LOCALE, type Locale } from "@/services/locale/locales";
 import { RESPONSE_HOOK_RULE } from "@/agents/responseHook";
 import { enforceGravity } from "@/agents/gravity";
 import { buildCharacterRulesInvariant } from "@/agents/characterRulesInvariant";
@@ -137,6 +137,8 @@ export interface MaxAgentInput {
   sheetCompression?: import("@/agents/sheetCompression").SheetCompressionLevel;
   /** Tics lot 1 — own heard sentences of the call, already formatted (`alreadySaid.ts`; optimized_v3). */
   alreadySaid?: string;
+  /** Reference lines lot 4 — block of examples of the active character (`examplesBlock`; optimized_v3, French only). */
+  referenceLines?: string;
 }
 
 export interface MaxTemporalContext {
@@ -872,6 +874,8 @@ async function assembleCharacterPrompt(
       instructionHierarchy: evaluation?.instructionHierarchy,
       sheetCompression: input.sheetCompression,
       alreadySaid: input.alreadySaid,
+      // The lines are French: another language keeps today's prompt.
+      referenceLines: (input.locale ?? getSessionLocale()) === DEFAULT_LOCALE ? input.referenceLines : undefined,
       sessionSummary: input.sessionSummary,
     });
   }

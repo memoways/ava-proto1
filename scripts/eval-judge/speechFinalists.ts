@@ -26,7 +26,7 @@ import path from "node:path";
 import { bookCharacterTurn, fail, log, openEvalSession, readArgs } from "./session";
 import { frozenFromScenario, replayCharacterTurn } from "./replayCharacterTurn";
 import { overrideCharacterModel, parseArm, type CharacterArm, type CharacterCall, type TextVariants } from "./characterModelOverride";
-import { examplesBlock, linesOf, type ReferenceRow } from "./referenceLines";
+import { examplesBlock, linesOf, type ReferenceRow } from "@/agents/referenceLines";
 import { pairCost, readPairs } from "./naturalnessJudge";
 import { estimateCallCostUsd } from "@/services/llmLatencyBench";
 import { buildFactsJudgePrompt, parseFactsJudge, sheetTextForJudge, shuffledLabels, type FactsFile } from "@/services/factsBench";

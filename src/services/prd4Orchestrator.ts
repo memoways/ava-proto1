@@ -138,6 +138,8 @@ export interface PRD4TurnInput {
    * Absent (replays, tests): the level saved for this character in the environment.
    */
   sheetCompression?: SheetCompressionLevel;
+  /** Reference lines lot 4 — examples of the active character, read once by the page. Absent: today's prompt. */
+  referenceLines?: string;
   /** Reçoit l'état « parole » déclaré par le personnage (flux streamé). */
   playedSpeechStateRef?: { current: string | null };
   onLatencySegment?: (event: PRD4LatencySegmentEvent) => void;
@@ -611,6 +613,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     sheetCompression: input.sheetCompression ?? sheetCompressionFor(getSheetCompressionSettings(), activeCharacter),
     // Tics lot 1: its own words of the whole call, beyond the few recent messages it sees.
     alreadySaid: !input.sessionId && evaluationOverrides?.alreadySaid === false ? undefined : selectAlreadySaidBlock(callState, activeCharacter),
+    referenceLines: input.referenceLines,
   };
   if (!input.sessionId) evaluationOverrides?.onCharacterInput?.({ maxInput, replyLimit });
   observeVoice(input.onVoiceObservation, "context_ready");

@@ -128,17 +128,17 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>
 <div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
-<footer>Vérifié le 13/12 sur main <code>13fda01b</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<footer>Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12 · source : <code>docs/schemas/</code></footer>
 <div class="infos">
 <div id="info-joueur"><h2>Joueur</h2><p>Micro ouvert (mains libres) ou bouton. En parlant pendant la réponse, le joueur peut la couper (<code>shouldBargeIn</code>, ou confirmation acoustique selon réglage).</p></div>
 <div id="info-stt"><h2>Deepgram</h2><p>Reconnaissance vocale derrière la façade <code>src/services/stt</code>. Deepgram est le réglage de production le 13/12.</p></div>
 <div id="info-app"><h2>L'app</h2><p>Le navigateur du joueur orchestre tout le tour : <code>src/pages/IndexPRD4.tsx</code> (<code>processTurn</code>) puis <code>src/services/prd4Orchestrator.ts</code>.</p></div>
-<div id="info-supa"><h2>Supabase</h2><p>Base et fonctions serveur : <code>query-rag</code> (souvenirs), <code>proxy-llm</code> (accès aux modèles, qui garde la clé), sessions et traces.</p></div>
+<div id="info-supa"><h2>Supabase</h2><p>Base et fonctions serveur : <code>query-rag</code> (souvenirs), <code>proxy-llm</code> (accès aux modèles, qui garde la clé), sessions et traces.</p><p>Table <code>character_reference_lines</code> : répliques de référence, lues une fois pendant la préparation de l'appel, si le réglage est allumé et la partie en français.</p></div>
 <div id="info-router"><h2>OpenRouter</h2><p>Donne accès aux modèles. Appel via la fonction <code>proxy-llm</code>. Réglage en production le 13/12 : <code>openai/gpt-5.6-luna</code> pour le personnage et le maître du jeu.</p></div>
 <div id="info-tts"><h2>ElevenLabs</h2><p>Synthèse de la voix (ElevenLabs en production le 13/12), en flux, par la façade <code>src/services/tts</code>.</p></div>
 <div id="info-tavus"><h2>Tavus</h2><p>Anime le visage à partir du son fourni par Ava (commande « echo », réglage <code>voiceSource: ava</code>). Il n'écrit et ne change aucune réplique. Sans avatar vidéo, la voix joue seule.</p></div>
 <div id="info-fin"><h2>Fin de tour : silence</h2><p><code>handsFreeVoice.ts</code> : silence après le dernier mot (défaut 0,9 s, plus 0,7 s si la phrase semble inachevée), réglable. L'app attend aussi que la voix se taise. Puis elle demande le texte final à Deepgram.</p></div>
-<div id="info-prompt"><h2>Assemblage du prompt</h2><p><code>prd4Orchestrator.ts</code> puis <code>maxAgent.ts</code> : fiche, souvenirs, mémoire, résumé, cadre d'expérience, consigne du maître du jeu du tour précédent, derniers échanges. La recherche anticipée sert si elle est identique à celle du tour.</p></div>
+<div id="info-prompt"><h2>Assemblage du prompt</h2><p><code>prd4Orchestrator.ts</code> puis <code>maxAgent.ts</code> : fiche, répliques de référence (si <code>ava_reference_lines</code> est allumé, éteint par défaut ; français seulement), cadre, souvenirs, mémoire, résumé, consigne du maître du jeu du tour précédent, derniers échanges. La recherche anticipée sert si elle est identique à celle du tour.</p></div>
 <div id="info-gardes"><h2>Garde-fous : identité, longueur</h2><p>Chaque phrase sûre part aussitôt. Des règles limitent la longueur (crescendo) et vérifient l'identité. En échec avant la première phrase : un seul nouvel essai, puis une phrase de secours.</p></div>
 </div>
 </body>

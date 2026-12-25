@@ -114,13 +114,13 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>
 <div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
-<footer>Vérifié le 13/12 sur main <code>13fda01b</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<footer>Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12 · source : <code>docs/schemas/</code></footer>
 <div class="infos">
 <div id="info-parler"><h2>1. Vous parlez</h2><p>Le micro reste ouvert, ou vous appuyez sur un bouton, selon le réglage. Vous pouvez aussi couper la parole à Max.</p></div>
 <div id="info-ecrire"><h2>2. Vos mots sont écrits</h2><p>Un service de reconnaissance vocale (une IA) écrit le texte pendant que vous parlez.</p></div>
 <div id="info-fin"><h2>3. L'app voit que c'est fini</h2><p><b>Une règle, pas une IA</b> : après un silence d'environ une seconde, l'app considère que vous avez terminé. Si la phrase semble inachevée (« euh », « et… »), elle attend un peu plus.</p></div>
 <div id="info-souvenirs"><h2>4. Il cherche ses souvenirs</h2><p>Une IA de recherche retrouve, parmi les souvenirs de Max écrits par l'équipe, les quelques-uns les plus proches de ce que vous venez de dire.</p></div>
-<div id="info-reponse"><h2>5. Max écrit sa réponse</h2><p>Une IA rédige la réponse. Elle reçoit le personnage (fiche écrite par l'équipe), ses souvenirs, ce qu'il sait de vous et les derniers échanges.</p><p>Des règles vérifient ensuite la longueur et le cadre.</p></div>
+<div id="info-reponse"><h2>5. Max écrit sa réponse</h2><p>Une IA rédige la réponse. Elle reçoit le personnage (fiche écrite par l'équipe), ses souvenirs, ce qu'il sait de vous et les derniers échanges.</p><p>Si l'équipe l'a allumé, elle voit aussi quelques répliques dites par l'auteur de Max, comme exemples de sa façon de parler. Elle s'en inspire, elle ne les récite pas.</p><p>Des règles vérifient ensuite la longueur et le cadre.</p></div>
 <div id="info-voix"><h2>6. Vous l'entendez et le voyez</h2><p>La voix est fabriquée phrase par phrase, sans attendre la fin de la réponse, et un service vidéo anime le visage.</p></div>
 <div id="info-equipe"><h2>L'équipe écrit</h2><p><b>Humain</b> : la fiche de Max et ses souvenirs sont écrits dans Notion par l'équipe. L'IA ne les invente pas.</p></div>
 <div id="info-video"><h2>Parfois en plus</h2><p>Pendant que Max parle, des règles (et parfois une IA) peuvent montrer une cinématique ou un extrait du film. Détail : page « 3. Algorithmes vidéo ».</p></div>
