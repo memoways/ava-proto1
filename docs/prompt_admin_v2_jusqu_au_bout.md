@@ -18,7 +18,7 @@ Déjà fait : cadre et menu, habillage V4 des 38 panneaux, **Décisions vidéo**
 | 6. Quatre personnages | Ava et Léo dans Appareils, Langues et les écrans du plan, inactifs | fait (24 décembre) |
 | 7. Recette | Toutes les pages ensemble, écarts avec la production, défauts restants | fait (24 décembre), revu après l'étape 6 |
 
-**Toutes les étapes sont faites.** Restent la question de la publication, l'avis de Romed et Benoît, puis le choix de l'admin par défaut.
+**Toutes les étapes sont faites, et en ligne depuis le 25 décembre** (accord d'Ulrich). Restent l'avis de Romed et Benoît, puis le choix de l'admin par défaut.
 
 ## Comment avancer
 
@@ -28,7 +28,7 @@ Déjà fait : cadre et menu, habillage V4 des 38 panneaux, **Décisions vidéo**
 - Un choix de détail se tranche avec la maquette V4 et le plan, puis se note dans le compte rendu. À défaut, garder le comportement actuel.
 - Une page qui bloque garde son panneau actuel ; le noter, passer à la suivante, y revenir à l'étape 7.
 - L'étape 6 touche des réglages lus par le jeu. Elle devait attendre le 30 décembre 2026 ; le 24, Ulrich a demandé de finir tout de suite.
-  Développement et fusion permis ; **aucune publication avant le 29 au soir, et seulement avec son accord**.
+  Développement et fusion permis le 24 ; publication faite le 25, avec son accord.
 - S'arrêter seulement pour : un risque pour le jeu, une action en production, un conflit avec le travail d'un autre, ou la fin.
 
 ## Règle n° 1
