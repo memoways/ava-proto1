@@ -1,10 +1,65 @@
-# Répliques de référence : ce que Romed a dit, et l'essai préparé (lot 3)
+# Répliques de référence : ce que Romed a dit, l'essai et son résultat (lot 3)
 
-23 décembre 2026 · aucun réglage d'Ava, aucune fiche ni aucune réplique modifiés · [plan](../plan_repliques_de_reference.md)
+Préparé et joué le 23 décembre 2026, conclu le 25 · aucun réglage d'Ava, aucune fiche ni aucune réplique modifiés · [plan](../plan_repliques_de_reference.md)
 
-**L'essai n'a pas été lancé : aucune réponse produite, aucune dépense.** Le banc demande `.env.eval.local`, absent de ce Mac. Ce document
-dit ce que montrent les répliques à la lecture, fixe la règle avant l'essai et donne les commandes. Dépôt public : aucune réplique n'est
-citée ici.
+**Résultat : les exemples fixes gagnent, les exemples choisis perdent.** Montrer à Max et Emma une réplique de Romed par question, toujours
+les mêmes, supprime les réponses notées « Mauvais » (de 4 à 0), sans déformer l'histoire. La première phrase arrive 0,14 s plus tard, sous la limite
+fixée. Le lot 4 peut donc brancher cette version, en sandbox. Dépôt public : aucune réplique ni réponse de l'essai n'est citée ici.
+
+## Résultat
+
+156 réponses jouées sur sandbox-ulrich, 2,62 $ sur 5 $. La règle plus bas a été écrite avant l'essai et n'a pas changé.
+
+| Point de la règle | Sans exemple | Exemples fixes | Exemples choisis |
+|---|---|---|---|
+| 1. Notes additionnées, 7 questions : bien dit / moyen / mauvais | 5 / 5 / 4 | **7 / 7 / 0** | non jugé ici |
+| 1. Notes additionnées, 5 questions avec réplique proche | 3 / 4 / 3 | 5 / 5 / 0 | **3 / 3 / 4** |
+| 2. Contredit l'histoire, après relecture | 4 sur 51 (7,8 %) | 1 sur 52 (1,9 %) | 5 sur 52 (9,6 %) |
+| 3. Reprend 5 mots de suite d'une réplique | 3 sur 26 (11,5 %) | 2 sur 26 (7,7 %) | 2 sur 26 (7,7 %) |
+| 4. Première phrase, médiane | 0,85 s | 0,99 s | 1,10 s |
+| **Verdict** | témoin | **gagne** (4 points sur 4) | **perd** (point 1) |
+
+**Ce que chaque lecteur a noté** (bien dit / moyen / mauvais, 7 questions) :
+
+| | Sans exemple | Exemples fixes | Exemples choisis |
+|---|---|---|---|
+| Romed | 1 / 3 / 3 | 4 / 3 / 0 | 4 / 2 / 1 |
+| Ulrich | 4 / 2 / 1 | 3 / 4 / 0 | 1 / 3 / 3 |
+
+- **L'avis de Romed prime (décision d'Ulrich) et ne change pas le gagnant** : avec ses seules notes, les exemples fixes ont aussi le moins
+  de mauvaises. Les exemples choisis passeraient alors le point 1, mais resteraient derrière.
+- **Les deux lecteurs s'accordent peu** : même note sur 3 réponses sur 21, notes opposées sur 5. Avec les seules notes d'Ulrich, les
+  exemples fixes ôtent la mauvaise, mais les bien dites passent de 4 à 3 : ils ne gagneraient pas.
+- **Aucun des deux n'a noté « Mauvais » une réponse avec exemples fixes.** C'est le constat le plus solide.
+- **21 réponses lues** : une direction, pas une preuve. La vraie épreuve est un appel en sandbox.
+
+| Question lue | Sans exemple (Ulrich · Romed) | Fixes (Ulrich · Romed) | Choisis (Ulrich · Romed) |
+|---|---|---|---|
+| Max 4, la journée d'hier | bien dit · mauvais | moyen · bien dit | mauvais · bien dit |
+| Max 9, rester avec elle | mauvais · moyen | bien dit · bien dit | mauvais · bien dit |
+| Max 12, son père (sans réplique proche) | bien dit · mauvais | bien dit · moyen | moyen · bien dit |
+| Emma 4, l'arme levée | bien dit · moyen | moyen · bien dit | bien dit · mauvais |
+| Emma 9, la porte d'Ava | moyen · mauvais | moyen · moyen | mauvais · moyen |
+| Emma 10, son corps | bien dit · moyen | moyen · bien dit | moyen · moyen |
+| Emma 11, sa peur (sans réplique proche) | moyen · bien dit | bien dit · moyen | moyen · bien dit |
+
+**Ce que l'essai apprend**
+
+- **La fiche et les exemples se contredisent, et cela marche quand même.** Rien à changer dans les fiches avant d'avoir écouté le lot 4.
+  Ensuite, Romed dira s'il veut les rapprocher de sa façon de parler. Lui seul en décide.
+- **Inutile de reconnaître la question du joueur** : la version qui en a besoin perd, alors qu'elle était choisie à la main, donc dans le
+  meilleur cas. Elle se redit aussi plus dans un même appel (6 réponses sur 48, contre 1).
+- **Les formules « IA » restent** : 75 % des réponses avec exemples fixes, 73 % sans.
+- **Longueur inchangée** : 44 mots par réponse, contre 43.
+
+**À savoir**
+
+- La réplique de Max « Qu'est-ce que tu aurais pu faire autrement ? » a été écartée (une phrase incompréhensible). L'essai a donc montré
+  14 répliques : 8 de Max, 6 d'Emma. La base Notion a toujours cette phrase le 25 décembre.
+- Au banc, les exemples (jusqu'à 4131 caractères) s'ajoutaient après le calcul de la place disponible. Dans l'app, il faudra leur réserver
+  une place, sinon ils feraient disparaître des souvenirs.
+- Mesures rejouées le 25 décembre depuis les réponses enregistrées : tableau identique. Les données restent dans `output/eval-judge/`, sur le
+  Mac d'Ulrich ; l'essai a lu `repliques-essai.json` et `conversations-essai.json`, sans la réplique écartée.
 
 ## Les répliques
 

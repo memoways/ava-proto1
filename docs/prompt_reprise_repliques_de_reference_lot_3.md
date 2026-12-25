@@ -1,5 +1,8 @@
 # Reprise : répliques de référence, lot 3 (lancer l'essai)
 
+**Fait le 25 décembre 2026 : ne pas relancer.** [Résultat](eval/repliques_reference_20261223.md) · suite :
+[lot 4](prompt_reprise_repliques_de_reference_lot_4.md).
+
 **À lancer quand `.env.eval.local` est à la racine du checkout** (deux lignes, `AVA_EVAL_EMAIL=` et `AVA_EVAL_PASSWORD=`, compte admin
 d'Ava). Ne jamais demander ces valeurs en chat.
 
