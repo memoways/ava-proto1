@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
 import { useCallSettings } from "@/components/admin/call/useCallSettings";
 import { ChangesInBar } from "@/components/adminV2/ChangesInBar";
 import { settingFact, type SettingId } from "@/components/adminV2/facts";
@@ -8,6 +9,7 @@ import { changedFieldsSaver, useFieldNames, useSettingForm, type SettingForm } f
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { SettingCard } from "@/components/adminV2/SettingRow";
 import { useRead } from "@/components/adminV2/useRead";
+import { adminV2TabPath } from "@/services/adminV2Menu";
 import type { GmSettingId } from "@/services/gmSettingsRegistry";
 import { loadGameplaySettingsFromDB, type GameplaySettings } from "@/services/settingsService";
 import { normalizeSpeechPace, SPEECH_PACE_BOUNDS, type SpeechPaceSettings } from "@/services/speechPace";
@@ -17,25 +19,22 @@ import { GmField, SentText } from "../gm/GmField";
 import { gmField, type GmFieldId } from "../gm/gmFields";
 import { useSharedGmDraft, type SharedGmDraft } from "../gm/useSharedGmDraft";
 import { VersionCard, VersionsError } from "../gm/VersionCard";
-import { ReferenceLinesCard } from "./ReferenceLinesCard";
-import { useReferenceCard } from "./useReferenceCard";
 
 /** « Personnages › Attitude et parole »: how every character welcomes the call and how long it speaks. */
 export default function AttitudePage() {
   const shared = useSharedGmDraft();
   const pace = usePace();
-  const reference = useReferenceCard();
   const { gm, form, dialog, locked } = shared;
   return (
     <div className="adm2-stack" data-testid="attitude-page">
       {dialog}
-      <ChangesInBar form={joinForms(locked ? [pace.form, reference.form] : [form, pace.form, reference.form])} />
+      <ChangesInBar form={joinForms(locked ? [pace.form] : [form, pace.form])} />
       <p className="adm2-help">Ces réglages valent pour <strong>tous les personnages</strong>. L’attitude et le cadre sont enregistrés dans la version du Game Master : les joueurs les reçoivent quand elle est publiée.</p>
       <VersionsError shared={shared} />
       {gm.loading && gm.versions.length === 0 ? <p className="adm2-help" role="status">Chargement…</p> : <VersionCard shared={shared} />}
       {gm.selected ? <Attitude shared={shared} /> : null}
       <PaceCard pace={pace} />
-      <ReferenceLinesCard card={reference} />
+      <p className="adm2-help">Les exemples de sa façon de parler ont leur onglet : <Link className="adm2-link" to={adminV2TabPath("character-lines")}>Répliques</Link>.</p>
     </div>
   );
 }

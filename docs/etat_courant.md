@@ -1,8 +1,12 @@
-**Répliques de référence, lot 4 : code écrit, éteint partout (25 décembre)** : Max et Emma peuvent voir les répliques de Romed comme
-exemples, dans un vrai appel. Réglage par environnement et bouton « Synchroniser les répliques » dans les deux admins. Éteint, la demande est
-identique au caractère près ; allumé, aucun souvenir perdu (prouvé par test). **Pas fait sans l'accord d'Ulrich** : migration, déploiement de
-`sync-reference-lines`, publication, allumage sur sa sandbox. **Pas écouté.** La réplique de Max « Qu'est-ce que tu aurais pu faire
-autrement ? », toujours incompréhensible à la fin, est retenue par la fonction. [Plan](plan_repliques_de_reference.md#lot-4--ce-qui-est-construit) ·
+**Répliques de référence, lot 4 : en ligne, allumé sur les sandbox d'Ulrich et de Romed, écoute commencée (25 décembre)** : Max et Emma voient les
+répliques de Romed comme exemples, dans un vrai appel. Table et fonction `sync-reference-lines` posées par Lovable, site publié par Ulrich. Dans les
+deux sandbox : 8 répliques pour Max, 6 pour Emma, réglage allumé. **Production éteinte et sans réplique.** Contrôlé dans un appel de 24 réponses avec
+Max (sandbox-ulrich, 25 décembre) : exemples présents aux 24, 2,9 souvenirs par réponse comme avant. La réplique de Max « Qu'est-ce que tu aurais pu
+faire autrement ? », incompréhensible à la fin, reste retenue. **À faire** : un appel avec Emma, et l'avis d'Ulrich et de Romed sur ce qu'ils entendent.
+
+**Onglet Personnages › Répliques (25 décembre, code)** : la base de Romed se voit et se corrige comme les fiches, dans le nouvel admin
+(`/admin/personnages/repliques`) ; l'interrupteur et la synchronisation y sont aussi. **Demandent l'accord d'Ulrich** : la migration `20261225220000`
+(droit de corriger le texte ; sans elle, lecture seule) et la publication du site. [Plan](plan_repliques_de_reference.md#onglet-répliques) ·
 [suite](prompt_reprise_repliques_de_reference_lot_5.md).
 
 **Répliques de référence, lot 3 conclu : les exemples fixes gagnent (25 décembre, banc et documentation, rien dans l'app)** : montrer à Max
@@ -34,7 +38,7 @@ changé entre-temps par une autre personne n'est plus écrasé sans être montr�
 essai d'avatar, notation et index réels. **Suite** : ci-dessus. [Avancement](prompt_admin_v2_jusqu_au_bout.md).
 
 **Nouvel admin, étapes 2 et 3 : expérience complète (24 décembre, en ligne le 25)** :
-Personnages (cinq onglets), Appel & rythme, Game Master, Modes de test, Cinématiques & extraits, plus Mode d'emploi et Comparer. Même logique et
+Personnages (six onglets, avec « Répliques » le 25), Appel & rythme, Game Master, Modes de test, Cinématiques & extraits, plus Mode d'emploi et Comparer. Même logique et
 même objet enregistré que l'admin classique, par des hooks partagés ; seuls les champs changés sont écrits, après relecture ; question avant
 toute action qui efface, coûte ou touche la production. **Non vu** : vraie tablette, lecteur d'écran, vraies données, synchronisation et
 import réels. **Suite** : ci-dessus.

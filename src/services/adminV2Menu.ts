@@ -28,6 +28,7 @@ export const ADMIN_V2_MENU: readonly AdminV2Page[] = [
     { id: "character-runtime", label: "Réglages" },
     { id: "character-attitude", label: "Attitude et parole" },
     { id: "character-editor", label: "Fiches" },
+    { id: "character-lines", label: "Répliques" },
     { id: "character-ids", label: "Identifiants" },
     { id: "sync", label: "Synchro Notion" },
   ] },
@@ -92,6 +93,7 @@ export const SHOWN_ADMIN_V2_PAGES = ADMIN_V2_MENU.filter((page) => page.tabs.len
 const OWN_PATHS: Readonly<Record<string, string>> = {
   cockpit: "/admin/cockpit",
   "character-attitude": "/admin/personnages/attitude",
+  "character-lines": "/admin/personnages/repliques",
   "modes-test": "/admin/tests/modes",
   "latency-internes": "/admin/surveillance/telemetrie-interne",
 };

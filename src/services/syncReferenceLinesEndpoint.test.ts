@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HELD_LINES, lineFingerprint, planReferenceSync } from "../../supabase/functions/_shared/referenceLinesSync";
+import { REFERENCE_LINES_NOTION_ID } from "./characterReferenceLines";
+import { HELD_LINES, lineFingerprint, planReferenceSync, REFERENCE_LINES_DATABASE_ID } from "../../supabase/functions/_shared/referenceLinesSync";
 
 const mocks = vi.hoisted(() => ({
   handler: null as null | ((req: Request) => Promise<Response>),
@@ -23,6 +24,8 @@ const page = (id: string, change: { ready?: boolean; reply?: string; character?:
     "À synchroniser": { checkbox: change.ready ?? true },
   },
 });
+
+it("the admin opens the base the function reads", () => expect(REFERENCE_LINES_NOTION_ID).toBe(REFERENCE_LINES_DATABASE_ID));
 
 describe("planReferenceSync", () => {
   it("takes the ticked and filled lines, word for word, in a stable order", async () => {

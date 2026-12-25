@@ -38,6 +38,7 @@ export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => Rea
   "character-runtime": plain(() => import("./characters/RuntimePage")),
   "character-attitude": plain(() => import("./characters/AttitudePage")),
   "character-editor": plain(() => import("./characters/SheetsPage")),
+  "character-lines": plain(() => import("./characters/ReferenceLinesPage")),
   "character-ids": plain(() => import("./characters/IdentifiersPage")),
   sync: ({ notionSync }) => <NotionSyncPage {...notionSync} />,
   gamemaster: plain(() => import("./call/CallPage")),

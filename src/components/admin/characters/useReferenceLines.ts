@@ -66,7 +66,8 @@ export function useReferenceLines({ saveChanged }: { saveChanged?: SaveDraft<Ref
     }
   }
 
-  async function sync() {
+  /** False when nothing was changed. */
+  async function sync(): Promise<boolean> {
     setSyncing(true);
     setReport(null);
     try {
@@ -74,8 +75,10 @@ export function useReferenceLines({ saveChanged }: { saveChanged?: SaveDraft<Ref
       setReport(result);
       toast.success(`Synchronisé : ${lines(result.lines.max)} pour Max, ${lines(result.lines.emma)} pour Emma`);
       await loadStatus();
+      return true;
     } catch (error) {
       toast.error(`Répliques non synchronisées : ${error instanceof Error ? error.message : String(error)}`);
+      return false;
     } finally {
       setSyncing(false);
     }

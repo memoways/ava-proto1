@@ -350,13 +350,17 @@ test("pages reprises de la maquette : tout tient dans un téléphone, et les vue
   test.setTimeout(150_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await openAdmin(page);
+  // Invented line, with a long word and a long question.
+  await page.route("https://**.supabase.co/rest/v1/character_reference_lines**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([
+    { notion_page_id: "a1", character_key: "max", question: "Une question inventée assez longue pour passer à la ligne sur un petit écran ?", reply: `1. ${"mot".repeat(40)}`, synced_at: "2026-12-25T10:00:00Z" },
+  ]) }));
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   await page.goto(adminTabPath("festival"));
   await expect(page.getByRole("region", { name: "Places simultanées" })).toBeVisible();
   expect(await overflow()).toBeLessThanOrEqual(0);
   const redone = [
     "cockpit", "test-invitations", "devices", "locales",
-    "character-runtime", "character-attitude", "character-editor", "character-ids", "sync", "gamemaster", "gm-settings", "modes-test",
+    "character-runtime", "character-attitude", "character-editor", "character-lines", "character-ids", "sync", "gamemaster", "gm-settings", "modes-test",
     "video-triggers", "extracts", "videos", "video-import", "sandbox-guide", "architecture", "validator", "metrics", "compare-environments",
     "sessions", "questionnaires", "alerts", "latency", "latency-internes", "latency-telemetry", "usage", "voice-usage", "avatar-usage",
     "speech-workshop", "max-test", "pipeline", "eval-judge", "voice", "stt", "streaming-avatar", "llm", "rag", "embeddings",

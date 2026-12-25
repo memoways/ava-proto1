@@ -4,6 +4,20 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Personnages › Répliques : la base de Romed dans l'admin] — 2026-12-25
+
+### Added
+- Nouvel admin, page Personnages : onglet « Répliques », à côté de « Fiches ». Max et Emma, chaque question et sa réplique, lien vers la ligne dans Notion, texte exact envoyé au personnage.
+- Correction d'une réplique dans l'admin, comme une fiche : pour l'environnement affiché, provisoire (la synchronisation suivante remet le texte de Notion). Réplique vide refusée, collègue qui a changé le même texte signalé.
+- Migration `20261225220000` : droit de corriger le seul texte d'une réplique, pour les personnes qui corrigent déjà les fiches. Ni ajout, ni retrait, ni déplacement depuis un navigateur.
+
+### Changed
+- L'interrupteur et « Synchroniser les répliques » passent de « Attitude et parole » à « Répliques ». « Synchro Notion » et « Attitude et parole » y mènent. Admin classique inchangé.
+
+### Limits
+- Tant que la migration n'est pas appliquée (accord d'Ulrich), l'onglet montre tout mais refuse d'enregistrer une correction, et le dit.
+- Notion reste la source : l'admin n'y écrit jamais.
+
 ## [Répliques de référence, lot 4 : exemples dans l'app, éteints] — 2026-12-25
 
 ### Added
