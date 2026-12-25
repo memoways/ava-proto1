@@ -79,7 +79,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <body>
 <header><h1>De Notion vers les tables</h1><span class="niveau">Technique</span><span class="aide">Cliquez une boîte</span></header>
 <div class="scene">
-<svg viewBox="0 0 480 404" preserveAspectRatio="xMidYMin meet" role="img" aria-label="De Notion vers les tables">
+<svg viewBox="0 0 480 456" preserveAspectRatio="xMidYMin meet" role="img" aria-label="De Notion vers les tables">
 <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
 
 <path class="e" data-a="bc" data-b="sn" d="M136 85H166" marker-end="url(#fl)"/>
@@ -90,6 +90,8 @@ document.addEventListener("DOMContentLoaded",function(){
 <path class="e" data-a="sn" data-b="tv" d="M318 191H340" marker-end="url(#fl)"/>
 <path class="e" data-a="bj" data-b="se" d="M136 369H166" marker-end="url(#fl)"/>
 <path class="e" data-a="se" data-b="tj" d="M318 369H340" marker-end="url(#fl)"/>
+<path class="e" data-a="br" data-b="sr" d="M136 421H166" marker-end="url(#fl)"/>
+<path class="e" data-a="sr" data-b="tr" d="M318 421H340" marker-end="url(#fl)"/>
 <path class="e" data-a="uv" data-b="bv" d="M166 259H100V214" marker-end="url(#fl)"/>
 <path class="e" data-a="uv" data-b="tv" d="M318 259H330V205H340" marker-end="url(#fl)" stroke-dasharray="5 4"/>
 <path class="e" data-a="ig" data-b="bv" d="M166 311H56V214" marker-end="url(#fl)"/>
@@ -103,13 +105,16 @@ document.addEventListener("DOMContentLoaded",function(){
 <g class="n data" data-k="te"><title>embeddings : Table embeddings</title><rect x="340" y="112" width="136" height="46" rx="8"/><text class="t" x="350" y="131">embeddings</text><text class="s" x="350" y="148">mémoire (RAG)</text></g>
 <g class="n data" data-k="tv"><title>video_triggers : Table video_triggers</title><rect x="340" y="168" width="136" height="46" rx="8"/><text class="t" x="350" y="187">video_triggers</text><text class="s" x="350" y="204">commune à tous</text></g>
 <g class="n data" data-k="tj"><title>eval_items : Table eval_items</title><rect x="340" y="346" width="136" height="46" rx="8"/><text class="t" x="350" y="365">eval_items</text><text class="s" x="350" y="382">corpus de test</text></g>
+<g class="n humain" data-k="br"><title>Répliques : Base Notion des répliques de référence</title><rect x="4" y="398" width="132" height="46" rx="8"/><text class="t" x="14" y="417">Répliques</text><text class="s" x="14" y="434">À synchroniser = oui</text></g>
+<g class="n regle" data-k="sr"><title>sync-reference-lines : Fonction Edge sync-reference-lines</title><rect x="166" y="398" width="152" height="46" rx="8"/><text class="t" x="176" y="417">sync-reference-lines</text><text class="s" x="176" y="434">admin seulement</text></g>
+<g class="n data" data-k="tr"><title>Table des répliques : Table character_reference_lines</title><rect x="340" y="398" width="136" height="46" rx="8"/><text class="t" x="350" y="417">Table des répliques</text><text class="s" x="350" y="434">par environnement</text></g>
 <g class="n regle" data-k="uv"><title>update-notion-video : Édition d'une vidéo depuis l'app</title><rect x="166" y="236" width="152" height="46" rx="8"/><text class="t" x="176" y="255">update-notion-video</text><text class="s" x="176" y="272">vidéo éditée en admin</text></g>
 <g class="n regle" data-k="ig"><title>import-gumlet-videos : Import depuis Gumlet</title><rect x="166" y="288" width="152" height="46" rx="8"/><text class="t" x="176" y="307">import-gumlet-videos</text><text class="s" x="176" y="324">nouvelles vidéos</text></g>
 </svg>
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>
 <div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
-<footer>vérifié le 13/12 sur main <code>534d0921</code></footer>
+<footer>vérifié le 13/12 sur main <code>534d0921</code>, répliques de référence le 25/12</footer>
 <div class="infos">
 <div id="info-bc"><h2>Base Caractères</h2><p>Ignorées : les entrées « Game Master » et « Identité &amp; présentation ». L'app lit la base, elle n'y écrit jamais.</p></div>
 <div id="info-bv"><h2>Vidéos AVA</h2><p>Titre, type, thèmes, URL Gumlet, priorité, transition, contexte, descriptions, transcription, personnages, champs du film (jour, lieu, émotions, enjeux, à l'écran), « Timeline », « Après la réplique », « Ambiance ».</p></div>
@@ -121,6 +126,9 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="info-te"><h2>embeddings</h2><p>Le corps de chaque page est découpé (<code>chunkNotionPage</code>), vectorisé par le profil actif (Voyage ou OpenAI) et remplacé d'un bloc par <code>replace_character_embeddings</code>. Page vide ou blocs illisibles : arrêt, l'ancien contenu reste. Commune à tous les environnements.</p></div>
 <div id="info-tv"><h2>video_triggers</h2><p>Une ligne par vidéo en ligne, plus un instantané du vocabulaire des étiquettes (<code>video_label_vocabulary</code>).</p></div>
 <div id="info-tj"><h2>eval_items</h2><p>Lue par Admin › LLM as judge.</p></div>
+<div id="info-br"><h2>Répliques</h2><p>« Questions et répliques de référence (Ava) » : question du joueur, personnage, réplique. L'app lit la base, elle n'y écrit jamais.</p></div>
+<div id="info-sr"><h2>sync-reference-lines</h2><p>Lignes cochées et remplies, texte tel quel, dans l'environnement demandé seulement. Une ligne décochée, vidée ou disparue est retirée de la table. Une ligne incompréhensible est retenue tant que son texte n'est pas corrigé (<code>HELD_LINES</code>). Lecture Notion ratée ou colonne manquante : rien ne change.</p></div>
+<div id="info-tr"><h2>Table des répliques</h2><p><code>character_reference_lines</code>, lue au début d'un appel si <code>ava_reference_lines</code> est allumé et la partie en français. Aucun repli d'un bac à sable vers la production. Mêmes lecteurs que <code>character_prompts</code>.</p></div>
 <div id="info-uv"><h2>update-notion-video</h2><p>Modifie la fiche Notion (titre, contexte, description, priorité, thèmes, type, transition, URL) puis la ligne <code>video_triggers</code>.</p></div>
 <div id="info-ig"><h2>import-gumlet-videos</h2><p>Crée dans « Vidéos AVA » la fiche des vidéos présentes chez Gumlet (Admin › Importation vidéo).</p></div>
 </div>

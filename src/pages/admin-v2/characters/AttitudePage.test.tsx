@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ReferenceLinesPanel } from "@/components/admin/ReferenceLinesPanel";
 import GameMasterConfigTab from "@/components/GameMasterConfigTab";
 import { missingSettings, openFolds, renderAdmin, saveBar, saveFromBar, TEST_ENVIRONMENT } from "@/test/adminPage";
-import { failFake, fakeOtherWrites } from "@/test/fakeAdminClient";
+import { failFake, fakeOtherWrites, setFakeTable } from "@/test/fakeAdminClient";
 import { fakeRow, fakeWrites, setFakeRow } from "@/test/fakeAdminSettings";
 import { getDefaultGameplaySettings, type GameplaySettings } from "@/services/settingsService";
 import { base, elsewhere, online, resetVersions, row, version, withEditor } from "../gm/gmTestVersions";
@@ -29,7 +30,7 @@ describe("Attitude et parole", () => {
   it("montre les réglages communs à tous les personnages, sans rien écrire", async () => {
     await open();
     const page = screen.getByTestId("attitude-page");
-    const missing = missingSettings("personnages", page, (id) => !/^(appel-parole-|gm-)/.test(id) || id === "gm-active-characters");
+    const missing = missingSettings("personnages", page, (id) => !/^(appel-parole-|gm-|personnages-repliques-)/.test(id) || id === "gm-active-characters");
     expect(missing).toEqual([]);
     expect(page).toHaveTextContent("Ces réglages valent pour tous les personnages");
     expect(screen.getByRole("link", { name: "Publier dans Game Master" })).toHaveAttribute("href", expect.stringContaining("reglages-game-master"));
@@ -84,6 +85,33 @@ describe("Attitude et parole", () => {
     expect(await screen.findByText(/Versions du Game Master non lues/)).toBeInTheDocument();
     expect(await screen.findByLabelText("Au début : mots environ")).toBeEnabled();
     expect(screen.queryByLabelText("Dire au personnage qui l’appelle")).toBeNull();
+  });
+
+  it("allume les répliques de référence, comme l'admin actuel, et dit ce qui est en place et retenu", async () => {
+    setFakeTable("character_reference_lines", [
+      { environment_id: TEST_ENVIRONMENT, character_key: "max", question: "Question ?", reply: "Réponse inventée.", synced_at: "2026-12-25T10:00:00Z" },
+    ]);
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ lines: { max: 1, emma: 0 }, removed: 0, held: [{ character: "Max", question: "Autre ?" }], unticked: 0, empty: 0 })));
+    try {
+      const label = "Montrer les répliques de référence au personnage";
+      await open();
+      expect(await screen.findByText(/1 réplique pour Max, 0 réplique pour Emma/)).toBeInTheDocument();
+      fireEvent.click(await screen.findByRole("switch", { name: label }));
+      await saveFromBar();
+      expect(fakeRow("ava_reference_lines", TEST_ENVIRONMENT)).toEqual({ enabled: true });
+      fireEvent.click(screen.getByRole("button", { name: "Synchroniser les répliques" }));
+      expect(await screen.findByText(/Retenue, à corriger dans Notion : Max, « Autre \? »/)).toBeInTheDocument();
+      expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toEqual({ environment_id: TEST_ENVIRONMENT });
+
+      cleanup();
+      resetVersions();
+      renderAdmin(<ReferenceLinesPanel />);
+      const toggle = await screen.findByRole("switch", { name: label });
+      expect(await screen.findByText(/Aucune réplique ici/)).toBeInTheDocument();
+      fireEvent.click(toggle);
+      await saveFromBar();
+      expect(fakeRow("ava_reference_lines", TEST_ENVIRONMENT)).toEqual({ enabled: true });
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it("annule tout depuis la barre, attitude et longueurs", async () => {

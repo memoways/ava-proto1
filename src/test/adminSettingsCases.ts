@@ -16,6 +16,7 @@ import * as localeServices from "@/services/locale/services";
 import * as localeSettings from "@/services/locale/settings";
 import * as plans from "@/services/servicePlanStore";
 import * as providers from "@/services/tts/providerSettings";
+import * as references from "@/services/characterReferenceLines";
 import * as seats from "@/services/conversationSeats";
 import * as settings from "@/services/settingsService";
 import * as speech from "@/services/tts/speechPerformanceSettings";
@@ -236,6 +237,12 @@ export const ADMIN_SETTING_CASES: AdminSettingCase[] = [
     prod: { byCharacter: { max: "current" } }, sandbox: { byCharacter: { max: "guidelines" } },
     changes: [{ path: ["byCharacter", "emma"], value: "current" }],
     today: () => compression.saveSheetCompressionLevel("emma", "current"),
+  },
+  {
+    key: "ava_reference_lines", screen: "ReferenceLinesPanel",
+    prod: { enabled: false }, sandbox: { enabled: false },
+    changes: [{ path: ["enabled"], value: true }],
+    today: () => references.saveReferenceLinesSettings({ enabled: true }),
   },
   {
     key: "concurrency_limits", screen: "ConcurrencyLimitsPanel",

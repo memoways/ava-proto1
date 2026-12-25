@@ -1,12 +1,12 @@
 /**
- * Reference lines, lot 3 — shows the character how Romed says it, in memory only.
+ * Reference lines — shows the character how Romed says it. One text for the trial (lot 3) and the app (lot 4).
  *
- * The lines live in Notion, never in this public repository: the file read here is an export of
- * the base, under output/ (ignored by git). They are given word for word; only the numbering and
- * the line breaks of the dictation are removed.
+ * The lines live in Notion, never in this public repository. The app reads them from the table
+ * `character_reference_lines`; the bench reads an export under output/ (ignored by git). They are given
+ * word for word; only the numbering and the line breaks of the dictation are removed.
  */
 export interface ReferenceRow { character: "Max" | "Emma"; question: string; reply: string; alternative?: string }
-/** `fixed`: the same examples at every turn, one per question. `chosen`: every line of the closest question, or nothing. */
+/** `fixed` (the app): the same examples at every turn, one per question. `chosen` (bench only, lost the trial): every line of the closest question, or nothing. */
 export type ExamplesMode = "fixed" | "chosen";
 
 export const EXAMPLES_TITLE = "EXEMPLES — TA FAÇON DE PARLER";

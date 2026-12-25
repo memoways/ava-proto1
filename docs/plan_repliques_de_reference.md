@@ -1,8 +1,8 @@
 # Répliques de référence : Romed et Ulrich disent comment Max et Emma parlent
 
 Statut : **lots 1 à 3 faits (25 décembre 2026). L'essai est gagné par les exemples fixes** : une réplique de Romed par question, toujours
-les mêmes. [Résultat](eval/repliques_reference_20261223.md). Prochain : lot 4, les brancher en sandbox
-([reprise](prompt_reprise_repliques_de_reference_lot_4.md)).
+les mêmes. [Résultat](eval/repliques_reference_20261223.md). **Lot 4 : code écrit, éteint partout**, à publier et
+à écouter avec l'accord d'Ulrich ([ci-dessous](#lot-4--ce-qui-est-construit)). Ensuite : [lot 5](prompt_reprise_repliques_de_reference_lot_5.md).
 Tâche Notion Gamilab [`43c62322e595812db8afd738de987d7b`](https://app.notion.com/p/43c62322e595812db8afd738de987d7b).
 Suite du [comparatif des modèles](plan_comparatif_modeles_personnages.md), dont ce chantier remplace le lot 6.
 
@@ -40,8 +40,8 @@ ce dépôt, qui est public**.
 | Réplique alternative | Facultatif : une autre réaction |
 | À synchroniser | Cochée quand la réplique est prête |
 
-**Une ligne sert si « À synchroniser » est cochée et « Réplique de Romed » remplie.** Cocher ne change rien dans l'app : aucune
-synchronisation n'existe avant le lot 4. Un agent n'écrit, ne complète et ne réécrit jamais une réplique.
+**Une ligne sert si « À synchroniser » est cochée et « Réplique de Romed » remplie.** Cocher ne suffit pas : il faut
+cliquer « Synchroniser les répliques » dans l'admin, environnement par environnement. Un agent n'écrit, ne complète et ne réécrit jamais une réplique.
 
 ## Questions et fréquence
 
@@ -70,14 +70,38 @@ seulement pour commencer. Place à réserver aux exemples (environ 4100 caractè
 4. **Brancher les exemples fixes.** Synchronisation Notion, place réservée dans la demande, réglage par environnement éteint par défaut,
    sandbox d'abord. [Reprise](prompt_reprise_repliques_de_reference_lot_4.md).
    Migration, redéploiement et production : accord d'Ulrich à chaque fois.
-5. **Élargir** : autres questions, Ava et Léo, autres langues.
+5. **Corriger ce que l'écoute demande, ou élargir** : autres questions, Ava et Léo, autres langues.
+   [Reprise](prompt_reprise_repliques_de_reference_lot_5.md).
+
+## Lot 4 : ce qui est construit
+
+But : les exemples fixes de l'essai dans un vrai appel, sur la sandbox d'Ulrich, sans rien changer tant que le réglage est éteint.
+
+- **Table** `character_reference_lines` (migration `20261225120000`) : une copie par environnement, sans repli d'une sandbox vers la
+  production. Mêmes lecteurs que `character_prompts`, aucune écriture depuis un navigateur.
+- **Fonction** `sync-reference-lines` : admin seulement, ne fait que lire Notion, écrit dans l'environnement demandé seulement. Lignes
+  cochées et remplies, texte tel quel. Décochée, vidée ou disparue : retirée. Lecture ratée ou colonne manquante : rien ne change.
+- **Réplique retenue** : celle de Max « Qu'est-ce que tu aurais pu faire autrement ? » est cochée mais sa dernière phrase reste
+  incompréhensible (relu le 25 décembre). La fonction la garde de côté tant que son texte ne change pas, et l'admin le dit. Seule une
+  empreinte du texte est dans le dépôt. Une fois corrigée par Romed, elle sert à la synchronisation suivante.
+- **Demande** : section « répliques de référence » entre la fiche et le cadre de l'appel, par le code de l'essai. La place est ajoutée au
+  plafond : fiche, mémoire et souvenirs restent identiques, prouvé sur des appels courts et longs. Hors du retrait des doublons.
+- **Réglage** `ava_reference_lines` : un interrupteur par environnement pour Max et Emma, éteint par défaut ; admin classique
+  (Game Master) et nouvel admin (Personnages › Attitude et parole), avec le bouton de synchronisation.
+- **Pendant l'appel** : lecture une fois, à la préparation, sans attente. Français seulement. Table vide ou lecture ratée : la demande
+  d'aujourd'hui, à l'identique, et la trace `reference_lines_unavailable`.
+- **À contrôler dans un vrai tour** : `conversation_log[].pipeline` donne la taille de la section et les souvenirs envoyés.
+
+**Limite** : l'ordre des répliques suit leur création dans Notion ; l'ordre exact de l'essai n'a pas été gardé.
+
+**Pour éteindre** : même interrupteur, puis Enregistrer. Effet au prochain appel, sans publication.
 
 ## À réutiliser
 
 - `scripts/eval-judge/characterModelOverride.ts`, `speechFinalists.ts` : versions en alternance, textes d'essai en mémoire, lecture à l'aveugle.
 - `src/agents/maxOptimizedPromptCompiler.ts` : nouvelle section, sur le modèle de `already_said`.
 - `supabase/functions/sync-eval-items/` : petite synchronisation Notion vers une table.
-- `scripts/eval-judge/referenceLines.ts` : texte et place des exemples tels qu'ils ont gagné l'essai.
+- `src/agents/referenceLines.ts` : texte et place des exemples tels qu'ils ont gagné l'essai, partagés par le banc et l'app.
 
 ## Reporté du comparatif : réglé
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { buildOptimizedPromptAssembly } from "@/agents/maxOptimizedPromptCompiler";
 import { buildCharacterRulesInvariant, previewCharacterIdentity } from "@/agents/characterRulesInvariant";
+import { loadReferenceBlocks, loadReferenceLinesSettings, type ReferenceBlocks } from "@/services/characterReferenceLines";
 import { loadCharacterPrompt } from "@/services/characterPromptService";
 import { describeCharacterPromptLayers, type CharacterLayerRow } from "@/services/characterPromptLayers";
 import { compileCharacterStateBlock, normalizeStateProfile } from "@/services/characterState";
@@ -82,6 +83,8 @@ export function useReceivedPreview({ characterId, characterName, stateProfile, s
         });
         found = `${rag.matches.length} souvenir(s) retrouvé(s)`;
       }
+      // As the call does: shown only when switched on here; lines that cannot be read leave the usual prompt.
+      const examples = (await loadReferenceLinesSettings()).enabled ? await loadReferenceBlocks().catch((): ReferenceBlocks => ({})) : {};
       const trace = buildOptimizedPromptAssembly({
         character: sheet,
         characterName,
@@ -90,6 +93,7 @@ export function useReceivedPreview({ characterId, characterName, stateProfile, s
         historyChars: 0,
         characterState: profile ? compileCharacterStateBlock(profile.initial, profile) : undefined,
         sheetCompression,
+        referenceLines: characterKey === "max" || characterKey === "emma" ? examples[characterKey] : undefined,
         ...turn,
       });
       const budget = trace.budget;

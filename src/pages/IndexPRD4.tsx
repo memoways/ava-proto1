@@ -38,6 +38,7 @@ import { cutStreamedReceipt, heardBeforeFailure } from "@/services/cutStreamedRe
 import { buildLiveSouvenirSearch, processPRD4Turn, streamPRD4Turn, type PRD4StreamEvent } from "@/services/prd4Orchestrator";
 import { createHandoffDeliveryGate, HANDOFF_WRITE_FAILED, type HandoffDeliveryGate } from "@/services/handoffDeliveryGate";
 import { createSouvenirPrefetcher, createVoiceStopTrigger, startAfterSilence, SOUVENIR_PREFETCH_STABLE_MS, type SouvenirPrefetcher } from "@/services/souvenirPrefetch";
+import { startReferenceBlocks, type ReferenceBlocks } from "@/services/characterReferenceLines";
 import { EMPTY_SHEET_COMPRESSION, getSheetCompressionSettings, sheetCompressionFor, type SheetCompressionSettings } from "@/services/characterSheetCompression";
 import {
   createPRD4Session,
@@ -546,6 +547,8 @@ const IndexPRD4 = () => {
   const diagnosticTraceEnabledRef = useRef(false);
   /** Compression de la fiche lot 1 — levels pinned while the call is prepared. */
   const sheetCompressionRef = useRef<SheetCompressionSettings>(EMPTY_SHEET_COMPRESSION);
+  /** Reference lines lot 4 — examples of each character, filled while the call is prepared (empty: usual prompt). */
+  const referenceBlocksRef = useRef<ReferenceBlocks>({});
   const conversationRef = useRef<ConversationMessage[]>([]);
   const isProcessingRef = useRef(false);
   const processingWatchdogRef = useRef<number | null>(null);
@@ -1292,6 +1295,7 @@ const IndexPRD4 = () => {
     const settingsState = await ensureExperienceSettings({ sessionContext: "prepare_call" });
     // Read once per call: a level changed in the back-office applies from the next call.
     sheetCompressionRef.current = getSheetCompressionSettings();
+    referenceBlocksRef.current = startReferenceBlocks(getSessionLocale());
     // Character profiles for the session record: requested now, never awaited before the call.
     const recordProfiles = Promise.all([
       getCharacterRuntimeProfile("max").catch(() => null),
@@ -2491,6 +2495,7 @@ const IndexPRD4 = () => {
           gmSpeechState,
           characterStateLogged: selectCharacterState(gmCarryOverRef.current, activeCharacterRef.current),
           sheetCompression: sheetCompressionFor(sheetCompressionRef.current, turnCharacterContext.characterKey),
+          referenceLines: referenceBlocksRef.current[turnCharacterContext.characterKey],
           playedSpeechStateRef,
           onLatencySegment: handleLatencySegment,
           signal: turnController.signal,

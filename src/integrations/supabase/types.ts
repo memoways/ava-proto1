@@ -235,6 +235,45 @@ export type Database = {
           },
         ]
       }
+      character_reference_lines: {
+        Row: {
+          character_key: string
+          environment_id: string
+          notion_page_id: string
+          question: string
+          reply: string
+          sort_order: number
+          synced_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          character_key: string
+          environment_id: string
+          notion_page_id: string
+          question: string
+          reply: string
+          sort_order?: number
+          synced_at?: string
+        }
+        Update: {
+          character_key?: string
+          environment_id?: string
+          notion_page_id?: string
+          question?: string
+          reply?: string
+          sort_order?: number
+          synced_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "character_reference_lines_environment_id_fkey"
+            columns: ["environment_id"]
+            isOneToOne: false
+            referencedRelation: "environments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       character_runtime_profiles: {
         Row: {
           character_key: string

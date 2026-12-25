@@ -5,6 +5,7 @@ flowchart TD
   souvenirs --> reponse["5. Max écrit sa réponse<br/>IA, puis règles de contrôle"]:::ia
   reponse --> voix["6. Vous l'entendez et le voyez<br/>IA : voix et visage"]:::ia
   equipe["L'équipe écrit la fiche et les souvenirs"]:::humain -.-> souvenirs
+  exemples["Si allumé : des répliques dites par l'auteur, en exemple"]:::humain -.-> reponse
   reponse -.-> video["Parfois une vidéo du souvenir"]:::regle
   voix -.-> retenir["Puis une IA note pour le tour suivant"]:::ia
   classDef ia fill:#f3edff,stroke:#7c3aed

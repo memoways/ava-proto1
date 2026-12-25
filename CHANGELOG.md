@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Répliques de référence, lot 4 : exemples dans l'app, éteints] — 2026-12-25
+
+### Added
+- Max et Emma peuvent voir, à chaque réponse, une réplique de leur auteur par question, comme à l'essai. Réglage `ava_reference_lines` par environnement, **éteint par défaut partout**, dans les deux admins.
+- Bouton « Synchroniser les répliques » : fonction `sync-reference-lines` et table `character_reference_lines`, une copie par environnement, Notion en lecture seule. L'admin dit ce qui est en place et ce qui est retenu.
+- Section « répliques de référence » dans l'aperçu de la demande et dans la trace de chaque tour.
+
+### Changed
+- `referenceLines.ts` passe de `scripts/eval-judge/` à `src/agents/` : un seul texte pour le banc et l'app.
+- Schémas 2 (tour de conversation) et 5 (Notion et l'app).
+
+### Limits
+- Réglage éteint, la demande est identique au caractère près. Allumé, elle s'allonge d'environ 4100 caractères ; fiche, mémoire et souvenirs ne perdent rien.
+- Français seulement. Une réplique de Max incompréhensible est retenue jusqu'à sa correction dans Notion.
+- Migration, déploiement de la fonction, publication et allumage : avec l'accord d'Ulrich. Pas encore écouté.
+
 ## [Répliques de référence, lot 3 : essai conclu] — 2026-12-25
 
 ### Added

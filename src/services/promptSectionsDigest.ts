@@ -32,6 +32,7 @@ const SECTION_LABELS: Record<string, string> = {
   technical_rules: "règles",
   identity_invariant: "identité",
   character_core: "noyau",
+  reference_lines: "répliques de référence",
   experience_frame: "cadre",
   relationship_directive: "directive",
   speech_state: "parole",

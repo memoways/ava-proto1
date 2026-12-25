@@ -1597,6 +1597,45 @@ exports[`références : ce que l'admin actuel enregistre > ava_questionnaire_sco
 ]
 `;
 
+exports[`références : ce que l'admin actuel enregistre > ava_reference_lines (ReferenceLinesPanel) dans prod 1`] = `
+[
+  {
+    "environment_id": "prod",
+    "key": "ava_reference_lines",
+    "op": "upsert",
+    "value": {
+      "enabled": true,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_reference_lines (ReferenceLinesPanel) dans sandbox-romed 1`] = `
+[
+  {
+    "environment_id": "sandbox-romed",
+    "key": "ava_reference_lines",
+    "op": "upsert",
+    "value": {
+      "enabled": true,
+    },
+  },
+]
+`;
+
+exports[`références : ce que l'admin actuel enregistre > ava_reference_lines (ReferenceLinesPanel) dans sandbox-ulrich 1`] = `
+[
+  {
+    "environment_id": "sandbox-ulrich",
+    "key": "ava_reference_lines",
+    "op": "upsert",
+    "value": {
+      "enabled": true,
+    },
+  },
+]
+`;
+
 exports[`références : ce que l'admin actuel enregistre > ava_speech_performance (CharacterRuntimeSettingsTab) dans sandbox-romed 1`] = `
 [
   {

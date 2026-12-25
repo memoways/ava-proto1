@@ -156,6 +156,10 @@ Lus dans le code le 23 décembre, **non reproduits dans l'app**, non corrigés i
 |---|---|---|
 | Longueur des réponses (Moment, À partir de l'échange, Phrases au plus, Mots environ) | Tableau | `GameMasterConfigTab.tsx:233` |
 | Huit champs | Réglage | `SpeechPaceFields.tsx:1` |
+| Répliques de référence (ajouté le 25 décembre) | Réglage | `admin/ReferenceLinesPanel.tsx:30` |
+| Enregistrer | Bouton | `admin/ReferenceLinesPanel.tsx:26` |
+| Synchroniser les répliques | Bouton | `admin/ReferenceLinesPanel.tsx:35` |
+| Répliques en place et retenues | Chiffre ou état | `admin/ReferenceLinesPanel.tsx:37` |
 | Cadre commun | Réglage | `GameMasterSettingsTab.tsx:519` |
 | Attitude au départ | Réglage | `GameMasterSettingsTab.tsx:525` |
 | Vitesse à laquelle il se confie | Réglage | `GameMasterSettingsTab.tsx:544` |

@@ -2,6 +2,7 @@ flowchart TD
   car["Fiches personnages<br/>fiches « En cours »"]:::humain
   vid["Vidéos<br/>état « En ligne »"]:::humain
   juge["Réponses visées<br/>pour noter l'IA"]:::humain
+  rep["Répliques dites<br/>cochées par leur auteur"]:::humain
   sync["Synchroniser (bouton de l'admin)<br/>rien ne bouge tant qu'on ne clique pas"]:::regle
   base["La base de l'app<br/>une copie, rangée pour le jeu"]:::data
   appel["Un appel avec Max ou Emma<br/>lit la copie, jamais Notion"]:::ia
@@ -11,6 +12,7 @@ flowchart TD
   car --> sync
   vid --> sync
   juge --> sync
+  rep --> sync
   sync -->|"copie"| base
   base --> appel
   regl --> appel

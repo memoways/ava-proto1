@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { render } from "./rendu.mjs";
 
 const OUT = new URL("../", import.meta.url).pathname;
-const footer = 'Vérifié le 13/12 sur main <code>13fda01b</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1';
+const footer = 'Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12 · source : <code>docs/schemas/</code>';
 // viewBox de 480 de large : aucun texte sous 11 px dans une colonne Notion de 510 px (pied compris).
 const css = ".el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}";
 const base = { css, footer };
@@ -35,7 +35,7 @@ const clair = {
     pas(3, "souvenirs", "ia", "Il cherche ses souvenirs", "ceux qui touchent à votre phrase",
       "<p>Une IA de recherche retrouve, parmi les souvenirs de Max écrits par l'équipe, les quelques-uns les plus proches de ce que vous venez de dire.</p>"),
     pas(4, "reponse", "ia", "Max écrit sa réponse", "à partir de sa fiche et d'eux",
-      "<p>Une IA rédige la réponse. Elle reçoit le personnage (fiche écrite par l'équipe), ses souvenirs, ce qu'il sait de vous et les derniers échanges.</p><p>Des règles vérifient ensuite la longueur et le cadre.</p>"),
+      "<p>Une IA rédige la réponse. Elle reçoit le personnage (fiche écrite par l'équipe), ses souvenirs, ce qu'il sait de vous et les derniers échanges.</p><p>Si l'équipe l'a allumé, elle voit aussi quelques répliques dites par l'auteur de Max, comme exemples de sa façon de parler. Elle s'en inspire, elle ne les récite pas.</p><p>Des règles vérifient ensuite la longueur et le cadre.</p>"),
     pas(5, "voix", "ia", "Vous l'entendez et le voyez", "voix de synthèse et visage animé",
       "<p>La voix est fabriquée phrase par phrase, sans attendre la fin de la réponse, et un service vidéo anime le visage.</p>"),
     cote("equipe", "humain", Y(3), 64, "L'équipe écrit", ["qui est Max, et", "ses souvenirs"],
@@ -87,7 +87,7 @@ function sequence({ title, niveau, parts, rows }) {
 }
 
 const app = { k: "app", c: "regle", t: "L'app", tip: "Navigateur", info: "<p>Le navigateur du joueur orchestre tout le tour : <code>src/pages/IndexPRD4.tsx</code> (<code>processTurn</code>) puis <code>src/services/prd4Orchestrator.ts</code>.</p>" };
-const supa = { k: "supa", c: "data", t: "Supabase", tip: "Données et fonctions", info: "<p>Base et fonctions serveur : <code>query-rag</code> (souvenirs), <code>proxy-llm</code> (accès aux modèles, qui garde la clé), sessions et traces.</p>" };
+const supa = { k: "supa", c: "data", t: "Supabase", tip: "Données et fonctions", info: "<p>Base et fonctions serveur : <code>query-rag</code> (souvenirs), <code>proxy-llm</code> (accès aux modèles, qui garde la clé), sessions et traces.</p><p>Table <code>character_reference_lines</code> : répliques de référence, lues une fois pendant la préparation de l'appel, si le réglage est allumé et la partie en français.</p>" };
 const router = { k: "router", c: "ia", t: "OpenRouter", tip: "Modèles de texte", info: "<p>Donne accès aux modèles. Appel via la fonction <code>proxy-llm</code>. Réglage en production le 13/12 : <code>openai/gpt-5.6-luna</code> pour le personnage et le maître du jeu.</p>" };
 const tavus = { k: "tavus", c: "ext", t: "Tavus", tip: "Visage animé", info: "<p>Anime le visage à partir du son fourni par Ava (commande « echo », réglage <code>voiceSource: ava</code>). Il n'écrit et ne change aucune réplique. Sans avatar vidéo, la voix joue seule.</p>" };
 
@@ -109,7 +109,7 @@ const avant = sequence({
     { a: "app", b: "supa", c: "data", l: "phrase écrite dans la session" },
     { a: "supa", b: "app", c: "data", l: "fiche, mémoire, résumé (en parallèle)" },
     { a: "supa", b: "app", c: "ia", l: "4 souvenirs : Voyage, puis reclassement" },
-    { box: "Assemblage du prompt", k: "prompt", c: "regle", at: "app", info: "<p><code>prd4Orchestrator.ts</code> puis <code>maxAgent.ts</code> : fiche, souvenirs, mémoire, résumé, cadre d'expérience, consigne du maître du jeu du tour précédent, derniers échanges. La recherche anticipée sert si elle est identique à celle du tour.</p>" },
+    { box: "Assemblage du prompt", k: "prompt", c: "regle", at: "app", info: "<p><code>prd4Orchestrator.ts</code> puis <code>maxAgent.ts</code> : fiche, répliques de référence (si <code>ava_reference_lines</code> est allumé, éteint par défaut ; français seulement), cadre, souvenirs, mémoire, résumé, consigne du maître du jeu du tour précédent, derniers échanges. La recherche anticipée sert si elle est identique à celle du tour.</p>" },
     { a: "app", b: "router", c: "ia", l: "prompt, via proxy-llm" },
     { a: "router", b: "app", c: "ia", l: "flux : intention, puis phrases" },
     { box: "Garde-fous : identité, longueur", k: "gardes", c: "regle", at: "app", w: 190, info: "<p>Chaque phrase sûre part aussitôt. Des règles limitent la longueur (crescendo) et vérifient l'identité. En échec avant la première phrase : un seul nouvel essai, puis une phrase de secours.</p>" },

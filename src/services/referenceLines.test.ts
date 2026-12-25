@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BENCH_CANDIDATES } from "./llmLatencyBench";
 import { copyRate, type FinalistReply } from "./speechFinalists";
 import { overrideCharacterModel, parseArm, rewriteCharacterBody } from "../../scripts/eval-judge/characterModelOverride";
-import { examplesBlock, insertExamples, linesOf, splitLines, type ReferenceRow } from "../../scripts/eval-judge/referenceLines";
+import { examplesBlock, insertExamples, linesOf, splitLines, type ReferenceRow } from "@/agents/referenceLines";
 
 // Invented lines: the real ones never enter this public repository.
 const rows: ReferenceRow[] = [

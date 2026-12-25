@@ -55,6 +55,7 @@ export const EXPERIENCE_SETTING_KEYS = [
   "ava_stt_provider_settings",
   "ava_stt_dictionary",
   "ava_character_sheet_compression",
+  "ava_reference_lines",
   LOCALE_SETTINGS_KEY,
   LOCALE_SERVICES_KEY,
 ] as const;

@@ -29,6 +29,7 @@ const SETTING_TYPES: Record<string, [file: string, type: string]> = {
   ava_locale_settings: ["locale/settings", "LocaleSettings"],
   ava_locale_services: ["locale/services", "LocaleServicesSettings"],
   ava_character_sheet_compression: ["characterSheetCompression", "SheetCompressionSettings"],
+  ava_reference_lines: ["characterReferenceLines", "ReferenceLinesSettings"],
   concurrency_limits: ["conversationSeats", "ConcurrencyLimits"],
   festival_budget: ["festivalBudget", "FestivalSettings"],
   incident_alerts: ["incidentAlerts", "IncidentSettings"],

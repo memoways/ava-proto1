@@ -8,18 +8,18 @@ s'enregistrer et sa nouvelle place dans la [maquette V4](maquettes/admin_v4.html
 disparaît. Boutons, filtres, tableaux et graphiques : [inventaire des fonctions](inventaire_fonctions_admin.md).
 [Plan](plan_admin_v2.md).
 
-**493 réglages**, 401 autres blocs (listes, graphiques, boutons, messages), 47 clés d'enregistrement.
+**494 réglages**, 401 autres blocs (listes, graphiques, boutons, messages), 48 clés d'enregistrement.
 
 | Niveau d'affichage | Réglages |
 |---|---|
 | Essentiel | 64 |
-| Fin | 210 |
+| Fin | 211 |
 | Expert | 207 |
 | Test | 12 |
 
 | Portée | Réglages |
 |---|---|
-| environnement | 379 |
+| environnement | 380 |
 | bac à sable seulement | 43 |
 | commune à tous | 69 |
 | production seulement | 1 |
@@ -27,7 +27,7 @@ disparaît. Boutons, filtres, tableaux et graphiques : [inventaire des fonctions
 
 | Enregistrement | Réglages |
 |---|---|
-| brouillon | 447 |
+| brouillon | 448 |
 | version à publier | 25 |
 | tout de suite | 21 |
 
@@ -39,7 +39,7 @@ quelqu'un a changé la même chose entre-temps ; c'est le cas pour deux clés se
 « Environnement » : chaque bac à sable a sa valeur. Tant qu'il n'a rien enregistré, il suit la production : un changement en
 production le touche donc aussi.
 
-Les 493 réglages correspondent à 485 champs différents : quelques champs s'affichent à deux endroits.
+Les 494 réglages correspondent à 486 champs différents : quelques champs s'affichent à deux endroits.
 
 ## Ce qui est vérifié, et ce qui ne l'est pas
 
@@ -317,6 +317,7 @@ d'origine. ⚠ = point non vérifié.
 | Confiance au plus tôt à l'échange | Fin | `ava_gameplay_settings` › `SPEECH_PACE.trustFromExchange` | environnement | brouillon | — | components/SpeechPaceFields.tsx:9 |
 | Récit demandé : phrases au plus | Fin | `ava_gameplay_settings` › `SPEECH_PACE.accountMaxSentences` | environnement | brouillon | — | components/SpeechPaceFields.tsx:10 |
 | Récit demandé : mots environ | Fin | `ava_gameplay_settings` › `SPEECH_PACE.accountWords` | environnement | brouillon | — | components/SpeechPaceFields.tsx:11 |
+| Montrer les répliques de référence au personnage (ajouté le 25 décembre) | Fin | `ava_reference_lines` › `enabled` | environnement | brouillon | — | components/admin/ReferenceLinesPanel.tsx:30 |
 | Dire au personnage qui l'appelle (Cadre commun de l'expérience) | Essentiel | `experience_orchestration_versions` › `config.frame.enabled` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:522 |
 | Attitude du personnage au départ (Posture soutien / confiance) | Essentiel | `experience_orchestration_versions` › `config.frame.posture` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:526 |
 | Vitesse à laquelle il se confie (Ouverture du personnage) | Essentiel | `experience_orchestration_versions` › `config.editor.guardrails.opennessPace` | environnement | version à publier | — | components/GameMasterSettingsTab.tsx:548 |

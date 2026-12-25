@@ -122,11 +122,11 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>
 <div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
-<footer>Vérifié le 13/12 sur main <code>13fda01b</code> · source : <code>docs/schemas/</code> du dépôt ava-proto1</footer>
+<footer>Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12 · source : <code>docs/schemas/</code></footer>
 <div class="infos">
 <div id="info-joueur"><h2>Joueur</h2><p>Il entend la réponse et voit le visage, puis parfois une vidéo.</p></div>
 <div id="info-app"><h2>L'app</h2><p>Le navigateur du joueur orchestre tout le tour : <code>src/pages/IndexPRD4.tsx</code> (<code>processTurn</code>) puis <code>src/services/prd4Orchestrator.ts</code>.</p></div>
-<div id="info-supa"><h2>Supabase</h2><p>Base et fonctions serveur : <code>query-rag</code> (souvenirs), <code>proxy-llm</code> (accès aux modèles, qui garde la clé), sessions et traces.</p></div>
+<div id="info-supa"><h2>Supabase</h2><p>Base et fonctions serveur : <code>query-rag</code> (souvenirs), <code>proxy-llm</code> (accès aux modèles, qui garde la clé), sessions et traces.</p><p>Table <code>character_reference_lines</code> : répliques de référence, lues une fois pendant la préparation de l'appel, si le réglage est allumé et la partie en français.</p></div>
 <div id="info-router"><h2>OpenRouter</h2><p>Donne accès aux modèles. Appel via la fonction <code>proxy-llm</code>. Réglage en production le 13/12 : <code>openai/gpt-5.6-luna</code> pour le personnage et le maître du jeu.</p></div>
 <div id="info-posthog"><h2>PostHog</h2><p>Événements d'usage et de latence (sans contenu de conversation pour les jalons vocaux).</p></div>
 <div id="info-videos"><h2>Règles vidéo, extrait prioritaire</h2><p>En parallèle de la voix (présentation « par-dessus », réglage de production le 13/12) : catalogue <code>video_triggers</code>, fréquence, vidéos déjà vues, phrase repère. Une réponse trop tardive n'affiche rien. Détail : page « 3. Algorithmes vidéo ».</p></div>

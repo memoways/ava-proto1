@@ -28,6 +28,7 @@ import {
 import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 import { activationBlock, useCharacterActivation } from "@/components/admin/characters/runtime/useCharacterActivation";
+import { ReferenceLinesPanel } from "@/components/admin/ReferenceLinesPanel";
 import { SpeechPaceFields } from "@/components/SpeechPaceFields";
 
 const CHARACTER_ORDER = ["max", "emma"];
@@ -183,6 +184,8 @@ export default function GameMasterConfigTab() {
           />
         </div>
       </section>
+
+      <ReferenceLinesPanel />
 
       <NewsletterSettingsPanel />
 

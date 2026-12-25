@@ -27,6 +27,7 @@ import {
   type EnvironmentId,
   type SettingMerge,
 } from "./environmentContext";
+import { loadReferenceLinesSettings, REFERENCE_LINES_KEY, saveReferenceLinesSettings, type ReferenceLinesSettings } from "./characterReferenceLines";
 import { loadSheetCompressionSettings, saveSheetCompressionLevel, SHEET_COMPRESSION_KEY, sheetCompressionFor, type SheetCompressionSettings } from "./characterSheetCompression";
 import { normalizeSheetCompressionLevel } from "@/agents/sheetCompression";
 import { CONCURRENCY_LIMITS_KEY, loadConcurrencyLimits, saveConcurrencyLimits, type ConcurrencyLimits } from "./conversationSeats";
@@ -219,6 +220,7 @@ const ROWS: Record<string, SettingRow<unknown>> = {
     },
     readBack: (value, path) => sheetCompressionFor(value, path[1]),
   }),
+  [REFERENCE_LINES_KEY]: row<ReferenceLinesSettings>({ load: loadReferenceLinesSettings, save: saveReferenceLinesSettings }),
   [CONCURRENCY_LIMITS_KEY]: row<ConcurrencyLimits>({ load: loadConcurrencyLimits, save: saveConcurrencyLimits, merge: (_base, own) => own }),
   [FESTIVAL_BUDGET_KEY]: row<FestivalSettings>({
     strict: true,
