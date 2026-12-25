@@ -4,6 +4,11 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Nouvel admin : en ligne] — 2026-12-25
+
+### Changed
+- Publié par Lovable avec l'accord d'Ulrich : main jusqu'à `8f4f6505`. L'admin classique reste celui par défaut. Les mentions « rien de publié » du 24 décembre ci-dessous sont dépassées.
+
 ## [Nouvel admin, étape 6 : Ava et Léo préparables] — 2026-12-24
 
 ### Added

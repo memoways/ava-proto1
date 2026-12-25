@@ -1,24 +1,30 @@
-**Nouvel admin, étape 6 : Ava et Léo préparables, chantier terminé (24 décembre, sur main, non publié)** :
+**Publication (25 décembre, accord d'Ulrich, avant les tests du 29)** : le site en ligne contient main jusqu'à `8f4f6505` (PR 611), donc tout le
+nouvel admin. L'admin classique reste celui par défaut (`?admin=v2` pour le nouveau). CSS du joueur inchangé, accueil et porte de l'admin vus en
+ligne, 170 fichiers servis sans erreur. **Non vu** : l'intérieur de l'admin en ligne (connexion requise), une vraie partie. Un onglet d'admin ouvert
+avant la publication est à recharger avant d'enregistrer. **À faire** : avis de Romed et Benoît
+([page Notion](https://app.notion.com/p/44062322e59581bd98e0ed559659e83a)), puis choix de l'admin par défaut. **Facultatif** : coût cumulé de Festival (demande
+un coût par jour côté serveur), double écriture des avatars si l'on change d'environnement au même moment, journal des deux anciens onglets.
+
+**Nouvel admin, étape 6 : Ava et Léo préparables, chantier terminé (24 décembre, en ligne le 25)** :
 les quatre personnages dans Appareils, Langues, Voix, Avatars vidéo, Essais, Notation et Comparer ; Ava et Léo « Inactif », activation fermée.
-Même objet enregistré pour Max et Emma, aucune entrée en plus tant que rien n'est préparé ; l'admin classique garde ces entrées. Le code
-en ligne les ignore. Ulrich a levé le 24 l'attente du 30 décembre pour le développement et la fusion ; **aucune publication avant le 29 au
-soir, et seulement avec son accord**. **Non vu** : vraie tablette, lecteur d'écran, vraies données. **À faire** : publication, puis avis de
-Romed et Benoît. L'ouverture d'Ava et Léo dans le jeu est un chantier séparé, à dater par Ulrich.
+Même objet enregistré pour Max et Emma, aucune entrée en plus tant que rien n'est préparé ; l'admin classique garde ces entrées. Le jeu
+les ignore. **Non vu** : vraie tablette, lecteur d'écran, vraies données.
+L'ouverture d'Ava et Léo dans le jeu est un chantier séparé, à dater par Ulrich.
 [Détail](plan_admin_v2.md#étape-6--ava-et-léo-ce-quelle-a-livré).
 
-**Nouvel admin, étapes 4, 5 et 7 : toutes les pages refaites (24 décembre, sur main, non publié)** :
+**Nouvel admin, étapes 4, 5 et 7 : toutes les pages refaites (24 décembre, en ligne le 25)** :
 Parties, Questionnaires, Alertes & latences, Coûts, Essais, Traces & notation, Voix & écoute, Avatars vidéo, Modèles & mémoire. Même logique
 et même objet enregistré que l'admin classique, toujours par défaut. « Différent de la production ? » sur les pages de réglages. Un réglage
 changé entre-temps par une autre personne n'est plus écrasé sans être montré. **Non vu** : vraie tablette, lecteur d'écran, vraies données,
 essai d'avatar, notation et index réels. **Suite** : ci-dessus. [Avancement](prompt_admin_v2_jusqu_au_bout.md).
 
-**Nouvel admin, étapes 2 et 3 : expérience complète (24 décembre, sur main, non publié)** :
+**Nouvel admin, étapes 2 et 3 : expérience complète (24 décembre, en ligne le 25)** :
 Personnages (cinq onglets), Appel & rythme, Game Master, Modes de test, Cinématiques & extraits, plus Mode d'emploi et Comparer. Même logique et
 même objet enregistré que l'admin classique, par des hooks partagés ; seuls les champs changés sont écrits, après relecture ; question avant
 toute action qui efface, coûte ou touche la production. **Non vu** : vraie tablette, lecteur d'écran, vraies données, synchronisation et
 import réels. **Suite** : ci-dessus.
 
-**Nouvel admin, étape 1 : Diffusion et Cockpit (24 décembre, sur main, non publié)** :
+**Nouvel admin, étape 1 : Diffusion et Cockpit (24 décembre, en ligne le 25)** :
 Cockpit (`/admin/cockpit`, première page du nouvel admin), Accès & invitations, Appareils et Langues refaites. Même logique et même objet
 enregistré que l'admin classique, par des hooks partagés ; barre d'enregistrement avec les changements avant → après. Le Cockpit dit
 toujours quand une lecture a échoué. « Voix partout » relit le budget avant d'écrire, dans les deux admins. CSS du joueur identique.
@@ -38,7 +44,7 @@ menu de 21 pages (19 montrées), en-tête, recherche ⌘K et bascule entre les d
 chacun). Les 38 panneaux actuels y sont montés tels quels, un à la fois ; aucune adresse ne change ; ouvrir l'admin n'écrit rien (prouvé, avec
 contre-épreuve ; exception déjà là : les questions fréquentes d'« Essais › Mémoire »). CSS du joueur identique. **Non vu** : vraie tablette, lecteur d'écran, vraies données.
 **À faire** : voir ci-dessus.
-**Aucune publication avant le 29 au soir.** [Plan](plan_admin_v2.md).
+[Plan](plan_admin_v2.md).
 
 **Nouvel admin, lot 1 : filet et socle (23 décembre, rien de visible, non publié)** :
 ce que l'admin actuel enregistre est figé pour ses 31 clés, avec un faux client. `src/services/adminSettingsRow.ts` : un seul écrivain
@@ -46,7 +52,7 @@ pour le futur admin, mêmes objets, deux pages ne s'effacent plus, une lecture r
 et jetons sous `html[data-admin="v2"]`, catalogue `/__preview/admin-catalogue` en développement seulement. La CI échoue si un réglage ou
 une fonction des écrans actuels manque aux inventaires. Site construit identique, à une constante vide près. **Non vu** : lecteur
 d'écran, vraie tablette, écriture en base réelle. **Reporté** : réglages ouverts aux quatre personnages, après les tests du 29 décembre.
-**Aucune publication avant le 29 au soir.** Maquette V4 validée par Ulrich. [Plan et calendrier](plan_admin_v2.md).
+Maquette V4 validée par Ulrich. [Plan et calendrier](plan_admin_v2.md).
 
 **Nouvel admin, lot 0 : maquette V4 reprise et inventaires (23 décembre, validée, aucun changement dans l'app)** :
 Ulrich retient la proposition de Gemini, corrigée, mais a refusé la première maquette : personnages choisis deux fois, réglages du
