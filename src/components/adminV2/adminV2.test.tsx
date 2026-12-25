@@ -54,7 +54,7 @@ describe("bulle d'aide", () => {
     // jsdom has no keyboard focus ring: answer for that selector only.
     const help = button();
     const matches = help.matches.bind(help);
-    help.matches = (selector: string) => selector === ":focus-visible" || matches(selector);
+    help.matches = ((selector: string) => selector === ":focus-visible" || matches(selector)) as typeof help.matches;
     fireEvent.focus(help);
     expect(screen.getByRole("tooltip")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
