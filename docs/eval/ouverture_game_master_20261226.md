@@ -15,7 +15,7 @@ Aucune réplique de référence. Le personnage, sa fiche, ses souvenirs et le mo
 
 **Le banc ne jouait pas le Game Master publié.** Sans session, il recevait le prompt du code, sans aucun réglage ni « petites marches », et l'appel
 prenait le cadre par défaut. Le banc transmet maintenant la version publiée comme un vrai appel, et s'arrête si le Game Master attendu n'a pas joué.
-Conséquence : les consignes de retenue comptées dans l'essai des répliques du même jour ne venaient ni du réglage, ni de ce principe.
+Conséquence : un essai du même jour, non livré, avait compté 41 consignes de retenue sur 59 pour Max ; elles ne venaient ni du réglage, ni de ce principe.
 
 ## Règle fixée avant de jouer
 
@@ -45,3 +45,41 @@ plus. Si aucune ne passe, rien n'est proposé. Une réponse vaut 1,7 point : l'e
 appel prime.
 
 Mesure à part, sans effet sur le verdict : la part des consignes du Game Master qui demandent encore de se retenir.
+
+## Résultat : aucune version ne passe, rien n'est proposé
+
+204 réponses, aucune en erreur, 1,36 $ (environ 1,45 $ avec les essais techniques). 60 réponses par version, première question exclue.
+
+| Critère | Actuel | Rapide | Rapide, sans petites marches |
+|---|---|---|---|
+| 1. Précises | 56 (93 %) | 58 (97 %) : **échoue**, +3 points | 56 (93 %) : **échoue**, aucun gain |
+| 2. Refus + à côté | 1 + 1 | 3 + 0 : **échoue**, une de plus | 0 + 2 : passe |
+| 3. Faits faux | 3 (5 %) | 10 (17 %) : **échoue**, +12 points | 3 (5 %) : passe |
+| 4. Tout d'un coup | 0 | 0 : passe | 0 : passe |
+| 5. Première phrase, médiane | 1,11 s | 0,93 s : passe | 1,14 s : passe |
+| 6. Questions réservées, précises (sur 36) | 34 | 36 : passe | 33 : **échoue** |
+| Verdict | | **non** | **non** |
+
+- **« Rapide » se trompe plus souvent sur les faits.** Les erreurs portent surtout sur qui sait quoi et sur l'ordre des événements au chalet.
+  Un écart pareil (3 contre 10) sort environ 7 fois sur 100 par hasard, et « rapide, sans petites marches » ne le montre pas : signal, pas preuve.
+- **« Sans petites marches » n'apporte rien** et ajoute plus de détails absents des sources, sans les contredire : 9 réponses, contre 3 et 3.
+- **La retenue baisse peu** : 36 consignes sur 58 la demandent avec l'actuel (62 %), 29 sur 58 en « rapide » (50 %), 28 sur 60 sans petites marches
+  (47 %). Comptage par mots-clés. Elle vient donc en bonne partie d'ailleurs, peut-être du cadre de l'appel, dont la posture est « réservée ».
+
+### Ce que l'essai ne dit pas
+
+- **Mon critère 1 était impossible à atteindre** : l'actuel est déjà à 93 %, « +10 points » dépassait 100 %. J'aurais dû mesurer l'actuel avant de
+  fixer ce seuil. Le verdict n'en dépend pas : « rapide » échoue aussi aux critères 2 et 3, l'autre version n'a aucun gain.
+- **Le défaut entendu par Romed n'apparaît pas au banc.** Il trouve les personnages peu consistants et souvent à côté ; ici, 2 réponses sur 60
+  refusent ou répondent à côté. Soit l'appel réel est différent (durée, transcription, voix), soit « précise » ne mesure pas ce qu'il entend.
+- **Les lecteurs ne savaient pas quelle version ils lisaient, mais connaissaient le but de l'essai** : la demande d'origine leur a été jointe
+  automatiquement. Une seule lecture par critère, un lecteur des faits par personnage.
+- Texte seul : ni voix, ni vrai appel. « Précise » est large : un seul fait concret suffit.
+
+## Proposition à Ulrich et à Romed
+
+1. **Ne rien changer au Game Master** : garder l'ouverture « équilibrée » et « révéler par petites marches ».
+2. **Lire les vrais appels avec la même grille avant tout autre réglage**, en commençant par celui de Romed. S'ils sont moins bons que le banc, la
+   cause est dans l'appel. S'ils sont aussi bons, Romed montre les réponses qui le gênent, et la mesure change.
+   [Lot suivant](../prompt_reprise_consistance_vrais_appels_lot_1.md).
+3. Le cadre de l'appel (posture « réservée ») reste une piste, à essayer seulement si cette lecture montre de la retenue.

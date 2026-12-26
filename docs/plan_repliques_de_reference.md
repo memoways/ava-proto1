@@ -120,6 +120,13 @@ Les mesures de cet appel vont dans le même sens. Elles sont comparées aux appe
   ce qui s'entend peu dans un appel.
 - **À part** : dans cet appel, Max a prononcé un mot allemand sans rapport au milieu d'une phrase française. Une fois ; à surveiller.
 
+## Game Master moins retenu : essayé, écarté
+
+26 décembre, au banc et sans réplique : une ouverture « rapide », avec ou sans le principe « révéler par petites marches », ne rend pas Max et Emma plus
+consistants. « Rapide » fait même plus d'erreurs sur les faits (10 contre 3 sur 60). **Rien à changer au Game Master.** Le défaut entendu par Romed
+n'apparaît pas au banc : la suite est de lire les vrais appels avec la même grille. [Résultat](eval/ouverture_game_master_20261226.md) ·
+[lot suivant](prompt_reprise_consistance_vrais_appels_lot_1.md).
+
 ## Onglet Répliques
 
 Demande d'Ulrich, 25 décembre : voir et modifier cette base comme les fiches. Nouvel admin, Personnages › Répliques.

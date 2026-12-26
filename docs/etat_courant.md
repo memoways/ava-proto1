@@ -1,3 +1,9 @@
+**Game Master moins retenu : essayé au banc, écarté (26 décembre, banc et documentation, rien dans l'app)** : 204 réponses, 1,36 $, règle écrite avant.
+L'ouverture « rapide » ne rend pas Max et Emma plus précis (58 sur 60 contre 56) et fait plus d'erreurs sur les faits (10 contre 3). Retirer « révéler par
+petites marches » n'apporte rien. **Proposition : ne rien changer au Game Master.** Le défaut entendu par Romed ne se voit pas au banc. Le banc joue
+désormais le Game Master publié ; avant, il jouait le prompt du code, sans réglage. **Suite** : lire les vrais appels avec la même grille.
+[Résultat](eval/ouverture_game_master_20261226.md) · [reprise](prompt_reprise_consistance_vrais_appels_lot_1.md).
+
 **Répliques de référence, lot 4 : en ligne, allumé sur les sandbox d'Ulrich et de Romed, écoute commencée (25 décembre)** : Max et Emma voient les
 répliques de Romed comme exemples, dans un vrai appel. Table et fonction `sync-reference-lines` posées par Lovable, site publié par Ulrich. Dans les
 deux sandbox : 8 répliques pour Max, 6 pour Emma, réglage allumé. **Production éteinte et sans réplique.** Contrôlé dans un appel avec Max puis Emma
