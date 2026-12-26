@@ -99,7 +99,8 @@ But : les exemples fixes de l'essai dans un vrai appel, sur la sandbox d'Ulrich,
 
 ## Première écoute
 
-Ulrich, 25 décembre, un appel avec Max puis Emma : **pas de gros changement ni d'amélioration notable**. Romed n'a pas encore écouté ; son avis prime.
+Ulrich, 25 décembre, un appel avec Max puis Emma : **pas de gros changement ni d'amélioration notable**.
+Romed, 26 décembre : il préfère nettement la version **sans** les répliques. Son avis prime : elles sont éteintes dans sa sandbox.
 
 Les mesures de cet appel vont dans le même sens. Elles sont comparées aux appels vocaux des 19 au 22 décembre, sans exemple :
 

@@ -1,15 +1,16 @@
 **Game Master moins retenu : essayé au banc, écarté (26 décembre, banc et documentation, rien dans l'app)** : 204 réponses, 1,36 $, règle écrite avant.
 L'ouverture « rapide » ne rend pas Max et Emma plus précis (58 sur 60 contre 56) et fait plus d'erreurs sur les faits (10 contre 3). Retirer « révéler par
-petites marches » n'apporte rien. **Proposition : ne rien changer au Game Master.** Le défaut entendu par Romed ne se voit pas au banc. Le banc joue
-désormais le Game Master publié ; avant, il jouait le prompt du code, sans réglage. **Suite** : lire les vrais appels avec la même grille.
+petites marches » n'apporte rien. **Proposition : ne rien changer au Game Master.** Le défaut entendu par Romed ne se voit pas au banc. Avec
+`gm=`, le banc joue le Game Master publié ; sans, et dans tous les essais précédents, le prompt du code sans réglage. **Suite** : lire les vrais appels avec la même grille.
 [Résultat](eval/ouverture_game_master_20261226.md) · [reprise](prompt_reprise_consistance_vrais_appels_lot_1.md).
 
-**Répliques de référence, lot 4 : en ligne, allumé sur les sandbox d'Ulrich et de Romed, écoute commencée (25 décembre)** : Max et Emma voient les
-répliques de Romed comme exemples, dans un vrai appel. Table et fonction `sync-reference-lines` posées par Lovable, site publié par Ulrich. Dans les
-deux sandbox : 8 répliques pour Max, 6 pour Emma, réglage allumé. **Production éteinte et sans réplique.** Contrôlé dans un appel avec Max puis Emma
+**Répliques de référence, lot 4 : en ligne, écouté, non retenu par Romed (25 et 26 décembre)** : Max et Emma voient les
+répliques de Romed comme exemples, dans un vrai appel, si le réglage est allumé. Table et fonction `sync-reference-lines` posées par Lovable, site publié par Ulrich. Dans les
+deux sandbox : 8 répliques pour Max, 6 pour Emma. **Production éteinte et sans réplique.** Contrôlé dans un appel avec Max puis Emma
 (sandbox-ulrich, 25 décembre) : exemples présents aux 25 réponses tracées, 2,9 souvenirs par réponse comme avant. La réplique de Max « Qu'est-ce que
 tu aurais pu faire autrement ? », incompréhensible à la fin, reste retenue. **Écoute d'Ulrich : pas de changement notable**, et les mesures de cet
-appel disent la même chose ([détail](plan_repliques_de_reference.md#première-écoute)). **À faire** : l'écoute de Romed, dont l'avis prime.
+appel disent la même chose ([détail](plan_repliques_de_reference.md#première-écoute)). **Écoute de Romed (26 décembre) :
+il préfère nettement sans les répliques** ; elles sont éteintes dans sa sandbox, d'après la tâche Notion. Ne pas élargir ni passer en production.
 
 **Onglet Personnages › Répliques : en ligne (25 décembre)** : la base de Romed se voit et se corrige comme les fiches, dans le nouvel admin
 (`/admin/personnages/repliques`) ; l'interrupteur et la synchronisation y sont aussi. Site publié par Ulrich ; droit de corriger le texte posé par Lovable
