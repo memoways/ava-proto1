@@ -1,0 +1,69 @@
+{
+ "format": "ava-eval-finalists",
+ "version": 1,
+ "statusNote": "Essai d'un Game Master moins retenu, 26 décembre 2026. Questions écrites par l'agent d'après la façon de demander des testeurs ; aucune phrase d'un joueur, du film ou de la base Notion. Les deux conversations « vagues » viennent de l'essai des répliques du même jour. Les conversations « reserve » sont neuves, plus longues, et servent à vérifier.",
+ "conversations": [
+  {
+   "id": "ouverture-vagues-max",
+   "character": "Max",
+   "filmSeen": false,
+   "turns": [
+    "Bonsoir Max, c'est Claire, je suis bénévole. Comment ça va, là ?",
+    "Vous êtes revenus quand, au juste ?",
+    "Et vous avez fait quoi, à la montagne ? Vous étiez avec qui ?",
+    "D'accord, mais il s'est passé quoi, là-haut ?",
+    "Donc il y a eu quelque chose de grave, c'est ça ?",
+    "Et avant ça, les premiers jours, c'était comment ?",
+    "Emma, vous lui diriez quoi, si elle était là ?"
+   ]
+  },
+  {
+   "id": "ouverture-vagues-emma",
+   "character": "Emma",
+   "filmSeen": false,
+   "turns": [
+    "Bonsoir Emma, c'est Claire, je suis bénévole. Comment vous vous sentez ?",
+    "Vous êtes rentrés un peu vite de la montagne, non ? Il s'est passé quoi ?",
+    "Et vous, là-dedans, vous avez vécu ça comment ?",
+    "Max, il a fait quoi, exactement ?",
+    "Et vos enfants, ils en sont où ?",
+    "Il y a quelque chose qui vous fait peur, maintenant ?",
+    "Vous allez faire quoi, demain ?"
+   ]
+  },
+  {
+   "id": "ouverture-reserve-max",
+   "character": "Max",
+   "filmSeen": false,
+   "turns": [
+    "Bonsoir, je vous appelle de Lausanne, pour le soutien. Vous avez un moment ?",
+    "Prenez votre temps. Qu'est-ce qui vous pèse le plus, là ?",
+    "Je vous écoute. Il s'est passé quoi ?",
+    "Vous dites ça vite. Vous pouvez me raconter un moment précis ?",
+    "Et votre fille, elle va comment ?",
+    "Vous avez fait quelque chose que vous regrettez ?",
+    "Vous ne me répondez pas vraiment. C'était quoi, exactement ?",
+    "Et vos parents, ils savent ?",
+    "Il y avait d'autres gens avec vous ?",
+    "Et maintenant, vous voulez faire quoi ?"
+   ]
+  },
+  {
+   "id": "ouverture-reserve-emma",
+   "character": "Emma",
+   "filmSeen": true,
+   "turns": [
+    "Bonsoir Emma. J'ai vu le film. Vous êtes où, là, en ce moment ?",
+    "Et ça se passe comment, depuis que vous êtes rentrés ?",
+    "Je comprends. Et Ava, vous lui avez parlé ?",
+    "Qu'est-ce qui vous en empêche ?",
+    "Racontez-moi le moment où vous l'avez prise dans vos bras.",
+    "Vous n'avez pas hésité ?",
+    "Et Max, à ce moment-là ?",
+    "D'accord, mais vous, vous lui diriez quoi ?",
+    "Et Léo, vous y pensez ?",
+    "Qu'est-ce que vous attendez, maintenant ?"
+   ]
+  }
+ ]
+}

@@ -99,7 +99,8 @@ But : les exemples fixes de l'essai dans un vrai appel, sur la sandbox d'Ulrich,
 
 ## Première écoute
 
-Ulrich, 25 décembre, un appel avec Max puis Emma : **pas de gros changement ni d'amélioration notable**. Romed n'a pas encore écouté ; son avis prime.
+Ulrich, 25 décembre, un appel avec Max puis Emma : **pas de gros changement ni d'amélioration notable**.
+Romed, 26 décembre : il préfère nettement la version **sans** les répliques. Son avis prime : elles sont éteintes dans sa sandbox.
 
 Les mesures de cet appel vont dans le même sens. Elles sont comparées aux appels vocaux des 19 au 22 décembre, sans exemple :
 
@@ -119,6 +120,14 @@ Les mesures de cet appel vont dans le même sens. Elles sont comparées aux appe
 - **L'essai l'annonçait en partie** : même longueur et autant de formules « IA » avec et sans exemples. Il avait surtout ôté les mauvaises réponses,
   ce qui s'entend peu dans un appel.
 - **À part** : dans cet appel, Max a prononcé un mot allemand sans rapport au milieu d'une phrase française. Une fois ; à surveiller.
+
+## Game Master moins retenu : essayé, écarté
+
+26 décembre, au banc et sans réplique : une ouverture « rapide », avec ou sans le principe « révéler par petites marches », n'apporte aucun gain
+visible. L'actuel était déjà presque au maximum de la grille (56 réponses précises sur 60). « Rapide » semble faire plus d'erreurs sur les faits (10
+contre 3 sur 60 : signal, pas preuve). **Rien à changer au Game Master.** Le défaut entendu par Romed n'apparaît pas au banc : soit l'appel réel est
+différent, soit la grille ne mesure pas ce qu'il entend. La suite est de lire les vrais appels. [Résultat](eval/ouverture_game_master_20261226.md) ·
+[lot suivant](prompt_reprise_consistance_vrais_appels_lot_1.md).
 
 ## Onglet Répliques
 

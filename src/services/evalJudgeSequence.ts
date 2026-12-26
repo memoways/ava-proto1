@@ -17,6 +17,7 @@
  */
 import type { ConversationMessage, PRD4PostTurnEvaluation, RuntimeCharacter } from "@/types";
 import type { ConversationMemoryV1 } from "@/types/conversationMemory";
+import type { PinnedDirectorRuntime } from "@/services/experienceOrchestration";
 import { createEmptyConversationMemory, mergeConversationMemory } from "@/services/conversationMemoryV1";
 import {
   clampScore,
@@ -409,6 +410,8 @@ export interface SequenceTurnRequest {
   gmSpeechState: string | null;
   timeElapsedSeconds: number;
   hasSeenFilm: "vu" | "pas_vu" | null;
+  /** Version pinned by a real call. Absent: the Game Master of the code, without settings, and the default frame. */
+  directorRuntime?: PinnedDirectorRuntime;
 }
 
 export interface SequenceTurnTrace {

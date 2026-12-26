@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Banc : essai d'un Game Master moins retenu] — 2026-12-26
+
+### Added
+- `eval:finalists` : option de version `gm=published`, `gm=fast` ou `gm=fast-nosteps`, en mode `calls`. L'essai s'arrête si le Game Master attendu n'a pas été appelé.
+- Le journal garde la raison quand le Game Master n'a pas répondu : le tour suivant se joue alors sans sa consigne.
+- 34 questions d'essai, dont 20 réservées à la vérification (`docs/eval/conversations_ouverture_v1.json`).
+
+### Fixed
+- Avec `gm=`, le banc joue le Game Master publié, comme un vrai appel. Sans cette option, il joue encore le prompt du code, sans les réglages publiés : les essais précédents ont cette limite.
+
+### Notes
+- Résultat : aucune des deux versions n'est proposée. Ni prompt publié, ni réglage, ni comportement de l'app changé.
+
 ## [Répliques de référence : première écoute] — 2026-12-25
 
 ### Notes

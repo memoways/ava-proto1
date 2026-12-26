@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { BENCH_CANDIDATES } from "./llmLatencyBench";
 import { PRIVATE_HEADER_REMINDER } from "./responseIntentStream";
+import { resolveDirectorSystemPrompt } from "@/agents/gameMasterPRD4";
+import { DEFAULT_DIRECTOR_CONFIG } from "./experienceOrchestration";
+import { OPENNESS_LABELS } from "./gmSettingsRegistry";
+import { gameMasterRuntime } from "../../scripts/eval-judge/gameMasterTrial";
 import { applyHeaderTrial, applyTextChanges, parseArm, rewriteCharacterBody } from "../../scripts/eval-judge/characterModelOverride";
 
 const find = (id: string) => BENCH_CANDIDATES.find((candidate) => candidate.id === id)!;
@@ -57,6 +61,27 @@ describe("characterModelOverride", () => {
     arm.headers!.set(said.content, '{"goal":"g","points":[]}');
     expect(applyHeaderTrial(sent, arm)).toEqual([sent[0], { ...said, content: `{"goal":"g","points":[]}\n<speech>\n${said.content}` }, asked]);
     expect(() => parseArm("luna-latency@header=autre")).toThrow();
+  });
+
+  it("plays the published Game Master, as it is or less restrained", () => {
+    const config = { ...DEFAULT_DIRECTOR_CONFIG, editor: { ...DEFAULT_DIRECTOR_CONFIG.editor, guardrails: { ...DEFAULT_DIRECTOR_CONFIG.editor.guardrails!, opennessPace: "balanced" as const } } };
+    const published = { versionId: "v", versionNumber: 1, prompt: "Prompt publié", config };
+    const sent = (trial: "published" | "fast" | "fast-nosteps") => {
+      const runtime = gameMasterRuntime(published, trial);
+      return resolveDirectorSystemPrompt(runtime.prompt, runtime.config);
+    };
+    expect(gameMasterRuntime(published, "published")).toBe(published);
+    expect(sent("fast")).toBe(sent("published").replace(OPENNESS_LABELS.balanced, OPENNESS_LABELS.fast));
+    expect(sent("fast")).not.toBe(sent("published"));
+    expect(sent("fast-nosteps")).toBe(sent("fast").replace(" révéler par petites marches, un mystère à la fois ;", ""));
+    expect(sent("fast-nosteps")).not.toBe(sent("fast"));
+    expect(gameMasterRuntime(published, "fast-nosteps").config!.frame).toBe(config.frame);
+    expect(() => gameMasterRuntime(gameMasterRuntime(published, "fast-nosteps"), "fast")).toThrow(/déjà/);
+    expect(() => gameMasterRuntime({ ...published, config: { ...config, editor: { ...config.editor, projectContext: "" } } }, "fast-nosteps")).toThrow(/0 fois/);
+    expect(() => gameMasterRuntime({ ...published, config: null }, "published")).toThrow();
+    expect(parseArm("luna-latency@gm=fast").gm).toBe("fast");
+    expect(parseArm("luna-latency")).not.toHaveProperty("gm");
+    expect(() => parseArm("luna-latency@gm=autre")).toThrow();
   });
 
   it("stops when a passage is missing or ambiguous, unless it is marked optional", () => {

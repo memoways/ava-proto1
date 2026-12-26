@@ -19,6 +19,8 @@ export interface FinalistReply {
   question: string;
   /** What the Game Master told the character before this turn (whole conversations only). */
   guidance?: string | null;
+  /** Why the Game Master failed after this turn: the next one may be played without guidance. Absent when it answered. */
+  gmError?: string;
   text: string;
   /** The turn fell back to a rescue line. */
   error: string | null;

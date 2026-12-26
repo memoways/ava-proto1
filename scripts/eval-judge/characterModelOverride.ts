@@ -10,6 +10,7 @@
 import { BENCH_CANDIDATES, measureLlmStream, type BenchCandidate, type SpeechParser } from "@/services/llmLatencyBench";
 import { PRIVATE_HEADER_REMINDER } from "@/services/responseIntentStream";
 import { insertExamples, type ExamplesMode } from "@/agents/referenceLines";
+import { GM_TRIALS, type GmTrial } from "./gameMasterTrial";
 
 const SAMPLING = ["temperature", "top_p", "frequency_penalty", "presence_penalty"] as const;
 export type ArmSampling = Partial<Record<typeof SAMPLING[number], number>>;
@@ -24,9 +25,9 @@ export type TextVariants = Record<string, Record<"max" | "emma", TextChange[]>>;
 export type HeaderTrial = "history" | "none";
 /** Stands for the header of a past reply that had none. */
 const NEUTRAL_HEADER = '{"goal":"Répondre à ce qui est demandé","points":[]}';
-export interface CharacterArm { id: string; candidate: BenchCandidate; sampling: ArmSampling; texts?: TextVariants[string]; examples?: ExamplesMode; /** Section shown at this turn (reference lines, lot 3). */ examplesBlock?: string | null; header?: HeaderTrial; /** Delivered reply → the header it came with. */ headers?: Map<string, string> }
+export interface CharacterArm { id: string; candidate: BenchCandidate; sampling: ArmSampling; texts?: TextVariants[string]; examples?: ExamplesMode; /** Section shown at this turn (reference lines, lot 3). */ examplesBlock?: string | null; /** Published Game Master, as it is or changed. */ gm?: GmTrial; /** Its whole prompt, to recognise it on its way out. */ gmPrompt?: string; header?: HeaderTrial; /** Delivered reply → the header it came with. */ headers?: Map<string, string> }
 export interface CharacterCall { raw: string | null; finishReason: string; ms: number; /** First phrase ready for the voice; the whole reply when the private header is missing. */ firstMs?: number | null; provider: string | null; costUsd: number }
-export interface OverrideTally { calls: number; /** Character requests rewritten and sent, answered or not. */ sent: number; rewritten: number; costUsd: number; /** Upstream stop reasons of the character's replies (« length »: cut by the token limit). */ finishReasons: Record<string, number>; reasoningTokens: number }
+export interface OverrideTally { calls: number; /** Requests that carried the Game Master prompt expected from the arm. */ gmSent: number; /** Character requests rewritten and sent, answered or not. */ sent: number; rewritten: number; costUsd: number; /** Upstream stop reasons of the character's replies (« length »: cut by the token limit). */ finishReasons: Record<string, number>; reasoningTokens: number }
 
 /** Shorter system prompts belong to other calls of the turn, never to the character. */
 const MIN_CHARACTER_SYSTEM_CHARS = 10_000;
@@ -55,6 +56,7 @@ export function parseArm(spec: string, variants: TextVariants = {}): CharacterAr
   let texts: CharacterArm["texts"];
   let header: HeaderTrial | undefined;
   let examples: ExamplesMode | undefined;
+  let gm: GmTrial | undefined;
   for (const pair of settings.split(",").filter(Boolean)) {
     const [key, value] = pair.split("=");
     if (key === "effort" && value === "default") { const { reasoningEffort: _effort, ...rest } = candidate; candidate = rest; continue; }
@@ -62,11 +64,12 @@ export function parseArm(spec: string, variants: TextVariants = {}): CharacterAr
     if (key === "texts" && variants[value]) { texts = variants[value]; continue; }
     if (key === "header" && (value === "history" || value === "none")) { header = value; continue; }
     if (key === "examples" && (value === "fixed" || value === "chosen")) { examples = value; continue; }
+    if (key === "gm" && (GM_TRIALS as readonly string[]).includes(value ?? "")) { gm = value as GmTrial; continue; }
     const known = SAMPLING.find((item) => item === key);
     if (!known || !value || !Number.isFinite(Number(value))) throw new Error(`Réglage illisible : ${pair}`);
     sampling[known] = Number(value);
   }
-  return { id: spec.trim(), candidate, sampling, ...(texts ? { texts } : {}), ...(examples ? { examples } : {}), ...(header ? { header, headers: new Map() } : {}) };
+  return { id: spec.trim(), candidate, sampling, ...(texts ? { texts } : {}), ...(examples ? { examples } : {}), ...(gm ? { gm } : {}), ...(header ? { header, headers: new Map() } : {}) };
 }
 
 /** The messages of a header trial; the rest of the request is untouched. */
@@ -102,13 +105,15 @@ export function rewriteCharacterBody(body: CharacterBody, liveModel: string, can
 export function overrideCharacterModel(played: BenchCandidate | (() => CharacterArm), liveModel: string, onCall?: (call: CharacterCall) => void,
   /** Streams the character's request to time its first phrase, then hands the whole answer to the chain as a batch one. */
   createParser?: (onSegment: () => void) => SpeechParser): OverrideTally {
-  const tally: OverrideTally = { calls: 0, sent: 0, rewritten: 0, costUsd: 0, finishReasons: {}, reasoningTokens: 0 };
+  const tally: OverrideTally = { calls: 0, gmSent: 0, sent: 0, rewritten: 0, costUsd: 0, finishReasons: {}, reasoningTokens: 0 };
   const baseFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (!url.endsWith("/functions/v1/proxy-llm") || typeof init?.body !== "string") return baseFetch(input, init);
     const arm: Omit<CharacterArm, "id"> = typeof played === "function" ? played() : { candidate: played, sampling: {} };
-    const rewritten = rewriteCharacterBody(JSON.parse(init.body) as CharacterBody, liveModel, arm.candidate, arm.sampling, arm.texts, arm.examplesBlock);
+    const asked = JSON.parse(init.body) as CharacterBody;
+    if (arm.gmPrompt && asked.messages?.[0]?.content.startsWith(arm.gmPrompt)) tally.gmSent += 1;
+    const rewritten = rewriteCharacterBody(asked, liveModel, arm.candidate, arm.sampling, arm.texts, arm.examplesBlock);
     if (rewritten?.messages) rewritten.messages = applyHeaderTrial(rewritten.messages, arm);
     if (rewritten) tally.sent += 1;
     const startedAt = performance.now();
