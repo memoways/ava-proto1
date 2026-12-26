@@ -158,7 +158,7 @@ async function main(): Promise<void> {
   let stop = false;
   process.on("SIGINT", () => { if (stop) process.exit(130); stop = true; log("\n⏸ Arrêt demandé."); });
 
-  const play = async (arm: CharacterArm, base: Omit<FinalistReply, "arm" | "text" | "error" | "formatError" | "calls" | "ms" | "firstMs" | "provider" | "costUsd">, turn: () => Promise<{ text: string; error: string | null }>): Promise<string> => {
+  const play = async (arm: CharacterArm, base: Omit<FinalistReply, "arm" | "text" | "error" | "formatError" | "calls" | "ms" | "firstMs" | "provider" | "costUsd">, turn: () => Promise<{ text: string; error: string | null; gmError?: string }>): Promise<string> => {
     await waitForLiveCall();
     if (tally.costUsd + cost(arm) > cap) { stop = true; log(`✖ Plafond atteint (${tally.costUsd.toFixed(3)} $) : arrêt.`); return ""; }
     current = arm;
@@ -172,7 +172,7 @@ async function main(): Promise<void> {
     let formatError: string | null = null;
     // Sent without an answer (timeout, broken stream): one failed turn. Never sent: nothing was tried, the measure is void.
     if (!first && tally.sent === sentBefore) fail(`${base.item} : aucun appel du personnage redirigé vers ${arm.id}, mesure nulle.`);
-    if (arm.gm && first && tally.gmSent === gmBefore) fail(`${base.item} : le Game Master attendu n'a pas joué pour ${arm.id}, mesure nulle.`);
+    if (arm.gm && first && tally.gmSent === gmBefore) fail(`${base.item} : le Game Master attendu n'a pas été appelé pour ${arm.id}, mesure nulle.`);
     if (!first) { result.error ??= "aucune réponse du modèle"; formatError = "no response"; }
     else if (first.raw === null) formatError = first.finishReason;
     else try {
@@ -180,10 +180,10 @@ async function main(): Promise<void> {
       parser.push(first.raw);
       parser.finish(first.finishReason === "stop");
     } catch (error) { formatError = message(error); }
-    const reply: FinalistReply = { arm: arm.id, ...base, text: result.text, error: result.error, formatError, calls: calls.length, ms: first?.ms ?? null, firstMs: first?.firstMs ?? null, provider: first?.provider ?? null, costUsd: tally.costUsd - before, examplesChars: arm.examplesBlock?.length ?? 0 };
+    const reply: FinalistReply = { arm: arm.id, ...base, text: result.text, error: result.error, ...(result.gmError ? { gmError: result.gmError } : {}), formatError, calls: calls.length, ms: first?.ms ?? null, firstMs: first?.firstMs ?? null, provider: first?.provider ?? null, costUsd: tally.costUsd - before, examplesChars: arm.examplesBlock?.length ?? 0 };
     // The refused answer is kept next to the reply, to see what would have reached the voice.
     appendFileSync(journal, `${JSON.stringify(formatError ? { ...reply, raw: first?.raw ?? null } : reply)}\n`, "utf8");
-    log(`  ${base.item} p${base.pass} t${base.turn} · ${arm.id} · ${first ? `${(first.ms / 1000).toFixed(1)} s` : "sans réponse"}${reply.examplesChars ? ` · exemples ${reply.examplesChars} car.` : ""}${formatError ? ` · ✖ format : ${formatError}` : ""}${result.error ? ` · ✖ ${result.error}` : ""} · ${tally.costUsd.toFixed(3)} $`);
+    log(`  ${base.item} p${base.pass} t${base.turn} · ${arm.id} · ${first ? `${(first.ms / 1000).toFixed(1)} s` : "sans réponse"}${reply.examplesChars ? ` · exemples ${reply.examplesChars} car.` : ""}${formatError ? ` · ✖ format : ${formatError}` : ""}${result.error ? ` · ✖ ${result.error}` : ""}${result.gmError ? ` · ✖ Game Master : ${result.gmError}` : ""} · ${tally.costUsd.toFixed(3)} $`);
     const marker = first?.raw?.indexOf("<speech>") ?? -1;
     if (marker > 0 && result.text) arm.headers?.set(result.text, first!.raw!.slice(0, marker).trim());
     return result.text;
@@ -226,7 +226,7 @@ async function main(): Promise<void> {
                   timeElapsedSeconds: index * sequence.SEQUENCE_SECONDS_PER_TURN, hasSeenFilm: sequence.sequenceFilmAnswer(asSequence),
                 });
               }, new AbortController().signal, {});
-              return { text: trace.response, error: trace.error?.includes("Personnage en repli") ? trace.error : null };
+              return { text: trace.response, error: trace.error?.includes("Personnage en repli") ? trace.error : null, ...(trace.error?.includes("GM ") ? { gmError: trace.error } : {}) };
             } catch (error) { return { text: "", error: message(error) }; }
           });
           states.set(arm.id, sequence.advanceSequenceState(state, {

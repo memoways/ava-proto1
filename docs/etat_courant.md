@@ -1,6 +1,7 @@
 **Game Master moins retenu : essayé au banc, écarté (26 décembre, banc et documentation, rien dans l'app)** : 204 réponses, 1,36 $, règle écrite avant.
-L'ouverture « rapide » ne rend pas Max et Emma plus précis (58 sur 60 contre 56) et fait plus d'erreurs sur les faits (10 contre 3). Retirer « révéler par
-petites marches » n'apporte rien. **Proposition : ne rien changer au Game Master.** Le défaut entendu par Romed ne se voit pas au banc. Avec
+Aucun gain visible avec cette grille, où l'actuel est déjà presque au maximum : 56 réponses précises sur 60, 58 en ouverture « rapide », 56 sans « révéler
+par petites marches ». « Rapide » semble faire plus d'erreurs sur les faits (10 contre 3 : signal, pas preuve). **Proposition : ne rien changer au Game
+Master.** Le défaut entendu par Romed ne se voit pas au banc : soit l'appel réel est différent, soit la grille ne mesure pas ce qu'il entend. Avec
 `gm=`, le banc joue le Game Master publié ; sans, et dans tous les essais précédents, le prompt du code sans réglage. **Suite** : lire les vrais appels avec la même grille.
 [Résultat](eval/ouverture_game_master_20261226.md) · [reprise](prompt_reprise_consistance_vrais_appels_lot_1.md).
 

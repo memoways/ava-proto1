@@ -14,7 +14,7 @@ empêcher aide, **au banc seulement** : ni prompt publié, ni réglage, ni app. 
 Aucune réplique de référence. Le personnage, sa fiche, ses souvenirs et le modèle du Game Master ne changent pas.
 
 **Le banc ne jouait pas le Game Master publié.** Sans session, il recevait le prompt du code, sans aucun réglage ni « petites marches », et l'appel
-prenait le cadre par défaut. Le banc transmet maintenant la version publiée comme un vrai appel, et s'arrête si le Game Master attendu n'a pas joué.
+prenait le cadre par défaut. Le banc transmet maintenant la version publiée comme un vrai appel, et s'arrête si le Game Master attendu n'a pas été appelé.
 Conséquence : un essai du même jour, non livré, avait compté 41 consignes de retenue sur 59 pour Max ; elles ne venaient ni du réglage, ni de ce principe.
 
 ## Règle fixée avant de jouer
@@ -48,7 +48,7 @@ Mesure à part, sans effet sur le verdict : la part des consignes du Game Master
 
 ## Résultat : aucune version ne passe, rien n'est proposé
 
-204 réponses, aucune en erreur, 1,36 $ (environ 1,45 $ avec les essais techniques). 60 réponses par version, première question exclue.
+204 réponses, aucune en erreur côté personnage, 1,36 $ (environ 1,45 $ avec les essais techniques). 60 réponses par version, première question exclue.
 
 | Critère | Actuel | Rapide | Rapide, sans petites marches |
 |---|---|---|---|
@@ -57,17 +57,20 @@ Mesure à part, sans effet sur le verdict : la part des consignes du Game Master
 | 3. Faits faux | 3 (5 %) | 10 (17 %) : **échoue**, +12 points | 3 (5 %) : passe |
 | 4. Tout d'un coup | 0 | 0 : passe | 0 : passe |
 | 5. Première phrase, médiane | 1,11 s | 0,93 s : passe | 1,14 s : passe |
-| 6. Questions réservées, précises (sur 36) | 34 | 36 : passe | 33 : **échoue** |
+| 6. Questions réservées (36) : précises ; refus + à côté | 34 ; 1 | 36 ; 1 : passe | 33 ; 2 : **échoue** |
 | Verdict | | **non** | **non** |
 
-- **« Rapide » se trompe plus souvent sur les faits.** Les erreurs portent surtout sur qui sait quoi et sur l'ordre des événements au chalet.
-  Un écart pareil (3 contre 10) sort environ 7 fois sur 100 par hasard, et « rapide, sans petites marches » ne le montre pas : signal, pas preuve.
+- **« Rapide » semble se tromper plus souvent sur les faits : signal, pas preuve.** Les erreurs portent surtout sur qui sait quoi et sur l'ordre des événements au chalet.
+  Un écart pareil (3 contre 10) sort environ 7 fois sur 100 par hasard, et « rapide, sans petites marches » ne le montre pas. La lecture n'est pas tout à fait régulière :
+  sur une même question, trois réponses proches n'ont pas été comptées. En les comptant : 5, 10 et 4, soit environ 27 fois sur 100 par hasard.
 - **« Sans petites marches » n'apporte rien** et ajoute plus de détails absents des sources, sans les contredire : 9 réponses, contre 3 et 3.
 - **La retenue baisse peu** : 36 consignes sur 58 la demandent avec l'actuel (62 %), 29 sur 58 en « rapide » (50 %), 28 sur 60 sans petites marches
-  (47 %). Comptage par mots-clés. Elle vient donc en bonne partie d'ailleurs, peut-être du cadre de l'appel, dont la posture est « réservée ».
+  (47 %). Ordre de grandeur, par mots-clés : une autre liste donne 39, 31 et 34. Elle vient donc en bonne partie d'ailleurs, peut-être du cadre de l'appel, dont la posture est « réservée ».
 
 ### Ce que l'essai ne dit pas
 
+- **Quatre réponses n'avaient pas de consigne du Game Master** (deux avec l'actuel, deux en « rapide »), sans que le journal dise pourquoi. Elles sont
+  comptées. Le banc note maintenant la raison.
 - **Mon critère 1 était impossible à atteindre** : l'actuel est déjà à 93 %, « +10 points » dépassait 100 %. J'aurais dû mesurer l'actuel avant de
   fixer ce seuil. Le verdict n'en dépend pas : « rapide » échoue aussi aux critères 2 et 3, l'autre version n'a aucun gain.
 - **Le défaut entendu par Romed n'apparaît pas au banc.** Il trouve les personnages peu consistants et souvent à côté ; ici, 2 réponses sur 60

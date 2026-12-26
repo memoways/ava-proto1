@@ -123,9 +123,10 @@ Les mesures de cet appel vont dans le même sens. Elles sont comparées aux appe
 
 ## Game Master moins retenu : essayé, écarté
 
-26 décembre, au banc et sans réplique : une ouverture « rapide », avec ou sans le principe « révéler par petites marches », ne rend pas Max et Emma plus
-consistants. « Rapide » fait même plus d'erreurs sur les faits (10 contre 3 sur 60). **Rien à changer au Game Master.** Le défaut entendu par Romed
-n'apparaît pas au banc : la suite est de lire les vrais appels avec la même grille. [Résultat](eval/ouverture_game_master_20261226.md) ·
+26 décembre, au banc et sans réplique : une ouverture « rapide », avec ou sans le principe « révéler par petites marches », n'apporte aucun gain
+visible. L'actuel était déjà presque au maximum de la grille (56 réponses précises sur 60). « Rapide » semble faire plus d'erreurs sur les faits (10
+contre 3 sur 60 : signal, pas preuve). **Rien à changer au Game Master.** Le défaut entendu par Romed n'apparaît pas au banc : soit l'appel réel est
+différent, soit la grille ne mesure pas ce qu'il entend. La suite est de lire les vrais appels. [Résultat](eval/ouverture_game_master_20261226.md) ·
 [lot suivant](prompt_reprise_consistance_vrais_appels_lot_1.md).
 
 ## Onglet Répliques
