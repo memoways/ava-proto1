@@ -186,7 +186,7 @@
 ["Premier jour de validité","Valable à partir du","Nouvelle invitation","test-invitations"],
 ["Dernier jour de validité","Valable jusqu'au (inclus)","Nouvelle invitation","test-invitations"],
 ["Lien partagé par plusieurs testeurs","Plusieurs testeurs, plusieurs navigateurs","Nouvelle invitation","test-invitations"],
-["Mot de passe pour entrer dans le jeu","Mot de passe d'accès public (global)","Mot de passe du public","test-invitations"],
+["Mot de passe pour entrer dans le jeu","Mot de passe d'accès public (global)","Mot de passe du public","cockpit"],
 ["Nom de la partie","Nom de la session...","Nom et note de la partie","sessions"],
 ["Note sur la partie","Note / commentaire...","Nom et note de la partie","sessions"],
 ["Garder cette question pour le laboratoire","Épingler pour le laboratoire RAG","Détail d'une réplique","sessions"],

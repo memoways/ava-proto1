@@ -1220,10 +1220,6 @@
    "bouton : Sync en cours… Sync RAG (pages Notion)",
    "bouton : Sync en cours… Sync complète (RAG + champs)"
   ],
-  "src/components/admin/frame/PublicPasswordSetting.tsx": [
-   "bouton : () => void save()",
-   "champ : Nouveau mot de passe"
-  ],
   "src/components/admin/layout/AdminActionBar.tsx": [
    "bouton : onSave",
    "bouton : resetLabel"

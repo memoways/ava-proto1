@@ -31,7 +31,7 @@ describe("recherche du nouvel admin", () => {
   ])("trouve la page « %s »", (query, tab) => { expect(first(query).tab).toBe(tab); });
 
   it.each([
-    ["mot de passe d'accès public", "test-invitations"], ["Actif, le joueur peut l'appeler", "gamemaster"],
+    ["mot de passe d'accès public", "cockpit"], ["Actif, le joueur peut l'appeler", "gamemaster"],
     ["vidéo des avatars tous les personnages", "devices"], ["Maximum Initiative", "character-runtime"],
     ["Montrer les répliques de référence", "character-lines"],
   ])("trouve le réglage « %s » là où il est aujourd'hui", (query, tab) => { expect(first(query).tab).toBe(tab); });

@@ -23,13 +23,13 @@ describe("Accès & invitations, nouvel admin", () => {
   afterEach(cleanup);
 
   it("montre chaque réglage de l'inventaire et la liste", async () => {
-    renderAdmin(<AccessPage production={false} />);
+    renderAdmin(<AccessPage />);
     expect(await screen.findByText(/Testeur A/)).toBeInTheDocument();
     expect(missingSettings("acces", screen.getByTestId("access-page"))).toEqual([]);
   });
 
   it("demande avant de révoquer, et ne fait rien si on annule", async () => {
-    renderAdmin(<AccessPage production={false} />);
+    renderAdmin(<AccessPage />);
     await screen.findByText(/Testeur A/);
     fireEvent.click(screen.getByRole("button", { name: "Autres actions pour Testeur A" }));
     fireEvent.click(screen.getByRole("button", { name: /Révoquer/ }));
@@ -40,7 +40,7 @@ describe("Accès & invitations, nouvel admin", () => {
   });
 
   it("supporte une année mal tapée : le dernier jour est vide, la page reste", async () => {
-    renderAdmin(<AccessPage production={false} />);
+    renderAdmin(<AccessPage />);
     const last = await screen.findByLabelText("Dernier jour de validité");
     fireEvent.change(last, { target: { value: "20261-01-22" } });
     expect(screen.getByTestId("access-page")).toBeInTheDocument();

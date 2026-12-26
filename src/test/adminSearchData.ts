@@ -27,7 +27,7 @@ const TAB_OF_FILE: Record<string, string> = {
   "src/components/admin/ConcurrencyLimitsPanel.tsx": "festival",
 };
 /** The reference lines have a tab of their own in the new admin only. */
-const TAB_OF_SETTING: Record<string, string> = { "acces-mot-de-passe-public": "test-invitations", "personnages-repliques-reference": "character-lines" };
+const TAB_OF_SETTING: Record<string, string> = { "acces-mot-de-passe-public": "cockpit", "personnages-repliques-reference": "character-lines" };
 
 interface InventorySetting { id: string; sub: string; label: string; old: string; section: string; source: string }
 

@@ -2,7 +2,8 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { failFakeReads, fakeRow, fakeWrites, setFakeReport, setFakeRow } from "@/test/fakeAdminSettings";
 import { failFake, fakeOtherWrites, resetFakeAdminClient, setFakeAnswer, setFakeTable } from "@/test/fakeAdminClient";
-import { renderAdmin, TEST_ENVIRONMENT } from "@/test/adminPage";
+import { persistAdminEnvironment } from "@/services/environmentContext";
+import { renderAdmin, saveFromBar, TEST_ENVIRONMENT } from "@/test/adminPage";
 import { FESTIVAL_BUDGET_KEY, festivalDefaults } from "@/services/festivalBudget";
 import type { Incident } from "@/services/incidentAlerts";
 import { getDefaultGameplaySettings, videoTriggerDefaults } from "@/services/settingsService";
@@ -26,6 +27,7 @@ const live = (seats: Array<{ kind: "video" | "voice" }>, enabled = true) => ({
 describe("Cockpit", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     resetFakeAdminClient();
     setFakeReport("admin_festival_report", FESTIVAL_BUDGET_KEY, festivalDefaults);
     setFakeAnswer("admin_conversation_occupancy", live([{ kind: "video" }, { kind: "voice" }, { kind: "voice" }]));
@@ -75,6 +77,21 @@ describe("Cockpit", () => {
     setFakeAnswer("admin_incident_alerts", { settings: { enabled: true }, watching: true, lastError: "requête refusée", incidents: [] });
     renderAdmin(<CockpitPage outputMode="streaming_avatar" />);
     await waitFor(() => expect(tile("Pannes, 24 heures")).toHaveTextContent("La surveillance est en erreur : requête refusée"));
+  });
+
+  it("porte le mot de passe du site, modifiable en production seulement", async () => {
+    renderAdmin(<CockpitPage outputMode="tts" />);
+    const card = () => within(screen.getByRole("region", { name: "Mot de passe du site public" }));
+    expect(card().getByText(/Se change depuis la production/)).toBeInTheDocument();
+    expect(card().queryByPlaceholderText("Nouveau mot de passe")).toBeNull();
+    cleanup();
+    persistAdminEnvironment("prod", "admin");
+    renderAdmin(<CockpitPage outputMode="tts" />);
+    fireEvent.change(card().getByPlaceholderText("Nouveau mot de passe"), { target: { value: "un-mot-de-passe" } });
+    await saveFromBar();
+    // One value, on production, and only its hash.
+    expect(fakeWrites()).toMatchObject([{ key: "public_access.password", environment_id: "prod" }]);
+    expect(fakeWrites()[0].value).not.toContain("un-mot-de-passe");
   });
 
   it("relit le budget juste avant de passer tout le monde en voix, et demande d'abord", async () => {

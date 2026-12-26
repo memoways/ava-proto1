@@ -18,7 +18,8 @@ Vérifié le 26 décembre, sans rien modifier :
 - PostHog (projet « AVA prototype 1 ») reçoit les données de la nouvelle adresse : tours de conversation sur ordinateur
   jusqu'au 26, et sur téléphone par un lien d'invitation le 22.
 
-Sans preuve à ce jour : mot de passe d'entrée, ancien lien d'invitation suivi jusqu'à une partie, lien d'invitation créé
+Mot de passe d'entrée : essayé par Ulrich sur la nouvelle adresse le 26 décembre, il fonctionne.
+Sans preuve à ce jour : ancien lien d'invitation suivi jusqu'à une partie, lien d'invitation créé
 dans l'admin, statistiques Grain, testeurs et équipe prévenus.
 
 ## État relevé le 17 décembre 2026

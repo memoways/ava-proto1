@@ -1,17 +1,18 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { endOfDay, format, startOfDay } from "date-fns";
 import { copyInvitationText, formatInvitationDate, STATUS_LABELS, useTestInvitations } from "@/components/admin/access/useTestInvitations";
-import { usePublicPassword } from "@/components/admin/access/usePublicPassword";
 import { FactRow } from "@/components/adminV2/SettingField";
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { useConfirm } from "@/components/adminV2/useConfirm";
+import { adminV2TabPath } from "@/services/adminV2Menu";
 import { ENVIRONMENTS } from "@/services/environmentContext";
 import type { ExternalTestInvitationStatus, ExternalTestInvitationSummary } from "@/services/externalTestInvitations";
 
 type Invitations = ReturnType<typeof useTestInvitations>;
 
 /** « Accès & invitations » of the new admin. Same logic as the current panels. */
-export default function AccessPage({ production }: { production: boolean }) {
+export default function AccessPage() {
   const { confirm, dialog } = useConfirm();
   const invitations = useTestInvitations(confirm);
   const { createdSecret, isSandbox } = invitations;
@@ -26,7 +27,7 @@ export default function AccessPage({ production }: { production: boolean }) {
         <InvitationList invitations={invitations} />
         <div className="adm2-stack">
           <InvitationForm invitations={invitations} />
-          <PublicPassword production={production} />
+          <p className="adm2-help">Le mot de passe du site public se change sur le <Link className="adm2-link" to={adminV2TabPath("cockpit")}>Cockpit</Link>.</p>
         </div>
       </div>
     </div>
@@ -161,27 +162,5 @@ function InvitationForm({ invitations: form }: { invitations: Invitations }) {
           : "Une fois activé, un seul navigateur peut lancer plusieurs sessions jusqu’à la fin de la période."}
       </p>
     </section>
-  );
-}
-
-function PublicPassword({ production }: { production: boolean }) {
-  return (
-    <section className="adm2-card" aria-label="Mot de passe du site public">
-      <div className="adm2-card-head"><h2>Mot de passe du site public</h2></div>
-      {production ? <PublicPasswordField /> : (
-        <FactRow id="acces-mot-de-passe-public" blocked="Se change depuis la production. Choisissez « Production » en haut de la page." stacked>
-          {(field) => <input {...field} className="adm2-input adm2-input-full" type="password" autoComplete="off" value="" readOnly />}
-        </FactRow>
-      )}
-    </section>
-  );
-}
-
-function PublicPasswordField() {
-  const { password, setPassword } = usePublicPassword();
-  return (
-    <FactRow id="acces-mot-de-passe-public" changed={password.length > 0} stacked>
-      {(field) => <input {...field} className="adm2-input adm2-input-full" type="password" autoComplete="new-password" placeholder="Nouveau mot de passe" value={password} onChange={(event) => setPassword(event.target.value)} />}
-    </FactRow>
   );
 }
