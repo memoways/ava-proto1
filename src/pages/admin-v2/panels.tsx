@@ -50,7 +50,7 @@ export const ADMIN_V2_PANELS: Readonly<Record<string, (state: PanelState) => Rea
   festival: plain(() => import("./festival/FestivalPage")),
   devices: ({ output }) => <DevicesPage {...output} />,
   locales: plain(() => import("./locales/LocalesPage")),
-  "test-invitations": ({ production }) => <AccessPage production={production} />,
+  "test-invitations": () => <AccessPage />,
   sessions: ({ sessions, sessionsRead, sessionLoadError, selectedSessionId, openSession, loadSessions }) => (
     <SessionsPage sessions={sessions} alreadyRead={sessionsRead} loadError={sessionLoadError} selectedSessionId={selectedSessionId} onSelectSession={openSession} onRefresh={loadSessions} />
   ),

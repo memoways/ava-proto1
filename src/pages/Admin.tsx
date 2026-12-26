@@ -53,7 +53,6 @@ import { useConfirmLeave } from "@/components/admin/unsaved/context";
 import { AvatarVideoSwitch } from "@/components/admin/frame/AvatarVideoSwitch";
 import { EmbeddingsPanel } from "@/components/admin/frame/EmbeddingsPanel";
 import { NotionSyncPanel } from "@/components/admin/frame/NotionSyncPanel";
-import { PublicPasswordSetting } from "@/components/admin/frame/PublicPasswordSetting";
 import { useAdminLocation } from "@/components/admin/frame/useAdminLocation";
 import { useAdminSessions } from "@/components/admin/frame/useAdminSessions";
 import { useEmbeddings } from "@/components/admin/frame/useEmbeddings";
@@ -260,7 +259,6 @@ export default function Admin({ onTryNewAdmin }: Props) {
           {activeGroup === "tech" && (
             <div className="mb-4 space-y-4 rounded-lg border bg-muted/20 px-4 py-3">
               <AvatarVideoSwitch outputMode={outputMode} changeOutputMode={changeOutputMode} />
-              {environmentId === "prod" ? <PublicPasswordSetting /> : null}
             </div>
           )}
           {activeGroup === "legacy" && (

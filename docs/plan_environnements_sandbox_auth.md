@@ -110,7 +110,7 @@ doivent être effectuées dans la preview Lovable avant toute publication.
 - Auth : inscription publique désactivée, authentification anonyme conservée.
 - Restant à faire par l'équipe : créer les comptes `info@memoways.com` et
   `benoitperrincreate@gmail.com` (mots de passe définis dans l'interface Auth),
-  puis enregistrer le mot de passe public prod depuis Admin → Technique.
+  puis enregistrer le mot de passe public prod depuis le Cockpit du nouvel admin (depuis le 26 décembre ; avant : Admin → Technique).
 
 ### Ordre d'activation dans Lovable Cloud
 

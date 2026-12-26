@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Mot de passe du site public sur le Cockpit] — 2026-12-26
+
+### Modifié
+- Le mot de passe pour entrer dans le jeu se change sur le **Cockpit** du nouvel admin, en production seulement.
+- Il est retiré de « Technique avancée » (admin classique) et de « Accès & invitations » (nouvel admin, où un renvoi mène au Cockpit).
+
+### À savoir
+- L'admin classique ne permet plus de le changer : ouvrir `/admin/cockpit?admin=v2`.
+- Aucun changement de mot de passe, de base ni de fonction serveur. Visible en ligne après une publication Lovable.
+
 ## [Point sur la nouvelle adresse et les extraits] — 2026-12-26
 
 ### Notes

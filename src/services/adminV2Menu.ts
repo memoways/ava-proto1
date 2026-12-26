@@ -43,7 +43,7 @@ export const ADMIN_V2_MENU: readonly AdminV2Page[] = [
   { id: "festival", title: "Festival & places", group: "Diffusion", description: "Combien de personnes jouent en même temps, et le budget.", tabs: [{ id: "festival", label: "Festival" }] },
   { id: "appareils", title: "Appareils", group: "Diffusion", description: "Vidéo ou voix, et quelle voix, sur chaque appareil.", tabs: [{ id: "devices", label: "Appareils" }] },
   { id: "langues", title: "Langues", group: "Diffusion", description: "Les langues proposées, leurs textes et leurs voix.", tabs: [{ id: "locales", label: "Langues" }] },
-  { id: "acces", title: "Accès & invitations", group: "Diffusion", description: "Liens envoyés aux testeurs et mot de passe du site.", tabs: [{ id: "test-invitations", label: "Accès" }] },
+  { id: "acces", title: "Accès & invitations", group: "Diffusion", description: "Liens envoyés aux testeurs.", tabs: [{ id: "test-invitations", label: "Accès" }] },
   { id: "parties", title: "Parties", group: "Retours", description: "Relire les appels, phrase par phrase.", tabs: [{ id: "sessions", label: "Parties" }] },
   { id: "questionnaires", title: "Questionnaires", group: "Retours", description: "Réponses des joueurs et questions posées.", tabs: [{ id: "questionnaires", label: "Questionnaires" }] },
   { id: "decisions", title: "Décisions vidéo", group: "Retours", description: "Pourquoi une image a été montrée, ou non.", tabs: [{ id: "video-decisions", label: "Décisions" }] },

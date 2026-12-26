@@ -31,6 +31,7 @@ import {
   checkSettingsReadable, countFeedbackToHandle, countGapsWithProduction, FEEDBACK_DAYS, incidentsOfTheDay, loadCharacterStates, loadLatestSessions,
   loadTestModesNow,
 } from "./cockpitReads";
+import { PublicPasswordCard } from "./PublicPasswordCard";
 
 type Budget = ReturnType<typeof useFestivalBudget>;
 type Seats = ReturnType<typeof useConcurrencyLimits>;
@@ -42,7 +43,7 @@ const plural = (count: number, one: string, many = `${one}s`) => `${count} ${cou
 const seconds = (ms: number) => (ms / 1000).toLocaleString("fr-CH", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const latency = () => loadPosthogLatencyStats({ period: "24h", include_sandbox: false });
 
-/** First page of the new admin: what happens now, one switch, and what deserves a look. Every figure is the one of its own page. */
+/** First page of the new admin: what happens now, the emergency switch, the password of the public site, and what deserves a look. */
 export default function CockpitPage({ outputMode }: { outputMode: OutputMode }) {
   const environmentId = useAdminEnvironment().environmentId as EnvironmentId;
   const budget = useFestivalBudget();
@@ -65,6 +66,7 @@ export default function CockpitPage({ outputMode }: { outputMode: OutputMode }) 
         </div>
         <div className="adm2-stack">
           <VoiceEverywhere budget={budget} />
+          <PublicPasswordCard production={environmentId === "prod"} />
           <ToWatch environmentId={environmentId} publication={publication} />
         </div>
       </div>
@@ -225,7 +227,7 @@ function LatestSessions({ environmentId }: { environmentId: string }) {
   );
 }
 
-/** The one switch of this page. The budget is read again just before writing (`switchVoiceEverywhere`). */
+/** The one switch acting at once on this page. The budget is read again just before writing (`switchVoiceEverywhere`). */
 function VoiceEverywhere({ budget: { report, error, saving, environmentLabel, switchVoiceEverywhere } }: { budget: Budget }) {
   const { confirm, dialog } = useConfirm();
   const change = async (on: boolean) => {
