@@ -12,7 +12,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### À savoir
 - L'admin classique ne permet plus de le changer : ouvrir `/admin/cockpit?admin=v2`.
-- Aucun changement de mot de passe, de base ni de fonction serveur. Visible en ligne après une publication Lovable.
+- Aucun changement de mot de passe, de base ni de fonction serveur. Publié le 26 décembre avec l'accord d'Ulrich, vérifié en ligne.
 
 ## [Point sur la nouvelle adresse et les extraits] — 2026-12-26
 
