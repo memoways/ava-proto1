@@ -1,7 +1,7 @@
-**Mot de passe du site public déplacé sur le Cockpit (26 décembre, interface seulement, pas encore publié)** : demandé par Ulrich. Le champ
+**Mot de passe du site public déplacé sur le Cockpit (26 décembre, interface seulement, publié)** : demandé par Ulrich. Le champ
 n'est plus dans « Technique avancée » de l'admin classique ni dans « Accès & invitations » (un renvoi le remplace) ; il est sur le **Cockpit**
 du nouvel admin (`/admin/cockpit?admin=v2`), modifiable en production seulement. **L'admin classique ne permet plus de le changer.**
-En ligne seulement après une publication Lovable. Le mot de passe actuel fonctionne sur la nouvelle adresse (essai d'Ulrich le 26).
+**Publié le 26 avec l'accord d'Ulrich** et vérifié en ligne ; le site contient main jusqu'à `bf22d4e0` (PR 620). Le mot de passe actuel fonctionne sur la nouvelle adresse (essai d'Ulrich le 26).
 
 **Point sur deux tâches ouvertes (26 décembre, relevé et documentation, rien dans l'app ni en production)** :
 **Nouvelle adresse** `https://www.experience.ou-est-ava.com` en service depuis le 19 décembre ; vérifié le 26 : les trois autres adresses y redirigent
