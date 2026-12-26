@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Évaluation : les vrais appels comparés au banc] — 2026-12-26
+
+### Added
+- [Résultat](docs/eval/consistance_vrais_appels_20261226.md) : 174 tours réels de Romed et d'Ulrich et 60 réponses du banc, lus mélangés par deux lecteurs, règle écrite avant. Refus, hors-sujet et non-réponses : aucun écart utile. Hors verdict : réponses moins souvent concrètes les 21 et 22 décembre (anciennes fiches, cause non prouvée), près du banc les 25 et 26, et une réponse sur cinq jamais entendue.
+- Proposition : demander à Romed de désigner les réponses qui le gênent, dans une page Notion, avant tout réglage.
+
+Lecture seule de la base ; aucun appel payant, aucun changement dans l'app, les prompts ou les réglages.
+
 ## [Banc : essai d'un Game Master moins retenu] — 2026-12-26
 
 ### Added

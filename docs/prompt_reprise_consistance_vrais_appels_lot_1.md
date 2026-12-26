@@ -1,5 +1,7 @@
 # Reprise : consistance de Max et Emma, lot 1 (lire les vrais appels)
 
+**Exécuté le 26 décembre 2026**, ne pas relancer : [résultat](eval/consistance_vrais_appels_20261226.md).
+
 **Ce qu'il fait** : il fait lire les vrais appels de Romed et d'Ulrich, sans dire d'où ils viennent, avec la grille déjà utilisée au banc. **Pourquoi** :
 Romed trouve les personnages peu consistants et souvent à côté, mais au banc ils ne refusent ou ne répondent à côté que 2 fois sur 60. Sans cette lecture, on continue
 de régler des choses qui ne sont peut-être pas en cause. **Quand** : maintenant, avant tout autre réglage. **Avant de le lancer** : rien à faire.

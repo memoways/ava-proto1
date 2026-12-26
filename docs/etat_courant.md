@@ -1,9 +1,16 @@
+**Vrais appels contre banc : aussi bons avec notre grille (26 décembre, lecture seule et documentation, rien dans l'app)** : 174 tours de Romed et d'Ulrich
+mélangés à 60 réponses du banc, deux lecteurs, règle écrite avant. Refus ou à côté : 2 à 6 % partout ; non répondu : 2 % partout. **Ce qui diffère, hors
+verdict** : réponses moins souvent concrètes les 21 et 22 décembre (72 à 74 %, anciennes fiches), près du banc les 25 et 26 (86 à 92 %, banc 93 %) ;
+fiches en cause plausible, pas prouvée. Et une réponse écrite sur cinq jamais entendue, le joueur reprenant la parole. La grille ne voit pas ce que Romed entend : **lui demander de montrer les réponses qui le gênent**
+([page Notion](https://app.notion.com/p/44262322e5958155aca5f3ce8d6a40df)). Aucun appel payant, aucun réglage.
+[Résultat](eval/consistance_vrais_appels_20261226.md) · [reprise](prompt_reprise_consistance_vrais_appels_lot_2.md).
+
 **Game Master moins retenu : essayé au banc, écarté (26 décembre, banc et documentation, rien dans l'app)** : 204 réponses, 1,36 $, règle écrite avant.
 Aucun gain visible avec cette grille, où l'actuel est déjà presque au maximum : 56 réponses précises sur 60, 58 en ouverture « rapide », 56 sans « révéler
 par petites marches ». « Rapide » semble faire plus d'erreurs sur les faits (10 contre 3 : signal, pas preuve). **Proposition : ne rien changer au Game
 Master.** Le défaut entendu par Romed ne se voit pas au banc : soit l'appel réel est différent, soit la grille ne mesure pas ce qu'il entend. Avec
-`gm=`, le banc joue le Game Master publié ; sans, et dans tous les essais précédents, le prompt du code sans réglage. **Suite** : lire les vrais appels avec la même grille.
-[Résultat](eval/ouverture_game_master_20261226.md) · [reprise](prompt_reprise_consistance_vrais_appels_lot_1.md).
+`gm=`, le banc joue le Game Master publié ; sans, et dans tous les essais précédents, le prompt du code sans réglage. **Suite faite** (ci-dessus).
+[Résultat](eval/ouverture_game_master_20261226.md).
 
 **Répliques de référence, lot 4 : en ligne, écouté, non retenu par Romed (25 et 26 décembre)** : Max et Emma voient les
 répliques de Romed comme exemples, dans un vrai appel, si le réglage est allumé. Table et fonction `sync-reference-lines` posées par Lovable, site publié par Ulrich. Dans les
