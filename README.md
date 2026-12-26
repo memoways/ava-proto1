@@ -240,7 +240,7 @@ Saisir un historique avec un message ambigu (antécédent manquant) et vérifier
 
 ## 🔗 Liens
 
-- **URL de prod**: https://ava-proto1.lovable.app
+- **URL de prod**: https://www.experience.ou-est-ava.com (les anciennes adresses y redirigent)
 - **URL de preview**: https://id-preview--1265958d-b74e-40f2-917d-182fe05163fc.lovable.app
 
 ## 📁 Structure

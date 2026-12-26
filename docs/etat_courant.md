@@ -1,3 +1,14 @@
+**Point sur deux tâches ouvertes (26 décembre, relevé et documentation, rien dans l'app ni en production)** :
+**Nouvelle adresse** `https://www.experience.ou-est-ava.com` en service depuis le 19 décembre ; vérifié le 26 : les trois autres adresses y redirigent
+en 301, les trois fonctions d'entrée acceptent la nouvelle et l'ancienne, PostHog en reçoit les données, parties sur ordinateur et une sur téléphone
+par invitation. **Sans preuve** : mot de passe d'entrée (à essayer avant les tests du 29), ancien lien d'invitation jusqu'à une partie, lien créé
+dans l'admin, Grain, testeurs et équipe prévenus. [Plan](plan_changement_adresse_publique.md#état-au-26-décembre-2026) ·
+[tâche](https://app.notion.com/p/43962322e59581aeb0b7d0cb6b3d62cb).
+**Extraits qui correspondent au souvenir raconté** : livré et en ligne, **recette « film pas vu » non faite** ; aucune trace d'un essai réel après une
+reprise ni d'une coupure tardive. Max a 28 extraits reliés à des souvenirs, Emma 25.
+[Recette](recette_humaine_extraits_film_pas_vu.md) · [tâche](https://app.notion.com/p/61662322e595834197b101fde0738dfb).
+Les deux tâches restent « En cours ».
+
 **Vrais appels contre banc : aussi bons avec notre grille (26 décembre, lecture seule et documentation, rien dans l'app)** : 174 tours de Romed et d'Ulrich
 mélangés à 60 réponses du banc, deux lecteurs, règle écrite avant. Refus ou à côté : 2 à 6 % partout ; non répondu : 2 % partout. **Ce qui diffère, hors
 verdict** : réponses moins souvent concrètes les 21 et 22 décembre (72 à 74 %, anciennes fiches), près du banc les 25 et 26 (86 à 92 %, banc 93 %) ;
@@ -351,7 +362,7 @@ Silence, interruption et demande à 480 ms inchangés. Publié (`8faea367`), mes
 **Nouvelle adresse publique, préparation (17 décembre, trois Edge Functions, aucune migration)** : passage prévu de
 `proto1.parle-a-ava.com` à `www.experience.ou-est-ava.com`, avec redirection. `verify-public-access`,
 `redeem-test-invitation` et `manage-test-invitations` acceptent les deux adresses. **À redéployer par Lovable avant de
-brancher le domaine.** [Plan et ordre de bascule](plan_changement_adresse_publique.md) ·
+brancher le domaine.** Bascule faite le 19 décembre (voir en tête). [Plan et ordre de bascule](plan_changement_adresse_publique.md) ·
 [reprise lot 2](prompt_reprise_adresse_publique_lot_2.md).
 
 **Mots mal compris, lot 3 (17 décembre, code client, aucune migration, aucune Edge Function)** : appel réel d'Ulrich sur le
