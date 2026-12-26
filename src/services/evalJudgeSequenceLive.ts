@@ -69,6 +69,7 @@ export async function runSequenceEvalTurn(
     evaluationOverrides: {
       ...buildEvalTurnOverrides(config, characterKey),
       conversationMemory: request.memory,
+      ...(request.directorRuntime ? { directorRuntime: request.directorRuntime } : {}),
     },
   });
   if (turn.characterError && isRateLimitError(turn.characterError)) {

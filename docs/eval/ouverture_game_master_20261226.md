@@ -7,12 +7,15 @@ empêcher aide, **au banc seulement** : ni prompt publié, ni réglage, ni app. 
 
 | Version | Game Master | Au banc |
 |---|---|---|
-| Actuel | ouverture « équilibrée », publié le 19 novembre en sandbox d'Ulrich, même texte en production | `luna-latency` |
+| Actuel | version publiée en sandbox d'Ulrich le 19 novembre, ouverture « équilibrée », même texte en production | `luna-latency@gm=published` |
 | Rapide | ouverture « rapide », comme le réglage de l'admin | `luna-latency@gm=fast` |
 | Rapide, sans petites marches | le même, sans « révéler par petites marches, un mystère à la fois » | `luna-latency@gm=fast-nosteps` |
 
-Aucune réplique de référence. Le personnage, sa fiche, ses souvenirs et le modèle du Game Master ne changent pas. Le banc s'arrête si le passage
-à changer n'est pas trouvé : on ne peut pas comparer le texte d'aujourd'hui avec lui-même sans le voir.
+Aucune réplique de référence. Le personnage, sa fiche, ses souvenirs et le modèle du Game Master ne changent pas.
+
+**Le banc ne jouait pas le Game Master publié.** Sans session, il recevait le prompt du code, sans aucun réglage ni « petites marches », et l'appel
+prenait le cadre par défaut. Le banc transmet maintenant la version publiée comme un vrai appel, et s'arrête si le Game Master attendu n'a pas joué.
+Conséquence : les consignes de retenue comptées dans l'essai des répliques du même jour ne venaient ni du réglage, ni de ce principe.
 
 ## Règle fixée avant de jouer
 

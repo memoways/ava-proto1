@@ -6,7 +6,7 @@
  *   npm run eval:finalists -- --mode calls --conversations FILE --texts FILE --arms "luna-latency;luna-latency@texts=NAME"   (lot 4: other instructions, in memory)
  *   npm run eval:finalists -- --mode calls --stream --arms "luna-latency@header=none;luna-latency"   (lot 5: private header and first phrase)
  *   npm run eval:finalists -- --mode calls --conversations FILE --examples FILE --arms "luna-latency;luna-latency@examples=fixed;luna-latency@examples=chosen"   (reference lines, in memory)
- *   npm run eval:finalists -- --mode calls --conversations FILE --arms "luna-latency;luna-latency@gm=fast;luna-latency@gm=fast-nosteps"   (a less restrained Game Master, in memory)
+ *   npm run eval:finalists -- --mode calls --conversations FILE --arms "luna-latency@gm=published;luna-latency@gm=fast;luna-latency@gm=fast-nosteps"   (the published Game Master, as it is or less restrained, in memory)
  *   npm run eval:finalists -- --mode facts  --journal a.jsonl,b.jsonl --confirm-cost --max-cost-usd 4
  *   npm run eval:finalists -- --mode verify --facts output/eval-judge/finalists-facts-….json [--answers FILE]     (free: flagged sentences to check)
  *   npm run eval:finalists -- --mode pairs  --journal a.jsonl --reference luna-latency --confirm-cost --max-cost-usd 2
@@ -15,7 +15,8 @@
  *
  * `replies`: the frozen turns of benchScenarios.json. `calls`: the conversations of
  * docs/eval/conversations_finalistes_v1.json through the live chain, Game Master included (it keeps
- * its own model; `gm=` changes its instructions). An arm is a candidate and its settings; arms are played in alternation, question
+ * its own model). Without `gm=…` it plays the prompt of the code, without the published settings nor the
+ * published frame. An arm is a candidate and its settings; arms are played in alternation, question
  * by question and in a turning order, because the hosts' speed and load drift within a run.
  *
  * Sandbox only, no session, no setting written; waits while a real call is in progress. Every reply
@@ -27,6 +28,7 @@ import path from "node:path";
 import { bookCharacterTurn, fail, log, openEvalSession, readArgs } from "./session";
 import { frozenFromScenario, replayCharacterTurn } from "./replayCharacterTurn";
 import { overrideCharacterModel, parseArm, type CharacterArm, type CharacterCall, type TextVariants } from "./characterModelOverride";
+import { gameMasterRuntime } from "./gameMasterTrial";
 import { examplesBlock, linesOf, type ReferenceRow } from "@/agents/referenceLines";
 import { pairCost, readPairs } from "./naturalnessJudge";
 import { estimateCallCostUsd } from "@/services/llmLatencyBench";
@@ -34,6 +36,7 @@ import { buildFactsJudgePrompt, parseFactsJudge, sheetTextForJudge, shuffledLabe
 import { summarizePairs, type NaturalnessPair } from "@/services/naturalnessPairs";
 import { buildBlindReading, cleanRate, copyRate, factFaultRate, measureRepetition, measureSpread, parseClaimCheck, percentile, type FinalistReply, type JudgedReply } from "@/services/speechFinalists";
 import type { BenchFile } from "@/services/conversationBench";
+import type { PinnedDirectorRuntime } from "@/services/experienceOrchestration";
 import type { RuntimeCharacter } from "@/types";
 
 interface Conversation { id: string; character: "Max" | "Emma"; filmSeen: boolean; turns: string[]; /** Per turn, the question of the reference lines it comes closest to; null when none does. */ closest?: Array<string | null> }
@@ -128,6 +131,20 @@ async function main(): Promise<void> {
   const tally = overrideCharacterModel(() => current, getLLMSettings().LLM_MODEL, (call) => calls.push(call),
     args.has("stream") ? (onSegment) => new ResponseIntentParser(contexts.get(playing)!, () => {}, onSegment) : undefined);
 
+  const runtimes = new Map<string, PinnedDirectorRuntime>();
+  if (arms.some((arm) => arm.gm)) {
+    const { data, error } = await session.supabase.from("experience_orchestration_versions").select("id, version_number, prompt, config").eq("environment_id", session.environment).eq("status", "published").single();
+    if (error) fail(`Version publiée illisible : ${error.message}`);
+    const [{ normalizeDirectorConfig }, { resolveDirectorSystemPrompt }] = await Promise.all([import("@/services/experienceOrchestration"), import("@/agents/gameMasterPRD4")]);
+    const published: PinnedDirectorRuntime = { versionId: data.id, versionNumber: data.version_number, prompt: data.prompt, config: normalizeDirectorConfig(data.config as never) };
+    for (const arm of arms) if (arm.gm) {
+      const runtime = gameMasterRuntime(published, arm.gm);
+      runtimes.set(arm.id, runtime);
+      arm.gmPrompt = resolveDirectorSystemPrompt(runtime.prompt, runtime.config);
+    }
+    log(`• Game Master publié : version ${published.versionNumber} de ${session.environment}`);
+  }
+
   let checkedAt = 0;
   const waitForLiveCall = async () => {
     while (Date.now() - checkedAt > 30_000) {
@@ -155,8 +172,7 @@ async function main(): Promise<void> {
     let formatError: string | null = null;
     // Sent without an answer (timeout, broken stream): one failed turn. Never sent: nothing was tried, the measure is void.
     if (!first && tally.sent === sentBefore) fail(`${base.item} : aucun appel du personnage redirigé vers ${arm.id}, mesure nulle.`);
-    // A passage not found throws inside the turn, where the live chain hides it as a failed Game Master.
-    if (arm.gm && first && tally.gmSent === gmBefore) fail(`${base.item} : consigne du Game Master non remplacée pour ${arm.id}, mesure nulle.`);
+    if (arm.gm && first && tally.gmSent === gmBefore) fail(`${base.item} : le Game Master attendu n'a pas joué pour ${arm.id}, mesure nulle.`);
     if (!first) { result.error ??= "aucune réponse du modèle"; formatError = "no response"; }
     else if (first.raw === null) formatError = first.finishReason;
     else try {
@@ -206,6 +222,7 @@ async function main(): Promise<void> {
                 return live.runSequenceEvalTurn(config, {
                   sequence: asSequence, turnIndex: index + 1, userMessage: question, history: state.history, memory: state.memory,
                   gmGuidance: state.gmGuidance, gmTopicsCovered: state.topicsCovered, gmSpeechState: state.gmSpeechState,
+                  directorRuntime: runtimes.get(arm.id),
                   timeElapsedSeconds: index * sequence.SEQUENCE_SECONDS_PER_TURN, hasSeenFilm: sequence.sequenceFilmAnswer(asSequence),
                 });
               }, new AbortController().signal, {});
