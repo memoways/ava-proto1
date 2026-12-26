@@ -40,3 +40,9 @@ seuil s'avère impossible à atteindre, la règle est réécrite avant de contin
 **Cause** : pour chaque tour réel raté (refus, à côté ou non répondu), on regarde : phrase du joueur peu claire, plusieurs demandes, réponse
 coupée, moment de l'appel, aucun souvenir fourni, répétition (5 mots de suite déjà dits dans l'appel). Une cause n'est proposée que si elle touche
 **au moins un tiers des tours ratés et au moins 10 points de plus que les tours réussis**.
+
+**Correction, avant d'avoir vu une note.** Quand le joueur reprend la parole avant d'avoir entendu la réponse (moins de 2 s de voix), l'app
+jette cette réponse et recolle les deux morceaux de sa phrase pour le modèle. Les lecteurs font de même : la réponse jamais entendue n'est pas
+notée, la phrase est recollée, et l'échange précédent montré est le dernier entendu. Ces réponses jetées sont comptées à part. Une première
+lecture, lancée sans ce recollage, a été arrêtée sans être lue. Niveau de départ du banc, mesuré avant : refus ou à côté 3 sur 60, non répondu
+1 sur 60. Les deux seuils sont atteignables.
