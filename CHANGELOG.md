@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Point sur la nouvelle adresse et les extraits] — 2026-12-26
+
+### Notes
+- La nouvelle adresse `https://www.experience.ou-est-ava.com` est en service depuis le 19 décembre ; la documentation l'annonçait encore comme « prévue ». README, état courant et plan mis à jour avec ce qui est vérifié et ce qui ne l'est pas.
+- Extraits reliés aux souvenirs : livrés et en ligne, recette « film pas vu » toujours non faite.
+- Documentation seulement : aucun code, réglage, donnée ni publication.
+
 ## [Évaluation : les vrais appels comparés au banc] — 2026-12-26
 
 ### Added

@@ -3,6 +3,24 @@
 Demande d'Ulrich, 17 décembre 2026 : passer de `https://proto1.parle-a-ava.com` à
 `https://www.experience.ou-est-ava.com`, l'ancienne adresse redirigeant vers la nouvelle.
 
+## État au 26 décembre 2026
+
+Bascule faite le 19 décembre vers 16 h 50, avec l'accord d'Ulrich : `www.experience.ou-est-ava.com` est l'adresse
+principale. La suite de ce plan décrit la préparation ; le détail de la bascule est dans la
+[tâche Notion](https://app.notion.com/p/43962322e59581aeb0b7d0cb6b3d62cb).
+
+Vérifié le 26 décembre, sans rien modifier :
+
+- `experience.ou-est-ava.com`, `proto1.parle-a-ava.com` et `ava-proto1.lovable.app` redirigent en 301 vers la nouvelle
+  adresse, chemin et paramètres conservés (essai avec `/test/abc?x=1`). `www.ou-est-ava.com` répond toujours.
+- `verify-public-access`, `redeem-test-invitation` et `manage-test-invitations` acceptent la nouvelle et l'ancienne
+  `Origin`, et pas une adresse inconnue.
+- PostHog (projet « AVA prototype 1 ») reçoit les données de la nouvelle adresse : tours de conversation sur ordinateur
+  jusqu'au 26, et sur téléphone par un lien d'invitation le 22.
+
+Sans preuve à ce jour : mot de passe d'entrée, ancien lien d'invitation suivi jusqu'à une partie, lien d'invitation créé
+dans l'admin, statistiques Grain, testeurs et équipe prévenus.
+
 ## État relevé le 17 décembre 2026
 
 - Les deux domaines ont leurs DNS chez Infomaniak (`ns11` / `ns12.infomaniak.ch`). Aucun enregistrement CAA sur
