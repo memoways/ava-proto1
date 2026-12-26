@@ -6,6 +6,7 @@
  *   npm run eval:finalists -- --mode calls --conversations FILE --texts FILE --arms "luna-latency;luna-latency@texts=NAME"   (lot 4: other instructions, in memory)
  *   npm run eval:finalists -- --mode calls --stream --arms "luna-latency@header=none;luna-latency"   (lot 5: private header and first phrase)
  *   npm run eval:finalists -- --mode calls --conversations FILE --examples FILE --arms "luna-latency;luna-latency@examples=fixed;luna-latency@examples=chosen"   (reference lines, in memory)
+ *   npm run eval:finalists -- --mode calls --conversations FILE --arms "luna-latency;luna-latency@gm=fast;luna-latency@gm=fast-nosteps"   (a less restrained Game Master, in memory)
  *   npm run eval:finalists -- --mode facts  --journal a.jsonl,b.jsonl --confirm-cost --max-cost-usd 4
  *   npm run eval:finalists -- --mode verify --facts output/eval-judge/finalists-facts-….json [--answers FILE]     (free: flagged sentences to check)
  *   npm run eval:finalists -- --mode pairs  --journal a.jsonl --reference luna-latency --confirm-cost --max-cost-usd 2
@@ -14,7 +15,7 @@
  *
  * `replies`: the frozen turns of benchScenarios.json. `calls`: the conversations of
  * docs/eval/conversations_finalistes_v1.json through the live chain, Game Master included (it keeps
- * its own model). An arm is a candidate and its settings; arms are played in alternation, question
+ * its own model; `gm=` changes its instructions). An arm is a candidate and its settings; arms are played in alternation, question
  * by question and in a turning order, because the hosts' speed and load drift within a run.
  *
  * Sandbox only, no session, no setting written; waits while a real call is in progress. Every reply
@@ -48,7 +49,7 @@ const LIVE_WINDOW_MS = 180_000;
 const read = <T>(file: string) => JSON.parse(readFileSync(path.resolve(process.cwd(), file), "utf8")) as T;
 const keyOf = (reply: Pick<FinalistReply, "arm" | "item" | "pass" | "turn">) => `${reply.arm}|${reply.item}|${reply.pass}|${reply.turn}`;
 /** Conversation ids start with these; everything else is one frozen question. */
-const inCall = (reply: Pick<FinalistReply, "item">) => /^(finale|consignes|repliques)-/.test(reply.item);
+const inCall = (reply: Pick<FinalistReply, "item">) => /^(finale|consignes|repliques|ouverture)-/.test(reply.item);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const share = (value: { count: number; total: number }) => (value.total ? `${value.count}/${value.total} (${((100 * value.count) / value.total).toFixed(1).replace(".", ",")} %)` : "–");
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 300);
@@ -92,6 +93,7 @@ async function main(): Promise<void> {
   if (!turns) fail("Rien à jouer avec --only.");
   const rows = arms.some((arm) => arm.examples) ? read<ReferenceRow[]>(args.get("examples") ?? fail("--examples obligatoire (export des répliques, sous output/).")) : [];
   if (rows.length && mode !== "calls") fail("Les exemples se jouent en conversations (--mode calls).");
+  if (mode !== "calls" && arms.some((arm) => arm.gm)) fail("Le Game Master ne se varie qu'en conversations (--mode calls).");
   const examplesAt = (arm: CharacterArm, conversation: Conversation, index: number): string | null => {
     if (!arm.examples) return null;
     if (conversation.closest?.length !== conversation.turns.length) fail(`${conversation.id} : une entrée « closest » par question est attendue.`);
@@ -147,11 +149,14 @@ async function main(): Promise<void> {
     calls = [];
     const before = tally.costUsd;
     const sentBefore = tally.sent;
+    const gmBefore = tally.gmSent;
     const result = await turn();
     const first = calls[0];
     let formatError: string | null = null;
     // Sent without an answer (timeout, broken stream): one failed turn. Never sent: nothing was tried, the measure is void.
     if (!first && tally.sent === sentBefore) fail(`${base.item} : aucun appel du personnage redirigé vers ${arm.id}, mesure nulle.`);
+    // A passage not found throws inside the turn, where the live chain hides it as a failed Game Master.
+    if (arm.gm && first && tally.gmSent === gmBefore) fail(`${base.item} : consigne du Game Master non remplacée pour ${arm.id}, mesure nulle.`);
     if (!first) { result.error ??= "aucune réponse du modèle"; formatError = "no response"; }
     else if (first.raw === null) formatError = first.finishReason;
     else try {

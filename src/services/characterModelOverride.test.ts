@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BENCH_CANDIDATES } from "./llmLatencyBench";
 import { PRIVATE_HEADER_REMINDER } from "./responseIntentStream";
-import { applyHeaderTrial, applyTextChanges, parseArm, rewriteCharacterBody } from "../../scripts/eval-judge/characterModelOverride";
+import { resolveDirectorSystemPrompt } from "@/agents/gameMasterPRD4";
+import { DEFAULT_DIRECTOR_CONFIG } from "./experienceOrchestration";
+import { applyHeaderTrial, applyTextChanges, parseArm, rewriteCharacterBody, rewriteGameMasterBody } from "../../scripts/eval-judge/characterModelOverride";
 
 const find = (id: string) => BENCH_CANDIDATES.find((candidate) => candidate.id === id)!;
 const system = `# IDENTITÉ ACTIVE\n${"x".repeat(20_000)}`;
@@ -57,6 +59,21 @@ describe("characterModelOverride", () => {
     arm.headers!.set(said.content, '{"goal":"g","points":[]}');
     expect(applyHeaderTrial(sent, arm)).toEqual([sent[0], { ...said, content: `{"goal":"g","points":[]}\n<speech>\n${said.content}` }, asked]);
     expect(() => parseArm("luna-latency@header=autre")).toThrow();
+  });
+
+  it("changes only the Game Master's instructions, as the setting of the admin would", () => {
+    const withPace = (opennessPace: "balanced" | "fast") => ({ ...DEFAULT_DIRECTOR_CONFIG, editor: { ...DEFAULT_DIRECTOR_CONFIG.editor, guardrails: { ...DEFAULT_DIRECTOR_CONFIG.editor.guardrails!, opennessPace } } });
+    const asked = { role: "user", content: "Le tour" };
+    const request = { model: "gm", temperature: 0.2, messages: [{ role: "system", content: resolveDirectorSystemPrompt(null, withPace("balanced")) }, asked] };
+    const fast = rewriteGameMasterBody(request, parseArm("luna-latency@gm=fast").gm!)!;
+    expect(fast).toEqual({ ...request, messages: [{ role: "system", content: resolveDirectorSystemPrompt(null, withPace("fast")) }, asked] });
+    const free = rewriteGameMasterBody(request, parseArm("luna-latency@gm=fast-nosteps").gm!)!.messages![0].content;
+    expect(free).toBe(fast.messages![0].content.replace(" révéler par petites marches, un mystère à la fois ;", ""));
+    expect(free).not.toContain("petites marches");
+    expect(rewriteGameMasterBody(body, parseArm("luna-latency@gm=fast").gm!)).toBeNull();
+    expect(() => rewriteGameMasterBody(fast, parseArm("luna-latency@gm=fast").gm!)).toThrow(/0 fois/);
+    expect(parseArm("luna-latency")).not.toHaveProperty("gm");
+    expect(() => parseArm("luna-latency@gm=autre")).toThrow();
   });
 
   it("stops when a passage is missing or ambiguous, unless it is marked optional", () => {

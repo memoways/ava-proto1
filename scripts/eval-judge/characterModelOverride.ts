@@ -5,11 +5,14 @@
  * is rewritten on its way out (model, reasoning effort, provider preference). The live
  * temperature, `top_p` and penalties are always removed: 1.4 is ignored by Luna and must never
  * reach a model that would obey it. An arm may add its own sampling settings instead.
+ * An arm may also change the instructions of the Game Master (`gm=…`), never its model.
  * No setting is read or written here.
  */
 import { BENCH_CANDIDATES, measureLlmStream, type BenchCandidate, type SpeechParser } from "@/services/llmLatencyBench";
 import { PRIVATE_HEADER_REMINDER } from "@/services/responseIntentStream";
 import { insertExamples, type ExamplesMode } from "@/agents/referenceLines";
+import { GM_SETTINGS_BLOCK_HEADER } from "@/services/gameMasterPromptBuilder";
+import { OPENNESS_LABELS } from "@/services/gmSettingsRegistry";
 
 const SAMPLING = ["temperature", "top_p", "frequency_penalty", "presence_penalty"] as const;
 export type ArmSampling = Partial<Record<typeof SAMPLING[number], number>>;
@@ -22,11 +25,20 @@ export type TextVariants = Record<string, Record<"max" | "emma", TextChange[]>>;
  * the fix); `history` also gives the character its past replies with their private header, as the model wrote them.
  */
 export type HeaderTrial = "history" | "none";
+const FASTER_OPENING: TextChange = { from: OPENNESS_LABELS.balanced, to: OPENNESS_LABELS.fast };
+/**
+ * A less restrained Game Master (26 Dec 2026). `fast`: exactly what the setting « Ouverture du personnage : rapide » sends.
+ * `fast-nosteps`: the same, without the principle « révéler par petites marches » of the project context.
+ */
+export const GM_TRIALS = {
+  fast: [FASTER_OPENING],
+  "fast-nosteps": [FASTER_OPENING, { from: " révéler par petites marches, un mystère à la fois ;", to: "" }],
+} satisfies Record<string, TextChange[]>;
 /** Stands for the header of a past reply that had none. */
 const NEUTRAL_HEADER = '{"goal":"Répondre à ce qui est demandé","points":[]}';
-export interface CharacterArm { id: string; candidate: BenchCandidate; sampling: ArmSampling; texts?: TextVariants[string]; examples?: ExamplesMode; /** Section shown at this turn (reference lines, lot 3). */ examplesBlock?: string | null; header?: HeaderTrial; /** Delivered reply → the header it came with. */ headers?: Map<string, string> }
+export interface CharacterArm { id: string; candidate: BenchCandidate; sampling: ArmSampling; texts?: TextVariants[string]; examples?: ExamplesMode; /** Section shown at this turn (reference lines, lot 3). */ examplesBlock?: string | null; /** Passages replaced in the Game Master's prompt. */ gm?: TextChange[]; header?: HeaderTrial; /** Delivered reply → the header it came with. */ headers?: Map<string, string> }
 export interface CharacterCall { raw: string | null; finishReason: string; ms: number; /** First phrase ready for the voice; the whole reply when the private header is missing. */ firstMs?: number | null; provider: string | null; costUsd: number }
-export interface OverrideTally { calls: number; /** Character requests rewritten and sent, answered or not. */ sent: number; rewritten: number; costUsd: number; /** Upstream stop reasons of the character's replies (« length »: cut by the token limit). */ finishReasons: Record<string, number>; reasoningTokens: number }
+export interface OverrideTally { calls: number; /** Game Master requests whose instructions were changed, then sent. */ gmSent: number; /** Character requests rewritten and sent, answered or not. */ sent: number; rewritten: number; costUsd: number; /** Upstream stop reasons of the character's replies (« length »: cut by the token limit). */ finishReasons: Record<string, number>; reasoningTokens: number }
 
 /** Shorter system prompts belong to other calls of the turn, never to the character. */
 const MIN_CHARACTER_SYSTEM_CHARS = 10_000;
@@ -55,6 +67,7 @@ export function parseArm(spec: string, variants: TextVariants = {}): CharacterAr
   let texts: CharacterArm["texts"];
   let header: HeaderTrial | undefined;
   let examples: ExamplesMode | undefined;
+  let gm: TextChange[] | undefined;
   for (const pair of settings.split(",").filter(Boolean)) {
     const [key, value] = pair.split("=");
     if (key === "effort" && value === "default") { const { reasoningEffort: _effort, ...rest } = candidate; candidate = rest; continue; }
@@ -62,11 +75,12 @@ export function parseArm(spec: string, variants: TextVariants = {}): CharacterAr
     if (key === "texts" && variants[value]) { texts = variants[value]; continue; }
     if (key === "header" && (value === "history" || value === "none")) { header = value; continue; }
     if (key === "examples" && (value === "fixed" || value === "chosen")) { examples = value; continue; }
+    if (key === "gm" && Object.hasOwn(GM_TRIALS, value ?? "")) { gm = GM_TRIALS[value as keyof typeof GM_TRIALS]; continue; }
     const known = SAMPLING.find((item) => item === key);
     if (!known || !value || !Number.isFinite(Number(value))) throw new Error(`Réglage illisible : ${pair}`);
     sampling[known] = Number(value);
   }
-  return { id: spec.trim(), candidate, sampling, ...(texts ? { texts } : {}), ...(examples ? { examples } : {}), ...(header ? { header, headers: new Map() } : {}) };
+  return { id: spec.trim(), candidate, sampling, ...(texts ? { texts } : {}), ...(examples ? { examples } : {}), ...(gm ? { gm } : {}), ...(header ? { header, headers: new Map() } : {}) };
 }
 
 /** The messages of a header trial; the rest of the request is untouched. */
@@ -98,22 +112,33 @@ export function rewriteCharacterBody(body: CharacterBody, liveModel: string, can
   };
 }
 
+/** The Game Master's request with other instructions, or null when it is not its request. Its model and settings stay. */
+export function rewriteGameMasterBody(body: CharacterBody, changes: TextChange[]): CharacterBody | null {
+  const system = body.messages?.[0];
+  if (system?.role !== "system" || !system.content.includes(GM_SETTINGS_BLOCK_HEADER)) return null;
+  return { ...body, messages: [{ ...system, content: applyTextChanges(system.content, changes) }, ...body.messages!.slice(1)] };
+}
+
 /** `played` may change between two turns: settings are then compared in alternation, inside one run. */
 export function overrideCharacterModel(played: BenchCandidate | (() => CharacterArm), liveModel: string, onCall?: (call: CharacterCall) => void,
   /** Streams the character's request to time its first phrase, then hands the whole answer to the chain as a batch one. */
   createParser?: (onSegment: () => void) => SpeechParser): OverrideTally {
-  const tally: OverrideTally = { calls: 0, sent: 0, rewritten: 0, costUsd: 0, finishReasons: {}, reasoningTokens: 0 };
+  const tally: OverrideTally = { calls: 0, gmSent: 0, sent: 0, rewritten: 0, costUsd: 0, finishReasons: {}, reasoningTokens: 0 };
   const baseFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (!url.endsWith("/functions/v1/proxy-llm") || typeof init?.body !== "string") return baseFetch(input, init);
     const arm: Omit<CharacterArm, "id"> = typeof played === "function" ? played() : { candidate: played, sampling: {} };
-    const rewritten = rewriteCharacterBody(JSON.parse(init.body) as CharacterBody, liveModel, arm.candidate, arm.sampling, arm.texts, arm.examplesBlock);
+    const asked = JSON.parse(init.body) as CharacterBody;
+    const rewritten = rewriteCharacterBody(asked, liveModel, arm.candidate, arm.sampling, arm.texts, arm.examplesBlock);
     if (rewritten?.messages) rewritten.messages = applyHeaderTrial(rewritten.messages, arm);
     if (rewritten) tally.sent += 1;
+    const gmRewritten = !rewritten && arm.gm ? rewriteGameMasterBody(asked, arm.gm) : null;
+    if (gmRewritten) tally.gmSent += 1;
     const startedAt = performance.now();
     let firstMs: number | null = null;
-    let response = await baseFetch(input, rewritten ? { ...init, body: JSON.stringify(createParser ? { ...rewritten, stream: true } : rewritten) } : init);
+    let response = await baseFetch(input, rewritten ? { ...init, body: JSON.stringify(createParser ? { ...rewritten, stream: true } : rewritten) }
+      : gmRewritten ? { ...init, body: JSON.stringify(gmRewritten) } : init);
     if (rewritten && createParser && response.ok && response.body) {
       let raw = "";
       let failure: unknown = null;
