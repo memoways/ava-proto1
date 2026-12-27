@@ -61,6 +61,13 @@ describe('stray tail at the end of a reply (3 Dec 2026)', () => {
     ['She went out. I never saw her again. unerquicklich…', 'She went out. I never saw her again.'],
     ['Sie ist gegangen. Ich weiß es nicht. geschniegelt…', 'Sie ist gegangen. Ich weiß es nicht.'],
     ['Il est parti tôt. _RGCTX', 'Il est parti tôt.'],
+    // 27 Dec 2026: the two heard after the 20 Dec guard (21 and 25 Dec), then variants.
+    ['Emma non plus, peut-être. Pour Ava, je ne sais pas ce qu’elle a compris de moi. 天天中彩票qq…',
+      'Emma non plus, peut-être. Pour Ava, je ne sais pas ce qu’elle a compris de moi.'],
+    ['Anne et moi avons tiré au même moment. Je revois encore son corps tomber, et je n’arrive pas à… geschniegelt…',
+      'Anne et moi avons tiré au même moment. Je revois encore son corps tomber, et je n’arrive pas à…'],
+    ['Je ne sais pas. ab天c', 'Je ne sais pas.'],
+    ['Elle est partie... unerquicklich...', 'Elle est partie...'],
   ])('never speaks it: %s', (speech, expected) => {
     expect(say(speech)).toBe(expected);
   });
@@ -82,6 +89,18 @@ describe('stray tail at the end of a reply (3 Dec 2026)', () => {
     'I don’t know. Maybe…',
     'Ich weiß nicht. Vielleicht…',
     'Er hat es gesagt. Und dann… nichts.',
+    // 27 Dec 2026: every « … word » ending heard in French until then that is not stray.
+    'Je suis juste... là.',
+    'Moi, j’arrive après. Enfin… j’essaie.',
+    'Elle... elle est déjà... chamboulée.',
+    'Il était dans les mains, et je n’ai pas su… protéger.',
+    'C’est compliqué… vraiment.',
+    'Va lui parler. Et… merci.',
+    'Ce que j’ai fait… là-haut.',
+    'Je ne l’ai pas ramené. Je… voilà.',
+    'Il était déjà mort sous l’abri… écrasé.',
+    'Il m’avait dit s’appeler Peter. Puis… Lise.',
+    'Quand je pense à ce qui va changer, je… attends.',
   ])('keeps legitimate speech: %s', speech => {
     const out = say(speech);
     expect(out.replace(/…$/, '')).toBe(speech.replace(/…$/, ''));
@@ -95,6 +114,11 @@ describe('stripTrailingGarble leaves the hang-up marker (removed by endCallMarke
     'Écoute, j\'ai plus envie de discuter avec toi. [END_CALL].',
   ])('%s', text => {
     expect(stripTrailingGarble(text)).toBe(text);
+  });
+  it.each(['en', 'de'] as const)('keeps a word after a suspension outside French (%s)', locale => {
+    for (const text of ['I went back… check…', 'Ich ging zurück… geschniegelt…', 'Er sagte… schön…']) {
+      expect(stripTrailingGarble(text, locale)).toBe(text);
+    }
   });
 });
 describe('P1 private intent and safe speech', () => {

@@ -2,6 +2,8 @@ import { guardCharacterResponse, type CharacterExecutionContext } from './charac
 import { AVA_CHARACTER_REGISTRY } from './characterRegistry';
 import { CHARACTER_NAME_RULE, normalizeCharacterNames } from './characterNames';
 import { getLexicon } from '@/services/lexicon';
+import { getSessionLocale } from './locale/runtime';
+import { DEFAULT_LOCALE, type Locale } from './locale/locales';
 import { localizeHangUpLine, stripEndCallMarker, stripPartialEndCallMarker } from './endCallMarker';
 import { RESPONSE_TARGET_WORDS } from '@/agents/responseHook';
 import { enforceGravity } from '@/agents/gravity';
@@ -186,9 +188,14 @@ function hasOpenQuote(text: string): boolean {
  * after a single « . » and one space, then suspended or unpunctuated — a sentence never restarts in lower case
  * in French, English or German, while « Je… », « Mais... » or « … c'est vide » keep their capital or follow a
  * suspension; (d) one token carrying « _ », which no spoken word has. The hang-up marker « [END_CALL] » is not a
- * stray token: `endCallMarker.ts` removes it first. Returns the text without that tail.
+ * stray token: `endCallMarker.ts` removes it first.
+ * 27 Dec 2026 (check after publication, 2 heard replies of 547 since 21 Dec: « de moi. 天天中彩票qq… »,
+ * « je n’arrive pas à… geschniegelt… »): also (e) one token holding any letter outside the Latin script, even
+ * mixed with Latin letters — 4 such endings in 3949 replies, all stray; (f) in a French session (the default language) only, one
+ * lower-case word after a suspension that holds a letter group foreign to spoken French (sch, ck, tz, ß, ä, ö, å,
+ * ø, ñ) — « …protéger. », « … voilà. », « … attends. » or « … Lise. » keep their word. Returns the text without that tail.
  */
-export function stripTrailingGarble(text: string): string {
+export function stripTrailingGarble(text: string, locale: Locale = getSessionLocale()): string {
   const body = text.trimEnd();
   const suffix = /[.!?…]*$/.exec(body)![0];
   const match = /^([^]*[.!?…][»”"“]?)([^.!?…]+)$/u.exec(body.slice(0, body.length - suffix.length));
@@ -200,7 +207,10 @@ export function stripTrailingGarble(text: string): string {
   const gluedWord = /\p{L}{2}[.!?]$/u.test(kept) && lowerWord.test(tail) && suspendedOrBare;
   const spacedWord = /\p{L}{2}\.$/u.test(kept) && /^ \S/u.test(tail) && lowerWord.test(tail.slice(1)) && suspendedOrBare;
   const underscoreToken = /^\s?[\p{L}\p{N}_]*_[\p{L}\p{N}_]*$/u.test(tail);
-  return otherScript || gluedWord || spacedWord || underscoreToken ? kept : text;
+  const mixedScriptToken = /^\s?\S+$/u.test(tail) && /[^\P{L}\p{Script=Latin}]/u.test(tail);
+  const foreignAfterSuspension = locale === DEFAULT_LOCALE && /(?:…|\.\.)$/u.test(kept) && /^ \S/u.test(tail)
+    && lowerWord.test(tail.slice(1)) && /sch|ck|tz|[ßäöåøñ]/u.test(tail) && suspendedOrBare;
+  return otherScript || gluedWord || spacedWord || underscoreToken || mixedScriptToken || foreignAfterSuspension ? kept : text;
 }
 
 export class ResponseIntentParser {
