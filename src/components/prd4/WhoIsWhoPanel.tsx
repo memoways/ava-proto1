@@ -11,14 +11,16 @@ interface Family {
 }
 
 /**
- * Names and links as written in the Notion task « Ajouter un panneau « Qui est qui ? » » (Romed). Nothing is added
- * here; who is protogyne is left out on purpose: it would tell the story to a player who has not seen the film.
+ * Names and links as written in the Notion task « Ajouter un panneau « Qui est qui ? » » (Romed). Nothing is added here.
  */
 const FAMILIES: readonly Family[] = [
   { parents: ["Emma", "Max"], children: ["Ava", "Léo", "Mona"] },
   { parents: ["Anne", "Peter"], children: ["Louise"], sister: { of: "Peter", name: "Lise" } },
   { parents: ["Agotha", "Philippe"], children: ["Karine"] },
 ];
+
+/** Said next to the name, as in Romed's list (his decision, 27 December 2026). */
+const PROTOGYNES: ReadonlySet<string> = new Set(["Mona", "Lise", "Karine"]);
 
 interface Props {
   /** Touch screens: 44 px targets. */
@@ -35,6 +37,7 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
   const panel = useRef<HTMLElement>(null);
   const id = useId();
   const uiText = useUiText();
+  const label = (name: string) => (PROTOGYNES.has(name) ? uiText("whoIsWho.protogyne", { name }) : name);
 
   useEffect(() => {
     if (!open) return;
@@ -98,9 +101,9 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
               <li key={first} className="py-3 last:pb-0">
                 <p className="font-medium text-foreground">{uiText("whoIsWho.couple", { first, second })}</p>
                 <p className="mt-1 text-sm text-foreground/80">
-                  {uiText(children.length > 1 ? "whoIsWho.children" : "whoIsWho.child", { names: children.join(", ") })}
+                  {uiText(children.length > 1 ? "whoIsWho.children" : "whoIsWho.child", { names: children.map(label).join(", ") })}
                 </p>
-                {sister ? <p className="mt-1 text-sm text-foreground/80">{uiText("whoIsWho.sister", sister)}</p> : null}
+                {sister ? <p className="mt-1 text-sm text-foreground/80">{uiText("whoIsWho.sister", { of: sister.of, name: label(sister.name) })}</p> : null}
               </li>
             ))}
           </ul>

@@ -279,6 +279,7 @@ export const UI_CATALOG = {
   "whoIsWho.children": { fr: "Enfants : {names}", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO },
   "whoIsWho.child": { fr: "Enfant : {names}", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO, note: "Un seul enfant." },
   "whoIsWho.sister": { fr: "Sœur de {of} : {name}", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO },
+  "whoIsWho.protogyne": { fr: "{name} (protogyne)", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO, note: "Après un prénom de la liste : Mona, Lise, Karine." },
 
   "questionnaire.eyebrow": { fr: "Feedback", screen: QUESTIONNAIRE_SCREEN, file: QUESTIONNAIRE },
   "questionnaire.title": { fr: "Ton retour sur l'expérience", screen: QUESTIONNAIRE_SCREEN, file: QUESTIONNAIRE },
