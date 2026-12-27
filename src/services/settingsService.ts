@@ -809,6 +809,8 @@ export interface GameplaySettings {
    * « Terminer l'appel » or the shortcut without one marks the close abrupt. Read when a session starts.
    */
   CALL_FAREWELL_PHRASES: string[];
+  /** « Qui est qui ? »: a button of the call screen opens the families of the film. Off by default. Read when a session starts. */
+  SHOW_WHO_IS_WHO: boolean;
   /** Speech crescendo: sentences, words and exchanges of each opening stage (`speechPace.ts`). */
   SPEECH_PACE: SpeechPaceSettings;
 }
@@ -862,6 +864,7 @@ const gameplayDefaults: GameplaySettings = {
   VOICE_STREAMED_LLM: false,
   CALL_SHORTCUT_AFTER_EXCHANGES: CALL_SHORTCUT_DEFAULT_EXCHANGES,
   CALL_FAREWELL_PHRASES: [...DEFAULT_CALL_FAREWELL_PHRASES],
+  SHOW_WHO_IS_WHO: false,
   SPEECH_PACE: { ...DEFAULT_SPEECH_PACE },
 };
 
@@ -885,6 +888,7 @@ export function getGameplaySettings(): GameplaySettings {
         RAG_QUERY_FUSION: parsed.RAG_QUERY_FUSION === true,
         CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(parsed.CALL_SHORTCUT_AFTER_EXCHANGES),
         CALL_FAREWELL_PHRASES: normalizeCallFarewellPhrases(parsed.CALL_FAREWELL_PHRASES),
+        SHOW_WHO_IS_WHO: parsed.SHOW_WHO_IS_WHO === true,
         SPEECH_PACE: normalizeSpeechPace(parsed.SPEECH_PACE),
         QUESTIONNAIRE_MODE: normalizeQuestionnaireMode(parsed.QUESTIONNAIRE_MODE),
       };
@@ -904,6 +908,7 @@ export async function loadGameplaySettingsFromDB(): Promise<GameplaySettings> {
     RAG_QUERY_FUSION: loaded.RAG_QUERY_FUSION === true,
     CALL_SHORTCUT_AFTER_EXCHANGES: normalizeCallShortcutExchanges(loaded.CALL_SHORTCUT_AFTER_EXCHANGES),
     CALL_FAREWELL_PHRASES: normalizeCallFarewellPhrases(loaded.CALL_FAREWELL_PHRASES),
+    SHOW_WHO_IS_WHO: loaded.SHOW_WHO_IS_WHO === true,
     SPEECH_PACE: normalizeSpeechPace(loaded.SPEECH_PACE),
     QUESTIONNAIRE_MODE: normalizeQuestionnaireMode(loaded.QUESTIONNAIRE_MODE),
   };

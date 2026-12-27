@@ -171,6 +171,20 @@ export default function GameMasterConfigTab() {
 
         <div className="flex items-center justify-between gap-4 rounded-md bg-muted/40 p-3">
           <div>
+            <p className="text-sm font-medium">Panneau « Qui est qui ? »</p>
+            <p className="text-xs text-muted-foreground">
+              Activé, un bouton de l’écran d’appel ouvre et referme la liste des familles. L’appel continue. Lu au début de chaque partie.
+            </p>
+          </div>
+          <Switch
+            checked={gameplay.SHOW_WHO_IS_WHO}
+            onCheckedChange={(checked) => setGameplay((current) => ({ ...current, SHOW_WHO_IS_WHO: checked }))}
+            aria-label="Panneau « Qui est qui ? »"
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-4 rounded-md bg-muted/40 p-3">
+          <div>
             <p className="text-sm font-medium">Questionnaire conversationnel (à la voix)</p>
             <p className="text-xs text-muted-foreground">
               Activé, le questionnaire final devient un échange court : une dimension à la fois, réponse à la voix ou au clavier, une relance au plus, note confirmée. Désactivé, le formulaire PRD4 reste affiché.

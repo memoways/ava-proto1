@@ -103,6 +103,23 @@ describe("Appel & rythme, nouvel admin", () => {
     expect(screen.queryByLabelText("Durée maximale de l’appel")).toBeNull();
   });
 
+  it("allume le panneau « Qui est qui ? », éteint par défaut, comme l'admin actuel", async () => {
+    const label = "Panneau « Qui est qui ? »";
+    await open();
+    expect(field(label)).not.toBeChecked();
+    fireEvent.click(field(label));
+    await saveFromBar();
+    const mine = row();
+    expect(mine).toEqual({ ...stored, SHOW_WHO_IS_WHO: true });
+
+    cleanup();
+    reset();
+    renderAdmin(<GameMasterConfigTab />);
+    fireEvent.click(await screen.findByRole("switch", { name: label }));
+    await saveFromBar();
+    expect(row()).toEqual(mine);
+  });
+
   it("garde le brouillon quand l'enregistrement est refusé", async () => {
     await open();
     change("Durée maximale de l’appel", "900");

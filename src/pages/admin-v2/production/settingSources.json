@@ -78,6 +78,7 @@
 ["Échanges avant le raccourci d’appel","ava_gameplay_settings","CALL_SHORTCUT_AFTER_EXCHANGES"],
 ["Formules d’au revoir","ava_gameplay_settings","CALL_FAREWELL_PHRASES"],
 ["Questionnaire à la fin","ava_gameplay_settings","SHOW_QUESTIONNAIRE"],
+["Panneau « Qui est qui ? »","ava_gameplay_settings","SHOW_WHO_IS_WHO"],
 ["Questionnaire à la voix","ava_gameplay_settings","QUESTIONNAIRE_MODE"],
 ["Micro toujours ouvert","ava_gameplay_settings","VOICE_HANDS_FREE.enabled"],
 ["Silence avant la réponse","ava_gameplay_settings","VOICE_HANDS_FREE.endOfSpeechMs"],

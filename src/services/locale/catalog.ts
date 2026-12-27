@@ -43,6 +43,7 @@ const CHARACTERS = "src/components/prd4/CharacterSelectScreen.tsx";
 const CALLING = "src/components/prd4/CallingMaxScreen.tsx";
 const LINE_BUSY = "src/components/prd4/LineBusyScreen.tsx";
 const CONVERSATION = "src/components/prd4/ConversationScreen.tsx";
+const WHO_IS_WHO = "src/components/prd4/WhoIsWhoPanel.tsx";
 const QUESTIONNAIRE = "src/components/prd4/QuestionnaireScreenPRD4.tsx";
 const THANKS = "src/components/ThanksScreen.tsx";
 const PRIVACY = "src/pages/Privacy.tsx";
@@ -271,6 +272,13 @@ export const UI_CATALOG = {
   "conversation.liveVideo": { fr: "Flux vidéo en direct de {name}", screen: CONVERSATION_SCREEN, file: CONVERSATION, note: NAME },
   "conversation.videoConnecting": { fr: "Connexion vidéo…", screen: CONVERSATION_SCREEN, file: CONVERSATION },
   "conversation.voiceMode": { fr: "Mode voix", screen: CONVERSATION_SCREEN, file: CONVERSATION, note: "La vidéo du personnage est coupée, la voix continue." },
+
+  "whoIsWho.title": { fr: "Qui est qui ?", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO, note: "Bouton et titre du panneau des familles." },
+  "whoIsWho.close": { fr: "Fermer", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO, note: "Lu par les lecteurs d'écran." },
+  "whoIsWho.couple": { fr: "{first} et {second}", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO, note: "Deux parents." },
+  "whoIsWho.children": { fr: "Enfants : {names}", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO },
+  "whoIsWho.child": { fr: "Enfant : {names}", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO, note: "Un seul enfant." },
+  "whoIsWho.sister": { fr: "Sœur de {of} : {name}", screen: CONVERSATION_SCREEN, file: WHO_IS_WHO },
 
   "questionnaire.eyebrow": { fr: "Feedback", screen: QUESTIONNAIRE_SCREEN, file: QUESTIONNAIRE },
   "questionnaire.title": { fr: "Ton retour sur l'expérience", screen: QUESTIONNAIRE_SCREEN, file: QUESTIONNAIRE },

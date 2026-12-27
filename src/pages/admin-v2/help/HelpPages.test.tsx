@@ -119,7 +119,8 @@ describe("Schéma d'un appel", () => {
     expect(detail.getByText("3 / 7")).toBeInTheDocument();
   });
 
-  it("montre chaque bloc de l'architecture, et suit un flux", () => {
+  // Opens every block one by one: 1 s on a Mac, up to 5 s on a slow CI runner (the default limit).
+  it("montre chaque bloc de l'architecture, et suit un flux", { timeout: 15_000 }, () => {
     renderAdmin(<CallDiagramPage />);
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Architecture technique" }), { button: 0 });
     const map = within(screen.getByRole("region", { name: "Suivre un flux" }));

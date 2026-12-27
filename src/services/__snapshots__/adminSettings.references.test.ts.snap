@@ -485,6 +485,7 @@ exports[`références : ce que l'admin actuel enregistre > ava_gameplay_settings
       "RAG_SUMMARY_EVERY_N_TURNS": 4,
       "RAG_TOP_K": 3,
       "SHOW_QUESTIONNAIRE": true,
+      "SHOW_WHO_IS_WHO": false,
       "SPEECH_PACE": {
         "accountMaxSentences": 8,
         "accountWords": 70,
@@ -568,6 +569,7 @@ exports[`références : ce que l'admin actuel enregistre > ava_gameplay_settings
       "RAG_SUMMARY_EVERY_N_TURNS": 4,
       "RAG_TOP_K": 3,
       "SHOW_QUESTIONNAIRE": true,
+      "SHOW_WHO_IS_WHO": false,
       "SPEECH_PACE": {
         "accountMaxSentences": 8,
         "accountWords": 70,
@@ -651,6 +653,7 @@ exports[`références : ce que l'admin actuel enregistre > ava_gameplay_settings
       "RAG_SUMMARY_EVERY_N_TURNS": 4,
       "RAG_TOP_K": 5,
       "SHOW_QUESTIONNAIRE": true,
+      "SHOW_WHO_IS_WHO": false,
       "SPEECH_PACE": {
         "accountMaxSentences": 8,
         "accountWords": 70,

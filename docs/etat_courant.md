@@ -1,8 +1,14 @@
-**Fins de réplique parasites, deuxième correction (27 décembre, code seulement, non publié)** : contrôle après la
+**Panneau « Qui est qui ? » (27 décembre, éteint, non publié)** : pendant l'appel, un bouton ouvre et referme la liste des trois familles, en
+texte. Réglage « Panneau « Qui est qui ? » » dans Appel & rythme, éteint partout. Restent à décider par Romed : la mention « protogyne » (non
+affichée) et les portraits ; à faire dès la publication : traduire
+ses six textes, sinon l'admin signale les langues publiques comme incomplètes (sans effet pour les joueurs). **Publication : accord d'Ulrich requis, après le 29.**
+[Plan](plan_panneau_qui_est_qui.md) · [tâche](https://app.notion.com/p/ebd62322e59583f19fbf0106c10f26ce).
+
+**Fins de réplique parasites, deuxième correction (27 décembre, publié le soir même, `984ebe70`)** : contrôle après la
 publication du 20 : 2 fins parasites sur 547 réponses depuis le 21 (`ce019fea` tour 11, `e38cd277` tour 8), de formes
 non couvertes. Le filtre retire maintenant aussi un mot à lettres non latines mêlées de latin et, en français, un mot
 étranger après « … » (`sch`, `ck`, `tz`, `ß`…). Historique : 10 parasites retirés, aucune réplique légitime touchée.
-« Jiova » (2 fois, majuscule) n'est pas traité. **Publication : accord d'Ulrich requis.**
+« Jiova » (2 fois, majuscule) n'est pas traité.
 [Constat](plan_fins_de_replique_parasites.md#contrôle-après-publication-et-deuxième-correction-27-décembre-2026) ·
 [reprise](prompt_reprise_fins_de_replique_parasites.md).
 

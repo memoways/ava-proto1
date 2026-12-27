@@ -3008,6 +3008,57 @@ test("micro ouvert d'office (C1, lot 1) : ouvert après l'accueil, coupé par le
   await page.getByRole("button", { name: "Terminer l'appel", exact: true }).click();
 });
 
+for (const { name, path, width, height, target } of [
+  { name: "ordinateur", path: "/", width: 1280, height: 720, target: 36 },
+  { name: "tablette", path: "/?ecran=tablette", width: 834, height: 1112, target: 44 },
+  { name: "téléphone", path: "/?ecran=telephone", width: 390, height: 664, target: 44 },
+  { name: "téléphone couché", path: "/?ecran=telephone", width: 844, height: 390, target: 44 },
+]) test(`« Qui est qui ? » (${name}) : ouvert et refermé au clavier pendant l'appel, le micro reste ouvert`, async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width, height });
+  const fakes = await installNetworkFakes(page, ["Bonjour Max, je t'écoute."], { handsFree: true, ttsSuccess: true, characterOpenings: true, characterPortraits: true,
+    extraSettings: { ava_gameplay_settings: { TIMEOUT_SECONDS: 930, VOICE_HANDS_FREE: { enabled: true }, SHOW_WHO_IS_WHO: true } } });
+  await page.route("**/__l5e/assets-v1/**", route => route.fulfill({ path: "public/assets/max-bg.jpg", contentType: "image/jpeg" }));
+  await startCharacterConversation(page, "Max", path);
+  const opener = page.getByRole("button", { name: "Qui est qui ?", exact: true });
+  const panel = page.getByRole("region", { name: "Qui est qui ?" });
+  await opener.focus();
+  // Space opens the panel; it must not also talk or cut the microphone, its other use on this screen.
+  await page.keyboard.press("Space");
+  await expect(panel).toContainText("Agotha et Philippe");
+  await expectMicOpenedByItself(page);
+  await expect.poll(fakes.getMaxTurnCount, { timeout: 10_000 }).toBe(1);
+  const close = panel.getByRole("button", { name: "Fermer" });
+  const inside = (await panel.boundingBox())!;
+  expect(inside.x).toBeGreaterThanOrEqual(0);
+  expect(inside.x + inside.width).toBeLessThanOrEqual(width);
+  for (const button of [opener, close]) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(target);
+  // Nothing of the call is drawn over the panel (the portrait, on a phone).
+  expect(await panel.evaluate((element) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return [0.1, 0.3, 0.5, 0.7, 0.9].every((x) => [0.1, 0.3, 0.5, 0.7, 0.9].every((y) =>
+      element.contains(document.elementFromPoint(left + width * x, top + height * y))));
+  })).toBe(true);
+  // The controls of the call stay in reach under the open panel.
+  for (const label of ["Couper le micro", "Terminer l'appel"]) {
+    const box = (await page.getByRole("button", { name: label, exact: true }).boundingBox())!;
+    expect(box.y >= inside.y + inside.height || box.x + box.width <= inside.x || box.y + box.height <= inside.y).toBe(true);
+  }
+  await page.screenshot({ path: testInfo.outputPath("qui-est-qui.png"), animations: "disabled" });
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await expect(page.getByRole("button", { name: "Couper le micro" })).toBeVisible();
+  // With the mouse, the space bar goes back to the microphone once the panel is closed.
+  await opener.click();
+  await close.click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Couper le micro" })).toBeEnabled({ timeout: 10_000 });
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Activer le micro" })).toBeVisible();
+  await expect(panel).toHaveCount(0);
+});
+
 /** From the video to the grid, the microphone step being done. */
 async function throughTeaser(page: Page) {
   await page.getByRole("button", { name: /Passer/ }).click();
