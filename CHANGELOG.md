@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Fins de réplique parasites, deuxième correction] — 2026-12-27
+
+### Corrigé
+- Contrôle après la publication du 20 décembre : 2 fins parasites sur 547 réponses (« …de moi. 天天中彩票qq… »,
+  « …je n’arrive pas à… geschniegelt… »). Max et Emma ne les disent plus et elles ne sont plus enregistrées.
+- La fin retirée : un mot qui contient une lettre hors de l'écriture latine, même mêlée de latin ; en partie
+  française, un mot en minuscule après « … » avec un groupe de lettres étranger au français (`sch`, `ck`, `tz`, `ß`,
+  `ä`, `ö`, `å`, `ø`, `ñ`).
+- Sur tout l'historique : 10 parasites retirés, aucune des 35 autres fins de même forme touchée ; `[END_CALL]` intact.
+  Aucun réglage, consigne ni fiche modifié. [Constat](docs/plan_fins_de_replique_parasites.md).
+
 ## [Mot de passe du site public sur le Cockpit] — 2026-12-26
 
 ### Modifié

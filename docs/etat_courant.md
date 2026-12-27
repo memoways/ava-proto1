@@ -1,3 +1,11 @@
+**Fins de réplique parasites, deuxième correction (27 décembre, code seulement, non publié)** : contrôle après la
+publication du 20 : 2 fins parasites sur 547 réponses depuis le 21 (`ce019fea` tour 11, `e38cd277` tour 8), de formes
+non couvertes. Le filtre retire maintenant aussi un mot à lettres non latines mêlées de latin et, en français, un mot
+étranger après « … » (`sch`, `ck`, `tz`, `ß`…). Historique : 10 parasites retirés, aucune réplique légitime touchée.
+« Jiova » (2 fois, majuscule) n'est pas traité. **Publication : accord d'Ulrich requis.**
+[Constat](plan_fins_de_replique_parasites.md#contrôle-après-publication-et-deuxième-correction-27-décembre-2026) ·
+[reprise](prompt_reprise_fins_de_replique_parasites.md).
+
 **Mot de passe du site public déplacé sur le Cockpit (26 décembre, interface seulement, publié)** : demandé par Ulrich. Le champ
 n'est plus dans « Technique avancée » de l'admin classique ni dans « Accès & invitations » (un renvoi le remplace) ; il est sur le **Cockpit**
 du nouvel admin (`/admin/cockpit?admin=v2`), modifiable en production seulement. **L'admin classique ne permet plus de le changer.**

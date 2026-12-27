@@ -65,3 +65,34 @@ with r as (select e->>'content' c from sessions s, jsonb_array_elements(s.conver
   where s.started_at >= '2026-12-21' and jsonb_typeof(s.conversation_log)='array' and e->>'role' in ('max','emma'))
 select right(c, 60) from r where c ~ '[.!?…»”"“]\s?[^\s.!?…]+[.!?…]*\s*$';
 ```
+
+## Contrôle après publication et deuxième correction (27 décembre 2026)
+
+**Contrôle** (lecture seule) : 547 réponses de Max et Emma dans 35 sessions depuis le 21 décembre. Deux fins parasites
+sont passées, dites et enregistrées (`content`, `delivery.generated` et `delivery.delivered` identiques) :
+
+| Session | Date | Personnage, tour | Fin | Forme |
+| --- | --- | --- | --- | --- |
+| `ce019fea` | 21 déc., sandbox-ulrich | Max, tour 11 | « …compris de moi. 天天中彩票qq… » | écriture chinoise mêlée de latin |
+| `e38cd277` | 25 déc., sandbox-ulrich, Luna | Max, tour 8 | « …je n’arrive pas à… geschniegelt… » | mot étranger après « … » |
+
+Cas douteux, non traité : « …sans hésitation. Jiova… » (`03ce9350`, Emma, tour 21) et « …je n’arrive pas à… Jiova. »
+(`70b1b56f`, tour 7). Le mot est absent du dépôt, mais une majuscule ne le distingue pas d'un prénom (« Puis… Lise. »).
+
+**Cause** : le filtre du 20 décembre exige, pour (a), une fin sans aucune lettre latine, et pour (c), un « . » simple
+avant le mot. Un mot en minuscule après « … » est souvent légitime (« … voilà. », « … protéger. », « … attends. »).
+
+**Correction** (`stripTrailingGarble`, code seulement) :
+- (e) un seul mot qui contient une lettre hors de l'écriture latine, même mêlée à des lettres latines ;
+- (f) en partie française seulement, un mot en minuscule après « … » ou « .. », suspendu ou sans ponctuation, qui
+  contient un groupe étranger au français parlé : `sch`, `ck`, `tz`, `ß`, `ä`, `ö`, `å`, `ø`, `ñ`. La langue vient de
+  `getSessionLocale()` ; en anglais et en allemand rien ne change.
+
+**Vérification** : les 45 fins de forme « ponctuation + un mot » et toutes les fins à lettres non latines de tout
+l'historique (3949 réponses) passées dans la fonction : 10 parasites retirés, aucune des 35 autres touchée (dont
+`[END_CALL]…`, « Lise », « voilà », « protéger », les deux « Jiova »). Tests : les deux cas réels et des variantes,
+les 11 fins légitimes « … mot » entendues en français, et le mot gardé en anglais et en allemand.
+
+**Limites** : un mot étranger sans ces groupes de lettres (« … qa… » après « … ») passerait encore. Un mot français
+rare après « … » qui les contient (« schéma », « stock ») serait retiré : aucun cas observé. Rien n'est actif avant
+publication Lovable (accord d'Ulrich).
