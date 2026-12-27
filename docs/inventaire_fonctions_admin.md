@@ -246,7 +246,7 @@ Lus dans le code le 23 décembre, **non reproduits dans l'app**, non corrigés i
 | Champs non récupérés | Message | `pages/Admin.tsx:842` |
 | Total et durée | Chiffre ou état | `pages/Admin.tsx:857` |
 
-### Appel & rythme (15)
+### Appel & rythme (16)
 
 | Fonction | Nature | Fichier d'origine |
 |---|---|---|

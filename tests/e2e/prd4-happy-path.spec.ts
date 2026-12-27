@@ -3049,6 +3049,14 @@ for (const { name, path, width, height, target } of [
   await expect(panel).toHaveCount(0);
   await expect(opener).toBeFocused();
   await expect(page.getByRole("button", { name: "Couper le micro" })).toBeVisible();
+  // With the mouse, the space bar goes back to the microphone once the panel is closed.
+  await opener.click();
+  await close.click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Couper le micro" })).toBeEnabled({ timeout: 10_000 });
+  await page.keyboard.press("Space");
+  await expect(page.getByRole("button", { name: "Activer le micro" })).toBeVisible();
+  await expect(panel).toHaveCount(0);
 });
 
 /** From the video to the grid, the microphone step being done. */

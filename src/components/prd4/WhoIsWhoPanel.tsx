@@ -32,20 +32,17 @@ interface Props {
 export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const id = useId();
   const uiText = useUiText();
-
-  const close = () => {
-    setOpen(false);
-    button.current?.focus();
-  };
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      // Only from inside the panel: never take the focus of a field typed in elsewhere.
+      if (panel.current?.contains(document.activeElement)) button.current?.focus();
       setOpen(false);
-      button.current?.focus();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -58,7 +55,12 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
         type="button"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        onClick={() => setOpen((shown) => !shown)}
+        onClick={(event) => {
+          setOpen((shown) => !shown);
+          // Mouse or finger (`detail` > 0): leave the button, or the space bar would open the panel again instead of
+          // talking. The keyboard keeps its place.
+          if (event.detail > 0) event.currentTarget.blur();
+        }}
         className={cn(
           "flex items-center gap-2 rounded-full border border-border/40 bg-background/60 px-3 py-2 text-sm text-foreground/80 backdrop-blur-md transition-colors hover:bg-background/80 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
           touchTargets && "min-h-11 px-4",
@@ -69,6 +71,7 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
       </button>
       {open ? (
         <section
+          ref={panel}
           id={id}
           aria-label={uiText("whoIsWho.title")}
           className="absolute inset-x-4 top-full z-20 mt-2 max-h-[max(12rem,calc(100svh-20rem))] overflow-y-auto rounded-2xl border border-border/40 bg-background/90 p-4 text-left shadow-xl backdrop-blur-md sm:left-auto sm:w-72 md:right-6"
@@ -78,7 +81,10 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
             <button
               type="button"
               aria-label={uiText("whoIsWho.close")}
-              onClick={close}
+              onClick={(event) => {
+                if (event.detail === 0) button.current?.focus();
+                setOpen(false);
+              }}
               className={cn(
                 "-mr-2 -mt-2 flex shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
                 touchTargets ? "h-11 w-11" : "h-9 w-9",

@@ -1,6 +1,7 @@
 **Panneau « Qui est qui ? » (27 décembre, éteint, non publié)** : pendant l'appel, un bouton ouvre et referme la liste des trois familles, en
 texte. Réglage « Panneau « Qui est qui ? » » dans Appel & rythme, éteint partout. Restent à décider par Romed : la mention « protogyne » (non
-affichée) et les portraits ; à faire avant de l'allumer en anglais ou en allemand : la traduction. **Publication : accord d'Ulrich requis, après le 29.**
+affichée) et les portraits ; à faire dès la publication : traduire
+ses six textes, sinon l'admin signale les langues publiques comme incomplètes (sans effet pour les joueurs). **Publication : accord d'Ulrich requis, après le 29.**
 [Plan](plan_panneau_qui_est_qui.md) · [tâche](https://app.notion.com/p/ebd62322e59583f19fbf0106c10f26ce).
 
 **Fins de réplique parasites, deuxième correction (27 décembre, publié le soir même, `984ebe70`)** : contrôle après la

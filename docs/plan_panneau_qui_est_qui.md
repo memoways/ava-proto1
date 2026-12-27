@@ -9,6 +9,7 @@ développé **éteint**, en texte, sans portraits, sans rien publier.
 - **Ce qu'il voit** : un bouton « Qui est qui ? » près du chrono. Il ouvre et referme une liste de trois familles.
 - **L'appel continue** : aucun voile, aucun focus bloqué. Micro, voix et « Terminer l'appel » restent utilisables.
 - **Clavier** : le bouton s'ouvre à la barre Espace sans couper le micro ; Échap ferme et rend la main au bouton.
+  À la souris ou au doigt, la barre Espace revient au micro.
 - **Vidéos** : bouton et panneau se rangent quand une vidéo couvre l'écran.
 - **Mode commentaire** : note et commentaire de test s'affichent au-dessus du panneau.
 - **Interrupteur** : « Panneau « Qui est qui ? » », page Appel & rythme (deux admins), `ava_gameplay_settings` ›
@@ -20,7 +21,9 @@ développé **éteint**, en texte, sans portraits, sans rien publier.
 - **« Protogyne »** : la tâche le note pour Mona, Lise et Karine. Pas affiché : cela peut révéler l'histoire. À décider par Romed.
 - **Portraits** : les images ne sont pas choisies.
 - **Anglais et allemand** : les six textes sont dans le catalogue, sans traduction. Une partie en anglais ou en allemand les verrait
-  en français. À traduire avant d'allumer le panneau dans ces langues.
+  en français. À traduire avant d'allumer le panneau dans ces langues. **Dès la publication, même éteint** : ces six textes comptent
+  dans le contrôle des langues de l'admin. Une langue publique y sera signalée incomplète, une autre ne pourra pas être ouverte.
+- **Seconde partie sans recharger la page** : elle garde la valeur lue au chargement, comme les réglages voisins.
 - Aucune base, fonction serveur ni consigne de personnage modifiée. Les personnages ne savent pas que le panneau existe.
 
 ## Pour l'allumer

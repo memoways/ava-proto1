@@ -50,9 +50,31 @@ describe("« Qui est qui ? »", () => {
     expect(panel()).toBeNull();
     expect(opener()).toHaveFocus();
     fireEvent.click(opener());
+    screen.getByRole("button", { name: "Fermer" }).focus();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(panel()).toBeNull();
     expect(opener()).toHaveFocus();
+  });
+
+  it("à la souris, laisse la barre Espace au micro", () => {
+    const onPTTPress = vi.fn();
+    render(<ConversationScreen {...props} onPTTPress={onPTTPress} whoIsWho />);
+    opener().focus();
+    fireEvent.click(opener(), { detail: 1 });
+    expect(opener()).not.toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Fermer" }), { detail: 1 });
+    expect(opener()).not.toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { code: "Space", key: " " });
+    expect(onPTTPress).toHaveBeenCalledTimes(1);
+  });
+
+  it("ne prend pas le curseur d'un champ voisin quand Échap le ferme", () => {
+    render(<><ConversationScreen {...props} whoIsWho /><textarea aria-label="Commentaire" /></>);
+    fireEvent.click(opener(), { detail: 1 });
+    screen.getByLabelText("Commentaire").focus();
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(panel()).toBeNull();
+    expect(screen.getByLabelText("Commentaire")).toHaveFocus();
   });
 
   it("se range pendant une vidéo posée sur l'appel", () => {
