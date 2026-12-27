@@ -1,6 +1,6 @@
 **Panneau « Qui est qui ? » (27 décembre, éteint par défaut)** : pendant l'appel, un bouton ouvre et referme la liste des trois familles, en
 texte. Romed a tranché : « protogyne » s'affiche après Mona, Lise et Karine ; les portraits viendront, images à fournir. Traductions
-anglaise et allemande validées par Ulrich, sauf « (protogyne) ». **Publication autorisée par Ulrich le 27**, sans attendre le 29 :
+anglaise et allemande validées par Ulrich (sept textes). **Publication autorisée par Ulrich le 27**, sans attendre le 29 :
 l'état en ligne et celui des bacs à sable sont dans la tâche. Suite : essai sur téléphone et ordinateur, puis portraits.
 [Plan](plan_panneau_qui_est_qui.md) · [tâche](https://app.notion.com/p/ebd62322e59583f19fbf0106c10f26ce) · [reprise](prompt_reprise_qui_est_qui_lot_portraits.md).
 

@@ -8,7 +8,7 @@ Objectif : ajouter les douze portraits au panneau « Qui est qui ? », sans gên
 État au 27 décembre 2026 : panneau en texte sur main, éteint par défaut (ava_gameplay_settings › SHOW_WHO_IS_WHO), mention « protogyne » affichée. Code : src/components/prd4/WhoIsWhoPanel.tsx. État en ligne, réglage du bac à sable et traductions : tâche https://app.notion.com/p/ebd62322e59583f19fbf0106c10f26ce
 
 À faire :
-1. Première action : relire la tâche et demander à Ulrich où sont les douze images et le résultat de son essai (téléphone, ordinateur). S'il manque des images, dire lesquelles et s'arrêter. Ne générer aucune image sans son accord.
+1. Première action : relire la tâche et demander à Ulrich où sont les douze images et le résultat de son essai (téléphone, ordinateur). Demander aussi la réponse de Romed : Mona, Lise et Karine, avant ou après leur transformation ? S'il manque des images, dire lesquelles et s'arrêter. Ne générer aucune image sans son accord.
 2. Contrôler les images : format, cadrage et style du plan. Signaler les écarts à Ulrich.
 3. Ajouter les vignettes rondes, avec une version légère de chaque image. Le panneau reste lisible sur téléphone debout et couché, et ne couvre aucun bouton de l'appel. Une image absente laisse le nom seul.
 4. Tests, captures sans fenêtre visible, relecture par un sous-agent, PR, CI, fusion par la garde.

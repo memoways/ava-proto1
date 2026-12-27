@@ -1,6 +1,6 @@
 # Panneau « Qui est qui ? »
 
-Demande : [tâche Notion](https://app.notion.com/p/ebd62322e59583f19fbf0106c10f26ce). Choix d'Ulrich le 27 décembre 2026 :
+Demande : [tâche Notion](https://app.notion.com/p/ebd62322e59583f19fbf0106c10f26ce). Choix initial d'Ulrich le 27 décembre 2026 :
 développé **éteint**, en texte, sans portraits, sans rien publier.
 
 ## Cadrage
@@ -21,7 +21,7 @@ développé **éteint**, en texte, sans portraits, sans rien publier.
 - **« Protogyne » : affiché** (réponse de Romed, transmise par Ulrich). Le panneau dit « Mona (protogyne) », « Lise (protogyne) »,
   « Karine (protogyne) ». Texte `whoIsWho.protogyne`.
 - **Portraits : oui, images à venir.** Ulrich les génère ; format et prompt ci-dessous. Le panneau reste en texte d'ici là.
-- **Traductions : les douze premières sont validées par Ulrich.**
+- **Traductions : les sept textes sont validés par Ulrich**, en anglais et en allemand.
 - **Publication : accord d'Ulrich le 27 décembre**, sans attendre la fin des tests du 29. Panneau éteint partout.
 
 | Français | Anglais | Allemand |
@@ -32,11 +32,12 @@ développé **éteint**, en texte, sans portraits, sans rien publier.
 | Enfants : {names} | Children: {names} | Kinder: {names} |
 | Enfant : {names} | Child: {names} | Kind: {names} |
 | Sœur de {of} : {name} | {of}'s sister: {name} | Schwester von {of}: {name} |
-| {name} (protogyne) — **à valider** | {name} (protogyne) | {name} (protogyn) |
+| {name} (protogyne) | {name} (protogyne) | {name} (protogyn) |
 
 **Où elles sont enregistrées** : table `translations_global` (`scope` = `ui`, `field` = la clé), commune à toutes les sandboxes et à la
 production. L'admin écrit un brouillon, puis « Relu », puis « Validé ». Un texte garde le français dont il vient et son empreinte
 (`sourceHash`) : si le français change, il devient périmé. Les joueurs ne lisent que « Validé » ; les testeurs invités lisent aussi « Relu ».
+Tant qu'un texte publié n'est pas « Validé », l'admin signale la langue publique comme incomplète et refuse d'en ouvrir une autre.
 
 ## Portraits à fournir
 
@@ -47,8 +48,8 @@ Douze images : Emma, Max, Ava, Léo, Mona, Anne, Peter, Louise, Lise, Agotha, Ph
 - **Cadrage** : visage de face, centré, du haut des épaules au-dessus des cheveux. Yeux à 40 % de la hauteur, tête sur 60 % environ.
   La vignette sera **ronde et petite** (environ 56 px) : rien d'important dans les coins.
 - **Style** : celui du portrait actuel d'Emma (`src/assets/characters/emma.jpg`) : photo de film, fond sombre et flou, lumière douce de face.
-- **Source** : une image du film par personne. L'IA recadre et harmonise le fond et la lumière ; elle ne change ni le visage, ni l'âge, ni les vêtements.
-- **À décider par Romed** : Mona, Lise et Karine, avant ou après leur transformation ?
+- **Source** : une image du film par personne, déjà de face ou presque : de profil, l'IA inventerait le visage. L'IA recadre et harmonise le fond et la lumière ; elle ne change ni le visage, ni l'âge, ni les vêtements.
+- **À décider par Romed, avant de générer ces trois images** : Mona, Lise et Karine, avant ou après leur transformation ?
 
 Prompt, à utiliser avec l'image du film en référence, et le portrait d'Emma en référence de style si l'outil l'accepte :
 
