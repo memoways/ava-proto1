@@ -1,0 +1,105 @@
+/** « Qui est qui ? »: the families of the film, opened and closed during the call without touching it. */
+import { useEffect, useId, useRef, useState } from "react";
+import { Users, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useUiText } from "@/services/locale/uiText";
+
+interface Family {
+  parents: [string, string];
+  children: string[];
+  sister?: { of: string; name: string };
+}
+
+/**
+ * Names and links as written in the Notion task « Ajouter un panneau « Qui est qui ? » » (Romed). Nothing is added
+ * here; who is protogyne is left out on purpose: it would tell the story to a player who has not seen the film.
+ */
+const FAMILIES: readonly Family[] = [
+  { parents: ["Emma", "Max"], children: ["Ava", "Léo", "Mona"] },
+  { parents: ["Anne", "Peter"], children: ["Louise"], sister: { of: "Peter", name: "Lise" } },
+  { parents: ["Agotha", "Philippe"], children: ["Karine"] },
+];
+
+interface Props {
+  /** Touch screens: 44 px targets. */
+  touchTargets?: boolean;
+}
+
+/**
+ * The button, and the panel under the call header (its nearest positioned parent). Not a modal: no focus trap and no
+ * veil, so the microphone, the voice and every control of the call go on.
+ */
+export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const uiText = useUiText();
+
+  const close = () => {
+    setOpen(false);
+    button.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen((shown) => !shown)}
+        className={cn(
+          "flex items-center gap-2 rounded-full border border-border/40 bg-background/60 px-3 py-2 text-sm text-foreground/80 backdrop-blur-md transition-colors hover:bg-background/80 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          touchTargets && "min-h-11 px-4",
+        )}
+      >
+        <Users aria-hidden="true" className="h-4 w-4" />
+        {uiText("whoIsWho.title")}
+      </button>
+      {open ? (
+        <section
+          id={id}
+          aria-label={uiText("whoIsWho.title")}
+          className="absolute inset-x-4 top-full z-20 mt-2 max-h-[max(12rem,calc(100svh-20rem))] overflow-y-auto rounded-2xl border border-border/40 bg-background/90 p-4 text-left shadow-xl backdrop-blur-md sm:left-auto sm:w-72 md:right-6"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="font-serif text-lg text-foreground">{uiText("whoIsWho.title")}</h2>
+            <button
+              type="button"
+              aria-label={uiText("whoIsWho.close")}
+              onClick={close}
+              className={cn(
+                "-mr-2 -mt-2 flex shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                touchTargets ? "h-11 w-11" : "h-9 w-9",
+              )}
+            >
+              <X aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </div>
+          <ul className="divide-y divide-border/40">
+            {FAMILIES.map(({ parents: [first, second], children, sister }) => (
+              <li key={first} className="py-3 last:pb-0">
+                <p className="font-medium text-foreground">{uiText("whoIsWho.couple", { first, second })}</p>
+                <p className="mt-1 text-sm text-foreground/80">
+                  {uiText(children.length > 1 ? "whoIsWho.children" : "whoIsWho.child", { names: children.join(", ") })}
+                </p>
+                {sister ? <p className="mt-1 text-sm text-foreground/80">{uiText("whoIsWho.sister", sister)}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}

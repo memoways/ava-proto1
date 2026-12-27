@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Panneau « Qui est qui ? », éteint] — 2026-12-27
+
+### Ajouté
+- Pendant l'appel, un bouton « Qui est qui ? » ouvre et referme la liste des familles, en texte. L'appel continue.
+- Interrupteur dans **Appel & rythme** (deux admins), **éteint par défaut** : rien ne change pour les joueurs.
+
+### À savoir
+- La mention « protogyne » de la tâche n'est pas affichée (Romed décide). Ni portraits, ni traduction anglaise ou allemande.
+- Aucune base, fonction serveur ni consigne modifiée. Non publié. [Plan](docs/plan_panneau_qui_est_qui.md).
+
 ## [Fins de réplique parasites, deuxième correction] — 2026-12-27
 
 ### Corrigé

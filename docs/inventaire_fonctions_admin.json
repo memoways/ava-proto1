@@ -147,6 +147,7 @@
   {"id":"appel-au-revoir","page":"appel","sub":"gamemaster","kind":"setting","label":"Formules d'au revoir","file":"src/components/GameMasterConfigTab.tsx","lines":[[217,232]],"sids":["appel-formules-au-revoir"]},
   {"id":"appel-questionnaire","page":"appel","sub":"gamemaster","kind":"setting","label":"Questionnaire final","file":"src/components/GameMasterConfigTab.tsx","lines":[[240,253]],"sids":["appel-questionnaire-fin"]},
   {"id":"appel-questionnaire-v","page":"appel","sub":"gamemaster","kind":"setting","label":"Questionnaire à la voix","file":"src/components/GameMasterConfigTab.tsx","lines":[[254,270]],"sids":["appel-questionnaire-voix"]},
+  {"id":"appel-qui-est-qui","page":"appel","sub":"gamemaster","kind":"setting","label":"Panneau « Qui est qui ? »","file":"src/components/GameMasterConfigTab.tsx","lines":[[172,185]],"sids":["appel-qui-est-qui"],"elements":["champ : Panneau « Qui est qui ? »"]},
   {"id":"appel-mains-libres","page":"appel","sub":"gamemaster","kind":"setting","label":"Micro toujours ouvert","file":"src/components/GameMasterConfigTab.tsx","lines":[[271,293]],"sids":["appel-micro-ouvert"]},
   {"id":"appel-silence","page":"appel","sub":"gamemaster","kind":"setting","label":"Silence avant la réponse","file":"src/components/GameMasterConfigTab.tsx","lines":[[294,304]],"sids":["appel-silence-reponse"]},
   {"id":"appel-hesitation","page":"appel","sub":"gamemaster","kind":"setting","label":"Attente si hésitation","file":"src/components/GameMasterConfigTab.tsx","lines":[[305,314]],"sids":["appel-attente-hesitation"]},

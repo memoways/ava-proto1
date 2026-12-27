@@ -7,6 +7,7 @@ const GAMEPLAY: GameplaySettings = {
   MAX_PROMPT_VARIANT: "legacy",
   TIMEOUT_SECONDS: 300,
   SHOW_QUESTIONNAIRE: true,
+  SHOW_WHO_IS_WHO: false,
   QUESTIONNAIRE_MODE: "prd4",
   VOICE_INCREMENTAL_OUTPUT: false,
   VOICE_STREAMED_LLM: false,

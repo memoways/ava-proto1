@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { StreamingAvatarConnectionState } from "@/services/streamingAvatar";
 import { sliceConversationForCharacter } from "@/services/characterConversation";
 import { useUiText } from "@/services/locale/uiText";
+import WhoIsWhoPanel from "./WhoIsWhoPanel";
 import { videoShowsBlackHole } from "@/services/streamingAvatar/videoFrameGuard";
 
 interface Props {
@@ -69,6 +70,8 @@ interface Props {
    * saying is written over the image, and the status line becomes a readable capsule.
    */
   cinematicOverlay?: boolean;
+  /** « Qui est qui ? »: the button that opens the families. Put away while a video covers the screen. */
+  whoIsWho?: boolean;
 }
 
 const characterCapsuleClass = "flex min-h-14 w-full items-center gap-3 rounded-full border bg-background/60 px-3 py-2 text-left backdrop-blur-md";
@@ -101,6 +104,7 @@ const ConversationScreen = ({
   cinematicAnnounced = false,
   onIgnoreCinematic,
   cinematicOverlay = false,
+  whoIsWho = false,
 }: Props) => {
   // Le flux vidéo en direct est celui du personnage qui a ouvert l'appel. Pour tout
   // autre personnage, on n'affiche ni le flux, ni sa dernière image figée : sa photo.
@@ -275,6 +279,9 @@ const ConversationScreen = ({
     </div>
   ) : null;
 
+  // Its panel hangs from the header: that header then goes above the rest of the screen (`z-20`).
+  const whoIsWhoPanel = whoIsWho && !cinematicOverlay ? <WhoIsWhoPanel touchTargets={touchTargets} /> : null;
+
   const headerExtras = (
     <>
     {shortcutControls}
@@ -385,7 +392,7 @@ const ConversationScreen = ({
         }}
       >
         {/* Top left: call shortcut and cinematic capsule; top right: Terminer l'appel, timer below. */}
-        <header className="relative z-10 flex items-start justify-between gap-3 px-4 pt-4">
+        <header className={cn("relative z-10 flex items-start justify-between gap-3 px-4 pt-4", whoIsWho && "z-20")}>
           <div data-call-slot="characters" className="flex w-44 min-w-0 max-w-[60%] flex-col items-stretch gap-2">
             {headerExtras}
           </div>
@@ -403,6 +410,7 @@ const ConversationScreen = ({
             >
               {sessionTimeRemaining}
             </span>
+            {whoIsWhoPanel}
           </div>
         </header>
 
@@ -497,7 +505,7 @@ const ConversationScreen = ({
       />
 
       {/* HUD top */}
-      <header className="relative z-10 flex flex-wrap items-start justify-between gap-3 p-4 md:p-6">
+      <header className={cn("relative z-10 flex flex-wrap items-start justify-between gap-3 p-4 md:p-6", whoIsWho && "z-20")}>
         <div className="flex w-40 max-w-full flex-col items-stretch gap-2">
           <div data-character-capsule="current" className={cn(characterCapsuleClass, "border-border/40")}>
             <img src={portrait} alt={uiText("conversation.portrait", name)} className="h-8 w-8 rounded-full border border-border object-cover" />
@@ -522,6 +530,7 @@ const ConversationScreen = ({
         )}
         {/* Touch screens: Terminer on top, timer below (DOM order kept for desktop). */}
         <div className={cn("flex items-center gap-2", touchFirst && "flex-col-reverse items-end")}>
+          {whoIsWhoPanel}
           <span
             aria-label={uiText("conversation.timeLeft")}
             className="rounded-full border border-border/40 bg-background/60 px-3 py-2 font-mono text-xs text-foreground/70 backdrop-blur-md"

@@ -8,18 +8,18 @@ s'enregistrer et sa nouvelle place dans la [maquette V4](maquettes/admin_v4.html
 disparaît. Boutons, filtres, tableaux et graphiques : [inventaire des fonctions](inventaire_fonctions_admin.md).
 [Plan](plan_admin_v2.md).
 
-**494 réglages**, 401 autres blocs (listes, graphiques, boutons, messages), 48 clés d'enregistrement.
+**495 réglages**, 401 autres blocs (listes, graphiques, boutons, messages), 48 clés d'enregistrement.
 
 | Niveau d'affichage | Réglages |
 |---|---|
-| Essentiel | 64 |
+| Essentiel | 65 |
 | Fin | 211 |
 | Expert | 207 |
 | Test | 12 |
 
 | Portée | Réglages |
 |---|---|
-| environnement | 380 |
+| environnement | 381 |
 | bac à sable seulement | 43 |
 | commune à tous | 69 |
 | production seulement | 1 |
@@ -27,7 +27,7 @@ disparaît. Boutons, filtres, tableaux et graphiques : [inventaire des fonctions
 
 | Enregistrement | Réglages |
 |---|---|
-| brouillon | 448 |
+| brouillon | 449 |
 | version à publier | 25 |
 | tout de suite | 21 |
 
@@ -39,7 +39,7 @@ quelqu'un a changé la même chose entre-temps ; c'est le cas pour deux clés se
 « Environnement » : chaque bac à sable a sa valeur. Tant qu'il n'a rien enregistré, il suit la production : un changement en
 production le touche donc aussi.
 
-Les 494 réglages correspondent à 486 champs différents : quelques champs s'affichent à deux endroits.
+Les 495 réglages correspondent à 487 champs différents : quelques champs s'affichent à deux endroits.
 
 ## Ce qui est vérifié, et ce qui ne l'est pas
 
@@ -329,7 +329,7 @@ d'origine. ⚠ = point non vérifié.
 
 Autres blocs gardés : Recharger les personnages ; État du profil ; Neuf contrôles avant activation ; Activation bloquée ; Enregistrer les personnages actifs ; Accueils validés pour cette sandbox ; Aperçu du portrait ; Voix manquante ou différente ; Page Identifiants ; Ce qui sera joué, par appareil ; Exemple de répliques ; Réglages des voix ; Tempérament non lu ; Identifiants du service choisi ; Prochain appel sur ordinateur ; Limite de Nuance ; Radar de l'état de départ ; Texte envoyé au personnage ; Voir ce que reçoit le personnage ; Simuler un tour long ; Part de la fiche envoyée ; Couches des instructions ; Enregistrer le profil ; Liste des personnages ; Relire la fiche dans Notion ; Modifications locales écrasées ; Erreurs et champs non récupérés ; Dernier sync Notion ; Situation actuelle ; États de parole ; Relation compilée ; Aperçu du noyau rich_v2 ; Aperçu des sections envoyées ; Enregistrer la fiche ; Valable partout, production comprise ; Complet ou manquant ; Choisir le service de chaque personnage ; Enregistrer les identifiants ; Entraîner un nouveau personnage vidéo (Tavus) ; Confirmation avant l'entraînement ; Visages du compte Tavus ; Base Notion utilisée ; Mettre à jour les souvenirs ; Tout mettre à jour ; Reconstruire les souvenirs ; Rapport par personnage ; Erreurs et champs manquants ; Total et durée.
 
-### Appel & rythme (11 réglages, 5 autres blocs)
+### Appel & rythme (12 réglages, 5 autres blocs)
 
 **Appel**
 
@@ -339,6 +339,7 @@ Autres blocs gardés : Recharger les personnages ; État du profil ; Neuf contr�
 | Échanges avant le raccourci d'appel | Fin | `ava_gameplay_settings` › `CALL_SHORTCUT_AFTER_EXCHANGES` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:205 |
 | Formules d'au revoir | Expert | `ava_gameplay_settings` › `CALL_FAREWELL_PHRASES` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:226 |
 | Questionnaire à la fin (Questionnaire en fin d'expérience) | Essentiel | `ava_gameplay_settings` › `SHOW_QUESTIONNAIRE` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:247 |
+| Panneau « Qui est qui ? » (ajouté le 27 décembre) | Essentiel | `ava_gameplay_settings` › `SHOW_WHO_IS_WHO` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:174 |
 | Questionnaire à la voix (Questionnaire conversationnel (à la voix)) | Fin | `ava_gameplay_settings` › `QUESTIONNAIRE_MODE` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:261 |
 | Micro toujours ouvert (Micro toujours à l'écoute) | Essentiel | `ava_gameplay_settings` › `VOICE_HANDS_FREE.enabled` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:291 |
 | Silence avant la réponse | Fin | `ava_gameplay_settings` › `VOICE_HANDS_FREE.endOfSpeechMs` | environnement | brouillon | — | components/GameMasterConfigTab.tsx:300 |

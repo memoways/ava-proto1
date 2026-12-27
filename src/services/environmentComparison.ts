@@ -280,6 +280,7 @@ export function comparedFields(): ComparedFieldDefinition[] {
     // Appel
     { id: "call.duration", domain: "Appel", label: "Durée de l'expérience", effect: "fin automatique", nature: "experience", source: setting("ava_gameplay_settings", "TIMEOUT_SECONDS"), defaultValue: gameplay.TIMEOUT_SECONDS, format: (v) => (typeof v === "number" ? `${v} s` : formatValue(v)) },
     { id: "call.shortcut", domain: "Appel", label: "Échanges avant le raccourci d'appel", effect: "quand le joueur peut appeler l'autre personnage", nature: "experience", source: setting("ava_gameplay_settings", "CALL_SHORTCUT_AFTER_EXCHANGES"), defaultValue: gameplay.CALL_SHORTCUT_AFTER_EXCHANGES },
+    { id: "call.whoIsWho", domain: "Appel", label: "Panneau « Qui est qui ? »", effect: "le joueur peut ouvrir la liste des familles", nature: "experience", source: setting("ava_gameplay_settings", "SHOW_WHO_IS_WHO"), defaultValue: gameplay.SHOW_WHO_IS_WHO },
 
     // Questionnaire
     { id: "questionnaire.show", domain: "Questionnaire", label: "Questionnaire après l'expérience", effect: "le joueur répond à des questions", nature: "experience", source: setting("ava_gameplay_settings", "SHOW_QUESTIONNAIRE"), defaultValue: gameplay.SHOW_QUESTIONNAIRE },

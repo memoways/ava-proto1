@@ -603,6 +603,7 @@ const IndexPRD4 = () => {
   // Call shortcut: threshold read from the global settings at session start; targets recomputed once per call.
   const callShortcutThresholdRef = useRef(CALL_SHORTCUT_DEFAULT_EXCHANGES);
   const farewellPhrasesRef = useRef<readonly string[]>(DEFAULT_CALL_FAREWELL_PHRASES);
+  const [whoIsWho, setWhoIsWho] = useState(false);
   const [shortcutTargets, setShortcutTargets] = useState<RuntimeCharacter[]>([]);
   const shortcutCallIdRef = useRef<string | null>(null);
   const closeOkRef = useRef(true);
@@ -741,6 +742,7 @@ const IndexPRD4 = () => {
       callShortcutThresholdRef.current = normalizeCallShortcutExchanges(settings.CALL_SHORTCUT_AFTER_EXCHANGES);
       farewellPhrasesRef.current = normalizeCallFarewellPhrases(settings.CALL_FAREWELL_PHRASES);
       questionnaireModeRef.current = settings.QUESTIONNAIRE_MODE;
+      setWhoIsWho(settings.SHOW_WHO_IS_WHO);
       setSessionDurationSeconds(duration);
     });
   }, [resolveLocale]);
@@ -1713,6 +1715,7 @@ const IndexPRD4 = () => {
     callShortcutThresholdRef.current = normalizeCallShortcutExchanges(gameplaySettings.CALL_SHORTCUT_AFTER_EXCHANGES);
     farewellPhrasesRef.current = normalizeCallFarewellPhrases(gameplaySettings.CALL_FAREWELL_PHRASES);
     questionnaireModeRef.current = gameplaySettings.QUESTIONNAIRE_MODE;
+    setWhoIsWho(gameplaySettings.SHOW_WHO_IS_WHO);
     // Voice behavior was pinned with the session; admin changes affect new sessions.
     setHandsFreeEnabled(handsFreeSettingsRef.current.enabled);
     setSessionDurationSeconds(configuredDuration);
@@ -4979,6 +4982,7 @@ const IndexPRD4 = () => {
               cinematicAnnounced={cinematicAnnounced}
               onIgnoreCinematic={() => dispatchCinematicRef.current({ type: "skip" })}
               cinematicOverlay={cinematicOverlayVisible(cinematic)}
+              whoIsWho={whoIsWho}
             />
           ) : null}
           <LatencyOverlay enabled={latencyOverlayEnabled} segments={latencySegments} currentTurn={latencyCurrentTurn} />

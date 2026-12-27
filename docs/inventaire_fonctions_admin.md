@@ -255,6 +255,7 @@ Lus dans le code le 23 décembre, **non reproduits dans l'app**, non corrigés i
 | Raccourci d'appel | Réglage | `GameMasterConfigTab.tsx:197` |
 | Formules d'au revoir | Réglage | `GameMasterConfigTab.tsx:217` |
 | Questionnaire final | Réglage | `GameMasterConfigTab.tsx:240` |
+| Panneau « Qui est qui ? » (ajouté le 27 décembre) | Réglage | `GameMasterConfigTab.tsx:172` |
 | Questionnaire à la voix | Réglage | `GameMasterConfigTab.tsx:254` |
 | Micro toujours ouvert | Réglage | `GameMasterConfigTab.tsx:271` |
 | Silence avant la réponse | Réglage | `GameMasterConfigTab.tsx:294` |

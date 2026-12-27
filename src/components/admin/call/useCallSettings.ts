@@ -33,6 +33,7 @@ export function useCallSettings({ saveChanged, label = "Orchestration : déroule
 
   const globalChanged = gameplay.TIMEOUT_SECONDS !== savedGameplay.TIMEOUT_SECONDS
     || gameplay.SHOW_QUESTIONNAIRE !== savedGameplay.SHOW_QUESTIONNAIRE
+    || gameplay.SHOW_WHO_IS_WHO !== savedGameplay.SHOW_WHO_IS_WHO
     || gameplay.QUESTIONNAIRE_MODE !== savedGameplay.QUESTIONNAIRE_MODE
     || gameplay.VOICE_INCREMENTAL_OUTPUT !== savedGameplay.VOICE_INCREMENTAL_OUTPUT
     || gameplay.VOICE_STREAMED_LLM !== savedGameplay.VOICE_STREAMED_LLM
@@ -47,6 +48,7 @@ export function useCallSettings({ saveChanged, label = "Orchestration : déroule
       const fields = {
         TIMEOUT_SECONDS: gameplay.TIMEOUT_SECONDS,
         SHOW_QUESTIONNAIRE: gameplay.SHOW_QUESTIONNAIRE,
+        SHOW_WHO_IS_WHO: gameplay.SHOW_WHO_IS_WHO,
         QUESTIONNAIRE_MODE: gameplay.QUESTIONNAIRE_MODE,
         VOICE_HANDS_FREE: gameplay.VOICE_HANDS_FREE,
         VOICE_INCREMENTAL_OUTPUT: gameplay.VOICE_INCREMENTAL_OUTPUT,

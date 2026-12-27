@@ -83,6 +83,7 @@ export default function CallPage() {
             </SettingField>
             <SettingField form={form} id="appel-micro-ouvert" path={[VOICE, "enabled"]} />
             <SettingField form={form} id="appel-questionnaire-fin" path={["SHOW_QUESTIONNAIRE"]} />
+            <SettingField form={form} id="appel-qui-est-qui" path={["SHOW_WHO_IS_WHO"]} />
           </SettingCard>
           <div>
             <Fold title="Prise de parole" count={4}
