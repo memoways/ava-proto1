@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeCanonicalPresentFixture } from "@/agents/__fixtures__/canonicalPresentFixture";
 import { failFake, fakeOtherWrites, resetFakeAdminClient, setFakeAnswer, setFakeTable } from "@/test/fakeAdminClient";
-import { fakeWrites } from "@/test/fakeAdminSettings";
+import { failFakeReads, fakeWrites } from "@/test/fakeAdminSettings";
 import { getActiveEnvironment } from "./environmentContext";
 import { checkCharacterSheets, playableKey } from "./characterSheetCheck";
 import { getGameplaySettings, saveGameplaySettings } from "./settingsService";
@@ -13,10 +13,11 @@ const ID = "22222222-2222-4222-8222-222222222222";
 const UPDATED = "2026-12-28T19:13:00+00:00";
 
 /** Emma as the database holds her; the real compiler of the game runs on it. */
-const emma = (over: Record<string, unknown> = {}) => {
+const emma = (over: Record<string, unknown> = {}, runtime: Record<string, unknown> = {}) => {
   const { name, ...sheet } = makeCanonicalPresentFixture("emma");
   setFakeTable("character_prompts", [{ ...sheet, character_id: ID, environment_id: getActiveEnvironment(), characters: { name }, updated_at: UPDATED, ...over }]);
-  setFakeAnswer(RUNTIME, [{ character_key: "emma", display_name: "Emma", character_id: ID, notion_page_id: "30462322-e595-8005-bebf-dc7119043a7d", environment_id: getActiveEnvironment(), prompt_updated_at: UPDATED, ready: true }]);
+  setFakeAnswer(RUNTIME, [{ character_key: "emma", display_name: "Emma", character_id: ID, notion_page_id: "30462322-e595-8005-bebf-dc7119043a7d", environment_id: getActiveEnvironment(), prompt_updated_at: UPDATED,
+    opening_line: "Allô ?", portrait_url: "emma.jpg", tts_provider: "gradium", tts_voice_id: "voix", ready: true, ...runtime }]);
 };
 const check = async () => (await checkCharacterSheets(["emma"]))[0];
 
@@ -66,6 +67,20 @@ describe("contrôle des fiches", () => {
   it("sans fiche dans l'environnement : ne peut pas répondre", async () => {
     setFakeAnswer(RUNTIME, []);
     expect(await check()).toMatchObject({ status: "blocked", notes: ["Aucune fiche utilisable dans cet environnement."] });
+  });
+
+  it("un appel que le jeu refuserait n'est pas « peut répondre »", async () => {
+    emma({}, { ready: false, portrait_url: null });
+    expect(await check()).toMatchObject({ status: "blocked", notes: [expect.stringContaining("il manque portrait")] });
+    emma({}, { ready: false });
+    expect(await check()).toMatchObject({ status: "blocked", notes: [expect.stringContaining("validations")] });
+    emma({}, { enabled: false, ready: false });
+    expect(await check()).toMatchObject({ status: "blocked", notes: [expect.stringContaining("désactivé")] });
+  });
+
+  it("réglages illisibles : non vérifié, au lieu de juger sur la copie du navigateur", async () => {
+    failFakeReads(() => true);
+    expect(await check()).toMatchObject({ status: "unknown", notes: [expect.stringContaining("Contrôle impossible")] });
   });
 
   it("une lecture refusée est « non vérifiée », jamais « tout va bien »", async () => {

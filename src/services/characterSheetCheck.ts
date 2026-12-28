@@ -1,5 +1,6 @@
 import { buildMaxSystemPrompt, ESSENTIAL_SHEET_FIELDS } from "@/agents/maxAgent";
 import { PROXY_LIMIT_APPENDED_MARGIN_CHARS } from "@/agents/maxOptimizedPromptCompiler";
+import { supabase } from "@/integrations/supabase/client";
 import { toCharacterExecutionContext } from "@/services/characterIdentityGuard";
 import { CHARACTER_PROMPT_FIELDS, clearCharacterPromptCache, loadCharacterPrompt } from "@/services/characterPromptService";
 import { buildLongTurnSimulation, LONG_TURN_HISTORY_CHARS } from "@/services/characterReceivedSimulation";
@@ -33,7 +34,7 @@ export type PlayableKey = "max" | "emma";
 /** From this share of the server limit, the check warns: a next sheet could go over. */
 const NEAR_LIMIT_SHARE = 0.8;
 /** Warnings of the compiler that come from the sheet itself, not from one turn. */
-const SHEET_WARNINGS = new Set(["core_enlarged", "canon_squeezed", "reply_block_too_long"]);
+const SHEET_WARNINGS = new Set(["core_enlarged", "reply_block_too_long"]);
 const QUESTION = "Je voudrais comprendre ce qui s'est passé au chalet, et ce que vous avez fait depuis. ".repeat(4).trim();
 
 const PLAYABLE = AVA_CHARACTER_REGISTRY.entries.filter((entry) => entry.availability === "active") as ReadonlyArray<{ key: PlayableKey; displayName: string }>;
@@ -56,16 +57,25 @@ async function checkOne(key: PlayableKey, name: string, examples: ReferenceBlock
 
   let context;
   let sheet;
+  let runtime;
   try {
-    context = toCharacterExecutionContext(await getCharacterRuntimeReadiness(key));
+    runtime = await getCharacterRuntimeReadiness(key);
+    context = toCharacterExecutionContext(runtime);
     sheet = context ? await loadCharacterPrompt(context.characterId) : null;
   } catch (error) {
     return result("unknown", [`Contrôle impossible : ${messageOf(error)}`]);
   }
-  if (!context) return result("blocked", ["Aucune fiche utilisable dans cet environnement."]);
+  if (!runtime || !context) return result("blocked", ["Aucune fiche utilisable dans cet environnement."]);
   if (!sheet) return result("unknown", ["Contrôle impossible : la fiche n’a pas pu être relue."]);
   const empty = ESSENTIAL_SHEET_FIELDS.filter((field) => !sheet[field]?.trim());
   if (empty.length) return result("blocked", [`Champs obligatoires vides : ${empty.map((field) => `« ${labelOf(field)} »`).join(", ")}.`]);
+  // The game refuses the call itself, before any reply.
+  if (!runtime.enabled) return result("blocked", ["Personnage désactivé dans cet environnement (Réglages des personnages)."]);
+  if (!runtime.ready) {
+    const missing = [["phrase d’accueil", runtime.openingLine], ["portrait", runtime.portraitUrl], ["moteur de voix", runtime.ttsProvider], ["identifiant de voix", runtime.ttsVoiceId]]
+      .filter(([, value]) => !value?.trim()).map(([label]) => label);
+    return result("blocked", [`Le jeu refuse l’appel : ${missing.length ? `il manque ${missing.join(", ")}` : "les validations du personnage ne sont pas toutes cochées"} (Réglages des personnages).`]);
+  }
 
   try {
     const turn = buildLongTurnSimulation({ sheet, characterKey: key, question: QUESTION, ragCandidates: [] });
@@ -98,6 +108,9 @@ export async function checkCharacterSheets(keys?: readonly PlayableKey[]): Promi
   const entries = PLAYABLE.filter((entry) => !keys || keys.includes(entry.key));
   clearCharacterPromptCache();
   try {
+    // The loaders below fall back silently on the copy of this browser: the players' settings must be readable.
+    const { error } = await supabase.from("admin_settings").select("key").limit(1);
+    if (error) throw error;
     const [compression, gameplay, lines] = await Promise.all([loadSheetCompressionSettings(), loadGameplaySettingsFromDB(), loadReferenceLinesSettings()]);
     // As the call does: lines that cannot be read leave the usual prompt.
     const examples = lines.enabled ? await loadReferenceBlocks().catch((): ReferenceBlocks => ({})) : {};

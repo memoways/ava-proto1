@@ -4,7 +4,7 @@
 dépassait un plafond : chaque tour échouait et elle ne disait que des phrases de secours. Rien ne l'a signalé.
 
 1. **Aucun refus pour une question de taille.** Un texte obligatoire trop long agrandit la place du noyau,
-   avec un avertissement (`core_enlarged`), dans les quatre variantes de prompt. Les refus d'identité, de fiche
+   dans les quatre variantes de prompt ; la variante du jeu, `optimized_v3`, l'annonce (`core_enlarged`). Les refus d'identité, de fiche
    absente ou de champ essentiel vide restent : ils protègent d'un personnage faux.
 2. **Contrôle après chaque écriture de fiche** (Synchro Notion, « Relire dans Notion », enregistrement) :
    `characterSheetCheck.ts` prépare une vraie réplique longue avec le code du jeu, sans appel de modèle ni écriture.

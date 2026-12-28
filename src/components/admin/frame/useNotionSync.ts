@@ -70,6 +70,7 @@ export function useNotionSync(onSynced: () => void, words: NotionSyncWords = WOR
   async function triggerSync(opts: { wipeAll?: boolean; mode?: SyncMode } = {}) {
     setSyncing(true);
     setSyncReport(null);
+    sheetCheck.reset();
     const mode = opts.mode || "rag_only";
     try {
       toast.info(words.start(mode, Boolean(opts.wipeAll)));

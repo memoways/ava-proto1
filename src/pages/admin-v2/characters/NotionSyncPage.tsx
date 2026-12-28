@@ -89,7 +89,7 @@ function Failure({ message }: { message: string }) {
   return (
     <p className="adm2-notice adm2-notice-bad" role="alert">
       <strong>{late ? "Délai dépassé." : "Synchronisation échouée."}</strong>{" "}
-      {late ? "Pas de réponse après 3 minutes. Le travail continue peut-être sur le serveur : vérifiez les fiches avant de relancer." : message}
+      {late ? "Pas de réponse après 3 minutes. Le travail continue peut-être sur le serveur : attendez quelques minutes, puis refaites le contrôle des fiches avant de relancer." : message}
     </p>
   );
 }

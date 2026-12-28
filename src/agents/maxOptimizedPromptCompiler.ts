@@ -490,7 +490,7 @@ function timelineTitleUnits(timeline: string): Array<{ text: string; group?: str
 
 /** A budget decision the player-side trace must show: nothing the sheet holds leaves the prompt unannounced. */
 export interface PromptBudgetWarning {
-  code: "canon_squeezed" | "souvenirs_evinces" | "memoire_evincee" | "canon_evince" | "reply_block_too_long" | "proxy_limit_exceeded" | "core_enlarged";
+  code: "souvenirs_evinces" | "memoire_evincee" | "canon_evince" | "reply_block_too_long" | "proxy_limit_exceeded" | "core_enlarged";
   message: string;
 }
 
@@ -508,7 +508,6 @@ function sentReplyBlock(character: CharacterPrompt): { content: string; room: nu
 function protectedCharacterSections(character: CharacterPrompt, establishedFacts = false, canonicalName = character.name ?? "", wholeManner = false): {
   sections: ProtectedSection[];
   yielded: string[];
-  warnings: PromptBudgetWarning[];
 } {
   const present = character.situation_summary.trim();
   const lived = characterLivedImpact(character);
@@ -523,26 +522,19 @@ function protectedCharacterSections(character: CharacterPrompt, establishedFacts
   ];
   const extracted = establishedFacts ? characterEstablishedFacts(character)?.content ?? null : null;
   const facts = extracted ? `${ESTABLISHED_FACTS_USAGE_LINE}\n${extracted}` : null;
-  if (!facts) return { sections: base(null), yielded: [], warnings: [] };
+  if (!facts) return { sections: base(null), yielded: [] };
   const limit = OPTIMIZED_V3_LIMITS.staticChars + OPTIMIZED_V3_LIMITS.establishedFactsExtraChars + (reply?.room ?? 0);
   const fitsWith = (room: number) => (manner: string) => protectedSize(base(facts, manner), canonicalName) + room <= limit;
   const manner = character.maniere_de_parler?.trim() ?? "";
   // Compression de la fiche lot 1: above « Actuel » the sheet brings its own room,
   // so the speaking manner no longer yields to the facts.
-  if (wholeManner) return { sections: base(facts), yielded: [], warnings: [] };
+  if (wholeManner) return { sections: base(facts), yielded: [] };
   // Priority: facts, then the relevant canon, then the speaking manner (which yields first).
   let bounded = boundSpeakingManner(manner, fitsWith(OPTIMIZED_V3_LIMITS.minCanonChars));
-  const warnings: PromptBudgetWarning[] = [];
   if (!fitsWith(0)(bounded.content)) bounded = boundSpeakingManner(manner, fitsWith(0));
   // Too long for the usual room whatever yields: nothing is taken away, the core grows (`core_enlarged`).
-  if (!fitsWith(0)(bounded.content)) return { sections: base(facts), yielded: [], warnings };
-  if (!fitsWith(OPTIMIZED_V3_LIMITS.minCanonChars)(bounded.content)) {
-    warnings.push({
-      code: "canon_squeezed",
-      message: `Les faits établis (${facts.length} car.) et la manière de parler restante ne laissent presque aucune place au canon pertinent (moins de ${OPTIMIZED_V3_LIMITS.minCanonChars} car.).`,
-    });
-  }
-  return { sections: base(facts, bounded.content), yielded: bounded.dropped, warnings };
+  if (!fitsWith(0)(bounded.content)) return { sections: base(facts), yielded: [] };
+  return { sections: base(facts, bounded.content), yielded: bounded.dropped };
 }
 
 function selectStaticUnits(character: CharacterPrompt, query: string, contract: string, canonicalName: string, establishedFacts: boolean, level: SheetCompressionLevel = COMPILER_FALLBACK_SHEET_COMPRESSION): { selected: SelectedUnit[]; all: SelectedUnit[]; warnings: PromptBudgetWarning[]; limit: number; whole: ProtectedSection[]; wholeRoom: number; extraRoom: number } {
@@ -646,12 +638,11 @@ function selectStaticUnits(character: CharacterPrompt, query: string, contract: 
     score: 10_000,
   };
   // A sheet never silences its character: compulsory texts above the limit bring their own room, and it is said.
-  // When they fill it exactly, the passages picked for the question still get their minimum.
+  // The passages picked for the question keep their minimum, however little the compulsory texts leave.
   const compulsoryChars = staticSize(selected, canonicalName);
-  const enlarged = compulsoryChars > staticLimit + wholeRoom || (compulsoryChars === staticLimit + wholeRoom && candidates.length > 0);
-  const extraRoom = enlarged ? compulsoryChars + (candidates.length ? OPTIMIZED_V3_LIMITS.minCanonChars : 0) - staticLimit - wholeRoom : 0;
+  const extraRoom = Math.max(0, compulsoryChars + (candidates.length ? OPTIMIZED_V3_LIMITS.minCanonChars : 0) - staticLimit - wholeRoom);
   const staticLimitWithWhole = staticLimit + wholeRoom + extraRoom;
-  const warnings = [...protectedCore.warnings];
+  const warnings: PromptBudgetWarning[] = [];
   if (compulsoryChars > staticLimit + wholeRoom) {
     warnings.push({
       code: "core_enlarged",

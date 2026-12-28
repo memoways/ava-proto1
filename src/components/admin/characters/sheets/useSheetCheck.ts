@@ -23,6 +23,9 @@ export function useSheetCheck() {
     else if (unknown.length) toast.warning(`Fiche de ${names(unknown)} non vérifiée. Relancez le contrôle avant de jouer.`);
   }, []);
 
-  return { checks, checking, run };
+  /** Forgets a verdict that no longer speaks of what is on screen. */
+  const reset = useCallback(() => { last.current += 1; setChecks(null); setChecking(false); }, []);
+
+  return { checks, checking, run, reset };
 }
 export type SheetCheckState = ReturnType<typeof useSheetCheck>;

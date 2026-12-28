@@ -116,10 +116,12 @@ export function useCharacterSheet(characterId: string | null, characterName?: st
     })();
   }, [characterId, characterName]);
 
+  const { reset: resetSheetCheck } = sheetCheck;
   useEffect(() => {
+    resetSheetCheck();
     if (!resolvedId) return;
     void loadActive(resolvedId);
-  }, [resolvedId]);
+  }, [resolvedId, resetSheetCheck]);
 
   /** After each change of the sheet: can the character still answer? Its page never waits for it. */
   function checkSheet(sheetName: string | undefined) {

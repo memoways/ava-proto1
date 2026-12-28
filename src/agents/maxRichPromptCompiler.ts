@@ -738,7 +738,7 @@ export function compileRichCharacterSections(
   }));
   let remaining = bodyBudget - protectedSections.reduce((sum, section) => sum + richSectionCost(section.title, section.content), 0);
   // Never silent for a length: the protected speech goes whole and the other fields keep their reserved room.
-  if (remaining < 0) remaining = reservedTotal + specs.reduce((sum, spec) => sum + spec.title.length + 6, 0);
+  remaining = Math.max(remaining, reservedTotal + specs.reduce((sum, spec) => sum + spec.title.length + 6, 0));
   const selectable = withoutCharacterEmbodiment(prompt);
   let reservedRemaining = reservedTotal;
   const sections: RichCompiledSection[] = [...protectedSections];

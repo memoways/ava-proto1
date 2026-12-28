@@ -181,7 +181,8 @@ describe("optimized_v3 core with established facts", () => {
       const result = buildOptimizedPromptAssembly({ character, characterName: character.name!, userMessage: "Et alors ?", historyChars: 0 });
       expect(result.finalSystemPrompt).toContain(KEY);
       const enlarged = result.budget?.warnings?.some((warning) => warning.code === "core_enlarged") ?? false;
-      expect(result.budget!.staticChars > OPTIMIZED_V3_LIMITS.staticChars + OPTIMIZED_V3_LIMITS.establishedFactsExtraChars).toBe(enlarged);
+      // Without a warning, the core only grows by the minimum kept for the question's passages.
+      if (!enlarged) expect(result.budget!.staticChars).toBeLessThanOrEqual(OPTIMIZED_V3_LIMITS.staticChars + OPTIMIZED_V3_LIMITS.establishedFactsExtraChars + OPTIMIZED_V3_LIMITS.minCanonChars);
       // Up to 2 000 characters the block fits in the usual room for both characters.
       if (size <= 2_000) expect(enlarged).toBe(false);
     }

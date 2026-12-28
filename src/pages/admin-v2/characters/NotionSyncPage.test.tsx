@@ -15,7 +15,7 @@ vi.mock("sonner", () => ({ toast: toasts }));
 const check = vi.hoisted(() => vi.fn());
 vi.mock("@/services/characterSheetCheck", async (original) => ({ ...await original<typeof import("@/services/characterSheetCheck")>(), checkCharacterSheets: check }));
 const verdict = (key: "max" | "emma", name: string, status: SheetCheckStatus, notes: string[] = []): SheetCheck => ({ key, name, status, notes, requestChars: 65_000, maxChars: 120_000 });
-const NO_CHECK = { checks: null, checking: false, run: async () => {} };
+const NO_CHECK = { checks: null, checking: false, run: async () => {}, reset: () => {} };
 
 const Framed = () => <NotionSyncPage {...useNotionSync(() => {}, NOTION_SYNC_WORDS)} />;
 const report = {
