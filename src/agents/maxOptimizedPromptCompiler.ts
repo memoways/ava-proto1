@@ -569,10 +569,12 @@ function selectStaticUnits(character: CharacterPrompt, query: string, contract: 
     .map(spec => ({ key: spec.key, title: WHOLE_FIELD_TITLES[spec.key] ?? spec.title, content: (selectable[spec.key] ?? "").trim(), whole: true }))
     .filter(section => section.content);
   // Their own room: exactly what they (and the speaking manner given back whole) add to
-  // the rendered core of « Actuel », nothing taken from the rest.
+  // the rendered core of « Actuel », nothing taken from the rest. The core of « Actuel » counts
+  // for its limit at most: above it, a sheet sent whole brings the difference too. Otherwise a
+  // longer « Situation actuelle » made every turn throw, and Emma only said rescue lines (28 Dec 2026).
   const wholeRoom = wholeManner
     ? protectedSize([...protectedCore.sections, ...whole], canonicalName)
-      - protectedSize(protectedCharacterSections(character, establishedFacts, canonicalName).sections, canonicalName)
+      - Math.min(staticLimit, protectedSize(protectedCharacterSections(character, establishedFacts, canonicalName).sections, canonicalName))
     : 0;
   const staticLimitWithWhole = staticLimit + wholeRoom;
   FIELD_SPECS.forEach((spec, fieldIndex) => {
