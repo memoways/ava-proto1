@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Emma ne répondait que par des phrases de secours] — 2026-12-28
+
+### Corrigé
+- Avec « Fiche entière » ou « Consignes entières », une fiche dont les parties protégées dépassent 7 900 caractères n'empêche plus le
+  personnage de répondre : la place s'ajoute. Emma était muette dans les sandbox de Romed, d'Ulrich et de Benoît depuis la
+  synchronisation du 28 décembre à 20 h 14 (« Situation actuelle » passée de 939 à 2 110 caractères).
+- Les fiches qui passaient gardent la même place. Au niveau « Actuel », le refus reste. Aucune fiche, consigne ni base modifiée.
+
 ## [Panneau « Qui est qui ? » : mention « protogyne »] — 2026-12-27
 
 ### Modifié

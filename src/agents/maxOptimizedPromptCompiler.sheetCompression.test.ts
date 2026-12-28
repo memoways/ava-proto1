@@ -118,6 +118,25 @@ describe("optimized_v3 — compression de la fiche (lot 1)", () => {
     }
   });
 
+  it("au-dessus d'« Actuel », une « Situation actuelle » plus longue agrandit le noyau au lieu de rendre le personnage muet", () => {
+    // 28 December 2026: Emma's field went from 939 to 2 110 characters; every turn threw and she only said rescue lines.
+    for (const turn of turns) {
+      const sheet = { ...sheets[turn.character], situation_summary: "Tu es dans la cuisine, seule, et personne ne parle. ".repeat(80).trim() };
+      expect(() => buildOptimizedPromptAssembly({ ...longTurn(turn, sheet), sheetCompression: "current" })).toThrow(/génération interdite/);
+      for (const level of ["guidelines", "full"] as const) {
+        const trace = buildOptimizedPromptAssembly({ ...longTurn(turn, sheet), sheetCompression: level });
+        expect(trace.finalSystemPrompt).toContain(sheet.situation_summary);
+        expect(trace.finalSystemPrompt).toContain("## FAITS ÉTABLIS");
+        expect(trace.budget?.withinBudget).toBe(true);
+        for (const key of ["experience_frame", "conversation_memory"]) {
+          expect(chars(trace, key), key).toBe(chars(at(turn, level), key));
+        }
+        // The souvenirs are deduplicated against the sheet, replaced here: sent, but not to the character.
+        expect(trace.budget?.sections.find((item) => item.key === "rag_context")?.included).toBe(true);
+      }
+    }
+  });
+
   it("la part de la fiche envoyée grandit d'un niveau à l'autre", () => {
     const turn = turns[0];
     const share = (level: SheetCompressionLevel) => measureSheetCoverage(sheets[turn.character], at(turn, level).finalSystemPrompt).share;
