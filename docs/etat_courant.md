@@ -1,8 +1,8 @@
-**Panneau « Qui est qui ? » (27 décembre, éteint, non publié)** : pendant l'appel, un bouton ouvre et referme la liste des trois familles, en
-texte. Réglage « Panneau « Qui est qui ? » » dans Appel & rythme, éteint partout. Restent à décider par Romed : la mention « protogyne » (non
-affichée) et les portraits ; à faire dès la publication : traduire
-ses six textes, sinon l'admin signale les langues publiques comme incomplètes (sans effet pour les joueurs). **Publication : accord d'Ulrich requis, après le 29.**
-[Plan](plan_panneau_qui_est_qui.md) · [tâche](https://app.notion.com/p/ebd62322e59583f19fbf0106c10f26ce).
+**Panneau « Qui est qui ? » (27 décembre, éteint par défaut)** : pendant l'appel, un bouton ouvre et referme la liste des trois familles, en
+texte. Romed a tranché : « protogyne » s'affiche après Mona, Lise et Karine ; les portraits viendront, images à fournir. Traductions
+anglaise et allemande validées par Ulrich (sept textes). **Publication autorisée par Ulrich le 27**, sans attendre le 29 :
+l'état en ligne et celui des bacs à sable sont dans la tâche. Suite : essai sur téléphone et ordinateur, puis portraits.
+[Plan](plan_panneau_qui_est_qui.md) · [tâche](https://app.notion.com/p/ebd62322e59583f19fbf0106c10f26ce) · [reprise](prompt_reprise_qui_est_qui_lot_portraits.md).
 
 **Fins de réplique parasites, deuxième correction (27 décembre, publié le soir même, `984ebe70`)** : contrôle après la
 publication du 20 : 2 fins parasites sur 547 réponses depuis le 21 (`ce019fea` tour 11, `e38cd277` tour 8), de formes

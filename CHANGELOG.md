@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Panneau « Qui est qui ? » : mention « protogyne »] — 2026-12-27
+
+### Modifié
+- Le panneau affiche « (protogyne) » après Mona, Lise et Karine (décision de Romed). Toujours éteint par défaut.
+- Format, style et prompt des portraits à venir dans le [plan](docs/plan_panneau_qui_est_qui.md).
+
 ## [Panneau « Qui est qui ? », éteint] — 2026-12-27
 
 ### Ajouté

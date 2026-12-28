@@ -31,12 +31,10 @@ describe("« Qui est qui ? »", () => {
     fireEvent.click(opener());
     expect(opener()).toHaveAttribute("aria-expanded", "true");
     expect(within(panel()!).getAllByRole("listitem").map((item) => [...item.children].map((line) => line.textContent))).toEqual([
-      ["Emma et Max", "Enfants : Ava, Léo, Mona"],
-      ["Anne et Peter", "Enfant : Louise", "Sœur de Peter : Lise"],
-      ["Agotha et Philippe", "Enfant : Karine"],
+      ["Emma et Max", "Enfants : Ava, Léo, Mona (protogyne)"],
+      ["Anne et Peter", "Enfant : Louise", "Sœur de Peter : Lise (protogyne)"],
+      ["Agotha et Philippe", "Enfant : Karine (protogyne)"],
     ]);
-    // Told later by the story itself.
-    expect(panel()).not.toHaveTextContent(/protogyne/i);
     expect(screen.getByRole("button", { name: "Terminer l'appel" })).toBeEnabled();
     fireEvent.click(opener());
     expect(panel()).toBeNull();
