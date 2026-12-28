@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { clearSystemPromptCache } from "@/agents/maxAgent";
 import { compileRichCharacterSections } from "@/agents/maxRichPromptCompiler";
+import { useSheetCheck } from "@/components/admin/characters/sheets/useSheetCheck";
 import { useConfirmLeave, useUnsavedChanges } from "@/components/admin/unsaved/context";
 import type { Confirm } from "@/components/admin/unsaved/draftOptions";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
@@ -14,6 +15,7 @@ import {
   saveCharacterPrompt,
 } from "@/services/characterPromptService";
 import { observeCharacterPrompt, type CharacterSyncReport } from "@/services/characterSyncReport";
+import { playableKey } from "@/services/characterSheetCheck";
 import { getActiveEnvironment } from "@/services/environmentContext";
 import { getCachedSession } from "@/services/gameAuth";
 import { AVA_NOTION_DATABASES } from "@/services/ragService";
@@ -91,6 +93,7 @@ export function useCharacterSheet(characterId: string | null, characterName?: st
   const [mappingWarnings, setMappingWarnings] = useState<string[]>([]);
   const [syncErrors, setSyncErrors] = useState<string[]>([]);
   const confirmLeave = useConfirmLeave();
+  const sheetCheck = useSheetCheck();
   const words = guards?.words ?? WORDS;
   const name = prompt?.name ?? ((guards && characterName) || "ce personnage");
   const legacyDirty = useRef(false);
@@ -113,10 +116,18 @@ export function useCharacterSheet(characterId: string | null, characterName?: st
     })();
   }, [characterId, characterName]);
 
+  const { reset: resetSheetCheck } = sheetCheck;
   useEffect(() => {
+    resetSheetCheck();
     if (!resolvedId) return;
     void loadActive(resolvedId);
-  }, [resolvedId]);
+  }, [resolvedId, resetSheetCheck]);
+
+  /** After each change of the sheet: can the character still answer? Its page never waits for it. */
+  function checkSheet(sheetName: string | undefined) {
+    const key = playableKey(sheetName ?? characterName ?? prompt?.name);
+    if (key) void sheetCheck.run([key]);
+  }
 
   async function loadActive(id: string) {
     setLoading(true);
@@ -125,7 +136,7 @@ export function useCharacterSheet(characterId: string | null, characterName?: st
     } catch (error) {
       setLoadError(errorMessage(error));
       setLoading(false);
-      return;
+      return undefined;
     }
     const [p, legacyResult] = await Promise.all([
       loadCharacterPrompt(id),
@@ -142,6 +153,7 @@ export function useCharacterSheet(characterId: string | null, characterName?: st
     if (!guards || !legacyDirty.current) setLegacyPrompt(legacy);
     setSavedLegacyPrompt(legacy);
     setLoading(false);
+    return p?.name;
   }
 
   const hasChanges = prompt && CHARACTER_PROMPT_FIELDS.some(
@@ -160,7 +172,7 @@ export function useCharacterSheet(characterId: string | null, characterName?: st
       }
       clearSystemPromptCache();
       toast.success(words.sheetSaved);
-      await loadActive(resolvedId);
+      checkSheet(await loadActive(resolvedId));
     } catch (error: unknown) {
       if (error instanceof SheetConflict && prompt) {
         // The next save starts from what the other person wrote: their other fields appear, ours stay marked as changed.
@@ -228,7 +240,7 @@ export function useCharacterSheet(characterId: string | null, characterName?: st
       }
       clearSystemPromptCache();
       // Nothing came from Notion: reading again would only replace the draft by the former text.
-      if (!guards || item || returnedErrors.length === 0) await loadActive(resolvedId);
+      if (!guards || item || returnedErrors.length === 0) checkSheet(await loadActive(resolvedId));
     } catch (error: unknown) {
       const detail = errorMessage(error);
       setSyncErrors([`${words.failed(detail)}${words.failedHelp}`]);
@@ -293,7 +305,7 @@ export function useCharacterSheet(characterId: string | null, characterName?: st
 
   return {
     resolvedId, prompt, draft, setDraft, loading, loadError, reload: () => { if (resolvedId) void loadActive(resolvedId); },
-    hasChanges, conflicts, saving, handleSave, resyncing, handleResync, syncReport, mappingWarnings, syncErrors,
+    hasChanges, conflicts, saving, handleSave, resyncing, handleResync, syncReport, mappingWarnings, syncErrors, sheetCheck,
     legacyPrompt, setLegacyPrompt, savedLegacyPrompt, savingLegacy, handleSaveLegacy,
     preview, promptVariant, richPreview, relationshipPreview,
   };

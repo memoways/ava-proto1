@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { inRegistryOrder } from "@/components/admin/characters/characterOrder";
 import type { SyncReport, useNotionSync } from "@/components/admin/frame/useNotionSync";
 import { HelpTip } from "@/components/adminV2/HelpTip";
+import { SheetCheckCard } from "./SheetCheckCard";
 import { useConfirm } from "@/components/adminV2/useConfirm";
 import { adminV2TabPath } from "@/services/adminV2Menu";
 import { formatSyncDate } from "@/services/characterSyncReport";
@@ -39,7 +40,7 @@ const number = (value: number | undefined) => (value ?? 0).toLocaleString("fr-CH
 const whole = (value: number | undefined) => (value === undefined ? "inconnu" : number(value));
 
 /** « Synchro Notion » of the new admin. The frame keeps the synchronisation, so its report survives a change of page. */
-export default function NotionSyncPage({ syncing, syncReport, triggerSync }: Sync) {
+export default function NotionSyncPage({ syncing, syncReport, triggerSync, sheetCheck }: Sync) {
   const { confirm, dialog } = useConfirm();
   const launch = async ({ question, warning, label, run }: (typeof ACTIONS)[number]) => {
     if (await confirm({ title: question, text: warning, action: label })) await triggerSync(run);
@@ -72,6 +73,7 @@ export default function NotionSyncPage({ syncing, syncReport, triggerSync }: Syn
         <p className="adm2-help">Les répliques de référence se synchronisent à part, dans <Link className="adm2-link" to={adminV2TabPath("character-lines")}>Répliques</Link>.</p>
       </section>
       {syncing ? <p className="adm2-notice adm2-notice-plain" role="status"><strong>Synchronisation en cours.</strong> Comptez jusqu’à 3 minutes. Vous pouvez changer de page dans l’admin, mais ne la fermez pas.</p> : null}
+      <SheetCheckCard {...sheetCheck} onRun={syncing ? undefined : () => void sheetCheck.run()} />
       {syncReport?.error ? <Failure message={syncReport.error} /> : syncReport ? <Report report={syncReport} /> : syncing ? null : (
         <section className="adm2-card" aria-label="Dernière synchronisation">
           <div className="adm2-card-head"><h2>Dernière synchronisation</h2></div>
@@ -87,7 +89,7 @@ function Failure({ message }: { message: string }) {
   return (
     <p className="adm2-notice adm2-notice-bad" role="alert">
       <strong>{late ? "Délai dépassé." : "Synchronisation échouée."}</strong>{" "}
-      {late ? "Pas de réponse après 3 minutes. Le travail continue peut-être sur le serveur : vérifiez les fiches avant de relancer." : message}
+      {late ? "Pas de réponse après 3 minutes. Le travail continue peut-être sur le serveur : attendez quelques minutes, puis refaites le contrôle des fiches avant de relancer." : message}
     </p>
   );
 }

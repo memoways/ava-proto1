@@ -490,7 +490,7 @@ function timelineTitleUnits(timeline: string): Array<{ text: string; group?: str
 
 /** A budget decision the player-side trace must show: nothing the sheet holds leaves the prompt unannounced. */
 export interface PromptBudgetWarning {
-  code: "established_facts_dropped" | "canon_squeezed" | "souvenirs_evinces" | "memoire_evincee" | "canon_evince" | "reply_block_too_long" | "proxy_limit_exceeded";
+  code: "souvenirs_evinces" | "memoire_evincee" | "canon_evince" | "reply_block_too_long" | "proxy_limit_exceeded" | "core_enlarged";
   message: string;
 }
 
@@ -508,7 +508,6 @@ function sentReplyBlock(character: CharacterPrompt): { content: string; room: nu
 function protectedCharacterSections(character: CharacterPrompt, establishedFacts = false, canonicalName = character.name ?? "", wholeManner = false): {
   sections: ProtectedSection[];
   yielded: string[];
-  warnings: PromptBudgetWarning[];
 } {
   const present = character.situation_summary.trim();
   const lived = characterLivedImpact(character);
@@ -523,35 +522,22 @@ function protectedCharacterSections(character: CharacterPrompt, establishedFacts
   ];
   const extracted = establishedFacts ? characterEstablishedFacts(character)?.content ?? null : null;
   const facts = extracted ? `${ESTABLISHED_FACTS_USAGE_LINE}\n${extracted}` : null;
-  if (!facts) return { sections: base(null), yielded: [], warnings: [] };
+  if (!facts) return { sections: base(null), yielded: [] };
   const limit = OPTIMIZED_V3_LIMITS.staticChars + OPTIMIZED_V3_LIMITS.establishedFactsExtraChars + (reply?.room ?? 0);
   const fitsWith = (room: number) => (manner: string) => protectedSize(base(facts, manner), canonicalName) + room <= limit;
   const manner = character.maniere_de_parler?.trim() ?? "";
   // Compression de la fiche lot 1: above « Actuel » the sheet brings its own room,
   // so the speaking manner no longer yields to the facts.
-  if (wholeManner) return { sections: base(facts), yielded: [], warnings: [] };
+  if (wholeManner) return { sections: base(facts), yielded: [] };
   // Priority: facts, then the relevant canon, then the speaking manner (which yields first).
   let bounded = boundSpeakingManner(manner, fitsWith(OPTIMIZED_V3_LIMITS.minCanonChars));
-  const warnings: PromptBudgetWarning[] = [];
   if (!fitsWith(0)(bounded.content)) bounded = boundSpeakingManner(manner, fitsWith(0));
-  if (!fitsWith(0)(bounded.content)) {
-    // The facts never make a sheet unplayable, but the removal is announced, never silent.
-    warnings.push({
-      code: "established_facts_dropped",
-      message: `Faits établis retirés : le bloc (${facts.length} car.) ne tient pas dans le noyau de ${limit} car., même après avoir cédé toute la manière de parler qui peut l'être. À resserrer dans Notion.`,
-    });
-    return { sections: base(null), yielded: [], warnings };
-  }
-  if (!fitsWith(OPTIMIZED_V3_LIMITS.minCanonChars)(bounded.content)) {
-    warnings.push({
-      code: "canon_squeezed",
-      message: `Les faits établis (${facts.length} car.) et la manière de parler restante ne laissent presque aucune place au canon pertinent (moins de ${OPTIMIZED_V3_LIMITS.minCanonChars} car.).`,
-    });
-  }
-  return { sections: base(facts, bounded.content), yielded: bounded.dropped, warnings };
+  // Too long for the usual room whatever yields: nothing is taken away, the core grows (`core_enlarged`).
+  if (!fitsWith(0)(bounded.content)) return { sections: base(facts), yielded: [] };
+  return { sections: base(facts, bounded.content), yielded: bounded.dropped };
 }
 
-function selectStaticUnits(character: CharacterPrompt, query: string, contract: string, canonicalName: string, establishedFacts: boolean, level: SheetCompressionLevel = COMPILER_FALLBACK_SHEET_COMPRESSION): { selected: SelectedUnit[]; all: SelectedUnit[]; warnings: PromptBudgetWarning[]; limit: number; whole: ProtectedSection[]; wholeRoom: number } {
+function selectStaticUnits(character: CharacterPrompt, query: string, contract: string, canonicalName: string, establishedFacts: boolean, level: SheetCompressionLevel = COMPILER_FALLBACK_SHEET_COMPRESSION): { selected: SelectedUnit[]; all: SelectedUnit[]; warnings: PromptBudgetWarning[]; limit: number; whole: ProtectedSection[]; wholeRoom: number; extraRoom: number } {
   const queryTerms = keywords(query);
   const candidates: CandidateUnit[] = [];
   const wholeManner = SHEET_COMPRESSION_WHOLE_FIELDS[level].length > 0;
@@ -576,7 +562,6 @@ function selectStaticUnits(character: CharacterPrompt, query: string, contract: 
     ? protectedSize([...protectedCore.sections, ...whole], canonicalName)
       - Math.min(staticLimit, protectedSize(protectedCharacterSections(character, establishedFacts, canonicalName).sections, canonicalName))
     : 0;
-  const staticLimitWithWhole = staticLimit + wholeRoom;
   FIELD_SPECS.forEach((spec, fieldIndex) => {
     // The current scene is one atomic editorial unit, never a relevance candidate.
     if (spec.key === 'situation_summary') return;
@@ -652,8 +637,17 @@ function selectStaticUnits(character: CharacterPrompt, query: string, contract: 
     text: contract,
     score: 10_000,
   };
-  if (staticSize(selected, canonicalName) > staticLimitWithWhole) {
-    throw new Error('Présent canonique et parole éditoriale trop longs pour le noyau optimized_v3 : génération interdite');
+  // A sheet never silences its character: compulsory texts above the limit bring their own room, and it is said.
+  // The passages picked for the question keep their minimum, however little the compulsory texts leave.
+  const compulsoryChars = staticSize(selected, canonicalName);
+  const extraRoom = Math.max(0, compulsoryChars + (candidates.length ? OPTIMIZED_V3_LIMITS.minCanonChars : 0) - staticLimit - wholeRoom);
+  const staticLimitWithWhole = staticLimit + wholeRoom + extraRoom;
+  const warnings: PromptBudgetWarning[] = [];
+  if (compulsoryChars > staticLimit + wholeRoom) {
+    warnings.push({
+      code: "core_enlarged",
+      message: `Noyau agrandi : les textes obligatoires de la fiche font ${compulsoryChars} car. pour ${staticLimit + wholeRoom} prévus. Le personnage les reçoit en entier ; resserrer « Situation actuelle » ou « Manière de parler » dans Notion raccourcirait la demande.`,
+    });
   }
   const trySelect = (candidate: CandidateUnit) => {
     if (decisions.has(candidate.id)) return;
@@ -715,7 +709,7 @@ function selectStaticUnits(character: CharacterPrompt, query: string, contract: 
     removedChars: 0,
     reason: "lower_rank" as const,
   })];
-  return { selected: selectedWithStatus, all, warnings: protectedCore.warnings, limit: staticLimitWithWhole, whole, wholeRoom };
+  return { selected: selectedWithStatus, all, warnings, limit: staticLimitWithWhole, whole, wholeRoom, extraRoom };
 }
 
 function renderGroupedStatic(units: CandidateUnit[], group: "core" | "canon", characterName: string): string {
@@ -776,9 +770,9 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   const replyBlock = characterReplyBlock(character);
   const replyRoom = sentReplyBlock(character)?.room ?? 0;
   const referenceText = input.referenceLines ? `\n\n${input.referenceLines}` : "";
-  const contextLimitChars = OPTIMIZED_V3_LIMITS.generatedContextChars + replyRoom + staticSelection.wholeRoom + referenceText.length;
+  const contextLimitChars = OPTIMIZED_V3_LIMITS.generatedContextChars + replyRoom + staticSelection.wholeRoom + staticSelection.extraRoom + referenceText.length;
   // The examples' room is added after the floor too: a very long history never takes it from the other sections.
-  const systemLimit = Math.max(2_000, contextLimitChars - referenceText.length - input.historyChars) + referenceText.length;
+  let systemLimit = Math.max(2_000, contextLimitChars - referenceText.length - input.historyChars) + referenceText.length;
   const core = renderGroupedStatic(staticSelection.selected, "core", canonicalName);
   if (!core) throw new Error("Fiche personnage incohérente : noyau éditorial vide");
   const canon = renderGroupedStatic(staticSelection.selected, "canon", canonicalName);
@@ -913,7 +907,7 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   };
 
   const append = (key: string, title: string, raw: string | undefined, cap: number, source: CandidateUnit["source"]) => {
-    // The core is never squeezed by a reservation (it throws rather than shrink).
+    // The core is never squeezed by a reservation (the limit moves rather than shrink it).
     // Whatever happens next, this section no longer holds room for itself.
     const owed = key === "character_core" ? 0 : owedAfter(key);
     pendingReservations.delete(key);
@@ -949,11 +943,9 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
     // The core is written before the examples: their room is not its own.
     const usableLimit = key === "character_core" ? systemLimit - referenceText.length : systemLimit;
     const remaining = usableLimit - prompt.length - prefix.length - owed;
-    // All protected editorial units are in the core. Never normalize, shorten
-    // or silently omit it, even when a long conversation consumes its room.
-    if (key === 'character_core' && content.length > remaining) {
-      throw new Error('Présent canonique et parole éditoriale hors budget de contexte : génération interdite');
-    }
+    // All protected editorial units are in the core. Never normalize, shorten or omit it: when a long
+    // conversation has consumed its room, the limit moves (`withinBudget` then says so in the trace).
+    if (key === 'character_core' && content.length > remaining) systemLimit += content.length - remaining;
     const trimmedRag = key === "rag_context" ? trimRagContextToWholeSouvenirs(content, Math.max(0, remaining)) : "";
     const bounded = key === 'character_core' ? content : key === "rag_context"
       // The usage line alone, without any souvenir, is not worth a section.

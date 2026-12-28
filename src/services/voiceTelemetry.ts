@@ -117,6 +117,9 @@ export type VoiceTurnCompletedPayload = VoiceTurnCompletedInput &
     first_sound_status: "measured" | "failed" | "not_measured";
   };
 
+/** `error_type` of a reply that failed and was replaced by a rescue line of the character. */
+export const CHARACTER_RESCUE_LINE_ERROR = "character_rescue_line";
+
 export interface VoiceErrorRecord {
   session_id?: string | null;
   turn_id?: string | null;

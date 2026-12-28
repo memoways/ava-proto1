@@ -1,8 +1,9 @@
+import { SheetCheckList } from "@/components/admin/characters/sheets/SheetCheckList";
 import { Button } from "@/components/ui/button";
 import { AVA_NOTION_DATABASES } from "@/services/ragService";
 import type { useNotionSync } from "./useNotionSync";
 
-export function NotionSyncPanel({ syncing, syncReport, triggerSync }: ReturnType<typeof useNotionSync>) {
+export function NotionSyncPanel({ syncing, syncReport, triggerSync, sheetCheck }: ReturnType<typeof useNotionSync>) {
   return (
     <div className="max-w-3xl">
       <h2 className="text-lg font-semibold mb-2">Sync Notion → DB</h2>
@@ -33,6 +34,11 @@ export function NotionSyncPanel({ syncing, syncReport, triggerSync }: ReturnType
         <br/><strong>Sync complète</strong> re-synchronise aussi les 8 champs éditoriaux + le résumé de situation (équivalent à un « Resync » par personnage pour tous d'un coup).
         <br/><strong>Rafraîchir le profil actif</strong> remplace les vecteurs personnage par personnage, sans vider tout le corpus live. Pour changer de modèle, construire un profil parallèle dans <strong>Configuration RAG</strong>.
       </p>
+
+      <div className="mt-4 space-y-2">
+        <Button variant="outline" size="sm" onClick={() => void sheetCheck.run()} disabled={syncing || sheetCheck.checking}>Contrôler les fiches</Button>
+        <SheetCheckList {...sheetCheck} />
+      </div>
 
       {syncReport && !syncReport.error && (
         <div className="mt-6 space-y-4">

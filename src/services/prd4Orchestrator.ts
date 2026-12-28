@@ -4,6 +4,7 @@ import type { SheetCompressionLevel } from "@/agents/sheetCompression";
 import { getSheetCompressionSettings, sheetCompressionFor } from "@/services/characterSheetCompression";
 import { isCharacterTimeCuesEnabled } from "@/services/characterTimeCues";
 import { projectDeliveredConversation, type ResponseDeliveryReceipt } from "./responseDelivery";
+import { CHARACTER_RESCUE_LINE_ERROR, recordVoiceError } from "./voiceTelemetry";
 import { withoutEndCallMarkers } from "./endCallMarker";
 import { observeVoice, observeService, type VoiceObserver, type ServiceObservation, type ServerObservation, type ProcessSpan } from "./voiceTurnTelemetryV2";
 /**
@@ -708,6 +709,14 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     console.warn("[PRD4 orchestrator] Max LLM failed (fallback response):", err);
     maxError = err instanceof Error ? err.message : String(err);
     maxFailureDiagnostic = err instanceof SimulateMaxResponseError ? err.diagnosticContext : null;
+    // A rescue line sounds like a character who does not understand: Alertes must show it, with its cause.
+    if (input.sessionId) {
+      recordVoiceError({
+        session_id: input.sessionId, turn_id: turnId, turn_index: turnIndex, component: "llm", provider: "openrouter",
+        error_type: CHARACTER_RESCUE_LINE_ERROR, error_message: maxError, recoverable: true, fallback_used: "rescue_line",
+        metadata: { character: activeCharacter },
+      });
+    }
     maxResult = null;
     observeService(input.onServiceObserved, { service: "llm", requested_provider: "openrouter", requested_model: maxFailureDiagnostic?.requestedSettings?.model ?? null, resolved_provider: "openrouter", resolved_model: null, effective_provider: null, effective_model: null, transport: input.streamControl ? "sse" : "http_batch", fallback: true });
     maxResponse = recovery;

@@ -198,15 +198,16 @@ describe('présent canonique dans la requête effective', () => {
     }
   });
 
-  it.each([false, true])('ne contacte aucun modèle si le présent ne tient pas, stream=%s', async streaming => {
+  it.each([false, true])('un présent très long part en entier au lieu de rendre le personnage muet, stream=%s', async streaming => {
     const context = contexts.emma;
     vi.mocked(loadCharacterPrompt).mockResolvedValueOnce({ ...makeCanonicalPresentFixture('emma'),
       character_id: context.characterId, updated_at: context.promptUpdatedAt,
       situation_summary: 'Un fait actuel indispensable. '.repeat(500) });
-    await expect(simulateMaxResponse(input, { characterContext: context,
-      ...(streaming ? { onSpeechToken: vi.fn() } : {}) })).rejects.toThrow(/génération interdite/);
-    expect(callLLMWithUsage).not.toHaveBeenCalled();
-    expect(streamLLM).not.toHaveBeenCalled();
+    if (streaming) vi.mocked(streamLLM).mockResolvedValueOnce('Je suis à la maison.');
+    else vi.mocked(callLLMWithUsage).mockResolvedValueOnce({ content: 'Je suis à la maison.', usage: null, generationId: null, model: 'openai/gpt-5.6-luna', latencyMs: 1, diagnosticTrace: null });
+    await simulateMaxResponse(input, { characterContext: context, ...(streaming ? { onSpeechToken: vi.fn() } : {}) });
+    const [messages] = (streaming ? vi.mocked(streamLLM).mock.calls : vi.mocked(callLLMWithUsage).mock.calls)[0];
+    expect(messages[0].content).toContain('Un fait actuel indispensable. '.repeat(500).trim());
   });
 });
 

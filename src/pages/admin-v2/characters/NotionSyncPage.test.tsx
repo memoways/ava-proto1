@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useNotionSync } from "@/components/admin/frame/useNotionSync";
 import { resetFakeAdminClient } from "@/test/fakeAdminClient";
+import type { SheetCheck, SheetCheckStatus } from "@/services/characterSheetCheck";
 import { renderAdmin, TEST_ENVIRONMENT } from "@/test/adminPage";
 import NotionSyncPage from "./NotionSyncPage";
 import { NOTION_SYNC_WORDS } from "./NotionSyncWords";
@@ -9,6 +10,12 @@ import { NOTION_SYNC_WORDS } from "./NotionSyncWords";
 vi.mock("@/integrations/supabase/client", async () => ({ supabase: (await import("@/test/fakeAdminClient")).fakeAdminClient }));
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toasts }));
+
+/** The check itself is tested with the real compiler in `characterSheetCheck.test.ts`. */
+const check = vi.hoisted(() => vi.fn());
+vi.mock("@/services/characterSheetCheck", async (original) => ({ ...await original<typeof import("@/services/characterSheetCheck")>(), checkCharacterSheets: check }));
+const verdict = (key: "max" | "emma", name: string, status: SheetCheckStatus, notes: string[] = []): SheetCheck => ({ key, name, status, notes, requestChars: 65_000, maxChars: 120_000 });
+const NO_CHECK = { checks: null, checking: false, run: async () => {}, reset: () => {} };
 
 const Framed = () => <NotionSyncPage {...useNotionSync(() => {}, NOTION_SYNC_WORDS)} />;
 const report = {
@@ -34,7 +41,7 @@ const launch = async (name: string) => {
 };
 
 describe("Synchro Notion, nouvel admin", () => {
-  beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); resetFakeAdminClient(); });
+  beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); resetFakeAdminClient(); check.mockResolvedValue([verdict("max", "Max", "ok"), verdict("emma", "Emma", "ok")]); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
   it("ne lance rien en s'ouvrant, et rien sans un oui", async () => {
@@ -93,12 +100,33 @@ describe("Synchro Notion, nouvel admin", () => {
     await launch("Tout mettre à jour");
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Synchronisation échouée. Notion refuse"));
     cleanup();
-    renderAdmin(<NotionSyncPage syncing={false} syncReport={{ error: "Timeout (>180s)" }} triggerSync={async () => {}} />);
+    renderAdmin(<NotionSyncPage syncing={false} syncReport={{ error: "Timeout (>180s)" }} triggerSync={async () => {}} sheetCheck={NO_CHECK} />);
     expect(screen.getByRole("alert")).toHaveTextContent("Délai dépassé");
   });
 
+  it("contrôle les fiches après chaque synchronisation, réussie ou non, et dit qui ne peut plus répondre", async () => {
+    check.mockResolvedValue([verdict("max", "Max", "ok"), verdict("emma", "Emma", "blocked", ["Champs obligatoires vides : « Timeline »."])]);
+    answer(report);
+    renderAdmin(<Framed />);
+    await launch("Tout mettre à jour");
+    const card = within(await screen.findByRole("region", { name: "Contrôle des fiches" }));
+    expect(await card.findByRole("alert")).toHaveTextContent("Ne lancez pas de partie");
+    const [max, emma] = card.getAllByRole("listitem");
+    expect(max).toHaveTextContent("Max peut répondre");
+    expect(emma).toHaveTextContent("Emma ne peut pas répondreChamps obligatoires vides : « Timeline ».");
+    expect(toasts.error).toHaveBeenCalledWith(expect.stringContaining("Emma ne peut pas répondre"), expect.anything());
+
+    check.mockResolvedValue([verdict("max", "Max", "ok"), verdict("emma", "Emma", "ok")]);
+    answer("Notion refuse", false);
+    await launch("Tout mettre à jour");
+    await waitFor(() => expect(card.queryByRole("alert")).toBeNull());
+    expect(check).toHaveBeenCalledTimes(2);
+    fireEvent.click(card.getByRole("button", { name: "Contrôler maintenant" }));
+    await waitFor(() => expect(check).toHaveBeenCalledTimes(3));
+  });
+
   it("bloque les boutons pendant une synchronisation", () => {
-    renderAdmin(<NotionSyncPage syncing syncReport={null} triggerSync={async () => {}} />);
+    renderAdmin(<NotionSyncPage syncing syncReport={null} triggerSync={async () => {}} sheetCheck={NO_CHECK} />);
     for (const name of ["Mettre à jour les souvenirs", "Tout mettre à jour", "Reconstruire les souvenirs"]) expect(screen.getByRole("button", { name })).toBeDisabled();
     expect(screen.getByRole("status")).toHaveTextContent("Synchronisation en cours");
   });

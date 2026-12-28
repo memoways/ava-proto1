@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { useSheetCheck } from "@/components/admin/characters/sheets/useSheetCheck";
 import { getCachedSession } from "@/services/gameAuth";
 import { AVA_NOTION_DATABASES } from "@/services/ragService";
 import { clearSystemPromptCache } from "@/agents/maxAgent";
@@ -64,10 +65,12 @@ export type NotionSyncWords = typeof WORDS;
 export function useNotionSync(onSynced: () => void, words: NotionSyncWords = WORDS) {
   const [syncing, setSyncing] = useState(false);
   const [syncReport, setSyncReport] = useState<SyncReport | null>(null);
+  const sheetCheck = useSheetCheck();
 
   async function triggerSync(opts: { wipeAll?: boolean; mode?: SyncMode } = {}) {
     setSyncing(true);
     setSyncReport(null);
+    sheetCheck.reset();
     const mode = opts.mode || "rag_only";
     try {
       toast.info(words.start(mode, Boolean(opts.wipeAll)));
@@ -115,7 +118,10 @@ export function useNotionSync(onSynced: () => void, words: NotionSyncWords = WOR
       toast.error(words.failed(msg));
     }
     setSyncing(false);
+    // Whatever the answer: a synchronisation that failed or ran too long may have written some sheets.
+    clearSystemPromptCache();
+    await sheetCheck.run();
   }
 
-  return { syncing, syncReport, triggerSync };
+  return { syncing, syncReport, triggerSync, sheetCheck };
 }

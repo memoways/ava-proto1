@@ -2,7 +2,11 @@
 et la transcription marchaient ; la réponse échouait avant tout appel au modèle. Les fiches synchronisées à 20 h 14 (heure suisse) dans les sandbox de Romed,
 d'Ulrich et de Benoît portent une « Situation actuelle » plus longue (939 → 2 110 caractères) : un ancien plafond de 7 900 caractères, encore
 appliqué à « Fiche entière », refusait celle d'Emma. Corrigé : la place s'ajoute. **Production intacte** (fiches du 22 décembre), mais **ne pas y
-synchroniser Emma avant la publication du correctif**. L'échec n'a laissé aucune ligne dans les alertes : à traiter séparément.
+synchroniser Emma avant la publication du correctif**. 
+**Contrôle des fiches (28 décembre, code, à publier)** : demande d'Ulrich après la panne d'Emma. Une fiche longue n'est plus jamais refusée ;
+après chaque synchronisation, relecture ou enregistrement, l'admin contrôle Max et Emma avec le compilateur du jeu et dit qui ne peut
+pas répondre ; une phrase de secours en jeu s'inscrit dans Alertes. Limite restante : 120 000 caractères par demande, signalée dès 80 %.
+Un vrai appel avec Emma reste à faire après publication. [Plan](plan_controle_fiches.md).
 
 **Panneau « Qui est qui ? » (27 décembre, éteint par défaut)** : pendant l'appel, un bouton ouvre et referme la liste des trois familles, en
 texte. Romed a tranché : « protogyne » s'affiche après Mona, Lise et Karine ; les portraits viendront, images à fournir. Traductions

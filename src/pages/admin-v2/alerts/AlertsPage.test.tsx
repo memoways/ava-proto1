@@ -110,6 +110,12 @@ describe("Alerts page of the new admin", () => {
     expect(fakeRow(INCIDENT_ALERTS_KEY, TEST_ENVIRONMENT)).toEqual(saved);
   });
 
+  it("says in plain words that a character could not answer, and why", async () => {
+    setFakeTable("voice_error_events", [{ id: "e2", created_at: now, component: "llm", error_type: "character_rescue_line", provider: "openrouter", session_id: "partie-2", environment_id: TEST_ENVIRONMENT, metadata_json: { error_message: "LLM error: 503", metadata: { character: "emma" } } }]);
+    await open();
+    expect(screen.getByRole("region", { name: "Erreurs récentes" })).toHaveTextContent("Emma a dit une phrase de secours au lieu de répondre : LLM error: 503");
+  });
+
   it("links an error to its session and says a journal that was not read, never zero", async () => {
     setFakeTable("voice_error_events", [{ id: "e1", created_at: now, component: "stt", error_type: "stt_connection", provider: "gradium", session_id: "partie-1", environment_id: TEST_ENVIRONMENT, metadata_json: { locale: "fr" } }]);
     failFake("voice_turn_events");

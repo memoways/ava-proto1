@@ -46,12 +46,16 @@ const SECTION_LABELS: Record<string, string> = {
   rag_context: "souvenirs",
 };
 
-const WARNING_LABELS: Record<string, string> = {
+/** What each budget warning says, in every trace screen. Older traces may hold `established_facts_dropped`. */
+export const PROMPT_WARNING_LABELS: Record<string, string> = {
   souvenirs_evinces: "souvenirs retirés",
   memoire_evincee: "mémoire retirée",
   canon_evince: "canon retiré",
   canon_squeezed: "canon serré",
   established_facts_dropped: "faits établis retirés",
+  core_enlarged: "noyau agrandi (fiche longue)",
+  reply_block_too_long: "bloc « Comment tu réponds » trop long",
+  proxy_limit_exceeded: "demande trop longue pour le serveur",
 };
 
 /** Plain lines for Admin › Sessions › « Détail du tour ». */
@@ -66,6 +70,6 @@ export function describePromptSections(digest: PromptSectionsDigest | null | und
   return {
     sent: `Reçu par le personnage : ${digest.systemChars} / ${digest.limitChars} car.${souvenirs} — ${sent.join(", ")}`,
     dropped: dropped.length ? `Retiré : ${dropped.join(", ")}` : null,
-    warnings: digest.warnings?.length ? `⚠ ${digest.warnings.map((code) => WARNING_LABELS[code] ?? code).join(", ")}` : null,
+    warnings: digest.warnings?.length ? `⚠ ${digest.warnings.map((code) => PROMPT_WARNING_LABELS[code] ?? code).join(", ")}` : null,
   };
 }
