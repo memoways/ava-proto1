@@ -118,12 +118,11 @@ describe("optimized_v3 — compression de la fiche (lot 1)", () => {
     }
   });
 
-  it("au-dessus d'« Actuel », une « Situation actuelle » plus longue agrandit le noyau au lieu de rendre le personnage muet", () => {
+  it("à tous les niveaux, une « Situation actuelle » plus longue agrandit le noyau au lieu de rendre le personnage muet", () => {
     // 28 December 2026: Emma's field went from 939 to 2 110 characters; every turn threw and she only said rescue lines.
     for (const turn of turns) {
       const sheet = { ...sheets[turn.character], situation_summary: "Tu es dans la cuisine, seule, et personne ne parle. ".repeat(80).trim() };
-      expect(() => buildOptimizedPromptAssembly({ ...longTurn(turn, sheet), sheetCompression: "current" })).toThrow(/génération interdite/);
-      for (const level of ["guidelines", "full"] as const) {
+      for (const level of ["current", "guidelines", "full"] as const) {
         const trace = buildOptimizedPromptAssembly({ ...longTurn(turn, sheet), sheetCompression: level });
         expect(trace.finalSystemPrompt).toContain(sheet.situation_summary);
         expect(trace.finalSystemPrompt).toContain("## FAITS ÉTABLIS");

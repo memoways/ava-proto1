@@ -288,6 +288,9 @@ const WARNING_LABELS: Record<string, string> = {
   canon_evince: "canon retiré faute de place",
   canon_squeezed: "canon raccourci",
   established_facts_dropped: "faits établis retirés",
+  core_enlarged: "fiche longue, noyau agrandi",
+  reply_block_too_long: "bloc « Comment tu réponds » non envoyé",
+  proxy_limit_exceeded: "demande trop longue pour le serveur",
 };
 
 export interface TurnAlertInput {

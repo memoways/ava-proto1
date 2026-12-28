@@ -42,18 +42,24 @@ describe("optimized_v3 prompt compiler", () => {
     expect(staticSections.reduce((sum, section) => sum + section.chars, 0)).toBe(result.budget!.staticChars);
   });
 
-  it.each(['présent', 'parole'] as const)('refuse un %s obligatoire trop grand plutôt que le tronquer', field => {
+  it.each(['présent', 'parole'] as const)('un %s obligatoire trop grand est envoyé en entier, annoncé, et ne rend jamais le personnage muet', field => {
     const sheet = makeCanonicalPresentFixture('emma');
     if (field === 'présent') sheet.situation_summary = 'Un fait actuel. '.repeat(500);
     else sheet.maniere_de_parler = 'Un état de parole. '.repeat(500);
-    expect(() => buildOptimizedPromptAssembly({ character: sheet, characterName: sheet.name!, userMessage: 'Bonjour', historyChars: 0 }))
-      .toThrow(/canonique.*parole éditoriale.*génération interdite/i);
+    const result = buildOptimizedPromptAssembly({ character: sheet, characterName: sheet.name!, userMessage: 'Bonjour', historyChars: 0,
+      experienceFrame: 'Cet appel reprend dans la même expérience.' });
+    expect(result.finalSystemPrompt).toContain((field === 'présent' ? sheet.situation_summary : sheet.maniere_de_parler)!.trim());
+    expect(result.finalSystemPrompt).toContain('Cet appel reprend dans la même expérience.');
+    expect(result.budget!.warnings!.map(warning => warning.code)).toContain('core_enlarged');
+    expect(result.budget!.withinBudget).toBe(true);
   });
 
-  it('refuse de perdre le noyau lorsque l’historique épuise le budget global', () => {
+  it('garde le noyau entier lorsque l’historique épuise le budget global', () => {
     const sheet = makeCanonicalPresentFixture('emma');
-    expect(() => buildOptimizedPromptAssembly({ character: sheet, characterName: sheet.name!, userMessage: 'Et ce matin ?', historyChars: OPTIMIZED_V3_LIMITS.generatedContextChars - 6_200 }))
-      .toThrow(/hors budget de contexte.*génération interdite/i);
+    const result = buildOptimizedPromptAssembly({ character: sheet, characterName: sheet.name!, userMessage: 'Et ce matin ?', historyChars: OPTIMIZED_V3_LIMITS.generatedContextChars - 6_200 });
+    expect(result.finalSystemPrompt).toContain(sheet.situation_summary.trim());
+    expect(result.finalSystemPrompt).toContain(sheet.maniere_de_parler!.trim());
+    expect(result.budget!.withinBudget).toBe(false);
   });
 
   it.each(["---", "***", "…", "Max"])("un fragment court %s ne supprime pas le cadre du transfert ou les faits nouveaux", (fragment) => {

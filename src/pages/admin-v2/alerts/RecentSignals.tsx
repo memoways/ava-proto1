@@ -7,6 +7,8 @@ import { moment } from "@/components/admin/alerts/incidentText";
 import { HelpTip } from "@/components/adminV2/HelpTip";
 import { Stat } from "@/components/adminV2/Stat";
 import { adminSessionPath, adminTabPath } from "@/services/adminNavigation";
+import { displayNameForCharacter } from "@/services/characterRegistry";
+import { CHARACTER_RESCUE_LINE_ERROR } from "@/services/voiceTelemetry";
 import { ALL_ALERT_LOCALES, type AlertLocaleFilter } from "@/services/alertsByLocale";
 import { LOCALES, UNKNOWN_LOCALE } from "@/services/locale/locales";
 
@@ -82,6 +84,15 @@ function ByLanguage({ recent: { byLocale, failed, loaded } }: { recent: Recent }
   );
 }
 
+type RecentError = Recent["shown"]["errors"][number];
+const isRescue = (error: RecentError) => error.error_type === CHARACTER_RESCUE_LINE_ERROR;
+/** Who said a rescue line, and why: the player only hears a character who does not follow. */
+function rescueText({ metadata_json: details }: RecentError): string {
+  const character = (details?.metadata as { character?: unknown } | undefined)?.character;
+  const cause = typeof details?.error_message === "string" ? ` : ${details.error_message}` : "";
+  return `${typeof character === "string" ? displayNameForCharacter(character) : "Un personnage"} a dit une phrase de secours au lieu de répondre${cause}`;
+}
+
 function Errors({ recent: { shown, metrics, failed, loaded, capped } }: { recent: Recent }) {
   return (
     <section className="adm2-card" aria-label="Erreurs récentes">
@@ -93,7 +104,7 @@ function Errors({ recent: { shown, metrics, failed, loaded, capped } }: { recent
         <ul className="adm2-lines">
           {shown.errors.slice(0, 15).map((error) => (
             <li key={error.id}>
-              <p><strong>{COMPONENTS[error.component] ?? error.component}</strong> · {error.error_type}{error.provider ? ` · ${error.provider}` : ""}</p>
+              <p><strong>{COMPONENTS[error.component] ?? error.component}</strong> · {isRescue(error) ? rescueText(error) : error.error_type}{error.provider ? ` · ${error.provider}` : ""}</p>
               <p className="adm2-help">{moment(error.created_at)}{error.session_id ? <> · <Link className="adm2-link" to={adminSessionPath(error.session_id)}>Voir la partie</Link></> : " · partie non notée"}</p>
             </li>
           ))}

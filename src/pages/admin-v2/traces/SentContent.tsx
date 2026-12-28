@@ -1,3 +1,4 @@
+import { PROMPT_WARNING_LABELS } from "@/services/promptSectionsDigest";
 import type { ReactNode } from "react";
 import { countMemoryItems, formatChars } from "@/components/admin/traces/traceFormat";
 import type { usePipelineTraces } from "@/components/admin/traces/usePipelineTraces";
@@ -63,7 +64,7 @@ export function SentContent({ traces }: { traces: Traces }) {
           {budget.oversizedCurrentUser ? <span className="adm2-tag adm2-tag-bad">Dépassement dû au message courant intact</span> : null}
         </div>
         {(budget.warnings ?? []).map((warning) => (
-          <p key={warning.code} className="adm2-notice"><strong>{warning.code === "established_facts_dropped" ? "Faits établis retirés" : "Canon réduit"}</strong> {warning.message}</p>
+          <p key={warning.code} className="adm2-notice"><strong>{PROMPT_WARNING_LABELS[warning.code] ?? warning.code}</strong> {warning.message}</p>
         ))}
       </div>
       <div>

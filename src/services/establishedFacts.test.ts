@@ -175,33 +175,31 @@ describe("optimized_v3 core with established facts", () => {
     const identity = base.identite_fondamentale.replace(establishedFactsSourceParagraph(base)!, paragraph);
     return { ...base, identite_fondamentale: identity };
   };
-  it.each([800, 1_150, 1_250, 1_600, 2_000, 3_000, 5_500])("fait clé en dernière phrase à %i car. : dans le prompt, ou avertissement visible", (size) => {
+  it.each([800, 1_150, 1_250, 1_600, 2_000, 3_000, 5_500])("fait clé en dernière phrase à %i car. : toujours dans le prompt, noyau agrandi au besoin et annoncé", (size) => {
     for (const name of ["Max", "Emma"] as const) {
       const character = withParagraph(name, size);
       const result = buildOptimizedPromptAssembly({ character, characterName: character.name!, userMessage: "Et alors ?", historyChars: 0 });
-      const warned = result.budget?.warnings?.some((warning) => warning.code === "established_facts_dropped");
-      expect(result.finalSystemPrompt.includes(KEY) || warned).toBe(true);
-      // Never a silent drop: no key fact without a warning.
-      if (!result.finalSystemPrompt.includes(KEY)) expect(warned).toBe(true);
-      expect(result.budget?.staticChars).toBeLessThanOrEqual(OPTIMIZED_V3_LIMITS.staticChars + OPTIMIZED_V3_LIMITS.establishedFactsExtraChars);
-      // Up to 2 000 characters the block fits whole for both characters.
-      if (size <= 2_000) expect(result.finalSystemPrompt).toContain(KEY);
+      expect(result.finalSystemPrompt).toContain(KEY);
+      const enlarged = result.budget?.warnings?.some((warning) => warning.code === "core_enlarged") ?? false;
+      expect(result.budget!.staticChars > OPTIMIZED_V3_LIMITS.staticChars + OPTIMIZED_V3_LIMITS.establishedFactsExtraChars).toBe(enlarged);
+      // Up to 2 000 characters the block fits in the usual room for both characters.
+      if (size <= 2_000) expect(enlarged).toBe(false);
     }
   });
 
-  it("annonce le retrait du bloc quand le noyau ne peut pas le tenir (jamais silencieux)", () => {
+  it("garde un bloc que le noyau habituel ne peut pas tenir, et annonce le noyau agrandi", () => {
     const huge = withParagraph("Emma", 9_000);
     const result = buildOptimizedPromptAssembly({ character: huge, characterName: huge.name!, userMessage: "Allô ?", historyChars: 0 });
-    expect(result.finalSystemPrompt).not.toContain(KEY);
-    expect(result.budget?.warnings?.map((warning) => warning.code)).toContain("established_facts_dropped");
+    expect(result.finalSystemPrompt).toContain(KEY);
+    expect(result.budget?.warnings?.map((warning) => warning.code)).toContain("core_enlarged");
   });
 
-  it("garde le noyau précédent si le bloc ne peut pas entrer, et le dit", () => {
+  it("garde les faits et une longue manière de parler ensemble, et le dit", () => {
     const tight = { ...sheet("Emma"), maniere_de_parler: `${"Phrase de voix sans liste. ".repeat(100)}`.trim() };
     const result = buildOptimizedPromptAssembly({ character: tight, characterName: tight.name!, userMessage: "Allô ?", historyChars: 0 });
-    expect(result.finalSystemPrompt).not.toContain(ESTABLISHED_FACTS_TITLE);
+    expect(result.finalSystemPrompt).toContain(ESTABLISHED_FACTS_TITLE);
     expect(result.finalSystemPrompt).toContain(tight.maniere_de_parler);
-    expect(result.budget?.warnings?.[0]?.code).toBe("established_facts_dropped");
+    expect(result.budget?.warnings?.[0]?.code).toBe("core_enlarged");
   });
 });
 

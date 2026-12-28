@@ -737,7 +737,8 @@ export function compileRichCharacterSections(
     subpartsDetected: 1, subparts: [{ label: section.title, priority: 0, chars: section.content.length, included: true }],
   }));
   let remaining = bodyBudget - protectedSections.reduce((sum, section) => sum + richSectionCost(section.title, section.content), 0);
-  if (remaining < 0) throw new Error('Parole éditoriale trop longue pour le noyau rich_v2');
+  // Never silent for a length: the protected speech goes whole and the other fields keep their reserved room.
+  if (remaining < 0) remaining = reservedTotal + specs.reduce((sum, spec) => sum + spec.title.length + 6, 0);
   const selectable = withoutCharacterEmbodiment(prompt);
   let reservedRemaining = reservedTotal;
   const sections: RichCompiledSection[] = [...protectedSections];
@@ -788,7 +789,7 @@ export function compileRichCharacterSections(
     }
 
     if (!content) continue;
-    // Ultime garde-fou : le noyau réellement rendu ne dépasse jamais 12 000.
+    // Ultime garde-fou : le noyau réellement rendu ne dépasse jamais son budget.
     if (richSectionCost(spec.title, content) > remaining) {
       content = cutAtSentence(content, Math.max(0, remaining - overhead));
       if (!content) continue;

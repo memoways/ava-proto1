@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { renderRichSections, RICH_V2_CONVERSATION_CONTRACT } from "@/agents/maxRichPromptCompiler";
+import { SheetCheckCard } from "./SheetCheckCard";
 import { useCharacterSheet } from "@/components/admin/characters/sheets/useCharacterSheet";
 import { useConfirmLeave } from "@/components/admin/unsaved/context";
 import type { Confirm } from "@/components/admin/unsaved/draftOptions";
@@ -146,9 +147,10 @@ function Conflicts({ sheet: { conflicts, prompt }, form }: { sheet: Sheet; form:
   );
 }
 
-function Problems({ sheet: { syncErrors, mappingWarnings } }: { sheet: Sheet }) {
+function Problems({ sheet: { syncErrors, mappingWarnings, sheetCheck } }: { sheet: Sheet }) {
   return (
     <>
+      {sheetCheck.checks || sheetCheck.checking ? <SheetCheckCard {...sheetCheck} /> : null}
       {syncErrors.length > 0 ? (
         <div className="adm2-notice adm2-notice-bad" role="alert">
           <p><strong>La dernière relecture Notion a échoué.</strong> Les données n’ont pas été mises à jour.</p>

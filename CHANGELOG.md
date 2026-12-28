@@ -4,6 +4,25 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Plus aucun personnage muet à cause d'une fiche] — 2026-12-28
+
+### Ajouté
+- **Contrôle des fiches** : après chaque synchronisation Notion, chaque relecture et chaque enregistrement d'une fiche, l'admin prépare une
+  longue réplique de Max et d'Emma avec le code du jeu, sans appel de modèle ni écriture. Il dit qui peut répondre, qui est à surveiller et
+  qui ne peut pas répondre, avec la raison. Bouton « Contrôler maintenant » dans Synchro Notion (« Contrôler les fiches » dans l'admin actuel).
+- **Alertes** : une phrase de secours dite à la place d'une réponse s'inscrit dans les erreurs récentes, avec le personnage et la cause.
+  Aucun message Telegram de plus.
+
+### Modifié
+- Une fiche trop longue n'est plus refusée, à aucun niveau ni dans aucune variante de prompt : la place s'agrandit et un avertissement le dit.
+  Les faits établis ne sont plus retirés faute de place. Fiche absente, mal attribuée ou champ obligatoire vide : toujours refusée.
+- Vérifié sur 13 fiches réelles des cinq environnements : 111 demandes identiques, 3 autrefois muettes réparées (Emma, « Actuel »),
+  3 complétées par les passages liés à la question (Emma, « Consignes entières »).
+
+### À savoir
+- Seule limite restante : 120 000 caractères par demande côté serveur (Emma entière : environ 60 000). Le contrôle avertit dès 80 %.
+- Aucune base, fonction serveur ni fiche modifiée. À publier. [Plan](docs/plan_controle_fiches.md).
+
 ## [Emma ne répondait que par des phrases de secours] — 2026-12-28
 
 ### Corrigé

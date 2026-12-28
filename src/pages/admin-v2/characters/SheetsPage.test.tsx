@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CharacterEditorTab from "@/components/CharacterEditorTab";
 import { clearCharacterPromptCache } from "@/services/characterPromptService";
@@ -67,6 +68,22 @@ describe("Fiches, nouvel admin", () => {
     renderAdmin(<CharacterEditorTab />);
     fireEvent.change(await screen.findByDisplayValue("Portrait"), { target: { value: "Nouveau portrait" } });
     expect(await save()).toEqual(mine);
+  });
+
+  it("contrôle ce personnage, et lui seul, après un enregistrement et après une relecture", async () => {
+    await open();
+    expect(screen.queryByRole("region", { name: "Contrôle des fiches" })).toBeNull();
+    type("Qui tu es, Max", "Nouveau portrait");
+    await save();
+    const card = await screen.findByRole("region", { name: "Contrôle des fiches" });
+    await waitFor(() => expect(within(card).getAllByRole("listitem")).toHaveLength(1));
+    // This database has no playable sheet for Max: said at once, before anyone calls him.
+    expect(card).toHaveTextContent("Max ne peut pas répondreAucune fiche utilisable dans cet environnement.");
+    vi.mocked(toast.error).mockClear();
+    answerSync({ per_character: [{ prompt_fields_filled: 9, summary_chars: 100 }] });
+    fireEvent.click(screen.getByRole("button", { name: "Relire dans Notion" }));
+    await answerQuestion("Relire dans Notion");
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("Max ne peut pas répondre"), expect.anything()));
   });
 
   it("garde le champ qu'une autre personne a changé entre-temps", async () => {

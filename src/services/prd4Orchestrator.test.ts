@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/agents/maxAgent", async (importOriginal) => ({
   ...await importOriginal<typeof import('@/agents/maxAgent')>(), simulateMaxResponse: vi.fn(),
 }));
+vi.mock("@/services/voiceTelemetry", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/services/voiceTelemetry")>(), recordVoiceError: vi.fn(),
+}));
 vi.mock("@/agents/gameMasterPRD4", () => ({ evaluatePostTurnPRD4: vi.fn() }));
 vi.mock("@/services/experienceOrchestration", () => ({
   fetchPinnedDirectorRuntime: vi.fn(async () => ({ versionId: "gm-v1", versionNumber: 1, prompt: "DIRECTOR", config: null })),
@@ -69,6 +72,7 @@ vi.mock("@/services/characterPromptService", () => ({
 
 import { simulateMaxResponse } from "@/agents/maxAgent";
 import { evaluatePostTurnPRD4 } from "@/agents/gameMasterPRD4";
+import { recordVoiceError } from "@/services/voiceTelemetry";
 import { persistPostTurnMemory } from "@/services/sessionConversationMemory";
 import type { ResponseDeliveryReceipt } from "@/services/responseDelivery";
 import { queryRAGDetailed } from "@/services/ragService";
@@ -904,6 +908,9 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     const emma = await processPRD4Turn({ ...input, characterContext: EMMA_CONTEXT });
     expect(next.maxResponse).not.toBe(max.maxResponse);
     expect(emma.maxResponse).not.toBe(max.maxResponse);
+    // « Emma ne comprend rien » (28 December 2026) left no trace: each rescue line is now in Alertes.
+    expect(vi.mocked(recordVoiceError).mock.calls.map(([record]) => [record.component, record.error_type, record.error_message, record.metadata])).toEqual(
+      ['max', 'max', 'emma'].map((character) => ['llm', 'character_rescue_line', 'LLM error: 503', { character }]));
     for (const result of [max, next, emma]) {
       expect(result.maxResponse).not.toMatch(/ligne accroche|Une confidence privée/);
       await Promise.all([result.labelPromise, result.postTurnPromise]);

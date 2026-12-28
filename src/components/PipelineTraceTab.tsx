@@ -1,3 +1,4 @@
+import { PROMPT_WARNING_LABELS } from "@/services/promptSectionsDigest";
 import { useMemo, type ReactNode } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -277,7 +278,7 @@ export default function PipelineTraceTab() {
                     {typeof promptBudget.memoryLastTurn === "number" ? <Badge variant="outline">Mémoire au tour {promptBudget.memoryLastTurn}</Badge> : null}
                     {(promptBudget.warnings ?? []).map((warning) => (
                       <Tooltip key={warning.code}>
-                        <TooltipTrigger asChild><span><Badge variant="destructive">⚠ {warning.code === "established_facts_dropped" ? "Faits établis retirés" : "Canon réduit"}</Badge></span></TooltipTrigger>
+                        <TooltipTrigger asChild><span><Badge variant="destructive">⚠ {PROMPT_WARNING_LABELS[warning.code] ?? warning.code}</Badge></span></TooltipTrigger>
                         <TooltipContent className="max-w-sm text-xs leading-relaxed">{warning.message}</TooltipContent>
                       </Tooltip>
                     ))}

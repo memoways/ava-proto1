@@ -639,6 +639,11 @@ export async function buildMaxSystemPrompt(...args: Parameters<typeof assembleCh
   return applyLanguageContract(await assembleCharacterPrompt(...args), input.locale ?? getSessionLocale());
 }
 
+/** Without one of these texts the character would not be itself: no reply is generated. */
+export const ESSENTIAL_SHEET_FIELDS = [
+  "situation_summary", "identite_fondamentale", "qui_tu_es", "dynamique_conversation", "ce_que_tu_ne_fais_jamais", "timeline",
+] as const;
+
 async function assembleCharacterPrompt(
   input: MaxAgentInput,
   characterName: string = "Max",
@@ -666,15 +671,7 @@ async function assembleCharacterPrompt(
     }
     : storedFields;
   const canonicalName = characterFields.name?.trim() || characterName.trim();
-  const requiredFields = [
-    characterFields.situation_summary,
-    characterFields.identite_fondamentale,
-    characterFields.qui_tu_es,
-    characterFields.dynamique_conversation,
-    characterFields.ce_que_tu_ne_fais_jamais,
-    characterFields.timeline,
-  ];
-  if (requiredFields.some((value) => !value?.trim())) {
+  if (ESSENTIAL_SHEET_FIELDS.some((field) => !characterFields[field]?.trim())) {
     throw new Error(`Fiche personnage incohérente pour ${canonicalName} : champs essentiels absents`);
   }
   if (characterContext) {
@@ -881,6 +878,7 @@ async function assembleCharacterPrompt(
   }
 
   const compiledFields = compileCharacterSections(characterFields);
+  let enlargedChars = 0;
 
   const budgetSections: NonNullable<MaxPromptAssemblyTrace["budget"]>["sections"] = [];
   const injectedSections: MaxPromptAssemblyTrace["injectedSections"] = [];
@@ -898,11 +896,11 @@ async function assembleCharacterPrompt(
     });
     for (const section of compiledFields) {
       const prefix = `\n\n## ${section.title}\n`;
-      const available = MAX_STATIC_PROMPT_CHARS - COMPACT_GAMEPLAY_RULES.length - prompt.length - prefix.length - 2;
-      if ((section.key === 'maniere_de_parler' || section.key === 'moteur_intime') && section.content.length > available) {
-        throw new Error('Parole éditoriale trop longue pour le noyau compact_v1');
-      }
-      const content = available > 0
+      const available = MAX_STATIC_PROMPT_CHARS + enlargedChars - COMPACT_GAMEPLAY_RULES.length - prompt.length - prefix.length - 2;
+      // Never silent for a length: the protected speech goes whole, without taking the other fields' room.
+      const oversized = (section.key === 'maniere_de_parler' || section.key === 'moteur_intime') && section.content.length > available;
+      if (oversized) enlargedChars += section.content.length;
+      const content = oversized ? section.content : available > 0
         ? truncateAtSentenceBoundary(section.content, available)
         : "";
       if (!content) {
@@ -949,7 +947,7 @@ async function assembleCharacterPrompt(
     const sectionCap = MAX_DYNAMIC_SECTION_CHARS[key];
     const sectionContent = fitPromptSection(key, original, sectionCap);
     const prefix = `\n\n## ${title}\n`;
-    const remaining = MAX_SYSTEM_PROMPT_CHARS - prompt.length - prefix.length;
+    const remaining = MAX_SYSTEM_PROMPT_CHARS + enlargedChars - prompt.length - prefix.length;
     const content = fitPromptSection(key, sectionContent, Math.max(0, remaining));
     if (!content) {
       budgetSections.push({ key, title, chars: 0, originalChars: original.length, included: false, truncated: false, omissionReason: "budget_systeme_epuise" });
@@ -1121,7 +1119,7 @@ async function buildRichMaxSystemPrompt(
     }
     const capped = fitPromptSection(key, original, RICH_V2_DYNAMIC_SECTION_CHARS[key]);
     const prefix = `\n\n## ${title}\n`;
-    const remaining = RICH_V2_LIMITS.systemHardCapChars - prompt.length - prefix.length;
+    const remaining = RICH_V2_LIMITS.systemHardCapChars + Math.max(0, staticChars - RICH_V2_LIMITS.staticMaxChars) - prompt.length - prefix.length;
     const content = fitPromptSection(key, capped, Math.max(0, remaining));
     if (!content) {
       budgetSections.push({ key, title, chars: 0, originalChars: original.length, included: false, truncated: false, omissionReason: "budget_systeme_epuise" });

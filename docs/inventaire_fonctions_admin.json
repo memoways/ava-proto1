@@ -138,6 +138,7 @@
   {"id":"sync-mode","page":"personnages","sub":"sync","kind":"state","label":"Mode du rapport","file":"src/pages/Admin.tsx","lines":[[363,372],[808,816]]},
   {"id":"sync-delai","page":"personnages","sub":"sync","kind":"state","label":"Délai dépassé","file":"src/pages/Admin.tsx","lines":[[373,380],[868,875]]},
   {"id":"sync-rapport","page":"personnages","sub":"sync","kind":"table","label":"Rapport par personnage","file":"src/pages/Admin.tsx","lines":[[817,828]],"cols":["Personnage","Page Notion","Texte de la page","Souvenirs","Champs remplis","Situation actuelle"]},
+  {"id":"sync-controle","page":"personnages","sub":"sync","kind":"action","label":"Contrôler maintenant","file":"src/components/admin/frame/NotionSyncPanel.tsx","elements":["bouton : Contrôler les fiches"]},
   {"id":"sync-erreurs","page":"personnages","sub":"sync","kind":"state","label":"Erreurs","file":"src/pages/Admin.tsx","lines":[[829,841]]},
   {"id":"sync-champs","page":"personnages","sub":"sync","kind":"state","label":"Champs non récupérés","file":"src/pages/Admin.tsx","lines":[[842,856]]},
   {"id":"sync-totaux","page":"personnages","sub":"sync","kind":"stat","label":"Total et durée","file":"src/pages/Admin.tsx","lines":[[857,867]],"say":["Total des souvenirs en base","Durée","Personnages traités"]},

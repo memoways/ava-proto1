@@ -5,6 +5,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { CHARACTER_PROMPT_FIELDS } from "@/services/characterPromptService";
 import { renderRichSections, RICH_V2_CONVERSATION_CONTRACT } from "@/agents/maxRichPromptCompiler";
 import { formatSyncDate } from "@/services/characterSyncReport";
+import { SheetCheckList } from "@/components/admin/characters/sheets/SheetCheckList";
 import { useCharacterSheet } from "@/components/admin/characters/sheets/useCharacterSheet";
 import { SaveButton } from "@/components/admin/unsaved/SaveButton";
 
@@ -22,7 +23,7 @@ interface Props {
 export default function CharacterPromptEditorPanel({ characterId, characterName, titlePrefix, hideHeader }: Props) {
   const {
     resolvedId, prompt, draft, setDraft, loading, hasChanges, saving, handleSave, resyncing, handleResync,
-    syncReport, mappingWarnings, syncErrors, legacyPrompt, setLegacyPrompt, savedLegacyPrompt, savingLegacy, handleSaveLegacy,
+    syncReport, mappingWarnings, syncErrors, sheetCheck, legacyPrompt, setLegacyPrompt, savedLegacyPrompt, savingLegacy, handleSaveLegacy,
     preview, promptVariant, richPreview, relationshipPreview,
   } = useCharacterSheet(characterId, characterName);
 
@@ -78,6 +79,8 @@ export default function CharacterPromptEditorPanel({ characterId, characterName,
           <SaveButton dirty={Boolean(hasChanges)} saving={saving} onClick={() => void handleSave()} />
         </div>
       )}
+
+      <SheetCheckList {...sheetCheck} />
 
       {syncErrors.length > 0 && (
         <div className="rounded border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs text-destructive space-y-1">
