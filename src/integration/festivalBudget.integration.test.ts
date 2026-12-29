@@ -85,6 +85,11 @@ describe("festival budget (Soleure lot 2)", () => {
   };
 
   beforeAll(async () => {
+    // The database reads this clock. It runs from noon: minutes count on the day they started, so just
+    // after midnight in Zurich « today's » minutes of these tests fell on the day before.
+    const clock = Date.now.bind(Date);
+    const toNoon = new Date(clock()).setUTCHours(11, 0, 0, 0) - clock();
+    vi.spyOn(Date, "now").mockImplementation(() => clock() + toNoon);
     db = new PGlite();
     await db.exec(`
       create role anon; create role authenticated; create role service_role;
@@ -116,7 +121,7 @@ describe("festival budget (Soleure lot 2)", () => {
     await db.exec(festivalMigration);
     await db.exec(festivalMigration); // replayable
   }, 30_000);
-  afterAll(async () => { await db?.close(); });
+  afterAll(async () => { await db?.close(); vi.restoreAllMocks(); });
   beforeEach(async () => {
     await asRoot(async () => {
       await db.exec("delete from private.conversation_seats; delete from private.conversation_admissions; delete from private.conversation_usage; delete from public.audio_latencies; delete from public.llm_usage; update public.sessions set started_at = now(), duration_seconds = null, ended_at = null, first_max_response_at = null, streaming_avatar_first_frame_ms = null;");
