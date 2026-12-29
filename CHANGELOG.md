@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Le Game Master sait qu'Ava est rentrée] — 2026-12-29
+
+### Modifié
+- Présentation du projet au Game Master : Ava n'est plus « disparue » ; elle s'est perdue hier dans la forêt, a été retrouvée, et la famille est
+  rentrée, sauf Mona. Publié dans les quatre sandbox (versions 24 à 27) ; **production inchangée**. Le texte de départ du code suit.
+
+### À savoir
+- Vaut aussi pour Max et Emma : à écouter dans de vrais appels avant la production. [Plan](docs/plan_secret_ava_jamais_ouvert.md).
+
 ## [Le secret d'Ava ne s'ouvre jamais] — 2026-12-29
 
 ### Ajouté

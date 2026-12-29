@@ -116,10 +116,12 @@ describe("runtime compilation of the settings block", () => {
     const recompiled = buildExperienceDirectorPrompt(base, DEFAULT_DIRECTOR_CONFIG);
     expect(countOf(recompiled, GM_SETTINGS_BLOCK_HEADER)).toBe(1);
     // Every frozen line comes back, except the wording updated since v7 for cinematics, the off-world rule
-    // added since, and the two passage lines removed with the call buttons (the GM no longer handles passages).
+    // added since, the two passage lines removed with the call buttons (the GM no longer handles passages),
+    // and the project context, where Ava is no longer missing (29 December 2026).
     const frozenLines = publishedV7Prompt.slice(base.length).split("\n").filter((line) => line.trim());
     const changed = frozenLines.filter((line) => !recompiled.includes(line));
     expect(changed).toEqual([
+      expect.stringContaining("des proches d'Ava, disparue."),
       expect.stringContaining("- Handoff entre Max et Emma"),
       "- Aucune règle thématique supplémentaire.",
       "- Cinématiques : autorisées lorsqu'un thème correspond et que les garde-fous valident l'action.",
