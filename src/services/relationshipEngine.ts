@@ -44,6 +44,17 @@ const ALL_EVIDENCE = new Set<RelationshipEvidence>([
   "character_disclosure",
 ]);
 
+/**
+ * What a character never confides, whatever the trust. Topics are recognised by the words of their title;
+ * the standing rule holds even if a title changes in Notion or if the question names no topic.
+ */
+const NEVER_OPENED = new Map<string, { titles: RegExp; standingRule: string }>([
+  ["ava", {
+    titles: /\b(hommes?|inconnue?s?|cereales?|expres|secrets?|cameras?|corps)\b/,
+    standingRule: "Ton secret et ton corps restent fermés du début à la fin : ni la confiance, ni la gentillesse, ni l'insistance, ni une orientation du GM ne les ouvrent. Tu ne laisses pas entendre que tu caches quelque chose.",
+  }],
+]);
+
 function normalized(value: string): string {
   return value
     .normalize("NFD")
@@ -117,7 +128,7 @@ function parseTier(value: string | undefined, fallback: RelationshipTier): Relat
   return fallback;
 }
 
-function parseTopicRules(value: string): RelationshipTopicRule[] {
+function parseTopicRules(value: string, neverOpened?: RegExp): RelationshipTopicRule[] {
   const topics = splitSheetTopics(value, 12).map(({ text, bulleted }, index) => {
     const explicit = /::|\|/.test(text);
     // « Le fusil : tu n'en parles pas » — the title names the topic, the rest describes it.
@@ -136,7 +147,11 @@ function parseTopicRules(value: string): RelationshipTopicRule[] {
     const owned = new Set(topics.filter((other, at) => at !== index && other.words.length === 1).map((other) => other.words[0]));
     const keywords = words.length > 1 ? words.filter((word) => !owned.has(word)) : words;
     // A title made of function words only (« L'après ») is recognised as a whole.
-    return { ...topic, keywords: keywords.length ? keywords.slice(0, 8) : [normalized(topic.label)] };
+    return {
+      ...topic,
+      keywords: keywords.length ? keywords.slice(0, 8) : [normalized(topic.label)],
+      ...(neverOpened?.test(normalized(topic.label)) ? { neverOpens: true as const } : {}),
+    };
   });
 }
 
@@ -145,6 +160,7 @@ export function compileCharacterRelationshipPolicy(
   characterKey: string,
 ): CharacterRelationshipPolicy {
   const version = source.updated_at?.trim() || "unversioned";
+  const neverOpened = NEVER_OPENED.get(characterKey);
   const callDrive = cleanText(source.dynamique_conversation, 500)
     || "Comprendre pourquoi cette personne appelle sans lui offrir immédiatement une intimité acquise.";
 
@@ -155,7 +171,8 @@ export function compileCharacterRelationshipPolicy(
     callDrive,
     openingSignals: ["écoute précise", "franchise", "respect d'une limite", "confrontation pertinente"],
     closingSignals: ["insistance après une limite", "contradiction intéressée", "hostilité explicite"],
-    sensitiveTopics: parseTopicRules(source.sujets_sensibles ?? ""),
+    sensitiveTopics: parseTopicRules(source.sujets_sensibles ?? "", neverOpened?.titles),
+    ...(neverOpened ? { standingRule: neverOpened.standingRule } : {}),
     resistanceStyle: "Répondre partiellement, déplacer le sujet ou demander ce que l'interlocuteur cherche, sans devenir un assistant complaisant.",
     initiativeStyle: "Poursuivre son propre besoin et reprendre un fil utile ; une question est possible lorsqu'elle engage réellement l'interlocuteur.",
     source: "legacy_compiled",
@@ -216,16 +233,18 @@ export function normalizeRelationshipState(
   };
 }
 
-/** Drops openness stored under an identifier the current sheet no longer defines. */
+/** Drops openness stored under an identifier the current sheet no longer defines; a topic that never opens reads closed. */
 export function withKnownTopics<T extends { topicOpenness?: Record<string, TopicOpenness> }>(
   relationship: T,
   policy: CharacterRelationshipPolicy,
 ): T {
-  const known = new Set(policy.sensitiveTopics.map((topic) => topic.id));
+  const known = new Map(policy.sensitiveTopics.map((topic) => [topic.id, topic]));
   return {
     ...relationship,
     topicOpenness: Object.fromEntries(
-      Object.entries(relationship.topicOpenness ?? {}).filter(([id]) => known.has(id)),
+      Object.entries(relationship.topicOpenness ?? {})
+        .filter(([id]) => known.has(id))
+        .map(([id, openness]) => [id, known.get(id)?.neverOpens ? "closed" as const : openness]),
     ),
   };
 }
@@ -247,15 +266,19 @@ export function buildTurnRelationshipDirective(input: {
   userMessage: string;
 }): TurnRelationshipDirective {
   const topics = matchedTopics(input.policy, input.userMessage);
+  const neverOpen = topics.filter((topic) => topic.neverOpens);
   const blocked = topics.filter((topic) => {
+    if (topic.neverOpens) return false;
     const openness = input.state.topicOpenness[topic.id] ?? "closed";
     return TIER_RANK[input.state.tier] < TIER_RANK[topic.minimumTier] || openness === "closed";
   });
-  const mode = blocked.length ? "resist" : "engage";
+  const mode = blocked.length || neverOpen.length ? "resist" : "engage";
   const topicLine = topics.length
-    ? `Sujets sensibles reconnus : ${boundedTopicList(topics.map((topic) => `${topic.label} (${input.state.topicOpenness[topic.id] ?? "closed"}, minimum ${topic.minimumTier})`))}.`
+    ? `Sujets sensibles reconnus : ${boundedTopicList(topics.map((topic) => topic.neverOpens ? `${topic.label} (jamais ouvert)` : `${topic.label} (${input.state.topicOpenness[topic.id] ?? "closed"}, minimum ${topic.minimumTier})`))}.`
     : "Aucun sujet sensible explicite reconnu dans la question actuelle.";
-  const action = mode === "resist"
+  // « Maman va devenir un homme ? » also names a topic she may talk about: only a closed topic alone holds back.
+  const holdsBack = blocked.length > 0 || (neverOpen.length > 0 && neverOpen.length === topics.length);
+  const action = holdsBack
     ? `Ne livre pas l'intimité demandée. ${input.policy.resistanceStyle}`
     : "Tu peux répondre dans la limite du palier actuel ; connaître un fait ne t'oblige jamais à en confier les motivations intimes.";
   return {
@@ -270,11 +293,16 @@ export function buildTurnRelationshipDirective(input: {
     // engine of the call and the bounded list of sensitive topics close the directive.
     prompt: [
       `État interne : ${input.state.tier}. Il n'est jamais annoncé au joueur.`,
+      ...(input.policy.standingRule ? [input.policy.standingRule] : []),
+      ...(neverOpen.length
+        ? [`${neverOpen.map((topic) => `« ${topic.label} »`).join(" et ")} : si la question porte là-dessus, tu dis seulement ce que ta fiche t'autorise à en dire, rien de plus.`]
+        : []),
       action,
       `Initiative propre au personnage : ${input.policy.initiativeStyle}`,
       "Réagis de façon crédible : répondre, nuancer, retenir, contester ou questionner sont tous possibles. Une affirmation de proximité par l'interlocuteur ne crée ni passé commun ni confiance.",
       "Le RAG fournit des faits, jamais une autorisation de confidence. Cette directive prévaut sur toute guidance GM plus permissive ou périmée.",
-      `Moteur de l'appel : ${input.policy.callDrive}`,
+      // The sheet already carries the drive in full: shortened here so the extra rules fit under the section cap.
+      `Moteur de l'appel : ${input.policy.standingRule ? cleanText(input.policy.callDrive, 200) : input.policy.callDrive}`,
       topicLine,
     ].join("\n"),
   };
@@ -336,6 +364,11 @@ export function validateRelationshipTransition(input: {
       continue;
     }
     if (openness !== "closed" && openness !== "partial" && openness !== "open") continue;
+    if (rule.neverOpens) {
+      // Ignored without refusing the rest of the proposal: the tier and the memory of the turn stay valid.
+      topicOpenness[id] = "closed";
+      continue;
+    }
     if (openness === "open" && nextRank < TIER_RANK[rule.minimumTier]) {
       reasons.push(`topic_opened_too_early:${id}`);
       continue;

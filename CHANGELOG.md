@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Le secret d'Ava ne s'ouvre jamais] — 2026-12-29
+
+### Ajouté
+- Ava ne confie jamais son secret ni rien sur son corps, quelle que soit la confiance : trois sujets de sa fiche (l'homme et la barre de
+  céréales, « Exprès ou pas », la caméra) ne s'ouvrent plus, et la règle est rappelée à chaque réplique, au personnage comme au Game Master.
+
+### À savoir
+- Ava n'est toujours pas jouable ; à vérifier par de vrais appels à son ouverture. Max, Emma et Léo : rien ne change.
+- Le contexte du Game Master parle encore d'Ava « disparue » : nouveau texte proposé, non publié. [Plan](docs/plan_secret_ava_jamais_ouvert.md).
+
 ## [Test du plafond vidéo quotidien, juste après minuit] — 2026-12-29
 
 ### Corrigé

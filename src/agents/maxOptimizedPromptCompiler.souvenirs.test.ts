@@ -228,6 +228,17 @@ describe("souvenirs lot 2 — directive relationnelle entière et « coupé » j
     expect(new Set(labels).size).toBe(labels.length);
   });
 
+  it("la règle d'Ava et les consignes arrivent dans la demande envoyée, avec un moteur d'appel au maximum", () => {
+    const turn = turns.find((item) => item.character === "max")!;
+    const policy = compileCharacterRelationshipPolicy({ ...sheets.max, sujets_sensibles: "- Exprès ou pas : tu ne réponds pas." }, "ava");
+    expect(policy.callDrive.length).toBeGreaterThan(450);
+    const directive = buildTurnRelationshipDirective({ policy, state: createInitialRelationshipState("ava", policy.version), userMessage: "Tu l'as fait exprès ?" });
+    expect(directive.prompt.length).toBeLessThanOrEqual(OPTIMIZED_V3_LIMITS.relationshipChars);
+    const trace = buildOptimizedPromptAssembly({ ...longTurn(turn), relationshipDirective: directive.prompt });
+    const sent = trace.injectedSections.find((item) => item.key === "relationship_directive")?.content ?? "";
+    for (const part of ["Ton secret et ton corps restent fermés", "Exprès ou pas (jamais ouvert)", ...consignes]) expect(sent, part).toContain(part);
+  });
+
   it("une section complète recollée n'est pas marquée coupée ; un doublon retiré l'est", () => {
     const turn = turns[0];
     const memory = "Romed rappellera ; il veut comprendre le camp.\nIl a demandé pourquoi le fusil était au chalet.";
