@@ -34,21 +34,30 @@ describe("conversationMemory", () => {
   });
 });
 
-describe("selectOptimizedConversation (latency lot 3)", () => {
-  it("keeps two short exchanges unchanged", () => {
-    const selected = selectOptimizedConversation(makeConversation(5), 5);
+describe("selectOptimizedConversation (whole call)", () => {
+  it("sends the whole call, word for word and in order", () => {
+    const conversation = makeConversation(40);
 
-    expect(selected.map((message) => message.content)).toEqual(["question-4", "response-4", "question-5", "response-5"]);
+    expect(selectOptimizedConversation(conversation)).toEqual(conversation);
   });
 
-  it("keeps the last exchange, cut to the budget, when it alone exceeds 1 200 characters", () => {
+  it("drops only the oldest exchanges, whole, once a runaway call exceeds the safety limit", () => {
+    const conversation = makeConversation(40).map((message) => ({ ...message, content: message.content.padEnd(1_000, "x") }));
+
+    const selected = selectOptimizedConversation(conversation);
+
+    expect(selected).toEqual(conversation.slice(-24));
+    expect(selected[0].role).toBe("user");
+  });
+
+  it("keeps the last exchange, cut to the budget, when it alone exceeds it", () => {
     const conversation: ConversationMessage[] = [
       ...makeConversation(2),
       { role: "user", content: "Q".repeat(400), timestamp: 10 },
       { role: "max", content: "R".repeat(1_200), timestamp: 11 },
     ];
 
-    const selected = selectOptimizedConversation(conversation, 3);
+    const selected = selectOptimizedConversation(conversation, 1_200);
 
     expect(selected).toHaveLength(2);
     expect(selected[0].role).toBe("user");
@@ -66,10 +75,10 @@ describe("selectOptimizedConversation (latency lot 3)", () => {
       { role: "max", content: "réponse", timestamp: 2 },
     ];
 
-    expect(selectOptimizedConversation(conversation, 1)).toEqual(conversation);
+    expect(selectOptimizedConversation(conversation)).toEqual(conversation);
   });
 
   it("returns nothing for an empty conversation", () => {
-    expect(selectOptimizedConversation([], 0)).toEqual([]);
+    expect(selectOptimizedConversation([])).toEqual([]);
   });
 });

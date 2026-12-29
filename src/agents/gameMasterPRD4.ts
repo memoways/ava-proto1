@@ -276,8 +276,11 @@ Le joueur et le personnage parlent en ${language}. Juge le sens, pas la langue. 
 `;
 }
 
+/** Ten exchanges: enough to see a subject come back, while the last exchange stays what is judged. */
+const GM_HISTORY_MESSAGES = 20;
+
 function buildUserPrompt(input: PRD4PostTurnInput, videos: VideoTriggerRow[]): string {
-  const recent = input.conversationHistory.slice(-6).map((m) =>
+  const recent = input.conversationHistory.slice(-GM_HISTORY_MESSAGES).map((m) =>
     `${m.role === "user" ? "UTILISATEUR" : (m.role === "emma" ? "EMMA" : "MAX")}: ${m.content}`
   ).join("\n");
 

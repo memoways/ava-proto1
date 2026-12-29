@@ -598,17 +598,14 @@ export function formatConversationMemory(
     return true;
   };
   const tryItems = (label: string, items: ConversationMemoryItem[], separator = " ; ") => {
-    let line = `${label} :`;
-    let count = 0;
-    for (const item of items) {
-      const next = `${line}${count ? separator : " "}${item.text}`;
-      const withPeriod = `${next}.`;
-      const candidate = lines.length ? `${lines.join("\n")}\n${withPeriod}` : withPeriod;
-      if (candidate.length > maxChars) break;
-      line = next;
-      count += 1;
+    // The newest items win the room; they are still written oldest first.
+    const kept: ConversationMemoryItem[] = [];
+    const render = (list: ConversationMemoryItem[]) => `${label} : ${list.map((item) => item.text).join(separator)}.`;
+    for (const item of [...items].reverse()) {
+      if ([...lines, render([item, ...kept])].join("\n").length > maxChars) break;
+      kept.unshift(item);
     }
-    if (count) lines.push(`${line}.`);
+    if (kept.length) lines.push(render(kept));
   };
   const identity = [memory.interlocutor.name, memory.interlocutor.role].filter(Boolean).join(" — ");
   if (identity && !options.withoutIdentity) tryLine(`Interlocuteur : ${identity}.`);
@@ -627,7 +624,12 @@ export function formatConversationMemory(
   return lines.join("\n");
 }
 
-/** S5 lot 2: room of the established facts block, on top of the 1 200 characters of the memory. */
+/**
+ * Room of the memory in the character's prompt. 1 200 until 29 December 2026: on a 39-reply call, 9 of the 16
+ * things already revealed no longer fitted.
+ */
+export const CONVERSATION_MEMORY_MAX_CHARS = 3_000;
+/** S5 lot 2: room of the established facts block, on top of `CONVERSATION_MEMORY_MAX_CHARS`. */
 export const ESTABLISHED_MEMORY_MAX_CHARS = 600;
 export const ESTABLISHED_MEMORY_TITLE = "Faits établis de l'appel (vrais jusqu'à la fin, ne pas les redemander) :";
 
@@ -675,7 +677,7 @@ export function formatEstablishedConversationFacts(
 export function formatConversationMemoryForPrompt(
   memoryRaw: unknown,
   characterName = "le personnage",
-  maxChars = 1_200,
+  maxChars = CONVERSATION_MEMORY_MAX_CHARS,
   establishedChars = ESTABLISHED_MEMORY_MAX_CHARS,
 ): string {
   const memory = normalizeConversationMemory(memoryRaw);

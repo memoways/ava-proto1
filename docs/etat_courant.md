@@ -1,3 +1,8 @@
+**Le personnage relit tout l'appel (29 décembre, code ; publication autorisée par Ulrich, état en ligne dans la tâche Notion)** : retour de Romed sur des
+conversations moins intéressantes. Les fiches n'étaient pas coupées ; l'historique (2 à 4 échanges), la mémoire (1 200 caractères) et ce que lisait le
+Game Master l'étaient. Corrigé. **Reste** : comparer `max_ms` sur les premiers vrais appels ; Ulrich doit décider s'il assouplit le démarrage retenu.
+[Plan](plan_appel_entier_au_personnage.md).
+
 **Le secret d'Ava ne s'ouvre jamais (29 décembre, code, non publié)** : le moteur de relation pouvait ouvrir n'importe quel sujet avec la confiance. Pour Ava
 seulement, trois sujets restent fermés et la règle est rappelée à chaque réplique ; Ava et Léo restent non jouables. **Contexte du Game Master** : Ava n'y est plus « disparue »,
 publié le 29 dans les quatre sandbox avec l'accord d'Ulrich ; **production inchangée**, à décider après un appel avec Max et un avec Emma. **Attend Romed** : raccrocher ou non. [Plan](plan_secret_ava_jamais_ouvert.md).

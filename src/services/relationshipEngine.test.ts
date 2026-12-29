@@ -15,6 +15,18 @@ const source = {
 };
 
 describe("relationship engine", () => {
+  it("garde entiers la Dynamique et les Sujets sensibles pour le Game Master, sans allonger la consigne du tour", () => {
+    const long = `${"Ce que Max cherche dans cet appel. ".repeat(100)}FIN DYNAMIQUE`;
+    const topics = Array.from({ length: 15 }, (_, index) => `- Sujet numéro ${index + 1} : ${"une réaction précise ".repeat(30)}FIN ${index + 1}`).join("\n");
+    const policy = compileCharacterRelationshipPolicy({ ...source, dynamique_conversation: long, sujets_sensibles: topics }, "max");
+    expect(policy.callDrive).toBe(long);
+    expect(policy.sensitiveTopics).toHaveLength(15);
+    policy.sensitiveTopics.forEach((topic, index) => expect(topic.condition.endsWith(`FIN ${index + 1}`)).toBe(true));
+    const { prompt } = buildTurnRelationshipDirective({ policy, state: createInitialRelationshipState("max", policy.version), userMessage: "Bonjour" });
+    expect(prompt).not.toContain("FIN DYNAMIQUE");
+    expect(prompt.length).toBeLessThanOrEqual(1_400);
+  });
+
   it("retient une question intime immédiate même si le RAG connaît le fait", () => {
     const policy = compileCharacterRelationshipPolicy(source, "max");
     const state = createInitialRelationshipState("max", policy.version);

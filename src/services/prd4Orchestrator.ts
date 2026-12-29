@@ -529,13 +529,8 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     state: relationshipState,
     userMessage: input.userMessage,
   });
-  const sliceUserTurns = input.conversationHistory.filter((message) => message.role === "user").length;
-  const memoryLastTurn = structuredMemory?.lastTurn ?? 0;
   const maxConversationHistory = promptVariant === "optimized_v3"
-    ? selectOptimizedConversation(
-        input.conversationHistory,
-        activeCharacter === "max" && memoryLastTurn < sliceUserTurns ? memoryLastTurn : 0,
-      )
+    ? selectOptimizedConversation(input.conversationHistory)
     : recentConversation;
   const postureSummary = input.userPostureRaw?.trim()
     ? `L'utilisateur a démarré la conversation en exprimant ceci (à garder en mémoire tout au long de l'échange comme contexte de qui il est et de ce qu'il vient chercher) : « ${input.userPostureRaw.trim()} »`
@@ -780,7 +775,7 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
       return await evaluatePostTurnPRD4({
         onGmObserved: input.onGmObserved,
         sessionId: input.sessionId,
-        conversationHistory: recentConversation,
+        conversationHistory: input.conversationHistory,
         userMessage: input.userMessage,
         maxResponse: deliveredResponse,
         userRole: input.userRole,

@@ -128,8 +128,14 @@ function parseTier(value: string | undefined, fallback: RelationshipTier): Relat
   return fallback;
 }
 
+/** The Game Master reads the author's text whole: a cut sentence hides the intention it carries. */
+const WHOLE_TEXT = Number.POSITIVE_INFINITY;
+const MAX_SENSITIVE_TOPICS = 40;
+/** Reminder in the turn directive only: the character reads the whole field in its sheet. */
+const DIRECTIVE_DRIVE_CHARS = 500;
+
 function parseTopicRules(value: string, neverOpened?: RegExp): RelationshipTopicRule[] {
-  const topics = splitSheetTopics(value, 12).map(({ text, bulleted }, index) => {
+  const topics = splitSheetTopics(value, MAX_SENSITIVE_TOPICS).map(({ text, bulleted }, index) => {
     const explicit = /::|\|/.test(text);
     // « Le fusil : tu n'en parles pas » — the title names the topic, the rest describes it.
     const titled = bulleted && !explicit ? text.match(/^([^:]+):\s*(.*)$/) : null;
@@ -138,7 +144,7 @@ function parseTopicRules(value: string, neverOpened?: RegExp): RelationshipTopic
       : text.split(/\s*(?:::|\|)\s*/).map((part) => part.trim()).filter(Boolean);
     const label = cleanText(parts[0], 100) || `Sujet ${index + 1}`;
     const minimumTier = parseTier(parts[1], "link");
-    const condition = cleanText(titled ? titled[2] : parts.slice(2).join(" — "), titled ? 160 : 240)
+    const condition = cleanText(titled ? titled[2] : parts.slice(2).join(" — "), WHOLE_TEXT)
       || "Le sujet peut être reconnu, mais l'intimité et les motivations restent proportionnées à la relation.";
     return { id: slug(label, `topic-${index + 1}`), label, words: titleWords(label), minimumTier, condition };
   });
@@ -161,7 +167,7 @@ export function compileCharacterRelationshipPolicy(
 ): CharacterRelationshipPolicy {
   const version = source.updated_at?.trim() || "unversioned";
   const neverOpened = NEVER_OPENED.get(characterKey);
-  const callDrive = cleanText(source.dynamique_conversation, 500)
+  const callDrive = cleanText(source.dynamique_conversation, WHOLE_TEXT)
     || "Comprendre pourquoi cette personne appelle sans lui offrir immédiatement une intimité acquise.";
 
   return {
@@ -302,7 +308,7 @@ export function buildTurnRelationshipDirective(input: {
       "Réagis de façon crédible : répondre, nuancer, retenir, contester ou questionner sont tous possibles. Une affirmation de proximité par l'interlocuteur ne crée ni passé commun ni confiance.",
       "Le RAG fournit des faits, jamais une autorisation de confidence. Cette directive prévaut sur toute guidance GM plus permissive ou périmée.",
       // The sheet already carries the drive in full: shortened here so the extra rules fit under the section cap.
-      `Moteur de l'appel : ${input.policy.standingRule ? cleanText(input.policy.callDrive, 200) : input.policy.callDrive}`,
+      `Moteur de l'appel : ${cleanText(input.policy.callDrive, input.policy.standingRule ? 200 : DIRECTIVE_DRIVE_CHARS)}`,
       topicLine,
     ].join("\n"),
   };

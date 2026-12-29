@@ -275,4 +275,18 @@ describe("Game Master PRD4 — memory_delta", () => {
     expect(sent.includes("À NE JAMAIS OUVRIR")).toBe(Boolean(standingRule));
     if (standingRule) expect(sent).toContain(standingRule);
   });
+
+  it("lit les dix derniers échanges et la Dynamique entière", async () => {
+    vi.mocked(callLLMWithUsage).mockRejectedValueOnce(new TimeoutError("llm", 12000));
+    const callDrive = `${"Il veut comprendre. ".repeat(100)}FIN DYNAMIQUE`;
+    await evaluatePostTurnPRD4({ sessionId: "gm-history",
+      conversationHistory: Array.from({ length: 30 }, (_, index) => ({ role: index % 2 ? "max" as const : "user" as const, content: `message-${index + 1}.`, timestamp: index })),
+      userMessage: "Et après ?", maxResponse: "Je ne sais pas.", currentCharacter: "max", userRole: null,
+      turnIndex: 16, timeElapsedSeconds: 90, sessionDurationSeconds: 900, minimumClosureSeconds: 600,
+      relationshipPolicy: { ...relationshipPolicy, callDrive } });
+    const sent = JSON.stringify(vi.mocked(callLLMWithUsage).mock.calls[0][0]);
+    expect(sent).toContain("message-11.");
+    expect(sent).not.toContain("message-10.");
+    expect(sent).toContain("FIN DYNAMIQUE");
+  });
 });
