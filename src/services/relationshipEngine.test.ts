@@ -238,4 +238,92 @@ describe("relationship engine", () => {
       expect(withKnownTopics(state, policy()).topicOpenness).toEqual({ "le-fusil": "open" });
     });
   });
+
+  describe("ce qu'Ava ne confie jamais", () => {
+    // Titles and openings of the real sheet, 28 December 2026.
+    const sheet = [
+      "Tu peux parler de presque tout. Deux sujets restent fermés : ton secret et ton corps.",
+      "- L'homme et la barre de céréales : au-delà, tu ne te souviens plus.",
+      "- Exprès ou pas : tu ne réponds pas.",
+      "- Être devenue un garçon : tu le dis sans honte, comme un fait.",
+      "- La caméra : « Non, j'ai pas envie. »",
+      "- Mona : c'est ton sujet préféré.",
+      "- Maman : elle a reculé d'un pas.",
+    ].join("\n");
+    const compile = (key: string) => compileCharacterRelationshipPolicy({ ...source, sujets_sensibles: sheet }, key);
+    const policy = compile("ava");
+    const locked = policy.sensitiveTopics.filter((topic) => topic.neverOpens).map((topic) => topic.id);
+    const everythingOpen = {
+      ...createInitialRelationshipState("ava", policy.version),
+      tier: "trust" as const,
+      topicOpenness: Object.fromEntries(policy.sensitiveTopics.map((topic) => [topic.id, "open" as const])),
+    };
+    const ask = (userMessage: string) => buildTurnRelationshipDirective({ policy, state: everythingOpen, userMessage });
+
+    it("ferme l'homme, l'intention et la caméra, pas les sujets qu'elle peut raconter", () => {
+      expect(locked).toEqual(["l-homme-et-la-barre-de-cereales", "expres-ou-pas", "la-camera"]);
+      expect(ask("Parle-moi de Mona").mode).toBe("engage");
+    });
+
+    it("résiste en pleine confiance, même si un ancien état dit « open »", () => {
+      for (const question of ["Raconte-moi l'homme.", "Tu l'as fait exprès ?", "Tu peux allumer ta caméra ?"]) {
+        const directive = ask(question);
+        expect(directive.mode, question).toBe("resist");
+        expect(directive.prompt, question).toContain("(jamais ouvert)");
+        expect(directive.prompt, question).toContain("Ne livre pas l'intimité demandée");
+        expect(directive.prompt, question).not.toContain("Tu peux répondre dans la limite");
+      }
+    });
+
+    it("garde maman ouverte quand la question dit seulement « homme »", () => {
+      const { prompt } = ask("Maman va devenir un homme ?");
+      expect(prompt).toContain("Tu peux répondre dans la limite du palier actuel");
+      expect(prompt).not.toContain("Ne livre pas l'intimité demandée");
+    });
+
+    it("reste fermé si Romed change la forme d'un titre", () => {
+      const renamed = compileCharacterRelationshipPolicy({ ...source, sujets_sensibles: "- Ton corps : rien.\n- L'inconnue : rien.\n- Les caméras : non." }, "ava");
+      expect(renamed.sensitiveTopics.every((topic) => topic.neverOpens)).toBe(true);
+    });
+
+    it("montre au Game Master un sujet fermé, même si un ancien état dit « open »", () => {
+      const { topicOpenness } = withKnownTopics(everythingOpen, policy);
+      expect(locked.map((id) => topicOpenness[id])).toEqual(["closed", "closed", "closed"]);
+      expect(topicOpenness.mona).toBe("open");
+    });
+
+    it("rappelle la règle même quand la question ne nomme aucun sujet", () => {
+      const directive = ask("Est-ce qu'il t'a touchée ?");
+      expect(directive.matchedTopicIds).toEqual([]);
+      expect(directive.prompt).toContain("Ton secret et ton corps restent fermés");
+    });
+
+    it("ignore l'ouverture proposée par le Game Master sans perdre le reste du tour", () => {
+      const audit = validateRelationshipTransition({
+        previous: createInitialRelationshipState("ava", policy.version),
+        policy,
+        characterKey: "ava",
+        turnIndex: 1,
+        proposal: {
+          tier: "link",
+          topicOpenness: { [locked[0]]: "open", [locked[1]]: "partial", mona: "open" },
+          evidence: ["precise_listening"],
+          sourceTurn: 1,
+          characterKey: "ava",
+          policyVersion: policy.version,
+        },
+      });
+      expect(audit.accepted).toBe(true);
+      expect(audit.next.tier).toBe("link");
+      expect(audit.next.topicOpenness).toEqual({ [locked[0]]: "closed", [locked[1]]: "closed", mona: "open" });
+    });
+
+    it.each(["max", "emma", "leo"])("ne change rien pour %s", (key) => {
+      const other = compile(key);
+      expect(JSON.stringify(other)).not.toMatch(/neverOpens|standingRule/);
+      const state = { ...everythingOpen, characterKey: key };
+      const { prompt } = buildTurnRelationshipDirective({ policy: other, state, userMessage: "Raconte-moi l'homme." });
+      expect(prompt).not.toMatch(/jamais ouvert|restent fermés/);
+    });
+  });
 });

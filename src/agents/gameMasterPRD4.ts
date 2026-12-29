@@ -321,6 +321,9 @@ function buildUserPrompt(input: PRD4PostTurnInput, videos: VideoTriggerRow[]): s
         initiativeStyle: input.relationshipPolicy.initiativeStyle,
       })
     : "(politique indisponible : ne propose aucun changement relationnel)";
+  const neverOpens = input.relationshipPolicy?.standingRule
+    ? `\nÀ NE JAMAIS OUVRIR, à aucun palier (sujets « neverOpens » : garde-les « closed ») : ${input.relationshipPolicy.standingRule} N'oriente jamais le personnage vers un aveu, un indice ou une demi-confidence sur ces points.`
+    : "";
   const relationshipState = input.relationshipPolicy
     ? withKnownTopics(
         normalizeRelationshipState(memory?.relationship, input.currentCharacter, input.relationshipPolicy.version),
@@ -344,7 +347,7 @@ ${input.userPostureRaw?.trim() || "(non renseignée)"}
 ${memoryBefore}
 
 ## POLITIQUE RELATIONNELLE DU PERSONNAGE
-${relationshipPolicy}
+${relationshipPolicy}${neverOpens}
 
 ## ÉTAT RELATIONNEL AVANT LE TOUR
 ${relationshipState ? JSON.stringify(relationshipState) : "(indisponible)"}

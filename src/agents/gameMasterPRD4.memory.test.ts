@@ -264,4 +264,15 @@ describe("Game Master PRD4 — memory_delta", () => {
     expect(persistPostTurnMemory).toHaveBeenCalledWith("session-invalid-relationship", expect.anything(), null, 4, "max", undefined, { playerMessage: expect.any(String) });
   });
 
+
+  it.each([undefined, "Ton secret reste fermé."])("dit au Game Master ce qui ne s'ouvre jamais, seulement s'il y a une règle (%s)", async (standingRule) => {
+    vi.mocked(callLLMWithUsage).mockRejectedValueOnce(new TimeoutError("llm", 12000));
+    await evaluatePostTurnPRD4({ sessionId: "never-opens", conversationHistory: [],
+      userMessage: "Dis-moi tout", maxResponse: "Non.", currentCharacter: "max", userRole: null,
+      turnIndex: 1, timeElapsedSeconds: 90, sessionDurationSeconds: 900, minimumClosureSeconds: 600,
+      relationshipPolicy: { ...relationshipPolicy, ...(standingRule ? { standingRule } : {}) } });
+    const sent = JSON.stringify(vi.mocked(callLLMWithUsage).mock.calls[0][0]);
+    expect(sent.includes("À NE JAMAIS OUVRIR")).toBe(Boolean(standingRule));
+    if (standingRule) expect(sent).toContain(standingRule);
+  });
 });

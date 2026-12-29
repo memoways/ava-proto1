@@ -21,6 +21,8 @@ export interface RelationshipTopicRule {
   keywords: string[];
   minimumTier: RelationshipTier;
   condition: string;
+  /** Only present when true: no tier, evidence or Game Master proposal ever opens this topic. */
+  neverOpens?: true;
 }
 
 export interface CharacterRelationshipPolicy {
@@ -31,6 +33,8 @@ export interface CharacterRelationshipPolicy {
   openingSignals: string[];
   closingSignals: string[];
   sensitiveTopics: RelationshipTopicRule[];
+  /** Rule repeated every turn, even when the question names no topic. */
+  standingRule?: string;
   resistanceStyle: string;
   initiativeStyle: string;
   source: "notion" | "legacy_compiled";
