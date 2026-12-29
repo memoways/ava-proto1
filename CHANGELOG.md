@@ -4,6 +4,13 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Test du plafond vidéo quotidien, juste après minuit] — 2026-12-29
+
+### Corrigé
+- Ce test échouait de minuit à environ 00 h 09 (heure suisse) et bloquait les livraisons : ses minutes « du jour » tombaient la veille. Il
+  tourne désormais toujours à midi. Règle du jeu inchangée : les minutes comptent le jour où elles ont commencé.
+- Vérifié : échec reproduit à 00 h 04 simulé, puis vert ; suite complète sans autre test sensible à minuit (Suisse et UTC).
+
 ## [Plus aucun personnage muet à cause d'une fiche] — 2026-12-28
 
 ### Ajouté
@@ -21,7 +28,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### À savoir
 - Seule limite restante : 120 000 caractères par demande côté serveur (Emma entière : environ 60 000). Le contrôle avertit dès 80 %.
-- Aucune base, fonction serveur ni fiche modifiée. À publier. [Plan](docs/plan_controle_fiches.md).
+- Aucune base, fonction serveur ni fiche modifiée. Publié le 29 décembre. [Plan](docs/plan_controle_fiches.md).
 
 ## [Emma ne répondait que par des phrases de secours] — 2026-12-28
 
