@@ -1,5 +1,8 @@
 # Mémoire des appels longs (chantier S5)
 
+> **Mise à jour du 29 décembre 2026** : la fenêtre courte et la limite de 1 200 caractères décrites ici n'existent plus.
+> Voir [Le personnage relit tout l'appel](plan_appel_entier_au_personnage.md).
+
 Chantier S5 de [plan_chantiers_structurels.md](plan_chantiers_structurels.md) : savoir ce que Max et Emma retiennent
 d'un appel long avant d'écrire du code. Protocole C : [feuille de route](feuille_de_route_decembre_2026.md#protocole-c--mémoire-des-appels-longs).
 

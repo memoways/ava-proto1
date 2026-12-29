@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createEmptyConversationMemory,
   ESTABLISHED_MEMORY_MAX_CHARS,
+  CONVERSATION_MEMORY_MAX_CHARS,
   ESTABLISHED_MEMORY_TITLE,
   formatConversationMemory,
   formatConversationMemoryForPrompt,
@@ -120,7 +121,8 @@ describe("mémoire des appels longs (S5 lot 2)", () => {
       expect(sent.match(/Interlocuteur :/g)).toHaveLength(1);
       expect(sent.match(/rappellera Max/g)).toHaveLength(1);
       const rest = sent.slice(head.length + 1);
-      expect(rest.length).toBeLessThanOrEqual(1_200);
+      expect(rest.length).toBeLessThanOrEqual(CONVERSATION_MEMORY_MAX_CHARS);
+      expect(rest).toContain("Révélation numéro 26");
     });
 
     it("le bloc est borné ; ce qui n'y tient pas reste dans le reste de la mémoire, du plus ancien au plus récent", () => {

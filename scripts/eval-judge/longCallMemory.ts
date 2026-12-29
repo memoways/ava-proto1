@@ -99,10 +99,9 @@ function matches(text: string | null | undefined, fact: Fact): boolean {
   return fact.patterns.some((pattern) => new RegExp(pattern, "iu").test(text));
 }
 
-function windowFor(history: ConversationMessage[], variant: string, memoryLastTurn: number, character: string): ConversationMessage[] {
+function windowFor(history: ConversationMessage[], variant: string): ConversationMessage[] {
   if (variant !== "optimized_v3") return selectRecentConversation(history);
-  const userTurns = history.filter((message) => message.role === "user").length;
-  return selectOptimizedConversation(history, character === "max" && memoryLastTurn < userTurns ? memoryLastTurn : 0);
+  return selectOptimizedConversation(history);
 }
 
 async function measure(env: string, sessionArg: string, factsFile: string | undefined, outFile: string | undefined): Promise<void> {
@@ -155,8 +154,8 @@ async function measure(env: string, sessionArg: string, factsFile: string | unde
       const summarySent = formatSessionSummaryForPrompt(turn.summary?.summary);
       const memoryLastTurn = (turn.memory as { lastTurn?: number } | null)?.lastTurn ?? 0;
       const windows = {
-        legacy: windowFor(turn.history, "legacy", memoryLastTurn, turn.character),
-        optimized_v3: windowFor(turn.history, "optimized_v3", memoryLastTurn, turn.character),
+        legacy: windowFor(turn.history, "legacy"),
+        optimized_v3: windowFor(turn.history, "optimized_v3"),
       };
       const summaryNote = turn.notes.find((note) => note.key === "summary");
       const digest = digests.get(`${turn.turn}:${turn.character}`);

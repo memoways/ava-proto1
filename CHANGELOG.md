@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Le personnage relit tout l'appel] — 2026-12-29
+
+### Corrigé
+- **Tout l'appel en cours** part mot à mot au personnage (avant : 2 à 4 derniers échanges). Borne de sécurité à 24 000 caractères, le double du
+  plus long appel relevé ; au-delà, seuls les plus anciens échanges tombent. Cette place s'ajoute : elle n'en prend à aucune autre section.
+- **Mémoire de l'appel** : 3 000 caractères au lieu de 1 200, et les révélations récentes passent en premier (elles sautaient les premières).
+- **Game Master** : Dynamique et Sujets sensibles lus en entier (avant : 500 et 160 à 240 caractères, 12 sujets), et dix échanges au lieu de trois.
+
+### À savoir
+- Latence estimée d'après les vrais appels, sans ralentissement visible ; pas de banc avant/après. À contrôler sur les premiers appels.
+  [Plan](docs/plan_appel_entier_au_personnage.md).
+
 ## [Le Game Master sait qu'Ava est rentrée] — 2026-12-29
 
 ### Modifié

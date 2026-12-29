@@ -521,10 +521,10 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
       sessionDurationSeconds: 930,
       minimumClosureSeconds: 744,
     });
-    expect(vi.mocked(evaluatePostTurnPRD4).mock.calls[0][0].conversationHistory).toHaveLength(10);
+    expect(vi.mocked(evaluatePostTurnPRD4).mock.calls[0][0].conversationHistory).toHaveLength(70);
   });
 
-  it("injecte la mémoire structurée, étend les tours non résumés et récupère un vivier RAG", async () => {
+  it("injecte la mémoire structurée, tout l'appel en cours et récupère un vivier RAG", async () => {
     vi.mocked(getGameplaySettings).mockReturnValue({
       TIMEOUT_SECONDS: 930,
       RAG_TOP_K: 3,
@@ -599,7 +599,7 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     const maxInput = vi.mocked(simulateMaxResponse).mock.calls[0][0];
     expect(vi.mocked(queryRAGDetailed).mock.calls[0][2]).toBe(6);
     expect(maxInput.conversationMemory).toMatchObject({ ...structuredMemory, version: 4 });
-    expect(maxInput.conversationHistory).toEqual(history.slice(-6));
+    expect(maxInput.conversationHistory).toEqual(history);
     expect(maxInput.ragCandidates).toHaveLength(6);
     await result.postTurnPromise;
     expect(vi.mocked(evaluatePostTurnPRD4).mock.calls[0][0].conversationMemoryBefore)
@@ -1256,7 +1256,7 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     expect(evaluatePostTurnPRD4).toHaveBeenCalledOnce();
   });
 
-  it("keeps ordering and bounded context across thirty simulated 35-turn sessions", async () => {
+  it("keeps ordering and the whole call across thirty simulated 35-turn sessions", async () => {
     vi.mocked(fetchSessionSummary).mockResolvedValue(null);
     vi.mocked(simulateMaxResponse).mockImplementation(async (input) => ({
       response: `max:${input.userMessage}`,
@@ -1274,7 +1274,7 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
           userRole: null,
           timeElapsedSeconds: Math.floor((turn / 35) * 930),
         });
-        expect(result.memory.recentMessages).toBeLessThanOrEqual(10);
+        expect(result.memory.recentMessages).toBe(history.length);
         history.push(
           { role: "user", content: userMessage, timestamp: turn * 2 },
           { role: "max", content: result.maxResponse, timestamp: turn * 2 + 1 },

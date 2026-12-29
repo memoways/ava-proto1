@@ -98,7 +98,7 @@ describe("optimized_v3 — place réservée aux souvenirs (fiches réelles, lot 
     }
   });
 
-  it("une fiche plus longue fait céder les sections non réservées, jamais mémoire, canon ni souvenirs — sinon l'alerte tombe", () => {
+  it("une fiche plus longue fait céder les sections non réservées, jamais mémoire, canon ni souvenirs, même au bout d'un très long appel", () => {
     const turn = turns[1];
     // ≈ 1 200 more characters of protected lived paragraph: the core grows, the reserved room stays.
     const longer = { ...sheets[turn.character], situation_summary: `${sheets[turn.character].situation_summary.trim()} ${"Le silence de la maison pèse encore sur chaque pièce. ".repeat(9)}`.trim() };
@@ -106,15 +106,9 @@ describe("optimized_v3 — place réservée aux souvenirs (fiches réelles, lot 
     expect(section(trace, "conversation_memory")?.included).toBe(true);
     expect(section(trace, "character_canon")?.included).toBe(true);
     expect(sentSouvenirs(trace).length).toBeGreaterThanOrEqual(2);
-    // Same sheet, once the history eats the slack: a reserved section that drops is announced.
-    // 8 500 before S5 lot 2, + 1 400 of limit added with the established facts block and the summary.
-    const squeezed = buildOptimizedPromptAssembly({ ...longTurn(turn, longer), historyChars: 9_900 });
-    const dropped = ["conversation_memory", "character_canon", "rag_context"].filter((key) => !section(squeezed, key)?.included);
-    const codes = squeezed.budget?.warnings?.map((warning) => warning.code) ?? [];
-    if (dropped.includes("rag_context") || sentSouvenirs(squeezed).length < 3) expect(codes).toContain("souvenirs_evinces");
-    if (dropped.includes("conversation_memory")) expect(codes).toContain("memoire_evincee");
-    if (dropped.includes("character_canon")) expect(codes).toContain("canon_evince");
-    expect(dropped.length + codes.length).toBeGreaterThan(0);
+    // Since 29 December 2026 the whole call is sent: its length never costs a section.
+    const longCall = buildOptimizedPromptAssembly({ ...longTurn(turn, longer), historyChars: 24_000 });
+    expect(longCall.finalSystemPrompt).toBe(trace.finalSystemPrompt);
   });
 
   it("les sections vidéo gardent la priorité sur les souvenirs (lot 5) sans toucher à la mémoire", () => {

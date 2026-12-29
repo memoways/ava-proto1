@@ -54,12 +54,14 @@ describe("optimized_v3 prompt compiler", () => {
     expect(result.budget!.withinBudget).toBe(true);
   });
 
-  it('garde le noyau entier lorsque l’historique épuise le budget global', () => {
+  it('un appel très long ne prend la place d’aucune autre section', () => {
     const sheet = makeCanonicalPresentFixture('emma');
-    const result = buildOptimizedPromptAssembly({ character: sheet, characterName: sheet.name!, userMessage: 'Et ce matin ?', historyChars: OPTIMIZED_V3_LIMITS.generatedContextChars - 6_200 });
+    const result = buildOptimizedPromptAssembly({ character: sheet, characterName: sheet.name!, userMessage: 'Et ce matin ?', historyChars: 24_000 });
+    const start = buildOptimizedPromptAssembly({ character: sheet, characterName: sheet.name!, userMessage: 'Et ce matin ?', historyChars: 1_200 });
+    expect(result.finalSystemPrompt).toBe(start.finalSystemPrompt);
     expect(result.finalSystemPrompt).toContain(sheet.situation_summary.trim());
     expect(result.finalSystemPrompt).toContain(sheet.maniere_de_parler!.trim());
-    expect(result.budget!.withinBudget).toBe(false);
+    expect(result.budget!.withinBudget).toBe(true);
   });
 
   it.each(["---", "***", "…", "Max"])("un fragment court %s ne supprime pas le cadre du transfert ou les faits nouveaux", (fragment) => {

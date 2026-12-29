@@ -1,5 +1,6 @@
 import type { CharacterPrompt } from "@/services/characterPromptService";
 import {
+  CONVERSATION_MEMORY_MAX_CHARS,
   ESTABLISHED_MEMORY_MAX_CHARS,
   formatConversationMemoryForPrompt,
   memorySearchTerms,
@@ -66,15 +67,21 @@ export const OPTIMIZED_V3_SECTION_RESERVATIONS = {
    * `npm run eval:replay:souvenirs` on the real Max and Emma sheets (sandbox-romed,
    * 23 November sessions): see docs/eval/souvenirs_lot1_mesures_20261124.md.
    */
-  extraContextChars: 8_600 + ESTABLISHED_MEMORY_MAX_CHARS + 800, // S5 lot 2: established facts block and session summary
+  extraContextChars: 8_600 + ESTABLISHED_MEMORY_MAX_CHARS + 800 + (CONVERSATION_MEMORY_MAX_CHARS - 1_200), // S5 lot 2: established facts block and session summary
   sections: {
     character_state: 900,
-    conversation_memory: 1_200 + ESTABLISHED_MEMORY_MAX_CHARS,
+    conversation_memory: CONVERSATION_MEMORY_MAX_CHARS + ESTABLISHED_MEMORY_MAX_CHARS,
     session_summary: 800,
     character_canon: 650,
     rag_context: MAX_MAX_RAG_CONTEXT_CHARS,
   } as Record<string, number>,
 };
+
+/**
+ * The base limit was set with a 1 200-character history. The whole call is sent since 29 December 2026: what it takes
+ * beyond that is added to the limit, so a long call never takes room from the memory, the canon or the souvenirs.
+ */
+const HISTORY_CHARS_IN_BASE_LIMIT = 1_200;
 
 export const OPTIMIZED_V3_LIMITS = {
   generatedContextChars: OPTIMIZED_V3_SECTION_RESERVATIONS.baseContextChars
@@ -89,8 +96,8 @@ export const OPTIMIZED_V3_LIMITS = {
    */
   establishedFactsExtraChars: 900,
   runtimeChars: 800,
-  memoryChars: 1_200,
-  /** S5 lot 2: the established facts block, at the head of the memory, outside its 1 200 characters. */
+  memoryChars: CONVERSATION_MEMORY_MAX_CHARS,
+  /** S5 lot 2: the established facts block, at the head of the memory, outside `memoryChars`. */
   establishedMemoryChars: ESTABLISHED_MEMORY_MAX_CHARS,
   /**
    * S5 lot 2 (decision of Ulrich, 8 December): the session summary is sent, after the memory.
@@ -770,7 +777,8 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   const replyBlock = characterReplyBlock(character);
   const replyRoom = sentReplyBlock(character)?.room ?? 0;
   const referenceText = input.referenceLines ? `\n\n${input.referenceLines}` : "";
-  const contextLimitChars = OPTIMIZED_V3_LIMITS.generatedContextChars + replyRoom + staticSelection.wholeRoom + staticSelection.extraRoom + referenceText.length;
+  const contextLimitChars = OPTIMIZED_V3_LIMITS.generatedContextChars + replyRoom + staticSelection.wholeRoom + staticSelection.extraRoom + referenceText.length
+    + Math.max(0, input.historyChars - HISTORY_CHARS_IN_BASE_LIMIT);
   // The examples' room is added after the floor too: a very long history never takes it from the other sections.
   let systemLimit = Math.max(2_000, contextLimitChars - referenceText.length - input.historyChars) + referenceText.length;
   const core = renderGroupedStatic(staticSelection.selected, "core", canonicalName);

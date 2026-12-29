@@ -85,15 +85,17 @@ describe("ConversationMemoryV1", () => {
     expect(rendered).not.toContain("…");
   });
 
-  it("garde deux échanges et les tours non encore mémorisés", () => {
-    const conversation = Array.from({ length: 10 }, (_, index) => ({
-      role: index % 2 ? "max" as const : "user" as const,
-      content: `m${index}`,
-      timestamp: index,
-    }));
-    const selected = selectOptimizedConversation(conversation, 4);
-    expect(selected.map((message) => message.content)).toEqual(["m6", "m7", "m8", "m9"]);
-    expect(selectOptimizedConversation(conversation, 2)).toHaveLength(6);
+  it("quand la place manque, garde les révélations les plus récentes, dans l'ordre où elles ont été dites", () => {
+    let memory = createEmptyConversationMemory();
+    for (let turn = 1; turn <= 10; turn += 1) {
+      memory = mergeConversationMemory(memory, { maxDisclosures: [`Révélation ${turn} ${"détail ".repeat(12)}`.trim()] }, turn, "max");
+    }
+    const sent = (text: string) => [...text.matchAll(/Révélation (\d+)/g)].map((match) => Number(match[1]));
+    const short = sent(formatConversationMemory(memory, 600));
+    expect(short.length).toBeGreaterThan(1);
+    expect(short.length).toBeLessThan(10);
+    expect(short).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].slice(-short.length));
+    expect(sent(formatConversationMemory(memory))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   it("omet un ancien échange surdimensionné sans le couper quand le dernier tient", () => {
@@ -103,7 +105,7 @@ describe("ConversationMemoryV1", () => {
       { role: "user" as const, content: "court", timestamp: 3 },
       { role: "max" as const, content: "réponse", timestamp: 4 },
     ];
-    expect(selectOptimizedConversation(conversation, 0).map((message) => message.content)).toEqual(["court", "réponse"]);
+    expect(selectOptimizedConversation(conversation, 1_200).map((message) => message.content)).toEqual(["court", "réponse"]);
   });
 
   it("garde le dernier échange tronqué plutôt qu'aucun historique (latence, lot 3)", () => {
@@ -111,7 +113,7 @@ describe("ConversationMemoryV1", () => {
       { role: "user" as const, content: "u".repeat(700), timestamp: 1 },
       { role: "max" as const, content: "m".repeat(700), timestamp: 2 },
     ];
-    const selected = selectOptimizedConversation(conversation, 0);
+    const selected = selectOptimizedConversation(conversation, 1_200);
     expect(selected.map((message) => message.role)).toEqual(["user", "max"]);
     expect(selected.every((message) => message.content.length <= 600 && message.content.endsWith("…"))).toBe(true);
   });

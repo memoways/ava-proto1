@@ -174,8 +174,7 @@ async function main(): Promise<void> {
     if (!sheet) fail(`Fiche ${name} introuvable.`);
     const history = log_.slice(0, index);
     const memory = filterConversationMemoryForCharacter(memoryAll, characterKey);
-    const sliceUserTurns = history.filter((message) => message.role === "user").length;
-    const conversation = selectOptimizedConversation(history, characterKey === "max" && memory.lastTurn < sliceUserTurns ? memory.lastTurn : 0);
+    const conversation = selectOptimizedConversation(history);
     const recent = selectRecentConversation(history).slice(-2).map((message) => message.content).join(" ");
     const topK = characterRagTopKForVariant("optimized_v3", gameplay.RAG_TOP_K);
     const rag = await queryRAGDetailed(question.content, recent, topK, gameplay.RAG_MATCH_THRESHOLD, {

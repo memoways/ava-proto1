@@ -91,7 +91,6 @@ export async function forEachReplayedTurn(env: string, since: string, onTurn: (t
       const { context, sheet, profile } = characters.get(characterKey)!;
       const history = log_.slice(0, index);
       const memory = filterConversationMemoryForCharacter(memoryAll, characterKey);
-      const sliceUserTurns = history.filter((message) => message.role === "user").length;
       const policy = relationship.compileCharacterRelationshipPolicy(sheet, characterKey);
       const relationshipState = relationship.normalizeRelationshipState(memory.relationship, characterKey, policy.version);
       const directive = relationship.buildTurnRelationshipDirective({ policy, state: relationshipState, userMessage: question.content });
@@ -107,7 +106,7 @@ export async function forEachReplayedTurn(env: string, since: string, onTurn: (t
       const levels = resolveCharacterStateForTurn({ profile, mode: "full", logged: null });
       const firstAt = log_[0]?.timestamp ?? question.timestamp;
       const input = {
-        conversationHistory: selectOptimizedConversation(history, characterKey === "max" && memory.lastTurn < sliceUserTurns ? memory.lastTurn : 0),
+        conversationHistory: selectOptimizedConversation(history),
         userMessage: question.content,
         conversationMemory: memory,
         ragCandidates: [],

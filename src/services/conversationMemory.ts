@@ -48,31 +48,30 @@ function truncateExchange(exchange: ConversationMessage[], targetChars: number):
 }
 
 /**
- * optimized_v3 : garde deux échanges complets et étend temporairement la
- * fenêtre aux tours que la mémoire structurée n'a pas encore absorbés.
+ * The whole call, word for word: 24 000 characters is twice the longest call measured
+ * (79 messages, 12 262 characters, 26 December 2026). Only a runaway call loses its oldest exchanges.
+ */
+export const OPTIMIZED_HISTORY_MAX_CHARS = 24_000;
+
+/**
+ * optimized_v3 : garde tout l'appel, échange par échange depuis le plus récent.
  * Si le dernier échange dépasse à lui seul le budget, il est gardé tronqué.
  */
 export function selectOptimizedConversation(
   conversation: ConversationMessage[],
-  memoryLastTurn: number,
-  maxMessages = 8,
-  targetChars = 1_200,
+  targetChars = OPTIMIZED_HISTORY_MAX_CHARS,
 ): ConversationMessage[] {
-  const recent = conversation.slice(-4);
-  const unsummarized = selectUnsummarizedConversation(conversation, memoryLastTurn, maxMessages);
-  const candidateCount = Math.min(maxMessages, Math.max(recent.length, unsummarized.length));
-  const candidates = conversation.slice(-candidateCount);
   const selected: ConversationMessage[] = [];
   let usedChars = 0;
-  for (let index = candidates.length - 1; index >= 0 && selected.length < maxMessages; index -= 2) {
-    const exchange = candidates.slice(Math.max(0, index - 1), index + 1);
+  for (let index = conversation.length - 1; index >= 0; index -= 2) {
+    const exchange = conversation.slice(Math.max(0, index - 1), index + 1);
     const exchangeChars = exchange.reduce((sum, message) => sum + message.content.length, 0);
-    if (usedChars + exchangeChars > targetChars || selected.length + exchange.length > maxMessages) break;
+    if (usedChars + exchangeChars > targetChars) break;
     selected.unshift(...exchange);
     usedChars += exchangeChars;
   }
-  if (selected.length === 0 && candidates.length > 0 && targetChars > 0) {
-    return truncateExchange(candidates.slice(-Math.min(2, maxMessages)), targetChars);
+  if (selected.length === 0 && conversation.length > 0 && targetChars > 0) {
+    return truncateExchange(conversation.slice(-2), targetChars);
   }
   return selected;
 }
