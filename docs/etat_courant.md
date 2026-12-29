@@ -1,6 +1,6 @@
 **Le secret d'Ava ne s'ouvre jamais (29 décembre, code, non publié)** : le moteur de relation pouvait ouvrir n'importe quel sujet avec la confiance. Pour Ava
-seulement, trois sujets restent fermés et la règle est rappelée à chaque réplique ; Ava et Léo restent non jouables. **Attend Ulrich** : le nouveau contexte
-du Game Master, qui dit encore Ava « disparue ». **Attend Romed** : raccrocher ou non. [Plan](plan_secret_ava_jamais_ouvert.md).
+seulement, trois sujets restent fermés et la règle est rappelée à chaque réplique ; Ava et Léo restent non jouables. **Contexte du Game Master** : Ava n'y est plus « disparue »,
+publié le 29 dans les quatre sandbox avec l'accord d'Ulrich ; **production inchangée**, à décider après un appel avec Max et un avec Emma. **Attend Romed** : raccrocher ou non. [Plan](plan_secret_ava_jamais_ouvert.md).
 
 **Emma ne répondait que par des phrases de secours (28 décembre, corrigé et publié)** : appels de Romed `5c89bd0d`, `a7e64e19`, `c16bc9b5`. Le micro
 et la transcription marchaient ; la réponse échouait avant tout appel au modèle. Les fiches synchronisées à 20 h 14 (heure suisse) dans les sandbox de Romed,

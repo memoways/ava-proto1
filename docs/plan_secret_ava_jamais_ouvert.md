@@ -23,9 +23,13 @@ Max, Emma et Léo : mêmes demandes qu'avant. Aucune fiche, base ni consigne pub
 
 **Limite** : c'est une consigne donnée au modèle, pas un filtre sur ses phrases. À vérifier par de vrais appels quand Ava sera jouable.
 
-## Contexte du Game Master : proposition, non publiée
+## Contexte du Game Master : publié dans les quatre sandbox, pas en production
 
-Source : `experience_orchestration_versions.config.editor.projectContext`, version publiée de chaque environnement (production v20,
+**Accord d'Ulrich le 29 décembre 2026 : « Toutes les sandbox »**, sans la production. Publié à 10 h 29 (heure suisse) : sandbox-benoit v24, sandbox-julien v25,
+sandbox-romed v26, sandbox-ulrich v27. Vérifié : seule la phrase change ; les anciennes versions sont archivées et peuvent être reprises ; la
+production (v20) est inchangée. Une partie déjà commencée garde l'ancienne version. Le texte de départ du code a changé aussi.
+
+Source avant ce changement : `experience_orchestration_versions.config.editor.projectContext`, version publiée de chaque environnement (production v20,
 sandbox-ulrich v16, sandbox-romed v21, sandbox-benoit v22, sandbox-julien v23), même texte partout ; valeur de départ `DEFAULT_PROJECT_CONTEXT`.
 Se modifie dans l'admin : Game Master › « Présentation du projet au Game Master ». Seule la première phrase change.
 
@@ -34,11 +38,10 @@ Se modifie dans l'admin : Game Master › « Présentation du projet au Game Mas
 **Après** : « Où est Ava ? » est une expérience narrative vocale : le joueur appelle, à distance, un membre de la famille Munz : Max, Emma, ou
 leurs enfants Ava et Léo. Ava s'est perdue hier dans la forêt ; elle a été retrouvée et toute la famille est rentrée chez elle, sauf Mona, l'aînée.
 
-Ce texte vaut aussi pour Max et Emma, donc il peut changer leurs orientations : publier d'abord dans sandbox-ulrich, essayer un appel, puis
-les autres. **Attend l'accord d'Ulrich.** `DEFAULT_PROJECT_CONTEXT` changera en même temps.
+Ce texte vaut aussi pour Max et Emma, donc il peut changer leurs orientations : à écouter dans de vrais appels avant la production.
 
 ## Reste
 
-- Accord d'Ulrich sur le texte ci-dessus.
+- Un appel avec Max et un avec Emma dans une sandbox, puis l'accord d'Ulrich pour la production.
 - Raccrochage : attend la réponse de Romed ([page](https://app.notion.com/p/44562322e5958157a8bdd5e2f7e5727a)).
 - Vrais appels avec Ava : question directe, puis beaucoup de gentillesse.
