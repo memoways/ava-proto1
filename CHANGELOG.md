@@ -14,7 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### À savoir
 - Deux appels du 29 décembre ont montré une erreur 400 à partir du tour 31, compatible avec ce défaut.
-- Rien en ligne sans publication. `proxy-llm` doit être redéployé **avant** la publication de l'app.
+- En ligne le 30 décembre : `proxy-llm` redéployé et essayé, puis app publiée (`5c11fce3`).
 
 ## [Portraits de la famille et nouvelles vignettes] — 2026-12-30
 

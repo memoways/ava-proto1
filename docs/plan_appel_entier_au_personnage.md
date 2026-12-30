@@ -48,5 +48,6 @@ Deux appels du 29 décembre montrent cette erreur à partir du tour 31 (`3f46dd2
 
 - `PROXY_LLM_MAX_MESSAGES` passe de 60 à 400. Le coût reste borné par les 120 000 caractères.
 - `selectOptimizedConversation` respecte ce nombre, moins les 3 messages ajoutés autour de l'historique.
-- Ordre de mise en ligne : `proxy-llm` d'abord, l'app ensuite. Contrôle : un appel de plus de 30 échanges sans `LLM error: 400`
+- **En ligne le 30 décembre** (accord d'Ulrich) : `proxy-llm` d'abord (400 messages acceptés, 401 refusés), puis l'app (`5c11fce3`).
+- Contrôle restant : un appel de plus de 30 échanges sans `LLM error: 400`
   dans `voice_error_events`.

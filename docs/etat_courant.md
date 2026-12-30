@@ -1,8 +1,8 @@
-**Longs appels : le personnage ne devient plus muet (30 décembre, code, non publié)** : après 29 échanges, `proxy-llm` refusait plus de
-60 messages et seule la réplique de secours restait. Limite partagée portée à 400, respectée aussi par l'app. **À faire** : redéployer
-`proxy-llm`, puis publier l'app sur accord d'Ulrich. [Plan](plan_appel_entier_au_personnage.md#correctif-du-30-décembre-nombre-de-messages).
+**Longs appels : le personnage ne devient plus muet (30 décembre, en ligne : `5c11fce3`)** : après 29 échanges, `proxy-llm` refusait plus de
+60 messages et seule la réplique de secours restait. Limite partagée portée à 400, respectée aussi par l'app. `proxy-llm` redéployé
+et essayé (400 messages acceptés, 401 refusés), app publiée. **Reste** : un vrai appel de plus de 30 échanges. [Plan](plan_appel_entier_au_personnage.md#correctif-du-30-décembre-nombre-de-messages).
 
-**Portraits de la famille (30 décembre, code, non publié)** : « Qui est qui ? » montre les visages (Mona : initiale, portrait à
+**Portraits de la famille (30 décembre, en ligne)** : « Qui est qui ? » montre les visages (Mona : initiale, portrait à
 fournir ; Peter et Lise identifiés d'après les images du film, à confirmer par Ulrich). Nouvelles vignettes de Max, Emma, Ava et Léo,
 devant les portraits téléversés avant ce jour ([`filmPortraits.ts`](../src/components/prd4/filmPortraits.ts)).
 
