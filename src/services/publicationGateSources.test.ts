@@ -11,11 +11,11 @@ vi.mock("@/services/locale", async (original) => ({
 }));
 
 describe("publication check of the scripted lines", () => {
-  it("lists Ava as not open beside Max and Emma, and nothing for Léo", async () => {
+  it("lists Ava beside Max and Emma, and nothing for Léo", async () => {
     const { character } = await loadPublicationGateInputs();
     const owners = new Set(character!.sources.map(({ entity_id }) => entity_id));
     expect([...owners]).toEqual(["max", "emma", "ava"]);
-    expect(character!.sources.find(({ entity_id }) => entity_id === "ava")!.label).toMatch(/^Ava \(inactif\) — /);
+    expect(character!.sources.find(({ entity_id }) => entity_id === "ava")!.label).toMatch(/^Ava — /);
     expect(character!.sources.find(({ entity_id }) => entity_id === "max")!.label).toMatch(/^Max — /);
   });
 });

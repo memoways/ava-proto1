@@ -1,4 +1,9 @@
-**Ava jouable, lot A3 (30 décembre, code, non publié)** : phrases d'Ava et admin à quatre ; Ava et Léo restent non jouables. **Attend Romed** :
+**Ava jouable, lot A4 (30 décembre ; publication autorisée par Ulrich)** : Ava est ouverte dans le code ; elle n'est appelable
+que là où son profil est activé et complet et où la version publiée du Game Master la nomme. Les quatre sandbox sont à préparer
+après la publication ; **production inchangée** (liste `[max, emma]`, et le garde-fou « suicide » y reste). **Prochain : A5**, recette
+à l'oreille. [Plan](plan_ava_leo_jouables.md) · [reprise A5](prompt_reprise_ava_jouable_lot_a5.md).
+
+**Ava jouable, lot A3 (30 décembre, code)** : phrases d'Ava et admin à quatre ; Ava et Léo restent non jouables. **Attend Romed** :
 [relecture des phrases](https://app.notion.com/p/44662322e59581929ab0ce73fb02ee68). **Prochain : A4**, Ava ouverte dans une sandbox.
 [Plan](plan_ava_leo_jouables.md) · [reprise A4](prompt_reprise_ava_jouable_lot_a4.md).
 

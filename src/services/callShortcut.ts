@@ -1,9 +1,11 @@
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
 import { hasSpokenWithCharacter } from './characterConversation';
 import { completedCallExchanges } from './handoffCoordinator';
+import { AVA_CHARACTER_REGISTRY } from './characterRegistry';
 
-/** Characters the player can call from the grid today; Ava and Léo stay locked. */
-export const CALLABLE_CHARACTERS: readonly RuntimeCharacter[] = ['max', 'emma'];
+/** Characters the game knows how to call; the published experience and the profile then decide. */
+export const CALLABLE_CHARACTERS: readonly RuntimeCharacter[] = AVA_CHARACTER_REGISTRY.entries
+  .filter(entry => entry.availability === 'active').map(entry => entry.key as RuntimeCharacter);
 
 export interface ShortcutReadiness { enabled: boolean; ready: boolean }
 

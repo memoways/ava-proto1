@@ -17,11 +17,32 @@ export function registryActiveCharacterKeys(): string[] {
   return AVA_CHARACTER_REGISTRY.entries.filter((entry) => entry.availability === "active").map((entry) => entry.key);
 }
 
+/** What a version without a list offers. Ava and Léo are only offered by a version that names them. */
+const UNLISTED_ACTIVE_CHARACTERS = ["max", "emma"];
+
 export function normalizeActiveCharacters(raw: unknown): string[] {
   const allowed = registryActiveCharacterKeys();
-  if (!Array.isArray(raw)) return allowed;
-  const picked = allowed.filter((key) => raw.includes(key));
-  return picked.length ? picked : allowed;
+  const picked = Array.isArray(raw) ? allowed.filter((key) => raw.includes(key)) : [];
+  return picked.length ? picked : allowed.filter((key) => UNLISTED_ACTIVE_CHARACTERS.includes(key));
+}
+
+/**
+ * Characters listed by the version of the Game Master a new session would get, for the choice screen before any
+ * session exists. Null when it cannot be read: nobody is opened on a guess.
+ */
+export async function fetchPublishedActiveCharacters(): Promise<string[] | null> {
+  try {
+    await ensureGameAuth();
+    const { data, error } = await supabase.rpc("get_published_active_characters" as never, {
+      p_environment_id: getActiveEnvironment(),
+    } as never);
+    if (error) throw error;
+    const list = data as unknown;
+    return Array.isArray(list) ? normalizeActiveCharacters(list) : null;
+  } catch (error) {
+    console.warn("[orchestration] published characters not read", error);
+    return null;
+  }
 }
 
 export type { ExperienceDirectorConfig } from "@/types";

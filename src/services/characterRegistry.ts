@@ -27,7 +27,7 @@ export function createCharacterRegistry<Key extends string>(
 export const AVA_CHARACTER_REGISTRY = createCharacterRegistry([
   { key: "max", displayName: "Max", availability: "active" },
   { key: "emma", displayName: "Emma", availability: "active" },
-  { key: "ava", displayName: "Ava", availability: "unavailable" },
+  { key: "ava", displayName: "Ava", availability: "active" },
   { key: "leo", displayName: "Léo", availability: "unavailable" },
 ] as const);
 

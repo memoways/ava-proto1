@@ -46,7 +46,7 @@ import {
 } from "@/services/relationshipEngine";
 
 /** Incrémenter à chaque changement de logique ou de prompt du GM (traçabilité A/B). */
-export const GM_CODE_VERSION = "gm-2026-12-02-call-buttons";
+export const GM_CODE_VERSION = "gm-2026-12-30-ava-open";
 
 export interface PRD4PostTurnInput {
   /** Language of the exchange; the session language when absent. */
@@ -235,7 +235,7 @@ Règles "next_speech_state" :
 - Arc d'espoir propre au personnage : contact = soulagement non dit, aucune demande ; link = questions sur ce que l'appelant sait ; trust = envie de chercher ensemble, sans répéter une formule.
 - Si l'appelant promet une guérison : le personnage peut s'accrocher, puis le doute revient vite ; personne ne sait si c'est réversible, Mona l'est restée. S'il annonce qu'il n'y a pas de solution : le personnage encaisse, craque brièvement, puis se raccroche. Le canon ne confirme ni n'exclut une guérison.
 - Suis les déclencheurs de la fiche dans la scène courante, sans rotation obligatoire : un état pertinent peut se répéter, une pensée peut rester ouverte.
-- Le personnage ne raccroche jamais de lui-même ; les silences sont autorisés. Pour Emma, ne propose jamais un état qui évoque le suicide.
+- Le personnage ne raccroche jamais de lui-même ; les silences sont autorisés.
 - La rugosité réglée (0 à 3, fournie dans le contexte) module tes propositions : elle laisse plus ou moins de place aux ruptures permises par la fiche, sans remplacer ses déclencheurs ni imposer un état.
 
 Règles "end_recommended" : respecte le seuil de clôture fourni dans le contexte. Après ce seuil, true seulement si la conversation a trouvé une clôture naturelle ou échoue durablement.
@@ -710,6 +710,8 @@ export async function evaluatePostTurnPRD4(
     const namedCharacter = asRuntimeCharacter(foldCharacterName(relationship.characterKey ?? ""));
     // Only a character that can be called: in a Max or Emma call the GM may well name Ava, who is the story.
     const namesOtherCharacter = namedCharacter !== null && namedCharacter !== input.currentCharacter
+      // Ava is also the story itself: her name never costs another call its memory.
+      && namedCharacter !== "ava"
       && registeredCharacter(AVA_CHARACTER_REGISTRY, namedCharacter)?.availability === "active";
     result = {
       ...result,

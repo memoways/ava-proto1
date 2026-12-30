@@ -14,6 +14,7 @@ import { useConfirm } from "@/components/adminV2/useConfirm";
 import { useLevelView } from "@/components/adminV2/useLevelView";
 import { adminTabPath } from "@/services/adminNavigation";
 import { displayNameForCharacter } from "@/services/characterRegistry";
+import { closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
 import { PREPARED_CHARACTERS, type SettingCharacter } from "@/services/characterSettings";
 import { VOICE_CHARACTERS } from "@/services/deviceServices";
 import { AVATAR_LABELS } from "@/services/effectiveVoice";
@@ -99,7 +100,8 @@ function State({ saved, profiles, ready, unread }: { saved: StreamingAvatarSetti
     const ids = link && link.provider !== "none" ? videoIdsStatus(saved, character, link) : null;
     return `${name} ${routes.map(({ service, devices }) => `en ${AVATAR_LABELS[service]}${devices ? ` sur ${devices}` : ""}`).join(" et ")}${ids && !ids.ok ? ` (${ids.hint})` : ""}`;
   };
-  const next = VOICE_CHARACTERS.map(describe);
+  const next = [...VOICE_CHARACTERS, ...PREPARED_CHARACTERS.filter((key) => !closedInGame(key))].map(describe);
+  const closed = PREPARED_CHARACTERS.filter(closedInGame);
   const off = ready && !unread && getOutputSettings().mode !== "streaming_avatar";
   return (
     <section className="adm2-card adm2-avatars-state" aria-label="Au prochain appel">
@@ -111,7 +113,7 @@ function State({ saved, profiles, ready, unread }: { saved: StreamingAvatarSetti
           Ici : le service général, ses réglages et les délais, propres à chaque environnement. Les identifiants de chaque personnage se saisissent une seule fois dans Personnages, pour toutes les sandbox et la production. Les identifiants généraux de cette page sont eux aussi partagés avec la production.
         </HelpTip>
       </p>
-      <p className="adm2-help">Pas encore ouverts dans le jeu. Prévu : {ready ? PREPARED_CHARACTERS.map(describe).join(", ") : "…"}.</p>
+      {closed.length ? <p className="adm2-help">Pas encore ouvert dans le jeu. Prévu : {ready ? closed.map(describe).join(", ") : "…"}.</p> : null}
       <p className="adm2-actions">
         <Link className="adm2-button" to={adminTabPath("devices")}>Vidéo par appareil</Link>
         <Link className="adm2-button" to={adminTabPath("character-runtime")}>Service de chaque personnage</Link>

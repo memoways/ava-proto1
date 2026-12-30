@@ -9,6 +9,7 @@ const SUPABASE_ORIGIN = `https://${PROJECT_ID}.supabase.co`;
 const SESSION_ID = "11111111-1111-4111-8111-111111111111";
 const CHARACTER_ID = "22222222-2222-4222-8222-222222222222";
 const EMMA_CHARACTER_ID = "22222222-2222-4222-8222-222222222223";
+const AVA_CHARACTER_ID = "22222222-2222-4222-8222-222222222224";
 const ANONYMOUS_USER_ID = "33333333-3333-4333-8333-333333333333";
 const E2E_VIDEO_ASSET_ID = "aaaaaaaaaaaaaaaaaaaaaaaa";
 
@@ -50,6 +51,8 @@ interface NetworkFakeOptions {
   characterOpenings?: boolean;
   openingLines?: Partial<Record<'max' | 'emma', string>>;
   characterPortraits?: boolean;
+  /** Is Ava named by the published Game Master version (choice screen), and by the one the session pins (first call)? */
+  ava?: { published: boolean; pinned: boolean };
   delayCharacterResponseMs?: number;
   whisperResponse?: string;
   delayWhisperResponseMs?: number;
@@ -473,9 +476,13 @@ async function installNetworkFakes(
       const input = request.postDataJSON() as { p_character_key: string };
       const character = input.p_character_key;
       if (gmPostTurnCount >= 4 && options.delayTargetReadinessMs) await new Promise(resolve => setTimeout(resolve, options.delayTargetReadinessMs));
-      return json(route, [{ character_key: character, display_name: character === "emma" ? "Emma" : "Max", enabled: true, ready: true,
-        character_id: character === "emma" ? EMMA_CHARACTER_ID : CHARACTER_ID, notion_page_id: "77777777-7777-4777-8777-777777777777", environment_id: "prod", prompt_updated_at: "2026-10-12T00:00:00Z",
-        tts_provider: options.incrementalOutput ? "gradium" : "elevenlabs", tts_voice_id: options.characterOpenings ? (character === "emma" ? "e2e-emma-voice" : "e2e-max-voice") : null, opening_line: options.openingLines?.[character as 'max' | 'emma'] ?? (options.characterOpenings ? `Allô, ici ${character === "emma" ? "Emma" : "Max"}.` : null), portrait_url: options.characterPortraits ? `https://portraits.example/${character}-runtime.jpg` : null, situation_summary: "Fiche E2E" }]);
+      const displayName = character === "emma" ? "Emma" : character === "ava" ? "Ava" : "Max";
+      return json(route, [{ character_key: character, display_name: displayName, enabled: true, ready: true,
+        character_id: character === "emma" ? EMMA_CHARACTER_ID : character === "ava" ? AVA_CHARACTER_ID : CHARACTER_ID, notion_page_id: "77777777-7777-4777-8777-777777777777", environment_id: "prod", prompt_updated_at: "2026-10-12T00:00:00Z",
+        tts_provider: options.incrementalOutput ? "gradium" : "elevenlabs", tts_voice_id: options.characterOpenings ? `e2e-${displayName.toLowerCase()}-voice` : null, opening_line: options.openingLines?.[character as 'max' | 'emma'] ?? (options.characterOpenings ? `Allô, ici ${displayName}.` : null), portrait_url: options.characterPortraits ? `https://portraits.example/${character}-runtime.jpg` : null, situation_summary: "Fiche E2E" }]);
+    }
+    if (table === "get_published_active_characters") {
+      return json(route, options.ava?.published ? ["max", "emma", "ava"] : ["max", "emma"]);
     }
     if (table === "pin_current_orchestration_version") {
       return json(route, "66666666-6666-4666-8666-666666666666");
@@ -487,6 +494,7 @@ async function installNetworkFakes(
         prompt: options.historicalGmPrompt ? HISTORICAL_GM_PROMPT : "builtin://experience-director-v1",
         config: {
           schemaVersion: 1,
+          activeCharacters: options.ava?.pinned ? ["max", "emma", "ava"] : ["max", "emma"],
           minimumHandoffTurn: 4,
           maximumHandoffsPerSession: 8,
           minimumTurnsBetweenHandoffs: 2,
@@ -566,11 +574,15 @@ async function installNetworkFakes(
     }
     if (table === "character_prompts") {
       const emma = url.searchParams.get("character_id") === `eq.${EMMA_CHARACTER_ID}`;
-      const name = emma ? "Emma" : "Max";
-      return json(route, [{ character_id: emma ? EMMA_CHARACTER_ID : CHARACTER_ID, environment_id: "prod", characters: { name }, identite_fondamentale: `Tu es ${name}.`, qui_tu_es: "Tu réponds en français.", situation_summary: emma ? "Emma est la mère d’Ava." : "Max est le père d’Ava.", dynamique_conversation: "Écouter et répondre.", ce_que_tu_ne_fais_jamais: "Ne jamais changer d’identité.", timeline: "Avant et après la disparition d’Ava.", updated_at: "2026-10-12T00:00:00Z" }]);
+      const ava = url.searchParams.get("character_id") === `eq.${AVA_CHARACTER_ID}`;
+      const name = ava ? "Ava" : emma ? "Emma" : "Max";
+      return json(route, [{ character_id: ava ? AVA_CHARACTER_ID : emma ? EMMA_CHARACTER_ID : CHARACTER_ID, environment_id: "prod", characters: { name }, identite_fondamentale: `Tu es ${name}.`, qui_tu_es: "Tu réponds en français.", situation_summary: emma ? "Emma est la mère d’Ava." : "Max est le père d’Ava.", dynamique_conversation: "Écouter et répondre.", ce_que_tu_ne_fais_jamais: "Ne jamais changer d’identité.", timeline: "Avant et après la disparition d’Ava.", updated_at: "2026-10-12T00:00:00Z" }]);
     }
     if (table === "characters") {
       const emma = url.searchParams.get("id") === `eq.${EMMA_CHARACTER_ID}`;
+      if (url.searchParams.get("id") === `eq.${AVA_CHARACTER_ID}`) {
+        return json(route, [{ id: AVA_CHARACTER_ID, name: "Ava Munz", system_prompt: "Tu es Ava.", personality: "curieuse" }]);
+      }
       return json(route, [{
         id: emma ? EMMA_CHARACTER_ID : CHARACTER_ID,
         name: emma ? "Emma Lorenzo" : "Max Lorenzo",
@@ -907,7 +919,7 @@ async function expectMicOpenedByItself(page: Page) {
   await expect(page.getByRole("button", { name: "Couper le micro" })).toBeVisible({ timeout: 10_000 });
 }
 
-async function startCharacterConversation(page: Page, character: "Max" | "Emma", path = '/') {
+async function startCharacterConversation(page: Page, character: "Max" | "Emma" | "Ava", path = '/') {
   await page.goto(path);
   await page.getByRole("button", { name: "Commencer" }).click();
   await page.getByRole("button", { name: /Passer/ }).click();
@@ -966,6 +978,45 @@ for (const character of ['Max', 'Emma'] as const) {
     await page.setViewportSize({ width: 1100, height: 800 });
     await page.getByRole('button', { name: "Terminer l'appel", exact: true }).click();
     expect(fakes.getTtsCallCount()).toBe(2);
+  });
+}
+
+test('Ava : profil complet et nommée par le Game Master, l’appel s’ouvre sur sa phrase', async ({ page }) => {
+  const fakes = await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true, ava: { published: true, pinned: true } });
+  await startCharacterConversation(page, 'Ava');
+  await expect.poll(fakes.getTtsText).toContain('Allô, ici Ava.');
+  await expect(page.getByRole('button', { name: "Démarrer l'enregistrement" })).toBeEnabled();
+});
+
+for (const [label, ava] of [
+  ['la version publiée ne la nomme pas', { published: false, pinned: false }],
+  ['la version de la session ne la nomme pas', { published: true, pinned: false }],
+] as const) {
+  test(`Ava : profil complet mais ${label} — pas d’appel, Max et Emma inchangés`, async ({ page }) => {
+    const fakes = await installNetworkFakes(page, TRANSCRIPTS, { ttsSuccess: true, characterOpenings: true, ava });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Commencer' }).click();
+    await page.getByRole('button', { name: /Passer/ }).click();
+    await answerFilmQuestion(page);
+    await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Appeler Emma', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Léo indisponible' })).toBeVisible();
+    if (ava.published) {
+      // The list moved between the choice screen and the call: the call itself checks again.
+      await page.getByRole('button', { name: 'Appeler Ava', exact: true }).click();
+      await expect(page.getByText('Personnage indisponible', { exact: true }).first()).toBeVisible({ timeout: 25_000 });
+    } else {
+      await expect(page.getByRole('button', { name: 'Ava indisponible' })).toBeVisible();
+    }
+    await page.waitForLoadState('networkidle');
+    expect(fakes.getTtsCallCount()).toBe(0);
+    expect(fakes.getMaxTurnCount()).toBe(0);
+    await expect(page.getByRole('button', { name: 'Démarrer l’enregistrement' })).toHaveCount(0);
+    if (ava.published) {
+      // Not left ringing: the player can go back to the others.
+      await page.getByRole('button', { name: 'Terminer l’appel', exact: true }).click();
+      await expect(page.getByRole('button', { name: 'Appeler Max', exact: true })).toBeEnabled();
+    }
   });
 }
 
