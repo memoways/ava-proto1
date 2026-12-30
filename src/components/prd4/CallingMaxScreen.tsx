@@ -1,10 +1,8 @@
 /** PRD4 — Écran d'appel (sonnerie + animation visio) */
-import { neutralPortrait } from "./neutralPortrait";
+import { shownPortrait } from "./filmPortraits";
 import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { useEffect, useRef, useState } from "react";
 import { Phone } from "lucide-react";
-import maxImg from "@/assets/characters/max.jpg";
-import emmaImg from "@/assets/characters/emma.jpg";
 import { useUiText } from "@/services/locale/uiText";
 import { DEFAULT_LOCALE } from "@/services/locale/locales";
 import { getSessionLocale } from "@/services/locale/runtime";
@@ -87,7 +85,7 @@ const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portrait
   const frame = getSessionLocale() === DEFAULT_LOCALE ? encounterFrame(situation) : "";
   const displayName = displayNameForCharacter(character);
   const uiText = useUiText();
-  const portrait = portraitUrl ?? (character === "max" ? maxImg : character === "emma" ? emmaImg : neutralPortrait(character));
+  const portrait = shownPortrait(character, portraitUrl);
 
   useEffect(() => {
     const intervals: number[] = [];

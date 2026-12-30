@@ -39,6 +39,12 @@ production. L'admin écrit un brouillon, puis « Relu », puis « Validé ». Un
 (`sourceHash`) : si le français change, il devient périmé. Les joueurs ne lisent que « Validé » ; les testeurs invités lisent aussi « Relu ».
 Tant qu'un texte publié n'est pas « Validé », l'admin signale la langue publique comme incomplète et refuse d'en ouvrir une autre.
 
+## Portraits posés le 30 décembre 2026
+
+Onze portraits d'Ulrich, recadrés au visage dans `src/assets/family/` (224 px). Mona n'en a pas : initiale en attendant. Peter et Lise ont
+été attribués d'après les images du film (Lise = l'homme aux cheveux bouclés, « homme inconnu » des sources cinématiques). Les portraits de
+Max, Emma, Ava et Léo remplacent aussi leurs vignettes (`filmPortraits.ts`). La demande de portraits ci-dessous est conservée pour Mona.
+
 ## Portraits à fournir
 
 Douze images : Emma, Max, Ava, Léo, Mona, Anne, Peter, Louise, Lise, Agotha, Philippe, Karine.

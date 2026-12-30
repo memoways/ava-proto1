@@ -1,11 +1,8 @@
 /** PRD4 — Écran 8 : Conversation avec Max (toggle-to-talk, fond Max plein écran) */
-import { neutralPortrait } from "./neutralPortrait";
+import { shownPortrait } from "./filmPortraits";
 import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Mic, Square, PhoneOff, Loader2, VideoOff, Phone } from "lucide-react";
-import maxLarge from "@/assets/characters/max-large.jpg";
-import maxAvatar from "@/assets/characters/max.jpg";
-import emmaAvatar from "@/assets/characters/emma.jpg";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 import type { AudioState, ConversationMessage } from "@/types";
 import { cn } from "@/lib/utils";
@@ -249,8 +246,7 @@ const ConversationScreen = ({
   const displayName = displayNameForCharacter(activeCharacter);
   const uiText = useUiText();
   const name = { name: displayName };
-  const portrait = portraitUrl ?? (activeCharacter === "max" ? maxAvatar : activeCharacter === "emma" ? emmaAvatar : neutralPortrait(activeCharacter));
-  const backgroundPortrait = portraitUrl ?? (activeCharacter === "max" ? maxLarge : activeCharacter === "emma" ? emmaAvatar : neutralPortrait(activeCharacter));
+  const portrait = shownPortrait(activeCharacter, portraitUrl);
   const shortcutControls = shortcutCharacters.length > 0 && onCallCharacter ? (
     <div data-testid="call-shortcuts" className="flex w-full flex-col items-stretch gap-2">
       {shortcutCharacters.map(target => {
@@ -267,7 +263,7 @@ const ConversationScreen = ({
               "border-accent bg-accent/15 text-foreground transition-colors hover:bg-accent/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent",
             )}
           >
-            <img src={target === "max" ? maxAvatar : target === "emma" ? emmaAvatar : neutralPortrait(target)} alt="" className="h-8 w-8 shrink-0 rounded-full border border-border object-cover" />
+            <img src={shownPortrait(target)} alt="" className="h-8 w-8 shrink-0 rounded-full border border-border object-cover" />
             <span className="min-w-0 pr-1">
               <span className="block text-xs font-medium leading-none">{uiText("conversation.callCharacter", { name: targetName })}</span>
               <span className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-accent">
@@ -460,7 +456,7 @@ const ConversationScreen = ({
           "absolute inset-0 bg-cover bg-center transition-opacity duration-500",
           photoVisible && !cinematicOverlay ? "opacity-100" : "opacity-0",
         )}
-        style={{ backgroundImage: `url(${backgroundPortrait})` }}
+        style={{ backgroundImage: `url(${portrait})` }}
         aria-hidden
       />
       {streamingAvatarActive && (

@@ -1,3 +1,7 @@
+**Portraits de la famille (30 décembre, code, non publié)** : « Qui est qui ? » montre les visages (Mona : initiale, portrait à
+fournir ; Peter et Lise identifiés d'après les images du film, à confirmer par Ulrich). Nouvelles vignettes de Max, Emma, Ava et Léo,
+devant les portraits téléversés avant ce jour ([`filmPortraits.ts`](../src/components/prd4/filmPortraits.ts)).
+
 **Léo jouable, lot L1 (31 décembre, code)** : Léo est ouvert dans le code, appelable seulement là où son profil est activé et
 complet et où la version publiée du Game Master le nomme. Publication et données des quatre sandbox à faire ; production
 inchangée pour lui. **Ensuite** : recette à l'oreille avec Ava (lot A5). [Plan](plan_ava_leo_jouables.md).

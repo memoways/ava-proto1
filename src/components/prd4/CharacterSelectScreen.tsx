@@ -1,13 +1,10 @@
 /** PRD4 — Choix du protagoniste. Ava et Léo ne s'ouvrent que si les données de l'environnement le disent. */
+import { shownPortrait } from "./filmPortraits";
 import { useEffect, useState } from "react";
 import { ArrowRight, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import maxImg from "@/assets/characters/max.jpg";
-import emmaImg from "@/assets/characters/emma.jpg";
-import avaImg from "@/assets/characters/ava.jpg";
-import leoImg from "@/assets/characters/leo.jpg";
 import { fetchPinnedDirectorRuntime, fetchPublishedActiveCharacters, getCharacterRuntimeReadiness, type CharacterRuntimeReadiness } from "@/services/experienceOrchestration";
 import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
 import { needsExperienceProof, openInExperience } from "@/services/characterOpening";
@@ -30,11 +27,9 @@ interface Props {
   touchFirst?: boolean;
 }
 
-const CHARACTER_IMAGES: Record<CharId, string> = { max: maxImg, emma: emmaImg, ava: avaImg, leo: leoImg };
 const CHARACTERS = AVA_CHARACTER_REGISTRY.entries.map((entry) => ({
   id: entry.key as CharId,
   name: entry.displayName,
-  img: CHARACTER_IMAGES[entry.key as CharId],
 }));
 
 function portraitAlt(uiText: UiTextLookup, name: string): string {
@@ -94,7 +89,7 @@ const CharacterSelectScreen = ({ onSelect, sessionId = null, onLockedClick, onRe
           {CHARACTERS.map((c) => {
             // A locked Ava or Léo keeps the bundled picture: nothing of an unopened profile is shown.
             const runtimePortrait = !needsExperienceProof(c.id) || isActive(c.id) ? runtimeProfiles[c.id]?.portraitUrl : null;
-            const portrait = runtimePortrait || c.img;
+            const portrait = shownPortrait(c.id, runtimePortrait);
             const cardBase =
               "group relative flex flex-col items-center gap-3 rounded-lg border bg-card/60 p-4 transition-all duration-200 max-sm:gap-2 max-sm:p-3";
             if (isActive(c.id)) {

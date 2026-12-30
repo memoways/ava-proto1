@@ -10,7 +10,6 @@ vi.mock("@/services/videoTriggerService", () => ({ getVideoTriggersCached: vi.fn
 vi.mock("@/services/sessionConversationMemory", () => ({ persistPostTurnMemory: vi.fn().mockResolvedValue(null) }));
 
 import { evaluatePostTurnPRD4 } from "@/agents/gameMasterPRD4";
-import { neutralPortrait } from "@/components/prd4/neutralPortrait";
 import { callStateFromHistory, selectAlreadySaidBlock, selectCrescendoExchange, selectIsRecall } from "@/services/callState";
 import { asRuntimeCharacter, sliceConversationForCharacter } from "@/services/characterConversation";
 import { characterRecallGreeting, characterRecoveryLine, initialGreetingLines, scriptedCharacterSources } from "@/services/characterConversationContinuity";
@@ -110,10 +109,6 @@ describe.each(NEW_CHARACTERS)("%s is told apart from Max and Emma", (key, name) 
       characterRecallGreeting(key, history, null), ...scriptedCharacterSources(key, null)];
     expect(lines.join(" ")).not.toMatch(/Max|Emma|à qui ai-je affaire/);
     expect(lines.length).toBeGreaterThan(3);
-  });
-
-  it("shows their initial, not a face, without a portrait", () => {
-    expect(decodeURIComponent(neutralPortrait(key))).toContain(`>${name.charAt(0)}</text>`);
   });
 
   it("is named in the questionnaire facts", () => {
