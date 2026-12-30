@@ -44,9 +44,10 @@ import {
   validateRelationshipTransition,
   withKnownTopics,
 } from "@/services/relationshipEngine";
+import { needsExperienceProof } from "@/services/characterOpening";
 
 /** Incrémenter à chaque changement de logique ou de prompt du GM (traçabilité A/B). */
-export const GM_CODE_VERSION = "gm-2026-12-30-ava-open";
+export const GM_CODE_VERSION = "gm-2026-12-31-leo-open";
 
 export interface PRD4PostTurnInput {
   /** Language of the exchange; the session language when absent. */
@@ -710,8 +711,8 @@ export async function evaluatePostTurnPRD4(
     const namedCharacter = asRuntimeCharacter(foldCharacterName(relationship.characterKey ?? ""));
     // Only a character that can be called: in a Max or Emma call the GM may well name Ava, who is the story.
     const namesOtherCharacter = namedCharacter !== null && namedCharacter !== input.currentCharacter
-      // Ava is also the story itself: her name never costs another call its memory.
-      && namedCharacter !== "ava"
+      // Ava and Léo are also the story: their name never costs another call its memory.
+      && !needsExperienceProof(namedCharacter)
       && registeredCharacter(AVA_CHARACTER_REGISTRY, namedCharacter)?.availability === "active";
     result = {
       ...result,

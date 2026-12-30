@@ -30,7 +30,7 @@ export const VIDEO_DETAIL_PATTERNS: ReadonlyArray<readonly [VideoDetail, RegExp]
 ];
 
 export type VideoPlace = "only" | "first" | "last";
-export const VIDEO_NAMES = { max: "Max", emma: "Emma", ava: "Ava" } as const;
+export const VIDEO_NAMES = { max: "Max", emma: "Emma", ava: "Ava", leo: "Léo" } as const;
 /** Who is on screen among the characters a player calls; empty when none is. */
 export type VideoWho = ReadonlyArray<keyof typeof VIDEO_NAMES>;
 export type VideoNature = "cinematic" | "extract";

@@ -136,7 +136,7 @@ describe("« Léo » and the key leo are one name", () => {
   });
 
   it("keeps the sheet check limited to the characters that can be called", () => {
-    expect(playableKey("Léo")).toBeNull();
+    expect(playableKey("Léo")).toBe("leo");
     expect(playableKey("Max Lorenzo")).toBe("max");
   });
 });

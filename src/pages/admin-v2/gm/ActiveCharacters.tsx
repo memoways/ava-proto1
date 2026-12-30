@@ -40,7 +40,7 @@ export function ActiveCharacters() {
       <Fold title="Liste de la version du Game Master" note={`expert · ${gm.loadError ? "non lue" : online ? `en ligne : ${names(online)}` : gm.loading ? "lecture…" : "aucune version en ligne"}`} changed={form.count(path)}>
         <div className="adm2-stack">
           <p className="adm2-help">
-            Un second filtre, gardé dans la version du Game Master. Un personnage actif sur cette page mais absent de cette liste n’est pas proposé au joueur. Liste vide : Max et Emma seuls. Ava doit y être cochée pour être appelée.
+            Un second filtre, gardé dans la version du Game Master. Un personnage actif sur cette page mais absent de cette liste n’est pas proposé au joueur. Liste vide : Max et Emma seuls. Ava et Léo doivent y être cochés pour être appelés.
           </p>
           {profiles.error ? <p role="alert" className="adm2-notice adm2-notice-bad">Personnages actifs non lus ({profiles.error}) : impossible de dire si la liste cache quelqu’un.</p> : null}
           <VersionsError shared={shared} />

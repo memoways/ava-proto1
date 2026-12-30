@@ -408,7 +408,7 @@ test("Ava et Léo préparés dans Appareils, au clavier : Max et Emma inchangés
   await fold.focus();
   await page.keyboard.press("Enter");
   const engines = page.getByRole("region", { name: "Moteur de voix de chaque personnage" });
-  await expect(engines.locator("tbody th")).toHaveText(["Max", "Emma", "Ava", "Léo Inactif"]);
+  await expect(engines.locator("tbody th")).toHaveText(["Max", "Emma", "Ava", "Léo"]);
   const emma = engines.getByRole("row", { name: /^Emma/ }).getByRole("combobox");
   const ava = engines.getByRole("row", { name: /^Ava/ }).getByRole("combobox");
   await expect(emma.first().locator("option:checked")).toHaveText("Fish Audio");

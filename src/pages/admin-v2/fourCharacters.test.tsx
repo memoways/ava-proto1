@@ -29,7 +29,7 @@ const choose = (field: HTMLElement, text: string) => {
 };
 /** Rows of a table that start with a character, with the state shown next to the name. */
 const rowsOf = (table: HTMLElement) => within(table).getAllByRole("rowheader").map((cell) => cell.textContent!.trim());
-const FOUR = ["Max", "Emma", "Ava", "Léo Inactif"];
+const FOUR = ["Max", "Emma", "Ava", "Léo"];
 
 const openDevices = async () => {
   renderAdmin(<DevicesPage outputMode="streaming_avatar" changeOutputMode={vi.fn(async () => {})} />);
@@ -58,7 +58,7 @@ describe("les quatre personnages dans le nouvel admin", () => {
   });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-  it("Appareils : les quatre, Léo inactif ; leur voix s'enregistre seule, puis s'enlève", async () => {
+  it("Appareils : les quatre ; leur voix s'enregistre seule, puis s'enlève", async () => {
     await openDevices();
     const engine = (name: string, device: string) => screen.getByRole("combobox", { name: new RegExp(`${name}, ${device}`) });
     const table = engine("Ava", "Tablette").closest("table")!;
@@ -87,12 +87,12 @@ describe("les quatre personnages dans le nouvel admin", () => {
     await waitFor(() => expect(screen.queryByTestId("unsaved-bar")).toBeNull());
   });
 
-  it("Appareils : la voix d'Ava est entendue, rien n'est annoncé pour Léo", async () => {
+  it("Appareils : la voix d'Ava est entendue, Léo sans voix choisie a celle par défaut", async () => {
     await openDevices();
     const played = (character: string) => screen.findByTestId(`played-smartphone-${character}`);
     await waitFor(async () => expect(await played("ava")).toHaveTextContent(/^Gradium/));
-    // Nothing chosen for Léo: the fallback voice of the game is not something prepared.
-    expect(await played("leo")).toHaveTextContent(/^Aucune voix choisie\.$/);
+    // Nothing chosen for Léo, open in the game: what a call would play is shown, as for Max.
+    expect(await played("leo")).toHaveTextContent(/voix par défaut du moteur/);
     expect(await played("max")).not.toHaveTextContent(/Prévu/);
     expect(screen.getByTestId("device-result-tablet")).not.toHaveTextContent(/Léo/);
   });
@@ -135,7 +135,7 @@ describe("les quatre personnages dans le nouvel admin", () => {
     expect(screen.queryByText(/ajusté/)).toBeNull();
   });
 
-  it("Langues : les phrases d'Ava se traduisent, Léo n'a encore rien à traduire", async () => {
+  it("Langues : les phrases d'Ava se traduisent, Léo ouvert aussi", async () => {
     renderAdmin(<LocalesPage />);
     fireEvent.click(within(await screen.findByRole("group", { name: "Partie de la page" })).getByRole("button", { name: "Traduire" }));
     // The texts of the game stay mounted beside the lines: a search by role over the whole page takes seconds.
@@ -153,24 +153,24 @@ describe("les quatre personnages dans le nouvel admin", () => {
     await waitFor(() => expect(JSON.stringify(fakeOtherWrites())).toContain(characterLineField("Accueil d’Ava")));
     expect(JSON.stringify(fakeOtherWrites())).toContain('"entity_id":"ava"');
     fireEvent.click(who.getByRole("button", { name: "Léo" }));
-    expect(await screen.findByText(/Aucune réplique pour ce personnage/)).toBeInTheDocument();
+    expect(await screen.findByText("Allô… Ouais, c’est Léo.")).toBeInTheDocument();
     // Ava's full list is long to render under a loaded test run.
   }, 20_000);
 
-  it("Réglages des voix et Avatars : les quatre, Ava entendue, Léo seulement prévu", async () => {
+  it("Réglages des voix et Avatars : les quatre, Ava entendue, Léo ouvert", async () => {
     vi.spyOn(orchestration, "getCharacterRuntimeReadiness").mockImplementation(async (character) => ({ characterKey: character, ttsProvider: "elevenlabs", ttsVoiceId: `v-${character}` }) as never);
     renderAdmin(<VoicePage />);
     const heard = (await screen.findByText(/Voix entendue en ce moment/)).closest("section")!;
     await waitFor(() => expect(heard).toHaveTextContent(/Ava : Gradium/));
-    expect(heard).toHaveTextContent(/Léo Inactif/);
+    expect(heard).not.toHaveTextContent(/Inactif/);
     expect(within(heard).getAllByRole("listitem")).toHaveLength(4);
     fireEvent.click(within(screen.getByRole("group", { name: "Service de voix" })).getByRole("button", { name: "Inworld" }));
     expect(await screen.findByText("Pas utilisé en ce moment")).toBeInTheDocument();
     cleanup();
 
     renderAdmin(<AvatarsPage />);
-    expect(await screen.findByText(/^Pas encore ouvert dans le jeu\. Prévu : Léo/)).toBeInTheDocument();
     openFolds();
+    expect(screen.queryByText(/^Pas encore ouvert dans le jeu/)).toBeNull();
     const heads = (await screen.findAllByRole("columnheader")).map((head) => head.textContent!.trim());
     expect(heads.join("|")).toContain(FOUR.join("|"));
   });
@@ -180,7 +180,7 @@ describe("les quatre personnages dans le nouvel admin", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Choisir ce qui est testé/ }));
     const { options } = await screen.findByLabelText<HTMLSelectElement>("Personnages testés");
     expect([...options].map(({ text, disabled }) => `${text}${disabled ? " (fermé)" : ""}`)).toEqual([
-      "Max et Emma", "Max seulement", "Emma seulement", "Ava : aucune question (fermé)", "Léo (inactif) : aucune question (fermé)",
+      "Max et Emma", "Max seulement", "Emma seulement", "Ava : aucune question (fermé)", "Léo : aucune question (fermé)",
     ]);
   });
 });

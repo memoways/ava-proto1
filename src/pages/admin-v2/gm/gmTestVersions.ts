@@ -23,7 +23,7 @@ export function resetVersions(versions: ExperienceOrchestrationVersion[] = [vers
   setFakeTable("character_runtime_profiles", [
     { character_key: "max", display_name: "Max", enabled: true, environment_id: TEST_ENVIRONMENT },
     { character_key: "emma", display_name: "Emma", enabled: true, environment_id: TEST_ENVIRONMENT },
-    { character_key: "leo", display_name: "Léo", enabled: true, environment_id: TEST_ENVIRONMENT },
+    { character_key: "leo", display_name: "Léo", enabled: false, environment_id: TEST_ENVIRONMENT },
   ]);
   applyFakeWrites(VERSIONS, { id: "v16", version_number: 16, prompt: "", published_at: null, archived_at: null, created_at: "2026-12-24T09:00:00Z", updated_at: "2026-12-24T09:00:00Z" });
 }

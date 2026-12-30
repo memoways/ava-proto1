@@ -85,14 +85,17 @@ function withoutQuotedText(value: string): string {
     .replace(/^\s*>.*$/gm, " ");
 }
 
-/** Ava is also the story: « C'est Ava. » from Max or Emma points at her. « Moi, c'est Ava » stays a claim. */
-const AVA_SHOWN = /(?<!\bmoi\s*,?\s*)\b(?:c['’]est|it['’]s|this\s+is|das\s+ist|es\s+ist)\s+Ava\b(?!\s*(?:here|speaking))/gi;
+/** Ava and Léo are also the story: « C'est Léo. » from Max or Emma points at him. « Moi, c'est Léo » stays a claim. */
+const SHOWN_IN_THE_STORY: ReadonlyMap<string, RegExp> = new Map(["Ava", "Léo"].map((name) => [name, new RegExp(
+  `(?<!\\bmoi\\s*,?\\s*)\\b(?:c['’]est|it['’]s|this\\s+is|das\\s+ist|es\\s+ist)\\s+${name}\\b(?!\\s*(?:here|speaking))`, "gi",
+)]));
 
 function explicitlyClaimsIdentity(value: string, otherFirstName: string, activeFirstName: string): boolean {
   const escapedOther = otherFirstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const escapedActive = activeFirstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const said = withoutQuotedText(value).replace(/\s+/g, " ");
-  const clean = (otherFirstName === "Ava" ? said.replace(AVA_SHOWN, " ") : said).trim();
+  const shown = SHOWN_IN_THE_STORY.get(otherFirstName);
+  const clean = (shown ? said.replace(shown, " ") : said).trim();
   return getLexicon().identity.claims(escapedOther, escapedActive).some((pattern) => pattern.test(clean));
 }
 

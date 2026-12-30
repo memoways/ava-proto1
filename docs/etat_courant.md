@@ -1,3 +1,7 @@
+**Léo jouable, lot L1 (31 décembre, code)** : Léo est ouvert dans le code, appelable seulement là où son profil est activé et
+complet et où la version publiée du Game Master le nomme. Publication et données des quatre sandbox à faire ; production
+inchangée pour lui. **Ensuite** : recette à l'oreille avec Ava (lot A5). [Plan](plan_ava_leo_jouables.md).
+
 **Ava jouable, lot A4 (30 décembre ; publication autorisée par Ulrich)** : Ava est ouverte dans le code ; elle n'est appelable
 que là où son profil est activé et complet et où la version publiée du Game Master la nomme. Les quatre sandbox sont à préparer
 après la publication ; **production inchangée** (liste `[max, emma]`, et le garde-fou « suicide » y reste). **Prochain : A5**, recette

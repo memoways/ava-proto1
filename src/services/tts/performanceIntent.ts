@@ -290,7 +290,7 @@ function speedFor(
 }
 
 /** Ava characters crushed by their situation (lot G1): never a light default voice. */
-const GRAVE_CHARACTERS = new Set(["max", "emma", "ava"]);
+const GRAVE_CHARACTERS = new Set(["max", "emma", "ava", "leo"]);
 const GRAVE_REMAP: Partial<Record<CanonicalEmotion, CanonicalEmotion>> = {
   neutral: "fragile",
   warm: "fragile",

@@ -266,7 +266,7 @@ describe("Game Master PRD4 — memory_delta", () => {
 
 
   // Ava et Léo sont l'histoire : les nommer dans un appel de Max ne rend pas l'évaluation confuse.
-  it.each(["ava", "Léo"])("garde le reste du delta si la relation nomme %s, pas encore appelable", async characterKey => {
+  it.each(["ava", "Léo"])("garde le reste du delta si la relation nomme %s, qui est aussi l'histoire", async characterKey => {
     const result = await refusedTurn({ ...proposal, characterKey });
     expect(result.execution_reason).toBe("relationship_invalid");
     expect(result.memory_delta).toMatchObject({ userFacts: ["Alice a une sœur"] });

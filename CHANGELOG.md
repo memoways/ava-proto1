@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Léo jouable, lot L1 : Léo ouvert dans le code] — 2026-12-31
+
+### Ajouté
+- Léo peut être appelé sous la même règle qu'Ava : profil activé et complet **et** Léo coché dans la version publiée du Game Master.
+  Ses phrases de reprise, de rappel et de mal entendu, en français, **non relues par Romed**.
+
+### Modifié
+- L'admin ne le marque plus « inactif » ; voix « grave » et questions vidéo du questionnaire le comptent.
+
+### Corrigé
+- Max ou Emma qui dit « C'est Léo » en parlant de lui n'est plus corrigé, et un nom d'Ava ou de Léo cité par le Game Master ne fait
+  plus perdre la mémoire de l'échange.
+
+### À savoir
+- Les données des sandbox se préparent après la publication. **Production inchangée pour Léo** (liste `[max, emma]`, profil
+  désactivé). Anglais et allemand non saisis. [Plan](docs/plan_ava_leo_jouables.md).
+
 ## [Ava jouable, lot A4 : Ava ouverte dans les sandbox] — 2026-12-30
 
 ### Ajouté

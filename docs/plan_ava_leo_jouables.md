@@ -203,6 +203,9 @@ les quatre sandbox (et non la seule `sandbox-romed`), voix seule, garde-fou « s
 enregistrées dans chaque version publiée : le retrait n'agit qu'à la publication d'une nouvelle version, faite dans les sandbox ;
 **la production garde la phrase** tant qu'Ulrich n'a pas autorisé une version là-bas.
 
+**L1, code (31 décembre)** : registre `leo` actif, phrases françaises (à relire par Romed), même règle d'ouverture qu'Ava.
+Demandé par Ulrich pour les quatre sandbox, avant la recette A5 d'Ava. Aucun sujet fermé propre à Léo : question à Romed toujours ouverte.
+
 ## Suite
 
 A1 à A4 sont faits. Prochain lot : A5, [prompt autonome](prompt_reprise_ava_jouable_lot_a5.md).
