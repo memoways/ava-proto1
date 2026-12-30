@@ -21,9 +21,9 @@ const FACES: Readonly<Record<string, string>> = {
 };
 
 /** A face and what is written under it, one third of the drawing wide. */
-function Person({ name, caption = name }: { name: string; caption?: string }) {
+function Person({ name, caption = name, className }: { name: string; caption?: string; className?: string }) {
   return (
-    <figure className="flex w-1/3 flex-col items-center gap-1 px-0.5 text-center">
+    <figure className={cn("flex w-1/3 flex-col items-center gap-1 px-0.5 text-center", className)}>
       {FACES[name] ? (
         <img src={FACES[name]} alt="" className="h-12 w-12 rounded-full border border-border/60 object-cover" />
       ) : (
@@ -107,12 +107,12 @@ function TreeWithSister({ family: { parents, children, sister }, label, sisterLi
         {parents.map((name) => <Person key={name} name={name} />)}
         <Person name={sister!.name} caption={sisterLine} />
       </div>
-      {/* Pulled up under the parents, whatever the height of the sister's longer caption. */}
+      {/* The sister's longer caption sets the height of the row above: the couple's line goes on below it. */}
       <div className="relative h-5 w-2/3">
         <Line className="left-1/2 top-0 h-full border-l" />
       </div>
-      <div className="ml-[16.667%] flex">
-        {children.map((name) => <Person key={name} name={name} caption={label(name)} />)}
+      <div className="ml-[16.667%] flex w-1/3 flex-col">
+        {children.map((name) => <Person key={name} name={name} caption={label(name)} className="w-full" />)}
       </div>
     </>
   );
@@ -173,7 +173,7 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
           ref={panel}
           id={id}
           aria-label={uiText("whoIsWho.title")}
-          className="absolute inset-x-4 top-full z-20 mt-2 max-h-[max(12rem,calc(100svh-20rem))] overflow-y-auto rounded-2xl border border-border/40 bg-background/90 p-4 text-left shadow-xl backdrop-blur-md sm:left-auto sm:w-80 md:right-6 lg:max-h-[calc(100svh-9rem)]"
+          className="absolute inset-x-4 top-full z-20 mt-2 max-h-[max(12rem,calc(100svh-20rem))] overflow-y-auto rounded-2xl border border-border/40 bg-background/90 p-4 text-left shadow-xl backdrop-blur-md sm:left-auto sm:w-80 md:right-6 lg:max-h-[max(12rem,calc(100svh-15rem))]"
         >
           <div className="flex items-start justify-between gap-3">
             <h2 className="font-serif text-lg text-foreground">{uiText("whoIsWho.title")}</h2>
@@ -200,7 +200,7 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
               return (
                 <li
                   key={first}
-                  className={cn("px-4 py-3", index > 0 && "border-t border-dashed border-foreground/30", index === 1 && "bg-foreground/10")}
+                  className={cn("px-4 py-2.5", index > 0 && "border-t border-dashed border-foreground/30", index === 1 && "bg-foreground/10")}
                 >
                   <div className="sr-only">
                     <p>{uiText("whoIsWho.couple", { first, second })}</p>
