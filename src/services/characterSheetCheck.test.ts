@@ -88,8 +88,17 @@ describe("contrôle des fiches", () => {
     expect(await check()).toMatchObject({ status: "unknown", notes: ["Contrôle impossible : réseau coupé"] });
   });
 
-  it("ne contrôle que les personnages que l'on peut appeler", async () => {
+  it("contrôle Ava là où elle a une fiche, se tait là où elle n'en a pas, et ignore Léo", async () => {
+    // No sheet here: her absence is expected, Max and Emma are still reported.
+    setFakeAnswer(RUNTIME, []);
     expect((await checkCharacterSheets()).map((item) => item.name)).toEqual(["Max", "Emma"]);
-    expect([playableKey("Max Lorenzo"), playableKey("Emma Munz"), playableKey("Ava"), playableKey(undefined)]).toEqual(["max", "emma", null, null]);
+    setFakeAnswer(RUNTIME, [{ character_key: "ava", display_name: "Ava", character_id: null, prompt_updated_at: null, ready: false, enabled: false }]);
+    expect((await checkCharacterSheets(["ava"]))).toEqual([]);
+    // Switched on without a sheet: a failed synchronisation must not stay silent.
+    setFakeAnswer(RUNTIME, [{ character_key: "ava", display_name: "Ava", character_id: null, prompt_updated_at: null, ready: false, enabled: true }]);
+    expect((await checkCharacterSheets(["ava"])).map((item) => item.status)).toEqual(["blocked"]);
+    emma({}, { character_key: "ava", display_name: "Ava" });
+    expect((await checkCharacterSheets(["ava"])).map((item) => item.name)).toEqual(["Ava"]);
+    expect([playableKey("Max Lorenzo"), playableKey("Emma Munz"), playableKey("Ava"), playableKey("Léo"), playableKey(undefined)]).toEqual(["max", "emma", "ava", null, null]);
   });
 });

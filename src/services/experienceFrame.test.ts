@@ -55,6 +55,6 @@ describe("experienceFrame", () => {
 describe("active characters", () => {
   it("defaults to every active character of the registry and ignores unavailable ones", () => {
     expect(normalizeDirectorConfig({}).activeCharacters).toEqual(["max", "emma"]);
-    expect(normalizeDirectorConfig({ activeCharacters: ["emma", "ava"] }).activeCharacters).toEqual(["emma"]);
+    expect(normalizeDirectorConfig({ activeCharacters: ["emma", "ava", "leo"] }).activeCharacters).toEqual(["emma", "ava"]);
   });
 });

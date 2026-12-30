@@ -10,7 +10,7 @@ import { baseDimensionQuestions, CONVERSATIONAL_DIMENSIONS } from "./conversatio
 import type { QuestionnaireQuestionsSettings } from "./settingsService";
 import { DEFAULT_LOCALE, type Locale } from "./locale/locales";
 import {
-  VIDEO_DETAIL_PATTERNS, videoLabel, videoQuestionText,
+  VIDEO_DETAIL_PATTERNS, VIDEO_NAMES, videoLabel, videoQuestionText,
   type VideoDetail, type VideoPlace, type VideoWho,
 } from "./locale/questionnaireVideoTexts";
 
@@ -63,9 +63,7 @@ export function workedShare(count: number): number {
 
 function who(facts: VideoFacts | undefined): VideoWho {
   const names = (facts?.on_screen ?? []).map((name) => name.trim().toLowerCase());
-  const max = names.includes("max");
-  const emma = names.includes("emma");
-  return max && emma ? "both" : max ? "max" : emma ? "emma" : null;
+  return (Object.keys(VIDEO_NAMES) as Array<keyof typeof VIDEO_NAMES>).filter((key) => names.includes(key));
 }
 
 /** What the image shows, never the title: the AI description, else the first sentence of the human one. */

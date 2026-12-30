@@ -273,7 +273,8 @@ export class ResponseIntentParser {
     // adding a suspension. Full foreign claims still use the shared guard.
     const identityText = prefix.replace(/«[^»]*»|„[^“]*“|“[^”]*”|"[^"]*"/g, ' ');
     const interruptedClaims = [...identityText.matchAll(getLexicon().identity.interruptedClaim)];
-    if (interruptedClaims.some(claim => AVA_CHARACTER_REGISTRY.entries.some(entry =>
+    // One letter (« this is a… ») names nobody, although « Ava » starts with it.
+    if (interruptedClaims.some(claim => claim[1].length > 1 && AVA_CHARACTER_REGISTRY.entries.some(entry =>
       entry.availability === 'active' && entry.key !== this.context.characterKey
       && entry.displayName.toLocaleLowerCase('fr').startsWith(claim[1].toLocaleLowerCase('fr'))))) {
       throw new Error('Incomplete identity in response stream');

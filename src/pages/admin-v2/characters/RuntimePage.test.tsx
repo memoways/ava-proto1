@@ -92,20 +92,21 @@ describe("Personnages › Réglages, nouvel admin", () => {
     expect(names).toEqual(["Max", "Emma", "Ava", "Léo"]);
   });
 
-  it("laisse préparer Ava, sans pouvoir l'activer, et dit pourquoi", async () => {
-    reset({ ava: { portrait_url: null } });
+  it("laisse préparer Léo, sans pouvoir l'activer, et dit pourquoi", async () => {
+    reset({ leo: { portrait_url: null } });
     await open();
-    await waitFor(() => expect(column("Ava").getByText(/^Manque : .*Portrait.*Pas encore ouvert dans le jeu\.$/)).toBeInTheDocument());
-    expect(column("Ava").getByRole("switch")).toBeDisabled();
-    fireEvent.change(column("Ava").getByRole("textbox"), { target: { value: "Bonjour, ici Ava." } });
+    await waitFor(() => expect(column("Léo").getByText(/^Manque : .*Portrait.*Pas encore ouvert dans le jeu\.$/)).toBeInTheDocument());
+    expect(column("Léo").getByRole("switch")).toBeDisabled();
+    fireEvent.change(column("Léo").getByRole("textbox"), { target: { value: "Bonjour, ici Léo." } });
     await saveFromBar();
-    expect(saved("ava")).toMatchObject({ opening_line: "Bonjour, ici Ava.", enabled: false });
+    expect(saved("leo")).toMatchObject({ opening_line: "Bonjour, ici Léo.", enabled: false });
   });
 
   it("laisse régler le tempérament d'Ava comme celui de Max, sans toucher aux autres", async () => {
     await open();
     const before = fakeRow(SPEECH, TEST_ENVIRONMENT) as { pacing?: Record<string, unknown> };
-    expect(await sheet("Ava").findByText("Préparé d’avance : le jeu ne fait pas encore parler Ava.")).toBeInTheDocument();
+    await sheet("Ava").findByRole("region", { name: "Tempérament vocal en jeu" });
+    expect(screen.queryByText(/^Préparé d’avance/)).toBeNull();
     const field = within(screen.getByRole("region", { name: "Tempérament vocal en jeu" })).getAllByRole("combobox")[0] as HTMLSelectElement;
     fireEvent.change(field, { target: { value: String([...field.options].findIndex((option) => !option.selected)) } });
     await saveFromBar();
@@ -117,13 +118,13 @@ describe("Personnages › Réglages, nouvel admin", () => {
 
   it("garde fermé un personnage complet que le jeu n'accepte pas encore", async () => {
     reset();
-    setFakeTable("characters", ["Max", "Emma", "Ava"].map((name) => ({ id: `n-${name.toLowerCase()}`, name })));
-    setFakeTable("character_prompts", ["max", "ava"].map((key) => ({ character_id: `n-${key}`, prompt: "Texte" })));
-    setFakeTable("embeddings", ["max", "ava"].map((key) => ({ id: key, character_id: `n-${key}`, metadata: {} })));
-    setFakeRow(VOICES, "prod", { ava: { elevenlabs: "voix-ava" } });
+    setFakeTable("characters", ["Max", "Emma", "Léo"].map((name) => ({ id: `n-${name === "Léo" ? "leo" : name.toLowerCase()}`, name })));
+    setFakeTable("character_prompts", ["max", "leo"].map((key) => ({ character_id: `n-${key}`, prompt: "Texte" })));
+    setFakeTable("embeddings", ["max", "leo"].map((key) => ({ id: key, character_id: `n-${key}`, metadata: {} })));
+    setFakeRow(VOICES, "prod", { leo: { elevenlabs: "voix-leo" } });
     await open();
-    await waitFor(() => expect(column("Ava").getByText("Pas encore ouvert dans le jeu.")).toBeInTheDocument());
-    expect(column("Ava").getByRole("switch")).toBeDisabled();
+    await waitFor(() => expect(column("Léo").getByText("Pas encore ouvert dans le jeu.")).toBeInTheDocument());
+    expect(column("Léo").getByRole("switch")).toBeDisabled();
   });
 
   it("demande avant de fermer un personnage au public", async () => {

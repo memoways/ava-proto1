@@ -2,7 +2,7 @@
  * Words of the questions about the videos a player saw (contextual questionnaire, lot 1).
  *
  * The titles and descriptions of the videos tell the story (« Max tue… ») and are never shown. A video is named by
- * who is on screen (Max and Emma only, the two characters a player calls) and one visual detail from the closed list
+ * who is on screen (only the characters a player calls) and one visual detail from the closed list
  * below: nothing else can come out, so nothing is invented or revealed. Written here for every language, not in
  * `translations_global`: the sentences are assembled in code, around a detail read in the French AI description.
  */
@@ -30,13 +30,15 @@ export const VIDEO_DETAIL_PATTERNS: ReadonlyArray<readonly [VideoDetail, RegExp]
 ];
 
 export type VideoPlace = "only" | "first" | "last";
-export type VideoWho = "max" | "emma" | "both" | null;
+export const VIDEO_NAMES = { max: "Max", emma: "Emma", ava: "Ava" } as const;
+/** Who is on screen among the characters a player calls; empty when none is. */
+export type VideoWho = ReadonlyArray<keyof typeof VIDEO_NAMES>;
 export type VideoNature = "cinematic" | "extract";
 
 interface VideoWords {
   details: Record<VideoDetail, string>;
-  both: string;
-  /** Scene without Max or Emma named. */
+  and: string;
+  /** Scene where no called character is named. */
   scene: string;
   /** « Max et Emma, dans la neige ». */
   intro: Record<VideoNature, (label: string) => string>;
@@ -54,7 +56,7 @@ const WORDS: Record<Locale, VideoWords> = {
       car: "avec une voiture", rain: "sous la pluie", fog: "dans le brouillard", night: "la nuit", table: "autour d'une table",
       forest: "près d'une forêt", mountain: "en montagne", indoors: "à l'intérieur",
     },
-    both: "Max et Emma", scene: "une scène",
+    and: "et", scene: "une scène",
     intro: {
       cinematic: (label) => `Une vidéo est apparue pendant la conversation : ${label}.`,
       extract: (label) => `Un extrait du film est apparu pendant la conversation : ${label}.`,
@@ -75,7 +77,7 @@ const WORDS: Record<Locale, VideoWords> = {
       car: "with a car", rain: "in the rain", fog: "in the fog", night: "at night", table: "around a table",
       forest: "near a forest", mountain: "in the mountains", indoors: "indoors",
     },
-    both: "Max and Emma", scene: "a scene",
+    and: "and", scene: "a scene",
     intro: {
       cinematic: (label) => `A video appeared during the conversation: ${label}.`,
       extract: (label) => `A clip from the film appeared during the conversation: ${label}.`,
@@ -96,7 +98,7 @@ const WORDS: Record<Locale, VideoWords> = {
       car: "mit einem Auto", rain: "im Regen", fog: "im Nebel", night: "bei Nacht", table: "an einem Tisch",
       forest: "in der Nähe eines Waldes", mountain: "in den Bergen", indoors: "in einem Innenraum",
     },
-    both: "Max und Emma", scene: "eine Szene",
+    and: "und", scene: "eine Szene",
     intro: {
       cinematic: (label) => `Während des Gesprächs ist ein Video erschienen: ${label}.`,
       extract: (label) => `Während des Gesprächs ist ein Filmausschnitt erschienen: ${label}.`,
@@ -117,7 +119,7 @@ const WORDS: Record<Locale, VideoWords> = {
       car: "con un coche", rain: "bajo la lluvia", fog: "en la niebla", night: "de noche", table: "alrededor de una mesa",
       forest: "cerca de un bosque", mountain: "en la montaña", indoors: "en un interior",
     },
-    both: "Max y Emma", scene: "una escena",
+    and: "y", scene: "una escena",
     intro: {
       cinematic: (label) => `Un vídeo apareció durante la conversación: ${label}.`,
       extract: (label) => `Un fragmento de la película apareció durante la conversación: ${label}.`,
@@ -136,9 +138,10 @@ const WORDS: Record<Locale, VideoWords> = {
 
 /** « Max et Emma, dans la neige » ; null when there is nothing to name the video by. */
 export function videoLabel(who: VideoWho, detail: VideoDetail | null, locale: Locale = DEFAULT_LOCALE): string | null {
-  if (!who && !detail) return null;
+  if (!who.length && !detail) return null;
   const words = WORDS[locale];
-  const name = who === "max" ? "Max" : who === "emma" ? "Emma" : who === "both" ? words.both : null;
+  const names = who.map((key) => VIDEO_NAMES[key]);
+  const name = names.length > 1 ? `${names.slice(0, -1).join(", ")} ${words.and} ${names[names.length - 1]}` : names[0] ?? null;
   if (!detail) return name;
   return name ? `${name}, ${words.details[detail]}` : `${words.scene} ${words.details[detail]}`;
 }

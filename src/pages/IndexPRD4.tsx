@@ -178,6 +178,7 @@ import FilmQuestionScreen from "@/components/prd4/FilmQuestionScreen";
 import FilmCardScreen from "@/components/prd4/FilmCardScreen";
 import TransitionScreen from "@/components/prd4/TransitionScreen";
 import CharacterSelectScreen from "@/components/prd4/CharacterSelectScreen";
+import { needsExperienceProof, openInExperience } from "@/services/characterOpening";
 import CallingMaxScreen from "@/components/prd4/CallingMaxScreen";
 import LineBusyScreen from "@/components/prd4/LineBusyScreen";
 import ConversationScreen from "@/components/prd4/ConversationScreen";
@@ -330,6 +331,13 @@ async function getCharacterRuntimeProfile(character: RuntimeCharacter): Promise<
     resolveDeviceVoice(profile, character, services[device], catalogue),
     character, device, getSessionLocale(), getLocaleServices(), catalogue,
   );
+}
+
+/** Ava and Léo are only answered for when the session's own Game Master version names them. */
+async function listedInExperience(sessionId: string | null, character: RuntimeCharacter, profile: CharacterRuntimeReadiness | null): Promise<boolean> {
+  if (!needsExperienceProof(character)) return true;
+  const runtime = await fetchPinnedDirectorRuntime(sessionId).catch(() => null);
+  return openInExperience(character, profile, runtime?.config?.activeCharacters);
 }
 
 function asTTSProviderId(value: string | null | undefined): TTSProviderId | null {
@@ -1604,7 +1612,7 @@ const IndexPRD4 = () => {
     await ensureExperienceSettings({ sessionContext: "resume" });
     const profile = await getCharacterRuntimeProfile(session.active_character).catch(() => null);
     const characterContext = toCharacterExecutionContext(profile);
-    if (!profile?.ready || !characterContext) {
+    if (!profile?.ready || !characterContext || !await listedInExperience(session.id, session.active_character, profile)) {
       toast({
         title: sessionUiText("notice.characterUnavailableTitle"),
         description: sessionUiText("notice.resumeSheetText"),
@@ -1780,7 +1788,9 @@ const IndexPRD4 = () => {
     const profile = await getCharacterRuntimeProfile(startingCharacter).catch(() => null);
     if (!isCurrent()) return;
     const characterContext = toCharacterExecutionContext(profile);
-    if (!profile?.ready || !characterContext) {
+    const listed = await listedInExperience(sessionIdRef.current, startingCharacter, profile);
+    if (!isCurrent()) return;
+    if (!profile?.ready || !characterContext || !listed) {
       toast({
         title: sessionUiText("notice.characterUnavailableTitle"),
         description: sessionUiText("notice.noDialogueText"),
@@ -4918,6 +4928,7 @@ const IndexPRD4 = () => {
           <button className="underline" onClick={retryClosedCall}>{sessionUiText("notice.retryClose")}</button>
         </div> : null}
         <CharacterSelectScreen
+          sessionId={sessionIdRef.current}
           onSelect={handleSelectCharacter}
           onLockedClick={handleLockedClick}
           onReviewIntroduction={handleIntroductionReview}
@@ -4928,7 +4939,9 @@ const IndexPRD4 = () => {
       );
       break;
     case "calling_max":
-      screen = <CallingMaxScreen handsFree={handsFreeEnabled} character={startingCharacterRef.current} situation={selectedEncounterFrameRef.current} portraitUrl={activePortraitUrl} onAnswered={handleAnswered} onHangUp={gridCallRef.current ? handleHangUp : undefined} />;
+      screen = <CallingMaxScreen handsFree={handsFreeEnabled} character={startingCharacterRef.current} situation={selectedEncounterFrameRef.current} portraitUrl={activePortraitUrl} onAnswered={handleAnswered}
+        // Ava can be refused when she picks up (the Game Master list): the player must be able to go back.
+        onHangUp={gridCallRef.current || needsExperienceProof(startingCharacterRef.current) ? handleHangUp : undefined} />;
       break;
     case "line_busy":
       screen = busyLine ? (

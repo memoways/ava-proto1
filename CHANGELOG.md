@@ -4,6 +4,27 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Ava jouable, lot A4 : Ava ouverte dans les sandbox] — 2026-12-30
+
+### Ajouté
+- Ava peut être appelée là où les données le disent : profil activé et complet **et** Ava cochée dans la version publiée du Game
+  Master. L'écran de choix, le premier appel et la reprise le vérifient (nouvelle lecture `get_published_active_characters`,
+  migration additive sur la base commune).
+
+### Modifié
+- Registre : Ava active. Une version du Game Master sans liste propose Max et Emma seuls. Voix « grave », raccourci d'appel, contrôle
+  des fiches (Ava seulement là où elle a une fiche), textes vidéo du questionnaire et admin suivent.
+- Le garde-fou « suicide » du Game Master (qui ne nommait qu'Emma) est **retiré**, décision d'Ulrich le 30. Chaque version publiée
+  garde ses consignes : la phrase ne disparaît que d'une nouvelle version. **Production inchangée.**
+- Une réplique où Max ou Emma dit être Ava est désormais corrigée.
+
+### À savoir
+- Demandé par Ulrich le 30 : les quatre sandbox, pas seulement celle de Romed. Leurs données se préparent après la publication ; les
+  cases « tests » et « isolation » y sont cochées à titre provisoire jusqu'à la recette A5.
+- Léo reste fermé. Phrases d'Ava toujours **non relues par Romed** ; anglais et allemand non saisis (les textes nouveaux s'affichent en
+  français). Les outils de mesure restent Max et Emma.
+  [Plan](docs/plan_ava_leo_jouables.md) · [reprise lot A5](docs/prompt_reprise_ava_jouable_lot_a5.md).
+
 ## [Ava jouable, lot A3 : Ava préparée] — 2026-12-30
 
 ### Ajouté

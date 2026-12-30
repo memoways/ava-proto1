@@ -85,10 +85,14 @@ function withoutQuotedText(value: string): string {
     .replace(/^\s*>.*$/gm, " ");
 }
 
+/** Ava is also the story: « C'est Ava. » from Max or Emma points at her. « Moi, c'est Ava » stays a claim. */
+const AVA_SHOWN = /(?<!\bmoi\s*,?\s*)\b(?:c['’]est|it['’]s|this\s+is|das\s+ist|es\s+ist)\s+Ava\b(?!\s*(?:here|speaking))/gi;
+
 function explicitlyClaimsIdentity(value: string, otherFirstName: string, activeFirstName: string): boolean {
   const escapedOther = otherFirstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const escapedActive = activeFirstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const clean = withoutQuotedText(value).replace(/\s+/g, " ").trim();
+  const said = withoutQuotedText(value).replace(/\s+/g, " ");
+  const clean = (otherFirstName === "Ava" ? said.replace(AVA_SHOWN, " ") : said).trim();
   return getLexicon().identity.claims(escapedOther, escapedActive).some((pattern) => pattern.test(clean));
 }
 

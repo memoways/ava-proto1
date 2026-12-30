@@ -1,3 +1,5 @@
+import { needsExperienceProof } from "@/services/characterOpening";
+import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { UnsavedSection } from "@/components/admin/unsaved/context";
@@ -90,7 +92,9 @@ export function useCharacterActivation({ characters, confirm, eachOnItsOwn, read
   const setEnabled = async (profile: CharacterRuntimeProfile, enabled: boolean) => {
     if (confirm && enabled !== savedActivation[profile.id] && !(await confirm(enabled ? {
       title: `Ouvrir les appels vers ${profile.display_name} ?`,
-      text: "Dès l’enregistrement, les joueurs de cet environnement peuvent l’appeler.",
+      text: needsExperienceProof(profile.character_key as RuntimeCharacter)
+        ? "Les joueurs de cet environnement pourront l’appeler si la version publiée du Game Master le propose aussi."
+        : "Dès l’enregistrement, les joueurs de cet environnement peuvent l’appeler.",
       action: "Ouvrir les appels",
     } : {
       title: `Fermer les appels vers ${profile.display_name} ?`,

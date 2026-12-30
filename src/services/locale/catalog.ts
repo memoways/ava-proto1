@@ -211,6 +211,8 @@ export const UI_CATALOG = {
   "characters.unavailableText": { fr: "Ce personnage n'est pas encore disponible dans cette version du prototype.", screen: "Choix du personnage", file: CHARACTERS },
   "characters.unavailableMax": { fr: "Pour l'instant, tu peux appeler Max.", screen: "Choix du personnage", file: CHARACTERS, note: "Quand Emma est désactivée." },
   "characters.unavailableMaxEmma": { fr: "Pour l'instant, tu peux appeler Max ou Emma.", screen: "Choix du personnage", file: CHARACTERS },
+  "characters.unavailableMaxAva": { fr: "Pour l'instant, tu peux appeler Max ou Ava.", screen: "Choix du personnage", file: CHARACTERS, note: "Quand Ava est ouverte et Emma désactivée." },
+  "characters.unavailableMaxEmmaAva": { fr: "Pour l'instant, tu peux appeler Max, Emma ou Ava.", screen: "Choix du personnage", file: CHARACTERS, note: "Quand Ava est ouverte." },
 
   "calling.hangUp": { fr: "Terminer l’appel", screen: "Appel", file: CALLING },
   "calling.inProgress": { fr: "Appel en cours…", screen: "Appel", file: CALLING },

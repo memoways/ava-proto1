@@ -5,9 +5,9 @@ import type { ConversationMessage } from "@/types";
 
 const said = (content: string): ConversationMessage => ({ role: "ava", content, timestamp: 1 });
 
-describe("Ava prepared (lot A3), not open yet", () => {
-  it("stays unavailable, and Léo has no line yet", () => {
-    expect(AVA_CHARACTER_REGISTRY.entries.filter(({ availability }) => availability === "active").map(({ key }) => key)).toEqual(["max", "emma"]);
+describe("Ava and her scripted lines", () => {
+  it("is accepted by the game, Léo not yet and without a line", () => {
+    expect(AVA_CHARACTER_REGISTRY.entries.filter(({ availability }) => availability === "active").map(({ key }) => key)).toEqual(["max", "emma", "ava"]);
     expect(hasScriptedLines("ava")).toBe(true);
     expect(hasScriptedLines("leo")).toBe(false);
   });

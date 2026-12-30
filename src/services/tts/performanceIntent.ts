@@ -290,7 +290,7 @@ function speedFor(
 }
 
 /** Ava characters crushed by their situation (lot G1): never a light default voice. */
-const GRAVE_CHARACTERS = new Set(["max", "emma"]);
+const GRAVE_CHARACTERS = new Set(["max", "emma", "ava"]);
 const GRAVE_REMAP: Partial<Record<CanonicalEmotion, CanonicalEmotion>> = {
   neutral: "fragile",
   warm: "fragile",
@@ -302,7 +302,7 @@ export function isGraveCharacter(characterKey?: string | null): boolean {
   return GRAVE_CHARACTERS.has(characterKey?.trim().toLowerCase() ?? "");
 }
 
-/** Light emotions never leave the derived (non-workshop) path for Max and Emma. */
+/** Light emotions never leave the derived (non-workshop) path for the grave characters. */
 function withGravity(intent: PerformanceIntent, characterKey?: string | null): PerformanceIntent {
   if (!isGraveCharacter(characterKey)) return intent;
   const emotion = GRAVE_REMAP[intent.emotion] ?? intent.emotion;

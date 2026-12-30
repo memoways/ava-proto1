@@ -1,4 +1,4 @@
-/** PRD4 — Choix du protagoniste (Max et Emma ; Ava/Léo verrouillés). */
+/** PRD4 — Choix du protagoniste. Ava et Léo ne s'ouvrent que si les données de l'environnement le disent. */
 import { useEffect, useState } from "react";
 import { ArrowRight, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,15 +8,20 @@ import maxImg from "@/assets/characters/max.jpg";
 import emmaImg from "@/assets/characters/emma.jpg";
 import avaImg from "@/assets/characters/ava.jpg";
 import leoImg from "@/assets/characters/leo.jpg";
-import { getCharacterRuntimeReadiness, type CharacterRuntimeReadiness } from "@/services/experienceOrchestration";
+import { fetchPinnedDirectorRuntime, fetchPublishedActiveCharacters, getCharacterRuntimeReadiness, type CharacterRuntimeReadiness } from "@/services/experienceOrchestration";
 import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
+import { needsExperienceProof, openInExperience } from "@/services/characterOpening";
+import { CALLABLE_CHARACTERS } from "@/services/callShortcut";
+import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { useUiText } from "@/services/locale/uiText";
 import type { UiTextLookup } from "@/services/locale/translations";
 
-type CharId = "max" | "emma" | "ava" | "leo";
+type CharId = RuntimeCharacter;
 
 interface Props {
-  onSelect: (id: "max" | "emma", profile: CharacterRuntimeReadiness | null) => void;
+  onSelect: (id: CharId, profile: CharacterRuntimeReadiness | null) => void;
+  /** Open session, whose pinned Game Master version then rules; null before the first call. */
+  sessionId?: string | null;
   onLockedClick?: (id: Exclude<CharId, "max">) => void;
   onReviewIntroduction?: () => void;
   /** Ends the experience and opens the questionnaire. */
@@ -36,35 +41,37 @@ function portraitAlt(uiText: UiTextLookup, name: string): string {
   return uiText(name === "Emma" || name === "Ava" ? "characters.portraitOfVowel" : "characters.portraitOf", { name });
 }
 
-const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, onEndExperience, touchFirst = false }: Props) => {
+const CharacterSelectScreen = ({ onSelect, sessionId = null, onLockedClick, onReviewIntroduction, onEndExperience, touchFirst = false }: Props) => {
   const uiText = useUiText();
   const [lockedDialog, setLockedDialog] = useState(false);
   const [emmaOn, setEmmaOn] = useState(true);
-  const [runtimePortraits, setRuntimePortraits] = useState<Partial<Record<"max" | "emma", string>>>({});
-  const [runtimeProfiles, setRuntimeProfiles] = useState<Partial<Record<"max" | "emma", CharacterRuntimeReadiness | null>>>({});
+  const [runtimeProfiles, setRuntimeProfiles] = useState<Partial<Record<CharId, CharacterRuntimeReadiness | null>>>({});
+  const [listed, setListed] = useState<readonly string[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([
-      getCharacterRuntimeReadiness("max"),
-      getCharacterRuntimeReadiness("emma"),
-    ])
-      .then(([maxProfile, emmaProfile]) => {
-        if (cancelled) return;
-        if (emmaProfile?.enabled === false) setEmmaOn(false);
-        setRuntimePortraits({
-          ...(maxProfile?.portraitUrl ? { max: maxProfile.portraitUrl } : {}),
-          ...(emmaProfile?.portraitUrl ? { emma: emmaProfile.portraitUrl } : {}),
+    for (const id of CALLABLE_CHARACTERS) {
+      void getCharacterRuntimeReadiness(id)
+        .then((profile) => {
+          if (cancelled) return;
+          if (id === "emma" && profile?.enabled === false) setEmmaOn(false);
+          setRuntimeProfiles((current) => ({ ...current, [id]: profile }));
+        })
+        .catch(() => {
+          // Keep bundled portraits and Emma available if runtime access is unavailable.
         });
-        setRuntimeProfiles({ max: maxProfile, emma: emmaProfile });
-      })
-      .catch(() => {
-        // Keep bundled portraits and Emma available if runtime access is unavailable.
-      });
+    }
+    if (CALLABLE_CHARACTERS.some(needsExperienceProof)) {
+      const read = sessionId
+        ? fetchPinnedDirectorRuntime(sessionId).then((runtime) => runtime.config?.activeCharacters ?? null)
+        : fetchPublishedActiveCharacters();
+      void read.catch(() => null).then((list) => { if (!cancelled) setListed(list); });
+    }
     return () => { cancelled = true; };
-  }, []);
+  }, [sessionId]);
 
-  const isActive = (id: CharId) => id === "max" || (id === "emma" && emmaOn);
+  const isActive = (id: CharId) => id === "max" || (id === "emma" && emmaOn)
+    || (needsExperienceProof(id) && openInExperience(id, runtimeProfiles[id], listed));
 
   const handleLocked = (id: Exclude<CharId, "max">) => {
     setLockedDialog(true);
@@ -85,8 +92,9 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
 
         <div className="grid grid-cols-2 gap-4 sm:gap-6 tablet-lg:grid-cols-4 max-sm:gap-3">
           {CHARACTERS.map((c) => {
-            const runtimePortrait = c.id === "max" || c.id === "emma" ? runtimePortraits[c.id] : undefined;
-            const portrait = runtimePortrait ?? c.img;
+            // A locked Ava or Léo keeps the bundled picture: nothing of an unopened profile is shown.
+            const runtimePortrait = !needsExperienceProof(c.id) || isActive(c.id) ? runtimeProfiles[c.id]?.portraitUrl : null;
+            const portrait = runtimePortrait || c.img;
             const cardBase =
               "group relative flex flex-col items-center gap-3 rounded-lg border bg-card/60 p-4 transition-all duration-200 max-sm:gap-2 max-sm:p-3";
             if (isActive(c.id)) {
@@ -94,7 +102,7 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
                 <Button
                   variant="ghost"
                   key={c.id}
-                  onClick={() => onSelect(c.id as "max" | "emma", runtimeProfiles[c.id as "max" | "emma"] ?? null)}
+                  onClick={() => onSelect(c.id, runtimeProfiles[c.id] ?? null)}
                   className={`${cardBase} h-auto whitespace-normal border-primary/50 hover:-translate-y-1 hover:border-primary hover:bg-card hover:shadow-lg hover:shadow-primary/10`}
                   aria-label={uiText("characters.call", { name: c.name })}
                 >
@@ -174,7 +182,9 @@ const CharacterSelectScreen = ({ onSelect, onLockedClick, onReviewIntroduction, 
               {uiText("characters.unavailableText")}
               <br />
               <br />
-              {uiText(emmaOn ? "characters.unavailableMaxEmma" : "characters.unavailableMax")}
+              {uiText(isActive("ava")
+                ? emmaOn ? "characters.unavailableMaxEmmaAva" : "characters.unavailableMaxAva"
+                : emmaOn ? "characters.unavailableMaxEmma" : "characters.unavailableMax")}
             </DialogDescription>
           </DialogHeader>
         </DialogContent>
