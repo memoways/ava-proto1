@@ -20,7 +20,8 @@ import { extractCallLines, normalizeTicText } from "@/services/replyTics";
 import { buildNaturalnessJudgePrompt, buildNaturalnessTranscript, NATURALNESS_JUDGE_VERSION, type NaturalnessTranscript } from "@/services/evalJudgeNaturalness";
 import { buildHumanControl, MIN_HUMAN_MARGIN, readCalibration, sceneKey } from "@/services/naturalnessCalibration";
 import { matchByLength, NATURALNESS_PAIRS_VERSION, summarizePairs, wordCount, type NaturalnessPair, type PairSummary } from "@/services/naturalnessPairs";
-import type { ConversationMessage, RuntimeCharacter } from "@/types";
+import type { WrittenCharacter } from "@/services/characterSettings";
+import type { ConversationMessage } from "@/types";
 
 /** The eight calls read at lot 1 (docs/eval/naturel_20261219_appels.md). */
 const CALLS = "c65b7710,c53cee99,a09519cf,3146f3d3,8ce352f4,dc977f76,bbfbf228,cbc35fb1";
@@ -102,7 +103,7 @@ async function main(): Promise<void> {
   const { data: videos, error } = await session.supabase.from("video_triggers").select("title, transcription").not("transcription", "is", null);
   if (error) fail(`Transcriptions du film illisibles (${error.message})`);
   const transcriptions = new Map((videos ?? []).map((row) => [sceneKey(row.title as string), (row.transcription as string | null) ?? ""]));
-  for (const character of ["max", "emma"] as RuntimeCharacter[]) {
+  for (const character of ["max", "emma"] as WrittenCharacter[]) {
     const { lines, missing } = buildHumanControl(character, transcriptions);
     if (missing.length) log(`  ⚠ scènes écartées (${character}) : ${missing.join(", ")}`);
     if (!lines.length) fail("Aucune scène du film utilisable.");

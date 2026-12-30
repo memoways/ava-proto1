@@ -1,6 +1,10 @@
+**Ava jouable, lot A1 (30 décembre, code, non publié)** : le jeu distingue les quatre personnages (mémoire, appel, portraits, Game
+Master, « Léo » accepté) ; rien de visible, consignes Max et Emma identiques. **Prochain : A2**, base et fonctions, **sur accord
+d'Ulrich** (base commune, production comprise). [Plan](plan_ava_leo_jouables.md) · [reprise A2](prompt_reprise_ava_jouable_lot_a2.md).
+
 **Plan pour rendre Ava puis Léo jouables (30 décembre, document seul)** : ouvrir le registre seul serait dangereux (Ava recevrait la mémoire
-de Max, Léo ne pourrait pas être appelé, la base refuse l'appel). Lots A1 à A6 puis L1, L2 ; production sur accord distinct. **Prochain : A1**, fondations
-sans rien de visible. [Plan](plan_ava_leo_jouables.md) · [reprise A1](prompt_reprise_ava_jouable_lot_a1.md).
+de Max, Léo ne pourrait pas être appelé, la base refuse l'appel). Lots A1 à A6 puis L1, L2 ; production sur accord distinct.
+[Plan](plan_ava_leo_jouables.md) · [reprise A1, faite](prompt_reprise_ava_jouable_lot_a1.md).
 
 **Le personnage relit tout l'appel (29 décembre, code ; publication autorisée par Ulrich, état en ligne dans la tâche Notion)** : retour de Romed sur des
 conversations moins intéressantes. Les fiches n'étaient pas coupées ; l'historique (2 à 4 échanges), la mémoire (1 200 caractères) et ce que lisait le

@@ -16,13 +16,14 @@
  *
  * Inventory of the inputs: docs/plan_banc_conversation.md.
  */
+import { isWrittenCharacter, type WrittenCharacter } from "@/services/characterSettings";
 import { projectDeliveredConversation } from "@/services/responseDelivery";
 import { createEmptyConversationMemory, mergeConversationMemory } from "@/services/conversationMemoryV1";
 import { sliceConversationForCharacter } from "@/services/characterConversation";
 import { detectReplyTics, splitTicSentences, type ReplyTicKey } from "@/services/replyTics";
 import { countWords } from "@/services/speechPace";
 import type { ConversationMessage, ExperienceDirectorConfig, GmInjectedToCharacter, PRD4PostTurnEvaluation } from "@/types";
-import type { ConversationMemoryV1, RuntimeCharacter } from "@/types/conversationMemory";
+import type { ConversationMemoryV1 } from "@/types/conversationMemory";
 
 export const CALL_REPLAY_VERSION = "2026-12-04.1";
 
@@ -75,7 +76,7 @@ export interface RecordedSummary {
 export interface ReplayTurnInput {
   /** Global player turn, as the live call numbered it (GM log `turn_index`). */
   turn: number;
-  character: RuntimeCharacter;
+  character: WrittenCharacter;
   /** Time the player's sentence was recorded: start of the live turn. */
   startedAt: number;
   userMessage: string;
@@ -184,7 +185,9 @@ export function buildReplayTurns(call: RecordedCall, options: { summaries?: Reco
     }
     const pipeline = (message as ConversationMessage & { pipeline?: { prompt?: { souvenirs?: string[] } } }).pipeline;
     if (!pipeline || lastUser < 0) continue;
-    const character = message.role as RuntimeCharacter;
+    // The measurement tools know Max and Emma only: a turn of Ava or Léo is left out, never read as theirs.
+    const character = message.role;
+    if (!isWrittenCharacter(character)) continue;
     const turn = message.delivery?.turnIndex ?? userTurns;
     const startedAt = log[lastUser].timestamp;
     const notes: ReplayInputNote[] = [];
@@ -309,7 +312,7 @@ export function previousHeardReplies(turn: ReplayTurnInput): string[] {
 
 export interface ReplayedTurn {
   turn: number;
-  character: RuntimeCharacter;
+  character: WrittenCharacter;
   question: string;
   original: { text: string; status: string | null; measure: ReplyMeasure };
   replays: Array<{ text: string; error: string | null; measure: ReplyMeasure; souvenirs: string[] | null; injectedMatches: boolean | null }>;

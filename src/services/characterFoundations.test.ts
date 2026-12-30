@@ -24,6 +24,7 @@ import { callLLMWithUsage } from "@/services/openRouterLLM";
 import { normalizeDeliveries } from "@/services/responseDelivery";
 import type { ConversationMessage, ConversationMemoryV1, RuntimeCharacter } from "@/types";
 
+const LONG_LINE = "Je suis retourné près de la vieille cabane hier soir.";
 const NEW_CHARACTERS = [["ava", "Ava"], ["leo", "Léo"]] as const;
 
 /** A memory where Max holds facts in the former top-level fields, as old sessions do. */
@@ -60,7 +61,9 @@ describe.each(NEW_CHARACTERS)("%s is told apart from Max and Emma", (key, name) 
   it("counts their replies in the call state", () => {
     const state = callStateFromHistory(history);
     expect(selectCrescendoExchange(state, key)).toBe(2);
-    expect(selectAlreadySaidBlock(state, key) ?? "").not.toContain("Ici Max");
+    const said = selectAlreadySaidBlock(callStateFromHistory([...history, { role: key, content: LONG_LINE, timestamp: 4 }]), key);
+    expect(said).toContain(LONG_LINE);
+    expect(said).not.toContain("Ici Max");
     expect(selectIsRecall(state, key)).toBe(false);
   });
 
@@ -90,14 +93,15 @@ describe.each(NEW_CHARACTERS)("%s is told apart from Max and Emma", (key, name) 
   it("is named to the Game Master under their own name", async () => {
     vi.mocked(callLLMWithUsage).mockResolvedValueOnce({ content: "{}", model: "gm", latencyMs: 1, usage: null, generationId: null, diagnosticTrace: null } as never);
     await evaluatePostTurnPRD4({
-      sessionId: null, conversationHistory: history.slice(1), userMessage: "Tu es là ?", maxResponse: "Oui.", userRole: null,
+      sessionId: null, conversationHistory: history, userMessage: "Tu es là ?", maxResponse: "Oui.", userRole: null,
       currentCharacter: key, characterContext: context(key, name), turnIndex: 2, timeElapsedSeconds: 30,
       sessionDurationSeconds: 900, minimumClosureSeconds: 600, persist: false, videoVocabulary: null,
       conversationMemoryBefore: filterConversationMemoryForCharacter(maxMemory(), key),
     });
     const sent = vi.mocked(callLLMWithUsage).mock.calls[0][0][1].content as string;
     expect(sent).toContain(`${name.toLocaleUpperCase("fr")}: Oui, je suis là.`);
-    expect(sent).not.toContain("MAX:");
+    // Max's earlier line stays his: only that one is filed under MAX.
+    expect(sent.match(/^MAX: .*$/gm)).toEqual(["MAX: Ici Max, je garde mes mots."]);
     expect(sent).not.toContain("secret de Max");
   });
 
@@ -127,7 +131,8 @@ describe("« Léo » and the key leo are one name", () => {
   it("accepts the accented display name, and still refuses another one", () => {
     expect(() => assertCharacterExecutionContext(context("leo", "Léo Lorenzo"))).not.toThrow();
     expect(() => assertCharacterExecutionContext(context("leo", "Max Lorenzo"))).toThrow();
-    expect(guardCharacterResponse("Je suis là.", context("leo", "Léo")).blocked).toBe(false);
+    expect(guardCharacterResponse("Je suis Léo.", context("leo", "Léo")).blocked).toBe(false);
+    expect(guardCharacterResponse("Je suis Max.", context("leo", "Léo")).blocked).toBe(true);
   });
 
   it("keeps the sheet check limited to the characters that can be called", () => {

@@ -32,7 +32,7 @@ import type { ExperiencePath } from "@/services/experienceFrame";
 import { persistPostTurnMemory } from "@/services/sessionConversationMemory";
 import { normalizeMemoryText } from "@/services/conversationMemoryV1";
 import { asRuntimeCharacter } from "@/services/characterConversation";
-import { AVA_CHARACTER_REGISTRY, displayNameForCharacter, isCharacterKey, registeredCharacter } from "@/services/characterRegistry";
+import { AVA_CHARACTER_REGISTRY, displayNameForCharacter, foldCharacterName, isCharacterKey, registeredCharacter } from "@/services/characterRegistry";
 import { rugosityDirectorDirective } from "@/services/speechRugosity";
 import type { CharacterRelationshipPolicy, ConversationMemoryDelta, ConversationMemoryV1, ConversationMessage, DirectorAction, ExperienceDirectorConfig, LLMCallDiagnosticTrace, PRD4PostTurnEvaluation, PRD4TurnLabels, RelationshipStateProposal, RuntimeCharacter, TraceMessage, TurnRelationshipDirective, UserRoleProfile } from "@/types";
 import type { CharacterExecutionContext } from "@/services/characterIdentityGuard";
@@ -707,7 +707,7 @@ export async function evaluatePostTurnPRD4(
     }
     const { relationship, ...memoryWithoutRelationship } = result.memory_delta;
     // A proposal naming the other character may come from a confused evaluation: trust nothing in it.
-    const namedCharacter = asRuntimeCharacter(relationship.characterKey?.toLowerCase());
+    const namedCharacter = asRuntimeCharacter(foldCharacterName(relationship.characterKey ?? ""));
     // Only a character that can be called: in a Max or Emma call the GM may well name Ava, who is the story.
     const namesOtherCharacter = namedCharacter !== null && namedCharacter !== input.currentCharacter
       && registeredCharacter(AVA_CHARACTER_REGISTRY, namedCharacter)?.availability === "active";

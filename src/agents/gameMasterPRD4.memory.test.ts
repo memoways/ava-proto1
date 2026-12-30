@@ -265,6 +265,14 @@ describe("Game Master PRD4 — memory_delta", () => {
   });
 
 
+  // Ava et Léo sont l'histoire : les nommer dans un appel de Max ne rend pas l'évaluation confuse.
+  it.each(["ava", "Léo"])("garde le reste du delta si la relation nomme %s, pas encore appelable", async characterKey => {
+    const result = await refusedTurn({ ...proposal, characterKey });
+    expect(result.execution_reason).toBe("relationship_invalid");
+    expect(result.memory_delta).toMatchObject({ userFacts: ["Alice a une sœur"] });
+    expect(result.memory_delta).not.toHaveProperty("relationship");
+  });
+
   it.each([undefined, "Ton secret reste fermé."])("dit au Game Master ce qui ne s'ouvre jamais, seulement s'il y a une règle (%s)", async (standingRule) => {
     vi.mocked(callLLMWithUsage).mockRejectedValueOnce(new TimeoutError("llm", 12000));
     await evaluatePostTurnPRD4({ sessionId: "never-opens", conversationHistory: [],

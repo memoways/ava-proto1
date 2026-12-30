@@ -21,10 +21,11 @@ import {
   buildNaturalnessJudgePrompt, buildNaturalnessTranscript, NATURALNESS_CRITERIA, NATURALNESS_JUDGE_VERSION, NATURALNESS_LABELS,
   summarizeNaturalness, type NaturalnessTranscript, type NaturalnessVerdict,
 } from "@/services/evalJudgeNaturalness";
+import type { WrittenCharacter } from "@/services/characterSettings";
 import type { ConversationMessage, RuntimeCharacter } from "@/types";
 
 const CONTROL_REPLIES = 10;
-const NAMES: Record<RuntimeCharacter, string> = { max: "Max", emma: "Emma" };
+const NAMES: Record<WrittenCharacter, string> = { max: "Max", emma: "Emma" };
 
 interface Call { env: string; session: string; startedAt: string; transcript: NaturalnessTranscript }
 interface Judged { call: Call; pass: number; verdict: NaturalnessVerdict | null; costUsd: number; error?: string }
