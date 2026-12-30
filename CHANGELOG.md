@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cockpit : ce que chaque personnage aura vraiment] — 2026-12-30
+
+### Ajouté
+- Le Cockpit montre un tableau personnage × appareil : vidéo (avec son service) ou voix, avec la raison et le lien pour la changer ;
+  un personnage qu'on ne peut pas appeler est dit « Pas appelable », avec ce qui manque.
+- Quand les places sont limitées, il dit que la vidéo ne va qu'aux stations, et si ce navigateur en est une.
+
+### Corrigé
+- Le Cockpit annonçait « Vidéo » à un ordinateur qui recevait la voix faute d'être une station, et ne parlait que de Max et d'Emma.
+- « Manque : Avatar vidéo » devient « Choix vidéo (« Pas de vidéo » convient) » dans le nouvel admin.
+
 ## [« Qui est qui ? » : un arbre par famille] — 2026-12-30
 
 ### Modifié

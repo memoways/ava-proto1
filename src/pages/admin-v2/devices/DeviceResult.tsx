@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
 import { adminTabPath } from "@/services/adminNavigation";
 import { displayNameForCharacter } from "@/services/characterRegistry";
+import type { SettingCharacter } from "@/services/characterSettings";
 import type { DeviceClass } from "@/services/deviceClass";
-import { VOICE_CHARACTERS, type VoiceCharacter } from "@/services/deviceServices";
+import { VOICE_CHARACTERS } from "@/services/deviceServices";
 import type { EffectiveVoice } from "@/services/effectiveVoice";
 import type { OutputMode } from "@/services/streamingAvatar";
 
-export type Played = (device: DeviceClass, character: VoiceCharacter) => EffectiveVoice;
+export type Played = (device: DeviceClass, character: SettingCharacter) => EffectiveVoice;
 
 /** Why this character is on video or on voice on this device, and where to change it. */
-function reason({ output, outputReason }: EffectiveVoice): { text: string; tab?: string } {
+export function reason({ output, outputReason }: EffectiveVoice): { text: string; tab?: string } {
   switch (outputReason) {
     case "device_smartphone": return { text: "cet appareil est réglé sur voix" };
     case "device_settings": return { text: output === "tts" ? "cet appareil est réglé sur voix" : "cet appareil est réglé sur vidéo" };

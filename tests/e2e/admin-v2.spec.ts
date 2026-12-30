@@ -57,6 +57,7 @@ const leaveDialog = (page: Page) => page.getByRole("alertdialog", { name: "Modif
  */
 const READS = [
   "/rest/v1/rpc/get_character_runtime_readiness_for_environment", "/rest/v1/rpc/admin_conversation_occupancy", "/rest/v1/rpc/admin_festival_report",
+  "/rest/v1/rpc/get_published_active_characters",
   "/rest/v1/rpc/admin_incident_alerts", "/functions/v1/manage-test-invitations", "/functions/v1/questionnaire-notion-index",
   "/functions/v1/import-gumlet-videos", "/functions/v1/posthog-latency-stats", "/functions/v1/rag-question-corpus",
 ].map((path) => `POST ${path}`);

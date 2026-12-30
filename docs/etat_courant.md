@@ -1,3 +1,7 @@
+**Cockpit par personnage (30 décembre, code, non publié)** : sandbox d'Ulrich sans vidéo parce que ses places sont limitées et que
+l'ordinateur n'est pas une station (`seat_not_station`) ; Léo non activable chez Benoît et Julien faute de choix vidéo. Le Cockpit
+montre maintenant chaque personnage par appareil et le dit. Réglages inchangés.
+
 **Longs appels : le personnage ne devient plus muet (30 décembre, en ligne : `5c11fce3`)** : après 29 échanges, `proxy-llm` refusait plus de
 60 messages et seule la réplique de secours restait. Limite partagée portée à 400, respectée aussi par l'app. `proxy-llm` redéployé
 et essayé (400 messages acceptés, 401 refusés), app publiée. **Reste** : un vrai appel de plus de 30 échanges. [Plan](plan_appel_entier_au_personnage.md#correctif-du-30-décembre-nombre-de-messages).
