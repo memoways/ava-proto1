@@ -1,3 +1,4 @@
+import { AVA_CHARACTER_KEYS, isCharacterKey } from './characterRegistry';
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
 import { acceptsAccount, asksForAccount, continuesAccount } from './accountRequest';
 import { ALREADY_SAID_DEFAULTS, ALREADY_SAID_INSTRUCTION, pickAlreadySaid, type AlreadySaidOptions } from './alreadySaid';
@@ -90,13 +91,13 @@ const EMPTY_LEDGER: CharacterLedger = {
 };
 
 export const EMPTY_CALL_STATE: CallState = {
-  messages: [], previous: null, characters: { max: EMPTY_LEDGER, emma: EMPTY_LEDGER }, pending: [], lastTagged: null,
+  messages: [], previous: null, characters: Object.fromEntries(AVA_CHARACTER_KEYS.map(key => [key, EMPTY_LEDGER])) as Record<RuntimeCharacter, CharacterLedger>, pending: [], lastTagged: null,
   calls: [], playerSpokeInCall: false, introductions: [], callOpened: false, lastPlayerSentenceOfCall: null,
 };
 
 function taggedCharacter(message: ConversationMessage): RuntimeCharacter | null {
-  if (message.spokenWith === 'max' || message.spokenWith === 'emma') return message.spokenWith;
-  if (message.role === 'max' || message.role === 'emma') return message.role;
+  if (isCharacterKey(message.spokenWith)) return message.spokenWith;
+  if (isCharacterKey(message.role)) return message.role;
   return null;
 }
 

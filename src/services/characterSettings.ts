@@ -6,12 +6,14 @@
  *
  * Opening a character in the game is another matter: `availability` in the registry decides.
  */
-import type { RuntimeCharacter } from "@/types/conversationMemory";
-import { AVA_CHARACTER_REGISTRY } from "./characterRegistry";
+import { AVA_CHARACTER_REGISTRY, type CharacterKey } from "./characterRegistry";
 
-export type SettingCharacter = (typeof AVA_CHARACTER_REGISTRY)["entries"][number]["key"];
-export type PreparedCharacter = Exclude<SettingCharacter, RuntimeCharacter>;
-export interface PerCharacter<T> extends Record<RuntimeCharacter, T>, Partial<Record<PreparedCharacter, T>> {}
+export type SettingCharacter = CharacterKey;
+/** The two whose settings are always written; the older admin edits only these. */
+export type WrittenCharacter = "max" | "emma";
+export const isWrittenCharacter = (value: unknown): value is WrittenCharacter => value === "max" || value === "emma";
+export type PreparedCharacter = Exclude<SettingCharacter, WrittenCharacter>;
+export interface PerCharacter<T> extends Record<WrittenCharacter, T>, Partial<Record<PreparedCharacter, T>> {}
 
 /** The four characters, in registry order. */
 export const SETTING_CHARACTERS: readonly SettingCharacter[] = AVA_CHARACTER_REGISTRY.entries.map(({ key }) => key);

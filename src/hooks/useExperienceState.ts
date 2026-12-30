@@ -4,6 +4,7 @@
  * Coexiste avec `useGameState` (ancien flow A/B) jusqu'à la fin de la migration.
  * Voir docs/plan_prd4_implementation.md
  */
+import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { useCallback, useState } from "react";
 import type {
   AudioState,
@@ -116,7 +117,7 @@ export function useExperienceState() {
     userPosture: UserPosture | null;
     hasSeenFilm: FilmAnswer | null;
     teaserSeen: boolean;
-    selectedCharacter?: "max" | "emma";
+    selectedCharacter?: RuntimeCharacter;
   }) => {
     setState({
       ...initialState,

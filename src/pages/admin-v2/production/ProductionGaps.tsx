@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 import { Fold } from "@/components/adminV2/Levels";
 import { useRead } from "@/components/adminV2/useRead";
 import { adminV2TabPath } from "@/services/adminV2Menu";
-import { displayNameForCharacter, AVA_CHARACTER_KEYS } from "@/services/characterRegistry";
+import { displayNameForCharacter, isCharacterKey } from "@/services/characterRegistry";
 import type { EnvironmentId } from "@/services/environmentContext";
 import { productionGaps, readGapRows, type ProductionGap, type SettingSource } from "@/services/productionGaps";
 
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? "s" : ""}`;
 const WORDS: Record<string, string> = { smartphone: "Smartphone", tablet: "Tablette", desktop: "Ordinateur" };
-const owner = (of: string) => of.split(" · ").map((name) => (AVA_CHARACTER_KEYS.includes(name) ? displayNameForCharacter(name) : WORDS[name] ?? name)).join(" · ");
+const owner = (of: string) => of.split(" · ").map((name) => (isCharacterKey(name) ? displayNameForCharacter(name) : WORDS[name] ?? name)).join(" · ");
 
 async function readPage(page: string, environment: EnvironmentId) {
   const { default: sources } = await import("./settingSources.json");

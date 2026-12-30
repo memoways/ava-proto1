@@ -1,3 +1,4 @@
+import type { WrittenCharacter } from "@/services/characterSettings";
 import { examplesBlock, type ReferenceRow } from "@/agents/referenceLines";
 import { supabase } from "@/integrations/supabase/client";
 import { getActiveEnvironment, loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting } from "@/services/environmentContext";
@@ -38,7 +39,7 @@ export const loadReferenceLinesSettings = async (): Promise<ReferenceLinesSettin
 export const saveReferenceLinesSettings = (value: ReferenceLinesSettings): Promise<void> =>
   saveEnvironmentSetting(REFERENCE_LINES_KEY, normalizeReferenceLinesSettings(value));
 
-type CharacterKey = "max" | "emma";
+type CharacterKey = WrittenCharacter;
 const CHARACTERS: ReadonlyArray<[CharacterKey, ReferenceRow["character"]]> = [["max", "Max"], ["emma", "Emma"]];
 /** The section of the prompt, per character. */
 export type ReferenceBlocks = Partial<Record<CharacterKey, string>>;

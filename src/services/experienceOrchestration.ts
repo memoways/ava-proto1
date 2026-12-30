@@ -1,3 +1,4 @@
+import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureGameAuth } from "@/services/gameAuth";
 import type { ExperienceDirectorConfig } from "@/types";
@@ -382,7 +383,7 @@ export async function fetchPinnedDirectorRuntime(sessionId: string | null): Prom
 }
 
 export interface CharacterRuntimeReadiness {
-  characterKey: "max" | "emma";
+  characterKey: RuntimeCharacter;
   displayName: string;
   enabled: boolean;
   ready: boolean;
@@ -401,7 +402,7 @@ function sharedVoiceOr(character: string, provider: string | null, fallback: str
   return characterVoice(getCharacterVoices(), character, provider as TTSProviderId | null) ?? fallback;
 }
 
-export async function getCharacterRuntimeReadiness(character: "max" | "emma"): Promise<CharacterRuntimeReadiness | null> {
+export async function getCharacterRuntimeReadiness(character: RuntimeCharacter): Promise<CharacterRuntimeReadiness | null> {
   const { data, error } = await supabase.rpc("get_character_runtime_readiness_for_environment" as never, {
     p_character_key: character,
     p_environment_id: getActiveEnvironment(),

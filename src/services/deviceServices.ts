@@ -18,6 +18,7 @@
  *
  * Ava and Léo can be prepared too (new admin): see `characterSettings.ts`.
  */
+import type { WrittenCharacter } from "./characterSettings";
 import { PREPARED_CHARACTERS, settingCharacter, type PerCharacter } from "./characterSettings";
 import { loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting } from "./environmentContext";
 import { DEVICE_CLASSES, type DeviceClass } from "./deviceClass";
@@ -45,8 +46,8 @@ export const TTS_PROVIDER_LABELS: Record<TTSProviderId, string> = {
   cartesia: "Cartesia",
 };
 
-/** The characters the game makes speak today. */
-export type VoiceCharacter = "max" | "emma";
+/** The characters whose voice is always set here (Ava and Léo: `characterSettings.ts`). */
+export type VoiceCharacter = WrittenCharacter;
 export const VOICE_CHARACTERS: readonly VoiceCharacter[] = ["max", "emma"];
 
 export interface DeviceCharacterVoice {

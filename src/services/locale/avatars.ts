@@ -23,14 +23,14 @@
  */
 import type { StreamingAvatarProviderId, StreamingAvatarSettings } from "../streamingAvatar/types";
 import { SELECTABLE_STREAMING_AVATAR_PROVIDERS } from "../../../supabase/functions/_shared/streamingAvatarRequest";
-import { PREPARED_CHARACTERS, settingCharacter, type PerCharacter } from "../characterSettings";
+import { PREPARED_CHARACTERS, settingCharacter, type PerCharacter, type WrittenCharacter } from "../characterSettings";
 import { DEFAULT_LOCALE, type Locale } from "./locales";
 
 /** Providers whose voice is set in Ava (the others speak with Ava's speech or their own voice). */
 export const LOCALE_AVATAR_VOICE_PROVIDERS = ["heygen", "anam"] as const;
 export type LocaleAvatarVoiceProvider = (typeof LOCALE_AVATAR_VOICE_PROVIDERS)[number];
 
-export type LocaleAvatarCharacter = "max" | "emma";
+export type LocaleAvatarCharacter = WrittenCharacter;
 export const LOCALE_AVATAR_CHARACTERS: readonly LocaleAvatarCharacter[] = ["max", "emma"];
 
 type AvatarVoices = Partial<Record<LocaleAvatarVoiceProvider, string>>;

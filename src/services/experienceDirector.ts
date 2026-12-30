@@ -1,3 +1,4 @@
+import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { supabase } from "@/integrations/supabase/client";
 import type { UnseenBalanceBlock } from "@/services/unseenCinematicBalance";
 import type {
@@ -19,7 +20,7 @@ export type DirectorBlockReason =
 
 export interface DirectorGuardContext {
   configPublished: boolean;
-  currentCharacter: "max" | "emma";
+  currentCharacter: RuntimeCharacter;
   userTurn: number;
   completedExchanges?: number;
   playedVideoIds: string[];
@@ -95,7 +96,7 @@ export async function appendExperienceEvent(input: {
   eventType: string;
   turnId?: string | null;
   turnIndex?: number | null;
-  character?: "max" | "emma" | null;
+  character?: RuntimeCharacter | null;
   orchestrationVersionId?: string | null;
   payload?: Record<string, unknown>;
 }): Promise<void> {

@@ -15,14 +15,14 @@ import { REPLY_TIC_LABELS, type ReplyTicKey } from "@/services/replyTics";
 import { REPLAY_STATUS_LABELS, INPUT_LABELS, type ReplayInputNote, type ReplayInputStatus } from "@/services/callReplay";
 import { souvenirStartInReply, type BenchLanguage, type BenchMeasure, type BenchSouvenir } from "@/services/conversationBench";
 import type { FactsVerdict } from "@/services/factsBench";
-import type { RuntimeCharacter } from "@/types/conversationMemory";
+import type { WrittenCharacter } from "@/services/characterSettings";
 
 export const CAMPAIGN_REPORT_VERSION = "campaign-defects-v1";
 
 /** One reply of the real call, measured. */
 export interface CampaignTurn {
   turn: number;
-  character: RuntimeCharacter;
+  character: WrittenCharacter;
   question: string;
   /** What the player heard (generated text when nothing was delivered). */
   reply: string;
@@ -160,7 +160,7 @@ export function rankDefects(turns: CampaignTurn[], locale: string | null): Ranke
 // ------------------------------------------------------------------ length
 
 export interface LengthStats {
-  character: RuntimeCharacter;
+  character: WrittenCharacter;
   replies: number;
   median: number;
   max: number;
@@ -217,7 +217,7 @@ export function replayDataGaps(report: Pick<CampaignReport, "turns" | "turnTrace
 
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
 const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
-const name = (character: RuntimeCharacter) => (character === "max" ? "Max" : "Emma");
+const name = (character: WrittenCharacter) => (character === "max" ? "Max" : "Emma");
 
 export function formatCampaignReport(report: CampaignReport): string {
   const ranked = rankDefects(report.turns, report.locale);

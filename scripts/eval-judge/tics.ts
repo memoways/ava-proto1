@@ -44,6 +44,7 @@ import {
 } from "@/services/replyTics";
 import { formatLengthReport } from "@/services/replyLength";
 import { formatVarietyReport, measureVariety, type ConversationVariety, type VarietyCall } from "@/services/conversationVariety";
+import type { WrittenCharacter } from "@/services/characterSettings";
 import type { ConversationMessage, RuntimeCharacter } from "@/types";
 
 const USAGE = `npm run eval:tics -- [options]
@@ -83,7 +84,7 @@ interface RawMeasure {
   variety?: ConversationVariety;
 }
 
-interface ControlQuestion { id: number; character: RuntimeCharacter; env: string; session: string; turn: number; question: string }
+interface ControlQuestion { id: number; character: WrittenCharacter; env: string; session: string; turn: number; question: string }
 
 interface SessionRow {
   id: string;

@@ -6,14 +6,14 @@
 import { measureVariety, RUN_WORDS, replyStart, type Rate } from "./conversationVariety";
 import { ngrams, normalizeTicText, spokenWords } from "./replyTics";
 import { shuffledLabels, type FactsVerdict } from "./factsBench";
-import type { RuntimeCharacter } from "@/types";
+import type { WrittenCharacter } from "@/services/characterSettings";
 
 /** One line of the journal: a reply of one arm to one question, in one pass. */
 export interface FinalistReply {
   arm: string;
   /** Frozen scenario, or whole conversation. */
   item: string;
-  character: RuntimeCharacter;
+  character: WrittenCharacter;
   pass: number;
   turn: number;
   question: string;
@@ -93,7 +93,7 @@ export function measureRepetition(replies: FinalistReply[]): ConversationRepetit
 }
 
 /** Replies that take back a run of words from the reference lines of their own character (reference lines, lot 3). */
-export function copyRate(replies: FinalistReply[], lines: Record<RuntimeCharacter, string[]>): Rate {
+export function copyRate(replies: FinalistReply[], lines: Record<WrittenCharacter, string[]>): Rate {
   const runs = { max: ngrams(lines.max.join(" | "), RUN_WORDS), emma: ngrams(lines.emma.join(" | "), RUN_WORDS) };
   return rate(replies.filter(usable).map((reply) => [...ngrams(reply.text, RUN_WORDS)].some((run) => runs[reply.character].has(run))));
 }
@@ -134,7 +134,7 @@ export function inventsTooMuch(candidate: Rate, reference: Rate): boolean {
   return candidate.total > 0 && reference.total > 0 && candidate.count / candidate.total > reference.count / reference.total + FACTS_MARGIN;
 }
 
-export interface BlindQuestion { id: string; character: RuntimeCharacter; before: string[]; question: string; replies: Array<{ key: string; text: string }> }
+export interface BlindQuestion { id: string; character: WrittenCharacter; before: string[]; question: string; replies: Array<{ key: string; text: string }> }
 
 /** Replies side by side under neutral letters; the key that names the models is returned apart, never shown. */
 export function buildBlindReading(items: Array<Omit<BlindQuestion, "replies"> & { replies: Array<{ arm: string; text: string }> }>, seed: number): { questions: BlindQuestion[]; key: Record<string, Record<string, string>> } {

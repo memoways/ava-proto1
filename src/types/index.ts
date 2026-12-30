@@ -1,3 +1,4 @@
+import type { RuntimeCharacter } from "./conversationMemory";
 export type GamePhase =
   | "welcome"
   | "ab_choice"
@@ -71,7 +72,7 @@ export interface ExperienceState {
   teaserSkipped: boolean;
   userRoleProfile: UserRoleProfile | null;
   userPosture: UserPosture | null;
-  selectedCharacter: "max" | "emma";
+  selectedCharacter: RuntimeCharacter;
   conversationLog: ConversationMessage[];
   turnCount: number;
   pttErrors: number;
@@ -121,15 +122,15 @@ export interface GameState {
 
 export interface ConversationMessage {
   delivery?: import("@/services/responseDelivery").ResponseDeliveryReceipt;
-  role: "user" | "max" | "emma";
+  role: "user" | RuntimeCharacter;
   content: string;
   timestamp: number;
   /** Character whose isolated conversation this turn belongs to. */
-  spokenWith?: "max" | "emma";
+  spokenWith?: RuntimeCharacter;
   /** Factual provenance of an executed phone transfer; contains no private speech. */
   callStart?: import('@/services/callCycle').CallStart;
   callClose?: import('@/services/callCycle').CallClose;
-  callTransfer?: { from: "max" | "emma"; returning: boolean };
+  callTransfer?: { from: RuntimeCharacter; returning: boolean };
   /** Anti-hallucination validation trace, only present on Max messages that went through the validator. */
   validation?: ConversationValidationTrace;
   /** Per-step latency timings (ms) and last blocker, only on Max messages. */
@@ -436,7 +437,7 @@ export interface PRD4PostTurnEvaluation {
     completion_tokens?: number | null;
   }>;
   /** Personnage du tour, attribué par le runtime et jamais par le modèle. */
-  character_key?: import("./conversationMemory").RuntimeCharacter;
+  character_key?: RuntimeCharacter;
   /** Delta mémoire produit dans le même appel GM, sans appel LLM supplémentaire. */
   memory_delta?: import("./conversationMemory").ConversationMemoryDelta | null;
   /** État persistant obtenu après fusion optimiste du delta. */
@@ -447,7 +448,7 @@ export interface PRD4PostTurnEvaluation {
   action?: DirectorAction;
   /** Historical: no longer produced (the character passage was removed); old session events may carry it. */
   player_switch_request?: {
-    targetCharacter: "max" | "emma";
+    targetCharacter: RuntimeCharacter;
     stance: "accept" | "object" | "defer";
   } | null;
   /** Historical: no longer produced (the character passage was removed); old session events may carry it. */
@@ -682,11 +683,11 @@ export interface ConversationalSessionContext {
   filled_from_session_id?: string;
   film: FilmAnswer | null;
   teaser: { seen: boolean; skipped: boolean };
-  starting_character: "max" | "emma";
+  starting_character: RuntimeCharacter;
   /** Characters who actually spoke during the session, in first-reply order. */
-  characters_called: Array<"max" | "emma">;
+  characters_called: Array<RuntimeCharacter>;
   /** Every change of speaking character (Max ↔ Emma), in order. */
-  handoffs: Array<{ from: "max" | "emma"; to: "max" | "emma"; returning: boolean }>;
+  handoffs: Array<{ from: RuntimeCharacter; to: RuntimeCharacter; returning: boolean }>;
   /** Cinematics triggered by the director; `partial` when skipped during playback. */
   cinematics: Array<{ id: string; partial: boolean }>;
   duration_seconds: number;

@@ -7,6 +7,8 @@
  * turned into a question. A score is 1–5 confirmed by the participant or
  * `null` (not rated); there is no default score.
  */
+import type { RuntimeCharacter } from "@/types/conversationMemory";
+import { isCharacterKey } from "@/services/characterRegistry";
 import type {
   ConversationalAgeRange,
   ConversationalDimensionKey,
@@ -108,7 +110,7 @@ export function normalizeQuickChoices(value: Partial<ConversationalQuickChoices>
   };
 }
 
-type SpeakingCharacter = "max" | "emma";
+type SpeakingCharacter = RuntimeCharacter;
 
 export interface SessionContextInput {
   sessionId: string | null;
@@ -133,7 +135,7 @@ export interface SessionContextInput {
 }
 
 function speakerOf(message: ConversationMessage): SpeakingCharacter | null {
-  if (message.role !== "max" && message.role !== "emma") return null;
+  if (!isCharacterKey(message.role)) return null;
   return message.content.trim() ? message.role : null;
 }
 

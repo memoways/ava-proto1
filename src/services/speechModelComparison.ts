@@ -7,7 +7,7 @@
 import { aiFormulasOf, RUN_WORDS } from "./conversationVariety";
 import { BENCH_JUDGE_CRITERIA, type BenchJudgeKey, type BenchReply, type BenchRun } from "./conversationBench";
 import { ngrams } from "./replyTics";
-import type { RuntimeCharacter } from "@/types";
+import type { WrittenCharacter } from "@/services/characterSettings";
 
 export interface ModelQuality {
   replies: number;
@@ -46,7 +46,7 @@ export function measureModelQuality(run: BenchRun, previousReplies: (scenarioId:
   };
 }
 
-export interface ReplyPair { id: string; scenario: string; character: RuntimeCharacter; question: string; candidate: string; reference: string }
+export interface ReplyPair { id: string; scenario: string; character: WrittenCharacter; question: string; candidate: string; reference: string }
 
 /** Same turn, same pass; a turn where either model failed is left out (failures are counted apart). */
 export function pairRuns(candidate: BenchRun, reference: BenchRun): ReplyPair[] {

@@ -113,7 +113,7 @@ export function useCharacterRuntime({ writers, saveFailed = toastSaveError, onSa
   };
 
   const readProfiles = async () => (await listCharacterRuntimeProfiles()).slice().sort(
-    (a, b) => AVA_CHARACTER_KEYS.indexOf(a.character_key) - AVA_CHARACTER_KEYS.indexOf(b.character_key),
+    (a, b) => (AVA_CHARACTER_KEYS as readonly string[]).indexOf(a.character_key) - (AVA_CHARACTER_KEYS as readonly string[]).indexOf(b.character_key),
   );
 
   /** Same prefill as TTS Config: a voice the game already uses counts until the catalogue has one. */

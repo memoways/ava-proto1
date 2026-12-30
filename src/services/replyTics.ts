@@ -1,4 +1,5 @@
-import type { ConversationMessage, RuntimeCharacter } from "@/types";
+import type { ConversationMessage } from "@/types";
+import { isWrittenCharacter, type WrittenCharacter } from "@/services/characterSettings";
 import { projectDeliveredConversation } from "./responseDelivery";
 
 /**
@@ -256,7 +257,7 @@ export function classifyQuestion(raw: string): QuestionType {
 // --------------------------------------------------------- call extraction
 
 export interface CallLine {
-  character: RuntimeCharacter;
+  character: WrittenCharacter;
   /** Player messages heard so far in the call (1 = first question), as in `turnReplay`; 0 for an opening. */
   turn: number;
   kind: "reply" | "opening";
@@ -282,6 +283,8 @@ export function extractCallLines(log: ConversationMessage[]): CallLine[] {
       if (message.content.trim()) pending.push(message.content.trim());
       continue;
     }
+    // The measures compare Max and Emma only.
+    if (!isWrittenCharacter(message.role)) { pending = []; continue; }
     const opening = !pending.length || Boolean(message.callStart);
     lines.push({
       character: message.role,
@@ -311,7 +314,7 @@ export interface MeasuredLine extends CallLine {
 /** Detects the tics of every line of one call (repetition looks at earlier replies only). */
 export function measureCallLines(
   lines: CallLine[],
-  meta: { env: string; session: string; sheetLevelFor?: (character: RuntimeCharacter) => { level: string | null; certain: boolean } },
+  meta: { env: string; session: string; sheetLevelFor?: (character: WrittenCharacter) => { level: string | null; certain: boolean } },
 ): MeasuredLine[] {
   const previous: string[] = [];
   return lines.map((line) => {
@@ -346,7 +349,7 @@ export interface SheetSettingRow { environment_id: string; value: unknown; updat
  * that time. Uncertain when the setting changed after the call (its value then is
  * unknown) or when the call relies on the « Fiche entière » default (Lovable sync).
  */
-export function attributeSheetLevel(rows: SheetSettingRow[], env: string, character: RuntimeCharacter, startedAt: number): { level: string; certain: boolean; reason: string } {
+export function attributeSheetLevel(rows: SheetSettingRow[], env: string, character: WrittenCharacter, startedAt: number): { level: string; certain: boolean; reason: string } {
   if (startedAt < SHEET_SETTING_CREATED_AT) return { level: "current", certain: true, reason: "avant le réglage (#321)" };
   const defaultLevel = startedAt < SHEET_DEFAULT_FULL_AT ? "current" : "full";
   const row = rows.find((item) => item.environment_id === env) ?? rows.find((item) => item.environment_id === "prod");
@@ -367,13 +370,13 @@ export interface TicsGroup { total: number; tics: Record<ReplyTicKey, number> }
 export interface TicsSummary {
   version: string;
   calls: number;
-  replies: Record<RuntimeCharacter, TicsGroup>;
+  replies: Record<WrittenCharacter, TicsGroup>;
   /** Both characters together (repetition is read here in the matière). */
   all: TicsGroup;
-  openings: Record<RuntimeCharacter, TicsGroup>;
+  openings: Record<WrittenCharacter, TicsGroup>;
   byMoment: Record<CallMoment, TicsGroup>;
   byQuestionType: Record<QuestionType, TicsGroup>;
-  medianWords: Record<RuntimeCharacter, number>;
+  medianWords: Record<WrittenCharacter, number>;
 }
 
 const emptyGroup = (): TicsGroup => ({ total: 0, tics: Object.fromEntries(REPLY_TIC_KEYS.map((key) => [key, 0])) as Record<ReplyTicKey, number> });
@@ -411,7 +414,7 @@ export function aggregateTics(lines: MeasuredLine[]): TicsSummary {
 // ---------------------------------------------------------------- compare
 
 export interface TicComparisonRow {
-  scope: RuntimeCharacter | "all";
+  scope: WrittenCharacter | "all";
   tic: ReplyTicKey;
   before: TicCount;
   after: TicCount;
@@ -425,7 +428,7 @@ export const TIC_NOISE_REPLIES = 3;
 
 export function compareTicsSummaries(before: TicsSummary, after: TicsSummary): { rows: TicComparisonRow[]; versionMismatch: boolean } {
   const rows: TicComparisonRow[] = [];
-  const scopes: Array<[RuntimeCharacter | "all", TicsGroup, TicsGroup]> = [
+  const scopes: Array<[WrittenCharacter | "all", TicsGroup, TicsGroup]> = [
     ["max", before.replies.max, after.replies.max],
     ["emma", before.replies.emma, after.replies.emma],
     ["all", before.all, after.all],

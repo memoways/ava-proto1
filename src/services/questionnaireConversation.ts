@@ -3,6 +3,7 @@
  * session, and their questionnaire used to land on it. The rule is `public.questionnaire_conversation`; whatever
  * fails here (function not deployed, slow network, unreadable row) keeps today's behaviour: the current session.
  */
+import { isCharacterKey } from "./characterRegistry";
 import { supabase } from "@/integrations/supabase/client";
 import type { ConversationalSessionContext, ConversationMessage, UserRoleProfile } from "@/types";
 import { withTimeout } from "./asyncUtils";
@@ -12,8 +13,6 @@ import { buildSessionContext } from "./conversationalQuestionnaire";
 export const REAL_CONVERSATION_MIN_SENTENCES = 2;
 const RESOLVE_TIMEOUT_MS = 2_500;
 
-const isSpeaker = (value: unknown): value is "max" | "emma" => value === "max" || value === "emma";
-
 async function readConversationContext(current: ConversationalSessionContext): Promise<ConversationalSessionContext | null> {
   const { data: targetId, error } = await supabase.rpc("questionnaire_conversation", { p_session_id: current.session_id! });
   if (error || !targetId) return null;
@@ -22,7 +21,7 @@ async function readConversationContext(current: ConversationalSessionContext): P
     .eq("id", targetId).maybeSingle();
   if (rowError || !row || !Array.isArray(row.conversation_log)) return null;
   const conversation = (row.conversation_log as unknown as ConversationMessage[]).filter((message) => typeof message?.content === "string");
-  const first = conversation.find((message) => isSpeaker(message.role))?.role ?? row.active_character;
+  const first = conversation.find((message) => isCharacterKey(message.role))?.role ?? row.active_character;
   const device = row.device_class;
   return {
     ...buildSessionContext({
@@ -30,7 +29,7 @@ async function readConversationContext(current: ConversationalSessionContext): P
       film: row.has_seen_film === "vu" || row.has_seen_film === "pas_vu" || row.has_seen_film === "rappel" ? row.has_seen_film : null,
       teaserSeen: row.teaser_shown === true,
       teaserSkipped: false,
-      startingCharacter: isSpeaker(first) ? first : current.starting_character,
+      startingCharacter: isCharacterKey(first) ? first : current.starting_character,
       conversation,
       // Not stored per session: left empty rather than borrowed from the session that only opened the questionnaire.
       watchedVideos: [],

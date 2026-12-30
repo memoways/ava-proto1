@@ -9,7 +9,7 @@
  *
  * Pure module: the network call is made by `scripts/eval-judge/naturalness.ts`.
  */
-import type { RuntimeCharacter } from "@/types";
+import type { WrittenCharacter } from "@/services/characterSettings";
 import { clampScore } from "./evalJudgePipeline";
 import type { CallLine } from "./replyTics";
 
@@ -32,7 +32,7 @@ export type NaturalnessScores = Record<Exclude<NaturalnessCriterion, "distinct_v
 export interface ReplyVerdict { reply: number; good: boolean; reason: string }
 
 export interface NaturalnessVerdict {
-  scores: Partial<Record<RuntimeCharacter, NaturalnessScores>>;
+  scores: Partial<Record<WrittenCharacter, NaturalnessScores>>;
   /** Clearest good and bad replies, by number in the transcript. */
   replies: ReplyVerdict[];
   /** Verdicts on the replies the caller asked about, missing ones left out. */
@@ -41,9 +41,9 @@ export interface NaturalnessVerdict {
   raw: string;
 }
 
-const NAMES: Record<RuntimeCharacter, string> = { max: "Max", emma: "Emma" };
+const NAMES: Record<WrittenCharacter, string> = { max: "Max", emma: "Emma" };
 
-export interface NaturalnessTranscript { text: string; characters: RuntimeCharacter[]; replies: CallLine[] }
+export interface NaturalnessTranscript { text: string; characters: WrittenCharacter[]; replies: CallLine[] }
 
 /** Numbered replies ([R1], [R2]…); openings are shown without a number, they are not the model's. */
 export function buildNaturalnessTranscript(lines: CallLine[]): NaturalnessTranscript {
@@ -146,7 +146,7 @@ export function naturalnessScore(scores: NaturalnessScores): number {
   return Number((values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(2));
 }
 
-export interface NaturalnessSummaryRow { character: RuntimeCharacter; conversations: number; means: Record<NaturalnessCriterion, number | null>; score: number | null }
+export interface NaturalnessSummaryRow { character: WrittenCharacter; conversations: number; means: Record<NaturalnessCriterion, number | null>; score: number | null }
 
 export function summarizeNaturalness(verdicts: Array<Pick<NaturalnessVerdict, "scores">>): NaturalnessSummaryRow[] {
   const mean = (values: number[]) => (values.length ? Number((values.reduce((a, b) => a + b, 0) / values.length).toFixed(2)) : null);

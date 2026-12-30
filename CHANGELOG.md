@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Ava jouable, lot A1 : fondations à quatre personnages] — 2026-12-30
+
+### Modifié
+- Le jeu connaît les quatre personnages partout où il n'en connaissait que deux : mémoire d'appel, état de l'appel, attribution des
+  répliques, reprises, libellés lus par le Game Master. **Rien de visible** : Ava et Léo restent non jouables, et les consignes envoyées
+  pour Max et Emma sont identiques avant et après (comparaison sur une partie de test).
+
+### Corrigé
+- Un personnage autre qu'Emma ne reçoit plus la mémoire héritée ni le visage de Max ; la mémoire d'Ava et de Léo n'est plus effacée.
+- « Léo » est accepté avec son accent par le contrôle d'identité (le contrôle des fiches ne le jugera qu'une fois Léo ouvert).
+
+### À savoir
+- Ava et Léo n'ont pas encore de phrases d'accueil, de reprise ni de secours : ils disent seulement « Allô ? » (écriture au lot A3).
+- Les répliques de référence restent Max et Emma tant que la base et la synchronisation refusent `ava` (lot A2).
+  [Plan](docs/plan_ava_leo_jouables.md) · [reprise lot A2](docs/prompt_reprise_ava_jouable_lot_a2.md).
+
 ## [Plan : Ava puis Léo jouables] — 2026-12-30
 
 ### Documentation

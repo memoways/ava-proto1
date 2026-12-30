@@ -5,7 +5,9 @@ export interface ConversationMemoryItem {
   supersedes?: string | null;
 }
 
-export type RuntimeCharacter = "max" | "emma";
+import type { CharacterKey } from "@/services/characterRegistry";
+
+export type RuntimeCharacter = CharacterKey;
 
 export interface CharacterMemoryItemV2 {
   id: string;

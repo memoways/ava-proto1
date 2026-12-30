@@ -6,7 +6,8 @@
  * (Max and game master models, speech engine and model, voice and its source,
  * output, avatar) and which settings version it used. Read by admin Sessions.
  */
-import type { EffectiveVoice, EffectiveVoiceSource, VoiceCharacter } from "./effectiveVoice";
+import type { EffectiveVoice, EffectiveVoiceSource } from "./effectiveVoice";
+import type { PerCharacter, SettingCharacter } from "./characterSettings";
 import type { ExperienceSettingsState } from "./experienceSettings";
 import type { OutputModeReason } from "./callOutputMode";
 import type { OutputMode } from "./streamingAvatar/types";
@@ -35,7 +36,7 @@ export interface SessionEffectiveSettings {
   settings_inherited_from_prod: string[];
   max_model: string;
   gm_model: string;
-  starting_character: VoiceCharacter;
+  starting_character: SettingCharacter;
   output_mode: OutputMode;
   output_mode_reason: OutputModeReason;
   avatar_provider: string | null;
@@ -45,7 +46,7 @@ export interface SessionEffectiveSettings {
   voice_id: string | null;
   voice_source: EffectiveVoiceSource;
   voice_summary: string;
-  characters: Record<VoiceCharacter, SessionCharacterVoiceRecord>;
+  characters: PerCharacter<SessionCharacterVoiceRecord>;
 }
 
 function characterRecord(voice: EffectiveVoice): SessionCharacterVoiceRecord {
@@ -64,13 +65,14 @@ function characterRecord(voice: EffectiveVoice): SessionCharacterVoiceRecord {
 export function buildSessionEffectiveSettings(input: {
   settings: ExperienceSettingsState;
   llm: { LLM_MODEL: string; LLM_MODEL_GM: string };
-  startingCharacter: VoiceCharacter;
+  startingCharacter: SettingCharacter;
   outputMode: OutputMode;
   outputModeReason: OutputModeReason;
-  voices: Record<VoiceCharacter, EffectiveVoice>;
+  voices: PerCharacter<EffectiveVoice>;
   now?: Date;
 }): SessionEffectiveSettings {
   const starting = input.voices[input.startingCharacter];
+  if (!starting) throw new Error(`No voice described for the starting character ${input.startingCharacter}`);
   return {
     version: SESSION_EFFECTIVE_SETTINGS_VERSION,
     recorded_at: (input.now ?? new Date()).toISOString(),
@@ -90,7 +92,12 @@ export function buildSessionEffectiveSettings(input: {
     voice_id: starting.voiceId,
     voice_source: starting.voiceSource,
     voice_summary: starting.summary,
-    characters: { max: characterRecord(input.voices.max), emma: characterRecord(input.voices.emma) },
+    characters: {
+      max: characterRecord(input.voices.max),
+      emma: characterRecord(input.voices.emma),
+      // A call that started with another character also records its own voice.
+      ...(input.startingCharacter === "max" || input.startingCharacter === "emma" ? {} : { [input.startingCharacter]: characterRecord(starting) }),
+    },
   };
 }
 

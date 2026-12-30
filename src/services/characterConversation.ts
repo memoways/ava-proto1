@@ -1,6 +1,6 @@
 import type { ConversationMessage, RuntimeCharacter } from "@/types";
 import { responseClaimsForeignIdentity } from "@/services/characterIdentityGuard";
-import { displayNameForCharacter } from "@/services/characterRegistry";
+import { displayNameForCharacter, isCharacterKey } from "@/services/characterRegistry";
 import { combineTranscriptParts } from "@/services/stt/finalization";
 import { cutUnheard } from "@/services/responseDelivery";
 
@@ -10,16 +10,12 @@ import { cutUnheard } from "@/services/responseDelivery";
  */
 export const CHARACTER_NO_TRANSFER_INSTRUCTIONS = "Règle de procédure prioritaire sur toute guidance contraire : ne propose jamais de passer la ligne ni de transférer l'appel à un autre personnage ; le joueur choisit lui-même qui appeler. Tu peux parler des autres personnages.";
 
-export function otherCharacter(character: RuntimeCharacter): RuntimeCharacter {
-  return character === "max" ? "emma" : "max";
-}
-
 export function characterDisplayName(character: RuntimeCharacter): string {
   return displayNameForCharacter(character);
 }
 
 export function asRuntimeCharacter(value: unknown): RuntimeCharacter | null {
-  return value === "emma" || value === "max" ? value : null;
+  return isCharacterKey(value) ? value : null;
 }
 
 export function tagSpokenWith(
@@ -35,17 +31,17 @@ export function inferSpokenWith(
   fallback?: RuntimeCharacter,
 ): RuntimeCharacter | null {
   const current = messages[index];
-  if (current?.spokenWith === "max" || current?.spokenWith === "emma") return current.spokenWith;
-  if (current?.role === "max" || current?.role === "emma") return current.role;
+  if (isCharacterKey(current?.spokenWith)) return current.spokenWith;
+  if (isCharacterKey(current?.role)) return current.role;
   for (let cursor = index + 1; cursor < messages.length; cursor += 1) {
     const next = messages[cursor];
-    if (next.spokenWith === "max" || next.spokenWith === "emma") return next.spokenWith;
-    if (next.role === "max" || next.role === "emma") return next.role;
+    if (isCharacterKey(next.spokenWith)) return next.spokenWith;
+    if (isCharacterKey(next.role)) return next.role;
   }
   for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
     const previous = messages[cursor];
-    if (previous.spokenWith === "max" || previous.spokenWith === "emma") return previous.spokenWith;
-    if (previous.role === "max" || previous.role === "emma") return previous.role;
+    if (isCharacterKey(previous.spokenWith)) return previous.spokenWith;
+    if (isCharacterKey(previous.role)) return previous.role;
   }
   return fallback ?? null;
 }

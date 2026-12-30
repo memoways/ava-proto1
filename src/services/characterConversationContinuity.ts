@@ -3,7 +3,7 @@ import { hasSpokenWithCharacter, sliceConversationForCharacter } from './charact
 import type { ResponseDeliveryReceipt } from './responseDelivery';
 import { lastCallWithCharacterEndedAbruptly } from './callFarewell';
 import { identityCorrectionLine } from './characterIdentityGuard';
-import { displayNameForCharacter } from './characterRegistry';
+import { displayNameForCharacter, isCharacterKey } from './characterRegistry';
 import type { ResponseOutputResult } from './streamingAvatar/types';
 import { sayCharacterLine } from './locale/characterLines';
 import { getSessionLocale } from './locale/runtime';
@@ -22,7 +22,13 @@ export function greetingDelivery(turnId: string, turnIndex: number, character: R
 
 /** App greeting content approved by Ulrich on 2026-10-26, sandbox-ulrich only; tics lot 1 (29 Nov):
  * fewer closing questions (Max) and « … » (Emma), approved by Ulrich. The first line stays the key. */
-const approvedSandboxGreetings: Record<RuntimeCharacter, readonly string[]> = {
+/** Said by a character whose lines are not written yet: it names nobody and takes nothing from Max. */
+const NEUTRAL_LINES: readonly string[] = ['Allô ?'];
+
+type ScriptedLines = Partial<Record<RuntimeCharacter, readonly string[]>>;
+const linesOf = (lines: ScriptedLines, character: RuntimeCharacter): readonly string[] => lines[character] ?? NEUTRAL_LINES;
+
+const approvedSandboxGreetings: ScriptedLines = {
   max: ['Allô. Max à l’appareil. Je vous écoute.', 'Oui, c’est Max.'],
   emma: ['Allô… c’est Emma. À qui je parle ?', 'Oui… je suis là. Je vous écoute.', 'Allô, c’est Emma.'],
 };
@@ -32,7 +38,7 @@ export function initialGreetingLines(character: RuntimeCharacter, openingLine: s
   const approved = approvedSandboxGreetings[character];
   // The profile remains a single line for already published clients. An author
   // changing that reference always takes precedence over this approved repertoire.
-  if (environment === 'sandbox-ulrich' && line === approved[0]) return approved;
+  if (environment === 'sandbox-ulrich' && approved && line === approved[0]) return approved;
   return [line || (character === 'max' ? 'Hallo... à qui ai-je affaire ?' : 'Allô ?')];
 }
 
@@ -78,7 +84,7 @@ export function characterRegister(character: RuntimeCharacter, history: Conversa
   return 'vous';
 }
 
-export const recoveryLinesInformal: Record<RuntimeCharacter, readonly string[]> = {
+export const recoveryLinesInformal: ScriptedLines = {
   max: [
     'Un instant. Reprends les derniers mots.',
     'Je t’ai perdu un moment. Redisons ça simplement.',
@@ -95,7 +101,7 @@ export const recoveryLinesInformal: Record<RuntimeCharacter, readonly string[]> 
   ],
 };
 
-const recoveryLines: Record<RuntimeCharacter, readonly string[]> = {
+const recoveryLines: ScriptedLines = {
   max: [
     'Un instant. Reprenez les derniers mots.',
     'Je vous ai perdu un moment. Redisons ça simplement.',
@@ -132,13 +138,13 @@ function spoken(lines: readonly string[], character: RuntimeCharacter): string[]
 
 export function characterRecoveryLine(character: RuntimeCharacter, history: ConversationMessage[]): string {
   const lines = usesInformalLines(character, history) ? recoveryLinesInformal : recoveryLines;
-  return unusedLine(spoken(lines[character], character), character, history);
+  return unusedLine(spoken(linesOf(lines, character), character), character, history);
 }
 
 /** Historical: only an executed transfer event of an old session, never the other character's private words. */
 export function latestCallTransfer(character: RuntimeCharacter, history: ConversationMessage[]): ConversationMessage['callTransfer'] {
   const event = sliceConversationForCharacter(history, character).reverse().find(message => message.role === character && message.callTransfer)?.callTransfer;
-  if (!event || !['max', 'emma'].includes(event.from) || event.from === character || typeof event.returning !== 'boolean') return undefined;
+  if (!event || !isCharacterKey(event.from) || event.from === character || typeof event.returning !== 'boolean') return undefined;
   return { from: event.from, returning: event.returning };
 }
 
@@ -153,17 +159,17 @@ export function canRetryCharacterResponse(error: unknown): boolean {
  * After a previous call left without a farewell (appel par boutons lot 2): a short, neutral greeting. The character
  * reacts in its own words on its first reply, from the experience frame; no line here assumes a warm reunion.
  */
-const neutralRecallGreetings: Record<RuntimeCharacter, readonly string[]> = {
+const neutralRecallGreetings: ScriptedLines = {
   max: ['Allô. Oui, c’est Max.'],
   emma: ['Allô… Oui, c’est Emma.'],
 };
 
-const recallLines: Record<RuntimeCharacter, readonly string[]> = {
+const recallLines: ScriptedLines = {
   max: ['Oui, c’est de nouveau Max. Je vous écoute.', 'Me revoilà. Nous en étions où ?'],
   emma: ['Oui, c’est de nouveau Emma. Je vous écoute.', 'Me revoilà… On peut reprendre.'],
 };
 
-export const recallLinesInformal: Record<RuntimeCharacter, readonly string[]> = {
+export const recallLinesInformal: ScriptedLines = {
   max: ['Oui, c’est de nouveau Max. Je t’écoute.', 'Me revoilà. On en était où ?'],
   emma: ['Oui, c’est de nouveau Emma. Je t’écoute.', 'Me revoilà… On peut reprendre.'],
 };
@@ -171,9 +177,9 @@ export const recallLinesInformal: Record<RuntimeCharacter, readonly string[]> = 
 /** Direct grid calls never invent a transfer by the previous character. */
 export function characterRecallGreeting(character: RuntimeCharacter, history: ConversationMessage[], openingLine: string | null): string {
   if (!hasSpokenWithCharacter(history, character)) return sayCharacterLine(character, initialGreetingLines(character, openingLine)[0]);
-  if (lastCallWithCharacterEndedAbruptly(history, character)) return sayCharacterLine(character, neutralRecallGreetings[character][0]);
+  if (lastCallWithCharacterEndedAbruptly(history, character)) return sayCharacterLine(character, linesOf(neutralRecallGreetings, character)[0]);
   const lines = usesInformalLines(character, history) ? recallLinesInformal : recallLines;
-  return unusedLine(spoken(lines[character], character), character, history);
+  return unusedLine(spoken(linesOf(lines, character), character), character, history);
 }
 
 /** Every French line a non-French session may speak for a character: the texts to translate. */
@@ -182,6 +188,6 @@ export function scriptedCharacterSources(character: RuntimeCharacter, openingLin
     ...initialGreetingLines(character, openingLine, 'prod'),
     ...initialGreetingLines(character, openingLine, 'sandbox-ulrich'),
   ];
-  return [...new Set([...opening, ...neutralRecallGreetings[character], ...recallLines[character], ...recoveryLines[character],
+  return [...new Set([...opening, ...linesOf(neutralRecallGreetings, character), ...linesOf(recallLines, character), ...linesOf(recoveryLines, character),
     identityCorrectionLine(displayNameForCharacter(character).split(/\s+/)[0])])];
 }
