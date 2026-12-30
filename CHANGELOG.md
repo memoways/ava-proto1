@@ -4,6 +4,22 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Ava jouable, lot A2 : la base et les fonctions à quatre personnages] — 2026-12-30
+
+### Modifié
+- La base accepte `ava` et `leo` (parties, résumés, journal du jeu, répliques de référence), migration additive sur la base commune,
+  production comprise (accord d'Ulrich le 30).
+- Le résumé de partie nomme le bon personnage et refuse une clé inconnue ; le questionnaire n'enlève plus Ava ni Léo de
+  « Personnages appelés ».
+
+### Corrigé
+- Une réplique de référence cochée « Ava » ou « Léo » n'arrête plus la synchronisation, Max et Emma compris.
+
+### À savoir
+- Rien ne change pour Max et Emma ; Ava et Léo restent non jouables. L'admin ne compte pas encore leurs répliques (lot A3).
+- Le lot A1 est en ligne (version publiée `f4961248`, lue dans Lovable le 30), contrairement à ce que disaient les documents.
+  [Plan](docs/plan_ava_leo_jouables.md) · [reprise lot A3](docs/prompt_reprise_ava_jouable_lot_a3.md).
+
 ## [Ava jouable, lot A1 : fondations à quatre personnages] — 2026-12-30
 
 ### Modifié
