@@ -18,7 +18,7 @@ export function ReferenceLinesPanel() {
             <h3 className="font-semibold">Répliques de référence</h3>
             <p className="text-xs text-muted-foreground">
               Montre au personnage, à chaque réponse, comment son auteur dirait les choses. Il s’inspire de la manière, sans reprendre les mots.
-              Max et Emma, en français seulement. Pris en compte au prochain appel.
+              Par personnage, en français seulement. Pris en compte au prochain appel.
             </p>
           </div>
         </div>

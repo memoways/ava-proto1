@@ -161,9 +161,27 @@ describe("environment comparison — characters prepared ahead", () => {
     const comparison = compareEnvironments(
       [{ key: "ava_streaming_avatar_settings", environment_id: "sandbox-ulrich", value: { characterLinks: { ava: { provider: "tavus" } } } }], []);
     const prepared = comparison.fields.filter(({ field }) => field.prepared);
-    expect(prepared.map(({ field, classification }) => [field.id, classification])).toEqual([["avatar.ava", "different"], ["avatar.leo", "identical"]]);
+    expect(prepared.filter(({ field }) => field.id.startsWith("avatar.")).map(({ field, classification }) => [field.id, classification])).toEqual([["avatar.ava", "different"], ["avatar.leo", "identical"]]);
     const gaps = environmentGaps(comparison.fields, { groups: [] } as never, "prod", "sandbox-ulrich");
     expect(gaps.visible).toEqual([]);
+  });
+});
+
+describe("environment comparison — shared identifiers", () => {
+  const rows: SettingRowInput[] = [
+    { key: "ava_tts_character_voices", environment_id: "prod", value: { ava: { gradium: "voice-ava-123456" } } },
+    { key: "ava_tts_character_voices", environment_id: "sandbox-romed", value: { ava: { gradium: "ignored-999999" } } },
+    { key: "ava_streaming_avatar_settings", environment_id: "prod", value: { characterIds: { max: { tavus: { faceId: "face-max-abcdef" } } } } },
+  ];
+  const of = (id: string) => compareEnvironments(rows, []).fields.find(({ field }) => field.id === id)!;
+
+  it("shows the production IDs of the four characters in every environment, a sandbox row ignored", () => {
+    expect(comparedFields().filter(({ id }) => id.startsWith("ids.")).map(({ id }) => id))
+      .toEqual(["max", "emma", "ava", "leo"].flatMap((key) => [`ids.voice.${key}`, `ids.video.${key}`]));
+    expect(of("ids.voice.ava").classification).toBe("identical");
+    expect(of("ids.voice.ava").values.every(({ display }) => display === "Gradium …123456")).toBe(true);
+    expect(of("ids.video.max").values[0].display).toBe("Tavus …abcdef");
+    expect(of("ids.video.leo").values[0].display).toBe("aucun");
   });
 });
 

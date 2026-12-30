@@ -159,6 +159,11 @@ Notion « Personnages appelés » n'a que Max et Emma ; l'option Ava devrait se 
 base et la synchronisation ; admin du §3.5 à A3 ; écran de choix, raccourci et voix « grave » à A4. Les outils de mesure restent Max et Emma.
 Ava et Léo n'ont qu'un « Allô ? » neutre tant que leurs phrases (A3) n'existent pas.
 
+**A3 fait le 30 décembre** : phrases françaises d'Ava (proposées, à relire par Romed), admin à quatre, identifiants communs dans
+« Comparer ». Anglais et allemand proposés dans la page de relecture, à saisir dans Diffusion › Langues (base commune : accord
+d'Ulrich). Le texte « tu peux appeler Max ou Emma » change en A4, avec l'écran de choix. L'admin classique, les essais de voix et le
+banc de juge restent Max et Emma. Partie Max réelle d'après A2 vérifiée (`2db9a80c`).
+
 ## 6. Grille d'écoute d'Ava (A5), reprise par Léo
 
 Ava a 10 ans, Léo 15 : la recette cherche activement les débordements.
@@ -194,7 +199,7 @@ est déduite et reste à éprouver en A4. Les numéros de ligne valent pour `6ba
 
 ## Suite
 
-A1 et A2 sont faits. Prochain lot : A3, [prompt autonome](prompt_reprise_ava_jouable_lot_a3.md).
+A1, A2 et A3 sont faits. Prochain lot : A4, [prompt autonome](prompt_reprise_ava_jouable_lot_a4.md).
 
 ## Schémas
 

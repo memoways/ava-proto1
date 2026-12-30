@@ -1,3 +1,4 @@
+import { displayNameForCharacter } from "@/services/characterRegistry";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -257,7 +258,7 @@ function QuestionnaireDetailView({ session, row, issues, issuesLoading, unreadab
         <Stat label="Mode" value={row.callMode ? `${CALL_MODE_LABELS[row.callMode]}${row.avatarFallback ? " (repli voix)" : ""}` : "—"} />
         <Stat label="Réponse moyenne" value={ms(context?.avg_latency_ms)} />
         <Stat label="Réponse la plus lente" value={ms(context?.max_latency_ms)} />
-        <Stat label="Personnages" value={context?.characters_called?.length ? context.characters_called.map((c) => (c === "max" ? "Max" : "Emma")).join(", ") : "—"} />
+        <Stat label="Personnages" value={context?.characters_called?.length ? context.characters_called.map(displayNameForCharacter).join(", ") : "—"} />
         <Stat label="Fin" value={context?.end_reason ?? session.game_over_reason ?? "—"} />
         {context && <Stat label="Film" value={context.film ? FILM_LABELS[context.film] : "—"} />}
         {context && <Stat label="Mains libres" value={context.hands_free ? "Oui" : "Non"} />}

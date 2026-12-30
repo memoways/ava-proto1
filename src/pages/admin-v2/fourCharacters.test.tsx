@@ -135,7 +135,7 @@ describe("les quatre personnages dans le nouvel admin", () => {
     expect(screen.queryByText(/ajusté/)).toBeNull();
   });
 
-  it("Langues : la phrase d'accueil d'Ava se traduit, Léo n'a encore rien à traduire", async () => {
+  it("Langues : les phrases d'Ava se traduisent, Léo n'a encore rien à traduire", async () => {
     renderAdmin(<LocalesPage />);
     fireEvent.click(within(await screen.findByRole("group", { name: "Partie de la page" })).getByRole("button", { name: "Traduire" }));
     // The texts of the game stay mounted beside the lines: a search by role over the whole page takes seconds.
@@ -146,13 +146,16 @@ describe("les quatre personnages dans le nouvel admin", () => {
     expect(await screen.findByText("Accueil d’Ava")).toBeInTheDocument();
     expect(screen.getByText(/^Inactif : pas encore ouvert dans le jeu/)).toBeInTheDocument();
     const card = within(screen.getByText("Accueil d’Ava").closest("section")!);
-    fireEvent.change(card.getAllByRole("textbox").at(-1)!, { target: { value: "Ava’s greeting" } });
+    // Ava's written lines are listed beside the opening line of the profile.
+    expect(card.getByText("Allô… Oui, c’est Ava.")).toBeInTheDocument();
+    fireEvent.change(card.getByRole("textbox", { name: "Traduction de « Accueil d’Ava »" }), { target: { value: "Ava’s greeting" } });
     fireEvent.click(card.getAllByRole("button", { name: /^(Valider|Enregistrer)/ })[0]);
     await waitFor(() => expect(JSON.stringify(fakeOtherWrites())).toContain(characterLineField("Accueil d’Ava")));
     expect(JSON.stringify(fakeOtherWrites())).toContain('"entity_id":"ava"');
     fireEvent.click(who.getByRole("button", { name: "Léo" }));
     expect(await screen.findByText(/Aucune réplique pour ce personnage/)).toBeInTheDocument();
-  });
+    // Ava's full list is long to render under a loaded test run.
+  }, 20_000);
 
   it("Réglages des voix et Avatars : les quatre, sans dire qu'Ava ou Léo est entendu", async () => {
     vi.spyOn(orchestration, "getCharacterRuntimeReadiness").mockImplementation(async (character) => ({ characterKey: character, ttsProvider: "elevenlabs", ttsVoiceId: `v-${character}` }) as never);

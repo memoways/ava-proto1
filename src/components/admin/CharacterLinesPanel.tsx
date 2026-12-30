@@ -10,7 +10,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { InfoHint } from "@/components/admin/layout/InfoHint";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { LINE_CHARACTERS, useCharacterLines, type LineCharacter } from "@/components/admin/locales/useLineTranslations";
+import { LINE_CHARACTERS, useCharacterLines } from "@/components/admin/locales/useLineTranslations";
+import { hasScriptedLines } from "@/services/characterConversationContinuity";
+import { displayNameForCharacter } from "@/services/characterRegistry";
+import { PREPARED_CHARACTERS, type SettingCharacter } from "@/services/characterSettings";
 import {
   DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, TRANSLATABLE_LOCALES, TRANSLATION_STATUS_LABELS, characterLineField, type TranslatableLocale,
 } from "@/services/locale";
@@ -21,12 +24,18 @@ import { formatUsd } from "@/services/locale/translationDrafts";
  * character says without any model call. Same statuses and same table as the
  * interface texts; never counted in the publication gate of the screens.
  */
+/** Every character with written lines: the publication check counts them. */
+const OPTIONS = [
+  ...LINE_CHARACTERS,
+  ...PREPARED_CHARACTERS.filter(hasScriptedLines).map((key) => ({ key, name: displayNameForCharacter(key) })),
+];
+
 export default function CharacterLinesPanel() {
   const [locale, setLocale] = useState<TranslatableLocale>(TRANSLATABLE_LOCALES[0]);
   const [confirmDrafts, setConfirmDrafts] = useState(false);
   const {
     character, setCharacter, ready, lines, missing, estimate, pending, busy, loadError, textOf, isEdited, setText, saveEdits, generate, changeStatus,
-  } = useCharacterLines({ locale });
+  } = useCharacterLines({ locale, everyone: true });
   const validated = lines.filter((line) => line.row?.status === "validated").length;
 
   return (
@@ -49,10 +58,10 @@ export default function CharacterLinesPanel() {
               {TRANSLATABLE_LOCALES.map((option) => <SelectItem key={option} value={option}>{LOCALE_ADMIN_NAMES[option]}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Select value={character} onValueChange={(value) => setCharacter(value as LineCharacter)}>
+          <Select value={character} onValueChange={(value) => setCharacter(value as SettingCharacter)}>
             <SelectTrigger className="w-32" aria-label="Personnage des répliques"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {LINE_CHARACTERS.map((option) => <SelectItem key={option.key} value={option.key}>{option.name}</SelectItem>)}
+              {OPTIONS.map((option) => <SelectItem key={option.key} value={option.key}>{option.name}</SelectItem>)}
             </SelectContent>
           </Select>
           <Button variant="outline" size="sm" disabled={busy || loadError || !ready || !estimate.allowed} onClick={() => setConfirmDrafts(true)}>

@@ -4,6 +4,7 @@ import { sessionDuration, sessionEndLabel } from "@/components/admin/sessions/se
 import type { SessionRow } from "@/components/admin/sessions/sessionTypes";
 import { Fold } from "@/components/adminV2/Levels";
 import { adminV2TabPath } from "@/services/adminV2Menu";
+import { PREPARED_CHARACTERS } from "@/services/characterSettings";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 import { sessionDeviceLabel } from "@/services/deviceClass";
 import { sessionLocaleAdminLabel } from "@/services/locale/locales";
@@ -32,6 +33,7 @@ function EffectiveSettings({ deviceInfo }: { deviceInfo: unknown }) {
       ["Réglages", `${source}${record.settings_fallback_reason ? ` (${record.settings_fallback_reason})` : ""} · ${ENVIRONMENTS[record.settings_environment] ?? record.settings_environment} · ${dateTime(record.settings_updated_at)}`],
       ["Max", record.characters.max.summary],
       ["Emma", record.characters.emma.summary],
+      ...PREPARED_CHARACTERS.flatMap((key): Row[] => (record.characters[key] ? [[displayNameForCharacter(key), record.characters[key]!.summary]] : [])),
       ["Hérités de la production", record.settings_inherited_from_prod.join(", ")],
     ]} />
   );

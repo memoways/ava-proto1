@@ -22,7 +22,10 @@ import {
 } from "@/services/settingsService";
 import { outputDefaults, streamingAvatarDefaults } from "@/services/streamingAvatar/settings";
 import { DEFAULT_ACTIVE_TTS_PROVIDER } from "@/services/tts/providerSettings";
-import { deviceServicesDefaults } from "@/services/deviceServices";
+import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
+import { CHARACTER_VOICES_KEY } from "@/services/tts/characterVoices";
+import { VIDEO_SERVICE_LABELS } from "@/services/streamingAvatar/characterIds";
+import { TTS_PROVIDER_LABELS, deviceServicesDefaults } from "@/services/deviceServices";
 import { defaultLocaleSettings } from "@/services/locale/settings";
 import { DEFAULT_SHEET_COMPRESSION } from "@/agents/sheetCompression";
 import { normalizeSheetCompressionSettings } from "@/services/characterSheetCompression";
@@ -33,7 +36,8 @@ import { EMPTY_SPEECH_PERFORMANCE } from "@/services/tts/speechPerformanceSettin
 export type ComparisonNature = "experience" | "output" | "device" | "language" | "evaluation";
 
 export type FieldSource =
-  | { kind: "setting"; key: string; path: readonly string[] }
+  /** `shared`: held by production for every environment; a sandbox row is ignored, as the game does. */
+  | { kind: "setting"; key: string; path: readonly string[]; shared?: boolean }
   | { kind: "orchestration"; path: readonly string[] };
 
 export interface ComparedFieldDefinition {
@@ -154,6 +158,34 @@ export function formatValue(value: unknown): string {
 
 const labelled = (labels: Record<string, string>) => (value: unknown): string =>
   typeof value === "string" && labels[value] ? `${labels[value]} (${value})` : formatValue(value);
+
+/** « Gradium …a1b2c3 · ElevenLabs …d4e5f6 »: enough to tell two IDs apart, never the whole one. */
+const tail = (id: unknown) => (typeof id === "string" && id.length > 6 ? `…${id.slice(-6)}` : formatValue(id));
+
+function formatVoiceIds(value: unknown): string {
+  const entries = isRecord(value) ? Object.entries(value).filter(([, id]) => typeof id === "string" && id) : [];
+  if (entries.length === 0) return "aucune";
+  return entries.sort(([a], [b]) => a.localeCompare(b)).map(([engine, id]) => `${TTS_PROVIDER_LABELS[engine as keyof typeof TTS_PROVIDER_LABELS] ?? engine} ${tail(id)}`).join(" · ");
+}
+
+function formatVideoIds(value: unknown): string {
+  const entries = isRecord(value) ? Object.entries(value).filter(([, fields]) => isRecord(fields) && Object.keys(fields).length > 0) : [];
+  if (entries.length === 0) return "aucun";
+  return entries.sort(([a], [b]) => a.localeCompare(b)).map(([service, fields]) => `${VIDEO_SERVICE_LABELS[service as keyof typeof VIDEO_SERVICE_LABELS] ?? service} ${Object.values(fields as Record<string, unknown>).map(tail).join(" ")}`).join(" · ");
+}
+
+/** The voice and video IDs of « Personnages › Identifiants », the same everywhere: four characters. */
+function sharedIdentifierFields(): ComparedFieldDefinition[] {
+  return AVA_CHARACTER_REGISTRY.entries.flatMap(({ key, displayName, availability }): ComparedFieldDefinition[] => {
+    const of = displayName.startsWith("E") || displayName.startsWith("A") ? `d’${displayName}` : `de ${displayName}`;
+    const prepared = availability !== "active";
+    const common = { domain: "Identifiants communs", nature: "output" as const, defaultValue: null, prepared };
+    return [
+      { ...common, id: `ids.voice.${key}`, label: `Voix ${of}`, effect: "identifiants de voix saisis en production, lus partout", source: { kind: "setting", key: CHARACTER_VOICES_KEY, path: [key], shared: true }, format: formatVoiceIds },
+      { ...common, id: `ids.video.${key}`, label: `Vidéo ${of}`, effect: "identifiants vidéo saisis en production, lus partout", source: { kind: "setting", key: "ava_streaming_avatar_settings", path: ["characterIds", key], shared: true }, format: formatVideoIds },
+    ];
+  });
+}
 
 const ms = (value: unknown) => (typeof value === "number" ? `${value} ms` : formatValue(value));
 
@@ -301,6 +333,8 @@ export function comparedFields(): ComparedFieldDefinition[] {
       nature: "language", source: setting("ava_locale_settings", locale), defaultValue: locales[locale as keyof typeof locales], format: localeStatus,
     })),
 
+    ...sharedIdentifierFields(),
+
     // Évaluation
     { id: "evaluation.database", domain: "Évaluation", label: "Base Notion d'évaluation", effect: "où vont les notes du juge", nature: "evaluation", source: setting(EVAL_DATABASE_SETTING_KEY, "id"), defaultValue: null, format: formatEvalDatabase },
   ];
@@ -335,7 +369,7 @@ function resolveSettingField(
   const format = field.format ?? formatValue;
   const keyRows = rows.filter((row) => row.key === source.key && isRecord(row.value));
   const prodRow = keyRows.find((row) => row.environment_id === "prod");
-  const ownRow = environmentId === "prod" ? undefined : keyRows.find((row) => row.environment_id === environmentId);
+  const ownRow = environmentId === "prod" || source.shared ? undefined : keyRows.find((row) => row.environment_id === environmentId);
   // Same rule as every admin load: code defaults ← production ← sandbox, top-level field by field.
   const resolved = resolveSettingRows(
     keyRows.filter((row) => row === prodRow || row === ownRow) as Array<{ environment_id: EnvironmentId; value: Record<string, unknown> }>,

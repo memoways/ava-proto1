@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { useUnsavedChanges } from "@/components/admin/unsaved/context";
 import { toastSaveError } from "@/components/admin/unsaved/toastSaveError";
 import { supabase } from "@/integrations/supabase/client";
-import { scriptedCharacterSources } from "@/services/characterConversationContinuity";
+import { hasScriptedLines, scriptedCharacterSources } from "@/services/characterConversationContinuity";
 import { PREPARED_CHARACTERS, type PreparedCharacter, type SettingCharacter } from "@/services/characterSettings";
 import { displayNameForCharacter } from "@/services/characterRegistry";
 import { getCharacterRuntimeReadiness, listCharacterRuntimeProfiles } from "@/services/experienceOrchestration";
@@ -141,8 +141,8 @@ const ownOpeningLines = async (): Promise<Record<PreparedCharacter, string | nul
 };
 
 /**
- * Lines a character says without any model call (lot M4). `everyone` (new admin): Ava and Léo too. The game
- * has no recall or recovery line for them yet: only their own opening line can be translated ahead.
+ * Lines a character says without any model call (lot M4). `everyone` (new admin): Ava and Léo too, with their
+ * lines when written (`hasScriptedLines`), else only their own opening line.
  */
 export function useCharacterLines({ label = "Répliques des personnages", everyone = false, ...options }: LineOptions & { everyone?: boolean }) {
   const [character, setCharacter] = useState<SettingCharacter>("max");
@@ -169,7 +169,10 @@ export function useCharacterLines({ label = "Répliques des personnages", everyo
     const source = (key: SettingCharacter, french: string) => ({ group: key as string, entity: key as string, stored: characterLineField(french), french, character: key });
     return [
       ...LINE_CHARACTERS.flatMap(({ key }) => scriptedCharacterSources(key, openingLines[key]).map((french) => source(key, french))),
-      ...PREPARED_CHARACTERS.flatMap((key) => (prepared?.[key] ? [source(key, prepared[key])] : [])),
+      // A prepared character with written lines lists them all; else only its own opening line.
+      ...PREPARED_CHARACTERS.flatMap((key) => (hasScriptedLines(key)
+        ? scriptedCharacterSources(key, prepared?.[key] ?? null)
+        : prepared?.[key] ? [prepared[key]] : []).map((french) => source(key, french))),
     ];
   }, [openingLines, prepared, everyone]);
 

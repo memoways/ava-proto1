@@ -4,7 +4,8 @@
  * and their translations in `translations_global`. Read only; a scope that cannot
  * be read is `null` (the gate then says « illisible », never « conforme »).
  */
-import { scriptedCharacterSources } from "@/services/characterConversationContinuity";
+import { hasScriptedLines, scriptedCharacterSources } from "@/services/characterConversationContinuity";
+import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
 import { getCharacterRuntimeReadiness } from "@/services/experienceOrchestration";
 import { getQuestionnaireQuestionsSettings, loadQuestionnaireQuestionsSettingsFromDB } from "@/services/settingsService";
 import { listVideoTriggers } from "@/services/videoTriggerService";
@@ -28,12 +29,13 @@ import {
   type TranslationRow,
 } from "@/services/locale";
 
-const CHARACTERS = [{ key: "max", name: "Max" }, { key: "emma", name: "Emma" }] as const;
-
+/** Every character with written lines. A character not open yet is named as such; this scope never blocks a language. */
 async function characterSources(): Promise<GateSource[]> {
-  const readiness = await Promise.all(CHARACTERS.map(({ key }) => getCharacterRuntimeReadiness(key).catch(() => null)));
-  return CHARACTERS.flatMap(({ key, name }, index) => scriptedCharacterSources(key, readiness[index]?.openingLine ?? null)
-    .map((french): GateSource => ({ scope: "character", entity_id: key, field: characterLineField(french), french, label: `${name} — « ${french} »` })));
+  const characters = AVA_CHARACTER_REGISTRY.entries.filter(({ key }) => hasScriptedLines(key));
+  const readiness = await Promise.all(characters.map(({ key }) => getCharacterRuntimeReadiness(key).catch(() => null)));
+  return characters.flatMap(({ key, displayName, availability }, index) => scriptedCharacterSources(key, readiness[index]?.openingLine ?? null)
+    .map((french): GateSource => ({ scope: "character", entity_id: key, field: characterLineField(french), french,
+      label: `${displayName}${availability === "active" ? "" : " (inactif)"} — « ${french} »` })));
 }
 
 async function questionnaireSources(): Promise<GateSource[]> {

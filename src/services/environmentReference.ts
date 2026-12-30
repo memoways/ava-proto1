@@ -9,6 +9,7 @@
  * Format and sources: docs/plan_configuration_commune.md (§ Lot 3).
  */
 import { ENVIRONMENT_IDS, resolveSettingRows, type EnvironmentId } from "@/services/environmentContext";
+import { CHARACTER_VOICES_KEY } from "@/services/tts/characterVoices";
 
 /** The environment the others must follow (Ulrich, 2026-12-15). */
 export const REFERENCE_ENVIRONMENT: EnvironmentId = "sandbox-ulrich";
@@ -170,7 +171,8 @@ function comparedSettingRows(input: ReferenceInput): ReferenceInput["settings"] 
 }
 
 function settingLeaves(rows: ReferenceInput["settings"], key: string, environmentId: EnvironmentId): EnvironmentLeaves {
-  const keyRows = rows.filter((row) => row.key === key);
+  // Voice IDs are production's for every environment: a sandbox row is never read by the game.
+  const keyRows = rows.filter((row) => row.key === key && (key !== CHARACTER_VOICES_KEY || row.environment_id === "prod"));
   // Same rule as the app: production ← sandbox, top-level field by field, no code default here.
   const objects = keyRows.filter((row) => isRecord(row.value)) as unknown as Array<{ environment_id: EnvironmentId; value: Record<string, unknown> }>;
   const resolved = resolveSettingRows(objects, environmentId, {} as Record<string, unknown>);

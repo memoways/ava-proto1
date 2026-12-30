@@ -7,14 +7,18 @@ import {
   loadReferenceLinesSettings, loadReferenceLinesStatus, referenceLinesDefaults, saveReferenceLinesSettings, syncReferenceLines,
   type ReferenceLinesSettings, type ReferenceLinesStatus, type ReferenceSyncReport,
 } from "@/services/characterReferenceLines";
+import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
 
 const lines = (count: number) => `${count} réplique${count > 1 ? "s" : ""}`;
+/** « 12 répliques pour Max, 8 répliques pour Emma, … » : the four characters, a zero included. */
+const perCharacter = (counts: ReferenceLinesStatus | ReferenceSyncReport["lines"]) =>
+  AVA_CHARACTER_REGISTRY.entries.map(({ key, displayName }) => `${lines(counts[key])} pour ${displayName}`).join(", ");
 const day = (iso: string) => new Date(iso).toLocaleString("fr-CH", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
 /** What is in place in this environment, in words. */
 export function referenceStatusText(status: ReferenceLinesStatus): string {
   if (!status.syncedAt) return "Aucune réplique ici : même allumé, le personnage parle comme aujourd’hui.";
-  return `En place ici : ${lines(status.max)} pour Max, ${lines(status.emma)} pour Emma, synchronisées le ${day(status.syncedAt)}.`;
+  return `En place ici : ${perCharacter(status)}, synchronisées le ${day(status.syncedAt)}.`;
 }
 
 /** What the last synchronisation left out, in words; empty when it took everything. */
@@ -73,7 +77,7 @@ export function useReferenceLines({ saveChanged }: { saveChanged?: SaveDraft<Ref
     try {
       const result = await syncReferenceLines();
       setReport(result);
-      toast.success(`Synchronisé : ${lines(result.lines.max)} pour Max, ${lines(result.lines.emma)} pour Emma`);
+      toast.success(`Synchronisé : ${perCharacter(result.lines)}`);
       await loadStatus();
       return true;
     } catch (error) {
