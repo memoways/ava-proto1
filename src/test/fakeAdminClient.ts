@@ -28,7 +28,7 @@ export const setFakeTable = (table: string, rows: Row[]): void => { tables.set(t
 export const fakeTable = (table: string): Row[] => structuredClone(tables.get(table) ?? []);
 /** Inserts and updates of this table also change its rows, for a page that reads again. `defaults`: columns the database fills on insert. */
 export const applyFakeWrites = (table: string, defaults: Row = {}): void => { applied.set(table, defaults); };
-/** Answer of a server function, by its name: database (`rpc`) or Edge. */
+/** Answer of a server function, by its name: database (`rpc`) or Edge. A function receives the arguments of a `rpc`. */
 export const setFakeAnswer = (name: string, data: unknown): void => { answers.set(name, data); };
 export const failFake = (name: string, message = "lecture refusée"): void => { failures.set(name, message); };
 export const fakeOtherWrites = (): OtherWrite[] => writes;
@@ -72,15 +72,17 @@ function query(table: string) {
   return builder;
 }
 
-const answer = async (name: string) => {
+const answer = async (name: string, args?: unknown) => {
   const message = failures.get(name);
-  return { data: message ? null : structuredClone(answers.get(name) ?? null), error: message ? { message } : null };
+  const found = answers.get(name);
+  const data = typeof found === "function" ? (found as (args?: unknown) => unknown)(args) : found;
+  return { data: message ? null : structuredClone(data ?? null), error: message ? { message } : null };
 };
 
 export const fakeAdminClient = {
   from: (table: string) => (table === "admin_settings" ? tolerant(table) : query(table)),
   rpc: (name: string, args: { p_environment_id: string }) => {
-    try { return answers.has(name) || failures.has(name) ? answer(name) : fakeSupabase.rpc(name, args); } catch { return answer(name); }
+    try { return answers.has(name) || failures.has(name) ? answer(name, args) : fakeSupabase.rpc(name, args); } catch { return answer(name); }
   },
   functions: { invoke: (name: string) => answer(name) },
   auth: {

@@ -15,6 +15,7 @@ const CHECKS: Record<string, string> = {
   "Prompt compilé": "Instructions du personnage",
   "Corpus RAG isolé": "Souvenirs séparés",
   "Phrase d’ouverture": "Phrase d’accueil",
+  "Avatar vidéo": "Choix vidéo (« Pas de vidéo » convient)",
   "Voix du fournisseur": "Voix du service",
   "Tests qualitatifs": "Tests de qualité",
   "Isolation des connaissances": "Connaissances séparées",

@@ -17,7 +17,6 @@ import { useRead } from "@/components/adminV2/useRead";
 import { useAdminEnvironment } from "@/contexts/AdminEnvironmentContext";
 import { adminSessionPath, adminTabPath } from "@/services/adminNavigation";
 import { adminV2TabPath } from "@/services/adminV2Menu";
-import { DEVICE_CLASSES, DEVICE_CLASS_LABELS } from "@/services/deviceClass";
 import { describeCurrentEffectiveVoice } from "@/services/effectiveVoiceCurrent";
 import type { EnvironmentId } from "@/services/environmentContext";
 import type { VideoBlock } from "@/services/festivalBudget";
@@ -26,10 +25,13 @@ import { DEFAULT_LOCALE, LOCALES, LOCALE_ADMIN_NAMES, type Locale } from "@/serv
 import { loadPosthogLatencyStats } from "@/services/posthogLatencyStats";
 import { sessionCharacterLabel } from "@/services/sessionCharacters";
 import type { OutputMode } from "@/services/streamingAvatar";
-import { DeviceResult, type Played } from "../devices/DeviceResult";
+import { checkName } from "../characters/RuntimeText";
+import type { Played } from "../devices/DeviceResult";
+import { loadCallSettings } from "./callReads";
+import { CharacterCalls, StationNotice } from "./CharacterCalls";
 import {
   checkSettingsReadable, countFeedbackToHandle, countGapsWithProduction, FEEDBACK_DAYS, incidentsOfTheDay, loadCharacterStates, loadLatestSessions,
-  loadTestModesNow,
+  loadTestModesNow, type CharacterState,
 } from "./cockpitReads";
 import { PublicPasswordCard } from "./PublicPasswordCard";
 
@@ -49,6 +51,7 @@ export default function CockpitPage({ outputMode }: { outputMode: OutputMode }) 
   const budget = useFestivalBudget();
   const seats = useConcurrencyLimits();
   const publication = useLocalePublication();
+  const characters = useRead(loadCharacterStates);
   return (
     <div className="adm2-stack" data-testid="cockpit-page">
       <p className="adm2-help">Environnement : <strong>{budget.environmentLabel}</strong>. Les places, le coût et les pannes sont relus toutes les 30 secondes.</p>
@@ -60,8 +63,8 @@ export default function CockpitPage({ outputMode }: { outputMode: OutputMode }) 
       </div>
       <div className="adm2-split adm2-split-side">
         <div className="adm2-stack">
-          <NextCall outputMode={outputMode} budget={budget} seats={seats} publication={publication} />
-          <Characters />
+          <NextCall outputMode={outputMode} budget={budget} seats={seats} publication={publication} characters={characters} />
+          <Characters {...characters} />
           <LatestSessions environmentId={environmentId} />
         </div>
         <div className="adm2-stack">
@@ -140,13 +143,16 @@ const BLOCKED: Record<VideoBlock, string> = {
   budget_reached: "l’enveloppe du festival est atteinte",
 };
 
-function NextCall({ outputMode, budget, seats, publication }: { outputMode: OutputMode; budget: Budget; seats: Seats; publication: Publication }) {
-  const { value, loading, catalogue, profiles } = useDeviceSettings();
+type Characters = { value: CharacterState[] | null; error: string | null };
+
+function NextCall({ outputMode, budget, seats, publication, characters }: { outputMode: OutputMode; budget: Budget; seats: Seats; publication: Publication; characters: Characters }) {
+  const { value, loading, catalogue, profiles } = useDeviceSettings({ everyone: true });
   const settings = useRead(checkSettingsReadable);
+  const calls = useRead(loadCallSettings);
   const waiting = loading || (!settings.value && !settings.error) || (!budget.report && !budget.error) || (!seats.occupancy && !seats.occupancyError);
   const partial = Boolean(budget.error || seats.occupancyError);
-  const played: Played = (device, character) => describeCurrentEffectiveVoice(device, character, profiles[character], {
-    deviceServices: value[device], catalogue, configuredOutput: outputMode,
+  const played: Played = (device, character) => describeCurrentEffectiveVoice(device, character, profiles[character] ?? null, {
+    deviceServices: value[device], catalogue, configuredOutput: outputMode, avatar: calls.value?.avatar,
   });
   const limits = seats.occupancy?.limits;
   const full = Boolean(limits?.enabled && seats.liveVideo >= limits.videoMax);
@@ -159,14 +165,12 @@ function NextCall({ outputMode, budget, seats, publication }: { outputMode: Outp
       {waiting ? <p className="adm2-help" role="status">Lecture…</p> : settings.error ? <p role="alert" className="adm2-notice">Réglages illisibles ({settings.error}).</p> : (
         <>
           {partial ? <p role="alert" className="adm2-notice">Places ou budget illisibles : un joueur peut avoir la voix là où la vidéo est annoncée.</p> : null}
-          <div className="adm2-trio">
-            {DEVICE_CLASSES.map((device) => (
-              <div key={device}><h3>{DEVICE_CLASS_LABELS[device]}</h3><DeviceResult device={device} played={played} forced={forced} /></div>
-            ))}
-          </div>
+          {!seats.loading && seats.value.enabled ? <StationNotice limits={seats.value} /> : null}
+          {characters.error || calls.error ? <p role="alert" className="adm2-notice">Personnages illisibles ({characters.error ?? calls.error}).</p>
+            : !characters.value || !calls.value ? <p className="adm2-help" role="status">Lecture…</p>
+            : <CharacterCalls characters={characters.value} ready={calls.value.ready} listed={calls.value.listed} played={played} forced={forced} />}
         </>
       )}
-      {limits?.enabled ? <p className="adm2-help">Places comptées : la vidéo est réservée aux stations, les autres joueurs appellent en voix.</p> : null}
       <div className="adm2-with-tip">
         <span>Langues ouvertes au public</span>
         {settings.error ? <span className="adm2-help">lecture impossible</span> : publication.loading || !settings.value ? <span className="adm2-help">Lecture…</span> : LOCALES.filter(isPublic).map((locale) => <span key={locale} className="adm2-tag adm2-tag-ok">{LOCALE_ADMIN_NAMES[locale]}</span>)}
@@ -176,8 +180,7 @@ function NextCall({ outputMode, budget, seats, publication }: { outputMode: Outp
   );
 }
 
-function Characters() {
-  const { value, error } = useRead(loadCharacterStates);
+function Characters({ value, error }: Characters) {
   return (
     <section className="adm2-card" aria-label="Personnages">
       <div className="adm2-card-head"><h2>Personnages</h2><Open tab="character-runtime">Ouvrir</Open></div>
@@ -189,7 +192,7 @@ function Characters() {
               <div>
                 <strong>{name}</strong>
                 <span className={active ? "adm2-tag adm2-tag-ok" : "adm2-tag"}>{active ? "Actif" : "Inactif"}</span>
-                {missing === null ? <p className="adm2-help">Vérification impossible</p> : missing.length ? <p className="adm2-help">Manque : {missing.join(", ")}</p> : null}
+                {missing === null ? <p className="adm2-help">Vérification impossible</p> : missing.length ? <p className="adm2-help">Manque : {missing.map(checkName).join(", ")}</p> : null}
               </div>
             </li>
           ))}

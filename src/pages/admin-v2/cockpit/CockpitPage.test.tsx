@@ -8,7 +8,9 @@ import { FESTIVAL_BUDGET_KEY, festivalDefaults } from "@/services/festivalBudget
 import type { Incident } from "@/services/incidentAlerts";
 import { getDefaultGameplaySettings, videoTriggerDefaults } from "@/services/settingsService";
 import { activeTestModes } from "@/components/admin/testModes/testModes";
+import { hashStationCode } from "@/services/conversationSeats";
 import CockpitPage from "./CockpitPage";
+import { notCallable } from "./callReads";
 import { incidentsOfTheDay } from "./cockpitReads";
 
 vi.mock("@/integrations/supabase/client", async () => ({ supabase: (await import("@/test/fakeAdminClient")).fakeAdminClient }));
@@ -33,6 +35,9 @@ describe("Cockpit", () => {
     setFakeAnswer("admin_conversation_occupancy", live([{ kind: "video" }, { kind: "voice" }, { kind: "voice" }]));
     setFakeAnswer("admin_incident_alerts", { settings: { enabled: true }, watching: true, lastError: null, incidents: [] });
     setFakeTable("sessions", [session]);
+    setFakeAnswer("get_published_active_characters", ["max", "emma", "ava", "leo"]);
+    setFakeAnswer("get_character_runtime_readiness_for_environment", ({ p_character_key: key }: { p_character_key: string }) =>
+      [{ character_key: key, ready: key === "max" || key === "emma" }]);
   });
   afterEach(cleanup);
 
@@ -72,11 +77,24 @@ describe("Cockpit", () => {
     await waitFor(() => expect(tile("Pannes, 24 heures")).toHaveTextContent("Pas de mesureAlertes éteintes : rien n’est surveillé"));
     expect(await screen.findByText("Modes de test : lecture impossible")).toBeInTheDocument();
     expect(await screen.findByText(/Réglages illisibles/)).toBeInTheDocument();
-    expect(screen.queryByTestId("device-result-tablet")).toBeNull();
+    expect(screen.queryByTestId("calls-max")).toBeNull();
     cleanup();
     setFakeAnswer("admin_incident_alerts", { settings: { enabled: true }, watching: true, lastError: "requête refusée", incidents: [] });
     renderAdmin(<CockpitPage outputMode="streaming_avatar" />);
     await waitFor(() => expect(tile("Pannes, 24 heures")).toHaveTextContent("La surveillance est en erreur : requête refusée"));
+  });
+
+  it("dit ce que chaque personnage aura, et que ce navigateur reste en voix sans être une station", async () => {
+    const limits = { enabled: true, videoMax: 2, voiceMax: 18, stations: [{ id: "s1", label: "Tablette", codeHash: await hashStationCode("code-de-la-station-1") }] };
+    setFakeRow("concurrency_limits", TEST_ENVIRONMENT, limits);
+    renderAdmin(<CockpitPage outputMode="streaming_avatar" />);
+    expect(await screen.findByText(/Ce navigateur n’est pas une station/)).toBeInTheDocument();
+    expect(await screen.findByTestId("calls-max")).toHaveTextContent("Max");
+    expect(screen.getByTestId("calls-leo")).toHaveTextContent("Pas appelableSon interrupteur « Actif » est éteint.");
+    cleanup();
+    localStorage.setItem("ava_station_code", "code-de-la-station-1");
+    renderAdmin(<CockpitPage outputMode="streaming_avatar" />);
+    expect(await screen.findByText(/Ce navigateur est la station « Tablette »/)).toBeInTheDocument();
   });
 
   it("porte le mot de passe du site, modifiable en production seulement", async () => {
@@ -114,6 +132,16 @@ describe("Cockpit", () => {
 });
 
 describe("lectures du Cockpit", () => {
+  it("n'ouvre Ava et Léo qu'avec leur interrupteur et la version publiée du Game Master", () => {
+    const state = (key: string, active: boolean, missing: string[] = []) => ({ key, name: key, portrait: null, active, missing });
+    expect(notCallable(state("max", true), true, [])).toBeNull();
+    // Switched on, but the game finds the profile unready: nobody can call, Max included.
+    expect(notCallable(state("max", true, ["Portrait"]), false, [])).toBe("Son profil est incomplet. Il manque : Portrait.");
+    expect(notCallable(state("leo", true), true, ["max", "emma"])).toBe("Absent de la version publiée du Game Master.");
+    expect(notCallable(state("leo", true), true, ["leo"])).toBeNull();
+    expect(notCallable(state("leo", false, ["Avatar vidéo"]), false, ["leo"])).toContain("Il manque : Choix vidéo (« Pas de vidéo » convient).");
+  });
+
   it("compte les pannes des dernières 24 heures et celles encore ouvertes", () => {
     const now = Date.parse("2026-12-24T12:00:00Z");
     const incident = (id: number, lastSeenAt: string, closedAt: string | null) => ({ id, lastSeenAt, closedAt }) as Incident;
