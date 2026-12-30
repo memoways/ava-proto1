@@ -1,3 +1,4 @@
+import { AVA_CHARACTER_KEYS, isCharacterKey } from "./characterRegistry";
 import { normalizeDeliveries } from "./responseDelivery";
 import { normalizeHandsFreeSettings } from "./handsFreeVoice";
 import type {
@@ -84,7 +85,7 @@ function sanitizeCharacterItems(raw: unknown, fallbackTurn: number): CharacterMe
     const candidate = entry as Partial<CharacterMemoryItemV2>;
     const text = memoryItemText(candidate.text);
     if (!text) continue;
-    if (candidate.sourceCharacter !== "max" && candidate.sourceCharacter !== "emma") continue;
+    if (!isCharacterKey(candidate.sourceCharacter)) continue;
     const sourceCharacter: RuntimeCharacter = candidate.sourceCharacter;
     const visibility = "private" as const;
     const visibleTo: RuntimeCharacter[] = [sourceCharacter];
@@ -252,7 +253,7 @@ function sanitizeCharacterStates(
   if (!raw || typeof raw !== "object") return {};
   const candidate = raw as Partial<Record<RuntimeCharacter, Partial<CharacterScopedMemory>>>;
   const result: Partial<Record<RuntimeCharacter, CharacterScopedMemory>> = {};
-  for (const character of ["max", "emma"] as RuntimeCharacter[]) {
+  for (const character of AVA_CHARACTER_KEYS) {
     const state = candidate[character];
     if (!state || typeof state !== "object") continue;
     const relationship = state.relationship && typeof state.relationship === "object"
@@ -539,7 +540,8 @@ export function filterConversationMemoryForCharacter(
   const scoped = memory.characterStates?.[character];
   const visibleItems = (memory.characterItems ?? []).filter((item) => item.sourceCharacter === character);
   const asItems = (items: ConversationMemoryItem[]) => items;
-  if (character === "emma") {
+  // The fields outside `characterStates` are Max's former memory: nobody else inherits them.
+  if (character !== "max") {
     return {
       ...memory,
       characterStates: scoped ? { [character]: scoped } : {},

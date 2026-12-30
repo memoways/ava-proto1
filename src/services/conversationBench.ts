@@ -14,7 +14,8 @@
 import { measureReply, type ReplayTurnInput, type ReplyMeasure } from "@/services/callReplay";
 import { projectDeliveredConversation } from "@/services/responseDelivery";
 import type { ConversationMessage, ExperienceDirectorConfig, GmInjectedToCharacter } from "@/types";
-import type { ConversationMemoryV1, RuntimeCharacter } from "@/types/conversationMemory";
+import type { ConversationMemoryV1 } from "@/types/conversationMemory";
+import { isWrittenCharacter, type WrittenCharacter } from "@/services/characterSettings";
 
 export const CONVERSATION_BENCH_VERSION = "2026-12-07.1";
 
@@ -66,7 +67,7 @@ export interface BenchExpectation {
 export interface BenchScenario {
   id: string;
   kind: BenchKind;
-  character: RuntimeCharacter;
+  character: WrittenCharacter;
   source: { env: string; session: string; turn: number; startedAt: string };
   expect: BenchExpectation;
   userMessage: string;
@@ -121,6 +122,7 @@ export function scenarioFromReplayTurn(input: {
   sessionMeta: BenchScenario["session"];
 }): BenchScenario {
   const { turn } = input;
+  if (!isWrittenCharacter(turn.character)) throw new Error(`Banc : scénarios de Max et d'Emma seulement (${turn.character})`);
   return {
     id: input.id,
     kind: input.kind,
@@ -297,13 +299,13 @@ export interface BenchJudgeVerdict {
 export const BENCH_JUDGE_MAX = 6;
 export const benchJudgeTotal = (verdict: BenchJudgeVerdict) => verdict.answers + verdict.inCharacter + verdict.faithful;
 
-const characterName = (character: RuntimeCharacter) => (character === "max" ? "Max" : "Emma");
+const characterName = (character: WrittenCharacter) => (character === "max" ? "Max" : "Emma");
 
 /** The written grid (docs/plan_banc_conversation.md, « Grille du juge »). */
 export function buildBenchJudgePrompt(scenario: BenchScenario, reply: string): string {
   const name = characterName(scenario.character);
   const recent = projectDeliveredConversation(scenario.history).slice(-6)
-    .map((message) => `${message.role === "user" ? "Joueur" : characterName(message.role as RuntimeCharacter)} : ${message.content.trim()}`)
+    .map((message) => `${message.role === "user" ? "Joueur" : characterName(message.role as WrittenCharacter)} : ${message.content.trim()}`)
     .join("\n");
   const souvenirs = (scenario.souvenirs ?? []).map((souvenir) => `### ${souvenir.label}\n${souvenir.content.trim()}`).join("\n\n");
   return [
@@ -363,7 +365,7 @@ export interface BenchReply {
 export interface BenchScenarioResult {
   id: string;
   kind: BenchKind;
-  character: RuntimeCharacter;
+  character: WrittenCharacter;
   question: string;
   origin: BenchReply;
   runs: BenchReply[];

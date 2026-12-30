@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { RuntimeCharacter } from "@/types";
+import type { WrittenCharacter } from "@/services/characterSettings";
 import type { CallLine } from "./replyTics";
 import { buildNaturalnessJudgePrompt, buildNaturalnessTranscript, naturalnessScore, parseNaturalnessJudgeResponse, summarizeNaturalness } from "./evalJudgeNaturalness";
 
-const line = (character: RuntimeCharacter, text: string, question = "", kind: CallLine["kind"] = "reply"): CallLine =>
+const line = (character: WrittenCharacter, text: string, question = "", kind: CallLine["kind"] = "reply"): CallLine =>
   ({ character, text, question, kind, turn: 1, timestamp: 0 });
 const both = buildNaturalnessTranscript([line("max", "Allô.", "", "opening"), line("max", "Bof.", "Ça va ?"), line("emma", "Non.", "Et toi ?")]);
 const notes = { sounds_human: 4, surprises: 2, own_viewpoint: 3, distinct_voice: 1 };

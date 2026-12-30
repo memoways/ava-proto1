@@ -8,7 +8,7 @@
  *   it is read from `video_triggers.transcription`; only who says which line is kept,
  *   because the transcription's « Voix 1 / Voix 2 » are not always right.
  */
-import type { RuntimeCharacter } from "@/types";
+import type { WrittenCharacter } from "@/services/characterSettings";
 import type { CallLine } from "./replyTics";
 
 /** M: Max, E: Emma, other letters: someone else, read as the person they are talking to. */
@@ -41,7 +41,7 @@ export function transcriptionLines(transcription: string): string[] {
 }
 
 /** One character's side of every scene they speak in, the other people's words as questions. `transcriptions`: by `sceneKey`. */
-export function buildHumanControl(character: RuntimeCharacter, transcriptions: ReadonlyMap<string, string>): { lines: CallLine[]; missing: string[] } {
+export function buildHumanControl(character: WrittenCharacter, transcriptions: ReadonlyMap<string, string>): { lines: CallLine[]; missing: string[] } {
   const own = character === "max" ? "M" : "E";
   const lines: CallLine[] = [];
   const missing: string[] = [];

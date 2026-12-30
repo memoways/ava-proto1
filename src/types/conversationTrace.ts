@@ -1,3 +1,4 @@
+import type { RuntimeCharacter } from "./conversationMemory";
 import type { ConversationMemoryV1 } from "./conversationMemory";
 import type { ConversationMessage, MaxTurnKnowledgeContext } from "./index";
 
@@ -158,7 +159,7 @@ export interface ConversationTurnTraceV1 {
     turnIndex: number;
     characterName: string;
     /** Immutable runtime attribution; optional only for archived traces. */
-    characterKey?: "max" | "emma";
+    characterKey?: RuntimeCharacter;
     characterId?: string;
     notionPageId?: string;
     environmentId?: string;

@@ -1,3 +1,4 @@
+import { isCharacterKey } from './characterRegistry';
 import { HANDOFF_DEPENDENCY_TIMEOUT_MS } from './handoffCoordinator';
 import { supabase } from '@/integrations/supabase/client';
 import { ensureGameAuth } from './gameAuth';
@@ -24,7 +25,7 @@ export async function readHandoffSnapshot(sessionId: string): Promise<HandoffSna
     .eq('id', sessionId).is('ended_at', null).abortSignal(AbortSignal.timeout(HANDOFF_DEPENDENCY_TIMEOUT_MS)).single();
   if (error) throw error;
   if (data?.resume_expires_at && Date.parse(data.resume_expires_at) <= Date.now()) throw new Error('Le délai technique de reprise est expiré.');
-  if (!data || (data.active_character !== 'max' && data.active_character !== 'emma')) throw new HandoffConflictError();
+  if (!data || !isCharacterKey(data.active_character)) throw new HandoffConflictError();
   return { ...data, active_character: data.active_character, handoff_count: data.handoff_count ?? 0,
     conversation_log: Array.isArray(data.conversation_log) ? data.conversation_log as unknown as ConversationMessage[] : [] };
 }

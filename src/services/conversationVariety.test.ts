@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { RuntimeCharacter } from "@/types";
+import type { WrittenCharacter } from "@/services/characterSettings";
 import type { CallLine } from "./replyTics";
 import { aiFormulasOf, CROSS_CALL_WINDOW, formatVarietyReport, measureVariety, replyStart, voiceDistance, type VarietyCall } from "./conversationVariety";
 
-const line = (character: RuntimeCharacter, text: string, kind: CallLine["kind"] = "reply"): CallLine =>
+const line = (character: WrittenCharacter, text: string, kind: CallLine["kind"] = "reply"): CallLine =>
   ({ character, text, kind, turn: kind === "reply" ? 1 : 0, question: "", timestamp: 0 });
 const call = (index: number, lines: CallLine[]): VarietyCall => ({ env: "sandbox-ulrich", session: `s${index}`, startedAt: index, lines });
 
@@ -52,7 +52,7 @@ describe("conversationVariety", () => {
 
   it("tells two voices apart, and not the same voice twice", () => {
     const own = { max: "Bof, moi la neige, les bottes trempées, j'avance.", emma: "Écoutez, doucement, votre silence pèse tellement ici." };
-    const build = (texts: Record<RuntimeCharacter, string>) => Array.from({ length: 6 }, (_, index) =>
+    const build = (texts: Record<WrittenCharacter, string>) => Array.from({ length: 6 }, (_, index) =>
       call(index, Array.from({ length: 5 }, () => [line("max", texts.max), line("emma", texts.emma)]).flat()));
     const distinct = voiceDistance(build(own))!;
     expect(distinct.attribution).toBe(1);

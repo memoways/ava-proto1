@@ -1,4 +1,4 @@
-import type { RuntimeCharacter } from "@/types";
+import type { WrittenCharacter } from "@/services/characterSettings";
 import { detectReplyTics, ngrams, normalizeTicText, spokenWords, type CallLine, type ReplyTicKey } from "./replyTics";
 
 /**
@@ -49,7 +49,7 @@ export interface VarietyCall {
 export interface Rate { count: number; total: number }
 export const rateOf = (value: Rate): number | null => (value.total ? value.count / value.total : null);
 
-export interface SharedFormula { run: string; calls: number; characters: RuntimeCharacter[] }
+export interface SharedFormula { run: string; calls: number; characters: WrittenCharacter[] }
 
 export interface CharacterVariety {
   replies: number;
@@ -69,7 +69,7 @@ export interface CharacterVariety {
 export interface ConversationVariety {
   version: string;
   calls: number;
-  byCharacter: Record<RuntimeCharacter, CharacterVariety>;
+  byCharacter: Record<WrittenCharacter, CharacterVariety>;
   /** Distance between the two voices; null when one character has too few calls. */
   voices: VoiceDistance | null;
   /** Runs heard in the most distinct calls. */
@@ -85,11 +85,11 @@ export interface VoiceDistance {
   similarity: number;
   /** Same closeness between two halves of one character's own calls: the value two identical voices would give. */
   selfSimilarity: number;
-  replies: Record<RuntimeCharacter, number>;
+  replies: Record<WrittenCharacter, number>;
 }
 
-const CHARACTERS: RuntimeCharacter[] = ["max", "emma"];
-const other = (character: RuntimeCharacter): RuntimeCharacter => (character === "max" ? "emma" : "max");
+const CHARACTERS: WrittenCharacter[] = ["max", "emma"];
+const other = (character: WrittenCharacter): WrittenCharacter => (character === "max" ? "emma" : "max");
 const repliesOf = (call: VarietyCall) => call.lines.filter((line) => line.kind === "reply" && line.text.trim());
 
 export function replyStart(text: string): string {
@@ -162,11 +162,11 @@ export function voiceDistance(calls: VarietyCall[]): VoiceDistance | null {
   for (const character of CHARACTERS) {
     for (const call of texts[character]) {
       const held = countWords(call);
-      const profile = (who: RuntimeCharacter) => (word: string) => (all[who].get(word) ?? 0) - (who === character ? held.get(word) ?? 0 : 0);
+      const profile = (who: WrittenCharacter) => (word: string) => (all[who].get(word) ?? 0) - (who === character ? held.get(word) ?? 0 : 0);
       const sizes = Object.fromEntries(CHARACTERS.map((who) => {
         const total = [...all[who].values()].reduce((sum, n) => sum + n, 0);
         return [who, who === character ? total - [...held.values()].reduce((sum, n) => sum + n, 0) : total];
-      })) as Record<RuntimeCharacter, number>;
+      })) as Record<WrittenCharacter, number>;
       const vocabulary = new Set([...all.max.keys(), ...all.emma.keys()]).size;
       const mine = profile(character);
       const theirs = profile(other(character));
@@ -181,7 +181,7 @@ export function voiceDistance(calls: VarietyCall[]): VoiceDistance | null {
   }
 
   // Closeness: halves of alternate calls, all cut to the same number of replies.
-  const half = (character: RuntimeCharacter, parity: number) => texts[character].filter((_, index) => index % 2 === parity).flat();
+  const half = (character: WrittenCharacter, parity: number) => texts[character].filter((_, index) => index % 2 === parity).flat();
   const halves = { max: [half("max", 0), half("max", 1)], emma: [half("emma", 0), half("emma", 1)] };
   const size = Math.min(...CHARACTERS.flatMap((character) => halves[character].map((list) => list.length)));
   const sample = (list: string[]) => countWords(Array.from({ length: size }, (_, index) => list[Math.floor(index * list.length / size)]));
@@ -196,7 +196,7 @@ export function voiceDistance(calls: VarietyCall[]): VoiceDistance | null {
 }
 
 /** Most shared runs, overlapping ones merged into the first listed. */
-function topFormulas(index: Map<string, { calls: Set<string>; characters: Set<RuntimeCharacter> }>, limit: number, merge: boolean): SharedFormula[] {
+function topFormulas(index: Map<string, { calls: Set<string>; characters: Set<WrittenCharacter> }>, limit: number, merge: boolean): SharedFormula[] {
   const ranked = [...index.entries()].filter(([, value]) => value.calls.size >= 2)
     .sort((a, b) => b[1].calls.size - a[1].calls.size || a[0].localeCompare(b[0]));
   const out: SharedFormula[] = [];
@@ -218,13 +218,13 @@ export function measureVariety(input: VarietyCall[], topLimit = 15): Conversatio
     replies: 0, sameStart: { count: 0, total: 0 }, repeatedInCall: { count: 0, total: 0 }, repeatedAcrossCalls: { count: 0, total: 0 },
     borrowedFromOther: { count: 0, total: 0 }, aiFormula: { count: 0, total: 0 }, aiFormulasPerReply: 0,
   });
-  const byCharacter: Record<RuntimeCharacter, CharacterVariety> = { max: empty(), emma: empty() };
+  const byCharacter: Record<WrittenCharacter, CharacterVariety> = { max: empty(), emma: empty() };
   const formulaTotals = { max: 0, emma: 0 };
-  const pastCalls: Record<RuntimeCharacter, Array<Set<string>>> = { max: [], emma: [] };
-  const runIndex = new Map<string, { calls: Set<string>; characters: Set<RuntimeCharacter> }>();
-  const startIndex = new Map<string, { calls: Set<string>; characters: Set<RuntimeCharacter> }>();
-  const remember = (index: typeof runIndex, key: string, call: string, character: RuntimeCharacter) => {
-    const entry = index.get(key) ?? { calls: new Set<string>(), characters: new Set<RuntimeCharacter>() };
+  const pastCalls: Record<WrittenCharacter, Array<Set<string>>> = { max: [], emma: [] };
+  const runIndex = new Map<string, { calls: Set<string>; characters: Set<WrittenCharacter> }>();
+  const startIndex = new Map<string, { calls: Set<string>; characters: Set<WrittenCharacter> }>();
+  const remember = (index: typeof runIndex, key: string, call: string, character: WrittenCharacter) => {
+    const entry = index.get(key) ?? { calls: new Set<string>(), characters: new Set<WrittenCharacter>() };
     entry.calls.add(call);
     entry.characters.add(character);
     index.set(key, entry);
@@ -233,7 +233,7 @@ export function measureVariety(input: VarietyCall[], topLimit = 15): Conversatio
 
   for (const call of calls) {
     const key = `${call.env}/${call.session}`;
-    const said: Record<RuntimeCharacter, Array<{ start: string; runs: Set<string> }>> = { max: [], emma: [] };
+    const said: Record<WrittenCharacter, Array<{ start: string; runs: Set<string> }>> = { max: [], emma: [] };
     for (const line of repliesOf(call)) {
       const stats = byCharacter[line.character];
       const runs = ngrams(line.text, RUN_WORDS);
@@ -274,7 +274,7 @@ export function measureVariety(input: VarietyCall[], topLimit = 15): Conversatio
 
 const percent = (value: number | null) => (value === null ? "–" : `${Math.round(value * 100)} %`);
 const cell = (rate: Rate) => (rate.total ? `${percent(rateOf(rate))} (${rate.count}/${rate.total})` : "–");
-const NAMES: Record<RuntimeCharacter, string> = { max: "Max", emma: "Emma" };
+const NAMES: Record<WrittenCharacter, string> = { max: "Max", emma: "Emma" };
 
 export function formatVarietyReport(input: { title: string; date: string; corpus: string[]; variety: ConversationVariety; notes?: string[] }): string {
   const { variety } = input;

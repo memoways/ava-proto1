@@ -23,7 +23,7 @@ import { DEVICE_CLASSES, type DeviceClass } from "../deviceClass";
 import { loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting } from "../environmentContext";
 import type { STTProviderId } from "../stt/types";
 import type { TTSProviderId } from "../tts/types";
-import { PREPARED_CHARACTERS, settingCharacter, type PerCharacter } from "../characterSettings";
+import { PREPARED_CHARACTERS, settingCharacter, type PerCharacter, type WrittenCharacter } from "../characterSettings";
 import { DEFAULT_LOCALE, LOCALES, isLocale, parseLocaleTag, type Locale } from "./locales";
 import { emptyLocaleAvatar, normalizeLocaleAvatar, type LocaleAvatarSettings } from "./avatars";
 
@@ -33,7 +33,7 @@ export const LOCALE_STT_PROVIDERS: readonly STTProviderId[] = ["deepgram", "asse
 export const LOCALE_TTS_ENGINES: readonly TTSProviderId[] = ["elevenlabs", "gradium", "fish", "inworld", "cartesia"];
 
 /** The characters the game makes speak today (Ava and Léo can be prepared: `characterSettings.ts`). */
-export type LocaleVoiceCharacter = "max" | "emma";
+export type LocaleVoiceCharacter = WrittenCharacter;
 export const LOCALE_VOICE_CHARACTERS: readonly LocaleVoiceCharacter[] = ["max", "emma"];
 
 export interface LocaleSTTServices {

@@ -7,6 +7,7 @@
  * Le cadre institutionnel (pourquoi l'appel a lieu) reste distinct de l'état
  * relationnel propre à chaque personnage (directive relationnelle).
  */
+import { isCharacterKey } from './characterRegistry';
 import type { ConversationMessage, ExperienceFrameConfig, FilmAnswer } from "@/types";
 import { characterDisplayName } from './characterConversation';
 import { ESTABLISHED_FACTS_DEFAULT } from './establishedFacts';
@@ -92,7 +93,7 @@ export function buildExperienceFrame(input: ExperienceFrameInput): ExperienceFra
   // share it identically with GM and character without enabling sandbox rules.
   const filmContext = path ? `Choix initial du joueur — film : ${input.filmAnswer}.` : "";
   const transfer = input.callTransfer;
-  const source = transfer && (transfer.from === 'emma' || transfer.from === 'max') ? characterDisplayName(transfer.from) : null;
+  const source = transfer && isCharacterKey(transfer.from) ? characterDisplayName(transfer.from) : null;
   const transferContext = source ? `CONTINUITÉ DE L'APPEL : cet appel t'a été ${transfer?.returning ? 'repassé' : 'passé'} par ${source}. Tu sais qu'une discussion était en cours : tu as seulement perçu sa voix, sans connaître ses mots ni les confidences échangées. ${transfer?.returning ? 'Reprends ta propre conversation avec cet interlocuteur et tes seuls souvenirs.' : 'Accueille cet interlocuteur comme un appel transféré, sans prétendre déjà le connaître.'} Ne rejoue pas l'accueil d'un appel initial et ne répète pas l'annonce du transfert à chaque tour.` : '';
   // Like the film answer, the present of the call is factual context shared
   // identically by the character and the GM, whatever the editorial frame.

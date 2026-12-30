@@ -1,3 +1,4 @@
+import { AVA_CHARACTER_KEYS } from "@/services/characterRegistry";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import type {
@@ -47,7 +48,7 @@ export interface ResumablePRD4Session {
   triggers_activated: string[];
   diagnostic_trace_enabled: boolean;
   gm_post_turn_log: PRD4PostTurnEvaluation[];
-  active_character: "max" | "emma";
+  active_character: RuntimeCharacter;
   orchestration_version_id: string | null;
   pending_handoff: Json | null;
   handoff_count: number;
@@ -241,7 +242,7 @@ function overlayDeliveries(sessionId: string, memory: ConversationMemoryV1): Con
   const overlay = pendingDeliveries.get(sessionId);
   if (!overlay) return memory;
   const merged = { ...memory.deliveryByCharacter };
-  for (const character of ['max', 'emma'] as const) {
+  for (const character of AVA_CHARACTER_KEYS) {
     if (!(merged[character]?.length || overlay[character]?.length)) continue;
     const byId = new Map((merged[character] ?? []).map(r => [r.turnId, r]));
     for (const receipt of overlay[character] ?? []) byId.set(receipt.turnId, receipt);

@@ -161,7 +161,7 @@ export async function updatePRD4StreamingAvatar(
 export async function updatePRD4ExperienceState(
   sessionId: string,
   payload: {
-    activeCharacter?: "max" | "emma";
+    activeCharacter?: RuntimeCharacter;
     pendingHandoff?: { reason: string; proposalGuidance: string; targetCharacter?: RuntimeCharacter } | null;
     handoffCount?: number;
     characterPromptVersions?: Record<string, string>;

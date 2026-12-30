@@ -12,6 +12,7 @@
  * has a list written in the back-office, the same call may instead pick one of
  * them, sent word for word. A missing essential information keeps priority.
  */
+import { displayNameForCharacter } from "@/services/characterRegistry";
 import type { ConversationalDimensionKey, ConversationalSessionContext } from "@/types";
 import { COVERAGE_POINTS, FILM_SCENES_ASPECT, SECONDARY_ASPECTS } from "./conversationalQuestionnaire";
 import { followUpAboutUnseenVideo } from "./questionnaireVideoQuestions";
@@ -77,7 +78,7 @@ export function describeContextForFollowUp(context: ConversationalSessionContext
   else facts.push("Appel : voix seule, sans avatar.");
   facts.push(context.hands_free ? "Micro : mains libres." : "Micro : appuyer pour parler.");
   if (context.film) facts.push(context.film === "pas_vu" ? "Le film n'a pas été vu avant l'expérience." : "Le film a été vu avant l'expérience.");
-  const names = context.characters_called.map((c) => (c === "max" ? "Max" : "Emma"));
+  const names = context.characters_called.map(displayNameForCharacter);
   if (names.length) facts.push(`Personnages entendus : ${names.join(" et ")}.`);
   if (context.handoffs.length) facts.push("La conversation est passée d'un personnage à l'autre.");
   return facts;

@@ -9,7 +9,7 @@
  * `hydrateExperienceSettings()` for the player, and by the admin page).
  */
 import type { OutputModeReason } from "./callOutputMode";
-import type { SettingCharacter } from "./characterSettings";
+import type { SettingCharacter, WrittenCharacter } from "./characterSettings";
 import { resolveCallVideo } from "./callVideoRouting";
 import type { DeviceClass } from "./deviceClass";
 import { deviceVoiceChoice, type DeviceServiceSettings } from "./deviceServices";
@@ -21,7 +21,7 @@ import type { OutputMode, StreamingAvatarProviderId, StreamingAvatarSettings } f
 import { inworldLanguage, resolveLocaleVoice, serviceLanguageCode, type LocaleServicesSettings } from "./locale/services";
 import type { Locale } from "./locale/locales";
 
-export type VoiceCharacter = "max" | "emma";
+export type VoiceCharacter = WrittenCharacter;
 
 /** Where the played voice comes from. */
 export type EffectiveVoiceSource =

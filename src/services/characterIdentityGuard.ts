@@ -1,5 +1,5 @@
 import type { RuntimeCharacter } from "@/types";
-import { AVA_CHARACTER_REGISTRY, displayNameForCharacter } from "@/services/characterRegistry";
+import { AVA_CHARACTER_REGISTRY, displayNameForCharacter, foldCharacterName } from "@/services/characterRegistry";
 import { normalizeCharacterNames } from "@/services/characterNames";
 import { getLexicon } from "@/services/lexicon";
 import { sayCharacterLine } from "@/services/locale/characterLines";
@@ -57,8 +57,7 @@ export function assertCharacterExecutionContext(
   if (!context.promptUpdatedAt.trim() || Number.isNaN(Date.parse(context.promptUpdatedAt))) {
     throw new Error("Character execution context has an invalid prompt version");
   }
-  const expectedFirstName = context.characterKey.toLocaleLowerCase("fr");
-  if (context.displayName.trim().toLocaleLowerCase("fr").split(/\s+/)[0] !== expectedFirstName) {
+  if (foldCharacterName(context.displayName).split(/\s+/)[0] !== context.characterKey) {
     throw new Error("Character execution context identity is inconsistent");
   }
 }

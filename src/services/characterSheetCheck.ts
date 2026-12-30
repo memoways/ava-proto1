@@ -5,7 +5,7 @@ import { toCharacterExecutionContext } from "@/services/characterIdentityGuard";
 import { CHARACTER_PROMPT_FIELDS, clearCharacterPromptCache, loadCharacterPrompt } from "@/services/characterPromptService";
 import { buildLongTurnSimulation, LONG_TURN_HISTORY_CHARS } from "@/services/characterReceivedSimulation";
 import { loadReferenceBlocks, loadReferenceLinesSettings, type ReferenceBlocks } from "@/services/characterReferenceLines";
-import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
+import { AVA_CHARACTER_REGISTRY, foldCharacterName, type CharacterKey } from "@/services/characterRegistry";
 import { loadSheetCompressionSettings, sheetCompressionFor } from "@/services/characterSheetCompression";
 import { getCharacterRuntimeReadiness } from "@/services/experienceOrchestration";
 import { DEFAULT_LOCALE } from "@/services/locale/locales";
@@ -29,7 +29,7 @@ export interface SheetCheck {
   requestChars: number | null;
   maxChars: number;
 }
-export type PlayableKey = "max" | "emma";
+export type PlayableKey = CharacterKey;
 
 /** From this share of the server limit, the check warns: a next sheet could go over. */
 const NEAR_LIMIT_SHARE = 0.8;
@@ -41,7 +41,7 @@ const PLAYABLE = AVA_CHARACTER_REGISTRY.entries.filter((entry) => entry.availabi
 
 /** `Max Lorenzo` → `max`; null for a character the player cannot call. */
 export function playableKey(name: string | null | undefined): PlayableKey | null {
-  const first = name?.trim().split(/\s+/)[0]?.toLocaleLowerCase("fr");
+  const first = foldCharacterName(name ?? "").split(/\s+/)[0];
   return PLAYABLE.find((entry) => entry.key === first)?.key ?? null;
 }
 

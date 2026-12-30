@@ -1,4 +1,6 @@
 /** PRD4 — Écran 8 : Conversation avec Max (toggle-to-talk, fond Max plein écran) */
+import { neutralPortrait } from "./neutralPortrait";
+import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Mic, Square, PhoneOff, Loader2, VideoOff, Phone } from "lucide-react";
 import maxLarge from "@/assets/characters/max-large.jpg";
@@ -47,17 +49,17 @@ interface Props {
   attachAvatarMedia?: (element: HTMLMediaElement | null) => void;
   /** "contain" shows the whole provider frame (LemonSlice); default crops to fill the screen. */
   avatarVideoFit?: "cover" | "contain";
-  activeCharacter: "max" | "emma";
+  activeCharacter: RuntimeCharacter;
   /** Character the live video room was opened for (Max unless another one is linked). */
-  avatarCharacter?: "max" | "emma";
+  avatarCharacter?: RuntimeCharacter;
   portraitUrl?: string | null;
   /**
    * Call shortcut: characters the player may call next (active, ready, never called in the session,
    * not the one on the line). Empty before the exchange threshold: nothing is shown.
    */
-  shortcutCharacters?: Array<"max" | "emma">;
+  shortcutCharacters?: RuntimeCharacter[];
   /** A click closes this call normally, then opens the chosen character's call screen. */
-  onCallCharacter?: (character: "max" | "emma") => void;
+  onCallCharacter?: (character: RuntimeCharacter) => void;
   /** A cinematic is announced: no new turn and no interruption until it is over. */
   inputHeld?: boolean;
   /** A cinematic is coming: discreet capsule under the characters, with « Ignorer ». */
@@ -247,8 +249,8 @@ const ConversationScreen = ({
   const displayName = displayNameForCharacter(activeCharacter);
   const uiText = useUiText();
   const name = { name: displayName };
-  const portrait = portraitUrl ?? (activeCharacter === "emma" ? emmaAvatar : maxAvatar);
-  const backgroundPortrait = portraitUrl ?? (activeCharacter === "emma" ? emmaAvatar : maxLarge);
+  const portrait = portraitUrl ?? (activeCharacter === "max" ? maxAvatar : activeCharacter === "emma" ? emmaAvatar : neutralPortrait(activeCharacter));
+  const backgroundPortrait = portraitUrl ?? (activeCharacter === "max" ? maxLarge : activeCharacter === "emma" ? emmaAvatar : neutralPortrait(activeCharacter));
   const shortcutControls = shortcutCharacters.length > 0 && onCallCharacter ? (
     <div data-testid="call-shortcuts" className="flex w-full flex-col items-stretch gap-2">
       {shortcutCharacters.map(target => {
@@ -265,7 +267,7 @@ const ConversationScreen = ({
               "border-accent bg-accent/15 text-foreground transition-colors hover:bg-accent/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent",
             )}
           >
-            <img src={target === "max" ? maxAvatar : emmaAvatar} alt="" className="h-8 w-8 shrink-0 rounded-full border border-border object-cover" />
+            <img src={target === "max" ? maxAvatar : target === "emma" ? emmaAvatar : neutralPortrait(target)} alt="" className="h-8 w-8 shrink-0 rounded-full border border-border object-cover" />
             <span className="min-w-0 pr-1">
               <span className="block text-xs font-medium leading-none">{uiText("conversation.callCharacter", { name: targetName })}</span>
               <span className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-accent">

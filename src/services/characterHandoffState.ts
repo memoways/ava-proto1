@@ -1,3 +1,4 @@
+import { isCharacterKey } from './characterRegistry';
 import type { RuntimeCharacter } from '@/types';
 
 /**
@@ -25,7 +26,7 @@ export function parseHandoffState(raw: unknown): HandoffState | null {
   if (!raw || typeof raw !== 'object') return null;
   const s = raw as HandoffState;
   if (s.schemaVersion !== 2 || typeof s.state !== 'string' || typeof s.revision !== 'string' || !s.revision
-    || typeof s.sessionId !== 'string' || !['max', 'emma'].includes(s.sourceCharacter)
+    || typeof s.sessionId !== 'string' || !isCharacterKey(s.sourceCharacter)
     || typeof s.orchestrationVersionId !== 'string' || typeof s.turnId !== 'string'
     || !Number.isSafeInteger(s.turnIndex) || s.turnIndex < 1) return null;
   if (s.sourceCallId !== undefined && (typeof s.sourceCallId !== 'string' || !s.sourceCallId || s.sourceCallId.length > 200)) return null;

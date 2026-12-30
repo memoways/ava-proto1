@@ -3,6 +3,8 @@
  * A countdown says about when to call again; the server is asked every few seconds, since a
  * conversation can end earlier. Nothing is reserved: the first to call gets the line.
  */
+import { neutralPortrait } from "./neutralPortrait";
+import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { useEffect, useRef, useState } from "react";
 import { Phone } from "lucide-react";
 import maxImg from "@/assets/characters/max.jpg";
@@ -13,7 +15,7 @@ import { displayNameForCharacter } from "@/services/characterRegistry";
 import type { LineStatus } from "@/services/conversationSeats";
 
 interface Props {
-  character: "max" | "emma";
+  character: RuntimeCharacter;
   portraitUrl?: string | null;
   /** Estimated wait given with the refusal. */
   retryAfterSeconds: number;
@@ -34,7 +36,7 @@ function clock(seconds: number): string {
 const LineBusyScreen = ({ character, portraitUrl, retryAfterSeconds, checkLine, onCall, onBack }: Props) => {
   const uiText = useUiText();
   const name = displayNameForCharacter(character);
-  const portrait = portraitUrl ?? (character === "emma" ? emmaImg : maxImg);
+  const portrait = portraitUrl ?? (character === "max" ? maxImg : character === "emma" ? emmaImg : neutralPortrait(character));
   const [readyAt, setReadyAt] = useState(() => Date.now() + retryAfterSeconds * 1000);
   const [now, setNow] = useState(() => Date.now());
   const [line, setLine] = useState<"busy" | "free" | "unknown">("busy");

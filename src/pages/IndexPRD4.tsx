@@ -320,7 +320,7 @@ const MIC_HOLD_RELEASE_DELAY_MS = 6_000;
  * Diffusion › Appareils, voice from the TTS Config catalogue); unchanged when
  * the device keeps the character's voice.
  */
-async function getCharacterRuntimeProfile(character: "max" | "emma"): Promise<CharacterRuntimeReadiness | null> {
+async function getCharacterRuntimeProfile(character: RuntimeCharacter): Promise<CharacterRuntimeReadiness | null> {
   const [profile, services] = await Promise.all([getCharacterRuntimeReadiness(character), deviceServicesReady()]);
   if (!profile) return null;
   const device = getDeviceClass();
@@ -1299,10 +1299,9 @@ const IndexPRD4 = () => {
     sheetCompressionRef.current = getSheetCompressionSettings();
     referenceBlocksRef.current = startReferenceBlocks(getSessionLocale());
     // Character profiles for the session record: requested now, never awaited before the call.
-    const recordProfiles = Promise.all([
-      getCharacterRuntimeProfile("max").catch(() => null),
-      getCharacterRuntimeProfile("emma").catch(() => null),
-    ]);
+    const recordCharacters: RuntimeCharacter[] = startingCharacter === "max" || startingCharacter === "emma"
+      ? ["max", "emma"] : ["max", "emma", startingCharacter];
+    const recordProfiles = Promise.all(recordCharacters.map(character => getCharacterRuntimeProfile(character).catch(() => null)));
     const { outputSettings, configuredAvatarSettings, deviceClass, deviceSettings, sessionLocale, localeServices,
       mode: resolvedMode, reason: resolvedReason, avatar: avatarSettings, localeAvatar } = await resolveCallOutput(startingCharacter);
 
@@ -1331,10 +1330,10 @@ const IndexPRD4 = () => {
     const recordLlm = getLLMSettings();
     // French keeps its record unchanged; another language is described with its services.
     const recordLocale = sessionLocale === DEFAULT_LOCALE ? {} : { locale: sessionLocale, localeServices };
-    const describeVoices = ([maxProfile, emmaProfile]: Awaited<typeof recordProfiles>) => ({
-      max: describeCurrentEffectiveVoice(deviceClass, "max", maxProfile, { deviceServices: deviceSettings, configuredOutput: outputSettings.mode, avatar: configuredAvatarSettings, ...recordLocale }),
-      emma: describeCurrentEffectiveVoice(deviceClass, "emma", emmaProfile, { deviceServices: deviceSettings, configuredOutput: outputSettings.mode, avatar: configuredAvatarSettings, ...recordLocale }),
-    });
+    const describeVoices = (profiles: Awaited<typeof recordProfiles>) => Object.fromEntries(recordCharacters.map((character, index) => [
+      character,
+      describeCurrentEffectiveVoice(deviceClass, character, profiles[index], { deviceServices: deviceSettings, configuredOutput: outputSettings.mode, avatar: configuredAvatarSettings, ...recordLocale }),
+    ])) as unknown as Parameters<typeof buildSessionEffectiveSettings>[0]["voices"];
     const sid = await createPRD4Session(
       state.userRoleProfile,
       startingCharacter,
@@ -1365,7 +1364,7 @@ const IndexPRD4 = () => {
         streaming_avatar_fallback_reason: `seat_${seat.reason}` });
     }
     void withTimeout("session_effective_settings_profiles", recordProfiles, 10_000)
-      .catch(() => [null, null] as Awaited<typeof recordProfiles>)
+      .catch(() => recordCharacters.map(() => null) as Awaited<typeof recordProfiles>)
       .then((profiles) => recordPRD4EffectiveSettings(sid, buildSessionEffectiveSettings({
         settings: settingsState,
         llm: recordLlm,

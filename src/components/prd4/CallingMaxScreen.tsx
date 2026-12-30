@@ -1,4 +1,6 @@
 /** PRD4 — Écran d'appel (sonnerie + animation visio) */
+import { neutralPortrait } from "./neutralPortrait";
+import type { RuntimeCharacter } from "@/types/conversationMemory";
 import { useEffect, useRef, useState } from "react";
 import { Phone } from "lucide-react";
 import maxImg from "@/assets/characters/max.jpg";
@@ -12,7 +14,7 @@ import { getSharedAudioContext } from "@/services/audioPlayback";
 interface Props {
   onAnswered: () => void;
   onHangUp?: () => void;
-  character: "max" | "emma";
+  character: RuntimeCharacter;
   situation?: string | null;
   portraitUrl?: string | null;
   /** The microphone opens by itself when the character picks up: nothing to press. */
@@ -85,7 +87,7 @@ const CallingMaxScreen = ({ onAnswered, onHangUp, character, situation, portrait
   const frame = getSessionLocale() === DEFAULT_LOCALE ? encounterFrame(situation) : "";
   const displayName = displayNameForCharacter(character);
   const uiText = useUiText();
-  const portrait = portraitUrl ?? (character === "emma" ? emmaImg : maxImg);
+  const portrait = portraitUrl ?? (character === "max" ? maxImg : character === "emma" ? emmaImg : neutralPortrait(character));
 
   useEffect(() => {
     const intervals: number[] = [];

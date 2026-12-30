@@ -1,3 +1,4 @@
+import { AVA_CHARACTER_KEYS } from './characterRegistry';
 import type { ConversationMessage, RuntimeCharacter } from '@/types';
 import { normalizeResponseIntent, type ResponseIntent } from './responseIntentStream';
 import { stripEndCallMarkersDeep } from './endCallMarker';
@@ -58,7 +59,7 @@ export type DeliveryByCharacter = Partial<Record<RuntimeCharacter, ResponseDeliv
 export function normalizeDeliveries(raw: unknown): DeliveryByCharacter {
   const result: DeliveryByCharacter = {};
   if (!raw || typeof raw !== 'object') return result;
-  for (const character of ['max', 'emma'] as const) {
+  for (const character of AVA_CHARACTER_KEYS) {
     const entries = (raw as Record<string, unknown>)[character];
     if (!Array.isArray(entries)) continue;
     result[character] = entries.slice(-16).flatMap(entry => {
