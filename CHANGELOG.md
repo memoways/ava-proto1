@@ -4,6 +4,14 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [« Qui est qui ? » : un arbre par famille] — 2026-12-30
+
+### Modifié
+- Le panneau dessine les trois familles selon le croquis d'Ulrich : traits de couple, d'enfants et de fratrie, familles séparées par
+  un pointillé, fond plus clair pour Anne et Peter. Mêmes noms, mêmes liens, mêmes textes traduits ; les lecteurs d'écran
+  entendent les mêmes phrases qu'avant.
+- Sur grand écran, le panneau peut descendre plus bas.
+
 ## [Longs appels : le personnage ne devient plus muet] — 2026-12-30
 
 ### Corrigé
