@@ -1,3 +1,4 @@
+import { displayNameForCharacter } from "@/services/characterRegistry";
 import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -26,9 +27,7 @@ function mechanismNote(mechanism: DecisionTurn["mechanism"]): string | null {
 }
 
 function characterLabel(character: string | null): string {
-  if (character === "max") return "Max";
-  if (character === "emma") return "Emma";
-  return character ?? "—";
+  return character ? displayNameForCharacter(character) : "—";
 }
 
 function videoCountWords(played: number): string {

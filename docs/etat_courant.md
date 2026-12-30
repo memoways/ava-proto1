@@ -1,7 +1,11 @@
+**Ava jouable, lot A3 (30 décembre, code, non publié)** : phrases d'Ava et admin à quatre ; Ava et Léo restent non jouables. **Attend Romed** :
+[relecture des phrases](https://app.notion.com/p/44662322e59581929ab0ce73fb02ee68). **Prochain : A4**, Ava ouverte dans une sandbox.
+[Plan](plan_ava_leo_jouables.md) · [reprise A4](prompt_reprise_ava_jouable_lot_a4.md).
+
 **Ava jouable, lot A2 (30 décembre)** : la base (commune, production comprise) et trois fonctions acceptent les quatre personnages ;
-aucun effet sur Max et Emma, Ava et Léo restent non jouables. Le lot A1 est en ligne (`f4961248`, lu dans Lovable). **Reste** : un court
-appel Max réel avec questionnaire. **Prochain : A3**, phrases d'Ava et admin à quatre.
-[Plan](plan_ava_leo_jouables.md) · [reprise A3](prompt_reprise_ava_jouable_lot_a3.md).
+aucun effet sur Max et Emma, Ava et Léo restent non jouables. Le lot A1 est en ligne (`f4961248`, lu dans Lovable). Appel Max réel avec questionnaire **vérifié
+le 30** (partie `2db9a80c` : résumé, journal, questionnaire).
+[Plan](plan_ava_leo_jouables.md) · [reprise A3, faite](prompt_reprise_ava_jouable_lot_a3.md).
 
 **Plan pour rendre Ava puis Léo jouables (30 décembre, document seul)** : ouvrir le registre seul serait dangereux (Ava recevrait la mémoire
 de Max, Léo ne pourrait pas être appelé, la base refuse l'appel). Lots A1 à A6 puis L1, L2 ; production sur accord distinct.

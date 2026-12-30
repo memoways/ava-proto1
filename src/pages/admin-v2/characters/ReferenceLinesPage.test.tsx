@@ -56,7 +56,7 @@ describe("Répliques, nouvel admin", () => {
     expect(field("Tu dors ?")).toHaveValue("Pas encore.");
     expect(screen.queryByRole("textbox", { name: "Ça va ?" })).toBeNull();
     fireEvent.click(character(/Léo/));
-    expect(page).toHaveTextContent("existent pour Max et Emma seulement");
+    expect(page).toHaveTextContent("Aucune réplique de Léo ici. Cochez « À synchroniser » dans Notion");
     expect(fakeWrites()).toEqual([]);
     expect(fakeOtherWrites()).toEqual([]);
   });

@@ -1,3 +1,4 @@
+import { PREPARED_CHARACTERS } from "@/services/characterSettings";
 import { END_CALL_SIGNAL_LABEL, repliedWithEndCall, stripEndCallMarkersDeep } from "@/services/endCallMarker";
 import { AvatarVideoSession, AvatarVideoTurn } from "@/components/admin/AvatarVideoDiagnostics";
 import type { VideoSessionReading } from "@/services/avatarVideoReading";
@@ -101,8 +102,8 @@ function ConversationColumn({
               )}
               {view.items.map(({ msg, index }) => {
                 const fb = msg.gmFallback;
-                const speaker = msg.role === "user" ? "User" : msg.role === "emma" ? "Emma" : "Max";
-                const color = msg.role === "user" ? "text-green-300" : msg.role === "emma" ? "text-fuchsia-300" : "text-blue-300";
+                const speaker = msg.role === "user" ? "User" : displayNameForCharacter(msg.role);
+                const color = msg.role === "user" ? "text-green-300" : msg.role === "emma" ? "text-fuchsia-300" : msg.role === "max" ? "text-blue-300" : "text-amber-300";
                 return (
                   <div key={index} className="mb-3">
                     <p className={`whitespace-pre-wrap text-base leading-relaxed ${color}`}>
@@ -291,6 +292,7 @@ function EffectiveSettingsSummary({ deviceInfo }: { deviceInfo: unknown }) {
       <div className="mt-2 space-y-0.5 text-xs text-muted-foreground">
         <p><span className="font-medium text-foreground">Max :</span> {record.characters.max.summary}</p>
         <p><span className="font-medium text-foreground">Emma :</span> {record.characters.emma.summary}</p>
+        {PREPARED_CHARACTERS.map((key) => record.characters[key] && <p key={key}><span className="font-medium text-foreground">{displayNameForCharacter(key)} :</span> {record.characters[key]!.summary}</p>)}
         {record.settings_inherited_from_prod.length ? <p>Hérités de la production : {record.settings_inherited_from_prod.join(", ")}</p> : null}
       </div>
     </div>

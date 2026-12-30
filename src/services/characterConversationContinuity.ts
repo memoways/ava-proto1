@@ -99,6 +99,14 @@ export const recoveryLinesInformal: ScriptedLines = {
     'Excuse-moi, ça a coupé un instant. Tu disais ?',
     'Je t’écoute. On reprend doucement ?',
   ],
+  // Ava (10): proposed lines, not reviewed by Romed yet (lot A3, 30 Dec 2026). Ava cannot be called yet.
+  ava: [
+    'Hein ? J’ai pas entendu la fin. Tu redis ?',
+    'Attends… tu as dit quoi, à la fin ?',
+    'Ça a coupé. Tu peux redire ?',
+    'J’ai pas compris le bout. Tu recommences ?',
+    'Je suis là. Tu disais quoi ?',
+  ],
 };
 
 const recoveryLines: ScriptedLines = {
@@ -115,6 +123,13 @@ const recoveryLines: ScriptedLines = {
     'Je suis là… Redites-moi juste la fin.',
     'Excusez-moi, ça a coupé un instant. Vous disiez ?',
     'Je vous écoute. On reprend doucement ?',
+  ],
+  ava: [
+    'Hein ? J’ai pas entendu la fin. Vous redites ?',
+    'Attendez… vous avez dit quoi, à la fin ?',
+    'Ça a coupé. Vous pouvez redire ?',
+    'J’ai pas compris le bout. Vous recommencez ?',
+    'Je suis là. Vous disiez quoi ?',
   ],
 };
 
@@ -162,16 +177,19 @@ export function canRetryCharacterResponse(error: unknown): boolean {
 const neutralRecallGreetings: ScriptedLines = {
   max: ['Allô. Oui, c’est Max.'],
   emma: ['Allô… Oui, c’est Emma.'],
+  ava: ['Allô… Oui, c’est Ava.'],
 };
 
 const recallLines: ScriptedLines = {
   max: ['Oui, c’est de nouveau Max. Je vous écoute.', 'Me revoilà. Nous en étions où ?'],
   emma: ['Oui, c’est de nouveau Emma. Je vous écoute.', 'Me revoilà… On peut reprendre.'],
+  ava: ['C’est encore Ava. Je vous écoute.', 'Me revoilà. On parlait de quoi ?'],
 };
 
 export const recallLinesInformal: ScriptedLines = {
   max: ['Oui, c’est de nouveau Max. Je t’écoute.', 'Me revoilà. On en était où ?'],
   emma: ['Oui, c’est de nouveau Emma. Je t’écoute.', 'Me revoilà… On peut reprendre.'],
+  ava: ['C’est encore Ava. Je t’écoute.', 'Me revoilà. Tu voulais me dire quoi ?'],
 };
 
 /** Direct grid calls never invent a transfer by the previous character. */
@@ -181,6 +199,9 @@ export function characterRecallGreeting(character: RuntimeCharacter, history: Co
   const lines = usesInformalLines(character, history) ? recallLinesInformal : recallLines;
   return unusedLine(spoken(linesOf(lines, character), character), character, history);
 }
+
+/** False while only the neutral « Allô ? » is written for a character. */
+export const hasScriptedLines = (character: RuntimeCharacter): boolean => character in recallLines && character in recoveryLines;
 
 /** Every French line a non-French session may speak for a character: the texts to translate. */
 export function scriptedCharacterSources(character: RuntimeCharacter, openingLine: string | null): string[] {

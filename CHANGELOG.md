@@ -4,6 +4,23 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Ava jouable, lot A3 : Ava préparée] — 2026-12-30
+
+### Ajouté
+- Les phrases écrites d'Ava (rappel, mal entendu, « c'est bien Ava »), en français, **non relues par Romed**. L'anglais et l'allemand
+  sont proposés dans sa [page de relecture](https://app.notion.com/p/44662322e59581929ab0ce73fb02ee68), pas encore saisis dans l'app.
+- « Comparer les environnements » montre les identifiants de voix et de vidéo des quatre personnages, communs à tous les environnements.
+
+### Modifié
+- L'admin nomme les quatre personnages : répliques de référence, questionnaires, parties, décisions vidéo. Langues et le contrôle de
+  publication d'une langue comptent les phrases d'Ava, marquée « inactif » (ce contrôle ne bloque pas la publication).
+
+### À savoir
+- Ava et Léo restent non jouables. Rien ne change pour Max et Emma. Aucune base, fonction ni publication touchée.
+- L'admin classique propose aussi les répliques d'Ava à traduire ; ses autres écrans (réglages, essais de voix, appareils) et les
+  outils de mesure restent Max et Emma.
+  [Plan](docs/plan_ava_leo_jouables.md) · [reprise lot A4](docs/prompt_reprise_ava_jouable_lot_a4.md).
+
 ## [Ava jouable, lot A2 : la base et les fonctions à quatre personnages] — 2026-12-30
 
 ### Modifié

@@ -9,12 +9,12 @@ import { referenceBlocks, type ReferenceLine } from "@/services/characterReferen
 import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
 import { joinForms } from "../call/joinForms";
 import { ReferenceLinesCard } from "./ReferenceLinesCard";
+import { ofName } from "./RuntimeText";
 import { count } from "./SheetsGuards";
 import { useReferenceCard } from "./useReferenceCard";
 import { useReferenceTexts } from "./useReferenceTexts";
 
 const CHARACTERS = AVA_CHARACTER_REGISTRY.entries;
-const HAS_LINES: readonly string[] = ["max", "emma"];
 const linesText = (total: number) => (total === 0 ? "Pas de réplique" : `${total} ${total > 1 ? "répliques" : "réplique"}`);
 
 /** « Personnages › Répliques »: the lines spoken by the author of each character, seen and corrected like the sheets. */
@@ -74,7 +74,7 @@ export default function ReferenceLinesPage() {
           </div>
           {shown.length === 0 ? (
             <p className="adm2-notice adm2-notice-plain">
-              <strong>Aucune réplique de {active.displayName} ici.</strong> {HAS_LINES.includes(active.key) ? "Cochez « À synchroniser » dans Notion, puis cliquez sur « Synchroniser les répliques »." : "Les répliques de référence existent pour Max et Emma seulement."}
+              <strong>Aucune réplique {ofName(active.displayName)} ici.</strong> Cochez « À synchroniser » dans Notion, puis cliquez sur « Synchroniser les répliques ».
             </p>
           ) : (
             <>

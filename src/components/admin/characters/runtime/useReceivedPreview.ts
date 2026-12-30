@@ -93,7 +93,7 @@ export function useReceivedPreview({ characterId, characterName, stateProfile, s
         historyChars: 0,
         characterState: profile ? compileCharacterStateBlock(profile.initial, profile) : undefined,
         sheetCompression,
-        referenceLines: characterKey === "max" || characterKey === "emma" ? examples[characterKey] : undefined,
+        referenceLines: examples[characterKey],
         ...turn,
       });
       const budget = trace.budget;

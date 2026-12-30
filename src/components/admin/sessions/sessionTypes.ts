@@ -2,6 +2,7 @@ import type { AvatarCueObservation } from "@/services/voiceTurnTelemetryV2";
 import type { TurnTimings } from "@/services/turnDetailReading";
 import type { GmInjectedToCharacter, GmMode, PRD4PostTurnEvaluation, PromptSectionsDigest, QuestionnaireData } from "@/types";
 import type { StateAxis, StateLevels } from "@/services/characterState";
+import type { RuntimeCharacter } from "@/types";
 
 export interface SessionRow {
   id: string;
@@ -37,7 +38,7 @@ export interface SessionRow {
 }
 
 export interface AdminConversationMessage {
-  role: "user" | "max" | "emma";
+  role: "user" | RuntimeCharacter;
   spokenWith?: string;
   content: string;
   gmFallback?: {

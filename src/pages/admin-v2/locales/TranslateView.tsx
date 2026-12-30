@@ -10,6 +10,7 @@ import { Segments } from "@/components/adminV2/Segments";
 import { useConfirm } from "@/components/adminV2/useConfirm";
 import { closedInGame } from "@/components/admin/characters/runtime/useCharacterActivation";
 import { displayNameForCharacter } from "@/services/characterRegistry";
+import { hasScriptedLines } from "@/services/characterConversationContinuity";
 import { SETTING_CHARACTERS, type SettingCharacter } from "@/services/characterSettings";
 import { DEFAULT_LOCALE, LOCALE_ADMIN_NAMES, TRANSLATION_STATUS_LABELS, VIDEO_TEXT_FIELD_LABELS, type Locale, type TranslatableLocale, type TranslationRow } from "@/services/locale";
 import { formatUsd } from "@/services/locale/translationDrafts";
@@ -256,7 +257,9 @@ function CharacterLines({ locale, refresh }: ListProps) {
         choice={(
           <>
             <div><Segments<SettingCharacter> label="Personnage des répliques" options={SETTING_CHARACTERS.map((key) => ({ value: key, label: displayNameForCharacter(key) }))} value={character} onChange={setCharacter} /></div>
-            {closedInGame(character) ? <p className="adm2-help">Inactif : pas encore ouvert dans le jeu. Seule sa phrase d’accueil se traduit déjà ; ses phrases de rappel et de secours ne sont pas écrites.</p> : null}
+            {closedInGame(character) ? <p className="adm2-help">{hasScriptedLines(character)
+              ? "Inactif : pas encore ouvert dans le jeu. Ses phrases se traduisent déjà ; elles restent à relire."
+              : "Inactif : pas encore ouvert dans le jeu. Seule sa phrase d’accueil se traduit déjà ; ses phrases de rappel et de secours ne sont pas écrites."}</p> : null}
           </>
         )}
         counts={`${count(lines.length, "réplique")}, ${count(validatedOf(lines), "validée")}, ${count(missing.length, "manquante")}.`}

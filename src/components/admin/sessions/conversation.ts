@@ -1,3 +1,4 @@
+import { displayNameForCharacter } from "@/services/characterRegistry";
 import { describeStateLevels } from "@/services/characterState";
 import { describeGmToCharacter, findGmEntryForReply } from "@/services/gmInjectedView";
 import { isQuestionLike } from "@/services/ragQuestionCorpus";
@@ -67,14 +68,15 @@ export interface TurnView {
   question: ConversationItem | null;
 }
 
-const maxOrEmma = (item: ConversationItem | null) => (item?.msg.role === "emma" ? "Emma" : "Max");
+/** The character written with the message; a turn without reply is named Max, as before. */
+const writtenSpeaker = (item: ConversationItem | null) => displayNameForCharacter(item && item.msg.role !== "user" ? item.msg.role : "max");
 
 /** The conversation turn by turn, with the alerts and the Game Master entry of each reply. */
 export function turnViews(
   log: AdminConversationMessage[],
   gmLog: GmPostTurnEntry[],
   voiceByTurn: ReadonlyMap<number, VoiceTurnReading>,
-  nameOf: (item: ConversationItem | null) => string = maxOrEmma,
+  nameOf: (item: ConversationItem | null) => string = writtenSpeaker,
 ): TurnView[] {
   return conversationGroups(log).map((group) => {
     const turn = group.turn;
