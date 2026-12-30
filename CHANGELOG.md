@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Portraits de la famille et nouvelles vignettes] — 2026-12-30
+
+### Ajouté
+- « Qui est qui ? » montre un visage rond par personne, sous chaque ligne (onze portraits d'Ulrich ; Mona : son initiale, portrait
+  à fournir).
+
+### Modifié
+- Max, Emma, Ava et Léo ont de nouvelles vignettes (choix, appel, ligne occupée, fond d'appel sans vidéo). Elles passent devant les
+  portraits téléversés dans l'admin avant le 30 décembre ; un téléversement postérieur l'emporte de nouveau.
+
+### À savoir
+- L'admin montre encore l'ancien portrait téléversé. Aucune donnée modifiée ; rien en ligne sans publication.
+
 ## [Léo jouable, lot L1 : Léo ouvert dans le code] — 2026-12-31
 
 ### Ajouté

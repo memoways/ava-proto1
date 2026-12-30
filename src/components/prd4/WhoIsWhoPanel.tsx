@@ -3,6 +3,42 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUiText } from "@/services/locale/uiText";
+import agotha from "@/assets/family/agotha.jpg";
+import anne from "@/assets/family/anne.jpg";
+import ava from "@/assets/family/ava.jpg";
+import emma from "@/assets/family/emma.jpg";
+import karine from "@/assets/family/karine.jpg";
+import leo from "@/assets/family/leo.jpg";
+import lise from "@/assets/family/lise.jpg";
+import louise from "@/assets/family/louise.jpg";
+import max from "@/assets/family/max.jpg";
+import peter from "@/assets/family/peter.jpg";
+import philippe from "@/assets/family/philippe.jpg";
+
+/** Mona has no portrait yet: her initial stands in. */
+const FACES: Readonly<Record<string, string>> = {
+  Agotha: agotha, Anne: anne, Ava: ava, Emma: emma, Karine: karine, "Léo": leo, Lise: lise, Louise: louise, Max: max, Peter: peter, Philippe: philippe,
+};
+
+/** The faces of the line above, in the same order. Decorative: the line already says the names. */
+function Faces({ names }: { names: readonly string[] }) {
+  return (
+    <div aria-hidden="true" className="mt-2 flex flex-wrap gap-3">
+      {names.map((name) => (
+        <figure key={name} className="flex w-14 flex-col items-center gap-1">
+          {FACES[name] ? (
+            <img src={FACES[name]} alt="" className="h-14 w-14 rounded-full border border-border/60 object-cover" />
+          ) : (
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-border/60 bg-muted text-lg text-muted-foreground">
+              {name.charAt(0)}
+            </span>
+          )}
+          <figcaption className="text-xs text-muted-foreground">{name}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
 
 interface Family {
   parents: [string, string];
@@ -100,10 +136,17 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
             {FAMILIES.map(({ parents: [first, second], children, sister }) => (
               <li key={first} className="py-3 last:pb-0">
                 <p className="font-medium text-foreground">{uiText("whoIsWho.couple", { first, second })}</p>
-                <p className="mt-1 text-sm text-foreground/80">
+                <Faces names={[first, second]} />
+                <p className="mt-3 text-sm text-foreground/80">
                   {uiText(children.length > 1 ? "whoIsWho.children" : "whoIsWho.child", { names: children.map(label).join(", ") })}
                 </p>
-                {sister ? <p className="mt-1 text-sm text-foreground/80">{uiText("whoIsWho.sister", { of: sister.of, name: label(sister.name) })}</p> : null}
+                <Faces names={children} />
+                {sister ? (
+                  <>
+                    <p className="mt-3 text-sm text-foreground/80">{uiText("whoIsWho.sister", { of: sister.of, name: label(sister.name) })}</p>
+                    <Faces names={[sister.name]} />
+                  </>
+                ) : null}
               </li>
             ))}
           </ul>
