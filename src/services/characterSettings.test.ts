@@ -48,9 +48,9 @@ describe("réglages d'Ava et Léo", () => {
     setActiveEnvironment(ENVIRONMENT);
   });
 
-  it("suit l'ordre du registre, sans rien y ouvrir", () => {
+  it("suit l'ordre du registre", () => {
     expect(SETTING_CHARACTERS).toEqual(["max", "emma", "ava", "leo"]);
-    expect(AVA_CHARACTER_REGISTRY.entries.filter(({ availability }) => availability === "active").map(({ key }) => key)).toEqual(["max", "emma", "ava"]);
+    expect(AVA_CHARACTER_REGISTRY.entries.filter(({ availability }) => availability === "active").map(({ key }) => key)).toEqual(["max", "emma", "ava", "leo"]);
   });
 
   it("n'ajoute rien à l'objet enregistré tant que rien n'est préparé", () => {
@@ -108,15 +108,15 @@ describe("réglages d'Ava et Léo", () => {
     }
   });
 
-  it("ne rend pas Léo proposé ni appelable, même tout réglé, et Ava seulement si la version la nomme", () => {
-    expect(CALLABLE_CHARACTERS).toEqual(["max", "emma", "ava"]);
-    expect(normalizeActiveCharacters(["max", "emma", ...PREPARED_CHARACTERS])).toEqual(["max", "emma", "ava"]);
+  it("propose Ava et Léo seulement si la version les nomme", () => {
+    expect(CALLABLE_CHARACTERS).toEqual(["max", "emma", "ava", "leo"]);
+    expect(normalizeActiveCharacters(["max", "emma", ...PREPARED_CHARACTERS])).toEqual(["max", "emma", "ava", "leo"]);
     expect(normalizeActiveCharacters(undefined)).toEqual(["max", "emma"]);
     const ready = { enabled: true, ready: true };
     const targets = callShortcutTargets({
       current: "max", history: [], threshold: 0, activeCharacters: SETTING_CHARACTERS,
       readiness: Object.fromEntries(SETTING_CHARACTERS.map((key) => [key, ready])),
     });
-    expect(targets).toEqual(["emma", "ava"]);
+    expect(targets).toEqual(["emma", "ava", "leo"]);
   });
 });

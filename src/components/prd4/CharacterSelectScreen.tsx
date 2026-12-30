@@ -182,9 +182,11 @@ const CharacterSelectScreen = ({ onSelect, sessionId = null, onLockedClick, onRe
               {uiText("characters.unavailableText")}
               <br />
               <br />
-              {uiText(isActive("ava")
-                ? emmaOn ? "characters.unavailableMaxEmmaAva" : "characters.unavailableMaxAva"
-                : emmaOn ? "characters.unavailableMaxEmma" : "characters.unavailableMax")}
+              {isActive("leo")
+                ? uiText("characters.unavailableWithLeo", { names: CHARACTERS.filter((c) => c.id !== "leo" && isActive(c.id)).map((c) => c.name).join(", ") })
+                : uiText(isActive("ava")
+                  ? emmaOn ? "characters.unavailableMaxEmmaAva" : "characters.unavailableMaxAva"
+                  : emmaOn ? "characters.unavailableMaxEmma" : "characters.unavailableMax")}
             </DialogDescription>
           </DialogHeader>
         </DialogContent>

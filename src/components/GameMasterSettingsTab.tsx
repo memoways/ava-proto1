@@ -198,7 +198,7 @@ export default function GameMasterSettingsTab({ previewVersions }: { previewVers
                 </div>
 
                 <div className="space-y-2 rounded-md border p-3">
-                  <div className="text-sm font-medium">Personnages actifs dans cette version <Hint level="essentiel" text="Seuls ces personnages sont proposés au joueur et proposés par le raccourci d’appel. Ava n’est proposée que si elle est cochée ici et son profil complet et activé ; Léo n’est pas prêt." /></div>
+                  <div className="text-sm font-medium">Personnages actifs dans cette version <Hint level="essentiel" text="Seuls ces personnages sont proposés au joueur et proposés par le raccourci d’appel. Ava et Léo ne sont proposés que s’ils sont cochés ici et leur profil complet et activé." /></div>
                   <div className="flex flex-wrap gap-2">
                     {registryActiveCharacterKeys().map((key) => {
                       const on = (config.activeCharacters ?? []).includes(key);

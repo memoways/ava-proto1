@@ -99,13 +99,21 @@ export const recoveryLinesInformal: ScriptedLines = {
     'Excuse-moi, ça a coupé un instant. Tu disais ?',
     'Je t’écoute. On reprend doucement ?',
   ],
-  // Ava (10): proposed lines, not reviewed by Romed yet (lot A3, 30 Dec 2026). Ava cannot be called yet.
+  // Ava (10): proposed lines, not reviewed by Romed yet (lot A3, 30 Dec 2026).
   ava: [
     'Hein ? J’ai pas entendu la fin. Tu redis ?',
     'Attends… tu as dit quoi, à la fin ?',
     'Ça a coupé. Tu peux redire ?',
     'J’ai pas compris le bout. Tu recommences ?',
     'Je suis là. Tu disais quoi ?',
+  ],
+  // Léo (15): proposed lines, not reviewed by Romed yet (31 Dec 2026).
+  leo: [
+    'Hein ? J’ai pas capté la fin. Tu répètes ?',
+    'Attends… tu as dit quoi, à la fin ?',
+    'Ça a coupé. Tu peux redire ?',
+    'J’ai pas suivi la fin. Tu reprends ?',
+    'Ouais, je suis là. Tu disais quoi ?',
   ],
 };
 
@@ -130,6 +138,13 @@ const recoveryLines: ScriptedLines = {
     'Ça a coupé. Vous pouvez redire ?',
     'J’ai pas compris le bout. Vous recommencez ?',
     'Je suis là. Vous disiez quoi ?',
+  ],
+  leo: [
+    'Hein ? J’ai pas capté la fin. Vous répétez ?',
+    'Attendez… vous avez dit quoi, à la fin ?',
+    'Ça a coupé. Vous pouvez redire ?',
+    'J’ai pas suivi la fin. Vous reprenez ?',
+    'Ouais, je suis là. Vous disiez quoi ?',
   ],
 };
 
@@ -178,18 +193,21 @@ const neutralRecallGreetings: ScriptedLines = {
   max: ['Allô. Oui, c’est Max.'],
   emma: ['Allô… Oui, c’est Emma.'],
   ava: ['Allô… Oui, c’est Ava.'],
+  leo: ['Allô… Ouais, c’est Léo.'],
 };
 
 const recallLines: ScriptedLines = {
   max: ['Oui, c’est de nouveau Max. Je vous écoute.', 'Me revoilà. Nous en étions où ?'],
   emma: ['Oui, c’est de nouveau Emma. Je vous écoute.', 'Me revoilà… On peut reprendre.'],
   ava: ['C’est encore Ava. Je vous écoute.', 'Me revoilà. On parlait de quoi ?'],
+  leo: ['C’est encore Léo. Je vous écoute.', 'Me revoilà. On en était où ?'],
 };
 
 export const recallLinesInformal: ScriptedLines = {
   max: ['Oui, c’est de nouveau Max. Je t’écoute.', 'Me revoilà. On en était où ?'],
   emma: ['Oui, c’est de nouveau Emma. Je t’écoute.', 'Me revoilà… On peut reprendre.'],
   ava: ['C’est encore Ava. Je t’écoute.', 'Me revoilà. Tu voulais me dire quoi ?'],
+  leo: ['C’est encore Léo. Je t’écoute.', 'Me revoilà. Tu voulais savoir quoi ?'],
 };
 
 /** Direct grid calls never invent a transfer by the previous character. */

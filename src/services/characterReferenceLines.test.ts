@@ -20,7 +20,7 @@ describe("reference lines of a call", () => {
     vi.mocked(trackEvent).mockClear();
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     setActiveEnvironment("sandbox-ulrich");
-    setFakeTable("character_reference_lines", [line("sandbox-ulrich", "max", "1. Bof, ça va.\n2. Autre."), line("sandbox-ulrich", "emma", "Je sais pas."), line("sandbox-ulrich", "ava", "Attends."), line("prod", "max", "Ligne de production.")]);
+    setFakeTable("character_reference_lines", [line("sandbox-ulrich", "max", "1. Bof, ça va.\n2. Autre."), line("sandbox-ulrich", "emma", "Je sais pas."), line("sandbox-ulrich", "ava", "Attends."), line("sandbox-ulrich", "leo", "Ouais."), line("prod", "max", "Ligne de production.")]);
   });
   afterEach(() => { vi.restoreAllMocks(); setActiveEnvironment("prod"); });
 
@@ -43,7 +43,7 @@ describe("reference lines of a call", () => {
     expect(blocks.max).not.toMatch(/Autre|production|Je sais pas/);
     expect(blocks.emma).toContain("« Je sais pas. »");
     expect(trackEvent).not.toHaveBeenCalled();
-    expect(await loadReferenceLinesStatus()).toEqual({ max: 1, emma: 1, ava: 1, leo: 0, syncedAt: "2026-12-25T10:00:00Z" });
+    expect(await loadReferenceLinesStatus()).toEqual({ max: 1, emma: 1, ava: 1, leo: 1, syncedAt: "2026-12-25T10:00:00Z" });
   });
 
   it("are not shown in English or German", async () => {
@@ -61,7 +61,7 @@ describe("reference lines of a call", () => {
     const partial = startReferenceBlocks("fr");
     await settle();
     expect(Object.keys(partial)).toEqual(["max"]);
-    expect(trackEvent).toHaveBeenLastCalledWith("reference_lines_unavailable", { reason: "empty", detail: "emma, ava" });
+    expect(trackEvent).toHaveBeenLastCalledWith("reference_lines_unavailable", { reason: "empty", detail: "emma, ava, leo" });
     failFake("character_reference_lines");
     const failed = startReferenceBlocks("fr");
     await settle();

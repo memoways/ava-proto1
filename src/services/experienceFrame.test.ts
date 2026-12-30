@@ -53,8 +53,8 @@ describe("experienceFrame", () => {
 });
 
 describe("active characters", () => {
-  it("defaults to every active character of the registry and ignores unavailable ones", () => {
+  it("defaults to every active character of the registry and ignores unknown ones", () => {
     expect(normalizeDirectorConfig({}).activeCharacters).toEqual(["max", "emma"]);
-    expect(normalizeDirectorConfig({ activeCharacters: ["emma", "ava", "leo"] }).activeCharacters).toEqual(["emma", "ava"]);
+    expect(normalizeDirectorConfig({ activeCharacters: ["emma", "ava", "leo", "mona"] }).activeCharacters).toEqual(["emma", "ava", "leo"]);
   });
 });

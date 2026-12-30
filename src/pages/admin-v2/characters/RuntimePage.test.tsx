@@ -95,7 +95,7 @@ describe("Personnages › Réglages, nouvel admin", () => {
   it("laisse préparer Léo, sans pouvoir l'activer, et dit pourquoi", async () => {
     reset({ leo: { portrait_url: null } });
     await open();
-    await waitFor(() => expect(column("Léo").getByText(/^Manque : .*Portrait.*Pas encore ouvert dans le jeu\.$/)).toBeInTheDocument());
+    await waitFor(() => expect(column("Léo").getByText(/^Manque : .*Portrait/)).toBeInTheDocument());
     expect(column("Léo").getByRole("switch")).toBeDisabled();
     fireEvent.change(column("Léo").getByRole("textbox"), { target: { value: "Bonjour, ici Léo." } });
     await saveFromBar();
@@ -116,15 +116,15 @@ describe("Personnages › Réglages, nouvel admin", () => {
     expect({ ...after, pacing: null, version: null }).toEqual({ ...before, pacing: null, version: null });
   });
 
-  it("garde fermé un personnage complet que le jeu n'accepte pas encore", async () => {
+  it("laisse activer Léo dès que son profil est complet", async () => {
     reset();
     setFakeTable("characters", ["Max", "Emma", "Léo"].map((name) => ({ id: `n-${name === "Léo" ? "leo" : name.toLowerCase()}`, name })));
     setFakeTable("character_prompts", ["max", "leo"].map((key) => ({ character_id: `n-${key}`, prompt: "Texte" })));
     setFakeTable("embeddings", ["max", "leo"].map((key) => ({ id: key, character_id: `n-${key}`, metadata: {} })));
     setFakeRow(VOICES, "prod", { leo: { elevenlabs: "voix-leo" } });
     await open();
-    await waitFor(() => expect(column("Léo").getByText("Pas encore ouvert dans le jeu.")).toBeInTheDocument());
-    expect(column("Léo").getByRole("switch")).toBeDisabled();
+    await waitFor(() => expect(column("Léo").getByRole("switch")).toBeEnabled());
+    expect(screen.queryByText(/Pas encore ouvert dans le jeu/)).toBeNull();
   });
 
   it("demande avant de fermer un personnage au public", async () => {

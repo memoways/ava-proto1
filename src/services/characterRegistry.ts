@@ -28,7 +28,7 @@ export const AVA_CHARACTER_REGISTRY = createCharacterRegistry([
   { key: "max", displayName: "Max", availability: "active" },
   { key: "emma", displayName: "Emma", availability: "active" },
   { key: "ava", displayName: "Ava", availability: "active" },
-  { key: "leo", displayName: "Léo", availability: "unavailable" },
+  { key: "leo", displayName: "Léo", availability: "active" },
 ] as const);
 
 /** The one list of character keys a conversation can carry. Availability decides who can be called, never the type. */

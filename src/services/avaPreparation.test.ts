@@ -6,10 +6,10 @@ import type { ConversationMessage } from "@/types";
 const said = (content: string): ConversationMessage => ({ role: "ava", content, timestamp: 1 });
 
 describe("Ava and her scripted lines", () => {
-  it("is accepted by the game, Léo not yet and without a line", () => {
-    expect(AVA_CHARACTER_REGISTRY.entries.filter(({ availability }) => availability === "active").map(({ key }) => key)).toEqual(["max", "emma", "ava"]);
+  it("is accepted by the game, like Léo, each with their own lines", () => {
+    expect(AVA_CHARACTER_REGISTRY.entries.filter(({ availability }) => availability === "active").map(({ key }) => key)).toEqual(["max", "emma", "ava", "leo"]);
     expect(hasScriptedLines("ava")).toBe(true);
-    expect(hasScriptedLines("leo")).toBe(false);
+    expect(hasScriptedLines("leo")).toBe(true);
   });
 
   it("recalls and recovers in Ava's own words, never with another name", () => {
