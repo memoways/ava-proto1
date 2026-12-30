@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { selectOptimizedConversation, selectRecentConversation, selectUnsummarizedConversation } from "@/services/conversationMemory";
+import { NON_HISTORY_MESSAGES, selectOptimizedConversation, selectRecentConversation, selectUnsummarizedConversation } from "@/services/conversationMemory";
 import type { ConversationMessage } from "@/types";
+import { PROXY_LLM_MAX_MESSAGES } from "../../supabase/functions/_shared/proxyLlmLimits";
 
 function makeConversation(turns: number): ConversationMessage[] {
   return Array.from({ length: turns }, (_, index) => index + 1).flatMap((turn) => [
@@ -48,6 +49,25 @@ describe("selectOptimizedConversation (whole call)", () => {
 
     expect(selected).toEqual(conversation.slice(-24));
     expect(selected[0].role).toBe("user");
+  });
+
+  it("never sends more messages than proxy-llm accepts, however long the call and however short its lines", () => {
+    const conversation = makeConversation(600).map((message) => ({ ...message, content: "Oui." }));
+
+    const selected = selectOptimizedConversation(conversation);
+
+    expect(selected.length + NON_HISTORY_MESSAGES).toBeLessThanOrEqual(PROXY_LLM_MAX_MESSAGES);
+    expect(selected).toEqual(conversation.slice(-selected.length));
+    expect(selected[0].role).toBe("user");
+  });
+
+  it("keeps a call twice as long as the longest measured one (79 messages) whole and accepted", () => {
+    const conversation = makeConversation(80);
+
+    const selected = selectOptimizedConversation(conversation);
+
+    expect(selected).toEqual(conversation);
+    expect(selected.length + NON_HISTORY_MESSAGES).toBeLessThanOrEqual(PROXY_LLM_MAX_MESSAGES);
   });
 
   it("keeps the last exchange, cut to the budget, when it alone exceeds it", () => {

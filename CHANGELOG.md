@@ -4,6 +4,18 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Longs appels : le personnage ne devient plus muet] — 2026-12-30
+
+### Corrigé
+- Après 29 échanges avec un personnage, `proxy-llm` refusait chaque demande (plus de 60 messages) et le joueur n'entendait plus que la
+  réplique de secours. Défaut né le 29 décembre, quand le personnage s'est mis à relire tout l'appel (PR 630) ; signalé par Lovable.
+  Limite du serveur portée à 400 messages ; le plafond de 120 000 caractères, qui borne le coût, ne change pas.
+- L'app limite l'historique avec le même nombre : un appel hors norme perd ses plus vieux échanges au lieu de rendre le personnage muet.
+
+### À savoir
+- Deux appels du 29 décembre ont montré une erreur 400 à partir du tour 31, compatible avec ce défaut.
+- Rien en ligne sans publication. `proxy-llm` doit être redéployé **avant** la publication de l'app.
+
 ## [Portraits de la famille et nouvelles vignettes] — 2026-12-30
 
 ### Ajouté
