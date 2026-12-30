@@ -37,6 +37,11 @@ describe("planReferenceSync", () => {
     expect(plan).toMatchObject({ unticked: 1, empty: 1, held: [] });
   });
 
+  it("takes a line of Ava or Léo without stopping the others, accent or not", async () => {
+    const plan = await planReferenceSync([page("a-1"), page("b-2", { character: "Ava" }), page("c-3", { character: "Léo" }), page("d-4", { character: "leo" })], {});
+    expect(plan.rows.map((row) => row.character_key)).toEqual(["max", "ava", "leo", "leo"]);
+  });
+
   it("holds back a line until its text is corrected, layout aside", async () => {
     const held = { a1: await lineFingerprint("1. Une phrase, incompréhensible.") };
     const kept = await planReferenceSync([page("a-1", { reply: "1.  Une phrase\nincompréhensible" })], held);
@@ -50,7 +55,7 @@ describe("planReferenceSync", () => {
     const renamed = page("a-1");
     delete (renamed.properties as Record<string, unknown>)["À synchroniser"];
     await expect(planReferenceSync([renamed])).rejects.toThrow("À synchroniser");
-    await expect(planReferenceSync([page("a-1", { character: "Ava" })])).rejects.toThrow("Ava");
+    await expect(planReferenceSync([page("a-1", { character: "Mona" })])).rejects.toThrow("Mona");
   });
 });
 

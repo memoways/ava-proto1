@@ -151,7 +151,11 @@ fusion par la garde, relecture par un agent à contexte neuf, CHANGELOG et `etat
 
 A1 et A2 sont indépendants : A2 peut précéder. A4 exige A1, A2 et A3.
 
-**A1 livré le 30 décembre** (code, non publié). Reportés : répliques de référence côté jeu (`characterReferenceLines.ts`) à A2, avec la
+**A2 fait le 30 décembre** : migration appliquée sur la base commune, trois fonctions et répliques de référence à quatre. À reprendre en A3 :
+`ReferenceLinesPage` (`HAS_LINES`), `useReferenceLines` (comptes), `QuestionnairesTab` (tout ce qui n'est pas Max est nommé Emma).
+Notion « Personnages appelés » n'a que Max et Emma ; l'option Ava devrait se créer au premier questionnaire d'une partie avec Ava.
+
+**A1 livré le 30 décembre** (en ligne : `f4961248`). Reportés : répliques de référence côté jeu (`characterReferenceLines.ts`) à A2, avec la
 base et la synchronisation ; admin du §3.5 à A3 ; écran de choix, raccourci et voix « grave » à A4. Les outils de mesure restent Max et Emma.
 Ava et Léo n'ont qu'un « Allô ? » neutre tant que leurs phrases (A3) n'existent pas.
 
@@ -190,7 +194,7 @@ est déduite et reste à éprouver en A4. Les numéros de ligne valent pour `6ba
 
 ## Suite
 
-A1 est fait. Prochain lot : A2, [prompt autonome](prompt_reprise_ava_jouable_lot_a2.md).
+A1 et A2 sont faits. Prochain lot : A3, [prompt autonome](prompt_reprise_ava_jouable_lot_a3.md).
 
 ## Schémas
 

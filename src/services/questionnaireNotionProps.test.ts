@@ -119,6 +119,13 @@ describe("sync-questionnaire — conversational-v2", () => {
     expect(unknownColumns(props)).toEqual([]);
   });
 
+  it("nomme les quatre personnages appelés et ignore une clé inconnue", () => {
+    const sent = conversational({}) as unknown as { session_context: Record<string, unknown> };
+    sent.session_context = { ...sent.session_context, characters_called: ["ava", "leo", "max", "mona"] };
+    const props = buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: sent as never });
+    expect(props["Personnages appelés"]).toEqual({ multi_select: [{ name: "Ava" }, { name: "Léo" }, { name: "Max" }] });
+  });
+
   it("verbatim : réponse, puis « Relance — … » et sa réponse ; Bilan dans « Bilan verbatim »", () => {
     const props = buildQuestionnaireProps({ sessionId: "abcdef1234", questionnaire: conversational({}) as never });
     expect(props["Immersion verbatim"]).toEqual({ rich_text: [{ text: {
