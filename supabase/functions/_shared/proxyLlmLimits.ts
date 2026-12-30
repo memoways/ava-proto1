@@ -6,4 +6,9 @@
  * bound on what one request can cost.
  */
 export const PROXY_LLM_MAX_MESSAGE_CHARS = 120_000;
-export const PROXY_LLM_MAX_MESSAGES = 60;
+/**
+ * Raised from 60 to 400 on 30 December 2026: the character rereads its whole call, so a
+ * call was refused for good after 29 exchanges. The character guard above bounds the cost;
+ * this one only stops an absurd array. `selectOptimizedConversation` stays under it.
+ */
+export const PROXY_LLM_MAX_MESSAGES = 400;

@@ -39,3 +39,14 @@ session, ordinateur d'Ulrich hors ligne).
 
 Comparer `pipeline.max_ms` des premiers appels à la médiane de décembre (1 137 à 1 874 ms par appel), surtout après le 20e échange.
 Retour arrière : `OPTIMIZED_HISTORY_MAX_CHARS` à 1 200 redonne une fenêtre courte.
+
+## Correctif du 30 décembre : nombre de messages
+
+Ce lot bornait l'historique en caractères, pas en messages. `proxy-llm` en acceptait 60 : au-delà de 28 échanges (56 messages, plus la fiche,
+la parole du joueur et le rappel d'en-tête), chaque tour était refusé (400) et le personnage ne disait plus que sa réplique de secours.
+Deux appels du 29 décembre montrent cette erreur à partir du tour 31 (`3f46dd22`, `8b09299d`).
+
+- `PROXY_LLM_MAX_MESSAGES` passe de 60 à 400. Le coût reste borné par les 120 000 caractères.
+- `selectOptimizedConversation` respecte ce nombre, moins les 3 messages ajoutés autour de l'historique.
+- Ordre de mise en ligne : `proxy-llm` d'abord, l'app ensuite. Contrôle : un appel de plus de 30 échanges sans `LLM error: 400`
+  dans `voice_error_events`.
