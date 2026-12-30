@@ -30,15 +30,17 @@ describe("« Qui est qui ? »", () => {
     expect(opener()).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(opener());
     expect(opener()).toHaveAttribute("aria-expanded", "true");
-    expect(within(panel()!).getAllByRole("listitem").map((item) => [...item.querySelectorAll(":scope > p")].map((line) => line.textContent))).toEqual([
+    expect(within(panel()!).getAllByRole("listitem").map((item) => [...item.querySelectorAll("p")].map((line) => line.textContent))).toEqual([
       ["Emma et Max", "Enfants : Ava, Léo, Mona (protogyne)"],
       ["Anne et Peter", "Enfant : Louise", "Sœur de Peter : Lise (protogyne)"],
       ["Agotha et Philippe", "Enfant : Karine (protogyne)"],
     ]);
-    // One face per person, in the order of the lines; Mona has none yet, so her initial.
-    expect([...panel()!.querySelectorAll("figcaption")].map((caption) => caption.textContent)).toEqual(
-      ["Emma", "Max", "Ava", "Léo", "Mona", "Anne", "Peter", "Louise", "Lise", "Agotha", "Philippe", "Karine"],
-    );
+    // One face per person, in the order of the tree; Mona has none yet, so her initial. Peter's sister stands beside the couple.
+    expect([...panel()!.querySelectorAll("figcaption")].map((caption) => caption.textContent)).toEqual([
+      "Emma", "Max", "Ava", "Léo", "Mona (protogyne)",
+      "Anne", "Peter", "Sœur de Peter : Lise (protogyne)", "Louise",
+      "Agotha", "Philippe", "Karine (protogyne)",
+    ]);
     expect(panel()!.querySelectorAll("img")).toHaveLength(11);
     expect(screen.getByRole("button", { name: "Terminer l'appel" })).toBeEnabled();
     fireEvent.click(opener());

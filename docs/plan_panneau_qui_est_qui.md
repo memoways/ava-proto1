@@ -39,6 +39,11 @@ production. L'admin écrit un brouillon, puis « Relu », puis « Validé ». Un
 (`sourceHash`) : si le français change, il devient périmé. Les joueurs ne lisent que « Validé » ; les testeurs invités lisent aussi « Relu ».
 Tant qu'un texte publié n'est pas « Validé », l'admin signale la langue publique comme incomplète et refuse d'en ouvrir une autre.
 
+## Arbres du 30 décembre 2026
+
+Croquis d'Ulrich : un arbre par famille, pointillé entre les trois, fond distinct pour Anne et Peter. Le trait qui semble partir de Mona
+vers Peter et Lise est lu comme le « p » de « protogyne » : aucune source ne donne ce lien, il n'est pas dessiné.
+
 ## Portraits posés le 30 décembre 2026
 
 Onze portraits d'Ulrich, recadrés au visage dans `src/assets/family/` (224 px). Mona n'en a pas : initiale en attendant. Peter et Lise ont

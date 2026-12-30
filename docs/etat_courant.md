@@ -2,6 +2,9 @@
 60 messages et seule la réplique de secours restait. Limite partagée portée à 400, respectée aussi par l'app. `proxy-llm` redéployé
 et essayé (400 messages acceptés, 401 refusés), app publiée. **Reste** : un vrai appel de plus de 30 échanges. [Plan](plan_appel_entier_au_personnage.md#correctif-du-30-décembre-nombre-de-messages).
 
+**« Qui est qui ? » en arbres (30 décembre, code, non publié)** : trois arbres selon le croquis d'Ulrich, fond distinct pour Anne et
+Peter. [Plan](plan_panneau_qui_est_qui.md#arbres-du-30-décembre-2026).
+
 **Portraits de la famille (30 décembre, en ligne)** : « Qui est qui ? » montre les visages (Mona : initiale, portrait à
 fournir ; Peter et Lise identifiés d'après les images du film, à confirmer par Ulrich). Nouvelles vignettes de Max, Emma, Ava et Léo,
 devant les portraits téléversés avant ce jour ([`filmPortraits.ts`](../src/components/prd4/filmPortraits.ts)).

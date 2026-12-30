@@ -1,5 +1,5 @@
 /** « Qui est qui ? »: the families of the film, opened and closed during the call without touching it. */
-import { useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import { Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUiText } from "@/services/locale/uiText";
@@ -20,25 +20,29 @@ const FACES: Readonly<Record<string, string>> = {
   Agotha: agotha, Anne: anne, Ava: ava, Emma: emma, Karine: karine, "Léo": leo, Lise: lise, Louise: louise, Max: max, Peter: peter, Philippe: philippe,
 };
 
-/** The faces of the line above, in the same order. Decorative: the line already says the names. */
-function Faces({ names }: { names: readonly string[] }) {
+/** A face and what is written under it, one third of the drawing wide. */
+function Person({ name, caption = name }: { name: string; caption?: string }) {
   return (
-    <div aria-hidden="true" className="mt-2 flex flex-wrap gap-3">
-      {names.map((name) => (
-        <figure key={name} className="flex w-14 flex-col items-center gap-1">
-          {FACES[name] ? (
-            <img src={FACES[name]} alt="" className="h-14 w-14 rounded-full border border-border/60 object-cover" />
-          ) : (
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-border/60 bg-muted text-lg text-muted-foreground">
-              {name.charAt(0)}
-            </span>
-          )}
-          <figcaption className="text-xs text-muted-foreground">{name}</figcaption>
-        </figure>
-      ))}
-    </div>
+    <figure className="flex w-1/3 flex-col items-center gap-1 px-0.5 text-center">
+      {FACES[name] ? (
+        <img src={FACES[name]} alt="" className="h-12 w-12 rounded-full border border-border/60 object-cover" />
+      ) : (
+        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-border/60 bg-muted text-lg text-muted-foreground">
+          {name.charAt(0)}
+        </span>
+      )}
+      <figcaption className="text-xs leading-tight text-foreground/80">{caption}</figcaption>
+    </figure>
   );
 }
+
+/** One stroke of the tree, placed in percent of the drawing so that it meets the faces at any width. */
+function Line({ className, style }: { className: string; style?: CSSProperties }) {
+  return <span className={cn("absolute border-foreground/40", className)} style={style} />;
+}
+
+/** Half a face: where the line between two parents starts and stops. */
+const HALF_FACE = "1.5rem";
 
 interface Family {
   parents: [string, string];
@@ -48,6 +52,7 @@ interface Family {
 
 /**
  * Names and links as written in the Notion task « Ajouter un panneau « Qui est qui ? » » (Romed). Nothing is added here.
+ * The drawing below follows Ulrich's sketch of 30 December 2026: one tree per family.
  */
 const FAMILIES: readonly Family[] = [
   { parents: ["Emma", "Max"], children: ["Ava", "Léo", "Mona"] },
@@ -57,6 +62,61 @@ const FAMILIES: readonly Family[] = [
 
 /** Said next to the name, as in Romed's list (his decision, 27 December 2026). */
 const PROTOGYNES: ReadonlySet<string> = new Set(["Mona", "Lise", "Karine"]);
+
+type Label = (name: string) => string;
+
+/** Two parents in the middle, their children under one bar. */
+function Tree({ family: { parents, children }, label }: { family: Family; label: Label }) {
+  const several = children.length > 1;
+  return (
+    <>
+      <div className="relative flex justify-center">
+        <Line className="top-6 border-t" style={{ left: `calc(33.333% + ${HALF_FACE})`, right: `calc(33.333% + ${HALF_FACE})` }} />
+        <Line className="bottom-0 left-1/2 top-6 border-l" />
+        {parents.map((name) => <Person key={name} name={name} />)}
+      </div>
+      <div className="relative h-5">
+        <Line className={cn("left-1/2 top-0 border-l", several ? "h-1/2" : "h-full")} />
+        {several ? (
+          <>
+            <Line className="left-[16.667%] right-[16.667%] top-1/2 border-t" />
+            {["16.667%", "50%", "83.333%"].map((left) => <Line key={left} className="bottom-0 top-1/2 border-l" style={{ left }} />)}
+          </>
+        ) : null}
+      </div>
+      <div className="flex justify-center">
+        {children.map((name) => <Person key={name} name={name} caption={label(name)} />)}
+      </div>
+    </>
+  );
+}
+
+/** A couple and, beside it, the sister of the second parent: she shares a bar with him, the child hangs from the couple. */
+function TreeWithSister({ family: { parents, children, sister }, label, sisterLine }: { family: Family; label: Label; sisterLine: string }) {
+  return (
+    <>
+      <div className="relative h-4">
+        <Line className="left-1/2 right-[16.667%] top-1/2 border-t" />
+        <Line className="left-[66.667%] top-0 h-1/2 border-l" />
+        <Line className="bottom-0 left-1/2 top-1/2 border-l" />
+        <Line className="bottom-0 left-[83.333%] top-1/2 border-l" />
+      </div>
+      <div className="relative flex items-start">
+        <Line className="top-6 border-t" style={{ left: `calc(16.667% + ${HALF_FACE})`, right: `calc(50% + ${HALF_FACE})` }} />
+        <Line className="bottom-0 left-[33.333%] top-6 border-l" />
+        {parents.map((name) => <Person key={name} name={name} />)}
+        <Person name={sister!.name} caption={sisterLine} />
+      </div>
+      {/* Pulled up under the parents, whatever the height of the sister's longer caption. */}
+      <div className="relative h-5 w-2/3">
+        <Line className="left-1/2 top-0 h-full border-l" />
+      </div>
+      <div className="ml-[16.667%] flex">
+        {children.map((name) => <Person key={name} name={name} caption={label(name)} />)}
+      </div>
+    </>
+  );
+}
 
 interface Props {
   /** Touch screens: 44 px targets. */
@@ -113,7 +173,7 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
           ref={panel}
           id={id}
           aria-label={uiText("whoIsWho.title")}
-          className="absolute inset-x-4 top-full z-20 mt-2 max-h-[max(12rem,calc(100svh-20rem))] overflow-y-auto rounded-2xl border border-border/40 bg-background/90 p-4 text-left shadow-xl backdrop-blur-md sm:left-auto sm:w-72 md:right-6"
+          className="absolute inset-x-4 top-full z-20 mt-2 max-h-[max(12rem,calc(100svh-20rem))] overflow-y-auto rounded-2xl border border-border/40 bg-background/90 p-4 text-left shadow-xl backdrop-blur-md sm:left-auto sm:w-80 md:right-6 lg:max-h-[calc(100svh-9rem)]"
         >
           <div className="flex items-start justify-between gap-3">
             <h2 className="font-serif text-lg text-foreground">{uiText("whoIsWho.title")}</h2>
@@ -132,23 +192,27 @@ export default function WhoIsWhoPanel({ touchTargets = false }: Props) {
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
-          <ul className="divide-y divide-border/40">
-            {FAMILIES.map(({ parents: [first, second], children, sister }) => (
-              <li key={first} className="py-3 last:pb-0">
-                <p className="font-medium text-foreground">{uiText("whoIsWho.couple", { first, second })}</p>
-                <Faces names={[first, second]} />
-                <p className="mt-3 text-sm text-foreground/80">
-                  {uiText(children.length > 1 ? "whoIsWho.children" : "whoIsWho.child", { names: children.map(label).join(", ") })}
-                </p>
-                <Faces names={children} />
-                {sister ? (
-                  <>
-                    <p className="mt-3 text-sm text-foreground/80">{uiText("whoIsWho.sister", { of: sister.of, name: label(sister.name) })}</p>
-                    <Faces names={[sister.name]} />
-                  </>
-                ) : null}
-              </li>
-            ))}
+          {/* The drawing says the links to the eye; the sentences say them to screen readers. */}
+          <ul className="-mx-4 -mb-4 mt-2">
+            {FAMILIES.map((family, index) => {
+              const { parents: [first, second], children, sister } = family;
+              const sisterLine = sister ? uiText("whoIsWho.sister", { of: sister.of, name: label(sister.name) }) : "";
+              return (
+                <li
+                  key={first}
+                  className={cn("px-4 py-3", index > 0 && "border-t border-dashed border-foreground/30", index === 1 && "bg-foreground/10")}
+                >
+                  <div className="sr-only">
+                    <p>{uiText("whoIsWho.couple", { first, second })}</p>
+                    <p>{uiText(children.length > 1 ? "whoIsWho.children" : "whoIsWho.child", { names: children.map(label).join(", ") })}</p>
+                    {sister ? <p>{sisterLine}</p> : null}
+                  </div>
+                  <div aria-hidden="true">
+                    {sister ? <TreeWithSister family={family} label={label} sisterLine={sisterLine} /> : <Tree family={family} label={label} />}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}
