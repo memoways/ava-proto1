@@ -2226,6 +2226,10 @@ export type Database = {
           version_number: number
         }[]
       }
+      get_published_active_characters: {
+        Args: { p_environment_id: string }
+        Returns: Json
+      }
       heartbeat_conversation_seat: {
         Args: { p_session_id: string }
         Returns: Json
