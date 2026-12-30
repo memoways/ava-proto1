@@ -1,7 +1,7 @@
-import type { WrittenCharacter } from "@/services/characterSettings";
 import { examplesBlock, type ReferenceRow } from "@/agents/referenceLines";
 import { supabase } from "@/integrations/supabase/client";
 import { getActiveEnvironment, loadEnvironmentSetting, readEnvironmentStorage, saveEnvironmentSetting } from "@/services/environmentContext";
+import { AVA_CHARACTER_REGISTRY, type CharacterKey } from "@/services/characterRegistry";
 import { authenticatedFunctionFetch } from "@/services/gameAuth";
 import { DEFAULT_LOCALE, type Locale } from "@/services/locale/locales";
 import { trackEvent } from "@/services/posthogService";
@@ -39,8 +39,9 @@ export const loadReferenceLinesSettings = async (): Promise<ReferenceLinesSettin
 export const saveReferenceLinesSettings = (value: ReferenceLinesSettings): Promise<void> =>
   saveEnvironmentSetting(REFERENCE_LINES_KEY, normalizeReferenceLinesSettings(value));
 
-type CharacterKey = WrittenCharacter;
-const CHARACTERS: ReadonlyArray<[CharacterKey, ReferenceRow["character"]]> = [["max", "Max"], ["emma", "Emma"]];
+const CHARACTERS: ReadonlyArray<[CharacterKey, ReferenceRow["character"]]> = AVA_CHARACTER_REGISTRY.entries.map((entry) => [entry.key, entry.displayName as ReferenceRow["character"]]);
+/** Only a character that can be called is worth a trace when it has no line. */
+const CALLABLE = AVA_CHARACTER_REGISTRY.entries.filter((entry) => entry.availability === "active").map((entry) => entry.key);
 /** The section of the prompt, per character. */
 export type ReferenceBlocks = Partial<Record<CharacterKey, string>>;
 
@@ -58,7 +59,7 @@ async function readLines(): Promise<StoredLine[]> {
 
 export function referenceBlocks(lines: ReadonlyArray<Pick<StoredLine, "character_key" | "question" | "reply">>): ReferenceBlocks {
   return Object.fromEntries(CHARACTERS.flatMap(([key, character]) => {
-    const rows = lines.filter((line) => line.character_key === key && line.reply.trim()).map(({ question, reply }) => ({ character, question, reply }));
+    const rows: ReferenceRow[] = lines.filter((line) => line.character_key === key && line.reply.trim()).map(({ question, reply }) => ({ character, question, reply }));
     const block = rows.length ? examplesBlock(rows, character, "fixed", null) : null;
     return block ? [[key, block]] : [];
   }));
@@ -78,19 +79,20 @@ export function startReferenceBlocks(locale: Locale): ReferenceBlocks {
   };
   loadReferenceBlocks().then((found) => {
     Object.assign(blocks, found);
-    const without = CHARACTERS.map(([key]) => key).filter((key) => !found[key]);
+    const without = CALLABLE.filter((key) => !found[key]);
     if (without.length) report("empty", without.join(", "));
   }).catch((error) => report("error", error instanceof Error ? error.message : String(error)));
   return blocks;
 }
 
-export interface ReferenceLinesStatus { max: number; emma: number; syncedAt: string | null }
+export type ReferenceLineCounts = Record<CharacterKey, number>;
+export type ReferenceLinesStatus = ReferenceLineCounts & { syncedAt: string | null };
 
 /** What the admin shows: how many lines are in place here, and since when. */
 export async function loadReferenceLinesStatus(): Promise<ReferenceLinesStatus> {
   const lines = await readLines();
   const count = (key: CharacterKey) => lines.filter((line) => line.character_key === key).length;
-  return { max: count("max"), emma: count("emma"), syncedAt: lines.map((line) => line.synced_at).sort().at(-1) ?? null };
+  return { ...(Object.fromEntries(CHARACTERS.map(([key]) => [key, count(key)])) as ReferenceLineCounts), syncedAt: lines.map((line) => line.synced_at).sort().at(-1) ?? null };
 }
 
 /** One line as this environment holds it. */
@@ -108,7 +110,7 @@ export async function saveReferenceReply(id: string, reply: string): Promise<voi
 }
 
 export interface ReferenceSyncReport {
-  lines: { max: number; emma: number };
+  lines: ReferenceLineCounts;
   removed: number;
   held: Array<{ character: string; question: string }>;
   unticked: number;

@@ -1,3 +1,5 @@
+import { CHARACTER_KEYS, CHARACTER_NAMES, type CharacterKey } from "./characterKeys.ts";
+
 /** Reference lines, lot 4 — what the Notion base gives to the table. Pure: no network, nothing written to Notion. */
 export interface NotionReferencePage {
   id: string;
@@ -7,7 +9,7 @@ export interface NotionReferencePage {
 
 export interface ReferenceLineRow {
   notion_page_id: string;
-  character_key: "max" | "emma";
+  character_key: CharacterKey;
   question: string;
   reply: string;
   sort_order: number;
@@ -25,7 +27,9 @@ export interface ReferenceSyncPlan {
 /** « Questions et répliques de référence (Ava) », workspace Gamilab. */
 export const REFERENCE_LINES_DATABASE_ID = "43c62322e59581b1bbebc159d37cbf02";
 const COLUMNS = { question: "Question du joueur", character: "Personnage", reply: "Réplique de Romed", ready: "À synchroniser" } as const;
-const CHARACTERS: Record<string, ReferenceLineRow["character_key"]> = { max: "max", emma: "emma" };
+/** « Léo », « leo »: the name as Notion writes it, accents and case aside. */
+const fold = (name: string) => name.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+const keyOf = (name: string) => CHARACTER_KEYS.find((key) => fold(CHARACTER_NAMES[key]) === fold(name));
 
 /**
  * Lines whose dictated text cannot be understood (lot 3): never sent as they are. Only the fingerprint of the text is
@@ -59,7 +63,7 @@ export async function planReferenceSync(pages: NotionReferencePage[], heldLines:
     if (!reply.trim()) { plan.empty += 1; continue; }
     const question = plain(read(COLUMNS.question).title).trim();
     const character = read(COLUMNS.character).select?.name ?? "";
-    const key = CHARACTERS[character.trim().toLowerCase()];
+    const key = keyOf(character);
     if (!question || !key) throw new Error(`Ligne cochée sans question ou sans personnage connu (« ${question || "sans question"} », « ${character || "aucun"} »). Rien n'a été changé`);
     const id = page.id.replace(/-/g, "");
     if (heldLines[id] && heldLines[id] === await lineFingerprint(reply)) { plan.held.push({ character, question }); continue; }

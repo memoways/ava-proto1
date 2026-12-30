@@ -7,6 +7,7 @@
  * no conversational-v1 dimension columns). Builders use readable column
  * names; `resolveNotionProperties` turns them into property IDs (lot 6).
  */
+import { CHARACTER_NAMES, characterKeyOf } from "./characterKeys.ts";
 import { DEFAULT_LOCALE, isLocale, LOCALE_NOTION_NAMES } from "./locales.ts";
 
 function numProp(value: number | undefined | null) {
@@ -332,7 +333,6 @@ function selectProp(options: readonly string[], value: unknown) {
 
 const STATUS_LABELS: Record<string, string> = { in_progress: "En cours", completed: "Complété" };
 const DEVICE_LABELS: Record<string, string> = { smartphone: "Smartphone", tablet: "Tablette", desktop: "Desktop" };
-const CHARACTER_LABELS: Record<string, string> = { max: "Max", emma: "Emma" };
 
 /** Only an integer 1–5 is a score; null, 0 or anything else leaves the cell empty. */
 export function conversationalScore(value: unknown): number | null {
@@ -514,7 +514,7 @@ export function buildConversationalProps(payload: SyncQuestionnairePayload): Not
   set("Appareil", c.device_class && DEVICE_LABELS[c.device_class] ? { select: { name: DEVICE_LABELS[c.device_class] } } : null);
   const mode = callModeLabel(c);
   set("Mode d'appel", mode ? { select: { name: mode } } : null);
-  const called = (c.characters_called || []).map((id) => CHARACTER_LABELS[id]).filter(Boolean);
+  const called = (c.characters_called || []).map(characterKeyOf).filter((key) => key !== null).map((key) => CHARACTER_NAMES[key]);
   if (called.length) set("Personnages appelés", { multi_select: called.map((name) => ({ name })) });
   if (Array.isArray(c.handoffs)) set("Passages Max ↔ Emma", numProp(c.handoffs.length));
 

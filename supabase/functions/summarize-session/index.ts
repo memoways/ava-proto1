@@ -5,6 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { enforceGameRequest } from "../_shared/gameRequestGuard.ts";
 import { DEFAULT_TEXT_MODEL, llmFailureJournal, modelRequestOptions } from "../_shared/llmModels.ts";
 import { withHttpSurface } from "../_shared/httpSurface.ts";
+import { CHARACTER_NAMES, characterKeyOf, type CharacterKey } from "../_shared/characterKeys.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,7 +17,7 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MODEL = DEFAULT_TEXT_MODEL;
 
 interface ConversationMessage {
-  role: "user" | "max" | "emma" | "assistant";
+  role: "user" | CharacterKey | "assistant";
   content: string;
 }
 
@@ -38,7 +39,7 @@ serve(withHttpSurface("summarize-session", async (req) => {
     const sessionId = (body?.session_id || "").toString();
     const conversation: ConversationMessage[] = Array.isArray(body?.conversation) ? body.conversation : [];
     const turnCount = Number(body?.turn_count ?? 0);
-    const characterKey = body?.character_key === "emma" ? "emma" : body?.character_key === "max" ? "max" : null;
+    const characterKey = characterKeyOf(body?.character_key);
     const characterContext = body?.character_context && typeof body.character_context === "object"
       ? body.character_context as Record<string, unknown>
       : null;
@@ -71,14 +72,14 @@ serve(withHttpSurface("summarize-session", async (req) => {
     const previousSummary = prev?.summary || "";
 
     // Format the conversation as plain text (capped to last 24 turns to keep prompt small)
-    const speaker = characterKey === "emma" ? "EMMA" : "MAX";
+    const displayName = CHARACTER_NAMES[characterKey];
+    const speaker = displayName.toUpperCase();
     const recent = conversation
       .filter((message) => message.role === "user" || message.role === characterKey || message.role === "assistant")
       .slice(-24).map((m) =>
       `${m.role === "user" ? "UTILISATEUR" : speaker}: ${m.content}`
     ).join("\n");
 
-    const displayName = characterKey === "emma" ? "Emma" : "Max";
     const attribution = characterContext
       ? `character_id=${String(characterContext.characterId || "")}; notion_page_id=${String(characterContext.notionPageId || "")}; environment=${String(characterContext.environmentId || "")}; prompt_version=${String(characterContext.promptUpdatedAt || "")}`
       : `character_key=${characterKey}`;

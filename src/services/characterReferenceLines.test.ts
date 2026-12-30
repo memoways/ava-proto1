@@ -43,7 +43,7 @@ describe("reference lines of a call", () => {
     expect(blocks.max).not.toMatch(/Autre|production|Je sais pas/);
     expect(blocks.emma).toContain("« Je sais pas. »");
     expect(trackEvent).not.toHaveBeenCalled();
-    expect(await loadReferenceLinesStatus()).toEqual({ max: 1, emma: 1, syncedAt: "2026-12-25T10:00:00Z" });
+    expect(await loadReferenceLinesStatus()).toEqual({ max: 1, emma: 1, ava: 0, leo: 0, syncedAt: "2026-12-25T10:00:00Z" });
   });
 
   it("are not shown in English or German", async () => {

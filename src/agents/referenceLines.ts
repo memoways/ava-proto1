@@ -5,7 +5,7 @@
  * `character_reference_lines`; the bench reads an export under output/ (ignored by git). They are given
  * word for word; only the numbering and the line breaks of the dictation are removed.
  */
-export interface ReferenceRow { character: "Max" | "Emma"; question: string; reply: string; alternative?: string }
+export interface ReferenceRow { character: "Max" | "Emma" | "Ava" | "Léo"; question: string; reply: string; alternative?: string }
 /** `fixed` (the app): the same examples at every turn, one per question. `chosen` (bench only, lost the trial): every line of the closest question, or nothing. */
 export type ExamplesMode = "fixed" | "chosen";
 

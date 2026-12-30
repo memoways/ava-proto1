@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/adminAuth.ts";
 import { withHttpSurface } from "../_shared/httpSurface.ts";
+import { CHARACTER_KEYS } from "../_shared/characterKeys.ts";
 import { planReferenceSync, REFERENCE_LINES_DATABASE_ID, type NotionReferencePage } from "../_shared/referenceLinesSync.ts";
 
 /**
@@ -69,7 +70,7 @@ serve(withHttpSurface("sync-reference-lines", async (req) => {
       if (error) throw new Error(`upsert character_reference_lines: ${error.message}`);
     }
     const count = (key: string) => rows.filter((row) => row.character_key === key).length;
-    return json({ environment_id: environment, synced_at, lines: { max: count("max"), emma: count("emma") }, removed: withdrawn.length, held, unticked, empty });
+    return json({ environment_id: environment, synced_at, lines: Object.fromEntries(CHARACTER_KEYS.map((key) => [key, count(key)])), removed: withdrawn.length, held, unticked, empty });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : String(error) }, 500);
   }
