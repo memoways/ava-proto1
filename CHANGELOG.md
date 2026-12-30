@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Plan : Ava puis Léo jouables] — 2026-12-30
+
+### Documentation
+- Inventaire (jeu, base, fonctions, admin, contenus) et découpage en lots, Ava avant Léo. Aucun code ni donnée modifiés.
+  [Plan](docs/plan_ava_leo_jouables.md) · [reprise lot A1](docs/prompt_reprise_ava_jouable_lot_a1.md).
+
 ## [Le personnage relit tout l'appel] — 2026-12-29
 
 ### Corrigé

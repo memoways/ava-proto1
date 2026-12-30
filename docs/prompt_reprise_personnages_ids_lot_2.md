@@ -1,5 +1,7 @@
 # Reprise — Personnages : Ava et Léo activables, comparaison des environnements (lot 2)
 
+**Remplacé le 30 décembre 2026 par le [plan Ava puis Léo jouables](plan_ava_leo_jouables.md). Ne pas exécuter.**
+
 Prompt autonome, à coller dans un nouveau chat sur ava-proto1 (main à jour, **après** publication du lot 1 et saisie des identifiants par Ulrich). Suite de la demande d'Ulrich du 15 décembre 2026.
 
 ## Objectif
