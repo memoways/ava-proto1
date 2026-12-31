@@ -285,3 +285,40 @@ retire aussi deux bonnes cinématiques (notées 5 et 4) et garde celle notée 0 
 était retenue par les réglages (J-1.14, J-4.17). Liste complète et à jour dans l'admin.
 
 Suite : [prompt de reprise, lot 5](prompt_reprise_moment_raconte_lot_5.md).
+
+## Lot 6 — cinématiques manquantes (31 décembre 2026)
+
+Constat : 34 cinématiques vues pour 100 décisions du 10 au 16 décembre, 23 du 18 au 30. Cause principale : le lot 2
+(`generalImageAllowed`). Refus depuis le 26 : 102 sans vidéo, 42 extrait seul (film vu), 20 déjà montrée ; 37 refus sur 263
+portaient sur des références « aujourd'hui » ou « permanent ».
+
+Deux exceptions, avec « L'image suit le moment raconté » allumé. La consigne et la liste envoyées au modèle ne changent pas.
+
+1. **Un moment fait seulement de références « aujourd'hui » ou « permanent » n'interdit plus l'image générale.** C'est un état
+   présent, pas une scène. S- et M- restent des moments. Actif dès la publication, sans réglage.
+2. **Repli, éteint par défaut** (`TOLD_MOMENT_FALLBACK`, par environnement) : moment sans image et aucune cinématique aux trois
+   échanges précédents → une image générale peut de nouveau venir. Un moment non reconnu reste sans image.
+
+Journal : `generalOverMoment` (`standing_only` ou `fallback`) sur la décision. Quand aucune image générale ne vient finalement, le
+tour reste « moment raconté sans image » (cause dans `generalImage`), donc dans la liste de l'admin. Quand une image générale vient,
+le tour **reste** aussi dans la liste : le moment n'a toujours pas d'image à lui.
+
+### Rejeu des appels enregistrés (18 au 31 décembre, 23 appels, 263 refus)
+
+`scripts/eval-judge/generalImageReplay.ts` : le moment vient du journal, seule la règle change ; le choix de la cinématique est
+redemandé au modèle (115 appels). Réglages de `sandbox-ulrich` (écart entre deux plans : 1 tour ; « extraits d'abord » allumé).
+
+| | Repli éteint | Repli allumé |
+|---|---|---|
+| Tours ouverts à une image générale | 35 | 107 (35 + 72) |
+| Images générales ajoutées | 18 | 62 |
+| Cinématiques sur ces 23 appels : avant → après | 109 → 118 | 109 → 149 |
+| Cinématiques enregistrées écartées (vidéo déjà utilisée ou rythme, après un ajout) | 9 | 22 |
+| Note moyenne des vidéos ajoutées, quand elles sont déjà notées | 3,05 (18) | 3,17 (60) |
+
+Limites : la note d'une vidéo vient d'autres tours, pas de celui-ci ; une vidéo écartée aurait pu être remplacée par une autre ;
+temps restant dans la réplique, vidéo encore à l'écran et écart plus court pendant un récit non rejoués.
+D'un rejeu à l'autre, le modèle change quelques choix. **La qualité reste à juger en appel réel.**
+
+**Hors lot, signalé** : une cinématique longue à charger est abandonnée après 2,5 s. Suite :
+[prompt de reprise](prompt_reprise_cinematiques_manquantes_lot_2.md).

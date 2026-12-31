@@ -7,7 +7,10 @@
  *  1. « film pas vu » and an extract of that moment not shown yet: the extract;
  *  2. otherwise the cinematic of that moment;
  *  3. a moment told that has neither to show: no video at all (lot 2, Ulrich, 17 Dec 2026: general images shown over a told
- *     moment were rated 2.58 on average, five out of six wrong in call c729cb8f);
+ *     moment were rated 2.58 on average, five out of six wrong in call c729cb8f). Two exceptions (31 Dec 2026, too few
+ *     cinematics since lot 2): references « aujourd'hui » or « permanent » only are a present state, not a scene, so general
+ *     images stay possible; and with `TOLD_MOMENT_FALLBACK` (per environment, off by default) they are again possible after
+ *     three exchanges without a cinematic (`generalImageReason`);
  *  4. no moment told: no video anchored to a moment. Cinematics without souvenir or day keep their own rules, as does an
  *     ambiance link (`toldAmbianceCandidates`).
  * When the recognition fails, nobody knows whether a moment is being told: no general image either (`generalImageAllowed`).
@@ -225,14 +228,40 @@ export function toldCinematic<T extends MemoryLinkVideo>(told: ToldMoment, allow
   return null;
 }
 
+/** Exchanges without any cinematic after which the fallback lets a general image come over a moment without image. */
+export const TOLD_FALLBACK_QUIET_EXCHANGES = 3;
+
+/** « aujourd'hui » and « permanent » references describe a present state or a lasting fact, never a scene of the story. */
+const isStandingRef = (ref: string) => /^(?:permanent|aujourd['’]hui)\./.test(ref.slice(ref.indexOf(":") + 1));
+
+export type GeneralImageReason = "nothing_told" | "standing_only" | "fallback";
+
+export interface GeneralImageFallback {
+  /** `TOLD_MOMENT_FALLBACK` */
+  enabled: boolean;
+  turnIndex: number;
+  /** Turn of the last cinematic of the call (extracts excluded); null when none yet. */
+  lastCinematicTurn: number | null;
+}
+
 /**
- * May a general image (no souvenir nor day, or an ambiance) come when the moment told gave no video? Only when the model
- * answered that nothing is being told, or when there was no moment to ask about. A moment told without any image to show, and
- * a recognition that failed (doubt, refused quote, unreadable or late answer, error), keep the character on screen: a wrong
- * video is worse than none.
+ * Why a general image (no souvenir nor day, or an ambiance) may come when the moment told gave no video, or null when it may not:
+ *  - `nothing_told`: the model answered that nothing is being told, or there was no moment to ask about;
+ *  - `standing_only`: every reference of the moments told is « aujourd'hui » or « permanent » (S- and M- are moments);
+ *  - `fallback` (switch on): a moment without image, and the three exchanges before this one had no cinematic.
+ * Otherwise the character stays on screen: a moment told without image, and a recognition that failed (doubt, refused quote,
+ * unreadable or late answer, error). A wrong video is worse than none.
  */
-export function generalImageAllowed(told: ToldMoment): boolean {
-  return told.status === "none" || told.status === "no_candidates";
+export function generalImageReason(told: ToldMoment, fallback?: GeneralImageFallback): GeneralImageReason | null {
+  if (told.status === "none" || told.status === "no_candidates") return "nothing_told";
+  if (told.status !== "told") return null;
+  const refs = toldRefs(told);
+  if (refs.length && refs.every(isStandingRef)) return "standing_only";
+  return fallback?.enabled && fallback.turnIndex - (fallback.lastCinematicTurn ?? 0) > TOLD_FALLBACK_QUIET_EXCHANGES ? "fallback" : null;
+}
+
+export function generalImageAllowed(told: ToldMoment, fallback?: GeneralImageFallback): boolean {
+  return generalImageReason(told, fallback) !== null;
 }
 
 /**

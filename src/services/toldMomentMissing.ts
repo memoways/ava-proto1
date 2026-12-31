@@ -1,6 +1,8 @@
 /**
  * « Moments racontés sans image » (told moment, lot 4): the souvenirs a character told while no video could be shown, read
  * from the turn journal (`experience_events`). Admin only, read only. Only the title of a souvenir leaves this module.
+ * A general image shown over such a moment (present state or fallback, `generalOverMoment`) does not give it an image of
+ * its own: the turn stays in the list.
  */
 import { supabase } from "@/integrations/supabase/client";
 import { loadMemoryTexts, type MemoryTexts } from "@/services/memoryTexts";
@@ -17,6 +19,8 @@ export interface ToldJournalLine {
   blockedReason: string | null;
   videoId: string | null;
   toldRefs: string[];
+  /** A general video chosen over a moment that had no image of its own. */
+  generalOverMoment?: boolean;
 }
 
 export interface MissingToldMoment {
@@ -43,10 +47,11 @@ export function missingToldMoments(input: {
   titles: ReadonlyMap<string, string>;
 }): MissingToldMoment[] {
   const chosen = new Set<string>();
+  const coveredTurns = new Set(input.lines.filter((line) => line.generalOverMoment).map((line) => `${line.sessionId}:${line.turnIndex}`));
   const shown = new Map<string, Map<string, number>>();
   for (const line of input.lines) {
     if (line.turnIndex == null || (line.eventType !== "cinematic_played" && line.eventType !== "cinematic_recommended")) continue;
-    chosen.add(`${line.sessionId}:${line.turnIndex}`);
+    if (!coveredTurns.has(`${line.sessionId}:${line.turnIndex}`)) chosen.add(`${line.sessionId}:${line.turnIndex}`);
     if (line.eventType !== "cinematic_played" || !line.videoId) continue;
     const ofSession = shown.get(line.sessionId) ?? new Map<string, number>();
     ofSession.set(line.videoId, Math.min(line.turnIndex, ofSession.get(line.videoId) ?? Infinity));
@@ -54,7 +59,7 @@ export function missingToldMoments(input: {
   }
   const turnsOf = new Map<string, Map<string, { sessionId: string; turnIndex: number }>>();
   for (const line of input.lines) {
-    if (line.turnIndex == null || !(TOLD_WITHOUT_IMAGE_REASONS as readonly string[]).includes(line.blockedReason ?? "")) continue;
+    if (line.turnIndex == null || !(line.generalOverMoment || (TOLD_WITHOUT_IMAGE_REASONS as readonly string[]).includes(line.blockedReason ?? ""))) continue;
     const turn = `${line.sessionId}:${line.turnIndex}`;
     if (chosen.has(turn)) continue;
     for (const ref of line.toldRefs) {
@@ -109,12 +114,14 @@ export function missingToldMarkdown(rows: readonly MissingToldMoment[], periodLa
 
 // ── Read ───────────────────────────────────────────────────────────────────
 
-interface JournalRow { session_id: string; turn_index: number | null; event_type: string; blocked: string | null; video: string | null; told_refs: unknown }
+interface JournalRow { session_id: string; turn_index: number | null; event_type: string; blocked: string | null; video: string | null; told_refs: unknown; general_over?: string | null }
 type Page = Promise<{ data: JournalRow[] | null; error: { message: string } | null }>;
 
 export interface MissingToldReader {
   /** Journal lines naming a moment told without image, since a date, one page at a time. */
   told(sinceIso: string, from: number, to: number): Page;
+  /** General videos chosen over a moment told without image of its own, since a date. */
+  covered(sinceIso: string, from: number, to: number): Page;
   /** Videos chosen or shown in these sessions. */
   shown(sessionIds: string[], from: number, to: number): Page;
   titles(): Promise<Map<string, string>>;
@@ -122,7 +129,7 @@ export interface MissingToldReader {
 
 const PAGE_ROWS = 1_000;
 const MAX_PAGES = 20;
-const COLUMNS = "session_id, turn_index, event_type, blocked:payload->>blockedReason, video:payload->>videoId, told_refs:payload->toldMoment->refs";
+const COLUMNS = "session_id, turn_index, event_type, blocked:payload->>blockedReason, video:payload->>videoId, told_refs:payload->toldMoment->refs, general_over:payload->>generalOverMoment";
 
 export function supabaseMissingToldReader(): MissingToldReader {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- JSON paths are not in the generated types
@@ -130,6 +137,9 @@ export function supabaseMissingToldReader(): MissingToldReader {
   return {
     told: (sinceIso, from, to) => events().gte("created_at", sinceIso).eq("event_type", "cinematic_blocked")
       .in("payload->>blockedReason", [...TOLD_WITHOUT_IMAGE_REASONS]).eq("payload->toldMoment->>status", "told")
+      .order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to),
+    covered: (sinceIso, from, to) => events().gte("created_at", sinceIso).eq("event_type", "cinematic_recommended")
+      .not("payload->>generalOverMoment", "is", null).eq("payload->toldMoment->>status", "told")
       .order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to),
     shown: (ids, from, to) => events().in("session_id", ids).in("event_type", ["cinematic_recommended", "cinematic_played"])
       .order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to),
@@ -143,7 +153,8 @@ async function readAll(page: (from: number, to: number) => Page): Promise<ToldJo
     const { data, error } = await page(index * PAGE_ROWS, (index + 1) * PAGE_ROWS - 1);
     if (error) throw new Error(error.message);
     for (const row of data ?? []) lines.push({ sessionId: row.session_id, turnIndex: row.turn_index, eventType: row.event_type, blockedReason: row.blocked,
-      videoId: row.video, toldRefs: Array.isArray(row.told_refs) ? row.told_refs.filter((ref): ref is string => typeof ref === "string") : [] });
+      videoId: row.video, toldRefs: Array.isArray(row.told_refs) ? row.told_refs.filter((ref): ref is string => typeof ref === "string") : [],
+      ...(row.general_over ? { generalOverMoment: true } : {}) });
     if ((data ?? []).length < PAGE_ROWS) return lines;
   }
   throw new Error("trop de lignes sur cette période : réduire le nombre de jours");
@@ -155,7 +166,7 @@ export interface MissingToldReading { lines: ToldJournalLine[]; titles: Map<stri
 export async function loadMissingTold(options: { sinceDays: number; now?: Date; reader?: MissingToldReader }): Promise<MissingToldReading> {
   const reader = options.reader ?? supabaseMissingToldReader();
   const since = new Date((options.now ?? new Date()).getTime() - options.sinceDays * 86_400_000).toISOString();
-  const told = await readAll((from, to) => reader.told(since, from, to));
+  const told = (await Promise.all([readAll((from, to) => reader.told(since, from, to)), readAll((from, to) => reader.covered(since, from, to))])).flat();
   if (!told.length) return { lines: [], titles: new Map() };
   const ids = [...new Set(told.map((line) => line.sessionId))];
   const batches = Array.from({ length: Math.ceil(ids.length / 50) }, (_, index) => ids.slice(index * 50, index * 50 + 50));

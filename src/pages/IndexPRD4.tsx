@@ -240,7 +240,7 @@ import {
 } from "@/services/extractSelection";
 import { createExtractTurnClaim, extractMayWaitForScreen, waitedExtractStart } from "@/services/videoTurnPriority";
 import {
-  generalImageAllowed, identifyToldMoment, storyMoments, TOLD_MOMENT_MAX_TOKENS, toldAmbianceCandidates, toldAmbianceLevel, toldCinematic, toldExtractSelection,
+  generalImageReason, identifyToldMoment, storyMoments, TOLD_MOMENT_MAX_TOKENS, toldAmbianceCandidates, toldAmbianceLevel, toldCinematic, toldExtractSelection,
   toldMomentDay, toldMomentJournal, toldRefs, type ToldMoment,
 } from "@/services/toldMoment";
 import { cueStartDelayMs, cueStartsNow, scheduleCueStart } from "@/services/cueAlignedStart";
@@ -2893,11 +2893,18 @@ const IndexPRD4 = () => {
             const ordered = orderOverlayCandidates(selectorCandidates, result.maxResponse);
             let told: ToldMoment | null = null;
             let toldPick: { video: VideoTriggerRow; ref: string } | null = null;
+            // A moment told without image of its own where a general one may still come (present state, or fallback).
+            let generalOverMoment: "standing_only" | "fallback" | null = null;
             const toldFields = (level: string | null = null, refusal?: string | null) => told ? { ...toldMomentJournal(told, toldPick?.ref),
               memoryLink: { level, toldDay: toldMomentDay(told), ...(refusal ? { refusal } : {}),
                 refs: [...new Set([...toldRefs(told), ...ownMemoryRefs((result.sentMemories ?? []).map((memory) => memory.ref), turnCharacter)])].slice(0, 8) } } : {};
             const overlayJournal = (linkDetail?: string | null) => ({
-              ...journalFor("overlay", toldPick ? [toldPick.video, ...ordered] : ordered, excluded, linkDetail), ...memoryFields(), ...toldFields() });
+              ...journalFor("overlay", toldPick ? [toldPick.video, ...ordered] : ordered, excluded, linkDetail), ...memoryFields(), ...toldFields(),
+              ...(generalOverMoment ? { generalOverMoment } : {}) });
+            // When no general image came after all, the turn stays « moment told without image » (journal and admin list).
+            const logNoImage = (blockedReason: string, payload: Record<string, unknown>) => logOverlaySkip(
+              generalOverMoment ? "overlay_told_moment_no_image" : blockedReason,
+              generalOverMoment ? { ...payload, generalImage: blockedReason } : payload);
             const logNoAllowedVideo = () => {
               // Lot 2: a turn kept free by the backoffice rules (first video, spacing, maximum) is visible.
               const guardReasons: Record<string, number> = {};
@@ -2952,8 +2959,12 @@ const IndexPRD4 = () => {
               const stillAllowed = accepted.filter(allowed);
               if (!stillAllowed.length) { logNoAllowedVideo(); return; }
               toldPick = toldCinematic(told, stillAllowed);
-              // Lot 2: a moment told without any image to show, or a recognition that failed, brings no general image.
-              if (!toldPick && !generalImageAllowed(told)) {
+              // Lot 2: a moment told without any image to show, or a recognition that failed, brings no general image,
+              // except a present state (« aujourd'hui », « permanent ») or the fallback after a quiet stretch.
+              const general = toldPick ? null : generalImageReason(told, { enabled: videoTriggerSettingsRef.current.TOLD_MOMENT_FALLBACK === true,
+                turnIndex, lastCinematicTurn: Number.isFinite(lastVideoTurnRef.current) ? lastVideoTurnRef.current : null });
+              if (general === "standing_only" || general === "fallback") generalOverMoment = general;
+              if (!toldPick && !general) {
                 logOverlaySkip(await extractClaim.claimed ? "overlay_extract_priority" : told.status === "told" ? "overlay_told_moment_no_image" : "overlay_told_moment_unknown",
                   { selectionMs: told.latencyMs, ...overlayJournal() });
                 return;
@@ -2973,7 +2984,7 @@ const IndexPRD4 = () => {
               ? { status: "selected", videoId: souvenir.video.id, confidence: 1, reason: `souvenir ${souvenir.ref}`, replyCue: "", videoCue: souvenir.ref, latencyMs: 0 }
               : selectorCandidates.length ? await (selectorRun ?? askSelector()) : { status: "no_candidates", latencyMs: 0 };
             if (selection.status !== "selected") {
-              logOverlaySkip(`overlay_selection_${selection.status}`, { selectionMs: selection.latencyMs, detail: selection.detail ?? null,
+              logNoImage(`overlay_selection_${selection.status}`, { selectionMs: selection.latencyMs, detail: selection.detail ?? null,
                 timeoutMs, model: selectorModel, ...overlayJournal(selection.status === "weak_link" ? selection.detail ?? null : null) });
               return;
             }
@@ -2986,7 +2997,7 @@ const IndexPRD4 = () => {
             const video = accepted.find((candidate) => candidate.id === selection.videoId) ?? null;
             const toldLevel = !plan.toldMoment || toldPick || !video ? null : toldAmbianceLevel(video, turnCharacter, selection.link);
             if (toldLevel && "reason" in toldLevel) {
-              logOverlaySkip("overlay_memory_link_refused", { videoId: selection.videoId, selectionMs: selection.latencyMs,
+              logNoImage("overlay_memory_link_refused", { videoId: selection.videoId, selectionMs: selection.latencyMs,
                 ...journalFor("overlay", ordered, excluded), ...toldFields(null, toldLevel.reason) });
               return;
             }
@@ -2999,7 +3010,7 @@ const IndexPRD4 = () => {
             }
             const after = replyStillAhead();
             if (!video || !after.inFlight || !after.enough || cinematicRef.current.phase !== "idle" || !allowed(video)) {
-              logOverlaySkip(!after.inFlight ? "overlay_reply_over" : "overlay_reply_too_short",
+              logNoImage(!after.inFlight ? "overlay_reply_over" : "overlay_reply_too_short",
                 { videoId: selection.videoId, selectionMs: selection.latencyMs, remainingSpeechMs: after.remainingSpeechMs, ...overlayJournal() });
               return;
             }

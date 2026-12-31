@@ -2245,6 +2245,37 @@ test("moment raconté sans image : aucune cinématique générale, elle revient 
     .toMatchObject({ videoId: CINEMATIC_E2E_VIDEO_ID, source: "overlay_selector", toldMoment: { status: "none" } });
 });
 
+// 31 December 2026: a present state is not a scene, so a general cinematic comes at once; a story keeps the screen free until,
+// with the fallback on, three exchanges went by without any cinematic.
+for (const rule of [
+  { name: "référence « aujourd'hui » : la cinématique générale vient dès ce tour", ref: "max:aujourd'hui.01", over: "standing_only", fallback: false, quietTurns: 0 },
+  { name: "repli : la cinématique générale revient après trois échanges sans cinématique", ref: "max:J-1.01", over: "fallback", fallback: true, quietTurns: 1 },
+]) {
+  test(`moment raconté sans image, ${rule.name}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const transcripts = ["Parle-moi de Max.", "Que sais-tu au sujet d'Ava ?", "Que s'est-il passé ce jour-là ?", "Et ensuite ?"];
+    const reply = "Je me souviens de ce dimanche au bord du lac, le vent soufflait fort, les bateaux rentraient au port et la lumière tombait doucement.";
+    const fakes = await installNetworkFakes(page, transcripts, { triggerVideoAtLabel: 3, ttsSuccess: true,
+      characterReplies: [undefined, undefined, reply, reply] as unknown as string[],
+      extraSettings: { ava_video_trigger_settings: { ...OVERLAY_SETTINGS.ava_video_trigger_settings, TOLD_MOMENT: true, TOLD_MOMENT_FALLBACK: rule.fallback },
+        ava_extract_settings: { ENABLED: false } },
+      secondVideoFields: { id: "45454545-4545-4545-8545-454545454545", title: "Dimanche au lac", nature: "extract", dialogue: "silent", memory_refs: [rule.ref] } });
+    await speakThreeTurns(page, transcripts, 4_000);
+    const recommended = () => fakes.getExperienceEvents().filter((event) => event.event_type === "cinematic_recommended");
+    if (rule.quietTurns) {
+      await expect.poll(() => fakes.getExperienceEvents().some((event) => event.payload.blockedReason === "overlay_told_moment_no_image"), { timeout: 10_000 }).toBe(true);
+      expect(recommended()).toHaveLength(0);
+      await expect(page.getByRole("button", { name: "Démarrer l'enregistrement" })).toBeEnabled({ timeout: 10_000 });
+      await page.getByRole("button", { name: "Démarrer l'enregistrement" }).click();
+      await expect(page.getByText(transcripts[3], { exact: false })).toBeVisible();
+      await page.getByRole("button", { name: "Arrêter l'enregistrement" }).click();
+    }
+    await expect(overlayRoot(page)).toBeVisible({ timeout: 10_000 });
+    expect(recommended()[0]?.payload).toMatchObject({ videoId: CINEMATIC_E2E_VIDEO_ID, source: "overlay_selector",
+      generalOverMoment: rule.over, toldMoment: { status: "told", refs: [rule.ref] } });
+  });
+}
+
 // Lot 20 — a resumed session (reload, then « Reprendre ») plays the back-office video and extract rules.
 test("reprise après rechargement : les réglages d'extraits et de vidéos du back-office sont relus", async ({ page }) => {
   test.setTimeout(90_000);

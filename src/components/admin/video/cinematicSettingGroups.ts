@@ -13,7 +13,7 @@ export interface CinematicSettingGroup {
 
 export const CINEMATIC_SETTING_GROUPS: readonly CinematicSettingGroup[] = [
   { id: "choice", title: "Le choix du plan", description: "Quelle cinématique, et comment elle entre dans la scène.",
-    keys: ["PRESENTATION", "MEMORY_LINK", "TOLD_MOMENT"] },
+    keys: ["PRESENTATION", "MEMORY_LINK", "TOLD_MOMENT", "TOLD_MOMENT_FALLBACK"] },
   { id: "rhythm", title: "Le rythme du montage", description: "En tours de parole du joueur.",
     keys: ["MIN_TURNS_BEFORE_FIRST", "MIN_TURNS_BETWEEN", "MAX_PER_SESSION", "RECOUNT_SPACING", "MIN_TURNS_BETWEEN_RECOUNT",
       "UNSEEN_BALANCE", "UNSEEN_CINEMATICS_AHEAD", "UNSEEN_MIN_TURNS_AFTER_VIDEO"] },

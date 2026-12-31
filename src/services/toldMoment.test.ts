@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ExtractVideo } from "./extractSelection";
 import type { MemoryLinkVideo } from "./cinematicMemoryLink";
 import {
-  buildToldMomentMessages, generalImageAllowed, identifyToldMoment, parseToldMoment, quotedPassage, storyMoments, toldAmbianceCandidates, toldAmbianceLevel, toldCinematic,
+  buildToldMomentMessages, generalImageAllowed, generalImageReason, identifyToldMoment, parseToldMoment, quotedPassage, storyMoments, toldAmbianceCandidates, toldAmbianceLevel, toldCinematic,
   toldExtractSelection, toldMomentDay, toldMomentJournal, type MomentVideo, type ToldMoment,
 } from "./toldMoment";
 import { planCinematicTurn, toldMomentActive } from "./cinematicSelectionRules";
@@ -116,6 +116,38 @@ describe("no general image over a story", () => {
     expect(generalImageAllowed({ status: "no_candidates", latencyMs: 0 })).toBe(true);
     expect(generalImageAllowed(told([["max:J-1.13"]]))).toBe(false);
     for (const status of ["low_confidence", "weak_link", "invalid", "timeout", "error"] as const) expect(generalImageAllowed({ status, latencyMs: 5 }), status).toBe(false);
+  });
+});
+
+describe("a present state is not a scene", () => {
+  const today = "max:aujourd'hui.01";
+
+  it("lets a general image come over references « aujourd'hui » or « permanent » only, S- and M- staying moments", () => {
+    expect(generalImageReason(told([[today]]))).toBe("standing_only");
+    expect(generalImageReason(told([["max:permanent.06"], [today]]))).toBe("standing_only");
+    for (const ref of ["max:J-1.13", "max:S-2.01", "max:M-3.02"]) expect(generalImageReason(told([[ref]])), ref).toBeNull();
+    expect(generalImageReason(told([["max:permanent.06", "max:J-3.16"]]))).toBeNull();
+    expect(generalImageReason(told([["max:permanent.06"], ["max:J-3.16"]]))).toBeNull();
+    expect(generalImageReason(told([]))).toBeNull();
+  });
+
+  it("fallback: off by default, then only after three exchanges without a cinematic, and only for a moment told", () => {
+    const moment = told([["max:J-1.13"]]);
+    const fallback = (turnIndex: number, lastCinematicTurn: number | null, enabled = true) => ({ enabled, turnIndex, lastCinematicTurn });
+    expect(generalImageReason(moment, fallback(20, 2, false))).toBeNull();
+    expect(generalImageReason(moment, fallback(5, 2))).toBeNull();
+    expect(generalImageReason(moment, fallback(6, 2))).toBe("fallback");
+    expect(generalImageReason(moment, fallback(3, null))).toBeNull();
+    expect(generalImageReason(moment, fallback(4, null))).toBe("fallback");
+    for (const status of ["low_confidence", "weak_link", "invalid", "timeout", "error"] as const) {
+      expect(generalImageReason({ status, latencyMs: 5 }, fallback(20, null)), status).toBeNull();
+    }
+  });
+
+  it("says in the decision journal why a general image was allowed over a moment", () => {
+    const fields = toldMomentJournal(told([["max:J-1.13"]]));
+    expect(toldMomentLine({ ...fields, generalOverMoment: "fallback" })).toContain("repli après 3 échanges sans cinématique");
+    expect(toldMomentLine({ ...fields, generalOverMoment: "standing_only" })).toContain("état présent");
   });
 });
 

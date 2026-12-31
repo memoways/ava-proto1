@@ -256,6 +256,8 @@ export function toldMomentLine(payload: Record<string, unknown>): string | null 
   const answer = told.status === "told" ? `${refs.join(", ")}${told.illustrated === false ? " (sans vidéo)" : ""}` : TOLD_STATUS_LABELS[told.status] ?? told.status;
   const parts = [`Moment raconté : ${answer}${typeof told.rejectedCue === "string" ? ` (« ${told.rejectedCue} »)` : ""}`];
   if (typeof told.ms === "number") parts.push(seconds(told.ms));
+  if (payload.generalOverMoment === "standing_only") parts.push("état présent : image générale permise");
+  if (payload.generalOverMoment === "fallback") parts.push("repli après 3 échanges sans cinématique : image générale permise");
   if (typeof payload.waitedForScreenMs === "number") parts.push(`a attendu la fin de la cinématique ${seconds(payload.waitedForScreenMs)}`);
   return parts.join(" · ");
 }
@@ -556,6 +558,10 @@ function spacingLabel(reason: string | null, payload: Payload, turnIndex: number
 }
 
 export function decisionReasonLabel(reason: string | null, linkDetail: string | null, payload: Payload, turnIndex: number | null): string {
+  // A present state or the fallback had let a general image come: say why none did.
+  if (reason === "overlay_told_moment_no_image" && typeof payload.generalImage === "string") {
+    return `moment raconté sans image à montrer, et aucune image générale n'est venue : ${reasonLabel(payload.generalImage)}`;
+  }
   const spacing = spacingLabel(reason, payload, turnIndex);
   const base = spacing ?? reasonLabel(reason);
   if (linkDetail) return `${reasonLabel(reason)} : ${reasonLabel(linkDetail)}`;
