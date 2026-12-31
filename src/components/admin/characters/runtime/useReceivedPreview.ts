@@ -6,6 +6,7 @@ import { loadCharacterPrompt } from "@/services/characterPromptService";
 import { describeCharacterPromptLayers, type CharacterLayerRow } from "@/services/characterPromptLayers";
 import { compileCharacterStateBlock, normalizeStateProfile } from "@/services/characterState";
 import { buildCharacterIdentityInvariant, toCharacterExecutionContext } from "@/services/characterIdentityGuard";
+import { foldCharacterName, isCharacterKey } from "@/services/characterRegistry";
 import { buildLongTurnSimulation } from "@/services/characterReceivedSimulation";
 import { getActiveEnvironment } from "@/services/environmentContext";
 import { describeReplyBlock } from "@/services/replyBlockStatus";
@@ -42,9 +43,9 @@ export function useReceivedPreview({ characterId, characterName, stateProfile, s
     try {
       const sheet = await loadCharacterPrompt(characterId);
       if (!sheet) { setError("Fiche introuvable."); return; }
-      const characterKey = (characterName.trim().split(/\s+/)[0] ?? "").toLocaleLowerCase("fr") as RuntimeCharacter;
+      const characterKey = foldCharacterName(characterName.trim().split(/\s+/)[0] ?? "") as RuntimeCharacter;
       const { getCharacterRuntimeReadiness } = await import("@/services/experienceOrchestration");
-      const runtime = characterKey === "max" || characterKey === "emma"
+      const runtime = isCharacterKey(characterKey)
         ? await getCharacterRuntimeReadiness(characterKey).catch(() => null)
         : null;
       const context = toCharacterExecutionContext(runtime);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { resetSessionLocaleForTests, setSessionLocale } from '@/services/locale/runtime';
 import { ResponseIntentParser, SPEECH_BOUNDARY, stripTrailingGarble, ACTIVE_RESPONSE_STREAM_CONTRACT, buildResponseStreamContract, isResponseStreamContractVariant } from './responseIntentStream';
 const context = { characterKey: 'max' as const, displayName: 'Max Lorenzo', characterId: '11111111-1111-4111-8111-111111111111', notionPageId: '30362322e5958011ad7bffb1ed6772bc', environmentId: 'sandbox-ulrich', promptUpdatedAt: '2026-10-13T00:00:00Z' };
 const header = JSON.stringify({ goal: 'Rassurer sans divulguer', points: ['Écouter'] }) + SPEECH_BOUNDARY;
@@ -188,7 +189,7 @@ describe('P1 private intent and safe speech', () => {
   it('never sends a repeated JSON header or tags to the synth', () => {
     const {p,spoken} = parser(); expect(() => p.push(header + '{"goal":"private"}. ')).toThrow(); expect(spoken).toEqual([]);
   });
-  it.each(["Moi, ça va. Non. J'en sais rien. Mais elle…", 'Je la laisserai pas toute seule.', 'Je… je sais pas. Emma, elle… elle reste Emma. Hein ?', 'Je... non. C’est pas...', 'Max, il… bon.', 'Emma, elle —', 'Je suis Max… enfin. Je suis fatigué…', 'Elle disait « Je suis Emma… »'])('préserve les reprises et suspensions volontaires à chaque frontière : %s', speech => {
+  it.each(["Moi, ça va. Non. J'en sais rien. Mais elle…", 'Je la laisserai pas toute seule.', 'Je… je sais pas. Emma, elle… elle reste Emma. Hein ?', 'Je... non. C’est pas...', 'Max, il… bon.', 'Emma, elle —', 'Je suis Max… enfin. Je suis fatigué…', 'Je suis le… enfin, leur père.', 'Elle disait « Je suis Emma… »'])('préserve les reprises et suspensions volontaires à chaque frontière : %s', speech => {
     const wire = header + speech;
     for (let split = 0; split <= wire.length; split++) {
       const { p, spoken } = parser(); p.push(wire.slice(0, split)); p.push(wire.slice(split));
@@ -196,7 +197,16 @@ describe('P1 private intent and safe speech', () => {
       expect(spoken.join(' ')).toBe(speech);
     }
   });
-  it.each(['Je suis Em…', 'Je suis Em...ma.', 'Je m’appelle Em…', 'je suis em…', 'Ici Em…', 'Une phrase incomplète', '« Emma, elle…', '{"parole":"Bloqué"}…'])('refuse encore les identités et réponses incomplètes : %s', speech => {
+  it('laisse désigner Léo ou Ava par une phrase suspendue, en anglais', () => {
+    setSessionLocale('en');
+    try {
+      for (const speech of ['This is Leo… my son.', 'This is Ava… before the camp.']) {
+        const {p,spoken} = parser(); p.push(header + speech + ' '); p.finish(); expect(spoken.join(' ')).toContain(speech.replace('Leo', 'Léo'));
+      }
+      expect(() => parser().p.push(header + 'I’m Leo… and I know. ')).toThrow();
+    } finally { resetSessionLocaleForTests(); }
+  });
+  it.each(['Je suis Em…', 'Je suis Leo…', 'Je suis Lé…', 'Je suis Em...ma.', 'Je m’appelle Em…', 'je suis em…', 'Ici Em…', 'Une phrase incomplète', '« Emma, elle…', '{"parole":"Bloqué"}…'])('refuse encore les identités et réponses incomplètes : %s', speech => {
     const { p } = parser();
     expect(() => { p.push(header + speech); p.finish(); }).toThrow();
   });

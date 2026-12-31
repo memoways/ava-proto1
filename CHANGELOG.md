@@ -4,6 +4,21 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Trois langues] — 2026-12-31
+
+### Corrigé
+- Léo répond : sa fiche était refusée à chaque tour, dans toutes les langues, à cause de l'accent de son nom.
+- En anglais et en allemand, le personnage retrouve ses souvenirs aussi bien qu'en français : le seuil de ressemblance, réglé sur le
+  français, est abaissé de 0,10 dans ces langues. Rien ne change en français.
+- « Leo » sans accent est écrit « Léo », et reconnu quand un autre personnage se fait passer pour lui.
+- Admin : l'aperçu de Léo montre ses répliques d'exemple, et « Simuler un échange long » marche pour Ava et Léo ; les traces d'un tour à deux personnages retrouvent Léo.
+- En anglais et en allemand, « euh », « grange », « maman » et « papa » se disent dans la langue de l'appel.
+
+### Ajouté
+- Traductions anglaises et allemandes des phrases d'Ava et de Léo, de la ligne occupée et d'autres textes récents : migration de données
+  `20261231200000_translations_ava_leo_line_busy.sql`, relues, non validées pour la production.
+- Banc `npm run eval:language:souvenirs` : les mêmes questions en trois langues trouvent-elles les mêmes souvenirs ?
+
 ## [Cinématiques abandonnées au chargement] — 2026-12-31
 
 ### Modifié

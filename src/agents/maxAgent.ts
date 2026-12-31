@@ -32,6 +32,7 @@ import {
 import { WORLD_BOUNDARY_RULE } from "@/agents/worldBoundary";
 import { applyLanguageContract } from "@/agents/languageContract";
 import { getSessionLocale } from "@/services/locale/runtime";
+import { foldCharacterName } from "@/services/characterRegistry";
 import { DEFAULT_LOCALE, type Locale } from "@/services/locale/locales";
 import { RESPONSE_HOOK_RULE } from "@/agents/responseHook";
 import { enforceGravity } from "@/agents/gravity";
@@ -675,7 +676,8 @@ async function assembleCharacterPrompt(
     throw new Error(`Fiche personnage incohérente pour ${canonicalName} : champs essentiels absents`);
   }
   if (characterContext) {
-    const promptFirstName = canonicalName.split(/\s+/)[0].toLocaleLowerCase("fr");
+    // Folded like the key: « Léo » is `leo`.
+    const promptFirstName = foldCharacterName(canonicalName.split(/\s+/)[0]);
     if (
       characterFields.character_id !== characterContext.characterId
       || promptFirstName !== characterContext.characterKey

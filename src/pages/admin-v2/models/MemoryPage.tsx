@@ -164,7 +164,7 @@ function SearchSettings({ rag, form, known }: { rag: Rag; form: SettingForm; kno
     <div className="adm2-stack">
       <div className="adm2-cards">
         <SettingCard title="Recherche">
-          <SettingField form={form} id="modeles-seuil" path={["RAG_MATCH_THRESHOLD"]} more="Écarte les souvenirs trop éloignés, avant le tri. À régler de nouveau après chaque changement d’index, avec « Mémoire » des Essais." />
+          <SettingField form={form} id="modeles-seuil" path={["RAG_MATCH_THRESHOLD"]} more="Écarte les souvenirs trop éloignés, avant le tri. À régler de nouveau après chaque changement d’index, avec « Mémoire » des Essais. Réglé pour le français : une session en anglais ou en allemand retire 0,10 d’elle-même." />
           <p className="adm2-help adm2-landmark">Bas : plus de souvenirs, plus de bruit. Haut : plus précis, mais parfois rien.</p>
           <SettingField form={form} id="modeles-candidats" path={["RAG_RETRIEVE_K"]} min={Math.max(1, gameplay.RAG_TOP_K)} max={60} />
           <p className="adm2-help adm2-landmark">Bas : rapide, mais un fait mal classé est perdu. Haut : trouve mieux, plus lent et plus cher.</p>

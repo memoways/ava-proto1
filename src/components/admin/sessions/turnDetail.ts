@@ -1,4 +1,5 @@
 import type { VideoSessionReading } from "@/services/avatarVideoReading";
+import { foldCharacterName } from "@/services/characterRegistry";
 import { tracesForTurn, type TurnTraceView } from "@/services/sessionTurnReading";
 import type { VoiceTurnReading } from "@/services/turnDetailReading";
 import type { PromptSectionsDigest } from "@/types";
@@ -41,7 +42,7 @@ export const ragFoundText = (voice: VoiceTurnReading | undefined): string | null
 export function tracesOfReply(traces: TurnTraceView[], turn: number, character?: string | null): TurnTraceView[] {
   const all = tracesForTurn(traces, turn);
   return character && all.length > 1
-    ? all.filter((row) => (row.characterName ?? "").toLowerCase() === character.toLowerCase())
+    ? all.filter((row) => foldCharacterName(row.characterName ?? "") === foldCharacterName(character))
     : all;
 }
 

@@ -42,6 +42,7 @@ import {
 } from "@/agents/sheetCompression";
 import { PROXY_LLM_MAX_MESSAGE_CHARS } from "../../supabase/functions/_shared/proxyLlmLimits";
 import { orderedMemoryRefs } from "@/services/memoryReferences";
+import { foldCharacterName } from "@/services/characterRegistry";
 
 /** Instruction plus at most 700 characters of sentences (`ALREADY_SAID_DEFAULTS`). */
 const ALREADY_SAID_MAX_SECTION_CHARS = 900;
@@ -765,8 +766,8 @@ export function buildOptimizedPromptAssembly(input: OptimizedPromptInput): MaxPr
   const character = input.character;
   const canonicalName = character.name?.trim() || input.characterName.trim();
   if (!canonicalName) throw new Error("Fiche personnage incohérente : identité absente");
-  const firstName = canonicalName.split(/\s+/)[0].toLocaleLowerCase("fr");
-  if (firstName !== input.characterName.trim().split(/\s+/)[0].toLocaleLowerCase("fr")) {
+  const firstName = foldCharacterName(canonicalName.split(/\s+/)[0]);
+  if (firstName !== foldCharacterName(input.characterName.trim().split(/\s+/)[0])) {
     throw new Error("Fiche personnage incohérente : attribution incorrecte");
   }
   const contract = conversationContract(canonicalName, input.identityInvariant, input.instructionHierarchy !== false);
