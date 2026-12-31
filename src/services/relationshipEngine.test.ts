@@ -3,6 +3,7 @@ import {
   buildTurnRelationshipDirective,
   compileCharacterRelationshipPolicy,
   createInitialRelationshipState,
+  EXAMPLE_TOPIC_ID,
   normalizeRelationshipState,
   validateRelationshipTransition,
   withKnownTopics,
@@ -64,6 +65,35 @@ describe("relationship engine", () => {
       expect(audit.accepted).toBe(false);
       expect(audit.reasons).toContain("upward_without_user_evidence");
     }
+  });
+
+  describe("« topic-id », le mot d'exemple recopié par le Game Master", () => {
+    const policy = compileCharacterRelationshipPolicy(source, "max");
+    const propose = (topicOpenness: Record<string, "closed" | "partial" | "open">, extra = {}) => validateRelationshipTransition({
+      previous: { ...createInitialRelationshipState("max", policy.version), tier: "link", topicOpenness: { emma: "partial" } },
+      policy, characterKey: "max", turnIndex: 3,
+      proposal: { tier: "link", topicOpenness, evidence: ["precise_listening"], justification: "Écoute précise.", sourceTurn: 3,
+        characterKey: "max", policyVersion: policy.version, ...extra },
+    });
+
+    it.each(["closed", "partial", "open"] as const)("n'ouvre aucun sujet et garde le reste (%s)", (openness) => {
+      const audit = propose({ [EXAMPLE_TOPIC_ID]: openness });
+      expect(audit).toMatchObject({ accepted: true, reasons: [] });
+      expect(audit.next).toMatchObject({ tier: "link", topicOpenness: { emma: "partial" }, justification: "Écoute précise.", sourceTurn: 3 });
+      expect(audit.next.topicOpenness).toEqual({ emma: "partial" });
+      expect(propose({ [EXAMPLE_TOPIC_ID]: openness, emma: "open" }).next.topicOpenness).toEqual({ emma: "open" });
+    });
+
+    it.each(["peter", "topic-pandemie", "topic-1", "Topic ID"])("refuse toujours un vrai sujet inconnu (%s), même à côté", (unknown) => {
+      expect(propose({ [unknown]: "partial" }).accepted).toBe(false);
+      expect(propose({ [EXAMPLE_TOPIC_ID]: "partial", [unknown]: "partial" }).accepted).toBe(false);
+    });
+
+    it("ne dispense d'aucune autre règle", () => {
+      expect(propose({ [EXAMPLE_TOPIC_ID]: "partial" }, { tier: "trust", evidence: ["politeness"] }).reasons).toEqual(["upward_without_user_evidence"]);
+      expect(propose({ [EXAMPLE_TOPIC_ID]: "partial", "le-fusil": "open" }).reasons).toEqual(["topic_opened_too_early:le-fusil"]);
+      expect(propose({ [EXAMPLE_TOPIC_ID]: "partial" }, { sourceTurn: 2 }).reasons).toEqual(["source_turn_mismatch"]);
+    });
   });
 
   it("accepte une ouverture gagnée, une fermeture après pression et une réparation", () => {

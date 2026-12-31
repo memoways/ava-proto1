@@ -41,6 +41,7 @@ import { buildGmStateSection, validateStateDelta, type CharacterStateProfile, ty
 import {
   normalizeRelationshipState,
   relationshipStateToProposal,
+  EXAMPLE_TOPIC_ID,
   validateRelationshipTransition,
   withKnownTopics,
 } from "@/services/relationshipEngine";
@@ -705,6 +706,11 @@ export async function evaluatePostTurnPRD4(
       characterKey: input.currentCharacter,
       turnIndex: input.turnIndex,
     }));
+    // Counted in the log, accepted or not for another reason: the model's copies stay measurable.
+    if (Object.prototype.hasOwnProperty.call(result.memory_delta.relationship.topicOpenness ?? {}, EXAMPLE_TOPIC_ID)
+      && !input.relationshipPolicy.sensitiveTopics.some((topic) => topic.id === EXAMPLE_TOPIC_ID)) {
+      validationIssues.push({ code: "example_topic_ignored" });
+    }
     if (!transition.accepted) {
       // Reject this mutation only; JSON retains its status.
       executionReason = "relationship_invalid";

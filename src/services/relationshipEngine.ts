@@ -333,6 +333,9 @@ function cleanProposalEvidence(raw: RelationshipStateProposal["evidence"]): Rela
   return (raw ?? []).filter((item): item is RelationshipEvidence => ALL_EVIDENCE.has(item)).slice(0, 6);
 }
 
+/** The placeholder of the GM output contract (`"topicOpenness": { "topic-id": … }`), which the model sometimes copies as is. */
+export const EXAMPLE_TOPIC_ID = "topic-id";
+
 export function validateRelationshipTransition(input: {
   previous: RelationshipState;
   proposal: RelationshipStateProposal | null | undefined;
@@ -365,6 +368,8 @@ export function validateRelationshipTransition(input: {
   for (const [rawId, openness] of Object.entries(proposal.topicOpenness ?? {})) {
     const id = slug(rawId, "topic");
     const rule = allowedTopics.get(id);
+    // The copied placeholder names no topic: it opens nothing and does not cost the rest of the proposal.
+    if (!rule && rawId === EXAMPLE_TOPIC_ID) continue;
     if (!rule) {
       reasons.push(`unknown_topic:${id}`);
       continue;

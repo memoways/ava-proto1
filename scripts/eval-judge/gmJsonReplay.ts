@@ -8,6 +8,8 @@
  *
  * Calls `evaluatePostTurnPRD4` itself (current prompt, contract and reader) with the inputs the recorded turn had, and
  * keeps the raw text the live log never keeps: output/eval-judge/ only (ignored by git), never the database.
+ * `--refused topic-id`: only the turns whose live relationship was refused for that single topic; each row then keeps the
+ * tier before, the tier proposed and the tier the call logged afterwards. `--example current|empty`: topicOpenness example of the prompt.
  * `--invalid`: only the turns whose live evaluation was unreadable. Nothing is persisted; production refused.
  */
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
@@ -20,7 +22,12 @@ import { REQUIRED_GM_JSON_FIELDS } from "@/services/gameMasterContract";
 /** Measured on 2 608 live calls (gpt-5.6-luna, 21 days): 0.0024 $; + 15 %. */
 const COST_PER_CALL_USD = 0.0024 * 1.15;
 
-interface Kept { key: string; status?: string; reason?: string; finish: string | null; tokens: number | null; raw: string | null }
+interface Kept { key: string; status?: string; reason?: string; finish: string | null; tokens: number | null; raw: string | null; relationship?: KeptRelationship }
+interface KeptRelationship { before: string; topics: string[]; laterTiers: string[]; reasons: string[] }
+
+/** The line of the published prompts whose example the model copies, and the variant measured against it. */
+const TOPIC_EXAMPLE = '"topicOpenness": { "topic-id": "closed" | "partial" | "open" },';
+const EMPTY_TOPIC_EXAMPLE = '"topicOpenness": {},             // {} par défaut ; sinon, une entrée par id recopié de la politique relationnelle : "closed" | "partial" | "open"';
 
 function strictJson(raw: string): boolean {
   try { JSON.parse(raw.trim()); return true; } catch { return false; }
@@ -66,13 +73,16 @@ async function main(): Promise<void> {
     import("@/services/characterPromptService"), import("@/services/relationshipEngine"), import("@/services/conversationMemoryV1"),
     import("@/services/experienceOrchestration"), import("@/services/experienceFrame"), import("@/services/characterState"), import("@/config/experienceRuntime"),
   ]);
-  type LoggedEntry = { turn_index?: number; character_key?: string; execution_status?: string; speech_state_played?: string | null };
+  type LoggedEntry = { turn_index?: number; character_key?: string; execution_status?: string; speech_state_played?: string | null; speech_relationship_tier?: string | null; relationship_transition?: { reasons?: string[] } | null };
+  const refused = args.get("refused");
+  const emptyExample = args.get("example") === "empty";
   const picked = (rows ?? []).flatMap((row) => {
     const call = row as unknown as RecordedCall & { locale?: string };
     const entries = (Array.isArray(call.gm_post_turn_log) ? call.gm_post_turn_log : []) as LoggedEntry[];
     return buildReplayTurns(call).flatMap((turn) => {
       const entry = entries.find((item) => item.turn_index === turn.turn && item.character_key === turn.character);
-      return entry && turn.original.heard && (!args.has("invalid") || entry.execution_status === "invalid") ? [{ call, turn, entry }] : [];
+      return entry && turn.original.heard && (!args.has("invalid") || entry.execution_status === "invalid")
+        && (!refused || entry.relationship_transition?.reasons?.join() === `unknown_topic:${refused}`) ? [{ call, turn, entry }] : [];
     });
   }).slice(0, Number(args.get("turns") ?? 1000));
   const estimate = picked.length * repeats * COST_PER_CALL_USD;
@@ -91,7 +101,8 @@ async function main(): Promise<void> {
     const versionId = call.orchestration_version_id ?? null;
     if (versionId && !versions.has(versionId)) {
       const { data } = await supabase.from("experience_orchestration_versions").select("prompt, config").eq("id", versionId).maybeSingle();
-      versions.set(versionId, data ? { prompt: data.prompt, config: normalizeDirectorConfig(data.config as never) } : null);
+      if (emptyExample && data && !data.prompt.includes(TOPIC_EXAMPLE)) throw new Error(`Exemple introuvable dans la version ${versionId}`);
+      versions.set(versionId, data ? { prompt: emptyExample ? data.prompt.replace(TOPIC_EXAMPLE, EMPTY_TOPIC_EXAMPLE) : data.prompt, config: normalizeDirectorConfig(data.config as never) } : null);
     }
     const version = versionId ? versions.get(versionId) ?? null : null;
     if (!contexts.has(turn.character)) contexts.set(turn.character, (await pipeline.resolveEvalCharacterContext(turn.character === "max" ? "Max" : "Emma")).characterContext);
@@ -122,6 +133,12 @@ async function main(): Promise<void> {
     const row: Kept = {
       key: `${call.id.slice(0, 8)}·${turn.turn}·${turn.character}·p${pass}`, status: result.execution_status, reason: result.execution_reason,
       finish: issue?.finish_reason ?? (result.validation_issues?.some((item) => item.code === "json_syntax_restored") ? "stop" : null), tokens: issue?.completion_tokens ?? null, raw: result.diagnostic?.rawResponse ?? null,
+      relationship: {
+        before: state.tier, topics: relationshipPolicy.sensitiveTopics.map((topic) => topic.id), reasons: result.relationship_transition?.reasons ?? [],
+        laterTiers: ((call.gm_post_turn_log ?? []) as LoggedEntry[])
+          .filter((item) => item.character_key === turn.character && (item.turn_index ?? 0) > turn.turn && item.speech_relationship_tier)
+          .sort((a, b) => a.turn_index! - b.turn_index!).map((item) => item.speech_relationship_tier!),
+      },
     };
     kept.push(row);
     appendFileSync(file, `${JSON.stringify(row)}\n`);
