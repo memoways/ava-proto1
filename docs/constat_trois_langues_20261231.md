@@ -42,6 +42,12 @@ et mêmes cinématiques quand le récit est le même ; secret d'Ava gardé ; au 
 - Reconnaissance des noms propres en anglais (« Protogyne », « Hermes ») imparfaite sur deux appels réels du 1er au 10 décembre.
 - Aucune écoute humaine d'Ava et de Léo en anglais ou en allemand : leur voix est la voix française.
 
+## Décidé et fait le 31 décembre
+
+Accord d'Ulrich : publication (`49dd6bc3`), points 1 et 2 ci-dessous appliqués par
+`20261231210000_translations_validate_three_languages.sql`. Reste le point 3, et l'écoute d'Ava et de Léo. Laissés « relus », sans effet en
+production : trois boutons plus affichés (`micSetup.skip`, `.granted`, `.test`) et trois phrases de décroché que la porte ne compte pas.
+
 ## À décider par Ulrich
 
 1. **Valider pour la production** les textes relus : EN 72 (50 écran, 20 répliques, 2 vidéo), DE 74. L'anglais est public : sans validation, ces textes s'y affichent en français.

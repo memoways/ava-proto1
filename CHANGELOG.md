@@ -14,6 +14,13 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Ajouté
 - Banc `npm run eval:gm-json` : rejoue l'évaluation du Game Master sur de vrais tours et garde ses sorties brutes en local.
 
+## [Textes anglais et allemands validés] — 2026-12-31
+
+### Modifié
+- 72 textes anglais et 74 allemands relus sont validés : la production les lit au lieu du français. Dix traductions validées sont
+  remplacées (français changé, « du » au milieu de « Sie », « Ihre Akte » ambigu). Migration de données
+  `20261231210000_translations_validate_three_languages.sql`, appliquée. L'allemand reste fermé au public.
+
 ## [Trois langues] — 2026-12-31
 
 ### Corrigé
