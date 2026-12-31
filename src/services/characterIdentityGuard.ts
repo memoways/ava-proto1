@@ -90,10 +90,16 @@ const SHOWN_IN_THE_STORY: ReadonlyMap<string, RegExp> = new Map(["Ava", "Léo"].
   `(?<!\\bmoi\\s*,?\\s*)\\b(?:c['’]est|it['’]s|this\\s+is|das\\s+ist|es\\s+ist)\\s+${name}\\b(?!\\s*(?:here|speaking))`, "gi",
 )]));
 
+/** The text without the sentences that point at Ava or Léo (« This is Léo… my son »). */
+export function withoutPeopleShown(text: string): string {
+  return [...SHOWN_IN_THE_STORY.values()].reduce((rest, shown) => rest.replace(shown, " "), text);
+}
+
 function explicitlyClaimsIdentity(value: string, otherFirstName: string, activeFirstName: string): boolean {
   const escapedOther = otherFirstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const escapedActive = activeFirstName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const said = withoutQuotedText(value).replace(/\s+/g, " ");
+  // Same spelling as the text that will be spoken: « I'm Leo » claims Léo.
+  const said = normalizeCharacterNames(withoutQuotedText(value)).replace(/\s+/g, " ");
   const shown = SHOWN_IN_THE_STORY.get(otherFirstName);
   const clean = (shown ? said.replace(shown, " ") : said).trim();
   return getLexicon().identity.claims(escapedOther, escapedActive).some((pattern) => pattern.test(clean));

@@ -36,6 +36,12 @@ const english = LOCALES[1];
 afterEach(() => resetSessionLocaleForTests());
 
 describe("language contract", () => {
+  it("names the everyday words and the close family of each language, never in French sessions", () => {
+    expect(buildLanguageContract("en")).toMatch(/« uh ».*« a barn »[\s\S]*« Mum » ou « Dad », pas leur prénom/);
+    expect(buildLanguageContract("de")).toMatch(/« äh ».*« eine Scheune »[\s\S]*« Mama » ou « Papa », pas leur prénom/);
+    expect(buildLanguageContract("fr")).not.toMatch(/grange|prénom/);
+  });
+
   it.each(variants)("French %s prompt: understands any language, always answers in French", async (variant) => {
     const implicit = await buildMaxSystemPrompt(input, "Max", undefined, variant);
     const explicit = await buildMaxSystemPrompt({ ...input, locale: LOCALES[0] }, "Max", undefined, variant);

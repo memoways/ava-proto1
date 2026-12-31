@@ -1,3 +1,8 @@
+**Trois langues vérifiées (31 décembre, code, non publié)** : Léo ne pouvait répondre dans aucune langue (accent de son nom), corrigé ; en
+anglais et en allemand, près de la moitié des bons souvenirs étaient écartés (seuil réglé sur le français), corrigé ; 43 textes traduits,
+relus, visibles des testeurs. **Reste** : publication, validation des textes pour la production et ouverture de l'allemand (Ulrich),
+appels réels à l'oreille. [Constat](constat_trois_langues_20261231.md).
+
 **Cinématiques abandonnées au chargement (31 décembre, code, non publié)** : du 18 au 31, 10 abandons sur 154 (Benoît 6, Romed 4),
 préparation allumée partout. Cause probable : la qualité préparée n'était pas celle jouée. Préparation et départ en 720p, délai
 3,5 s, préparation arrêtée si la vidéo choisie n'est pas prête. **Reste** : publication (accord d'Ulrich), recompter les abandons.

@@ -928,6 +928,12 @@ changement de statut ni minute d'avatar ; Notion et Base Caractères non touché
 **Non vérifié** : aucun appel réel en allemand, aucune écoute, aucun natif. Site publié sur `d67788e1` (relu).
 Lot suivant : [M9c, allemand à l'écoute](prompt_reprise_multilingue_lot_m9c.md).
 
+### Audit des trois langues — 31 décembre 2026
+
+Quatre personnages joués dans les trois langues, écrans vérifiés avec les vrais textes. Corrigé : Léo muet, seuil des souvenirs hors
+français, « Leo » sans accent, mots français restants, 43 textes sans traduction. Mesures, limites et décisions attendues :
+[constat](constat_trois_langues_20261231.md).
+
 ## 5. Chantiers à venir déjà pris en compte
 
 Lecture des 47 tâches ouvertes de la base Tâches Storygami, idées comprises (12 novembre).

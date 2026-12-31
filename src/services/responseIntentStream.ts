@@ -1,4 +1,4 @@
-import { guardCharacterResponse, type CharacterExecutionContext } from './characterIdentityGuard';
+import { guardCharacterResponse, withoutPeopleShown, type CharacterExecutionContext } from './characterIdentityGuard';
 import { AVA_CHARACTER_REGISTRY } from './characterRegistry';
 import { CHARACTER_NAME_RULE, normalizeCharacterNames } from './characterNames';
 import { getLexicon } from '@/services/lexicon';
@@ -271,11 +271,12 @@ export class ResponseIntentParser {
     const prefix = this.emitted + segment;
     // Do not make an interrupted self-identification pronounceable simply by
     // adding a suspension. Full foreign claims still use the shared guard.
-    const identityText = prefix.replace(/«[^»]*»|„[^“]*“|“[^”]*”|"[^"]*"/g, ' ');
+    const identityText = withoutPeopleShown(prefix.replace(/«[^»]*»|„[^“]*“|“[^”]*”|"[^"]*"/g, ' '));
     const interruptedClaims = [...identityText.matchAll(getLexicon().identity.interruptedClaim)];
     // One letter (« this is a… ») names nobody, although « Ava » starts with it.
     if (interruptedClaims.some(claim => claim[1].length > 1 && AVA_CHARACTER_REGISTRY.entries.some(entry =>
       entry.availability === 'active' && entry.key !== this.context.characterKey
+      // Accent kept: `segment` already spells « Leo » « Léo », and « je suis le… » is an article.
       && entry.displayName.toLocaleLowerCase('fr').startsWith(claim[1].toLocaleLowerCase('fr'))))) {
       throw new Error('Incomplete identity in response stream');
     }

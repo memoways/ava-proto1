@@ -14,6 +14,7 @@ import {
   loadCharacterPrompt,
   saveCharacterPrompt,
 } from "@/services/characterPromptService";
+import { foldCharacterName } from "@/services/characterRegistry";
 import { observeCharacterPrompt, type CharacterSyncReport } from "@/services/characterSyncReport";
 import { playableKey } from "@/services/characterSheetCheck";
 import { getActiveEnvironment } from "@/services/environmentContext";
@@ -300,7 +301,7 @@ export function useCharacterSheet(characterId: string | null, characterName?: st
   const promptVariant = getGameplaySettings().MAX_PROMPT_VARIANT;
   const richPreview = prompt ? compileRichCharacterSections({ ...prompt, ...draft }) : null;
   const relationshipPreview = prompt
-    ? compileCharacterRelationshipPolicy({ ...prompt, ...draft }, prompt.name?.split(/\s+/)[0]?.toLocaleLowerCase("fr") || "character")
+    ? compileCharacterRelationshipPolicy({ ...prompt, ...draft }, foldCharacterName(prompt.name?.split(/\s+/)[0] ?? "") || "character")
     : null;
 
   return {

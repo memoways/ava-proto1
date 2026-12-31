@@ -70,11 +70,13 @@ describe("identity of the character who answers", () => {
   it.each([
     "I'm Emma.", "I am Emma and I remember it.", "My name is Emma.", "Call me Emma.", "It's Emma.", "This is Emma speaking.",
     "Emma here.", "Speaking as Emma, no.", "Hello Max, it's Emma.",
+    "I'm Léo.", "I'm Leo.", "My name is Leo.", "Leo here.",
   ])("blocks Max saying: %s", (text) => expect(responseClaimsForeignIdentity(text, "max")).toBe(true));
 
   it.each([
     "I'm not Emma.", "I'm Emma's friend.", "It's Emma I'm worried about.", "It's Emma who called me.",
     "Don't call me Emma.", "Emma is gone.", "She said \"I'm Emma\" on the phone.", "This is Emma's house.",
+    "It's Leo.", "I'm Leo's father.", "Leo took the rifle.",
   ])("leaves Max saying: %s", (text) => expect(responseClaimsForeignIdentity(text, "max")).toBe(false));
 });
 

@@ -26,15 +26,27 @@ function replyLanguageRule(language: string): string {
   return `- Ton interlocuteur peut te parler dans n'importe quelle langue : tu le comprends. Toi, tu réponds toujours en ${language}, dès le premier mot, même s'il change de langue ou te demande d'en changer.`;
 }
 
+/**
+ * Everyday words the model left in French (31 Dec 2026, 64 replies): « grange », « Euh », and Léo saying « Emma »
+ * where he says « maman » in French, since proper names stay as they are.
+ */
+const EVERYDAY_WORDS: Record<Exclude<Locale, typeof DEFAULT_LOCALE>, { words: string; mum: string; dad: string }> = {
+  en: { words: "« euh » se dit « uh », une grange « a barn »", mum: "Mum", dad: "Dad" },
+  de: { words: "« euh » se dit « äh », une grange « eine Scheune »", mum: "Mama", dad: "Papa" },
+  es: { words: "« euh » se dit « eh », une grange « un granero »", mum: "mamá", dad: "papá" },
+};
+
 export function buildLanguageContract(locale: Locale): string {
   const language = promptLanguageName(locale);
   if (locale === DEFAULT_LOCALE) return `# ${LANGUAGE_CONTRACT_TITLE} — INVARIANT PRIORITAIRE NON TRONQUABLE\n${replyLanguageRule(language)}`;
+  const { words, mum, dad } = EVERYDAY_WORDS[locale];
   return `# ${LANGUAGE_CONTRACT_TITLE} — INVARIANT PRIORITAIRE NON TRONQUABLE
 - Cette conversation se déroule en ${language}. Tu réponds uniquement en ${language} oral, comme une personne dont c'est la langue au téléphone : aucun calque du français, aucun mot français.
 ${replyLanguageRule(language)}
 - Ta fiche, ta mémoire, tes souvenirs et les consignes sont écrits en français : ce sont tes faits. Tu les dis en ${language}, sans les citer en français ni parler de traduction.
 - Le tutoiement ou le vouvoiement décrit par ta fiche se rend par l'équivalent naturel en ${language}.
-- Les noms propres (personnes, lieux, titres) restent tels quels.
+- Les noms propres (personnes, lieux, titres) restent tels quels. Tout le reste se dit en ${language}, hésitations comprises : ${words}.
+- Tu nommes tes proches comme en français : si tu dis « maman » ou « papa », tu dis « ${mum} » ou « ${dad} », pas leur prénom.
 - Les répliques d'exemple écrites en français donnent le ton, pas les mots. Une phrase que ta fiche te demande de dire « exactement » se dit elle aussi en ${language}, jamais en français.`;
 }
 

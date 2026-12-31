@@ -9,6 +9,7 @@ describe("normalizeCharacterNames", () => {
     ["Pour EVA.", "Pour AVA."],
     ["« Eva » est partie.", "« Ava » est partie."],
     ["Tu demandes Eva… et Ema ?", "Tu demandes Ava… et Emma ?"],
+    ["It's Leo's rifle, not LEO.", "It's Léo's rifle, not LÉO."],
   ])("corrige %s", (input, expected) => {
     expect(normalizeCharacterNames(input)).toBe(expected);
   });
@@ -18,6 +19,7 @@ describe("normalizeCharacterNames", () => {
     "Je cherche l'évacuation.",
     "Une évaluation, Evans, Evan, Eve.",
     "Emmanuel et Emmaüs.",
+    "Leonie und Leon.",
     "",
   ])("laisse intact %s", (input) => {
     expect(normalizeCharacterNames(input)).toBe(input);

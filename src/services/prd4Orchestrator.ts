@@ -32,6 +32,8 @@ import {
   type CharacterResponseGuardResult,
 } from "@/services/characterIdentityGuard";
 import { getGameplaySettings, getLLMSettings, isReasoningEnabledForModel } from "@/services/settingsService";
+import { matchThresholdForLocale } from "@/services/ragLocaleThreshold";
+import { getSessionLocale } from "@/services/locale/runtime";
 import { characterRagTopKForVariant } from "@/services/characterRagTopK";
 import { maxRagFormatOptionsForVariant } from "@/services/maxRagVariant";
 import { fetchSessionSummary, summarizeSessionAsync } from "@/services/sessionMemoryService";
@@ -314,7 +316,7 @@ export function buildSouvenirSearch(args: {
       question: userMessage,
       recentContext: recent,
       matchCount: day ? Math.max(topK, retrieveK) : setAside.size ? Math.max(topK, Math.min(retrieveK, topK + setAside.size)) : topK,
-      matchThreshold: evaluationOverrides?.ragThreshold ?? gameplay?.RAG_MATCH_THRESHOLD,
+      matchThreshold: matchThresholdForLocale(evaluationOverrides?.ragThreshold ?? gameplay?.RAG_MATCH_THRESHOLD, getSessionLocale()),
       fusion,
       options: {
         characterId: args.characterContext.characterId,

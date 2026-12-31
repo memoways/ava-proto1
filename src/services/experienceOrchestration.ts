@@ -6,7 +6,7 @@ import { getActiveEnvironment } from "@/services/environmentContext";
 import { characterVoice, getCharacterVoices } from "@/services/tts/characterVoices";
 import type { TTSProviderId } from "@/services/tts/types";
 import { normalizeExperienceFrameConfig } from "@/services/experienceFrame";
-import { AVA_CHARACTER_REGISTRY } from "@/services/characterRegistry";
+import { AVA_CHARACTER_REGISTRY, foldCharacterName } from "@/services/characterRegistry";
 import { normalizeRugosite } from "@/services/speechRugosity";
 import { normalizeGmMode } from "@/services/gmSpeechGuidance";
 import { normalizePriorityLevels } from "@/services/gmPriorities";
@@ -311,8 +311,8 @@ export async function fetchCharacterAutoReadiness(
   const rows = (characters ?? []) as Array<{ id: string; name: string }>;
 
   for (const name of displayNames) {
-    const needle = name.trim().toLowerCase();
-    const match = rows.find((row) => (row.name ?? "").toLowerCase().replace(/^[^a-z]*/, "").startsWith(needle));
+    const needle = foldCharacterName(name);
+    const match = rows.find((row) => foldCharacterName(row.name ?? "").replace(/^[^a-z]*/, "").startsWith(needle));
     if (!match) continue;
     result[name].characterId = match.id;
     result[name].characterName = match.name;

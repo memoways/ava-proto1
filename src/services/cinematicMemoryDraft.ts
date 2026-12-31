@@ -7,6 +7,7 @@
  * the proposed list. Day and place are never asked to the model: they are read from the chosen memories' headings.
  * Every value says where it comes from and is marked « à vérifier » when it is uncertain.
  */
+import { foldCharacterName } from "@/services/characterRegistry";
 import {
   cinematicKinds,
   compareFilmDays,
@@ -93,7 +94,7 @@ export interface MemoryDraftVideo {
 /** Memories of the characters the video belongs to; Ava, Léo or « Tous » → Max and Emma both. */
 export function souvenirsForVideo(video: Pick<MemoryDraftVideo, "characters" | "title">, catalogue: readonly SouvenirEntry[]): SouvenirEntry[] {
   const known = new Set(catalogue.map((entry) => entry.character));
-  const wanted = new Set([...video.characters, ...namesInTitle(video.title).map((name) => name.toLowerCase())].filter((key) => known.has(key)));
+  const wanted = new Set([...video.characters, ...namesInTitle(video.title).map(foldCharacterName)].filter((key) => known.has(key)));
   return wanted.size ? catalogue.filter((entry) => wanted.has(entry.character)) : [...catalogue];
 }
 
