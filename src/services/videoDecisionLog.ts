@@ -558,6 +558,10 @@ function spacingLabel(reason: string | null, payload: Payload, turnIndex: number
 }
 
 export function decisionReasonLabel(reason: string | null, linkDetail: string | null, payload: Payload, turnIndex: number | null): string {
+  // A present state or the fallback had let a general image come: say why none did.
+  if (reason === "overlay_told_moment_no_image" && typeof payload.generalImage === "string") {
+    return `moment raconté sans image à montrer, et aucune image générale n'est venue : ${reasonLabel(payload.generalImage)}`;
+  }
   const spacing = spacingLabel(reason, payload, turnIndex);
   const base = spacing ?? reasonLabel(reason);
   if (linkDetail) return `${reasonLabel(reason)} : ${reasonLabel(linkDetail)}`;

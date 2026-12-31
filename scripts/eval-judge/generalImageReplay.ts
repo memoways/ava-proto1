@@ -3,8 +3,9 @@
  * calls (the cinematic selector, only on turns a rule newly opens).
  *
  * The moment told is read from the turn journal, never asked again: only the rule changes. Each call is walked in order, so a
- * cinematic added by a rule counts for the spacing and is never shown again. Two settings: fallback off, then on. Not replayed:
- * time left in the reply, a video still on screen. The report holds conversation excerpts: keep it out of the repository.
+ * cinematic added by a rule counts for the spacing, the per-call maximum, « extracts first » and is never shown again. Two
+ * settings: fallback off, then on. Not replayed: time left in the reply, a video still on screen, the shorter spacing during
+ * a story (`RECOUNT_SPACING`), another environment's rhythm settings. The report holds conversation excerpts: keep it out of the repository.
  *
  *   npx vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/generalImageReplay.ts -- --out dir [--since 2026-12-18] [--env sandbox-ulrich] [--dry-run]
  */
@@ -115,6 +116,11 @@ for (const fallback of [false, true]) {
     const played: string[] = [];
     let lastCinematic: number | null = null;
     let lastExtract: number | null = null;
+    let added = 0;
+    let shownCinematics = 0;
+    const atMaximum = () => triggers.MAX_PER_SESSION > 0 && shownCinematics >= triggers.MAX_PER_SESSION;
+    const heldByExtracts = (turnIndex: number) => balance.unseenBalanceBlock(triggers, { path: path_, extractsEnabled: true, userTurn: turnIndex,
+      ...balance.shownByNature(videos, played), lastCinematicTurn: lastCinematic, lastExtractTurn: lastExtract });
     for (const turnIndex of turns) {
       const here = list.filter((event) => event.turn_index === turnIndex);
       const recorded = here.filter((event) => event.event_type === "cinematic_recommended" && !cancelled.has(event.turn_id) && event.payload.videoId);
@@ -125,8 +131,9 @@ for (const fallback of [false, true]) {
         total.cinematics.before += 1;
         const videoId = cinematic.payload.videoId!;
         // A cinematic added earlier by a rule may now be too close to this one, or be this very video.
-        if (played.includes(videoId) || (lastCinematic != null && turnIndex - lastCinematic < triggers.MIN_TURNS_BETWEEN)) total.removedLater += 1;
-        else { played.push(videoId); lastCinematic = turnIndex; total.cinematics.after += 1; }
+        if (played.includes(videoId) || (lastCinematic != null && turnIndex - lastCinematic < triggers.MIN_TURNS_BETWEEN)
+          || (added > 0 && (atMaximum() || heldByExtracts(turnIndex)))) total.removedLater += 1;
+        else { played.push(videoId); lastCinematic = turnIndex; shownCinematics += 1; total.cinematics.after += 1; }
       }
       if (refused) {
         total.refusedTurns += 1;
@@ -135,8 +142,7 @@ for (const fallback of [false, true]) {
           { enabled: fallback, turnIndex, lastCinematicTurn: lastCinematic });
         const at = row.conversation_log.findIndex((entry) => entry.role !== "user" && entry.delivery?.turnIndex === turnIndex);
         const tooSoon = lastCinematic != null && turnIndex - lastCinematic < triggers.MIN_TURNS_BETWEEN;
-        const held = balance.unseenBalanceBlock(triggers, { path: path_, extractsEnabled: true, userTurn: turnIndex,
-          ...balance.shownByNature(videos, played), lastCinematicTurn: lastCinematic, lastExtractTurn: lastExtract });
+        const held = atMaximum() || heldByExtracts(turnIndex);
         if (over && at >= 0) {
           total.opened[over] = (total.opened[over] ?? 0) + 1;
           const entry = row.conversation_log[at];
@@ -144,7 +150,7 @@ for (const fallback of [false, true]) {
             character: entry.delivery?.character ?? row.active_character, history: row.conversation_log.slice(0, at + 1) };
           const choice = extract ? { videoId: null, why: "extrait_prioritaire" } : tooSoon || held ? { videoId: null, why: "rythme" }
             : args.has("dry-run") ? { videoId: null, why: "dry_run" } : await pick(`${id}:${turnIndex}`, turn, played);
-          if (choice.videoId) { played.push(choice.videoId); lastCinematic = turnIndex; total.images += 1; total.cinematics.after += 1; }
+          if (choice.videoId) { played.push(choice.videoId); lastCinematic = turnIndex; added += 1; shownCinematics += 1; total.images += 1; total.cinematics.after += 1; }
           lines[name].push({ session: id.slice(0, 8), turn: turnIndex, character: turn.character, user: turn.user, reply: turn.reply, refs, over, ...choice });
         }
       }
@@ -172,5 +178,5 @@ const summary = Object.fromEntries(Object.entries(lines).map(([name, list]) => [
   rated: (() => { const scores = list.flatMap((line) => line.videoId && ratings.has(line.videoId) ? [ratings.get(line.videoId)!.reduce((a, b) => a + b, 0) / ratings.get(line.videoId)!.length] : []);
     return { images: scores.length, mean: scores.length ? Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2)) : null }; })() }]));
 log(`Appels au modèle : ${calls}`);
-process.stdout.write(`${JSON.stringify({ since, calls: concerned.length, model, spacing: triggers.MIN_TURNS_BETWEEN, unseenBalance: triggers.UNSEEN_BALANCE, summary }, null, 1)}\n`);
+process.stdout.write(`${JSON.stringify({ since, calls: concerned.length, model, spacing: triggers.MIN_TURNS_BETWEEN, unseenBalance: triggers.UNSEEN_BALANCE, maxPerSession: triggers.MAX_PER_SESSION, recountSpacing: triggers.RECOUNT_SPACING, summary }, null, 1)}\n`);
 await session.close();

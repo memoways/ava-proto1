@@ -3010,7 +3010,7 @@ const IndexPRD4 = () => {
             }
             const after = replyStillAhead();
             if (!video || !after.inFlight || !after.enough || cinematicRef.current.phase !== "idle" || !allowed(video)) {
-              logOverlaySkip(!after.inFlight ? "overlay_reply_over" : "overlay_reply_too_short",
+              logNoImage(!after.inFlight ? "overlay_reply_over" : "overlay_reply_too_short",
                 { videoId: selection.videoId, selectionMs: selection.latencyMs, remainingSpeechMs: after.remainingSpeechMs, ...overlayJournal() });
               return;
             }

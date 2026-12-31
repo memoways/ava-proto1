@@ -46,6 +46,14 @@ describe("missingToldMoments", () => {
   });
 });
 
+describe("a general image over a moment without image", () => {
+  it("keeps the turn in the list: the moment still has no image of its own", () => {
+    const covered: ToldJournalLine = { ...video("s1", 6, "c-autre", "cinematic_recommended"), toldRefs: ["max:permanent.06"], generalOverMoment: true };
+    const rows = missingToldMoments({ lines: [covered, video("s1", 6, "c-autre"), noExtract("s1", 6, "max:permanent.06")], catalog, titles });
+    expect(rows.map((row) => [row.ref, row.turns, row.withoutVideo])).toEqual([["max:permanent.06", 1, 1]]);
+  });
+});
+
 describe("shortMemoryTitle", () => {
   it("keeps the title after the reference and the place", () => {
     expect(shortMemoryTitle("SOUVENIR MAX J-3.13 / dans le chalet voisin / jour — Dans la grange : un coup de feu")).toBe("Dans la grange : un coup de feu");
@@ -56,7 +64,7 @@ describe("shortMemoryTitle", () => {
 describe("loadMissingTold", () => {
   const row = { session_id: "s1", turn_index: 6, event_type: "cinematic_blocked", blocked: "overlay_told_moment_no_image", video: null, told_refs: ["max:J-3.13", 4] };
   const reader = (over: Partial<MissingToldReader> = {}): MissingToldReader => ({
-    told: async () => ({ data: [row], error: null }), shown: async () => ({ data: [], error: null }), titles: async () => titles, ...over });
+    told: async () => ({ data: [row], error: null }), covered: async () => ({ data: [], error: null }), shown: async () => ({ data: [], error: null }), titles: async () => titles, ...over });
 
   it("reads the period asked, then the videos of these calls only", async () => {
     const told = vi.fn(reader().told);

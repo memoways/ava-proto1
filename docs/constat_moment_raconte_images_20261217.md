@@ -301,23 +301,24 @@ Deux exceptions, avec « L'image suit le moment raconté » allumé. La consigne
 
 Journal : `generalOverMoment` (`standing_only` ou `fallback`) sur la décision. Quand aucune image générale ne vient finalement, le
 tour reste « moment raconté sans image » (cause dans `generalImage`), donc dans la liste de l'admin. Quand une image générale vient,
-le tour sort de cette liste : une vidéo a été montrée.
+le tour **reste** aussi dans la liste : le moment n'a toujours pas d'image à lui.
 
 ### Rejeu des appels enregistrés (18 au 31 décembre, 23 appels, 263 refus)
 
 `scripts/eval-judge/generalImageReplay.ts` : le moment vient du journal, seule la règle change ; le choix de la cinématique est
-redemandé au modèle (117 appels). Réglages de `sandbox-ulrich` (écart entre deux plans : 1 tour ; « extraits d'abord » allumé).
+redemandé au modèle (115 appels). Réglages de `sandbox-ulrich` (écart entre deux plans : 1 tour ; « extraits d'abord » allumé).
 
 | | Repli éteint | Repli allumé |
 |---|---|---|
-| Tours ouverts à une image générale | 35 | 110 (35 + 75) |
-| Images générales ajoutées | 19 | 58 |
-| Cinématiques sur ces 23 appels : avant → après | 109 → 122 | 109 → 154 |
-| Cinématiques enregistrées écartées (vidéo déjà utilisée par un ajout) | 6 | 13 |
-| Note moyenne des vidéos ajoutées, quand elles sont déjà notées | 3,09 (17) | 3,28 (56) |
+| Tours ouverts à une image générale | 35 | 107 (35 + 72) |
+| Images générales ajoutées | 18 | 62 |
+| Cinématiques sur ces 23 appels : avant → après | 109 → 118 | 109 → 149 |
+| Cinématiques enregistrées écartées (vidéo déjà utilisée ou rythme, après un ajout) | 9 | 22 |
+| Note moyenne des vidéos ajoutées, quand elles sont déjà notées | 3,05 (18) | 3,17 (60) |
 
 Limites : la note d'une vidéo vient d'autres tours, pas de celui-ci ; une vidéo écartée aurait pu être remplacée par une autre ;
-temps restant dans la réplique et vidéo encore à l'écran non rejoués. **La qualité reste à juger en appel réel.**
+temps restant dans la réplique, vidéo encore à l'écran et écart plus court pendant un récit non rejoués.
+D'un rejeu à l'autre, le modèle change quelques choix. **La qualité reste à juger en appel réel.**
 
 **Hors lot, signalé** : une cinématique longue à charger est abandonnée après 2,5 s. Suite :
 [prompt de reprise](prompt_reprise_cinematiques_manquantes_lot_2.md).

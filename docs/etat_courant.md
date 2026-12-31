@@ -1,6 +1,6 @@
 **Cinématiques manquantes (31 décembre, code, non publié)** : une référence « aujourd'hui » ou « permanent » n'interdit plus
-l'image générale ; repli après 3 échanges sans cinématique, réglage éteint partout. Rejeu de 23 appels : 109 → 122 cinématiques,
-154 avec le repli. **Reste** : publication (accord d'Ulrich), appel réel. [Constat](constat_moment_raconte_images_20261217.md#lot-6--cinématiques-manquantes-31-décembre-2026) ·
+l'image générale ; repli après 3 échanges sans cinématique, réglage éteint partout. Rejeu de 23 appels : 109 → 118 cinématiques,
+149 avec le repli. **Reste** : publication (accord d'Ulrich), appel réel. [Constat](constat_moment_raconte_images_20261217.md#lot-6--cinématiques-manquantes-31-décembre-2026) ·
 [reprise](prompt_reprise_cinematiques_manquantes_lot_2.md).
 
 **Cockpit par personnage (30 décembre, code, non publié)** : sandbox d'Ulrich sans vidéo parce que ses places sont limitées et que
