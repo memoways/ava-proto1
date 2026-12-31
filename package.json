@@ -36,6 +36,7 @@
     "eval:facts": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/factsReplay.ts --",
     "eval:campaign": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/campaignReport.ts --",
     "eval:language": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/languageCheck.ts --",
+    "eval:gm-json": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/gmJsonReplay.ts --",
     "eval:language:souvenirs": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/languageRetrievalParity.ts --",
     "eval:bench": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/conversationBench.ts --",
     "eval:measure:delivery-copy": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/deliveryCopyMeasure.ts --",

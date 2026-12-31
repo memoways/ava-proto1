@@ -31,7 +31,7 @@ et mêmes cinématiques quand le récit est le même ; secret d'Ava gardé ; au 
 ## Limites connues, sans confusion entre langues
 
 - **Game Master, réponse illisible (JSON non refermé)** : sur 21 jours d'appels réels, 28 évaluations sur 1190 en français et 1 sur 97 en
-  anglais. Pas un effet de langue, malgré 7 cas sur 80 en anglais au banc. Le personnage répond, mais ce tour perd sa consigne et sa mémoire. À traiter à part.
+  anglais. Pas un effet de langue, malgré 7 cas sur 80 en anglais au banc. Le personnage répond, mais ce tour perd sa consigne et sa mémoire. Traité à part le même jour : [constat](constat_gm_json_non_referme_20261231.md).
 - Les essais « Mémoire » de l'admin et les rejeux (`replaySouvenirs`, `poolReplay`, `queryReplay`, `replayCharacterTurn`) cherchent au seuil
   français, même pour une question ou une session dans une autre langue. Sans effet pour les joueurs.
 - « Euh » est encore passé une fois en allemand sur 80 tours, et « chausse-trape » n'a pas été traduit.

@@ -6,7 +6,7 @@ import { HANDOFF_DEPENDENCY_TIMEOUT_MS } from '@/services/handoffCoordinator';
 import { buildExperienceDirectorPrompt } from '@/services/gameMasterPromptBuilder';
 import { GM_MIN_MAX_TOKENS, GM_RUNTIME_OUTPUT_INSTRUCTIONS, REQUIRED_GM_JSON_FIELDS } from '@/services/gameMasterContract';
 import { formatVideoCandidateLine } from '@/services/videoCandidateLine';
-import { describeUnreadableGmOutput, extractGmJson } from '@/agents/gmJsonOutput';
+import { describeUnreadableGmOutput, extractGmJson, restoreSlippedGmJson } from '@/agents/gmJsonOutput';
 import { selectSpeechState } from '@/services/speechRugosity';
 import { createMonotonicSpans } from "../../supabase/functions/_shared/monotonicSpans";
 import type { ServiceObservation, ServerObservation } from "@/services/voiceTurnTelemetryV2";
@@ -47,7 +47,7 @@ import {
 import { needsExperienceProof } from "@/services/characterOpening";
 
 /** Incrémenter à chaque changement de logique ou de prompt du GM (traçabilité A/B). */
-export const GM_CODE_VERSION = "gm-2026-12-31-leo-open";
+export const GM_CODE_VERSION = "gm-2026-12-31-json-slip";
 
 export interface PRD4PostTurnInput {
   /** Language of the exchange; the session language when absent. */
@@ -618,7 +618,8 @@ export async function evaluatePostTurnPRD4(
     if (input.signal?.aborted) throw new DOMException('Obsolete GM evaluation', 'AbortError');
     llmTrace = callRes.diagnosticTrace;
     rawResponse = callRes.content;
-    const parsed = spans.runSync("gm_validation_json", () => extractGmJson(callRes.content));
+    const readable = spans.runSync("gm_validation_json", () => extractGmJson(callRes.content));
+    const parsed = readable === undefined ? restoreSlippedGmJson(callRes.content, callRes.finishReason) : readable;
     if (!isCompleteGMJson(parsed)) {
       const isObject = parsed !== null && typeof parsed === "object" && !Array.isArray(parsed);
       const missing = REQUIRED_GM_JSON_FIELDS.filter(field => !isObject || !Object.prototype.hasOwnProperty.call(parsed, field));
@@ -633,6 +634,8 @@ export async function evaluatePostTurnPRD4(
       executionStatus = "invalid";
       executionReason = code === "json_unreadable" ? "invalid_json" : "incomplete_schema";
     } else {
+      // Counted in the log: the turn is kept, and the model's slips stay measurable.
+      if (readable === undefined) validationIssues.push({ code: "json_syntax_restored" });
       if (parsed.next_speech_state != null && resolveNextSpeechState(parsed.next_speech_state, input.speechStates) === null) {
         validationIssues.push({ code: "unknown_speech_state" });
       }

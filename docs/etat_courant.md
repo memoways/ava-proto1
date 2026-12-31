@@ -1,3 +1,8 @@
+**Évaluations du Game Master perdues (31 décembre, code, non publié)** : environ 2 % des tours perdaient consigne et mémoire pour une faute de
+ponctuation du modèle (`gpt-5.6-luna`) dans un JSON complet. Relecture prudente : 7 pertes sur 301 → 1. **Reste** : publication (accord
+d'Ulrich), recompter en réel ; le Game Master recopie « topic-id » (148 relations refusées), à traiter.
+[Constat](constat_gm_json_non_referme_20261231.md) · [reprise](prompt_reprise_gm_topic_id_lot_1.md).
+
 **Trois langues vérifiées (31 décembre, en ligne : `49dd6bc3`)** : Léo ne pouvait répondre dans aucune langue (accent de son nom), corrigé ; en
 anglais et en allemand, près de la moitié des bons souvenirs étaient écartés (seuil réglé sur le français), corrigé ; 43 textes traduits.
 Textes relus validés pour la production (72 EN, 74 DE), 10 anciens remplacés. **Reste** : appels réels à l'oreille avec Ava et Léo en
