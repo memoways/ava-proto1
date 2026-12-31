@@ -327,6 +327,7 @@ Lus dans le code le 23 décembre, **non reproduits dans l'app**, non corrigés i
 | Comment la vidéo apparaît | Réglage | `admin/video/CinematicRules.tsx:102` |
 | Montrer le souvenir raconté | Réglage | `admin/video/CinematicRules.tsx:120` |
 | L'image suit le moment raconté | Réglage | `admin/video/CinematicRules.tsx:130` |
+| Image générale après 3 échanges sans cinématique | Réglage | `admin/video/CinematicRules.tsx:88` |
 | Le rythme du montage | Liste | `admin/video/CinematicRules.tsx:142` |
 | Rythme | Réglage | `admin/video/CinematicRules.tsx:144` |
 | Écart plus court pendant un récit | Réglage | `admin/video/CinematicRules.tsx:151` |

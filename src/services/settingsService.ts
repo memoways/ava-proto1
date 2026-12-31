@@ -985,6 +985,11 @@ export interface VideoTriggerSettings {
    */
   TOLD_MOMENT: boolean;
   /**
+   * « Moment sans image : repli » (31 décembre 2026, éteint par défaut, avec `TOLD_MOMENT`) : après trois échanges sans
+   * cinématique, une image générale redevient possible sur un moment raconté qui n'a rien à montrer.
+   */
+  TOLD_MOMENT_FALLBACK: boolean;
+  /**
    * Cinématiques-souvenirs, lot 4 (éteint par défaut) : pendant le choix, prépare le début des vidéos candidates
    * (souvenirs donnés au personnage, puis les 3 meilleures du sélecteur) sans rien jouer. Éteint : comportement actuel.
    */
@@ -1025,6 +1030,7 @@ export const videoTriggerDefaults: VideoTriggerSettings = {
   AMBIANCE_LINK: false,
   MEMORY_LINK: false,
   TOLD_MOMENT: false,
+  TOLD_MOMENT_FALLBACK: false,
   PRELOAD: false,
   RECOUNT_SPACING: false,
   MIN_TURNS_BETWEEN_RECOUNT: DEFAULT_MIN_TURNS_BETWEEN_RECOUNT,

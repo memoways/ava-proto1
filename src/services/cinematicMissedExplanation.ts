@@ -14,6 +14,8 @@ export interface MissedTurnEvent {
   videoId: string | null;
   stage: string | null;
   startMissing: string | null;
+  /** Why the general image allowed over a moment told did not come (`overlay_selection_none`…). */
+  generalImage?: string | null;
   guardReasons: Record<string, number> | null;
   rules: { lastVideoTurn?: number | null; minTurnsBetween?: number | null; minTurnsBeforeFirst?: number | null } | null;
   /** Souvenirs given to the character this turn (`memoryLink.refs`, present when « Montrer le souvenir raconté » was on). */
@@ -83,6 +85,10 @@ function choiceLine(turn: readonly MissedTurnEvent[], next: readonly MissedTurnE
   }
   if (reason.startsWith("overlay_selection_") || reason === "overlay_memory_link_refused") {
     return { kind: "set_aside", line: "Le choix automatique n'a trouvé aucune cinématique assez proche de ce que disait le personnage." };
+  }
+  // A present state or the fallback let a general image come, and none did: its own cause is in `generalImage`.
+  if (reason === "overlay_told_moment_no_image" && blocked.generalImage) {
+    return { kind: "set_aside", line: "Le moment raconté n'avait aucune vidéo à montrer, et aucune image générale n'est venue." };
   }
   if (reason === "overlay_told_moment_no_image") {
     return { kind: "set_aside", line: "Le moment raconté n'avait aucune vidéo à montrer, et une image générale ne vient pas pendant un récit." };

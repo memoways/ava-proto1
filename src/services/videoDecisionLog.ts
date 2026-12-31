@@ -256,6 +256,8 @@ export function toldMomentLine(payload: Record<string, unknown>): string | null 
   const answer = told.status === "told" ? `${refs.join(", ")}${told.illustrated === false ? " (sans vidéo)" : ""}` : TOLD_STATUS_LABELS[told.status] ?? told.status;
   const parts = [`Moment raconté : ${answer}${typeof told.rejectedCue === "string" ? ` (« ${told.rejectedCue} »)` : ""}`];
   if (typeof told.ms === "number") parts.push(seconds(told.ms));
+  if (payload.generalOverMoment === "standing_only") parts.push("état présent : image générale permise");
+  if (payload.generalOverMoment === "fallback") parts.push("repli après 3 échanges sans cinématique : image générale permise");
   if (typeof payload.waitedForScreenMs === "number") parts.push(`a attendu la fin de la cinématique ${seconds(payload.waitedForScreenMs)}`);
   return parts.join(" · ");
 }

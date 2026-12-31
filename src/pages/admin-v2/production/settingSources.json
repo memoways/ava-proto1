@@ -109,6 +109,7 @@
 ["Comment la vidéo apparaît","ava_video_trigger_settings","PRESENTATION"],
 ["Montrer le souvenir raconté, dans l’ordre","ava_video_trigger_settings","MEMORY_LINK"],
 ["L’image suit le moment raconté","ava_video_trigger_settings","TOLD_MOMENT"],
+["Image générale après 3 échanges sans cinématique","ava_video_trigger_settings","TOLD_MOMENT_FALLBACK"],
 ["Première cinématique à partir du tour","ava_video_trigger_settings","MIN_TURNS_BEFORE_FIRST"],
 ["Tours entre deux cinématiques","ava_video_trigger_settings","MIN_TURNS_BETWEEN"],
 ["Nombre maximum par appel","ava_video_trigger_settings","MAX_PER_SESSION"],

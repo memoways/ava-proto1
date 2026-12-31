@@ -4,6 +4,17 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques manquantes] — 2026-12-31
+
+### Modifié
+- « L'image suit le moment raconté » : quand le moment raconté n'est fait que de références « aujourd'hui » ou « permanent », une
+  image générale peut de nouveau venir. La consigne envoyée au modèle ne change pas.
+
+### Ajouté
+- Réglage par environnement, éteint par défaut : « Image générale après 3 échanges sans cinématique ».
+- Le journal des décisions vidéo dit pourquoi une image générale a été permise pendant un récit.
+- Rejeu `scripts/eval-judge/generalImageReplay.ts`.
+
 ## [Cockpit : ce que chaque personnage aura vraiment] — 2026-12-30
 
 ### Ajouté

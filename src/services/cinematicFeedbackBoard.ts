@@ -773,6 +773,7 @@ interface MissedEventRow {
   video: string | null;
   stage: string | null;
   start_missing: string | null;
+  general_image?: string | null;
   guard_reasons: Record<string, number> | null;
   rules: MissedTurnEvent["rules"];
   memory_refs: string[] | null;
@@ -832,7 +833,7 @@ export function supabaseFeedbackBoardReader(client: typeof supabase = supabase):
     turnEvents: (ids) => (client.from("experience_events" as never) as unknown as {
       select: (columns: string) => { in: (column: string, values: string[]) => { in: (column: string, values: string[]) => { limit: (count: number) => Promise<Result<MissedEventRow>> } } };
     }).select("session_id, turn_index, event_type, blocked:payload->>blockedReason, video:payload->>videoId, stage:payload->>stage, "
-      + "start_missing:payload->>startMissing, guard_reasons:payload->guardReasons, rules:payload->rules, memory_refs:payload->memoryLink->refs")
+      + "start_missing:payload->>startMissing, general_image:payload->>generalImage, guard_reasons:payload->guardReasons, rules:payload->rules, memory_refs:payload->memoryLink->refs")
       .in("session_id", ids).in("event_type", ["cinematic_blocked", "cinematic_recommended", "cinematic_played"]).limit(5000),
   };
 }
@@ -897,7 +898,7 @@ export async function loadFeedbackBoard(options: { sinceDays: number; now?: Date
       const page = await settle(() => reader.turnEvents!(missedSessions.slice(index, index + 50)));
       for (const row of page.data ?? []) {
         turnEvents.push({ sessionId: row.session_id, turnIndex: row.turn_index, eventType: row.event_type, blockedReason: row.blocked,
-          videoId: row.video, stage: row.stage, startMissing: row.start_missing, guardReasons: row.guard_reasons, rules: row.rules,
+          videoId: row.video, stage: row.stage, startMissing: row.start_missing, generalImage: row.general_image, guardReasons: row.guard_reasons, rules: row.rules,
           memoryRefs: Array.isArray(row.memory_refs) ? row.memory_refs : null });
       }
     }

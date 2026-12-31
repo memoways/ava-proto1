@@ -100,7 +100,9 @@ export default function CinematicsPage() {
                 more="Pendant : le son de la vidéo est atténué, et elle va jusqu’au bout." />
               <SettingField form={form} id="cinematiques-told-moment" path={["TOLD_MOMENT"]} blocked={during}
                 more="D’abord l’extrait de ce moment (film pas vu, extrait pas encore montré), sinon sa cinématique, sinon aucune image. Si rien n’est raconté, les images générales et les ambiances gardent leurs règles. Si une cinématique est à l’écran, l’extrait attend sa fin." />
-              <Modified count={modified(["ENABLED", "PRESENTATION", "TOLD_MOMENT"])} />
+              <SettingField form={form} id="cinematiques-told-moment-fallback" path={["TOLD_MOMENT_FALLBACK"]}
+                blocked={during ?? (settings.TOLD_MOMENT === true ? undefined : "Seulement avec « L’image suit le moment raconté ».")} />
+              <Modified count={modified(["ENABLED", "PRESENTATION", "TOLD_MOMENT", "TOLD_MOMENT_FALLBACK"])} />
             </SettingCard>
             <SettingCard title="Rythme">
               <CountField form={form} id="cinematiques-min-turns-before-first" path={["MIN_TURNS_BEFORE_FIRST"]} />

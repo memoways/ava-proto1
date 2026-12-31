@@ -84,6 +84,16 @@ export function CinematicRules({ sync, barSlot }: RulesPanelProps) {
                 />
                 L'image suit le moment raconté (extraits et cinématiques)
               </label>
+              <label htmlFor="cinematic-told-moment-fallback" className="flex min-h-10 items-center gap-3 text-sm" title="Avec « L'image suit le moment raconté ». Allumé : quand le moment raconté n'a rien à montrer et que les 3 échanges précédents n'ont eu aucune cinématique, une image générale peut de nouveau venir. Éteint : le personnage reste à l'écran.">
+                <Switch
+                  id="cinematic-told-moment-fallback"
+                  data-testid="cinematic-told-moment-fallback"
+                  checked={settings.TOLD_MOMENT_FALLBACK === true}
+                  disabled={!overlay || settings.TOLD_MOMENT !== true}
+                  onCheckedChange={(TOLD_MOMENT_FALLBACK) => update({ TOLD_MOMENT_FALLBACK })}
+                />
+                Image générale de nouveau après 3 échanges sans cinématique
+              </label>
             </AdminSection>
 
             <AdminSection title={group("rhythm").title} description={group("rhythm").description} modified={modified(cinematicGroupKeys("rhythm"))} testId="cinematic-rhythm">

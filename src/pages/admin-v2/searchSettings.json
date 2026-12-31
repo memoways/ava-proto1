@@ -116,6 +116,7 @@
 ["Comment la vidéo apparaît","Comment le plan entre","Choix du plan","video-triggers"],
 ["Montrer le souvenir raconté, dans l'ordre","Montrer le souvenir raconté, dans l'ordre du récit","Choix du plan","video-triggers"],
 ["L'image suit le moment raconté","L'image suit le moment raconté (extraits et cinématiques)","Choix du plan","video-triggers"],
+["Image générale après 3 échanges sans cinématique","Image générale de nouveau après 3 échanges sans cinématique","Choix du plan","video-triggers"],
 ["Première cinématique à partir du tour","Premier plan au tour","Rythme","video-triggers"],
 ["Tours entre deux cinématiques","Tours entre deux plans","Rythme","video-triggers"],
 ["Nombre maximum par appel","Maximum par appel (0 = sans limite)","Rythme","video-triggers"],
