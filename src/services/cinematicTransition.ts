@@ -41,8 +41,9 @@ export const CINEMATIC_FADE_IN_MS = 800;
 export const CINEMATIC_OVERLAY_REVEAL_MS = 400;
 /** Overlay: video → character crossfade after the reply, the video or an interruption. */
 export const CINEMATIC_OVERLAY_CLOSE_MS = 600;
-/** Overlay: from the decision, the media and the voice must both be ready within this delay. */
-export const CINEMATIC_OVERLAY_START_DEADLINE_MS = 2_500;
+/** Overlay: from the decision, the media and the voice must both be ready within this delay
+ * (2.5 s until 31 Dec 2026: Ulrich accepts a later picture to lose fewer cinematics). */
+export const CINEMATIC_OVERLAY_START_DEADLINE_MS = 3_500;
 /**
  * Same delay for a silent film extract (memories lot 7): its first playable data is a whole 4 s segment,
  * measured at 1.3 to 2.9 s on a cold start, so it may appear later in the reply rather than be dropped.
@@ -55,10 +56,16 @@ export const CINEMATIC_EXTRACT_OVERLAY_START_DEADLINE_MS = 4_000;
  * starts 0.5 s after the decision.
  */
 export const CINEMATIC_OVERLAY_PLAY_MARGIN_MS = 700;
+/**
+ * The cinematic start buffer is still waited for on the former 2.5 s scale: the longer start deadline (3.5 s) only
+ * rescues a video that is not playable yet, it must not delay one that is.
+ */
+export const CINEMATIC_OVERLAY_BUFFER_WINDOW_MS = 2_500;
 
 /** Pure: when the player must stop waiting for a fuller buffer and play (a `performance.now()` time). */
 export function overlayStartBufferDeadline(decidedAt: number, deadlineMs: number): number {
-  return decidedAt + Math.max(0, deadlineMs - CINEMATIC_OVERLAY_PLAY_MARGIN_MS);
+  const window = deadlineMs === CINEMATIC_OVERLAY_START_DEADLINE_MS ? CINEMATIC_OVERLAY_BUFFER_WINDOW_MS : deadlineMs;
+  return decidedAt + Math.max(0, window - CINEMATIC_OVERLAY_PLAY_MARGIN_MS);
 }
 
 export function cinematicOverlayStartDeadlineMs(filmExtract: boolean): number {

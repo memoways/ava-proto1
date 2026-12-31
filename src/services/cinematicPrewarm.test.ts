@@ -30,8 +30,16 @@ a_540p.mp4?token=t
 `;
 
 describe("prewarmPlaylists", () => {
-  it("keeps the default audio, the first listed and the lightest variant, never the trick-play list", () => {
+  it("keeps the default audio, the start variant and the lightest one, never 1080p nor the trick-play list", () => {
     expect(prewarmPlaylists(MASTER, `${BASE}main.m3u8`)).toEqual([`${BASE}a_fr_192k.m3u8`, `${BASE}a_540p.m3u8`, `${BASE}a_360p.m3u8`]);
+  });
+  it("warms 720p when the video has it, wherever it is listed", () => {
+    const withHd = MASTER.replace("#EXT-X-I-FRAME", "#EXT-X-STREAM-INF:BANDWIDTH=878458,RESOLUTION=1280x720\na_720p.m3u8\n#EXT-X-I-FRAME");
+    expect(prewarmPlaylists(withHd, `${BASE}main.m3u8`)).toEqual([`${BASE}a_fr_192k.m3u8`, `${BASE}a_720p.m3u8`, `${BASE}a_360p.m3u8`]);
+  });
+  it("falls back to the first listed variant when no height is given", () => {
+    const bare = MASTER.replace(/,RESOLUTION=\d+x\d+/g, "");
+    expect(prewarmPlaylists(bare, `${BASE}main.m3u8`)).toEqual([`${BASE}a_fr_192k.m3u8`, `${BASE}a_540p.m3u8`, `${BASE}a_360p.m3u8`]);
   });
 });
 
@@ -116,5 +124,24 @@ describe("spacingAllowsCinematic", () => {
 describe("PRELOAD setting", () => {
   it("is off by default: the current behaviour stays", () => {
     expect(videoTriggerDefaults.PRELOAD).toBe(false);
+  });
+});
+
+describe("stopDownloads", () => {
+  it("aborts what is downloading, keeps the journal state and lets a later turn warm it again", async () => {
+    const signals: AbortSignal[] = [];
+    const prewarmer = createCinematicPrewarmer({ now: () => 0, fetch: (_url, init) => {
+      signals.push(init.signal);
+      return new Promise((_resolve, reject) => { init.signal.addEventListener("abort", () => reject(new Error("aborted"))); });
+    } });
+    const videos = [{ id: "v", video_url: `${BASE}main.m3u8` }];
+    prewarmer.warm("t1", videos, "candidates");
+    prewarmer.stopDownloads();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(signals[0].aborted).toBe(true);
+    expect(prewarmer.status("v", 10).state).toBe("warming");
+    expect(prewarmer.warm("t2", videos, "candidates")).toEqual(["v"]);
+    expect(signals[1].aborted).toBe(false);
   });
 });

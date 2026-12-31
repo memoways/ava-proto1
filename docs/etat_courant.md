@@ -1,3 +1,8 @@
+**Cinématiques abandonnées au chargement (31 décembre, code, non publié)** : du 18 au 31, 10 abandons sur 154 (Benoît 6, Romed 4),
+préparation allumée partout. Cause probable : la qualité préparée n'était pas celle jouée. Préparation et départ en 720p, délai
+3,5 s, préparation arrêtée si la vidéo choisie n'est pas prête. **Reste** : publication (accord d'Ulrich), recompter les abandons.
+[Constat](constat_moment_raconte_images_20261217.md#lot-7--cinématiques-abandonnées-au-chargement-31-décembre-2026).
+
 **Cinématiques manquantes (31 décembre, code, non publié)** : une référence « aujourd'hui » ou « permanent » n'interdit plus
 l'image générale ; repli après 3 échanges sans cinématique, réglage éteint partout. Rejeu de 23 appels : 109 → 118 cinématiques,
 149 avec le repli. **Reste** : publication (accord d'Ulrich), appel réel. [Constat](constat_moment_raconte_images_20261217.md#lot-6--cinématiques-manquantes-31-décembre-2026) ·

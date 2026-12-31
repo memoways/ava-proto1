@@ -37,12 +37,33 @@ export const resolveGumletThumbnailUrl = (url: string | null | undefined): strin
  * stalled within seconds (sound cut, stutter), the bandwidth being shared with the live avatar.
  */
 export const START_BUFFER_S = 4;
+/**
+ * Picture height a warmed cinematic is prepared and started at (31 Dec 2026). hls.js measured the bandwidth on the
+ * lightest stream and jumped at once to 720p or 1080p, which had not been warmed: the chosen video was still loading
+ * when its start deadline passed. Automatic quality stays on after this first segment.
+ */
+export const PREWARMED_START_HEIGHT = 720;
+
+/**
+ * Pure: the stream a warmed cinematic starts on — the tallest one up to `PREWARMED_START_HEIGHT`, else the smallest.
+ * -1 when no height is known (the player then keeps its automatic choice).
+ */
+export function startVariantIndex(heights: readonly number[]): number {
+  let best = -1;
+  heights.forEach((height, index) => {
+    if (!(height > 0)) return;
+    const current = best < 0 ? null : heights[best];
+    const fits = height <= PREWARMED_START_HEIGHT;
+    if (current == null || (fits ? current > PREWARMED_START_HEIGHT || height > current : current > PREWARMED_START_HEIGHT && height < current)) best = index;
+  });
+  return best;
+}
 /** Longest wait for that buffer: past it the video starts anyway. */
 export const START_BUFFER_MAX_WAIT_MS = 4_000;
 
 /**
  * Pure: the start-buffer wait is over — its own cap reached, or the caller's deadline (a `performance.now()` time).
- * Cinematics-souvenirs lot 5: an overlay cinematic is dropped 2.5 s after its decision; on 12 Dec 2026 (session
+ * Cinematics-souvenirs lot 5: an overlay cinematic was then dropped 2.5 s after its decision; on 12 Dec 2026 (session
  * 3e99cccb) 5 chosen cinematics out of 7 were dropped while the player still waited for its 4 s buffer.
  */
 export function startBufferWaitOver(now: number, since: number, deadline?: number | null): boolean {
