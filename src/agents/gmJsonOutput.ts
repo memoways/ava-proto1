@@ -5,6 +5,8 @@
  * an unreadable output (shape, stop reason, sizes), never its text.
  */
 
+import { REQUIRED_GM_JSON_FIELDS } from "@/services/gameMasterContract";
+
 /** Why an output could not be read, without any of its content. */
 export type GmOutputShape =
   /** Nothing usable came back (empty content). */
@@ -74,6 +76,52 @@ export function extractGmJson(text: string): unknown {
     try { return JSON.parse(candidate); } catch { /* try next balanced object */ }
   }
   return undefined;
+}
+
+/** Every key the contract allows in memory_delta (`EXPERIENCE_DIRECTOR_SYSTEM_PROMPT`). */
+const MEMORY_DELTA_KEYS = new Set([
+  "interlocutor", "userFacts", "maxDisclosures", "commitments", "openThreads", "resolvedThreadIds", "topics", "relationship", "lastExchange",
+]);
+/** Optional root fields the model writes after memory_delta: found inside it when its brace is the missing one. */
+const ROOT_FIELDS_AFTER_MEMORY = ["next_speech_state", "character_state_delta"] as const;
+/** A text value closed, then a key opened by mistake and dropped at once: `"…fin.","}` for `"…fin."}`. */
+const STRAY_KEY_OPENING = '","}';
+
+function parseObject(text: string): Record<string, unknown> | undefined {
+  try {
+    const value: unknown = JSON.parse(text);
+    return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+  } catch { return undefined; }
+}
+
+/**
+ * Reads an output the model ended itself with one slip of punctuation (10 of the 11 unreadable outputs captured
+ * on 31 December 2026, gpt-5.6-luna, `finish_reason` "stop"): one brace missing at the end of the object, or at the end of
+ * memory_delta before an optional root field, which then goes back to the root; or one stray `,"` before a brace.
+ * Adds one brace or drops that `,"`, never a field or a value: a required field missing at the root, or any doubt on
+ * memory_delta (unknown key, no last exchange), leaves the output unreadable.
+ */
+export function restoreSlippedGmJson(text: string, finishReason: string | null | undefined): Record<string, unknown> | undefined {
+  const trimmed = stripFences(text);
+  if (finishReason !== "stop" || !trimmed.startsWith("{") || !trimmed.endsWith("}")) return undefined;
+  const around = trimmed.split(STRAY_KEY_OPENING);
+  const root = parseObject(`${trimmed}}`) ?? (around.length === 2 ? parseObject(around.join('"}')) : undefined);
+  if (!root || REQUIRED_GM_JSON_FIELDS.some((field) => !Object.prototype.hasOwnProperty.call(root, field))) return undefined;
+  const memory = root.memory_delta;
+  if (memory === null) return root;
+  if (typeof memory !== "object" || Array.isArray(memory)) return undefined;
+  const memoryDelta = { ...memory as Record<string, unknown> };
+  const restored: Record<string, unknown> = { ...root };
+  for (const field of ROOT_FIELDS_AFTER_MEMORY) {
+    if (!Object.prototype.hasOwnProperty.call(memoryDelta, field)) continue;
+    // Said twice: nothing tells which one holds.
+    if (Object.prototype.hasOwnProperty.call(root, field)) return undefined;
+    restored[field] = memoryDelta[field];
+    delete memoryDelta[field];
+  }
+  if (typeof memoryDelta.lastExchange !== "string" || Object.keys(memoryDelta).some((key) => !MEMORY_DELTA_KEYS.has(key))) return undefined;
+  restored.memory_delta = memoryDelta;
+  return restored;
 }
 
 /** Bounded description of an output that `extractGmJson` could not read. */

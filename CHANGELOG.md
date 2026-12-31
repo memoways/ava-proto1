@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Évaluations du Game Master perdues] — 2026-12-31
+
+### Corrigé
+- Une évaluation complète à laquelle il manque une accolade, ou qui a un `,"` en trop, est relue au lieu d'être perdue : la consigne et la
+  mémoire du tour sont gardées. Rien n'est inventé ; au moindre doute, elle reste refusée. Le prompt du Game Master ne change pas.
+- Le journal du tour le signale par `json_syntax_restored`.
+
+### Ajouté
+- Banc `npm run eval:gm-json` : rejoue l'évaluation du Game Master sur de vrais tours et garde ses sorties brutes en local.
+
 ## [Trois langues] — 2026-12-31
 
 ### Corrigé

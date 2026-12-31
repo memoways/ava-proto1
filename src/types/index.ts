@@ -423,7 +423,7 @@ export interface PRD4PostTurnEvaluation {
     | "gm_off";
   /** Bounded technical metadata only: no raw response, quotes or transcript. */
   validation_issues?: Array<{
-    code: "json_unreadable" | "schema_incomplete" | "unknown_speech_state"
+    code: "json_unreadable" | "json_syntax_restored" | "schema_incomplete" | "unknown_speech_state"
       /** Historical codes of the removed character passage; still present in old session events. */
       | "handoff_assessment_missing" | "handoff_assessment_invalid" | "handoff_proof_rejected"
       | "handoff_proof_recovered"

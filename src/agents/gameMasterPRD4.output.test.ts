@@ -173,4 +173,21 @@ describe("GM post-turn output — real sandbox outputs", () => {
     const result = await evaluatePostTurnPRD4(input);
     expect(result.memory_delta?.openThreads).toEqual(["homme ligoté"]);
   });
+
+  it("keeps a turn whose only fault is a missing brace, and logs it", async () => {
+    const whole = JSON.parse(REAL_COMPACT);
+    vi.mocked(callLLMWithUsage).mockResolvedValueOnce({ ...metadata, content: REAL_COMPACT.slice(0, -1), finishReason: "stop", usage: usage(500) });
+    const result = await evaluatePostTurnPRD4(input);
+    expect(result.execution_status).toBe("executed");
+    expect(result.next_turn_guidance).toBe(whole.next_turn_guidance);
+    expect(result.memory_delta?.lastExchange).toBe(whole.memory_delta.lastExchange);
+    expect(result.validation_issues).toEqual([{ code: "json_syntax_restored" }]);
+  });
+
+  it("never restores an output cut by the budget", async () => {
+    vi.mocked(callLLMWithUsage).mockResolvedValueOnce({ ...metadata, content: REAL_COMPACT.slice(0, -1), finishReason: "length", usage: usage(1600) });
+    const result = await evaluatePostTurnPRD4(input);
+    expect(result.execution_reason).toBe("invalid_json");
+    expect(result.memory_delta).toBeNull();
+  });
 });
