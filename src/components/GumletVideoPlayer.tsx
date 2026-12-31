@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import Hls from "hls.js";
 import { cn } from "@/lib/utils";
-import { START_BUFFER_S, bufferedAheadSeconds, mediaDurationMs, resolveNativeVideoSource, startBufferWaitOver } from "@/services/videoPlayback";
+import { START_BUFFER_S, bufferedAheadSeconds, mediaDurationMs, resolveNativeVideoSource, startBufferWaitOver, startVariantIndex } from "@/services/videoPlayback";
 import { attachVideoGain, canRouteThroughGain, getVideoGain, isIosWebKit, keepVideoGainAudible } from "@/services/videoGain";
 import { getAudioContextState } from "@/services/audioPlayback";
 import {
@@ -111,9 +111,14 @@ interface GumletVideoPlayerProps {
   fadeOutMs?: number;
   /**
    * `performance.now()` time past which a later cinematic stops waiting for its full start buffer and plays with what
-   * it has (overlay, cinematics-souvenirs lot 5: before the 2.5 s start deadline). Absent: the usual 4 s cap.
+   * it has (overlay, cinematics-souvenirs lot 5: before the start deadline). Absent: the usual 4 s cap.
    */
   startBufferDeadline?: number | null;
+  /**
+   * Warming of this video has finished: hls.js starts on the warmed stream instead of measuring the bandwidth first.
+   * Never while it is still downloading: on a slow link, forcing 720p then starts later than the automatic choice.
+   */
+  prewarmed?: boolean;
 }
 
 /**
@@ -139,6 +144,7 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
   panStart,
   fadeOutMs = 0,
   startBufferDeadline = null,
+  prewarmed = false,
 }, ref) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -164,6 +170,9 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
   const startWaitRef = useRef<{ generation: number; since: number; timer: number | null } | null>(null);
   const startBufferDeadlineRef = useRef(startBufferDeadline);
   startBufferDeadlineRef.current = startBufferDeadline;
+  // Read when a source is loaded: a later change of the flag must not reload the video.
+  const prewarmedRef = useRef(prewarmed);
+  prewarmedRef.current = prewarmed;
   const [sourceEpoch, setSourceEpoch] = useState(0);
   // The pointer is hidden while a video plays; moving the mouse shows it briefly
   // so « Passer » stays reachable.
@@ -423,8 +432,10 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
     // supported; direct native HLS is only the fallback (Safari/WebKit, etc.).
     if (Hls.isSupported()) {
       setPlaybackEngine("hls.js");
+      const startWarmed = prewarmedRef.current;
       const hls = new Hls({
-        autoStartLoad: true,
+        // Warmed: loading starts from the handler below, once the start stream is set.
+        autoStartLoad: !startWarmed,
         enableWorker: true,
         startLevel: -1,
       });
@@ -436,6 +447,11 @@ const GumletVideoPlayer = forwardRef<GumletVideoPlayerHandle, GumletVideoPlayerP
       hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, applySubtitles);
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         if (generation !== sourceGenerationRef.current) return;
+        if (startWarmed) {
+          const start = startVariantIndex(hls.levels.map((level) => level.height));
+          if (start >= 0) hls.startLevel = start;
+          hls.startLoad();
+        }
         applySubtitles();
         onReadyRef.current?.();
         if (activeRef.current || playbackRequestedRef.current) playWithAudio();

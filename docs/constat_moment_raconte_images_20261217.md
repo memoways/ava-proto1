@@ -322,3 +322,28 @@ D'un rejeu à l'autre, le modèle change quelques choix. **La qualité reste à 
 
 **Hors lot, signalé** : une cinématique longue à charger est abandonnée après 2,5 s. Suite :
 [prompt de reprise](prompt_reprise_cinematiques_manquantes_lot_2.md).
+
+## Lot 7 — cinématiques abandonnées au chargement (31 décembre 2026)
+
+Mesure en lecture seule (`experience_events`, 18 au 31 décembre) : 10 abandons `overlay_start_deadline` (vidéo pas prête) sur 154
+cinématiques lancées (ordinateur 9/148, smartphone 1/6 ; `sandbox-benoit` 6, `sandbox-romed` 4). Préparation allumée partout,
+production comprise. Temps manquant non journalisé (tampon à l'abandon : 0 s six fois, 2 s deux fois, 4 s deux fois).
+
+Cause probable, non confirmée en appel réel : hls.js mesurait le débit sur la qualité la plus légère puis passait à 720p ou
+1080p, qui n'étaient pas préparés.
+
+Corrigé : préparation et départ en 720p (préparation finie seulement), préparations en cours arrêtées si la vidéo choisie n'est
+pas prête, délai 3,5 s (retenu par Ulrich ; l'attente du tampon reste à l'échelle de 2,5 s). Extraits de film : 4 s, inchangé.
+
+Banc avant/après, vrai lecteur dans le Chromium de test de Playwright, réseau simulé, 6 vidéos, une passe (6 essais par case),
+préparation lancée 0, 2 ou 8 s avant le choix. Temps médian jusqu'à l'image, avant → après :
+
+| Débit | 0 s | 2 s | 8 s |
+|---|---|---|---|
+| 3 Mb/s | 2,2 → 2,0 s | 2,0 → 2,0 s | 2,0 → 1,1 s |
+| 1,5 Mb/s | 3,5 → 2,2 s | 2,6 → 2,2 s | 2,3 → 1,9 s |
+
+À 1,5 Mb/s : au-delà de 2,5 s 13 → 9 essais sur 18, au-delà de 3,5 s 6 → 2. Limites : petit échantillon, réseau simulé depuis un
+seul Mac, CDN déjà chaud. Une vidéo préparée longtemps avant peut avoir quitté le cache : le départ en 720p serait alors à froid.
+Départ en 720p au lieu de 1080p pendant les premières secondes sur grand écran.
+

@@ -1,4 +1,4 @@
-import { resolveNativeVideoSource, START_BUFFER_S } from "@/services/videoPlayback";
+import { resolveNativeVideoSource, START_BUFFER_S, startVariantIndex } from "@/services/videoPlayback";
 
 /**
  * Cinematics-souvenirs lot 4: warm the start of the candidate cinematics while the choice is being made.
@@ -36,15 +36,18 @@ export function prewarmPlaylists(masterText: string, masterUrl: string): string[
     ?? lines.find((line) => line.startsWith("#EXT-X-MEDIA:") && /TYPE=AUDIO/.test(line));
   const audioUri = audio ? attribute(audio, "URI") : null;
   if (audioUri) out.push(resolveUrl(audioUri, masterUrl));
-  const variants: Array<{ uri: string; bandwidth: number }> = [];
+  const variants: Array<{ uri: string; bandwidth: number; height: number }> = [];
   lines.forEach((line, index) => {
     if (!line.startsWith("#EXT-X-STREAM-INF:")) return;
     const uri = lines.slice(index + 1).find((next) => next && !next.startsWith("#"));
-    if (uri) variants.push({ uri, bandwidth: Number(attribute(line, "BANDWIDTH")) || 0 });
+    if (uri) variants.push({ uri, bandwidth: Number(attribute(line, "BANDWIDTH")) || 0,
+      height: Number(attribute(line, "RESOLUTION")?.split("x")[1]) || 0 });
   });
-  // hls.js starts on an estimate: the first listed variant and the lightest one cover its usual first choice.
+  // The stream hls.js starts a warmed video on (the first listed one when no height is given), and the lightest one,
+  // which automatic quality may fall back to. Native HLS (iPhones before iOS 17.1) picks for itself.
+  const start = variants[startVariantIndex(variants.map((variant) => variant.height))] ?? variants[0];
   const lightest = [...variants].sort((a, b) => a.bandwidth - b.bandwidth)[0];
-  for (const variant of [variants[0], lightest]) {
+  for (const variant of [start, lightest]) {
     if (variant) out.push(resolveUrl(variant.uri, masterUrl));
   }
   // A media playlist given directly (no variants) is warmed as it is.
@@ -108,7 +111,7 @@ export interface PrewarmStatus {
   phase: PrewarmPhase | null;
 }
 
-interface Entry { startedAt: number; phase: PrewarmPhase; state: "warming" | "warm" | "failed"; turnKey: string }
+interface Entry { startedAt: number; phase: PrewarmPhase; state: "warming" | "warm" | "failed"; turnKey: string; stopped?: boolean }
 
 export interface PrewarmVideo { id: string; video_url?: string | null }
 
@@ -118,6 +121,11 @@ export interface CinematicPrewarmer {
   status(videoId: string, decidedAt: number): PrewarmStatus;
   /** Abort what is still downloading (a new turn, the end of the call). */
   cancel(): void;
+  /**
+   * The chosen video is not warmed: give its player the whole bandwidth. The journal still says « warming »; a later
+   * turn may warm the same videos again.
+   */
+  stopDownloads(): void;
 }
 
 type FetchLike = (url: string, init: { signal: AbortSignal; headers?: Record<string, string>; credentials: "omit"; mode: "cors" }) =>
@@ -163,14 +171,14 @@ export function createCinematicPrewarmer(deps: { fetch?: FetchLike; now?: () => 
         if (startedThisTurn >= PREWARM_MAX_VIDEOS_PER_TURN) break;
         if (!video.video_url) continue;
         const known = entries.get(video.id);
-        if (known && known.state !== "failed") continue;
+        if (known && known.state !== "failed" && !known.stopped) continue;
         const entry: Entry = { startedAt: now(), phase, state: "warming", turnKey };
         entries.set(video.id, entry);
         startedThisTurn += 1;
         started.push(video.id);
         void run(video.video_url, controller.signal).then(
           () => { entry.state = "warm"; },
-          () => { entry.state = "failed"; },
+          () => { if (!entry.stopped) entry.state = "failed"; },
         );
       }
       return started;
@@ -179,6 +187,11 @@ export function createCinematicPrewarmer(deps: { fetch?: FetchLike; now?: () => 
       const entry = entries.get(videoId);
       if (!entry) return { state: "cold", leadMs: null, phase: null };
       return { state: entry.state, leadMs: Math.max(0, Math.round(decidedAt - entry.startedAt)), phase: entry.phase };
+    },
+    stopDownloads() {
+      for (const entry of entries.values()) if (entry.state === "warming") entry.stopped = true;
+      controller.abort();
+      controller = new AbortController();
     },
     cancel() {
       controller.abort();

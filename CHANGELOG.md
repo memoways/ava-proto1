@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Cinématiques abandonnées au chargement] — 2026-12-31
+
+### Modifié
+- Avec « Préparer les vidéos à l'avance », la qualité préparée est celle que le lecteur joue d'abord (720p, sinon la plus proche en
+  dessous) et une vidéo dont la préparation est finie démarre dessus, au lieu de mesurer le débit puis de charger une qualité non préparée. La qualité
+  reste automatique ensuite. Si la vidéo choisie n'est pas prête, les préparations en cours s'arrêtent pour lui laisser le débit. Les vidéos non préparées démarrent comme avant. Sur les iPhone antérieurs à iOS 17.1 (lecture native),
+  la qualité préparée change aussi, sans que le lecteur soit forcé.
+- Une cinématique superposée est abandonnée après 3,5 s au lieu de 2,5 s : elle peut arriver plus tard dans la réplique. Une
+  vidéo déjà jouable ne part pas plus tard qu'avant. Extraits de film : toujours 4 s.
+
 ## [Cinématiques manquantes] — 2026-12-31
 
 ### Modifié

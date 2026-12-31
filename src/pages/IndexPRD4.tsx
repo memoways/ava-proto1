@@ -2113,6 +2113,13 @@ const IndexPRD4 = () => {
     return () => window.clearTimeout(id);
   }, [overlayWaitingSince, overlayDeadlineMs]);
 
+  // Overlay: a chosen video still cold or half warmed must not share the bandwidth with the warming downloads.
+  useEffect(() => {
+    const current = cinematicRef.current;
+    if (overlayWaitingSince == null || current.phase === "idle") return;
+    if (cinematicPrewarmRef.current.status(current.video.id, current.decidedAt).state !== "warm") cinematicPrewarmRef.current.stopDownloads();
+  }, [overlayWaitingSince]);
+
   // Overlay: follows the reply it illustrates. Audible → may show; anything else (end,
   // interruption by the player, failure) → back to the character.
   const overlayRunning = cinematic.phase === "overlay_waiting" || cinematic.phase === "overlay_showing";
@@ -5098,6 +5105,8 @@ const IndexPRD4 = () => {
       <GumletVideoPlayer
         ref={cinematicPlayerRef}
         videoUrl={cinematicVideoUrl}
+        prewarmed={overlayActive
+          && cinematicPrewarmRef.current.status(cinematic.video.id, cinematic.decidedAt).state === "warm"}
         onComplete={interludeActive ? () => finishActiveVideo("completed") : overlayActive ? () => endOverlayVideo("completed") : handleTeaserContinue}
         onSkip={interludeActive ? () => finishActiveVideo("skipped") : handleTeaserSkip}
         onError={interludeActive ? () => finishActiveVideo("error") : overlayActive ? () => endOverlayVideo("error") : undefined}

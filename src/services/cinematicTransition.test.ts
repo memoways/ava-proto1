@@ -350,7 +350,7 @@ describe("overlay sound and timing", () => {
     expect(overlayHasTimeToShow(6_000)).toBe(true);
     expect(overlayHasTimeToShow(OVERLAY_MIN_REMAINING_SPEECH_MS - 1)).toBe(false);
     expect(overlayHasTimeToShow(null)).toBe(true);
-    expect(CINEMATIC_OVERLAY_START_DEADLINE_MS).toBeLessThanOrEqual(3_000);
+    expect(CINEMATIC_OVERLAY_START_DEADLINE_MS).toBe(3_500);
   });
 });
 
