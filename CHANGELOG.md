@@ -4,6 +4,16 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [« topic-id » recopié par le Game Master] — 2026-12-31
+
+### Corrigé
+- Quand le Game Master recopie le mot d'exemple « topic-id », l'évolution de relation du tour n'est plus refusée en entier : cette seule
+  clé est ignorée, sans ouvrir aucun sujet. Un vrai sujet inconnu fait toujours refuser. Le prompt ne change pas.
+- Le journal du tour compte ces recopies par `example_topic_ignored`.
+
+### Ajouté
+- `npm run eval:gm-json` : `--refused topic-id` rejoue les tours refusés, `--example empty` essaie un autre exemple dans le prompt.
+
 ## [Évaluations du Game Master perdues] — 2026-12-31
 
 ### Corrigé

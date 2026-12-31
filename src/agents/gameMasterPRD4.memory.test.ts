@@ -12,7 +12,8 @@ vi.mock("@/services/sessionConversationMemory", () => ({ persistPostTurnMemory: 
 
 import { callLLMWithUsage } from "@/services/openRouterLLM";
 import { persistPostTurnMemory } from "@/services/sessionConversationMemory";
-import { evaluatePostTurnPRD4 } from "./gameMasterPRD4";
+import { EXPERIENCE_DIRECTOR_SYSTEM_PROMPT, evaluatePostTurnPRD4 } from "./gameMasterPRD4";
+import { EXAMPLE_TOPIC_ID } from "@/services/relationshipEngine";
 import { createEmptyConversationMemory, mergeConversationMemory } from "@/services/conversationMemoryV1";
 import type { CharacterRelationshipPolicy } from "@/types";
 import { TimeoutError } from "@/services/asyncUtils";
@@ -255,6 +256,14 @@ describe("Game Master PRD4 — memory_delta", () => {
     });
     expect(result.memory_delta).not.toHaveProperty("relationship");
     expect(persistPostTurnMemory).toHaveBeenCalledWith("session-invalid-relationship", expect.anything(), result.memory_delta, 4, "max", undefined, { playerMessage: expect.any(String) });
+  });
+
+  it("garde la relation quand le modèle recopie seulement le mot d'exemple, et le compte dans le journal", async () => {
+    expect(EXPERIENCE_DIRECTOR_SYSTEM_PROMPT).toContain(`"topicOpenness": { "${EXAMPLE_TOPIC_ID}":`);
+    const result = await refusedTurn({ ...proposal, topicOpenness: { [EXAMPLE_TOPIC_ID]: "open" } });
+    expect(result.execution_reason).toBe("executed");
+    expect(result.memory_delta?.relationship).toMatchObject({ tier: "link", emotionalState: "à vif", topicOpenness: {} });
+    expect(result.validation_issues).toEqual([{ code: "example_topic_ignored" }]);
   });
 
   it.each(["emma", " Emma "])("jette tout le delta si la relation nomme l'autre personnage (%j)", async characterKey => {

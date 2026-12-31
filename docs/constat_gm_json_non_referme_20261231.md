@@ -41,11 +41,11 @@ Pour relire un passage gardé, sans payer : `npm run eval:gm-json -- --reread FI
 **Essai abandonné** : demander `memory_delta` en dernier. Autant de fautes (4 contre 5), donc aucun gain : le prompt du Game Master n'a pas changé.
 **Non essayé** : la sortie structurée stricte. Elle interdirait les clés libres de `topicOpenness` et imposerait tous les champs.
 
-## Trouvé en chemin, non traité
+## Trouvé en chemin, traité ensuite
 
 Le modèle recopie le mot d'exemple `topic-id` dans `topicOpenness`. Depuis le 4 décembre, **148 évaluations réelles sur ~1 530** ont
 vu leur évolution de relation refusée pour cela (`unknown_topic:topic-id`) ; le reste de leur mémoire est gardé.
-[Prompt de reprise](prompt_reprise_gm_topic_id_lot_1.md).
+[Constat et correction](constat_gm_topic_id_20261231.md).
 
 ## Reste
 

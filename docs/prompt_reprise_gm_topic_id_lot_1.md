@@ -1,5 +1,7 @@
 # Prompt de reprise — le Game Master recopie « topic-id »
 
+**Fait le 31 décembre 2026** : [constat et correction](constat_gm_topic_id_20261231.md). Ne pas relancer.
+
 ```text
 Dans Ava (/Users/ulrich/CodeProjects/memoways/ava-proto1), le Game Master recopie le mot d'exemple « topic-id » dans
 memory_delta.relationship.topicOpenness. Depuis le 4 décembre 2026, 148 évaluations réelles sur environ 1 530 (openai/gpt-5.6-luna) ont
