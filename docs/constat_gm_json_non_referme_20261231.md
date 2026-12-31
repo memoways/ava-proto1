@@ -23,6 +23,10 @@ ou n'a pas son `lastExchange`, si un champ est dit deux fois, ou s'il y a deux f
 dernières sont rétablies, avec un résultat identique à l'original. Les contrôles suivants (vidéo, relation, état) sont inchangés.
 Le journal du tour porte `json_syntax_restored` : les fautes du modèle restent comptables.
 
+Relecture indépendante avant fusion : la première version pouvait laisser un champ facultatif (`next_speech_state`, évolution d'état) avalé en silence
+par l'objet voisin, dans des ordres de champs absents des sorties capturées. Elle refuse maintenant dès qu'un objet contient un champ qui appartient à un
+objet plus large. Contrôle : un signe retiré ou ajouté partout dans 450 sorties réelles et 88 fabriquées (3,1 millions d'essais), aucune lecture fausse.
+
 ## Mesure (`npm run eval:gm-json`, évaluation seule, sur de vrais tours des bacs à sable)
 
 | Lot de sorties | Évaluations | Perdues avant | Perdues après |

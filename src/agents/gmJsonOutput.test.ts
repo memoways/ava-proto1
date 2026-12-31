@@ -91,4 +91,29 @@ describe("restoreSlippedGmJson", () => {
     expect(restoreSlippedGmJson(`${HEAD}${TAIL},"action":{"type":"end","reason":"x"}}`, "stop")).toBeUndefined();
     expect(restoreSlippedGmJson(`${HEAD}"next_speech_state":null,${TAIL},"next_speech_state":"Bloqué"}`, "stop")).toBeUndefined();
   });
+
+  it("refuses an output where a neighbour swallowed a field for want of its own brace", () => {
+    const delta = '"character_state_delta":{"characterKey":"max","sourceTurn":5,"changes":{"hope":1},"reason":"Raison."}';
+    const lastField = `${HEAD}${TAIL}},`;
+    // Each case is a whole output, less the brace shown as `~`.
+    const swallowed = [
+      `${lastField}${delta.slice(0, -1)}~,"next_speech_state":"Bloqué"}`,
+      `${lastField}"character_state_delta":{"characterKey":"max","sourceTurn":5,"changes":{"hope":1~,"reason":"Raison."}}`,
+      // The action comes last among the required fields.
+      `${HEAD}${TAIL}}`.replace(/"action":\{[^}]*\},/, "") + `,"action":{"type":"end","reason":"Fin."~,"next_speech_state":"Bloqué",${delta}}`,
+      // The relationship comes last in memory_delta, with its topicOpenness left open.
+      `${HEAD}${TAIL}}}`.replace(/"relationship":\{.*?\},"lastExchange":"[^"]*"/, '"lastExchange":"Échange.","relationship":{"depth":"surface","topicOpenness":{"secret":"partial"~,"justification":"Rien.","characterKey":"max"}'),
+    ];
+    for (const text of swallowed) {
+      expect(JSON.parse(text.replace("~", "}"))).toBeTruthy();
+      expect(extractGmJson(text.replace("~", ""))).toBeUndefined();
+      expect(restoreSlippedGmJson(text.replace("~", ""), "stop")).toBeUndefined();
+    }
+  });
+
+  it("still closes the last brace of an output whose nested objects are full", () => {
+    const whole = `${HEAD}${TAIL}},"character_state_delta":{"characterKey":"max","sourceTurn":5,"changes":{"hope":1}}}`
+      .replace('"topicOpenness":{}', '"topicOpenness":{"secret":"partial"}');
+    expect(restoreSlippedGmJson(whole.slice(0, -1), "stop")).toEqual(JSON.parse(whole));
+  });
 });

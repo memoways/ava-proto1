@@ -87,10 +87,31 @@ const ROOT_FIELDS_AFTER_MEMORY = ["next_speech_state", "character_state_delta"] 
 /** A text value closed, then a key opened by mistake and dropped at once: `"…fin.","}` for `"…fin."}`. */
 const STRAY_KEY_OPENING = '","}';
 
+/** Fields that only belong to the root or to memory_delta: seen deeper, a neighbour swallowed them for want of its own brace. */
+const TOP_FIELDS = new Set<string>([...REQUIRED_GM_JSON_FIELDS, ...ROOT_FIELDS_AFTER_MEMORY, ...MEMORY_DELTA_KEYS]);
+/** `labels` has its own `topics`. */
+const LABELS_OWN_FIELD = "topics";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+/** True when a nested object holds a field of an outer one: its brace is the missing one, and the field would be lost. */
+function swallowsAField(name: string, value: unknown): boolean {
+  if (Array.isArray(value)) return value.some((item) => swallowsAField(name, item));
+  if (!isRecord(value)) return false;
+  const entries = Object.entries(value);
+  // Free keys, closed values: a foreign field shows by its value.
+  if (name === "topicOpenness") return entries.some(([, state]) => state !== "closed" && state !== "partial" && state !== "open");
+  if (name === "changes") return entries.some(([, step]) => typeof step !== "number");
+  return entries.some(([key, child]) =>
+    (TOP_FIELDS.has(key) && !(name === "labels" && key === LABELS_OWN_FIELD)) || swallowsAField(key, child));
+}
+
 function parseObject(text: string): Record<string, unknown> | undefined {
   try {
     const value: unknown = JSON.parse(text);
-    return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+    return isRecord(value) ? value : undefined;
   } catch { return undefined; }
 }
 
@@ -99,7 +120,7 @@ function parseObject(text: string): Record<string, unknown> | undefined {
  * on 31 December 2026, gpt-5.6-luna, `finish_reason` "stop"): one brace missing at the end of the object, or at the end of
  * memory_delta before an optional root field, which then goes back to the root; or one stray `,"` before a brace.
  * Adds one brace or drops that `,"`, never a field or a value: a required field missing at the root, or any doubt on
- * memory_delta (unknown key, no last exchange), leaves the output unreadable.
+ * memory_delta (unknown key, no last exchange) or on a nested object (field of an outer one), leaves the output unreadable.
  */
 export function restoreSlippedGmJson(text: string, finishReason: string | null | undefined): Record<string, unknown> | undefined {
   const trimmed = stripFences(text);
@@ -108,20 +129,24 @@ export function restoreSlippedGmJson(text: string, finishReason: string | null |
   const root = parseObject(`${trimmed}}`) ?? (around.length === 2 ? parseObject(around.join('"}')) : undefined);
   if (!root || REQUIRED_GM_JSON_FIELDS.some((field) => !Object.prototype.hasOwnProperty.call(root, field))) return undefined;
   const memory = root.memory_delta;
-  if (memory === null) return root;
-  if (typeof memory !== "object" || Array.isArray(memory)) return undefined;
-  const memoryDelta = { ...memory as Record<string, unknown> };
   const restored: Record<string, unknown> = { ...root };
-  for (const field of ROOT_FIELDS_AFTER_MEMORY) {
-    if (!Object.prototype.hasOwnProperty.call(memoryDelta, field)) continue;
-    // Said twice: nothing tells which one holds.
-    if (Object.prototype.hasOwnProperty.call(root, field)) return undefined;
-    restored[field] = memoryDelta[field];
-    delete memoryDelta[field];
+  if (memory !== null) {
+    if (!isRecord(memory)) return undefined;
+    const memoryDelta = { ...memory };
+    for (const field of ROOT_FIELDS_AFTER_MEMORY) {
+      if (!Object.prototype.hasOwnProperty.call(memoryDelta, field)) continue;
+      // Said twice: nothing tells which one holds.
+      if (Object.prototype.hasOwnProperty.call(root, field)) return undefined;
+      restored[field] = memoryDelta[field];
+      delete memoryDelta[field];
+    }
+    if (typeof memoryDelta.lastExchange !== "string" || Object.keys(memoryDelta).some((key) => !MEMORY_DELTA_KEYS.has(key))) return undefined;
+    restored.memory_delta = memoryDelta;
   }
-  if (typeof memoryDelta.lastExchange !== "string" || Object.keys(memoryDelta).some((key) => !MEMORY_DELTA_KEYS.has(key))) return undefined;
-  restored.memory_delta = memoryDelta;
-  return restored;
+  const lost = Object.entries(restored).some(([key, value]) => key === "memory_delta" && isRecord(value)
+    ? Object.entries(value).some(([name, child]) => swallowsAField(name, child))
+    : swallowsAField(key, value));
+  return lost ? undefined : restored;
 }
 
 /** Bounded description of an output that `extractGmJson` could not read. */
