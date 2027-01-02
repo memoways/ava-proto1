@@ -81,8 +81,34 @@ non citées ici (163 notes). « Max court » est la seule nettement rejetée : 1
 Limites : les juges changent d'un jury à l'autre (75 couples notés deux fois : 19 hors sujet, puis 14) ; comparer les versions entre elles, pas les
 pourcentages des deux rejeux. La consigne a été écrite après lecture de tous les mauvais couples, réservés compris. 382 appels au modèle.
 
-**Piste restante, non décidée** : reprendre dans Notion les fiches de « Max court », « Max pense avec Emma » et « Emma regard feu avec Max »
-(travail éditorial), puis rejouer.
+## Nouveaux textes pour trois fiches : petit gain (2 janvier)
+
+Écrits après lecture des images, à reporter dans Notion par Ulrich ou Romed (rien n'y a été écrit). Ils racontent la scène sans consigne, car le
+personnage lit aussi le Contexte après la vidéo ; 160 caractères au plus, longueur lue par le sélecteur.
+
+- **Max court**
+  - Contexte : Max court dans la forêt, fusil à la main, dans l'urgence.
+  - Description : Max, seul, court entre les sapins, de face puis de dos, essoufflé. Il porte un pull bleu et tient un fusil.
+- **Emma regard feu avec Max**
+  - Contexte : Un instant de tendresse entre Emma et Max devant le feu. Ils sont tout près l'un de l'autre, puis Emma relève les yeux, inquiète.
+  - Description : Emma et Max, front contre front, devant un feu. Emma tourne lentement les yeux vers nous.
+- **Max pense avec Emma**
+  - Contexte : Max et Emma sont dans la même pièce sans se parler. Emma attend un mot de Max ; lui détourne les yeux, enfermé dans ses pensées.
+  - Description : Max, de près, le regard ailleurs. Derrière lui, Emma, en pull bordeaux, le regarde en silence.
+
+Mêmes 147 tours, mêmes passages sans changement, 118 couples notés par deux juges neufs qui ne voyaient que l'image décrite.
+
+| 147 tours (1er / 2e passage) | Vidéos | Hors sujet pour au moins un juge | Nettement justes pour les deux | Moyenne sur 2 |
+| --- | --- | --- | --- | --- |
+| Fiches actuelles | 60 / 65 | 12 / 13 | 22 / 20 | 1,38 / 1,33 |
+| Nouveaux textes | 70 / 70 | 11 / 13 | 27 / 28 | 1,43 / 1,41 |
+| dont réservés, actuelles | 17 / 18 | 3 / 3 | 7 / 6 | 1,47 / 1,44 |
+| dont réservés, nouveaux | 21 / 22 | 2 / 3 | 12 / 13 | 1,62 / 1,59 |
+
+Le nombre de hors-sujet ne baisse pas ; il y a plus de vidéos justes. « Emma regard feu avec Max » sort moins (17 → 8 sur deux passages), « Max pense
+avec Emma » bien plus (22 → 41), avec une moyenne égale (1,43). Ce qui reste : la réplique dit « lui parler » à propos d'Ava, et le couple s'affiche.
+
+À vérifier par l'équipe : dans « Emma regard feu avec Max », l'autre personne a les cheveux bruns et bouclés ; est-ce bien Max ?
 
 ## Ce qui a changé
 
