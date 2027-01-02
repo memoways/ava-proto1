@@ -3,6 +3,8 @@
 **Décision** : tant que le personnage relit tout l'appel, le résumé n'est plus lu, envoyé ni demandé. Il revient quand l'historique
 dépasse 24 000 caractères. Suite du [constat sur les longs appels](constat_memoire_longs_appels_20270102.md).
 
+**En ligne depuis le 2 janvier 2027** (`a44a5ef5`, nouveau code retrouvé dans le site servi). Pas encore vérifié sur un vrai appel.
+
 ## Ce qui change dans le jeu (`optimized_v3` seulement)
 
 - **Appel entier envoyé** (tous les appels mesurés) : plus aucun résumé, donc jusqu'à 10 appels de modèle de moins par appel joué.
