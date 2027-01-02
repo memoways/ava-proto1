@@ -99,7 +99,7 @@ export default function CinematicsPage() {
               <SettingField form={form} id="cinematiques-presentation" path={["PRESENTATION"]} options={PRESENTATIONS} stacked
                 more="Pendant : le son de la vidéo est atténué, et elle va jusqu’au bout." />
               <SettingField form={form} id="cinematiques-told-moment" path={["TOLD_MOMENT"]} blocked={during}
-                more="D’abord l’extrait de ce moment (film pas vu, extrait pas encore montré), sinon sa cinématique, sinon aucune image. Si rien n’est raconté, les images générales et les ambiances gardent leurs règles. Si une cinématique est à l’écran, l’extrait attend sa fin." />
+                more="D’abord l’extrait de ce moment (film pas vu, extrait pas encore montré), sinon sa cinématique, sinon aucune image. Si rien n’est raconté, une image générale reste possible, ou une ambiance quand le personnage parle de lui au présent (« je ne sais pas », « j’ai peur »). Si une cinématique est à l’écran, l’extrait attend sa fin." />
               <SettingField form={form} id="cinematiques-told-moment-fallback" path={["TOLD_MOMENT_FALLBACK"]}
                 blocked={during ?? (settings.TOLD_MOMENT === true ? undefined : "Seulement avec « L’image suit le moment raconté ».")} />
               <Modified count={modified(["ENABLED", "PRESENTATION", "TOLD_MOMENT", "TOLD_MOMENT_FALLBACK"])} />
@@ -149,7 +149,9 @@ export default function CinematicsPage() {
               <section className="adm2-card" aria-label="Réglages experts">
                 <SettingField form={form} id="cinematiques-preload" path={["PRELOAD"]} blocked={during}
                   more="Le souvenir raconté puis les 3 meilleures vidéos, sans rien montrer. Éteint : la vidéo se charge au moment du choix." />
-                <SettingField form={form} id="cinematiques-ambiance-link" path={["AMBIANCE_LINK"]} />
+                <SettingField form={form} id="cinematiques-ambiance-link" path={["AMBIANCE_LINK"]}
+                  blocked={during ?? (settings.TOLD_MOMENT === true || settings.MEMORY_LINK === true
+                    ? `Sans effet : « ${settings.TOLD_MOMENT === true ? "L’image suit le moment raconté" : "Montrer le souvenir raconté, dans l’ordre"} » permet déjà l’ambiance quand le personnage parle de lui au présent.` : undefined)} />
                 <Modified count={modified(["PRELOAD"])} />
               </section>
             </Fold>

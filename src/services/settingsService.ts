@@ -971,7 +971,10 @@ export interface VideoTriggerSettings {
    * en direct pendant chaque cinématique et chaque extrait du film, enregistrée dans `cinematic_feedback`. Rien n'est envoyé au personnage.
    */
   LIVE_TEST_MODE: boolean;
-  /** Superposition : lien d'ambiance (émotion, enjeu, thème) quand aucun lien concret n'existe. */
+  /**
+   * Superposition : lien d'ambiance (émotion, enjeu, thème) quand aucun lien concret n'existe. Lu seulement si `MEMORY_LINK` et
+   * `TOLD_MOMENT` sont éteints : allumés, ils permettent l'ambiance sur une émotion actuelle, quelle que soit cette valeur.
+   */
   AMBIANCE_LINK: boolean;
   /**
    * Cinématiques-souvenirs, lot 3 (éteint par défaut) : la vidéo du souvenir raconté d'abord, sans modèle ; jamais une

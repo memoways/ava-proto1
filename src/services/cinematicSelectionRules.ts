@@ -10,6 +10,10 @@
  *    `AMBIANCE_LINK` rule while on.
  *  - `TOLD_MOMENT` (off, 17 Dec 2026): extracts and cinematics follow the moment the reply tells (`toldMoment.ts`), in overlay
  *    presentation only. It replaces `MEMORY_LINK` while on, with the same ambiance rule.
+ *
+ * `AMBIANCE_LINK` is not read by the last two: they replace it (Ulrich, 12 Dec 2026: an ambiance is allowed on both paths when
+ * the character feels something now). Measured on 2 Jan 2027: ambiances are the best judged choices, the off-topic videos come
+ * from the concrete link (docs/constat_ambiance_hors_sujet_20270102.md).
  */
 import { getLexicon } from "@/services/lexicon";
 import { cinematicPresentationFrom } from "@/services/cinematicTransition";

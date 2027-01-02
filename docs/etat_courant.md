@@ -1,3 +1,8 @@
+**Cinématiques hors sujet (2 janvier, code, non publié)** : rien n'accuse l'ambiance (0 hors sujet sur 12 au rejeu, petit nombre) ; sa
+règle, voulue le 12 décembre, reste. Le hors-sujet vient du lien concret, sur cinq vidéos surtout. Seul le texte du réglage change dans
+l'admin. **Reste** : publication (accord d'Ulrich), choix d'une piste pour ces vidéos. [Constat](constat_ambiance_hors_sujet_20270102.md).
+Lu ce jour dans Lovable : `f664ab37` est en ligne ; les « non publié » du 30 et du 31 décembre ci-dessous sont dépassés.
+
 **« topic-id » recopié par le Game Master (31 décembre, code, non publié)** : le mot d'exemple du prompt faisait refuser toute la relation du
 tour (~150 fois). Il est ignoré, sans ouvrir de sujet. Aucun palier ne change sur 117 tours rejoués. **Reste** : publication (accord
 d'Ulrich), recompter en réel. [Constat](constat_gm_topic_id_20261231.md).
