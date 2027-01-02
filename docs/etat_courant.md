@@ -1,6 +1,6 @@
 **Cinématiques hors sujet (2 janvier, code, non publié)** : rien n'accuse l'ambiance (0 hors sujet sur 12 au rejeu, petit nombre) ; sa
 règle, voulue le 12 décembre, reste. Le hors-sujet vient du lien concret, sur cinq vidéos surtout. Seul le texte du réglage change dans
-l'admin. **Reste** : publication (accord d'Ulrich), fiches de trois vidéos à reprendre dans Notion (non décidé). Une consigne de refus a été
+l'admin. **Reste** : publication (accord d'Ulrich), textes de trois fiches prêts, à reporter dans Notion (petit gain mesuré). Une consigne de refus a été
 mesurée le même jour et écartée : plus de vidéos, pas de meilleures. [Constat](constat_ambiance_hors_sujet_20270102.md).
 Lu ce jour dans Lovable : `f664ab37` est en ligne ; les « non publié » du 30 et du 31 décembre ci-dessous sont dépassés.
 
