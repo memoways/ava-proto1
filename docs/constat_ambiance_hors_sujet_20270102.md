@@ -56,6 +56,34 @@ Exiger un mot commun entre la réplique et la vidéo n'aide pas : 10 hors sujet 
 **Pistes, non décidées** : préciser dans Notion ce que ces cinq vidéos montrent ou leur moment (travail éditorial) ; ou demander au sélecteur de
 refuser une vidéo qui montre une autre personne que celle dont on parle, ou le contraire de ce qui est dit (à mesurer avant).
 
+## Consigne de refus : mesurée, non retenue (2 janvier)
+
+Consigne testée hors du dépôt : refuser une vidéo qui montre une autre personne que celle dont on parle, ou le contraire de ce qui est dit, avec
+la liste des personnes à l'écran ajoutée à chaque vidéo. Les 147 tours, deux passages par version, 130 couples notés par deux juges neufs.
+
+| 147 tours (1er / 2e passage) | Vidéos | Hors sujet pour au moins un juge | Pour les deux | Moyenne sur 2 |
+| --- | --- | --- | --- | --- |
+| Règle actuelle | 60 / 65 | 8 / 9 (13 % / 14 %) | 3 / 4 | 1,33 / 1,31 |
+| Avec la consigne | 79 / 73 | 14 / 10 (18 % / 14 %) | 7 / 6 | 1,24 / 1,29 |
+| dont réservés, règle actuelle | 17 / 18 | 3 / 2 | 0 / 0 | 1,26 / 1,28 |
+| dont réservés, avec la consigne | 26 / 25 | 4 / 5 | 1 / 2 | 1,25 / 1,20 |
+
+La consigne fait choisir **plus** de vidéos, pas de meilleures. Consigne et liste des personnes ont été testées ensemble : on ne sait pas laquelle
+des deux pousse à choisir. **Le sélecteur ne change pas.**
+
+Avec la règle actuelle, **deux vidéos font 14 des 17 hors-sujet** : « Max pense avec Emma » (7 sur 22) et « Emma regard feu avec Max » (7 sur 17).
+La fiche de la seconde dit « proches, mais séparés » quand l'image montre deux fronts qui se touchent ; le sélecteur lit la fiche, les juges voyaient
+les deux. Les notes humaines depuis le 12 décembre sont plus partagées : 3,25 sur 5 (12 notes) et 2,92 (13 notes), contre 3,47 pour les vidéos
+non citées ici (163 notes). « Max court » est la seule nettement rejetée : 1,50 (6 notes).
+
+Écarter toute vidéo sans souvenir choisie par lien concret supprimerait 48 vidéos sur 60 : trop.
+
+Limites : les juges changent d'un jury à l'autre (75 couples notés deux fois : 19 hors sujet, puis 14) ; comparer les versions entre elles, pas les
+pourcentages des deux rejeux. La consigne a été écrite après lecture de tous les mauvais couples, réservés compris. 382 appels au modèle.
+
+**Piste restante, non décidée** : reprendre dans Notion les fiches de « Max court », « Max pense avec Emma » et « Emma regard feu avec Max »
+(travail éditorial), puis rejouer.
+
 ## Ce qui a changé
 
 Dans l'admin, le réglage disait « aucun écran ne la montre » : faux, et c'est ce qui a égaré la lecture. Il s'appelle maintenant « Choisir par
