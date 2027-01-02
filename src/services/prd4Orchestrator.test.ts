@@ -524,6 +524,33 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     expect(vi.mocked(evaluatePostTurnPRD4).mock.calls[0][0].conversationHistory).toHaveLength(70);
   });
 
+  it("keeps all 48 exchanges word for word, and never waits, while the summary stays stuck at turn 20", async () => {
+    vi.mocked(getGameplaySettings).mockReturnValue({
+      TIMEOUT_SECONDS: 900, RAG_TOP_K: 3, RAG_SUMMARY_EVERY_N_TURNS: 4, MAX_PROMPT_VARIANT: "optimized_v3",
+    } as ReturnType<typeof getGameplaySettings>);
+    // Real calls of more than 20 exchanges: up to 13 000 characters. The quota runs out after turn 20: a refusal
+    // leaves the summary where it was, and the request here never even answers.
+    const pad = " mot".repeat(40);
+    const call = makeConversation(48).map((message) => ({ ...message, content: `${message.content}${pad}` }));
+    vi.mocked(fetchSessionSummary).mockImplementation(async (_session, character) => ({
+      session_id: "session-48", character_key: character, summary: "- Début de l'appel.", last_turn: 20, updated_at: "",
+    }));
+    vi.mocked(summarizeSessionAsync).mockClear();
+    vi.mocked(summarizeSessionAsync).mockReturnValue(new Promise(() => {}));
+
+    for (let turn = 1; turn <= 48; turn += 1) {
+      vi.mocked(simulateMaxResponse).mockClear();
+      const history = call.slice(0, (turn - 1) * 2);
+      const result = await processPRD4Turn({ sessionId: "session-48", conversationHistory: history,
+        userMessage: call[(turn - 1) * 2].content, userRole: null, timeElapsedSeconds: turn * 18 });
+      expect(result.maxResponse).toBe("Je vous écoute.");
+      expect(vi.mocked(simulateMaxResponse).mock.calls[0][0].conversationHistory).toEqual(history);
+      await result.postTurnPromise;
+    }
+    // Turns 24 to 48: asked again each time, never answered, never awaited.
+    expect(summarizeSessionAsync).toHaveBeenCalledTimes(25);
+  });
+
   it("injecte la mémoire structurée, tout l'appel en cours et récupère un vivier RAG", async () => {
     vi.mocked(getGameplaySettings).mockReturnValue({
       TIMEOUT_SECONDS: 930,

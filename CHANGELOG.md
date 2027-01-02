@@ -4,6 +4,15 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Mémoire des longs appels] — 2027-01-02
+
+### Ajouté
+- Test d'un appel de 48 échanges dont le résumé reste bloqué au tour 20 : le personnage reçoit tout l'appel à chaque tour et n'attend jamais.
+- `npm run eval:measure:summary-lag` : retard du résumé et paroles réellement absentes, sur les vrais longs appels (lecture seule).
+
+### Constaté
+- Le quota du résumé ne fait rien oublier depuis que tout l'appel est envoyé. Le jeu et le quota ne changent pas.
+
 ## [Réglage d'ambiance des cinématiques] — 2027-01-02
 
 ### Modifié
