@@ -17,7 +17,7 @@ sequenceDiagram
   A->>L: maître du jeu, 1 appel
   L->>A: mémoire, labels, consigne du tour suivant
   A->>B: mémoire et journal du tour
-  A->>B: résumé de session, tous les 4 tours
+  A->>B: résumé de session, si l'appel dépasse 24 000 caractères
   A->>B: latences, coûts, vidéos (voice_turn_events, llm_usage, experience_events)
   A->>P: événements
   Note over A: La consigne sert au tour suivant

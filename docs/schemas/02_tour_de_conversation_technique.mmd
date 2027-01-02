@@ -11,7 +11,7 @@ sequenceDiagram
   A-->>B: recherche anticipée pendant le silence (query-rag)
   Note over A: Fin de tour = silence (handsFreeVoice.ts), puis texte final
   A->>B: phrase écrite dans la session
-  B->>A: fiche, mémoire, résumé, réglages (en parallèle)
+  B->>A: fiche, mémoire, réglages (en parallèle)
   B->>A: souvenirs (Voyage, pgvector, reclassement)
   Note over A: Assemblage du prompt : fiche, répliques de référence (si allumées), cadre, souvenirs, mémoire
   A->>L: prompt, via proxy-llm

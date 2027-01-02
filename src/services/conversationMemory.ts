@@ -84,3 +84,47 @@ export function selectOptimizedConversation(
   }
   return selected;
 }
+
+/** `summarize-session` reads no more than this many messages per request. */
+export const SUMMARY_MAX_MESSAGES = 24;
+
+/** The next part is asked for this many exchanges before the cut reaches words the summary has not read. */
+export const SUMMARY_MARGIN_TURNS = 4;
+
+/** How many of the oldest messages are missing from `selected`, or sent shortened. 0: the character reads the whole call. */
+export function countCutMessages(conversation: ConversationMessage[], selected: ConversationMessage[]): number {
+  const offset = conversation.length - selected.length;
+  let cut = conversation.length;
+  while (cut > offset && selected[cut - 1 - offset] === conversation[cut - 1]) cut -= 1;
+  return cut;
+}
+
+/**
+ * optimized_v3: what the next summary must read, once the history no longer fits. Null while it all fits.
+ *
+ * Turns are the player's sentences in THIS character's conversation, never the turn of the whole call: counted there,
+ * the summary of a second character stopped after its first one. The oldest unread exchanges go first. Once a first
+ * summary exists, the margin lets a refusal be retried without losing a word. The first request has none, since nothing
+ * is asked for while the call fits: refused or late, the oldest exchange is missing until the next turn asks again.
+ */
+export function selectCutConversationToSummarize(
+  conversation: ConversationMessage[],
+  summarizedTurns: number,
+  marginTurns = SUMMARY_MARGIN_TURNS,
+  maxMessages = SUMMARY_MAX_MESSAGES,
+): { messages: ConversationMessage[]; throughTurn: number } | null {
+  const cut = countCutMessages(conversation, selectOptimizedConversation(conversation));
+  if (cut === 0) return null;
+  let userTurn = 0;
+  const turns = conversation.map((message) => (message.role === "user" ? (userTurn += 1) : userTurn));
+  if (summarizedTurns >= turns[cut - 1] + marginTurns) return null;
+  // The character's opening line comes before the player's first sentence: it goes with the first summary.
+  const start = summarizedTurns > 0 ? turns.findIndex((turn) => turn > summarizedTurns) : 0;
+  if (start < 0) return null;
+  const limit = Math.min(start + maxMessages, conversation.length);
+  // Whole exchanges only: a turn counted as summarized must have been read entirely.
+  let end = limit;
+  while (end > start && end < conversation.length && turns[end] === turns[end - 1]) end -= 1;
+  if (end === start) end = limit;
+  return { messages: conversation.slice(start, end), throughTurn: turns[end - 1] };
+}

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { render, mmd } from "./rendu.mjs";
 
 const OUT = new URL("../", import.meta.url).pathname;
-const footer = "Vérifié le 13/12 sur main <code>ef3c9eb5</code> · source : <code>docs/schemas/</code>";
+const footer = "Vérifié le 13/12 sur main <code>ef3c9eb5</code>, résumé le 02/01 · source : <code>docs/schemas/</code>";
 const css = ".el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}.n text.t{font-size:12px}.n text.s{font-size:11px}svg .grpt{font-size:11px}";
 const n = (k, c, x, y, w, h, t, s, info) => ({ k, c, x, y, w, h, t, s, tip: s.join(" "), info });
 const e = (a, b, d, extra = {}) => ({ a, b, d, ...extra });
@@ -70,8 +70,8 @@ const enjeu = {
       "<p><code>prd4_extract_selection</code>, 125 appels. Un mot concret partagé est exigé par le code (<code>extractSelection.ts</code>). Sous-page 3.</p>"),
     ligne(178, "gm", "ia", "Maître du jeu", ["0,26 ct · 4,6 s, après"],
       "<p><code>prd4_gm_post_turn</code>, 382 appels, après la réplique. Il propose mémoire, relation, consigne, passage à Emma, fin ; le code valide ce qui est permis (<code>experienceDirector.ts</code>). Sous-page 2.</p>"),
-    droite(178, "resume", "ia", "Résumé", ["tous les 4 tours"],
-      "<p>Fonction <code>summarize-session</code> (<code>gpt-5.6-luna</code>). Coût non compté dans <code>llm_usage</code>. Sous-page 6.</p>"),
+    droite(178, "resume", "ia", "Résumé", ["si appel très long"],
+      "<p>Fonction <code>summarize-session</code> (<code>gpt-5.6-luna</code>), seulement quand l'appel dépasse 24 000 caractères. Coût non compté dans <code>llm_usage</code>. Sous-page 6.</p>"),
     ligne(236, "relance", "ia", "Questionnaire : relance", ["0,013 ct · 1,0 s"],
       "<p><code>questionnaire_follow_up</code>, 14 appels. Une relance au plus, rare. Sous-page 6.</p>"),
     droite(236, "note", "ia", "Note proposée", ["0,010 ct · 0,9 s"],

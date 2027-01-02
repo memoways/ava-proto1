@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NON_HISTORY_MESSAGES, selectOptimizedConversation, selectRecentConversation, selectUnsummarizedConversation } from "@/services/conversationMemory";
+import { countCutMessages, NON_HISTORY_MESSAGES, selectCutConversationToSummarize, selectOptimizedConversation, selectRecentConversation, selectUnsummarizedConversation } from "@/services/conversationMemory";
 import type { ConversationMessage } from "@/types";
 import { PROXY_LLM_MAX_MESSAGES } from "../../supabase/functions/_shared/proxyLlmLimits";
 
@@ -100,5 +100,39 @@ describe("selectOptimizedConversation (whole call)", () => {
 
   it("returns nothing for an empty conversation", () => {
     expect(selectOptimizedConversation([])).toEqual([]);
+  });
+});
+
+describe("selectCutConversationToSummarize", () => {
+  const exchange = (turn: number, chars: number): ConversationMessage[] => [
+    { role: "user", content: `q${turn} `.padEnd(chars, "x"), timestamp: turn * 2 },
+    { role: "max", content: `r${turn} `.padEnd(chars, "x"), timestamp: turn * 2 + 1 },
+  ];
+  const call = (turns: number, chars: number) => Array.from({ length: turns }, (_, index) => exchange(index + 1, chars)).flat();
+
+  it("asks for nothing while the whole call fits", () => {
+    expect(selectCutConversationToSummarize([], 0)).toBeNull();
+    expect(selectCutConversationToSummarize(call(24, 500), 0)).toBeNull(); // 24 000 characters exactly.
+  });
+
+  it("gives the oldest twelve exchanges first, then only what follows, within the margin", () => {
+    const conversation = call(30, 500); // Six exchanges cut.
+    expect(selectCutConversationToSummarize(conversation, 0)).toEqual({ messages: conversation.slice(0, 24), throughTurn: 12 });
+    expect(selectCutConversationToSummarize(conversation, 12)).toBeNull();
+    expect(selectCutConversationToSummarize(conversation, 9)).toEqual({ messages: conversation.slice(18, 42), throughTurn: 21 });
+  });
+
+  it("keeps the character's opening line, and never counts half an exchange as read", () => {
+    const opening: ConversationMessage = { role: "max", content: "Allô ?", timestamp: 0 };
+    const conversation = [opening, ...call(30, 500)];
+    // 24 messages end in the middle of exchange 12: it waits for the next request.
+    expect(selectCutConversationToSummarize(conversation, 0)).toEqual({ messages: conversation.slice(0, 23), throughTurn: 11 });
+  });
+
+  it("counts a last exchange sent shortened as cut", () => {
+    const conversation = call(1, 20_000);
+    expect(countCutMessages(conversation, selectOptimizedConversation(conversation))).toBe(2);
+    expect(selectCutConversationToSummarize(conversation, 0)).toEqual({ messages: conversation, throughTurn: 1 });
+    expect(selectCutConversationToSummarize(conversation, 1)).toBeNull();
   });
 });

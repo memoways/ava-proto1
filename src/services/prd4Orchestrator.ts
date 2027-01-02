@@ -37,7 +37,7 @@ import { getSessionLocale } from "@/services/locale/runtime";
 import { characterRagTopKForVariant } from "@/services/characterRagTopK";
 import { maxRagFormatOptionsForVariant } from "@/services/maxRagVariant";
 import { fetchSessionSummary, summarizeSessionAsync } from "@/services/sessionMemoryService";
-import { selectOptimizedConversation, selectRecentConversation, selectUnsummarizedConversation } from "@/services/conversationMemory";
+import { countCutMessages, selectCutConversationToSummarize, selectOptimizedConversation, selectRecentConversation, selectUnsummarizedConversation } from "@/services/conversationMemory";
 import { fetchConversationMemory, persistPostTurnMemory } from "@/services/sessionConversationMemory";
 import { filterConversationMemoryForCharacter } from "@/services/conversationMemoryV1";
 import { loadCharacterPrompt } from "@/services/characterPromptService";
@@ -375,12 +375,18 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
   const evaluationOverrides = input.evaluationOverrides;
   const promptVariant = evaluationOverrides?.promptVariant ?? gameplay?.MAX_PROMPT_VARIANT;
   const recentConversation = selectRecentConversation(input.conversationHistory);
+  const sendsWholeCall = promptVariant === "optimized_v3";
+  const maxConversationHistory = sendsWholeCall
+    ? selectOptimizedConversation(input.conversationHistory)
+    : recentConversation;
+  // The summary is made of the words of the history: while they are all sent, it is neither read, sent nor asked for.
+  const summaryNeeded = !sendsWholeCall || countCutMessages(input.conversationHistory, maxConversationHistory) > 0;
   const sessionDurationSeconds = normalizeSessionDurationSeconds(gameplay?.TIMEOUT_SECONDS);
   const minimumClosureSeconds = getSessionMinimumClosureSeconds(sessionDurationSeconds);
   const activeCharacter = input.characterContext.characterKey;
   let summaryFetchMs = 0;
   const summaryStartedAt = performance.now();
-  const summaryPromise = (input.sessionId
+  const summaryPromise = (!summaryNeeded ? Promise.resolve(null) : input.sessionId
     ? withTimeout(
         "prd4_summary_fetch",
         fetchSessionSummary(input.sessionId, activeCharacter),
@@ -531,9 +537,6 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
     state: relationshipState,
     userMessage: input.userMessage,
   });
-  const maxConversationHistory = promptVariant === "optimized_v3"
-    ? selectOptimizedConversation(input.conversationHistory)
-    : recentConversation;
   const postureSummary = input.userPostureRaw?.trim()
     ? `L'utilisateur a démarré la conversation en exprimant ceci (à garder en mémoire tout au long de l'échange comme contexte de qui il est et de ce qu'il vient chercher) : « ${input.userPostureRaw.trim()} »`
     : undefined;
@@ -1007,25 +1010,28 @@ export async function processPRD4Turn(input: PRD4TurnInput): Promise<PRD4TurnRes
 
   labelPromise.catch(() => {});
 
-  if (
-    input.sessionId &&
-    summaryEvery > 0 &&
-    turnIndex - lastSummarizedTurn >= summaryEvery
-  ) {
-    const runSummary = (deliveredResponse: string) => {
-    if (input.signal?.aborted || !deliveredResponse.trim()) return;
-    const pendingSummary = selectUnsummarizedConversation(
-      [
+  if (input.sessionId && summaryEvery > 0 && (sendsWholeCall || turnIndex - lastSummarizedTurn >= summaryEvery)) {
+    const sessionId = input.sessionId;
+    const runSummary = async (deliveredResponse: string) => {
+      if (input.signal?.aborted || !deliveredResponse.trim()) return;
+      // The history of this character's next turn.
+      const conversation: ConversationMessage[] = [
         ...input.conversationHistory,
         { role: "user", content: input.userMessage, timestamp: Date.now() },
         { role: activeCharacter, content: deliveredResponse, timestamp: Date.now() },
-      ],
-      lastSummarizedTurn,
-    );
-    void summarizeSessionAsync(input.sessionId!, pendingSummary, turnIndex, input.characterContext);
+      ];
+      if (!sendsWholeCall) {
+        void summarizeSessionAsync(sessionId, selectUnsummarizedConversation(conversation, lastSummarizedTurn), turnIndex, input.characterContext);
+        return;
+      }
+      // Free check first: nothing is read or asked for while the next turn still sends the whole call.
+      if (!selectCutConversationToSummarize(conversation, 0)) return;
+      // Read again: the summary asked for at the previous turn may have arrived meanwhile.
+      const summarizedTurns = (await fetchSessionSummary(sessionId, activeCharacter))?.last_turn ?? lastSummarizedTurn;
+      const due = selectCutConversationToSummarize(conversation, summarizedTurns);
+      if (due) await summarizeSessionAsync(sessionId, due.messages, due.throughTurn, input.characterContext);
     };
-    if (input.streamControl) void input.streamControl.delivery.then(runSummary).catch(() => {});
-    else runSummary(maxResponse);
+    void (input.streamControl ? input.streamControl.delivery.then(runSummary) : runSummary(maxResponse)).catch(() => {});
   }
 
   return {
