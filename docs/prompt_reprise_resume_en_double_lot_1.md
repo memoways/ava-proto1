@@ -1,5 +1,7 @@
 # Prompt de reprise — résumé en double, lot 1
 
+**Fait le 2 janvier 2027** : [constat](constat_resume_en_double_20270102.md). Ne pas relancer.
+
 **Ce qu'il fait** : ne plus demander ni envoyer le résumé de session tant que le personnage reçoit déjà tout l'appel mot pour mot.
 **Pourquoi** : ce résumé répète des paroles déjà envoyées. Sans ce lot, rien ne casse : on garde des appels de modèle inutiles et des refus
 dans le journal.

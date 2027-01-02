@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <path class="e" data-a="router" data-b="app" d="M336 238H144" marker-end="url(#fl)"/>
 <text class="el m-data" x="192" y="256" text-anchor="middle">mémoire et journal du tour</text>
 <path class="e" data-a="app" data-b="supa" d="M144 261H240" marker-end="url(#fl)"/>
-<text class="el m-ia" x="192" y="279" text-anchor="middle">résumé, tous les 4 tours</text>
+<text class="el m-ia" x="192" y="279" text-anchor="middle">résumé, si l'appel est trop long</text>
 <path class="e" data-a="app" data-b="supa" d="M144 284H240" marker-end="url(#fl)"/>
 <text class="el m-data" x="192" y="302" text-anchor="middle">latences, coûts, vidéos</text>
 <path class="e" data-a="app" data-b="supa" d="M144 307H240" marker-end="url(#fl)"/>
@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>
 <div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
-<footer>Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12 · source : <code>docs/schemas/</code></footer>
+<footer>Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12, résumé le 02/01 · source : <code>docs/schemas/</code></footer>
 <div class="infos">
 <div id="info-joueur"><h2>Joueur</h2><p>Il entend la réponse et voit le visage, puis parfois une vidéo.</p></div>
 <div id="info-app"><h2>L'app</h2><p>Le navigateur du joueur orchestre tout le tour : <code>src/pages/IndexPRD4.tsx</code> (<code>processTurn</code>) puis <code>src/services/prd4Orchestrator.ts</code>.</p></div>

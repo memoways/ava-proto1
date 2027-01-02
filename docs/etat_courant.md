@@ -1,7 +1,12 @@
+**Résumé de session retiré tant que l'appel est entier (2 janvier, code, non publié)** : le personnage relit déjà tout l'appel. Rejeu de 14 vrais
+appels : aucun fait rappelé de moins (étude 16/20 contre 14/20 avec résumé, réservés 7/7). Au-delà de 24 000 caractères, le résumé revient et
+couvre les paroles coupées, aussi pour un second personnage. **Reste** : publication (accord d'Ulrich), puis un vrai appel.
+[Constat](constat_resume_en_double_20270102.md) · [reprise](prompt_reprise_resume_en_double_lot_2.md).
+
 **Mémoire des longs appels (2 janvier, mesure et test, rien à publier)** : les refus du quota de résumé sont réels (47 sur 34 appels) mais ne
 font rien oublier : le personnage relit tout l'appel, 0 parole entendue absente sur 1 037 répliques rejouées. Quota et rythme inchangés. Contrôle du 30 décembre
 passé : 40 répliques de Léo dans un appel réel, aucune erreur 400.
-**Reste** : facultatif, retirer ce résumé devenu un double (choix d'Ulrich). [Constat](constat_memoire_longs_appels_20270102.md).
+Résumé en double : retiré le même jour (ci-dessus). [Constat](constat_memoire_longs_appels_20270102.md).
 
 **Cinématiques hors sujet (2 janvier, code, non publié)** : rien n'accuse l'ambiance (0 hors sujet sur 12 au rejeu, petit nombre) ; sa
 règle, voulue le 12 décembre, reste. Le hors-sujet vient du lien concret, sur cinq vidéos surtout. Seul le texte du réglage change dans

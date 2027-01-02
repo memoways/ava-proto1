@@ -42,6 +42,7 @@
     "eval:measure:delivery-copy": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/deliveryCopyMeasure.ts --",
     "eval:measure:long-calls": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/longCallMemory.ts --",
     "eval:measure:summary-lag": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/longCallCoverage.ts --",
+    "eval:replay:summary-duplicate": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/summaryDuplicateReplay.ts --",
     "eval:replay:reply-block": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/replyBlockReplay.ts --",
     "eval:replay:compression": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/sheetCompressionReplay.ts --",
     "eval:llm-latency": "vite-node --config scripts/eval-judge/vite.config.ts scripts/eval-judge/llmLatency.ts --",

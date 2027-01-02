@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { render } from "./rendu.mjs";
 
 const OUT = new URL("../", import.meta.url).pathname;
-const footer = 'Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12 · source : <code>docs/schemas/</code>';
+const footer = 'Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12, résumé le 02/01 · source : <code>docs/schemas/</code>';
 // viewBox de 480 de large : aucun texte sous 11 px dans une colonne Notion de 510 px (pied compris).
 const css = ".el{font-size:11px;pointer-events:none}footer,footer code{font-size:11px}";
 const base = { css, footer };
@@ -107,9 +107,9 @@ const avant = sequence({
     { a: "app", b: "supa", c: "data", l: "recherche anticipée pendant le silence", dash: 1 },
     { box: "Fin de tour : silence", k: "fin", c: "regle", at: "app", info: "<p><code>handsFreeVoice.ts</code> : silence après le dernier mot (défaut 0,9 s, plus 0,7 s si la phrase semble inachevée), réglable. L'app attend aussi que la voix se taise. Puis elle demande le texte final à Deepgram.</p>" },
     { a: "app", b: "supa", c: "data", l: "phrase écrite dans la session" },
-    { a: "supa", b: "app", c: "data", l: "fiche, mémoire, résumé (en parallèle)" },
+    { a: "supa", b: "app", c: "data", l: "fiche, mémoire (en parallèle)" },
     { a: "supa", b: "app", c: "ia", l: "4 souvenirs : Voyage, puis reclassement" },
-    { box: "Assemblage du prompt", k: "prompt", c: "regle", at: "app", info: "<p><code>prd4Orchestrator.ts</code> puis <code>maxAgent.ts</code> : fiche, répliques de référence (si <code>ava_reference_lines</code> est allumé, éteint par défaut ; français seulement), cadre, souvenirs, mémoire, résumé, consigne du maître du jeu du tour précédent, derniers échanges. La recherche anticipée sert si elle est identique à celle du tour.</p>" },
+    { box: "Assemblage du prompt", k: "prompt", c: "regle", at: "app", info: "<p><code>prd4Orchestrator.ts</code> puis <code>maxAgent.ts</code> : fiche, répliques de référence (si <code>ava_reference_lines</code> est allumé, éteint par défaut ; français seulement), cadre, souvenirs, mémoire, résumé (seulement si l'appel dépasse 24 000 caractères), consigne du maître du jeu du tour précédent, derniers échanges. La recherche anticipée sert si elle est identique à celle du tour.</p>" },
     { a: "app", b: "router", c: "ia", l: "prompt, via proxy-llm" },
     { a: "router", b: "app", c: "ia", l: "flux : intention, puis phrases" },
     { box: "Garde-fous : identité, longueur", k: "gardes", c: "regle", at: "app", w: 190, info: "<p>Chaque phrase sûre part aussitôt. Des règles limitent la longueur (crescendo) et vérifient l'identité. En échec avant la première phrase : un seul nouvel essai, puis une phrase de secours.</p>" },
@@ -139,7 +139,7 @@ const apres = sequence({
     { a: "app", b: "router", c: "ia", l: "maître du jeu : 1 appel" },
     { a: "router", b: "app", c: "ia", l: "mémoire, labels, consigne suivante" },
     { a: "app", b: "supa", c: "data", l: "mémoire et journal du tour" },
-    { a: "app", b: "supa", c: "ia", l: "résumé, tous les 4 tours" },
+    { a: "app", b: "supa", c: "ia", l: "résumé, si l'appel est trop long" },
     { a: "app", b: "supa", c: "data", l: "latences, coûts, vidéos" },
     { a: "app", b: "posthog", c: "ext", l: "événements" },
     { box: "Au tour suivant : la consigne sert", k: "suite", c: "regle", at: "app", w: 204, info: "<p>La consigne et l'état de parole proposés par le maître du jeu sont lus au début du tour suivant, une seule fois. Selon le « mode GM » de la version publiée, la consigne est transmise, ou le maître du jeu est éteint.</p><p>Traces : <code>sessions</code>, <code>voice_turn_events</code>, <code>llm_usage</code>, <code>experience_events</code> ; trace complète (<code>conversation_turn_traces</code>) pour les sessions de diagnostic seulement.</p>" },

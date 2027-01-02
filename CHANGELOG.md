@@ -4,6 +4,19 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Résumé de session seulement si l'appel est coupé] — 2027-01-02
+
+### Modifié
+- Tant que le personnage relit tout l'appel, le résumé de session n'est plus demandé, lu ni envoyé. Rejeu de 14 vrais appels : aucun fait
+  rappelé de moins (étude 16/20 contre 14/20 avec résumé, réservés 7/7 des deux côtés).
+- Au-delà de 24 000 caractères, le résumé revient et couvre les paroles coupées, les plus anciennes d'abord.
+
+### Corrigé
+- Le résumé d'un second personnage ne se fige plus : ses tours sont comptés dans sa propre conversation.
+
+### Ajouté
+- `npm run eval:replay:summary-duplicate` : rappel, longueur et répétitions avec et sans résumé, sur de vrais appels.
+
 ## [Mémoire des longs appels] — 2027-01-02
 
 ### Ajouté

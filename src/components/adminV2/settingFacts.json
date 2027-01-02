@@ -473,7 +473,7 @@
 "modeles-max-forbidden-assertions": {"label":"Affirmations interdites","help":"Sans effet : aucun code du jeu ne lit ce texte. L’ancien écran existe encore mais n’est plus affiché.","old":"Affirmations interdites (écran non monté)","type":"readonly"},
 "modeles-max-forbidden-topics": {"label":"Sujets interdits","help":"Sans effet : aucun code du jeu ne lit ce texte. L’ancien écran existe encore mais n’est plus affiché.","old":"Sujets interdits (écran non monté)","type":"readonly"},
 "modeles-max-uncertainty-policy": {"label":"Politique d’incertitude","help":"Sans effet : aucun code du jeu ne lit ce texte. L’ancien écran existe encore mais n’est plus affiché.","old":"Politique d’incertitude (écran non monté)","type":"readonly"},
-"modeles-resume-frequence": {"label":"Résumer la conversation tous les","help":"Utilisé en jeu. Nombre de tours entre deux résumés de la conversation. 0 = jamais.","old":"(aucun écran)","type":"readonly","unit":"tours"},
+"modeles-resume-frequence": {"label":"Résumer la conversation tous les","help":"Sans effet tant que le personnage relit tout l’appel : le résumé ne revient que pour un appel de plus de 24 000 caractères. 0 = jamais.","old":"(aucun écran)","type":"readonly","unit":"tours"},
 "modeles-reecriture-question": {"label":"Réécrire la question avant la recherche","help":"Sans effet : le jeu ne lit pas ce réglage.","old":"(aucun écran)","type":"readonly"},
 "modeles-fournisseur-index": {"label":"Fournisseur de l’index","help":"Sans effet : le jeu ne lit pas ce réglage. L’index actif décide.","old":"(aucun écran)","type":"readonly"},
 "modeles-video-attente": {"label":"Durée de la vidéo d’attente","help":"Sans effet : le jeu ne lit pas ce réglage.","old":"(aucun écran)","type":"readonly"},

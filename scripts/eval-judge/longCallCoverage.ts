@@ -6,7 +6,8 @@
  * Read-only, four sandboxes, no model call, production refused. Every reply of every long call is rebuilt with the live
  * functions: the history sent (`selectOptimizedConversation`), the summary known at that turn, and the past exchanges
  * found in neither. Words are the ones the game keeps: a cut reply nobody confirmed hearing is out, as in the live turn.
- * It replays every call with today's code, whatever ran that day. Summaries are overwritten in the database, so their progress is replayed from the recorded refusals
+ * It replays every call with today's history, whatever ran that day, and with the summary cadence in force until
+ * 2 January 2027 (since then no summary is asked for while the history is whole: `docs/constat_resume_en_double_20270102.md`). Summaries are overwritten in the database, so their progress is replayed from the recorded refusals
  * (`summarize_session_failed`), then checked against the last turn the database kept. Prints counts only, never a word said.
  */
 import { mkdirSync, writeFileSync } from "node:fs";

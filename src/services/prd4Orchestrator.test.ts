@@ -524,31 +524,147 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     expect(vi.mocked(evaluatePostTurnPRD4).mock.calls[0][0].conversationHistory).toHaveLength(70);
   });
 
-  it("keeps all 48 exchanges word for word, and never waits, while the summary stays stuck at turn 20", async () => {
-    vi.mocked(getGameplaySettings).mockReturnValue({
-      TIMEOUT_SECONDS: 900, RAG_TOP_K: 3, RAG_SUMMARY_EVERY_N_TURNS: 4, MAX_PROMPT_VARIANT: "optimized_v3",
-    } as ReturnType<typeof getGameplaySettings>);
-    // Real calls of more than 20 exchanges: up to 13 000 characters. The quota runs out after turn 20: a refusal
-    // leaves the summary where it was, and the request here never even answers.
-    const pad = " mot".repeat(40);
-    const call = makeConversation(48).map((message) => ({ ...message, content: `${message.content}${pad}` }));
-    vi.mocked(fetchSessionSummary).mockImplementation(async (_session, character) => ({
-      session_id: "session-48", character_key: character, summary: "- Début de l'appel.", last_turn: 20, updated_at: "",
-    }));
-    vi.mocked(summarizeSessionAsync).mockClear();
-    vi.mocked(summarizeSessionAsync).mockReturnValue(new Promise(() => {}));
+  describe("optimized_v3 — the session summary only stands in for words the history lost", () => {
+    beforeEach(() => {
+      vi.mocked(getGameplaySettings).mockReturnValue({
+        TIMEOUT_SECONDS: 900, RAG_TOP_K: 3, RAG_SUMMARY_EVERY_N_TURNS: 4, MAX_PROMPT_VARIANT: "optimized_v3",
+      } as ReturnType<typeof getGameplaySettings>);
+      vi.mocked(fetchSessionSummary).mockClear();
+      vi.mocked(summarizeSessionAsync).mockClear();
+    });
 
-    for (let turn = 1; turn <= 48; turn += 1) {
-      vi.mocked(simulateMaxResponse).mockClear();
-      const history = call.slice(0, (turn - 1) * 2);
-      const result = await processPRD4Turn({ sessionId: "session-48", conversationHistory: history,
-        userMessage: call[(turn - 1) * 2].content, userRole: null, timeElapsedSeconds: turn * 18 });
-      expect(result.maxResponse).toBe("Je vous écoute.");
-      expect(vi.mocked(simulateMaxResponse).mock.calls[0][0].conversationHistory).toEqual(history);
+    /** A call of `turns` exchanges; `chars` pads every message. */
+    const callOf = (turns: number, chars: number, role: "max" | "emma" = "max"): ConversationMessage[] =>
+      makeConversation(turns).map((message) => ({ ...message, role: message.role === "user" ? "user" : role,
+        content: `${role}:${message.content}${" mot".repeat(Math.ceil(chars / 4))}` }));
+
+    /** The summaries as the server keeps them: one per character, what each really read, and the refusals asked for. */
+    const fakeSummaries = (refuse: (request: number) => boolean = () => false) => {
+      const kept = new Map<string, { lastTurn: number; read: Set<string> }>();
+      const requests: Array<{ character: string; messages: number; turn: number }> = [];
+      vi.mocked(fetchSessionSummary).mockImplementation(async (_session, character) => {
+        const record = kept.get(character);
+        return record ? { session_id: "s", character_key: character, summary: `- Résumé ${character}.`, last_turn: record.lastTurn, updated_at: "" } : null;
+      });
+      vi.mocked(summarizeSessionAsync).mockImplementation(async (_session, messages, turn, context) => {
+        const character = typeof context === "string" ? context : context.characterKey;
+        requests.push({ character, messages: messages.length, turn });
+        if (refuse(requests.length)) return;
+        kept.set(character, { lastTurn: turn, read: new Set([...(kept.get(character)?.read ?? []), ...messages.map((message) => message.content)]) });
+      });
+      return { kept, requests };
+    };
+
+    /** Plays the turns of `call` (one character's conversation), `offset` turns into the whole call. */
+    const play = async (call: ConversationMessage[], options: { from?: number; offset?: number; context?: typeof MAX_CONTEXT | typeof EMMA_CONTEXT;
+      kept: ReturnType<typeof fakeSummaries>["kept"] }) => {
+      const lost: Array<{ turn: number; count: number }> = [];
+      let firstCut: number | null = null;
+      const context = options.context ?? MAX_CONTEXT;
+      for (let turn = options.from ?? 1; turn <= call.length / 2; turn += 1) {
+        const history = call.slice(0, (turn - 1) * 2);
+        const read = new Set(options.kept.get(context.characterKey)?.read);
+        const summarized = options.kept.has(context.characterKey);
+        vi.mocked(simulateMaxResponse).mockClear();
+        vi.mocked(simulateMaxResponse).mockResolvedValue({ response: call[(turn - 1) * 2 + 1].content, systemPrompt: "system" });
+        const result = await processPRD4Turn({ sessionId: "s", conversationHistory: history, userMessage: call[(turn - 1) * 2].content,
+          userRole: null, timeElapsedSeconds: turn * 18, turnIndex: turn + (options.offset ?? 0), characterContext: context });
+        await result.postTurnPromise;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        const input = vi.mocked(simulateMaxResponse).mock.calls[0][0];
+        const cut = input.conversationHistory!.length < history.length;
+        if (cut) firstCut ??= turn;
+        // The summary goes with a cut history, and only with one.
+        expect(input.sessionSummary, `turn ${turn}`).toBe(cut && summarized ? `- Résumé ${context.characterKey}.` : undefined);
+        const sent = new Set(input.conversationHistory!.map((message) => message.content));
+        const count = history.filter((message) => !sent.has(message.content) && !read.has(message.content)).length;
+        if (count) lost.push({ turn, count });
+      }
+      return { lost, firstCut };
+    };
+
+    it("short call: neither read, sent nor asked for, even when a summary exists", async () => {
+      const { requests } = fakeSummaries();
+      const { lost, firstCut } = await play(callOf(6, 120), { kept: new Map() });
+      expect({ lost, firstCut, requests }).toEqual({ lost: [], firstCut: null, requests: [] });
+      expect(fetchSessionSummary).not.toHaveBeenCalled();
+    });
+
+    it("48 exchanges: every word of the call is sent at every turn, and no summary is asked for", async () => {
+      // Real calls of more than 20 exchanges hold up to 13 000 characters.
+      const { kept, requests } = fakeSummaries();
+      const { lost, firstCut } = await play(callOf(48, 160), { kept });
+      expect({ lost, firstCut, requests }).toEqual({ lost: [], firstCut: null, requests: [] });
+      expect(fetchSessionSummary).not.toHaveBeenCalled();
+    });
+
+    it("beyond 24 000 characters: the summary comes back and has read every word the history lost, in few requests", async () => {
+      const { kept, requests } = fakeSummaries();
+      const { lost, firstCut } = await play(callOf(60, 500), { kept });
+      expect(firstCut).toBe(25);
+      expect(lost).toEqual([]);
+      // Oldest exchanges first, twelve at a time.
+      expect(requests).toEqual([12, 24, 36, 48].map((turn) => ({ character: "max", messages: 24, turn })).slice(0, requests.length));
+      expect(requests.length).toBeGreaterThanOrEqual(3);
+    });
+
+    it("beyond 24 000 characters: refused requests are asked again before the cut reaches unread words", async () => {
+      const { kept, requests } = fakeSummaries((request) => request === 2 || request === 3);
+      const { lost } = await play(callOf(60, 500), { kept });
+      expect(lost).toEqual([]);
+      expect(requests.slice(0, 4).map((request) => request.turn)).toEqual([12, 24, 24, 24]);
+    });
+
+    it("first request refused: the oldest exchange is missing for one turn, then read", async () => {
+      const { kept } = fakeSummaries((request) => request === 1);
+      const { lost } = await play(callOf(40, 500), { kept });
+      expect(lost).toEqual([{ turn: 25, count: 2 }]);
+    });
+
+    it("feed voice: asks for the cut words once the reply is heard, never for a reply cut by the player", async () => {
+      const call = callOf(24, 500);
+      const turn = { sessionId: "s", characterContext: MAX_CONTEXT, conversationHistory: call.slice(0, 46), userMessage: call[46].content,
+        userRole: null, timeElapsedSeconds: 400, turnIndex: 24 };
+      const { requests } = fakeSummaries();
+      vi.mocked(simulateMaxResponse).mockResolvedValue({ response: `${call[47].content} Et voilà, c'est tout.`, systemPrompt: "system" });
+      const cut = cancellableTurn();
+      const silent = await streamPRD4Turn({ ...turn, signal: cut.signal }, () => {}, new Promise<string>((resolve) => { cut.signal.addEventListener("abort", () => resolve("Ne compte pas.".repeat(99))); }));
+      cut.abort("player-barge-in");
+      await silent.postTurnPromise.catch(() => {});
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(requests).toEqual([]);
+
+      const heard = await streamPRD4Turn(turn, () => {}, Promise.resolve(`${call[47].content} Et voilà, c'est tout.`));
+      await heard.postTurnPromise;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(requests).toEqual([{ character: "max", messages: 24, turn: 12 }]);
+    });
+
+    it("a summary that arrives during the turn is not asked for twice", async () => {
+      const call = callOf(26, 500);
+      const { kept, requests } = fakeSummaries();
+      vi.mocked(simulateMaxResponse).mockImplementationOnce(async () => {
+        kept.set("max", { lastTurn: 12, read: new Set() });
+        return { response: call[51].content, systemPrompt: "system" };
+      });
+      const result = await processPRD4Turn({ sessionId: "s", conversationHistory: call.slice(0, 50), userMessage: call[50].content, userRole: null, timeElapsedSeconds: 450 });
       await result.postTurnPromise;
-    }
-    // Turns 24 to 48: asked again each time, never answered, never awaited.
-    expect(summarizeSessionAsync).toHaveBeenCalledTimes(25);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(requests).toEqual([]);
+    });
+
+    it("two characters: the second one's summary covers its own lost words, whatever the turn of the whole call", async () => {
+      const { kept, requests } = fakeSummaries();
+      const max = await play(callOf(20, 160), { kept });
+      const emma = await play(callOf(60, 500, "emma"), { kept, offset: 20, context: EMMA_CONTEXT });
+      expect(max).toEqual({ lost: [], firstCut: null });
+      expect(emma).toEqual({ lost: [], firstCut: 25 });
+      expect(new Set(requests.map((request) => request.character))).toEqual(new Set(["emma"]));
+      expect([...kept.get("emma")!.read].every((content) => content.startsWith("emma:"))).toBe(true);
+      // Back to Max: his own words still all fit, nothing of Emma's summary reaches him.
+      const back = await play(callOf(24, 160), { kept, from: 21, offset: 60 });
+      expect(back).toEqual({ lost: [], firstCut: null });
+    });
   });
 
   it("injecte la mémoire structurée, tout l'appel en cours et récupère un vivier RAG", async () => {
@@ -843,13 +959,12 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     );
     expect(emmaInput.temporalContext?.turnIndex).toBe(6);
     expect(emmaInput.conversationHistory).toEqual(emmaHistory);
-    expect(fetchSessionSummary).toHaveBeenCalledWith("session-handoff", "emma");
+    expect(fetchSessionSummary).not.toHaveBeenCalledWith("session-handoff", "max");
     expect(emmaInput.sessionSummary).toBeUndefined();
     expect(emmaInput.conversationMemory?.userFacts).toEqual([]);
     expect(emmaInput.conversationMemory?.interlocutor).toMatchObject({ name: "Alice", role: "médecin" });
     expect(emmaInput.conversationMemory?.lastExchange).toBeNull();
-    expect(vi.mocked(summarizeSessionAsync).mock.calls[0]?.[1].some((message) => message.content.includes("Secret confié à Max"))).toBeFalsy();
-    expect(vi.mocked(summarizeSessionAsync).mock.calls[0]?.[3]).toMatchObject({ characterKey: "emma" });
+    expect(summarizeSessionAsync).not.toHaveBeenCalled(); // Emma still reads her whole conversation.
     await result.postTurnPromise;
     expect(vi.mocked(evaluatePostTurnPRD4).mock.calls[0][0]).toMatchObject({
       turnIndex: 6,
@@ -892,7 +1007,10 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
     await Promise.all([result.labelPromise, result.postTurnPromise]);
   });
 
-  it("skips summarization when the cached summary is recent enough", async () => {
+  it("skips summarization when the cached summary is recent enough (variants that send only the last messages)", async () => {
+    vi.mocked(getGameplaySettings).mockReturnValueOnce({
+      TIMEOUT_SECONDS: 930, RAG_TOP_K: 3, RAG_SUMMARY_EVERY_N_TURNS: 4, MAX_PROMPT_VARIANT: "legacy",
+    } as unknown as ReturnType<typeof getGameplaySettings>);
     vi.mocked(fetchSessionSummary).mockResolvedValue({
       session_id: "session-soak",
       character_key: "max",
@@ -1284,6 +1402,9 @@ describe("processPRD4Turn — Phase 2 endurance", () => {
   });
 
   it("keeps ordering and the whole call across thirty simulated 35-turn sessions", async () => {
+    vi.mocked(getGameplaySettings).mockReturnValue({
+      TIMEOUT_SECONDS: 930, RAG_TOP_K: 3, RAG_SUMMARY_EVERY_N_TURNS: 4, MAX_PROMPT_VARIANT: "optimized_v3",
+    } as ReturnType<typeof getGameplaySettings>);
     vi.mocked(fetchSessionSummary).mockResolvedValue(null);
     vi.mocked(simulateMaxResponse).mockImplementation(async (input) => ({
       response: `max:${input.userMessage}`,

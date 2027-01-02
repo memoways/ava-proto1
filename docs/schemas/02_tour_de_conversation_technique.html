@@ -98,7 +98,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <path class="e" data-a="app" data-b="supa" d="M171 92H240" marker-end="url(#fl)" stroke-dasharray="5 4"/>
 <text class="el m-data" x="206" y="137" text-anchor="middle">phrase écrite dans la session</text>
 <path class="e" data-a="app" data-b="supa" d="M171 142H240" marker-end="url(#fl)"/>
-<text class="el m-data" x="206" y="160" text-anchor="middle">fiche, mémoire, résumé (en parallèle)</text>
+<text class="el m-data" x="206" y="160" text-anchor="middle">fiche, mémoire (en parallèle)</text>
 <path class="e" data-a="supa" data-b="app" d="M240 165H171" marker-end="url(#fl)"/>
 <text class="el m-ia" x="206" y="183" text-anchor="middle">4 souvenirs : Voyage, puis reclassement</text>
 <path class="e" data-a="supa" data-b="app" d="M240 188H171" marker-end="url(#fl)"/>
@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <div class="panneau" hidden><button class="x" type="button" aria-label="Fermer">×</button><div class="contenu"></div></div>
 </div>
 <div class="legende"><span class="l-ia">IA (LLM, embedding)</span><span class="l-regle">règle, code</span><span class="l-humain">humain</span><span class="l-ext">service externe</span><span class="l-data">données</span></div>
-<footer>Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12 · source : <code>docs/schemas/</code></footer>
+<footer>Vérifié le 13/12 sur main <code>13fda01b</code>, répliques de référence le 25/12, résumé le 02/01 · source : <code>docs/schemas/</code></footer>
 <div class="infos">
 <div id="info-joueur"><h2>Joueur</h2><p>Micro ouvert (mains libres) ou bouton. En parlant pendant la réponse, le joueur peut la couper (<code>shouldBargeIn</code>, ou confirmation acoustique selon réglage).</p></div>
 <div id="info-stt"><h2>Deepgram</h2><p>Reconnaissance vocale derrière la façade <code>src/services/stt</code>. Deepgram est le réglage de production le 13/12.</p></div>
@@ -138,7 +138,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <div id="info-tts"><h2>ElevenLabs</h2><p>Synthèse de la voix (ElevenLabs en production le 13/12), en flux, par la façade <code>src/services/tts</code>.</p></div>
 <div id="info-tavus"><h2>Tavus</h2><p>Anime le visage à partir du son fourni par Ava (commande « echo », réglage <code>voiceSource: ava</code>). Il n'écrit et ne change aucune réplique. Sans avatar vidéo, la voix joue seule.</p></div>
 <div id="info-fin"><h2>Fin de tour : silence</h2><p><code>handsFreeVoice.ts</code> : silence après le dernier mot (défaut 0,9 s, plus 0,7 s si la phrase semble inachevée), réglable. L'app attend aussi que la voix se taise. Puis elle demande le texte final à Deepgram.</p></div>
-<div id="info-prompt"><h2>Assemblage du prompt</h2><p><code>prd4Orchestrator.ts</code> puis <code>maxAgent.ts</code> : fiche, répliques de référence (si <code>ava_reference_lines</code> est allumé, éteint par défaut ; français seulement), cadre, souvenirs, mémoire, résumé, consigne du maître du jeu du tour précédent, derniers échanges. La recherche anticipée sert si elle est identique à celle du tour.</p></div>
+<div id="info-prompt"><h2>Assemblage du prompt</h2><p><code>prd4Orchestrator.ts</code> puis <code>maxAgent.ts</code> : fiche, répliques de référence (si <code>ava_reference_lines</code> est allumé, éteint par défaut ; français seulement), cadre, souvenirs, mémoire, résumé (seulement si l'appel dépasse 24 000 caractères), consigne du maître du jeu du tour précédent, derniers échanges. La recherche anticipée sert si elle est identique à celle du tour.</p></div>
 <div id="info-gardes"><h2>Garde-fous : identité, longueur</h2><p>Chaque phrase sûre part aussitôt. Des règles limitent la longueur (crescendo) et vérifient l'identité. En échec avant la première phrase : un seul nouvel essai, puis une phrase de secours.</p></div>
 </div>
 </body>
