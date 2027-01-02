@@ -1,5 +1,7 @@
 # Prompt de reprise — mémoire des longs appels, lot 1
 
+> Fait le 2 janvier 2027 : [constat](constat_memoire_longs_appels_20270102.md). Aucune perte, aucune correction.
+
 **Ce qu'il fait** : vérifier puis corriger le résumé qui sert de mémoire au personnage pendant un long appel.
 **Pourquoi** : le serveur accepte 5 résumés par 10 minutes. Après un refus, l'app redemande à chaque réponse. Sans correction, le
 personnage risque d'oublier le milieu d'un long appel.

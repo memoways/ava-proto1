@@ -1,3 +1,8 @@
+**Mémoire des longs appels (2 janvier, mesure et test, rien à publier)** : les refus du quota de résumé sont réels (47 sur 34 appels) mais ne
+font rien oublier : le personnage relit tout l'appel, 0 parole entendue absente sur 1 037 répliques rejouées. Quota et rythme inchangés. Contrôle du 30 décembre
+passé : 40 répliques de Léo dans un appel réel, aucune erreur 400.
+**Reste** : facultatif, retirer ce résumé devenu un double (choix d'Ulrich). [Constat](constat_memoire_longs_appels_20270102.md).
+
 **Cinématiques hors sujet (2 janvier, code, non publié)** : rien n'accuse l'ambiance (0 hors sujet sur 12 au rejeu, petit nombre) ; sa
 règle, voulue le 12 décembre, reste. Le hors-sujet vient du lien concret, sur cinq vidéos surtout. Seul le texte du réglage change dans
 l'admin. **Reste** : publication (accord d'Ulrich), fiches de trois vidéos à reprendre dans Notion (non décidé). Une consigne de refus a été
