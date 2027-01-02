@@ -122,7 +122,7 @@
 ["Préparer les vidéos à l’avance","ava_video_trigger_settings","PRELOAD"],
 ["Son de la vidéo sous la voix","ava_video_trigger_settings","OVERLAY_VIDEO_GAIN_DB"],
 ["Cinématiques muettes sur téléphone","ava_video_trigger_settings","MUTE_CINEMATICS_ON_SMARTPHONE"],
-["Choisir par l’ambiance (ancien réglage)","ava_video_trigger_settings","AMBIANCE_LINK"],
+["Choisir par l’ambiance, sans règle de récit","ava_video_trigger_settings","AMBIANCE_LINK"],
 ["Montrer des extraits du film","ava_extract_settings","ENABLED"],
 ["Exiger une transcription vérifiée","ava_extract_settings","REQUIRE_VERIFIED_TRANSCRIPT"],
 ["Moment d’un extrait silencieux","ava_extract_settings","PLACEMENT"],

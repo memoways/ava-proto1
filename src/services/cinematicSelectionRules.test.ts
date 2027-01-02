@@ -20,6 +20,15 @@ describe("planCinematicTurn", () => {
     expect(planCinematicTurn({ userText: "Ça va ?", replyText: "J'ai peur, maintenant.", switches, path: "seen" }).ambiance).toBe(true);
     expect(planCinematicTurn({ ...neutral, switches: {}, path: "unseen" }).ambiance).toBe(false);
   });
+
+  it("does not let AMBIANCE_LINK change the ambiance of the two story rules, which replace it", () => {
+    const emotional = { userText: "Ça va ?", replyText: "J'ai peur." };
+    for (const rule of [{ MEMORY_LINK: true }, { TOLD_MOMENT: true }]) for (const AMBIANCE_LINK of [false, true]) {
+      const switches = { ...rule, AMBIANCE_LINK, PRESENTATION: "overlay" };
+      expect(planCinematicTurn({ ...emotional, switches, path: "seen" }).ambiance).toBe(true);
+      expect(planCinematicTurn({ ...neutral, switches, path: "unseen" }).ambiance).toBe(false);
+    }
+  });
 });
 
 describe("selector with the lot 7 options", () => {

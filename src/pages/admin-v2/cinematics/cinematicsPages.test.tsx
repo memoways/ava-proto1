@@ -106,6 +106,27 @@ describe("Cinématiques et extraits, nouvel admin", () => {
     expect([fakeWrites(), fakeOtherWrites(), fakeDeletions()]).toEqual([[], [], []]);
   });
 
+  it("disent quand le réglage d'ambiance ne compte pas", async () => {
+    const message = /^Sans effet : .* permet déjà l’ambiance/;
+    for (const [rules, text] of [[{ TOLD_MOMENT: true, MEMORY_LINK: true }, "L’image suit le moment raconté"], [{ MEMORY_LINK: true }, "Montrer le souvenir raconté"]] as const) {
+      setFakeRow(CINEMATIC_RULES_KEY, TEST_ENVIRONMENT, { ...videoTriggerDefaults, PRESENTATION: "overlay", ...rules });
+      await cinematics();
+      expect(screen.getByText(message)).toHaveTextContent(text);
+      cleanup();
+    }
+    setFakeRow(CINEMATIC_RULES_KEY, TEST_ENVIRONMENT, { ...videoTriggerDefaults, PRESENTATION: "overlay" });
+    await cinematics();
+    expect(screen.queryByText(message)).toBeNull();
+    const card = () => within(screen.getByRole("region", { name: "Réglages experts" }));
+    expect(card().queryByText(/^Seulement « pendant la réponse »/)).toBeNull();
+    cleanup();
+    // After the reply, no story rule and no ambiance setting is read at all.
+    setFakeRow(CINEMATIC_RULES_KEY, TEST_ENVIRONMENT, { ...videoTriggerDefaults, PRESENTATION: "interrupt", TOLD_MOMENT: true });
+    await cinematics();
+    expect(screen.queryByText(message)).toBeNull();
+    expect(card().getAllByText(/^Seulement « pendant la réponse »/)).toHaveLength(2);
+  });
+
   it("disent d'abord l'état des vidéos", async () => {
     await cinematics();
     expect(figure("Cinématiques prêtes à jouer")).toHaveTextContent("2 sur 3");

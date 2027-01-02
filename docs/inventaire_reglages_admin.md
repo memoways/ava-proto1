@@ -403,7 +403,7 @@ Autres blocs gardés : Version en ligne ; Choix de la version ; Créer, publier,
 | Préparer les vidéos à l'avance (Préparer les plans pendant le choix) | Expert | `ava_video_trigger_settings` › `PRELOAD` | environnement | brouillon | — | components/admin/video/CinematicRules.tsx:209 |
 | Son de la vidéo sous la voix (Son de la vidéo sous la voix (dB)) | Fin | `ava_video_trigger_settings` › `OVERLAY_VIDEO_GAIN_DB` | environnement | brouillon | — | components/admin/video/CinematicRules.tsx:222 |
 | Cinématiques muettes sur téléphone (Cinématiques sans son sur smartphone) | Fin | `ava_video_trigger_settings` › `MUTE_CINEMATICS_ON_SMARTPHONE` | environnement | brouillon | — | components/admin/video/CinematicRules.tsx:236 |
-| Choisir par l'ambiance (ancien réglage) ((non affiché)) | Expert | `ava_video_trigger_settings` › `AMBIANCE_LINK` | environnement | brouillon | — | components/admin/video/cinematicSettingGroups.ts:31 |
+| Choisir par l'ambiance, sans règle de récit ((non affiché)) | Expert | `ava_video_trigger_settings` › `AMBIANCE_LINK` | environnement | brouillon | — | components/admin/video/cinematicSettingGroups.ts:31 |
 
 **Vidéos AVA**
 
@@ -941,7 +941,7 @@ Autres blocs gardés : Choisir vidéo ou voix par appareil ; Identifiants commun
 | Réécrire la question avant la recherche ((aucun écran)) ⚠ | Expert | `ava_gameplay_settings` › `RAG_QUERY_REWRITE_ENABLED` | environnement | brouillon | — | services/settingsService.ts:852 |
 | Fournisseur de l'index ((aucun écran)) ⚠ | Expert | `ava_gameplay_settings` › `RAG_EMBEDDING_PROVIDER` | environnement | brouillon | — | services/settingsService.ts:853 |
 | Durée de la vidéo d'attente ((aucun écran)) ⚠ | Expert | `ava_gameplay_settings` › `VIDEO_PLACEHOLDER_DURATION` | environnement | brouillon | — | services/settingsService.ts:859 |
-| Choisir une vidéo selon l'émotion ((aucun écran)) ⚠ | Expert | `ava_video_trigger_settings` › `AMBIANCE_LINK` | environnement | brouillon | — | services/cinematicSelectionRules.ts:49 |
+| Choisir une vidéo selon l'émotion ((aucun écran)) ⚠ | Expert | `ava_video_trigger_settings` › `AMBIANCE_LINK` | environnement | brouillon | — | services/cinematicSelectionRules.ts:53 |
 | Balises d'émotion pour Gradium ((aucun écran)) ⚠ | Expert | `ava_speech_performance` › `gradiumTagsEnabled` | bac à sable seulement | brouillon, version contrôlée | — | services/tts/speechPerformanceSettings.ts:59 |
 | ElevenLabs : format du son ((aucun écran)) | Expert | `ava_tts_settings` › `outputFormat` | environnement | brouillon | — | services/settingsService.ts:432 |
 | ElevenLabs : langue envoyée ((aucun écran)) | Expert | `ava_tts_settings` › `languageCode` | environnement | brouillon | — | services/settingsService.ts:434 |

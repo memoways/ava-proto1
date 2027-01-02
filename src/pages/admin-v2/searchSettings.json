@@ -129,7 +129,7 @@
 ["Préparer les vidéos à l'avance","Préparer les plans pendant le choix","Départ du plan","video-triggers"],
 ["Son de la vidéo sous la voix","Son de la vidéo sous la voix (dB)","Son","video-triggers"],
 ["Cinématiques muettes sur téléphone","Cinématiques sans son sur smartphone","Son","video-triggers"],
-["Choisir par l'ambiance (ancien réglage)","(non affiché)","Réglage caché","video-triggers"],
+["Choisir par l'ambiance, sans règle de récit","(non affiché)","Réglage caché","video-triggers"],
 ["Titre de la vidéo","Titre","Fiche d'une vidéo","video-triggers"],
 ["Type de vidéo","Type","Fiche d'une vidéo","video-triggers"],
 ["Thèmes de la vidéo","Thèmes (déclencheurs pour le Game Master)","Fiche d'une vidéo","video-triggers"],

@@ -4,6 +4,12 @@ Toutes les modifications notables de ce projet sont documentées ici.
 
 Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
+## [Réglage d'ambiance des cinématiques] — 2027-01-02
+
+### Modifié
+- Admin, Cinématiques : « Choisir par l'ambiance (ancien réglage) » devient « Choisir par l'ambiance, sans règle de récit » et dit quand il
+  est sans effet. Le choix des vidéos ne change pas : sur de vrais appels rejoués, rien n'indique que l'ambiance cause les vidéos hors sujet.
+
 ## [« topic-id » recopié par le Game Master] — 2026-12-31
 
 ### Corrigé
